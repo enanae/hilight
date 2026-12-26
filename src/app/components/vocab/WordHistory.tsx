@@ -21,13 +21,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, readableHistory, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { drawnAsCharacters, fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
+import { showsHanja, showsPrintedCharacters } from '../../../languages/word-page';
 import { characterFacts, koreanHanja, type FamilyData } from '../../../families/families';
 import type { DictionaryEntry } from '../../../types';
 import { useFamilies } from './FamilyTree';
 import { fittingDefinition, fittingGloss, useLookup } from './meaning';
 
-/** Languages whose words are drawn as their characters, when the page names no steps or parts. */
-const CHARACTER_LANGUAGES = /^(ja|zh|ko)/;
 const HAN = /\p{Script=Han}/u;
 
 /** A part as drawn: for a character, its reading, and whether the family file settled its meaning (no lookup then). */
@@ -51,7 +50,7 @@ export function useWordHistory(language: string, word: string | null, shownPartO
     return found ? { ...found, of } : null;
   };
   // A Chinese or Japanese compound, or a Korean word written with Hanja, whose page tells no history is drawn as its characters alone.
-  const families = useFamilies(/^ko/.test(language) ? language : '');
+  const families = useFamilies(showsHanja(language) ? language : '');
   const drawn = (of: string) => drawnAsCharacters(language, of) || hanjaParts(families, of).length >= 2;
   const characters = (): ShownHistory | null => (word !== null && drawn(word) ? { first: '', more: false, steps: [], parts: [], of: word } : null);
   const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null) ?? characters()));
@@ -84,8 +83,9 @@ function headingOf(partOfSpeechName: string | null): string | null {
 /** The History tab's page: the drawing, the page's first sentence where the drawing does not say it, and the link to the rest. */
 export function WordHistory(props: { history: History; language: string; word: string; onOpenWord(word: string, definition?: string): void }): JSX.Element {
   const { history, language, word } = props;
-  const families = useFamilies(CHARACTER_LANGUAGES.test(language) ? language : '');
-  const characters = history.parts.length === 0 && history.steps.length === 0 && CHARACTER_LANGUAGES.test(language) ? charactersOf(word, families) : [];
+  const hasCharacters = showsPrintedCharacters(language) || showsHanja(language);
+  const families = useFamilies(hasCharacters ? language : '');
+  const characters = history.parts.length === 0 && history.steps.length === 0 && hasCharacters ? charactersOf(word, families) : [];
   let picture: JSX.Element | null = null;
   if (history.parts.length >= 2) picture = <Parts parts={history.parts} whole={word} language={language} onOpenWord={props.onOpenWord} />;
   else if (characters.length >= 2) picture = <Parts parts={characters} whole={word} language={language} onOpenWord={props.onOpenWord} />;

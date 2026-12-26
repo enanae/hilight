@@ -5,10 +5,11 @@
  */
 import type { JSX } from 'preact';
 import { furigana } from '../../text/furigana';
+import { descriptionOf } from '../../languages/all';
 
 export function WordReading({ word, reading, lang }: { word: string; reading: string | undefined; lang: string }): JSX.Element {
   if (!reading) return <>{word}</>;
-  if (!lang.toLowerCase().startsWith('ja')) {
+  if (descriptionOf(lang)?.writing?.readingAboveCharacters !== 'characters alone') {
     return (
       <ruby>
         {word}

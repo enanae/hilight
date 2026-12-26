@@ -2,7 +2,7 @@
  * The two other words of a Choose card (stories CH3 and CH4): words in the language being learned, in the same form
  * as the answer, so that only the meaning tells them apart.
  *
- * - In a language with form tables (Spanish, French, German, Russian and the others of FORM_TABLE_CHOOSE), the answer's form is found in its dictionary form's table: the cells
+ * - In a language with form tables (Spanish, French, German, Russian and others: see choosesFromTables), the answer's form is found in its dictionary form's table: the cells
  *   whose form is the word as printed ("hablaba": first and third person singular imperfect). Another word fits when
  *   its own table has one form for all of those cells, so that the form is right whichever reading is meant. The
  *   reader's own saved words come first; then words of the same book that are that form exactly as printed there.
@@ -17,17 +17,25 @@
  */
 import { spellingsOf, type Paradigm, type ParadigmKind } from '../forms/paradigms';
 import { classKey, namesNoWord, sharesMeaning } from './word-class';
-import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
 
-/** Languages whose Choose options come from form tables (story CH8 added all but Spanish). */
-export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'uk', 'pl', 'fi', 'hi']);
-/** Languages whose words don't change form: options need only the same word class. */
-export const UNCHANGING_CHOOSE: ReadonlySet<string> = new Set(['zh', 'vi', 'th', 'id']);
+const practiceOf = (language: string) => descriptionOf(language)?.practice;
+
+/** Whether the language's Choose options come from form tables. */
+export const choosesFromTables = (language: string): boolean => practiceOf(language)?.chooseForm === 'yes';
+
+/** Whether the language's words don't change form: options need only the same word class. */
+const wordsNeverChange = (language: string): boolean => practiceOf(language)?.wordsNeverChange === 'yes';
+
+/** Whether infinitives also have noun tables (es "el andar", fr "le pouvoir", it "il dovere", pt "o poder"). */
+export const infinitivesAreNouns = (language: string): boolean => practiceOf(language)?.infinitiveAsNoun === 'yes';
+
+/** Whether nouns have a gender that the sentence can give away; without one, any noun can stand in for another. */
+export const nounsHaveGender = (language: string): boolean => practiceOf(language)?.nounsHaveGender === 'yes';
 
 /** Whether Choose is on a word's path in `language` (story CH4); other languages skip it until they get form tables. */
 export function choosesIn(language: string): boolean {
-  const base = primaryLanguage(language);
-  return FORM_TABLE_CHOOSE.has(base) || UNCHANGING_CHOOSE.has(base);
+  return choosesFromTables(language) || wordsNeverChange(language);
 }
 
 /** What is known of the words that can be options. */
@@ -67,12 +75,6 @@ export interface FormTables {
   /** Whether an infinitive is also listed as a noun ("el andar", "le pouvoir"): a verb's noun table is then not a noun. */
   infinitiveNouns?: boolean;
 }
-
-/** Languages whose infinitives also have noun tables (es "el andar", fr "le pouvoir", it "il dovere", pt "o poder"). */
-export const INFINITIVE_NOUNS: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt']);
-
-/** Languages whose nouns have no gender: any noun can stand in for another. */
-export const GENDERLESS: ReadonlySet<string> = new Set(['en', 'fi']);
 
 /** The answer's form: its word class, the cells it fills, and a noun's gender. */
 interface AnswerForm {

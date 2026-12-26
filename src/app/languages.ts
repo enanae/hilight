@@ -1,33 +1,10 @@
 /** The languages HiLight knows, their names, and which one a book or a new reader is taken to read. */
+import { OFFERED } from '../languages/all';
 import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
 import { primaryLanguage } from '../text/word-key';
 
-export const LANGUAGES = [
-  { code: 'en', name: 'English' },
-  { code: 'es', name: 'Spanish' },
-  { code: 'fr', name: 'French' },
-  { code: 'de', name: 'German' },
-  { code: 'it', name: 'Italian' },
-  { code: 'pt', name: 'Portuguese' },
-  { code: 'ko', name: 'Korean' },
-  { code: 'ja', name: 'Japanese' },
-  { code: 'zh', name: 'Chinese' },
-  { code: 'ar', name: 'Arabic' },
-  { code: 'ru', name: 'Russian' },
-  { code: 'uk', name: 'Ukrainian' },
-  { code: 'hi', name: 'Hindi' },
-  { code: 'th', name: 'Thai' },
-  { code: 'vi', name: 'Vietnamese' },
-  { code: 'tr', name: 'Turkish' },
-  { code: 'id', name: 'Indonesian' },
-  { code: 'pl', name: 'Polish' },
-  { code: 'nl', name: 'Dutch' },
-  { code: 'sv', name: 'Swedish' },
-  { code: 'nb', name: 'Norwegian' },
-  { code: 'da', name: 'Danish' },
-  { code: 'fi', name: 'Finnish' },
-] as const;
+export const LANGUAGES: readonly { code: string; name: string }[] = OFFERED.map(({ code, offered }) => ({ code, name: offered.name }));
 
 /** Codes books use for a language that LANGUAGES lists under another code. */
 const LANGUAGE_ALIASES: Record<string, string> = { no: 'nb', nn: 'nb' };

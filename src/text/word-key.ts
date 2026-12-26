@@ -1,6 +1,6 @@
 /**
  * The one rule for "two spellings are the same word" (RC1). Every part of the app that saves, compares or looks
- * up a word by its key folds it here, with the language's row of the table below:
+ * up a word by its key folds it here, with the language's own rules (`savedSpelling` in its description):
  *
  * - The key (wordKeyOf): what a word is saved and compared under. NFC; the language's lower case (Turkish and
  *   Azerbaijani İ → i, I → ı); every apostrophe the straight ' (src/text/apostrophes.ts); a dotted capital İ in
@@ -35,44 +35,18 @@
  *   4: every language, with no change of rule (25 Dec 2026): from the 9th on, a word's page in Vocabulary could save the
  *      word again as the dictionary writes it (German Schwester beside schwester, Arabic with its vowel marks).
  */
+import { primaryLanguage } from '../languages/primary-language';
+import type { SavedSpelling } from '../languages/shape';
+import { capitalisesNouns, savedSpellingOf } from '../languages/writing';
 import { straightApostrophes } from './apostrophes';
 import { ARABIC_MARKS } from './arabic-marks';
 
+export { primaryLanguage };
+
 export { ARABIC_MARKS };
-
-interface KeyRule {
-  /** The locale whose lower case the key takes; the language itself when absent. */
-  caseLocale?: string;
-  /** Marks left out of the key. */
-  marks?: RegExp;
-}
-
-
-/**
- * The stress marks of Russian and Ukrainian learners' texts and dictionaries (молоко́, кни́га), combining acute and grave. Taken off with
- * the word decomposed, so that ѐ and ѝ lose theirs too; й, ї and ё keep their own marks.
- */
-const STRESS_MARKS = /[\u0300\u0301]/gu;
-
-/** Per language (primary subtag): how its key differs from the common rule. */
-const RULES: Readonly<Record<string, KeyRule>> = {
-  tr: { caseLocale: 'tr' },
-  az: { caseLocale: 'az' },
-  ar: { marks: ARABIC_MARKS },
-  ru: { marks: STRESS_MARKS },
-  uk: { marks: STRESS_MARKS },
-};
 
 /** The version of the key rule of every language (see above). */
 const KEY_VERSION = 4;
-
-/** Languages that write every noun with a capital: a noun's dictionary form is saved in lower case, as its key. */
-const CAPITALISED_NOUNS = new Set(['de', 'lb']);
-
-/** Whether the language writes every noun with a capital (German, Luxembourgish). */
-export function capitalisesNouns(language: string): boolean {
-  return CAPITALISED_NOUNS.has(primaryLanguage(language));
-}
 
 /**
  * Latin letters that have no accent to take off, being letters of their own in Unicode, written as a reader without
@@ -80,17 +54,8 @@ export function capitalisesNouns(language: string): boolean {
  */
 const PLAIN_LETTERS: Readonly<Record<string, string>> = { ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ß: 'ss', ẞ: 'SS', đ: 'd', Đ: 'D' };
 
-/** Each language tag's primary subtag, kept: it is asked for once and more for every word shown. */
-const primaryLanguages = new Map<string, string>();
-
-/** The language's primary subtag, lower case: "pt-BR" → "pt". Every rule kept by language is looked up by this. */
-export function primaryLanguage(language: string): string {
-  let primary = primaryLanguages.get(language);
-  if (primary === undefined) primaryLanguages.set(language, (primary = language.toLowerCase().split(/[-_]/)[0] ?? ''));
-  return primary;
-}
-
-const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?? {};
+const NO_RULES: SavedSpelling = {};
+const rulesOf = (language: string): SavedSpelling => savedSpellingOf(language) ?? NO_RULES;
 
 /** The version of the key rule: a language's saved words are joined again when it goes up. */
 export const keyVersion = (): number => KEY_VERSION;
@@ -111,10 +76,10 @@ function lowerCase(text: string, locale: string): string {
   }
 }
 
-/** The text without the marks the language's key leaves out (taken off decomposed, see RUSSIAN_STRESS). */
+/** The text without the marks the language's key leaves out (taken off decomposed, see STRESS_MARKS). */
 function withoutKeyMarks(text: string, language: string): string {
-  const { marks } = ruleOf(language);
-  return marks ? text.normalize('NFD').replace(marks, '').normalize('NFC') : text;
+  const { marksLeftOut } = rulesOf(language);
+  return marksLeftOut ? text.normalize('NFD').replace(marksLeftOut.marks, '').normalize('NFC') : text;
 }
 
 /**
@@ -135,23 +100,18 @@ export function spellingKeyOf(word: string, language: string): string {
 /** Lower-cased without Turkish rules, İ is i and a combining dot above (U+0307). */
 const I_WITH_DOT = /i\u0307/gu;
 
-/**
- * Thai sara am (ำ) typed as its two parts, nikhahit and sara aa (ํา), as text copied from a PDF often has it, with a
- * tone mark between them or not (ทํา, น้ํา). Unicode's NFC does not join them; Wiktionary and the word list write ำ.
- */
-const THAI_AM_IN_PARTS = /\u0E4D([\u0E48-\u0E4B]?)\u0E32/gu;
-
 /** The word in Unicode's composed form (NFC), with the language's own spellings of one letter made one (Thai ำ). */
 function composed(word: string, language: string): string {
   const nfc = word.normalize('NFC');
-  return primaryLanguage(language) === 'th' ? nfc.replace(THAI_AM_IN_PARTS, '$1\u0E33') : nfc;
+  const { letterInParts } = rulesOf(language);
+  return letterInParts ? nfc.replace(letterInParts.parts, letterInParts.whole) : nfc;
 }
 
 /** The key with the marks the language's key leaves out kept (Arabic vowels): how a saved word is shown (src/vocab/shown-forms.ts). */
 export function wordKeyWithMarks(word: string, language: string): string {
-  const rule = ruleOf(language);
-  const lower = lowerCase(composed(word, language), rule.caseLocale ?? language);
-  return straightApostrophes((rule.caseLocale ? lower : lower.replace(I_WITH_DOT, 'i')).trim());
+  const { caseLocale } = rulesOf(language);
+  const lower = lowerCase(composed(word, language), caseLocale ?? language);
+  return straightApostrophes((caseLocale ? lower : lower.replace(I_WITH_DOT, 'i')).trim());
 }
 
 /** The key a word is saved and compared under in the language (see above). */

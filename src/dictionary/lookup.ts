@@ -13,7 +13,6 @@ import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { ownEntryWithoutPage } from './grammar-senses';
 import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from './definition-layers';
-import { primaryLanguage } from '../text/word-key';
 import { printedNames } from './printed-names';
 import { type Lookup, entryOf } from './entry-of-form';
 import { PART_CONCURRENT, compoundParts, isWholeName } from './compound-parts';
@@ -21,6 +20,7 @@ import { deleteOldSourcesLater, refreshLater, completed, keep, current } from '.
 import { startLemmaEarly, addLemmaDefinitions } from './lemma-definitions';
 import { follow } from './form-lookup';
 import { type FirstForm, isMissing, findEntry } from './ways-to-find';
+import { capitalisesNouns } from '../languages/writing';
 
 /** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
 const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
@@ -35,7 +35,7 @@ const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
  * on Wiktionary, the lemma's definitions are fetched too (best effort). A
  * Norwegian, Danish, Swedish or German word not found in any form may be a
  * compound: the not-found result then carries its two parts' entries when
- * both are found (see compoundParts). In the languages of SEARCH_LANGUAGES a
+ * both are found (see compoundParts). In the languages whose search was measured to work a
  * word not found in any form is searched for on Wiktionary before that, and
  * the dictionary form found is returned with `via: 'search'` (see
  * searchLookup). At most 5 requests are open at once. `signal` cancels every
@@ -93,11 +93,11 @@ async function find(
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
-  const german = primaryLanguage(language) === 'de';
-  const lowerAs = german ? null : { first: word, source: 'inside' as const };
+  const nounCapitals = capitalisesNouns(language);
+  const lowerAs = nounCapitals ? null : { first: word, source: 'inside' as const };
   const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, names }), capitalised(language, casing.capital, options)]);
   if (signal?.aborted) return CANCELLED;
-  const combine = german ? bothCasings : ordinaryOrName;
+  const combine = nounCapitals ? bothCasings : ordinaryOrName;
   const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
   if (!combined) return lower.ok || !capital.ok ? lower : capital;
   const offline = (lower.ok && lower.entry.offline) || (capital.ok && capital.entry.offline);

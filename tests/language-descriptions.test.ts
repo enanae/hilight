@@ -1,0 +1,93 @@
+/**
+ * The descriptions in src/languages/: every language the app offers has one, and the languages it does not offer keep
+ * the few facts their books need.
+ */
+import { describe, expect, it } from 'vitest';
+import { LANGUAGES } from '../src/app/languages';
+import { descriptionOf } from '../src/languages/all';
+import { MOST_LANGUAGES } from '../src/languages/most-languages';
+import { capitalisesNouns, isRightToLeft, writtenWithoutSpaces } from '../src/languages/writing';
+
+/**
+ * The languages that rely on the answer of most languages (src/languages/most-languages.ts), by question. For a new
+ * language, answer each question here: add its code where the shared answer is right for it, or answer in its own file.
+ */
+const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
+  'writing.twoSetsOfCharacters': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi',
+  'writing.readingAboveCharacters': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi',
+  'writing.capitalsInLongNames': 'ar da de es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'dictionaryForm.olderSpellings': 'ar de en es fi fr hi id it ja ko nl pl pt ru sv th tr uk vi zh',
+  'dictionaryForm.nameEndings': 'ar da de en es fi fr hi id it ja ko nb nl pl pt sv th tr vi zh',
+  'phrases.pronounForSeveral': 'ar da en es fi fr hi id it ja ko nb pl pt ru sv th tr uk vi zh',
+  'dictionaryForm.genitiveS': 'ar de en es fi fr hi id it ja ko nl pl pt ru th tr uk vi zh',
+  'wordPage.historyThroughCharacters': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi',
+  'wordPage.familyWordsForYou': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk zh',
+  'dictionaryForm.declinedParticiples': 'ar da de en es fr hi id it ja ko nb nl pt sv th tr vi zh',
+  'dictionaryForm.agreeingParticiples': 'ar da de en es fi hi id ja ko nb pl ru sv th tr uk vi zh',
+  'dictionaryForm.lastVerb': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi zh',
+  'dictionaryForm.joinedPronouns': 'ar da de en fi fr hi id ja ko nb nl pl ru sv th tr uk vi zh',
+  'writing.savedSpelling': 'da de en es fi fr hi id it ja ko nb nl pl pt sv vi zh',
+  'writing.bookFont': 'da de en es fi fr id it nb nl pl pt ru sv tr uk vi',
+  'writing.spacesBetweenWords': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv tr uk vi',
+  'writing.nounsHaveCapitals': 'ar da en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'writing.quotationMarks': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi',
+  'writing.wordsUnlikeNeighbour': 'ar de en es fi fr hi id it ja ko nl pl pt ru sv th tr uk vi zh',
+  'writing.markSideInVerticalText': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi',
+  'words.needsLanguagePack': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi',
+  'words.hyphenJoins': 'ar da de en fi hi it ja ko nb nl pl sv th tr vi zh',
+  'words.suggestNames': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi',
+  'definitions.secondNameOnWiktionary': 'ar da de en es fi fr hi id it ja ko nl pl pt ru sv th tr uk vi zh',
+  'definitions.askForPageAtOnce': 'ar da en fi fr hi id it ja nb nl pl pt ru sv th tr uk vi',
+  'phrases.manyShortWords': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi',
+  'wordPage.articles': 'ar en fi hi id ja ko pl ru th tr uk vi zh',
+  'wordPage.measureWords': 'ar da de en es fi fr hi it nb nl pl pt ru sv tr uk',
+  'wordPage.wholeSentenceInPanel': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi',
+  'practice.wordsNeverChange': 'ar da de en es fi fr hi it ja ko nb nl pl pt ru sv tr uk',
+  'practice.infinitiveAsNoun': 'ar da de en fi hi id ja ko nb nl pl ru sv th tr uk vi zh',
+  'practice.nounsHaveGender': 'ar da de es fr hi it nb nl pl pt ru sv uk',
+  'offered.fewBooksOnGutenberg': 'da de en es fi fr it ja nb nl pl pt ru sv zh',
+  'writing.rightToLeft': 'da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'definitions.searchFindsForm': 'da en es fr id it ja ko nl pt sv th uk vi zh',
+  'words.joinedByApostrophe': 'da de en fi id nb nl pl pt ru sv tr uk vi',
+  'words.startWithApostrophe': 'da de en fi fr id it nb pl pt ru sv tr uk vi',
+  'words.smallWordsInNames': 'da de en fi id nb pl ru sv tr uk vi',
+  'practice.chooseForm': 'da de en es fi fr hi it nb nl pl pt ru sv uk',
+};
+
+const NOT_OFFERED = ['lb', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv', 'lo', 'km', 'my', 'la', 'xx'];
+/** Each language's own file, by its code. */
+const SOURCES = Object.fromEntries(
+  Object.values(import.meta.glob<string>('../src/languages/*.ts', { query: '?raw', import: 'default', eager: true })).flatMap((text) => {
+    const code = /= describe\(\{\n  code: '(\w+)'/u.exec(text)?.[1];
+    return code ? [[code, text]] : [];
+  }),
+);
+const codes = [...LANGUAGES.map(({ code }) => code), ...NOT_OFFERED];
+
+describe('the descriptions of the languages', () => {
+  it('has one for every language the app offers', () => {
+    expect(LANGUAGES.filter(({ code }) => descriptionOf(code)?.code !== code)).toEqual([]);
+  });
+
+  it('is asked every question: a language relies on a shared answer only where that is written down', () => {
+    const relying = Object.entries(MOST_LANGUAGES).flatMap(([area, answers]) =>
+      Object.keys(answers).map((question) => {
+        const own = (code: string) => new RegExp(`^    ${question}: `, 'mu').test(SOURCES[code]!);
+        return [`${area}.${question}`, Object.keys(SOURCES).filter((code) => !own(code)).sort().join(' ')];
+      }),
+    );
+    expect(Object.fromEntries(relying)).toEqual(RELY_ON_THE_SHARED_ANSWER);
+  });
+
+  it('is found by any tag of the language', () => {
+    expect(descriptionOf('pt-BR')?.code).toBe('pt');
+    expect(descriptionOf('zh_Hant')?.code).toBe('zh');
+    expect(descriptionOf('xx')).toBeUndefined();
+  });
+
+  it('says which languages are written without spaces, from right to left, and with a capital on every noun', () => {
+    expect(codes.filter(writtenWithoutSpaces).sort()).toEqual(['ja', 'km', 'lo', 'my', 'th', 'zh']);
+    expect(codes.filter(isRightToLeft).sort()).toEqual(['ar', 'ckb', 'dv', 'fa', 'he', 'ps', 'ur', 'yi']);
+    expect(codes.filter(capitalisesNouns).sort()).toEqual(['de', 'lb']);
+  });
+});

@@ -17,52 +17,20 @@ import { grammarWords } from '../phrases/grammar-words';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
 import { formTable } from '../forms/registry';
 import type { WordInSentence } from './sentence-help';
-import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
+import type { PronounForSeveral } from '../languages/shape';
 
 /** How a pronoun is meant here: the first English word of the app's own sense for that person. */
 export type PersonSense = 'she' | 'they' | 'you';
-
-interface PronounFacts {
-  /** The spellings that are several persons, in lower case. */
-  pronouns: ReadonlySet<string>;
-  /** Subject pronouns: one of them before the pronoun in its clause makes it the verb's object. */
-  subjects: ReadonlySet<string>;
-  /**
-   * Words that open a clause whose verb comes last ("dass sie nach Hause gingen", "die sie kannte"): there the word
-   * after the pronoun is not its verb.
-   */
-  verbLast: ReadonlySet<string>;
-  /** The plural of "to be", which ends in no -en ("sind"). */
-  pluralBe: ReadonlySet<string>;
-  /** Whether a capital inside the sentence makes it the polite "you" (German "Sie"). */
-  politeCapital: boolean;
-}
-
-const FACTS: Readonly<Record<string, PronounFacts>> = {
-  de: {
-    pronouns: new Set(['sie']),
-    subjects: new Set(['ich', 'du', 'er', 'es', 'wir', 'ihr', 'man']),
-    verbLast: new Set(['dass', 'daß', 'weil', 'wenn', 'ob', 'als', 'obwohl', 'bevor', 'nachdem', 'damit', 'während', 'bis', 'seit', 'seitdem', 'falls', 'sobald', 'solange', 'da', 'wie', 'wo', 'der', 'die', 'das', 'den', 'dem', 'denen', 'dessen', 'deren', 'was', 'welche', 'welcher', 'welches', 'welchen', 'welchem']),
-    pluralBe: new Set(['sind', 'seien']),
-    politeCapital: true,
-  },
-  nl: {
-    pronouns: new Set(['ze', 'zij']),
-    subjects: new Set(['ik', 'jij', 'je', 'hij', 'het', 'we', 'wij', 'jullie', 'u', 'men']),
-    verbLast: new Set(['dat', 'omdat', 'als', 'of', 'toen', 'wanneer', 'terwijl', 'hoewel', 'voordat', 'nadat', 'zodat', 'totdat', 'sinds', 'zodra', 'die', 'wat', 'waar']),
-    pluralBe: new Set(['zijn']),
-    politeCapital: false,
-  },
-};
 
 /** Punctuation that ends a clause: the verb is looked for within the pronoun's clause only. */
 const CLAUSE_END = /[,;:.!?¿¡…"“”„«»‹›()[\]{}—–]/u;
 
 /** How the pronoun is meant by the verb beside it, or null where the verb does not tell or the word is no such pronoun. */
 export function personByVerb(around: WordInSentence, language: string): PersonSense | null {
-  const facts = FACTS[primaryLanguage(language)];
+  const facts = descriptionOf(language)?.phrases?.pronounForSeveral;
   const word = around.word.toLocaleLowerCase(language);
-  if (!facts || !facts.pronouns.has(word)) return null;
+  if (typeof facts !== 'object' || !facts.pronouns.has(word)) return null;
   const before = wordsOf(around.before.split(CLAUSE_END).pop() ?? '');
   const after = wordsOf(around.after.split(CLAUSE_END)[0] ?? '');
   const startsSentence = around.before.trim() === '' || /[.!?…:"“„«]\s*$/u.test(around.before);
@@ -87,7 +55,7 @@ function wordsOf(text: string): string[] {
 const NOT_VERBS: readonly GrammarList[] = ['articles', 'articles-or-pronouns', 'prepositions', 'personal', 'negation', 'between', 'conjunctions'];
 
 /** Whether a finite verb form is plural or singular, by its verb's dictionary form; null where it is no verb or does not tell. */
-function numberOf(form: string, language: string, facts: PronounFacts): 'plural' | 'singular' | null {
+function numberOf(form: string, language: string, facts: PronounForSeveral): 'plural' | 'singular' | null {
   if (facts.pluralBe.has(form)) return 'plural';
   // An article or a preposition is no verb, though some end as one does ("een", "in": innen).
   const lists = grammarLists(language);

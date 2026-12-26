@@ -7,71 +7,8 @@
 import type { WordPart } from '../families/word-parts';
 import { lookUpForms, formTable } from '../forms/registry';
 import { tableKey } from '../forms/table';
+import { joinedPronounsOf } from '../languages/words';
 import { primaryLanguage } from './word-key';
-
-/** Each language's pronouns that join a verb, longest first, with what they stand for. */
-const PRONOUNS: Readonly<Record<string, readonly [pronoun: string, meaning: string][]>> = {
-  es: [
-    ['nos', 'us, to us'],
-    ['les', 'them, to them'],
-    ['las', 'them'],
-    ['los', 'them'],
-    ['os', 'you all, to you all'],
-    ['le', 'him, her, to him, to her'],
-    ['la', 'it, her'],
-    ['lo', 'it, him'],
-    ['me', 'me, to me'],
-    ['te', 'you, to you'],
-    ['se', 'himself, herself, themselves'],
-  ],
-  it: [
-    ['glielo', 'it to him, it to her'],
-    ['gliela', 'it to him, it to her'],
-    ['glieli', 'them to him, them to her'],
-    ['gliele', 'them to him, them to her'],
-    ['gliene', 'some to him, some to her'],
-    ['gli', 'to him, to them'],
-    ['mi', 'me, to me'],
-    ['ti', 'you, to you'],
-    ['ci', 'us, to us; there'],
-    ['vi', 'you all, to you all'],
-    ['si', 'himself, herself, themselves'],
-    ['lo', 'it, him'],
-    ['la', 'it, her'],
-    ['li', 'them (men)'],
-    ['le', 'them (women), to her'],
-    ['ne', 'of it, some'],
-    // Before lo, la, li, le, ne: mi, ti, ci, vi, si are written me, te, ce, ve, se (dimmelo, portatecelo).
-    ['me', 'me, to me'],
-    ['te', 'you, to you'],
-    ['ce', 'us, to us; there'],
-    ['ve', 'you all, to you all'],
-    ['se', 'himself, herself, themselves'],
-  ],
-  pt: [
-    ['lhes', 'to them'],
-    ['lhe', 'to him, to her, to you'],
-    ['nos', 'us, to us'],
-    ['vos', 'you all, to you all'],
-    ['los', 'them'],
-    ['las', 'them'],
-    ['nas', 'them'],
-    ['me', 'me, to me'],
-    ['te', 'you, to you'],
-    ['se', 'himself, herself, themselves'],
-    ['lo', 'it, him'],
-    ['la', 'it, her'],
-    ['no', 'it, him'],
-    ['na', 'it, her'],
-    ['os', 'them'],
-    ['as', 'them'],
-    ['o', 'it, him'],
-    ['a', 'it, her'],
-  ],
-};
-
-/** A dictionary form that is a verb: an infinitive. */
-const VERB_ENDING: Readonly<Record<string, RegExp>> = { es: /(?:ar|er|ir|ír)$/u, pt: /(?:ar|er|ir|ôr|or)$/u, it: /(?:are|ere|ire|rre)$/u };
 
 /**
  * Whether a verb form can carry pronouns after it: an infinitive or gerund; in Spanish an order, which shows it by a
@@ -116,18 +53,19 @@ function formOf(language: string, form: string, verb: string): boolean {
  */
 export function romancePieces(language: string, printed: string, verb: string): WordPart[] | null {
   const code = primaryLanguage(language);
-  const pronouns = PRONOUNS[code];
-  if (!pronouns) return null;
+  const joined = joinedPronounsOf(code);
+  if (!joined) return null;
+  const { pronouns, infinitive } = joined;
   const lower = printed.toLocaleLowerCase(code);
   const lemma = verb.toLocaleLowerCase(code);
   // Only a verb takes pronouns (della is di + la, an article: no row), and only an infinitive, a gerund or an order
   // takes them: tirase, dejaste, investigados, scusate are verb forms, not tira + se or scusa + te (held-out check,
   // 18 Dec 2026).
-  if (!VERB_ENDING[code]?.test(lemma)) return null;
+  if (!infinitive.test(lemma)) return null;
   // Italian marks no stress, so a spelling the table lists as a verb form of its own is that form (scusate).
   const listed = code === 'it' && listedAsForm(code, printed);
-  if (code === 'pt') {
-    // Portuguese writes them with a hyphen: dá-lo, deixe-me, dir-lhe-ei (a future around its pronoun) is left out.
+  if (joined.withHyphen) {
+    // dá-lo, deixe-me, dir-lhe-ei (a future around its pronoun) is left out.
     const [head, ...rest] = lower.split('-');
     if (!head || rest.length === 0 || rest.length > MOST) return null;
     const found = rest.map((piece) => pronouns.find(([pronoun]) => pronoun === piece));

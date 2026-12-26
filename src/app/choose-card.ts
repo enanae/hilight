@@ -6,7 +6,7 @@
 import { cachedEntry, peekDefinition, sourceOf } from '../dictionary/definition-memory';
 import { loadParadigms, type ParadigmTable } from '../forms/paradigms';
 import { shortMeaning } from '../practice/choices';
-import { FORM_TABLE_CHOOSE, formOptions, GENDERLESS, INFINITIVE_NOUNS, kindOfClass, unchangingOptions, type ChooseSources, type FormTables } from '../practice/choose';
+import { choosesFromTables, formOptions, infinitivesAreNouns, kindOfClass, nounsHaveGender, unchangingOptions, type ChooseSources, type FormTables } from '../practice/choose';
 import { grammarWords } from '../phrases/grammar-words';
 import { tokenize, wordKey } from '../text/tokenizer';
 import type { DictionaryEntry } from '../types';
@@ -65,10 +65,10 @@ export async function findChooseCard(word: string, language: string, needs: Choo
   // beside words of its class that don't change, never beside another kind's forms (Ane, 10 Dec: diez, andar, poder).
   const answerKind = kindOfClass(classOfEntry(needs.entry));
   let others: string[] | null;
-  if (FORM_TABLE_CHOOSE.has(base)) {
+  if (choosesFromTables(base)) {
     const [tables] = await Promise.all([loadParadigms(base), levelForms.load(language)]);
     if (!tables) return null;
-    const tablesOf: FormTables = { of: (w) => tables.of(w), formOf: (printed) => dictionaryForm(language, printed, tables), gendered: !GENDERLESS.has(base), infinitiveNouns: INFINITIVE_NOUNS.has(base) };
+    const tablesOf: FormTables = { of: (w) => tables.of(w), formOf: (printed) => dictionaryForm(language, printed, tables), gendered: nounsHaveGender(base), infinitiveNouns: infinitivesAreNouns(base) };
     others =
       answerKind === 'other'
         ? unchangingOptions(answer, language, sources, word, (w) => (w === answer ? classOfEntry(needs.entry) : classOfEntry(entryOf(w))))

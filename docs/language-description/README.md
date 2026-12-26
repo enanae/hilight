@@ -2,14 +2,14 @@
 
 Today the facts about a language are spread over the app: 117 files ask which language they are dealing with. [The table of questions](../language-questions.md) lists what they want to know, and each language's answer. This page says how those answers can stand in one place per language, so that adding or correcting a language means editing that place.
 
-Nothing in the app reads these files yet. Code moves after the launch of 26 January 2027.
+The questions move into the app one at a time, to [`src/languages/`](../../src/languages/), which has one file for each language. A question that has moved there is marked "Answered there now" under its table in the list of questions. The files on this page are the plan for the rest.
 
 - [`shape.ts`](shape.ts) is the shape every language fills in.
 - [`spanish.ts`](spanish.ts) and [`korean.ts`](korean.ts) try it out on two languages that differ a lot. Long lists are cut short there.
 
 ## The rules behind the shape
 
-1. **Every question needs an answer.** The answer is a value, `'no'`, or `'not checked'`. Leaving a field out is an error in the type check. Today an empty place can mean "no" or "nobody has looked", and nobody can tell which.
+1. **Every question needs an answer.** The answer is a value, `'no'`, or `'not checked'`. Leaving a field out is an error in the type check. Today an empty place can mean "no" or "nobody has looked", and nobody can tell which. An answer that more than half of the languages share stands once, in [`most-languages.ts`](../../src/languages/most-languages.ts), and a language's own file says only where it differs. The test `tests/language-descriptions.test.ts` lists the languages that rely on each shared answer. It fails for a new language until every one of those questions has been answered for it.
 2. **The code asks for the fact, not for the language.** `if (language === 'de')` becomes "does this language write its nouns with a capital?". A new language then gets the right behaviour from its answers.
 3. **A fact stands in one place.** Spanish pronouns joined to a verb are listed twice today, and the capitals of German nouns eight times.
 4. **An answer is one of four things:** a setting, a list of words, a step of code that only some languages need, or a number from a test. A number carries the day it was measured.
@@ -48,4 +48,4 @@ For 9 questions about Spanish and 15 about Korean, nothing in the code shows tha
 
 ## Order of the move
 
-`lookup.ts` is divided into steps first. Then Spanish and Korean move, one area of the table at a time, and then the other 21. Each move is measured before and after in every language it touches. `node tools/language-questions/build.mjs --count` says how many files still ask which language it is; the goal is at most 15.
+`lookup.ts` is divided into steps first. Then the questions move, one or a few at a time, each for all 23 languages at once. Moving Spanish and Korean first was the earlier plan, but every question would then have been answered in two places until the last language had moved. Each move is measured before and after in every language it touches. `node tools/language-questions/build.mjs --count` says how many files still ask which language it is; the goal is at most 15.

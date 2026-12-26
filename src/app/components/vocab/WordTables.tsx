@@ -10,7 +10,8 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
-import { ADDRESS_GROUPS, isAddressWord, spellingsOf, type AddressWord } from '../../../vocab/address-words';
+import type { AddressGroup, AddressWord } from '../../../languages/shape';
+import { familyWordsWith, spellingsOf } from '../../../vocab/address-words';
 import { countedNouns, hasCountingWords, loadCountingWords, type CountedNoun, type CountingWords } from '../../../vocab/counting-words';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { normalizeWord } from '../../../text/tokenizer';
@@ -44,13 +45,13 @@ export function WordTables(props: Shared & { word: string; definition: string | 
   const lists = useCountingWords(props.language);
   const doubled = useDoubled(props.language, props.word, props.definition);
   const nouns = lists ? countedNouns(lists, props.word, props.language) : [];
-  const address = isAddressWord(props.word, props.language);
-  if (nouns.length === 0 && !address && !doubled) return null;
+  const address = familyWordsWith(props.word, props.language);
+  if (nouns.length === 0 && address.length === 0 && !doubled) return null;
   const shared: Shared = { language: props.language, inBook: props.inBook, onOpenWord: props.onOpenWord };
   return (
     <>
       {doubled && <DoubledLine {...shared} word={props.word} base={doubled.base} meaning={doubled.meaning} />}
-      {address && <AddressTable {...shared} current={props.word} />}
+      {address.length > 0 && <AddressTable {...shared} groups={address} current={props.word} />}
       {nouns.length > 0 && <CountedNouns {...shared} counter={props.word} nouns={nouns} />}
     </>
   );
@@ -123,10 +124,10 @@ function DoubledLine({ word, base, meaning, ...shared }: Shared & { word: string
  * (anh ⇄ em), with who it is said to under it. Then all of them, older people at the top and the reader's place between
  * those older and those younger (design guideline 6, the body's sense of space), the page's own word marked.
  */
-function AddressTable({ current, ...shared }: Shared & { current: string }): JSX.Element {
+function AddressTable({ groups, current, ...shared }: Shared & { groups: readonly AddressGroup[]; current: string }): JSX.Element {
   const key = current.normalize('NFC').toLowerCase();
   const isCurrent = (row: AddressWord) => spellingsOf(row).includes(key);
-  const own = ADDRESS_GROUPS.flatMap((group) => group.words).find(isCurrent);
+  const own = groups.flatMap((group) => group.words).find(isCurrent);
   return (
     <section class="vt-tense vt-address" aria-label="Family words for you and I">
       <h4 class="vt-tense-head">
@@ -145,8 +146,8 @@ function AddressTable({ current, ...shared }: Shared & { current: string }): JSX
         You say <span class="vt-address-arrow">⇄</span> they say
       </p>
       <ul class="vt-address-list">
-        {ADDRESS_GROUPS.map((group, g) => [
-          !group.older && ADDRESS_GROUPS[g - 1]?.older ? (
+        {groups.map((group, g) => [
+          !group.older && groups[g - 1]?.older ? (
             <li key="you" class="vt-address-you">
               <span>You</span>
             </li>

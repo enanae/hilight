@@ -33,6 +33,7 @@ import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
 import { OverTime } from './OverTime';
+import { descriptionOf } from '../../../languages/all';
 import { SearchField } from '../SearchField';
 
 export function DiaryBook(): JSX.Element {
@@ -241,12 +242,14 @@ function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting
 const QUOTE_MARKS = /^[«»"“”„‘’'‹›「」『』]|[«»"“”„‘’'‹›「」『』]$/;
 
 /**
- * A line between quotation marks in the book's own style (corner brackets for Chinese and Japanese), unless it is
+ * A line between the quotation marks of the book's language (corner brackets for Chinese and Japanese), unless it is
  * already quoted: a line that began with « was shown as ««…» (R17).
  */
 function quoted(line: string, language: string): string {
   if (QUOTE_MARKS.test(line)) return line;
-  return language === 'ja' || language.startsWith('zh') ? `「${line}」` : `«${line}»`;
+  const marks = descriptionOf(language)?.writing?.quotationMarks;
+  const [opening, closing] = typeof marks === 'object' ? marks : ['«', '»'];
+  return `${opening}${line}${closing}`;
 }
 
 /** A long line shortened to its first or last words. */

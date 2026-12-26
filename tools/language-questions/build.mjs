@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'rolldown';
 import { ABOUT_ENGLISH_DEFINITIONS, AREAS, NOT_A_LANGUAGE, OWN_FILES } from './questions.mjs';
 import { LANGUAGES, placeId, scan } from './scan.mjs';
 
@@ -36,6 +37,25 @@ const DATA = {
   // The table in text/script.ts gives each alphabet its language as a value, which the scan doesn't read.
   alphabet: () => ['ko', 'ja', 'zh', 'ar', 'ru', 'uk', 'hi', 'th'],
 };
+
+/** The descriptions in src/languages/, by language. */
+async function readDescriptions() {
+  const { output } = await build({ input: join(ROOT, 'src/languages/all.ts'), write: false });
+  const { descriptionOf } = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
+  return new Map(LANGUAGES.map((language) => [language, descriptionOf(language)]));
+}
+const descriptions = await readDescriptions();
+
+/** A description's answer to a question that has moved there: 'yes', 'no' or 'not checked'; words, a name or a measured "yes" are a yes. */
+function describedAnswer({ goesIn, described }, language) {
+  const [area, field] = goesIn.split('.');
+  const written = descriptions.get(language)[area][field];
+  const answer = written.measured ? written.value : written;
+  if (answer === 'not checked') return answer;
+  return (answer === 'no') === (described === 'no') ? 'yes' : 'no';
+}
+const describedAs = (question, answer) => LANGUAGES.filter((language) => describedAnswer(question, language) === answer);
+
 const fromData = (name) => (DATA[name] ? DATA[name]() : languagesInFolder(name));
 
 const ownersOf = (file) => OWN_FILES.find(([pattern]) => pattern.test(file))?.[1] ?? null;
@@ -68,6 +88,7 @@ function answersTo(question, byName) {
   const read = (id) => offered(id.split('+').flatMap((one) => codesOf(byName.get(one) ?? [])));
   const without = (languages) => LANGUAGES.filter((language) => !languages.includes(language));
   const lists = (question.lists ?? []).map((id) => (id.startsWith('!') ? { id: id.slice(1), languages: without(read(id.slice(1))) } : { id, languages: read(id) }));
+  if (question.described) lists.unshift({ id: `languages/*.ts#${question.goesIn}`, languages: describedAs(question, 'yes') });
   if (question.data) lists.push({ id: question.data, languages: fromData(question.data) });
   for (const id of question.patterns ?? []) lists.push({ id, languages: languagesInPattern(id, question.sought) });
   const languages = question.yes ?? (lists.length > 0 ? lists.flatMap((list) => list.languages) : (question.places ?? []).flatMap(read));
@@ -98,7 +119,7 @@ function outOfStep(byName) {
   const asked = AREAS.flatMap(({ questions }) => questions);
   const goneByHand = [...asked.flatMap(foundByHand).filter((id) => !codeAt(id)), ...asked.flatMap(ownFilesOf).filter((file) => !existsSync(join(ROOT, 'src', file)))];
   const shape = readFileSync(join(ROOT, 'docs/language-description/shape.ts'), 'utf8');
-  const noField = asked.filter(({ goesIn }) => goesIn && !new RegExp(`\\b${goesIn.split('.')[1]}: `, 'u').test(shape)).map(({ goesIn }) => goesIn);
+  const noField = asked.filter(({ goesIn, described }) => goesIn && !described && !new RegExp(`\\b${goesIn.split('.')[1]}: `, 'u').test(shape)).map(({ goesIn }) => goesIn);
   return { unsorted, noField, gone: [...gone, ...goneByHand] };
 }
 
@@ -108,7 +129,7 @@ function read() {
     area,
     questions: questions.map((question) => {
       const { languages, lists } = answersTo(question, byName);
-      return { ...question, languages, differ: differences(lists), from: [...placesOf(question), ...foundByHand(question), ...ownFilesOf(question)] };
+      return { ...question, languages, notChecked: question.described ? describedAs(question, 'not checked') : [], differ: differences(lists), from: [...placesOf(question), ...foundByHand(question), ...ownFilesOf(question)] };
     }),
   }));
   const ignored = new Set(NOT_A_LANGUAGE);
@@ -121,6 +142,8 @@ function read() {
 const allFiles = readdirSync(join(ROOT, 'src'), { recursive: true }).filter((file) => /\.tsx?$/u.test(file)).sort();
 const ownFiles = (language) => allFiles.filter((file) => ownersOf(file)?.includes(language));
 
+const cellOf = ({ languages, notChecked }, language) => (languages.includes(language) ? '●' : notChecked.includes(language) ? '?' : '');
+
 const KIND = { setting: 'setting', words: 'words', code: 'own steps', file: 'file', measured: 'measured' };
 
 function page({ areas, own, files, places }) {
@@ -131,11 +154,11 @@ function page({ areas, own, files, places }) {
     '',
     row(['Question', 'Answer is', ...LANGUAGES]),
     row(['---', '---', ...LANGUAGES.map(() => ':-:')]),
-    ...asked.map((question) => row([question.ask, KIND[question.answer], ...LANGUAGES.map((language) => (question.languages.includes(language) ? '●' : ''))])),
+    ...asked.map((question) => row([question.ask, KIND[question.answer], ...LANGUAGES.map((language) => cellOf(question, language))])),
     '',
     '<details><summary>Where the code asks, and where the answer goes in a description of a language</summary>',
     '',
-    ...asked.map((question) => `- ${question.ask} ${question.goesIn ? `Goes in \`${question.goesIn}\`.` : `Stays out of the description: ${question.staysOut}`} Asked in ${question.from.map((id) => `\`${id}\``).join(', ') || 'the file list'}${question.data ? `; data: \`${question.data}\`` : ''}${question.note ? ` ${question.note}` : ''}`),
+    ...asked.map((question) => `- ${question.ask} ${question.goesIn ? `Goes in \`${question.goesIn}\`.` : `Stays out of the description: ${question.staysOut}`} ${question.described ? 'Answered there now. Also asked' : 'Asked'} in ${question.from.map((id) => `\`${id}\``).join(', ') || (question.described ? 'no other place' : 'the file list')}${question.data ? `; data: \`${question.data}\`` : ''}${question.note ? ` ${question.note}` : ''}`),
     '',
     '</details>',
     '',
@@ -148,7 +171,7 @@ function page({ areas, own, files, places }) {
     '',
     `The code asks ${questions.length} questions about a language, in ${places} places in ${files.length} files. Files that belong to one language are not counted; they are listed at the end.`,
     '',
-    'A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart.',
+    'A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart. Where the answer has moved to the descriptions in `src/languages/`, a question mark means that nobody has looked, and an empty cell means no.',
     '',
     ...tables,
     '## Where two lists answer the same question differently',

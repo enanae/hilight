@@ -8,6 +8,7 @@ import { nameCaseForms } from './name-cases';
 import { withoutParticle } from './korean-particles';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
+import { capitalisesNouns } from '../languages/writing';
 
 const MIN_PART = 3;
 /**
@@ -146,9 +147,9 @@ export interface CompoundSplit {
   heads: string[];
 }
 
-/** The part as the dictionary writes it: German nouns with a capital, the rest in lower case. */
+/** The part as the dictionary writes it: with a capital where every noun has one (German), else in lower case. */
 function asWritten(language: string, part: string): string {
-  return language === 'de' ? part.charAt(0).toLocaleUpperCase('de') + part.slice(1) : part;
+  return capitalisesNouns(language) ? part.charAt(0).toLocaleUpperCase(language) + part.slice(1) : part;
 }
 
 /**

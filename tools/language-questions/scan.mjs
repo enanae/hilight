@@ -116,10 +116,14 @@ function filesUnder(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesUnder(join(folder, entry.name)) : [join(folder, entry.name)]));
 }
 
+/** The descriptions of the languages, which answer questions and ask none. */
+const DESCRIPTIONS = join('languages', '/');
+
 /** Every place under `root`/src that asks about a language, in order of file and line. */
 export function scan(root) {
   return filesUnder(join(root, 'src')).sort().flatMap((path) => {
     const file = relative(join(root, 'src'), path);
+    if (file.startsWith(DESCRIPTIONS)) return [];
     if (/\.tsx?$/u.test(file)) return placesInCode(file, readFileSync(path, 'utf8'));
     return file.endsWith('.css') ? placesInStyles(file, readFileSync(path, 'utf8')) : [];
   });

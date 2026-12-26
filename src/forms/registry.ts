@@ -5,7 +5,7 @@
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
-import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-spellings';
+import { hasOlderSpellings, modernSpelling, olderFirst } from './older-spellings';
 import type { KeptAnswers } from './kept-answers';
 import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
@@ -16,6 +16,8 @@ import { turkishVerb } from './turkish-verbs';
 import { verbWithoutReflexive } from './ukrainian-verbs';
 import { grammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
+import { capitalisesNouns } from '../languages/writing';
 
 const tables = new Map<string, FormTable>();
 /** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
@@ -84,11 +86,6 @@ export function tableAnswer(language: string, word: string): TableAnswer | null 
   return table ? lookUpForms(table, language, word) : (kept.get(primaryLanguage(language))?.get(word) ?? null);
 }
 
-/** Whether words of a language may be in an older spelling the tables can read (Norwegian before 1907-1938). */
-export function hasOlderSpellings(language: string): boolean {
-  return OLDER_SPELLINGS.has(primaryLanguage(language));
-}
-
 /** Languages whose book shown is in an older spelling (older-spellings.ts inOlderSpelling): the reforms' changes are tried. */
 const olderBooks = new Set<string>();
 
@@ -125,9 +122,6 @@ export function onFormTable(listener: (language: string) => void): () => void {
   };
 }
 
-/** Languages whose genitive is the word + s (Norwegian Bokmål). */
-const GENITIVE_S = new Set(['nb']);
-
 export interface TableAnswer {
   /** The word the answer is about: the word, or for a genitive its stem ("verden" for "verdens"). */
   self: string;
@@ -144,9 +138,6 @@ export interface TableAnswer {
   /** The first candidate is the word the spelling usually is, counted in real text (usual.ts), not only the table's order. */
   counted?: true;
 }
-
-/** Languages whose older spellings are read in their modern spelling (older-spellings.ts). */
-const OLDER_SPELLINGS = OLDER_SPELLING_LANGUAGES;
 
 /** Whether a dictionary form is a single letter: the name of a letter of the alphabet ("e"). */
 const isLetter = (form: string) => [...form].length === 1;
@@ -183,9 +174,6 @@ function grammarWordItself(candidates: string[], language: string, key: string):
   return [key, ...candidates.filter((form) => form !== key)];
 }
 
-/** Languages that write every noun with a capital: their tables keep it in a noun's dictionary form (Wärme). */
-const CAPITAL_NOUNS = new Set(['de']);
-
 /**
  * The candidates with nouns first for a word printed with a capital, in a language that writes its nouns with one: it
  * is a noun unless it starts a sentence, which is rarer (Haare: Haar, not haaren). Most callers pass the word's key,
@@ -193,7 +181,7 @@ const CAPITAL_NOUNS = new Set(['de']);
  * spelling's own word first, so "schule" is Schule and "weinen" is weinen, not Wein).
  */
 function byCapital(candidates: string[], language: string, printed: string): string[] {
-  if (!CAPITAL_NOUNS.has(primaryLanguage(language)) || printed === printed.toLocaleLowerCase(language)) return candidates;
+  if (!capitalisesNouns(language) || printed === printed.toLocaleLowerCase(language)) return candidates;
   const noun = (form: string) => form !== form.toLocaleLowerCase(language);
   return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
 }
@@ -215,7 +203,7 @@ function formsOf(table: FormTable, word: string): string[] {
 export function lookUpForms(table: FormTable, language: string, word: string, piece = false): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
-  const older = !piece && OLDER_SPELLINGS.has(primaryLanguage(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primaryLanguage(language)), primaryLanguage(language)) : null;
+  const older = !piece && hasOlderSpellings(language) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primaryLanguage(language)), primaryLanguage(language)) : null;
   if (older !== null) {
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
@@ -240,7 +228,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     const spelled = table.candidates(hamza) ?? [];
     return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
   }
-  if (GENITIVE_S.has(primaryLanguage(language)) && key.length > 3 && key.endsWith('s')) {
+  if (descriptionOf(language)?.dictionaryForm?.genitiveS === 'not in the table' && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);
     if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };

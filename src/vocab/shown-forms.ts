@@ -7,7 +7,8 @@
 import { readStored, writeStored } from '../storage';
 import { onRemembered } from '../dictionary/definition-memory';
 import { entryForm, forms } from '../phrases/forms';
-import { capitalisesNouns, wordKeyOf, wordKeyWithMarks } from '../text/word-key';
+import { wordKeyOf, wordKeyWithMarks } from '../text/word-key';
+import { capitalisesNouns } from '../languages/writing';
 
 /** localStorage: per language, each key's first shown spelling, { "ar": { "كتب": "كَتَبَ" } }. */
 export const SHOWN_FORMS_KEY = 'hilight-shown-forms';

@@ -1,5 +1,5 @@
 /** Guessing a text's language from its writing system. */
-import { primaryLanguage } from './word-key';
+import { isRightToLeft } from '../languages/writing';
 
 /** Scripts that point to a single language in LANGUAGES. Kana and Han are counted together and split afterwards. */
 const SCRIPTS: { pattern: RegExp; language: string }[] = [
@@ -53,14 +53,6 @@ export function languageOfScript(sample: string): string | null {
   return null;
 }
 
-/** Languages written right to left (the app's and their usual neighbours). */
-const RIGHT_TO_LEFT = new Set(['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv']);
-
-/** Whether a language (a primary subtag, "ar") is written right to left. */
-export function isRightToLeft(language: string): boolean {
-  return RIGHT_TO_LEFT.has(primaryLanguage(language));
-}
-
 /**
  * The attributes of an element that holds the book's text outside the page (a sentence in Vocabulary, Sort, History):
  * its language, for the typeface and the voice, and its direction when it is written right to left, since the app's
@@ -77,9 +69,4 @@ export function bookText(language: string): { lang: string; dir?: 'rtl' } {
  */
 export function formArrow(language: string): '→' | '←' {
   return isRightToLeft(language) ? '←' : '→';
-}
-
-/** Whether a language is written without spaces between its words (Japanese, Chinese, Thai and its neighbours). */
-export function writtenWithoutSpaces(language: string): boolean {
-  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(primaryLanguage(language));
 }

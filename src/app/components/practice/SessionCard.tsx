@@ -6,7 +6,6 @@ import { practiceDefinition } from '../../../practice/phrase-definition';
 import { isReturn } from '../../../practice/schedule';
 import { PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import { answerShown } from '../../sound-feedback';
-import { isRightToLeft } from '../../../text/script';
 import { languageName } from '../../state';
 import { phraseIdOf } from '../../warm-up';
 import { levelOfItem } from './item-level';
@@ -14,6 +13,7 @@ import type { Run } from './run';
 import { SessionDots, type Dot } from './SessionDots';
 import { PhraseCard, WordCard } from './StepCard';
 import type { CardShown, SessionCards } from './use-session-cards';
+import { isRightToLeft } from '../../../languages/writing';
 
 interface Props {
   lang: string;

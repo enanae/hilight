@@ -9,18 +9,16 @@
  * (kanskje: kan + skje "spoon"; alltid; allerede) are listed in the file (`unsplit`), as tools/build-paradigms-ordbank.py
  * finds them with this same rule; the rule applies only where the file has that list.
  */
+import { hasGenitiveS } from '../languages/words';
 import { spellingsOf, type Paradigm, type ParadigmTable } from './paradigms';
 
 const FIRST = 3;
 const LAST = 3;
 
-/** Languages whose genitive is the form with -s added (bestemor, bestemors). */
-const S_GENITIVE = new Set(['nb', 'nn', 'sv', 'da']);
-
 export function withCompoundHeads(language: string, table: ParadigmTable): ParadigmTable {
   const unsplit = table.unsplit;
   if (!unsplit) return table;
-  const genitive = S_GENITIVE.has(language);
+  const genitive = hasGenitiveS(language);
   const isWord = (part: string) => table.lemmasOf(part).length > 0 || table.of(part).length > 0;
   const firstPart = (part: string) => isWord(part) || (/[se]$/u.test(part) && part.length > FIRST && isWord(part.slice(0, -1)));
   const nounsOf = (form: string) => table.lemmasOf(form).filter((lemma) => table.of(lemma).some((p) => p.kind === 'noun'));

@@ -7,7 +7,6 @@
 import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS } from '../../action-keys';
-import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../../../percent';
@@ -38,6 +37,7 @@ import { ListenButton, OpenInVocabulary, TimesInBook } from './LowButtons';
 import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
 import { NO_DEFINITION } from './LookupFailed';
+import { isRightToLeft } from '../../../languages/writing';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
