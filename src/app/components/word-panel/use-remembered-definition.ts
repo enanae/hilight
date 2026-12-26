@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import { recordDefinition } from '../../encounters';
 
 /** The definition the panel shows; `settled` is false where it is only a guess, `reading` given where it is not the usual one. */
@@ -16,7 +16,8 @@ export interface PanelDefinition {
  */
 export function useRememberedDefinition(language: string, word: string, sentence: string | null, definition: PanelDefinition | null): void {
   const { text, settled, reading } = definition ?? {};
-  useEffect(() => {
+  // As it is drawn: an effect after the drawing never ran where the reader closed the panel at once on a slow phone.
+  useLayoutEffect(() => {
     if (sentence !== null && text !== undefined) recordDefinition(language, word, sentence, { text, settled: settled === true, ...(reading !== undefined && { reading }) });
   }, [language, word, sentence, text, settled, reading]);
 }
