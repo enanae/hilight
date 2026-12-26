@@ -3,6 +3,7 @@
 // before loses the picks made for it (src/dictionary/reworded-definitions.ts).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { spellingKeyOf } from '../src/text/word-key';
 // @ts-expect-error: a plain JavaScript tool, without types
 import * as tool from '../tools/reworded-definitions.mjs';
 
@@ -43,6 +44,15 @@ describe('own definitions whose text has changed', () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  it('no text is both before and now for the same word: a pick would go back and forth', () => {
+    const both: string[] = [];
+    for (const [language, ofLanguage] of lines) {
+      const before = new Set(ofLanguage.map((line) => `${spellingKeyOf(line.word, language)}\t${line.before}`));
+      for (const { word, now } of ofLanguage) if (before.has(`${spellingKeyOf(word, language)}\t${now}`)) both.push(`${language} ${word}: ${now}`);
+    }
+    expect(both).toEqual([]);
   });
 
   it('are compared with the version before this one, or this one (docs/releasing.md, step 6)', () => {

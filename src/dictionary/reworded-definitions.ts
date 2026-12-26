@@ -9,7 +9,7 @@
  * gone, or that no longer means the same, has its line without a text now, and the reader's pick stays as it is.
  *
  * An entry the device kept from an earlier look-up has the texts of then, so they are changed as it is read
- * (definition-memory.ts): otherwise the pick, kept as the new text, would not be found in it.
+ * (definition-memory.ts), or once the list is there (definition-layers.ts): otherwise the pick, kept as the new text, would not be found in it.
  *
  * tools/reworded-definitions.mjs finds the changes, and tests/reworded-definitions.test.ts fails while one has no line.
  */
@@ -37,6 +37,23 @@ const files = wordLists(import.meta.glob('./reworded/*.txt', { query: '?raw', im
 /** Reads the language's changed texts once; null for a language without any, or when they cannot be read. */
 export const loadReworded = files.load;
 
+/** Whether the language's changed texts are read, or it has none. */
+export const rewordedSettled = files.settled;
+
+/** How long a kept definition waits for the list, which is on the device as a rule: on a slow connection it is shown with the text of then. */
+const LONGEST_WAIT_MS = 150;
+
+const waits = new Map<string, Promise<unknown>>();
+
+/** Resolves when the language's list is read, or has been waited for long enough. A language's list is waited for once. */
+export function rewordedOrLate(language: string): Promise<unknown> {
+  const known = waits.get(language);
+  if (known) return known;
+  const wait = files.settled(language) ? Promise.resolve() : Promise.race([files.load(language), new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT_MS))]);
+  waits.set(language, wait);
+  return wait;
+}
+
 /** The definitions with today's texts, each once: two that said the same in other words are one now. */
 function inTodaysWords(definitions: readonly Definition[], changed: ReadonlyMap<string, string>): Definition[] {
   const texts = definitions.map(({ text }) => changed.get(text) ?? text);
@@ -44,11 +61,12 @@ function inTodaysWords(definitions: readonly Definition[], changed: ReadonlyMap<
   return definitions.map((definition, at) => ({ ...definition, text: texts[at]! })).filter(({ text }, at) => !reworded.has(text) || texts.indexOf(text) === at);
 }
 
-/** A kept entry with today's texts of HiLight's own definitions. */
-export function withRewordedTexts(language: string, entry: DictionaryEntry, reworded: RewordedDefinitions): DictionaryEntry {
-  const changedOf = (word: string | undefined) => (word === undefined ? undefined : reworded.get(spellingKeyOf(word, language)));
+/** The entry with today's texts of HiLight's own definitions; as it is where none has changed, or the list is not read yet. */
+export function withRewordedTexts(language: string, entry: DictionaryEntry): DictionaryEntry {
+  const changedOf = (word: string | undefined) => (word === undefined ? undefined : files.now(language)?.get(spellingKeyOf(word, language)));
   const own = changedOf(entry.word);
   const lemmas = changedOf(entry.lemma);
+  if (!own && !lemmas) return entry;
   return {
     ...entry,
     ...(own && { definitions: inTodaysWords(entry.definitions, own) }),
