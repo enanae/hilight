@@ -1,5 +1,6 @@
 acı acı
 acımasızlığı acımasızlık
+ada ada
 adamda ada
 aktarım aktarım
 al almak
@@ -19,8 +20,10 @@ asla asla
 aslında aslında
 at atmak
 ayak ayak
+ayna ayna
 aynalı ayna
 azaltan azaltmak
+açı açı
 açımdan açı
 ağız ağız
 aşı aşı
@@ -182,6 +185,7 @@ yapımı yapım
 yara yara
 yarasalarla yarasa
 yardımıyla yardım
+yarı yarı
 yarıda yarı
 yarısı yarı
 yarısına yarı
