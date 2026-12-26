@@ -123,8 +123,8 @@ export interface Vocabulary {
   apart(language: string): { word: string; forms: string[] }[];
   /** Give each of these dictionary forms and its forms one level: the one the reader set last, else the one further along. Announced with `merged`. */
   matchForms(language: string, words: string[]): Promise<void>;
-  /** Store rows from an export file, each word under its key (src/vocab/same-word.ts). Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored (in memory only, when the database refuses them). Notifies once per language. */
-  importRows(rows: unknown): Promise<number>;
+  /** Store rows from an export file, each word under its key (src/vocab/same-word.ts). Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored (in memory only, when the database refuses them). Notifies once per language. `how`: what the rows that change a level here are marked with (word-hows.ts); the file's own mark when absent. */
+  importRows(rows: unknown, how?: WordHow): Promise<number>;
   /** The rows of a loaded language, as an export file holds them. */
   exportRows(language: string): VocabRow[];
   /**
@@ -730,7 +730,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       notify({ language, ...tidied });
     },
 
-    async importRows(rows) {
+    async importRows(rows, how) {
       if (!Array.isArray(rows)) throw new Error('Expected an array of rows');
       let stored = 0;
       for (const [language, rowsAsGiven] of validRowsByLanguage(rows)) {
@@ -740,7 +740,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         const known = datesOf(language);
         // A read in flight would otherwise miss the rows written below.
         await reading.get(language);
-        hows.imported(language, languageRows, rowsAsGiven, unread.has(language) ? undefined : loaded.get(language));
+        hows.imported(language, languageRows, rowsAsGiven, unread.has(language) ? undefined : loaded.get(language), how);
         // What the rows had here before, with their dates, when the language is in memory (the count of words changed since the last backup reads it).
         const here = loaded.get(language);
         const before: DatedWordLevel[] | undefined = here

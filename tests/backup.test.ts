@@ -144,7 +144,9 @@ describe('a backup', () => {
     const after = await makeBackup();
     const { levels: restoredLevels, ...restSettings } = after.settings;
     expect((restoredLevels as { style: string }[])[0]!.style).toBe('none');
-    expect({ ...after, settings: restSettings, created: '' }).toEqual({ ...before, created: '' });
+    // The words also say that they came from a backup.
+    const words = (before.words as object[]).map((word) => ({ ...word, how: 'copy' }));
+    expect({ ...after, settings: restSettings, created: '' }).toEqual({ ...before, words, created: '' });
   });
 
   it('restores a backup made before the Unknown level could be "No mark" to the same look', async () => {
@@ -629,6 +631,21 @@ describe('restoring a file can be undone', () => {
     expect(toast).toMatchObject({ kind: 'undo', message: 'Added from the backup: 2 words in 1 language.' });
     await toast?.undo?.();
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
+  });
+
+  it('writes each word once, marked as the backup gave it (a book opened just after waited for a second write of them all)', async () => {
+    await vocabulary.load('es');
+    const written: unknown[] = [];
+    const put = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...row) {
+      if (this.name === 'words') written.push(row[0]);
+      return put.apply(this, row);
+    });
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
+    vi.restoreAllMocks();
+    expect(written).toMatchObject([{ word: 'casa', level: 3, how: 'copy' }, { word: 'gato', level: 2, how: 'copy' }]);
+    expect(vocabulary.how!('es', 'gato')).toBe('copy');
+    expect(vocabulary.how!('es', 'perro')).toBeUndefined();
   });
 
   it('changes no word when the restore stops halfway', async () => {
