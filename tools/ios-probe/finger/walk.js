@@ -5,9 +5,11 @@
   const realFetch = window.fetch.bind(window);
   const post = (path, data) => realFetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
   const e2e = () => window.__e2e;
+  /** A Mac under load stands still for up to half a minute, and shows a backup's page after more than 20 seconds (26 Dec 2026). */
+  const A_SLOW_MAC_MS = 60000;
 
   /** The value of `test` once it has one; a test that fails meanwhile has none yet. */
-  async function until(test, what, ms = 20000) {
+  async function until(test, what, ms = A_SLOW_MAC_MS) {
     const now = () => {
       try {
         return test();
@@ -49,9 +51,12 @@
   }
 
   async function openPlace(name) {
-    if (e2e().popup()) await window.hand.tap(await until(() => e2e().button('Close', '.hl-popup'), 'Close'));
-    await until(() => !e2e().popup(), 'the panel closed');
-    await sleep(1000);
+    // A word's panel can come back a moment after Vocabulary has closed over it.
+    for (let quiet = false; !quiet; quiet = !e2e().popup()) {
+      if (e2e().popup()) await window.hand.tap(await until(() => e2e().button('Close', '.hl-popup'), 'Close'));
+      await until(() => !e2e().popup(), 'the panel closed');
+      await sleep(1500);
+    }
     await window.hand.tap(await until(() => e2e().button('Menu', '#footline'), 'Menu'));
     await window.hand.tap(await until(() => e2e().button(name, '#desk'), name));
   }
@@ -83,6 +88,9 @@
     for (const { name } of await indexedDB.databases()) indexedDB.deleteDatabase(name);
     for (const key of await caches.keys()) await caches.delete(key);
   }
+
+  // Now and then Safari waits for a file of the page for ever, and the walk, which starts at `load`, never does.
+  setTimeout(() => document.readyState !== 'complete' && location.reload(), 3 * A_SLOW_MAC_MS);
 
   window.walk = { sleep, post, until, report, giveFile, openTheBook, take, emptyTheDevice, answerForWiktionary };
 })();

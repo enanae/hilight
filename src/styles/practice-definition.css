@@ -58,6 +58,13 @@
 .above-keyboard > .practice-definitions-sheet > .frame-last {
   display: none;
 }
+/* On its side, a phone has 60 to 105 px left over the keyboard: all of them for the field. */
+@media (max-height: 500px) {
+  .above-keyboard > .practice-definitions-sheet > .frame-handle,
+  .above-keyboard > .practice-definitions-sheet > .frame-head {
+    display: none;
+  }
+}
 .practice-definitions-sheet {
   display: flex;
   flex-direction: column;

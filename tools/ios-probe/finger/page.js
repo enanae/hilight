@@ -2,6 +2,7 @@
 // page: `await hand.tap(element)`, `hand.type('text')`, `hand.keyboardDone()`, `hand.turn('side')`, `hand.faults()`.
 (() => {
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  const ON_ITS_WAY_IN_MS = 20000;
   /** Where the page's left top corner is on the screen, in points; found by a tap (findThePage). */
   let corner = null;
   let keyboard = null;
@@ -74,7 +75,9 @@
   function coveredBy(el) {
     const { x, y } = middle(el);
     const hit = el.getRootNode().elementFromPoint?.(x, y) ?? document.elementFromPoint(x, y);
-    return hit && (el.contains(hit) || hit.contains(el)) ? null : `${hit?.tagName}.${hit?.className}`;
+    // Any box around it but its own button says that it is scrolled out of sight there.
+    const touched = el.contains(hit) || hit?.closest('button, a, label')?.contains(el);
+    return touched ? null : `${hit?.tagName}.${hit?.className}`;
   }
 
   async function atRest(el) {
@@ -96,7 +99,9 @@
   }
 
   async function onElement(action, el, details = {}) {
-    const at = await reach(el);
+    let at = await reach(el);
+    // A place that is still on its way in is off the screen, or under what it comes over (26 Dec 2026, Vocabulary's search).
+    for (const end = Date.now() + ON_ITS_WAY_IN_MS; coveredBy(el) && Date.now() < end; at = await reach(el)) await sleep(500);
     const covered = coveredBy(el);
     if (covered) throw new Error(`a finger there touches ${covered}, not ${el.tagName}.${el.className}`);
     return order(action, { ...onScreen(at.x, at.y), ...details });
@@ -110,6 +115,8 @@
       return 'its tick';
     } catch (error) {
       document.activeElement?.blur();
+      await sleep(2000);
+      keyboard = (await done('keyboard')).keyboard ?? null;
       return `blur: ${error.message}`;
     }
   }
@@ -177,7 +184,8 @@
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
     look: () => order('look'),
-    end: () => order('end'),
+    /** Not through order(): nothing answers after this, not even where the keyboard is. */
+    end: () => done('end'),
     async turn(way) {
       await order('turn', { text: way });
       await sleep(3000);

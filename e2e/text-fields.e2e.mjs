@@ -117,37 +117,61 @@ async function openKeyboard(page, field, left) {
     (selector, height) => {
       document.querySelector(selector).focus();
       Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => height });
-      window.visualViewport.dispatchEvent(new Event('resize'));
     },
     field,
     left,
   );
-  await page.settled();
+  // Safari tells of a new size several times while the keyboard comes up; the place must be the same each time.
+  for (let time = 0; time < 2; time++) {
+    await page.evaluate(() => window.visualViewport.dispatchEvent(new Event('resize')));
+    await page.settled();
+  }
 }
 
-/** On its side, a phone's keyboard leaves about 100 px: a field in the word's card must not lie behind the card's own buttons. */
-export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
-  const LEFT_ABOVE_KEYBOARD = 105;
-  const covered = [];
-  for (const { field, ...entry } of [fieldNamed("a new list's name"), fieldNamed('another word to look up')]) {
+/** What a phone's keyboard leaves of the page when the phone is on its side, with and without the row over the keyboard. */
+const LEAST_ABOVE_KEYBOARD = 61;
+const MOST_ABOVE_KEYBOARD = 105;
+
+/** The fields, of these names, that cannot be seen while they are typed in on a phone on its side. */
+async function hiddenWhileTypedInOnItsSide(ctx, names) {
+  const hidden = [];
+  const cases = [LEAST_ABOVE_KEYBOARD, MOST_ABOVE_KEYBOARD].flatMap((left) => names.map((name) => ({ ...fieldNamed(name), left })));
+  for (const { field, left, ...entry } of cases) {
     const page = await openField(ctx, { width: 750, height: 338, mobile: true }, { field, ...entry });
-    await openKeyboard(page, field, LEFT_ABOVE_KEYBOARD);
-    // The card is placed again once the visible part has changed.
+    await openKeyboard(page, field, left);
+    // The place is laid out again once the visible part has changed.
     const seen = page.waitFor(
-      (selector, left) => {
+      (selector, visible) => {
         const input = document.querySelector(selector);
         const { left: x, top, width, height } = input.getBoundingClientRect();
-        const middle = top + height / 2;
-        return middle > 0 && middle < left && document.elementFromPoint(x + width / 2, middle) === input;
+        const shows = (y) => y > 0 && y < visible && document.elementFromPoint(x + width / 2, y) === input;
+        // The first line of letters: the middle half of a field of one line.
+        const line = Math.min(height, 44);
+        return shows(top + line / 4) && shows(top + (3 * line) / 4);
       },
       { message: `${entry.name} in sight`, timeout: 5_000 },
       field,
-      LEFT_ABOVE_KEYBOARD,
+      left,
     );
-    await seen.catch(() => covered.push(entry.name));
+    await seen.catch(() => hidden.push(`${entry.name}, ${left} px left`));
     await page.close();
   }
-  assert.deepEqual(covered, [], 'the fields can be seen while they are typed in');
+  return hidden;
+}
+
+/** A field in the word's card must not lie behind the card's own buttons. */
+export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ["a new list's name", 'another word to look up']), [], 'the fields can be seen while they are typed in');
+}
+
+/** The name of a list lay behind the keyboard, 359 px down the page (iPhone simulator, 26 Dec 2026). */
+export async function phoneOnItsSideFieldsInVocabularysListAreSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in Vocabulary', "a list's name"]), [], 'the fields can be seen while they are typed in');
+}
+
+/** The title of the sheet left the note 30 px, less than a line of it (iPhone simulator, 26 Dec 2026). */
+export async function phoneOnItsSideANoteInPracticeIsSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a note in Practice']), [], 'the note can be seen while it is typed');
 }
 
 /** A note in Practice stands above a phone's keyboard, which Safari lays over the page (iPhone simulator, 26 Dec 2026). */
@@ -231,4 +255,25 @@ export async function phoneFieldsLookAlike(ctx) {
 
 export async function laptopFieldsLookAlike(ctx) {
   await everyFieldLooksAlike(ctx, { width: 1280, height: 800, mobile: false });
+}
+
+/** The menu beside the search takes the focus, which closes the keyboard: it then takes the room that is there again. */
+export async function theMenuBesideTheSearchGrowsWhenTheKeyboardCloses(ctx) {
+  const entry = fieldNamed('search in Vocabulary');
+  const page = await openField(ctx, { width: 750, height: 338, mobile: true }, entry);
+  await openKeyboard(page, entry.field, 105);
+  await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
+  await page.waitFor(() => document.querySelector('.action-menu'), { message: 'the menu' });
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await page.settled();
+  const { shown, all, bottom } = await page.evaluate(() => {
+    const menu = document.querySelector('.action-menu');
+    return { shown: menu.clientHeight, all: menu.scrollHeight, bottom: menu.getBoundingClientRect().bottom };
+  });
+  assert.equal(shown, all, `the menu shows ${shown} of its ${all} px`);
+  assert.ok(bottom <= 338, `the menu ends at ${bottom}`);
+  await page.close();
 }

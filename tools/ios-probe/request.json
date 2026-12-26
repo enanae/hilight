@@ -1,7 +1,10 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "The note in Practice on a normal iPhone, after the finger tool stopped halfway in the last run",
+  "why": "Every field on a phone on its side again: a list's name above the keyboard, and the dictionary link, which the finger missed",
   "runs": [
-    { "probe": "typing.js", "pack": "es-low" }
+    {
+      "probe": "typing.js",
+      "pack": "es-side"
+    }
   ]
 }
