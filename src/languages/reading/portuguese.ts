@@ -1,5 +1,6 @@
 import { byGender } from '../by-gender';
 import { person, third } from '../reflexive-pronouns';
+import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
@@ -24,6 +25,23 @@ export const PORTUGUESE = describeReading({
       },
     },
     expressionMatching: { anyFormOfFirstWord: true, twoWordsAsPrinted: true, onlyVerbsInAnyForm: true, reflexiveVerbs: true },
+    // Only after "to have": after "to be" the participle is an adjective too often ("está cansado").
+    participleAfterHelpingVerb: {
+      have: wordSet(`tenho tens tem temos têm tinha tinhas tínhamos tinham teve tiveram terei terá teremos terão tenha tenhamos tenham
+        tivesse tivessem tiver tiverem teria teriam ter tendo havia haviam`),
+      reflexiveBe: NEVER,
+      be: NEVER,
+      afterBe: NEVER,
+      participle: /(?:[aií]d|(?:fe|escr|d)it|vist|post|abert|cobert)o$/u,
+      nouns: wordSet('cuidado sentido resultado estado lado pedido significado passado marido partido conteúdo mercado gado soldado advogado'),
+      state: {
+        be: /^(?:sou|és|é|somos|são|eras?|éramos|eram)$/u,
+        followedBy: new Set(['e', 'mas', 'ou', 'hoje', 'agora', 'porque']),
+        always: /^(?:estou|estás?|estamos|estão|estav(?:a|am|as)|estávamos|estev(?:e|am)|estiveram|estar|esteja|estejam)$/u,
+        adverbs: new Set(['acima', 'abaixo', 'perto', 'longe', 'fora', 'dentro', 'demasiado', 'meio']),
+        butVerb: /^considerad[oa]s?$/u,
+      },
+    },
     grammarWords: wordSet(`
       a ao aos à às de do da dos das em no na nos nas num numa por pelo pela pelos pelas para com sem sobre entre até
       o os as um uma uns umas

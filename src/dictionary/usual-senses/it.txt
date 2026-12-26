@@ -983,3 +983,8 @@ rifiutare	Verb	to refuse, to reject
 stazione	Noun	station (for trains or buses)
 distributore	Noun	dispenser, vending machine; petrol station
 sposare	Verb	to marry
+riso	Noun	rice; laughter
+piatto	Noun	plate, dish
+piatto	Adjective	flat
+zuppa	Noun	soup
+arrabbiato	Adjective	angry

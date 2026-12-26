@@ -61,6 +61,11 @@ export const ITALIAN = describeReading({
       afterBe: /^(?:(?:ri)?(?:andat|entrat|uscit|venut|partit|salit|sces|cadut|nat)|arrivat|tornat|stat)[oaie]$/u,
       participle: /[ts][oaie]$/u,
       nouns: new Set(['torto', 'costi', 'uniti']),
+      state: {
+        be: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano)$/u,
+        followedBy: new Set(['e', 'ma', 'o', 'oggi', 'ora', 'adesso', 'perché']),
+        butVerb: /^(?:(?:ri)?iniziat|cominciat|avvenut|accadut|success|cresciut|rimast|diventat|appars|scompars|esplos)[oaie]$/u,
+      },
     },
     grammarWords: wordSet(`
       a al alla allo ai agli alle di del della dello dei degli delle da dal dalla in nel nella con su sul sulla per tra fra

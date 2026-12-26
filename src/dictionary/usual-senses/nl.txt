@@ -821,3 +821,7 @@ opname	recording
 boer	Noun	farmer
 toenmalig	Adjective	of that time, then
 opvallend	striking
+kopje	Noun	cup, small cup
+vork	Noun	fork
+wortel	Noun	root; carrot
+muts	Noun	woolly hat

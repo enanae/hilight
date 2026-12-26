@@ -537,6 +537,8 @@ const INFLECTION = new RegExp(
     'instrumental', 'locative', 'prepositional', 'oblique', 'masculine', 'feminine', 'neuter', 'definite', 'indefinite',
     'comparative', 'superlative', 'strong', 'weak', 'mixed', 'construct', 'conjugation', 'declension', 'apocopic',
     'contraction', 'combining', 'reflexive',
+    // Hindi खेल, "stem of खेलना", was the definition shown for "are playing" (26 Dec 2026).
+    'stem of',
   ].join('|')})\\b`,
   'iu',
 );

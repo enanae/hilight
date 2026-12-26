@@ -118,6 +118,7 @@ ich	Determiner	their
 ich	Pronoun	them
 im	Pronoun	them, to them
 je	Pronoun	them, it
+je	Verb	to eat
 siebie	Pronoun	oneself, himself, herself, themselves
 sobie	Pronoun	oneself, to oneself
 sobą	Pronoun	oneself (with oneself)

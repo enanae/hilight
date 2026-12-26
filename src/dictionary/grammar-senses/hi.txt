@@ -195,6 +195,7 @@
 सिर्फ़	Adverb	only
 केवल	Adverb	only
 बस	Adverb	just, only, enough
+बस	Noun	bus
 शायद	Adverb	maybe, perhaps
 हाँ	Interjection	yes
 हां	Interjection	yes

@@ -24,3 +24,12 @@ políticas	Noun	policies; politicians (women)
 sola	Adjective	alone; only, single
 solos	Adjective	alone; only
 solas	Adjective	alone; only
+ven	Verb	to come; to see
+pasado	Adjective	past, last
+pasado	Verb	to pass; to spend (time); to happen
+pasado	Noun	past
+pasada	Adjective	past, last
+pasada	Verb	to pass; to spend (time); to happen
+basado	Adjective	based (basado en: based on)
+basada	Adjective	based (basado en: based on)
+basado	Verb	to base

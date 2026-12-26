@@ -16,13 +16,15 @@
  */
 import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
-import { isNounAfterHave, isParticipleAfterHelpingVerb } from './helping-verbs';
+import { afterToBe, isNounAfterHave, isParticipleAfterHelpingVerb } from './helping-verbs';
 import { modernForm } from '../forms/registry';
 import { descriptionOf } from '../languages/all';
 import { known } from '../languages/shape';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_DEGREE_WORD = 'adjective or adverb';
+/** A participle that says how something is: its adjective, or its verb where the dictionary has none. */
+export const ADJECTIVE_BEFORE_VERB = 'adjective before verb';
 
 /** Whether the word right before (the sentence's text before the word) is an article that may also be a pronoun. */
 export function afterArticleOrPronoun(before: string, lang: string): boolean {
@@ -145,6 +147,8 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (!last || grammarWord) return undefined;
   if (isNounAfterHave(last, lang, word)) return AFTER_ARTICLE;
   if (isParticipleAfterHelpingVerb(last, second, lang, word)) return BEFORE_INFINITIVE;
+  const place = afterToBe(last, lang, word, after);
+  if (place) return place === 'adverb' ? place : ADJECTIVE_BEFORE_VERB;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
   if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);

@@ -26,3 +26,30 @@ export function isParticipleAfterHelpingVerb(last: string, second: string | unde
   if (!helping || word === undefined || !helping.participle.test(word)) return false;
   return helping.have.has(last) || helping.reflexiveBe.test(`${second} ${last}`) || (helping.be.test(last) && helping.afterBe.test(word));
 }
+
+/** What a participle after "to be" is: the adjective, or its verb where the dictionary has none; an adverb; or not told. */
+export type AfterToBe = 'state' | 'adverb' | undefined;
+
+/** Spanish and Portuguese participles in every gender and number ("Las puertas son [pesadas]"); after "to have" they end in -o only. */
+const REGULAR_PARTICIPLE = /[aií]d[oa]s?$/u;
+/** Italian sei is also "six": "sei [detenuti]" are six prisoners, "sei [stanco]" you are tired. */
+const isSix = (last: string, word: string): boolean => last === 'sei' && /[ie]$/u.test(word);
+
+/**
+ * Whether the word says how something is: "La porte est [fermée]", "Sono [occupato]" and "Está [ocupado]" showed "to close"
+ * and "to occupy" (26 Dec 2026). After most forms of "to be" only at the end of the clause; where more follows, the
+ * participle mostly says what was done ("est [fermée] par le vent").
+ */
+export function afterToBe(last: string, lang: string, word: string | undefined, after: string): AfterToBe {
+  const helping = helpingVerbsOf(lang);
+  const state = helping?.state;
+  if (!state || word === undefined || state.butVerb?.test(word)) return undefined;
+  if (state.always?.test(last)) return state.adverbs?.has(word) ? 'adverb' : 'state';
+  const isParticiple = helping.participle.test(word) || REGULAR_PARTICIPLE.test(word);
+  return state.be.test(last) && isParticiple && !isSix(last, word) && endsClause(after, state.followedBy) ? 'state' : undefined;
+}
+
+function endsClause(after: string, mayFollow: ReadonlySet<string>): boolean {
+  const next = /^\s*([\p{L}\p{N}]+)/u.exec(after)?.[1];
+  return next === undefined || mayFollow.has(next.toLowerCase());
+}

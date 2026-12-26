@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { ADJECTIVE_BEFORE_VERB, AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
 import { ANY_BUT_VERB } from '../src/text/verb-or-noun';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
@@ -72,9 +72,9 @@ describe('a word read by the class it nearly always has, where no translation ch
   it('does not read as a verb a noun after "to have", or a word after "there are" or "to be" alone', () => {
     expect(classInSentence('Lui ha ', 'it', 'torto')).toBe(AFTER_ARTICLE);
     expect(classInSentence('Ci sono ', 'it', 'molti', ' libri')).toBeUndefined();
-    expect(classInSentence('Il film è ', 'it', 'finito')).toBeUndefined();
+    expect(classInSentence('Il film è ', 'it', 'finito')).toBe(ADJECTIVE_BEFORE_VERB);
     expect(classInSentence('Il a ', 'fr', 'envie', ' de partir')).toBe(AFTER_ARTICLE);
-    expect(classInSentence('Nous sommes ', 'fr', 'surpris')).toBeUndefined();
+    expect(classInSentence('Nous sommes ', 'fr', 'surpris')).toBe(ADJECTIVE_BEFORE_VERB);
   });
 
   it('does not make an adjective a noun after an article (the biggest hair)', () => {

@@ -46,6 +46,7 @@ export const FRENCH = describeReading({
       afterBe: /^(?:allé|(?:r)?entré|(?:res)?sorti|(?:re|de|par)?venu|(?:re)?parti|arrivé|(?:re)?monté|(?:re)?descendu|(?:re)?tombé|né)e?s?$/u,
       participle: /(?:[éiu]e?s?|(?:[aiuo]i?|r|in)te?s?|[iuo]s(?:es?)?)$/u,
       nouns: new Set(['envie']),
+      state: { be: /^(?:suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient)$/u, followedBy: new Set(['et', 'mais', 'ou', 'aujourd', 'maintenant', 'parce']) },
     },
     grammarWords: wordSet(`
       à au aux de du des en dans par pour sur sous sans avec chez vers entre contre depuis pendant avant après

@@ -11,7 +11,7 @@ import { thaiClassInContext } from '../text/thai-class-in-context';
 import { vietnameseClassInContext } from '../text/vietnamese-class-in-context';
 import { NOT_A_VERB, classAfterArticleOrPronoun, classFromWordBefore, usualClass } from '../text/degree-words';
 import { QUESTION_WORD, isQuestionWord } from '../text/question-words';
-import { classByNeighbours } from '../text/verb-or-noun';
+import { classByNeighbours, classByOwnRules } from '../text/verb-or-noun';
 import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
@@ -72,7 +72,7 @@ export function classInSentence(before: string, lang: string, word: string, afte
   // own short definitions, which are in the order they are most often meant ("a story about": "on the subject of").
   const read = grammarWord && grammarSensesOf(lang, word) ? undefined : wordClassInSentence(before, lang, word, after);
   if (read) return read;
-  const placed = classFromWordBefore(before, lang, grammarWord, lower, after);
+  const placed = classByOwnRules(before, lang, word, after) ?? classFromWordBefore(before, lang, grammarWord, lower, after);
   if (placed) return placed;
   if (grammarWord) return classByNeighbours(before, lang, word, after, true);
   // Not a name ("la Unión Europea"), whose class the dictionary's own names are no help with.

@@ -991,3 +991,10 @@ güncelle güncellemek
 postala postalamak
 çalıştır çalıştırmak
 neydi ne
+iste istemek
+yıka yıkamak
+yıkıyor yıkamak
+yıkıyorum yıkamak
+koyun koyun
+arı arı
+sus susmak

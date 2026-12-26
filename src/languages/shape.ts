@@ -555,6 +555,21 @@ export interface HelpingVerbs {
    * would like), and the end of "Stati Uniti", whose Stati is also "been".
    */
   nouns: ReadonlySet<string>;
+  state?: StateAfterToBe;
+}
+
+/** Where a participle says how something is, not what was done: "La porte est fermée", "Estoy cansado". */
+export interface StateAfterToBe {
+  /** The forms of "to be" after which it does at the end of its clause: "est fermée par le vent" says what was done. */
+  be: RegExp;
+  /** The words that may follow it there: "and", "today". */
+  followedBy: ReadonlySet<string>;
+  /** The forms of a "to be" that says it wherever the participle stands: Spanish and Portuguese estar. */
+  always?: RegExp;
+  /** Words that are adverbs after that one: "está arriba" (upstairs), not the verb "to dock"; "está cerca" (near), not "fence". */
+  adverbs?: ReadonlySet<string>;
+  /** Participles that are the verb there too: Italian "è iniziato" has begun, not "initiated". */
+  butVerb?: RegExp;
 }
 
 /** Where an expression's words stand together and are not the expression (phrases/expressions.ts). */

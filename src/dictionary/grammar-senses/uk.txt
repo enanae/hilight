@@ -179,6 +179,7 @@
 їх	Pronoun	them
 їх	Determiner	their
 їм	Pronoun	to them, them
+їм	Verb	to eat
 ними	Pronoun	them (after with, by)
 них	Pronoun	them (after a preposition)
 їхній	Determiner	their

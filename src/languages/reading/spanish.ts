@@ -1,6 +1,7 @@
 import { byGender } from '../by-gender';
 import { person, third } from '../reflexive-pronouns';
 import type { ArticleFor } from '../shape';
+import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
@@ -43,6 +44,24 @@ export const SPANISH = describeReading({
       },
     },
     expressionMatching: { anyFormOfFirstWord: true, twoWordsAsPrinted: true, onlyVerbsInAnyForm: true, reflexiveVerbs: true },
+    // Only after "to have": after "to be" the participle is an adjective too often ("está cansado").
+    participleAfterHelpingVerb: {
+      have: wordSet(`he has ha hemos habéis han había habías habíamos habíais habían hubo hubieron habré habrás habrá habremos habrán
+        haya hayas hayamos hayan hubiera hubieras hubiéramos hubieran hubiese hubiesen habría habrías habríamos habrían haber habiendo`),
+      reflexiveBe: NEVER,
+      be: NEVER,
+      afterBe: NEVER,
+      participle: /(?:[aií]d|ch|rt|st|lt|[ie]t)o$/u,
+      nouns: new Set(),
+      state: {
+        be: /^(?:soy|eres|es|somos|sois|son|eras?|éramos|eran)$/u,
+        followedBy: new Set(['y', 'e', 'o', 'pero', 'hoy', 'porque']),
+        always: /^(?:estoy|estás?|estamos|están|estab(?:a|as|an)|estábamos|estuv(?:o|e|ieron|imos)|estar|est(?:é|én))$/u,
+        adverbs: new Set(['arriba', 'abajo', 'cerca', 'lejos', 'fuera', 'dentro', 'demasiado', 'medio']),
+        // Regarded, not "considerate".
+        butVerb: /^considerad[oa]s?$/u,
+      },
+    },
     grammarWords: wordSet(`
       a al ante bajo con contra de del desde durante en entre hacia hasta mediante para por según sin so sobre tras
       el la lo los las un una unos unas

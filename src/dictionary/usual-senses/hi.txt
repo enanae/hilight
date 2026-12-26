@@ -208,7 +208,6 @@
 छवि	image
 छाया	shadow
 छाल	bark
-छूट	discount
 छोड़ना	leave
 छोर	Noun	end, edge
 जंगली	wild
@@ -519,8 +518,7 @@
 मारना	Verb	to kill
 मालिक	owner
 माल्टा	malta
-मिलना	Verb	to be found, to get
-मिलना	Verb	to meet
+मिलना	Verb	to get, to be found; to meet
 मिलाना	Verb	to mix, to combine
 मिलाना	Verb	to join
 मीटर	Noun	metre
@@ -560,7 +558,7 @@
 राशि	astrological
 रूप	Noun	form
 लंका	Proper noun	Lanka, Sri Lanka
-लंबा	long
+लंबा	Adjective	long; tall
 लकड़ी	wood
 लक्षण	Noun	symptom
 लक्षण	Noun	feature, characteristic
@@ -813,3 +811,9 @@
 सेव	Noun	apple; a save (in sport)
 खुलासा	Noun	disclosure, revelation
 ख़ुलासा	Noun	disclosure, revelation
+कल	Adverb	yesterday; tomorrow
+काँटा	Noun	thorn; fork
+वसंत	spring
+सो	Verb	to sleep
+छूट	Noun	discount, exemption; concession
+छूट	Verb	to be missed, to be left behind

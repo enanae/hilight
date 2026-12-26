@@ -56,3 +56,7 @@
 посвящённую	Adjective	devoted to, dedicated to
 посвящёнными	Adjective	devoted to, dedicated to
 посвящённом	Adjective	devoted to, dedicated to
+болит	Verb	to hurt, to ache
+болят	Verb	to hurt, to ache
+болела	Verb	to hurt, to ache; to be ill
+болело	Verb	to hurt, to ache

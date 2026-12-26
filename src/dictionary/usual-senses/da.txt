@@ -262,7 +262,6 @@ færreste	Adjective	fewest (de færreste: very few people)
 fætter	Noun	cousin (male)
 føde	Verb	to give birth to
 føde	Noun	food
-født	Adjective	born
 føle	Verb	to feel
 følge	Verb	to follow
 følgende	Adjective	following
@@ -1013,3 +1012,4 @@ handicappede	Adjective	disabled
 lide	Verb	to like; to suffer
 vedtaget	Verb	to pass, to adopt (a law or a plan)
 objektivt	Adjective	objective
+hals	Noun	neck; throat

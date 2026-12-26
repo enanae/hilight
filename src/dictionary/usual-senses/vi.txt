@@ -495,3 +495,6 @@ kim	Noun	metal
 buộc	Verb	to tie; to force
 đâm	Verb	to stab; to crash into
 chọc	Verb	to poke; to tease
+bận	Adjective	busy
+nhớ	Verb	to remember; to miss
+tất	Noun	sock; all

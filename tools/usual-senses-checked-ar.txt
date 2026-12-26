@@ -621,7 +621,7 @@
 راهن	current
 ربحي	Adjective	for profit
 رجح	likely
-رجع	Verb	(إلى) to return; to be due to
+رجع	Verb	to return, to go back
 رجل	man
 رحب	welcome
 رحل	Verb	to leave, to go away

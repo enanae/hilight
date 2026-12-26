@@ -279,6 +279,9 @@ describe('wiktionary parsing', () => {
     // An inflection listed first still makes the word that one's form ("era": ser before the noun era).
     const era = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('first/third-person singular imperfect indicative', 'ser') }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'era, age' }] }] };
     expect(parseWiktionary(era, 'es', 'era')?.lemma).toBe('ser');
+    // So does the stem of a verb: it is no meaning, and खेल shows the verb's "to play" where it is the verb (26 Dec 2026).
+    const khel = { hi: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'game' }] }, { partOfSpeech: 'Verb', definitions: [{ definition: formOf('stem', 'खेलना') }] }] };
+    expect(parseWiktionary(khel, 'hi', 'खेल')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['game']);
     // A pointer that gives the meaning keeps its place among the entry's meanings: moto is "motorcycle", then "milestone" (10 Dec).
     const moto = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('clipping of', 'motocicleta')}; motorcycle` }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'milestone' }] }] };
     expect(entryFrom(sectionsFor(moto, 'es'), 'moto', undefined, 'es')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['motorcycle', 'milestone']);

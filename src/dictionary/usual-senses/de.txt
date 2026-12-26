@@ -67,7 +67,7 @@ Betäubungsmittel	controlled
 Bewegung	movement
 Bewertung	evaluation
 Bild	Noun	picture, image
-Blatt	sheet
+Blatt	Noun	leaf; sheet of paper
 Blick	view
 Blickwinkel	angle
 Darstellung	depiction
@@ -713,3 +713,9 @@ zwar	Adverb	admittedly, it is true; und zwar: namely, to be exact
 namens	by the name of
 kraft	Noun	strength, power
 kraft	Preposition	by virtue of
+decke	Noun	blanket; ceiling
+leicht	Adjective	light; easy
+schwer	Adjective	heavy; difficult
+boden	Noun	floor, ground
+rad	Noun	wheel; bicycle
+bad	Noun	bathroom; bath
