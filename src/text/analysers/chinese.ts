@@ -52,7 +52,7 @@ import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
 import { readableGloss } from '../cedict-wording';
 import { chinesePlaces } from './chinese-places';
-import { field, place, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
+import { field, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
@@ -199,15 +199,6 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   // Saved under the dictionary's spelling before 17 Dec 2026: its level moves here (chinese-variants.ts).
   if (piece.filedAs && saved === traditional && token.lemma) noteVariantMet(token.lemma, lemma(piece.filedAs));
   return token;
-}
-
-/**
- * Turn lindera's pieces for a text into tokens that cover the text exactly, one
- * per piece; text no piece covers becomes non-word tokens. Single characters
- * take their entry from `table` when given.
- */
-export function chineseTokens(text: string, pieces: readonly LinderaPiece[], table?: HanziTable): Token[] {
-  return placedTokens(text, place(text, pieces), table);
 }
 
 /** Tokens from pieces already placed in the text (see chineseTokens). */

@@ -16,31 +16,6 @@ import { PHONE_MAX_WIDTH } from '../../screen-size';
 import { OWN_WORDS } from '../typing-help';
 import { visibleHeight } from '../visible-area';
 
-/** The note under a definition or a translation; `onEdit`, when given, offers "Edit note", or "Add a note" when there is none. */
-export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () => void }) {
-  if (text) {
-    return (
-      <div class="hl-note">
-        <div class="hl-popup-phonetic hl-note-label">Note</div>
-        <p class="hl-note-text" dir="auto">
-          {text}
-        </p>
-        {onEdit && (
-          <button type="button" class="btn btn-secondary btn-small hl-note-edit" onClick={onEdit}>
-            Edit note
-          </button>
-        )}
-      </div>
-    );
-  }
-  if (!onEdit) return null;
-  return (
-    <button type="button" class="btn btn-secondary btn-small hl-note-add" onClick={onEdit}>
-      Add a note
-    </button>
-  );
-}
-
 /** Whether Enter starts a new line: on a phone or another touch screen, where Save is the button. */
 function enterIsNewLine(): boolean {
   return window.innerWidth <= PHONE_MAX_WIDTH || window.matchMedia?.('(pointer: coarse)').matches === true;

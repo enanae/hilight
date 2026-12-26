@@ -204,16 +204,6 @@ export function dueParts<T>(items: readonly T[], recordOf: (item: T) => Practice
   return { due, fresh };
 }
 
-/** The words among `words` whose practice is due by rule 9 (dueParts), the missed first, then the longest due. */
-export function dueAgain(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>, now: number): string[] {
-  return dueParts(words, recordIn(records), now).due;
-}
-
-/** The words among `words` never practised, in the order given: they come after the due ones. */
-export function neverPractised(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>): string[] {
-  return words.filter((word) => !Object.hasOwn(records, word));
-}
-
 /** A word's record in `records`, or undefined (never one inherited from Object). */
 export const recordIn =
   (records: Readonly<Record<string, PracticeRecord>>) =>

@@ -528,11 +528,3 @@ export function cleanSort(value: unknown): Sort | null {
     ...(Array.isArray(s.cut) && { cut: s.cut.filter((w): w is string => typeof w === 'string') }),
   };
 }
-
-/** "Met 6 times, 2 more ahead · looked up 2 times". */
-export function metLine(item: Pick<Candidate, 'met' | 'ahead' | 'looked'>): string {
-  const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
-  const met = item.met === 0 ? 'Not seen yet' : `Seen ${times(item.met)}`;
-  const ahead = item.ahead === 0 ? 'none in the pages ahead' : `${item.ahead} more in the pages ahead`;
-  return `${met}, ${ahead}${item.looked > 1 ? ` · looked up ${times(item.looked)}` : ''}`;
-}

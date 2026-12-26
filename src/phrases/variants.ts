@@ -6,13 +6,8 @@
  * "Not the same" stops the suggestion for that run of dictionary forms. Both
  * change only the phrase's row; the words keep their levels.
  */
-import { formsKey, type PartialOnPage } from './chunks';
+import { formsKey } from './chunks';
 import type { PhraseVariant, SavedPhrase } from './db';
-
-/** The variant a partial match on the page stands for: its words matched, their dictionary forms, the text from the first to the last, the sentence. */
-export function variantOf(match: Pick<PartialOnPage, 'matched' | 'key'>, text: string, sentence: string | null, added = new Date().toISOString()): PhraseVariant {
-  return { text, words: match.matched.map((span) => span.dataset.word ?? ''), forms: match.key.split(' '), sentence, added };
-}
 
 /** The row with the variant added (replacing one with the same dictionary forms), and its forms no longer declined. */
 export function withVariant(row: SavedPhrase, variant: PhraseVariant): SavedPhrase {

@@ -484,23 +484,6 @@ export function addNameRun(language: string, printed: string, { quiet = false } 
 }
 
 /**
- * A confirmed name suggestion: printed text that is one word and a name, in
- * one change. Quiet, as joinWords from the same list (see there).
- */
-export function joinName(language: string, text: string): void {
-  const joined = normalizeWord(text, language);
-  if (!joined) return;
-  const current = correctionList(language);
-  // A split of the same text or a shorter join inside it gives way, as in joinWords.
-  const removed = current.filter((c) => (c.kind === 'split' && c.text === joined) || (c.kind === 'join' && joined.includes(c.text) && c.text !== joined));
-  const added: Correction[] = [];
-  if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
-  if (!current.some((c) => c.kind === 'name' && c.text === joined)) added.push({ kind: 'name', text: joined });
-  if (removed.length === 0 && added.length === 0) return;
-  change(language, { removed, added }, `${joined}: Ignored`, true);
-}
-
-/**
  * Mark each of `texts` as a name (one word, not vocabulary), in one change and
  * without an undo toast: the names found in a book, listed in Settings with a
  * way to cross each one out (FixPage.tsx).

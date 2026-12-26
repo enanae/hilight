@@ -2,7 +2,7 @@
 // The step model of practice (P1, P8), the pages ahead (P4) and the choices at Recognise.
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
-import { bookOrder, chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
+import { bookOrder, chapterPages, gotRightLast, knewLately, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, wholeMeaning, threeChoices } from '../src/practice/choices';
 import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, levelAfterAnswer, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
@@ -114,7 +114,6 @@ describe('the next pages: nextPages and chapterPages are the one span the warm-u
     const r = readiness(scan.words, levelOf as never, (word) => word === 'regalo');
     expect(r.learning).toBe(2);
     expect(r.lately).toBe(1);
-    expect(knownThere(r)).toBe((r.known + 1) / r.total);
     expect(knewLately({ box: 1, due: 10 }, 5)).toBe(true);
     expect(knewLately({ box: 0, due: 10, missed: true }, 5)).toBe(false);
     expect(knewLately({ box: 1, due: 4 }, 5)).toBe(false);

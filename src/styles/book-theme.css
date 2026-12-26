@@ -723,16 +723,6 @@
   font-size: var(--text-lg);
 }
 
-/* Once the rest is marked: where to look the words over in Sort (story SP9). */
-.hl-mark-rest-note {
-  margin: var(--gap-rows) 0 0 !important;
-  font: 13px / 1.4 var(--font-ui);
-  color: var(--text-muted);
-}
-.hl-end-card > .hl-mark-rest-note:first-child {
-  margin: 0 !important;
-}
-
 /* What HiLight guessed when the book first opened (round A, story MA5): a line in the book under the chapter's heading,
    with Change, that scrolls with the page. A rule at its start sets it apart from the book's own words. Its box
    (chapterStartBox) gives the space under it. */

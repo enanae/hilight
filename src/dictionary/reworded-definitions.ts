@@ -20,7 +20,7 @@ import type { Definition, DictionaryEntry } from '../types';
 /** Each word's changed texts, by the spelling its picks are kept under: the text before, to the text now. */
 export type RewordedDefinitions = ReadonlyMap<string, ReadonlyMap<string, string>>;
 
-export function parseReworded(text: string, language: string): RewordedDefinitions {
+function parseReworded(text: string, language: string): RewordedDefinitions {
   const found = new Map<string, Map<string, string>>();
   for (const line of text.split('\n')) {
     const [word, before, now] = line.split('\t');

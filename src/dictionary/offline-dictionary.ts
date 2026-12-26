@@ -70,11 +70,6 @@ export function useDictionaryStorage(next: DictionaryStorage | null): void {
   parts.clear();
 }
 
-/** The languages a dictionary can be downloaded for: those the app looks up on Wiktionary. */
-export function hasOfflineDictionary(language: string): boolean {
-  return dictionaryLanguage(language) !== null;
-}
-
 function dictionaryLanguage(language: string): string | null {
   const code = primaryLanguage(language);
   return nameOnWiktionary(code) ? code : null;
