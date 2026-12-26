@@ -63,6 +63,12 @@ const RULES: readonly Rule[] = [
     ],
   },
   {
+    rule: 'what a place is called, on a button or over the place',
+    home: 'src/app/place-names.ts',
+    decides: /\b(?:name|label|title|settings|help): '(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)'|\b(?:title|aria-label)="(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)"|>(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)</,
+    still: [],
+  },
+  {
     rule: 'how a download arrives, is checked and is given up',
     home: 'src/downloads/fetch-checked.ts',
     decides: /\.getReader\(/,

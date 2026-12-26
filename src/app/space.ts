@@ -23,6 +23,7 @@ import { GIVEN_BACK_KEY } from './give-back-levels';
 import { refreshShelf } from './shelf';
 import { sizeText } from './size-text';
 import { actionToast, openSettingsAt } from './state';
+import { PLACE_NAMES } from './place-names';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A copy of the words kept before levels followed dictionary forms goes this long after its levels were checked. */
@@ -169,7 +170,7 @@ function diaryPart(now: number): SpacePart | null {
   const old = diary.filter((s) => s.end < cutoff).length;
   return {
     key: 'diary',
-    name: 'Reading log',
+    name: PLACE_NAMES.diary,
     hint: old > 0 ? `${old === 1 ? '1 reading session is' : `${old} reading sessions are`} older than 6 months.` : 'Every reading session is from the last 6 months.',
     bytes: jsonBytes(sittings.peek()),
     ...(old > 0 && { freeLabel: 'Remove older sessions', free: () => void dropSittingsBefore(cutoff), left: () => diaryPart(now) }),

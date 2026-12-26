@@ -46,6 +46,7 @@ import type { Run } from './practice/run';
 import { usePracticeItems } from './practice/use-practice-items';
 import { usePracticeRun } from './practice/use-practice-run';
 import { useSessionCards } from './practice/use-session-cards';
+import { PLACE_NAMES } from '../place-names';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -174,10 +175,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   return (
     <PracticeFrame
-      title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? 'Make a session' : 'Practice'}
+      title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? 'Make a session' : PLACE_NAMES.practice}
       onClose={close}
       // At a session's end too (18 Dec): ‹ Practice stays above Close, so the end's buttons stand where the cards' did.
-      back={run && run.from === 'menu' ? { label: 'Practice', onBack: round.toStart } : making && !run ? { label: 'Practice', onBack: () => setMaking(false) } : null}
+      back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: round.toStart } : making && !run ? { label: PLACE_NAMES.practice, onBack: () => setMaking(false) } : null}
     >
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={round.back}>

@@ -14,6 +14,7 @@ import type { Choosing } from './use-choosing';
 import type { ListChoices } from './use-list-choices';
 import type { ListedRows } from './use-listed-rows';
 import type { PhraseListing } from './use-saved-phrases';
+import { PLACE_NAMES } from '../../place-names';
 
 /** The orders offered: Most frequent only with a book open (VT3, VT12); phrases are not counted in a book. */
 const ORDER_NAMES: Record<ListOrder, string> = { recent: 'Recent', frequent: 'Most frequent', az: 'A to Z' };
@@ -53,7 +54,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
     <>
       <div class="vocab-header frame-head vt-bar">
         <h2 id="vocab-panel-title" class={'panel-title frame-title'} tabIndex={-1}>
-          Vocabulary
+          {PLACE_NAMES.vocabulary}
         </h2>
         {/* Once the search field has scrolled under the title row, Search (and Choose) fade in where room was kept. */}
         {shortcuts && (

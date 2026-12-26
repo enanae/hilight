@@ -24,6 +24,7 @@ import { usePullUp } from '../pull-up';
 import { scrollWithin } from '../scroll-within';
 import { CHAPTER_WORDS } from '../../text/chapter-words';
 import { useKeptInView } from './use-kept-in-view';
+import { PLACE_NAMES } from '../place-names';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
@@ -168,7 +169,7 @@ export function TocPanel() {
       <FrameHandle />
       <div class="toc-header frame-head" dir={rtl ? 'ltr' : undefined}>
         <h2 id="toc-panel-title" class="sheet-title frame-title">
-          Contents
+          {PLACE_NAMES.contents}
         </h2>
       </div>
       {choosingEdge.value && (

@@ -27,10 +27,11 @@ import { DeleteEverythingPage, ResetPage, resetWordsTitle, ResetWordsPage } from
 import { StoragePage } from './StoragePage';
 import { TryOnPage } from './TryOnPage';
 import { useSwipeToTurn } from './use-swipe-to-turn';
+import { PLACE_NAMES } from '../../place-names';
 
 const TABS: readonly PlaceTab<SettingsTab>[] = [
   { id: 'reading', label: 'Reading', icon: 'tab-reading' },
-  { id: 'practice', label: 'Practice', icon: 'practice' },
+  { id: 'practice', label: PLACE_NAMES.practice, icon: 'practice' },
   { id: 'edits', label: 'Language', icon: 'language' },
   { id: 'data', label: 'Data', icon: 'copies' },
 ];
@@ -53,7 +54,7 @@ const INNER_TITLES: Record<InnerPage, () => string> = {
   'delete-everything': () => 'Delete everything',
 };
 
-const titleOf = (page: SettingsPage): string => (isTab(page) ? 'Settings' : INNER_TITLES[page]());
+const titleOf = (page: SettingsPage): string => (isTab(page) ? PLACE_NAMES.settings : INNER_TITLES[page]());
 
 /** The pages about the whole of HiLight on this device, where "For all books" would say nothing. */
 const ABOUT_DEVICE = new Set<SettingsPage>(['data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'changes', 'reset', 'reset-words', 'delete-everything']);

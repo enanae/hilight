@@ -26,6 +26,7 @@ import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
 import { language, languagePackLoading, levels, modal, bookSplitting } from './state';
 import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
+import { PLACE_NAMES } from './place-names';
 
 const SORT_KEY = 'hilight-sort';
 export const SORT_SIZE_KEY = 'hilight-sort-size';
@@ -239,7 +240,7 @@ export function tappedIn(lang: string, book: string): QuickMark[] {
 }
 
 /** What Sort's title says: "Set levels" while it gives levels to words a tap marked (QM5, QM6). */
-export const sortTitle = signal('Sort words');
+export const sortTitle = signal<string>(PLACE_NAMES.sort);
 
 /** Under this share of the book read, the reader is at its start (SF1). */
 const START_SHARE = 0.05;
