@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { expressionAt, expressionInSentence, parseExpressions } from '../src/phrases/expressions';
 
-const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+const { readdirSync, readFileSync } = await vi.importActual<{ readdirSync(path: string): string[]; readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
 const spanish = parseExpressions('a través de\tacross\nsin embargo\thowever\nde repente\tsuddenly\na través\tthrough\n');
 
@@ -643,6 +643,36 @@ describe('a verb before "by" and a verb mood that change what a phrase means (15
     expect(at('poi ci siamo innamorati', 'siamo')).toBeUndefined();
   });
 
+  it('takes a German noun for no verb spelt the same, and "ein Paar" for no "ein paar"', () => {
+    const de = formsOf({ kam: 'kommen' });
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'de', list('de'), de)?.text;
+    expect(at('das Abkommen von Paris gilt', 'Abkommen')).toBeUndefined();
+    expect(at('das kulturelle Leben wird von Vereinen geprägt', 'Leben')).toBeUndefined();
+    expect(at('sie leben von der Rente', 'leben')).toBe('von leben');
+    expect(at('dort stand ein Paar', 'Paar')).toBeUndefined();
+    expect(at('dort standen ein paar Leute', 'paar')).toBe('ein paar');
+  });
+
+  it('finds a German reflexive phrase with words between its pronoun and the rest', () => {
+    const de = formsOf({ macht: 'machen', machte: 'machen' });
+    const at = (sentence: string) => expressionAt(sentence.split(' '), 1, 'de', list('de'), de)?.text;
+    expect(at('er macht sich über sie lustig')).toBe('sich lustig machen');
+    expect(at('sie machte sich große Sorgen')).toBe('sich sorgen machen');
+  });
+
+  it('finds a Spanish phrase of more than six words when joined ones are read as two', () => {
+    expect(expressionAt('Al fin y al cabo es suyo'.split(' '), 1, 'es', list('es'))?.text).toBe('al fin y al cabo');
+  });
+
+  it('leaves a Spanish or Danish phrase that means something else before the next word', () => {
+    const at = (language: string, sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), language, list(language))?.text;
+    expect(at('es', 'votaron antes del día de las elecciones', 'antes')).not.toBe('antes del día');
+    expect(at('es', 'salieron antes del día', 'antes')).toBe('antes del día');
+    expect(at('es', 'una sucesión de malas inversiones', 'malas')).toBeUndefined();
+    expect(at('da', 'han vil tale ud', 'tale')).toBe('tale ud');
+    expect(at('da', 'han vil tale ud på torsdag', 'tale')).toBeUndefined();
+  });
+
   it('reads Portuguese "como se" as "as if" only before the past subjunctive', () => {
     expect(expressionAt(['como', 'se', 'chamam'], 0, 'pt', list('pt'))).toBeNull();
     expect(expressionAt(['como', 'se', 'fosse', 'rei'], 0, 'pt', list('pt'))?.text).toBe('como se');
@@ -725,5 +755,26 @@ describe('verbs of expressions in any form, English and Ukrainian (25 Dec)', () 
     const formOf = (word: string) => ({ брав: ['брати'], від: ['до'] })[word] ?? [word];
     expect(expressionAt(['він', 'брав', 'участь'], 2, 'uk', ukrainian, formOf)?.text).toBe('брати участь');
     expect(expressionAt(['від', 'кінця'], 1, 'uk', ukrainian, formOf)).toBeNull();
+  });
+});
+
+describe('the lists of phrases (26 Dec)', () => {
+  const lists = readdirSync('src/phrases/expressions').map((file) => ({ file, phrases: parseExpressions(readFileSync(`src/phrases/expressions/${file}`, 'utf8')) }));
+
+  it('say what a phrase means, never only that it is another phrase', () => {
+    for (const { file, phrases } of lists) {
+      const namesAnother = [...phrases].filter(([, definition]) => /^(\^ |~ )*(synonym|eggcorn) of /iu.test(definition)).map(([phrase]) => phrase);
+      expect(namesAnother, file).toEqual([]);
+    }
+  });
+
+  it('hold the everyday English phrases in all their forms', () => {
+    const english = parseExpressions(readFileSync('src/phrases/expressions/expressions-en.txt', 'utf8'));
+    const formOf = (word: string) => ({ took: ['take'], looks: ['look'] })[word] ?? [word];
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'en', english, formOf);
+    expect(at('she took over the firm', 'over')?.text).toBe('take over');
+    expect(at('he looks after his mother', 'after')?.definition).toBe('to take care of');
+    expect(at('this is by far the best', 'far')?.text).toBe('by far');
+    expect(at('how long does it take to train', 'take')).toBeNull();
   });
 });

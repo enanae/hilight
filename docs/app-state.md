@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 373 things: 217 values in memory that screens follow, and 156 names on the device. They answer 24 questions.
+HiLight keeps 374 things: 217 values in memory that screens follow, and 157 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -505,7 +505,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Is something not stored yet, and is there a copy of the reader’s words?
 
-- **Kept in:** 4 values in memory and 5 names on the device.
+- **Kept in:** 4 values in memory and 6 names on the device.
 - **Changed in:** 4 files. **Read in:** 13 files.
 - **Can two places disagree?** Every store reports a failed write to src/storage.ts, which tries again and warns the reader.
 - **Its one home:** src/storage.ts and src/app/backup-reminder.ts.
@@ -517,6 +517,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/storage-warnings.ts#unsavedWarning`: changed in 1 file, read in 4 files
 - `app/update-copy.ts#updateCopies`: changed in 1 file, read in 2 files
 - `hilight-backup-reminder` on the device: named in `app/backup-reminder.ts`, `app/left-out-of-backup.ts`
+- `hilight-backup-under-way` on the device: named in `app/backup-under-way.ts`, `app/left-out-of-backup.ts`, `app/space.ts`, `delete-everything.ts`
 - `hilight-copies` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`
 - `hilight-delete-everything` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`
 - `hilight-repaired` on the device: named in `vocab/db.ts`

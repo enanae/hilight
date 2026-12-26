@@ -323,6 +323,7 @@ export async function storedParts(besidesWords = 0): Promise<SpacePart[]> {
       databaseBytes('hilight-practice', ['words', 'phrases']),
       databaseBytes('hilight-changes', ['changes']),
       databaseBytes('hilight-copies', ['copies']),
+      databaseBytes('hilight-backup-under-way', ['backup']),
     ]).then((sizes) => sizes.reduce((a, b) => a + b, 0)),
     databaseBytes('hilight-vocab', ['definition-cache', 'lemma-cache']),
     sum(names.filter((name) => name.startsWith(APP_CACHE_PREFIX) || name === APP_STATE_CACHE)),

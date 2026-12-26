@@ -114,8 +114,8 @@ function agrees(pronoun: string, verb: string, language: string): boolean {
 /** The most words between a reflexive pronoun and its verb: other pronouns and helping verbs ("se lo había dado"). */
 const MAX_BEFORE_VERB = 2;
 
-/** The most words an expression has, its own and those that stand for any words ("be * om"). */
-const MAX_WORDS = 6;
+/** The most words an expression has, its own and those that stand for any words ("be * om"), a joined word read as two ("al": a + el). */
+const MAX_WORDS = 8;
 /** The most words that may stand between two of an expression's words: "så seg ikke for", "vil ikke bare gi seg". */
 const MAX_INSERTED = 2;
 /** The most words a "*" in an expression stands for: "be * om" in "ba den gamle mannen om hjelp". */
@@ -232,7 +232,8 @@ function verbLast(text: string, expressions: ReadonlyMap<string, string>, langua
 /**
  * An expression of a language that writes the verb last, as a sentence with the verb first may print it, each with
  * the verb it starts with: "zur Verfügung stellen" as "stellen zur verfügung" or with words between ("stellt ihm das
- * Geld zur Verfügung"); a reflexive verb with its pronoun after it ("sich setzen": "setzte sich"); a joined verb with
+ * Geld zur Verfügung"); a reflexive verb with its pronoun after it ("sich setzen": "setzte sich"), also
+ * with words between it and the rest ("sich lustig machen": "macht sich über sie lustig"); a joined verb with
  * its particle at the end of the clause ("sich umsehen": "sah sich im Zimmer um"); and a reflexive verb with more
  * words after it ("sich handeln um": "es handelte sich um").
  */
@@ -241,7 +242,9 @@ function turnedExpressions(text: string, expressions: ReadonlyMap<string, string
   const last = verbLast(text, expressions, language);
   if (last) {
     const rest = text.slice(0, text.lastIndexOf(' '));
-    for (const form of [`${last} ${rest}`, `${last} ${ANY} ${rest}`]) turned.push({ verb: last, turned: form, particle: false });
+    const [pronoun, ...others] = rest.split(' ');
+    const afterPronoun = isReflexive(pronoun!, language) && others.length > 0 ? [`${last} ${pronoun} ${ANY} ${others.join(' ')}`] : [];
+    for (const form of [`${last} ${rest}`, `${last} ${ANY} ${rest}`, ...afterPronoun]) turned.push({ verb: last, turned: form, particle: false });
     const apart = separableParts(last, language);
     if (apart) {
       const { particle, verb } = apart;
@@ -580,7 +583,7 @@ export function expressionAt(
       // Nor where a word of its own inside a clause is printed with a capital the expression does not have: a name
       // ("à la Place des Victoires", "membro da GEMA") or the polite "De" of Danish ("Bliver De her" is not "de her").
       if (namedInside(words, found.own.map((at) => parts[at]!.from), asWritten, language)) continue;
-      if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, language)) continue;
+      if (nounForVerb(words, found.own.map((at) => parts[at]!), asWritten, expressions.get(asWritten) ?? '', language)) continue;
       if (particleAtEnd(words, parts[found.end]!.from, particleLast.has(text) ? text : asWritten, language)) continue;
       if (particleLast.has(text) && !endsClause(words, parts[found.end]!.from, language)) continue;
       if (isVerbLast(language) && verbLookalike(words, found.own.map((at) => parts[at]!), pattern, asWritten, language)) continue;
@@ -606,6 +609,7 @@ export function expressionAt(
       if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primaryLanguage(language)]?.has(word))) continue;
       if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
       if (outOfPlace(asWritten, first, words[last + 1], language)) continue;
+      if (isPair(words, first, last, asWritten, language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
       // as good as nothing, not "så som", such as (held-out Norwegian novel, 15 Dec).
@@ -713,16 +717,41 @@ const ONLY_AT_START: Readonly<Record<string, ReadonlySet<string>>> = { pt: new S
  * innamorati" we fell in love (14 of the 15 such marks in UD Italian PUD were wrong, 26 Dec 2026).
  */
 const ONLY_AT_END: Readonly<Record<string, ReadonlySet<string>>> = {
+  da: new Set(['få på']),
+  es: new Set(['de malas']),
   it: new Set(['in tutto', 'lo stesso', 'per poco', 'a due', 'per dieci', 'sulle prime', 'ci siamo']),
 };
 
-/** Whether the place of an expression in ONLY_AT_START or ONLY_AT_END shows that it is not meant: `next` is the word after it. */
+/**
+ * Expressions that mean something else before a given word: Spanish "antes del día" is at sunrise, "antes del día de
+ * las elecciones" before election day, "al fin de su té" at the end of their tea; Danish "tale ud" is to finish
+ * speaking, "tale ud fra" to speak from.
+ */
+const NOT_BEFORE: Readonly<Record<string, Readonly<Record<string, ReadonlySet<string>>>>> = {
+  da: { 'tale ud': new Set(['fra', 'i', 'på', 'til']) },
+  es: {
+    'antes del día': new Set(['de', 'del']),
+    'al fin': new Set(['de', 'del']),
+    'de pena': new Set(['de']),
+    'de seguro': new Set(['de']),
+    'en parte': new Set(['de', 'del']),
+  },
+};
+
+/** Whether the place of an expression in one of the three lists above shows that it is not meant: `next` is the word after it. */
 function outOfPlace(expression: string, first: number, next: string | undefined, language: string): boolean {
   const locale = primaryLanguage(language);
   if (first > 0 && ONLY_AT_START[locale]?.has(expression)) return true;
-  if (next === undefined || !ONLY_AT_END[locale]?.has(expression)) return false;
+  if (next === undefined) return false;
   const word = next.toLocaleLowerCase(language);
+  if (NOT_BEFORE[locale]?.[expression]?.has(word)) return true;
+  if (!ONLY_AT_END[locale]?.has(expression)) return false;
   return grammarLists(language).has('articles', word) || !grammarWords(language)(word);
+}
+
+/** Whether German "ein Paar" is printed with its capital: a pair, not "ein paar", a few. */
+function isPair(words: readonly string[], first: number, last: number, expression: string, language: string): boolean {
+  return expression === 'ein paar' && primaryLanguage(language) === 'de' && words[last] === 'Paar' && last > first;
 }
 
 /** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
@@ -763,12 +792,15 @@ function namedInside(words: readonly string[], own: readonly number[], written: 
 
 /**
  * Whether, in a language that writes nouns with a capital, a word of the expression's own printed with one inside its
- * clause was read as a form of another of its words: "Arbeit an" is work on, a noun, not an arbeiten (to work on).
+ * clause is no such word: it was read as a form of another ("Arbeit an" is work on, a noun, not an arbeiten, to work
+ * on), or it is the noun spelt as the verb the expression ends in ("das Abkommen von Paris" is an agreement, not von
+ * abkommen, to stray from).
  */
-function nounForVerb(words: readonly string[], own: readonly Part[], written: string, language: string): boolean {
+function nounForVerb(words: readonly string[], own: readonly Part[], written: string, definition: string, language: string): boolean {
   if (POLITE_YOU[primaryLanguage(language)] === undefined) return false;
-  const listed = new Set(written.split(' '));
-  return own.some(({ from, word }) => from > 0 && words[from]![0] !== words[from]![0]!.toLocaleLowerCase(language) && !listed.has(word));
+  const listed = written.split(' ');
+  const verb = isVerbs(definition) && isInfinitive(listed.at(-1)!, language) ? listed.at(-1) : undefined;
+  return own.some(({ from, word }) => from > 0 && words[from]![0] !== words[from]![0]!.toLocaleLowerCase(language) && (word === verb || !listed.includes(word)));
 }
 
 /**

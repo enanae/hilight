@@ -32,9 +32,9 @@ allzu oft	all too often
 als ansehen	to regard, to consider, to look on (something in a certain way or having a certain quality)
 als ausweisen	to designate, to demarcate (an area as/for something)
 als dass	rather than, instead of
-als dienen	to serve (as), to double (as), to act as a replacement (for)
-als fungieren	to act, to serve (to fill a certain role or function)
-als gelten	to be regarded, to pass
+als dienen	to serve as, to be used as
+als fungieren	to act as, to serve as
+als gelten	to be regarded as, to be considered
 als herhalten	to serve as
 als je zuvor	than ever before
 als ob	as if, as though
@@ -58,19 +58,19 @@ am werk	at work
 an anecken	to bump into, hit by accident
 an anlehnen	to lean
 an anliegen	to abut, to be adjacent
-an appellieren	to appeal
-an arbeiten	to work (to do a specific task by employing physical or mental powers)
+an appellieren	to appeal to
+an arbeiten	to work on
 an basteln	to tinker (with), to work (on) (in an attempt to fix, mend or improve it)
 an boden gewinnen	to gain ground
 an bord	aboard, on board
 an bosseln	to do petty work, to tinker
-an bringen	to acquire; to take possession of
+an bringen	^ to take to, to bring to
 an den bettelstab bringen	to ruin
 an den haaren herbeigezogen	far-fetched; absurd (highly unlikely)
 an den mann bringen	to sell off (a commodity); to promote, evangelize (an idea or ideology)
 an den pranger stellen	to publicly denounce
 an den tag legen	to display (e.g. a behavior)
-an denken	to think
+an denken	to think of
 an der nase herumführen	to deceive
 an der tagesordnung	occurring so frequently as to be mundane; everyday, commonplace, regular
 an der tagesordnung sein	to occur daily, often, regularly
@@ -84,20 +84,20 @@ an festhalten	to stick (to), to remain steadfast (in)
 an festmachen	to ascribe, to attribute
 an geraten	to come (across, by); to fall (upon)
 an gewöhnen	to accustom, inure, make accustomed
-an glauben	to believe in (to think something exists, or have confidence in someone’s ability)
-an grenzen	to border
+an glauben	to believe in
+an grenzen	to border on
 an haften	to stick, to adhere
 an herantragen	to bring to attention, to inform, to present, to express
 an herantreten	to approach
 an hochschauen	to look up (to look in an upward direction)
-an hängen	to hang, to be suspended
+an hängen	to hang on; to be attached to
 an kauen	to chew, to gnaw
-an kleben	to glue
+an kleben	to stick to
 an kokettieren	to toy
 an kommen	^ to touch inadvertently
 an kratzen	to mar, to undermine (an established quality)
 an küren	to elect someone (something honourable); to present someone
-an leiden	to suffer
+an leiden	to suffer from
 an liegen	^ to because of, due to, down to (within the responsibility or influence of; literally, to lie on someone or something)
 an mäkeln	to nag; to find fault with
 an nesteln	to fumble, fiddle
@@ -108,13 +108,13 @@ an sankt nimmerlein	when pigs fly, never
 an schaben	to scrape, chafe, fret
 an schnuppern	to smell, to nose, to sniff
 an sein	^ To be on, shortening of angeschaltet sein as well as of eingeschaltet sein
-an sich	in itself; per se
+an sich	in itself, as such; actually
 an sich ziehen	to draw to oneself, to pull towards oneself; to attract
-an stimmen	to make (someone happy, sad, etc.)
-an stoßen	to bump, to knock
-an teilnehmen	to participate (in)
+an stimmen	^ to put in a certain mood
+an stoßen	to bump into, to knock against
+an teilnehmen	to take part in
 an und für sich	in itself; basically
-an verdienen	to make money, to earn
+an verdienen	to earn from, to make money on
 an versuchen	to try, to attempt
 an verzweifeln	to despair
 an vorbeifahren	to drive by, to pass
@@ -137,7 +137,7 @@ auf abfärben	to rub off
 auf abheben	to intend to betoken, to have in mind
 auf abstellen	to focus on, to take into account
 auf abzielen	to be aimed
-auf achten	to care about, to pay attention to
+auf achten	to pay attention to, to look after
 auf achtgeben	to pay attention, watch out
 auf achthaben	to pay attention
 auf allen vieren	on all fours
@@ -147,18 +147,18 @@ auf anlegen	to aim at
 auf anspielen	to insinuate, to allude
 auf ansprechen	to respond (of a patient, etc.)
 auf anspringen	to join in, to jump at the chance, to take the bait
-auf antworten	to answer, to reply
+auf antworten	to answer, to reply to
 auf aufbauen	to be based
 auf aufpassen	to look after, to take care of
 auf auftreffen	to impact, to hit
 auf aufwerfen	to throw onto (upwards)
 auf ausweichen	to switch, to change
-auf basieren	to be based
-auf bauen	to rely
+auf basieren	to be based on
+auf bauen	to build on; to rely on
 auf befristen	to set a time limit on for
 auf beharren	to insist
-auf beruhen	to be based
-auf bestehen	to insist
+auf beruhen	to be based on
+auf bestehen	to insist on
 auf biegen und brechen	by hook or by crook
 auf dass	so that
 auf dem holzweg sein	to be on the wrong track; to be up a blind alley
@@ -178,20 +178,20 @@ auf dem weg	on the way
 auf den arm nehmen	to pick up (a child, animal) and carry it; to pull someone's leg, have on, send up
 auf den beinen	standing; upright; up; awake; having got up
 auf den ersten blick	at first sight, at first glance
-auf den geist gehen	synonym of auf die Nerven gehen
+auf den geist gehen	to get on someone's nerves
 auf den hund kommen	to go to the dogs
-auf den keks gehen	synonym of auf die Nerven gehen
+auf den keks gehen	to get on someone's nerves
 auf den leim gehen	to be fooled by someone
 auf den nägeln brennen	to weigh on someone's mind, to be urgent
 auf den plan rufen	to cause (someone, especially a group) to act decisively
 auf den punkt kommen	to get to the point
 auf den schlips treten	to offend, to insult, to step on the toes of
-auf den senkel gehen	synonym of auf die Nerven gehen
+auf den senkel gehen	to get on someone's nerves
 auf den tag	to the day
 auf den tag genau	to the day
-auf den wecker gehen	synonym of auf die Nerven gehen
+auf den wecker gehen	to get on someone's nerves
 auf den zahn fühlen	to investigate or question (in depth)
-auf den zeiger gehen	synonym of auf die Nerven gehen
+auf den zeiger gehen	to get on someone's nerves
 auf den zug aufspringen	to jump on the bandwagon
 auf der anderen seite	on the other hand
 auf der bärenhaut liegen	to laze
@@ -250,9 +250,9 @@ auf hinauslaufen	to result in, to conclude in, to amount to
 auf hinauswollen	to get at, to hint at
 auf hinwirken	to work towards (a goal)
 auf hochtouren	in full swing, at full speed
-auf hoffen	to hope
+auf hoffen	to hope for
 auf horchen	to listen closely (to try to hear, especially a weak sound)
-auf hören	to listen (to pay attention to a sound or speech; to accept advice or obey instruction)
+auf hören	to listen to
 auf ihre gesundheit	to your health
 auf jeden fall	definitely, absolutely; anyway, in any case, at any rate
 auf keinen fall	under no circumstances, no way, by no means, no chance, absolutely not
@@ -274,9 +274,9 @@ auf picken	to glue, to stick
 auf plädieren	to plead
 auf pochen	to insist
 auf punkt und beistrich	painstakingly, thoroughly; to the last dot and comma
-auf reagieren	to react; to respond
+auf reagieren	to react to, to respond to
 auf sand gebaut haben	to have built on sand
-auf schauen	to look after, to watch, to take care, to keep an eye on
+auf schauen	to look at
 auf schritt und tritt	at every turn
 auf schusters rappen	on shanks' mare, on foot
 auf schwören	to swear by; to be convinced of; to like
@@ -287,7 +287,7 @@ auf sich selbst gestellt	on one's own
 auf sparflamme	on the back burner
 auf spitzen	to have one's eye on something
 auf starren	to stare, to gaze
-auf stoßen	to come across, to happen upon, to stumble
+auf stoßen	to come across; to meet with
 auf taube ohren stoßen	to fall on deaf ears
 auf teufel komm raus	by hook or by crook
 auf touren	revved up; active, fast, possibly also shortbreathed
@@ -295,13 +295,13 @@ auf trab halten	to keep someone on the run
 auf treten	^ to step
 auf trimmen	to give the appearance, look or air (of); to decorate (as); to make (someone/something) up (as)
 auf und ab	up and down
-auf verzichten	to give up, to go without, to live without, to make do without, to do without, to forgo, to dispense with
+auf verzichten	to do without, to give up
 auf vorbeikommen	to come over; to drop by
-auf warten	to wait (for)
+auf warten	to wait for
 auf wiederhören	goodbye
 auf wiederschauen	goodbye
 auf wiedersehen	goodbye
-auf wirken	to appear, to seem
+auf wirken	to have an effect on; to seem to
 auf zack bringen	to get someone or something in shape
 auf zack sein	to be on one's toes, to be alert, to be prepared
 auf zubewegen	to move (sth) toward
@@ -329,27 +329,27 @@ aufs geratewohl	at random, hit or miss
 aufs neue	anew, afresh
 aufschauen zu	to look up to, to idolize
 aufstacheln zu	to incite, to goad on, to egg on, to provoke
-aus allen kannen gießen	synonym of aus allen Kannen schütten
+aus allen kannen gießen	to pour with rain
 aus allen kannen schütten	to rain cats and dogs (to rain very heavily)
 aus allen wolken fallen	to be flabbergasted
 aus anreisen	to arrive
 aus ausschöpfen	to ladle from, to scoop up, to draw (to take a fluid out using a bucket, ladle etc.)
 aus austreten	to leave, retire from, quit
-aus bestehen	to consist
+aus bestehen	to consist of, to be made of
 aus dem blauen heraus	out of the blue
 aus dem gröbsten heraus	out of the woods
 aus dem handgelenk	without much effort or preparation
 aus dem hut zaubern	to conjure out of nothing, as if by magic
 aus dem konzept bringen	to put off, to put off one's stride, to throw, to throw off
 aus dem kopf	by heart
-aus dem kreuz leiern	synonym of aus den Rippen leiern
+aus dem kreuz leiern	to get something out of someone by nagging
 aus dem nichts	out of nowhere, out of the blue
 aus dem off	without making oneself a distinguished person.
 aus dem paulanergarten	being a story about the veracity of which doubt must be expressed: everyone clapped
 aus dem rahmen fallen	to be out of the ordinary
 aus dem ruder laufen	to get out of hand
 aus dem schneider sein	to be out of the woods
-aus dem stegreif	synonym of aus dem Handgelenk (“without much effort or preparation”)
+aus dem stegreif	off the cuff, without preparation
 aus dem ärmel schütteln	to produce something with ease
 aus den fugen geraten	to go off the rails, out of joint
 aus den latschen kippen	to pass out
@@ -362,7 +362,7 @@ aus der hüfte schießen	to shoot from the hip
 aus der portokasse zahlen	to pay out of petty cash, to consider something spare change
 aus der reihe tanzen	to step out of line
 aus der rolle fallen	to step out of line
-aus der tasche leiern	synonym of aus den Rippen leiern
+aus der tasche leiern	to get something out of someone by nagging
 aus der welt	solved, no longer an issue; very far away, no longer reachable
 aus der welt schaffen	to resolve, to get rid of (a problem, etc.)
 aus einer hand	one-stop, single sourced
@@ -387,13 +387,13 @@ außer acht lassen	to disregard, to ignore
 außer kraft	invalid; annulled
 außer reichweite	out of reach
 außer sich	beside oneself
-außer spesen nichts gewesen	Said of a failed (but costly) project.
+außer spesen nichts gewesen	nothing came of it but costs
 avancieren zu	to be promoted, to advance
 behalte eins	carry the one
 bei allem gebotenen respekt	with all due respect
 bei anecken	to behave in a way that causes offense or disagreement, to rub people the wrong way
 bei beharren	to persevere, to persist
-bei bleiben	to stick, to stay
+bei bleiben	to stay with, to stick to
 bei der stange halten	to keep (someone) in line; to make loyal
 bei dienen	to serve
 bei durchfallen	to fail, to not pass
@@ -425,7 +425,7 @@ bis in die puppen	until all hours, late into the night
 bis jetzt	so far (until now; previously; yet); to date (until now; until present time)
 bis später	see you later
 bis zu	until; up to, as far as
-bis zum getno	synonym of bis zum Gehtnichtmehr
+bis zum getno	endlessly, until you are sick of it
 bitte schön	don't mention it, not at all, you're welcome; would you like?, here you are, thank you
 blau wie ein veilchen	drunk as a fiddler
 bleiben zu	to remain
@@ -476,7 +476,7 @@ den garaus machen	to kill, to wipe out, to destroy; to defeat, to put an end to
 den geist aufgeben	to give up the ghost
 den grünen daumen haben	to have a green thumb
 den gürtel enger schnallen	to tighten one's belt
-den hintern aufreißen	synonym of den Arsch aufreißen
+den hintern aufreißen	to work your backside off; to give someone hell
 den hof machen	to court
 den hut draufhauen	to throw in the towel, to throw up one's hands, to call it quits
 den hut nehmen	to resign, quit
@@ -485,7 +485,7 @@ den kopf verdrehen	to turn someone's head (attract someone's romantic interest)
 den kopf zumachen	to stop worrying, to recess
 den kürzeren ziehen	to draw the short straw; to get the short end of the stick
 den mund halten	to shut up
-den rand halten	synonym of den Mund halten
+den rand halten	to shut up
 den rest geben	to finish off, to push over the edge, to be the final straw
 den richtigen riecher haben	to have the right instinct, to have it spot on; to have a good nose
 den rubikon überschreiten	to cross the Rubicon (to make an irreversible decision)
@@ -508,7 +508,7 @@ des öfteren	many times
 dicht an dicht	very close together, tightly packed (e.g. of people in a crowded space)
 dicht auf den fersen	hot on the heels
 die andere wange hinhalten	to turn the other cheek
-die backen halten	synonym of den Mund halten
+die backen halten	to shut up
 die bank sprengen	to break the bank
 die beherrschung verlieren	to lose one's temper
 die brust geben	to nurse, to breastfeed
@@ -518,14 +518,14 @@ die erste geige spielen	to play first fiddle
 die faxen dicke haben	to have had enough
 die finger kreuzen	to put the middle finger across the index finger, a gesture made when taking a false oath
 die fliege machen	to sling one's hook, to fly the coop, to do a runner, to scram (leave quickly or abruptly)
-die fresse halten	synonym of den Mund halten
+die fresse halten	to shut your face (rude)
 die fäden ziehen	to pull the strings
 die hosen anhaben	to wear the trousers (UK), to wear the pants (US)
 die hufe schwingen	to hurry up; to dance
 die hölle heißmachen	to give (someone) hell
 die kalte schulter zeigen	to give someone the cold shoulder
 die kante geben	to get hammered
-die klappe halten	synonym of den Mund halten
+die klappe halten	to shut up
 die klingen kreuzen	to cross swords
 die krise kriegen	to flip out, go nuts, lose one's cool
 die krätze kriegen	to find something loathsome (highly offensive or uncomfortable)
@@ -540,7 +540,7 @@ die ohren spitzen	to listen attentively; to prick up one's ears
 die ohren steif halten	to keep one's chin up
 die sau rauslassen	to paint the town red
 die schau stehlen	to steal the show
-die schnauze halten	synonym of den Mund halten
+die schnauze halten	to shut your trap (rude)
 die schnauze voll haben	to be fed up
 die seele baumeln lassen	to let it all hang out, to relax and be carefree
 die stange halten	to remain loyal to, to stand by
@@ -606,10 +606,10 @@ einen dachschaden haben	to have a screw loose (literally: to have a roof damage)
 einen fahren lassen	to flatulate
 einen fliegen lassen	to flatulate
 einen guten draht haben	[with zu] to be on good terms with someone, to have a connection with someone or something
-einen im kahn haben	synonym of einen im Tee haben
+einen im kahn haben	to be tipsy
 einen im tee haben	to be tipsy
 einen klopfer haben	to be round the bend, to be a crackpot
-einen korb bekommen	synonym of einen Korb kriegen
+einen korb bekommen	to be turned down, to be rejected
 einen korb geben	to jilt, to snub, to turn down (to decline someone's advances)
 einen korb kriegen	to be (romantically) rejected
 einen krebs fangen	to catch a crab
@@ -618,7 +618,7 @@ einen lauf haben	to be on a roll
 einen riegel vorschieben	to put a stop to
 einen rückzieher machen	to backpedal
 einen schlussstrich ziehen	to put an end to [with unter ‘a topic, discussion, etc.’]; to find emotional closure
-einen sitzen haben	synonym of einen im Tee haben
+einen sitzen haben	to be tipsy
 einen strick drehen	to use something against someone in order to hurt them
 einen vogel haben	To have a screw loose; be nuts; be crazy, to have bats in one's belfry
 einen vogel zeigen	to make a cuckoo sign
@@ -668,7 +668,7 @@ fortfahren zu	to continue, to resume
 frei haus	without additional shipping/delivery cost
 frohe ostern	happy Easter
 frohe weihnachten	Merry Christmas
-frohes neues	synonym of frohes neues Jahr (“happy New Year”)
+frohes neues	happy New Year
 frohes neues jahr	Happy New Year
 frohes schaffen	a greeting sometimes used towards someone who is working, most often when leaving them
 fröhliche weihnachten	merry Christmas
@@ -678,28 +678,28 @@ für alle fälle	just in case
 für ansetzen	to schedule, to set (a meeting, a procedure, an election)
 für aufkommen	to pay for; to compensate for, to carry the cost(s) of
 für bare münze nehmen	to take at face value, to take on faith
-für bürgen	 for(intransitive, with für (“for”)) to vouch
+für bürgen	to vouch for
 für das protokoll	Uncontracted form of fürs Protokoll
 für die katz	in vain, for nothing, ruined
 für einspringen	to fill in for, to step in for, to take on the role of
 für einstehen	to vouch for
 für eintreten	to advocate, to support, to stand for, to champion
-für entscheiden	to opt, to decide
+für entscheiden	to decide on, to choose
 für geradestehen	to take responsibility for
-für haften	to be liable, to be responsible
-für halten	to take for, to consider
+für haften	to be liable for
+für halten	to consider to be, to take for
 für immer	forever, indefinitely
 für passen	to suit, to be suitable for or
 für plädieren	to advocate, to make a case
 für schwärmen	to adore; fancy (to be romantically attracted by someone, often without making advances)
-für sorgen	to take care of, to care for, to look after
-für stehen	to represent, to stand for
-für stimmen	to vote
+für sorgen	to take care of, to look after; to make sure of, to cause
+für stehen	to stand for, to represent
+für stimmen	to vote for
 für teuer geld	for a high price, dearly
 für verdienen	to deserve
-für werben	to promote, advertise
+für werben	to advertise, to promote
 für wirken	to work
-für zahlen	to pay, to atone
+für zahlen	to pay for
 fürs protokoll	for the record
 gang und gäbe	commonplace, usual
 ganz und gar	completely, utterly
@@ -715,13 +715,13 @@ gegen die uhr	against the clock (hurriedly, with a time restriction); widdershin
 gegen einwenden	to raise against (an objection to), to make (an argument against)
 gegen hetzen	to agitate
 gegen impfen	to inoculate, to vaccinate
-gegen protestieren	to protest (to make a strong objection)
+gegen protestieren	to protest against
 gegen rumsen	to bang
 gegen verstoßen	to infringe, to break, to violate, to be contrary to
 gegen vorgehen	to crack down on, to take steps
 gegen ätzen	to rant, to disparage
 geht's noch	rhetorical question to indicate disapproval; what's wrong with you (people)?
-gehören zu	to be a prerequisite for; to be a characteristic of
+gehören zu	to belong to, to be part of, to be one of; to be needed for
 gehüpft wie gesprungen	same difference; six of one, half a dozen of the other
 gelangen zu	to reach, arrive at (a destination)
 gelb vor neid	green with envy
@@ -738,7 +738,7 @@ gestern nacht	last night; during the night preceding the present day; the night 
 gesund und munter	alive and kicking
 gott im himmel	good heavens
 gott sei dank	thank God; fortunately
-grün hinter den ohren	synonym of feucht hinter den Ohren; green behind the ears
+grün hinter den ohren	green, inexperienced
 grün und blau	black and blue (covered in bruises)
 grün vor neid	green with envy
 grüß dich	hello, hi
@@ -760,7 +760,7 @@ ha noi	no; oh no!, good heavens!
 halb so wild	not so bad, not that big of an issue
 hand in hand	hand in hand
 hart auf hart kommen	worst comes to worst
-haste nicht gesehen	Used at the end of a list:
+haste nicht gesehen	before you know it; and so on
 hau ruck	heave-ho!
 hegen und pflegen	to care for deeply; to maintain well
 herr werden	to master, to get under control
@@ -805,7 +805,7 @@ im eimer sein	to be ruined
 im endeffekt	in the end, ultimately (as the final result of a real or implied debate or activity)
 im engeren sinne	stricto sensu
 im ernst	in earnest, seriously
-im fall	just to let you know; by the way
+im fall	in the case of; in case of, if there is
 im feld bleiben	for non-idiomatic use, see the individual lemmas; to fall; to be killed in a war
 im freien	^ outdoors, outside
 im gange	in progress, underway
@@ -882,7 +882,7 @@ in amt und würden	in office
 in anbetracht	considering, taking into account, with X in mind, in light of
 in angriff nehmen	to tackle
 in anspruch nehmen	to make use of, take advantage of; to take up, occupy (in Anspruch genommen: busy, absorbed)
-in aufgehen	to disintegrate; to be integrated into; to be absorbed by; to disappear into
+in aufgehen	to be absorbed in; to go up in (flames, smoke)
 in bausch und bogen	wholesale, as a whole, en bloc, lock, stock and barrel
 in berufung gehen	to appeal
 in beschlag nehmen	to seize, to confiscate, to take away in the course of execution of law
@@ -905,7 +905,7 @@ in den wind sprechen	to talk in vain
 in der Lage sein	to be able to
 in der familie liegen	to run in the family
 in der kreide stehen	to be in (someone's) debt
-in der lage	[with zu (+ infinitive)] able (to), capable (of -ing)
+in der lage	able to, in a position to
 in der nase bohren	to pick one's nose
 in der nähe	near; in the vicinity (of); around
 in der pendeluhr schlafen	to be inattentive, to be unmindful, to be oblivious of something, to be idle
@@ -934,10 +934,10 @@ in eingehen	to enter; to go inside
 in eingreifen	to intervene, to interfere
 in einmarschieren	to invade
 in einreisen	to enter, to travel
-in einsteigen	to get in or on
-in eintreten	to join a club association etc
+in einsteigen	to get into, to get on
+in eintreten	to join, to enter
 in einwilligen	to consent (to), to agree (to)
-in einziehen	to move in
+in einziehen	to move into
 in erfüllung gehen	to come true
 in ermangelung	for lack of
 in erster linie	first and foremost; chiefly, predominantly, above all
@@ -948,7 +948,7 @@ in flagranti	in flagrante delicto
 in flammen stehen	to burn, to be on fire
 in frage stellen	to question, to challenge, to cast doubt on
 in freier wildbahn	in the wild
-in geraten	to get (into); to fall (into); to come (to); to fly (into)
+in geraten	to get into, to fall into
 in gewisser weise	in a way, in a manner of speaking
 in grenzen halten	to be limited in extent; to reduce the extent or scope of
 in gutem glauben	bona fide
@@ -968,7 +968,7 @@ in medias res	in medias res (in the middle of a storyline)
 in minne	by/in mutual agreement, without the occurrence of any hostile argument; amicably
 in mode	in vogue, fashionable
 in morpheus' armen	in the arms of Morpheus
-in münden	to flow (into something)
+in münden	to flow into, to lead into
 in ordnung	all right, OK
 in puncto	regarding
 in rechnung stellen	to charge, to bill, to invoice
@@ -1002,7 +1002,7 @@ je nachdem	as the case may be, depending on the circumstances, depending on whic
 jede menge	a lot of
 jeden augenblick	any time now; momentarily; very soon; at any time; whenever
 jeden moment	any time now; momentarily; very soon; at any time; whenever
-jeder gang macht schlank	said encouragingly when someone has to walk a long and/or annoying distance
+jeder gang macht schlank	every walk keeps you slim
 jedes mal	every time
 jemandem am herzen liegen	close to one's heart, dear to one's heart, near one's heart; to care about
 jemandem das ohr abkauen	to bother someone with endless speaking, get on someone's nerves
@@ -1018,7 +1018,7 @@ just for fun	just for fun
 kaiserlich und königlich	an official designation referring to the court, government
 kaum dass	hardly, no sooner than
 kaum daß	hardly, no sooner than
-kein ding	synonym of keine Ursache (“don’t mention it, never mind”, reply to thanks or apology)
+kein ding	no problem, don't mention it
 kein jota	not one iota; not a jot
 kein kommentar	no comment
 kein problem	no problem
@@ -1049,7 +1049,7 @@ mehr oder minder	more or less
 mehr oder weniger	more or less
 mein gott	oh my God
 meine güte	my goodness
-meine rede	Said to agree with what has just been said; my point exactly
+meine rede	that's what I've been saying
 meine wenigkeit	I, me; little old me
 meiner meinung nach	in my opinion
 meines erachtens	in my opinion, in my understanding / judgement
@@ -1063,7 +1063,7 @@ mit ach und krach	by the skin of one's teeth (barely and with great exertion)
 mit allen schikanen	with all the bells and whistles
 mit allen wassern gewaschen	up to every trick in the book, shrewd
 mit anderen worten	in other words
-mit anfangen	to begin, to start
+mit anfangen	to start with; to do with
 mit angehaltenem atem	with bated breath
 mit ansehen	to witness; to watch, observe
 mit argusaugen beobachten	to watch like a hawk
@@ -1071,10 +1071,10 @@ mit aufpassen	to be attentive
 mit auskommen	to get along
 mit bebildern	to illustrate
 mit befahren	to spray, dump while driving along
-mit befüllen	to fill something
-mit begründen	to justify, to explain (to give a reason for a chosen course of action)
+mit befüllen	to fill with
+mit begründen	to justify with, to give as a reason
 mit behängen	to be hung, draped
-mit beschäftigen	to keep oneself busy, to keep oneself occupied
+mit beschäftigen	to deal with, to work on; to keep busy with
 mit betrauen	to entrust with
 mit bewerfen	to throw at someone or something
 mit bloßem auge	with the naked eye
@@ -1094,7 +1094,7 @@ mit einrechnen	to include, to count, to factor in
 mit entgegensehen	to await something, look forward to something (optional)
 mit etwas schritt halten	to keep up with, to keep pace with
 mit fertigwerden	to cope
-mit fortfahren	to continue
+mit fortfahren	to continue with
 mit fremdeln	to conceive alienation, to have reservations in accommodating the fremd
 mit fug und recht	justifiably, rightly
 mit geschehen	to happen
@@ -1103,7 +1103,7 @@ mit gleichziehen	to catch up with
 mit haken und ösen	by hook or by crook
 mit halbem herzen	half-heartedly
 mit handeln	to trade in; to deal; to sell
-mit handkuss	synonym of mit Kusshand
+mit handkuss	gladly, with pleasure
 mit haushalten	to be economical or thrifty
 mit haut und haaren	completely, totally
 mit heißer nadel gestrickt	made in a hurry
@@ -1115,7 +1115,7 @@ mit hängen und würgen	with great effort
 mit kleckern	to drip, to spill (cause a liquid or mushy substance to fall in irregular drops)
 mit kusshand	with pleasure, gladly, happily
 mit laben	to refresh someone with, to enliven by exposing to
-mit leben	to cope with, to live with, to deal with
+mit leben	to live with
 mit leeren händen	empty-handed
 mit liebäugeln	to flirt with, to have one's eye on, to toy with (an idea or approach)
 mit nachkommen	to keep up (with); to keep track (of)
@@ -1123,8 +1123,8 @@ mit offenen augen schlafen	to daydream, to be inattentive
 mit offenen karten spielen	to play it straight
 mit pauken und trompeten	with great pomp and ceremony; utterly
 mit rascheln	to rustle something (handle it such that it rustles)
-mit rechnen	to count on, expect
-mit reden	to talk, to speak, to orate
+mit rechnen	to expect, to reckon with
+mit reden	to talk to, to speak with
 mit sack und pack	with all one's belongings, bag and baggage
 mit samthandschuhen anfassen	to handle with kid gloves
 mit schimpf und schande	in disgrace
@@ -1134,12 +1134,12 @@ mit schäkern	to banter, to dally, to jest
 mit sich bringen	to entail, to implicate, to bring about
 mit sich reden lassen	to be open to reason
 mit sozialistischem gruß	A politically correct way to close a note or letter.
-mit spielen	to play (engage in some activity for fun or entertainment)
+mit spielen	to play with
 mit stand	as of
-mit streiten	to argue; to fight; to quarrel
-mit telefonieren	to have a telephone call
+mit streiten	to argue with
+mit telefonieren	to talk on the phone with
 mit tränken	to soak, drench, saturate (something absorbent in a liquid)
-mit umgehen	to handle, to deal with
+mit umgehen	to deal with, to handle
 mit verlaub	with respect; with all due respect; pardon my French
 mit verrechnen	to calculate several quantities together; particularly: to offset one against another
 mit vollen zügen	to the full (in the context of enjoyment)
@@ -1152,7 +1152,7 @@ mit zusammenziehen	to move in together; to shack up
 mit zuschütten	to shower with, flood, overload, bury
 mit zuwarten	to wait with, to defer
 mit überhäufen	to shower with, flood, overload
-na also	Used to express triumph or satisfaction.
+na also	there you go, you see
 na klar	sure, sure thing, of course
 na und	so what (reply of indifference)
 nach abreisen	to leave, to depart
@@ -1160,13 +1160,13 @@ nach adam riese	calculating correctly, by the rules of mathematics
 nach anordnen	to arrange, to put into a certain order (a set of items)
 nach arten	to become
 nach ausblicken	to look out, to search for someone or something
-nach aussehen	to look out, to watch out
+nach aussehen	to look like
 nach christus	anno Domini, AD
 nach den sternen greifen	to reach for the stars
 nach dürsten	to thirst for
 nach erkundigen	to ask after, to ask about (the health or progress of)
 nach fahnden	to search (conduct an investigative search operation, usually for persons or stolen/illegal goods)
-nach fragen	to ask for, to ask after
+nach fragen	to ask about, to ask for
 nach fühlen	to feel for, to search by feeling
 nach geraten	to take after; to come to resemble
 nach gieren	to desire greedily, to lust for
@@ -1177,9 +1177,10 @@ nach hungern	to hunger, to starve
 nach lechzen	to crave, to thirst, to drool
 nach lust und laune	as one pleases
 nach oben	up, upwards; upstairs
-nach riechen	to smell
+nach riechen	to smell of
 nach rufen	to call for, to request the presence of
 nach sehen	to check on; to look after; to see to
+nach sich ziehen	to lead to, to result in
 nach stinken	to stink
 nach und nach	little by little
 nach unten	down, downwards; downstairs
@@ -1195,7 +1196,7 @@ nicht zutreffend	not applicable (abbreviation: n. z.)
 nichts als	nothing but
 nichts auf etwas geben	to not care for, to not give a damn
 nichts da	no way!; out of the question
-nichts für ungut	expresses that the speaker, despite some uncordial remark or incident
+nichts für ungut	no offence, no hard feelings
 nichts geht mehr	rien ne va plus, no more bets
 nichts gutes verheißen	to bode ill
 nichts zu suchen haben	to have no business.
@@ -1210,7 +1211,7 @@ noch und nöcher	à gogo, in abundance
 null und nichtig	null and void
 nulla poena sine lege	nulla pœna sine lege
 nun einmal	just, simply
-nun ja	synonym of na ja
+nun ja	well; oh well
 nun mal	simply, just (that is how it is)
 nur für den fall	just in case
 nur so	^ for no special reason; just like that
@@ -1244,7 +1245,7 @@ rückgängig machbar	undoable
 rückgängig machen	to undo, to reverse
 rührt euch	at ease
 saft- und kraftlos	weak, feeble, powerless
-sag schnell	used to indicate that one is missing a word and to invite the collocutor to fill it in
+sag schnell	what's the word again?
 sage und schreibe	a whopping, no less than, believe it or not (emphasizes the scale of a number)
 samt und sonders	the whole lot, each and every; collectively and each individual
 sang- und klanglos	quietly, without any commotion
@@ -1252,12 +1253,12 @@ schade schokolade	too bad, so sad
 schalten und walten	to have free rein
 schimpfen wie ein rohrspatz	to rant and rave
 schlecht und recht	not so good, so-so, barely sufficient, done with difficulty
-schon mal	used for emphasis
+schon mal	ever, before; already
 schuld sein	to be at fault
 schwer in mode	all the rage
 schwitzen wie ein schwein	to sweat like a pig
 schön und gut	well and good
-sehr gerne	synonym of gerne (“you're most welcome”)
+sehr gerne	with pleasure, gladly; you're welcome
 sei's drum	whatever, never mind, so be it
 seinen augen nicht trauen	to not believe one's eyes
 seinen grund haben in	to be due to, have its reason in
@@ -1283,7 +1284,7 @@ sich abschminken	to forget about, to dismiss (a plan or idea that will/would not
 sich abschnüren	to cut off, to tie off
 sich abseilen	to descend on a rope
 sich absentieren	to absent oneself
-sich absetzen	to break away
+sich absetzen	to get away, to slip away; to settle
 sich absondern	to seclude oneself; to avoid contact
 sich abspielen	to happen, to go like (of a story, occurrence, event)
 sich abstrudeln	to struggle, to labour
@@ -1295,17 +1296,17 @@ sich abäschern	to work to exhaustion
 sich akklimatisieren	to acclimate, acclimatize (to adapt to a new climate)
 sich alliieren	to ally
 sich als ausgeben	to impersonate, to pass as, to pose as, to pretend to be
-sich als bezeichnen	to describe oneself, to identify
-sich als erweisen	to prove, to show (itself or oneself)
+sich als bezeichnen	to call yourself, to describe yourself as
+sich als erweisen	to prove to be, to turn out to be
 sich amortisieren	to amortize
 sich amüsieren	to be amused
 sich an abessen	to eat so much of something one does no longer enjoy or have an appetite for it
 sich an ergötzen	to cherish, to be amused (by), to gloat (over)
-sich an erinnern	to remember, to be reminded of
+sich an erinnern	to remember
 sich an festbeißen	to bite firmly (of a dog, tick, etc.)
 sich an festhalten	to hold on (to) (to keep oneself in place by gripping a fixture)
-sich an gewöhnen	to get used (to), accustom oneself, become accustomed
-sich an halten	to adhere to, to follow (rules, the law, etc.)
+sich an gewöhnen	to get used to
+sich an halten	to stick to, to follow (rules, the law)
 sich an hängen	to hang on to; to follow
 sich an kehren	to care about
 sich an laben	to feast
@@ -1317,9 +1318,9 @@ sich an vergehen	to commit a (sex) crime
 sich an vergreifen	to misappropriate
 sich an verschlucken	to choke, to get (something) down the wrong pipe (have food etc. enter into one's windpipe)
 sich an versuchen	to dabble in, to experiment with
-sich an wenden	to turn to; to consult
+sich an wenden	to turn to, to contact
 sich anbiedern	to chum up with; to curry favor
-sich anbieten	to lend oneself to, to be suitable for
+sich anbieten	to offer your services; to be a good choice
 sich anbrunzen	to piss oneself
 sich andienen	to offer one's services (jedem to someone)
 sich andrücken	to press
@@ -1352,21 +1353,22 @@ sich anwärmen	to warm up (prepare for an activity)
 sich anziehen	to attract one another
 sich arbeiten	to work oneself (to) (to make oneself (a certain state) by working)
 sich arrangieren	to come to an agreement
-sich auf auswirken	to affect, to impact (to have an effect on, positively or negatively)
+sich auf auswirken	to affect, to have an effect on
 sich auf belaufen	to be, to amount (to), to add up (to)
 sich auf berufen	to refer to (as proof of something); to invoke
-sich auf beschränken	to limit oneself
+sich auf beschränken	to limit yourself to, to be limited to
 sich auf besinnen	to reflect (on); to think (about); to contemplate
-sich auf beziehen	to refer, to relate
-sich auf einigen	to agree, to reach an agreement
+sich auf beziehen	to refer to, to relate to
+sich auf den weg machen	to set off
+sich auf einigen	to agree on
 sich auf einlassen	to get into; to become involved in (especially something risky)
 sich auf einschießen	to home in, to zero in (to almost exclusively attack a person or concept with one's words or actions)
 sich auf freuen	to look forward to
-sich auf konzentrieren	to concentrate, to focus (one's mind or attention)
+sich auf konzentrieren	to concentrate on, to focus on
 sich auf melden	to answer, to respond to
 sich auf richten	to be directed (at) (of emotions, words, etc.); to turn (toward) (of a look, one's eyes, gaze, etc.)
 sich auf verlassen	to trust; to rely on
-sich auf vorbereiten	to prepare, to get ready
+sich auf vorbereiten	to prepare for, to get ready for
 sich auf zubewegen	to move toward, to approach
 sich aufblasen	to puff up, to put on airs, to be pompous, to show off
 sich aufblähen	to be inflated, puffed up, ballooned
@@ -1374,7 +1376,7 @@ sich aufführen	to conduct oneself; to behave, to act (in a certain way, now esp
 sich aufgeben	to give up
 sich aufhalten	to stay (in a place); to stay on
 sich aufheitern	to clear (up) (of weather etc.)
-sich aufhängen	to crash
+sich aufhängen	to hang yourself; to freeze, to crash (of a computer)
 sich auflehnen	to rebel
 sich auflösen	to dissolve
 sich aufmachen	to get ready; to set out
@@ -1391,12 +1393,13 @@ sich auftun	to open up
 sich auftürmen	to tower, to surge (waves)
 sich aufzwingen	to something forces itself upon someone
 sich aus verabschieden	to stop participating in; to leave (a position, community, setting)
-sich aus zusammensetzen	to consist of, to be made up by
+sich aus zusammensetzen	to be made up of
 sich ausbedingen	to stipulate, to make something a condition
 sich ausbitten	to ask for
+sich ausbreiten	to spread
 sich ausbuchten	to bulge
 sich ausdrücken	to express (oneself)
-sich auseinandersetzen	to (go to) sit separately, to take seat away from each other
+sich auseinandersetzen	to deal with (a subject), to look at closely; to argue
 sich auskleiden	to undress, to disrobe
 sich ausleben	to live life to the fullest, to enjoy life
 sich auslegen	to adopt the on guard position
@@ -1409,13 +1412,13 @@ sich ausruhen	to rest, to recover (through rest and relaxation)
 sich ausschließen	to lock out oneself
 sich ausschnapsen	to play Schnapsen for something (e.g., a prize, a stake, etc.)
 sich ausschweigen	to stop talking; to be quiet
-sich aussprechen	to be pronounced; to have a certain pronunciation
+sich aussprechen	to talk things over; to speak out (for or against)
 sich austoben	to romp
 sich austragen	to insist on (as a condition of something)
 sich auswaschen	to be washed out; to fade through washing (chiefly of dyes)
 sich ausweinen	to cry oneself out
 sich ausweisen	to prove one's identity
-sich ausweiten	to escalate, to broaden
+sich ausweiten	to spread, to widen, to grow
 sich auszahlen	to pay off (to become worthwhile)
 sich bahnen	to channel, to pave
 sich balgen	to scrap, to tussle, to scuffle
@@ -1423,45 +1426,47 @@ sich bedenken	to think; consider (before making a decision)
 sich bedienen	to make use of
 sich beeifern	to dedicate oneself (to something)
 sich beeilen	to hurry, to hasten, to rush
-sich befassen	to attend to, to deal with, to engage oneself in, to delve into
+sich befassen	to deal with, to look into
 sich befehden	to feud
-sich befinden	to occupy a place; to be located; to be situated
+sich befinden	to be, to be located
 sich befleißigen	to make an effort to practise, to consciously adopt
-sich befreien	to escape
+sich befreien	to free yourself
 sich befriedigen	to masturbate
 sich begatten	to copulate
 sich begeben	to go; to make one's way; to repair
 sich behaaren	to grow hair
 sich behaben	to behave
-sich behaupten	to stand one's ground
+sich behaupten	to hold your own, to stand your ground
 sich behelfen	to make do, to manage, to get by
 sich beherrschen	to restrain oneself
 sich bei aussprechen	to pour one's heart out; to disbosom oneself
-sich bei bedanken	to thank, to express thanks
-sich bei bewerben	to apply (submit oneself as a candidate)
+sich bei bedanken	to thank
+sich bei bewerben	to apply to
 sich bei durchessen	to eat at the expense
 sich bei einhaken	to link arms with someone
-sich bei entschuldigen	to apologize, make an apology
-sich bei melden	to report (to announce oneself)
+sich bei entschuldigen	to apologise to
+sich bei melden	to get in touch with, to contact; to report to
 sich bei verrechnen	to miscalculate
 sich beigesellen	to join (someone)
 sich beiseitehalten	to hold back, to stay away from something
-sich bekennen	to plead
+sich bekennen	to declare your support for; to admit to
 sich bekreuzen	to make the sign of the cross
 sich bekreuzigen	to cross oneself
 sich bekriegen	to battle, fight, make war against
 sich bemeistern	to dominate
+sich bemerkbar machen	to make yourself noticed; to make itself felt
 sich bemächtigen	to seize hold
 sich bemühen	to make an effort
 sich bepissen	to piss one's pants laughing, to laugh one's ass off
 sich bequemen	to decide to something, with displeasure
+sich bereit erklären	to agree to, to say you are willing
 sich bereiterklären	to agree (to do something)
 sich beruhigen	to become calm
 sich berühmen	to boast, to pride oneself (in/on/of)
 sich besaufen	to get drunk
 sich bescheiden	to accept so as to become content with
-sich beschäftigen	to concern oneself
-sich besinnen	to come to one's senses (after being dazed, shocked or not of one's right mind)
+sich beschäftigen	to keep yourself busy; to deal with something
+sich besinnen	to stop and think; to remember
 sich bestreben	to endeavor, to be eager
 sich beteiligen	to participate
 sich betragen	to behave
@@ -1471,15 +1476,15 @@ sich betun	to care for, strive for
 sich betäuben	to numb oneself, typically by intoxication
 sich beugen	to bend; to bend over; to bow
 sich bewahrheiten	to prove true
-sich bewegen	to exercise (intransitive)
+sich bewegen	to move; to get some exercise
 sich beweiben	to marry
-sich beweisen	to make hay
+sich beweisen	to prove yourself
 sich bewähren	to prove oneself
 sich bewölken	to cloud up
 sich beziffern	to number
 sich biegen	to bend; to be bent (to form oneself or be formed into a curve)
 sich bieten	to arise; to occur
-sich bilden	to educate oneself
+sich bilden	to form, to develop; to educate yourself
 sich binden	to commit oneself, make a commitment (especially for marriage)
 sich blamieren	to disgrace oneself
 sich blicken lassen	to show one's face
@@ -1500,7 +1505,7 @@ sich den strick nehmen	to hang oneself
 sich den tod holen	to catch one's death
 sich die hörner abstoßen	to sow one's wild oats (to spend a period of one's youth behaving irresponsibly)
 sich die wunden lecken	to lick one's wounds
-sich drehen	to turn (one’s body), turn around
+sich drehen	to turn, to turn round
 sich ducken	to duck
 sich durch fressen	to eat away (e.g. metal)
 sich durchbeißen	to tough out, to grit one's teeth
@@ -1508,14 +1513,15 @@ sich durchbrennen	to burn through
 sich durchessen	to eat through
 sich durchliegen	to get bedsores
 sich durchringen	to finally to make up one's mind
-sich durchschlagen	to eke out a living
-sich durchsetzen	to establish oneself; to become prevalent, accepted, or effective
+sich durchschlagen	to fight your way through; to get by
+sich durchsetzen	to get your way, to win through; to become widely accepted
 sich echauffieren	to get steamed, upset, worked up, het up
+sich ein bild machen	to form an idea, to see for yourself
 sich ein herz fassen	to pluck up courage
 sich einbremsen	to hold back, to restrain oneself
 sich einbrennen	to memorize
 sich eindecken	to stock up, to buy a lot
-sich einen	to come to terms
+sich einen	^ to come to terms, to unite
 sich einen kopf machen	to worry
 sich einfinden	to arrive at a specific location
 sich eingraben	to engrave, to imprint, to etch (e.g., in one's memory)
@@ -1530,37 +1536,37 @@ sich einmischen	to interfere, to intervene
 sich einnisten	to nest
 sich einnässen	to wet (oneself)
 sich einordnen	to move to a lane, to merge
-sich einrichten	to prepare oneself for; to expect
+sich einrichten	to settle in, to furnish your home; to prepare (for)
 sich einrollen	to curl up
 sich einschalten	to intervene
 sich einschlagen	to warm up
 sich einschleichen	to creep in; to sneak in; to slink in
 sich einschmeicheln	to ingratiate oneself (get favor through flattery)
-sich einschreiben	to enroll, enlist
+sich einschreiben	to enrol, to sign up
 sich einschränken	to economize
 sich einspielen	to warm up
-sich einstellen	to prepare, to adjust, to adapt to something or someone
+sich einstellen	to prepare (for), to adjust (to); to appear, to set in
 sich eintreten	to get something in one's foot by stepping on it
 sich einwählen	to dial in, to dial up (to connect to a system or service by telephone)
-sich empfehlen	to take one's leave
+sich empfehlen	to be advisable; to take your leave
 sich empören	to be outraged
 sich engagieren	to get involved, to be involved
 sich entblöden	to do something unwise or shameless
-sich entfernen	to gradually move away; to recede; to retreat; to diverge
+sich entfernen	to move away, to go away
 sich entflammen	to catch fire
 sich entgegenstellen	to stand against, to oppose
-sich enthalten	to abstain from (not to do, not to use)
+sich enthalten	to abstain (from)
 sich enthüllen	to be revealed
 sich entkleiden	to undress, to disrobe
 sich entledigen	to get rid; to free oneself
-sich entpuppen	to eclose, to emerge from its cocoon/pupa
+sich entpuppen	to turn out to be
 sich entrüsten	to be indignant
 sich entschlagen	to dispense with; to forgo; to refuse
 sich entschließen	to decide
 sich entsinnen	to recall; to remember; to recollect
 sich entspannen	to relax
-sich entwickeln	to shape up
-sich entziehen	to shirk, escape, avoid (one's responsibilities, the consequences of one's actions, etc.)
+sich entwickeln	to develop, to grow (into)
+sich entziehen	to avoid, to get out of
 sich entzweien	to fall out with someone, to become divided
 sich entzünden	to ignite, to inflame
 sich entäußern	to give up, to renounce, to relinquish
@@ -1570,10 +1576,10 @@ sich ereignen	to occur, happen
 sich erfangen	to recompose oneself, to regain one's composure
 sich erfreuen	to enjoy; to delight in
 sich erfüllen	to come true
-sich ergeben	to surrender
+sich ergeben	to result, to arise; to surrender
 sich ergehen	to take a stroll
 sich ergießen	to gush, pour out
-sich erheben	to rise (to one's feet, from one's seat, etc.)
+sich erheben	to rise, to stand up; to rise up against
 sich erhitzen	to grow hot or warm; to become heated; to fly into a passion
 sich erhängen	to hang oneself (to commit suicide by hanging)
 sich erkaufen	to gain something by bribery
@@ -1581,16 +1587,16 @@ sich erkenntlich zeigen	to show one’s gratitude
 sich erkälten	to catch a cold
 sich erleichtern	to relieve oneself
 sich ermannen	to summon courage; to man up
-sich ernähren	to eat
+sich ernähren	to eat, to live on
 sich erschrecken	to be frightened; to be startled
 sich erschwindeln	to gain an advantage by lie or trickery
-sich erstrecken	to extend
+sich erstrecken	to extend, to stretch
 sich ersättigen	to satiate oneself
 sich erträumen	to dream of (being or having)
 sich erwehren	to resist, to fend off
 sich erwärmen	to warm up, to heat up
 sich erübrigen	to be or become gratuitous, redundant, no longer necessary
-sich etablieren	to establish (make widely regarded, give a firm position to)
+sich etablieren	to establish yourself, to become established
 sich fadisieren	to be bored, to feel bored
 sich fangen	to improve in health; do well again; to do better
 sich fassen	to compose oneself (to calm, to free from agitation)
@@ -1600,37 +1606,39 @@ sich festklammern	to latch on, to grasp firmly
 sich festlaufen	to run aground, to get stuck
 sich festlegen	to commit oneself to… (sich auf … festlegen )
 sich festsaugen	to attach itself
-sich finden	to be found, can be found
+sich finden	to be found, to be
 sich flüchten	to flee, to seek refuge or shelter
-sich fragen	to wonder (literally, “to ask (oneself)”)
+sich fragen	to wonder, to ask yourself
 sich freimachen	to bare, to strip (to remove clothing)
 sich freitesten	to escape restrictions placed upon the populace during an epidemic by presenting a negative DNA or antigen test result
 sich fretten	to struggle with a very tedious task
-sich freuen	to take delight in
+sich freuen	to be glad, to be pleased
 sich fügen	to submit, to comply
-sich fühlen	to feel (somehow - an adjective)
+sich fühlen	to feel (well, tired, at home)
 sich führen	to behave oneself, to conduct oneself (of prisoner, student or other person under supervision)
 sich für aussprechen	to declare oneself in favour of; to declare oneself for; to recommend
 sich für begeistern	to be enthusiastic, to enthuse
-sich für eignen	to suit, to be apt for
-sich für einsetzen	to speak up for; to dedicate considerable mental or physical energy in pursuit of
+sich für eignen	to be suitable for
+sich für einsetzen	to support, to work hard for
 sich für freuen	to be happy for someone
 sich für halten	to consider oneself, to think oneself, to believe
 sich für interessieren	to be interested in
 sich für rechtfertigen	to justify one's behavior, to defend one's actions
-sich für schämen	to be ashamed or (less often) embarrassed, bashful
+sich für schämen	to be ashamed of
 sich für wappnen	to prepare oneself, to arm oneself
 sich gabeln	to fork; branch; branch out
-sich geben	to stop, to pass, to sort itself out (of difficulties, problems, pain, etc.)
+sich geben	to act, to behave (in a certain way); to pass, to blow over
+sich gedanken machen	to think about, to worry about
 sich gedulden	to be patient
+sich gefallen lassen	to put up with
 sich gegen abhärten	to harden
 sich gegen bäumen	to rebel against
 sich gegen sträuben	to be reluctant; to resist
 sich gegen verwahren	to protest, repudiate, object, reject (e.g., a statement, accusations, etc.)
-sich gegen wehren	to defend oneself
+sich gegen wehren	to defend yourself against, to fight back against
 sich gegenüberstehen	to contradict each other (e.g. of viewpoints)
 sich gehen lassen	to let oneself go (to cease to care about one's appearance)
-sich gehören	to be proper
+sich gehören	to be the right thing to do, to be proper
 sich genieren	to be ashamed
 sich gerieren	to behave in a certain way
 sich geschlagen geben	to admit defeat, to fold
@@ -1638,20 +1646,20 @@ sich getrauen	to dare
 sich geziemen	to beseem, to be appropriate
 sich giften	to be angry
 sich gleichen	to be alike
-sich gliedern	to divide
+sich gliedern	to be divided (into)
 sich gruseln	to feel fear, horror
 sich grämen	to feel sorrow; to worry; to be unhappy
-sich gründen	to form (intransitively), to be founded
-sich halten	to stay, to manage to keep oneself, to persist (in a position or role when faced with challenges)
+sich gründen	to be founded, to form; to be based (on)
+sich halten	to last, to keep; to hold on; to stick (to)
 sich handeln um	to be about, be a matter of (es handelt sich um)
-sich heben	to rise; to lift
+sich heben	to rise; to stand out
 sich heimtrauen	to dare to go home
 sich herablassen	to condescend
 sich heraushalten	to not to take part in something, to keep oneself away from something
 sich herausnehmen	to take the liberty
 sich herausputzen	to dress up
 sich herausreden	to explain away, to make excuses
-sich herausstellen	to come to light
+sich herausstellen	to turn out
 sich herumdrehen	to wheel around, to turn around, to turn over
 sich herumsprechen	to travel, to get around, to get out (news, gossip, rumours, etc.)
 sich herumtreiben	to run around, to hang around, to roam the streets
@@ -1659,22 +1667,24 @@ sich hervortun	to excel, to distinguish oneself
 sich hinauslehnen	to lean out
 sich hineinhorchen	to listen to one's inner voice
 sich hineinmischen	to interfere, to intervene
-sich hingeben	to devote
+sich hingeben	to give yourself up to, to devote yourself to
 sich hinhauen	to hit the hay; to hit the sack; to sleep
 sich hinlegen	to lie down
 sich hinsetzen	to sit down
-sich hinstellen	to stand; to park
+sich hinstellen	to go and stand, to stand up
 sich hinstrecken	to loll
 sich hinwegsetzen	to flout, to override, to dismiss, to defy, to ignore
 sich hinziehen	to draw out, drag on
 sich hocharbeiten	to work one’s way up
 sich hochdienen	to work one's way up to the top
+sich hoffnungen machen	to get your hopes up, to hope
 sich hängenlassen	to loosen up, to lose control or self-discipline
 sich häufen	to pile up, to accrete
 sich häuten	to moult skin
 sich hüten	to be wary, to watch out
 sich im kreis drehen	to go round in circles
 sich immatrikulieren	to register, enroll
+sich in acht nehmen	to be careful, to watch out
 sich in auskennen	to know one's way around
 sich in einbringen	to contribute to, play a role in
 sich in eindenken	to familiarize oneself
@@ -1685,12 +1695,12 @@ sich in hineinbewegen	to ease in, to move in
 sich in luft auflösen	to vanish into thin air
 sich in staat werfen	to dress up in one's best
 sich in verbohren	to fixate on
-sich in verlieben	to fall in love
+sich in verlieben	to fall in love with
 sich in verschauen	to fall in love
-sich in vertiefen	to delve
+sich in vertiefen	to become absorbed in
 sich in üben	to practice
 sich infizieren	to become infected
-sich informieren	to read up on, to find out, to research, to look into, (rare) to inform oneself
+sich informieren	to find out, to get information
 sich ins fäustchen lachen	to laugh in one's sleeve (laugh secretly and gloatingly)
 sich ins zeug legen	to work hard (at something)
 sich inskribieren	to enroll at a university for further semesters (after one’s first)
@@ -1706,28 +1716,29 @@ sich klären	to become clear
 sich konsultieren	to confer (to have consultatory talks with officials (of other countries))
 sich koordinieren	to get on the same page
 sich krallen	to hold on or cling, especially with claws, nails or fingers
-sich kämmen	to groom someone’s hair
-sich küssen	to make out
+sich kämmen	to comb your hair
+sich küssen	to kiss (each other)
 sich langweilen	to be bored, to feel bored
-sich lassen	to allow, to permit (having an act done to oneself)
-sich legen	to lie down
+sich lassen	to be possible (es lässt sich machen: it can be done); to let yourself be
+sich legen	to lie down; to die down, to calm down
 sich lesen	to read (to give off a certain impression while being read; of a text)
-sich letzen	to terminate the relationship, to quit with, to say goodbye
+sich letzen	^ to refresh yourself (old)
 sich lichten	to thin out; to be cleared; to become sparse (usually slowly)
 sich lieb kind machen	to curry favor
 sich lieben	to love one another
-sich liefern	to fight (a battle, a duel, a war)
+sich liefern	to fight (a battle, a duel, a race) with each other
 sich liieren	to ally, to associate, to establish a romantic relationship, to marry
 sich locken	to curl
 sich lohnen	to be worthwhile
 sich loseisen	to get away, to disconnect (from a situation, often one's own social or work commitments and interactions)
+sich lustig machen	to make fun of
 sich längen	to become longer
 sich lösen	to come loose
-sich machen	to do, to fare
+sich machen	to do well, to come along nicely; to make for yourself
 sich matschen	to splash, to trudge, to crawl (to noisily move through mud or similar wet terrain)
 sich mausern	to moult feathers
 sich mehren	to increase
-sich melden	to put one's hand up (e.g. in school)
+sich melden	to get in touch; to report, to come forward; to put your hand up
 sich menagieren	to control oneself, restrain oneself
 sich mengen	to mingle
 sich merken	to memorize, remember, learn
@@ -1750,20 +1761,20 @@ sich mit nudeln	to indulge in
 sich mit raufen	to brawl, to scuffle, to fight
 sich mit ruhm bekleckern	to cover oneself in glory
 sich mit schwertun	to struggle with, to find difficult
-sich mit unterhalten	to converse
+sich mit unterhalten	to talk with, to chat with
 sich mit verfeinden	to make enemies
 sich mit verloben	to betroth; to get engaged (optional)
 sich mit zufriedengeben	to content oneself; to be satisfied
 sich mokieren	to mock (someone, something)
 sich mäßigen	to temper, to moderate
-sich mühe geben	to make an effort, to give it one's best shot, to try one's best.
+sich mühe geben	to make an effort, to try hard
 sich mühen	to labor, toil
-sich nach richten	to follow the lead of, to abide by (to adjust one's behavior according to a person, rule etc.)
-sich nach sehnen	to yearn, to long
+sich nach richten	to depend on; to follow, to go by
+sich nach sehnen	to long for
 sich nach umschauen	to look around
 sich nahen	to approach, to come to (something)
-sich nehmen	to cause oneself to be (in some state); to become; to take oneself (to some state)
-sich nennen	to be called; to be named; to go by some name
+sich nehmen	to take for yourself
+sich nennen	to call yourself, to be called
 sich niederlassen	to settle, to relocate
 sich niederlegen	to lie down
 sich niedersetzen	to sit down
@@ -1771,7 +1782,7 @@ sich niederstrecken	to lie down
 sich normalisieren	to normalize
 sich nudeln	to twirl; to move in a flexible manner (in reference to noodles' softness)
 sich näherkommen	to become closer (socially, with each other)
-sich nähern	to approach, to come near’]
+sich nähern	to approach, to come near
 sich nähren	to feed on
 sich offenbaren	to become evident
 sich offenlassen	to reserve
@@ -1782,7 +1793,7 @@ sich pellen	to peel, to peel off (of skin, etc.)
 sich placken	to toil, labour
 sich plustern	to fluff up, puff up (principally of birds, but also cats etc.)
 sich produzieren	to show off
-sich präsentieren	to introduce
+sich präsentieren	to present yourself
 sich prügeln	to fight (each other); to get into a fight
 sich purgieren	to refute, under oath, a claim; to clear oneself of an accusation via oath
 sich putzen	to groom oneself
@@ -1792,10 +1803,10 @@ sich quälen	to toil, to struggle
 sich rechnen	to pay off, to be profitable
 sich recken	to stretch (one's muscles)
 sich reduzieren	to weaken
-sich regen	to move (intransitive), to stir
+sich regen	to move, to stir
 sich reihen	to line up; to follow one after another
 sich rentieren	to be profitable, worthwhile
-sich retten	to escape (a danger by reaching a safe location)
+sich retten	to save yourself, to escape
 sich revanchieren	to repay, return the favor
 sich ringeln	to curl
 sich ritzen	to cut oneself
@@ -1803,18 +1814,19 @@ sich runden	to be or become round
 sich rächen	to take revenge; to avenge oneself
 sich räkeln	to stretch, pandiculate; to loll, to lounge, to sprawl, to stretch out (e.g. on a sofa)
 sich räuspern	to clear one's throat, to cough slightly (when trying to get attention)
-sich röten	to redden (intransitive) (to become red or redder)
+sich röten	to turn red
 sich rückbesinnen	to think back, to remember, to remind oneself
 sich rühmen	to boast
 sich rühren	to stir (oneself); to move slightly
 sich sammeln	to congregate; to assemble; to meet
-sich scheiden	to divorce (one's spouse); to get a divorce (from one's spouse)
+sich scheiden	to separate, to differ (sich scheiden lassen: to get divorced)
+sich scheiden lassen	to get divorced
 sich scheiteln	to endow with a part (dividing line between hair combed in different directions)
 sich schicken	to hurry
 sich schiefern	to shatter
 sich schinden	to make an effort, to toil
 sich schlagen	to fight
-sich schleichen	to go somewhere in the above manner
+sich schleichen	to creep, to sneak
 sich schlingen	to wind, coil
 sich schmiegen	to nestle up
 sich schneiden	to cut (oneself)
@@ -1827,9 +1839,11 @@ sich schwerfallen	to be difficult
 sich schwingen	to arc
 sich schälen	to peel off
 sich schützen	to protect oneself
-sich setzen	to sit down
+sich selbstständig machen	to start your own business
+sich setzen	to sit down; to settle
 sich solidarisieren	to declare one's solidarity
 sich sonnen	to sun, to sunbathe
+sich sorgen machen	to worry
 sich spalten	to split up; to become divided
 sich speisen	to be fed, supplied
 sich spezialisieren	to specialize
@@ -1840,17 +1854,19 @@ sich staffeln	to stagger
 sich starkmachen	to support, advocate for
 sich stauen	to accumulate, to build up, to get backed up
 sich stehlen	to skulk, to move secretly
-sich stellen	to expose oneself to, to succumb to, to come out to face, to confront
+sich steigern	to increase, to get better or stronger
+sich stellen	to go and stand; to face up to; to turn yourself in; (of a question) to arise
 sich stemmen	to push, to brace oneself (against an obstacle or opposing force)
 sich stiefeln	to put on boots
+sich strafbar machen	to commit an offence, to break the law
 sich strecken	to stretch (oneself, for example after waking up)
 sich stressen	to stress
 sich stärken	to have a meal or drink (especially before, during or after a physically demanding task)
-sich stützen	to use something or someone for support
+sich stützen	to lean on; to be based on
 sich suhlen	to wallow (roll about in mud etc.)
 sich tanken	to move forcefully against resistance
 sich totarbeiten	to work (oneself) to death
-sich tragen	to pay for itself
+sich tragen	to pay for itself; (of clothes) to be comfortable to wear
 sich transformieren	to transform
 sich trauen	to dare; to have the courage
 sich treffen	to meet; to encounter
@@ -1861,12 +1877,12 @@ sich tummeln	to frisk, romp (move about energetically and cheerfully)
 sich täuschen	to be wrong, to be mistaken
 sich türmen	to pile up
 sich um abängstigen	to worry
-sich um bewerben	to try to win (someone's) favour/favor; to court
-sich um drehen	to concern, to revolve around
-sich um kümmern	to take care, to look after
+sich um bewerben	to apply for
+sich um drehen	to be about (es dreht sich um Geld: it is about money)
+sich um kümmern	to take care of, to look after
 sich umblicken	to look around
 sich umbringen	to commit suicide
-sich umdrehen	to turn one's head and look back
+sich umdrehen	to turn round
 sich umgewöhnen	to reaccustom, readapt
 sich umkleiden	to get changed (clothes)
 sich umlegen	to capsize
@@ -1910,7 +1926,7 @@ sich vergegenwärtigen	to bear in mind, imagine
 sich vergewissern	to make sure (of); to check; to make certain (of)
 sich vergnügen	to enjoy oneself
 sich vergrößern	to become larger
-sich verhalten	to behave
+sich verhalten	to behave, to act; to be the case (so verhält es sich: that is how it is)
 sich verhaspeln	to mangle, to mess up
 sich verheben	to hurt oneself by lifting
 sich verheddern	to become entangled
@@ -1930,7 +1946,7 @@ sich verkrümeln	to leave, to retreat, to remove oneself (usually in a quiet and
 sich verkutzen	to choke (get food etc. into one's windpipe)
 sich verkämpfen	to fight to exhaustion; to get stuck (in a fight)
 sich verkürzen	to shorten (become shorter)
-sich verlaufen	to get lost, stray
+sich verlaufen	to get lost
 sich verlegen	to resort (to)
 sich verlesen	to misread
 sich verletzen	to hurt oneself, to sustain an injury (in the process of an activity)
@@ -1945,7 +1961,7 @@ sich vermählen	to marry, to get married
 sich verneigen	to bow
 sich verneunfachen	to increase ninefold (to become nine times as large)
 sich verpflegen	to provide food for oneself, to receive provisions, to eat and drink
-sich verpflichten	to undertake (to commit oneself to an obligation)
+sich verpflichten	to commit yourself, to undertake
 sich verpuppen	to pupate
 sich verrechnen	to make a mistake
 sich verreißen	to pull or strain (e.g., a muscle)
@@ -1955,7 +1971,7 @@ sich verschalten	to use or select a wrong switch, gear, etc
 sich verschießen	to discharge but miss one’s shot
 sich verschlimmern	to become worse
 sich verschneiden	to miscut, to cut something badly
-sich verschreiben	to commit oneself
+sich verschreiben	to devote yourself to; to make a slip of the pen
 sich verschulden	to get into debt
 sich verschwägern	to become brothers-in-law
 sich verschwören	to conspire
@@ -1966,17 +1982,17 @@ sich versiebenfachen	to increase sevenfold (to become seven times as large)
 sich versippen	to marry into, to intermarry
 sich verspannen	to tense up
 sich verspielen	to make a mistake at playing (e.g. play a wrong note on a music instrument)
-sich versprechen	to promise oneself
+sich versprechen	to make a slip of the tongue; to expect, to hope for
 sich verspäten	to be late, to be delayed
 sich verstauchen	to sprain
-sich verstehen	to understand oneself, to understand each other, to be understood
+sich verstehen	to get on with each other; to see yourself as; to be understood
 sich verstellen	to dissemble, dissimulate, pretend, sham
 sich verstopfen	to become clogged; to clog up
 sich verständigen	to communicate
 sich verstärken	to grow stronger
 sich versöhnen	to reconcile
 sich versündigen	to sin
-sich verteilen	to spread out
+sich verteilen	to spread out, to be spread
 sich vertiefen	to deepen
 sich vertragen	to get along with (to be together or coexist well)
 sich vertschüssen	to vanish
@@ -2002,28 +2018,28 @@ sich vollziehen	to proceed, happen (in some fashion)
 sich vom acker machen	to clear off, to scram
 sich vom mund absparen	to scrimp and save for something
 sich von abbeißen	to pursue, to strive after, to strive to
-sich von abheben	to be dissimilar to, differ from
+sich von abheben	to stand out from
 sich von bedienen	to help oneself
 sich von distanzieren	to disavow, to repudiate
 sich von entlieben	to fall out of love, to unlove, to stop being in love
-sich von erholen	to relax, to recover, to recuperate
+sich von erholen	to recover from
 sich von losreißen	to break loose, tear oneself away
 sich von lossagen	to renounce
 sich von verabschieden	to say goodbye (to); to take leave (of)
-sich von überzeugen	to convince oneself
+sich von überzeugen	to convince yourself of, to see for yourself
 sich vor drücken	to shirk, to avoid
-sich vor ekeln	to be disgusted
-sich vor fürchten	to be afraid
+sich vor ekeln	to be disgusted by
+sich vor fürchten	to be afraid of
 sich vor grauen	to be terrified
 sich vor herschieben	to push something in front
 sich vor scheuen	to be afraid of, to shrink from, to shy away from
-sich vor verstecken	to hide (oneself)
+sich vor verstecken	to hide from
 sich vorbeugen	to lean forward
 sich vordrängeln	to push to the front, to line-jump
 sich vornüberbeugen	to bend over forward
 sich vorsehen	to be careful, to watch out
 sich vorsetzen	to sit at the front
-sich vorstellen	to introduce oneself
+sich vorstellen	to imagine; to introduce yourself
 sich vorwölben	to protrude
 sich wacker schlagen	to fight bravely, bear oneself bravely (especially in a losing situation)
 sich wagen	to dare to go, to venture (despite some perceived danger)
@@ -2032,31 +2048,33 @@ sich weghalten	to steer clear, stay away from someone or something
 sich wegstehlen	to slip away
 sich weiden	to gloat
 sich weiten	to widen, to expand, to dilate
-sich wenden	to turn around
+sich wenden	to turn; to turn to someone, to turn against something
 sich werfen	to throw oneself (on a bed etc.)
 sich wichtigmachen	to put on airs
 sich widersetzen	to defy, to oppose, to resist
 sich widersprechen	to be contradictory
 sich widerstreben	to be opposed to, to resist, to go against
-sich widmen	to attend
-sich wiederholen	to repeat oneself (to say again what one has said)
+sich widmen	to devote yourself to, to give your time to
+sich wiederholen	to repeat yourself; to happen again
 sich winden	to squirm, writhe
 sich wohlfühlen	to feel comfortable
-sich wundern	to be surprised
+sich wundern	to be surprised, to wonder
 sich wundliegen	to get pressure ulcers by lying (usually in a bed)
 sich wundsitzen	to get pressure ulcers by sitting (e.g., in a wheelchair)
 sich wuzeln	to edge one's way through
 sich wälzen	to wriggle, writhe, toss and turn
 sich wölben	to curve; to bulge out, to arch
 sich zanken	to bicker, fight
-sich zeigen	to appear, become apparent, come out, turn out, show up, to be manifested
+sich zeigen	to show yourself, to appear; to turn out
+sich zeit lassen	to take your time
+sich zeit nehmen	to take your time, to make time
 sich zerkugeln	to shake with laughter
 sich zerritzen	to cut oneself
 sich zerschlagen	to fall through, to come to nothing (of hopes, plans)
 sich zerstreiten	to fall out with someone
 sich zerteilen	to disperse, split up
 sich zerwerfen	to fall out
-sich ziehen	to stretch; to warp
+sich ziehen	to stretch; to drag on
 sich zieren	to make a fuss
 sich zueignen	to appropriate
 sich zufügen	to cause (grief, pain); to inflict (damage)
@@ -2088,17 +2106,17 @@ sich zuziehen	to become cloudy; to cloud over
 sich ändern	to change, to vary
 sich ängstigen	to be afraid; to be worried
 sich öffnen	to open (to become open)
-sich über aufregen	to get upset, to get worked up about something
+sich über aufregen	to get upset about
 sich über auslassen	to comment, remark (especially, though not always, in a negative way)
-sich über beklagen	to complain
-sich über beschweren	to complain
+sich über beklagen	to complain about
+sich über beschweren	to complain about
 sich über ereifern	to get worked up
 sich über ergehen	to hold forth, to expound
-sich über freuen	to be glad, pleased, or happy about something
+sich über freuen	to be pleased about, to be glad about
 sich über hermachen	to get busy with, to tackle, to deal with, to pounce on
 sich über verbreiten	to expound (of a person) (to make a statement at length about something)
-sich über wundern	to wonder, to consider something strange, to be confused
-sich über ärgern	to be annoyed, to be angry, to get annoyed, to get angry
+sich über wundern	to be surprised at
+sich über ärgern	to be annoyed about, to get angry about
 sich überarbeiten	to work so much as to make someone overstressed; to overwork
 sich überbeugen	to bend over
 sich übereilen	to act rashly
@@ -2158,7 +2176,7 @@ um prellen	to trick (someone) out of; to bilk
 um rat fragen	to consult
 um scheren	to exploit; to defraud of, cheat for
 um seinetwillen	for your sake (formal)
-um sorgen	to worry, to be worried
+um sorgen	to worry about
 um umfallen	to not receive what one is entitled to
 um weiten	by far
 umhinkönnen zu	to (not) be able to avoid, to (not) be able to help but
@@ -2167,7 +2185,7 @@ und ob	you bet, and how
 und so weiter	et cetera, and so on, and so forth
 und was nicht alles	and whatnot
 und wie	^ and then some
-und zwar	introduces a clarification; namely, that is to say
+und zwar	namely, to be exact
 unten genannt	mentioned below, undermentioned
 unter Druck setzen	to put under pressure
 unter Umständen	possibly, under certain circumstances
@@ -2209,14 +2227,14 @@ vom stamme nimm	avaricious, selfish, likely to take without giving or showing gr
 vom tellerwäscher zum millionär	from rags to riches
 von a bis z	from A to Z (comprehensively)
 von abgleiten	to slip off, to slip from something
-von abhängen	to depend (as a necessary condition)
+von abhängen	to depend on
 von abkommen	to stray from (something)
 von ablassen	to let go, to desist, to refrain from doing something
 von abprallen	to bounce off of
 von abrutschen	to slip off, to slip from something
 von abrücken	to move away from
 von abschreiben	to plagiarize, copy
-von absehen	to overlook, to disregard, to refrain (to willfully not refer to a fact)
+von absehen	to leave aside, to disregard; to refrain from
 von abstehen	to be from (some distance) apart
 von abstoßen	to push off, to push away
 von abtreten	to resign (one’s job)
@@ -2224,32 +2242,32 @@ von allein	itself, by itself, for itself, on its own, automatically
 von alleine	itself, by itself, for itself, on its own, automatically
 von anfang an	from the get-go, from the start
 von anfangen	to start; to keep talking about
-von ausgehen	to start, to begin; to come, to stem, to lead off, to radiate (to originate (at or from a certain location))
+von ausgehen	to come from, to start from; to assume
 von da an	thenceforth
 von daher	from there; so, therefore, by that token
 von der pike auf	from the ground up, from scratch
-von erzählen	to talk
+von erzählen	to tell about, to talk about
 von etwas wind bekommen	to get wind of something
 von ganzem herzen	wholeheartedly
 von gestern	outdated; born yesterday
 von grund auf	from scratch, from the ground up
 von halten	^ to regard, expressing a positive or negative opinion
-von handeln	to discuss; to deal with; to write or speak about
+von handeln	to be about, to deal with
 von haus aus	by origin, by default, by nature
 von herzen	from the heart
 von heute auf morgen	within a short period of time; overnight; suddenly
 von jetzt an	from now on
 von kindesbeinen an	since childhood; from an early age
 von klein auf	since childhood; from an early age
-von kommen	to be due to; to be the result of
-von leben	to live off, subsist (on), to survive (off)
+von kommen	to come from; to be caused by
+von leben	to live on, to live off
 von mir aus	as far as I'm concerned, for all I care
 von mitbekommen	to notice about, learn, find out (become aware, become informed, come to know)
 von natur aus	inherently, by nature, naturally, innately
 von neuem	over again; from the start; again; once more
 von nichts kommt nichts	you scratch my back and I'll scratch yours; no pain no gain
 von oben herab	patronisingly; condescendingly; patronising; condescending
-von schwärmen	to gush; to rave about; to be enthusiastic about
+von schwärmen	to rave about, to be mad about
 von selber	itself, by itself, for itself, on its own, automatically
 von selbst	itself, by itself, for itself, on its own, automatically
 von sich weisen	to reject something; to reject, deny, disavow, disclaim, spurn something
@@ -2268,7 +2286,7 @@ vor augen haben	to have direct view of, to have in view; to mind, to design, to 
 vor christus	before Christ (BC)
 vor den kopf stoßen	to offend
 vor die hunde gehen	to go to the dogs
-vor flüchten	to flee (to run away; to escape)
+vor flüchten	to flee from
 vor kopf	in front of the person implied; straight ahead
 vor kurzem	recently, a short time ago, not long ago, a short while ago, a little while ago
 vor lauter lauter	because of too much going on; because of some distraction
@@ -2278,7 +2296,7 @@ vor scheuen	to shy, to balk at (to physically refuse going near a source of fear
 vor schäumen	to fume (to feel or express great anger)
 vor sich hin	to/for oneself; slowly but steadily, without being bothered or interrupted by anyone
 vor starren	to be full (of), to be covered (with), to teem (with)
-vor weglaufen	to run away
+vor weglaufen	to run away from
 vor überschäumen	to foam over, to bubble over
 wann anders	some other time, at another time, at a different point in time
 warum auch immer	for whatever reason, whatever the reason
@@ -2436,7 +2454,7 @@ zwischen den zeilen lesen	to read between the lines
 à fonds perdu	as a subsidy, being a performance without the expectation of consideration
 à la	à la
 über ablästern	to gossip, usually in a disdainful way; to bitch about; to speak ill of someone behind their back
-über abstimmen	to vote
+über abstimmen	to vote on
 über alles	above all
 über den berg	out of the woods
 über den berg sein	to be over the hump; to turn the corner, to get out of the woods
@@ -2454,23 +2472,23 @@ zwischen den zeilen lesen	to read between the lines
 über gebieten	to command
 über gebühr	unduly
 über herfallen	to attack suddenly
-über herrschen	to rule, to reign, to have dominion
+über herrschen	to rule over
 über herziehen	to badmouth
 über hinausgehen	to go beyond
 über hinfahren	to quickly wipe (away) (not repeatedly)
 über hinweggehen	to overlook, to ignore, to bypass
-über informieren	to inform, to update
+über informieren	to inform about
 über kreuz	crosswise one above the other; at odds, clashing
 über lästern	to gossip, usually in a disdainful way; to bitch about; to speak ill of someone behind their back
-über nachdenken	to think, to reflect, to ponder
+über nachdenken	to think about
 über nacht	overnight (for a single night); overnight (within a short period of time)
-über schimpfen	to complain, to grouse, to bitch, to curse
+über schimpfen	to complain about, to grumble about
 über schlafen	to sleep on something; to wait and think before making a decision
 über schwitzen	to think hard; to work hard
 über setzen	to leap
-über spotten	to scoff, to jeer, to mock
-über sprechen	to speak, to talk, to give a speech
-über staunen	to be amazed or astonished; to wonder or marvel
+über spotten	to mock, to make fun of
+über sprechen	to talk about, to speak about
+über staunen	to be amazed at
 über stock und stein	over rough and smooth
 über verfügen	to have at one's disposal, to employ, to have control over
 über wegkommen	to get over
