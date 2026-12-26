@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-wdia8b",
-  "why": "2.5.0 with the correction for language packs just after an update: the update from 2.4.0 in Korean (no Mac was free the first time)",
+  "why": "2.5.0, the final commit: the update from 2.4.0 in Korean, to the end (the script now passes over names, which get no level)",
   "runs": [
     {
       "probe": "update-walk.js",
