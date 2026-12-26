@@ -1,0 +1,58 @@
+# Russian spellings whose own page, or the word they are a form of, gives another definition first (лучше "good", ученые
+# "learned"), 26 Dec 2026.
+права	Noun	rights; driving licence (spoken)
+стоит	Verb	to cost, to be worth; to stand
+связан	Adjective	connected
+связана	Adjective	connected
+связано	Adjective	connected
+связаны	Adjective	connected
+позднее	Adverb	later
+лучше	Adverb	better; rather
+главное	Noun	the main thing; main, chief
+хуже	Adverb	worse
+дешевле	Adverb	cheaper
+дороже	Adverb	more expensive
+ближе	Adverb	closer
+чаще	Adverb	more often
+выше	Adverb	higher; above
+меньше	Adverb	less, fewer; smaller
+больше	Adverb	more; bigger; больше не: no longer
+выходные	Noun	weekend; days off
+отношения	Noun	relations, relationship; attitude
+друзья	Noun	friends
+первого	Adjective	first
+первом	Adjective	first
+первое	Adjective	first
+главного	Adjective	main, chief
+главная	Adjective	main, chief
+мирового	Adjective	world; global
+золотые	Adjective	gold, golden
+старшего	Adjective	older, elder; senior
+учёные	Noun	scientists, scholars
+ученые	Noun	scientists, scholars
+учёных	Noun	scientists, scholars
+ученых	Noun	scientists, scholars
+учёными	Noun	scientists, scholars
+учеными	Noun	scientists, scholars
+посвященный	Adjective	devoted to, dedicated to
+посвященная	Adjective	devoted to, dedicated to
+посвященное	Adjective	devoted to, dedicated to
+посвященные	Adjective	devoted to, dedicated to
+посвященного	Adjective	devoted to, dedicated to
+посвященной	Adjective	devoted to, dedicated to
+посвященных	Adjective	devoted to, dedicated to
+посвященным	Adjective	devoted to, dedicated to
+посвященную	Adjective	devoted to, dedicated to
+посвященными	Adjective	devoted to, dedicated to
+посвященном	Adjective	devoted to, dedicated to
+посвящённый	Adjective	devoted to, dedicated to
+посвящённая	Adjective	devoted to, dedicated to
+посвящённое	Adjective	devoted to, dedicated to
+посвящённые	Adjective	devoted to, dedicated to
+посвящённого	Adjective	devoted to, dedicated to
+посвящённой	Adjective	devoted to, dedicated to
+посвящённых	Adjective	devoted to, dedicated to
+посвящённым	Adjective	devoted to, dedicated to
+посвящённую	Adjective	devoted to, dedicated to
+посвящёнными	Adjective	devoted to, dedicated to
+посвящённом	Adjective	devoted to, dedicated to

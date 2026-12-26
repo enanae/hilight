@@ -12,7 +12,7 @@ const FOLDER = new URL('../src/forms/usual/', import.meta.url);
 const LISTS = {
   ar: '4 2e5660d197ee',
   da: '3 db42ce24eaaf',
-  de: '1 09ff33099ed1',
+  de: '2 62ea1af00cb0',
   es: '2 840a9fb72630',
   fi: '1 86fc96a06472',
   fr: '2 7d4c4b5e7948',
@@ -24,7 +24,7 @@ const LISTS = {
   nl: '2 573f5e879b33',
   pl: '1 3f59feadfa16',
   pt: '3 20fef9bba938',
-  ru: '2 91b98552596c',
+  ru: '3 8796e4f5fe83',
   sv: '2 51ab9168507a',
   tr: '2 2e3664e35f88',
 };

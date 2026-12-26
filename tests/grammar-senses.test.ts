@@ -43,7 +43,7 @@ describe('grammar senses', () => {
       }
       const senses = parseGrammarSenses(text);
       // Korean writes its particles onto their nouns: only the few a quote mark can cut off stand as words (ko.txt).
-      expect(senses.size, language).toBeGreaterThan(['words-da', 'words-es', 'words-fr', 'words-id', 'words-it', 'words-nb', 'words-nl', 'words-pt', 'words-sv'].includes(language) ? 2 : ['ko', 'words-pl'].includes(language) ? 20 : 100);
+      expect(senses.size, language).toBeGreaterThan(['words-da', 'words-de', 'words-es', 'words-fr', 'words-id', 'words-it', 'words-nb', 'words-nl', 'words-pt', 'words-ru', 'words-sv', 'words-uk'].includes(language) ? 2 : ['ko', 'words-pl'].includes(language) ? 20 : 100);
       for (const [word, uses] of senses) expect(uses.length, `${language} ${word}`).toBeLessThanOrEqual(4);
     }
   });
