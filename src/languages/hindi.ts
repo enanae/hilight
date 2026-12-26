@@ -34,12 +34,4 @@ export const HINDI = describe({
     nameOnWiktionary: 'Hindi',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
   },
-  phrases: {
-    verbs: 'not checked',
-    expressionMatching: 'not checked',
-    grammarWords: 'not checked',
-  },
-  wordPage: {
-    prefixesAndEndings: 'not checked',
-  },
 });

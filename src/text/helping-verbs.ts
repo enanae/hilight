@@ -2,7 +2,7 @@
  * Participles after a helping verb, in the languages where many are written like a noun or an adjective: Italian "ha
  * seguito" is "followed", not the noun "sequel", and French "elle est sortie" is "went out", not "exit".
  */
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { known, type HelpingVerbs } from '../languages/shape';
 
 /**
@@ -12,7 +12,7 @@ import { known, type HelpingVerbs } from '../languages/shape';
  * rest are adverbs and nouns that no verb's form is written like. After "to be" alone too many are adjectives, but not
  * the participles of verbs that make their past with it: 25 of 25 are verbs in Italian and 197 of 200 in French.
  */
-const helpingVerbsOf = (language: string): HelpingVerbs | undefined => known(descriptionOf(language)?.phrases?.participleAfterHelpingVerb);
+const helpingVerbsOf = (language: string): HelpingVerbs | undefined => known(readingDescriptionOf(language)?.phrases?.participleAfterHelpingVerb);
 
 /** Whether the word is a noun that stands after "to have" ("ha torto", "il a envie"). */
 export function isNounAfterHave(last: string, lang: string, word: string | undefined): boolean {

@@ -25,7 +25,7 @@
  */
 import { grammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { known } from '../languages/shape';
 
 /** Whether a word, or the dictionary form it follows, is a grammar word of the language. */
@@ -33,8 +33,8 @@ export function grammarWords(language: string): (word: string, form?: string) =>
   const code = primaryLanguage(language);
   const counted = grammarLists(code);
   // No length rule: a one-character word is as often a content word (人, 水) as a grammar word (的, 了).
-  if (descriptionOf(code)?.phrases?.manyShortWords === 'yes') return (word, form) => counted.has('grammar', word) || (form !== undefined && counted.has('grammar', form));
-  const typed = known(descriptionOf(code)?.phrases?.grammarWords);
+  if (readingDescriptionOf(code)?.phrases?.manyShortWords === 'yes') return (word, form) => counted.has('grammar', word) || (form !== undefined && counted.has('grammar', form));
+  const typed = known(readingDescriptionOf(code)?.phrases?.grammarWords);
   const listed = (word: string) => typed?.has(word) === true || counted.has('grammar', word);
   if (!typed && !counted.any('grammar')) return (word) => [...word].length <= 2;
   return (word, form) => [...word].length === 1 || listed(word.toLowerCase()) || (form !== undefined && listed(form.toLowerCase()));
@@ -47,13 +47,13 @@ export function grammarWords(language: string): (word: string, form?: string) =>
  */
 export function listedGrammarWords(language: string): (word: string) => boolean {
   const code = primaryLanguage(language);
-  return known(descriptionOf(code)?.phrases?.grammarWords) || grammarLists(code).any('grammar') ? grammarWords(language) : () => false;
+  return known(readingDescriptionOf(code)?.phrases?.grammarWords) || grammarLists(code).any('grammar') ? grammarWords(language) : () => false;
 }
 
 /** Whether a dictionary form is among the language's commonest words (or a grammar word). */
 export function commonWords(language: string): (form: string) => boolean {
   const code = primaryLanguage(language);
-  const list = known(descriptionOf(code)?.phrases?.commonestWords);
+  const list = known(readingDescriptionOf(code)?.phrases?.commonestWords);
   const counted = grammarLists(code);
   const grammar = grammarWords(language);
   return (form) => grammar(form) || (list?.has(form) ?? false) || (list?.has(form.toLowerCase()) ?? false) || counted.has('common', form.toLowerCase());

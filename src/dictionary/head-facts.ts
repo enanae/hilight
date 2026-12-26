@@ -5,7 +5,7 @@
  * aspect partner ("· perfective zrobić") and an Arabic word's root ("· ك ت ب").
  */
 import { sectionRoot } from './wiktionary-page';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import type { Gender } from '../languages/shape';
 
 export type { Gender };
@@ -168,7 +168,7 @@ export function isProperNoun(partOfSpeech: string | null | undefined): boolean {
 }
 
 function articlesOf(language: string) {
-  const articles = descriptionOf(language)?.wordPage?.articles;
+  const articles = readingDescriptionOf(language)?.wordPage?.articles;
   return typeof articles === 'object' ? articles : null;
 }
 

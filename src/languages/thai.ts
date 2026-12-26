@@ -41,18 +41,4 @@ export const THAI = describe({
   definitions: {
     nameOnWiktionary: 'Thai',
   },
-  phrases: {
-    verbs: 'not checked',
-    expressionMatching: 'not checked',
-    grammarWords: 'not checked',
-  },
-  wordPage: {
-    measureWords: 'yes',
-    prefixesAndEndings: 'not checked',
-  },
-  practice: {
-    chooseForm: 'no',
-    wordsNeverChange: 'yes',
-    nounsHaveGender: 'no',
-  },
 });

@@ -1,15 +1,15 @@
 # One description for each language
 
-What HiLight knows about a language stands in one file, in [`src/languages/`](../src/languages/): `spanish.ts`, `korean.ts` and so on. Adding or correcting a language means editing that file. [The table of questions](language-questions.md) shows what the code wants to know about a language, and each language's answer.
+What HiLight knows about a language stands in one place, in [`src/languages/`](../src/languages/). Each language has two files there. `src/languages/spanish.ts` has what the start page and the look-up need: how Spanish is written, divided into words and looked up. `src/languages/reading/spanish.ts` has what matters only once a book is open: phrases, the word's page and Practice. It is loaded with the book, because the start page must be quick on a slow phone. Adding or correcting a language means editing those two files. [The table of questions](language-questions.md) shows what the code wants to know about a language, and each language's answer.
 
-- [`shape.ts`](../src/languages/shape.ts) says which questions there are, and what each one means.
-- [`most-languages.ts`](../src/languages/most-languages.ts) has the answers that more than half of the languages share.
-- [`all.ts`](../src/languages/all.ts) lists the languages. `descriptionOf(code)` gives the description of one.
+- [`shape.ts`](../src/languages/shape.ts) says which questions there are, and what each one means, for both files.
+- [`most-languages.ts`](../src/languages/most-languages.ts) has the answers that more than half of the languages share. The second file has [its own](../src/languages/reading/most-languages.ts).
+- [`all.ts`](../src/languages/all.ts) lists the languages. `descriptionOf(code)` gives the description of one, and `readingDescriptionOf(code)` in [`reading/all.ts`](../src/languages/reading/all.ts) the second half.
 - [`others.ts`](../src/languages/others.ts) has the few facts HiLight needs about languages it does not offer, because a book can be in one of them.
 
 ## The rules
 
-1. **Every question needs an answer.** The answer is a value, `'no'`, or `'not checked'`. Leaving one out is an error in the type check. A language's own file says only where it differs from the shared answers. The test `tests/language-descriptions.test.ts` lists the languages that rely on each shared answer, and it fails for a new language until each of those questions has been looked at for it.
+1. **Every question needs an answer.** The answer is a value, `'no'`, or `'not checked'`. Leaving one out is an error in the type check. A language's own files say only where it differs from the shared answers. The test `tests/language-descriptions.test.ts` lists the languages that rely on each shared answer, and it fails for a new language until each of those questions has been looked at for it.
 2. **The code asks for the fact, not for the language.** `if (language === 'de')` becomes "does this language write its nouns with a capital?". A new language then gets the right behaviour from its answers.
 3. **A fact stands in one place.**
 4. **An answer is one of four things:** a setting, a list of words, a step of code that only some languages need, or a number from a test. A number carries the day it was measured.

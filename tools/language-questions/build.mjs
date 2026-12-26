@@ -36,11 +36,14 @@ const DATA = {
   'word classes': () => [...languagesInFolder('src/dictionary/word-types'), ...languagesInFolder('src/text/word-class')],
 };
 
-/** The descriptions in src/languages/, by language. */
+/** The descriptions in src/languages/, by language, both halves in one. */
 async function readDescriptions() {
-  const { output } = await build({ input: join(ROOT, 'src/languages/all.ts'), write: false });
-  const { descriptionOf } = await import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
-  return new Map(LANGUAGES.map((language) => [language, descriptionOf(language)]));
+  const load = async (file) => {
+    const { output } = await build({ input: join(ROOT, 'src/languages', file), write: false });
+    return import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
+  };
+  const [{ descriptionOf }, { readingDescriptionOf }] = [await load('all.ts'), await load('reading/all.ts')];
+  return new Map(LANGUAGES.map((language) => [language, { ...descriptionOf(language), ...readingDescriptionOf(language) }]));
 }
 const descriptions = await readDescriptions();
 

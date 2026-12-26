@@ -40,21 +40,4 @@ export const JAPANESE = describe({
   definitions: {
     nameOnWiktionary: 'Japanese',
   },
-  phrases: {
-    manyShortWords: 'yes',
-    verbs: 'not checked',
-    expressionMatching: 'not checked',
-    grammarWords: 'not checked',
-    patternEndsInsideWord: 'yes',
-  },
-  wordPage: {
-    historyThroughCharacters: 'as printed',
-    measureWords: 'not checked',
-    wholeSentenceInPanel: 'yes',
-    prefixesAndEndings: 'not checked',
-  },
-  practice: {
-    chooseForm: 'not checked',
-    nounsHaveGender: 'no',
-  },
 });

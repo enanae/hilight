@@ -5,17 +5,17 @@
  * the pronominal verb before a form (dictionary/pronominal.ts), verbs with pronouns joined to their end
  * (dictionary/joined-pronouns.ts) and the grammar lists' reflexive line (tools/build-grammar-words.ts).
  */
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { known, type ExpressionMatching, type VerbFacts } from '../languages/shape';
 
 /** The verb facts of a language or null for one with none written. */
 export function verbFacts(language: string): VerbFacts | null {
-  return known(descriptionOf(language)?.phrases?.verbs) ?? null;
+  return known(readingDescriptionOf(language)?.phrases?.verbs) ?? null;
 }
 
 /** How a language's expressions are matched. */
 export function expressionMatching(language: string): ExpressionMatching {
-  return known(descriptionOf(language)?.phrases?.expressionMatching) ?? {};
+  return known(readingDescriptionOf(language)?.phrases?.expressionMatching) ?? {};
 }
 
 /**

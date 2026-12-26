@@ -6,10 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../src/app/languages';
 import { descriptionOf } from '../src/languages/all';
 import { MOST_LANGUAGES } from '../src/languages/most-languages';
+import { readingDescriptionOf } from '../src/languages/reading/all';
+import { MOST_LANGUAGES_READING } from '../src/languages/reading/most-languages';
 import { capitalisesNouns, isRightToLeft, writtenWithoutSpaces } from '../src/languages/writing';
 
 /**
- * The languages that rely on the answer of most languages (src/languages/most-languages.ts), by question. For a new
+ * The languages that rely on the answer of most languages (most-languages.ts in src/languages/ and in src/languages/reading/), by question. For a new
  * language, answer each question here: add its code where the shared answer is right for it, or answer in its own file.
  */
 const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
@@ -80,22 +82,21 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
 };
 
 const NOT_OFFERED = ['lb', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv', 'lo', 'km', 'my', 'la', 'xx'];
-/** Each language's own file, by its code. */
-const SOURCES = Object.fromEntries(
-  Object.values(import.meta.glob<string>('../src/languages/*.ts', { query: '?raw', import: 'default', eager: true })).flatMap((text) => {
-    const code = /= describe\(\{\n  code: '(\w+)'/u.exec(text)?.[1];
-    return code ? [[code, text]] : [];
-  }),
-);
+/** What each language's own two files say, by its code. */
+const SOURCES: Record<string, string> = {};
+for (const text of Object.values(import.meta.glob<string>('../src/languages/**/*.ts', { query: '?raw', import: 'default', eager: true }))) {
+  const code = /= describe(?:Reading)?\(\{\n  code: '(\w+)'/u.exec(text)?.[1];
+  if (code) SOURCES[code] = (SOURCES[code] ?? '') + text;
+}
 const codes = [...LANGUAGES.map(({ code }) => code), ...NOT_OFFERED];
 
 describe('the descriptions of the languages', () => {
   it('has one for every language the app offers', () => {
-    expect(LANGUAGES.filter(({ code }) => descriptionOf(code)?.code !== code)).toEqual([]);
+    expect(LANGUAGES.filter(({ code }) => descriptionOf(code)?.code !== code || readingDescriptionOf(code)?.code !== code)).toEqual([]);
   });
 
   it('is asked every question: a language relies on a shared answer only where that is written down', () => {
-    const relying = Object.entries(MOST_LANGUAGES).flatMap(([area, answers]) =>
+    const relying = Object.entries({ ...MOST_LANGUAGES, ...MOST_LANGUAGES_READING }).flatMap(([area, answers]) =>
       Object.keys(answers).map((question) => {
         const own = (code: string) => new RegExp(`^    ${question}: `, 'mu').test(SOURCES[code]!);
         return [`${area}.${question}`, Object.keys(SOURCES).filter((code) => !own(code)).sort().join(' ')];

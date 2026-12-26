@@ -695,6 +695,11 @@ export interface LanguageDescription extends LanguageAreas {
   code: string;
 }
 
+/** The rest of a language's description, in src/languages/reading/. */
+export interface ReadingDescription extends ReadingAreas {
+  code: string;
+}
+
 /** The questions, by what they are about. */
 export interface LanguageAreas {
   offered: Offered;
@@ -702,6 +707,10 @@ export interface LanguageAreas {
   words: Words;
   dictionaryForm: DictionaryForm;
   definitions: Definitions;
+}
+
+/** The questions asked once a book is open. Their answers are loaded with the book, so that the start page is quick. */
+export interface ReadingAreas {
   phrases: Phrases;
   wordPage: WordPage;
   practice: Practice;

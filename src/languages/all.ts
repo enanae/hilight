@@ -1,4 +1,7 @@
-/** The descriptions of the 23 languages HiLight offers, and the few facts it needs about others a book may be in. */
+/**
+ * The descriptions of the 23 languages HiLight offers, and the few facts it needs about others a book may be in. What
+ * matters only once a book is open is in reading/all.ts, so that the start page does not load it.
+ */
 import { ARABIC } from './arabic';
 import { CHINESE } from './chinese';
 import { DANISH } from './danish';

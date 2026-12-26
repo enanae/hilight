@@ -15,7 +15,7 @@
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
 import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
-import { prefixesAndEndingsOf } from '../languages/word-page';
+import { prefixesAndEndingsOf } from '../languages/reading/word-page';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */

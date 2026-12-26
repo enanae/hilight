@@ -21,7 +21,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, readableHistory, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { drawnAsCharacters, fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
-import { showsHanja, showsPrintedCharacters } from '../../../languages/word-page';
+import { showsHanja, showsPrintedCharacters } from '../../../languages/reading/word-page';
 import { characterFacts, koreanHanja, type FamilyData } from '../../../families/families';
 import type { DictionaryEntry } from '../../../types';
 import { useFamilies } from './FamilyTree';

@@ -34,15 +34,4 @@ export const FINNISH = describe({
     nameOnWiktionary: 'Finnish',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
   },
-  phrases: {
-    expressionMatching: { anyFormOfFirstWord: true },
-    verbs: 'not checked',
-    grammarWords: 'not checked',
-  },
-  wordPage: {
-    prefixesAndEndings: { '-ton': 'without', '-tön': 'without' },
-  },
-  practice: {
-    nounsHaveGender: 'no',
-  },
 });

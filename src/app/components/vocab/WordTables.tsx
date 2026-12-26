@@ -7,7 +7,7 @@
  * Every word in them opens its own page, and one the reader has marked or that is in the open book wears its highlight
  * and answers a hold and a click as in the book (PanelWord); the rest are grey, as forms not seen yet are.
  */
-import { descriptionOf } from '../../../languages/all';
+import { readingDescriptionOf } from '../../../languages/reading/all';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
@@ -70,7 +70,7 @@ function useCountingWords(language: string): CountingWords | null {
 
 /** The word a doubled word doubles, and what the doubling adds: 看看 is 看; đo đỏ is đỏ. Null for any other word. */
 function useDoubled(language: string, word: string, definition: string | null): { base: string; meaning: string } | null {
-  const saidTwice = descriptionOf(language)?.wordPage?.saidTwice;
+  const saidTwice = readingDescriptionOf(language)?.wordPage?.saidTwice;
   const [, setLoaded] = useState(0);
   useEffect(() => {
     if (saidTwice === 'softer') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));

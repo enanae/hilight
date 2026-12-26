@@ -63,27 +63,4 @@ export const MOST_LANGUAGES = {
     askForPageAtOnce: 'not checked',
     searchFindsForm: 'not checked',
   },
-  phrases: {
-    notThisPhrase: 'not checked',
-    patternEndsInsideWord: 'no',
-    participleAfterHelpingVerb: 'not checked',
-    commonestWords: 'not checked',
-    pronounForSeveral: 'not checked',
-    manyShortWords: 'no',
-  },
-  wordPage: {
-    besideTheWord: 'not checked',
-    saidTwice: 'not checked',
-    articles: 'no',
-    measureWords: 'no',
-    historyThroughCharacters: 'no',
-    familyWordsForYou: 'not checked',
-    wholeSentenceInPanel: 'no',
-  },
-  practice: {
-    chooseForm: 'yes',
-    wordsNeverChange: 'no',
-    infinitiveAsNoun: 'no',
-    nounsHaveGender: 'yes',
-  },
 } satisfies { [Area in keyof LanguageAreas]: Partial<LanguageAreas[Area]> };

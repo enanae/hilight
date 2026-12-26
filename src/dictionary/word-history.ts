@@ -12,7 +12,7 @@ import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-histor
 import { languageSectionIndex, pageSectionsUrl, sectionTextUrl } from './wiktionary-page';
 import { seeTarget } from './wiktionary-see';
 import { primaryLanguage } from '../text/word-key';
-import { showsPrintedCharacters } from '../languages/word-page';
+import { showsPrintedCharacters } from '../languages/reading/word-page';
 
 /**
  * Whether a Chinese or Japanese word with no history on its page is still drawn as the characters it is written with

@@ -3,7 +3,7 @@
  * set them with the word from the first moment (Ane, 10 Dec: "for nouns there's a lag before the article is added",
  * which came from two Wiktionary requests made after the definition had arrived).
  */
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { articleFor, genderBehindArticle, isProperNoun, showsArticles } from '../dictionary/head-facts';
 import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
 import { primaryLanguage } from '../text/word-key';
@@ -46,7 +46,7 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
   const one = gender === 'm' || gender === 'f' || gender === 'n' || gender === 'c' ? [gender] : [];
   const article = articleFor(language, noun.word, one, pluralOnly);
   const plurals = new Set(nouns.map((p) => p.cells.get('nom.pl') ?? null));
-  const plural = descriptionOf(code)?.wordPage?.besideTheWord === 'plural' && plurals.size === 1 && !pluralOnly ? noun.cells.get('nom.pl') ?? null : null;
+  const plural = readingDescriptionOf(code)?.wordPage?.besideTheWord === 'plural' && plurals.size === 1 && !pluralOnly ? noun.cells.get('nom.pl') ?? null : null;
   return { article, plural, after: genderBehindArticle(language, noun.word, one, pluralOnly) };
 }
 

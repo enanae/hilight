@@ -35,20 +35,4 @@ export const KOREAN = describe({
     nameOnWiktionary: 'Korean',
     askForPageAtOnce: { value: 'yes', measured: '2026-11' },
   },
-  phrases: {
-    manyShortWords: 'yes',
-    verbs: 'not checked',
-    expressionMatching: 'not checked',
-    grammarWords: 'not checked',
-  },
-  wordPage: {
-    historyThroughCharacters: 'as Hanja',
-    measureWords: 'not checked',
-    prefixesAndEndings: 'not checked',
-    besideTheWord: 'hanja',
-  },
-  practice: {
-    chooseForm: 'not checked',
-    nounsHaveGender: 'no',
-  },
 });

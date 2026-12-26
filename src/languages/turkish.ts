@@ -27,16 +27,4 @@ export const TURKISH = describe({
     nameOnWiktionary: 'Turkish',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
   },
-  phrases: {
-    expressionMatching: { anyFormOfFirstWord: true },
-    verbs: 'not checked',
-    grammarWords: 'not checked',
-  },
-  wordPage: {
-    prefixesAndEndings: { '-siz': 'without', '-sız': 'without', '-suz': 'without', '-süz': 'without' },
-  },
-  practice: {
-    chooseForm: 'not checked',
-    nounsHaveGender: 'no',
-  },
 });

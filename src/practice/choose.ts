@@ -17,9 +17,9 @@
  */
 import { spellingsOf, type Paradigm, type ParadigmKind } from '../forms/paradigms';
 import { classKey, namesNoWord, sharesMeaning } from './word-class';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 
-const practiceOf = (language: string) => descriptionOf(language)?.practice;
+const practiceOf = (language: string) => readingDescriptionOf(language)?.practice;
 
 /** Whether the language's Choose options come from form tables. */
 export const choosesFromTables = (language: string): boolean => practiceOf(language)?.chooseForm === 'yes';

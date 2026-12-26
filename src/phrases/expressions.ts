@@ -22,7 +22,7 @@ import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { known, type NotThisPhrase, type ReflexiveFacts } from '../languages/shape';
 import { expressionMatching, verbFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
@@ -59,7 +59,7 @@ export function withElided(gap: string, printed: string, language: string): stri
 const matching = (language: string) => expressionMatching(language);
 
 /** Where an expression's words stand together and are not the expression, in the language. */
-const notThisPhrase = (language: string): NotThisPhrase => known(descriptionOf(language)?.phrases?.notThisPhrase) ?? {};
+const notThisPhrase = (language: string): NotThisPhrase => known(readingDescriptionOf(language)?.phrases?.notThisPhrase) ?? {};
 
 /** A verb's dictionary form, by the language's ending (text/verbs.ts). */
 const isInfinitive = (word: string, language: string) => verbFacts(language)?.infinitive.test(word) === true;

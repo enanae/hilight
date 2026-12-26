@@ -20,7 +20,7 @@
  * Nothing is downloaded or asked: only a translation this device can already make.
  */
 import { known } from '../languages/shape';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { useEffect, useState } from 'preact/hooks';
 import type { ExpressionAt } from '../phrases/expressions';
 import { grammarWords } from '../phrases/grammar-words';
@@ -109,7 +109,7 @@ export function mayBeLiteral(expression: ExpressionAt, from: string): boolean {
 
 /** The idiom as it is shown where no translation tells: first, unless its words are nearly always meant as they stand. */
 export function expressionUntranslated<T extends ExpressionAt>(expression: T, from: string): T {
-  return known(descriptionOf(from)?.phrases?.notThisPhrase)?.mostlyLiteral?.test(expression.printed) ? { ...expression, uncertain: true } : expression;
+  return known(readingDescriptionOf(from)?.phrases?.notThisPhrase)?.mostlyLiteral?.test(expression.printed) ? { ...expression, uncertain: true } : expression;
 }
 
 /**

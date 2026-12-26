@@ -4,7 +4,7 @@
  * of them, after its definition has arrived, so that the line never waits for them; a noun's article and plural come
  * from the form tables on the device where they know the word.
  */
-import { descriptionOf } from '../../../languages/all';
+import { readingDescriptionOf } from '../../../languages/reading/all';
 import { useEffect, useState } from 'preact/hooks';
 import { loadedParadigms, loadParadigms, type ParadigmTable } from '../../../forms/paradigms';
 import { nounFactsFromTable } from '../../../forms/noun-facts';
@@ -25,7 +25,7 @@ const NONE: ShownHeadFacts = { article: null, plural: null, hanja: null, after: 
 
 
 /** What the language shows beside a word, besides its article. */
-const besideTheWord = (language: string) => descriptionOf(language)?.wordPage?.besideTheWord;
+const besideTheWord = (language: string) => readingDescriptionOf(language)?.wordPage?.besideTheWord;
 
 /** Whether the language's low line shows a head fact of a word of this part of speech (null: not known). */
 const wanted = (language: string, partOfSpeech: string | null) => {
