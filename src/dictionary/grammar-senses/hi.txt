@@ -205,6 +205,8 @@
 वाली	Particle	the one who, -er (feminine)
 बन	Verb	to become (बन गया: became)
 दे	Verb	to give
+दो	Numeral	two
+दो	Verb	give! (asking for something)
 चल	Verb	to go, to move
 भर	Verb	to fill
 भर	Adverb	all over, throughout (दिन भर: all day)

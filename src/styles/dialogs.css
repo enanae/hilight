@@ -140,10 +140,6 @@
   opacity: 0.4;
   cursor: default;
 }
-.tick-box:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-gap);
-}
 /* Forced colours draw no shadows: give the box its edge back. */
 @media (forced-colors: active) {
   .tick-box {

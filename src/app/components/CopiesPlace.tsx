@@ -12,6 +12,7 @@ import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
 import { backupNotes } from '../backup-settings';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { aboutBackups, riskClues, sinceLastBackup, whereWordsAre } from '../backup-risk';
 import { COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendsCopies, withArticle } from '../../device-kind';
 import { formatCount, joinAnd } from '../format';
@@ -62,6 +63,7 @@ function CopiesMain(): JSX.Element {
     <div class="book-page-body copies">
       <BookSection title="Backups">
         <p class="copies-last">{lastCopyLine()}</p>
+        <p class="ink-note">{aboutBackups(riskClues(), lastCopySaved() !== undefined && changesSinceBackup() === 0)}</p>
         <div class="copies-actions">
           <button type="button" class="btn btn-primary" onClick={save}>
             Back up now
@@ -116,10 +118,8 @@ function holdsText(): string {
 /** "Your last backup was on Thu 27 Nov, 21:40. Since then, 46 words have changed." */
 function lastCopyLine(): string {
   const saved = lastCopySaved();
-  if (saved === undefined) return `You have no backup yet, so your words are only on ${deviceHere()}.`;
-  const changed = changesSinceBackup();
-  const since = changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
-  return `Your last backup was on ${dayAndTime(saved)}. ${since}`;
+  if (saved === undefined) return `You have no backup yet. ${whereWordsAre(riskClues())}`;
+  return `Your last backup was on ${dayAndTime(saved)}. ${sinceLastBackup(changesSinceBackup())}`;
 }
 
 // ─── Opening a copy (story KW3) ───────────────────────────────────────

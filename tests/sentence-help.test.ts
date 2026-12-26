@@ -120,7 +120,7 @@ describe('the entry shown with the fitting sense first', () => {
       before: 'Nadaban en el ',
       word: 'estanque',
       after: '.',
-      wordClass: 'noun',
+      wordClass: 'noun or number',
     });
   });
 });

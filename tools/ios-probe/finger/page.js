@@ -6,18 +6,41 @@
   let corner = null;
   let keyboard = null;
 
+  /** Asked for again and again: Safari gives up a request that waits for a minute, and a slow Mac can take that long. */
+  async function answerTo(number) {
+    for (;;) {
+      const response = await fetch(`/probe/finger?answer=${number}`).catch(() => null);
+      if (response?.status === 200) return response.json();
+      await sleep(100);
+    }
+  }
+
+  const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+
+  /** One order done; where the keyboard is afterwards is asked only when there can be one, as that takes seconds. */
   async function order(action, details = {}) {
-    const response = await fetch('/probe/finger', { method: 'POST', body: JSON.stringify({ action, ...details }) });
-    const answer = await response.json();
-    if (!answer.ok) throw new Error(`hand, ${action}: ${answer.error} ${(answer.found ?? []).join(', ')}`);
-    keyboard = answer.keyboard ?? null;
+    const answer = await done(action, details);
+    if (keyboard || typing()) keyboard = (await done('keyboard')).keyboard ?? null;
     return answer;
   }
 
+  async function done(action, details = {}) {
+    const { number } = await (await fetch('/probe/finger', { method: 'POST', body: JSON.stringify({ action, ...details }) })).json();
+    const answer = await answerTo(number);
+    if (!answer.ok) throw new Error(`hand, ${action}: ${answer.error} ${(answer.found ?? []).join(', ')}`);
+    return answer;
+  }
+
+  /**
+   * Where the part of the page on screen begins, as getBoundingClientRect counts. Not visualViewport.offsetTop: when
+   * Safari has scrolled the page for a field, that says 337 while the boxes on screen begin at 0 (iOS 26.2, 26 Dec 2026).
+   */
+  const seenFrom = () => ({ x: visualViewport.pageLeft - scrollX, y: visualViewport.pageTop - scrollY });
+
   /** A place in the page as a place on the screen, also while Safari has the page enlarged or moved. */
   function onScreen(x, y) {
-    const view = visualViewport;
-    return { x: corner.x + (x - view.offsetLeft) * view.scale, y: corner.y + (y - view.offsetTop) * view.scale };
+    const from = seenFrom();
+    return { x: corner.x + (x - from.x) * visualViewport.scale, y: corner.y + (y - from.y) * visualViewport.scale };
   }
 
   /** One tap that the app does not get tells where the page is on the screen. Again after a turn. */
@@ -37,8 +60,8 @@
     await sleep(500);
     for (const kind of KINDS) removeEventListener(kind, taken, { capture: true });
     if (!touched) throw new Error('hand: the tap did not reach the page');
-    const view = visualViewport;
-    corner = { x: at.x - (touched.x - view.offsetLeft) * view.scale, y: at.y - (touched.y - view.offsetTop) * view.scale };
+    const from = seenFrom();
+    corner = { x: at.x - (touched.x - from.x) * visualViewport.scale, y: at.y - (touched.y - from.y) * visualViewport.scale };
     return corner;
   }
 
@@ -82,20 +105,31 @@
   /** Close the keyboard as a reader does, with Safari's own button over it. */
   async function keyboardDone() {
     if (!keyboard) return 'was closed';
-    for (const text of ['Done', 'Fertig', 'selected']) {
-      try {
-        await order('press', { text });
-        return text;
-      } catch {}
+    try {
+      await order('close-keyboard');
+      return 'its tick';
+    } catch (error) {
+      document.activeElement?.blur();
+      return `blur: ${error.message}`;
     }
-    document.activeElement?.blur();
-    return 'blur';
+  }
+
+  /** Where a box with `position: fixed; top: 0` is, as getBoundingClientRect counts. */
+  function topOfAFixedBox() {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden';
+    document.body.append(box);
+    const { top } = box.getBoundingClientRect();
+    box.remove();
+    return Math.round(top);
   }
 
   /** What is on screen as Safari has it. */
   const view = () => ({
     scale: Math.round(visualViewport.scale * 1000) / 1000,
     seen: [visualViewport.offsetLeft, visualViewport.offsetTop, visualViewport.width, visualViewport.height].map(Math.round),
+    seenFrom: Object.values(seenFrom()).map(Math.round),
+    fixedAt: topOfAFixedBox(),
     window: [innerWidth, innerHeight],
     scrolled: [Math.round(scrollX), Math.round(scrollY)],
     contentWidth: document.documentElement.scrollWidth,
@@ -116,7 +150,9 @@
     const found = [];
     if (Math.abs(v.scale - 1) > 0.005) found.push(`the page is enlarged ${v.scale} times`);
     if (v.contentWidth > v.window[0]) found.push(`the page is ${v.contentWidth} px wide in a window of ${v.window[0]}`);
-    if (v.scrolled[0] !== 0 || v.app[0] !== 0) found.push(`the page is moved sideways by ${v.scrolled[0] || -v.app[0]} px`);
+    // On its side the phone's notch takes a strip at each side, which the page keeps clear of (base.css).
+    const besideNotch = Math.round(parseFloat(getComputedStyle(document.body).paddingLeft) || 0);
+    if (v.scrolled[0] !== 0 || v.app[0] !== besideNotch) found.push(`the page is moved sideways by ${v.scrolled[0] || besideNotch - v.app[0]} px`);
     if (!v.keyboard && (v.scrolled[1] !== 0 || v.seen[1] !== 0 || v.app[1] !== 0)) found.push(`the page is moved up by ${Math.max(v.scrolled[1], v.seen[1], -v.app[1])} px with the keyboard closed`);
     if (!v.keyboard && Math.abs(v.app[3] - v.window[1]) > 1) found.push(`the app is ${v.app[3]} px high in a window of ${v.window[1]}`);
     return [...found, ...widerThanItsBox()];
@@ -127,12 +163,17 @@
     faults,
     view,
     keyboardDone,
+    seenFrom,
     onScreen,
     tap: (el) => onElement('tap', el),
     doubleTap: (el) => onElement('double-tap', el),
     hold: (el, seconds = 0.8) => onElement('hold', el, { seconds }),
     drag: (from, to, seconds) => order('drag', { ...onScreen(from.x, from.y), toX: onScreen(to.x, to.y).x, toY: onScreen(to.x, to.y).y, seconds }),
     type: (text) => order('type', { text }),
+    /** Before a book is opened: on a long page Safari's own list of what is on it took two minutes to read (26 Dec 2026). */
+    closeTips: () => order('close-tips'),
+    /** Closes the tab on screen as a reader does: from the menu of the address bar (`menu`) or among all tabs (`overview`). */
+    closeTab: (way) => order('close-tab', { text: way }),
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
     look: () => order('look'),

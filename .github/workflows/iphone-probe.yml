@@ -25,6 +25,16 @@ on:
       pack:
         description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh); for long-book.js, the language with -listen (Listen pressed) or -fresh (the app opened again after the words are added)
         default: ko
+  # From iphone-standing-check.yml: the runs of tools/ios-probe/standing-runs.json.
+  workflow_call:
+    inputs:
+      standing:
+        type: boolean
+        required: true
+      ref:
+        description: The commit or branch looked at
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -37,10 +47,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
       - id: runs
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.standing && 'standing' || github.event_name }}
           BEFORE: ${{ github.event.before }}
           BRANCH: ${{ github.ref_name }}
           PROBE: ${{ inputs.probe }}
@@ -55,9 +66,11 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
     name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -90,12 +103,17 @@ jobs:
           (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           cp -R ../from/dist dist-before
       # An iPad is the 9th generation where the machine can make one: 1,080 px wide on its side, one of the narrowest.
+      # The small iPhone is 375 px wide with a Home button, the large one 440 px.
       - name: Boot an iPhone or iPad
         env:
           DEVICE: ${{ matrix.device }}
         run: |
           UDID=""
-          if [ "$DEVICE" = iPad ]; then UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true); fi
+          case "$DEVICE" in
+            iPad) UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true);;
+            iPhoneSmall) UDID=$(xcrun simctl create "HiLight small iPhone" "iPhone SE (3rd generation)");;
+            iPhoneLarge) UDID=$(xcrun simctl create "HiLight large iPhone" "iPhone 16 Pro Max");;
+          esac
           if [ -z "$UDID" ]; then
             UDID=$(xcrun simctl list devices available -j | node -e 'const family=process.env.DEVICE||"iPhone"; const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))).filter(x=>x.name.startsWith(family)).sort((a,b)=>b.rt.localeCompare(a.rt)); const pick=all.find(x=>/^iPhone \d+( Pro)?$/.test(x.name))||all[0]; console.log(pick.udid); console.error(pick.name, pick.rt)')
           fi

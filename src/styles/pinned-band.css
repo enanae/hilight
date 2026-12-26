@@ -19,7 +19,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--layer-radius, 20px) var(--layer-radius, 20px) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--band-bg);
   box-shadow: var(--shadow-up);
   pointer-events: none;

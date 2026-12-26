@@ -3,7 +3,8 @@
  * still on screen, stays exactly under the finger or the pointer. Each test opens one screen, presses every button on
  * it in turn (leaving out the ones that delete, download or open a file chooser), and checks that the pressed button,
  * when it is still there, has not moved: right after the press and again once passing lines (Undo, a state line) have
- * had time to go. A screen that closes is opened again before the next button.
+ * had time to go. The page itself must stay as it is, too: not enlarged, not moved, not wider than the window (Ane,
+ * 25 Dec 2026; in the iPhone's Safari this is looked at by tools/ios-probe/safari-walk.js). A screen that closes is opened again before the next button.
  */
 import assert from 'node:assert/strict';
 
@@ -77,6 +78,18 @@ function mark(page, within, b) {
   );
 }
 
+/** What is wrong with the page itself, whatever is open over it; empty when nothing is. */
+function pageOutOfPlace(page) {
+  return page.evaluate(() => {
+    const wide = document.documentElement.scrollWidth;
+    return [
+      ...(visualViewport.scale === 1 ? [] : [`the page is enlarged ${visualViewport.scale} times`]),
+      ...(wide <= innerWidth ? [] : [`the page is ${wide} px wide in a window of ${innerWidth}`]),
+      ...(scrollX === 0 && scrollY === 0 ? [] : [`the page is moved by ${scrollX}, ${scrollY}`]),
+    ];
+  });
+}
+
 /**
  * Press each button of the screen `open` brings up, one at a time, and collect every one that moved. `within` narrows
  * the buttons to the screen's own. Returns lines such as "Known: moved 0, -36 after 6 s".
@@ -93,6 +106,7 @@ async function sweep(page, { open, within, isOpen, late = false }) {
     await mark(page, within, next);
     await page.click(next.x + next.w / 2, next.y + next.h / 2);
     await settle(page);
+    moved.push(...(await pageOutOfPlace(page)).map((fault) => `${next.name}: ${fault}`));
     const soon = await findAgain(page);
     if (soon && (Math.abs(soon.x - next.x) > TOLERANCE || Math.abs(soon.y - next.y) > TOLERANCE)) moved.push(`${next.name}: moved ${soon.x - next.x}, ${soon.y - next.y}`);
     if (late && soon && round < 6) {
@@ -113,7 +127,7 @@ async function openTestBook(ctx, size) {
 
 function report(name, result) {
   console.log(`       ${name}: pressed ${result.pressed.length}: ${result.pressed.join(' | ')}`);
-  assert.deepEqual(result.moved, [], `${name}: buttons moved after their press:\n  ${result.moved.join('\n  ')}`);
+  assert.deepEqual(result.moved, [], `${name}: buttons or the page moved after a press:\n  ${result.moved.join('\n  ')}`);
 }
 
 export async function phoneWordPanelButtonsStay(ctx) {

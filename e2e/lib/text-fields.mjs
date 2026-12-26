@@ -3,6 +3,7 @@
  * fails when a component has a text field that is not named here, so a new one is walked from the day it is written.
  *
  * `component` is the file in src/app that draws the field, `book` the test book opened (the Spanish one when left out),
+ * `bookWords` says that words of the book's language are typed there, which the phone must leave as they are typed,
  * and `way` the steps from the reading screen:
  *   { word }                     tap this word of the text
  *   { place }                    open a place from the menu
@@ -15,7 +16,7 @@ const VOCABULARY = '#vocab-panel';
 const PRACTICE = '.practice-content';
 
 export const TEXT_FIELDS = [
-  { name: 'search in Vocabulary', component: 'components/vocab/TopBars.tsx', field: `${VOCABULARY} .vocab-search`, way: [{ place: 'Vocabulary' }] },
+  { name: 'search in Vocabulary', bookWords: true, component: 'components/vocab/TopBars.tsx', field: `${VOCABULARY} .vocab-search`, way: [{ place: 'Vocabulary' }] },
   {
     name: "a list's name",
     component: 'components/vocab/ListFilter.tsx',
@@ -30,7 +31,7 @@ export const TEXT_FIELDS = [
     way: [{ word: 'casa' }, { press: 'Open in Vocabulary', within: LOW_PANEL }, { press: 'Add a note', within: VOCABULARY }],
   },
   {
-    name: 'another word to look up',
+    name: 'another word to look up', bookWords: true,
     component: 'components/word-panel/FixTab.tsx',
     field: `${LOW_PANEL} .word-fix-input`,
     way: [{ word: 'casa' }, { press: 'Fix', within: LOW_PANEL }, { press: 'Definition', within: LOW_PANEL, partial: true }, { press: 'If no definition fits, look it up as another word', within: LOW_PANEL, partial: true }],
@@ -56,8 +57,8 @@ export const TEXT_FIELDS = [
       { press: 'Add a note', within: '.practice-definitions-sheet' },
     ],
   },
-  { name: 'search in the reading log', component: 'components/diary/DiaryBook.tsx', field: '.diary-search input', way: [{ word: 'casa' }, { press: 'Learning', within: LOW_PANEL }, { place: 'Reading log' }] },
-  { name: "a book's title", component: 'components/BookAsRead.tsx', field: '.as-read-field', book: 'messy', way: [{ inBook: '.hl-assumed-change' }] },
+  { name: 'search in the reading log', bookWords: true, component: 'components/diary/DiaryBook.tsx', field: '.diary-search input', way: [{ word: 'casa' }, { press: 'Learning', within: LOW_PANEL }, { place: 'Reading log' }] },
+  { name: "a book's title", bookWords: true, component: 'components/BookAsRead.tsx', field: '.as-read-field', book: 'messy', way: [{ inBook: '.hl-assumed-change' }] },
   {
     name: "a level's name",
     component: 'components/settings/MarksTab.tsx',

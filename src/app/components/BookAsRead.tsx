@@ -16,6 +16,7 @@ import { InkPill } from './InkPill';
 import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { PickOne } from './PickOne';
+import { LEARNED_WORD } from '../typing-help';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -50,7 +51,7 @@ function TitleField({ book }: { book: Book }): JSX.Element {
     <input
       class="as-read-field"
       type="text"
-      dir="auto"
+      {...LEARNED_WORD}
       value={typed ?? titleOf(book)}
       onInput={(event) => {
         setTyped(event.currentTarget.value);

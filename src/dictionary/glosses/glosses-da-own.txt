@@ -16,6 +16,7 @@ afhændelse	Noun	sale, disposal
 afkast	Noun	return, yield (on an investment)
 aflægge	Verb	to give, make (a report, exam, oath)	to pay (a visit)	to give up (a habit)
 afsige	Verb	to pronounce, to deliver (a verdict)
+afsone	Verb	to serve (a sentence)
 afspejle	Verb	to reflect, mirror
 afvigende	Adjective	different	deviating
 afvikling	Noun	winding down, phasing out	holding, running (of an event)	repayment (of a debt)
@@ -473,6 +474,7 @@ indvie	Verb	to open officially, to inaugurate	to consecrate, to dedicate	to let 
 indvielse	Noun	opening, inauguration	consecration (of a church)
 info	Noun	info, information
 informationschef	Noun	head of information
+initiativtager	Noun	initiator
 inkl	Abbreviation	including, incl. (inklusive)
 inklusiv	Preposition	including, inclusive of
 inklusive	Preposition	including, inclusive of
@@ -489,6 +491,7 @@ iøjnefaldende	Adjective	striking, noticeable
 iøvrigt	Adverb	by the way, besides (spelling of i øvrigt)
 jamme	Verb	to jam, to play music unrehearsed
 jeps	Interjection	yep, yes (informal)
+jernnæve	Noun	iron fist
 jet	Noun	jet, jet plane	jet (black stone)
 jf	Abbreviation	compare, cf. (jævnfør)
 jobcenter	Noun	job centre, employment office
@@ -576,6 +579,7 @@ lava	Noun	lava
 layout	Noun	layout
 legemsbeskadigelse	Noun	bodily harm
 lemlæstelse	Noun	mutilation
+lerkrukke	Noun	clay pot
 letbane	Noun	light rail, tram line
 level	Noun	level, standard (informal)
 licens	Noun	TV licence fee, media licence	licence, permit	licence (to use a patent or brand)
@@ -661,6 +665,7 @@ motel	Noun	motel
 motorskib	Noun	motor ship, MS (before ship names)
 mv	Abbreviation	and more, etc. (med videre)
 målsætninger	Noun	goals, aims, targets
+måltavle	Noun	scoreboard; target
 naar	Conjunction	when (old spelling of når)
 nationalpark	Noun	national park
 naturgas	Noun	natural gas
@@ -763,6 +768,7 @@ optimalt	Adverb	optimally, in the best way
 opvarmning	Noun	heating	warm-up (before exercise)
 opvokset	Adjective	grown up, raised (in a place)
 organisering	Noun	organization, organizing	structure, setup
+orienteringsløb	Noun	orienteering race
 osv	Abbreviation	and so on, etc. (og så videre)
 outfit	Noun	outfit, clothes
 ovenpå	Adverb	upstairs	on top, doing well again	after, on top of (something happening)
@@ -937,6 +943,7 @@ specifikation	Noun	specification, detailed description
 speed	Noun	speed, pace (informal)	speed, amphetamine (drug)
 spillefilm	Noun	feature film
 sportsgren	Noun	sport, branch of sport
+sprøjtning	Noun	spraying
 sr	Abbreviation	senior, Sr. (senior)
 st	Abbreviation	ground floor, in addresses (stuen)	Saint, St (sankt)
 stabilitet	Noun	stability
@@ -970,6 +977,7 @@ sundhedsstyrelse	Noun	the Danish Health Authority, national health board
 sundhedsvæsen	Noun	health service, health care system
 superliga	Noun	top division, premier league (in sport)	elite, top group
 support	Noun	support, backing
+sving	Noun	bend, turn; swing
 swing	Noun	swing (rhythm in jazz)	swing (in golf or boxing)
 switch	Noun	switch (network device)
 syddansk	Adjective	southern Danish, of South Denmark
@@ -1087,6 +1095,7 @@ uh	Interjection	uh, er, ooh
 uha	Interjection	ooh, oh dear (fear or delight)
 ultimative	Adjective	ultimate, final (form of ultimativ)
 um	Interjection	um, er (hesitation)
+underforstået	Adjective	implied, understood
 underlægge	Verb	to subject to, place under (as in subject to rules)
 undertegne	Verb	to sign (a document)
 undertegne	Noun	the undersigned, I (formal, in letters)
@@ -1111,6 +1120,7 @@ velfungerende	Adjective	well-functioning, working well
 velkomne	Adjective	welcome (plural of velkommen)
 vellykket	Adjective	successful
 velmenende	Adjective	well-meaning
+velplejet	Adjective	well-kept, well-groomed
 venstrefløj	Noun	the left wing (in politics)	left wing (in sports)
 verdenen	Noun	the world (nonstandard form of verden)
 verdensklasse	Noun	world class

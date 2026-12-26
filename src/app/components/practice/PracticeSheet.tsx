@@ -6,6 +6,7 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { FrameHandle, FrameLastRow } from '../frame/FrameParts';
+import { usePartBehindKeyboard } from '../use-part-behind-keyboard';
 import { useSheetCloses } from '../use-sheet';
 
 interface PracticeSheetProps {
@@ -21,9 +22,11 @@ interface PracticeSheetProps {
 export function PracticeSheet({ titleId, title, onClose, stepBack, children }: PracticeSheetProps): JSX.Element {
   const sheet = useRef<HTMLDivElement>(null);
   useSheetCloses(sheet, onClose, { stepBack });
+  const scrim = useRef<HTMLDivElement>(null);
+  const behindKeyboard = usePartBehindKeyboard(scrim, 'input, textarea', true);
   useKeepsKeysFromCard(sheet);
   return (
-    <div class="practice-sheet-scrim" onClick={onClose}>
+    <div ref={scrim} class={behindKeyboard ? 'practice-sheet-scrim above-keyboard' : 'practice-sheet-scrim'} style={behindKeyboard ? { '--behind-keyboard': `${behindKeyboard}px` } : undefined} onClick={onClose}>
       <div
         ref={sheet}
         class="practice-definitions-sheet frame-sheet"

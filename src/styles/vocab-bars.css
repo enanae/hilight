@@ -80,6 +80,17 @@
   justify-content: center;
 }
 
+/* While the reader types in the search with a phone's keyboard open (use-part-behind-keyboard.ts): its contents end
+   at the keyboard, and the level row and Close, which need no reach then, leave their room to the words found. */
+.vocab-panel.above-keyboard {
+  box-sizing: border-box;
+  padding-bottom: var(--behind-keyboard);
+}
+.vocab-panel.above-keyboard > .vt-bottom > .vt-levels,
+.vocab-panel.above-keyboard > .frame-last {
+  display: none;
+}
+
 /* The tray under a word's or a phrase's page (Ane, 10 Dec: the controls ran straight into the scrolling page): the
    tabs, the level row and the way back sit on the card layer, one tone off the paper, with a rounded top, as the word
    panel's tray does in the book (word-panel-low.css). The sheet behind them is paper, so the tray's top corners show

@@ -38,7 +38,6 @@
   cursor: pointer;
   transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), --hover-wash var(--dur-fast);
   /* The press tint is the feedback; the phone's own flash would be a second colour. */
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* Primary. */

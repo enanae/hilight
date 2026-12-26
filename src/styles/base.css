@@ -20,6 +20,13 @@
   }
 }
 
+/* Safari on an iPhone makes the letters of wide columns larger when the phone is turned on its side, some of them and
+   not others. The reader's own text size holds instead, whichever way the phone is held. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html, body {
   height: 100%;
   /* The page itself never scrolls (#app holds it): no pull past its edges either, which on iOS dropped the book's

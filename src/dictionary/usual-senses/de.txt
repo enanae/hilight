@@ -35,6 +35,7 @@ Auskunft	information
 Auslieferung	extradition
 Ausnahmezustand	state
 Aussage	statement
+Ausschau	Noun	lookout (Ausschau halten: to look out for)
 Aussichtspunkt	vantage
 Auszeichnung	award
 Auszug	excerpt
@@ -412,6 +413,7 @@ beruhen	based
 beschließen	decide
 beschweren	complain
 beschwören	summon
+beschäftigt	Adjective	busy; employed
 besorgen	get
 bestehen	consist
 beteiligen	participate
@@ -515,6 +517,8 @@ komfortabel	comfortable
 komisch	weird
 kurzzeitig	Adverb	briefly, for a short time
 köstlich	delicious
+laut	Adjective	loud
+laut	Preposition	according to
 leistungsfähig	powerful
 liegen	located
 los	come
@@ -575,6 +579,7 @@ unbedingt	absolutely
 undenkbar	unthinkable
 unkompliziert	uncomplicated
 unruhig	restless
+unterhalten	Verb	to entertain (sich unterhalten: to talk, to chat)
 unterlegen	inferior
 unterstellen	assume
 unwürdig	unworthy

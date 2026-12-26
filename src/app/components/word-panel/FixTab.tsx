@@ -28,6 +28,7 @@ import { formChoices } from './form-choices';
 import { PickOne } from '../PickOne';
 import { BookWord, NamingText } from '../BookPieces';
 import { Icon, type IconName } from '../Icon';
+import { LEARNED_WORD } from '../../typing-help';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
 const JOINABLE = /^[\s\-‐‑'’]?$/u;
@@ -334,11 +335,8 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
             type="text"
             class="word-fix-input"
             lang={lang}
-            dir="auto"
+            {...LEARNED_WORD}
             placeholder={choices ? 'Type another word' : 'Type the dictionary form'}
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck={false}
             enterKeyHint="done"
             value={typed}
             onInput={(event) => setTyped(event.currentTarget.value)}

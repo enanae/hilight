@@ -24,6 +24,7 @@ argumento	Noun	argument; plot
 arriba	Adverb	up, above; upstairs
 asegurar	Verb	to make sure; to assure
 atrás	Adverb	back, behind; ago
+austro	Adjective	Austro- (Austrian)
 azul	Adjective	blue
 banda	Noun	band; gang
 basar	Verb	to base
@@ -38,6 +39,8 @@ caber	Verb	to fit
 cadena	Noun	chain; channel (TV)
 caliente	Adjective	hot
 cambiar	Verb	to change
+campo	Noun	field; countryside
+capital	Noun	capital (the city, or money)
 cargo	Noun	post, position (hacerse cargo: to take charge)
 carne	Noun	meat; flesh
 caro	Adjective	expensive, dear
@@ -119,6 +122,7 @@ denominación	Noun	name
 deportivo	Adjective	sports, of sport
 derecho	Noun	right; law
 derecho	Adjective	right; straight
+derrumbe	Noun	collapse; landslide
 desarrollar	Verb	to develop
 destacar	Verb	to stand out; to point out
 destino	Noun	destination; fate
@@ -139,6 +143,8 @@ disposición	Noun	arrangement; willingness
 dispuesto	Adjective	willing, ready
 división	Noun	division
 don	Noun	Mr (before a first name); gift, talent
+efectivo	Adjective	effective
+efectivo	Noun	cash
 elegir	Verb	to choose, to elect
 elevado	Adjective	high
 elevar	Verb	to raise
@@ -148,6 +154,7 @@ empleado	Noun	employee
 encontrar	Verb	to find; to meet
 encontrarse	Verb	to be (in a place); to meet; to feel
 encuentro	Noun	meeting; match
+enfrentar	Verb	to face, to confront
 entorno	Noun	surroundings, environment
 entrada	Noun	entrance; ticket
 entrar	Verb	to go in, to come in, to enter
@@ -172,6 +179,7 @@ exterior	Adjective	outer, outside
 extranjero	Adjective	foreign
 extranjero	Noun	foreigner; abroad (en el extranjero)
 extremo	Noun	end; extreme
+falla	Noun	fault; failure
 falta	Noun	lack; mistake
 faltar	Verb	to be missing (hacer falta: to be needed)
 fascículo	Noun	instalment
@@ -201,6 +209,7 @@ hablar	Verb	to speak, to talk
 hacer	Verb	to do, to make
 hecho	Noun	fact
 hecho	Adjective	made, done
+hijo	Noun	son (hijos: children, sons)
 histórico	Adjective	historic, historical
 hogar	Noun	home
 igual	Adjective	equal, the same
@@ -253,10 +262,13 @@ medio	Adjective	half; average
 medio	Noun	middle; means, way
 mejorar	Verb	to improve, to get better
 menor	Adjective	smaller; younger; least
+metro	Noun	metre; metro, underground
 mexicano	Adjective	Mexican
+montar	Verb	to set up, to put together; to ride
 mostrar	Verb	to show
 motor	Noun	engine, motor
 muestra	Noun	sample; sign
+médico	Noun	doctor; medical
 nacer	Verb	to be born
 negocio	Noun	business
 negro	Adjective	black
@@ -319,9 +331,11 @@ real	Adjective	real; royal
 realidad	Noun	reality (en realidad: actually)
 realización	Noun	carrying out, making
 realizar	Verb	to carry out, to do
+rechazo	Noun	rejection, refusal
 recibir	Verb	to receive, to get
 reconocer	Verb	to recognise; to admit
 recuerdo	Noun	memory; souvenir
+redacción	Noun	writing (of a text); essay
 reserva	Noun	reserve; booking
 reservar	Verb	to book, to reserve
 resolver	Verb	to solve
@@ -364,6 +378,7 @@ superficie	Noun	surface, area
 suponer	Verb	to suppose; to mean, to involve
 supuesto	Adjective	supposed (por supuesto: of course)
 tamaño	Noun	size
+tejido	Noun	fabric; tissue
 tener	Verb	to have
 terminar	Verb	to finish, to end
 tienda	Noun	shop, store; tent

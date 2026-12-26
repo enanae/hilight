@@ -1,13 +1,16 @@
 /**
  * What HiLight puts on top of a dictionary's answer before a reader sees it: its own definitions of the commonest
  * grammar words first (grammar-senses.ts), then a word's usual sense where the dictionary lists another first
- * (usual-senses.ts), then for English the definitions in simple words (simple-english.ts). Never stored: the cache
- * keeps the dictionary's answer, so that a better file reaches every word.
+ * (usual-senses.ts), then for English the definitions in simple words (simple-english.ts). Before
+ * all of these, HiLight's own texts in an entry kept from an earlier look-up are given as they read today
+ * (reworded-definitions.ts). Never stored: the cache keeps the dictionary's answer, so that a better file reaches every
+ * word.
  */
 import type { DictionaryEntry } from '../types';
 import { allCapitals } from './casing';
 import { grammarSensesSettled, loadGrammarSenses, withGrammarSenses } from './grammar-senses';
 import { loadWordClasses } from '../text/english-word-class';
+import { rewordedSettled, withRewordedTexts } from './reworded-definitions';
 import { loadSimpleEnglish, simpleEnglishSettled, withSimpleEnglish, wordsOfEntry } from './simple-english';
 import { loadUsualSenses, usualSensesSettled, withUsualSenses } from './usual-senses';
 import { readableEntry } from './wiktionary';
@@ -24,7 +27,7 @@ export function loadLayersOfEntry(language: string, word: string, entry: Diction
 
 /** Whether everything the layers need for the entry is read, or cannot be. */
 export function layersSettled(language: string, word: string, entry: DictionaryEntry): boolean {
-  return grammarSensesSettled(language) && usualSensesSettled(language) && simpleEnglishSettled(language, wordsOfEntry(word, entry));
+  return grammarSensesSettled(language) && usualSensesSettled(language) && rewordedSettled(language) && simpleEnglishSettled(language, wordsOfEntry(word, entry));
 }
 
 const isShortForm = (word: string): boolean => [...word].length > 1 && allCapitals(word);
@@ -32,7 +35,8 @@ const isShortForm = (word: string): boolean => [...word].length > 1 && allCapita
 /** The dictionary's answer as the reader sees it. `ownDictionary`: from a dictionary the reader chose, which gets no simple definitions. */
 export function withLayers(language: string, word: string, entry: DictionaryEntry, ownDictionary: boolean): DictionaryEntry {
   // A short form in capitals is another word than the one its letters spell: Spanish SE "south-east" is not se "himself".
-  const usual = isShortForm(entry.word) ? readableEntry(entry) : withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(entry)));
+  const readable = readableEntry(withRewordedTexts(language, entry));
+  const usual = isShortForm(entry.word) ? readable : withUsualSenses(language, word, withGrammarSenses(language, word, readable));
   return ownDictionary ? usual : withSimpleEnglish(language, isShortForm(entry.word) ? entry.word : word, usual);
 }
 

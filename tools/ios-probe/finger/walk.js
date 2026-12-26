@@ -56,7 +56,16 @@
     await window.hand.tap(await until(() => e2e().button(name, '#desk'), name));
   }
 
+  /** "What's new" comes up by itself in a moment of rest, over what the next step presses. */
+  async function closeWhatsNew() {
+    for (let i = 0; i < 10 && document.querySelector('.what-changed'); i++) {
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await sleep(500);
+    }
+  }
+
   async function take(step) {
+    await closeWhatsNew();
     if (step.word) {
       await window.hand.tap(await until(() => e2e().words(step.word)[0], step.word));
       await until(() => e2e().popup(), `the panel of ${step.word}`);

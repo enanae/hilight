@@ -1,5 +1,6 @@
 import { formatCount } from '../../format';
 import { Icon } from '../Icon';
+import { LEARNED_WORD } from '../../typing-help';
 
 type Kind = 'words' | 'phrases';
 
@@ -47,8 +48,7 @@ export function SearchField({ search, hint, phrases, onSearch }: { search: strin
       <input
         type="search"
         class="vocab-search input-full"
-        // Arabic typed here runs and lines up from the right (R23 youssef-15), as in every field a reader types book words in.
-        dir="auto"
+        {...LEARNED_WORD}
         placeholder={hint}
         aria-label={phrases ? 'Search phrases' : 'Search words'}
         value={search}

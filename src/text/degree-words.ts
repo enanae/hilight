@@ -32,6 +32,12 @@ export function afterArticleOrPronoun(before: string, lang: string): boolean {
 /** The class the analysers name a noun by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_ARTICLE = 'noun';
 
+/**
+ * The class after a preposition or "the" in the languages of numberMayStand: Spanish dos in "con dos minaretes" was
+ * "dung", a child's word, and cuatro in "con cuatro años" a guitar (26 Dec 2026).
+ */
+export const NOUN_OR_NUMBER = 'noun or number';
+
 /** The class the analysers name a verb by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const BEFORE_INFINITIVE = 'verb';
 
@@ -70,17 +76,36 @@ function describesNextWord(word: string | undefined, lang: string): boolean {
   return SOME_ADJECTIVES_BEFORE_NOUN.has(language) && word !== undefined && grammarLists(lang).has('before-noun', word.toLowerCase());
 }
 
+/** "A" and "some": the word after one is the noun, not a number (French "un cent", a cent). */
+const INDEFINITE: ReadonlySet<string> = new Set(['un', 'una', 'uno', 'une', 'unos', 'unas', 'um', 'uma', 'uns', 'umas', 'des']);
+
+/**
+ * Whether a number may stand after `last`, a preposition or an article. Only in the languages where a number before its
+ * noun is not already read as one (BEFORE_NOUN): Swedish "om sex" is about sex, and "om sex dagar" in six days.
+ * Italian "i venti" is the winds, "il venti maggio" and "con venti gatti" the number.
+ */
+function numberMayStand(last: string, word: string | undefined, lang: string): boolean {
+  if (ADJECTIVE_BEFORE_NOUN.has(primaryLanguage(lang)) || INDEFINITE.has(last)) return false;
+  return !(primaryLanguage(lang) === 'it' && last === 'i' && word === 'venti');
+}
+
+/** Norwegian "et tre", "et stort tre" (Nynorsk "eit tre"): a tree. "Under et tre sitter en rev" was "three" (26 Dec 2026). */
+const NORWEGIAN_A_TREE = /(?<!\p{L})ei?t\s+(?:\p{L}+t\s+|lite\s+)?$/iu;
+const isNorwegianTree = (before: string, word: string | undefined, lang: string): boolean =>
+  word === 'tre' && ['nb', 'nn', 'no'].includes(primaryLanguage(lang)) && NORWEGIAN_A_TREE.test(before);
+
 /**
  * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
  * word before it is its adjective: "an annual contest" showed "a plant that only lives for one year". Of 347 such words
  * that can be both, 332 are adjectives (UD English EWT and GUM, dev and test, 23 Dec 2026). A word that is nearly always a
  * noun stays one: "the money belonging to them" showed money as "cool; excellent".
  */
-function classBeforeNoun(after: string, lang: string, word?: string): string {
-  if (!describesNextWord(word, lang)) return AFTER_ARTICLE;
+function classBeforeNoun(last: string, after: string, lang: string, word?: string): string {
+  const noun = numberMayStand(last, word, lang) ? NOUN_OR_NUMBER : AFTER_ARTICLE;
+  if (!describesNextWord(word, lang)) return noun;
   const next = /^\s+(\p{Ll}+)(?![\p{L}'’])/u.exec(after)?.[1];
   const lists = grammarLists(lang);
-  if (next === undefined || lists.has('grammar', next) || lists.has('mostly-verb', next)) return AFTER_ARTICLE;
+  if (next === undefined || lists.has('grammar', next) || lists.has('mostly-verb', next)) return noun;
   return primaryLanguage(lang) === 'fr' && word !== undefined && FRENCH_CERTAIN.has(word.toLowerCase()) ? 'determiner' : BEFORE_NOUN;
 }
 
@@ -125,6 +150,7 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   const last = words[words.length - 1];
   const second = words.length === 2 ? words[0] : undefined;
   const lists = grammarLists(lang);
+  if (isNorwegianTree(before, word, lang)) return AFTER_ARTICLE;
   if (last && lists.has('degree', last)) return AFTER_DEGREE_WORD;
   if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
   if (!grammarWord && last === 'to' && primaryLanguage(lang) === 'en' && !mostlyNoun(word, lang)) return BEFORE_INFINITIVE;
@@ -132,9 +158,9 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (!last || grammarWord) return undefined;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
-  if (lists.has('articles', last)) return classBeforeNoun(after, lang, word);
+  if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);
   // Words after which a noun or a verb is nearly always the one, as counted in real text ("i frykt", "har landet").
-  if (lists.has('noun-after', last)) return classBeforeNoun(after, lang, word);
+  if (lists.has('noun-after', last)) return classBeforeNoun(last, after, lang, word);
   if (lists.has('verb-after', last)) return BEFORE_INFINITIVE;
   return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
 }

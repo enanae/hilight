@@ -880,10 +880,13 @@ describe('practice: levels set the starting step (P8)', () => {
   it('offers no "Practise N more" for words never practised: they are not due (rule 9)', async () => {
     // "Practise 4 more" offered 4 words with no card yet, while Practice's start said none of them was due.
     await save(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
+    await loadPractice();
     await open();
     await start();
     for (let i = 0; i < 5; i++) await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    // The start page offers those 4 as new words, so it is not said that nothing is left today (three readers, 26 Dec 2026).
+    expect(practiceRound('es', NOW)?.words).toHaveLength(4);
+    expect(screen.getByText('Done for now')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
   });
 
@@ -1058,6 +1061,7 @@ describe('phrases in practice (P9)', () => {
   });
 
   it('My phrases: every saved phrase, not only the due ones, with the same dots and end screen (FS4)', async () => {
+    await loadPractice();
     await save(['casa', 'perro']);
     // Answered four days ago and due in three: still taken, after the due one.
     saveRecord('es', 'de vez', { box: 3, due: NOW + 3 * DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
@@ -1070,7 +1074,8 @@ describe('phrases in practice (P9)', () => {
     expect(cardText()).toContain('no mostraba señales');
     await answer(true);
     await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    // casa and perro are still new words to review.
+    expect(screen.getByText('Done for now')).toBeTruthy();
     expect(document.querySelectorAll('.step-ladder-chip')).toHaveLength(2);
   });
 

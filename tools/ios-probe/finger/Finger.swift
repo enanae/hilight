@@ -21,11 +21,14 @@ final class Finger: XCTestCase {
     var ok = true
     var error: String?
     var keyboard: [Double]?
-    var screen: [Double]?
     var found: [String]?
   }
 
   private let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+  /// Places on the screen are taken from the Home Screen's app, which covers it all. Taken from Safari, each touch first
+  /// waited 10 to 15 seconds for a list of everything on a page of a long book (26 Dec 2026).
+  private let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  private var tipIsClosed = false
   private var folder = URL(fileURLWithPath: "/")
 
   func testFollowsTheProbe() throws {
@@ -66,29 +69,80 @@ final class Finger: XCTestCase {
       } else {
         answer = Answer(ok: false, error: "the keyboard is not open")
       }
-    case "press":
-      // A button of Safari itself, such as Done over the keyboard, by its name.
-      let button = safari.buttons[order.text ?? ""].firstMatch
-      if button.waitForExistence(timeout: 3) { button.tap() } else { answer = Answer(ok: false, error: "no button \(order.text ?? "")", found: names()) }
+    case "close-keyboard":
+      if let tick = tickOverTheKeyboard() { point(tick.midX, tick.midY).tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard", found: names()) }
+    case "close-tips":
+      closeTips()
+    case "close-tab":
+      answer = order.text == "overview" ? closeTabInOverview() : closeTabFromMenu()
     case "turn":
-      XCUIDevice.shared.orientation = order.text == "side" ? .landscapeLeft : .portrait
+      // Turned again to the way it is, the simulator sometimes never answered (26 Dec 2026).
+      let wanted: UIDeviceOrientation = order.text == "side" ? .landscapeLeft : .portrait
+      if XCUIDevice.shared.orientation != wanted { XCUIDevice.shared.orientation = wanted }
     case "leave":
       XCUIDevice.shared.press(.home)
     case "come-back":
       safari.activate()
     case "look":
       answer.found = names()
+    case "keyboard":
+      // A keyboard on its way out is still there, below the screen.
+      let keyboard = safari.keyboards.firstMatch
+      if keyboard.exists, keyboard.frame.minY < safari.frame.maxY { answer.keyboard = numbers(keyboard.frame) }
     default:
       answer = Answer(ok: false, error: "unknown action \(order.action)")
     }
-    let keyboard = safari.keyboards.firstMatch
-    if keyboard.exists { answer.keyboard = numbers(keyboard.frame) }
-    answer.screen = numbers(safari.frame)
     return answer
   }
 
+  /// The place of Safari's own tick (Done) in the bar over the keyboard. The keyboard has a key of the same name, which
+  /// types. Keys come and go while they are looked at: asking a key that has just gone for its frame ends the whole
+  /// test, a snapshot of it only fails (26 Dec 2026).
+  private func tickOverTheKeyboard() -> CGRect? {
+    let top = safari.keyboards.firstMatch.frame.minY
+    let named = safari.buttons.matching(NSPredicate(format: "label ==[c] 'done' OR label ==[c] 'selected' OR label ==[c] 'checkmark'"))
+    let places = named.allElementsBoundByIndex.compactMap { (try? $0.snapshot())?.frame }
+    return places.last { $0.midY < top && $0.midY > top - 120 }
+  }
+
+  /// In the middle of the address bar, which has no place in the page.
+  private var addressBar: XCUICoordinate { point(safari.frame.midX, safari.frame.maxY - 58) }
+
+  /// The address bar held, and "Close This Tab" in the menu that opens.
+  private func closeTabFromMenu() -> Answer {
+    addressBar.press(forDuration: 1.2)
+    let close = safari.buttons.matching(NSPredicate(format: "label ==[c] 'close this tab' OR label ==[c] 'close tab'")).firstMatch
+    guard close.waitForExistence(timeout: 5) else { return Answer(ok: false, error: "no Close This Tab in the menu", found: names()) }
+    close.tap()
+    return Answer()
+  }
+
+  /// The address bar pushed up shows all tabs; the cross of the last one, the tab opened last, closes it, and a tap on
+  /// the tab that is left opens that.
+  private func closeTabInOverview() -> Answer {
+    addressBar.press(forDuration: 0.05, thenDragTo: point(safari.frame.midX, safari.frame.midY), withVelocity: .default, thenHoldForDuration: 0.3)
+    Thread.sleep(forTimeInterval: 2)
+    let crosses = safari.buttons.matching(NSPredicate(format: "label ==[c] 'close' OR label ==[c] 'close tab'")).allElementsBoundByIndex
+    guard crosses.count > 1, let cross = crosses.last else { return Answer(ok: false, error: "not two tabs with a cross", found: names()) }
+    cross.tap()
+    Thread.sleep(forTimeInterval: 1.5)
+    let left = crosses[0].frame
+    point(left.midX - 40, left.midY + 100).tap()
+    return Answer()
+  }
+
+  /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked
+  /// for: going through every button took over a minute on a page of a book, longer than the page waits (26 Dec 2026).
+  private func closeTips() {
+    guard !tipIsClosed else { return }
+    let cross = safari.buttons.matching(identifier: "xmark.circle.fill").firstMatch
+    guard cross.waitForExistence(timeout: 5) else { return }
+    point(cross.frame.midX, cross.frame.midY).tap()
+    tipIsClosed = true
+  }
+
   private func point(_ x: Double?, _ y: Double?) -> XCUICoordinate {
-    safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x ?? 0, dy: y ?? 0))
+    screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x ?? 0, dy: y ?? 0))
   }
 
   private func numbers(_ frame: CGRect) -> [Double] {

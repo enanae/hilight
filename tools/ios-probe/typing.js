@@ -1,21 +1,28 @@
 // Types in every text field of the app with a real finger and the iPhone's own keyboard, and looks at the page after
 // each step (Ane, 25 Dec 2026: after typing a level's name the page stayed enlarged and cut off, which Chrome never
 // does). The fields and the way to each are e2e/lib/text-fields.mjs. A new device for every field. A report's `faults`
-// must be empty: the workflow fails otherwise. Run with the iphone-probe workflow; `pack` es, or es-side for a phone on
-// its side.
+// must be empty: the workflow fails otherwise. Run with the iphone-probe workflow; `pack` es, es-side for a phone on
+// its side, or es-low for the fields low on the screen alone.
 (() => {
   const STEP_KEY = 'hilight-probe-typing';
-  const { fields, storeSomethingToRename } = window.__textFields;
+  const { fields: everyField, storeSomethingToRename } = window.__textFields;
   /** One field alone, by its number, to try something out: ?only=7. */
   const only = new URLSearchParams(location.search).get('only');
-  const onItsSide = new URLSearchParams(location.search).get('pack') === 'es-side';
+  const pack = new URLSearchParams(location.search).get('pack');
+  const onItsSide = pack === 'es-side';
+  /** The fields low on the screen, whose place must end where the keyboard begins (use-part-behind-keyboard.ts). */
+  const LOW = ['search in Vocabulary', 'a note in Practice'];
+  const fields = pack === 'es-low' ? everyField.filter(({ name }) => LOW.includes(name)) : everyField;
   const { sleep, post, until, report, openTheBook, take, emptyTheDevice, answerForWiktionary } = window.walk;
   const e2e = () => window.__e2e;
 
   answerForWiktionary();
 
-  async function typeIn({ name, field, book, way }, number) {
+  async function typeIn({ name, field, book, way, bookWords }, number) {
+    // Two words that an English keyboard would correct, and the space it corrects them at.
+    const typed = bookWords ? 'tueste lune ' : 'luz';
     const picture = `${String(number + 1).padStart(2, '0')}-${name.replace(/\W+/g, '-')}`;
+    await window.hand.closeTips();
     await openTheBook(book ?? 'spanish');
     if (onItsSide) await window.hand.turn('side');
     else await window.hand.findThePage();
@@ -27,23 +34,55 @@
     await window.hand.tap(input());
     await sleep(1500);
     await report(`${name}: tapped`, { letters: getComputedStyle(input()).fontSize });
-    await window.hand.type('luz');
+    await window.hand.type(typed);
     await sleep(800);
     // The field the reader types in must be on the part of the screen above the keyboard.
     const box = input().getBoundingClientRect();
-    const hidden = box.top < visualViewport.offsetTop - 1 || box.bottom > visualViewport.offsetTop + visualViewport.height + 1;
+    const hidden = !lineInSight(input());
     await report(`${name}: typed`, {
       value: input().value,
       faults: [
-        ...(input().value.includes('luz') ? [] : [`the field holds "${input().value}"`]),
+        ...(input().value.includes(typed) ? [] : [`the field holds "${input().value}"`]),
         ...(hidden ? [`the field is hidden: from ${Math.round(box.top)} to ${Math.round(box.bottom)}`] : []),
+        ...foundOutOfSight(),
       ],
     });
     await post(`/probe/shot?name=${picture}-typing`);
     const closedWith = await window.hand.keyboardDone();
+    const wholePageSeen = () => visualViewport.height > document.querySelector('#app').getBoundingClientRect().height - 1;
+    await until(wholePageSeen, 'the keyboard gone').catch(() => {});
     await sleep(2000);
-    await report(`${name}: keyboard closed`, { closedWith });
+    await report(`${name}: keyboard closed`, { closedWith, faults: closeOutOfPlace() });
+    // The simulator draws some seconds behind the page.
+    await sleep(4000);
     await post(`/probe/shot?name=${picture}-after`);
+  }
+
+  /** The field's first line is on the screen above the keyboard, and not cut off by a box that scrolls around it. */
+  function lineInSight(field) {
+    const box = field.getBoundingClientRect();
+    const line = Math.min(box.height, 40);
+    const from = window.hand.seenFrom().y;
+    if (box.top < from - 1 || box.top + line > from + visualViewport.height + 1) return false;
+    const touched = document.elementFromPoint(box.left + box.width / 2, box.top + line / 2);
+    return touched === field;
+  }
+
+  /** The top of the list on the part of the screen above the keyboard, where Vocabulary's search puts what it found. */
+  function foundOutOfSight() {
+    const list = document.querySelector('#vocab-panel.open .vocab-scroll');
+    if (!document.activeElement?.matches('.vocab-search') || !list) return [];
+    const hiddenBy = window.hand.seenFrom().y - list.getBoundingClientRect().top;
+    return hiddenBy > 1 ? [`the words found begin ${Math.round(hiddenBy)} px above the screen`] : [];
+  }
+
+  /** With the keyboard closed, the row with Close is back at the foot of every open place. */
+  function closeOutOfPlace() {
+    const foot = document.querySelector('#app').getBoundingClientRect().bottom;
+    return [...document.querySelectorAll('.vocab-panel.open > .frame-last, .practice-definitions-sheet > .frame-last')]
+      .map((row) => row.getBoundingClientRect())
+      .filter(({ height, bottom }) => height === 0 || Math.abs(bottom - foot) > 2)
+      .map(({ height, bottom }) => (height === 0 ? 'the row with Close has not come back' : `the row with Close ends at ${Math.round(bottom)}, the app at ${Math.round(foot)}`));
   }
 
   const goesOn = (number) => only === null && number + 1 < fields.length;
@@ -77,5 +116,5 @@
     await post('/probe/report', { step: 'done' });
   }
 
-  addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error?.stack ?? error) })));
+  addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: `${error} ${error?.stack ?? ''}` })));
 })();

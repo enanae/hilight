@@ -121,7 +121,7 @@
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: rgb(0 0 0 / 0.28);
+  background: var(--dim);
 }
 .vt-review {
   position: absolute;
@@ -132,7 +132,7 @@
   flex-direction: column;
   max-height: 85%;
   border-top: 1px solid var(--border-control);
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--paper);
 }
 .vt-review-title {
@@ -392,29 +392,4 @@
    with no line above the progress or above the level row. Each day's rows are a card in the card layer, one tone off
    the paper, so they still show on it. A word's own page follows the same rule: its head on the desk, the page and
    its bottom bar on the paper. */
-.vocab-panel {
-  --layer-radius: 20px;
-}
-/* The paper's rounded top: two desk-toned corners hung under the title row (and under a word's head), as
-   panel-frame.css draws them for the other pages. They stick with the title row while the list scrolls. */
-.vocab-scroll > .vocab-header.frame-head::before,
-.vocab-scroll > .vocab-header.frame-head::after,
-.vt-word-top::before,
-.vt-word-top::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  width: var(--layer-radius);
-  height: var(--layer-radius);
-  pointer-events: none;
-}
-.vocab-scroll > .vocab-header.frame-head::before,
-.vt-word-top::before {
-  left: 0;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
-.vocab-scroll > .vocab-header.frame-head::after,
-.vt-word-top::after {
-  right: 0;
-  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
+/* The paper's rounded top is drawn in panel-frame.css, with those of the other pages. */
