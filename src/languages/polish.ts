@@ -11,9 +11,12 @@ export const POLISH = describe({
       wordsInSentence: ['lis', 'psem'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 93, misleading: 2, measured: '2026-12-15' },
+    phraseScore: 'not checked',
   },
   writing: {
     commonWords: 'i w nie się na z że do to jest jak a ale o co po tak od za był jego',
+    headingWords: { chapter: ['rozdział'], part: ['część'] },
   },
   dictionaryForm: {
     declinedParticiples: {
@@ -27,5 +30,6 @@ export const POLISH = describe({
   definitions: {
     nameOnWiktionary: 'Polish',
     searchFindsForm: { value: 'no', measured: '2026-11' },
+    adjectives: 'before the noun',
   },
 });

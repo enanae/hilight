@@ -17,7 +17,7 @@ import { grammarWords } from '../phrases/grammar-words';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
 import { formTable } from '../forms/registry';
 import type { WordInSentence } from './sentence-help';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import type { PronounForSeveral } from '../languages/shape';
 
 /** How a pronoun is meant here: the first English word of the app's own sense for that person. */
@@ -28,7 +28,7 @@ const CLAUSE_END = /[,;:.!?¿¡…"“”„«»‹›()[\]{}—–]/u;
 
 /** How the pronoun is meant by the verb beside it, or null where the verb does not tell or the word is no such pronoun. */
 export function personByVerb(around: WordInSentence, language: string): PersonSense | null {
-  const facts = descriptionOf(language)?.phrases?.pronounForSeveral;
+  const facts = readingDescriptionOf(language)?.phrases?.pronounForSeveral;
   const word = around.word.toLocaleLowerCase(language);
   if (typeof facts !== 'object' || !facts.pronouns.has(word)) return null;
   const before = wordsOf(around.before.split(CLAUSE_END).pop() ?? '');

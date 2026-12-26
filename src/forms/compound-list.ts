@@ -9,11 +9,9 @@
  * (heldigvis 6x: heldig + -vis).
  */
 import { siteLists, type FetchFile } from '../downloads/site-lists';
+import { joinedWordsOf } from '../languages/words';
 
 export const COMPOUND_LIST_HEADER = '#hilight-compounds 1';
-
-/** Languages with a list (public/forms/compounds.<language>.txt.gz). */
-const LANGUAGES = new Set(['nb']);
 
 export interface KnownSplit {
   /** The first part, as the dictionary writes it: a prefix with its hyphen (u-). */
@@ -60,5 +58,5 @@ const lists = siteLists((language) => `forms/compounds.${language}.txt.gz`, pars
 
 /** The language's list, fetched once; null when it has none or the file could not be fetched (tried again next time). */
 export function loadCompoundList(language: string, fetchFile?: FetchFile): Promise<CompoundList | null> {
-  return LANGUAGES.has(language) ? lists.load(language, fetchFile) : Promise.resolve(null);
+  return joinedWordsOf(language)?.recordedSplits ? lists.load(language, fetchFile) : Promise.resolve(null);
 }

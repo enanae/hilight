@@ -1,5 +1,5 @@
-import { byGender } from './by-gender';
 import { describe } from './describe';
+import { wordSet } from './word-set';
 
 export const DUTCH = describe({
   code: 'nl',
@@ -11,13 +11,18 @@ export const DUTCH = describe({
       words: ['vos', 'hond'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 96, misleading: 1, measured: '2026-12-24' },
+    phraseScore: 'not checked',
+    formExample: ['ging', 'gaan'],
   },
   writing: {
     commonWords: 'de het een en van ik te dat die in is niet op hij zij met voor was maar ze er aan',
+    headingWords: { chapter: ['hoofdstuk'], part: ['deel'] },
   },
   words: {
     startWithApostrophe: ['t', 's', 'n', 'k', 'm', 'r', 'ns'],
     smallWordsInNames: ['van', 'der', 'de'],
+    titlesWithFullStop: ['Dr', 'Drs', 'Prof'],
   },
   dictionaryForm: {
     agreeingParticiples: {
@@ -26,20 +31,26 @@ export const DUTCH = describe({
       // erkennen, erkend, erkende; but volgend is "following", from volgen.
       isParticipleOf: (word, verb) => /n$/u.test(verb) && /(?:[td]|en)$/u.test(word) && word !== `${verb}d`,
     },
+    joinedWords: {
+      dividedAt: 'letters',
+      // enkelspel + toernooi, stad-s-park, boek-en-kast, zonn-e-bloem.
+      linkers: ['s', 'en', 'e'],
+      prefixes: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
+      suffixes: new Set(['heid', 'loos', 'schap']),
+      endingsAfterDouble: ['e', 'en', 'er', 'ere', 'st', 'ste', 's'],
+      nameGenitives: ['s'],
+      namesLikeTwoWords: true,
+    },
+    separateParticles: {
+      stand: 'at the end of the clause',
+      particles: wordSet('aan af achter achterna bij binnen buiten dicht door in langs mee mis na neer om op open over samen tegen terug thuis toe uit vast voor voorbij weg'),
+      // "Waar wacht je op?", "Ik denk er niet aan".
+      prepositionLeftBehindBy: new Set(['er', 'daar', 'hier', 'waar']),
+      neverJoined: new Set(['zijn']),
+    },
   },
   definitions: {
     nameOnWiktionary: 'Dutch',
-  },
-  phrases: {
-    pronounForSeveral: {
-      pronouns: new Set(['ze', 'zij']),
-      subjects: new Set(['ik', 'jij', 'je', 'hij', 'het', 'we', 'wij', 'jullie', 'u', 'men']),
-      verbLast: new Set(['dat', 'omdat', 'als', 'of', 'toen', 'wanneer', 'terwijl', 'hoewel', 'voordat', 'nadat', 'zodat', 'totdat', 'sinds', 'zodra', 'die', 'wat', 'waar']),
-      pluralBe: new Set(['zijn']),
-      politeCapital: false,
-    },
-  },
-  wordPage: {
-    articles: { one: byGender({ n: 'het', m: 'de', f: 'de', c: 'de' }), several: byGender({ m: 'de', f: 'de', n: 'de', c: 'de' }) },
+    adjectives: 'before the noun',
   },
 });

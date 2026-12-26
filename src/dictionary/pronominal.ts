@@ -9,12 +9,12 @@
  * or impersonal ("se vende"), and a form of two persons may take it as an object: see needsTranslation.
  */
 import type { Definition, DictionaryEntry } from '../types';
-import { verbFacts, type Person, type ReflexiveFacts } from '../text/verbs';
+import type { Person, ReflexiveFacts } from '../languages/shape';
+import { expressionMatching, verbFacts } from '../text/verbs';
 
 /** The language's reflexive verbs (text/verbs.ts), for a language whose dictionary names them with their pronoun. */
 function rulesOf(language: string): ReflexiveFacts | null {
-  const facts = verbFacts(language);
-  return facts?.expressions?.reflexiveVerbs && facts.reflexive ? facts.reflexive : null;
+  return expressionMatching(language).reflexiveVerbs ? (verbFacts(language)?.reflexive ?? null) : null;
 }
 
 /** The dictionary's name for the verb used with the pronoun (acordar → acordarse), for a verb's dictionary form only. */

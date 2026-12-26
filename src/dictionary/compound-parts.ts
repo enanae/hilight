@@ -5,8 +5,8 @@
 import type { DictionaryEntry } from '../types';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
-import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, tableSplit } from './compounds';
-import { primaryLanguage } from '../text/word-key';
+import { compoundSplits, isPrefix, isSuffix, readsOnlyPartsInTheTable, tableSplit } from './compounds';
+import { joinedWordsOf } from '../languages/words';
 import { type Lookup, entryOf } from './entry-of-form';
 import { follow } from './form-lookup';
 
@@ -73,7 +73,7 @@ export async function compoundParts(word: string, lookup: Lookup, signal: AbortS
   const firstsOf = (first: string) => (isPrefix(lookup.language, first) ? [`${first}-`, first] : [first]);
   // So is a second part that is one of its endings (-hed "-ness", not hed "hot").
   const headsOf = (heads: string[]) => heads.flatMap((head) => (isSuffix(lookup.language, head) ? [`-${head.toLocaleLowerCase()}`, head] : [head]));
-  const guesses = TABLE_SPLITS_ONLY.has(primaryLanguage(lookup.language)) ? [] : compoundSplits(lookup.language, whole);
+  const guesses = readsOnlyPartsInTheTable(lookup.language) ? [] : compoundSplits(lookup.language, whole);
   // The split before an ending is the last guess, since a second part that is a word says more (valg|frihet "freedom of
   // choice"), but it is so often the right one that its lookups are always made.
   // Every letter before the ending belongs to the word before it (trøstesløs|het, not trøsteslø + s + het).
@@ -120,8 +120,6 @@ export async function compoundParts(word: string, lookup: Lookup, signal: AbortS
   return parts;
 }
 
-/** The languages that write names with a capital and other words without one, and whose names are often spelled like two words. */
-const NAMES_LIKE_TWO_WORDS: ReadonlySet<string> = new Set(['da', 'nb', 'nn', 'sv', 'nl']);
 /** The fewest letters of a name read as two words. */
 const SHORTEST_NAME_IN_PARTS = 11;
 
@@ -131,7 +129,7 @@ const SHORTEST_NAME_IN_PARTS = 11;
  * Markedsudvalget "market + committee"). A short one that is an ordinary word too is still read in parts.
  */
 export function isWholeName(language: string, name: string): boolean {
-  return NAMES_LIKE_TWO_WORDS.has(primaryLanguage(language)) && name.length < SHORTEST_NAME_IN_PARTS && !isOrdinaryWord(language, name);
+  return joinedWordsOf(language)?.namesLikeTwoWords === true && name.length < SHORTEST_NAME_IN_PARTS && !isOrdinaryWord(language, name);
 }
 
 /** Whether the table of forms has the word with other forms: the Norwegian one lists names too, but nearly all without any (lysaker). */

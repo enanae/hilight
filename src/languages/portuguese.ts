@@ -1,4 +1,3 @@
-import { byGender } from './by-gender';
 import { describe } from './describe';
 
 export const PORTUGUESE = describe({
@@ -11,13 +10,18 @@ export const PORTUGUESE = describe({
       words: ['raposa', 'cão'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 91, misleading: 4, measured: '2026-12-15' },
+    phraseScore: { right: 84, misleading: 16, missed: 5, grammar: true, measured: '2026-12-16' },
+    formExample: ['fomos', 'ir'],
   },
   writing: {
     commonWords: 'o a os as de que e um uma não do da em para com se por mais no na ao foi era seu sua',
+    headingWords: { chapter: ['capítulo', 'capitulo'], part: ['parte'] },
   },
   words: {
     hyphenJoins: 'no',
     smallWordsInNames: ['da', 'do', 'das', 'dos', 'de'],
+    titlesWithFullStop: ['Sr', 'Sra', 'Dr'],
   },
   dictionaryForm: {
     joinedPronouns: {
@@ -57,11 +61,7 @@ export const PORTUGUESE = describe({
   },
   definitions: {
     nameOnWiktionary: 'Portuguese',
-  },
-  wordPage: {
-    articles: { one: byGender({ m: 'o', f: 'a' }), several: byGender({ m: 'os', f: 'as' }) },
-  },
-  practice: {
-    infinitiveAsNoun: 'yes',
+    adjectives: 'some before the noun',
+    articleNotPronoun: 'after a preposition',
   },
 });

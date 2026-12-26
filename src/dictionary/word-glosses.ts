@@ -7,8 +7,8 @@
  * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word without a page of its own is found here by its dictionary
  * form in the table of forms (avgifter: avgift) before Wiktionary is asked for a shorter word (lookup.ts). Kept with the app, so they are there offline too.
  */
+import { missingFromTable } from '../languages/words';
 import type { Definition, DictionaryEntry } from '../types';
-import { primaryLanguage } from '../text/word-key';
 import { wordLists } from '../text/word-lists';
 import { turkishStems } from './turkish-endings';
 
@@ -66,7 +66,7 @@ export async function glossEntry(language: string, word: string, dictionaryForms
   const glosses = await files.load(language);
   if (!glosses) return null;
   // No table of forms has the words of these files: a Turkish one is found by what it is built on (forvetler: forvet).
-  const stems = primaryLanguage(language) === 'tr' ? turkishStems(word) : [];
+  const stems = missingFromTable(language) === 'words with several endings' ? turkishStems(word) : [];
   for (const form of [word, ...dictionaryForms, ...stems]) {
     const definitions = glosses.get(form.toLowerCase());
     if (definitions) return { word: form, phonetic: '', definitions: definitions.map((d) => ({ ...d })) };

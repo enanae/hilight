@@ -56,7 +56,7 @@ import {
   type LanguageSource,
   type ReadingPosition,
 } from './state';
-import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
 import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
@@ -604,12 +604,12 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
  * Resolves true when one newly came into use.
  */
 export async function loadWordLists(code: string): Promise<boolean> {
-  const base = primaryLanguage(code);
+  const step = descriptionOf(code)?.words?.afterDividing;
   const [grammar, syllables, hyphens, compounds] = await Promise.all([
     loadGrammarWords(code),
-    base === 'vi' ? loadVietnameseWords() : false,
+    step === 'join syllables' ? loadVietnameseWords() : false,
     loadHyphenatedWords(code),
-    base === 'th' && !hasThaiWords() ? loadThaiWords() : false,
+    step === 'join compounds' && !hasThaiWords() ? loadThaiWords() : false,
   ]);
   return grammar || syllables || hyphens || compounds;
 }

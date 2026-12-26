@@ -11,7 +11,7 @@
  */
 import { isForeignBlock } from './foreign-blocks';
 import { tokenize, type Token } from './tokenizer';
-import { primaryLanguage } from './word-key';
+import { descriptionOf } from '../languages/all';
 import { writtenWithoutSpaces } from '../languages/writing';
 
 
@@ -36,7 +36,7 @@ const gap = (token: Token): Token => ({ text: token.text, isWord: false });
 export function tokenizeBlock(text: string, language: string): Token[] {
   const tokens = tokenize(text, language);
   if (isForeignBlock(text, language)) return tokens.map((token) => (token.isWord ? gap(token) : token));
-  const code = primaryLanguage(language);
+  const readingsPrinted = descriptionOf(language)?.words?.afterDividing === 'leave out printed readings';
   // Without spaces one character can be a word, and "." is not a full stop.
   const spaced = !writtenWithoutSpaces(language);
   const addresses = addressRanges(text);
@@ -56,7 +56,7 @@ export function tokenizeBlock(text: string, language: string): Token[] {
     if (addresses.some(([from, to]) => start < to && position > from)) return gap(token);
     if (spaced && CAPITAL.test(token.text) && after.startsWith('.')) return gap(token);
     if (/\[\s*$/u.test(before) && /^\s*\]/u.test(after) && token.text.length <= 2) return gap(token);
-    if (code === 'ja' && inBrackets > 0 && KANA.test(token.text)) return gap(token);
+    if (readingsPrinted && inBrackets > 0 && KANA.test(token.text)) return gap(token);
     return token;
   });
 }

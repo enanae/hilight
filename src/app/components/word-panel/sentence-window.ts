@@ -3,7 +3,7 @@
  * (story R6): about 13 words, the word among them, cut with "…" where the
  * sentence goes on. The panel then never scrolls in its first view.
  */
-import { descriptionOf } from '../../../languages/all';
+import { readingDescriptionOf } from '../../../languages/reading/all';
 import { wordPieces } from '../../pressed-word';
 import { sentenceAround } from '../../sentence';
 import { classInSentence } from '../../class-in-sentence';
@@ -16,7 +16,7 @@ export const WINDOW_WORDS = 13;
  * on often come at its end, and a word there is a character or two, so thirteen of them leave the sentence cut short.
  */
 export function wholeSentence(language: string): boolean {
-  return descriptionOf(language)?.wordPage?.wholeSentenceInPanel === 'yes';
+  return readingDescriptionOf(language)?.wordPage?.wholeSentenceInPanel === 'yes';
 }
 
 export interface SentenceWindow {

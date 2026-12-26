@@ -1,0 +1,44 @@
+import { byGender } from '../by-gender';
+import { person, third } from '../reflexive-pronouns';
+import { wordSet } from '../word-set';
+import { describeReading } from './describe';
+
+export const DANISH = describeReading({
+  code: 'da',
+  phrases: {
+    verbs: {
+      verbSecond: true,
+      infinitiveMarker: 'at',
+      infinitive: /[aeiouyæøå]$/u,
+      subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'i', 'de'],
+      auxiliaries: ['have', 'være', 'blive'],
+      reflexive: {
+        pronouns: { sig: third(), mig: person('1s', 'jeg'), dig: person('2s', 'du'), os: person('1p', 'vi'), jer: person('2p', 'i') },
+        dictionary: 'sig',
+        name: (verb) => `${verb} sig`,
+        verbOf: () => null,
+        helping: ['have'],
+        between: [],
+      },
+      not: ['ikke'],
+    },
+    expressionMatching: { anyFormOfFirstWord: true, reflexiveInAnyPerson: true },
+    grammarWords: wordSet(`
+      og i på til af for med som at det en et den de dem der her da nu om fra men så eller når end hvis fordi
+      jeg du han hun vi mig dig ham hende os jer sig man
+      min mit mine din dit dine sin sit sine hans hendes vores jeres deres dets dens
+      er var været har havde haft bliver blev blevet kan kunne skal skulle vil ville må måtte ikke ved hos under over efter før uden mod
+    `),
+    notThisPhrase: {
+      onlyAtEnd: new Set(['få på']),
+      notBefore: { 'tale ud': new Set(['fra', 'i', 'på', 'til']) },
+      passive: { by: 'af', helpers: wordSet('er var blev bliver blive blevet være været'), participle: /(et|t|d)$/u },
+      verbsWithOtherFirstLetter: new Set(['være']),
+      politeYou: 'de',
+    },
+  },
+  wordPage: {
+    articles: { one: byGender({ n: 'et', c: 'en' }), several: 'no' },
+    prefixesAndEndings: { 'u-': 'not', 'gen-': 'again', '-løs': 'without', '-hed': '-ness', '-inde': 'woman' },
+  },
+});

@@ -10,6 +10,8 @@ export const CHINESE = describe({
       words: ['狐狸', '狗'],
       letters: '字',
     },
+    definitionScore: { fit: 90, misleading: 6, measured: '2026-12-15' },
+    phraseScore: { right: 96, misleading: 4, missed: 10, grammar: true, measured: '2026-12-17' },
   },
   writing: {
     bookFont: { family: 'Noto Serif SC', sample: '中' },
@@ -19,6 +21,8 @@ export const CHINESE = describe({
     quotationMarks: ['「', '」'],
     commonWords: 'no',
     markSideInVerticalText: 'right',
+    alphabet: 'Chinese characters and kana',
+    headingWords: 'around the number',
   },
   words: {
     needsLanguagePack: 'yes',
@@ -26,22 +30,10 @@ export const CHINESE = describe({
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
     suggestNames: 'yes',
+    smallerWords: 'its characters',
   },
   definitions: {
     nameOnWiktionary: 'Chinese',
     askForPageAtOnce: { value: 'yes', measured: '2026-11' },
-  },
-  phrases: {
-    manyShortWords: 'yes',
-  },
-  wordPage: {
-    historyThroughCharacters: 'as printed',
-    measureWords: 'yes',
-    wholeSentenceInPanel: 'yes',
-  },
-  practice: {
-    chooseForm: 'no',
-    wordsNeverChange: 'yes',
-    nounsHaveGender: 'no',
   },
 });

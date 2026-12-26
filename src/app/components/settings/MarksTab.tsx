@@ -9,6 +9,7 @@
  * (levels/path.ts). Above them: Thicker underlines, for every level at once. Below: add a level, which opens the new
  * card with its name ready to be written, and a way back to the defaults.
  */
+import { writtenWithoutSpaces } from '../../../languages/writing';
 import type { JSX } from 'preact';
 import { whileWorking } from '../../while-working';
 import { Icon } from '../Icon';
@@ -177,7 +178,7 @@ function withRemovedRow(cards: JSX.Element[]): JSX.Element[] {
  */
 function sampleWords(code: string, count: number): { word: string; lang: string }[] {
   const { text, lang } = fontSample(code);
-  const words = /^(ja|zh|th)$/.test(lang)
+  const words = writtenWithoutSpaces(lang)
     ? pairsOf([...text.replace(/[\s.,!?。、]/g, '')])
     : text
         .split(/\s+/)

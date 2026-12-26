@@ -1,17 +1,5 @@
-import { byGender } from './by-gender';
 import { describe } from './describe';
-import type { ArticleFor, Gender } from './shape';
-
-/** The sounds that take lo, not il: lo specchio, lo zio, lo gnomo, lo psicologo. */
-const TAKES_LO = /^(?:s[^aeiou]|z|gn|ps|x|y)/iu;
-const VOWEL_START = /^[aeiou]/iu;
-
-function italianArticle(gender: Gender, word: string): string | null {
-  if (VOWEL_START.test(word)) return byGender({ m: 'l’', f: 'l’' })(gender, word);
-  return byGender({ m: TAKES_LO.test(word) ? 'lo' : 'il', f: 'la' })(gender, word);
-}
-
-const italianPluralArticle: ArticleFor = (gender, word) => byGender({ m: VOWEL_START.test(word) || TAKES_LO.test(word) ? 'gli' : 'i', f: 'le' })(gender, word);
+import { wordSet } from './word-set';
 
 export const ITALIAN = describe({
   code: 'it',
@@ -23,13 +11,18 @@ export const ITALIAN = describe({
       words: ['volpe', 'cane'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 93, misleading: 4, measured: '2026-12-24' },
+    phraseScore: { right: 81, misleading: 14, missed: 6, grammar: true, measured: '2026-12-17' },
+    formExample: ['andiamo', 'andare'],
   },
   writing: {
     commonWords: 'il lo la gli le di che e è un una per non con del della si da in al come ma era sono',
+    headingWords: { chapter: ['capitolo'], part: ['parte', 'libro'] },
   },
   words: {
     joinedByApostrophe: ['l', 'un', 'd', 'c', 'm', 't', 's', 'v', 'n', 'gl', 'dell', 'nell', 'all', 'dall', 'sull', 'coll', 'quell', 'quest', 'bell', 'sant', 'dov', 'com', 'anch', 'tutt', 'senz'],
     smallWordsInNames: ['di', 'del', 'della', 'de'],
+    titlesWithFullStop: ['Sig', 'Sigg', 'Dott', 'Prof'],
   },
   dictionaryForm: {
     joinedPronouns: {
@@ -64,6 +57,7 @@ export const ITALIAN = describe({
     agreeingParticiples: {
       endings: ['a', 'i', 'e'],
       first: 'o',
+      feminineHasOwnPage: true,
       isParticipleOf(word, reflexiveOrNot) {
         const verb = reflexiveOrNot.replace(/rsi$/u, 're');
         // amare, amato; but fare, fatto.
@@ -75,11 +69,7 @@ export const ITALIAN = describe({
   },
   definitions: {
     nameOnWiktionary: 'Italian',
-  },
-  wordPage: {
-    articles: { one: italianArticle, several: italianPluralArticle },
-  },
-  practice: {
-    infinitiveAsNoun: 'yes',
+    adjectives: 'some before the noun',
+    articleNotPronoun: { unlessAfter: wordSet('che non me te se ce ve') },
   },
 });

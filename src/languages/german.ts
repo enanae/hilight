@@ -1,5 +1,5 @@
-import { byGender } from './by-gender';
 import { describe } from './describe';
+import { wordSet } from './word-set';
 
 export const GERMAN = describe({
   code: 'de',
@@ -11,26 +11,41 @@ export const GERMAN = describe({
       words: ['Fuchs', 'Hund'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 92, misleading: 3, measured: '2026-12-24' },
+    phraseScore: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
+    formExample: ['ging', 'gehen'],
   },
   writing: {
     nounsHaveCapitals: 'yes',
     commonWords: 'der die das und ist nicht ein eine zu den dem mit sich auf des von er sie es ich war auch aber',
+    headingWords: { chapter: ['kapitel'], part: ['teil', 'buch'] },
+  },
+  words: {
+    titlesWithFullStop: ['Hr', 'Hrn', 'Fr', 'Frl', 'Dr', 'Prof'],
+  },
+  dictionaryForm: {
+    joinedWords: {
+      dividedAt: 'letters',
+      linkers: ['es', 's', 'en', 'n', 'e'],
+      // Haupt alone is an old word for "head": Haupteingang is the "main entrance" (24 Dec 2026).
+      prefixes: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge', 'haupt']),
+      suffixes: new Set(['heit', 'keit', 'los', 'schaft']),
+      endingsAfterDouble: ['e', 'en', 'em', 'er', 'es', 'n', 's', 'ern', 'ens'],
+      secondPartAsPrinted: true,
+      nameGenitives: ['es', 's'],
+    },
+    separateParticles: {
+      stand: 'at the end of the clause',
+      particles: wordSet('ab an auf aus bei dar davon durch ein empor entgegen fest fort heim her herab heran herauf heraus herbei herein herum herunter hervor hin hinab hinauf hinaus hinein hinterher hinüber hinunter los mit nach nieder statt teil um vor voran voraus vorbei vorüber weg weiter wieder zu zurecht zurück zusammen hinzu zustande zugrunde dran drauf drin rein raus rüber runter rum auseinander aufeinander beisammen entlang gegenüber abhanden übrig dazwischen'),
+      // "Die Tür ist zu" is sein, not "zusein".
+      neverJoined: new Set(['sein']),
+      // "Nehmen wir mal an" is annehmen, not anmalen.
+      adverbsLikeVerbs: new Set(['mal']),
+    },
   },
   definitions: {
     nameOnWiktionary: 'German',
     askForPageAtOnce: { value: 'no', measured: '2026-11' },
     searchFindsForm: { value: 'no', measured: '2026-11' },
-  },
-  phrases: {
-    pronounForSeveral: {
-      pronouns: new Set(['sie']),
-      subjects: new Set(['ich', 'du', 'er', 'es', 'wir', 'ihr', 'man']),
-      verbLast: new Set(['dass', 'daß', 'weil', 'wenn', 'ob', 'als', 'obwohl', 'bevor', 'nachdem', 'damit', 'während', 'bis', 'seit', 'seitdem', 'falls', 'sobald', 'solange', 'da', 'wie', 'wo', 'der', 'die', 'das', 'den', 'dem', 'denen', 'dessen', 'deren', 'was', 'welche', 'welcher', 'welches', 'welchen', 'welchem']),
-      pluralBe: new Set(['sind', 'seien']),
-      politeCapital: true,
-    },
-  },
-  wordPage: {
-    articles: { one: byGender({ m: 'der', f: 'die', n: 'das' }), several: byGender({ m: 'die', f: 'die', n: 'die' }) },
   },
 });

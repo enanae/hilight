@@ -9,7 +9,7 @@
  * A line: the counting word's spellings ("條|条"), then each noun ("書|书") and its short definition, tab separated.
  */
 import { siteLists, type FetchFile } from '../downloads/site-lists';
-import { descriptionOf } from '../languages/all';
+import { readingDescriptionOf } from '../languages/reading/all';
 import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { chineseScript } from '../text/chinese-script';
 import { normalizeWord } from '../text/tokenizer';
@@ -24,7 +24,7 @@ export interface CountedNoun {
 
 /** Whether the language has counting words to list. */
 export function hasCountingWords(language: string): boolean {
-  return descriptionOf(language)?.wordPage?.measureWords === 'yes';
+  return readingDescriptionOf(language)?.wordPage?.measureWords === 'yes';
 }
 
 /** The nouns of each counting word, by the key of each of its spellings; in the file's order, most used first. */
