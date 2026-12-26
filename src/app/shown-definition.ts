@@ -14,8 +14,11 @@
  * One the reader picked on another form of the word then stands in for the definition that 2 to 6 give, where both are
  * of the same dictionary word: it says which definition of portare is meant, not whether Italian porta is portare or "door".
  *
- * What the reader picked or saw for a word can be missing from its entry: Japanese 頭 in 1頭 is "(counts large animals)"
- * by HiLight's own list. It is then added to the entry's (groupsOf), so that no pick is lost and no screen shows another
+ * A pick that is not among the word's definitions is kept but not used, on any screen: the dictionary has changed, or it
+ * is an idiom's (until 2.4.0, "to follow orders", picked in "bajó la cabeza", was kept for cabeza).
+ *
+ * What the reader saw for a word can be missing from its entry: Japanese 頭 in 1頭 is "(counts large animals)"
+ * by HiLight's own list. It is then added to the entry's (groupsOf), so that no screen shows another
  * definition than the one seen while reading. One seen for another form of the word is not added: Danish dør was read
  * as "door", which is no definition of dø, "to die", in Vocabulary.
  */
@@ -76,7 +79,7 @@ export function definitionOf(entry: DictionaryEntry, shown: WordShown, types: Wo
 
 /**
  * The entry's definitions as the word's page groups them, those of the word type text uses most first; before them what
- * the reader picked or saw for the word that the entry does not have.
+ * the panel showed for the word that the entry does not have.
  */
 export function groupsOf(entry: DictionaryEntry | null, shown: WordShown, types: WordTypes | null): DefineGroup[] {
   const groups = entryGroups(entry, shown, types);
@@ -89,22 +92,15 @@ function entryGroups(entry: DictionaryEntry | null, { language, word }: WordShow
   return defineGroups(entry, entry?.word ?? word, vocabulary.levelWord(language, spellingKeyOf(word, language)), (owner, kind) => typeRank(types, language, entry?.word ?? word, owner, kind));
 }
 
-/** The definitions the reader picked or saw for the word itself that `senses` have neither as such nor in other words. */
+/** The definition the panel showed last for the word itself, where `senses` have it neither as such nor in other words. */
 function missingFrom(senses: readonly Sense[], shown: WordShown): Sense[] {
   const own = ownSpellings(shown.language, shown.word);
-  const picked = picksMissingFrom(senses, shown);
   const { before, guessed } = seenIn(lookUpsOf(shown.language, own), shown.around);
-  const seen = [...before, ...guessed].slice(0, 1).filter((text) => closestPlace(senses, [text]) < 0);
-  return [...picked, ...seen.filter((text) => !picked.some((pick) => pick.text === text)).map(asSense)];
+  return [...before, ...guessed]
+    .slice(0, 1)
+    .filter((text) => closestPlace(senses, [text]) < 0)
+    .map((text) => ({ text, partOfSpeech: '' }));
 }
-
-const asSense = (text: string): Sense => ({ text, partOfSpeech: '' });
-
-/** The definitions the reader picked for the word itself that `senses` no longer have: a pick stays though the dictionary changes. */
-export const picksMissingFrom = (senses: readonly Sense[], { language, word }: WordShown): Sense[] =>
-  ownPicks(language, word)
-    .filter((text) => placeOf(senses, text) < 0)
-    .map(asSense);
 
 /** As definitionOf, of groups already made. */
 export function definitionAmong(groups: readonly DefineGroup[], entry: DictionaryEntry | null, shown: WordShown): ChosenSense | null {

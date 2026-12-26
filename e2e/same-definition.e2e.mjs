@@ -5,6 +5,9 @@
  * 25 Dec 2026. With a stand-in for the browser's own translator, as in sense-fit.e2e.mjs.
  */
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { addFromCopy, openCopies } from './lib/settings.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
@@ -82,10 +85,10 @@ async function withDefinitions(ctx, definitions, test) {
 }
 
 /** Opens the word's panel on the page and waits until its line says `definition`. */
-async function openOnPage(page, word, definition) {
-  await page.wordRect(word, 0, { scroll: true });
+async function openOnPage(page, word, definition, nth = 0) {
+  await page.wordRect(word, nth, { scroll: true });
   await page.settled();
-  const at = await page.wordRect(word, 0);
+  const at = await page.wordRect(word, nth);
   await page.longPress(at.x, at.y);
   await page.waitFor((text) => window.__e2e.popup()?.textContent.includes(text), { message: `the panel of "${word}" says "${definition}"`, timeout: 8000 }, definition);
 }
@@ -134,6 +137,41 @@ export async function phoneAPickForOneWordStaysWhenAnotherSpelledLikeItsFormGets
     assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /grapevine/);
     assert.match(await rowInVocabulary(page, 'venir'), /to approach/);
     await page.close();
+  });
+}
+
+/**
+ * An idiom's definition picked in 2.4.0 was kept for its word. It is shown in the idiom only, after an update and where
+ * a backup made in 2.4.0 is restored (red-team, 26 Dec 2026).
+ */
+export async function phoneAnIdiomPickedIn240IsNotShownForItsWordElsewhere(ctx) {
+  const picks = { 'es\u0000cabeza': 'To follow orders; To suck it up; to make do' };
+  const cabeza = { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'head' }, { definition: 'leader' }] }] };
+  const updated = (page) => page.evaluate((kept) => localStorage.setItem('hilight-sense-picks', JSON.stringify(kept)), picks).then(() => page.reload());
+  const restored = async (page) => {
+    const file = join(ctx.tempDir('idiom'), 'from-2.4.0.json');
+    writeFileSync(file, JSON.stringify({ app: 'hilight', backup: 1, created: new Date().toISOString(), words: [{ language: 'es', word: 'casa', level: 1 }], settings: { sensePicks: picks } }));
+    await page.openBook(ctx.books.spanish);
+    await openCopies(page);
+    await addFromCopy(page, file);
+    await page.reload();
+  };
+  await withDefinitions(ctx, { cabeza }, async () => {
+    for (const bringPicks of [updated, restored]) {
+      const page = await ctx.newPage({ ...PHONE, formTables: 'real' });
+      await page.goto(ctx.appUrl);
+      await bringPicks(page);
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sense-picks'))), picks);
+      await page.openBook(ctx.books.spanishIdiom);
+      await openOnPage(page, 'cabeza', 'To follow orders');
+      await page.key('Escape');
+      await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel closed' });
+      await openOnPage(page, 'cabeza', 'head', 1);
+      assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /follow orders/);
+      await page.clickButton('Learning', { within: '.hl-popup' });
+      assert.match(await rowInVocabulary(page, 'cabeza'), /head/);
+      await page.close();
+    }
   });
 }
 
