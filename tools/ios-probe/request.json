@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Typing in every field, with Vocabulary's found words kept on the screen above the keyboard",
+  "why": "With Safari's tip closed quickly: typing in every field, and the phone turned on its side",
   "runs": [
-    { "probe": "typing.js", "pack": "es" }
+    { "probe": "typing.js", "pack": "es" },
+    { "probe": "safari-walk.js", "pack": "es-turned" }
   ]
 }
