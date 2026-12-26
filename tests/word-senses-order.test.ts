@@ -48,6 +48,24 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     expect(wordSenses(give, undefined, [], 'berikan').map((s) => s.text)).toEqual(['to give', 'to fish']);
   });
 
+  it('puts the verb of a feminine participle last, also when its level follows the verb (rotta "course", 26 Dec 2026)', () => {
+    const rotta: DictionaryEntry = {
+      word: 'rotta',
+      phonetic: '',
+      lemma: 'rotto',
+      lemmaDefinitions: [
+        { partOfSpeech: 'Adjective', text: 'broken', of: 'rotto' },
+        { partOfSpeech: 'Verb', text: 'to break', of: 'rompere', ofParticiplesVerb: true },
+      ],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'course, route' },
+        { partOfSpeech: 'Adjective', text: 'feminine singular of rotto', formOf: true, lemma: 'rotto' },
+      ],
+    };
+    expect(wordSenses(rotta).map((s) => s.text)).toEqual(['course, route', 'broken', 'to break']);
+    expect(wordSenses(rotta, undefined, [], 'rompere').map((s) => s.text)).toEqual(['course, route', 'broken', 'to break']);
+  });
+
   it("keeps the word's own meanings first when the form comes after them", () => {
     const entry: DictionaryEntry = {
       word: 'vino',

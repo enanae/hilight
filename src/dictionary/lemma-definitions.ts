@@ -12,6 +12,7 @@ import { fallbackForms, fallbackLimit } from './fallback-forms';
 import type { Limit } from '../limiter';
 import { entryFrom, lemmaDefinitionsOfItsKind } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
+import { primaryLanguage } from '../text/word-key';
 import { fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 
 /**
@@ -100,6 +101,39 @@ export function lacksLemmaDefinitions(entry: DictionaryEntry): boolean {
 function definitionsOf(language: string, entry: DictionaryEntry, lemma: string, definitions: readonly Definition[]): Definition[] {
   const marked = definitions.map((d) => ({ ...d, of: lemma }));
   return reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind({ ...entry, lemma }, marked));
+}
+
+/**
+ * The languages whose participles have a feminine with a page of its own, often a noun's: Italian rotta "course" is
+ * the feminine of rotto, whose page says "past participle of rompere". The verb is two steps away from the word.
+ */
+const FEMININE_PARTICIPLES: ReadonlySet<string> = new Set(['it', 'fr']);
+const PAST_PARTICIPLE_OF = /\bpast participle of\b/iu;
+
+/** The verb that one of the word's dictionary forms (their pages) is the participle of, when it has not been asked for yet. */
+function verbOfParticiple(language: string, entry: DictionaryEntry, lemmaPages: readonly DictionaryEntry[]): string | undefined {
+  if (!FEMININE_PARTICIPLES.has(primaryLanguage(language))) return undefined;
+  const asked = new Set([entry.word, ...(entry.lemmasAsked ?? [])]);
+  return lemmaPages.flatMap((page) => page.definitions).find((d) => d.formOf && d.lemma && !asked.has(d.lemma) && PAST_PARTICIPLE_OF.test(d.text))?.lemma;
+}
+
+/**
+ * Adds the senses of the verb a feminine participle belongs to: "la macchina si è rotta" offered only the noun "course"
+ * and the adjective "broken", never "to break" (26 Dec 2026). When it cannot be fetched now, the entry goes without.
+ */
+async function addVerbOfParticiple(language: string, entry: DictionaryEntry, lemmaPages: readonly DictionaryEntry[], limit: Limit, signal: AbortSignal | undefined): Promise<void> {
+  const verb = verbOfParticiple(language, entry, lemmaPages);
+  if (verb === undefined) return;
+  const answer = await fetchWiktionary(language, verb, { signal, limit });
+  if (answer.kind !== 'found') return;
+  if (answer.offline) entry.offline = true;
+  const verbEntry = entryFrom(answer.sections, verb, commonWords(language), language);
+  if (!verbEntry) return;
+  entry.lemmasAsked?.push(verb);
+  const senses = definitionsOf(language, entry, verb, verbEntry.definitions)
+    .filter((d) => !d.formOf)
+    .map((d) => ({ ...d, ofParticiplesVerb: true as const }));
+  entry.lemmaDefinitions?.push(...senses);
 }
 
 /** Answers asked for before they were needed: a dictionary form fetched while the word itself is (startLemmaEarly). */
@@ -201,6 +235,7 @@ export async function addLemmaDefinitions(language: string, entry: DictionaryEnt
   }
   entry.lemmaDefinitions = definitionsOf(language, entry, lemma, lemmaEntry.definitions);
   entry.lemmasAsked = [lemma];
+  const lemmaPages = [lemmaEntry];
   // The other dictionary form its lines name, after the first; when it cannot be fetched now, the entry goes without.
   for (const [i, other] of others.entries()) {
     const more = await otherAnswers[i]!;
@@ -208,7 +243,10 @@ export async function addLemmaDefinitions(language: string, entry: DictionaryEnt
     if (more.kind === 'failed') continue;
     if (more.offline) entry.offline = true;
     entry.lemmasAsked.push(other);
-    if (otherEntry) entry.lemmaDefinitions.push(...definitionsOf(language, entry, other, otherEntry.definitions).filter((d) => !d.formOf));
+    if (!otherEntry) continue;
+    lemmaPages.push(otherEntry);
+    entry.lemmaDefinitions.push(...definitionsOf(language, entry, other, otherEntry.definitions).filter((d) => !d.formOf));
   }
+  await addVerbOfParticiple(language, entry, lemmaPages, limit, signal);
   return null;
 }

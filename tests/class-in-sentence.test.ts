@@ -57,6 +57,25 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(classInSentence("C'est la ", 'fr', 'bonne', '.')).not.toBe(BEFORE_NOUN);
   });
 
+  it('reads a participle after a helping verb as a verb in Italian and French (si è formata)', () => {
+    expect(classInSentence('Si è ', 'it', 'formata', ' una goccia')).toBe('verb');
+    expect(classInSentence('Non ha ', 'it', 'passato', " l'esame")).toBe('verb');
+    expect(classInSentence('Il a ', 'fr', 'élevé', ' trois enfants')).toBe('verb');
+    expect(classInSentence("Le temps s'est ", 'fr', 'couvert')).toBe('verb');
+    // After "to be" alone, only of verbs that make their past with it.
+    expect(classInSentence('La donna è ', 'it', 'entrata', ' in casa')).toBe('verb');
+    expect(classInSentence('Elle est ', 'fr', 'partie')).toBe('verb');
+    expect(classInSentence('La lattina è stata ', 'it', 'schiacciata')).toBe('verb');
+  });
+
+  it('does not read as a verb a noun after "to have", or a word after "there are" or "to be" alone', () => {
+    expect(classInSentence('Lui ha ', 'it', 'torto')).toBe(AFTER_ARTICLE);
+    expect(classInSentence('Ci sono ', 'it', 'molti', ' libri')).toBeUndefined();
+    expect(classInSentence('Il film è ', 'it', 'finito')).toBeUndefined();
+    expect(classInSentence('Il a ', 'fr', 'envie', ' de partir')).toBe(AFTER_ARTICLE);
+    expect(classInSentence('Nous sommes ', 'fr', 'surpris')).toBeUndefined();
+  });
+
   it('does not make an adjective a noun after an article (the biggest hair)', () => {
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'biggest')).toBeUndefined();
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'hair')).toBe(AFTER_ARTICLE);

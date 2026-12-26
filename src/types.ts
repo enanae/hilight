@@ -183,6 +183,11 @@ export interface Definition {
    */
   of?: string;
   /**
+   * Set beside `of` on the verb of a feminine participle (rotta: rotto: rompere, "to break"), which the panel lists last:
+   * it is what the word means only where the sentence uses it as a verb ("si è rotta").
+   */
+  ofParticiplesVerb?: true;
+  /**
    * Set on the line a sentence's fixed expression gives the word there ("ba meg om": be om, to ask for): the expression.
    * Only in entries fitted to a sentence, never stored.
    */

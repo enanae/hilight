@@ -955,6 +955,37 @@ describe('lookupWord', () => {
     expect(putDefinition).not.toHaveBeenCalled();
   });
 
+  describe('a feminine participle, two steps from its verb ("si è rotta": rotto, rompere; 26 Dec 2026)', () => {
+    const formOf = (text: string, lemma: string) => `${text} <span class="form-of-definition-link"><a href="#">${lemma}</a></span>`;
+    const pages: Record<string, unknown> = {
+      rotta: {
+        it: [
+          { partOfSpeech: 'Noun', definitions: [{ definition: 'course, route' }] },
+          { partOfSpeech: 'Adjective', definitions: [{ definition: formOf('feminine singular of', 'rotto') }] },
+        ],
+      },
+      rotto: {
+        it: [
+          { partOfSpeech: 'Adjective', definitions: [{ definition: 'broken' }] },
+          { partOfSpeech: 'Participle', definitions: [{ definition: formOf('past participle of', 'rompere') }] },
+        ],
+      },
+      rompere: { it: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'to break' }] }] },
+    };
+    const word = (url: unknown) => decodeURIComponent(String(url).split('/').pop() ?? '');
+
+    it('offers the meanings of the verb too, marked as the participle\'s verb\'s', async () => {
+      fetchMock.mockImplementation(async (url) => jsonResponse(pages[word(url)] ?? {}));
+      const result = await lookupWord('it', 'rotta');
+      const meanings = result.ok ? result.entry.lemmaDefinitions?.filter((d) => !d.formOf) : undefined;
+      expect(meanings?.map(({ text, of, ofParticiplesVerb }) => ({ text, of, ofParticiplesVerb }))).toEqual([
+        { text: 'broken', of: 'rotto', ofParticiplesVerb: undefined },
+        { text: 'to break', of: 'rompere', ofParticiplesVerb: true },
+      ]);
+      expect(result.ok && result.entry.lemmasAsked).toEqual(['rotto', 'rompere']);
+    });
+  });
+
   describe('a form of two dictionary forms ("una voz baja": the adjective bajo, and the verb bajar; 10 Dec 2026)', () => {
     const formOf = (text: string, lemma: string) => `${text} <span class="form-of-definition-link"><a href="#">${lemma}</a></span>`;
     const pages: Record<string, unknown> = {
