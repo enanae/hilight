@@ -7,7 +7,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAllWords, putWords, saveBook, saveBookPosition, shelfBooks } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
-import { connectionLost, onStorageProblem } from '../src/storage';
+import { connectionLost, onStorageProblem, retrySaving } from '../src/storage';
 
 const go = (type: 'pagehide' | 'pageshow', persisted = true) => {
   const event = new Event(type);
@@ -103,10 +103,54 @@ describe('a page that Safari puts away', () => {
     const saving = putWords(many);
     await pause();
     expect(begun[0]!.end).toBe('abort');
+    // A page opened anew reads at once, and finds none of them: never a part.
+    expect(await getAllWords()).toHaveLength(0);
     go('pageshow');
     await saving;
     expect(await getAllWords()).toHaveLength(600);
     expect(problems).toEqual([]);
+  });
+
+  it('leaves no place for a book it cannot name, and one it names goes on that book though another is open', async () => {
+    await saveBook(aBook);
+    await saveBook({ ...aBook, id: 'faro', title: 'El faro', file: new Blob(['y']) });
+    go('pagehide');
+    await saveBookPosition(3, 0.5, 0.4);
+    go('pageshow');
+    expect((await shelfBooks()).map(({ id, sectionIndex }) => [id, sectionIndex])).toEqual([['faro', 0], ['casa', 0]]);
+
+    go('pagehide');
+    await saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa');
+    go('pageshow');
+    expect((await shelfBooks()).map(({ id, sectionIndex }) => [id, sectionIndex])).toEqual([['faro', 0], ['casa', 3]]);
+  });
+
+  it('tries a level again that found no room as the page was left, and then tells the reader', async () => {
+    const problems: string[] = [];
+    const stop = onStorageProblem((problem) => problems.push(problem));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const vocab = createVocabulary();
+    await vocab.load('es');
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('No room', 'QuotaExceededError');
+    });
+    go('pagehide');
+    const saving = vocab.set('es', [{ word: 'casa', level: 2 }]);
+    await pause();
+    const triedAsLeft = put.mock.calls.length;
+    expect(triedAsLeft).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+
+    go('pageshow');
+    await saving;
+    expect(put.mock.calls.length).toBeGreaterThan(triedAsLeft);
+    expect(problems).toEqual(['words-not-saved']);
+
+    // Once there is room, the level is stored after all.
+    put.mockRestore();
+    await retrySaving();
+    expect((await getAllWords()).map(({ word }) => word)).toEqual(['casa']);
+    stop();
   });
 
   it('lets a read end with its answer', async () => {

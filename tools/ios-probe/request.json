@@ -1,9 +1,8 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "The correction alone, twenty times HiLight left and opened anew: 2.4.0 is proven to stay on Opening the book, but stopped the run before the correction had its turn",
+  "why": "HiLight left while 4,000 words are being saved, 2.4.0 and the correction in turn; and the correction once more with its last changes",
   "runs": [
-    { "probe": "leave-and-return.js", "pack": "es" },
-    { "probe": "leave-and-return.js", "pack": "es" },
+    { "probe": "leave-while-saving.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
     { "probe": "leave-and-return.js", "pack": "es" }
   ]
 }
