@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 376 things: 218 values in memory that screens follow, and 158 names on the device. They answer 24 questions.
+HiLight keeps 377 things: 218 values in memory that screens follow, and 159 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -247,7 +247,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What has the reader written about a word, and which phrases are saved?
 
-- **Kept in:** 2 values in memory and 2 names on the device.
+- **Kept in:** 2 values in memory and 3 names on the device.
 - **Changed in:** 6 files. **Read in:** 12 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab held the notes and phrases it had read as it opened. Words and practice answers were already told to the other tabs; notes and phrases were not.
 - **What a reader noticed:** A note written in one tab was written over from the other, and a backup saved there left out the newest phrases.
@@ -257,6 +257,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 - `notes/store.ts#notesVersion`: changed in 2 files, read in 5 files
 - `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 7 files
+- `hilight-note-left` on the device: named in `app/left-out-of-backup.ts`, `notes/note-left.ts`
 - `hilight-notes` on the device: named in `app/left-out-of-backup.ts`, `app/update-copy.ts`, `delete-everything.ts`, `notes/db.ts`, `notes/notes.ts`
 - `hilight-phrases` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `phrases/db.ts`, `phrases/store.ts`
 

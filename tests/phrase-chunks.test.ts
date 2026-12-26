@@ -202,7 +202,7 @@ describe('the chunk source', () => {
       remove: async () => null, restore: async () => {},
       importRows: async () => 0,
       exportRows: () => list,
-      couldNotRead: () => false,
+      couldNotRead: () => false, isWaiting: () => false,
       subscribe: (listener: (change: PhraseChange) => void) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
@@ -326,7 +326,7 @@ describe('the reader draws chunks', () => {
       remove: async () => null, restore: async () => {},
       importRows: async () => 0,
       exportRows: () => rows,
-      couldNotRead: () => false,
+      couldNotRead: () => false, isWaiting: () => false,
       subscribe: () => () => {},
     } satisfies PhraseStore;
     const reader = createReader({ vocabulary: fakeVocabulary(), onDefine: () => {}, chunks: createChunkSource(store, forms, 0), frame: async () => {} });
