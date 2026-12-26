@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName } from '../src/dictionary/casing';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered, peekDefinition } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
