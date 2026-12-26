@@ -18,7 +18,7 @@ export type DownloadFailure =
   | 'not-kept';
 
 /** Where the browser keeps no files. */
-export const NOT_KEPT_HERE = 'HiLight cannot keep downloads here, for example in a private window. To keep them, open HiLight in a normal window.';
+export const NOT_KEPT_HERE = 'Downloads can’t be kept in a private window, or when HiLight is opened inside another app. To keep them, open HiLight in your browser in a normal window.';
 
 /** What the reader is told, per failure, about files of the kind named ("translation files"). */
 export function downloadFailureMessages(files: string): Record<DownloadFailure, string> {
