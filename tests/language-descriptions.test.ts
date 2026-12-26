@@ -95,6 +95,10 @@ describe('the descriptions of the languages', () => {
     expect(LANGUAGES.filter(({ code }) => descriptionOf(code)?.code !== code || readingDescriptionOf(code)?.code !== code)).toEqual([]);
   });
 
+  it('is in the two lists of languages when it has files', () => {
+    expect(LANGUAGES.map(({ code }) => code).sort()).toEqual(Object.keys(SOURCES).sort());
+  });
+
   it('is asked every question: a language relies on a shared answer only where that is written down', () => {
     const relying = Object.entries({ ...MOST_LANGUAGES, ...MOST_LANGUAGES_READING }).flatMap(([area, answers]) =>
       Object.keys(answers).map((question) => {

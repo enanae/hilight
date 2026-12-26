@@ -35,6 +35,16 @@ What HiLight knows about a language stands in one place, in [`src/languages/`](.
 | Which alphabet a piece of text is in | The code that looks at the text. A Spanish book can hold a Korean word |
 | What the English of a definition says | The code that reads definitions, for as long as HiLight explains words in English only |
 
+## Adding a language
+
+1. Write its two files, and add it to the lists in `src/languages/all.ts` and `src/languages/reading/all.ts`. The type check names each question that has no shared answer. If the language is in `others.ts`, take it out there.
+2. Run `npx vitest run tests/language-descriptions.test.ts`. It names each shared answer the language now relies on. Look at every one for this language before adding its code to the list in the test.
+3. Add its starter book to `public/starters/`, and its other files: the table of word forms, the dictionary to download, set phrases, grammar words. `docs/language-questions.md` shows which files the other languages have.
+4. Measure how well its definitions fit, and write the score in its file. `tests/language-scores.test.ts` fails until then.
+5. Where the language needs steps of its own, write them as a file for that language, and add it to the table or function named above under "What stays outside the descriptions".
+
+Tried with Czech on 26 December 2026, without its book, word forms and score: two new files and a line in each of the two lists were enough for the app to know the language. Ukrainian, added two days earlier, needed changes in 20 files of the app.
+
 ## Before a change
 
 `node tools/language-questions/build.mjs` writes the table of questions again. It fails when a new place in the code asks which language it is and nobody has said in `tools/language-questions/questions.mjs` what it wants to know. With `--count` it only says how many places and files ask. A change to an answer is measured before and after in every language it touches (`node tools/compare-lookups/compare.mjs`).
