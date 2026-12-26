@@ -36,13 +36,12 @@ export async function noWordsMatchIsSaidOnceTheSearchIsDone(ctx) {
   const page = await openFullReader(ctx, LAPTOP);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   await settle(page);
-  // The device is busy at first, so that the definitions are read a second and a half late.
+  // The device is busy at first, so that the definitions are read a second and a half late. Every piece of work that
+  // waits for a pause is held back, not only the first: that one can be another part's, and the search then went at once.
   const saidAfterMs = await page.evaluate(async () => {
     const idle = window.requestIdleCallback.bind(window);
-    window.requestIdleCallback = (run, options) => {
-      window.requestIdleCallback = idle;
-      return setTimeout(() => idle(run, options), 1500);
-    };
+    const busyUntil = performance.now() + 1600;
+    window.requestIdleCallback = (run, options) => setTimeout(() => idle(run, options), Math.max(0, busyUntil - performance.now()));
     const input = document.querySelector('#vocab-panel .vocab-search');
     input.focus();
     input.value = 'xylophone';
