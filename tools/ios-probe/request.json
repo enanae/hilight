@@ -1,24 +1,7 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "Does a book open when Safari comes back to HiLight from another page? 2.4.0 did not, twice; dev first in one run",
+  "branch": "claude/project-thread-hnr5mb",
+  "why": "A tab closed by the phone comes back with its own book: kept in the history entry too, since sessionStorage was empty",
   "runs": [
-    {
-      "probe": "open-book.js",
-      "pack": "es-turns",
-      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
-      "app": "f765fa974713f67699c3903fd2b2bb6d87687d3a"
-    },
-    {
-      "probe": "open-book.js",
-      "pack": "es-turns",
-      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
-      "app": "f765fa974713f67699c3903fd2b2bb6d87687d3a"
-    },
-    {
-      "probe": "open-book.js",
-      "pack": "es-turns",
-      "from": "f765fa974713f67699c3903fd2b2bb6d87687d3a",
-      "app": "1b2f4399f4944d823ded55c05a6c849a261eab65"
-    }
+    { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
   ]
 }
