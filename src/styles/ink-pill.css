@@ -133,7 +133,6 @@
   background: var(--fill);
   color: var(--text);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* A finger can press 44 px. */
 .action-menu-button::after {

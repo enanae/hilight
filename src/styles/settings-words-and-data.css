@@ -316,7 +316,6 @@
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .data-sources > summary::-webkit-details-marker {
   display: none;

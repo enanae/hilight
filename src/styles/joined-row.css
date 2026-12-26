@@ -66,7 +66,6 @@
   text-align: center;
   cursor: pointer;
   transition: background-color var(--dur-fast), --hover-wash var(--dur-fast);
-  -webkit-tap-highlight-color: transparent;
 }
 @media (pointer: coarse), (max-width: 600px) {
   .joined-row > :is(button, label) {

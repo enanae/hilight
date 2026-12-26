@@ -398,7 +398,6 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .start-recent-text {
@@ -685,7 +684,6 @@ nav.start-group-card {
   font: 400 17px / 22px var(--font-ui);
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* The round's row (practice-round.ts) can run to two lines on a phone: room above and below them, as in iOS lists. */
