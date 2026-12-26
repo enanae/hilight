@@ -12,7 +12,6 @@ import { Fragment, type JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
 import { useEscapeCloses } from '../escape';
-import { visibleAreaOnScreen } from '../visible-area';
 import { Icon } from './Icon';
 
 export interface PillOption<T extends string> {
@@ -188,9 +187,10 @@ export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   menu.style.top = `${(upward ? at.top - GAP_PX - height : at.bottom + GAP_PX) - box.top}px`;
 }
 
-/** The part of the screen where what `block` holds can be seen: what a keyboard leaves of the window, cut by the block and every box around it that clips. */
+/** The part of the screen where what `block` holds can be seen: the window, cut by the block and every box around it that clips. */
 function seenArea(block: HTMLElement): { top: number; bottom: number } {
-  let { top, bottom } = visibleAreaOnScreen();
+  let top = 0;
+  let bottom = window.visualViewport?.height ?? window.innerHeight;
   for (let box: HTMLElement | null = block; box; box = box.parentElement) {
     if (getComputedStyle(box).overflowY === 'visible') continue;
     const r = box.getBoundingClientRect();

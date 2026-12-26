@@ -14,7 +14,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hook
 import { NOTE_MAX } from '../../notes/store';
 import { PHONE_MAX_WIDTH } from '../../screen-size';
 import { OWN_WORDS } from '../typing-help';
-import { visibleHeight } from '../visible-area';
 
 /** The note under a definition or a translation; `onEdit`, when given, offers "Edit note", or "Add a note" when there is none. */
 export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () => void }) {
@@ -53,7 +52,7 @@ const AROUND_FIELD = 190;
 
 /** The field's greatest height: what the visible area leaves beside the rest of the view, at least four lines. */
 function fieldLimit(least: number): number {
-  const visible = visibleHeight();
+  const visible = window.visualViewport?.height ?? window.innerHeight;
   return Math.max(least, Math.min(visible - AROUND_FIELD, 0.6 * visible));
 }
 

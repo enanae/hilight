@@ -2,8 +2,7 @@
 import { makeRoomToScrollTo } from '../../keep-under-finger';
 import { pressedExpressionRect } from '../../pressed-word';
 import { cardBeside } from '../../side-panel';
-import { asSheet, END_DOT_ROOM_PX, GAP, placeSheet, revealScroll, roomBetweenBars } from '../popup-place';
-import { visibleArea } from '../../visible-area';
+import { asSheet, END_DOT_ROOM_PX, GAP, placeSheet, revealScroll, roomBetweenBars, visibleArea } from '../popup-place';
 import type { OpenPanel } from './open-panel';
 import { scrollForPanel } from './panel-scroll';
 
