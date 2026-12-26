@@ -1,4 +1,6 @@
 import { useEffect } from 'preact/hooks';
+import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { shownLevels } from '../level-order';
 import { displayLevel } from '../../levels/config';
 import { cellPlace, type StripLayout } from '../../levels/strip';
@@ -77,27 +79,18 @@ export function LevelRing() {
   );
 }
 
-/** While the strip takes taps, a press outside it or Escape closes it. */
+/** While the strip takes taps, a press outside it, Escape or the phone's Back closes it. */
 function useClosesOutside(pinned: boolean): void {
   useEffect(() => {
     if (!pinned) return;
     const onDown = (event: PointerEvent) => {
       if (!(event.target instanceof Element && event.target.closest('.level-ring'))) closeRing(null);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      // Escape closes the strip only: not the place under it (a <dialog> closes on Escape's default, Sort did).
-      event.preventDefault();
-      event.stopPropagation();
-      closeRing(null);
-    };
     document.addEventListener('pointerdown', onDown, true);
-    window.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      window.removeEventListener('keydown', onKey, true);
-    };
+    return () => document.removeEventListener('pointerdown', onDown, true);
   }, [pinned]);
+  useBackCloses(pinned, () => closeRing(null));
+  useEscapeCloses(pinned, () => closeRing(null));
 }
 
 /** The small point toward the word, where it meets the bar's edge, from the bar's top left. */

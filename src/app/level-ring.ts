@@ -62,7 +62,7 @@ export function pinRing(pick: (index: number) => void): void {
 export const TAP_CHANGES_LEVEL_KEY = 'hilight-tap-changes-level';
 
 /**
- * What a click on a word does (Settings → Reading → When you click a word): off, the default, it shows the definition,
+ * What a click on a word does (Settings → Reading → Opening a word → When you click a word): off, the default, it shows the definition,
  * as a tap does on a phone, and a right-click moves the word one level along; on, the two swap. A click marked by
  * default until 25 Dec 2026, when Ane changed it for new readers: all three laptop readers of the first-visit
  * interviews expected a definition, and two marked words Known without wanting to. The value has always been kept from

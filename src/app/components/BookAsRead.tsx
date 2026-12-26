@@ -11,11 +11,9 @@ import type { Book } from '../../types';
 import { titleOf } from '../book-titles';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
-import { InkPill, openPill } from './InkPill';
+import { InkPill } from './InkPill';
 import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
-import { useSwipeDownToClose } from '../swipe-close';
-import { useBackCloses } from '../back-closes';
 import { PickOne } from './PickOne';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
@@ -66,10 +64,7 @@ export function BookAsRead() {
     const chosen = readingOf(reader.book.peek()).start;
     startAt.value = chosen === undefined ? (read?.start ? 'story' : 'first') : chosen === 'file' ? 'first' : 'other';
   }, [read]);
-  // A language menu open in it takes Escape first.
-  useSheet(open, sheet, close, () => openPill.value !== null);
-  useSwipeDownToClose(sheet, close, Boolean(open && read && book));
-  useBackCloses(Boolean(open && read && book), close);
+  useSheet(Boolean(open && read && book), sheet, close);
 
   function close(): void {
     bookAsReadOpen.value = false;

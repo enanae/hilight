@@ -1,6 +1,7 @@
 import type { Book } from '../../../types';
 import { notes } from '../../../notes/notes';
 import type { MenuAction } from '../ActionMenu';
+import { openSettingsAt } from '../../what-is-open';
 import { ignoredCount } from './IgnoredRow';
 import { sortUnknown } from './KnownNote';
 import { MARKED_FILTERS, MARKED_ICON, MARKED_MENU } from './marked-filter';
@@ -45,6 +46,8 @@ export function listMenu({ book, lang, refilter, startChoosing, showIgnored }: L
           { label: 'Rename this list', icon: 'tab-fix' as const, run: () => setListEdit('rename') },
           { label: 'Delete this list', icon: 'lists' as const, run: () => setListEdit('delete') },
         ]),
+    // Looked for here first by 4 of 6 readers who wanted a level of their own or another colour (25 Dec 2026).
+    { label: 'Change levels and colours', icon: 'settings', run: () => openSettingsAt({ page: 'levels' }) },
     { label: 'Back up now', icon: 'share', run: () => void import('../../backup').then((m) => m.saveCopy()) },
   ];
 }

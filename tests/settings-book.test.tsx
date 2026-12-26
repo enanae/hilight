@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsBook } from '../src/app/components/settings/SettingsBook';
-import { ReadingPage } from '../src/app/components/settings/ReadingPage';
+import { OpeningPage } from '../src/app/components/settings/OpeningPage';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { requestSettingsPlace, takeSettingsPlace, turnedTab } from '../src/app/settings-book';
@@ -39,24 +39,24 @@ describe('the place Settings opens at', () => {
   });
 
   it('turns to the next and previous tab, and stops at either end', () => {
-    expect(turnedTab('reading', 1)).toBe('study');
-    expect(turnedTab('edits', -1)).toBe('study');
+    expect(turnedTab('reading', 1)).toBe('practice');
+    expect(turnedTab('edits', -1)).toBe('practice');
     expect(turnedTab('reading', -1)).toBeNull();
     expect(turnedTab('data', 1)).toBeNull();
   });
 });
 
 describe('the settings tabs (SP2, SP3)', () => {
-  it('opens on Reading, with four tabs: Reading, Study, Language, Data', () => {
+  it('opens on Reading, with four tabs: Reading, Practice, Language, Data', () => {
     render(<SettingsBook />);
     expect(openTab()).toBe('Reading');
     const tabs = [...dialog().querySelectorAll('.place-tab')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Reading', 'Study', 'Language', 'Data']);
+    expect(tabs).toEqual(['Reading', 'Practice', 'Language', 'Data']);
     expect(dialog().textContent).toContain('For all books');
   });
 
   it('switches with its tabs, which stay in the same place', () => {
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
     const tabs = [...dialog().querySelectorAll('.place-tab')];
     fireEvent.click(within(dialog()).getByRole('tab', { name: 'Data' }));
@@ -71,9 +71,9 @@ describe('the settings tabs (SP2, SP3)', () => {
     expect([...dialog().querySelectorAll('[role="tab"][tabindex="0"]')]).toEqual([tab('Reading')]);
     tab('Reading').focus();
     fireEvent.keyDown(tab('Reading'), { key: 'ArrowRight' });
-    expect(openTab()).toBe('Study');
-    expect(document.activeElement).toBe(tab('Study'));
-    fireEvent.keyDown(tab('Study'), { key: 'End' });
+    expect(openTab()).toBe('Practice');
+    expect(document.activeElement).toBe(tab('Practice'));
+    fireEvent.keyDown(tab('Practice'), { key: 'End' });
     expect(openTab()).toBe('Data');
     fireEvent.keyDown(tab('Data'), { key: 'ArrowLeft' });
     expect(openTab()).toBe('Language');
@@ -84,22 +84,31 @@ describe('the settings tabs (SP2, SP3)', () => {
 
   it('goes one step in from a row, with ‹ Settings in place of the tabs, and back again', () => {
     render(<SettingsBook />);
-    fireEvent.click(within(dialog()).getByRole('button', { name: /^Text/ }));
-    expect(screen.getByRole('dialog', { name: /^Text/ })).toBeTruthy();
+    fireEvent.click(within(dialog()).getByRole('button', { name: /^Page and text/ }));
+    expect(screen.getByRole('dialog', { name: /^Page and text/ })).toBeTruthy();
     expect(within(dialog()).queryByRole('navigation', { name: 'Settings pages' })).toBeNull();
     fireEvent.click(within(dialog()).getByRole('button', { name: /Settings/ }));
     expect(openTab()).toBe('Reading');
   });
 
+  it('opens a page about one thing from each row of Reading', () => {
+    render(<SettingsBook />);
+    for (const [row, holds] of [['Opening a word', 'Show the parts of long words'], ['Marking words', 'After you pick a level'], ['Levels and how they look', 'Add a level']] as const) {
+      fireEvent.click(within(dialog()).getByRole('button', { name: new RegExp(`^${row}`) }));
+      expect(screen.getByRole('dialog', { name: new RegExp(`^${row}`) }).textContent).toContain(holds);
+      fireEvent.click(within(dialog()).getByRole('button', { name: /Settings/ }));
+    }
+  });
+
   it('turns to the next tab on a swipe to the left and back on a swipe to the right', () => {
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
     const page = () => dialog().querySelector('.book-page')!;
     swipe(page(), [300, 400], [150, 410]);
     expect(openTab()).toBe('Language');
     expect(page().classList.contains('turn-from-end')).toBe(true);
     swipe(page(), [100, 400], [260, 395]);
-    expect(openTab()).toBe('Study');
+    expect(openTab()).toBe('Practice');
     expect(page().classList.contains('turn-from-start')).toBe(true);
   });
 
@@ -117,7 +126,7 @@ function pointers(...kinds: ('coarse' | 'fine')[]): void {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: kinds.some((kind) => query.includes(`any-pointer: ${kind}`)) }));
 }
 
-describe('what taps and clicks do, on Reading', () => {
+describe('what taps and clicks do, on Opening a word', () => {
   // A laptop with a touch screen: both are asked.
   beforeEach(() => pointers('coarse', 'fine'));
   afterEach(() => {
@@ -130,20 +139,20 @@ describe('what taps and clicks do, on Reading', () => {
 
   it('on a phone, asks only what a tap does (R18)', () => {
     pointers('coarse');
-    render(<ReadingPage onGo={() => {}} />);
+    render(<OpeningPage />);
     expect(group('When you tap a word')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'When you click a word' })).toBeNull();
   });
 
   it('with a mouse and no touch screen, asks only what a click does (R18)', () => {
     pointers('fine');
-    render(<ReadingPage onGo={() => {}} />);
+    render(<OpeningPage />);
     expect(screen.queryByRole('group', { name: 'When you tap a word' })).toBeNull();
     expect(group('When you click a word')).toBeTruthy();
   });
 
   it('changes what a tap and a click do in place (QM2)', () => {
-    render(<ReadingPage onGo={() => {}} />);
+    render(<OpeningPage />);
     const cell = (row: string, name: string) => within(group(row)).getByRole('button', { name });
     expect(cell('When you tap a word', 'Show definition').getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(cell('When you tap a word', 'Set level'));
@@ -161,17 +170,17 @@ describe('what taps and clicks do, on Reading', () => {
     const learning = language.value;
     try {
       language.value = 'zh';
-      render(<ReadingPage onGo={() => {}} />);
+      render(<OpeningPage />);
       expect(screen.getByText('There is no Piper or Supertonic voice for Chinese yet.')).toBeTruthy();
       cleanup();
       language.value = 'ko';
-      render(<ReadingPage onGo={() => {}} />);
+      render(<OpeningPage />);
       expect(group('Voice for reading aloud')).toBeTruthy();
       expect(screen.queryByText(/Supertonic voice for .* yet/)).toBeNull();
       expect(within(group('Voice for reading aloud')).getByRole('button', { name: 'Supertonic' })).toBeTruthy();
       cleanup();
       vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
-      render(<ReadingPage onGo={() => {}} />);
+      render(<OpeningPage />);
       expect(screen.getByText("The Supertonic Korean voice can't be used on iPhone or iPad yet.")).toBeTruthy();
     } finally {
       language.value = learning;
@@ -197,7 +206,7 @@ describe('what the pages say after the simulated readers (S10)', () => {
 
   it('keeps a level out of practice from Practice settings in two taps (FS3)', async () => {
     const { chosenStartSteps } = await import('../src/practice/settings');
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
     const learning = within(dialog()).getByRole('group', { name: 'In practice, Learning words start at' });
     expect(within(learning).getByRole('button', { name: 'Recognise' }).getAttribute('aria-pressed')).toBe('true');
@@ -206,8 +215,8 @@ describe('what the pages say after the simulated readers (S10)', () => {
     chosenStartSteps.value = {};
   });
 
-  it("says on Study that trying a mark marks the word in the reader's book", () => {
-    requestSettingsPlace({ page: 'study' });
+  it("says on Marking words that trying a mark marks the word in the reader's book", () => {
+    requestSettingsPlace({ page: 'marking' });
     render(<SettingsBook />);
     const status = [...dialog().querySelectorAll('[role="status"]')].map((el) => el.textContent).join(' ');
     expect(status).toMatch(/Try it: mark .+\. This marks it in your book too\./);

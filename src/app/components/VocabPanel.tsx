@@ -24,6 +24,7 @@ import { PanelResizer } from './PanelResizer';
 import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../book-reader';
 import { useDayStacks } from './vocab/use-day-stacks';
@@ -105,8 +106,8 @@ export function VocabPanel(): JSX.Element {
   const { openPhraseId, setOpenPhraseId, setShownPhrase, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
-  useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
-  useBackCloses(open && reviewing, () => setReviewing(false));
+  useBackCloses(open && chosen !== null, () => setChosen(null));
+  useEscapeCloses(open && chosen !== null, () => setChosen(null));
   useBackCloses(open && openPhraseId !== null, closePhrasePage);
   useBackCloses(open && entries.length > 0, stepBack);
 
@@ -220,7 +221,7 @@ export function VocabPanel(): JSX.Element {
   // The list's keys (story W2): vocab/use-list-keys.ts. A phrase's page is an entry too: Escape goes back from it to
   // the list (R19), as from a word's.
   const keyRows = showingPhrases ? [] : groups.slice(from, limit).map((group) => group.key);
-  useListKeys(open, {
+  useListKeys(open && !reviewing, {
     view: { rows: keyRows, focused, peeked: null, entry: entryGroup !== null || openPhrase !== null },
     search,
     clearSearch: () => setSearch(''),

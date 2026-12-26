@@ -135,13 +135,6 @@
   border-radius: 20px 20px 0 0;
   background: var(--paper);
 }
-.vt-review-handle {
-  width: 36px;
-  height: 5px;
-  margin: 8px auto 0;
-  border-radius: 3px;
-  background: var(--border-control);
-}
 .vt-review-title {
   margin: 0;
   padding: 8px var(--space-6) 8px;

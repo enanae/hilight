@@ -51,13 +51,24 @@ export const ADJECTIVE_OF_ITS_NOUN = 'adjective, else noun';
 const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'uk', 'pl']);
 
 /**
- * The languages where most adjectives stand after their noun ("una casa blanca") and a few common ones before it: only
- * those counted before nouns (the before-noun list) are read so. "Une bonne idée" showed bonne as "maid", "un buon
- * amico" buon as "voucher". Of such words after an article and before an ordinary word, the share that are adjectives
- * (Universal Dependencies, dev and test, 25 Dec 2026): French 300 of 301, Spanish 269 of 282, Italian 204 of 209,
- * Portuguese 97 of 101.
+ * The languages that put most adjectives after the noun, and only some before it ("un fuerte deseo", but "un deseo
+ * fuerte"). There a word counted before nouns (the before-noun list) is read as the adjective, where an ordinary word
+ * follows, and any other word as the noun. Such words are not nouns in Spanish 323 of 329, French 139 of 139, Italian
+ * 191 of 191 and Portuguese 78 of 79 (Universal Dependencies, dev and test, 26 Dec 2026). "Sentía un fuerte deseo"
+ * showed fuerte as "fort, stronghold".
  */
-const FEW_ADJECTIVES_BEFORE_NOUN: ReadonlySet<string> = new Set(['fr', 'es', 'it', 'pt']);
+const SOME_ADJECTIVES_BEFORE_NOUN: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt']);
+
+/** French "un certain temps" is "some time": before a noun, the word is a determiner, not the adjective "sure". */
+const FRENCH_CERTAIN: ReadonlySet<string> = new Set(['certain', 'certaine']);
+
+/** Whether a word between an article and an ordinary word is the adjective of that word. */
+function describesNextWord(word: string | undefined, lang: string): boolean {
+  if (mostlyNoun(word, lang)) return false;
+  const language = primaryLanguage(lang);
+  if (ADJECTIVE_BEFORE_NOUN.has(language)) return true;
+  return SOME_ADJECTIVES_BEFORE_NOUN.has(language) && word !== undefined && grammarLists(lang).has('before-noun', word.toLowerCase());
+}
 
 /**
  * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
@@ -66,20 +77,11 @@ const FEW_ADJECTIVES_BEFORE_NOUN: ReadonlySet<string> = new Set(['fr', 'es', 'it
  * noun stays one: "the money belonging to them" showed money as "cool; excellent".
  */
 function classBeforeNoun(after: string, lang: string, word?: string): string {
-  if (!mayDescribeNextWord(word, lang)) return AFTER_ARTICLE;
+  if (!describesNextWord(word, lang)) return AFTER_ARTICLE;
   const next = /^\s+(\p{Ll}+)(?![\p{L}'’])/u.exec(after)?.[1];
   const lists = grammarLists(lang);
-  return next !== undefined && !lists.has('grammar', next) && !lists.has('mostly-verb', next) ? BEFORE_NOUN : AFTER_ARTICLE;
-}
-
-/**
- * Whether the word, before a noun, is the noun's adjective: in a language of ADJECTIVE_BEFORE_NOUN any word that is not
- * nearly always a noun; in one of FEW_ADJECTIVES_BEFORE_NOUN those counted there.
- */
-function mayDescribeNextWord(word: string | undefined, lang: string): boolean {
-  const code = primaryLanguage(lang);
-  if (FEW_ADJECTIVES_BEFORE_NOUN.has(code)) return word !== undefined && grammarLists(lang).has('before-noun', word);
-  return ADJECTIVE_BEFORE_NOUN.has(code) && !mostlyNoun(word, lang);
+  if (next === undefined || lists.has('grammar', next) || lists.has('mostly-verb', next)) return AFTER_ARTICLE;
+  return primaryLanguage(lang) === 'fr' && word !== undefined && FRENCH_CERTAIN.has(word.toLowerCase()) ? 'determiner' : BEFORE_NOUN;
 }
 
 /** Whether the word is nearly always a noun in counted text, whatever stands beside it. */

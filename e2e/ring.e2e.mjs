@@ -365,8 +365,8 @@ export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
   await moveThrough(page, path({ x: at.x, y: at.y - 16 }, cellPoint(ring, 1)));
   await lift(page);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa set to learning by the ring' }, 'casa');
-  // Settings › Reading shows Taps on Level (QM2); a phone has no mouse, so no Clicks row (R18, PR 234).
-  await openSettingsAt(page, 'reading');
+  // Settings › Reading › Opening a word shows Taps on Level (QM2); a phone has no mouse, so no Clicks row (R18, PR 234).
+  await openSettingsAt(page, 'opening');
   const rows = await page.evaluate(() =>
     Object.fromEntries(
       [...document.querySelectorAll('.settings-row-choice')].map((row) => [

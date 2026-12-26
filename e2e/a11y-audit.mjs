@@ -1028,7 +1028,7 @@ async function main() {
           await pause(page, 250);
         }
         // Each page of the book (and each tab of Try on your book), surveyed from its top.
-        for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+        for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['marking'], ['practice'], ['fix'], ['data']]) {
           await turnSettingsTo(page, at, tab ?? null);
           await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 0));
           await pause(page, 150);

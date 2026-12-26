@@ -404,8 +404,7 @@
   background: var(--control);
   color: var(--text);
   font: inherit;
-  /* 16 px: a smaller field makes Safari on a phone zoom in. */
-  font-size: var(--text-lg);
+  --field-text: var(--text-lg);
 }
 .as-read-control {
   display: grid;
