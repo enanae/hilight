@@ -86,7 +86,7 @@ acima da média	above average
 acima de	above (in a higher place); over (more than a given amount)
 acima de tudo	above all
 acontece que	(as) it turns out
-acontecer nas melhores famílias	used to comfort a person who is excessively disappointed with his mistake
+acontecer nas melhores famílias	to happen to the best of us
 acordar para a vida	wake up and smell the coffee (stop deluding oneself)
 ad hominem	in an ad hominem manner
 ad infinitum	ad infinitum (endlessly)
@@ -105,6 +105,7 @@ ainda mais	even more, all the more
 ainda por cima	on top of that; furthermore
 ainda que	even though, although
 alagado pingando	drenched by the rain
+algo de novo	something new
 algum dia	one day (at an unspecified time in the future)
 alguma coisa	something, anything
 allahu akbar	Allahu akbar (Muslim proclamation)
@@ -131,7 +132,8 @@ ao avesso	inside out
 ao cabo de	at the end (furthermost part) of; at the end of (just after a period of time)
 ao calhas	randomly
 ao chou	randomly; without previous planning
-ao contrário	au contraire, on the contrary; upside down
+ao contrário	on the contrary; the other way round, upside down
+ao contrário de	unlike, contrary to
 ao de leve	lightly
 ao deus dará	left to chance, at the mercy of fate
 ao deus-dará	left to chance, at the mercy of fate
@@ -189,7 +191,7 @@ até debaixo d'água	"even underwater", at all times, without exception
 até logo	see you soon
 até mais	see you later
 até mais ver	see you later (a farewell)
-até parece	Expresses that something is unlikely: as if!
+até parece	as if!, yeah right
 até parece que	denotes something unlikely
 até que	until (before a time)
 até que enfim	after a long time; finally; at last
@@ -206,12 +208,12 @@ bater na tecla	to repeatedly insist on expressing some opinion or point of view
 bater o pé	to stamp one's foot; to insist (to demand continually)
 bater à porta errada	to bark up the wrong tree (to take the wrong approach)
 beber como uma esponja	to drink like a fish (to drink a lot of alcohol)
-beber uma	synonym of tomar uma
+beber uma	to have a drink
 beijar de língua	to French kiss
 bem como	as well as
 bem de vida	well-to-do; well off (having a comfortable financial condition)
 bem feito	well made; serves you right
-bem haja	expresses contentment or gratitude
+bem haja	bless you, thank you
 bem que	potentially; used to suggest a new idea that might change the previous course of events
 boa noite	good evening; good night
 boa pergunta	good question (acknowledging that a question is difficult)
@@ -283,7 +285,7 @@ com licença	excuse me
 com o tempo	as time goes on, in the long run
 com prazer	with pleasure (willingly, without argument)
 com que cara	How am I supposed to (face someone after I did)...?
-com todas as letras	used when quoting someone to mean exactly, literally
+com todas as letras	in so many words, plainly
 com unhas e dentes	tooth and nail (passionately; intensely; at any cost)
 comer capim pela raiz	to die, to kick the bucket
 comer com os olhos	to ogle with desire
@@ -548,12 +550,12 @@ dá cá	give it here, hand it over
 e assim por diante	and so on; and so forth (indicates that a list continues)
 e aí	what's up; and then?
 e daí	so what?
-e lá vai fumaça	used to fill in an unknown number or year
+e lá vai fumaça	and then some, and a bit
 e olha que	"and mind you"!
 e por aí fora	and so on; and so forth
 e se	what if
 e tal	and so on
-e tudo	used to emphasize something absurd
+e tudo	and everything
 e uns quebrados	and change (and some quantity, but less than the increment to the next round number)
 elevado a	to the power of (indicates an exponent)
 elevar-se às alturas	to skyrocket (to increase suddenly and extremely)
@@ -878,10 +880,10 @@ nem por um decreto	no way (under no circumstances)
 nem que chovam canivetes	whatever happens, happens
 nem sequer	not even (introduces an emphatic negation)
 nem sonhando	there is no way; in your dreams (indicates impossibility)
-nem tchum	expresses that someone couldn't care less about what was just said
+nem tchum	couldn't care less
 ninguém diria	you could have fooled me
-ninguém merece	expresses that something is undesirable or annoying
-ninguém é de ferro	expresses the belief that sometimes, or to some extent
+ninguém merece	nobody deserves this, how annoying
+ninguém é de ferro	nobody's made of iron, everyone needs a break
 no ar	on air; in the air
 no bico do corvo	at death's door (about to die)
 no duro	as a fact; really; truthfully
@@ -891,6 +893,7 @@ no final das contas	all things considered; all in all; at the end of the day
 no limiar de	imminently, about to happen
 no mais	^ otherwise (in all other respects)
 no momento	at the moment
+no momento em que	at the moment when, when
 no máximo	at most (at a maximum or upper limit)
 no mínimo	at a lower limit, at least
 no papel	^ on paper, in theory only; in law only, de jure
@@ -925,7 +928,7 @@ não deixes de	do not fail to
 não deixou de	did not fail to
 não deu outra	phrase used when a situation previously expected as undesirable actually occurs
 não estar com nada	to be worthless, useless; to be uncool
-não está no gibi	said of very surprising things or situations
+não está no gibi	incredible, out of this world
 não há de quê	you're welcome (reply to thanks)
 não importa	no matter, regardless
 não interessa	none of your business; it doesn't matter; it makes no difference
@@ -941,6 +944,7 @@ não és transparente	you make a better door than a window
 nós outros	we (masculine plural); ourselves
 o certo é que	the fact is that
 o céu vir abaixo	to rain cats and dogs (to rain very heavily); to become chaotic (of a situation)
+o mesmo que	the same as, the same thing as
 o máximo	^ great
 o máximo possível	as much as possible
 o mínimo possível	as little as possible
@@ -950,7 +954,7 @@ o quanto antes	as soon as possible
 o que	what
 o que caralhos	what the fuck (introducing a question with a vulgar intensifier)
 o que diabos	what the hell (introducing a question with a mildly vulgar intensifier)
-o que quer que	whatever (+ subjunctive)
+o que quer que	whatever
 o quê	what (only in a sentence’s object)
 o tempo inteiro	all the time (for the entire duration of); all the time; frequently; often
 o tempo todo	all the time (for the entire duration of); all the time; frequently; often
@@ -1030,7 +1034,7 @@ pior das hipóteses	worst case scenario
 pode apostar	you bet (indicates that something is certainly true)
 pode pá	that's right; you bet
 poder com	to be able to beat, overperform, or at least be equal in power with someone
-podia dormir sem essa	said of an avoidable, unpleasant situation
+podia dormir sem essa	could have done without that
 pois não	^ Can I help you? (used when attending customers)
 pois sim	"Yeah, sure!", "Yeah, yeah!"
 pois é	^ yeah, agreed, indeed (used to show agreement, confirmation or resignation)
@@ -1150,7 +1154,7 @@ que diabos	what the hell
 que foi	^ what's the matter? (what's wrong?, what's the problem?)
 que horas são	what time is it?; what's the time?
 que isso	^ what's that? (often used in shock or dismay)
-que meda	used to dismiss a threat
+que meda	ooh, I'm so scared (meant as a joke)
 que nada	not at all; on the contrary (indicates that a previous statement is completely mistaken)
 que nem	like; just like
 que seja	^ whatever
@@ -1168,7 +1172,7 @@ quem quer que	whoever (whatever person or people)
 quem sabe	who knows; maybe
 quer dizer	means; that is, I mean (introduces a correction)
 querer dizer	to mean
-quero ver	said of something one is confident that will not happen
+quero ver	I'd like to see that
 quod erat demonstrandum	quod erat demonstrandum (which was to be demonstrated)
 rachar o bico	to crack up (to laugh very much)
 ralo abaixo	down the drain (wasted, squandered; irretrievable)
@@ -1191,7 +1195,7 @@ sair pela culatra	to backfire (to fail in a manner detrimental to the person who
 salvar pelo gongo	to save by the bell
 salve-se quem puder	run for your lives!
 salvo engano	if I'm not mistaken
-se bem que	albeit; although; even though (introducing a clause that expresses a concession)
+se bem que	although, even though
 se calhar	maybe; perhaps
 se e somente se	if and only if (implies and is implied by)
 segundo as más línguas	according to rumours
@@ -1255,7 +1259,7 @@ subir a parada	to raise the stakes, to up the ante
 subir de vida	to improve one's quality of life, especially in regard to finances
 sujar a imagem	to besmirch the reputation of a person or thing
 são e salvo	safe and sound
-só que	but, however (implies that the following clause is contrary to prior belief)
+só que	but, except that
 tal como	just as, like
 tal e tal	such-and-such (generic placeholder)
 tanto assim	that much, so much

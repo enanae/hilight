@@ -36,7 +36,7 @@
 إن لم	if not, unless
 ابغ حجك وخف عقيمه	A mnemonic phrase to help remember the moon letters: ء, ب
 اتساع النطاق	widening
-ارتد على عقبيه	synonym of اِنْقَلَبَ عَلَى عَقِبَيْهِ (inqalaba ʕalā ʕaqibayhi)
+ارتد على عقبيه	to turn back, to retreat
 استد ساعده	to grow strong, powerful, vigorous
 الأيام بيننا	time will tell
 البحر يحب الزيادة	the more one has, the more one wants (literally, the sea likes to increase)
@@ -53,7 +53,7 @@
 الله أبهى	^ God is most glorious; used by Baháʼís as a greeting crosslinguistically
 الله أعلم	God knows
 الله أكبر	God is greater; oh my God
-اللهم إلا	Used to emphasize that the excepted thing is rare
+اللهم إلا	except perhaps, unless
 اللهم عجل لوليك الفرج	O God, hasten the reappearance for Your guardian [i.e. Muhammad al-Mahdi].
 المزيد من	more, more of
 انقلب على عقبيه	to turn on one's heel, to turn tail
@@ -337,11 +337,11 @@
 منذ ذلك الحين	since then
 نطقا وكتابة	in pronunciation and writing
 نظريا وعمليا	theoretically and practically, in theory and in practice
-نكص على عقبيه	synonym of اِنْقَلَبَ عَلَى عَقِبَيْهِ (inqalaba ʕalā ʕaqibayhi)
+نكص على عقبيه	to turn back, to retreat
 هل تؤمن بالله	do you believe in God?
 هل تؤمنين بالله	do you believe in God?
 هل تتكلم الإنجليزية	do you speak English?
-هل لك	Used to make a request
+هل لك	would you like to, could you
 وجودا وعدما	in presence and absense, presently and absently
 وضعت الحرب أوزارها	the war has ended
 وعليكم السلام	^ And upon you be peace.

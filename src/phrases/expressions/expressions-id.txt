@@ -194,7 +194,7 @@ kakak beradik	brothers and sisters
 kakak laki-laki	older brother
 kakak perempuan	older sister
 kaki tangan	henchman
-kalah suara	lose election
+kalah suara	to lose a vote
 kali ini	this time
 kali lipat	ratio of comparison; time
 kamar mandi	bathroom
@@ -288,7 +288,7 @@ mereka ulang	active of reka ulang
 meskipun begitu	even so, nevertheless
 meskipun demikian	even so, nevertheless
 mezzo piano	mezzo piano (moderately soft)
-minal aidin wal faizin	Used to express good wishes on the Muslim festival of Eid al-Fitr.
+minal aidin wal faizin	a greeting at Eid, when people ask each other for forgiveness
 minggu depan	next week
 minggu lalu	last week
 minta maaf	to apologize
@@ -361,7 +361,7 @@ saling bertindak	to act with each other, to interact
 sama naskah	instructions for typing the manuscript in the correct font as written
 sama sekali	at all, completely
 sambil menyelam minum air	to do two things in one single action; at one blast; in one fell swoop
-sampai jumpa	see you later
+sampai jumpa	see you later, goodbye
 sampai sekarang	until now
 sampai titik darah penghabisan	to the limit, to the last drop of blood
 sans rancune	^ no hard feelings

@@ -66,7 +66,7 @@ a denti stretti	forcibly, reluctantly, unwillingly, by biting the bullet
 a detta di	according to, by one's telling
 a differenza di	unlike
 a dir poco	to say the least
-a dir tanto	used to suggest an overstatement
+a dir tanto	at the very most
 a dire il vero	to tell the truth, for the record, to set the record straight
 a dirla tutta	to tell the truth
 a dirotto	copiously, abundantly; heavily, hard
@@ -792,7 +792,7 @@ da poco	trivial, trifling, insignificant
 da quando	since, ever since
 da quattro soldi	two-bit
 da remoto	remote
-da sempre	since or for a long time; all the time, always, since time immemorial
+da sempre	always, for as long as anyone can remember
 da sera	evening; worn for soirées, formal nighttime events, etc.
 da solo	by oneself, on one's own
 da tagliarsi col coltello	dense, thick
@@ -887,7 +887,7 @@ delle volte	sometimes, occasionally
 detto tra noi	between you and me
 di andata	outward, there (journey, trip); single, one-way (ticket)
 di base	basic
-di bello	used to make a question more informal or familiar
+di bello	nice, good (che fai di bello?: what are you up to?)
 di bene in meglio	better and better
 di bocca buona	having a good appetite; easy to please
 di bocca in bocca	by word of mouth
@@ -917,7 +917,8 @@ di fondo	underlying, basic, fundamental; background
 di fortuna	makeshift; jury
 di forza	forcefully
 di frequente	frequently, often
-di fronte	in front of; faced with
+di fronte	in front, opposite; faced with
+di fronte a	in front of, opposite; faced with
 di getto	with haste and immediacy, without much thought; off the cuff
 di giorno in giorno	increasingly, progressively; any day now
 di già	already
@@ -1070,7 +1071,7 @@ entrare in testa	to go to someone's head
 entrare nel vivo	to turn to the crux or climax; to get to the heart; to cut to the chase
 entro breve	soon, shortly
 entro breve tempo	soon, shortly
-er più	used to address the most noteworthy and acclaimed subject, bordering on divination
+er più	the top dog, the best of all
 essere di casa	to be like family; to be at home, to be at ease
 essere di famiglia	to be like family; to be part of the family; to run in the family
 essere di mano	to lead (begin a game of cards or dominoes)
@@ -1105,7 +1106,7 @@ fare castelli in aria	to build castles in the air
 fare come lo struzzo	bury one's head in the sand
 fare da	to act as
 fare da paravento	to cover up or paper over the mistakes or irregularities
-fare del proprio meglio	to do one's best [with per (+ infinitive) ‘to’]; to put one's best foot forward
+fare del proprio meglio	to do your best
 fare di cognome	to have a particular last name
 fare di necessità virtù	to make a virtue of necessity
 fare di nome	to have a particular first name; to be called; to go by
@@ -1205,7 +1206,7 @@ fino all'ultimo	to the very end
 fino all'ultimo respiro	with one's dying breath; until one's dying day; until the last gasp; to the last
 fino alla fine	until the very end; to the end
 fino alla nausea	to excess
-fino da	indicates a spatial or temporal limit from which one starts or reaches
+fino da	since, right from
 fino in fondo	to the end; fully, deeply, through and through, all the way
 forte e chiaro	loud and clear
 forzare i tempi	to speed up a process, activity, etc.; to rush things
@@ -1391,7 +1392,7 @@ in ginocchio	on one's knees; completely defeated; overcome, in crisis, on one's 
 in gioco	at stake, at issue, at risk
 in giro	on the go, out and about; here and there, about, around
 in giù	down, downwards
-in grado	[often with di] able (to); capable (of); up to
+in grado	able to, capable of
 in grande	on a large scale; in a big way; big
 in guardia	vigilant; on guard
 in linea	online; in-line
@@ -1478,7 +1479,7 @@ in punto	sharp, prompt; o'clock
 in quadrupedia	on all fours
 in qualità di	in one's capacity as
 in quantità	in quantity
-in quanto	because, since, inasmuch as
+in quanto	because, since; as, in the role of
 in quanto a	as for, as to, about, concerning
 in quanto tale	as such
 in quattro e quattr'otto	very quickly, in a flash, in less than no time
@@ -1877,7 +1878,7 @@ per inciso	incidentally, by the way
 per intero	in full, in its entirety
 per iscritto	in writing
 per l'amor del cielo	for heaven's sake, for God's sake!
-per l'appunto	Used to provide emphasis; exactly, just
+per l'appunto	exactly, precisely
 per le lunghe	in a way that prolongs fastidiously; as to drag on
 per mano di	at the hands of
 per meglio dire	to be precise, or rather
@@ -1899,6 +1900,7 @@ per quanto concerne	as regards, as for
 per quanto riguarda	as regards, as for, as far as … is concerned
 per quanto si sa	as far as one knows
 per questo	for this reason; for that reason; for this; this is why
+per questo motivo	for this reason
 per sbaglio	mistakenly, by mistake, in error, wrongly
 per scaramanzia	for good luck
 per scherzo	as a joke; jokingly
@@ -2045,7 +2047,7 @@ quanto mai	like never before; as ever; very, extremely
 quanto prima	as soon as possible
 quanto ti pare	until the cows come home
 quasi mai	hardly ever; hardly
-quasi quasi	indicates a lack of certainty; maybe
+quasi quasi	I might just, maybe
 quatton quattoni	silently
 questo qua	this thing here; this one here; this person here
 qui casca l'asino	therein lies the rub
@@ -2136,7 +2138,7 @@ senz'ombra di dubbio	without a doubt, undoubtedly, beyond the shadow of a doubt
 senza appello	without the right of appeal; peremptory; final, indisputable
 senza battere ciglio	without batting an eyelid, without batting an eyelash
 senza capo né coda	meaninglessly, senselessly; apropos of nothing, without rhyme or reason
-senza che	indicates the non-occurrence of a circumstance or the lack of a condition; without
+senza che	without
 senza colpo ferire	without a fight, without encountering any opposition
 senza contare	setting aside, leaving out; not to mention
 senza dubbio	no doubt, undoubtedly, without any doubt, certainly, doubtless, without fail
@@ -2197,7 +2199,7 @@ spingere barchino con pertica	to punt
 spremersi le meningi	to rack your brains
 staccare la spina	to pull the plug (all senses)
 stando a	according to
-stare a	used to emphasize or exaggerate the amount of time of an activity
+stare a	to stay and, to keep on
 stare a bada	to stay put
 stare a vedere	to wait and see
 stare al ciocco	to stay alert, keep an eye peeled
@@ -2255,7 +2257,7 @@ sulle prime	at first
 sulle spine	on tenterhooks
 superare in astuzia	to outwit, to outsmart
 svanire nel nulla	to vanish into thin air, spirit away
-sì che	used as an intensifier; really, sure
+sì che	really, certainly
 sì e no	barely, hardly; about, more or less
 tagliare il cordone ombelicale	to cut the umbilical cord
 tale quale	as is

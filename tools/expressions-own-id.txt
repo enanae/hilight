@@ -9,7 +9,6 @@ selamat datang	welcome
 selamat tinggal	goodbye (to someone who stays)
 selamat jalan	goodbye (to someone who leaves)
 selamat ulang tahun	happy birthday
-sampai jumpa	see you later
 apa kabar	how are you?
 di mana	where
 ke mana	where, to where
@@ -301,3 +300,6 @@ negara bagian	state (within a country)
 amerika serikat	United States
 adik laki-laki	younger brother
 kakak laki-laki	older brother
+minal aidin wal faizin	a greeting at Eid, when people ask each other for forgiveness
+sampai jumpa	see you later, goodbye
+kalah suara	to lose a vote

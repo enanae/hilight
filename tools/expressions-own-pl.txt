@@ -1,6 +1,192 @@
 # Polish: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked.
 podczas gdy	while, whereas
-okazać się	to turn out (okazuje się, że: it turns out that)
 dobiec końca	to come to an end
 mieć przełożenie na	to have an effect on, to translate into
 przechylić szalę	to tip the scales
+a jakże	of course, certainly
+a nóz	what if, perhaps
+a zatém	besides
+ani dudu	not a trace, not a word
+ani hady	no way, not at all
+ani rusz	not at all, no way (however hard you try)
+ba ino	yes, of course
+bez zastanowienia	without thinking, at once
+bez zuchwał	by force
+biegnąć do wyryptu	to run as fast as you can
+boga tam	not at all, of course not
+cały ten	all this, this whole (said with dislike)
+chodzić po pytaniu	to go begging
+chodzić po wsi	to go begging
+choć oko wykol	pitch dark, so dark that you cannot see anything
+cukier krzepi	sugar gives you strength (an old advertisement)
+czas niemały	for a long time
+czy jesteś singielką	are you single? (to a woman)
+czy jesteś singlem	are you single? (to a man)
+czy jesteś zamężna	are you married? (to a woman)
+czy jesteś zamężny	are you married? (to a man who has a husband)
+czy jesteś żonata	are you married? (to a woman who has a wife)
+czy jesteś żonaty	are you married? (to a man)
+dać bez ręce	to lend
+dać sobie fraj	to arrange to meet
+diabeł nakrył ogonem	it has vanished, it is nowhere to be found
+do cała	entirely, completely
+do niymotki	completely
+do skretesu	completely, utterly
+do tych pór	until now, so far
+do wolna	until you are full; enough
+do zoba	see you
+dziś na jutro	in good time, in advance
+grać na nosie	to make fun of someone openly, to defy
+hyle tyle	a little
+jak zeby	as if
+jak zywo	really, truly
+jakżeby inaczej	of course, how could it be otherwise
+jednym czasem	at the same time
+jesce z roz	for once, at least once
+jeszczyk ráz	twice as
+jeśli życie miłe	if you value your life
+jino jino	only just; very soon
+jino patrzyć	at any moment
+jiść na pôdwórki	to go visiting
+kapka w kapkę	exactly alike
+kręty węty	quickly
+mało wiela	quite a lot
+mówić na książce	to pray from a book
+mówić w świat	to talk nonsense
+na baładujkę	carelessly, anyhow
+na bojaku	on your knees
+na chrząstkę nastąpić	to call someone names
+na cupiącku	squatting
+na despet	out of spite
+na dopłatek	in addition
+na ducha	in a flash, at once
+na jagody	in spring
+na kolejkę	in turn, one after another
+na kopki	in autumn
+na młóto	completely
+na niymotki	completely
+na oba czas	so-so, fairly
+na pomocy	helpful
+na powrzeczy	supposedly
+na powtór	back; again
+na prędkiego	quickly, carelessly
+na psa oczy podać	to go to waste
+na tertoka	quickly
+na urząd	on purpose; well; strongly
+na uwziątek	on purpose
+nastąpić na nogę	to offend
+nastąpić na ućciwość	to insult
+ni kwiku ni ryku	nothing at all
+nie co raz	more than once, often
+nie hónór	it is not proper
+nie mów	don't say, don't tell; you don't say! (surprise)
+nie na ręce	inconvenient, not as you would like
+nie powiem	I will not say; I must say, I admit
+nie równe czasy	times differ, no two times are alike
+niedługim czasem	soon
+no ba	of course, you bet
+obchu nie dać	to give no peace
+od cudu	wonderfully
+od świętej pamięci	for ages
+palić się czarnym płomieniem	not to burn
+piere wtere	sometimes
+pleć pleciugo byle długo	you are talking nonsense, I do not believe a word
+po arapie	all over, too late
+po dobrości	willingly, without force
+po drugi ráz	for the second time, again
+po jinacku	differently
+po kolegacku	as a friend, in a friendly way
+po pijaniu	while drunk
+po taniości	cheaply, on the cheap
+po trzéźwiu	while sober
+pospolitość skrzeczy	everyday life is dull and disappointing
+przez grzeczność nie zaprzeczę	I am too polite to disagree (in reply to a compliment)
+przez ręce dawać	to lend
+przyznawać się do siebie	to recognise each other
+práwda práwdom	it is true that, admittedly
+rado bywa	it often happens
+raz przy razie	exactly, leaving nothing out
+rug cug	quickly
+rzeczywistość skrzeczy	real life is dull and disappointing
+ráz nie ráz	often
+ráz w ráz	again and again, constantly
+siudro mudro	slyly
+szczerym dokumentem	sincerely
+tanim kosztem	cheaply; with little effort
+ten cały	this whole; this so-called (said with dislike)
+też człowiek	a human being too, also only human
+umarł w butach	it is hopeless, nothing can be done
+w dubelt	doubly
+w dubelt razy	twice as much
+w galopy	at a run
+w głósecki	loudly
+w oba razy	so-so, fairly well
+w prawdę	really, truly
+w radę sobie uderzyć	to think it over
+w te casy	then, at that time
+wlyź w drógó	to get in the way
+wtere wtere	sometimes
+wypuścić z pamięci	to forget
+wziąć na rękę	to steal
+z dawnego	in the old way, as before
+z dobra woli	willingly
+z dobrawoli	willingly
+z figlów	as a joke
+z jimieniem	completely
+z potrudna	with difficulty; rarely
+z preczka	from far away
+za frajer	for free; for no reason
+za kupą	together
+za małym casem	soon
+za niedługi cas	soon
+za przeskodą być	to be unwelcome
+zadnemi razami	never
+zamierać w krtani	to die on your lips (of words)
+ze wsim	entirely
+ze śkuma	as a joke
+ûdry za ûdry	a tooth for a tooth
+że bodaj	so much, wonderfully
+że głowa mała	incredibly, more than you can imagine
+że oko wykol	pitch dark, so dark that you cannot see anything
+a nuż	^ what if, perhaps
+a rwan diabłu	^ someone is mending their ways
+abo jako	^ what else, of course
+gadaj zdrów	^ talk all you like, I do not believe you
+hola ho	^ whoa (to a horse)
+i bądź tu mądry	^ how are you supposed to know, go figure
+kici kici	^ here, kitty, kitty (calling a cat)
+lo biydy	^ oh dear
+miałeś chamie złoty róg	^ you had your chance and threw it away
+mizernie tam	^ oh no, bother
+na charakter	^ damn
+o retecki	^ oh dear, goodness me
+o rety	^ oh dear, goodness me
+o rety laboga	^ oh dear, goodness me
+siedzić ha	^ here, chick, chick (calling hens)
+siła wyższa	^ it is out of our hands, there is nothing to be done
+un un	^ over there
+wieś tańczy i śpiewa	^ how tasteless, how embarrassing
+świecie kochany	^ good heavens
+żyć nie umierać	^ life is good, what more could you want
+w tej chwili	at the moment, right now; at that moment; at once
+w czasie	during
+na miejscu	on the spot, there; in place; proper, fitting
+w ogóle	at all; in general
+to znaczy	that is, that means, in other words
+od dawna	for a long time, long since
+na początku	at the beginning, at first
+na koniec	finally, at the end
+na dole	downstairs, at the bottom, below
+może nie	perhaps not, maybe not
+z domu	from home, out of the house; née (a woman's name before she married)
+do rzeczy	to the point, relevant, sensible
+co chwila	every moment, again and again
+na temat	about, on the subject of
+nie wiem	I don't know
+czy mówisz po angielsku	do you speak English?
+daj głos	^ speak! (telling a dog to bark)
+w nogi	^ run!
+w stanie	in a state of; able to
+z tej strony	on this side, from this side; on the telephone: this is me speaking
+okazać się	to turn out, to prove to be
+w tym razie	in this case; suddenly (dialect)
