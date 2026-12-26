@@ -892,6 +892,9 @@ export class Page {
   }
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
+    // Scrolled to, a word is about to be pressed. With a language pack its words can be on the page while the loading
+    // page is still over them, and takes the press.
+    if (scroll) await this.waitFor(() => document.querySelector('[data-hl-finishing]') === null, { message: 'the loading page gone', timeout: 30_000 });
     return this.evaluate(
       async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
