@@ -111,10 +111,10 @@ export const QUESTIONS = [
   },
   {
     ask: 'Which book is open?',
-    kept: ['app/what-is-open.ts#shownBook', 'app/what-is-open.ts#verticalShown', 'app/what-is-open.ts#rtlShown', 'app/what-is-open.ts#readingScreen', 'app/shelf.ts#openOnShelf', 'app/opening.ts#opening', 'app/open-failure.ts#openFailure', 'hilight-last-title', 'hilight-book', 'hilight-vocab'],
+    kept: ['app/what-is-open.ts#shownBook', 'app/what-is-open.ts#verticalShown', 'app/what-is-open.ts#rtlShown', 'app/what-is-open.ts#readingScreen', 'app/shelf.ts#openOnShelf', 'app/opening.ts#opening', 'app/open-failure.ts#openFailure', 'hilight-last-title', 'hilight-tab-book', 'hilight-book', 'hilight-vocab'],
     agree: 'open',
-    how: 'The reader knows which book is on screen, the shelf which one it keeps it as, and the device which one to open again. The device has one answer for all tabs, so going Home in one tab changes what a reload opens in the other. The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.',
-    notices: 'A tab with a book open shows the start page after a reload, when Home was pressed in another tab.',
+    how: 'The reader knows which book is on screen, the shelf which one it keeps it as, and the tab which one to open again after a reload (since 26 Dec 2026; before, all tabs shared one answer). The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.',
+    notices: 'No fault is known since 26 Dec 2026.',
     home: 'One answer in src/app/shelf.ts, "the open book and what it is kept as", that is empty when no book is open.',
   },
   {

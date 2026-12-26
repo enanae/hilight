@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 370 things: 215 values in memory that screens follow, and 155 names on the device. They answer 24 questions.
+HiLight keeps 371 things: 215 values in memory that screens follow, and 156 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -49,10 +49,10 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Which book is open?
 
-- **Kept in:** 7 values in memory and 3 names on the device.
+- **Kept in:** 7 values in memory and 4 names on the device.
 - **Changed in:** 6 files. **Read in:** 28 files.
-- **Can two places disagree?** The reader knows which book is on screen, the shelf which one it keeps it as, and the device which one to open again. The device has one answer for all tabs, so going Home in one tab changes what a reload opens in the other. The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.
-- **What a reader would notice:** A tab with a book open shows the start page after a reload, when Home was pressed in another tab.
+- **Can two places disagree?** The reader knows which book is on screen, the shelf which one it keeps it as, and the tab which one to open again after a reload (since 26 Dec 2026; before, all tabs shared one answer). The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.
+- **What a reader would notice:** No fault is known since 26 Dec 2026.
 - **The home it is to have:** One answer in src/app/shelf.ts, "the open book and what it is kept as", that is empty when no book is open.
 
 <details><summary>Everything that holds it</summary>
@@ -66,6 +66,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
 - `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
 - `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
+- `hilight-tab-book` on the device: named in `tab-book.ts`
 - `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
 
 </details>
