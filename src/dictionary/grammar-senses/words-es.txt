@@ -30,3 +30,6 @@ pasado	Verb	to pass; to spend (time); to happen
 pasado	Noun	past
 pasada	Adjective	past, last
 pasada	Verb	to pass; to spend (time); to happen
+basado	Adjective	based
+basada	Adjective	based
+basado	Verb	to base

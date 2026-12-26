@@ -427,6 +427,8 @@ const DUTCH_PAST_PARTICIPLE = /^(?:ge|be|ver|ont|her).*(?:[td]|en)$|.ge.*(?:[td]
 const isPluralSubject = (place: Place): boolean => ends(DUTCH_PLURAL, place.last) && !isGrammarWord(place.last, place.lists) && !afterPreposition(place);
 /** After "were" in a question: "Var du där?" */
 const SWEDISH_SUBJECT_OR_ARTICLE = words('jag du han hon den det vi ni de dom man en ett min mitt din ditt hans hennes deras alla någon något ingen inget inte detta denna dessa');
+const DANISH_BEFORE_A_GARDEN = words('en min din sin vores hans hendes deres');
+
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
   hi: {
@@ -443,8 +445,11 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     få: FEW_OR_GET,
     så: AFTER_SUBJECT,
     ved: DANISH_KNOW_OR_BY,
-    // "De har en [have]".
-    have: [[({ last }) => isIn(words('en min din sin vores hans hendes deres'), last), NOUN], [() => true, VERB]],
+    // "De har en [have]", "De har en stor [have]"; "Jeg vil en dag [have] det".
+    have: [
+      [({ last, earlier }) => isIn(DANISH_BEFORE_A_GARDEN, last) || (isIn(DANISH_BEFORE_A_GARDEN, earlier) && !isIn(words('dag gang'), last)), NOUN],
+      [() => true, VERB],
+    ],
   },
   // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
   nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
@@ -455,7 +460,10 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   },
   nl: {
     // "We zwemmen in het [meer]", but "het [meer] dan waard" and "een [meer] uitgebreide keuze".
-    meer: [[({ last, next }) => (isIn(words('het dit'), last) && next !== 'dan') || (last === 'een' && (next === undefined || isIn(words('in van met bij en op waar'), next))), NOUN]],
+    meer: [
+      [({ last, next }) => (isIn(words('het dit'), last) && next !== 'dan') || (last === 'een' && (next === undefined || isIn(words('in van met bij en op waar'), next))), NOUN],
+      [() => true, 'adverb'],
+    ],
     zijn: [
       // Right for 1,843 of 2,026; before, every one was shown as "are, be", which 981 are not.
       [({ last, next, lists }) => next === undefined || (isGrammarWord(next, lists) && !DUTCH_AFTER_HIS.has(next)) || isIn(DUTCH_BEFORE_ARE, last), VERB],
@@ -507,6 +515,17 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     nextPrinted: next,
     lists: grammarLists(lang),
   };
+}
+
+/**
+ * The class of a word with rules of its own, which tell more than an article before it does: "een [meer] uitgebreide
+ * versie" showed "lake". Undefined for a word without them, and where they do not tell.
+ */
+export function classByOwnRules(before: string, lang: string, printed: string, after: string): string | undefined {
+  const rules = GRAMMAR_WORD_RULES[primaryLanguage(lang)]?.[printed.toLowerCase()];
+  if (!rules) return undefined;
+  const place = placeOf(before, lang, printed, after);
+  return rules.find(([holds]) => holds(place))?.[1];
 }
 
 /** The class of `printed` between `before` and `after`, where the words beside it tell; else undefined. */

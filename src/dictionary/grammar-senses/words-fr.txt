@@ -22,3 +22,7 @@ impressionnant	Adjective	impressive
 élevé	Verb	to raise, to bring up
 étonné	Verb	to surprise
 fatiguée	Adjective	tired
+accordé	Adjective	granted
+accordé	Verb	to grant, to give
+accordée	Adjective	granted
+accordée	Verb	to grant, to give

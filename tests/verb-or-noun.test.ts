@@ -108,8 +108,11 @@ describe('a word that can be a verb and something else, read by the words beside
   it.each([
     ['da', 'De har en stor [have].', 'noun'],
     ['da', 'Må jeg [have] vand?', 'verb'],
+    ['da', 'Jeg vil en dag [have] en hund.', 'verb'],
     ['da', 'De har en [have].', 'noun'],
     ['nl', 'We zwemmen in het [meer].', 'noun'],
+    ['nl', 'Daarna in een [meer] uitgebreide versie.', 'adverb'],
+    ['nl', 'De [meer] bescheiden variant.', 'adverb'],
     ['nl', 'Het is [laat].', 'adjective'],
     ['fr', 'Il est [neuf] heures.', 'noun'],
     ['fr', 'Il a un vélo [neuf].', 'adjective'],
