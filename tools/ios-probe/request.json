@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Typing in every field, with a note in Practice above the keyboard and spaces in a book's title",
+  "why": "Vocabulary's search and a note in Practice above the keyboard, on a small and a large iPhone",
   "runs": [
-    { "probe": "typing.js", "pack": "es" }
+    { "probe": "typing.js", "pack": "es-low", "device": "iPhoneSmall" },
+    { "probe": "typing.js", "pack": "es-low", "device": "iPhoneLarge" }
   ]
 }

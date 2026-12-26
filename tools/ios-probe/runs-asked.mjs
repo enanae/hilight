@@ -24,7 +24,7 @@ const NO_COMMIT = /^0*$/;
 /** `app`, a commit to build instead of the branch (the version measured), and `from`, the version a reader has before it; either may be empty. */
 const APP_COMMIT = /^([0-9a-f]{40})?$/;
 /** The simulator booted; an iPhone when the request names none. */
-const DEVICES = ['iPhone', 'iPad', 'AndroidPhone', 'AndroidTablet'];
+const DEVICES = ['iPhone', 'iPhoneSmall', 'iPhoneLarge', 'iPad', 'AndroidPhone', 'AndroidTablet'];
 export const onAndroid = (run) => run.device.startsWith('Android');
 
 export function runsAsked({ event, before, branch, probe, pack }, { changed, request, standing, probeExists }) {

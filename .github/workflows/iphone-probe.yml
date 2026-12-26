@@ -103,12 +103,17 @@ jobs:
           (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           cp -R ../from/dist dist-before
       # An iPad is the 9th generation where the machine can make one: 1,080 px wide on its side, one of the narrowest.
+      # The small iPhone is 375 px wide with a Home button, the large one 440 px.
       - name: Boot an iPhone or iPad
         env:
           DEVICE: ${{ matrix.device }}
         run: |
           UDID=""
-          if [ "$DEVICE" = iPad ]; then UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true); fi
+          case "$DEVICE" in
+            iPad) UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true);;
+            iPhoneSmall) UDID=$(xcrun simctl create "HiLight small iPhone" "iPhone SE (3rd generation)");;
+            iPhoneLarge) UDID=$(xcrun simctl create "HiLight large iPhone" "iPhone 16 Pro Max");;
+          esac
           if [ -z "$UDID" ]; then
             UDID=$(xcrun simctl list devices available -j | node -e 'const family=process.env.DEVICE||"iPhone"; const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))).filter(x=>x.name.startsWith(family)).sort((a,b)=>b.rt.localeCompare(a.rt)); const pick=all.find(x=>/^iPhone \d+( Pro)?$/.test(x.name))||all[0]; console.log(pick.udid); console.error(pick.name, pick.rt)')
           fi
