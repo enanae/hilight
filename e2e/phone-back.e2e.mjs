@@ -39,6 +39,27 @@ export async function theBackGestureClosesTheSheet(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'the book is still open');
 }
 
+/** Settings takes the place of its "Loading" frame: going back in that very moment left HiLight (three full runs of 2.5.0, 26 Dec 2026). */
+export async function goingBackAsSettingsHasLoadedStaysInHiLight(ctx) {
+  const page = await ctx.newPage();
+  const letGo = page.holdRequests('/SettingsBook-');
+  await page.goto(ctx.appUrl);
+  await page.clickButton('Settings');
+  await page.waitFor(() => document.querySelector('dialog[open] .hl-ph-line'), { message: 'the Loading frame of Settings' });
+  await page.settled();
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('.modal.settings-book .book-page')) return;
+      observer.disconnect();
+      window.history.back();
+    });
+    observer.observe(document.body, { subtree: true, childList: true });
+  });
+  letGo();
+  await page.waitFor(() => !document.querySelector('dialog[open]') && document.querySelector('#upload-area:not(.hidden)') !== null, { message: 'Settings closed, and the start page still there' });
+  assert.equal((await history(page)).own, false, 'going back took the entry off');
+}
+
 /** A tablet's screen is as large as a computer's, but Back closes what is open there too: it left HiLight for the tablet's home screen (Android emulator, 25 Dec 2026). */
 export async function backOnATabletClosesTheWordAndThePlace(ctx) {
   for (const [width, height] of [[1280, 648], [800, 1128]]) {
