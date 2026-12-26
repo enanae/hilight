@@ -77,6 +77,12 @@ without end or might (the `webkit-memory` jobs of the workflow, two stacks in ea
 | The Piper voice reading each word, 30 Next words | 250 MB more than once the voice was loaded |
 | Adding a backup of 30,000 words | 450 MB more than on the start page |
 
+These limits are on the most Safari's engine holds, so a run stops at the step that goes over one, and names that step.
+The Chrome tests of a long book (`long-book-memory`) and of many photos (`book-pictures`) stop the same way. The tests of
+what is left after clearing up (`long-session`, `long-stepping`, `pack-work-ends`) go on to their end: there a short
+rise is no failure. The most held varies a lot between runs of the same code: adding 30,000 words took between 241 and
+448 MB in 83 runs (24 and 25 Dec 2026), so compare several runs before looking for a cause in a change.
+
 Found this way (21 Dec 2026): with the translation on the device, each word checked twice whether the engine and its
 model were stored, and Safari loaded those 40 MB of files into memory at each check: about 80 MB more for each word,
 up to 3 GB. Stored files are now looked up once a visit (`src/translate/files.ts`). Rule: never read the Cache API for

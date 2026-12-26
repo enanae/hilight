@@ -13,6 +13,7 @@ import type { Book } from '../src/types';
 import { notForMe, setNotForMe } from '../src/vocab/not-for-me';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { createList, deleteList, wordLists } from '../src/vocab/word-lists';
+import { pressesAreDeliberate } from './support/deliberate-press';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn() }));
 
@@ -170,6 +171,7 @@ describe('the lists a reader made', () => {
     fireEvent.click(button('Keep it'));
     expect(wordLists('es')).toHaveLength(1);
     await pickInMenu('Delete this list');
+    pressesAreDeliberate();
     fireEvent.click(button('Delete'));
     expect(wordLists('es')).toEqual([]);
     expect(listed()).toEqual(WORDS);

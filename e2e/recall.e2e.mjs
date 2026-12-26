@@ -1,7 +1,7 @@
 /**
  * Story R7, Recall: a Learning word opens with its definition covered: the low panel's line holds Show definition
  * where the definition goes, and Show puts the definition there. Marking a word while its panel is open never covers
- * its definition. Settings, Study: "Cover the definition of Learning words", on by default.
+ * its definition. Settings, Opening a word: "Cover the definition of Learning words", on by default.
  */
 import assert from 'node:assert/strict';
 

@@ -35,6 +35,7 @@ import { useHeadFacts } from './use-head-facts';
 import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
+import { useRememberedDefinition } from './use-remembered-definition';
 import { storedName } from '../../corrections';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { wordLookedUp } from '../../translation-invite';
@@ -119,6 +120,8 @@ export function WordPanelBody(props: {
   const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
   const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
+  // A pick is kept by itself (sense-picks.ts).
+  useRememberedDefinition(lang, popup.word, around, !inExpression && !keptName && machine === null && pickedSense(lang, popup.word) === null && range === null ? (shown?.text ?? null) : null, senseChosen);
   const name = useLineName(popup, span, low ? result : null, keptName || keptWhole ? false : senses.length > 0 || definitionFound(result));
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.

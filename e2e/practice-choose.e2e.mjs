@@ -160,7 +160,7 @@ export async function chooseIsAStartingStepInSettings(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'practice');
   // CH7, R21 C: the five choices are circles in one joined row, each named for a screen reader, none cut off on a
   // 375 px phone; the sentence above ends with the chosen step's name.
   const rows = await page.waitFor(() => {

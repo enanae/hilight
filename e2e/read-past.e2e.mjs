@@ -110,7 +110,7 @@ export async function scrollingSettingsMarksNothing(ctx) {
     s.scrollTop += s.clientHeight * 0.45;
   });
   await page.settled({ atLeast: 1500 });
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'marking');
   await scrollBy(page, await scrollerShown(page, '.modal'), 200);
   await page.settled({ atLeast: 1500 });
   assert.ok((await levelsOf(page, top)).every((l) => l === '0'), 'no word marked by scrolling Settings');

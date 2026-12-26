@@ -1,0 +1,19 @@
+/* === The letters in every text field ===
+   Safari on an iPhone or iPad enlarges the whole page when a field with letters under 16 px is tapped, and leaves it
+   enlarged after the typing. Corrected one field at a time, the fault came back with each new field (last on 25 Dec
+   2026, a level's name), so this one rule sets the size in all of them, and it is !important so that no field's own
+   rule can go under it.
+   A field that is not --text-base says so with --field-text, never with font-size (tests/text-fields.test.ts). */
+:root {
+  --field-text-least: 0px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  :root {
+    --field-text-least: 16px;
+  }
+}
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset']),
+textarea,
+select {
+  font-size: max(var(--field-text-least), var(--field-text, var(--text-base))) !important;
+}

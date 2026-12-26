@@ -2,7 +2,8 @@
 /** Word types by use (src/dictionary/word-types.ts): the most used first, a form of another word named with it. */
 import { describe, expect, it } from 'vitest';
 import { loadWordTypes, parseWordTypes, typeRank } from '../src/dictionary/word-types';
-import { shortGloss, partOfSpeech } from '../src/app/components/vocab/meaning';
+import { shortGloss } from '../src/app/components/vocab/meaning';
+import { forgetPick, pickSense } from '../src/app/sense-picks';
 import type { DictionaryEntry } from '../src/types';
 
 const TYPES = parseWordTypes('bajo preposition adjective noun\nvino noun verb@venir\n');
@@ -33,12 +34,12 @@ describe('a word\'s short definition', () => {
       { partOfSpeech: 'Preposition', text: 'under' },
     ],
   } as DictionaryEntry;
-  const rank = (owner: string, kind: string) => typeRank(TYPES, 'es', 'bajo', owner, kind);
+  const shown = { language: 'es', word: 'bajo' };
 
   it('comes from the most used type, unless the reader picked one', () => {
-    expect(shortGloss(bajo)).toBe('short');
-    expect(shortGloss(bajo, null, rank)).toBe('under');
-    expect(partOfSpeech(bajo, null, rank)).toBe('preposition');
-    expect(shortGloss(bajo, 'short (of little height); low', rank)).toBe('short');
+    expect(shortGloss(bajo, shown, TYPES)).toBe('under');
+    pickSense('es', 'bajo', 'short (of little height); low');
+    expect(shortGloss(bajo, shown, TYPES)).toBe('short');
+    forgetPick('es', 'bajo');
   });
 });

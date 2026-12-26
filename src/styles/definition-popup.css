@@ -254,7 +254,7 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: var(--text-lg); /* 1rem keeps iOS from zooming in on focus */
+  --field-text: var(--text-lg);
   line-height: 1.4;
   resize: none;
 }

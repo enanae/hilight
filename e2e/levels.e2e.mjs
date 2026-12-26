@@ -48,10 +48,7 @@ async function fourLevels(ctx, options = {}) {
   await page.evaluate(() => window.__e2e.button('+ Add a level before Known').scrollIntoView({ block: 'center' }));
   await page.clickButton('+ Add a level before Known');
   await page.waitFor(() => document.querySelectorAll('.level-card').length === 4, { message: 'a fourth level' });
-  // The new level, third: its card opened, its name typed, coloured text in red.
-  const name = await page.evaluate(() => document.querySelectorAll('.level-card')[2].getAttribute('aria-label'));
-  await page.evaluate((n) => window.__e2e.button(`Change ${n}`).scrollIntoView({ block: 'center' }), name);
-  await page.clickButton(`Change ${name}`);
+  // The new level, third, its card opened by adding it: its name typed, coloured text in red.
   await page.waitFor(() => document.querySelector('.level-editor input.level-name'), { message: 'the level open' });
   await page.evaluate(() => {
     document.querySelector('.level-editor').id = 'new-level';
