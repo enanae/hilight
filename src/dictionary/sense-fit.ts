@@ -13,6 +13,7 @@ import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
 import { ADJECTIVE_OF_ITS_NOUN, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
+import { ANY_BUT_VERB } from '../text/verb-or-noun';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
@@ -238,13 +239,17 @@ function ownPlaces(senses: readonly SenseLine[], places: number[], wordClass: st
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
   if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
   if (wordClass === ADJECTIVE_OF_ITS_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun or adjective');
+  if (wordClass === ANY_BUT_VERB) return orNull(senses.flatMap((sense, i) => (VERB_SECTIONS.has(sense.partOfSpeech.toLowerCase()) ? [] : [i])));
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
   const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
   const own = ownPlaces(senses, places, wordClass);
-  return own.length > 0 ? own : null;
+  return orNull(own);
 }
+
+const VERB_SECTIONS: ReadonlySet<string> = new Set(['verb', 'auxiliary']);
+const orNull = (places: number[]): number[] | null => (places.length > 0 ? places : null);
 
 /**
  * The sense that fits the word in its sentence; -1 when nothing tells.

@@ -324,12 +324,12 @@ const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
 const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
 const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
 const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne'];
-const FRENCH_SINCE_2_5 = ['dit', 'm'];
+const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit'];
 const ITALIAN_SINCE_2_5 = ['americana', 'metropolitana', 'operatori'];
 const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
 const RUSSIAN_SINCE_2_5 = ['повести'];
 const DUTCH_SINCE_2_5 = ['opvallend'];
-const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'poderes'];
+const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'miente', 'poderes', 'sienta', 'vete'];
 
 /** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe". */
 const spanishAt2_5 = (today: Usual): Usual => new Map(before(SPANISH_SINCE_2_5)(today)).set('buenas', 'buena').set('crea', 'creer');

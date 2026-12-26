@@ -221,6 +221,7 @@ non	Adverb	not
 voici	Adverb	here is, here are
 voilà	Adverb	there is, here is
 est	Verb	is
+est	Noun	east
 sont	Verb	are
 suis	Verb	am
 suis	Verb	follow

@@ -3715,3 +3715,6 @@ crea crear
 poderes poder
 m m
 considerada considerar
+sienta sentar
+miente mentir
+vete ir
