@@ -112,14 +112,14 @@ export async function wordsWithSpacesCanBeTypedInEveryField(ctx) {
 const fieldNamed = (wanted) => TEXT_FIELDS.find(({ name }) => name === wanted);
 
 /** What an open keyboard does to the page in Safari: only the part above it is seen, and the page is not told a new height. */
-async function openKeyboard(page, field, left) {
+async function openKeyboard(page, field, left, cutAtTop = 0) {
   await page.evaluate(
-    (selector, height) => {
+    (selector, seen) => {
       document.querySelector(selector).focus();
-      Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => height });
+      for (const [name, value] of Object.entries(seen)) Object.defineProperty(window.visualViewport, name, { configurable: true, get: () => value });
     },
     field,
-    left,
+    { height: left, offsetTop: cutAtTop, pageTop: cutAtTop },
   );
   // Safari tells of a new size several times while the keyboard comes up; the place must be the same each time.
   for (let time = 0; time < 2; time++) {
@@ -131,27 +131,34 @@ async function openKeyboard(page, field, left) {
 /** What a phone's keyboard leaves of the page when the phone is on its side, with and without the row over the keyboard. */
 const LEAST_ABOVE_KEYBOARD = 61;
 const MOST_ABOVE_KEYBOARD = 105;
+/** The first px of the page that Safari then keeps above the screen, seen with the search in Vocabulary (26 Dec 2026). */
+const CUT_AT_THE_TOP = 16;
 
 /** The fields, of these names, that cannot be seen while they are typed in on a phone on its side. */
 async function hiddenWhileTypedInOnItsSide(ctx, names) {
   const hidden = [];
-  const cases = [LEAST_ABOVE_KEYBOARD, MOST_ABOVE_KEYBOARD].flatMap((left) => names.map((name) => ({ ...fieldNamed(name), left })));
-  for (const { field, left, ...entry } of cases) {
+  const seenParts = [
+    { left: LEAST_ABOVE_KEYBOARD, cutAtTop: 0 },
+    { left: MOST_ABOVE_KEYBOARD, cutAtTop: CUT_AT_THE_TOP },
+  ];
+  const cases = seenParts.flatMap((part) => names.map((name) => ({ ...fieldNamed(name), ...part })));
+  for (const { field, left, cutAtTop, ...entry } of cases) {
     const page = await openField(ctx, { width: 750, height: 338, mobile: true }, { field, ...entry });
-    await openKeyboard(page, field, left);
+    await openKeyboard(page, field, left, cutAtTop);
     // The place is laid out again once the visible part has changed.
     const seen = page.waitFor(
-      (selector, visible) => {
+      (selector, from, to) => {
         const input = document.querySelector(selector);
         const { left: x, top, width, height } = input.getBoundingClientRect();
-        const shows = (y) => y > 0 && y < visible && document.elementFromPoint(x + width / 2, y) === input;
+        const shows = (y) => y > from && y < to && document.elementFromPoint(x + width / 2, y) === input;
         // The first line of letters: the middle half of a field of one line.
         const line = Math.min(height, 44);
         return shows(top + line / 4) && shows(top + (3 * line) / 4);
       },
       { message: `${entry.name} in sight`, timeout: 5_000 },
       field,
-      left,
+      cutAtTop,
+      cutAtTop + left,
     );
     await seen.catch(() => hidden.push(`${entry.name}, ${left} px left`));
     await page.close();

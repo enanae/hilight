@@ -56,7 +56,7 @@
     grid-area: 3 / 1;
     border-top: 0;
   }
-  /* Over the keyboard 60 to 105 px are left (use-part-behind-keyboard.ts): all of them for the field and what it finds. */
+  /* Over the keyboard 60 to 105 px are left (use-out-of-sight.ts): all of them for the field and what it finds. */
   .vocab-panel.frame.above-keyboard > .vocab-header,
   .vocab-panel.frame.above-keyboard > .vt-bottom {
     display: none;
