@@ -1,6 +1,7 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
+import { storeLevelNames } from './lib/level-names.mjs';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
@@ -21,11 +22,9 @@ async function verticalBook(ctx, size = DESKTOP, book = ctx.books.japanese) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   // The bottom bar shows how much is known only when turned on (story PG1).
+  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
   // The level buttons as "字" samples, as a reader who started before the names (level-names.ts) has them.
-  await page.evaluate(() => {
-    localStorage.setItem('hilight-bottom-bar-known', 'show');
-    localStorage.setItem('hilight-level-names', 'samples');
-  });
+  await storeLevelNames(page, 'samples');
   await page.reload();
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(book);
