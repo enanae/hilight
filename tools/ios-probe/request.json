@@ -1,9 +1,9 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "The eight most used actions before the Christmas update: dev against 2.4.0",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "Typing in every text field with a real finger and keyboard: dev before the correction of small text fields, and with it",
   "runs": [
-    { "probe": "eight-actions.js", "pack": "es" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "open-book.js", "pack": "es" }
+    { "probe": "typing.js", "pack": "es" },
+    { "probe": "typing.js", "pack": "es", "app": "5c93ae59d7c69e938b109d8bf5c1fa2c10eec6bc" },
+    { "probe": "safari-walk.js", "pack": "es-reading" }
   ]
 }
