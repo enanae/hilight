@@ -188,6 +188,33 @@ export async function vocabularySidewaysWithManyWordsCanBeClosed(ctx) {
   }
 }
 
+/**
+ * iPhone simulator, 26 Dec 2026: a word's page in Vocabulary stopped above a Close row that belonged to the list under
+ * it, narrower than the page, so that the line between the columns broke and a blank box stood in the corner. The page
+ * now takes the whole height, and Close ends the column with the word's other controls.
+ */
+export async function aWordsPageSidewaysHasTwoWholeColumns(ctx) {
+  for (const size of [{ width: 750, height: 338, mobile: true }, { width: 667, height: 375, mobile: true }]) {
+    const page = await sidewaysBook(ctx, size);
+    const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words('casa').find(window.__e2e.inView)));
+    await page.click(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: "the word's card" });
+    await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+    await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-last'), { message: "the word's page" });
+    await settle(page, 400);
+    const { left, controls, close } = await page.evaluate(() => {
+      const box = (selector) => document.querySelector(`#vocab-panel ${selector}`).getBoundingClientRect().toJSON();
+      return { left: box('.vt-word-page'), controls: box('.vt-word-last'), close: box('> .frame-last') };
+    });
+    const at = `${size.width} × ${size.height}`;
+    assert.equal(Math.round(left.bottom), size.height, `${at}: the page runs to the foot of the screen`);
+    assert.deepEqual([close.left, close.right, close.bottom].map(Math.round), [controls.left, controls.right, controls.bottom].map(Math.round), `${at}: Close ends the column of controls`);
+    await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-last').scrollTo({ top: 1e6 }));
+    assert.deepEqual(await covered(page, '#vocab-panel', '.vt-word-levels button, .vt-word-back, .frame-last button'), [], `${at}: the levels, the way back and Close can be pressed`);
+    await page.close();
+  }
+}
+
 /** The notch's side of an iPhone held sideways, and the home bar's strip, as Safari reports them. */
 const NOTCH_SIDES = { top: 0, left: 47, right: 47, bottom: 21 };
 

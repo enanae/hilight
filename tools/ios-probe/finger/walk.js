@@ -51,9 +51,12 @@
   }
 
   async function openPlace(name) {
-    if (e2e().popup()) await window.hand.tap(await until(() => e2e().button('Close', '.hl-popup'), 'Close'));
-    await until(() => !e2e().popup(), 'the panel closed');
-    await sleep(1000);
+    // A word's panel can come back a moment after Vocabulary has closed over it.
+    for (let quiet = false; !quiet; quiet = !e2e().popup()) {
+      if (e2e().popup()) await window.hand.tap(await until(() => e2e().button('Close', '.hl-popup'), 'Close'));
+      await until(() => !e2e().popup(), 'the panel closed');
+      await sleep(1500);
+    }
     await window.hand.tap(await until(() => e2e().button('Menu', '#footline'), 'Menu'));
     await window.hand.tap(await until(() => e2e().button(name, '#desk'), name));
   }
