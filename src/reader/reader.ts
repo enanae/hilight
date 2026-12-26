@@ -7,7 +7,7 @@ import { keepScrollInRange } from './scroll-range';
 import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, nextLevel, type LevelConfig } from '../levels/config';
-import { KNOWN, type Book, type BookLocation, type Level, type WordLevel } from '../types';
+import type { Book, BookLocation, Level } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge } from './axis';
 import { createOpenSection } from './open-section';
@@ -18,13 +18,13 @@ import { createOnScreen } from './on-screen';
 import { createEndRows } from './end-rows';
 import { followWidth, watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
-import { markableUnasked, unaskedContextFor, wordsByLevel } from './unasked';
+import { createUnknownWords, type MarkedKnown } from './unknown-words';
 import { entriesIn } from './parts';
 import { createShownPart, type WordCounts } from './shown-part';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView } from './section-view';
 import { afterFrame, whenIdle } from '../browser-turns';
-import { frameYield, type SliceOptions } from './slices';
+import type { SliceOptions } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { createTextLengths, textProgress, type TextLengthStore } from './text-lengths';
 import { stepWhileMarking } from './marking-left';
@@ -312,11 +312,7 @@ export interface Reader {
    * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
    * With atEnd, the section's last part (the one its end follows) wherever the page is; with a number, that part.
    */
-  /**
-   * `count`: the different words it marked, as countSectionUnknown counted them; `previous` may hold more rows (a
-   * word's other forms that changed with it).
-   */
-  markSectionKnown(atEnd?: boolean | number): Promise<{ previous: WordLevel[]; kept: number; count: number }>;
+  markSectionKnown(atEnd?: boolean | number): Promise<MarkedKnown>;
   /**
    * How many different words markSectionKnown would change now; 0 when another section was shown meanwhile.
    * With atEnd, in the section's last part (the one its end follows) wherever the page is.
@@ -562,6 +558,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     words: part.words,
     marking: () => marker.job() !== null,
   });
+  /** The Unknown words in a part, counted and marked Known (unknown-words.ts). */
+  const unknownWords = createUnknownWords({ open, part, partSpans, spansByWord: () => marker.spansByWord(), whenMarked, vocabulary, ordinaryWord, ...(slices && { slices }) });
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
   const painter = createLevelPainter({ spansOf: () => marker.spansByWord(), levelOf: (word) => vocabulary.level(open.language, word), painted: part.countChanged, firstOnScreen: () => firstVisibleWord(part.words().spans), slices });
   /** Stepping from word to word with the arrows (word-steps.ts). */
@@ -706,28 +704,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const partly = long.leaveOutForSize();
     holdFirstWord(partly && vertical.value);
     if (partly) paging.verticalPages()?.hold();
-  }
-
-  /** What markableUnasked needs to know about the shown section. */
-  const unaskedContext = () => unaskedContextFor(open.language, ordinaryWord, marker.spansByWord());
-
-  /**
-   * The different words of the part on screen still at unknown, and those at the reader's own levels,
-   * once the marking has ended; read a slice at a time. Null when another section was shown meanwhile.
-   */
-  async function partWordsByLevel(atEnd: boolean | number = false): Promise<{ unknown: Set<string>; kept: Set<string>; spelled: Set<string> } | null> {
-    if (!open.screen) return null;
-    const token = open.latestMove();
-    const stale = () => !open.screen || !open.isLatest(token);
-    // Counted from the saved words themselves, once they are read: the spans' levels are painted from them and can lag
-    // behind (a book shown before the saved words were read showed every word as unknown; R20 finding L6).
-    await vocabulary.load?.(open.language);
-    await whenMarked();
-    if (stale()) return null;
-    part.update();
-    const spans = partSpans(typeof atEnd === 'number' ? atEnd : atEnd ? Math.max(0, part.words().parts.length - 1) : part.index());
-    const found = await wordsByLevel(spans, unaskedContext(), { levelWord: (word) => vocabulary.levelWord(open.language, word), level: (word) => vocabulary.level(open.language, word) }, { ...slices, yieldTo: slices?.yieldTo ?? frameYield(0) });
-    return found && !stale() ? found : null;
   }
 
   /** Split again only the blocks of the shown, marked section that hold one of `texts` (section-marking.ts). */
@@ -1132,30 +1108,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     screenSpan: () => onScreenNow.span(),
 
-    async markSectionKnown(atEnd: boolean | number = false) {
-      const lang = open.language;
-      const found = await partWordsByLevel(atEnd);
-      if (!found) return { previous: [], kept: 0, count: 0 };
-      const { unknown, kept } = found;
-      const previous = unknown.size === 0 ? [] : await vocabulary.set(lang, [...unknown].map((word) => ({ word, level: KNOWN })));
-      return { previous, kept: kept.size, count: unknown.size };
-    },
-
-    async countSectionUnknown(atEnd: boolean | number = false) {
-      return (await partWordsByLevel(atEnd))?.unknown.size ?? 0;
-    },
-
-    async unknownWordsIn(atEnd: boolean | number = false) {
-      return (await partWordsByLevel(atEnd))?.spelled ?? new Set<string>();
-    },
+    markSectionKnown: (atEnd = false) => unknownWords.markKnown(atEnd),
+    countSectionUnknown: (atEnd = false) => unknownWords.count(atEnd),
+    unknownWordsIn: (atEnd = false) => unknownWords.words(atEnd),
 
     sectionWords: () => [...marker.spansByWord().keys()],
 
     whenMarked,
 
-    mayMarkUnasked(span) {
-      return markableUnasked(span, unaskedContext());
-    },
+    mayMarkUnasked: (span) => unknownWords.mayMark(span),
 
     showLead: (draw) => lead.show(draw),
 
