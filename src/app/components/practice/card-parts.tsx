@@ -7,7 +7,8 @@ import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
-import { patternPiecesIn, type PatternPiece } from '../../../phrases/also-seen';
+import { patternPiecesIn } from '../../../phrases/also-seen';
+import type { SentencePiece } from '../../../translate/marked';
 import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { isSavedPattern } from '../../../phrases/chunks';
 import { forms } from '../../../phrases/forms';
@@ -311,7 +312,7 @@ export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; 
  * A sentence holding a grammar pattern, its own words in the level's mark, or each run of them blanked (pattern
  * leftovers round, 17 Dec 2026): the reader's own verb stays, so the card asks about the pattern, not one sentence.
  */
-export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly PatternPiece[]; lang: string; level: Level; blank: boolean }) {
+export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly SentencePiece[]; lang: string; level: Level; blank: boolean }) {
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
       {pieces.map((piece, i) =>
@@ -336,7 +337,7 @@ export function PatternSentence({ pieces, lang, level, blank }: { pieces: readon
  * that is not the sentence it was saved from (17 readers: "a new sentence each time"); else that sentence. Null for a
  * phrase that is not a pattern, or a pattern in neither.
  */
-export function usePatternSentence(row: SavedPhrase | null): PatternPiece[] | null {
+export function usePatternSentence(row: SavedPhrase | null): SentencePiece[] | null {
   const pattern = row !== null && Array.isArray(row.words) && isSavedPattern(row);
   const book = pattern ? reader.book.value : null;
   const places = usePhrasePlaces(book, row?.language ?? '', pattern ? row : null);

@@ -113,7 +113,7 @@ export const PAGE_HELPERS = `(() => {
       if (!el) return null;
       const ids = el.getAttribute('aria-labelledby');
       if (!ids) return el.getAttribute('aria-label');
-      return ids.split(/\\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ').replace(/\\s+/g, ' ').trim();
+      return ids.split(/\\s+/).map((id) => document.getElementById(id)).map((named) => named?.getAttribute('aria-label') ?? named?.textContent ?? '').join(' ').replace(/\\s+/g, ' ').trim();
     },
     /** The popup's name ("Definition of casa", "Phrase: el gato"), or null with no popup. */
     popupLabel: () => h.labelOf(document.querySelector('.hl-popup[role="dialog"]')),

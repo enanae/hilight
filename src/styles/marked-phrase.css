@@ -1,0 +1,259 @@
+/* The panel of a phrase the reader has marked (Ane, 26 Dec 2026), a low panel like a word's: the phrase in its level's
+   highlight, its definition, its sentence in English, and one row of buttons. The text follows the book's size. */
+.marked-phrase {
+  --marked-text: max(var(--text-lg), calc(var(--panel-book-size, 18px) * 0.86));
+  --marked-words: calc(max(17px, var(--panel-book-size, 18px) * 0.95) * var(--book-lang-scale, 1));
+  --marked-lead: calc(var(--panel-book-size, 18px) * 1.15 * var(--book-lang-scale, 1));
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-buttons);
+  min-height: 0;
+  /* Its buttons stand at the foot of what scrolls. */
+  overflow: visible;
+}
+.marked-phrase .word-panel-low-listen {
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  min-height: var(--control-h-small);
+  padding: 0;
+  justify-content: center;
+  vertical-align: middle;
+}
+.marked-phrase .word-panel-low-listen svg {
+  width: 16px;
+  height: 16px;
+}
+.marked-phrase-head {
+  position: relative;
+  text-align: start;
+}
+.marked-phrase-line {
+  /* The count's room, at the end of the first line. */
+  padding-inline-end: 48px;
+  font-size: var(--marked-lead);
+  line-height: 1.6;
+}
+.marked-phrase-line > .book-lang,
+.marked-phrase-word > .book-lang,
+.marked-phrase-part-word,
+.marked-phrase-example-sentence {
+  font-family: var(--book-lang-family, var(--font-book));
+}
+.marked-phrase-line > .word-panel-low-listen {
+  margin-block: -4px;
+  margin-inline-start: 8px;
+}
+.marked-phrase-own {
+  font-weight: 700;
+}
+.marked-phrase .level-mark,
+.marked-phrase-card .level-mark {
+  padding: 0 2px;
+}
+.marked-phrase-count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  height: calc(var(--marked-lead) * 1.6);
+}
+.marked-phrase > .marked-phrase-head > p,
+.marked-phrase-example > p {
+  margin: 0;
+}
+.marked-phrase-definition,
+.marked-phrase-english,
+.marked-phrase-example-english {
+  font-size: var(--marked-text);
+  line-height: 1.35;
+}
+.marked-phrase > .marked-phrase-head > .marked-phrase-definition {
+  margin-block-start: var(--gap-parts);
+}
+.marked-phrase > .marked-phrase-head > .marked-phrase-english {
+  margin-block-start: var(--gap-rows);
+}
+/* Says that a machine wrote the sentence. */
+.marked-phrase-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.marked-phrase-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}
+.marked-phrase-example {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.marked-phrase-example-sentence {
+  font-size: var(--marked-words);
+  line-height: 1.45;
+}
+
+/* Word by word: the words as buttons in the place of the phrase's line. */
+.marked-phrase-words {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  gap: var(--gap-buttons);
+}
+.marked-phrase-word.panel-button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 4px 12px 6px;
+  border-radius: var(--radius-lg);
+  font-weight: 400;
+  text-align: start;
+}
+.marked-phrase-word > .book-lang {
+  font-size: var(--marked-words);
+  line-height: 1.3;
+}
+.marked-phrase-word > .marked-phrase-word-definition {
+  font-size: var(--text-base);
+  line-height: 1.3;
+}
+.marked-phrase-words-plain > .marked-phrase-word.panel-button {
+  min-height: var(--control-h-small);
+  padding-block: 2px;
+  border-radius: var(--radius-pill);
+}
+
+/* A phrase with no definition: one unbroken highlight over its words, each with its definition under it. Each part draws
+   its stretch of the highlight; the rounded ends are the ends of a line only (markLineEnds). */
+.marked-phrase-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: var(--gap-rows);
+  padding-inline-end: 48px;
+}
+.marked-phrase-part {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+.marked-phrase-part-word {
+  --line: var(--mark-line, transparent);
+  padding-inline-end: 12px;
+  font-size: var(--marked-lead);
+  line-height: 1.5;
+  background:
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - 0.18em) / 100% var(--unknown-line-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  color: var(--mark-text, inherit);
+}
+.marked-phrase-part[data-line-start] > .marked-phrase-part-word {
+  padding-inline-start: 2px;
+  border-start-start-radius: 5px;
+  border-end-start-radius: 5px;
+}
+.marked-phrase-part[data-line-end] > .marked-phrase-part-word {
+  align-self: flex-start;
+  padding-inline-end: 6px;
+  border-start-end-radius: 5px;
+  border-end-end-radius: 5px;
+}
+.marked-phrase-part > .marked-phrase-word-definition {
+  padding-inline-end: 12px;
+  font-size: max(var(--text-base), calc(var(--panel-book-size, 18px) * 0.72));
+  line-height: 1.3;
+}
+.marked-phrase-part[data-line-start] > .marked-phrase-word-definition {
+  padding-inline-start: 2px;
+}
+.marked-phrase-parts > .word-panel-low-listen {
+  margin-inline-start: 8px;
+}
+
+/* One row on the smallest phone; only the phone's own larger text puts it on two. */
+.marked-phrase-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  padding-block-end: var(--space-4);
+  /* Where the examples have more lines than there is room for, they scroll behind the buttons, which stay under the finger. */
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+.word-panel-low-sheet > .hl-popup-body:has(> .marked-phrase) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.marked-phrase-buttons > .panel-button {
+  min-height: var(--control-h-small);
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.marked-phrase-buttons > .marked-phrase-opens {
+  gap: var(--gap-parts);
+  padding-inline: 8px;
+}
+.marked-phrase-opens > svg {
+  color: var(--text-muted);
+}
+/* The narrowest phones have room for the row only with smaller words and no arrows. */
+@media (max-width: 359px) {
+  .marked-phrase-buttons > .panel-button {
+    font-size: var(--text-sm);
+  }
+  .marked-phrase-opens > svg {
+    display: none;
+  }
+}
+.marked-phrase-buttons > .word-panel-low-open {
+  width: 40px;
+  margin-inline-start: auto;
+  padding: 0;
+}
+
+/* In a word's own panel: the marked phrase it is in, with its level, and the way back to it. */
+.panel-button.marked-phrase-card {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--layer-card);
+  font-weight: 400;
+  text-align: start;
+}
+.marked-phrase-card > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+.marked-phrase-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.marked-phrase-card-words {
+  display: block;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(max(17px, var(--panel-book-size, 18px) * 0.95) * var(--book-lang-scale, 1));
+  line-height: max(28px, 1.4em);
+}
+.marked-phrase-card-definition {
+  display: block;
+  font-size: var(--text-base);
+  line-height: 1.3;
+}
+.marked-phrase-card-level {
+  flex: none;
+  font-family: var(--font-book);
+  font-size: var(--text-base);
+  font-weight: 600;
+}

@@ -110,6 +110,7 @@ export const CATALOG = [
   ['sort-card', 'sort-card', BOTH, "Sort's first word card in the full-size book."],
   ['full-history', 'full-history', BOTH, 'History with two months of reading.'],
   ['starter-sort', 'starter-sort', ['phone'], "Sort's first word card in the Spanish starter book, a real story (for the GitHub page)."],
+  ['phrase-marked', 'phrase-marked', BOTH, 'A phrase the reader has marked, opened again from the page: the phrase in its level, its definition or a definition under each word, and its buttons.'],
 ];
 
 /** The file a state is saved as: its place in the catalog, its stem, and the part for a state taken in several screenfuls. */

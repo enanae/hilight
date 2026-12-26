@@ -25,7 +25,8 @@ import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
-import { defineWord } from './open-word';
+import { defineWord, openChunk } from './open-word';
+import { chunkWordsAround, placeInChunk } from '../phrases/chunks';
 import { nextOpenMovesOn, nextOpenSteps } from './note-opening';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { reader } from './book-reader';
@@ -53,8 +54,8 @@ export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
 
 /**
  * Next and Previous go into every word, Known words, names and grammar words too; off (the default), into the Unknown
- * and highlighted words only. Word by word inside saved phrases either way (Ane, 18 Dec: "default is highlighted words
- * and unknown words only, and word by word inside phrases. m means all words including known and unknown and levels").
+ * and highlighted words only, and once at a phrase the reader has marked, which opens whole (Ane, 26 Dec: "Stop once on
+ * the phrase"). With every word, the steps go word by word inside phrases too (Ane, 18 Dec).
  * M switches it, from the book or from the word panel, as does the tick in Settings.
  */
 export const stopAtKnown = keptSetting(STOP_AT_KNOWN_KEY, onOrOff('off'));
@@ -178,17 +179,23 @@ export function startWordMode(): boolean {
 }
 
 /**
- * Open a word's definition: at once when it is on screen, or on a phone (the sheet scrolls it into view); else scrolled
- * to first. A word of a saved phrase opens as itself: the steps go word by word inside phrases (Ane, 18 Dec).
+ * Open a stop: a marked phrase whole, a word by its definition. At once when it is on screen, or on a phone (the sheet
+ * scrolls it into view); else scrolled to first.
  */
 function open(span: HTMLElement, onScreen: boolean): void {
-  if (onScreen || (widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true)) defineWord(span);
-  else goTo(span);
+  if (!onScreen && !(widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true)) scrollTo(span);
+  openStop(span);
+}
+
+function openStop(span: HTMLElement): void {
+  if (stepRule.value !== 'every' && openChunk(span)) return;
+  defineWord(span);
 }
 
 /**
  * Where a step starts from: the word in focus; on a phrase's sheet, the word it was opened from (Show the whole phrase,
- * or a word of a saved phrase), else the end of the phrase that the step leaves by.
+ * or a word of a saved phrase), else the end of the phrase that the step leaves by. Back from a marked phrase, its
+ * first word: the phrase is one stop, and from a word further on Previous would open the same phrase again.
  */
 function stepFrom(dir: 1 | -1): HTMLElement | null {
   const word = definition.value ? focusedWord() : null;
@@ -196,6 +203,8 @@ function stepFrom(dir: 1 | -1): HTMLElement | null {
   if (!onPhraseSheet()) return null;
   const shown = shownPhrase()!;
   const openedFrom = shown.shownFrom ?? shown.pressed;
+  const oneStop = stepRule.value !== 'every' && shown.savedId !== undefined;
+  if (oneStop && dir === -1 && openedFrom) return chunkWordsAround(openedFrom)?.words[0] ?? shown.words[0] ?? null;
   if (openedFrom?.isConnected) return firstPiece(openedFrom);
   return (dir === 1 ? shown.words.at(-1) : shown.words[0]) ?? null;
 }
@@ -464,7 +473,7 @@ function knock(span: HTMLElement): void {
 function stepAfterMark(marked: HTMLElement, level: Level): void {
   knock(marked);
   const rule = stepRule.value;
-  const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word;
+  const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word && !placeInChunk(span);
   nextOpenMovesOn();
   step(1, (from) => {
     let found = reader.wordBeside(from, 1, rule);
@@ -599,14 +608,11 @@ export function takeSentence(): void {
 }
 
 /**
- * A word off screen: the page scrolls it into view by the least amount, at once, and its definition opens
- * in place of the one shown, which stays open (story R9: the panel never closes and reopens, and the text
- * moves only as far as it must).
+ * A word off screen: the page scrolls it into view by the least amount, at once, before it opens in place of the one
+ * shown, which stays open (story R9: the panel never closes and reopens, and the text moves only as far as it must).
  */
-function goTo(span: HTMLElement): void {
-  if (!span.isConnected) return;
+function scrollTo(span: HTMLElement): void {
   // A word in a far paragraph of a long chapter has no box until its paragraph is back (far-text.ts).
   bringBackFar(span);
   span.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
-  defineWord(span);
 }

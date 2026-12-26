@@ -370,12 +370,11 @@ export async function wordSplitAnewKeepsTheOpenWord(ctx) {
 }
 
 /**
- * Next and Previous, forward and back, over a saved phrase and a Known word (Ane, 18 Dec: "default is highlighted words
- * and unknown words only, and word by word inside phrases. m means all words including known and unknown and levels and
- * word by word inside phrases"). Until then a saved phrase was one stop, its own words passed over, and M went to the
- * highlighted words only.
+ * Next and Previous, forward and back, over a saved phrase and a Known word: by default once at the phrase, which opens
+ * whole (Ane, 26 Dec 2026: "Stop once on the phrase"), and past the Known word; with M at every word, those inside the
+ * phrase too (Ane, 18 Dec: "m means all words including known and unknown and levels and word by word inside phrases").
  */
-export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords(ctx) {
+export async function nextAndPreviousStopOnceOnAPhraseAndMStopsAtEveryWord(ctx) {
   const page = await ctx.newPage({ ...DESKTOP, moveOn: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -414,17 +413,18 @@ export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords
     for (const word of words) await press(key, word, `${key.toUpperCase()} to ${word} ${how}`);
   };
 
-  // By default: the Known word passed over, the phrase word by word.
+  const PHRASE = 'Phrase: casa pequeña';
+  // By default: the Known word passed over, the phrase one stop.
   await define(page, 'vivía');
-  await walk('n', ['en', 'casa', 'pequeña', 'junto'], 'by default');
-  await walk('p', ['pequeña', 'casa', 'en'], 'back by default');
+  await walk('n', ['en', PHRASE, 'junto'], 'by default');
+  await walk('p', [PHRASE, 'en'], 'back by default');
   // Back from a word reached another way, with no steps to retrace.
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
   await define(page, 'junto');
-  await walk('p', ['pequeña', 'casa', 'en'], 'back from junto by default');
+  await walk('p', [PHRASE, 'en'], 'back from junto by default');
 
-  // M: every word, the Known one too, still word by word inside the phrase.
+  // M: every word, the Known one too, and word by word inside the phrase.
   await page.key('m');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('[data-stops="every"]'), { message: 'M switched to every word' });
   await walk('n', ['una', 'casa', 'pequeña'], 'with every word');
@@ -434,9 +434,9 @@ export async function nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords
   await define(page, 'junto');
   await walk('p', ['pequeña', 'casa', 'una', 'en'], 'back from junto with every word');
 
-  // M again: back to the default, the Known word passed over again.
+  // M again: back to the default, one stop on the phrase again.
   await page.key('m');
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('[data-stops]'), { message: 'M switched back' });
-  await walk('n', ['casa'], 'by default again');
+  await walk('n', [PHRASE], 'by default again');
   await page.close();
 }

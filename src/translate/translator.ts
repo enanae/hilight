@@ -14,7 +14,7 @@ import type { DownloadProgress, StoredData } from '../downloads/file-store';
 import { removeStored, storedData } from './files';
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
-import { markedRun, markedSentence, markedWords, withoutTags } from './marked';
+import { markedPieces, markedRun, markedSentence, markedWords, withoutTags, type SentencePiece } from './marked';
 import { asEngineReadsIt } from './model-text';
 
 interface BrowserTranslator {
@@ -198,15 +198,27 @@ export interface WordTranslation {
  * cannot say: the browser's own translator keeps no alignment. Downloads nothing: call it once translationSupport is
  * 'ready'.
  */
-export async function translateWord(before: string, word: string, after: string, from: string, to: string): Promise<WordTranslation | null> {
-  const key = `${code(from)}>${code(to)}\n${before}\u0000${word}\u0000${after}`;
-  if (wordParts.has(key)) return wordParts.get(key)!;
-  return once(wordsOnTheirWay, key, () => translateWordNew(key, before, word, after, from, to));
+export function translateWord(before: string, word: string, after: string, from: string, to: string): Promise<WordTranslation | null> {
+  return translateMarked(markedSentence(before, word, after), from, to);
 }
 
-async function translateWordNew(key: string, before: string, word: string, after: string, from: string, to: string): Promise<WordTranslation | null> {
+/** As translateWord, for words that may stand apart in the sentence: the own words of a grammar pattern. */
+export function translatePieces(pieces: readonly SentencePiece[], from: string, to: string): Promise<WordTranslation | null> {
+  return translateMarked(markedPieces(pieces), from, to);
+}
+
+/** The key a marked sentence's translation is kept under. */
+const markedKey = (marked: string, from: string, to: string) => `${code(from)}>${code(to)}\n${marked}`;
+
+async function translateMarked(marked: string, from: string, to: string): Promise<WordTranslation | null> {
+  const key = markedKey(marked, from, to);
+  if (wordParts.has(key)) return wordParts.get(key)!;
+  return once(wordsOnTheirWay, key, () => translateMarkedNew(key, marked, from, to));
+}
+
+async function translateMarkedNew(key: string, marked: string, from: string, to: string): Promise<WordTranslation | null> {
   if (!modelBase() || (await browserSupport(from, to)) !== 'none') return null;
-  const html = await (await onDevice()).translateOnDevice(markedSentence(before, word, after), from, to, undefined, true);
+  const html = await (await onDevice()).translateOnDevice(marked, from, to, undefined, true);
   const words = markedWords(html);
   const found = words === null ? null : { words, sentence: withoutTags(html), run: markedRun(html) };
   wordParts.set(key, found);
@@ -218,7 +230,13 @@ async function translateWordNew(key: string, before: string, word: string, after
 /** The words one word turned into, when translateWord already found them on this page; undefined until then. Reads translationsVersion. */
 export function knownWordTranslation(before: string, word: string, after: string, from: string, to: string): WordTranslation | null | undefined {
   void translationsVersion.value;
-  return wordParts.get(`${code(from)}>${code(to)}\n${before}\u0000${word}\u0000${after}`);
+  return wordParts.get(markedKey(markedSentence(before, word, after), from, to));
+}
+
+/** The words translatePieces found on this page, as knownWordTranslation. */
+export function knownPiecesTranslation(pieces: readonly SentencePiece[], from: string, to: string): WordTranslation | null | undefined {
+  void translationsVersion.value;
+  return wordParts.get(markedKey(markedPieces(pieces), from, to));
 }
 
 /** Stop a download of on-device translation files that has not started to arrive; the next translation starts it again. */
