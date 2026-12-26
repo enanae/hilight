@@ -145,11 +145,14 @@ describe('downloading a table', () => {
     const { manifest, storage, cache, state } = await server();
     cache.failPuts = 0;
     const files = manifest.languages.nb!.files;
-    // The first put works, the second is refused.
+    // The second file is refused once, whichever of the two arrives first.
     const put = cache.put.bind(cache);
-    let calls = 0;
+    let refused = false;
     cache.put = async (request, response) => {
-      if (++calls === 2) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      if (!refused && String(request).includes(files[1]!.path)) {
+        refused = true;
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      }
       return put(request, response);
     };
     expect(await loadTableTexts(storage, files, { download: true })).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
