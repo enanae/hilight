@@ -51,16 +51,37 @@ export const ADJECTIVE_OF_ITS_NOUN = 'adjective, else noun';
 const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'uk', 'pl']);
 
 /**
+ * The languages that put most adjectives after the noun, and only some before it ("un fuerte deseo", but "un deseo
+ * fuerte"). There a word counted before nouns (the before-noun list) is read as the adjective, where an ordinary word
+ * follows, and any other word as the noun. Such words are not nouns in Spanish 323 of 329, French 139 of 139, Italian
+ * 191 of 191 and Portuguese 78 of 79 (Universal Dependencies, dev and test, 26 Dec 2026). "Sentía un fuerte deseo"
+ * showed fuerte as "fort, stronghold".
+ */
+const SOME_ADJECTIVES_BEFORE_NOUN: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt']);
+
+/** French "un certain temps" is "some time": before a noun, the word is a determiner, not the adjective "sure". */
+const FRENCH_CERTAIN: ReadonlySet<string> = new Set(['certain', 'certaine']);
+
+/** Whether a word between an article and an ordinary word is the adjective of that word. */
+function describesNextWord(word: string | undefined, lang: string): boolean {
+  if (mostlyNoun(word, lang)) return false;
+  const language = primaryLanguage(lang);
+  if (ADJECTIVE_BEFORE_NOUN.has(language)) return true;
+  return SOME_ADJECTIVES_BEFORE_NOUN.has(language) && word !== undefined && grammarLists(lang).has('before-noun', word.toLowerCase());
+}
+
+/**
  * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
  * word before it is its adjective: "an annual contest" showed "a plant that only lives for one year". Of 347 such words
  * that can be both, 332 are adjectives (UD English EWT and GUM, dev and test, 23 Dec 2026). A word that is nearly always a
  * noun stays one: "the money belonging to them" showed money as "cool; excellent".
  */
 function classBeforeNoun(after: string, lang: string, word?: string): string {
-  if (!ADJECTIVE_BEFORE_NOUN.has(primaryLanguage(lang)) || mostlyNoun(word, lang)) return AFTER_ARTICLE;
+  if (!describesNextWord(word, lang)) return AFTER_ARTICLE;
   const next = /^\s+(\p{Ll}+)(?![\p{L}'’])/u.exec(after)?.[1];
   const lists = grammarLists(lang);
-  return next !== undefined && !lists.has('grammar', next) && !lists.has('mostly-verb', next) ? BEFORE_NOUN : AFTER_ARTICLE;
+  if (next === undefined || lists.has('grammar', next) || lists.has('mostly-verb', next)) return AFTER_ARTICLE;
+  return primaryLanguage(lang) === 'fr' && word !== undefined && FRENCH_CERTAIN.has(word.toLowerCase()) ? 'determiner' : BEFORE_NOUN;
 }
 
 /** Whether the word is nearly always a noun in counted text, whatever stands beside it. */
