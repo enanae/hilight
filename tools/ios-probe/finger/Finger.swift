@@ -28,6 +28,7 @@ final class Finger: XCTestCase {
   /// Places on the screen are taken from the Home Screen's app, which covers it all. Taken from Safari, each touch first
   /// waited 10 to 15 seconds for a list of everything on a page of a long book (26 Dec 2026).
   private let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  private var tipIsClosed = false
   private var folder = URL(fileURLWithPath: "/")
 
   func testFollowsTheProbe() throws {
@@ -97,13 +98,14 @@ final class Finger: XCTestCase {
     return named.allElementsBoundByIndex.last { $0.frame.midY < top && $0.frame.midY > top - 120 }
   }
 
-  /// Safari's tips for a new phone lie over the page until they are closed.
+  /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked
+  /// for: going through every button took over a minute on a page of a book, longer than the page waits (26 Dec 2026).
   private func closeTips() {
-    let tip = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'View Bookmarks'")).firstMatch
-    guard tip.waitForExistence(timeout: 5) else { return }
-    // Its cross is at the right of the first line.
-    let close = safari.buttons.matching(NSPredicate(format: "label ==[c] 'close'")).allElementsBoundByIndex.first { abs($0.frame.minY - tip.frame.minY) < 40 }
-    if let close { close.tap() } else { point(tip.frame.maxX + 14, tip.frame.minY + 8).tap() }
+    guard !tipIsClosed else { return }
+    let cross = safari.buttons.matching(identifier: "xmark.circle.fill").firstMatch
+    guard cross.waitForExistence(timeout: 5) else { return }
+    point(cross.frame.midX, cross.frame.midY).tap()
+    tipIsClosed = true
   }
 
   private func point(_ x: Double?, _ y: Double?) -> XCUICoordinate {

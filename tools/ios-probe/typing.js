@@ -89,5 +89,5 @@
     await post('/probe/report', { step: 'done' });
   }
 
-  addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error?.stack ?? error) })));
+  addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: `${error} ${error?.stack ?? ''}` })));
 })();

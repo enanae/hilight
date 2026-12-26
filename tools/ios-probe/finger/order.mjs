@@ -5,7 +5,8 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const LONGEST_MS = 90_000;
+/** A Mac that is still busy after starting the simulator can take two minutes for one order. */
+const LONGEST_MS = 180_000;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function until(path, ms) {
@@ -21,7 +22,7 @@ export function handIn(folder) {
 
   async function give(order) {
     // The first order waits for the hand itself, which Xcode builds and starts meanwhile.
-    if (number === 0 && !(await until(join(folder, 'ready'), 10 * LONGEST_MS))) return { ok: false, error: 'the hand never started' };
+    if (number === 0 && !(await until(join(folder, 'ready'), 5 * LONGEST_MS))) return { ok: false, error: 'the hand never started' };
     number += 1;
     const path = join(folder, `order-${number}.json`);
     writeFileSync(`${path}.part`, JSON.stringify(order));
