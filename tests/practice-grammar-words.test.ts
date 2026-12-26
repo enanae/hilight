@@ -23,7 +23,7 @@ import { downloadDictionary, useDictionaryStorage } from '../src/dictionary/offl
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { shortMeaning, threeChoices, wholeMeaning } from '../src/practice/choices';
 import { echoesWord, entryClass, ofClass, type ClassedOption } from '../src/practice/word-class';
-import { choosesIn, FORM_TABLE_CHOOSE, kindOfClass, unchangingOptions } from '../src/practice/choose';
+import { choosesFromTables, choosesIn, kindOfClass, unchangingOptions } from '../src/practice/choose';
 import type { DictionaryEntry } from '../src/types';
 
 vi.mock('../src/vocab/db', () => ({
@@ -162,7 +162,7 @@ async function scan(language: string): Promise<Counts> {
     const shown = wholeMeaning(entry);
     if (SHOW && BRIEF.has(word)) problems.push(`${language} first sense ${word}: ${entry.definitions[0]?.partOfSpeech} "${shown}"`);
     // Choose takes these options only where a grammar word has no form table of its kind (choose-card.ts).
-    const unchanging = choosesIn(language) && (!FORM_TABLE_CHOOSE.has(language) || kindOfClass(entry.definitions[0]?.partOfSpeech) === 'other');
+    const unchanging = choosesIn(language) && (!choosesFromTables(language) || kindOfClass(entry.definitions[0]?.partOfSpeech) === 'other');
     const others = !unchanging ? null : unchangingOptions(word, language, { own: [...entries.keys()], book: [], definitionOf: (w) => (entries.get(w) ? shortMeaning(entries.get(w)!) : null), sensesOf: (w) => (entries.get(w) ? sensesOf(entries.get(w)!) : []), classOf: (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null }, word, (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null);
     if (others && shown) {
       counts.choose++;

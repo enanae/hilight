@@ -15,6 +15,7 @@
  * alone (casing.ts), and the sentence's translation never stands in for its definition.
  */
 import { primaryLanguage } from './word-key';
+import { capitalisesNouns } from '../languages/writing';
 
 /** How a book prints its words: inside a sentence with a capital, at a sentence's start with a capital, in lower case. */
 export interface CapitalCounts {
@@ -62,12 +63,9 @@ export function countWord(counts: CapitalCounts, language: string, printed: stri
   }
 }
 
-/** Languages that write every noun with a capital letter: there a capital inside a sentence says nothing about a name. */
-const NOUNS_WITH_CAPITALS = new Set(['de', 'lb']);
-
 /** Whether the book prints the word (its lower-case key) only with a capital inside sentences, as part of a name. */
 export function printedOnlyAsName({ mid, opening, lower }: CapitalCounts, language: string, key: string): boolean {
-  return mid.has(key) && !opening.has(key) && !lower.has(key) && !NOUNS_WITH_CAPITALS.has(primaryLanguage(language));
+  return mid.has(key) && !opening.has(key) && !lower.has(key) && !capitalisesNouns(language);
 }
 
 /** The fewest times a name must come in the book, all told. */

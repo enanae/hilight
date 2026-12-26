@@ -11,8 +11,8 @@ import { UNKNOWN, type Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
 import { AnswerMark } from './SortCheck';
 import { checkAnswerName, outcomeName } from './sort-parts';
-import { isRightToLeft } from '../../../text/script';
 import { scrollWithin } from '../../scroll-within';
+import { isRightToLeft } from '../../../languages/writing';
 
 interface Props {
   sort: Sort;

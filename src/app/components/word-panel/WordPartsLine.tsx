@@ -8,9 +8,9 @@
  */
 import { HanReading } from '../HanReading';
 import type { JSX } from 'preact';
-import { isRightToLeft } from '../../../text/script';
 import { showsHanja } from '../../state';
 import type { ShownParts } from './use-word-parts';
+import { isRightToLeft } from '../../../languages/writing';
 
 export function WordPartsLine({ parts, lang, class: extra }: { parts: NonNullable<ShownParts>; lang: string; class?: string }): JSX.Element {
   return (

@@ -7,7 +7,7 @@ an answer offline reads like the answer online (src/dictionary/offline-dictionar
     curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl > es.jsonl
     python3 tools/build-dictionary.py es es.jsonl
 
-Norwegian Bokmål also takes the Nynorsk words that have no Bokmål entry, as the app does online (wiktionary.ts SISTERS):
+Norwegian Bokmål also takes the Nynorsk words that have no Bokmål entry, as the app does online (secondNameOnWiktionary in src/languages/norwegian.ts):
 
     python3 tools/build-dictionary.py nb nb.jsonl nn.jsonl
 

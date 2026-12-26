@@ -33,7 +33,6 @@ import { createSectionSearch } from './section-search';
 import { watchScreenShape } from './screen-shape';
 import { sectionSize } from './section-size';
 import { markPlace } from './place-mark';
-import { isRightToLeft } from '../text/script';
 import { markFoundWord } from './found-word';
 import { saveLevelOf } from './save-level';
 import { shownLanguageTag } from '../text/chinese-script';
@@ -44,6 +43,7 @@ import { createSectionScreens } from './section-screens';
 import { createLongLayout, laysOutLate, PUT_BACK_CHARS } from './long-layout';
 import { createLeadRow } from './lead-row';
 import { turnChapter } from './chapter-turn';
+import { isRightToLeft } from '../languages/writing';
 
 export interface ReaderElements {
   scroller: HTMLElement;

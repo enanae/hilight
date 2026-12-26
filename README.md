@@ -252,6 +252,7 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | how a PDF, Kindle, text or subtitle file becomes a book | `src/import/`, which writes each of them out as an epub |
 | the page of the book: showing a chapter, turning pages, keeping the reader's place, taps and swipes on words | `src/reader/`. It uses no interface framework. |
 | what counts as a word or a sentence, and how each language's text is split | `src/text/`, with the language packs in `src/text/analysers/` and the lists of grammar words in `src/text/grammar/` |
+| what HiLight knows about each language, one file per language. The questions move here one at a time | `src/languages/` |
 | looking up a word: Wiktionary, the downloadable dictionaries, which definition comes first | `src/dictionary/` |
 | tables of word forms, and which dictionary word a form belongs to | `src/forms/` |
 | the family tree and the parts of a word | `src/families/` |

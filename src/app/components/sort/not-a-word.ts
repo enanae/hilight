@@ -4,7 +4,7 @@
  * piece with the word before it, after it, or both, the first the dictionary knows.
  */
 import { lookupWord } from '../../../dictionary/lookup';
-import { writtenWithoutSpaces } from '../../../text/script';
+import { writtenWithoutSpaces } from '../../../languages/writing';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
 

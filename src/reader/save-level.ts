@@ -2,10 +2,10 @@
 import { opensSentence } from '../dictionary/casing';
 import { textBefore } from '../dictionary/fetch-ahead-page';
 import { forms } from '../phrases/forms';
-import { capitalisesNouns } from '../text/word-key';
 import type { Level } from '../types';
 import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
 import type { Vocabulary } from '../vocab/vocabulary';
+import { capitalisesNouns } from '../languages/writing';
 
 export async function saveLevelOf(span: HTMLElement, level: Level, language: string, vocabulary: Pick<Vocabulary, 'set'>): Promise<void> {
   const word = wordToSave(span, language);

@@ -18,7 +18,7 @@ import { isNoRoom } from '../downloads/no-room';
 import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
 import type { Section } from './wiktionary';
-import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
+import { nameOnWiktionary } from './wiktionary';
 import { deviceSaysOffline } from './network';
 
 export const DICTIONARY_CACHE = 'hilight-dictionaries';
@@ -84,7 +84,7 @@ export function hasOfflineDictionary(language: string): boolean {
 
 function dictionaryLanguage(language: string): string | null {
   const code = primaryLanguage(language);
-  return code in WIKTIONARY_LANGUAGE_NAMES ? code : null;
+  return nameOnWiktionary(code) ? code : null;
 }
 
 const indexUrl = (store: DictionaryStorage, language: string) => `${store.base}${language}/index.json`;
@@ -462,5 +462,5 @@ export async function offlineSections(language: string, word: string): Promise<S
   if (!part) return [];
   const words = await readPart(currentStorage(), code, part);
   if (!words) return null;
-  return sectionsFromLines(words.get(word) ?? [], WIKTIONARY_LANGUAGE_NAMES[code] ?? '', code, index.format);
+  return sectionsFromLines(words.get(word) ?? [], nameOnWiktionary(code) ?? '', code, index.format);
 }

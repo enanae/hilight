@@ -12,10 +12,8 @@
 import { isForeignBlock } from './foreign-blocks';
 import { tokenize, type Token } from './tokenizer';
 import { primaryLanguage } from './word-key';
+import { writtenWithoutSpaces } from '../languages/writing';
 
-
-/** Languages written without spaces, where one character can be a word and "." is not a full stop. */
-const NO_SPACES = new Set(['ja', 'zh', 'th']);
 
 const CAPITAL = /^\p{Lu}$/u;
 const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
@@ -39,6 +37,8 @@ export function tokenizeBlock(text: string, language: string): Token[] {
   const tokens = tokenize(text, language);
   if (isForeignBlock(text, language)) return tokens.map((token) => (token.isWord ? gap(token) : token));
   const code = primaryLanguage(language);
+  // Without spaces one character can be a word, and "." is not a full stop.
+  const spaced = !writtenWithoutSpaces(language);
   const addresses = addressRanges(text);
   let position = 0;
   let inBrackets = 0;
@@ -54,7 +54,7 @@ export function tokenizeBlock(text: string, language: string): Token[] {
     if (DASHES.test(token.text)) return gap(token);
     if (ROMAN.test(token.text)) return gap(token);
     if (addresses.some(([from, to]) => start < to && position > from)) return gap(token);
-    if (!NO_SPACES.has(code) && CAPITAL.test(token.text) && after.startsWith('.')) return gap(token);
+    if (spaced && CAPITAL.test(token.text) && after.startsWith('.')) return gap(token);
     if (/\[\s*$/u.test(before) && /^\s*\]/u.test(after) && token.text.length <= 2) return gap(token);
     if (code === 'ja' && inBrackets > 0 && KANA.test(token.text)) return gap(token);
     return token;

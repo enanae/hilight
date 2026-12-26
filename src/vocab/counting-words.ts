@@ -9,6 +9,8 @@
  * A line: the counting word's spellings ("條|条"), then each noun ("書|书") and its short definition, tab separated.
  */
 import { siteLists, type FetchFile } from '../downloads/site-lists';
+import { descriptionOf } from '../languages/all';
+import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { chineseScript } from '../text/chinese-script';
 import { normalizeWord } from '../text/tokenizer';
 import { primaryLanguage } from '../text/word-key';
@@ -20,12 +22,9 @@ export interface CountedNoun {
   gloss: string;
 }
 
-/** The languages with a list. */
-const LANGUAGES = new Set(['zh', 'th', 'vi']);
-
 /** Whether the language has counting words to list. */
 export function hasCountingWords(language: string): boolean {
-  return LANGUAGES.has(primaryLanguage(language));
+  return descriptionOf(language)?.wordPage?.measureWords === 'yes';
 }
 
 /** The nouns of each counting word, by the key of each of its spellings; in the file's order, most used first. */
@@ -45,7 +44,7 @@ export function parseCountingWords(text: string, language: string): CountingWord
 
 /** The noun as the reader's books write it: a Chinese noun's first spelling is Traditional, its last Simplified. */
 function shownSpelling(spellings: readonly string[], language: string): string {
-  if (primaryLanguage(language) !== 'zh' || spellings.length === 1) return spellings[0]!;
+  if (!hasTwoSetsOfCharacters(language) || spellings.length === 1) return spellings[0]!;
   return chineseScript() === 'traditional' ? spellings[0]! : spellings[spellings.length - 1]!;
 }
 

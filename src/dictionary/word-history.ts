@@ -5,13 +5,14 @@
  * request.
  */
 import type { Fetched } from './fetch-json';
-import { sectionNames, WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
+import { sectionNames } from './wiktionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
 import { headFactsFromSectionHtml, type HeadFacts } from './head-facts';
 import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-history';
 import { languageSectionIndex, pageSectionsUrl, sectionTextUrl } from './wiktionary-page';
 import { seeTarget } from './wiktionary-see';
 import { primaryLanguage } from '../text/word-key';
+import { showsPrintedCharacters } from '../languages/word-page';
 
 /**
  * Whether a Chinese or Japanese word with no history on its page is still drawn as the characters it is written with
@@ -20,7 +21,7 @@ import { primaryLanguage } from '../text/word-key';
  * its characters are the word's story a reader can use.
  */
 export function drawnAsCharacters(language: string, word: string): boolean {
-  return /^(ja|zh)/.test(language) && [...word].filter((c) => /\p{Script=Han}/u.test(c)).length >= 2;
+  return showsPrintedCharacters(language) && [...word].filter((c) => /\p{Script=Han}/u.test(c)).length >= 2;
 }
 
 export type HistoryAnswer =
@@ -87,8 +88,7 @@ function languageSection(language: string, word: string, signal?: AbortSignal): 
   const running = asking.get(key);
   if (running) return running;
   const ask = (async (): Promise<SectionAnswer> => {
-    const code = primaryLanguage(language);
-    const names = WIKTIONARY_LANGUAGE_NAMES[language] ? sectionNames(language) : sectionNames(code);
+    const names = sectionNames(language);
     if (names.length === 0) return { kind: 'none' };
     const sections = await fetchWiktionaryJson(pageSectionsUrl(word), signal);
     if (sections.kind !== 'data') return { kind: 'failed', fetched: sections };

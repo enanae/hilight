@@ -7,7 +7,7 @@
  */
 import { reflexiveListLine, verbFacts } from '../text/verbs';
 import { wordKeyOf } from '../text/word-key';
-import { writtenWithoutSpaces } from '../text/script';
+import { capitalisesNouns, writtenWithoutSpaces } from '../languages/writing';
 import { lookupExact } from '../dictionary/lookup';
 import type { Definition, DictionaryEntry } from '../types';
 import type { PhraseDefinition } from './db';
@@ -184,14 +184,11 @@ export function phraseCandidates(
   }
   // More than one word: "s'asseoir" counts, a lone "faim" never does.
   const phrases = out.filter((form) => /[ ']/.test(form));
-  return [...new Set(NOUN_CAPITALS.has(language) ? phrases.map(withNounCapitals(printed, words, formsOf)) : phrases)];
+  return [...new Set(capitalisesNouns(language) ? phrases.map(withNounCapitals(printed, words, formsOf)) : phrases)];
 }
 
-/** Languages that write a noun with a capital, which its phrase's entry keeps: "nach Hause", "Spaß haben" (9 Dec). */
-const NOUN_CAPITALS = new Set(['de', 'lb']);
-
 /**
- * A phrase's form with its nouns written with their capital, as a dictionary titles it; a lookup of "nach hause" finds
+ * A phrase's form with its nouns written with their capital, as a dictionary titles it ("nach Hause", "Spaß haben"); a lookup of "nach hause" finds
  * nothing. A noun is a word printed with a capital after the phrase's first word (the first may have one only because
  * it starts the sentence: "Eines Tages"), or a first word that is a form of nouns only.
  */

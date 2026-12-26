@@ -6,12 +6,12 @@
  * one is cleared, a level on both keeps the one further along, and notes on both are joined. Nothing is said: the
  * reader only sees their level again. Moving again finds nothing left under the old spelling, so it is idempotent.
  */
+import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { notes } from '../notes/notes';
 import { joinNotes } from '../notes/store';
 import { phraseId, phraseStore, type SavedPhrase } from '../phrases/store';
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { onVariantMet, variantsMet } from '../text/analysers/chinese-variants';
-import { primaryLanguage } from '../text/word-key';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from './join-words';
 import { whenIdle } from '../browser-turns';
@@ -84,7 +84,7 @@ async function movePhrases(language: string, printed: string, filed: string): Pr
 
 /** Move what was kept under the dictionary's spelling of each variant met to the printed spelling. Returns how many words moved. */
 export async function moveVariantSpellings(language: string): Promise<number> {
-  if (primaryLanguage(language) !== 'zh') return 0;
+  if (!hasTwoSetsOfCharacters(language)) return 0;
   const waiting = [...variantsMet()].filter(([printed]) => !looked.has(`${language}\t${printed}`));
   if (waiting.length === 0) return 0;
   await Promise.all([vocabulary.load(language), notes.load(language), phraseStore.load(language)]);

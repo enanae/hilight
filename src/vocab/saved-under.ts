@@ -5,9 +5,10 @@
  * the word the reader had pressed showed no level, and one they never touched did (22 Dec 2026). So a level given
  * early stays on the word pressed, and goes to its dictionary form when that is known (settle).
  */
-import { capitalisesNouns, spellingKeyOf } from '../text/word-key';
+import { spellingKeyOf } from '../text/word-key';
 import type { Level, WordLevel } from '../types';
 import type { WordForms } from './vocabulary';
+import { capitalisesNouns } from '../languages/writing';
 
 /** A language's saved words in memory, with what is kept beside each. */
 export interface SavedWords {

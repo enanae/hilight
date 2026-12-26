@@ -12,7 +12,8 @@ import { setThaiWords } from '../src/text/thai-words';
 import { loadVietnameseWords, softerDoubleBase } from '../src/text/vietnamese-words';
 import { tokenize } from '../src/text/tokenizer';
 import { countedNouns, parseCountingWords } from '../src/vocab/counting-words';
-import { ADDRESS_GROUPS, isAddressWord } from '../src/vocab/address-words';
+import { VIETNAMESE_FAMILY_WORDS } from '../src/languages/vietnamese-family-words';
+import { familyWordsWith } from '../src/vocab/address-words';
 import { shownEndings } from '../src/text/analysers/korean-endings';
 
 const table = parseHanziTable(hanziTableText);
@@ -118,16 +119,16 @@ describe('counting words', () => {
 
 describe('Vietnamese family words', () => {
   it('knows each family word, in any case, and only in Vietnamese', () => {
-    expect(isAddressWord('Anh', 'vi')).toBe(true);
-    expect(isAddressWord('ba', 'vi')).toBe(true);
-    expect(isAddressWord('anh', 'th')).toBe(false);
-    expect(isAddressWord('sách', 'vi')).toBe(false);
+    expect(familyWordsWith('Anh', 'vi')).toEqual(VIETNAMESE_FAMILY_WORDS);
+    expect(familyWordsWith('ba', 'vi')).toEqual(VIETNAMESE_FAMILY_WORDS);
+    expect(familyWordsWith('anh', 'th')).toEqual([]);
+    expect(familyWordsWith('sách', 'vi')).toEqual([]);
   });
 
   it('answers each word with a word of the table, and puts the older above the younger', () => {
-    const all = new Set(ADDRESS_GROUPS.flatMap((group) => group.words.flatMap((row) => row.word.split('/'))));
-    for (const group of ADDRESS_GROUPS) for (const row of group.words) for (const answer of row.answers) expect(all.has(answer)).toBe(true);
-    const firstYounger = ADDRESS_GROUPS.findIndex((group) => !group.older);
-    expect(ADDRESS_GROUPS.slice(firstYounger).every((group) => !group.older)).toBe(true);
+    const all = new Set(VIETNAMESE_FAMILY_WORDS.flatMap((group) => group.words.flatMap((row) => row.word.split('/'))));
+    for (const group of VIETNAMESE_FAMILY_WORDS) for (const row of group.words) for (const answer of row.answers) expect(all.has(answer)).toBe(true);
+    const firstYounger = VIETNAMESE_FAMILY_WORDS.findIndex((group) => !group.older);
+    expect(VIETNAMESE_FAMILY_WORDS.slice(firstYounger).every((group) => !group.older)).toBe(true);
   });
 });

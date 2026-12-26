@@ -13,7 +13,7 @@ import { SiteLinks } from './SiteLinks';
 import { Icon } from './Icon';
 import { RELEASE_NOTES_URL } from '../feedback';
 import { hasDefaultName, LevelMark } from './LevelMark';
-import { writtenWithoutSpaces } from '../../text/script';
+import { writtenWithoutSpaces } from '../../languages/writing';
 import { nextLevelOnPath } from '../level-order';
 import { Modal } from './Modal';
 import { ScreenPicture } from './page-picture';

@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadedParadigms, loadParadigms, type ParadigmTable } from '../../../forms/paradigms';
 import { nounFactsFromTable } from '../../../forms/noun-facts';
-import { ARTICLE_LANGUAGES, articleFor, factsFor, genderBehindArticle, isProperNoun, type HeadFacts } from '../../../dictionary/head-facts';
+import { articleFor, factsFor, genderBehindArticle, isProperNoun, showsArticles, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
 import { showsHanja } from '../../state';
 import { primaryLanguage } from '../../../text/word-key';
@@ -33,7 +33,7 @@ const wanted = (language: string, partOfSpeech: string | null) => {
   if (code === 'pl') return noun || /verb/i.test(partOfSpeech ?? '');
   if (code === 'ko') return noun;
   // A name's line has no article and no plural, so nothing to ask for: "Tomás", not "el Tomás" (17 Dec 2026).
-  return noun && !isProperNoun(partOfSpeech) && ARTICLE_LANGUAGES.has(code);
+  return noun && !isProperNoun(partOfSpeech) && showsArticles(code);
 };
 
 const GENDER_NAMES: Record<string, string> = { m: 'masculine', f: 'feminine', n: 'neuter' };
@@ -50,7 +50,7 @@ function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable
   const [, arrived] = useState(0);
   const table = loadedParadigms(language);
   useEffect(() => {
-    if (table || !wantedNow || !ARTICLE_LANGUAGES.has(primaryLanguage(language))) return;
+    if (table || !wantedNow || !showsArticles(language)) return;
     let live = true;
     void loadParadigms(language).then((found) => live && found && arrived((n) => n + 1));
     return () => void (live = false);

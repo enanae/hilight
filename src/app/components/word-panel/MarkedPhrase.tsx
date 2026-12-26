@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import type { PhrasePlace } from '../../../phrases/also-seen';
 import type { SavedPhrase } from '../../../phrases/db';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
-import { isRightToLeft } from '../../../text/script';
+import { isRightToLeft } from '../../../languages/writing';
 import { ACTION_KEYS } from '../../action-keys';
 import { mainSense, partsOfPhrase, savedPattern, textOf, type MarkedPhrase } from '../../marked-phrase';
 import { fontSize } from '../../state';

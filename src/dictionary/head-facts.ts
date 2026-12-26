@@ -5,9 +5,10 @@
  * aspect partner ("· perfective zrobić") and an Arabic word's root ("· ك ت ب").
  */
 import { sectionRoot } from './wiktionary-page';
-import { primaryLanguage } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
+import type { Gender } from '../languages/shape';
 
-export type Gender = 'm' | 'f' | 'n' | 'c';
+export type { Gender };
 
 export interface HeadFacts {
   /** The heading the headword line stands under: "Noun", "Verb". */
@@ -136,8 +137,6 @@ export function factsFor(all: readonly HeadFacts[], partOfSpeech: string | null)
   return all[0] ?? null;
 }
 
-const VOWEL_START = /^[aeiouàâäéèêëîïôöùûüœæhAEIOUÀÂÄÉÈÊËÎÏÔÖÙÛÜŒÆH]/;
-
 /**
  * The article a dictionary or a textbook prints before a noun of this gender, as the reader would learn it; null where
  * the language has none, the gender is not one, or the noun has two (el/la mar). `plural`: the noun as printed is a
@@ -145,27 +144,10 @@ const VOWEL_START = /^[aeiouàâäéèêëîïôöùûüœæhAEIOUÀÂÄÉÈÊË
  * language's plural takes none (Norwegian, Swedish, Danish).
  */
 export function articleFor(language: string, word: string, genders: readonly Gender[], plural = false): string | null {
-  if (genders.length !== 1) return null;
-  const g = genders[0]!;
-  return plural ? pluralArticle(language, word, g) : singularArticle(language, word, g);
-}
-
-/** The parts a Spanish word is spoken in, by its vowels: a-gua, au-la, a-or-ta. */
-const SPANISH_VOWELS = /[iuü]?[aeo][iuy]?|[iuü]+/g;
-
-/** Feminine nouns with "la" before a stressed "a": two letters' names, women (la árbitra), and an English word said "eil". */
-const LA_BEFORE_STRESSED_A = new Set(['hache', 'alfa', 'árbitra', 'angla', 'ale']);
-
-/**
- * Whether a Spanish feminine noun takes "el" in the singular, because it begins with a stressed "a", also after a
- * silent h: "el agua, las aguas". Without an accent, a word that ends in a vowel, n or s is stressed on the part
- * before its last. Of a noun of several words the first counts (el arma blanca), unless it is an adjective (la alta mar).
- */
-function takesElThoughFeminine(noun: string): boolean {
-  const [first = '', ...rest] = noun.toLowerCase().split(' ');
-  if (LA_BEFORE_STRESSED_A.has(first) || (first === 'alta' && rest.length > 0) || noun === 'alma mater') return false;
-  if (/^h?á/.test(first)) return true;
-  return /^h?a.*[aeouins]$/.test(first) && !/[áéíóú]/.test(first) && first.match(SPANISH_VOWELS)?.length === 2;
+  const articles = articlesOf(language);
+  if (genders.length !== 1 || !articles) return null;
+  const articleOf = plural ? articles.several : articles.one;
+  return typeof articleOf === 'function' ? articleOf(genders[0]!, word) : null;
 }
 
 /**
@@ -173,58 +155,8 @@ function takesElThoughFeminine(noun: string): boolean {
  * Null where the article shows it, or the noun has none.
  */
 export function genderBehindArticle(language: string, word: string, genders: readonly Gender[], plural = false): 'feminine' | null {
-  const hidden = primaryLanguage(language) === 'es' && genders.length === 1 && genders[0] === 'f' && !plural && takesElThoughFeminine(word);
+  const hidden = genders.length === 1 && genders[0] === 'f' && !plural && articlesOf(language)?.masculineBeforeFeminine?.(word);
   return hidden ? 'feminine' : null;
-}
-
-function pluralArticle(language: string, word: string, g: Gender): string | null {
-  switch (primaryLanguage(language)) {
-    case 'es':
-      return g === 'm' ? 'los' : g === 'f' ? 'las' : null;
-    case 'pt':
-      return g === 'm' ? 'os' : g === 'f' ? 'as' : null;
-    case 'fr':
-      return g === 'm' || g === 'f' ? 'les' : null;
-    case 'it':
-      if (g === 'f') return 'le';
-      if (g !== 'm') return null;
-      return /^([aeiou]|s[^aeiou]|z|gn|ps|x|y)/i.test(word) ? 'gli' : 'i';
-    case 'de':
-      return g === 'm' || g === 'f' || g === 'n' ? 'die' : null;
-    case 'nl':
-      return g === 'm' || g === 'f' || g === 'n' || g === 'c' ? 'de' : null;
-    default:
-      return null;
-  }
-}
-
-function singularArticle(language: string, word: string, g: Gender): string | null {
-  switch (primaryLanguage(language)) {
-    case 'es':
-      return g === 'm' || (g === 'f' && takesElThoughFeminine(word)) ? 'el' : g === 'f' ? 'la' : null;
-    case 'pt':
-      return g === 'm' ? 'o' : g === 'f' ? 'a' : null;
-    case 'fr':
-      if (VOWEL_START.test(word)) return g === 'm' || g === 'f' ? 'l’' : null;
-      return g === 'm' ? 'le' : g === 'f' ? 'la' : null;
-    case 'it':
-      if (/^[aeiouAEIOU]/.test(word)) return g === 'm' || g === 'f' ? 'l’' : null;
-      if (g === 'm') return /^(s[^aeiou]|z|gn|ps|x|y)/i.test(word) ? 'lo' : 'il';
-      return g === 'f' ? 'la' : null;
-    case 'de':
-      return g === 'm' ? 'der' : g === 'f' ? 'die' : g === 'n' ? 'das' : null;
-    case 'nl':
-      return g === 'n' ? 'het' : g === 'm' || g === 'f' || g === 'c' ? 'de' : null;
-    case 'sv':
-      return g === 'n' ? 'ett' : g === 'c' ? 'en' : null;
-    case 'da':
-      return g === 'n' ? 'et' : g === 'c' ? 'en' : null;
-    case 'nb':
-    case 'no':
-      return g === 'm' ? 'en' : g === 'f' ? 'ei' : g === 'n' ? 'et' : null;
-    default:
-      return null;
-  }
 }
 
 /**
@@ -235,5 +167,10 @@ export function isProperNoun(partOfSpeech: string | null | undefined): boolean {
   return partOfSpeech != null && /^(?:proper noun|name)$/iu.test(partOfSpeech.trim());
 }
 
-/** Languages whose low line shows a noun's article (WP4); German shows its plural too. */
-export const ARTICLE_LANGUAGES = new Set(['es', 'pt', 'fr', 'it', 'de', 'nl', 'sv', 'da', 'nb', 'no']);
+function articlesOf(language: string) {
+  const articles = descriptionOf(language)?.wordPage?.articles;
+  return typeof articles === 'object' ? articles : null;
+}
+
+/** Whether the low line shows a noun's article in the language (WP4); German shows its plural too. */
+export const showsArticles = (language: string): boolean => articlesOf(language) !== null;

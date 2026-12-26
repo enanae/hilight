@@ -4,6 +4,7 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
+import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { computed, effect, signal } from '@preact/signals';
 import { currentPlace } from '../home-screen';
 import { packsHeld } from '../big-workers';
@@ -441,12 +442,12 @@ bothPacksFromBackup.subscribe((times) => {
  * (zh-tw, zh-cn): a new choice converts them again.
  */
 function conversionKey(language: string): string {
-  return language === 'zh' ? `zh-${chineseVariant.peek()}` : language;
+  return hasTwoSetsOfCharacters(language) ? `zh-${chineseVariant.peek()}` : language;
 }
 
 function conversionMessage(language: string, count: number): string {
   const are = count === 1 ? 'word is' : 'words are';
-  if (language === 'zh') return `${count} saved Chinese ${are} now written in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters.`;
+  if (hasTwoSetsOfCharacters(language)) return `${count} saved Chinese ${are} now written in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters.`;
   return count === 1
     ? `${count} saved ${languageName(language)} word is now listed under its dictionary form.`
     : `${count} saved ${languageName(language)} words are now listed under their dictionary forms.`;
@@ -466,7 +467,7 @@ async function planMoves(language: string, first: boolean): Promise<{ plan: Retu
   }
   await prepareAnalyserWords(language, saved.map(({ word }) => word));
   // Chinese words change script only, which no sentence decides.
-  const plan = language === 'zh' ? planConversion(saved, language) : await planMarkedWithoutPack(saved, language, await analyserBookText.blocks());
+  const plan = hasTwoSetsOfCharacters(language) ? planConversion(saved, language) : await planMarkedWithoutPack(saved, language, await analyserBookText.blocks());
   return { plan, entries: conversionEntries(plan, saved, (level) => levelRank(levels.value, level)) };
 }
 
@@ -503,7 +504,7 @@ async function convertHere(language: string): Promise<void> {
     writeStored(CONVERTED_KEY, JSON.stringify([...others, key]));
     forgetMarkedWithoutPack(language);
     // A change of script in Settings is said under that choice (MA4).
-    const inSettings = language === 'zh' && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
+    const inSettings = hasTwoSetsOfCharacters(language) && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
     if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous), inSettings);
   } catch (error) {
     console.error('[hilight] converting saved words failed:', error);

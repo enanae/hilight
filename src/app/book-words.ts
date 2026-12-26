@@ -19,7 +19,7 @@ import { levelsThen } from '../diary/then-levels';
 import { namesOfBook, setBookNames } from '../text/book-names';
 import { commonWords } from '../phrases/grammar-words';
 import { ordinaryWord } from './ordinary-word';
-import { primaryLanguage } from '../text/word-key';
+import { capitalisesNouns } from '../languages/writing';
 
 interface Scan {
   book: Book;
@@ -106,11 +106,11 @@ function readOpenBook(): (() => void) | undefined {
 }
 
 /**
- * Which lower-case words are never one of the book's names: the language's common words (I, Monsieur), and in German,
- * which writes every noun with a capital, any word its lists know (Haus).
+ * Which lower-case words are never one of the book's names: the language's common words (I, Monsieur), and in a
+ * language that writes every noun with a capital (German), any word its lists know (Haus).
  */
 function ordinaryForNames(lang: string): (key: string) => boolean {
-  if (primaryLanguage(lang) === 'de') return (key) => ordinaryWord(lang, key);
+  if (capitalisesNouns(lang)) return (key) => ordinaryWord(lang, key);
   const common = commonWords(lang);
   return (key) => common(key);
 }

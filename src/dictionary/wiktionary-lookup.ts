@@ -4,7 +4,8 @@ import type { Limit } from '../limiter';
 import { isOnline } from './network';
 import { offlineSections } from './offline-dictionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
-import { type Section, sectionNames, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
+import { descriptionOf } from '../languages/all';
+import { type Section, nameOnWiktionary, sectionNames, sectionsFor, wiktionaryUrl } from './wiktionary';
 import {
   isSplitPage,
   languageSectionIndex,
@@ -15,7 +16,7 @@ import {
   subpageFor,
   subpagesUrl,
 } from './wiktionary-page';
-import { listsForm, SEARCH_LANGUAGES, searchCandidates, searchUrl } from './wiktionary-search';
+import { listsForm, searchCandidates, searchFindsForm, searchUrl } from './wiktionary-search';
 import { seeSections, seeTarget } from './wiktionary-see';
 
 export type WiktionaryAnswer =
@@ -50,13 +51,11 @@ export interface RequestOptions {
 
 const MISSING = { kind: 'missing' } as const;
 
-/**
- * Languages whose words in running text the definition endpoint seldom has,
- * so the page is asked for at the same time instead of after the endpoint's
- * 404. Measured on 16-word samples (2026-11): Chinese 1 of 16, Korean 5;
- * German 7 and Spanish 16 stay endpoint-first.
- */
-const PAGE_ALONGSIDE = new Set(['zh', 'ko']);
+/** Whether the language's words in running text are seldom in the definition endpoint, so that the page is asked for at the same time instead of after the endpoint's 404. */
+function asksForPageAtOnce(language: string): boolean {
+  const answer = descriptionOf(language)?.definitions?.askForPageAtOnce;
+  return typeof answer === 'object' && answer.value === 'yes';
+}
 
 /** Hiragana and katakana only, with the long-vowel mark and the iteration marks. */
 const KANA_ONLY = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
@@ -186,7 +185,7 @@ function inPlaceOfEndpoint(refused: { failure: Failed }, fromPage: PageAnswer): 
  * language (it gives only English for pages with very many languages), the
  * page itself is read. The page is also read when the endpoint refuses (an
  * error status, no connection), and only the page while the endpoint is left
- * alone. For the languages in PAGE_ALONGSIDE both are asked at once, and the
+ * alone. In some languages both are asked at once (asksForPageAtOnce), and the
  * page request is cancelled when the endpoint has the entry.
  */
 async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
@@ -200,7 +199,7 @@ async function fetchPage(language: string, word: string, options: RequestOptions
     const fromPage = await fetchFromPage(names, word, options);
     return fromPage.kind === 'missing' ? fetchDefinition(language, word, options) : fromPage;
   }
-  if (!PAGE_ALONGSIDE.has(language)) {
+  if (!asksForPageAtOnce(language)) {
     const answer = await askEndpoint(language, word, options);
     if (answer.kind === 'missing') return fetchFromPage(names, word, options);
     if (answer.kind === 'refused') return inPlaceOfEndpoint(answer, await fetchFromPage(names, word, options));
@@ -263,12 +262,12 @@ const MAX_SEARCH_PAGES = 2;
  * search, then the language's section of the pages it returns (see
  * searchCandidates) in order, at most 2 of them, so five requests at most.
  * A page counts only when its section lists the form in an inflection table
- * or headword line. `word` is the page found. Missing for a language not in
- * SEARCH_LANGUAGES; a word searched for in vain is remembered for the session.
+ * or headword line. `word` is the page found. Missing for a language whose
+ * search was not measured to work (searchFindsForm); a word searched for in vain is remembered for the session.
  */
 export async function fetchBySearch(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
-  const name = WIKTIONARY_LANGUAGE_NAMES[language];
-  if (!name || !SEARCH_LANGUAGES.has(language)) return MISSING;
+  const name = nameOnWiktionary(language);
+  if (!name || !searchFindsForm(language)) return MISSING;
   const key = `search\n${language}\n${word}`;
   if (misses.has(key)) return MISSING;
   const found = await get(searchUrl(name, word), options);

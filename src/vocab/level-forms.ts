@@ -25,13 +25,12 @@
  * A word the reader gave a dictionary form by hand needs nothing here: the
  * correction makes that form its saved form (src/text/corrections.ts).
  */
-import { capitalisesNouns, primaryLanguage, spellingKeyOf } from '../text/word-key';
+import { spellingKeyOf } from '../text/word-key';
 import { forms, type FormStore } from '../phrases/forms';
 import { correctionsFor, type Corrections } from '../text/corrections';
 import type { WordForms } from './vocabulary';
-
-/** Languages whose saved words are the forms an analyser gives (src/text/analysers/index.ts). */
-const ANALYSED = new Set(['ja', 'ko', 'zh']);
+import { needsLanguagePack } from '../languages/words';
+import { capitalisesNouns } from '../languages/writing';
 
 /** Per corrections object: the joined words and names, which keep their own level. */
 const ownLevel = new WeakMap<Corrections, Set<string>>();
@@ -48,7 +47,7 @@ function keepsOwnLevel(language: string, word: string): boolean {
 const following = new Map<string, boolean>();
 const follows = (language: string) => {
   let answer = following.get(language);
-  if (answer === undefined) following.set(language, (answer = !ANALYSED.has(primaryLanguage(language))));
+  if (answer === undefined) following.set(language, (answer = !needsLanguagePack(language)));
   return answer;
 };
 

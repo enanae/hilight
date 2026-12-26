@@ -3,27 +3,12 @@
  * when the reader reads in that script, and the font files only for the characters on the page. A first visit fetches
  * none of them: the language guessed from the browser waits until a book opens.
  */
+import { bookFontOf } from '../languages/writing';
 import { shownLanguageTag } from '../text/chinese-script';
 import { primaryLanguage } from '../text/word-key';
 
-const FACES: Record<string, () => Promise<unknown>> = {
-  ko: () => import('../styles/book-fonts/ko.css'),
-  ja: () => import('../styles/book-fonts/ja.css'),
-  zh: () => import('../styles/book-fonts/zh.css'),
-  ar: () => import('../styles/book-fonts/ar.css'),
-  hi: () => import('../styles/book-fonts/hi.css'),
-  th: () => import('../styles/book-fonts/th.css'),
-};
-
-/** Each script's book face and a letter of it, so that the face's file for that script can be asked for by name. */
-const FACE_SAMPLES: Record<string, { family: string; sample: string }> = {
-  ko: { family: 'Noto Serif KR', sample: '한' },
-  ja: { family: 'Zen Old Mincho', sample: 'あ' },
-  zh: { family: 'Noto Serif SC', sample: '中' },
-  ar: { family: 'Scheherazade New', sample: 'ب' },
-  hi: { family: 'Eczar', sample: 'क' },
-  th: { family: 'Noto Sans Thai Looped', sample: 'ก' },
-};
+/** The rules for each language's own typeface, by the name of its file. */
+const FACES = import.meta.glob('../styles/book-fonts/*.css');
 
 /**
  * How long a book waits for its face before it shows anyway, in the browser's face. A face that arrives after the text
@@ -36,7 +21,7 @@ const loaded = new Map<string, Promise<unknown>>();
 /** The script's book face for a language ('zh-TW' takes Chinese's), fetched once; nothing for Latin-script languages. */
 export function loadBookFont(lang: string): Promise<unknown> | null {
   const script = primaryLanguage(lang);
-  const load = FACES[script];
+  const load = FACES[`../styles/book-fonts/${script}.css`];
   if (!load) return null;
   if (!loaded.has(script)) loaded.set(script, load());
   return loaded.get(script)!;
@@ -51,10 +36,9 @@ const SAMPLE_CHARS = 4_000;
  * lines do not move when the face arrives.
  */
 export async function bookFontReady(lang: string, text = '', ms = BOOK_FONT_WAIT_MS): Promise<void> {
-  const script = primaryLanguage(lang);
   // Taiwan Mandarin, and any book printed in Traditional characters, reads in the Traditional face (zh.css holds both).
   const traditional = lang.toLowerCase() === 'zh-tw' || shownLanguageTag(lang, text) === 'zh-Hant';
-  const face = traditional ? { family: 'Noto Serif TC', sample: '中' } : FACE_SAMPLES[script];
+  const face = traditional ? { family: 'Noto Serif TC', sample: '中' } : bookFontOf(lang);
   const rules = loadBookFont(lang);
   if (!face || !rules || typeof document === 'undefined' || !document.fonts) return;
   const ready = rules.then(() => document.fonts.load(`1em "${face.family}"`, face.sample + text.slice(0, SAMPLE_CHARS))).catch(() => undefined);

@@ -2,6 +2,8 @@ import { lettersLast } from './letter-names';
 import { readableGloss } from '../text/cedict-wording';
 import { onlyPointsToWords } from './meanings';
 import { withoutMarks } from '../text/word-key';
+import { descriptionOf } from '../languages/all';
+import { needsLanguagePack } from '../languages/words';
 import type { Definition, DictionaryEntry } from '../types';
 
 /**
@@ -12,45 +14,18 @@ import type { Definition, DictionaryEntry } from '../types';
 const MAX_TOTAL = 40;
 
 /** Wiktionary's English name for each of the app's languages: the heading of its entries on a page, and the `language` of its entries under "other" in a definition response. */
-export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English',
-  es: 'Spanish',
-  fr: 'French',
-  de: 'German',
-  it: 'Italian',
-  pt: 'Portuguese',
-  ko: 'Korean',
-  ja: 'Japanese',
-  zh: 'Chinese',
-  ar: 'Arabic',
-  ru: 'Russian',
-  uk: 'Ukrainian',
-  hi: 'Hindi',
-  th: 'Thai',
-  vi: 'Vietnamese',
-  id: 'Indonesian',
-  tr: 'Turkish',
-  pl: 'Polish',
-  nl: 'Dutch',
-  sv: 'Swedish',
-  nb: 'Norwegian Bokmål',
-  da: 'Danish',
-  fi: 'Finnish',
-};
+export const nameOnWiktionary = (language: string): string | undefined => descriptionOf(language)?.definitions?.nameOnWiktionary;
 
-/**
- * A language whose words Wiktionary also files under a sister written standard, read when the language's own entry
- * is missing: a Norwegian book may be written in Nynorsk (ikkje, eg, kva), which the app reads as Norwegian and whose
- * words have only a Nynorsk entry. The sister's entry comes from the same answer, so it costs no extra request.
- */
-const SISTERS: Record<string, { code: string; name: string }> = {
-  nb: { code: 'nn', name: 'Norwegian Nynorsk' },
-};
+/** The sister written standard whose entry is read when the language has none (Nynorsk for Norwegian). It comes from the same answer, so it costs no extra request. */
+function sisterOf(language: string): { code: string; name: string } | null {
+  const sister = descriptionOf(language)?.definitions?.secondNameOnWiktionary;
+  return typeof sister === 'object' ? sister : null;
+}
 
 /** The headings a language's entry may sit under on a page, its own first: Norwegian Bokmål, then Norwegian Nynorsk. */
 export function sectionNames(language: string): string[] {
-  const name = WIKTIONARY_LANGUAGE_NAMES[language];
-  const sister = SISTERS[language];
+  const name = nameOnWiktionary(language);
+  const sister = sisterOf(language);
   return name ? [name, ...(sister ? [sister.name] : [])] : [];
 }
 
@@ -75,7 +50,7 @@ export function wiktionaryUrl(word: string): string {
 
 /** The word's page on the English Wiktionary, at the language's section when the app knows its name there. */
 export function wiktionaryPageUrl(word: string, language: string): string {
-  const name = WIKTIONARY_LANGUAGE_NAMES[language];
+  const name = nameOnWiktionary(language);
   const section = name ? `#${encodeURIComponent(name.replaceAll(' ', '_'))}` : '';
   return `https://en.wiktionary.org/wiki/${encodeURIComponent(word.replaceAll(' ', '_'))}${section}`;
 }
@@ -108,17 +83,17 @@ const TRANSLINGUAL = 'Translingual';
  * response groups entries by the language code of the headword (the
  * definitions are in English); some languages come under "other" with a
  * language name. Never returns another language's entry, apart from a
- * sister standard's when the language has none (SISTERS: Nynorsk for Norwegian).
+ * sister standard's when the language has none (Nynorsk for Norwegian).
  */
 export function sectionsFor(data: unknown, language: string): Section[] {
   const own = sectionsOfCode(data, language);
   if (own.length > 0) return own;
-  const sister = SISTERS[language];
+  const sister = sisterOf(language);
   return sister ? sectionsOfCode(data, sister.code, sister.name) : [];
 }
 
 /** The sections filed under one language code, or under "other" with the language's name. */
-function sectionsOfCode(data: unknown, code: string, languageName = WIKTIONARY_LANGUAGE_NAMES[code]): Section[] {
+function sectionsOfCode(data: unknown, code: string, languageName = nameOnWiktionary(code)): Section[] {
   if (!isRecord(data)) return [];
   const own = data[code];
   // The endpoint files a page's Translingual section (ISO codes, symbols: "ISO 639-3 language code for Chitwania
@@ -574,11 +549,11 @@ function isInflection(text: string, lemma: string | null): boolean {
 }
 
 /**
- * Languages whose words are given in their dictionary form by an analyser (Japanese, Chinese, Korean): a form-of
- * line there never makes the word another word's form while the entry has meanings of its own (日 is "day, sun", not
+ * Where a language pack gives a word in its dictionary form (Japanese, Chinese, Korean), a form-of
+ * line never makes the word another word's form while the entry has meanings of its own (日 is "day, sun", not
  * "short for 日曜日: Sunday"; なる is "to become", not "adnominal of なり").
  */
-const ANALYSED = new Set(['ja', 'zh', 'ko']);
+const givenInDictionaryForm = needsLanguagePack;
 
 /**
  * Whether a line is an editor's note on the word's use rather than words for it: a sentence of its own, capital first
@@ -648,7 +623,7 @@ const MADE_FROM_A_VERB = /\b(?:verbal noun|nominalization|gerund|agent noun) of\
  * Jahrgangsstufe"), in an entry that has meanings of its own, is one more
  * meaning, after them: it no longer makes the word that other word's form
  * because Wiktionary happened to list it first (first-page check of 8 Dec). A pointer that also gives the meaning
- * keeps its place, except in Japanese, Chinese and Korean (ANALYSED): moto is "clipping of motocicleta; motorcycle",
+ * keeps its place, except in Japanese, Chinese and Korean (givenInDictionaryForm): moto is "clipping of motocicleta; motorcycle",
  * then "milestone", and "motorcycle" stays first (Ane's Practice card of 10 Dec 2026); 日 stays "the sun" first.
  */
 export function entryFrom(sections: Section[], word: string, prefer: (lemma: string) => boolean = () => false, language = ''): DictionaryEntry | null {
@@ -689,12 +664,12 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         if (REQUESTS_DEFINITION.test(line.text)) continue;
         // "Used other than figuratively or idiomatically: see ir, a." sends the reader to the words: not a definition.
         if (onlyPointsToWords(line.text)) continue;
-        const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
+        const pointer = line.formOf && (givenInDictionaryForm(language) || !isInflection(line.text, line.lemma));
         if (line.gloss) {
           // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
           // Moved after the other meanings only where an analyser gives the word: there a short word that is also short
           // for a longer one (日, 日曜日) is far more often itself. Elsewhere a clipping is the everyday word (moto, foto).
-          const after = pointer && ANALYSED.has(language);
+          const after = pointer && givenInDictionaryForm(language);
           const gloss: Definition & { pointer?: true } = { partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) };
           if (SHORT_FOR.test(line.text)) shortFor.add(gloss);
           if (MADE_FROM_A_VERB.test(line.text)) madeFromVerb.add(gloss);

@@ -14,6 +14,8 @@ import { withThaiCompounds } from './thai-words';
 import { normalizeWord } from './normalize-word';
 import { skippedWordsIn } from './skipped-words';
 import { primaryLanguage } from './word-key';
+import { descriptionOf } from '../languages/all';
+import { listed } from '../languages/shape';
 
 // Their homes are small modules of their own (launch checklist 4.7); every caller of the tokenizer still finds them here.
 export { normalizeWord } from './normalize-word';
@@ -135,25 +137,15 @@ function segmenterFor(locale: string, granularity: 'word' | 'sentence'): Intl.Se
   return segmenter;
 }
 
-/**
- * Articles and pronouns that attach to the next word with an apostrophe
- * ("l'eau", "dell'arte"). They are split off so the word itself is what gets
- * saved and looked up. Words such as "aujourd'hui" have no listed prefix and
- * stay whole.
- */
-const ELIDED_PREFIXES: Record<string, string> = {
-  fr: 'l|d|j|m|t|s|n|c|qu|jusqu|lorsqu|puisqu|quoiqu',
-  it: 'l|un|d|c|m|t|s|v|n|gl|dell|nell|all|dall|sull|coll|quell|quest|bell|sant|dov|com|anch|tutt|senz',
-  ca: 'l|d|m|t|s|n',
-};
+/** For each language, a word that starts with one of its short words joined by an apostrophe ("l'eau"). */
 const elisions = new Map<string, RegExp | null>();
 
 function elisionFor(locale: string): RegExp | null {
   const language = primaryLanguage(locale);
   let pattern = elisions.get(language);
   if (pattern === undefined) {
-    const prefixes = ELIDED_PREFIXES[language];
-    pattern = prefixes ? new RegExp(`^((?:${prefixes})['\u2019])(\\p{L}.*)$`, 'iu') : null;
+    const prefixes = listed(descriptionOf(language)?.words?.joinedByApostrophe);
+    pattern = prefixes.length > 0 ? new RegExp(`^((?:${prefixes.join('|')})['\u2019])(\\p{L}.*)$`, 'iu') : null;
     elisions.set(language, pattern);
   }
   return pattern;
@@ -230,19 +222,24 @@ function splitWords(text: string, locale: string): Token[] {
   if (language === 'ja') return withoutPrintedReadings(tokens);
   if (language === 'vi') return joinVietnameseWords(tokens);
   if (language === 'th') return withThaiCompounds(tokens);
-  if (HYPHEN_JOINS.has(language)) return withHyphenatedWords(tokens);
-  const listed = withListedHyphens(tokens, language);
-  return PROCLITICS[language] ? withProclitics(listed, PROCLITICS[language]) : listed;
+  if (descriptionOf(language)?.words?.hyphenJoins === 'yes') return withHyphenatedWords(tokens);
+  const whole = withListedHyphens(tokens, language);
+  const proclitic = procliticFor(language);
+  return proclitic ? withProclitics(whole, proclitic) : whole;
 }
 
-/**
- * Short words written with an apostrophe in front, which the browser's splitter cuts off as punctuation: Dutch 't
- * (het), 's (des: 's avonds), 'n (een), 'k (ik), 'm (hem), 'r (haar), 'ns (eens). Without it they were the words t,
- * s and n, given the definitions of the letters.
- */
-const PROCLITICS: Record<string, RegExp> = {
-  nl: /^(?:t|s|n|k|m|r|ns)$/iu,
-};
+const proclitics = new Map<string, RegExp | null>();
+
+/** The language's short words written with an apostrophe in front (Dutch 't), as the browser's splitter leaves them: t. */
+function procliticFor(language: string): RegExp | null {
+  let pattern = proclitics.get(language);
+  if (pattern === undefined) {
+    const words = listed(descriptionOf(language)?.words?.startWithApostrophe);
+    pattern = words.length > 0 ? new RegExp(`^(?:${words.join('|')})$`, 'iu') : null;
+    proclitics.set(language, pattern);
+  }
+  return pattern;
+}
 const APOSTROPHE = /['\u2019]$/u;
 /** A gap that ends with an apostrophe after a space or an opening mark. */
 const OPENING_APOSTROPHE = /[\s(\[«"“„‘—–-]['\u2019]$/u;
@@ -286,15 +283,8 @@ function withoutEuphonicT(tokens: Token[]): Token[] {
 }
 
 /**
- * Languages whose spelling puts a hyphen only inside a word (Russian and Ukrainian: кто-то, по-русски, из-за, будь-який; Indonesian
- * words said twice: anak-anak "children", tiba-tiba "suddenly"), and a
- * dash, with spaces, between words. The browser's splitter cuts at the hyphen, so кто-то was the words кто and то, and
- * Жила-была gave жила "sinew" (first-page check, 8 Dec).
- */
-const HYPHEN_JOINS = new Set(['ru', 'uk', 'id']);
-
-/**
- * The tokens with each run of words joined by single hyphens made one word, its pieces kept as its parts: the
+ * The tokens with each run of words joined by single hyphens made one word, its pieces kept as its parts. The browser's
+ * splitter cuts at the hyphen, so кто-то was the words кто and то, and Жила-была gave жила "sinew" (8 Dec): the
  * dictionary has most such words whole (кто-то, по-моему), and the panel shows the pieces' entries for one it lacks
  * (брата-птицу). A hyphen with a space or a line break beside it is no joiner.
  */

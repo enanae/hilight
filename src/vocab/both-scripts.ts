@@ -9,6 +9,8 @@
  * and so is a longer word whose two Traditional spellings are two words (機制 "mechanism" and 機製 "machine-made").
  * The lists were checked by hand against CC-CEDICT and the Traditional starter (redteam-21dec/decisions/s3-chinese-expert.md).
  */
+import { primaryLanguage } from '../languages/primary-language';
+import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { toSimplified, traditionalOf } from '../text/simplified';
 import type { Level, VocabChange } from '../types';
 
@@ -26,8 +28,8 @@ const APART_WORDS = new Set(['机制', '编制', '调制', '复合', '历年', '
 /** At most this many spellings are named for one word (a word of many characters with several forms each). */
 const MOST_SPELLINGS = 32;
 
-/** The languages whose words are compared through their Simplified form. */
-export const sharesScripts = (language: string): boolean => language === 'zh';
+/** Whether the words saved under this language are compared through their Simplified form: under "zh", not "zh-TW". */
+export const sharesScripts = (language: string): boolean => language === primaryLanguage(language) && hasTwoSetsOfCharacters(language);
 
 /** The form a Chinese word is compared through, or null when it is kept apart from its spellings in the other script. */
 export function bothScriptsKey(word: string): string | null {

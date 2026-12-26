@@ -1,6 +1,7 @@
 /** Finding what the word panel shows: the word's definitions, and the one meant in its sentence. */
 import { opensSentence } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
+import { capitalsShowNames } from '../../../text/name-guess';
 import { peekLookup, printedForLookup } from '../../../dictionary/cached-lookup';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -13,7 +14,6 @@ import type { ExpressionAt } from '../../../phrases/expressions';
 import { knownSentenceTranslations, type WordInSentence } from '../../sentence-help';
 import { entryWithPronominal, knownPronominal } from '../../pronominal-senses';
 import type { LowFacts } from './LowLine';
-import { primaryLanguage } from '../../../text/word-key';
 import { readingOf } from '../../../text/word-reading';
 
 /** The cached entry of the popup's word, if this session has it in memory (see peekLookup). */
@@ -94,7 +94,7 @@ export function lowFacts(popup: DefinitionPopupState, result: LookupResult | nul
 export function looksLikeName(lang: string, popup: DefinitionPopupState, printed: string): boolean {
   if (isBookName(lang, printed)) return true;
   const context = popup.context;
-  if (!context || primaryLanguage(lang) === 'de') return false;
+  if (!context || !capitalsShowNames(lang)) return false;
   const first = printed.charAt(0);
   return first !== first.toLowerCase() && first === first.toUpperCase() && !opensSentence(context.before);
 }

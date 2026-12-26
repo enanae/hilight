@@ -13,7 +13,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { keptSetting } from '../kept-setting';
 import { readStored } from '../storage';
 import { language } from './state';
-import { writtenWithoutSpaces } from '../text/script';
+import { writtenWithoutSpaces } from '../languages/writing';
 
 /** The reader's own choice, written only when they make it: 'on' or 'off'. */
 export const STRONGER_MARKS_KEY = 'hilight-marks-choice';

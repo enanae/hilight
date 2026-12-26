@@ -3,7 +3,7 @@
  * set them with the word from the first moment (Ane, 10 Dec: "for nouns there's a lag before the article is added",
  * which came from two Wiktionary requests made after the definition had arrived).
  */
-import { ARTICLE_LANGUAGES, articleFor, genderBehindArticle, isProperNoun } from '../dictionary/head-facts';
+import { articleFor, genderBehindArticle, isProperNoun, showsArticles } from '../dictionary/head-facts';
 import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
 import { primaryLanguage } from '../text/word-key';
 
@@ -30,7 +30,7 @@ function tablesOf(table: ParadigmTable, word: string): Paradigm[] {
  */
 export function nounFactsFromTable(language: string, table: ParadigmTable | null, word: string, partOfSpeech: string | null): TableNounFacts | undefined {
   const code = primaryLanguage(language);
-  if (!table || !ARTICLE_LANGUAGES.has(code)) return undefined;
+  if (!table || !showsArticles(code)) return undefined;
   if (partOfSpeech !== null && !/\bnoun\b/i.test(partOfSpeech)) return undefined;
   // A name has no article, also where its spelling in lower case is a noun of the tables: Rosa is not "la Rosa".
   if (isProperNoun(partOfSpeech)) return undefined;
@@ -51,5 +51,5 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
 
 /** Fetch the language's form tables ahead, where its nouns show an article, so that the first word looked up has it. */
 export async function loadNounTables(language: string): Promise<void> {
-  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) await loadParadigms(language);
+  if (showsArticles(language)) await loadParadigms(language);
 }
