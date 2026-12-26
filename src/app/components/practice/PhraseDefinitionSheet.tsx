@@ -42,17 +42,6 @@ export function PhraseDefinitionSheet(): JSX.Element | null {
 function OpenSheet({ row, onClose }: { row: SavedPhrase; onClose(): void }): JSX.Element {
   const [writing, setWriting] = useState(false);
   const shown = definitionOf(row);
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      event.preventDefault();
-      if (writing) setWriting(false);
-      else onClose();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [writing]);
   return (
     <PracticeSheet
       titleId="practice-phrase-definition-title"
@@ -62,6 +51,7 @@ function OpenSheet({ row, onClose }: { row: SavedPhrase; onClose(): void }): JSX
         </>
       }
       onClose={onClose}
+      stepBack={writing ? () => setWriting(false) : null}
     >
       {writing ? (
         <DefinitionBox
