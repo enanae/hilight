@@ -33,7 +33,7 @@ import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
 import { OverTime } from './OverTime';
-import { LEARNED_WORD } from '../../typing-help';
+import { SearchField } from '../SearchField';
 
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
@@ -75,11 +75,7 @@ function DiaryList(): JSX.Element {
   return (
     <div class="diary">
       <PanelTapHint />
-      <label class="diary-search">
-        <span class="visually-hidden">Find a word in your reading log</span>
-        <Icon name="search" />
-        <input type="search" placeholder="Find a word" lang={lang} {...LEARNED_WORD} value={query} onInput={(e) => setQuery(e.currentTarget.value)} enterKeyHint="search" />
-      </label>
+      <SearchField class="diary-search" label="Find a word in your reading log" placeholder="Find a word" lang={lang} search={query} onSearch={setQuery} />
       {hits ? (
         <SearchHits hits={hits} query={query} />
       ) : (

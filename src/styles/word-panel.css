@@ -205,21 +205,8 @@
 .note-tab-field {
   display: block;
   width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
   --field-text: 15px;
-  font-family: var(--font-ui);
   line-height: 1.5;
-  resize: none;
-}
-.note-tab-field:focus-visible,
-.note-tab-field:focus {
-  outline: 2px solid var(--text);
-  outline-offset: 1px;
 }
 .note-tab {
   display: flex;

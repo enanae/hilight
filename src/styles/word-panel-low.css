@@ -33,6 +33,9 @@
   /* As tall as a button, so that Show definition or Name fits without the line growing (LP2), and no taller. */
   box-sizing: border-box;
   min-height: var(--target-min);
+  /* Cut off a little outside its own sides, so that the focus ring of what stands at an end is whole. */
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
   overflow: hidden;
   cursor: pointer;
   /* A drag on the line moves the sheet, as the handle does (LP3). */
