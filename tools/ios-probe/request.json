@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Every field on a phone on its side, with the card that takes the room above the keyboard",
+  "why": "Every field on a phone on its side, with the card that takes the room above the keyboard; the finger no longer stops when the keyboard goes",
   "runs": [
-    { "probe": "typing.js", "pack": "es-side" }
+    { "probe": "typing.js", "pack": "es-side" },
+    { "probe": "typing.js", "pack": "es-low" }
   ]
 }

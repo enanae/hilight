@@ -87,19 +87,24 @@ final class Finger: XCTestCase {
       answer.found = names()
     case "keyboard":
       // A keyboard on its way out is still there, below the screen.
-      let keyboard = safari.keyboards.firstMatch
-      if keyboard.exists, keyboard.frame.minY < safari.frame.maxY { answer.keyboard = numbers(keyboard.frame) }
+      if let place = keyboardPlace(), place.minY < safari.frame.maxY { answer.keyboard = numbers(place) }
     default:
       answer = Answer(ok: false, error: "unknown action \(order.action)")
     }
     return answer
   }
 
+  /// Where the keyboard is, if there is one. A snapshot, as it can go while it is looked at (see below).
+  private func keyboardPlace() -> CGRect? {
+    let keyboard = safari.keyboards.firstMatch
+    return keyboard.exists ? (try? keyboard.snapshot())?.frame : nil
+  }
+
   /// The place of Safari's own tick (Done) in the bar over the keyboard. The keyboard has a key of the same name, which
   /// types. Keys come and go while they are looked at: asking a key that has just gone for its frame ends the whole
   /// test, a snapshot of it only fails (26 Dec 2026).
   private func tickOverTheKeyboard() -> CGRect? {
-    let top = safari.keyboards.firstMatch.frame.minY
+    guard let top = keyboardPlace()?.minY else { return nil }
     let named = safari.buttons.matching(NSPredicate(format: "label ==[c] 'done' OR label ==[c] 'selected' OR label ==[c] 'checkmark'"))
     let places = named.allElementsBoundByIndex.compactMap { (try? $0.snapshot())?.frame }
     return places.last { $0.midY < top && $0.midY > top - 120 }
