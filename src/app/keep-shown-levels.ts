@@ -15,7 +15,7 @@ import { readSittings, loadSittings } from '../diary/sittings';
 import { formTable, lookUpForms } from '../forms/registry';
 import type { FormTable } from '../forms/table';
 import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
-import { participlesUnderVerbsAt, usualListAt, usualListNumber } from '../forms/usual-lists';
+import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber } from '../forms/usual-lists';
 import { createFormStore, forms, storedReadings } from '../phrases/forms';
 import { createLevelForms } from '../vocab/level-forms';
 import { readStored, writeStored } from '../storage';
@@ -142,7 +142,7 @@ async function keepFromEarlierList(language: string, table: FormTable, list: num
   const today = await loadUsualForms(language);
   const earlier = usualListAt(language, list, today);
   const base = table.withoutUsual!;
-  const tableThen = participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier) : withUsualFirst(base, earlier);
+  const tableThen = tableReadAsAt(language, list, participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier) : withUsualFirst(base, earlier));
   const followed = await followedWith(language, tableThen, saved);
   const met = wordsMet(language);
   const together = wordsMarkedTogether(language);

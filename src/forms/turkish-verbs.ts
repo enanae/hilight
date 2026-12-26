@@ -43,8 +43,13 @@ const VERB_ENDINGS_TO_THE_END = new RegExp(
 /** The fewest letters of a verb stem; shorter ones are only these common verbs (emsalsiz is no form of emmek). */
 const SHORTEST_STEM = 3;
 const SHORT_STEMS = new Set(['et', 'ed', 'ol', 'de', 'di', 'ye', 'yi', 'al', 'aç', 'at', 'ek', 'iç', 'öl', 'uy']);
-/** Postpositions and words of "not" that look like verb forms (kadar is no katmak, üzere no üzmek, değil no değmek). */
-const NOT_VERBS = /^(?:kadar|üzere|dair|göre|rağmen|karşın|değil)/u;
+/** Common verbs as short as these, but too often the beginning of another word (intizamlı "tidy") unless all the rest is a verb's. */
+const SHORT_STEMS_TO_THE_END = new Set(['ak', 'as', 'aş', 'ez', 'in', 'ör', 'öt', 'uç', 'üz']);
+/**
+ * Postpositions and words of "not" that look like verb forms (kadar is no katmak, üzere no üzmek, değil no değmek).
+ * Görerek "by seeing" and görecek "will see" do begin with a verb's stem.
+ */
+const NOT_VERBS = /^(?:kadar|üzer[ei]|üzerl|dair|göre(?=$|ydi|ymiş|ce(?![kğ]))|rağmen|karşın|değil)/u;
 const BACK_VOWELS = /[aıou](?=[^aıoueiöü]*$)/u;
 
 /**
@@ -58,11 +63,15 @@ function inHarmony(printed: string, endings: string): boolean {
 }
 
 /** The infinitive of a stem: -mak after a back vowel (olmak), -mek after a front one (etmek). */
-const infinitive = (stem: string) => `${stem}${BACK_VOWELS.test(stem) ? 'mak' : 'mek'}`;
+export const turkishInfinitive = (stem: string) => `${stem}${BACK_VOWELS.test(stem) ? 'mak' : 'mek'}`;
 
-/** A stem as the dictionary writes it: a d or ğ before a vowel ending was a t or k there (ediyor: et, gideceğ: git). */
+/**
+ * A stem as the dictionary writes it: a d or ğ before a vowel ending was a t or k there (ediyor: et, gideceğ: git). The
+ * d of "they did" is none of these (yokladılar: yokla + dılar, no form of yoklat "to have checked").
+ */
 function stemsOf(printed: string, endings: string): string[] {
   const last = printed.at(-1);
+  if (last === 'd' && /^[ıiuü]l[ae]r$/u.test(endings)) return [];
   const softened = last === 'd' ? `${printed.slice(0, -1)}t` : last === 'ğ' ? `${printed.slice(0, -1)}k` : null;
   // -iyor takes the place of a stem's last vowel (ilerliyor: ilerle, anlıyor: anla).
   const lostVowel = /^[ıiuü]yor/u.test(endings) ? [`${printed}e`, `${printed}a`] : [];
@@ -82,10 +91,10 @@ export function turkishVerb(spelling: string, isVerb: (infinitive: string) => bo
     const endings = spelling.slice(end);
     if (!verbEndings.test(endings)) continue;
     const printed = spelling.slice(0, end);
-    if (printed.length < SHORTEST_STEM && !SHORT_STEMS.has(printed)) continue;
+    if (printed.length < SHORTEST_STEM && !SHORT_STEMS.has(printed) && !(read === 'to the end' && SHORT_STEMS_TO_THE_END.has(printed))) continue;
     if (!inHarmony(printed, endings)) continue;
     for (const stem of stemsOf(printed, endings)) {
-      const verb = infinitive(stem);
+      const verb = turkishInfinitive(stem);
       if (isVerb(verb)) return verb;
     }
   }
