@@ -6,7 +6,11 @@
  *
  * docs/one-place.md says where every rule lives, also the ones that no test can find.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { WAIT_SHOWN_MS } from '../../src/app/use-arrives-after-wait';
+
+// Typed by hand: the project has no @types/node.
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
 interface Rule {
   rule: string;
@@ -98,6 +102,10 @@ function decidedElsewhere({ home, decides, notAbout = [] }: Rule): string[] {
 }
 
 describe('one rule, one place', () => {
+  it('a wait is shown after the same time in the code and in the CSS', () => {
+    expect(readFileSync('src/styles/theme-tokens.css', 'utf8')).toMatch(new RegExp(`--wait-shown: ${WAIT_SHOWN_MS / 1000}s;`));
+  });
+
   it.each(RULES)('$rule is decided in $home', (rule) => {
     const home = SOURCES.find(([file]) => file === rule.home)?.[1] ?? '';
     expect(home.split('\n').some((line) => rule.decides.test(line)), `${rule.home} no longer decides ${rule.rule}: name its new home here and in docs/one-place.md`).toBe(true);

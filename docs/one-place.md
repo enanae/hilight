@@ -42,6 +42,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
+| How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
+| How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |
 | What the code asks about each language | [`language-questions.md`](language-questions.md) | `node tools/language-questions/build.mjs` |
@@ -64,12 +66,16 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | What counts as today and yesterday | 7 | 1 | 55 | 65 |
 | What Escape closes, for “Add to your lists” | 2 | 1 | 8 | 6 |
 | What the places in the app are called | 17 | 1 | 46 | 79 |
+| How long a press may be the second of a double press | 2 | 1 | 8 | 6 |
 | Functions that nothing used, held by `tests/guards/unused-exports.test.ts` | | | 255 | 5 |
-| **Together** | | | **1,660** | **1,725** |
+| **Together** | | | **1,668** | **1,731** |
 
 ## Rules that still need one place
 
-The order is the order in which to move them. The reasons are on the page
-[Where HiLight decides things](https://claude.ai/artifact/78XurUmqzuRhRGrrEhat3n).
+None of those found on 25 December 2026 are left. They are on the page
+[Where HiLight decides things](https://claude.ai/artifact/78XurUmqzuRhRGrrEhat3n). Add a rule here when you find one that
+is decided in several files and cannot move it yet.
 
-1. How long the app waits, where a reader can feel it.
+Most waiting times in the code stay where they are used, because each has a reason of its own. The second press on
+"Back up now" is counted from when the backup was handed over, and the one on a message from when it came up by itself, so
+those two are longer (half a second).
