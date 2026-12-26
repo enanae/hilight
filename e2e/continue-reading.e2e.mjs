@@ -70,6 +70,33 @@ export async function afterTheKeysThatCloseABook(ctx) {
   await page.close();
 }
 
+/** A chapter that takes a while to load, as a long one does on a phone, and Home pressed meanwhile. */
+export async function inTheChapterChosenJustBeforeHome(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelectorAll('#toc-panel.open .toc-link').length > 2, { message: 'the chapters in Contents' });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const leftWhileLoading = await page.evaluate(async () => {
+    const nextTask = () => new Promise((done) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = done;
+      port2.postMessage(null);
+    });
+    document.querySelectorAll('#toc-panel .toc-link')[2].click();
+    for (const deadline = performance.now() + 5000; !window.__e2e.busy() && performance.now() < deadline; ) await nextTask();
+    const loading = window.__e2e.busy();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', code: 'KeyH', bubbles: true }));
+    return loading;
+  });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  assert.ok(leftWhileLoading, 'the chapter was still loading when Home was pressed');
+  await continueOpens(page, READ_LAST, 'after a chapter was chosen');
+  await page.openPlace('Contents');
+  const at = await page.waitFor(() => document.querySelector('#toc-panel.open [aria-current="true"] .toc-name')?.textContent.trim(), { message: 'the chapter marked in Contents' });
+  assert.equal(at, 'La montaña', 'the chapter chosen is the one gone on with');
+  await page.close();
+}
+
 export async function afterAReload(ctx) {
   const page = await readerOfTwoBooks(ctx);
   await page.reload();

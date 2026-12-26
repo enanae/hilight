@@ -839,10 +839,10 @@ export async function saveJapaneseByPack(kept: JapaneseByPack): Promise<void> {
   await (await library()).put('books', kept, JAPANESE_BY_PACK);
 }
 
-/** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
-export async function renameOpenShelfBook(title: string): Promise<boolean> {
+/** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
+export async function renameShelfBook(id: string, title: string): Promise<boolean> {
   const tx = (await library()).transaction('books', 'readwrite');
-  const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
+  const shelf = await tx.store.get(SHELF);
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const found = books.some((b) => b.id === id);
   if (found) queued(tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF));
