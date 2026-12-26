@@ -43,6 +43,16 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
     return opened !== null && typeof opened === 'object' && 'fraction' in opened ? opened : {};
   }
 
+  /** Whether the section's text ends with this word, but for its punctuation: false while its words are still being marked. */
+  function endsWith(word: HTMLElement): boolean {
+    const content = shown()?.view.content;
+    if (!content || !markedOffsets() || shownSpans().at(-1) !== word) return false;
+    const after = content.ownerDocument.createRange();
+    after.setStartAfter(word);
+    after.setEndAfter(content.lastChild ?? word);
+    return !/[\p{L}\p{N}]/u.test(after.toString());
+  }
+
   /** The section last asked for, null until it is known which, and where in it: see headedFor. */
   let asked: { sectionIndex: number | null; arrival: Arrival } | null = null;
 
@@ -96,7 +106,7 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
       const last = seen.at(-1)?.span;
       if (!last && leadShown() && !place.atSectionEnd()) return null;
       const from = place.atSectionStart() || !first ? 0 : share(first);
-      const to = place.atSectionEnd() || !last ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
+      const to = place.atSectionEnd() || !last || endsWith(last) ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
       const several = parts().length > 1 ? parts() : [];
       return { sectionIndex: sectionIndex(), from, to: Math.max(from, to), parts: several.map(({ fragment, start }) => ({ fragment: fragment ?? null, from: start ? share(start) : 0 })) };
     },

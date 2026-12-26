@@ -199,8 +199,9 @@ export function HomeScreenWelcome() {
 
 /**
  * On the start screen in a Safari tab on an iPhone or iPad, before the reader
- * adds HiLight to the Home Screen: the Home Screen app starts empty, and the
- * button that makes the file to bring the words along. Hidden for good once put away.
+ * adds HiLight to the Home Screen: the words are kept there without the seven
+ * days (backup-risk.ts), the Home Screen app has none at first, and the button
+ * makes the file to bring them along. Hidden for good once put away.
  */
 export function HomeScreenNote() {
   const [hidden, setHidden] = useState(homeScreenNoteHidden);
@@ -215,7 +216,8 @@ export function HomeScreenNote() {
         Adding HiLight to your Home Screen?
       </h2>
       <p class="start-tile-text">
-        {`${WHY} The Home Screen app starts empty. Back up your words and books first, then restore the backup there.`}
+        On the Home Screen, your words are kept even if you don’t open HiLight for a week. At first there are no words or books there, because the ones in Safari stay in Safari. To have
+        them on the Home Screen too, make a backup here in Safari, then restore it in HiLight on the Home Screen.
       </p>
       <button type="button" class="btn-secondary start-wide" onClick={saveWordsAndBooks}>
         Back up now
