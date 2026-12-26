@@ -508,6 +508,12 @@ function writeHeld(): Promise<boolean> {
   return writing;
 }
 
+/** Resolves once every change made so far is in the database, or was refused. */
+export async function sittingsStored(): Promise<void> {
+  await loadSittings();
+  await writing;
+}
+
 onRetrySaving(() => (loaded ? writeHeld() : Promise.resolve(true)));
 
 /** A restored list merged into the stored one, sitting by sitting: the one that ended later wins. */

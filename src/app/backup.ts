@@ -10,4 +10,4 @@ export { wordsHere } from './backup-words';
 export { restoreMessage, describeRestore, backupFileName, describeBackup, fileSize } from './describe-backup';
 export { BACKUP_FAILED, SECOND_PRESS_MS, makeBackup, downloadBackup, saveCopy } from './make-backup';
 export { settingsThatChange, type LanguagePreview, type CopyPreview, type AskToOpen, previewCopy } from './preview-backup';
-export { restoreBackup, restoreBackupFile } from './restore-backup';
+export { finishBackup, restoreBackup, restoreBackupFile } from './restore-backup';
