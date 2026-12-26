@@ -247,3 +247,9 @@ might	Auxiliary	perhaps will, may
 must	Auxiliary	has to, needs to
 shall	Auxiliary	will (the future, or a duty)
 lit	Verb	set fire to, made burn (they lit a fire); gave light to
+later	Adverb	after this time; after some time
+later	Adjective	coming after; happening after some time
+goods	Noun	things that are made to be sold
+glasses	Noun	two pieces of glass or plastic in a frame, worn to see better; or containers to drink from
+chose	Verb	picked, decided on
+mr	Noun	the title before a man's name
