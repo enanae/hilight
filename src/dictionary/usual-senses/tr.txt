@@ -965,3 +965,5 @@ kesik	Noun	cut
 alış	Noun	buying, purchase
 düşürmek	Verb	to drop; to lower
 araştırma	Noun	research; study
+burası	Noun	this place, here
+neresi	Pronoun	what place, where

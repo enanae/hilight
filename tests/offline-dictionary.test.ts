@@ -368,6 +368,9 @@ describe('a line that only names another spelling of the word, offline', () => {
     ['nb', 'kveldsmaten\tNoun\t@kveldsmat@definite singular of kveldsmat (“supper; evening meal”)', 'kveldsmaten', 'supper; evening meal'],
     ['pt', 'projecto\tNoun\tpre-reform spelling (used until 1990) of projeto; still used where the agreement hasn’t come into effect\nprojeto\tNoun\tproject', 'projecto', 'project'],
     ['pt', 'chegar\tVerb\tto arrive\nchegaram\tVerb\tthird-person plural preterite/pluperfect indicative of chegar', 'chegaram', 'to arrive'],
+    ['it', "dimmi\tVerb\tcompound of di', the second-person singular imperative form of dire, with mi\ndire\tVerb\tto say", 'dimmi', 'to say'],
+    ['it', 'vederlo\tVerb\tcompound of the infinitive vedere with lo\nvedere\tVerb\tto see', 'vederlo', 'to see'],
+    ['tr', 'alabilmek\tNoun\tability participle of almak\nalmak\tVerb\tto take', 'alabilmek', 'to take'],
   ])('%s: what the line says of the word it names (%#)', async (language, lines, word, meaning) => {
     serveOnePart(language, lines.split('\n').sort());
     expect(await downloadDictionary(language)).toBe('done');

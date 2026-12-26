@@ -356,8 +356,15 @@ const NAMES_A_SPELLING =
  * Written in grammar words alone, so that "degree of purity" and "first of all" stay definitions.
  */
 const GRAMMAR_WORD =
-  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative?|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:positive|negative) degree)';
+  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative?|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:positive|negative) degree|ability participle)';
 const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
+
+/**
+ * A verb with its pronouns written onto it, in Italian: "compound of the infinitive vedere with lo" (vederlo), "compound of
+ * di', the second-person singular imperative form of dire, with mi" (dimmi, "tell me"). The verb is the word it is a
+ * form of. The Italian dictionary has 33,000 such lines (26 Dec 2026).
+ */
+const VERB_WITH_PRONOUNS = /^compound of (?:the infinitive |[^,]+, the [^,]+ of )([^\s,()]+)(?=,? with )/u;
 
 /**
  * The dictionary form in what the export marks as one, where that is more than a word: Finnish "third active infinitive
@@ -380,8 +387,8 @@ const SENSE_GENDER = /(?<=[\p{Ll})]) [cn]$/u;
 function withNamedWord(definition: string): { label: string; definition: string } {
   // Marked by the export already: marked twice, "@är@pronunciation spelling of är" was shown with its marks.
   if (definition.startsWith('@')) return { label: '', definition };
-  const form = NAMES_A_FORM.exec(definition);
-  if (form) return { label: '', definition: `@${form[2]!}@${definition}` };
+  const form = NAMES_A_FORM.exec(definition)?.[2] ?? VERB_WITH_PRONOUNS.exec(definition)?.[1];
+  if (form) return { label: '', definition: `@${form}@${definition}` };
   const [, label = '', lead, word, rest] = NAMES_A_SPELLING.exec(definition) ?? [];
   if (!lead || !word || word.includes('@')) return { label: '', definition };
   return { label: label.trim(), definition: `@${word}@${lead}${word}${rest}` };

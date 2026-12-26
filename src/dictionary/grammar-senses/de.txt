@@ -289,3 +289,5 @@ wollte	Auxiliary	wanted (to)
 wollten	Auxiliary	wanted (to)
 möchte	Auxiliary	would like (to)
 darf	Auxiliary	may, is allowed to
+aufs	Preposition	onto the, on the
+vorm	Preposition	in front of the, before the

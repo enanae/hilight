@@ -43,7 +43,7 @@ num	Preposition	in a, on a
 numa	Preposition	in a, on a
 dele	Pronoun	his, of him
 dela	Pronoun	her, hers
-deles	Pronoun	their, theirs
+deles	Pronoun	their, of them
 nele	Pronoun	in him, in it
 nela	Pronoun	in her, in it
 neste	Preposition	in this
@@ -264,3 +264,42 @@ desta	Preposition	of this, from this
 dessa	Preposition	of that, from that
 àquele	Preposition	to that
 saí	Verb	I left, I went out
+nestes	Preposition	in these
+nestas	Preposition	in these
+nesses	Preposition	in those
+nessas	Preposition	in those
+naqueles	Preposition	in those
+naquelas	Preposition	in those
+destes	Preposition	of these
+destas	Preposition	of these
+desses	Preposition	of those
+dessas	Preposition	of those
+daqueles	Preposition	of those
+daquelas	Preposition	of those
+dum	Preposition	of a, from a
+duma	Preposition	of a, from a
+noutro	Preposition	in another
+noutra	Preposition	in another
+noutros	Preposition	in other
+noutras	Preposition	in other
+doutro	Preposition	of another
+doutra	Preposition	of another
+doutros	Preposition	of other
+doutras	Preposition	of other
+àquela	Preposition	to that
+àqueles	Preposition	to those
+àquelas	Preposition	to those
+nisto	Preposition	in this
+disto	Preposition	of this, about this
+naquilo	Preposition	in that
+daquilo	Preposition	of that, about that
+nuns	Preposition	in some
+numas	Preposition	in some
+delas	Pronoun	their, of them
+neles	Pronoun	in them
+nelas	Pronoun	in them
+daí	Adverb	from there
+dali	Adverb	from there
+daqui	Adverb	from here
+consigo	Adverb	with himself, with herself, with themselves; with you (polite)
+consigo	Verb	to be able to, can; to get
