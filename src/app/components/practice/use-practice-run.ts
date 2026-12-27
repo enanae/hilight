@@ -66,6 +66,14 @@ function partedBySentence(session: Session, left: CardLeft, sentenceOf: Sentence
   return { ...session, queue: withAnotherSentenceNext(session.queue, left, sentenceOf) };
 }
 
+/** The word or phrase of the card Previous goes back to, as the reader sees it; null on the first card. */
+function previousName(lang: string, undos: readonly Undo[]): string | null {
+  const before = undos.at(-1)?.run.session.queue[0];
+  if (before === undefined) return null;
+  const id = phraseIdOf(before);
+  return id !== null ? (phraseStore.get(lang, id)?.text ?? null) : shownForm(lang, before);
+}
+
 export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, dueCountOf, run, setRun, startsAtOnce, cards }: Needs) {
   // A session left halfway in this language, offered on the start screen (R16 P1); not when a warm-up was asked for.
   const [paused, setPaused] = useState<PausedRun | null>(() => (startsAtOnce ? null : pausedRun(lang, now())));
@@ -184,14 +192,6 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
     setPaused(pausedRun(lang, now()));
   }
 
-  /** The word or phrase of the card Previous goes back to, as the reader sees it; null on the first card. */
-  function previousName(): string | null {
-    const before = undos.at(-1)?.run.session.queue[0];
-    if (before === undefined) return null;
-    const id = phraseIdOf(before);
-    return id !== null ? (phraseStore.get(lang, id)?.text ?? null) : shownForm(lang, before);
-  }
-
   /**
    * Previous: the card before, with the record its answer replaced put back, shown as it was answered (Ane, 10 Dec:
    * "what i picked should be marked"): Next gives that answer again, so nothing is counted twice.
@@ -215,7 +215,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
   const canGoBack = run !== null && undos.length > 0;
   usePreviousKey(canGoBack, back);
 
-  return { paused, given, start, resume, grade, skip, toStart, back: canGoBack ? back : null, previousName: previousName() };
+  return { paused, given, start, resume, grade, skip, toStart, back: canGoBack ? back : null, previousName: previousName(lang, undos) };
 }
 
 /**
