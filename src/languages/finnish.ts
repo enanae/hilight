@@ -1,6 +1,11 @@
 import { describe } from './describe';
 import { FINNISH_PARTICIPLES } from './finnish-participles';
 
+/** Finnish endings, alone or one after the other, that are spelled like a word: -nsa "his, her", -kin "too", -neen. */
+const ENDINGS_LIKE_WORDS =
+  'isi nee ani alla ansa isiin tää taa tama tämä siin taan naan takaan säkään siä asi ien ina sia enä kaa tii tän jaan leen ineen teen silla siksi ' +
+  'rikin sinkin jakin sakin tikin okin näkin täkin tokin nakin säkin kosta tuttuaan';
+
 export const FINNISH = describe({
   code: 'fi',
   offered: {
@@ -27,6 +32,9 @@ export const FINNISH = describe({
       dividedAt: 'letters',
       // syksy|päivä, kirja-n-kansi: a first part is in its dictionary form or in the genitive.
       linkers: ['n'],
+      // Endings: tulvaansa is "into its flood", not tulva + ansa "trap". In UD Finnish TDT
+      // these stood 63 times at the end of a word that is no compound, and 3 times at the end of one (27 Dec 2026).
+      suffixes: new Set(ENDINGS_LIKE_WORDS.split(' ')),
       onlyPartsInTheTable: true,
       nameGenitives: ['n'],
     },
