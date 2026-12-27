@@ -83,7 +83,7 @@ export function reportPage(designs, results) {
 ${results.some((r) => r.doubt) ? '<p>Many of the numbers behind the simulation are assumed. So the comparison was made again a hundred times, with every number moved at random as far as it could reasonably be off. The last two columns show what came out.</p>' : ''}
 ${table(results, reference)}
 <h2>Where the thumb goes</h2>
-<p>A darker place is harder for the right thumb to press. The numbered places are the ones the design uses, and number 1 costs the most over the fifty words. The blue line is the strain from the first word to the fiftieth, and the grey line is “${escape(reference.name)}”.</p>
+<p>The shade shows how much it costs the right thumb to press at each place, counted in easy presses. The numbered places are the ones the design uses, and number 1 costs the most over the fifty words. The blue line is the strain from the first word to the fiftieth, and the grey line is “${escape(reference.name)}”.</p>
 <div class="legend">${legend}</div>
 <div class="cards">${results.map((r) => card(designs.find((d) => d.id === r.id), r, reference, top)).join('\n')}</div></html>`;
 }
