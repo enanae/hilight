@@ -4,7 +4,7 @@
  * place of a page that has only rare forms of a verb. The order is the point of the list: each way's comment says why
  * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
  */
-import { otherSpellings } from '../languages/words';
+import { otherSpellings, tableBeforeEndings } from '../languages/words';
 import { shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
 import { arabicLemmaByVowels } from './arabic-lemma';
@@ -224,6 +224,19 @@ const tableOfForms: Way = {
   find: ({ language, word, limit, signal, early }) => tableFormLookup(language, word, limit, signal, early),
 };
 
+/**
+ * The table knows a word's forms, and an ending that is guessed may be part of the word: Danish skiftet "changed" is
+ * skifte "to change", no form of skift "a change of clothes". It is only asked first where that was counted to be better.
+ */
+const tableBeforeGuessedEndings: Way = {
+  notInOwnDictionary: true,
+  when: (attempt, soFar) => missing(attempt, soFar) && tableBeforeEndings(attempt.language),
+  async find(attempt) {
+    const own = hasWordGlosses(attempt.language) ? await ownDefinitions.find(attempt) : null;
+    return own?.ok ? own : tableOfForms.find(attempt);
+  },
+};
+
 /** The names the word may be, and their forms without a case ending. */
 async function findName(attempt: Attempt): Promise<LookupResult | null> {
   const { language, names, firstForms, tried } = attempt;
@@ -256,6 +269,7 @@ const WAYS: readonly Way[] = [
   shorterFormsWithTheirVowels,
   arabicTableOfForms,
   ownWordBeforeShorterForms,
+  tableBeforeGuessedEndings,
   shorterForms,
   arabicWordWithSomethingJoined,
   wholePage,

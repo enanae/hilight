@@ -712,7 +712,7 @@ export function writeBooks(dir) {
     norwegianOlder: oneChapterBook('nb', 'Første Kapitel', 'Han gik efter hende ned ad Gaden. Hvad vilde hun? Hun kjøbte Brød og saa paa ham et Øieblik.'),
     // A Nynorsk passage (12 Dec): gjekk (gå), kjem (komme), ikkje, eg.
     norwegianNynorsk: oneChapterBook('nb', 'Kapittel ein', 'Eg gjekk heim i går. Ho kjem ikkje før i morgon, og eg veit ikkje korleis det gjekk med henne.'),
-    norwegianCompound: oneChapterBook('nb', 'Voksbarna', 'Det var en gang en lykkelig familie. Voksbarna hjalp foreldrene sine hjemme.'),
+    norwegianCompound: oneChapterBook('nb', 'Voksbarnet', 'Det var en gang en lykkelig familie. Voksbarnet hjalp foreldrene sine hjemme.'),
     // Compounds joined by a linking s whose head could also start with s (12 Dec): landsveien is land + vei, not land + svei.
     // Norwegian forms and an expression for Practice (12 Dec, story N6): a past tense, a definite plural, a comparative, a compound.
     norwegianPractice: oneChapterBook('nb', 'Kapittel 1', 'Han gikk hjem etter skolen. Husene i gata var gamle. Huset vårt var større enn de andre. Barna lekte ute hele dagen. Vi kjørte langs landsveien. De gikk seg vill i skogen.'),

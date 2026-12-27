@@ -24,6 +24,8 @@ export const GERMAN = describe({
     titlesWithFullStop: ['Hr', 'Hrn', 'Fr', 'Frl', 'Dr', 'Prof'],
   },
   dictionaryForm: {
+    // The table took Zulieferern "suppliers" for the female ones (27 Dec 2026).
+    askedForAForm: 'endings first',
     joinedWords: {
       dividedAt: 'letters',
       linkers: ['es', 's', 'en', 'n', 'e'],

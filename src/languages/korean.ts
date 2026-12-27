@@ -27,6 +27,8 @@ export const KOREAN = describe({
     smallWordsInNames: 'no',
   },
   dictionaryForm: {
+    // The table took 귀가 "ear" for "returning home" (27 Dec 2026).
+    askedForAForm: 'endings first',
     // A dictionary form ends in 다: 돌아가다, 혼인하다.
     lastVerb: /^\p{Script=Hangul}{2,}다$/u,
     joinedWords: { dividedAt: 'syllables' },

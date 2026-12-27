@@ -287,3 +287,5 @@
 인구밀도	Noun	population density
 리마인더	Noun	reminder
 리마인	Noun	reminder
+버펄로	Noun	buffalo
+소리없이	Adverb	without a sound, silently

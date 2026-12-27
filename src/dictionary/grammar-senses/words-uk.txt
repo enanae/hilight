@@ -100,3 +100,11 @@
 найсильніша	Adjective	strongest
 найпрекрасніший	Adjective	most beautiful
 багатозначно	Adverb	meaningfully
+махає	Verb	waves; flaps
+плескаю	Verb	I clap; I splash
+шерсті	Noun	fur, hair (of an animal); wool
+шерсть	Noun	fur, hair (of an animal); wool
+аж	Particle	as much as, even; until (аж поки: until)
+підпали	Verb	set fire to! (a command); also: arson
+брати	Noun	brothers; also: to take
+добре	Adverb	well; good, all right

@@ -64,9 +64,9 @@ function withLostVowel(printed: string, endings: string): string[] {
 const PERSON = `(?:l${A}r|y?${V}m|m|n|k|y?${V}z|n${V}z|s${V}n(?:${V}z)?)?`;
 /**
  * What is written onto a word that has its other endings already: "is", "was" and "if" (altındaydı: altında + was),
- * "the one" (gelecekteki: gelecekte + the one) and "with" (yoluyla: yolu + with, aslanla: aslan "lion" + with).
+ * "while" (yaşındayken: yaşında + while), "the one" (gelecekteki: gelecekte + the one) and "with" (yoluyla: yolu + with, aslanla: aslan "lion" + with).
  */
-const LAST_PART = new RegExp(`^(?:ki|y?l${A}|(?:[dt]${V}r|y?d${V}|t${V}|ys${A})${PERSON})$`, 'u');
+const LAST_PART = new RegExp(`^(?:ki|yken|y?l${A}|(?:[dt]${V}r|y?d${V}|t${V}|ys${A})${PERSON})$`, 'u');
 /** "Is", and "was" without its y: a verb can end so too (kaldır "lift", gelişti "developed"). */
 const LIKE_A_VERB = new RegExp(`^(?:([dt]${V}r)|[dt]${V})${PERSON}$`, 'u');
 /** "With" (kalemle, arabayla). */
@@ -134,7 +134,8 @@ function takesLastPart(before: string, part: string, { isWord, isVerbStem }: Kno
   // Olayla is olay "event" + with, kolaydı kolay "easy" + was: the y is the word's own.
   if (!likeAVerb) return part === 'ki' || (ENDS_IN_VOWEL.test(before) && !(part.startsWith('y') && isWord(`${before}y`)));
   const is = likeAVerb[1];
-  if (is) return !isVerbStem(before + is);
+  // Hatırlatır "reminds" is hatırlat- with a verb's ending, no hatırla- "to remember" + is.
+  if (is) return !isVerbStem(before + is) && !(is.startsWith('t') && isVerbStem(`${before}t`));
   // The t may be the word's own: kortu is kort "court" + its, yırtık yırt "tear" + a verb's ending.
   if (part.startsWith('t') && (isWord(`${before}t`) || isVerbStem(`${before}t`))) return false;
   return !ENDS_IN_VOWEL.test(before) && (part.startsWith('t') || before.length >= SHORTEST_BEFORE_DI) && !isVerbStem(before);

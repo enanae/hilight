@@ -548,3 +548,39 @@ silik	Adjective	worn away, faint
 kurs	Noun	course, class
 batım	Noun	setting, sinking (gün batımı: sunset)
 postalamak	Verb	to post, to send by post
+bildirge	Noun	declaration
+içişleri	Noun	internal affairs
+tamsayı	Noun	whole number, integer
+eczacılık	Noun	pharmacy (the profession)
+florida	Noun	Florida (a state of the USA)
+atlantik	Noun	the Atlantic
+atlanta	Noun	Atlanta (a city in the USA)
+kaliforniya	Noun	California (a state of the USA)
+soğurum	Noun	absorption
+siliya	Noun	cilia (tiny hairs on a cell)
+görüntülemek	Verb	to display, to view; to film
+uyarlamak	Verb	to adapt
+sinerji	Noun	synergy
+geçirgen	Adjective	permeable
+paranoyak	Adjective	paranoid
+paranormal	Adjective	paranormal
+gözlemevi	Noun	observatory
+başsavcı	Noun	chief prosecutor
+tutarsızlık	Noun	inconsistency
+kesintisiz	Adjective	uninterrupted, non-stop
+görüntülü	Adjective	with video (görüntülü arama: video call)
+uyarıcı	Noun	stimulant; warning
+karasal	Adjective	of the land, land-based
+korunmasız	Adjective	unprotected
+sinirsel	Adjective	nervous, of the nerves
+kızarıklık	Noun	redness
+dilsel	Adjective	of language, linguistic
+rastlantısal	Adjective	random, by chance
+sertifikasyon	Noun	certification
+vertigo	Noun	vertigo, dizziness
+baltık	Proper noun	the Baltic
+tutarsız	Adjective	inconsistent
+desenli	Adjective	patterned
+eksenli	Adjective	with an axis; centred on
+çözünürlük	Noun	resolution (of a picture)
+savunmacı	Noun	defensive; defender

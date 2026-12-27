@@ -43,3 +43,11 @@ toppen	Noun	the top; great
 specialerbjudande	Noun	special offer
 specialerbjudanden	Noun	special offers
 elva	Numeral	eleven
+lagar	Verb	makes, cooks (lagar mat: cooks); repairs; also: laws
+klappar	Verb	claps; pats
+snälla	Adjective	please (when you ask for something); kind
+gjorda	Verb	made, done
+sysslor	Noun	chores, tasks
+smälta	Verb	to melt
+längre	Adverb	longer; any more (inte längre: no longer)
+morgonljuset	Noun	the morning light

@@ -18,6 +18,7 @@ export const ITALIAN = describe({
   writing: {
     commonWords: 'il lo la gli le di che e è un una per non con del della si da in al come ma era sono',
     headingWords: { chapter: ['capitolo'], part: ['parte', 'libro'] },
+    capitalsInLongNames: 'yes',
   },
   words: {
     joinedByApostrophe: ['l', 'un', 'd', 'c', 'm', 't', 's', 'v', 'n', 'gl', 'dell', 'nell', 'all', 'dall', 'sull', 'coll', 'quell', 'quest', 'bell', 'sant', 'dov', 'com', 'anch', 'tutt', 'senz'],
