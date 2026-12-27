@@ -492,3 +492,8 @@ i koniec	^ and that's that
 pod adresem	aimed at, directed at; at the address of
 w sytuacji	in a situation; in case of
 ze strony	from, on the part of
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+do naga	until you have nothing on, naked
+inna rzecz	another matter, a different story
+inna sprawa	another matter, a different story
+o czasie	on time

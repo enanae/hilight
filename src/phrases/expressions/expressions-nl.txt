@@ -50,7 +50,7 @@ achter gesloten deuren	behind closed doors
 achter het net vissen	to miss an opportunity, miss the boat, to be too late
 achter slot en grendel	locked up
 acte de présence geven	to be present, show up
-ad libitum	ad libitum, at one's pleasure, impromptu
+ad libitum	ad libitum, at your pleasure, impromptu
 ad nauseam	ad nauseam
 adel verplicht	noblesse oblige
 af en toe	now and then, sometimes
@@ -90,16 +90,16 @@ bij de konijnen af	despicable, insufferable, disgusting, horrible; involving a l
 bij de les blijven	to keep a cool head; to stay focused
 bij de lurven pakken	to seize; to arrest
 bij de neus nemen	to hoodwink, deceive
-bij de pakken neerzitten	to throw in the towel; to give up; to resign oneself to a situation
+bij de pakken neerzitten	to throw in the towel; to give up; to resign yourself to a situation
 bij de vleet	in abundance, galore
-bij kennis	conscious, aware of one's surroundings
-bij mijn weten	to one's knowledge, as far as one knows
+bij kennis	conscious, aware of your surroundings
+bij mijn weten	to your knowledge, as far as you know
 bij nacht en ontij	at unusual times
 bij nader inzien	upon closer inspection
 bij tijd en wijle	from time to time
 bij uitstek	par excellence
 bij voorbaat	beforehand, in advance
-bij zijn positieven	conscious, aware of one's surroundings
+bij zijn positieven	conscious, aware of your surroundings
 binnen de kortste keren	in no time
 bloeden als een rund	to bleed like a pig
 bont en blauw	black and blue (so badly bruised that the skin is discolored)
@@ -113,7 +113,7 @@ buiten de pot pissen	to cheat, to commit adultery; to behave recklessly or disso
 buiten kennis	unconscious
 buiten kijf staan	to be beyond doubt
 buiten westen	unconscious
-buiten zijn boekje gaan	to leave one's area of expertise; to exceed one's purview; to be out of one's depth
+buiten zijn boekje gaan	to leave your area of expertise; to exceed your purview; to be out of your depth
 chocola maken van	to interpret correctly, to figure out
 computer zegt nee	computer says no
 coûte que coûte	at all costs
@@ -161,15 +161,15 @@ de pineut zijn	to be the one who suffers, to be in trouble
 de plaat poetsen	to leave, to go away
 de revue passeren	to be examined or considered
 de ronde doen	to go around, circulate
-de rug toekeren	to turn one's back
+de rug toekeren	to turn your back
 de schijn ophouden	to keep up appearances (to pretend to be all right or that everything is going well)
 de sigaar zijn	to be disadvantaged or victimized; to have a problem; to be screwed
 de spits afbijten	to go first, to open the ball, to step into the breach
 de spot drijven	to mock, to deride, to make fun of
 de spuigaten uitlopen	to not be acceptable, to be excessive
-de stoute schoenen aantrekken	to pluck up one's courage, to gather up one's courage
+de stoute schoenen aantrekken	to pluck up your courage, to gather up your courage
 de strijdbijl begraven	to bury the hatchet, to end hostilities
-de tijd nemen	to take one's time
+de tijd nemen	to take your time
 de vermoorde onschuld spelen	To feign innocence in an indignant or shocked tone.
 de voorkeur geven aan	to prefer
 de wet voorschrijven	to boss around
@@ -187,7 +187,7 @@ door de vingers zien	to turn a blind eye to
 door de week	on a weekday
 door de wol geverfd	dyed-in-the-wool, seasoned, hardened, experienced
 door dik en dun	through thick and thin (through (adverse) conditions)
-door het lint gaan	to not be capable of controlling one's emotions, to lose one's cool, to go into a frenzy
+door het lint gaan	to not be capable of controlling your emotions, to lose your cool, to go into a frenzy
 door het slijk halen	to drag through the mud
 door middel van	by means of
 door toedoen van	at the hands of, by the doings of
@@ -210,8 +210,8 @@ een beetje	a little, a bit
 een belletje doen rinkelen	to ring a bell
 een beslissing nemen	to make a decision
 een besluit nemen	to make a decision
-een blauwe scheen lopen	to have one's romantic advances rejected; to receive a rejection
-een blauwtje lopen	to have one's romantic advances rejected; to receive a rejection
+een blauwe scheen lopen	to have your romantic advances rejected; to receive a rejection
+een blauwtje lopen	to have your romantic advances rejected; to receive a rejection
 een boekje opendoen	to spill the beans (to disclose secret, sensitive information)
 een broertje dood hebben	to loathe; not be able to stand
 een einde maken aan	to put an end to
@@ -248,12 +248,12 @@ een uiltje knappen	to take a nap
 een vijs kwijt zijn	to have a screw loose
 een vlucht nemen	to take off
 een vraag stellen	to ask a question
-een wit voetje halen	to curry favor
+een wit voetje halen	to curry favour
 een zaag spannen	to complain, especially continuously so
 eenmaal vierentwintig uur	twenty-four seven
 eerlijk gezegd	^ to be honest, truth be told, actually
 eet smakelijk	^ enjoy your meal, bon appétit
-eigener beweging	of one's own accord
+eigener beweging	of your own accord
 elke keer	every time
 en masse	en masse, in large amounts
 en profil	portrayed sideways
@@ -316,7 +316,7 @@ helemaal niet	not at all, absolutely not
 hem smeren	to scram, to be out of here/there
 hemel en aarde bewegen	to move heaven and earth
 hemeltje lief	^ good heavens!
-het been stijf houden	to dig in one's heels
+het been stijf houden	to dig in your heels
 het bekijken	to get stuffed, to forget it (implying "I'm out of here")
 het besterven	to die, to suffer badly; to be shocked, to be overwhelmed with emotion
 het bijltje erbij neerleggen	to give up, stop
@@ -346,7 +346,7 @@ het mis hebben	to be wrong
 het onderspit delven	to lose, be defeated
 het over hebben	to talk about (waar heb je het over? what are you talking about?)
 het redden	to manage, to cope, to make it
-het rijk alleen hebben	To be home alone, to have one's residence all for oneself.
+het rijk alleen hebben	To be home alone, to have your residence all for yourself.
 het schip ingaan	to suffer a loss, to lose, to be scammed
 het spits afbijten	to begin, start
 het veld ruimen	to depart
@@ -354,7 +354,7 @@ het volle pond betalen	to pay the full price
 het voor gezien houden	to give up, stop, be done with something
 het voortouw nemen	to take the lead
 het warm hebben	to be hot (a person)
-het warm water uitvinden	to (re)discover common knowledge, or present it as though one had discovered it
+het warm water uitvinden	to (re)discover common knowledge, or present it as though you had discovered it
 het wiel opnieuw uitvinden	to reinvent the wheel
 hieperdepiep hoera	^ hip hip hooray
 high als een papegaai	high as a kite
@@ -373,9 +373,9 @@ ietsje pietsje	a little, a little bit
 ijs en weder dienende	^ if circumstances are suitable; Lord willing and the creek don't rise
 in aanmerking komen	to be eligible, to qualify, to be considered
 in acht nemen	to take into account
-in alle staten	in a flap, in a state, beside oneself, very agitated, very upset
+in alle staten	in a flap, in a state, beside yourself, very agitated, very upset
 in allerijl	hurriedly, swiftly
-in arren moede	out of desperation, lacking any further hope or recourse, at one's wit's end
+in arren moede	out of desperation, lacking any further hope or recourse, at your wit's end
 in beslag nemen	to take up (time, space); to seize
 in blijde verwachting	pregnant, expecting
 in bonis	well-off, wealthy, in funds; possessing wealth, especially in money and/or property
@@ -410,7 +410,7 @@ in de soep draaien	to go wrong, to go awry
 in de soep lopen	to go wrong, to go awry
 in de steek laten	to abandon, leave behind, leave in the lurch
 in de verwachting	pregnant
-in de vingers snijden	to shoot oneself in the foot
+in de vingers snijden	to shoot yourself in the foot
 in de waagschaal stellen	to risk, to put at risk
 in de wacht slepen	to secure, to win, to achieve
 in de war	tangled; confused, puzzled, not making sense
@@ -424,10 +424,10 @@ in den duik	secretly, discreetly
 in den lande	in the country, in this country
 in dezer voege	in this way
 in dienst	employed, working for
-in dier voege	(in) that way
+in dier voege	in that way
 in dubio	in doubt
 in duplo	in duplicate
-in een deuk liggen	to be overcome with laughter, split one's sides
+in een deuk liggen	to be overcome with laughter, split your sides
 in eerste instantie	at first
 in elk geval	in any case, anyhow
 in elkaar zetten	to assemble, put together
@@ -501,17 +501,17 @@ in werking treden	to come into force, to come into effect
 in wijzerzin	clockwise
 in wording	in the making, aborning
 in zee gaan	to mix, to associate; to cooperate, to collaborate, to do business
-in zijn eentje	alone, by oneself
+in zijn eentje	alone, by yourself
 in zijn hemd staan	to make an embarrassing or ridiculous impression, to cut a sorry figure
 in zijn nopjes	satisfied, chuffed
 in zijn oren knopen	to mark someone's words, take very conscious and careful mental note
-in zijn uppie	alone, all by oneself
-in zijn vuistje lachen	to laugh in one's sleeve (to laugh in secret or to oneself, usually gloatingly)
+in zijn uppie	alone, all by yourself
+in zijn vuistje lachen	to laugh in your sleeve (to laugh in secret or to yourself, usually gloatingly)
 in zijn werking gaan	to work a certain way; to activate, to become active
 in zoverre	insofar as; to that extent, in that respect
 is er iemand thuis	is there anybody home?
 jaar in jaar uit	year in, year out
-je stinkende best doen	to try one's very best, to strive to achieve
+je stinkende best doen	to try your very best, to strive to achieve
 kaas gegeten hebben	to be adept at, have extensive knowledge of
 kant noch wal raken	to make no sense, be nonsensical
 keer op keer	time after time
@@ -557,8 +557,8 @@ losse handen hebben	to be prone to hitting others; to be violent; to be physical
 luisteren naar	to listen to
 maakt niet uit	it's all right, it's OK, it doesn't make a difference
 maar liefst	no less than, as much as (indicating a certain amount of amazement)
-man en paard noemen	to call a spade a spade, to call it as one sees it
-mea culpa	^ mea culpa (interjection acknowledging one's own fault)
+man en paard noemen	to call a spade a spade, to call it as you see it
+mea culpa	^ mea culpa (interjection acknowledging your own fault)
 meer bekend als	also known as (used to introduce an alternative name)
 meer dan	more than
 met alle winden meewaaien	to turn with every wind, to be inconsistent, to succumb easily to outside influence
@@ -571,10 +571,10 @@ met de nek bezien	look down upon (somebody)
 met de paplepel ingegoten	learned at an early age
 met de poepers zitten	to be nervous, anxious or frightened
 met de schrik vrijkomen	to escape unharmed
-met de voeten stemmen	vote with one's feet
+met de voeten stemmen	vote with your feet
 met een korreltje zout	with a grain of salt
 met elkaar	with each other, together
-met hand en tand	tooth and nail; with all the strength and means at one's disposal
+met hand en tand	tooth and nail; with all the strength and means at your disposal
 met iemands voeten spelen	to pull someone's leg
 met inbegrip van	including
 met ingang van	as of, starting from (a date)
@@ -582,7 +582,7 @@ met lede ogen	with sadness, wearily
 met man en muis	with everyone without exception
 met name	especially, in particular
 met oog op	in view of
-met opgeheven hoofd	with one's head held high
+met opgeheven hoofd	with your head held high
 met opzet	deliberately, on purpose
 met rust laten	to leave alone, to not bother or disturb
 met sint-juttemis	when pigs fly; never
@@ -592,13 +592,13 @@ met twee woorden spreken	to speak politely
 met uitzondering van	except, exempted
 met vallen en opstaan	by trial and error, with trial and error, involving trial and error
 met vereende krachten	together, jointly
-met vlag en wimpel	with flying colors (extremely well)
+met vlag en wimpel	with flying colours (extremely well)
 met voeten treden	to ride roughshod over, trample underfoot
 met voorbedachten rade	on purpose, deliberately, premeditatedly
 met vriendelijke groeten	with friendly greetings; yours sincerely; best regards
 met vuur spelen	to play with fire
-met zijn leven betalen	to pay with one's life (to die as a result of one's actions)
-met zijn talenten woekeren	to exploit one’s talents (gifts) to the full
+met zijn leven betalen	to pay with your life (to die as a result of your actions)
+met zijn talenten woekeren	to exploit your talents (gifts) to the full
 mijns inziens	in my opinion, in my understanding, as far as I'm concerned
 min of meer	more or less, approximately
 minder dan	less than
@@ -635,7 +635,7 @@ niet meer	no more (not anymore, no longer)
 niet meer dan	no more than, only
 niet van de lucht	persistent, not fleeting
 niet veel zaaks	unimpressive
-niet verwijtbaar werkloos	unemployed due to events not under one's control, such as downsizing
+niet verwijtbaar werkloos	unemployed due to events not under your control, such as downsizing
 noblesse oblige	noblesse oblige
 nodig hebben	to need
 noem maar op	you name it
@@ -672,9 +672,9 @@ onder andere	among other things
 onder de blote hemel	under the stars (outdoors)
 onder de indruk	impressed
 onder de knie	learned, mastered, (having something) down
-onder de leden hebben	to have something in one's body; to be sick with something
+onder de leden hebben	to have something in your body; to be sick with something
 onder de loep nemen	to investigate, to take a closer look at, to examine
-onder de pannen	having a roof above one's head, living somewhere
+onder de pannen	having a roof above your head, living somewhere
 onder de rook van	in the shadow of a larger place, especially a settlement or polity
 onder de streep	all things considered, at the end of the day, as a net result
 onder de wol	in bed
@@ -702,7 +702,7 @@ op de helling zetten	to jeopardize
 op de hoogte	informed, in the loop, up to speed
 op de hoogte zijn	to know about, to be informed
 op de kleintjes letten	to pinch pennies, watch the pennies
-op de kop tikken	to buy something (at a favorable price)
+op de kop tikken	to buy something (at a favourable price)
 op de lachspieren werken	to make people laugh
 op de loop gaan	to take flight, to run away
 op de markt brengen	to put on the market, to launch
@@ -721,8 +721,8 @@ op een drafje	easily; quickly and not very thoroughly
 op een houtje bijten	To have nothing to eat (due to poverty or famine).
 op een kluitje	packed together, close to each other
 op een laag pitje	in a state of low intensity or urgency; on the back burner
-op eigen benen staan	to stand on one's own two feet (to be independent and self-sufficient)
-op eigen houtje	of one's own accord, on one's own initiative; on one's own, unaided
+op eigen benen staan	to stand on your own two feet (to be independent and self-sufficient)
+op eigen houtje	of your own accord, on your own initiative; on your own, unaided
 op en neer	up and down
 op glad ijs bevinden	to skate on thin ice
 op goed geluk	in a shot-in-the-dark manner
@@ -750,7 +750,7 @@ op staande voet	on the spot, then and there
 op stang jagen	make angry; rile
 op stap	out; on the town
 op stel en sprong	immediately
-op sterven na dood	on one's last legs, moribund, almost obsolete
+op sterven na dood	on your last legs, moribund, almost obsolete
 op straat	in the street
 op tijd	on time
 op tilt	gone haywire (behaving erratically or uncontrollably)
@@ -768,16 +768,16 @@ op zijn beloop laten	to let [something] take its course
 op zijn bord krijgen	to be given a task, especially a burdensome one
 op zijn dooie akkertje	without hurry or urgency
 op zijn dooie gemak	without hurry or urgency
-op zijn elfendertigst	slow and steady, not rushed, taking one's time
+op zijn elfendertigst	slow and steady, not rushed, taking your time
 op zijn klompen aanvoelen	to easily understand, realise (come to the realisation that) or anticipate
-op zijn lauweren rusten	to rest on one's laurels
+op zijn lauweren rusten	to rest on your laurels
 op zijn minst gezegd	to say the least, to put it mildly
 op zijn nek krijgen	be bothered with
-op zijn paasbest	in one's Sunday best, in a very tidy or decent manner
-op zijn plaat gaan	to fall on one's face
+op zijn paasbest	in your Sunday best, in a very tidy or decent manner
+op zijn plaat gaan	to fall on your face
 op zijn plaats	in place (at the place where something belongs)
 op zijn strepen staan	not give in; insist (possibly by using own's authority)
-op zijn tanden bijten	to grit one's teeth, to tough it out, to bite the bullet
+op zijn tanden bijten	to grit your teeth, to tough it out, to bite the bullet
 op zijn tandvlees lopen	to be utterly spent, to be exhausted
 op zijn tenen getrapt	offended
 op zijn zachtst gezegd	to say the least, to put it mildly
@@ -792,7 +792,7 @@ over een tijdje	in a while
 over het algemeen	in general, usually
 over mijn lijk	over my dead body
 over zijn nek gaan	to vomit; to be disgusted, be sickened
-overdood liggen	breathing one's last; being extremely tired (especially after previous strenuous exertion)
+overdood liggen	breathing your last; being extremely tired (especially after previous strenuous exertion)
 paal en perk stellen	to limit, restrict
 pas op	^ watch out, be careful
 pas op voor	to watch out for, to beware of
@@ -825,7 +825,7 @@ roomser dan de paus	more Catholic than the Pope
 s'il vous plaît	^ please, if you please
 schapen met bokken verdelen	to apply a double standard
 schip ahoi	^ ship ahoy (used to hail or attract attention to a ship)
-schitteren door afwezigheid	to be conspicuous by one's absence
+schitteren door afwezigheid	to be conspicuous by your absence
 sinds kort	recently
 slaan op	to refer to, to mean, to have to do with
 slag om slinger	again and again, all the time, frequently, regularly
@@ -874,12 +874,12 @@ te weten	to wit
 te zijnent	at his house, at his place
 te zijner tijd	in due time, when the time is right
 tegen alle verwachtingen in	against all expectations; against all odds
-tegen beter weten in	against one's better knowledge; in spite of the fact that one knows better
+tegen beter weten in	against your better knowledge; in spite of the fact that you know better
 tegen de klok in	counterclockwise, anticlockwise
 tegen de muur zetten	to execute by firing squad
 tegen de tijd dat	by the time that
 tegen de vlakte	onto the ground, knocked down
-tegen heug en meug	against one's will
+tegen heug en meug	against your will
 telkens als	whenever, every time (that)
 telkens wanneer	whenever, every time (that)
 telkens weer	again and again
@@ -888,12 +888,12 @@ ten bedrage van	costing, totaling
 ten behoeve van	for the benefit of, in the interests of, on behalf of
 ten belope van	costing, totaling
 ten eerste	firstly
-ten einde raad	not knowing what to do, desperately, at one's wit's end
-ten faveure van	in favor of
+ten einde raad	not knowing what to do, desperately, at your wit's end
+ten faveure van	in favour of
 ten gehore brengen	to make heard, to broadcast through sound (e.g. a musical performance, speech)
 ten gevolge	as a result
 ten gevolge van	as a result of
-ten gunste van	in favor of
+ten gunste van	in favour of
 ten huize van	at the house/home of
 ten koste van	at the expense of
 ten langen leste	at last, finally, in the end
@@ -929,7 +929,7 @@ tot dan toe	up until then, up till then
 tot dusver	thus far, so far
 tot genoegen	^ see you!
 tot heden	to date
-tot het gaatje gaan	to go all the way, to give one's all
+tot het gaatje gaan	to go all the way, to give your all
 tot het meubilair behoren	to be part of the furniture
 tot in den treure	ad nauseam
 tot kijk	^ goodbye
@@ -945,7 +945,7 @@ tot uiting komen	to show, to be expressed
 tot ziens	see you; bye
 tsjin tsjin	^ cheers!
 tuk hebben	to fool, trick, hoodwink, deceive
-tussen de oren	between the ears (in one's mind)
+tussen de oren	between the ears (in your mind)
 uit de buurt	faraway, not close by, out of the way; inaccurate, far from the mark
 uit de doeken doen	to explain, to reveal, to outline
 uit de grond stampen	to rapidly build from scratch
@@ -965,7 +965,7 @@ uit het lood geslagen	upset, disturbed (emotionally); defeated, desperate, hopel
 uit het lood slaan	to upset or disturb emotionally
 uit naam van	in the name of
 uit zijn dak gaan	to go crazy
-uit zijn duim zuigen	to think of something, to make up out of thin air, to invent, to pull out of one's ass
+uit zijn duim zuigen	to think of something, to make up out of thin air, to invent, to pull out of your ass
 uit zijn nek praten	to bullshit, to talk nonsense
 uit zijn neus eten	to slack, to idle
 uit zijn plaat gaan	to go crazy
@@ -981,7 +981,7 @@ van de daken schreeuwen	to shout from the rooftops
 van de gekke zijn	to be ridiculous, to be absurd, to be insane (generally referring to situations)
 van de gestampte pot	unpretentious, common, ordinary
 van de grond gaan	to have sex
-van de grond komen	(figuratively) to take off, to become successful
+van de grond komen	to take off, to become successful
 van de koude grond	cultivated in the open air while rooted in the soil; amateurish; ill-considered; worthless
 van de leg	Not laying eggs due to stress, disease or some other factor.
 van de oude stempel	of the old school, pertaining to an old-fashioned style or way of thinking
@@ -993,20 +993,20 @@ van den domme houden	to play dumb (feign stupidity or ignorance)
 van dien aard	such; of such a nature
 van dienst zijn	be on duty; take on a certain role
 van ganser harte	wholeheartedly
-van gedachten veranderen	to change one's mind
+van gedachten veranderen	to change your mind
 van gemeentewege	by the municipal government
 van goeden huize	of good stock; from a good family
-van harte	from the bottom of one's heart, sincerely, cordially, with love
+van harte	from the bottom of your heart, sincerely, cordially, with love
 van hier en ginder	careless; sloppy; so-so
 van hogerhand	from higher up in a hierarchy; from a higher-up; from above
-van jetje geven	to put all one's effort into, to do one's best for
+van jetje geven	to put all your effort into, to do your best for
 van jewelste	huge, a hell of a
 van kant maken	to kill
-van kleur	of colour, of color
+van kleur	of colour, of colour
 van kleur veranderen	to change colour
 van lieverlee	Little by little; gradually; slowly.
 van likmevestje	of low quality or competence; worthless, good-for-nothing
-van lotje getikt	off one's rocker
+van lotje getikt	off your rocker
 van meet af aan	from the start; from the beginning; from the onset
 van mijn voeten	my foot!, nonsense
 van mijnentwege	in my name, on my behalf
@@ -1027,7 +1027,7 @@ van tevoren	beforehand, in advance
 van tijd tot tijd	from time to time
 van toepassing	applicable, relevant
 van top tot teen	head to toe, head to foot, from top to bottom
-van twee walletjes eten	to butter one's bread on both sides
+van twee walletjes eten	to butter your bread on both sides
 van wal steken	to begin telling a long story or monologue, to start talking for a long time
 van wanten weten	to be competent
 van zijnen tak maken	to rail (protest or complain loudly)
@@ -1036,7 +1036,7 @@ vechten tegen de bierkaai	to put in effort in vain, to strive for a lost or impo
 veel beterschap	get well soon (said when someone is ill, wishing a speedy recovery)
 veel plezier	have fun, enjoy yourself
 veels te	way too
-ver van huis	In a difficult situation and far from reaching one's goal; in a pickle.
+ver van huis	In a difficult situation and far from reaching your goal; in a pickle.
 verdeel en heers	divide and conquer, divide and rule
 verkouden als een snip	strongly afflicted with a cold
 verliefd worden	to fall in love
@@ -1161,20 +1161,20 @@ zich zorgen maken over	to worry about
 ziek als een hond	sick as a dog, sick as a parrot
 ziek worden	to fall ill
 zij het	^ albeit, although
-zijn biezen pakken	to abscond, to pack one's bags and depart
-zijn duivels ontbinden	to do one's utmost
-zijn eigen boontjes doppen	to fend for oneself
+zijn biezen pakken	to abscond, to pack your bags and depart
+zijn duivels ontbinden	to do your utmost
+zijn eigen boontjes doppen	to fend for yourself
 zijn gang gaan	to do as pleases one; to proceed without obstruction
 zijn knopen tellen	to hesitate a while before coming to a decision
-zijn laatste adem uitblazen	to die, to breathe one's last
-zijn licht opsteken	to inform oneself
-zijn mannetje staan	to be assertive, hold one's own
-zijn oren spitsen	to prick up one's ears
-zijn pappenheimers kennen	to know with whom one is dealing, (especially) to know one's people
+zijn laatste adem uitblazen	to die, to breathe your last
+zijn licht opsteken	to inform yourself
+zijn mannetje staan	to be assertive, hold your own
+zijn oren spitsen	to prick up your ears
+zijn pappenheimers kennen	to know who you are dealing with, to know your people
 zijn slag slaan	to take advantage of an opportunity when it presents itself
 zijn snor drukken	to shirk; to abscond; to slip away
-zijn steentje bijdragen	to contribute, to do one's bit
-zijn tijd beiden	to bide one's time
+zijn steentje bijdragen	to contribute, to do your bit
+zijn tijd beiden	to bide your time
 zin hebben	to have a fancy for; to feel like (doing something)
 zin hebben in	to feel like, to look forward to
 zo goed als	as good as

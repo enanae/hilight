@@ -85,7 +85,6 @@ to make matters worse	to add to the problem
 what is more	and also
 come on	hurry; please; stop that
 come to think of it	now that I think of it
-come across	to find by chance
 come true	to really happen
 come in handy	to be useful
 go ahead	please do
@@ -280,7 +279,6 @@ in order that	so that
 in reference to	about, in connection with
 in stock	in the shop and ready to be sold
 in the event of	if (something) happens
-in the event that	if
 in the making	being made, becoming
 in case of	if there is (in case of fire: if there is a fire)
 keep on	to continue
@@ -307,7 +305,6 @@ one way or another	in some way, though it is not certain how
 out of control	that nobody can control
 out of date	old, no longer correct or useful
 over and above	more than, in addition to
-put a stop to	to make (something) stop
 put away	to put something back in its usual place
 provided that	if, only if
 pay off	to bring a good result; to finish paying (money you owe)
@@ -392,7 +389,6 @@ wait for	to stay until someone comes or something happens
 right now	at this moment; immediately
 in town	in the city, in this town
 go through	to pass from one side to the other; to experience something hard; to look at carefully
-nice and	pleasantly, as it should be
 no longer	not any more
 very much	a lot, greatly
 meet with	to have a meeting with; to get as a reaction, to experience
@@ -441,7 +437,6 @@ at this point	now, at this moment
 other than	except for, apart from
 in place	ready and working; in the right position
 grow up	to become an adult
-be the case	to be true, to be so
 if possible	if it can be done
 as follows	as listed next
 want to know	to wish to be told
@@ -671,7 +666,6 @@ to a certain extent	partly
 try on	to put on clothes to see if they fit
 turn into	to become
 turn off	to stop a machine or light; to leave a road
-turn on	to start a machine or light
 turn out	to be in the end; to be found to be
 turn up	to arrive; to make louder
 turn around	to face the other way
@@ -1114,7 +1108,6 @@ get on with	to be friendly with; to continue doing
 get on someone's nerves	to annoy someone
 get out of	to leave; to avoid doing
 get out of hand	to become impossible to control
-get tired of	to become bored with
 get the hang of	to learn how to do
 get to know	to become familiar with
 get sick	to become ill
@@ -1467,7 +1460,6 @@ back home	in the place you come from
 good job	well done; work that pays well
 from start to finish	from the beginning to the end
 spread the word	to tell many people
-on the lookout	watching carefully for
 in tandem	working together, at the same time
 dead on	exactly right
 under way	already started, happening now
@@ -1520,7 +1512,6 @@ chances are	it is likely that
 get back	to return; to receive again
 jump on	to get quickly onto; to criticise
 on command	when told to do it
-egg on	to encourage to do something foolish
 no more	not any longer; nothing further
 fill up	to make full, to become full
 rip off	to tear from; to make someone pay too much
@@ -2228,3 +2219,168 @@ out of kilter	not balanced, not working as it should
 sweep away	to carry off; to remove completely
 all manner of	all kinds of
 sewn up	closed with thread; settled, sure to be won
+# Added 27 Dec 2026: dictionary wording made plain, read in 12,500 lines of web text and 1,000 of news.
+turn on	to switch on a machine or light; to attack suddenly; to excite sexually
+think again	to think about something once more and perhaps change your mind
+freeze up	to be unable to move or speak because of fear; to stop working because of ice
+be the case	to be true, to be so
+in motion	moving; happening
+in cahoots	working together secretly to do something wrong
+at a minimum	at least, not less than
+come across	to find by chance; to seem, to give an impression
+as you know	used when the other person knows this already
+moving forward	from now on, in the future
+in the event that	if
+vice versa	the same, but the other way round
+on the brink of	very close to (something important or dangerous)
+gobble up	to eat quickly; to take or use all of something quickly
+ramp up	to increase quickly
+to the exclusion of	so that everything else is left out
+on the merits	judged only by the facts
+root out	to find and remove completely
+until proven otherwise	as long as nobody has shown that it is not true
+ratchet up	to increase step by step
+spill over	to flow over the edge; to spread to another place
+all things considered	^ when you think of everything
+armed and dangerous	carrying a weapon and likely to hurt someone
+stir up	to cause (trouble, strong feelings); to mix
+without question	^ certainly; without asking why
+in a vacuum	separate from everything around it
+under the auspices of	with the help and support of (an organisation)
+in the short run	^ for a short time from now, but perhaps not later
+bump into	to meet by chance; to hit by accident
+lighten up	to become less serious, to relax
+on the back burner	left until later because it is less urgent
+lay before	to show officially to (a parliament, a court)
+how's life	how are you?
+turn back the clock	to return to how things were in the past
+much appreciated	thank you, I am grateful for this
+in summary	to say the main points in a few words
+irrespective of	regardless of, no matter (irrespective of age: whatever the age)
+full tilt	as fast as possible
+in order for	so that (in order for it to work: so that it works)
+pro forma	done only because the rules ask for it
+as it stands	as it is now
+in conjunction with	together with
+defeat the purpose	to stop something from doing what it is meant to do
+dial in	to join a call by telephone
+bent on	determined to do something
+under the impression	believing something that may be wrong
+in attendance	present at an event
+in retrospect	looking back, knowing what you know now
+fucked up	ruined, in a very bad state (rude)
+do drugs	^ to take illegal drugs
+tough shit	^ that is your problem, I am not sorry for you (rude)
+stamp out	to put an end to (something bad); to put out a fire with your feet
+kicking and screaming	very unwillingly
+ward off	to keep away (danger, illness)
+rip into	to criticise angrily; to tear and attack
+toss a coin	to throw a coin in the air to decide something
+hail from	to come from (a place)
+beneath the surface	deeper than what you can see at first
+to no avail	without success
+melt away	to disappear slowly
+breathe in	to take air into your body
+breathe out	to let air out of your body
+grapple with	to try hard to understand or solve; to fight, holding someone
+in haste	quickly, often too quickly
+at leisure	with plenty of time, without hurrying
+jam up	to block; to become blocked
+take down a notch	to make someone feel less proud
+put a stop to	to make something end
+with a vengeance	with great force, more than before
+in the wild	living free in nature
+dial out	to make a phone call to someone outside
+cut and paste	to move text or pictures from one place to another
+straighten out	to make straight; to put right
+burst out laughing	to start laughing suddenly
+trot out	to say again something that people have heard too often
+in the meanwhile	during the time before something else happens
+keep from	to stop someone from doing something; to hide something from someone
+leaps and bounds	very big steps, very fast progress
+in fits and starts	stopping and starting again, not steadily
+out of thin air	from nothing, from nowhere
+weather the storm	to get through a difficult time
+jumbled up	mixed together in no order
+stow away	to pack in a safe place; to hide on a ship or plane to travel without paying
+in the light of	because of, after thinking about (new information); lit by
+on the alert	watching carefully for danger
+creep up	to come closer without being noticed; to increase slowly
+toy with	to think about, but not very seriously; to play with
+have an affair	to have a secret relationship with someone while married to someone else
+in confidence	as a secret, trusting someone not to tell
+spoilt for choice	having so many good things that it is hard to choose
+cloud over	to become cloudy
+in circles	round and round
+puff out	to make bigger by filling with air; to blow out (air, smoke)
+scare off	to frighten someone so that they go away
+puff up	to become bigger, to fill with air
+screw up	to do something badly, to spoil
+screwed up	did badly, spoiled; in a bad state; pressed into a ball
+lay back	leaned back, lay down on your back
+tighten up	to make tighter; to make stricter
+clog up	to block; to become blocked
+filter out	to remove from (a liquid, a list); to become known slowly
+creep in	to enter quietly; to begin to appear
+on occasion	sometimes
+in pairs	two by two
+climb up	to go up, using your hands and feet
+in command	being the leader, having control
+string along	to make someone believe something false for a long time
+true or false	is this right or wrong?
+in bed	lying in bed; having sex (good in bed: good at sex)
+cough up	to bring up from your throat by coughing; to pay, though you do not want to
+thin on the ground	hard to find, very few
+jump at	to accept eagerly (a chance)
+in hot pursuit	following close behind to catch someone
+on a silver platter	without having to work for it
+layer up	to put on several layers of clothes
+of a lifetime	the best that you will ever have (the trip of a lifetime)
+by definition	because of what the word means; always, necessarily
+hatch out	to come out of an egg
+in lieu of	instead of
+dumb as a post	very stupid (rude)
+sweet as pie	very kind and friendly
+oh no	said when something bad happens
+with the exception of	except for, not including
+to perfection	perfectly
+blow through	to go through as wind does; to spend quickly
+under the counter	secretly, against the law
+bite the dust	to fail, to come to an end; to die
+out of business	closed for ever (a company, a shop)
+take a bite	to bite off and eat a small piece
+squeeze in	to find a little time or space for something
+inform on	to tell the police or a leader what someone did
+right off the bat	immediately, from the start
+put at ease	to make someone feel relaxed
+no joke	serious, true; not easy
+run for the hills	to run away, to escape quickly
+on call	^ ready to come to work if needed
+beg to differ	to disagree (a polite way to say it)
+add insult to injury	to make a bad situation even worse
+in every way	completely, in all parts
+along the way	while you are travelling or doing something
+rent out	to let someone use for money (a house, a room)
+that being said	^ even so, but
+whip up	to make quickly (a meal); to make people feel strongly (anger, support)
+on the lookout	watching carefully
+get tired of	to become bored with, to have had enough of
+haul off	to take away in a vehicle or by force
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+ate and ran	ate and left straight afterwards
+bright and early	very early in the morning
+broken in	^ comfortable after being used for a while (shoes); trained; entered by force
+collar the bowling	to hit the balls to all parts of the field (cricket)
+criss-cross applesauce	sitting with your legs crossed
+draw into	^ to arrive at (a station); to make someone take part in
+etten and ran	ate and left straight afterwards
+in one foul swoop	all at once, with a single action
+mero motu	because you yourself choose to
+neat as a pin	very tidy
+on the burst	running at full speed (rugby)
+shoot the lens	to look straight into the camera
+take a pull	^ to drink a mouthful; to breathe in smoke
+when it's at home	^ really, in fact (what is that when it's at home?: what does that mean?)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+tip over	to fall over; to knock over
+hold over	to keep for later, to delay; to use as a threat against someone

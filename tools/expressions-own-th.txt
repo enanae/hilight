@@ -295,3 +295,5 @@
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 ตาม ที่	as, according to what
 หรือ เปล่า	or not? (at the end of a question)
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+ทุก ท่าน	all of you, everybody (polite)

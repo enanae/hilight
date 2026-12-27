@@ -818,6 +818,22 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('tr', 'en az birinin daha iddiaları', 2)).not.toBe('bir daha');
     expect(await at('tr', 'gazının yerini almak', 1)).toBe('yerini almak');
     expect(await at('en', 'he is being held on a charge', 3)).not.toBe('hold on');
+    expect(await at('en', 'the decrease in confidence', 2)).not.toBe('in confidence');
+    expect(await at('en', 'he told me in confidence', 3)).toBe('in confidence');
+    expect(await at('en', 'my hair in a way I could do', 2)).not.toBe('in a way');
+    expect(await at('en', 'in a way', 0)).toBe('in a way');
+    expect(await at('en', 'he was not one of them', 2)).not.toBe('not one');
+    expect(await at('en', 'most of its own residents', 1)).not.toBe('of its own');
+    expect(await at('nb', 'jeg er glad for at du kom', 3)).not.toBe('for at');
+    expect(await at('nb', 'han gikk for at du skulle komme', 2)).toBe('for at');
+    expect(await at('nb', 'av frykt for å bli stemplet', 2)).not.toBe('for å');
+    expect(await at('nb', 'noe annet land', 0)).not.toBe('noe annet');
+    expect(await at('da', 'katten bliver glad for at se dig', 3)).not.toBe('for at');
+    expect(await at('da', 'han rejste for at se dig', 2)).toBe('for at');
+    expect(await at('es', 'hasta la próxima semana', 0)).not.toBe('hasta la próxima');
+    expect(await at('es', 'hasta la próxima', 0)).toBe('hasta la próxima');
+    expect(await at('es', 'algo que no es nada fácil', 2)).not.toBe('no es nada');
+    expect(await at('sv', 'risken för att falla', 1)).not.toBe('för att');
     expect(await at('hi', 'वे कहते हैं कि', 1)).not.toBe('कहते हैं');
   });
 

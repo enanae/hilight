@@ -37,7 +37,11 @@
  * - ">に" or ">!を|!へ": the next word, in the same sentence with nothing but spaces before it, is one of these (or, with
  *   "!", none of them; no next word is then none of them too). It takes no word. Japanese その通り ("that's right") is
  *   not followed by を: その通りを歩いた is "walked along that street". "<" asks the same of the word before: まである
- *   ("it could even be") is not after a time, "<!-時": 三時まであります is "there is class until three".
+ *   ("it could even be") is not after a time, "<!-時": 三時まであります is "there is class until three". "$" among the
+ *   words stands for no next word before a mark: "the rich" is people in "taxed the rich." and "the rich are", ">$|are",
+ *   and not in "the rich food".
+ * - ">…,": a comma ends the clause that goes on from here. It takes no word. "Should you have questions, call me" is
+ *   "if you should", while "Should you call?" asks.
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME", or "@NAME?" where it may be left
  * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF"). A named step for a word of an open
@@ -65,6 +69,7 @@ export type PatternStep =
   | { kind: 'words'; shapes: readonly Shape[]; optional: boolean; slot?: boolean }
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
   | { kind: 'clause-end' }
+  | { kind: 'comma-later' }
   | { kind: 'sentence-start' }
   | { kind: 'repeat'; back: number }
   /** ">に", ">!を", "<!-時": the word after (or before) is, or is not, one of these; it takes no word. */
@@ -180,6 +185,7 @@ function namedStep(named: ReadonlyMap<string, string>, step: string): string {
 
 function parseStep(written: string): PatternStep {
   if (written === '$') return { kind: 'clause-end' };
+  if (written === '>…,') return { kind: 'comma-later' };
   if (written === '^') return { kind: 'sentence-start' };
   const repeat = /^&([1-9])$/u.exec(written);
   if (repeat) return { kind: 'repeat', back: Number(repeat[1]) };
@@ -237,7 +243,7 @@ export function patternWordsBefore(pattern: GrammarPattern): string[] | null {
 function stepWords(pattern: GrammarPattern): string[] {
   const mark = /^[〜～]/u.test(pattern.shown) ? '〜' : '-';
   return pattern.steps.flatMap((step) => {
-    if (step.kind === 'clause-end' || step.kind === 'sentence-start' || step.kind === 'look') return [];
+    if (step.kind === 'clause-end' || step.kind === 'comma-later' || step.kind === 'sentence-start' || step.kind === 'look') return [];
     // A ditto mark: the word said again.
     if (step.kind === 'repeat') return ['〃'];
     if (step.kind === 'gap') return step.least === 0 ? [] : ['…'];
@@ -411,6 +417,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const first = i === 0 || steps[i - 1]!.kind === 'sentence-start' || (taken.length === 0 && end === at - 1 && steps.slice(0, i).every((step) => step.kind === 'look' || step.kind === 'sentence-start'));
   const joined = (where: number) => first || !/\S/u.test(acrossQuote(words[where]!)) || (afterCommas && gapMayFollow(words[where]!.before, true)) || leadsOff(steps, i, taken, end, at);
   if (step.kind === 'clause-end') return at === words.length || /\S/u.test(words[at]!.before) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
+  if (step.kind === 'comma-later') return endsWithComma(words, at) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'sentence-start') return at === 0 || (at < words.length && holdsStop(words[at]!.before)) ? matchSteps(steps, i + 1, words, at, taken, end, ends) : null;
   if (step.kind === 'repeat') {
     const said = words[at - step.back]?.printed;
@@ -471,6 +478,12 @@ function leadsOff(steps: readonly PatternStep[], i: number, taken: readonly numb
   return true;
 }
 
+/** Whether the first mark after the words from `at` on is a comma. */
+function endsWithComma(words: readonly PatternWord[], at: number): boolean {
+  const marked = words.slice(at).find((word) => /\S/u.test(word.before));
+  return marked !== undefined && marked.before.trimStart().startsWith(',');
+}
+
 /**
  * Whether the word next to `at` (the word at `at` for ">", the one before it for "<") is as a look step asks: one of its
  * shapes, or, with "!", none of them. Only a word of the same sentence with nothing but spaces between counts as next.
@@ -483,7 +496,8 @@ function looksRight(step: Extract<PatternStep, { kind: 'look' }>, words: readonl
   const printed = word ? lowered(word.printed) : '';
   const negative = step.shapes.every((shape) => shape.kind === 'not');
   if (negative) return !word || step.shapes.every((shape) => fits(shape, printed, word.forms));
-  return word !== null && step.shapes.some((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms));
+  if (!word) return step.shapes.some((shape) => shape.text === '$');
+  return  step.shapes.some((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms));
 }
 
 /**

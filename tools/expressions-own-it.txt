@@ -47,7 +47,7 @@ portare avanti	to carry out, to keep going
 politicamente corretto	politically correct
 in tutto e per tutto	entirely, completely
 dare seguito	to follow up, to act on
-cambiare idea	to change one's mind
+cambiare idea	to change your mind
 far vedere	to show
 far conoscere	to introduce; to make known
 vera e propria	real, proper, genuine
@@ -277,3 +277,10 @@ fare altro che	to do nothing but (non ho fatto altro che piangere: I did nothing
 non esiste	^ that's ridiculous! no way!
 che c'è	^ what's the matter?
 di diritto	^ as a right; by right
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+a zeffunno	very heavily (of rain); in large amounts
+alle spalle	behind; from behind, by surprise
+in viaggio	on a journey, travelling
+restare al palo	to be left behind, to miss your chance
+spaccare le pietre	to be burning hot (of the sun)
+valere la pena	to be worth it

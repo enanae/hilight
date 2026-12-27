@@ -32,7 +32,27 @@ export const ENGLISH = describeReading({
         'hold on': new Set(['is', 'are', 'was', 'were', 'be', 'been', 'being']),
         // "they had a good result in their last game".
         'result in': new Set(['the', 'a', 'this', 'that', 'good', 'great', 'bad', 'best', 'first', 'final', 'last']),
+        // "Visualize the inside of your body".
+        'inside of': new Set(['the', 'an']),
+        // "the decrease in confidence".
+        'in confidence': new Set(['decrease', 'increase', 'drop', 'rise', 'fall', 'loss', 'lack', 'crisis', 'boost', 'growth', 'decline']),
+        // "will only be provided that is related".
+        'provided that': new Set(['be', 'been', 'is', 'are', 'was', 'were']),
       },
+      notBefore: {
+        // "styled my hair in a way I could do at home".
+        'in a way': new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'that', 'which', 'to', 'no', 'of']),
+        // "At a time of heightened tension".
+        'at a time': new Set(['of', 'when', 'where', 'that', 'in']),
+        // "Bush was not one of them".
+        'not one': new Set(['of']),
+        // "Looking out of the window".
+        'look out': new Set(['of', 'over', 'across', 'at', 'on', 'onto', 'through', 'from']),
+        // "we would need to put in place a law".
+        'put in': new Set(['place']),
+      },
+      // "We may arrange for the best airport security", "most of its own residents".
+      onlyAtEnd: new Set(['for the best', 'of its own']),
     },
   },
   wordPage: {

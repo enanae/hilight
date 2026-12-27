@@ -11,7 +11,7 @@
 أستغفر الله	astaghfirullah, I ask God for forgiveness; to do istighfar.
 أسطوانة مشروخة	broken record
 أصيب بجروح	to be wounded
-أضعف الإيمان	the least one can do to support a cause
+أضعف الإيمان	the least you can do to support a cause
 أعتقد أن	I think that
 أفرادا وجماعات	individually and collectively
 أقل من	less than
@@ -66,7 +66,7 @@
 الاتحاد الأوروبي	the European Union
 الاعتماد على	relying on, depending on
 البحث عن	looking for, searching for
-البحر يحب الزيادة	the more one has, the more one wants (literally, the sea likes to increase)
+البحر يحب الزيادة	the more you have, the more you want (literally, the sea likes to increase)
 البريد الإلكتروني	email
 البنية التحتية	infrastructure
 التخلي عن	giving up, abandoning
@@ -112,7 +112,7 @@
 الهاتف المحمول	mobile phone
 الوصول إلى	access to, reaching
 الولايات المتحدة	the United States
-انقلب على عقبيه	to turn on one's heel, to turn tail
+انقلب على عقبيه	to turn on your heel, to turn tail
 بأبهى حلة	to the nines, to the hilt, at its best, at its finest
 بأي حال من الأحوال	in any way; with a negative: in no way
 بإذن الله	"If God permits", "by God's leave"; God willing.
@@ -244,11 +244,11 @@
 شخص ما	someone
 شكرا جزيلا	^ thank you very much, thanks a lot, many thanks
 شكرا لك	thank you (to a male)
-شمر عن ساعد الجد	to roll up one's sleeves (prepare to fight or work)
+شمر عن ساعد الجد	to roll up your sleeves (prepare to fight or work)
 شهية طيبة	^ bon appétit
 شيء ما	something
 شيئا فشيئا	gradually, bit by bit
-صال وجال	to have free rein (to do or say whatever one wants)
+صال وجال	to have free rein (to do or say whatever you want)
 صباح الخير	^ good morning
 صباح النور	^ good morning (in answer to صَبَاح الخَيْر (ṣabāḥ al-ḵayr))
 صباحا ومساء	morning and evening, a.m. and p.m.
@@ -338,7 +338,7 @@
 عيد ميلاد مجيد	Merry Christmas
 عيدكم مبارك	Eid Mubarak; happy Eid (literally, "your Eid is blessed" or "may your Eid be blessed")
 غرفة النوم	bedroom
-غسل يديه من الأمر	to wash one's hands of
+غسل يديه من الأمر	to wash your hands of
 غير أن	but, however
 فرادا وجماعات	individually and collectively
 فرادى وجماعات	individually and collectively
@@ -638,7 +638,7 @@
 يا للهول	^ Yikes!
 يبدو أن	it seems that
 يجب أن	must, should
-يصول ويجول	to roam freely, to do as one pleases
+يصول ويجول	to roam freely, to do as you please
 يعتمد على	depends on
 يعني أن	means that
 يفترض أن	is supposed to, should
