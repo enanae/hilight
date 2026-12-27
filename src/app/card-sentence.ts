@@ -17,11 +17,14 @@
  *    pages; never a sentence from further on, which the reader has not read
  *    and which may give the story away (Ane, 10 Dec).
  *
- * None is an entry of the book's glossary or index. As a last resort, when
+ * None is an entry of the book's glossary or index, unless the story has the
+ * word nowhere. As a last resort, when
  * there is no other, a sentence is taken where the word is only part of a name
  * ("Nick Casi Decapitado" for casi; Ane, 10 Dec: "el Apagador" always has a
  * capital, and the card said the book had no sentence with apagador), or one
- * of only two words ("Estoy cantando."), looked-up first, then from the book. A long
+ * of only two words ("Estoy cantando."), looked-up first, then from the book. A word
+ * in no sentence at all is shown in the line it stands in, such as a heading
+ * (Ane, 27 Dec: "المستوى 1"), looked-up first, then from the book. A long
  * sentence is cut to the stretch around the word (clipAroundWord), so that the
  * card's definition and answer stay in view.
  */
@@ -37,8 +40,11 @@ import { lastEncounter, type Encounter } from './encounters';
 import { exampleAround } from './sentence';
 import { sortedIn } from './sort';
 import { bookSplitting } from './state';
-import { tokenize, wordKey } from '../text/tokenizer';
+import { isListLike, tokenize, wordKey } from '../text/tokenizer';
 import type { FormMet } from '../practice/form-rotation';
+
+/** How good a sentence is looked for: a whole one, one of the last resort, or the line the word stands in (word-examples.ts). */
+type Kind = 'examples' | 'lastResort' | 'lines';
 
 /**
  * The sentence for a card: found at once when it can be, else by reading the open book up to the section open now,
@@ -47,11 +53,14 @@ import type { FormMet } from '../practice/form-rotation';
 export function cardSentence(word: string, language: string, signal: AbortSignal, warmUpTo?: number): string | null | Promise<string | null> {
   const isWord = (key: string) => standsFor(key, word, language);
   const clip = (sentence: string | null) => sentence && clipAroundWord(sentence, language, isWord);
-  const now = encounterSentence(word, language, isWord) ?? sectionSentence(word, language, isWord);
+  const now = encounterSentence(word, language, isWord, 'examples') ?? sectionSentence(word, language, isWord);
   if (now !== null) return clip(now);
   const limits = [reader.sectionIndex.peek(), ...(warmUpTo === undefined ? [] : [warmUpTo])];
-  return bookSentence(word, language, signal, limits)
-    .then((found) => found ?? encounterSentence(word, language, isWord, true) ?? bookSentence(word, language, signal, limits, true))
+  const inBook = (kind: Kind) => bookSentence(word, language, signal, limits, kind);
+  const lookedUpOrInBook = (kind: Kind) => encounterSentence(word, language, isWord, kind) ?? inBook(kind);
+  return inBook('examples')
+    .then((found) => found ?? lookedUpOrInBook('lastResort'))
+    .then((found) => found ?? lookedUpOrInBook('lines'))
     .then(clip);
 }
 
@@ -68,15 +77,18 @@ function sectionSentence(word: string, language: string, isWord: (key: string) =
 }
 
 /** The newest sentence on pages read where the word or one of its forms was looked up, or null. */
-function encounterSentence(word: string, language: string, isWord: (key: string) => boolean, lastResort = false): string | null {
+function encounterSentence(word: string, language: string, isWord: (key: string) => boolean, kind: Kind): string | null {
   const encounters = [word, ...levelForms.formsOf(language, word)]
     .map((form) => lastEncounter(language, form))
     .filter((encounter): encounter is Encounter => encounter !== null && onPagesRead(encounter));
   encounters.sort((a, b) => b.at - a.at);
-  // One saved before R22 may be a page of the book's glossary, taken then as one sentence.
-  const fits = ({ sentence }: Encounter) =>
-    lastResort ? exampleQuality(sentence, language) !== null : isGoodExample(sentence, language) && !onlyInNames(sentence, language, isWord);
-  return encounters.find(fits)?.sentence ?? null;
+  const fits: Record<Kind, (sentence: string) => boolean> = {
+    examples: (sentence) => isGoodExample(sentence, language) && !onlyInNames(sentence, language, isWord),
+    lastResort: (sentence) => exampleQuality(sentence, language) !== null,
+    // One saved before R22 may be a page of the book's glossary, taken then as one sentence.
+    lines: (sentence) => !isListLike(sentence),
+  };
+  return encounters.find(({ sentence }) => fits[kind](sentence))?.sentence ?? null;
 }
 
 /**
@@ -112,13 +124,13 @@ function examplesOf(book: Book, language: string, word: string): Promise<WordExa
  * A sentence of the open book with the word or one of its forms, from the first of `limits` that has one: from that
  * section or before it, the nearest first. Null when there is none (no book open, or the word not met yet).
  */
-async function bookSentence(word: string, language: string, signal: AbortSignal, limits: readonly number[], lastResort = false): Promise<string | null> {
+async function bookSentence(word: string, language: string, signal: AbortSignal, limits: readonly number[], kind: Kind): Promise<string | null> {
   const book = reader.book.peek();
   if (!book) return null;
   const scan = await examplesOf(book, language, word);
   if (signal.aborted) return null;
   for (const upTo of limits) {
-    const found = sentenceUpTo(lastResort ? scan.lastResort : scan.examples, word, upTo);
+    const found = sentenceUpTo(scan[kind], word, upTo);
     if (found !== null) return found;
   }
   return null;
@@ -157,7 +169,8 @@ export async function bookWords(language: string): Promise<string[]> {
  * Why a card has no sentence, said under its word instead of nothing (Ane, 10 Dec):
  * - sorted: the reader marked the word in Sort, and the book has it only in chapters not read yet;
  * - ahead:  the book has it only in chapters not read yet (marked some other way);
- * - none:   the open book has no sentence with it at all (the word may come from another book), said calmly.
+ * - none:   the open book does not have it at all, not even in a heading (the word may come from another book), said
+ *           calmly.
  * Nothing is said when some of the book's chapters could not be read: the word may be in one of them.
  * `later` is the first sentence from the chapters ahead, for the reader to show if they want (it may give the story
  * away, so it is never shown on its own). Null when no book is open: there is nothing to say then.
@@ -170,11 +183,11 @@ export interface MissingSentence {
 export async function missingSentence(word: string, language: string, signal: AbortSignal): Promise<MissingSentence | null> {
   const book = reader.book.peek();
   if (!book) return null;
-  const { examples, lastResort, whole } = await examplesOf(book, language, word);
+  const { examples, lastResort, lines, whole } = await examplesOf(book, language, word);
   if (signal.aborted) return null;
   const isWord = (key: string) => standsFor(key, word, language);
   const at = reader.sectionIndex.peek();
-  const later = sentenceAfter(examples, word, at) ?? sentenceAfter(lastResort, word, at);
+  const later = sentenceAfter(examples, word, at) ?? sentenceAfter(lastResort, word, at) ?? sentenceAfter(lines, word, at);
   if (later === null) return whole ? { why: 'none', later: null } : null;
   const sorted = [...sortedIn(language)].some(isWord);
   return { why: sorted ? 'sorted' : 'ahead', later: clipAroundWord(later, language, isWord) };
@@ -203,8 +216,8 @@ export async function formsMet(word: string, language: string, warmUpTo?: number
   if (!book) return [];
   const scan = await examplesOf(book, language, word);
   const limits = [reader.sectionIndex.peek(), ...(warmUpTo === undefined ? [] : [warmUpTo])];
-  // A word met only in a name (el Apagador) or in two-word sentences still has its forms, from those sentences.
-  for (const [examples, upTo] of [scan.examples, scan.lastResort].flatMap((found) => limits.map((upTo) => [found, upTo] as const))) {
+  // A word met only in a name (el Apagador), in two-word sentences or in headings still has its forms, from there.
+  for (const [examples, upTo] of [scan.examples, scan.lastResort, scan.lines].flatMap((found) => limits.map((upTo) => [found, upTo] as const))) {
     const met: FormMet[] = [];
     for (const [form, found] of examples) {
       const example = lastUpTo(found, upTo);

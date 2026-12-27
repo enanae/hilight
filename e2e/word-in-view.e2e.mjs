@@ -103,3 +103,56 @@ export async function phoneTheBookScrollsSmoothlyToKeepTheWordInView(ctx) {
   assert.notEqual(inView.bottom, null, 'the word in focus has its fill');
   assert.ok(inView.bottom <= inView.top, `the next word ends above the panel: ${JSON.stringify(inView)}`);
 }
+
+const LAPTOP = { width: 1440, height: 780, mobile: false };
+
+/** The open word, the page it is on and its card, and how far the book is scrolled. */
+const laptopView = (page) =>
+  page.evaluate(() => {
+    const box = (el) => {
+      const { top, bottom, left, right } = el.getBoundingClientRect();
+      return { top, bottom, left, right };
+    };
+    const word = window.__e2e.openWord();
+    return { text: word.textContent, word: box(word), page: box(window.__e2e.scroller()), card: box(window.__e2e.popup()), scrolled: window.__e2e.scroller().scrollTop };
+  });
+
+/** Opens the card on the last word whose line is whole on the screen, with the next line cut by the footline. */
+async function openLastWholeWord(page) {
+  const at = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const foot = h.scroller().getBoundingClientRect().bottom;
+    const next = words.findIndex((word, i) => i > 0 && word.getBoundingClientRect().top > Math.max(foot, words[i - 1].getBoundingClientRect().bottom));
+    const line = words[next].getBoundingClientRect();
+    // Only the top 6 px of the next line are above the footline.
+    h.scroller().scrollBy({ top: line.top + 6 - h.scroller().getBoundingClientRect().bottom, behavior: 'instant' });
+    return h.rect(words[next - 1]);
+  });
+  await settle(page, 300);
+  await page.rightClick(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word card' });
+  await settle(page, 500);
+}
+
+export async function laptopNextWordScrollsToALineTheFootlineCuts(ctx) {
+  // Ane, 27 Dec 2026: "why is the page not scrolling when i press next word so i can see the word in its context".
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-word-mode-all-words', 'on'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await settle(page, 800);
+  await openLastWholeWord(page);
+  const before = await laptopView(page);
+  await page.key('n');
+  await settle(page, 500);
+  const after = await laptopView(page);
+  assert.notEqual(after.text, before.text, 'Next word opened another word');
+  assert.ok(after.scrolled > before.scrolled, `the page scrolls: ${JSON.stringify({ before, after })}`);
+  const lineHeight = after.word.bottom - after.word.top;
+  assert.ok(after.word.top - after.page.top > 2 * lineHeight && after.page.bottom - after.word.bottom > 2 * lineHeight, `there is text in view before and after the word's line: ${JSON.stringify(after)}`);
+  const { word, card } = after;
+  assert.ok(card.bottom <= word.top || card.top >= word.bottom || card.right <= word.left || card.left >= word.right, `the card is clear of the word: ${JSON.stringify(after)}`);
+}

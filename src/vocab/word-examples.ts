@@ -7,7 +7,8 @@
 import { slicePauses } from '../reader/slices';
 import { storyBlocksOf } from '../reader/story-blocks';
 import { keysOfExample, tidyExample } from '../text/examples';
-import { isListLike, splitSentences } from '../text/tokenizer';
+import { isListLike, sentenceBounds } from '../text/tokenizer';
+import type { WordPlace } from './book-read';
 import { readBook, type BookText } from './book-scan';
 
 /** A word's example sentence and the section it is in. */
@@ -27,6 +28,12 @@ export interface WordExamples {
    * two words ("Estoy cantando.").
    */
   lastResort: FormExamples;
+  /**
+   * The line a form stands in, for a word that is in no sentence at all: a heading, a chapter's title, a line under it
+   * ("المستوى 1", Ane, 27 Dec 2026: the card said the book had no sentence with a word the reader had just met there).
+   * One outside the story (its title page, contents, glossary or licence) only when the story has the word nowhere.
+   */
+  lines: FormExamples;
   /** Whether every section could be read (Ane, 10 Dec: a word met in other chapters was said to be nowhere in the book). */
   whole: boolean;
 }
@@ -37,7 +44,8 @@ export async function examplesInBook(text: BookText, matches: (key: string) => b
   const read = await readBook(text);
   const pause = slicePauses();
   const chosen = await read.wordsWhere(matches, pause);
-  const found: WordExamples = { examples: new Map(), lastResort: new Map(), whole: read.unread.size === 0 };
+  const found: WordExamples = { examples: new Map(), lastResort: new Map(), lines: new Map(), whole: read.unread.size === 0 };
+  const outsideStory: FormExamples = new Map();
   for (const [index, section] of read.sections.entries()) {
     const holding = section.blocksHolding(chosen);
     if (holding.length === 0) continue;
@@ -49,20 +57,38 @@ export async function examplesInBook(text: BookText, matches: (key: string) => b
     const story = storyBlocksOf(book, index, blocks);
     const wanted = new Set(holding.flatMap(({ places }) => places.map((place) => place.word)));
     for (const { block, places } of holding) {
+      const looked = places.filter((place) => wanted.has(place.word));
+      if (looked.length === 0) continue;
+      const paragraph = blocks[block]!;
       // Not an entry of the book's glossary or index (R22), nor its title page, front matter or licence (story-blocks.ts):
       // a word's example is a sentence of the story.
-      if (!story[block] || isListLike(blocks[block]!) || !places.some((place) => wanted.has(place.word))) continue;
-      addExamples(blocks[block]!, index, language, wanted, found);
+      const inStory = story[block]! && !isListLike(paragraph);
+      const bounds = sentenceBounds(paragraph, language);
+      addLines(paragraph, bounds, index, looked, inStory ? found.lines : outsideStory);
+      if (!inStory) continue;
+      addExamples(bounds.map(({ start, end }) => paragraph.slice(start, end)), index, language, wanted, found);
       if (wanted.size === 0) break;
       await pause();
     }
   }
-  return found;
+  const inStory = found.examples.size + found.lastResort.size + found.lines.size > 0;
+  return inStory ? found : { ...found, lines: outsideStory };
+}
+
+/**
+ * Add the line each of the places stands in. Taken from the place itself, not by splitting the line into words again,
+ * so that no word the book has is missed.
+ */
+function addLines(block: string, bounds: readonly { start: number; end: number }[], section: number, places: readonly WordPlace[], lines: FormExamples): void {
+  for (const { word, start } of places) {
+    const bound = bounds.find((b) => start >= b.start && start < b.end);
+    if (bound) addFirst(lines, word, { section, sentence: tidyExample(block.slice(bound.start, bound.end)) });
+  }
 }
 
 /** Add the block's examples of the forms still wanted in this section; a form with an example is wanted no more. */
-function addExamples(block: string, section: number, language: string, wanted: Set<string>, found: WordExamples): void {
-  for (const sentence of splitSentences(block, language)) {
+function addExamples(sentences: readonly string[], section: number, language: string, wanted: Set<string>, found: WordExamples): void {
+  for (const sentence of sentences) {
     // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
     const example = keysOfExample(sentence, language);
     if (!example) continue;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exampleQuality, isGoodExample, keysOfExample, keysOfSentence, tidyExample } from '../src/text/examples';
-import { splitSentences } from '../src/text/tokenizer';
+import { splitSentences } from './support/split-sentences';
 import { joinDropCaps } from '../src/epub/drop-caps';
 
 describe('example sentences for practice cards (fix story S7)', () => {

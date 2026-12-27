@@ -2,7 +2,6 @@
 # straight"), 26 Dec 2026.
 stiller	Verb	to put, to place
 stilles	Verb	to put, to place
-stilte	Verb	to put, to place
 stilt	Verb	to put, to place
 retten	Noun	court
 landets	Noun	country
@@ -76,3 +75,11 @@ vær	Verb	be (a command); also: weather
 lette	Verb	looked, searched (lette etter: looked for); took off (a plane); also: easy
 svisj	Interjection	whoosh, the sound of something moving fast
 impalaer	Noun	impalas, African antelopes
+gutta	Noun	the boys, the lads
+flekkvis	Adjective	patchy, here and there
+flekkvise	Adjective	patchy, here and there
+angrep	Noun	attack; also a verb: attacked
+singelspill	Noun	singles (a match between two players)
+stilte	Verb	put, placed; asked (a question); stood (stilte som kandidat: stood as a candidate)
+vanskeligstilte	Adjective	disadvantaged, in a difficult position
+vanskeligstilt	Adjective	disadvantaged, in a difficult position

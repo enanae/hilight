@@ -1,8 +1,8 @@
 /** What is remembered of a word opened: where it was met, and whether the reader asked for it or the panel moved on to it. */
 import { lastEncounter, recordEncounter, type Encounter } from './encounters';
 import { noteDiaryLookup } from './diary';
-import { exampleAround, inRunningText, lesserExampleAround } from './sentence';
-import { clipAroundWord } from '../text/examples';
+import { exampleAround, inRunningText, lesserExampleAround, lineAround } from './sentence';
+import { clipAroundWord, exampleQuality } from '../text/examples';
 import { isAskedFor, type DefinitionPopup } from './definition-card';
 import { language } from './state';
 import { afterFrame } from '../browser-turns';
@@ -35,13 +35,15 @@ export function noteEncounter(span: HTMLElement, word: string, popup: Omit<Defin
 /**
  * Keep the sentence a word stands in as where it was met, when no sentence is kept for it yet: a word marked by a tap,
  * or reached by the panel moving on, was never looked up, and its practice card had no sentence once the book was
- * closed (R23 nina-4). A lookup's sentence (noteEncounter) replaces it later.
+ * closed (R23 nina-4). A lookup's sentence (noteEncounter) replaces it later, and a good example replaces a heading or
+ * another line that is no sentence.
  */
 export function noteFirstMet(span: HTMLElement, word: string): void {
   const lang = language.value;
-  if (lastEncounter(lang, word)) return;
+  const previous = lastEncounter(lang, word);
+  if (previous && exampleQuality(previous.sentence, lang) !== null) return;
   const met = placeMet(span, word);
-  if (met) recordEncounter(lang, word, met.place);
+  if (met && (met.good || !previous)) recordEncounter(lang, word, met.place);
 }
 
 /** Where a word was met, and whether its sentence makes a good example: one that does not never replaces another. */
@@ -51,16 +53,16 @@ interface Met {
 }
 
 /**
- * The sentence the word stands in and where it is, remembered as a practice card's example (card-sentence.ts): only a
- * whole sentence, and of a long one the stretch around the word (R22), so that what is kept holds the word. A word met
- * in a title takes the first sentence of the text that has it. A title or a sentence of two words is kept when it is
- * all there is: a round begun on the start page has no open book to find another in.
+ * The sentence the word stands in and where it is, remembered as a practice card's example (card-sentence.ts): a
+ * whole sentence where there is one, and of a long one the stretch around the word (R22), so that what is kept holds
+ * the word. A word met in a title takes the first sentence of the text that has it. A title, a short line or a sentence
+ * of two words is kept when it is all there is: a round begun on the start page has no open book to find another in.
  */
 function placeMet(span: HTMLElement, word: string): Met | null {
   const lang = language.value;
   const inText = inRunningText(span) ?? span;
   const example = exampleAround(inText, lang);
-  const whole = example ?? lesserExampleAround(inText, lang) ?? lesserExampleAround(span, lang);
+  const whole = example ?? lesserExampleAround(inText, lang) ?? lesserExampleAround(span, lang) ?? lineAround(span, lang);
   const sentence = whole && clipAroundWord(whole, lang, (key) => key === word || key === span.dataset.word);
   if (!sentence) return null;
   const chapter = reader.partLabel.value;
