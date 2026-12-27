@@ -10,6 +10,9 @@ A design for the phone that is pressed often (the word panel, Practice, Sort) is
 `node tools/thumb-simulation.mjs`: see [`docs/thumb-simulation.md`](docs/thumb-simulation.md) for what its numbers can and
 cannot tell.
 
+A key that is added or changed is tried in every country's layout first by `node tools/keyboard-simulation.mjs --layouts`,
+since some layouts lack letters and signs: see [`docs/keyboard-simulation.md`](docs/keyboard-simulation.md).
+
 Text a reader sees follows style guide 2.9 and [`docs/interface-text.md`](docs/interface-text.md): plain, familiar words in full sentences, and no coined labels.
 
 ## One place for each rule

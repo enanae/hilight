@@ -55,6 +55,23 @@ so under the table.
 
 Call a design easier only when it wins in at least 95 of 100. Differences of a few points mean nothing.
 
+## Rank the pages of the app
+
+Which page of the app asks most of the thumb?
+
+    node e2e/screens.mjs --out /tmp/places --sizes iphone-home --reach
+    node tools/thumb-ranking.mjs /tmp/places --report=ranking.html
+
+The first command measures where every button is in the built app, as it stands on an iPhone 15 opened from the Home
+Screen. The second ranks 48 pages and cards by the strain of the task a reader usually does there.
+
+- `tools/thumb/app-pages.mjs` holds the pages, their tasks and how often each task is done. When a button gets a new name
+  or goes away, the command stops and says which one. When a page is added to the app, add it there.
+- The hand holds the phone as it does while going from word to word. So a button high up also costs the way there.
+- How often a task is done is a guess, because HiLight does not count it.
+- Two pages are told apart only when one is harder in at least 95 of 100 tries. The ranking shows between which places
+  each page can lie.
+
 ## How it works
 
 1. **Place.** The thumb is one arm that turns about a point beside the phone. A place is easy when it is neither too near
@@ -98,6 +115,10 @@ mirrored design as hard as a right hand finds the design, a second press costs m
 - **The people in the main experiment** were about 65 years old and used a small phone.
 - **Whether readers understand the design**, or press the wrong thing. A design that is easy on the thumb can still be a
   bad one.
+
+One more thing, for designs drawn on a page that reaches the foot of the screen: opened from the Home Screen, HiLight
+leaves 34 px empty there, for the iPhone's own bar. The designs are not lifted by that much. For the 28 sketches of 27
+December this moved no result by more than 8 of 100.
 
 ## The older, simpler model
 
