@@ -153,7 +153,7 @@ The memory notes listed about twenty choices as "waiting on Ane". Checked one by
 
 ## 8. Readiness check, 27 December
 
-**The short answer.** Launch on Tuesday 26 January is on course, and nothing found today stops it. Since the check of 17 December, four versions have come out, the browser tests have become dependable, and every language has reached full support by the scoring rule. One thing has gone the wrong way: the start page is slower to show than a week ago. The largest unknown is still a real iPhone.
+**The short answer.** Launch on Tuesday 26 January is on course, and nothing found today stops it. Since the check of 17 December, five versions have come out, the browser tests have become dependable, and every language has reached full support by the scoring rule. One thing has gone the wrong way: the start page is slower to show than a week ago. The largest unknown is still a real iPhone.
 
 **What must happen this week, most important first.** From Monday 4 January only fixes are merged, so anything larger has to be in `dev` by Sunday 3 January.
 
