@@ -24,6 +24,15 @@ async function crashAndReopen(page, ctx) {
   await page.goto(ctx.appUrl);
 }
 
+/** The record of what runs (crash-guard.ts) changes no more: a close that comes now is a close while the pack ran. */
+const keepRecordAsItIs = () => {
+  const store = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    if (key !== 'hilight-in-use') store.call(this, key, value);
+  };
+  return true;
+};
+
 export async function aPageClosedWhileReadingOpensLightThenOnTheStartPage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
@@ -216,9 +225,9 @@ export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
     });
     seen.push(now.parts);
     if (now.complete) break;
-    // Between the book's texts and its dictionary forms the pack can let go of the turn for a moment: a close then is
-    // no close while it splits, so the rest is waited for as it is kept.
-    if (!(await page.evaluate(packRuns))) break;
+    // For the last second, while the last parts are being kept, the pack has ended: a close then is no close while it
+    // splits, so the rest is waited for as it is kept.
+    if (!(await page.evaluate(`(${packRuns})() && (${keepRecordAsItIs})()`))) break;
     kept = now.parts;
     await crashAndReopen(page, ctx);
     await page.waitFor(() => (document.querySelector('.toast-area')?.textContent ?? '').includes('carries on from where it stopped') || null, { timeout: 15_000, message: `visit ${visit + 1}: the message` }).catch(async () => {

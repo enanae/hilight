@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { epub, paragraphs } from './fixtures/books.mjs';
+import { pointsAlong } from './lib/points.mjs';
 import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
 
 const DICT = new URL('../tools/first-page-check/recorded/wiktionary.json.gz', import.meta.url).pathname;
@@ -224,4 +225,28 @@ export async function laptopWKeepsTheCardOnItsSideOfTheLine(ctx) {
     }
   }
   assert.deepEqual([...sides].sort(), ['above', 'below'], 'cards on both sides of the line were tried');
+}
+
+/** A definition that came late took the page back 700 px to its word, from what the reader had scrolled on to (27 Dec 2026). */
+export async function phoneALateDefinitionLeavesThePageWhereTheReaderScrolled(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('puerta').length > 0, { message: 'the book' });
+  const definitionArrives = page.holdRequests('wiktionary.org');
+  const word = await page.wordRect('puerta', 0, { scroll: true });
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('Looking up'), { message: 'the word panel, waiting for its definition' });
+  await page.settled({ atLeast: 400 });
+  const wordInSight = () => page.evaluate(() => window.__e2e.words('puerta')[0].getBoundingClientRect().bottom > 0);
+  for (let drags = 0; drags < 6 && (await wordInSight()); drags++) await page.dragFinger(pointsAlong({ x: 180, y: 380 }, { x: 180, y: 100 }, 15));
+  await page.settled({ atLeast: 800 });
+  assert.equal(await wordInSight(), false, 'scrolled on from the word');
+  const scrolledTo = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  const before = await scrolledTo();
+  definitionArrives();
+  await page.waitFor(() => !window.__e2e.popup()?.textContent.includes('Looking up'), { message: 'the definition' });
+  await page.settled({ atLeast: 800 });
+  assert.ok(Math.abs((await scrolledTo()) - before) < 1, `the page stays where the reader scrolled to: ${before}, then ${await scrolledTo()}`);
 }

@@ -7,11 +7,14 @@
 import assert from 'node:assert/strict';
 import { fontProblem, fontsUsed, scriptOf } from './lib/fonts-used.mjs';
 
+/** How long the book's face may take to come, in ms. */
+const FACE_COMES_WITHIN_MS = 5_000;
+
 /**
  * Book-language text drawn in a face of the device's, in these elements. Text in a script other than Latin is the
  * book's whether or not it says its language (a chapter name inside a line of the app's).
  */
-async function deviceFaces(page, within) {
+async function deviceFacesNow(page, within) {
   const entries = await fontsUsed(page, { within });
   return entries
     .map((entry) => ({ ...entry, bookLang: entry.bookLang || !['latin', null].includes(scriptOf(entry.text)) }))
@@ -20,12 +23,25 @@ async function deviceFaces(page, within) {
     .map(({ entry, problem }) => `${entry.where} "${entry.text}" (${entry.lang}): ${problem.got.join(', ')}`);
 }
 
+/**
+ * The same once the book's face has come: text shows in a face of the device's until then, and `document.fonts.ready`
+ * is already answered when the text came a moment before its face was asked for (26 Dec 2026).
+ */
+async function deviceFaces(page, within) {
+  const giveUpAt = Date.now() + FACE_COMES_WITHIN_MS;
+  let faces = await deviceFacesNow(page, within);
+  while (faces.length > 0 && Date.now() < giveUpAt) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    faces = await deviceFacesNow(page, within);
+  }
+  return faces;
+}
+
 export async function aJapaneseCoverIsInTheBooksFace(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
   await page.waitFor(() => document.querySelector('.word-list-question .book-cover-title'), { timeout: 20_000, message: 'the language pack question' });
-  await page.evaluate(() => document.fonts.ready);
   assert.deepEqual(await deviceFaces(page, '.book-cover-title'), [], 'the cover title in Zen Old Mincho');
   await page.close();
 }
@@ -41,7 +57,6 @@ export async function arabicChapterNamesInVocabularyAreInTheBooksFace(ctx) {
   await page.key('Escape');
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list'), { timeout: 30_000, message: 'the word list' });
-  await page.evaluate(() => document.fonts.ready);
   const line = await page.evaluate(() => document.querySelector('#vocab-panel .vt-day-line')?.textContent ?? '');
   assert.match(line, /\p{Script=Arabic}/u, `the day line names the Arabic chapter (${line})`);
   assert.deepEqual(await deviceFaces(page, '#vocab-panel .vb-list, #vocab-panel .vt-day-line'), [], 'words and chapter names in Scheherazade New');
