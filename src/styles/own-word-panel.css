@@ -164,10 +164,10 @@
 }
 .own-panel-rows .own-button,
 .own-panel-rows .own-listen-named,
+.own-panel-rows .panel-nav-close,
 .own-panel-more > .panel-button {
   font-size: calc(var(--text-base) * var(--own-text-scale, 1));
 }
-.own-panel-rows .panel-nav-close,
 .own-panel-rows .panel-nav-next {
   font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }

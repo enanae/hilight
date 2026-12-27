@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arrangementIn, definitionPlace, hasOnlyIcons, isOnPanel, lineEnd, lineOrder, readArrangements, rowsByPlace, underMore, type PanelArrangement } from '../src/word-panel/arrangement';
+import { arrangementIn, definitionPlace, hasOnlyIcons, isOnPanel, lineEnd, lineOrder, readArrangements, rowsByPlace, scopeIn, underMore, withPanel, type PanelArrangement } from '../src/word-panel/arrangement';
+import { READY_MADE, readyMadeName, type ReadyMadeName } from '../src/word-panel/ready-made';
 
 const PANEL: PanelArrangement = {
   wordSize: 1,
@@ -53,7 +54,7 @@ describe('a word panel the reader has put together', () => {
   });
 
   it('has everything that is not on it under More about this word', () => {
-    expect(underMore(PANEL)).toEqual({ info: ['definitions'], buttons: ['fix', 'list', 'ignore'] });
+    expect(underMore(PANEL)).toEqual({ info: ['definitions', 'times'], buttons: ['fix', 'list', 'ignore'] });
     expect(isOnPanel(PANEL, 'sentence')).toBe(true);
     expect(isOnPanel(PANEL, 'definitions')).toBe(false);
   });
@@ -71,6 +72,33 @@ describe('a word panel the reader has put together', () => {
     expect(hasOnlyIcons([{ id: 'fix', look: 'icon' }, { id: 'close', look: 'icon' }])).toBe(true);
     expect(hasOnlyIcons([{ id: 'fix', look: 'icon' }, { id: 'close', look: 'text' }])).toBe(false);
     expect(hasOnlyIcons([{ id: 'levels', look: 'icon' }])).toBe(false);
+  });
+});
+
+describe('choosing a panel', () => {
+  it('for one language leaves the other languages as they were', () => {
+    const kept = withPanel({ all: PANEL }, 'da', READY_MADE.less, 'language');
+    expect([arrangementIn(kept, 'da'), arrangementIn(kept, 'es')]).toEqual([READY_MADE.less, PANEL]);
+    expect([scopeIn(kept, 'da'), scopeIn(kept, 'es')]).toEqual(['language', 'all']);
+  });
+
+  it('for all languages is also for the open one, and leaves the others that have their own', () => {
+    const kept = withPanel({ only: { da: PANEL, ko: PANEL } }, 'da', READY_MADE.large, 'all');
+    expect(kept).toEqual({ all: READY_MADE.large, only: { ko: PANEL } });
+  });
+
+  it("can be HiLight's own, for one language too", () => {
+    const kept = readArrangements(JSON.parse(JSON.stringify(withPanel({ all: PANEL }, 'da', null, 'language'))));
+    expect([arrangementIn(kept, 'da'), arrangementIn(kept, 'es')]).toEqual([null, PANEL]);
+  });
+
+  it('has ready-made ones that can be stored, and are known again also with other letter sizes', () => {
+    for (const [name, panel] of Object.entries(READY_MADE) as [ReadyMadeName, PanelArrangement][]) {
+      expect(stored(panel), name).toEqual({ all: panel });
+      expect(readyMadeName(panel)).toBe(name);
+    }
+    expect(readyMadeName({ ...READY_MADE.less, wordSize: 3 })).toBe('less');
+    expect(readyMadeName(PANEL)).toBeNull();
   });
 });
 

@@ -8,6 +8,7 @@ import { PhraseSheet } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
+import { ChangePanel, useChangingEndsWith } from './word-panel/own/ChangePanel';
 import { LowControls } from './word-panel/own/LowControls';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
@@ -141,6 +142,7 @@ export function DefinitionPopup() {
 
   useOfflineNotice();
   useFetchAhead();
+  useChangingEndsWith(surface !== null);
 
   if (!surface) return null;
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
@@ -157,72 +159,81 @@ export function DefinitionPopup() {
 
   // The dialog is named by the word or the phrase as shown (in the book's language), after a fixed part in English.
   return (
-    <div
-      ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', 'word-panel'].filter(Boolean).join(' ')}
-      role="dialog"
-      tabIndex={-1}
-      aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
-      style={style}
-      {...pressesNoted(onPointerDown)}
-      onClickCapture={onClickCapture}
-    >
-      <SinksWhenClosed element={element} />
-      <span id={POPUP_KIND_ID} hidden>
-        {popup ? 'Definition of' : 'Phrase:'}
-      </span>
-      <PanelMessage />
-      <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
-      {!popup ? (
-        // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
-        <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} />
-      ) : lowView ? (
-        // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
-        // page, which holds everything else (Ane, 10 Dec).
-        <PopupLayout
-          head={null}
-          corner={null}
-          bodyRef={body}
-          controls={<LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} onHold={() => holdCard(panel)} />}
-        >
-          <WordPanelBody
-            popup={popup}
-            result={result}
-            onResize={placed.settle}
-            onHold={() => holdCard(panel)}
-            low={{
-              covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
-              onShow: () => {
-                setTappedFor(popup.anchor);
-                if (recall.value?.anchor === popup.anchor) showRecalled();
-              },
-              // Fix picked: the effect on fixPicked opens the Fix step.
-              onFix: () => (wordTab.value = 'fix'),
-            }}
-          />
-        </PopupLayout>
-      ) : (
-        // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
-        <PopupLayout
-          head={
-            <PanelHead
-              heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
-              say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
-              lang={language.value}
-              wordClass={headClass(popup, result)}
+    <>
+      <div
+        ref={element}
+        class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', 'word-panel'].filter(Boolean).join(' ')}
+        role="dialog"
+        tabIndex={-1}
+        aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
+        style={style}
+        {...pressesNoted(onPointerDown)}
+        onClickCapture={onClickCapture}
+      >
+        <SinksWhenClosed element={element} />
+        <span id={POPUP_KIND_ID} hidden>
+          {popup ? 'Definition of' : 'Phrase:'}
+        </span>
+        <PanelMessage />
+        <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
+        {!popup ? (
+          // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
+          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} />
+        ) : lowView ? (
+          // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
+          // page, which holds everything else (Ane, 10 Dec).
+          <PopupLayout
+            head={null}
+            corner={null}
+            bodyRef={body}
+            controls={
+              <>
+                <LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} onHold={() => holdCard(panel)} />
+                {placement?.sheet && <ChangePanel language={language.value} />}
+              </>
+            }
+          >
+            <WordPanelBody
+              popup={popup}
+              result={result}
+              onResize={placed.settle}
+              onHold={() => holdCard(panel)}
+              low={{
+                covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
+                onShow: () => {
+                  setTappedFor(popup.anchor);
+                  if (recall.value?.anchor === popup.anchor) showRecalled();
+                },
+                // Fix picked: the effect on fixPicked opens the Fix step.
+                onFix: () => (wordTab.value = 'fix'),
+              }}
             />
-          }
-          corner={null}
-          bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} step={panelStep} />}
-        >
-          <WordPanelBody popup={popup} result={result} onResize={placed.settle} />
-        </PopupLayout>
-      )}
-      {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
-          finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}
-      <LiveRegion text={popup ? wordSaid(result, slow) : phraseSaid(phrase!)} />
-    </div>
+          </PopupLayout>
+        ) : (
+          // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
+          <PopupLayout
+            head={
+              <PanelHead
+                heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
+                say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
+                lang={language.value}
+                wordClass={headClass(popup, result)}
+              />
+            }
+            corner={null}
+            bodyRef={body}
+            controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} step={panelStep} />}
+          >
+            <WordPanelBody popup={popup} result={result} onResize={placed.settle} />
+          </PopupLayout>
+        )}
+        {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
+            finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}
+        <LiveRegion text={popup ? wordSaid(result, slow) : phraseSaid(phrase!)} />
+      </div>
+      {/* Beside a card on a computer: under it they would push it over the word. */}
+      {popup && !placement?.sheet && <ChangePanel language={language.value} card />}
+    </>
   );
 }
 

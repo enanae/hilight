@@ -36,6 +36,8 @@ export function useTapOutside(open: boolean, { element, scroller, close, ownScro
       // A message's own button or × is about the message: Download in the offer of a voice closed the card with the
       // Listen that had asked for it (27 Dec 2026).
       if (target instanceof Element && target.closest('.toast-area')) return;
+      // The choices for the panel are for the panel that is open.
+      if (target instanceof Element && target.closest('.change-panel')) return;
       // A press beside an end of the word's fill may be a drag of that end (end-handles.ts). Nothing is drawn there
       // since 7 Dec, so a press lifted where it came down is a tap beside the word, which closes the panel as any tap does.
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) {

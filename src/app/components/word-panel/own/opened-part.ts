@@ -10,7 +10,7 @@ export type OpenedPart = InfoId | 'more' | 'list';
 
 const opened = signal<{ part: OpenedPart; at: DOMRect } | null>(null);
 
-export const opensAPart = (id: ButtonId): id is OpenedPart => id === 'sentence' || id === 'definitions' || id === 'more' || id === 'list';
+export const opensAPart = (id: ButtonId): id is OpenedPart => id === 'sentence' || id === 'definitions' || id === 'times' || id === 'more' || id === 'list';
 
 export function openedPart(): OpenedPart | null {
   const now = opened.value;

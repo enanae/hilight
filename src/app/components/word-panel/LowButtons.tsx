@@ -53,13 +53,15 @@ export function OpenInVocabulary({ onPress }: { onPress: () => void }) {
   );
 }
 
+export const timesSaid = (times: number): string => (times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`);
+
 /**
  * A phrase's count in the book: a repeat sign and a number (Ane, 10 Dec: words beside Translate the sentence read as
  * "translate it once"). On the line, not raised: no superscript counts. It fades in once counted, in room kept free for
  * it, so nothing moves under the finger.
  */
 export function TimesInBook({ times }: { times: number }) {
-  const said = times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`;
+  const said = timesSaid(times);
   return (
     <span class="word-panel-low-times hl-arrived" role="img" aria-label={said} title={said}>
       {/* A repeat sign and "×4" (walkthrough, 10 Dec: two readers took the book's icon and "4" for a page number;

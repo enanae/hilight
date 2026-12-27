@@ -8,6 +8,8 @@ import { openCasa } from './low-sheet.e2e.mjs';
 
 export const knownDefects = {};
 
+const LAPTOP = { width: 1280, height: 800, mobile: false };
+
 const PANEL = {
   wordSize: 2,
   textSize: 1,
@@ -111,8 +113,81 @@ export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
 }
 
 export async function theCardOnAComputerHasTheSameParts(ctx) {
-  const page = await openOwn(ctx, PANEL, { mobile: false });
+  const page = await openOwn(ctx, PANEL, LAPTOP);
   const now = await places(page);
   assertNothingIsCutOrCovered(now);
   for (const name of ['Listen', 'More about this word', 'Next', 'Ignore', 'Close']) named(now, name);
+}
+
+/** From the menu in the book; `{}` is what is stored where nothing has been chosen yet. */
+async function openChoices(ctx, settings = {}) {
+  const page = await openCasa(ctx, { ...settings, setup: "if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')" });
+  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
+  await page.clickButton('Menu');
+  await page.clickButton('Word panel');
+  await page.waitFor(() => document.querySelector('.change-panel') !== null, { message: 'the choices' });
+  await wait(page, 500);
+  return page;
+}
+
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-word-panel')));
+const choiceAt = async (page, name) => named(await places(page), name).top;
+
+export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
+  const page = await openChoices(ctx);
+  const before = await choiceAt(page, 'More');
+  for (const name of ['More', 'Less', 'Large', 'Usual']) {
+    await page.clickButton(name, { within: '.change-panel' });
+    await wait(page, 500);
+    const now = await places(page);
+    assertNothingIsCutOrCovered(now);
+    const cell = now.buttons.find((button) => button.name.startsWith('Less'));
+    assert.ok(Math.abs(cell.top - before) <= 1, `the choices are where they were after ${name}`);
+    assert.ok(now.panel.top >= 0, `all of the panel is on the screen with ${name}`);
+  }
+  assert.equal((await stored(page)).all.wordSize, 1, 'the usual one is kept');
+  await page.clickButton('Done', { within: '.change-panel' });
+  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.change-panel'), { message: 'the panel without the choices' });
+  named(await places(page), 'More about this word');
+}
+
+export async function undoGivesBackThePanelFromBefore(ctx) {
+  const page = await openChoices(ctx);
+  await page.clickButton('Less', { within: '.change-panel' });
+  await page.clickButton('Undo', { within: '.change-panel' });
+  await wait(page, 300);
+  assert.deepEqual(await stored(page), {}, 'nothing is chosen, as before');
+}
+
+export async function aPanelCanBeForOneLanguage(ctx) {
+  const page = await openChoices(ctx);
+  await page.clickButton('Only Spanish', { within: '.change-panel' });
+  await page.clickButton('Less', { within: '.change-panel' });
+  await wait(page, 300);
+  const kept = await stored(page);
+  assert.ok(kept.only.es && kept.all === undefined, 'only for Spanish');
+}
+
+export async function theChoicesStandClearOfTheCardOnAComputer(ctx) {
+  const page = await openChoices(ctx, LAPTOP);
+  await page.clickButton('More', { within: '.change-panel' });
+  await wait(page, 500);
+  const now = await places(page);
+  assertNothingIsCutOrCovered(now);
+  assert.ok(now.panel.top >= 0, 'all of the card is on the screen');
+  const choices = await page.evaluate(() => window.__e2e.rect(document.querySelector('.change-panel')));
+  assert.ok(now.panel.right <= choices.x - choices.width / 2 || now.panel.bottom <= choices.y - choices.height / 2, 'the choices cover no part of it');
+}
+
+export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
+  const page = await openOwn(ctx, { ...PANEL, always: ['times'] });
+  const said = await page.waitFor(() => /^(\d+) times in this book$/.exec(document.querySelector('.own-panel-times')?.textContent ?? '')?.[1] ?? null, { message: 'how often' });
+  const inChapter = await page.evaluate(() => window.__e2e.words().filter((word) => word.textContent.toLowerCase() === 'casa').length);
+  assert.ok(Number(said) >= inChapter && inChapter > 1, `${said} times in the book, ${inChapter} in this chapter`);
+  // The key the book's words are counted by, not the word as printed: a capital letter makes no other word of it.
+  await page.key('Escape');
+  const capital = await page.wordRect('La', 0, { scroll: true });
+  await page.longPress(capital.x, capital.y);
+  await page.waitFor(() => /^\d+ times in this book$/.test(document.querySelector('.own-panel-times')?.textContent ?? ''), { message: 'how often “La” is in the book' });
 }

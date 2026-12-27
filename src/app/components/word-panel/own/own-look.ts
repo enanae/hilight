@@ -21,6 +21,7 @@ interface PlainButtonLook {
 export const PLAIN_BUTTONS: Record<PlainButtonId, PlainButtonLook> = {
   sentence: { name: sentenceIn, hides: 'Hide the sentence', icon: 'from-sentence', key: ACTION_KEYS.translate },
   definitions: { name: () => 'All definitions', hides: 'Hide definitions', icon: 'tab-definitions' },
+  times: { name: () => 'How often in this book', hides: 'Hide how often', icon: 'repeat' },
   more: { name: () => 'More about this word', hides: 'Show less', icon: 'more' },
   fix: { name: () => 'Fix', icon: 'tab-fix', key: ACTION_KEYS.fix },
   list: { name: () => 'Add to a list', icon: 'lists', key: ACTION_KEYS.lists },

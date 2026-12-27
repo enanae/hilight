@@ -12,7 +12,7 @@
  */
 
 /** Information that a button opens, or that is shown for every word. */
-export type InfoId = 'sentence' | 'definitions';
+export type InfoId = 'sentence' | 'definitions' | 'times';
 export type ButtonId = InfoId | 'more' | 'fix' | 'list' | 'page' | 'ignore' | 'listen' | 'levels' | 'moves' | 'close';
 
 /** What does something with the word or goes somewhere, and can be found under "More about this word". */
@@ -63,13 +63,17 @@ export interface PanelArrangement {
   rows: readonly (readonly PanelButton[])[];
 }
 
-/** One arrangement for every language, and those the reader made for one language only. */
+/** The reader has picked HiLight's own panel, in one language or in all. */
+export const HILIGHTS_OWN = 'hilight';
+export type ChosenPanel = PanelArrangement | typeof HILIGHTS_OWN;
+
+/** One panel for every language, and those the reader chose for one language only. */
 export interface StoredArrangements {
-  all?: PanelArrangement;
-  only?: Readonly<Record<string, PanelArrangement>>;
+  all?: ChosenPanel;
+  only?: Readonly<Record<string, ChosenPanel>>;
 }
 
-const INFO: readonly InfoId[] = ['sentence', 'definitions'];
+const INFO: readonly InfoId[] = ['sentence', 'definitions', 'times'];
 const BUTTONS: readonly ButtonId[] = [...INFO, 'more', 'fix', 'list', 'page', 'ignore', 'listen', 'levels', 'moves', 'close'];
 const ALWAYS_THERE: readonly ButtonId[] = ['levels', 'moves'];
 /** What "More about this word" opens besides information: a button for each of these that is not on the panel. */
@@ -127,7 +131,21 @@ export function hasOnlyIcons(row: readonly PanelButton[]): boolean {
 
 /** The arrangement for a book in this language; null for a reader who has made none, whose panel is HiLight's own. */
 export function arrangementIn(stored: StoredArrangements, language: string): PanelArrangement | null {
-  return stored.only?.[language] ?? stored.all ?? null;
+  const chosen = stored.only?.[language] ?? stored.all ?? HILIGHTS_OWN;
+  return chosen === HILIGHTS_OWN ? null : chosen;
+}
+
+/** Which books a panel is for. */
+export type PanelScope = 'all' | 'language';
+
+export const scopeIn = (stored: StoredArrangements, language: string): PanelScope => (stored.only?.[language] ? 'language' : 'all');
+
+/** What is stored once the reader has chosen a panel, for books in this language only or for all of them. */
+export function withPanel(stored: StoredArrangements, language: string, panel: PanelArrangement | null, scope: PanelScope): StoredArrangements {
+  const chosen = panel ?? HILIGHTS_OWN;
+  if (scope === 'language') return { ...stored, only: { ...stored.only, [language]: chosen } };
+  const { [language]: _replaced, ...only } = stored.only ?? {};
+  return { all: chosen, ...(Object.keys(only).length > 0 && { only }) };
 }
 
 /**
@@ -136,13 +154,15 @@ export function arrangementIn(stored: StoredArrangements, language: string): Pan
  */
 export function readArrangements(value: unknown): StoredArrangements {
   if (!isRecord(value)) return {};
-  const all = readArrangement(value.all);
+  const all = readChosen(value.all);
   const only = Object.entries(isRecord(value.only) ? value.only : {}).flatMap(([language, one]) => {
-    const read = readArrangement(one);
+    const read = readChosen(one);
     return read ? [[language, read] as const] : [];
   });
   return { ...(all && { all }), ...(only.length > 0 && { only: Object.fromEntries(only) }) };
 }
+
+const readChosen = (value: unknown): ChosenPanel | null => (value === HILIGHTS_OWN ? HILIGHTS_OWN : readArrangement(value));
 
 function readArrangement(value: unknown): PanelArrangement | null {
   if (!isRecord(value) || !Array.isArray(value.line) || !Array.isArray(value.always) || !Array.isArray(value.rows)) return null;

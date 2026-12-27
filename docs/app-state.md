@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 389 things: 227 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
+HiLight keeps 390 things: 228 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -71,7 +71,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which word or phrase card is open, and on which page?
 
 - **Kept in:** 15 values in memory and 1 name on the device.
-- **Changed in:** 23 files. **Read in:** 47 files.
+- **Changed in:** 23 files. **Read in:** 48 files.
 - **Can two places disagree?** The word card and the phrase card are two values, and the page of the word card is five more that are put back one by one.
 - **What a reader would notice:** No fault found so far.
 - **The home it is to have:** src/app/panel-state.ts: one value for the card and its page. The thread "Make the reading page’s code easier to change" makes this move.
@@ -80,7 +80,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 - `app/components/word-panel/own/opened-part.ts#opened`: changed in 1 file, read in 1 file
 - `app/context-word.ts#followedHere`: changed in 1 file, read in 1 file
-- `app/definition-card.ts#definition`: changed in 7 files, read in 26 files
+- `app/definition-card.ts#definition`: changed in 7 files, read in 27 files
 - `app/definition-card.ts#lastLooked`: changed in 5 files, read in 6 files
 - `app/foot-margin.ts#lowPanelHeight`: changed in 1 file, read in 1 file
 - `app/level-ring.ts#levelRing`: changed in 1 file, read in 4 files
@@ -138,8 +138,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What has the reader chosen in Settings?
 
-- **Kept in:** 41 values in memory and 44 names on the device.
-- **Changed in:** 24 files. **Read in:** 119 files.
+- **Kept in:** 42 values in memory and 44 names on the device.
+- **Changed in:** 25 files. **Read in:** 119 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -156,7 +156,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/level-ring.ts#clickChangesLevel`: changed in 2 files, read in 12 files
 - `app/mark-strength.ts#chosenStrongerMarks`: changed in 1 file, read in 2 files
 - `app/mark-strength.ts#deviceWantsMoreContrast`: changed in 1 file, read in 1 file
-- `app/own-word-panel.ts#arrangements`: changed in 0 files, read in 1 file
+- `app/own-word-panel.ts#arrangements`: changed in 1 file, read in 1 file
+- `app/own-word-panel.ts#changingFrom`: changed in 1 file, read in 1 file
 - `app/read-past.ts#readPastKnown`: changed in 1 file, read in 2 files
 - `app/reading-settings.ts#fontSize`: changed in 1 file, read in 8 files
 - `app/reading-settings.ts#lineSpacing`: changed in 1 file, read in 6 files
