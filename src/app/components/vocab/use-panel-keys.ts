@@ -1,7 +1,7 @@
 /** What each of the word list's keys does in Vocabulary (story W2), and the keyboard's focus that follows them. */
 import { useEffect } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import type { WordLevel } from '../../../types';
+import type { Level, WordLevel } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { shownLevels } from '../../level-order';
 import type { ListAction } from './list-keys';
@@ -29,11 +29,17 @@ interface PanelKeys {
   goBack(): void;
   close(): void;
   giveLevels(changes: WordLevel[]): Promise<void>;
+  /** Gives the phrase whose page is shown a level; null while no phrase's is. */
+  givePhraseLevel: ((level: Level) => void) | null;
 }
 
-export function usePanelKeys({ open, reviewing, panel, listScroll, rows, focused, groups, entryGroup, pageOpen, search, clearSearch, focusRow, openWord, goBack, close, giveLevels }: PanelKeys): void {
+export function usePanelKeys({ open, reviewing, panel, listScroll, rows, focused, groups, entryGroup, pageOpen, search, clearSearch, focusRow, openWord, goBack, close, giveLevels, givePhraseLevel }: PanelKeys): void {
   function giveLevelByKey(key: string | null, index: number): boolean {
     const level = shownLevels.value[index]?.id;
+    if (key === null && level !== undefined && givePhraseLevel) {
+      givePhraseLevel(level);
+      return true;
+    }
     const group = key === null ? entryGroup : groups.find((g) => g.key === key);
     if (level === undefined || !group) return false;
     const words = new Set([group.key, ...group.words.map((w) => w.word)]);

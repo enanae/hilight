@@ -9,11 +9,13 @@ import { openShelfBook } from '../../open-book';
 import { reader } from '../../book-reader';
 import type { ChapterName } from '../../chapter-names';
 import { panel } from '../../state';
+import { leaveCard } from '../../word-in-vocabulary';
 import { wideScreen } from '../frame/frame-place';
 import type { ShelfRead } from './use-shelf-book';
 
 /** Where Vocabulary covers the book it closes, to show the sentence (a phone held on its side too). */
 function uncoverBook(): void {
+  leaveCard();
   if (!wideScreen()) panel.value = null;
 }
 
