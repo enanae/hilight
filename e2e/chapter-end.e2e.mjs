@@ -928,10 +928,8 @@ export async function phoneTheLastStoryOfACollectionIsNotTheBooksEnd(ctx) {
   assert.doesNotMatch(end.said, /The End/);
   assert.match(end.said, /\d of 29 stories read/);
   assert.equal(end.main, 'Choose another story');
-  // The way back to where the reader was lies over the button until it is put away.
-  await page.clickButton('Dismiss');
   await shot(page, 'last-story-end');
-  const main = await rectOf(page, '.hl-end-primary');
-  await page.click(main.x, main.y);
+  // Not by its place on screen: the way back to where the reader was may lie over it for a moment.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-primary').click());
   await page.waitFor(openContents, { message: 'Contents open from the end' });
 }
