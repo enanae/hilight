@@ -1,6 +1,6 @@
 /**
- * How a book not started yet compares with the book being read now (story PG6), from the share of each text the
- * reader knows; the app's side, which reads the books' words, is app/compare-books.ts.
+ * How a book not started yet compares with the book being read now, from the share of each text the reader knows; the
+ * app's side, which reads the books' words, is app/compare-books.ts.
  */
 
 import { percentOf } from '../percent';

@@ -1,8 +1,8 @@
 /**
- * Counting words and the nouns counted with them (interview round on the Languages page, 18 Dec 2026): Chinese measure
- * words (本 for books, 条 for fish, roads and rivers), Thai classifiers (เล่ม, ตัว, คน) and Vietnamese classifiers
- * (cuốn, con, cái). Each noun takes its own, and the dictionary names a noun's counting word under the noun; the Forms
- * tab of a counting word's page lists the other way round, the nouns that take it.
+ * Counting words and the nouns counted with them: Chinese measure words (本 for books, 条 for fish, roads and rivers),
+ * Thai classifiers (เล่ม, ตัว, คน) and Vietnamese classifiers (cuốn, con, cái). Each noun takes its own, and the
+ * dictionary names a noun's counting word under the noun; the Forms tab of a counting word's page lists the other way
+ * round, the nouns that take it.
  *
  * The lists (public/counting/<lang>.txt.gz, built by tools/build-counting-words.py from Wiktionary, the most used
  * nouns first) are fetched the first time such a page opens, and kept for the session (and by the browser's cache).

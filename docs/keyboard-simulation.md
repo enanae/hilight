@@ -34,7 +34,7 @@ export const DESIGNS = [{
     { move: 'learning', keys: ['Digit2'] },             // a place, as event.code names it
     { move: 'known', keys: ['Digit3'], shift: true },   // with Shift held
   ],
-  claimed: ['Digit1', 'Digit2', 'Digit3'],              // places that mean something else, whatever sign they type
+  claimed: ['Digit1', 'Digit2', 'Shift+Digit2'],        // presses that mean something else, whatever sign they type
   steps: { markAndGoOn: ['learning', 'next'], skip: ['next'] },     // the jobs are those of tools/thumb/session.mjs
 }];
 ```

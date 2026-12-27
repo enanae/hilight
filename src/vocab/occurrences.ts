@@ -22,7 +22,7 @@ export interface Occurrence {
   nth: number;
   /** The whole sentence, trimmed; a long one cut to the stretch around the word (clipAround), with an ellipsis. */
   sentence: string;
-  /** An entry of a list, such as the book's glossary or index, not a sentence of running text (R22). */
+  /** An entry of a list, such as the book's glossary or index, not a sentence of running text. */
   inList?: true;
   /** Printed with a capital inside its sentence (not as its first word), as a name is: Rosa, where the key is rosa. */
   capital?: true;
@@ -48,8 +48,8 @@ type Found = Omit<Occurrence, 'at'> & { offset: number };
  * (story-blocks.ts).
  *
  * The places of the word are found in the book's one read (book-read.ts), and only the paragraphs that hold it are
- * split into sentences, a few milliseconds at a time: the whole book split anew for every word took seconds on a
- * phone, and held a sheet's rise still when done in one go (D1, 10 Dec).
+ * split into sentences, a few milliseconds at a time: the whole book split anew for every word took seconds on a phone,
+ * and held a sheet's rise still when done in one go.
  *
  * `wordOf`, when several words are looked for at once, names the word each key stands for: each word then has its
  * own sentences, so two words in one sentence both find it. Without it, all keys are forms of one word.

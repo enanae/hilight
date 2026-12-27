@@ -1,9 +1,9 @@
 /**
  * A backup is added whole though HiLight is closed in the middle (docs/keeping-words-safe.md, threat 10). Its parts are
  * kept in databases of their own, so no single write can hold them all: closed between two of them, HiLight had the
- * reader's words and not their practice records, and nothing said so (red team, 26 Dec 2026). So the backup file, the
- * reader's answer and the levels from before are kept here until everything is in. At the next start
- * (restore-backup.ts, finishBackup) it is added again from the beginning, which adds nothing twice.
+ * reader's words and not their practice records, and nothing said so. So the backup file, the reader's answer and the
+ * levels from before are kept here until everything is in. At the next start (restore-backup.ts, finishBackup) it is
+ * added again from the beginning, which adds nothing twice.
  *
  * A mark says that a backup is being added. It is a stored value, read at every start without opening a database, and is
  * there also when the device has no room for the file. A browser writes stored values to the device some seconds later,

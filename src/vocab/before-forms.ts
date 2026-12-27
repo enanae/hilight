@@ -9,8 +9,8 @@ export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 /**
  * The most localStorage may hold (characters) with a safety copy written. It holds about 5 MB for the whole site,
  * settings and place in the book included: a copy of 200,000 words took 2.9 MB, so a second language that size left no
- * room for them, and every setting written after it failed with "This device is full" (20 Dec 2026). A copy that
- * would pass this is not kept; the words stay in the database as they are.
+ * room for them, and every setting written after it failed with "This device is full". A copy that would pass this is
+ * not kept; the words stay in the database as they are.
  */
 export const MOST_STORED_WITH_BEFORE_FORMS = 2_000_000;
 

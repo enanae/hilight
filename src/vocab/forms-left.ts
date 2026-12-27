@@ -1,6 +1,6 @@
 /**
- * Words whose forms the reader chose to leave at their own levels ("Leave them as they are" at a chapter's end, R21
- * design A): never joined on their own after that, and not asked about again. Kept per language.
+ * Words whose forms the reader chose to leave at their own levels ("Leave them as they are" at a chapter's end): never
+ * joined on their own after that, and not asked about again. Kept per language.
  */
 import { readStored, writeStored } from '../storage';
 

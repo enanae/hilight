@@ -2,7 +2,8 @@
  * The word panel's keys as they were on 27 December 2026 (src/app/popup-keys.ts), in the four ways a reader can go
  * through the words with them. With the usual three levels, 1 is Unknown, 2 Learning and 3 Known.
  */
-const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `Digit${d}`);
+// The app's own rule (givesLevel in src/app/popup-keys.ts). Shift with 1 does nothing that 1 does not, so a sign there is free.
+const LEVELS = ['Digit1', 'Digit2', 'Digit3', 'Shift+Digit2', 'Shift+Digit3'];
 
 const PRESSES = [
   { move: 'open (Enter)', keys: ['Enter'] },
@@ -23,11 +24,11 @@ const PRESSES = [
   { move: 'vocabulary', keys: ['V'] },
   { move: 'every word', keys: ['M'] },
   { move: 'undo', keys: ['Z'] },
-  { move: 'add to lists', keys: ['+', '='] },
+  { move: 'add to lists', keys: ['+', '=', 'C'] },
   { move: 'close', keys: ['Escape'] },
 ];
 
-const PANEL = { claimed: DIGITS, presses: PRESSES };
+const PANEL = { claimed: LEVELS, presses: PRESSES };
 
 const STEPS = { sentence: ['translate'], listen: ['listen'], ignore: ['ignore'], close: ['close'] };
 /** The keys that open the first word, go on and go back. */

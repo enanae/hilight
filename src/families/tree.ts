@@ -1,8 +1,7 @@
 /**
- * The layout of a family tree (story V5), apart from drawing it: which
- * relatives get a circle, where the circles go, and the short words written
- * in them. The tree has a fixed size, so that a family of three and a family
- * of twenty take the same room and nothing below it moves.
+ * The layout of a family tree, apart from drawing it: which relatives get a circle, where the circles go, and the short
+ * words written in them. The tree has a fixed size, so that a family of three and a family of twenty take the same room
+ * and nothing below it moves.
  */
 import { characterFacts, hanCharacters, koreanHanja, type FamilyData, type Relative } from './families';
 

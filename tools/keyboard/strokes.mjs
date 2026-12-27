@@ -12,6 +12,7 @@ import LAYOUTS from './layouts.json' with { type: 'json' };
 export { LAYOUTS };
 
 const isLetter = (key) => /^[A-Z]$/.test(key);
+const pressName = ({ place, shift }) => (shift ? `Shift+${place}` : place);
 const isSign = (key) => key.length === 1 && !isLetter(key);
 
 /** The places that count as `key` in this layout, each with whether Shift is held. */
@@ -39,6 +40,6 @@ function onKeyboard({ place, shift }, keyboard) {
  */
 export function strokesFor(press, { keyboard, layout, claimed = [] }) {
   const wanted = press.keys.flatMap((key) => placesFor(key, layout).map((p) => ({ ...p, shift: p.shift || press.shift, isSign: isSign(key) })));
-  const free = wanted.filter((p) => !(p.isSign && claimed.includes(p.place)));
+  const free = wanted.filter((p) => !(p.isSign && claimed.includes(pressName(p))));
   return { strokes: free.flatMap((p) => onKeyboard(p, keyboard)), taken: wanted.filter((p) => !free.includes(p)).map((p) => p.place) };
 }

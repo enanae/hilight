@@ -3,9 +3,8 @@
  *
  * A picture is unpacked to its full size in memory once it is drawn, four bytes a pixel: a photo of 3000 × 2000 takes
  * 24 MB however small it is shown. A book of 24 such photos grew Chrome's page by 700 MB as the reader scrolled through
- * them, past where an iPhone closes the page; shrunk, by far less (crash red
- * team, 21 Dec 2026). A picture wider or taller than
- * LARGEST_SIDE_PX is drawn once at that size and kept so; the full picture is let go at once.
+ * them, past where an iPhone closes the page; shrunk, by far less. A picture wider or taller than LARGEST_SIDE_PX is
+ * drawn once at that size and kept so; the full picture is let go at once.
  */
 
 /** The longest side a picture keeps, in pixels: a phone's width (about 400 points) at three pixels a point. */

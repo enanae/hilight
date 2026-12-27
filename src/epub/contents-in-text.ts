@@ -1,9 +1,9 @@
 /**
- * A contents page written as text (red team 21 Dec, F8). Many Project Gutenberg books list their stories under a
- * "Contents" heading as plain lines, without links, and their own contents (toc) has one entry for that heading: the
- * Finnish starter's footer read "SISÄLTÖ:" ("Contents:") for all 73 pages, and its stories could not be reached from
- * Contents. Where every line of such a list, or nearly every one, is found again further on as a short element of its
- * own with an id (the story's heading), the list's lines become the book's entries, each leading to its heading.
+ * A contents page written as text. Many Project Gutenberg books list their stories under a "Contents" heading as plain
+ * lines, without links, and their own contents (toc) has one entry for that heading: the Finnish starter's footer read
+ * "SISÄLTÖ:" ("Contents:") for all 73 pages, and its stories could not be reached from Contents. Where every line of
+ * such a list, or nearly every one, is found again further on as a short element of its own with an id (the story's
+ * heading), the list's lines become the book's entries, each leading to its heading.
  */
 
 /** "Contents" in the languages HiLight reads, in lower case and without a closing colon or full stop. */

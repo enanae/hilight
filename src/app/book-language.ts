@@ -43,7 +43,7 @@ export async function changeLanguage(code: string): Promise<void> {
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
-    // A correction of the book's language: the words marked in it are still in the old one's (F3, red team 21 Dec).
+    // A correction of the book's language: the words marked in it are still in the old one's.
     if (before !== code) void askAboutBookWords(bookIdOf(book), before, code);
   }
 }

@@ -70,7 +70,7 @@ export function createConsolidate({ forms, left, rank, memory, unsaved }: Needs)
       const joined = joinLevels(key, members, words, known, rank);
       // Forms at different levels that HiLight found to be one word (a table, a lookup or a rule of forms that came
       // later) are joined at once, to the level set last (Ane, 10 Dec). Rows brought in from a backup or another device
-      // wait for the reader (R21 design A): the chapter's end asks about them. Forms the reader left as they are stay so.
+      // wait for the reader: the chapter's end asks about them. Forms the reader left as they are stay so.
       if (joined.merge && (match === 'all' ? leftAlone.has(key) : !match.has(key))) {
         for (const word of members) apart.set(word, key);
         continue;
@@ -139,7 +139,7 @@ export function followForms({ forms, memory, unsaved, consolidate, readInFlight,
   /**
    * A large vocabulary's dictionary forms are worked out a few milliseconds at a time before `run` joins them, so that
    * the join itself only reads answers already known (the forms keep them, see phrases/forms.ts). Asked all at once,
-   * 4,000 saved words held a phone for half a second each time the app opened, as the table of forms arrived (12 Dec).
+   * 4,000 saved words held a phone for half a second each time the app opened, as the table of forms arrived.
    */
   function runAfterWorkingOut(language: string, run: () => void): void {
     const words = loaded.get(language);

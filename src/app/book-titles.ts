@@ -1,8 +1,8 @@
 /**
- * The titles readers give their books (story O2). A book's own title can be its file's name
- * ("raton_perez_coloma"); the reader can name it in the sheet "This book, as HiLight read it", and HiLight names it
- * itself when the book has a better title inside it. The book keeps its own title underneath, so that the words,
- * places and languages kept for it (by bookKey) stay with it; only what is shown changes.
+ * The titles readers give their books. A book's own title can be its file's name ("raton_perez_coloma"); the reader can
+ * name it in the sheet "This book, as HiLight read it", and HiLight names it itself when the book has a better title
+ * inside it. The book keeps its own title underneath, so that the words, places and languages kept for it (by bookKey)
+ * stay with it; only what is shown changes.
  */
 import { keptSetting, onceChosen } from '../kept-setting';
 import { readStored } from '../storage';
@@ -42,7 +42,7 @@ export function titleOf(book: Pick<Book, 'title' | 'author'>): string {
 export function nameBook(book: Pick<Book, 'title' | 'author'>, title: string): void {
   const key = bookKey(book);
   if (key === null) return;
-  // Read again first: another tab may have named another book since this one read the list (B3).
+  // Read again first: another tab may have named another book since this one read the list.
   const { [key]: _, ...rest } = storedTitles();
   const named = title.replace(/\s+/gu, ' ').trim();
   titles.value = named && named !== book.title ? { ...rest, [key]: named } : rest;
