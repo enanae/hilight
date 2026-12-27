@@ -54,8 +54,8 @@ från	Preposition	from
 vi	Pronoun	we
 vid	Preposition	at, by, near
 du	Pronoun	you (one person)
-under	Preposition	under, below
 under	Preposition	during
+under	Preposition	under, below
 detta	Pronoun	this
 när	Conjunction	when
 än	Conjunction	than

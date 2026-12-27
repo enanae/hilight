@@ -461,4 +461,3 @@ ardından	Adverb	after that, afterwards; after
 bilerek	Adverb	on purpose, knowingly
 yak	Verb	burn! (a command); also: a yak (an animal)
 çırpıyorum	Verb	I am clapping, I am flapping (el çırpmak: to clap your hands)
-aygırı	Noun	stallion; su aygırı: hippopotamus

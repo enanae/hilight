@@ -463,6 +463,24 @@ const isPluralSubject = (place: Place): boolean => ends(DUTCH_PLURAL, place.last
 const SWEDISH_SUBJECT_OR_ARTICLE = words('jag du han hon den det vi ni de dom man en ett min mitt din ditt hans hennes deras alla någon något ingen inget inte detta denna dessa');
 const DANISH_BEFORE_A_GARDEN = words('en min din sin vores hans hendes deres');
 
+/**
+ * Danish at and Swedish att are "to" before an infinitive or a word that stands between ("lide [at] læse", "[at] ikke
+ * gå"), elsewhere "that". Every one was shown as "that" until 27 Dec 2026, though more than half are "to". Right now in
+ * the parts of the UD treebanks the shapes were not chosen on: Danish 444 of 454 (195 before), Swedish 1,141 of 1,190
+ * (491 before).
+ */
+const toBefore = (infinitive: RegExp, neverInfinitive: ReadonlySet<string>): readonly Rule[] => [
+  [({ next, nextPrinted = '' }) => ends(infinitive, next) && !isIn(neverInfinitive, next) && !/^\p{Lu}/u.test(nextPrinted), 'particle'],
+];
+const DANISH_TO_OR_THAT = toBefore(
+  /(?<!.(?:ern|.{3}ed|en))es?$|^(?:fjerne|mene|tjene|fortjene|forene)$|(?:gå|stå|slå|nå|få|bo|tro|se|spå|omgås)$|^(?:dø|do|gro|ro|sy|ty|fly|ta'|ikke|også|altid|bedre|helt|selv|aldrig|blot|bare|endelig|videre)$/u,
+  words('de alle disse mine dine sine vore nogle andre ingen denne dette måske hele store første sidste flere begge begges ofte lige mange hendes deres danske nye gamle private visse unge samme samtlige følgende ministre sådanne enkelte hvide små ene'),
+);
+const SWEDISH_TO_OR_THAT = toBefore(
+  /(?<!orn|arn|ern)(?:a|as)$|[åÅ]s?$|(?:se|ge|bli|bo|tro)s?$|^(?:ske|dö|le|be|te|inte|också|alltid|bättre|helt|aldrig|ens|verkligen)$/u,
+  words('andra alla våra dessa denna detta mina dina sina båda flera egna samma stora sådana några många hela vilka vissa inga enda olika nya små sista första svenska finska så på då deras unga gamla fria vanliga höga mamma pappa udda eventuella vilja'),
+);
+
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 /** The past of "to go" and of "to be", which Spanish and Portuguese write alike: "[Fui] al mercado" (went), "[fui] feliz" (was). */
 const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, readonly Rule[]>> =>
@@ -484,6 +502,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     बस: [[({ last, next }) => isIn(HINDI_AFTER_BUS, next) || isIn(HINDI_BEFORE_BUS, last), NOUN]],
   },
   da: {
+    at: DANISH_TO_OR_THAT,
     // "[Sig] mig det", tell me.
     sig: [[({ startsSentence, next }) => startsSentence && next !== undefined && next !== 'selv', VERB]],
     få: FEW_OR_GET,
@@ -498,6 +517,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
   nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
   sv: {
+    att: SWEDISH_TO_OR_THAT,
     få: SWEDISH_FEW_OR_GET,
     // "[Var] bor du?" (where); "[Var] du där?" (were).
     var: [[({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb']],
