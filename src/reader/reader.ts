@@ -406,6 +406,12 @@ export interface Reader {
 
 export { sectionNoun };
 
+/** What is saved about a printed word, in the language read in. */
+const savedWords = (open: { readonly language: string }, vocabulary: ReaderOptions['vocabulary']) => ({
+  levelOf: (word: string) => vocabulary.level(open.language, word),
+  countsAs: (word: string) => vocabulary.levelWord(open.language, word),
+});
+
 export function createReader(options: ReaderOptions): Reader {
   const { vocabulary, verticalFor, shownIn, coveredAtEnd, inFocus, onSplitBehind = (commit) => commit(), textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, ordinaryWord = () => true } = options;
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
@@ -540,8 +546,7 @@ export function createReader(options: ReaderOptions): Reader {
     firstVisibleWord: (spans) => firstVisibleWord(spans),
     partOf: (span) => partOf(span),
     partSpans: (index) => partSpans(index),
-    levelOf: (word) => vocabulary.level(open.language, word),
-    countsAs: (word) => vocabulary.levelWord(open.language, word),
+    ...savedWords(open, vocabulary),
     spansOf: (word) => marker.spansByWord().get(word),
   });
   const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, ...stops } = createSectionWordIndex({
