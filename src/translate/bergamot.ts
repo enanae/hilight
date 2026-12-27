@@ -192,10 +192,11 @@ export async function translateOnDevice(text: string, from: string, to: string, 
       if (engine === current) stopEngine();
       throw error;
     }
+    const asRead = await asEngineReadsIt(text, from);
     if (engine !== current) throw new Error('The translation engine was stopped');
     const id = nextId++;
     const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
-    const request: WorkerRequest = { type: 'translate', id, text: asEngineReadsIt(text, from), ...(html && { html }) };
+    const request: WorkerRequest = { type: 'translate', id, text: asRead, ...(html && { html }) };
     current.worker.postMessage(request);
     return await result;
   } finally {
