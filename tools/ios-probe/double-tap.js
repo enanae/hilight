@@ -1,55 +1,31 @@
 // Two quick taps on the word panel's buttons, with a real finger: Safari enlarged the page 1.6 times at the second tap on
 // Listen (27 Dec 2026), though every button has `touch-action: manipulation` (base.css). Every case starts on a page of
 // normal size, since Safari keeps an enlarged page enlarged when it is loaded again. A report says how much the page was
-// enlarged (`scale`), how many presses the button got, and how long after the first tap the second came (`gapMs`). The
-// bare page has a button and nothing of HiLight's: it was enlarged too, so this is Safari's own doing. Of 15 tries, 8 were
-// enlarged, and none of the 4 where the page took the second tap itself. Run with the iphone-probe workflow and `pack`
-// es; ?case=3 starts at that case.
+// enlarged (`scale`), how many presses the page got, and when each touch and press came (`events`). The bare page has a
+// button and nothing of HiLight's: it was enlarged too, so this is Safari's own doing, which src/app/quick-taps.ts stops.
+// Before that, 8 of 15 tries enlarged the page. Run with the iphone-probe workflow and `pack` es; ?case=3 starts at that case.
 (() => {
   const { sleep, post, until, openTheBook, emptyTheDevice, answerForWiktionary } = window.walk;
   const { hand } = window;
   const query = new URLSearchParams(location.search);
-  const QUICK_MS = 350;
-  const NEAR_PX = 40;
-
   const listen = () => document.querySelector('.hl-popup .word-panel-low-listen');
   const next = () => document.querySelector('.panel-nav-next');
   const previous = () => window.__e2e.button('Previous word', '.hl-popup');
   const level = () => window.__e2e.button('Learning', '.hl-popup', true);
+  const word = () => window.__e2e.words()[0];
   const bare = () => document.querySelector('#bare');
 
-  /** The page asks not to be enlarged; Safari still lets a reader enlarge it with two fingers. */
-  function askForNoMore() {
-    document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
-  }
-
-  /** The second of two quick taps on a button is taken as a press before Safari makes anything else of it. */
-  function takeTheSecondTap() {
-    let last = null;
-    const onEnd = (event) => {
-      const touch = event.changedTouches[0];
-      const now = { at: event.timeStamp, x: touch.clientX, y: touch.clientY };
-      const second = last !== null && now.at - last.at < QUICK_MS && Math.hypot(now.x - last.x, now.y - last.y) < NEAR_PX;
-      last = now;
-      const button = event.target.closest?.('button');
-      if (!second || !button || !event.cancelable) return;
-      event.preventDefault();
-      button.click();
-    };
-    document.addEventListener('touchend', onEnd, { capture: true, passive: false });
-  }
-
+  // Several tries each: Safari enlarged the page about every second time.
   const CASES = [
     { name: 'a bare page', button: bare },
-    { name: 'Listen', button: listen },
     { name: 'Next word', button: next },
-    { name: 'Previous word', button: previous },
     { name: 'a level', button: level },
-    { name: 'Listen, the page asking for no more than its own size', button: listen, change: askForNoMore },
-    { name: 'Listen, the second tap taken', button: listen, change: takeTheSecondTap },
-    { name: 'Next word, the second tap taken', button: next, change: takeTheSecondTap },
-    { name: 'a bare page again', button: bare },
+    { name: 'Listen', button: listen },
+    { name: 'Previous word', button: previous },
+    { name: 'a word of the book', button: word },
     { name: 'Next word again', button: next },
+    { name: 'a level again', button: level },
+    { name: 'a bare page again', button: bare },
   ];
 
   const addressOf = (number) => `${location.pathname}?pack=es&case=${number}`;
@@ -81,23 +57,24 @@
     await sleep(1500);
   }
 
-  async function tapTwice({ name, button, change }) {
+  async function tapTwice({ name, button }) {
     if (button === bare) {
       showABarePage();
       await sleep(1000);
       await hand.findThePage();
     } else await openAWord();
-    change?.();
     const target = await until(button, name);
-    let presses = 0;
-    const downs = [];
-    document.addEventListener('click', () => presses++, { capture: true });
-    // Not pointerdown: Safari sends the page none for the second of two quick taps.
-    document.addEventListener('touchstart', ({ timeStamp }) => downs.push(timeStamp), { capture: true, passive: true });
-    const startedAt = visualViewport.scale;
+    const events = [];
+    const begun = performance.now();
+    for (const kind of ['touchstart', 'touchend', 'pointerdown', 'click']) {
+      addEventListener(kind, ({ timeStamp }) => events.push(`${kind} ${Math.round(timeStamp - begun)}`), { capture: true, passive: true });
+    }
     await hand.doubleTap(target);
     await sleep(2000);
-    await post('/probe/report', { step: name, startedAt, scale: Math.round(visualViewport.scale * 100) / 100, presses, gapMs: downs.slice(1).map((at, i) => Math.round(at - downs[i])) });
+    const scale = Math.round(visualViewport.scale * 100) / 100;
+    const presses = events.filter((event) => event.startsWith('click')).length;
+    const faults = button === bare ? [] : [...(scale === 1 ? [] : [`the page is enlarged ${scale} times`]), ...(presses === 2 ? [] : [`${presses} presses of 2`])];
+    await post('/probe/report', { step: name, scale, presses, events, faults });
   }
 
   async function run() {

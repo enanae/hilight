@@ -16,7 +16,7 @@ Go through it before you build anything a reader types in, drags, holds or turns
 | Makes the letters of wide columns larger when the phone is turned on its side | `text-size-adjust: 100%` in `src/styles/base.css` | `safari-walk.js`, part `es-turned` |
 | Has bars that come and go, so `100vh` is taller than what shows | `--screen-h` in `src/styles/base.css`, never `vh` in a rule | `safari-walk.js`: the app is as high as the window |
 | Pulls the whole page along past its end | `overscroll-behavior` on the page and on every box that scrolls (`src/styles/native-touch.css`) | `tests/native-touch-css.test.ts`, `safari-walk.js`: each place pulled up, down and sideways |
-| Enlarges the page at a quick second tap | `touch-action: manipulation` on what can be pressed (`src/styles/base.css`) | `safari-walk.js`: the page is not enlarged |
+| Enlarges the page at a quick second tap, also on a button with `touch-action: manipulation`, and gives the button one press | `src/app/quick-taps.ts` takes the second tap as a press before Safari does; `touch-action: manipulation` stays for other browsers | `tests/quick-taps.test.ts`, `double-tap.js` |
 | Selects text or opens a menu of its own when something is held | `-webkit-touch-callout` and `user-select` in `src/styles/native-touch.css` | `safari-walk.js`: a button held |
 | Lets a page make sound only from a press, and lists its voices in its own way | `unlockAudio` in `src/voice/built-in-voice.ts` starts the page's sound within the press, before the voice has the word ready; `src/sound/speech.ts` picks among the voices listed | `listen.js`, for `es` and `ar` |
 | Has a notch and a line at the foot of the screen | `env(safe-area-inset-…)` | The pictures of `safari-walk.js`, upright and on its side |

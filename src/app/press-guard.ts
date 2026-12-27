@@ -22,7 +22,7 @@ const POINT_SLACK_PX = 8;
 /** Around a pressed control's box, the spot is this much larger. */
 const BOX_SLACK_PX = 2;
 
-const CONTROL = 'button, [role="button"], [role="radio"], [role="tab"], [role="menuitem"], [role="checkbox"], [role="switch"], [role="link"], a[href], label, input, select, summary';
+export const CONTROL = 'button, [role="button"], [role="radio"], [role="tab"], [role="menuitem"], [role="checkbox"], [role="switch"], [role="link"], a[href], label, input, select, summary';
 
 interface Press {
   at: number;

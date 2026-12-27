@@ -44,6 +44,7 @@ import { startPressFeedback } from './app/press-feedback';
 import { titleTapGoesToTop } from './app/title-to-top';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 import { guardPressesOnNewControls } from './app/press-guard';
+import { takeQuickTaps } from './app/quick-taps';
 import { startBookFonts } from './app/start-book-fonts';
 import { afterFrame } from './browser-turns';
 
@@ -52,6 +53,7 @@ startPressFeedback();
 titleTapGoesToTop();
 keepPressedButtonsInPlace();
 guardPressesOnNewControls();
+takeQuickTaps();
 startMarkStrength();
 startLevelMarks();
 startBookFonts();
