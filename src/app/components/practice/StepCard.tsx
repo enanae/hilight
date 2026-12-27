@@ -394,7 +394,7 @@ export interface WordCardProps extends Answers {
 
 export function WordCard(props: WordCardProps): JSX.Element {
   const { lang, word, level, step } = props;
-  const { text: sentence, searched } = useCardSentenceSearch(word, lang, props.findSentence);
+  const { text: sentence, searched, wordFound } = useCardSentenceSearch(word, lang, props.findSentence);
   // The sense that fits the sentence comes first already (PracticeView); the translation stands in when the dictionary has nothing.
   const translations = useSentenceTranslations(sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null, lang);
   const result = props.result;
@@ -456,7 +456,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
       <p class="practice-note">{NO_DEFINITION}</p>
     );
   const inSentence = (blank: boolean) =>
-    sentence ? (
+    // The word not found in its sentence leaves no gap: the sentence would show the answer, so it comes with it.
+    sentence && blank && !wordFound ? null : sentence ? (
       <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? (askedForm?.hint ?? undefined) : undefined} />
     ) : (
       searched && <MissingSentenceLine word={word} lang={lang} level={level} blank={blank} />
@@ -536,13 +537,13 @@ export function WordCard(props: WordCardProps): JSX.Element {
             {/* Without the word above it, the card says what a fix did under its question. */}
             <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
             {inSentence(!shown)}
-            {sentence && <SentenceHint sentence={sentence} lang={lang} translations={translations} answered={shown} />}
+            {sentence && (shown || wordFound) && <SentenceHint sentence={sentence} lang={lang} translations={translations} answered={shown} />}
           </>
         )}
-        // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
+        // Back in its sentence the word needs no headword, unless it has a reading to show (FS9) or was not found there.
         answer={
           <>
-            {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} message={false} />}
+            {(!wordFound || reading) && <Headword word={word} level={level} lang={lang} reading={reading} message={false} />}
             {parts}
             {/* The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */}
             {askedForm && (

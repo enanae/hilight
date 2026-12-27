@@ -5,7 +5,7 @@ import { defineWord, retryDefinition } from '../src/app/open-word';
 import { openBookFile } from '../src/app/open-book';
 import { reader } from '../src/app/book-reader';
 import '../src/app/actions';
-import { dropWordListQuestion, reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
+import { dropWordListQuestion, packForPractice, reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { WordListQuestion } from '../src/app/components/WordListQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
@@ -529,6 +529,29 @@ describe('Chinese words in the script the reader chose', () => {
     await waitFor(() => expect(vocabulary.saved('zh')).toEqual([{ word: '電話', level: 1 }]));
     // Either spelling shows the level (src/vocab/both-scripts.ts).
     expect(vocabulary.level('zh', '电话')).toBe(1);
+  });
+});
+
+describe('Practice opened with no book shown', () => {
+  beforeEach(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' })));
+
+  it('starts a pack that is on the device', async () => {
+    vi.mocked(isAnalyserDownloaded).mockResolvedValue(true);
+    await act(() => packForPractice('ja'));
+    expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
+  });
+
+  it('downloads nothing', async () => {
+    vi.mocked(isAnalyserDownloaded).mockResolvedValue(false);
+    await act(() => packForPractice('ja'));
+    expect(loadAnalyser).not.toHaveBeenCalled();
+  });
+
+  it('leaves a pack the reader turned off alone', async () => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
+    vi.mocked(isAnalyserDownloaded).mockResolvedValue(true);
+    await act(() => packForPractice('ja'));
+    expect(loadAnalyser).not.toHaveBeenCalled();
   });
 });
 

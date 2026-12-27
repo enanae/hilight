@@ -1,7 +1,7 @@
 /** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { missingSentence, type MissingSentence } from '../../card-sentence';
+import { formIn, missingSentence, type MissingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
@@ -15,6 +15,7 @@ import { forms } from '../../../phrases/forms';
 import { loadPatterns } from '../../../phrases/grammar-patterns';
 import type { SavedPhrase } from '../../../phrases/store';
 import { reader } from '../../book-reader';
+import { wordSplitting } from '../../state';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { PanelWord } from '../vocab/PanelWord';
 import { hintText, type FormHintParts } from '../word-panel/FormCard';
@@ -23,8 +24,17 @@ import { hintText, type FormHintParts } from '../word-panel/FormCard';
 /** A card's sentence for the word; `warmUpTo`, for a warm-up: the section of the pages it is for (card-sentence.ts). */
 export type FindSentence = (word: string, lang: string, signal: AbortSignal, warmUpTo?: number) => string | null | Promise<string | null>;
 
-/** The card's sentence and whether the search for it is over (so that a card with none can say why). */
-export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): { text: string | null; searched: boolean } {
+/** A card's sentence, as far as it is known. */
+interface CardSentenceFound {
+  text: string | null;
+  /** The search for it is over (so that a card with none can say why). */
+  searched: boolean;
+  /** The word was found in it, so it can be marked there or left out as a gap. */
+  wordFound: boolean;
+}
+
+/** The sentence for a word's card. */
+export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): CardSentenceFound {
   const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -34,7 +44,10 @@ export function useCardSentenceSearch(word: string, lang: string, find: FindSent
     else show(result);
     return () => controller.abort();
   }, [word, lang, find]);
-  return found?.word === word ? { text: found.text, searched: true } : { text: null, searched: false };
+  // The words are cut again once the language pack is in use: only then is 寝る found in "妹は寝ている".
+  void wordSplitting.value;
+  if (found?.word !== word) return { text: null, searched: false, wordFound: false };
+  return { text: found.text, searched: true, wordFound: found.text !== null && formIn(found.text, word, lang) !== null };
 }
 
 /**

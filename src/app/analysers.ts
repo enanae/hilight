@@ -152,6 +152,16 @@ export function offerAnalyser(language: string): void {
 }
 
 /**
+ * For Practice, which may open with no book shown: start the language's pack when the reader said yes and it is on the
+ * device, so that the words of a card's sentence are found as in the book. Nothing is asked or downloaded, and the page
+ * is not reloaded for it (startAnalyser reloads when another language's pack is held).
+ */
+export async function packForPractice(language: string): Promise<void> {
+  if (isAnalyserLoaded(language) || analyserAnswer(language) !== 'yes' || lightVisit.peek() || otherAnalyserHeld(language) !== null) return;
+  if (await isAnalyserDownloaded(language).catch(() => false)) await startAnalyser(language);
+}
+
+/**
  * Before a book on the shelf is shown: the language pack ready for it, when all it split of the book is kept on the
  * device. The page is then split once, with the pack's words, instead of first without them. Any other book is shown
  * first, and the pack splits it then (offerAnalyser), since that may take minutes. So is this one when the pack is late:

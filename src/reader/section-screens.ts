@@ -5,7 +5,7 @@
 import { signal } from '@preact/signals-core';
 import type { Book } from '../types';
 import { whenIdle } from '../browser-turns';
-import { boxOf } from './far-text';
+import { topOf } from './far-text';
 import { guessedText, paragraphText } from './guessed-text';
 import { paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
@@ -41,7 +41,7 @@ function perScreenMeasure(content: HTMLElement, scroller: HTMLElement, chars: nu
   const screen = scroller.getBoundingClientRect().height;
   if (chars <= 0 || total <= 0 || screen <= 0) return null;
   const text = paragraphText(content);
-  const inParagraphs = text.drawn.chars + text.guessed.chars >= total / 2;
+  const inParagraphs = text.drawn.chars + text.guessed.chars + text.charsOffPage >= total / 2;
   const drawnChars = inParagraphs ? text.drawn.chars : total - text.guessed.chars;
   const screens = (inParagraphs ? text.drawn.height : content.getBoundingClientRect().height - text.guessed.height) / screen;
   return drawnChars > 0 && screens >= MEASURED_SCREENS ? { perScreen: (drawnChars * chars) / total / screens, screens } : null;
@@ -175,7 +175,7 @@ export function createSectionScreens(host: ScreensHost) {
     // that its first page says one page fewer than Contents, whatever the guessed heights below came to since (B2).
     const kept = next ? null : keptScreens(host.sectionIndex());
     if (kept !== null) return Math.max(0, kept - (scroller.scrollTop + box.height) / box.height);
-    const end = next ? boxOf(next).top : view.content.getBoundingClientRect().bottom;
+    const end = next ? topOf(next) : view.content.getBoundingClientRect().bottom;
     return Math.max(0, (end - box.bottom + guessedGain(box.bottom, end)) / box.height);
   }
 
