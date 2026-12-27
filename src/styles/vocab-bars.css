@@ -189,6 +189,7 @@
 .vt-list-edit {
   flex-wrap: wrap;
   justify-content: flex-start;
+  scroll-margin-block: var(--space-4);
 }
 /* The question before a list is deleted has a line of its own, so that its two buttons stay side by side under it. */
 .vt-list-edit > span {
