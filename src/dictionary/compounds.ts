@@ -227,12 +227,14 @@ const MIN_FINNISH_HEAD = { printed: 3, form: 3 };
 /**
  * Whether a Finnish split's parts look like a real compound. The first part is printed as its dictionary form
  * (syksy|päivä) or as its genitive in -n (kaupungin|talo), never as an inflected verb (tuli|puna is not tulla + puna).
- * The head is long enough and starts like its dictionary form, so a split never ends in a bare ending (ottaja|tani).
+ * The head is long enough and starts like its dictionary form, so a split never ends in a bare ending (ottaja|tani),
+ * nor in one that is spelled like a word (tulva|ansa).
  */
 function finnishParts(first: string, firstForm: string, head: string, headForm: string): boolean {
   const firstIsBase = first.toLocaleLowerCase() === firstForm.toLocaleLowerCase() || first.toLocaleLowerCase().endsWith('n');
   return (
     firstIsBase &&
+    !isSuffix('fi', head) &&
     head.length >= MIN_FINNISH_HEAD.printed &&
     headForm.length >= MIN_FINNISH_HEAD.form &&
     headForm.slice(0, 2).toLocaleLowerCase() === head.slice(0, 2).toLocaleLowerCase()

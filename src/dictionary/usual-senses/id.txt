@@ -2342,3 +2342,10 @@ pasta	Noun	pasta; paste
 kesadaran	Noun	awareness; consciousness
 elektronik	Adjective	electronic
 mengalikan	Verb	to multiply
+cacian	Noun	insult, abuse
+mengabdi	Verb	to serve, to devote yourself to
+pemilihan	Noun	election; choice, selection
+mendakwa	Verb	to accuse, to charge (with a crime)
+mencalonkan	Verb	to nominate, to put forward as a candidate
+testimoni	Noun	testimony, statement; review (by a customer)
+histeris	Adjective	hysterical

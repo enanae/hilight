@@ -85,3 +85,10 @@
 किसके	Pronoun	whose; किसके लिए: for whom
 ज़ेबरे	Noun	zebras
 इंपाले	Noun	impalas, African antelopes
+कहीं	Adverb	somewhere, anywhere (कहीं नहीं: nowhere)
+नांव	Noun	boat (another spelling of नाव)
+कभी-कभी	Adverb	sometimes
+रहीं	Auxiliary	are or were (doing something), said of women; kept on
+गुस्सा	Noun	anger
+गुस्सा	Adjective	angry
+महीला	Noun	woman (another spelling of महिला)

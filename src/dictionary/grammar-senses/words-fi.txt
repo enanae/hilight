@@ -109,8 +109,6 @@ vuotiaan	Adjective	years old (kymmenvuotiaan: of a ten-year-old)
 vuotiaana	Adjective	at the age of (kymmenvuotiaana: at the age of ten)
 vuotiaita	Adjective	years old (more than one)
 vaaleissa	Noun	in the election
-luo	Verb	creates
-luo	Postposition	to (somebody's place)
 tapahtuneen	Verb	happened (a form of tapahtunut)
 kyseisen	Adjective	in question, this
 päätä	Noun	head (a form of pää)
@@ -194,7 +192,6 @@ vastaava	Adjective	corresponding, similar; responsible
 toimiva	Adjective	working, functioning
 mukanani	Adverb	with me
 osin	Adverb	partly
-joidenkin	Pronoun	of some
 jonkin	Pronoun	of some, of something
 kaikille	Pronoun	to everyone, for all
 kaikissa	Pronoun	in all
@@ -247,3 +244,132 @@ henkeä	Noun	breath (vetää henkeä: to take a breath); people (sata henkeä: a
 kulmiaan	Noun	his, her or their eyebrows; corners
 loput	Noun	the rest, the others; ends
 vieri	Verb	he, she or it rolled; also: side, edge
+vanhempi	Adjective	older, elder; senior
+vanhempi	Noun	parent
+kuussa	Noun	in the month (viime kuussa: last month); on the moon
+ehdolle	Noun	as a candidate (asettua ehdolle: to stand for election); on the condition
+kimppuun	Postposition	at (käydä kimppuun: to attack)
+kimppuun	Noun	into the bunch
+tunnettiin	Verb	was known; was felt
+tunnetaan	Verb	is known; is felt
+jäljessä	Adverb	behind
+jäljessä	Noun	in the track, in the mark
+perusteella	Postposition	on the basis of, based on
+yhteydessä	Postposition	in connection with; in contact with
+johdossa	Noun	in the lead; in charge, in the management
+johtoon	Noun	into the lead; into the management
+joissakin	Pronoun	in some
+joitakin	Pronoun	some, a few
+joidenkin	Pronoun	of some
+jotkut	Pronoun	some, some people
+heidät	Pronoun	them (people)
+eivätkä	Conjunction	and they do not, nor do they
+emmekä	Conjunction	and we do not, nor do we
+enkä	Conjunction	and I do not, nor do I
+etkä	Conjunction	and you do not, nor do you
+ettekä	Conjunction	and you do not, nor do you (to more than one person)
+sijasta	Postposition	instead of
+kiinni	Adverb	closed; fastened, attached; caught (saada kiinni: to catch)
+kokoon	Adverb	together (kutsua kokoon: to call together)
+kokoon	Noun	to the size
+luulla	Verb	to think, to believe (often wrongly)
+saatat	Verb	you may, you might
+sopiva	Adjective	suitable, fitting, right
+sopivan	Adjective	suitable, fitting, right
+sopivaa	Adjective	suitable, fitting, right
+sopivat	Adjective	suitable, fitting, right
+sopivat	Verb	they suit, they fit; they agree
+sopivia	Adjective	suitable, fitting, right
+toteava	Verb	stating, noting
+pidettyä	Verb	held, kept
+kuohuessa	Verb	while it foams; while feelings run high
+aloittavani	Verb	that I start, begin
+harkitsevani	Verb	that I consider
+hyväksyväni	Verb	that I accept
+jatkavani	Verb	that I continue
+kannattavani	Verb	that I support
+kunnioittavani	Verb	that I respect
+lähteväni	Verb	that I leave, set off
+meneväni	Verb	that I go
+muuttuvani	Verb	that I change
+näkeväni	Verb	that I see
+näyttäväni	Verb	that I look, seem; show
+odottavani	Verb	that I wait, expect
+ottavani	Verb	that I take
+pystyväni	Verb	that I can, am able to
+pysyväni	Verb	that I stay
+päättäväni	Verb	that I decide
+sopivani	Verb	that I suit; agree
+säästäväni	Verb	that I save
+tekeväni	Verb	that I do, make
+tietäväni	Verb	that I know
+toimivani	Verb	that I act, work
+tukevani	Verb	that I support
+tulevani	Verb	that I come
+täyttäväni	Verb	that I fill; turn (an age)
+uskovani	Verb	that I believe
+valittavani	Verb	that I complain
+valmistavani	Verb	that I make, prepare
+työskenteleväni	Verb	that I work
+katoavani	Verb	that I disappear
+pitäväni	Verb	that I consider (something to be); like; keep
+yhtä	Adverb	equally, just as (yhtä suuri: just as big); one
+oikeusvaliokunnan	Noun	of the judiciary committee (in a parliament)
+oikeusvaliokunnassa	Noun	in the judiciary committee (in a parliament)
+oikeusvaliokunnalle	Noun	to the judiciary committee (in a parliament)
+oikeusasiainvaliokunnan	Noun	of the judiciary committee (in a parliament)
+ansiosta	Postposition	thanks to, because of
+uusin	Adjective	newest, latest
+uusimman	Adjective	newest, latest
+uusimmat	Adjective	newest, latest
+uusimmassa	Adjective	newest, latest
+uusinta	Adjective	newest, latest
+hanttiin	Adverb	against (panna hanttiin: to resist, to fight back)
+toiseksi	Adverb	second (toiseksi suurin: second largest); secondly
+alimmaksi	Adjective	lowest
+amerikan	Noun	of America
+tšekissä	Noun	in the Czech Republic
+tšekistä	Noun	from the Czech Republic
+tšekin	Noun	of the Czech Republic; Czech
+aloittavansa	Verb	that he or she starts, that they start
+harkitsevansa	Verb	that he or she considers, that they consider
+hyväksyvänsä	Verb	that he or she accepts, that they accept
+jatkavansa	Verb	that he or she continues, that they continue
+kannattavansa	Verb	that he or she supports, that they support
+kunnioittavansa	Verb	that he or she respects, that they respect
+lähtevänsä	Verb	that he or she leaves, that they leave
+menevänsä	Verb	that he or she goes, that they go
+muuttuvansa	Verb	that he or she changes, that they change
+näkevänsä	Verb	that he or she sees, that they see
+odottavansa	Verb	that he or she waits or expects, that they wait or expect
+ottavansa	Verb	that he or she takes, that they take
+pystyvänsä	Verb	that he or she can, that they can
+pysyvänsä	Verb	that he or she stays, that they stay
+päättävänsä	Verb	that he or she decides, that they decide
+sopivansa	Verb	that he or she suits or agrees, that they suit or agree
+säästävänsä	Verb	that he or she saves, that they save
+tekevänsä	Verb	that he or she does or makes, that they do or make
+tietävänsä	Verb	that he or she knows, that they know
+toimivansa	Verb	that he or she acts or works, that they act or work
+tukevansa	Verb	that he or she supports, that they support
+tulevansa	Verb	that he or she comes, that they come
+täyttävänsä	Verb	that he or she fills, that they fill
+uskovansa	Verb	that he or she believes, that they believe
+valittavansa	Verb	that he or she complains, that they complain
+valmistavansa	Verb	that he or she makes or prepares, that they make or prepare
+työskentelevänsä	Verb	that he or she works, that they work
+katoavansa	Verb	that he or she disappears, that they disappear
+näyttävänsä	Verb	that he or she seems or shows, that they seem or show
+pitävänsä	Verb	that he or she likes or keeps, that they like or keep; that he, she or they consider (something to be)
+vaaleihin	Noun	to the election, for the election
+vaaleihin	Adjective	into light-coloured ones (pukeutua vaaleihin: to dress in light colours)
+luo	Postposition	to (a person or their home)
+luo	Verb	he, she or it creates
+valkeni	Verb	it became clear; it grew light, day broke
+saatoin	Verb	I might, I could; I walked someone somewhere, I saw someone off
+kuulleen	Verb	heard, who had heard
+kuulleensa	Verb	that he or she had heard, that they had heard
+kuulleeni	Verb	that I had heard
+luulleen	Verb	thought, who had thought
+luulleensa	Verb	that he or she had thought, that they had thought
+luulleeni	Verb	that I had thought
