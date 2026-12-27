@@ -4,7 +4,7 @@ import { useBackCloses } from '../back-closes';
 import { findControl, firstChoice, focusReturn, markControl, type ControlMark } from '../focus';
 import { focusedByKeyboard, lastInput } from '../input-modality';
 import { dialogStepBack } from '../state';
-import { useSwipeDownToClose } from '../swipe-close';
+import { useSwipeDownToClose } from '../use-swipe-down';
 import { usePullUp } from '../pull-up';
 import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './frame/frame-place';
 import { leaveAfterRemoval, stopLeaving } from '../../leaving';

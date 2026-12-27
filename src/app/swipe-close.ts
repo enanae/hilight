@@ -7,7 +7,6 @@
  * up): the swipe starts from what does not scroll, the handle, the title or the last row. A sideways move (a slider,
  * a row of filters) does nothing.
  */
-import { useEffect, useRef } from 'preact/hooks';
 import { FingerSpeed, springFrames } from './drag-motion';
 import { PULLED_UP, showsHandle } from './pull-up';
 import { canAnimate } from '../motion';
@@ -212,17 +211,4 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     root.removeEventListener('touchcancel', onEnd);
     rest();
   };
-}
-
-/**
- * listenForSwipeDown for a component's box while it is mounted, or while `open` for a box drawn only then (the desk,
- * the small sheets). `close` is read at each swipe.
- */
-export function useSwipeDownToClose(ref: { readonly current: HTMLElement | null }, close: () => void, open = true): void {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    const root = open ? ref.current : null;
-    return root ? listenForSwipeDown(root, () => latest.current()) : undefined;
-  }, [open]);
 }
