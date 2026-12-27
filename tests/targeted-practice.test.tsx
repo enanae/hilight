@@ -14,8 +14,9 @@ import { warmUpRequest } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
+import { records, saveRecord } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
-import type { Book, LookupResult } from '../src/types';
+import { KNOWN, type Book, type LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 vi.mock('../src/app/sound-feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
@@ -234,6 +235,48 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     cleanup();
     await open();
     expect(chosenRow()).toBe('Market words');
+  });
+
+  it('practises every word on a list, whatever its level', async () => {
+    await save(['casa', 'agua']);
+    await save(['puerta'], KNOWN);
+    createList('es', 'Travel', ['puerta', 'ocupado']);
+    await open();
+    expect([...document.querySelectorAll('.list-words .level-mark')].map((el) => [el.textContent, el.getAttribute('data-level')])).toEqual([['ocupado', '0'], ['puerta', String(KNOWN)]]);
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Travel/ })));
+    await start();
+    expect(document.querySelectorAll('.practice-dots .practice-dot')).toHaveLength(2);
+  });
+
+  it('leaves an Unknown and a Known word at the level the reader chose, keeps their answers, and asks them only from the list', async () => {
+    await save(['puerta'], KNOWN);
+    createList('es', 'Travel', ['puerta', 'ocupado']);
+    saveRecord('es', 'puerta', { box: 1, due: NOW - 2, step: 1, level: KNOWN, listed: true });
+    saveRecord('es', 'ocupado', { box: 1, due: NOW - 1, step: 1, level: 0, listed: true });
+    await open();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Travel/ })));
+    await start();
+    for (const [word, button] of [['puerta', /^Did not know/], ['ocupado', /^Knew it/]] as const) {
+      expect(currentWord()).toBe(word);
+      await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
+      await act(() => void fireEvent.click(screen.getByRole('button', { name: button })));
+    }
+    expect(vocabulary.level('es', 'puerta')).toBe(KNOWN);
+    expect(vocabulary.level('es', 'ocupado')).toBe(0);
+    expect(records('es').puerta).toMatchObject({ missed: true, level: KNOWN, listed: true });
+    expect(records('es').ocupado).toMatchObject({ box: 2, step: 2, level: 0, listed: true });
+    cleanup();
+    // The daily round has neither: Practice opens on it with nothing to practise.
+    localStorage.removeItem('hilight-practice-paused');
+    await open();
+    await act(() => void fireEvent.click(document.querySelector('.practice-sources .practice-source')!));
+    expect(screen.getByText('Nothing to practise right now.')).toBeTruthy();
+  });
+
+  it('opens on the start screen when the only words are Unknown ones on a list', async () => {
+    createList('es', 'Travel', ['ocupado']);
+    await open();
+    expect(rowNames()).toContain('Travel');
   });
 
   it('makes a session: the sentence follows the choices, Start keeps it on the start screen', async () => {

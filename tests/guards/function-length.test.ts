@@ -78,7 +78,6 @@ const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
   'src/app/components/vocab/FamilyTree.tsx FamilyTree': 108,
   'src/app/components/settings/MarksTab.tsx MarksTab': 107,
   'src/forms/paradigms.ts readParadigms': 107,
-  'src/app/components/vocab/use-listed-rows.ts useListedRows': 106,
   'src/app/components/NoteField.tsx NoteEditor': 105,
   'src/app/components/PanelResizer.tsx PanelResizer': 104,
   'src/app/components/TocPanel.tsx (anonymous)': 104,

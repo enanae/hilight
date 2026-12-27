@@ -27,6 +27,7 @@ import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
+import { listsVersion, namesOfLists } from '../../../vocab/word-lists';
 import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
@@ -274,7 +275,7 @@ function WordHead(props: {
               </span>
             )}
           </h3>
-          <WordListsButton open={pickingLists} onPress={() => setPickingLists(!pickingLists)} />
+          <WordListsButton lang={language} item={vocabulary.levelWord(language, group.key)} open={pickingLists} onPress={() => setPickingLists(!pickingLists)} />
         </div>
         <p class="vt-word-def vb-entry-meaning">
           {changed > 0 && <span key={changed} class="vt-changed" aria-hidden="true" />}
@@ -302,7 +303,7 @@ function WordHead(props: {
       {marked && <p class="vt-word-marked-by">{marked}</p>}
       {pickingLists && (
         <div class="vt-word-lists">
-          <ListsPicker lang={language} item={vocabulary.levelWord(language, group.key)} onClose={() => setPickingLists(false)} />
+          <ListsPicker onWordPage lang={language} item={vocabulary.levelWord(language, group.key)} onClose={() => setPickingLists(false)} />
         </div>
       )}
     </div>
@@ -310,21 +311,23 @@ function WordHead(props: {
 }
 
 /**
- * Add to your lists (TP3), as the low word panel has it: a round icon button at the end of the word's line, out of the
- * definition's way (Ane, 14 Dec). Add to your lists opens under the head and shows which lists the word is on; the
- * button stays where it is.
+ * Add to a list (TP3), at the end of the word's line, out of the definition's way (Ane, 14 Dec): the lists open under
+ * the head, and the button stays where it is. Once the word is on a list the button says so, with a tick and the list's
+ * name (rounds of 27 Dec 2026).
  */
-function WordListsButton({ open, onPress }: { open: boolean; onPress: () => void }): JSX.Element {
+function WordListsButton({ lang, item, open, onPress }: { lang: string; item: string; open: boolean; onPress: () => void }): JSX.Element {
+  void listsVersion.value;
+  const on = namesOfLists(lang, item);
   return (
     <button
       type="button"
       class="panel-button vt-word-lists-button"
-      aria-label="Add to your lists"
-      title="Add to your lists"
+      title="Add to a list"
       aria-pressed={open}
       onClick={onPress}
     >
-      <Icon name="lists" />
+      {on !== null && <Icon name="check" size={16} />}
+      <span class="vt-word-lists-name">{on ?? 'Add to a list'}</span>
     </button>
   );
 }

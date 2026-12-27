@@ -14,6 +14,7 @@ import { sessionSize, sizeCells, type PracticeSize } from '../../../practice/set
 import type { Level } from '../../../types';
 import type { WordList } from '../../../vocab/word-lists';
 import { LevelMark, levelName } from '../LevelMark';
+import { ListWords } from '../ListWords';
 import { PickOne } from '../PickOne';
 import { ReasonLine } from '../ReasonLine';
 import { SessionName } from './SessionName';
@@ -78,11 +79,8 @@ export function MakeSession({ config, levels, lists, lang, available, onStart }:
               value: `list:${list.id}` as WhichValue,
               class: i === 0 ? 'practice-source practice-make-list practice-source-own-first' : 'practice-source practice-make-list',
               labelClass: 'practice-source-name',
-              label: (
-                <>
-                  {list.name} <span class="practice-source-detail">Your list</span>
-                </>
-              ),
+              label: list.name,
+              detail: <ListWords lang={lang} list={list} />,
             })),
           ]}
         />
