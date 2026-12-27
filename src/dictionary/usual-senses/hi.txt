@@ -516,7 +516,7 @@
 मामला	Noun	case, matter
 मारना	Verb	to hit
 मारना	Verb	to kill
-मालिक	owner
+मालिक	Noun	owner; boss
 माल्टा	malta
 मिलना	Verb	to get, to be found; to meet
 मिलाना	Verb	to mix, to combine
@@ -528,7 +528,7 @@
 मुख्य	main
 मुताबिक़	Postposition	according to (के मुताबिक़)
 मुद्दा	Noun	issue, subject
-मुद्रा	currency
+मुद्रा	Noun	currency, money; pose, gesture
 मुनि	Noun	sage, holy man
 मे	Postposition	in, at (में)
 मेल	Noun	mail, email; match, harmony
@@ -816,3 +816,25 @@
 सो	Verb	to sleep
 छूट	Noun	discount, exemption; concession
 छूट	Verb	to be missed, to be left behind
+समय	Noun	time
+रेल	Noun	train, railway
+कोट	Noun	coat; fort
+जूस	Noun	juice
+गधा	Noun	donkey; fool
+मादक	Adjective	intoxicating
+पेशकश	Noun	offer
+कसरत	Noun	exercise, workout
+राग	Noun	raga (a pattern of notes in Indian music); love, attachment
+नोट	Noun	note; banknote
+गपशप	Noun	gossip, chat
+प्रेमिका	Noun	girlfriend, woman who is loved
+सर्वाधिक	Adjective	most, highest
+आहार	Noun	food, diet
+सनम	Noun	darling, beloved
+प्रस्ताव	Noun	proposal, offer; motion (to be voted on)
+स्तर	Noun	level; layer
+बत्ती	Noun	light, lamp; wick
+नीला	Adjective	blue
+रोशन	Adjective	lit up, bright
+मूल्य	Noun	price; value, worth
+फेंटना	Verb	to beat, to whisk

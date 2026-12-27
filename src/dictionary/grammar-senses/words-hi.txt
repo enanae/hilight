@@ -30,3 +30,48 @@
 खाना	Verb	to eat
 भूल	Noun	mistake, error
 भूल	Verb	to forget
+जाएं	Verb	to go
+भुना	Adjective	roasted, grilled
+चेक	Noun	cheque; check; Czech
+जियो	Proper noun	Jio (a phone company); live (जियो: long live)
+सोनी	Proper noun	Sony (a company); Soni (a surname)
+हाय	Interjection	hi; oh no, alas
+मोदी	Proper noun	Modi (a surname)
+नरेंद्र	Proper noun	Narendra (a first name)
+नासा	Proper noun	NASA (the space agency of the USA)
+शिल्पा	Proper noun	Shilpa (a first name)
+अजय	Proper noun	Ajay (a first name)
+कुमार	Proper noun	Kumar (a first name or a surname); young man, prince
+अमित	Proper noun	Amit (a first name)
+अमिताभ	Proper noun	Amitabh (a first name)
+मलिक	Proper noun	Malik (a surname)
+राजीव	Proper noun	Rajiv (a first name)
+कपिल	Proper noun	Kapil (a first name)
+कुणाल	Proper noun	Kunal (a first name)
+जया	Proper noun	Jaya (a first name)
+रवि	Proper noun	Ravi (a first name); the sun
+लता	Proper noun	Lata (a first name); creeper, vine
+अयोध्या	Proper noun	Ayodhya (a city in northern India)
+खान	Proper noun	Khan (a surname); mine (for coal, metal)
+गीता	Proper noun	the Bhagavad Gita (a holy book of the Hindus); Geeta (a first name)
+गांधी	Proper noun	Gandhi (a surname, as in Mahatma Gandhi)
+हुसैन	Proper noun	Hussain (a first name or a surname)
+आंध्र	Proper noun	Andhra (a region in southern India)
+बॉब	Proper noun	Bob (an English first name)
+वर्क	Noun	work
+बास	Noun	bass (low sound); bad smell
+लेट	Adjective	late
+रगड़ें	Verb	to rub
+परोसे	Verb	to serve (food)
+पूछ	Verb	to ask
+ढूंढ	Verb	to search for, to find
+टेक	Noun	tech, technology; support, prop
+दंत	Noun	tooth; dental
+करनी	Verb	to do
+किन	Pronoun	what, which; whom (of more than one)
+किस	Pronoun	what, which; whom (before में, से, को)
+किसने	Pronoun	who (in the past)
+उबला	Adjective	boiled
+थका	Adjective	tired
+नीली	Adjective	blue
+बी	Noun	the letter B

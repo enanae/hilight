@@ -72,7 +72,7 @@ describe('a word the table lists with one more part written onto it (26 Dec 2026
   });
 
   it('keeps a y that is the word\'s own: olayla is olay "event" + with', () => {
-    expect(read('olayla')).toBeNull();
+    expect(read('olayla')).toBe('olay');
   });
 
   it('is the shorter word for a listed spelling with a longer ending, and itself with one letter', () => {

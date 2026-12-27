@@ -78,20 +78,30 @@ function stemsOf(printed: string, endings: string): string[] {
   return [printed, ...(softened ? [softened] : []), ...lostVowel];
 }
 
+/** What version 2.5.0 took for no verb: every word that starts with göre too (görebilir "can see"). */
+const NOT_VERBS_IN_2_5 = /^(?:kadar|üzere|dair|göre|rağmen|karşın|değil)/u;
+
+/** How a verb is read: only where all the rest is a verb's endings, or from the start; and whether as version 2.5.0 did. */
+interface ReadVerb {
+  toTheEnd?: boolean;
+  asIn2_5?: boolean;
+}
+
 /**
  * The infinitive of the verb a Turkish spelling is a form of, read from its endings, or null. `isVerb` says whether a
  * spelling is a verb's infinitive the language knows (the table of forms lists it as its own dictionary form). With
- * 'to the end', only a word whose every ending is a verb's: dallarla "with branches" is no dal + ar + "la", and a noun's
+ * `toTheEnd`, only a word whose every ending is a verb's: dallarla "with branches" is no dal + ar + "la", and a noun's
  * endings are tried before such a word is taken for a verb with an ending this list lacks.
  */
-export function turkishVerb(spelling: string, isVerb: (infinitive: string) => boolean, read: 'to the end' | 'from the start' = 'from the start'): string | null {
-  const verbEndings = read === 'to the end' ? VERB_ENDINGS_TO_THE_END : VERB_ENDINGS;
-  if (NOT_VERBS.test(spelling)) return null;
+export function turkishVerb(spelling: string, isVerb: (infinitive: string) => boolean, { toTheEnd = false, asIn2_5 = false }: ReadVerb = {}): string | null {
+  const verbEndings = toTheEnd ? VERB_ENDINGS_TO_THE_END : VERB_ENDINGS;
+  const readsShortStems = toTheEnd && !asIn2_5;
+  if ((asIn2_5 ? NOT_VERBS_IN_2_5 : NOT_VERBS).test(spelling)) return null;
   for (let end = spelling.length - 1; end >= 2; end--) {
     const endings = spelling.slice(end);
     if (!verbEndings.test(endings)) continue;
     const printed = spelling.slice(0, end);
-    if (printed.length < SHORTEST_STEM && !SHORT_STEMS.has(printed) && !(read === 'to the end' && SHORT_STEMS_TO_THE_END.has(printed))) continue;
+    if (printed.length < SHORTEST_STEM && !SHORT_STEMS.has(printed) && !(readsShortStems && SHORT_STEMS_TO_THE_END.has(printed))) continue;
     if (!inHarmony(printed, endings)) continue;
     for (const stem of stemsOf(printed, endings)) {
       const verb = turkishInfinitive(stem);

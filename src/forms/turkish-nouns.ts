@@ -64,11 +64,17 @@ function withLostVowel(printed: string, endings: string): string[] {
 const PERSON = `(?:l${A}r|y?${V}m|m|n|k|y?${V}z|n${V}z|s${V}n(?:${V}z)?)?`;
 /**
  * What is written onto a word that has its other endings already: "is", "was" and "if" (altındaydı: altında + was),
- * "the one" (gelecekteki: gelecekte + the one) and "with" after a vowel (yoluyla: yolu + with).
+ * "the one" (gelecekteki: gelecekte + the one) and "with" (yoluyla: yolu + with, aslanla: aslan "lion" + with).
  */
-const LAST_PART = new RegExp(`^(?:ki|yl${A}|(?:[dt]${V}r|y?d${V}|t${V}|ys${A})${PERSON})$`, 'u');
+const LAST_PART = new RegExp(`^(?:ki|y?l${A}|(?:[dt]${V}r|y?d${V}|t${V}|ys${A})${PERSON})$`, 'u');
 /** "Is", and "was" without its y: a verb can end so too (kaldır "lift", gelişti "developed"). */
 const LIKE_A_VERB = new RegExp(`^(?:([dt]${V}r)|[dt]${V})${PERSON}$`, 'u');
+/** "With" (kalemle, arabayla). */
+const WITH = new RegExp(`^y?l${A}$`, 'u');
+/** An end that is "in", "to" or "the" where it is written onto a word (ajanda "planner", also ajan "spy" + in). */
+const LIKE_A_CASE = /(?:[ae]|y[ıiuü])$/u;
+/** The plural (toplar: top "ball"). */
+const SEVERAL = /l[ae]r$/u;
 const PAST = /[dt][ıiuü]$/u;
 const ENDS_IN_VOWEL = /[aeıioöuü]$/u;
 /** The fewest letters before the last part, and before a -di ("saldı" is let go, not sal "raft" + was). */
@@ -95,11 +101,36 @@ interface KnownWords {
   isVerbStem(stem: string): boolean;
 }
 
+/**
+ * The dictionary word of the spelling before the last part. Only a noun takes "with", and never after another case, so
+ * a word that only looks like one is itself there: ajandayla is "with a planner", no form of ajan "spy".
+ */
+function wordBefore(before: string, part: string, known: KnownWords): string | null {
+  const word = known.wordOf(before);
+  if (word === null || !WITH.test(part)) return word;
+  if (INFINITIVE.test(word)) return nounOfPlural(before, known) ?? word;
+  return LIKE_A_CASE.test(before) && known.isWord(before) ? before : word;
+}
+
+/** The noun whose plural this is, or null: toplar is "balls" in toplarla, though it is also "he gathers". */
+function nounOfPlural(spelling: string, { isWord, wordOf }: KnownWords): string | null {
+  const one = spelling.replace(SEVERAL, '');
+  if (one === spelling || !isWord(one)) return null;
+  const word = wordOf(one);
+  return word === null || INFINITIVE.test(word) ? one : word;
+}
+
 /** Whether the last part can stand after this spelling, and is no ending of a verb. */
 function takesLastPart(before: string, part: string, { isWord, isVerbStem }: KnownWords): boolean {
   const likeAVerb = LIKE_A_VERB.exec(part);
   // Piştiyse is pişti "it cooked" + if: a verb's past, though pişti is a card game too. Kartıysa is kart "card" + its.
   if (part.startsWith('ys') && PAST.test(before) && isVerbStem(before.slice(0, -2)) && !isWord(before.slice(0, -1))) return false;
+  // Hazırla is hazırla- "to prepare", though hazır is "ready"; kurmayla is kurma "setting up" + with, no kurmay "staff officer".
+  if (part.startsWith('l')) {
+    const isNounOfVerb = /m[ae]y$/u.test(before) && isVerbStem(before.slice(0, -3));
+    const isOnlyAStem = isVerbStem(before) && !isWord(before);
+    return !ENDS_IN_VOWEL.test(before) && !isVerbStem(before + part) && !isNounOfVerb && !isOnlyAStem;
+  }
   // Olayla is olay "event" + with, kolaydı kolay "easy" + was: the y is the word's own.
   if (!likeAVerb) return part === 'ki' || (ENDS_IN_VOWEL.test(before) && !(part.startsWith('y') && isWord(`${before}y`)));
   const is = likeAVerb[1];
@@ -119,7 +150,7 @@ export function turkishWordBeforeLastPart(spelling: string, known: KnownWords): 
     const before = spelling.slice(0, end);
     const part = spelling.slice(end);
     if (!LAST_PART.test(part) || !takesLastPart(before, part, known)) continue;
-    const word = known.wordOf(before);
+    const word = wordBefore(before, part, known);
     if (word) return word;
   }
   return null;
@@ -128,10 +159,11 @@ export function turkishWordBeforeLastPart(spelling: string, known: KnownWords): 
 /**
  * The dictionary word a Turkish spelling is a form of, read from its endings, or null. `isWord` says whether a
  * spelling is a dictionary word the language knows (the table of forms lists it as its own dictionary form). The
- * longest stem wins, so the fewest endings are read off.
+ * longest stem wins, so the fewest endings are read off. `lostVowels`: whether a vowel the word lost is put back
+ * (hacmini: hacim), which version 2.5.0 did not do.
  */
-export function turkishNoun(spelling: string, isWord: (word: string) => boolean): string | null {
-  return longestStem(spelling, stemsOf, isWord) ?? longestStem(spelling, withLostVowel, isWord);
+export function turkishNoun(spelling: string, isWord: (word: string) => boolean, { lostVowels = true } = {}): string | null {
+  return longestStem(spelling, stemsOf, isWord) ?? (lostVowels ? longestStem(spelling, withLostVowel, isWord) : null);
 }
 
 /** The longest word with nothing but endings after it, each stem read as `stemsOf` writes it. */

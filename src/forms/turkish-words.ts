@@ -17,11 +17,12 @@ export function turkishWord(table: FormTable, spelling: string, piece: boolean):
   };
   const wordOf = (shorter: string) => table.usualWord?.(shorter) ?? wordListedFor(shorter, table.candidates(shorter), isWord(shorter));
   const isVerbStem = (stem: string) => table.candidates(turkishInfinitive(stem)) !== null;
-  const readsLastPart = !piece && !table.beforeLastParts;
+  const asIn2_5 = table.beforeLastParts === true;
+  const lastPart = piece || asIn2_5 ? null : turkishWordBeforeLastPart(spelling, { wordOf, isWord, isVerbStem });
   return (
-    (readsLastPart ? turkishWordBeforeLastPart(spelling, { wordOf, isWord, isVerbStem }) : null) ??
-    turkishVerb(spelling, isWord, 'to the end') ??
-    (piece ? null : turkishNoun(spelling, isWord)) ??
-    turkishVerb(spelling, isWord)
+    lastPart ??
+    turkishVerb(spelling, isWord, { toTheEnd: true, asIn2_5 }) ??
+    (piece ? null : turkishNoun(spelling, isWord, { lostVowels: !asIn2_5 })) ??
+    turkishVerb(spelling, isWord, { asIn2_5 })
   );
 }
