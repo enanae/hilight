@@ -1,10 +1,11 @@
 /**
  * "Practise 7 words" over Vocabulary's list, with the first of them in their highlights: readers who wanted to go over
  * their words looked here first (27 Dec 2026). It takes the words listed, so a level, a list or another filter chosen
- * by the reader is followed. Not shown when none of them is at a level that is practised (practice-offer.ts).
+ * by the reader is followed. Not shown when none of them is at a level that is practised (practice-offer.ts), but a mark
+ * made in the list neither adds nor removes it: the word just pressed would move from under the finger.
  */
 import type { JSX } from 'preact';
-import { useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { LevelConfig } from '../../../levels/config';
 import { displayLevel } from '../../../levels/config';
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
@@ -41,13 +42,15 @@ export function PractiseRow({ lang, config, choices, words, phrases }: Props): J
     if (showingPhrases) return phrasesToPractise(lang, phrases.map((row) => row.id));
     return wordsToPractise(lang, words.flatMap((group) => [group.key, ...group.words.map((w) => w.word)]));
   }, [offered, loaded, showingPhrases, lang, config, words, phrases]);
-  if (offer === null || offer.items.length === 0) return null;
-  const { items } = offer;
+  const items = offer?.items ?? [];
+  const shown = useKeptUnderMarks(items.length > 0, [offered, lang, showingPhrases, filter, choices.shownList?.id, choices.everyBook, choices.notesOnly, choices.markedFilter].join('|'));
+  if (offer === null || !shown) return null;
+  const what = showingPhrases ? 'phrases' : 'words';
   return (
-    <button type="button" class="vt-practise" onClick={() => openPracticeRound(items, 'words')}>
+    <button type="button" class="vt-practise" disabled={items.length === 0} onClick={() => openPracticeRound(items, 'words')}>
       <Icon name="practice" size={20} />
       <span class="vt-practise-text">
-        <span class="vt-practise-label">{practiseLabel(offer, showingPhrases ? 'phrases' : 'words')}</span>
+        <span class="vt-practise-label">{items.length === 0 ? `No ${what} to practise` : practiseLabel(offer, what)}</span>
         {/* With one level chosen, the list under it begins with these very words. */}
         {filter === 'all' && (
           <span class="vt-practise-samples book-lang" lang={lang} aria-hidden="true">
@@ -60,6 +63,21 @@ export function PractiseRow({ lang, config, choices, words, phrases }: Props): J
       <Icon name="chevron-right" size={18} />
     </button>
   );
+}
+
+/** Whether the button is shown: as `has` says until the reader marks something, then as it was, until another list is shown. */
+function useKeptUnderMarks(has: boolean, list: string): boolean {
+  const kept = useRef({ list, shown: has, marked: false });
+  if (kept.current.list !== list) kept.current = { list, shown: has, marked: false };
+  if (!kept.current.marked) kept.current.shown = has;
+  useEffect(() => {
+    const mark = () => {
+      kept.current.marked = true;
+    };
+    const stops = [vocabulary.subscribe(mark), phraseStore.subscribe(mark)];
+    return () => stops.forEach((stop) => stop());
+  }, []);
+  return kept.current.shown;
 }
 
 function Sample({ lang, config, item }: { lang: string; config: LevelConfig; item: string }): JSX.Element {

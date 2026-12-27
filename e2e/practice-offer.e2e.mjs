@@ -112,3 +112,28 @@ export async function phoneARoundLeftHalfwayGoesOnWithItsOtherWords(ctx) {
   await shot(page, 'phone-vocabulary-other-words');
   await page.close();
 }
+
+/** Marking the last word to practise Known, or the first one Learning, moves nothing in the list: the word stays under the pointer. */
+export async function laptopMarkingInTheListKeepsTheButtonAndTheRow(ctx) {
+  const page = await open(ctx, { size: DESKTOP });
+  await page.markWord('casa');
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('.vt-practise'), { message: 'the button in Vocabulary' });
+  await page.settled({ atLeast: 500 });
+  const word = '#vocab-panel .vb-row[data-key="casa"] .vb-row-word';
+  const at = () => page.evaluate((sel) => window.__e2e.rect(document.querySelector(sel)), word);
+  const before = await at();
+  const pressUntil = async (level) => {
+    await page.click(before.x, before.y, { pointer: 'mouse' });
+    await page.waitFor(([sel, wanted]) => document.querySelector(sel)?.dataset.level === wanted, { message: `level ${level}` }, [word, level]);
+    await page.settled({ atLeast: 300 });
+    assert.ok(Math.abs((await at()).y - before.y) <= 1, `the word is where it was at level ${level}`);
+  };
+  await pressUntil('2');
+  assert.deepEqual(await page.evaluate(() => { const b = document.querySelector('.vt-practise'); return [b.textContent.trim(), b.disabled]; }), ['No words to practise', true]);
+  await shot(page, 'laptop-vocabulary-none-left');
+  await pressUntil('0');
+  await pressUntil('1');
+  assert.match((await buttonIn(page, '.vt-practise')).text, /Practise 1 word/);
+  await page.close();
+}

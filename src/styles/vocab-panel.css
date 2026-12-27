@@ -258,6 +258,10 @@
     flex-direction: column;
     align-items: stretch;
   }
+  /* With no word left to show, the label stands in the middle of the two lines, and the button keeps its height. */
+  .vt-practise:disabled .vt-practise-label:not(:last-child) {
+    transform: translateY(0.75em);
+  }
 }
 /* "Showing only Almost · 48 words" with Show all, while a level is picked (VT2). */
 .vt-showing {
