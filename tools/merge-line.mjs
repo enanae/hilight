@@ -6,8 +6,8 @@
  * with the newest dev, runs every check and all browser tests on the result, and merges them if it passes. So a fault is
  * found before it is in dev. GitHub's own merge queue is only for repositories owned by an organisation.
  *
- * Each label put on starts one run of the workflow, and the runs wait for each other. A run can leave some waiting (a
- * change of a workflow is tested alone), so its last job starts the line again while anyone waits (27 Dec 2026: #1560
+ * Each label put on starts one run of the workflow, and the runs wait for each other. A run can leave some waiting (one
+ * that is merged by hand is tested alone), so its last job starts the line again while anyone waits (27 Dec 2026: #1560
  * waited two hours for a run that never came). Every run takes at least one out of the line, merged or sent back.
  *
  *   node tools/merge-line.mjs take                         choose the next pull requests; writes "pulls" and "join" to GITHUB_OUTPUT
@@ -103,15 +103,15 @@ export class MergeLine {
         await this.sendBack(pull, `${reason} ${AGAIN}`);
         continue;
       }
-      const alone = await this.changesWorkflows(number);
-      if (alone && taken.length > 0) continue;
+      const byHand = await this.whyByHand(pull);
+      if (byHand && taken.length > 0) continue;
       if (!canJoin([...taken.map(({ sha }) => sha), head.sha])) {
         // Beside another one it only waits for the next run: dev may then hold what it clashes with, or not.
         if (taken.length === 0) await this.sendBack(pull, `It does not fit the newest dev. Merge dev into it. ${AGAIN}`);
         continue;
       }
-      taken.push({ number, title, sha: head.sha, byHand: alone });
-      if (alone) break;
+      taken.push({ number, title, sha: head.sha, byHand });
+      if (byHand) break;
     }
     this.log(taken.length > 0 ? `Testing ${numbers(taken)} with the newest dev.` : 'Nothing waits in the line.');
     return taken;
@@ -124,9 +124,21 @@ export class MergeLine {
     return checks === 'passed' ? null : checks;
   }
 
-  /** GitHub does not let a workflow merge a change of a workflow, so that is tested alone and merged by hand. */
+  /** Why the line can only test a pull request, alone, and must ask for it to be merged by hand; null when it can merge it. */
+  async whyByHand({ number, head }) {
+    if (await this.changesWorkflows(number)) return 'It changes a workflow, which GitHub does not let the line merge. Please merge it by hand';
+    if (await this.bringsMain(head.sha)) return 'It brings `main` into `dev`, and the line would make one commit of its history. Please merge it by hand with a merge commit';
+    return null;
+  }
+
   async changesWorkflows(number) {
     return (await this.request('GET', `pulls/${number}/files?per_page=100`)).some(({ filename }) => filename.startsWith(WORKFLOWS));
+  }
+
+  /** Whether the pull request holds commits of main that dev has not. */
+  async bringsMain(sha) {
+    const { merge_base_commit: newestOfMain } = await this.request('GET', `compare/main...${sha}`);
+    return (await this.request('GET', `compare/dev...${newestOfMain.sha}`)).ahead_by > 0;
   }
 
   /** Takes a pull request out of the line and says why, where its thread hears it. */
@@ -165,9 +177,9 @@ export class MergeLine {
     return true;
   }
 
-  async askToMerge({ number, sha }) {
+  async askToMerge({ number, sha, byHand }) {
     await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
-    await this.request('POST', `issues/${number}/comments`, { body: `**All tests passed with the newest dev.** It changes a workflow, which GitHub does not let the line merge. Please merge ${sha.slice(0, 7)} by hand now, before anything else is merged.\n\n[The run](${this.runUrl})` });
+    await this.request('POST', `issues/${number}/comments`, { body: `**All tests passed with the newest dev.** ${byHand} now (${sha.slice(0, 7)}), before anything else is merged.\n\n[The run](${this.runUrl})` });
   }
 
   async mergeOne({ number, title, sha }) {
