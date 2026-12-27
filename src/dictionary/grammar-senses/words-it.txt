@@ -357,7 +357,8 @@ manco	Noun	Manchu
 impala	Noun	an impala (an African animal like a deer)
 cucina	Noun	kitchen, cooking; also: he, she or it cooks
 piano	Adverb	slowly, softly; floor (of a building); plan; a piano
-dirigono	Verb	they lead, they direct (si dirigono verso: they head for)
 stirando	Verb	stretching; ironing
 affamato	Adjective	hungry, starving
 fatti	Verb	made, done; also: facts, events
+po	Adverb	a little, a bit (un po’)
+dirigono	Verb	they go, they head (si dirigono verso: they head towards); they lead, they direct

@@ -249,7 +249,7 @@ tối	Noun	evening, night
 tối	Adjective	dark
 đơn	Noun	application, form
 đơn	Adjective	single, simple
-báo	Noun	newspaper; leopard
+báo	Noun	newspaper; also: to report, to warn; a leopard
 báo	Verb	to tell, to report
 thực tế	Noun	reality
 thực tế	Adjective	practical, realistic
@@ -375,3 +375,18 @@ thỏ	Noun	rabbit, hare
 ngùn ngụt	Adverb	rising fast and thick (of fire and smoke)
 ráng	Verb	to try hard; also: red clouds at sunset
 trả giá	Verb	to pay the price; to bargain
+lá	Noun	leaf
+lá	Classifier	used to count letters, flags, cards and other flat things
+món	Noun	dish; also: an item (món quà: a present)
+làn	Noun	lane; also: a breath or stream (làn gió: a breeze)
+thối	Adjective	rotten, stinking; also, in the south: to give change
+phái	Verb	to send, to dispatch; also: a school, a sect
+đánh bóng	Verb	to polish; to hit a ball
+vali	Noun	suitcase
+tội phạm	Noun	crime; a criminal
+bảo vệ	Verb	to protect; also: a guard
+khoanh	Verb	to fold (your arms), to coil; also: a slice, a round piece
+điều hoà	Noun	air conditioner
+điều hoà	Adjective	mild, temperate
+điều hòa	Noun	air conditioner
+điều hòa	Adjective	mild, temperate

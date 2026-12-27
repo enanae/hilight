@@ -95,3 +95,5 @@ pragnienie	Noun	desire, wish; thirst
 zajęte	Adjective	busy; taken, occupied
 kiedyś	Adverb	once, a long time ago; one day, some day
 kłócili	Verb	they argued, they quarrelled (kłócić się: to argue)
+mach	Interjection	whoosh, swish (of something waved or moved fast)
+podjadał	Verb	he nibbled, he snacked

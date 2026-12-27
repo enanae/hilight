@@ -258,3 +258,9 @@ cooks	Verb	cooks, prepares food by heating it; also: people who cook
 leaves	Noun	the flat green parts of a plant or tree; also: goes away
 rose	Verb	went up (past of rise); also: a flower with a sweet smell
 strikes	Verb	hits; also: times when people refuse to work
+rabbit	Noun	a small furry animal with long ears
+once	Adverb	one time; at some time in the past
+once	Conjunction	as soon as, after
+far	Adverb	a long way away; also: much (far better)
+kept	Verb	went on doing something (kept crying); held on to something
+pow	Interjection	the sound of a hit or a bang

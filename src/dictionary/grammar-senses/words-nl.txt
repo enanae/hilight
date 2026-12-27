@@ -39,3 +39,5 @@ klappen	Verb	to clap; also: blows, slaps
 toeslaan	Verb	to strike, to attack; to slam shut
 brand	Noun	fire
 morgenlicht	Noun	morning light
+s	Particle	part of ’s nachts (at night), ’s avonds (in the evening), ’s morgens (in the morning)
+impala’s	Noun	impalas, African antelopes

@@ -54,7 +54,6 @@ con trai	son
 cung	bow
 càng	Adverb	more, all the more (càng ... càng: the more ... the more)
 cáng	stretcher
-cây	Noun	tree, plant
 còn lại	Adjective	remaining, left over
 còng	handcuffs
 công	Noun	effort, work
@@ -166,7 +165,6 @@ lo	Verb	to take care of
 loa	speaker
 long	Adjective	loose, coming off
 loài	species
-lá	Noun	leaf
 lòng	heart
 lót	Verb	to line, to put underneath
 lưu	save

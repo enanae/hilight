@@ -495,3 +495,5 @@
 許す	Verb	to forgive; to allow
 お手伝い	Noun	help; also: maid
 間	Noun	the time while, during; space between
+パクッ	Adverb	with a snap, in one bite
+ビューン	Interjection	whoosh (the sound of something fast)

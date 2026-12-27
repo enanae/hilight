@@ -51,3 +51,4 @@ sysslor	Noun	chores, tasks
 smälta	Verb	to melt
 längre	Adverb	longer; any more (inte längre: no longer)
 morgonljuset	Noun	the morning light
+flit	Noun	hard work; med flit: on purpose

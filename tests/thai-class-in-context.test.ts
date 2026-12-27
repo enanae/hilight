@@ -27,6 +27,13 @@ describe('Thai grammar words read two ways', () => {
     ['มอบให้', 'แก่', ' Holt', undefined, 'given to Holt'],
     ['ฉันปวด', 'หลัง', '', 'noun', 'my back hurts'],
     ['ไม่', 'ใช่', 'อาหาร', 'verb', 'it is not food'],
+    ['ฉันไปตัด', 'ผม', '', 'noun', 'I go and have my hair cut'],
+    ['', 'ผม', 'ไม่รู้', undefined, 'I do not know'],
+    ['แม่', 'พัน', 'แผล', 'verb', 'mother dresses the wound'],
+    ['หนึ่ง', 'พัน', 'คน', undefined, 'a thousand people'],
+    ['เขามองไป', 'ยัง', 'บ้าน', 'preposition', 'he looks towards the house'],
+    ['ที่ผ่านมา', 'ยัง', 'ไม่มี', undefined, 'until now there still is none'],
+    ['พวกเขาทะเลาะ', 'กันเอง', '', 'adverb', 'they quarrel among themselves'],
     ['', 'บ้าน', '', undefined, 'house'],
   ])('%s[%s]%s is %s (%s... %s)', (before, word, after, wordClass, means) => {
     expect(thaiClassInContext(word, before, after), means).toBe(wordClass);

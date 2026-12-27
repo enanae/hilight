@@ -108,3 +108,7 @@
 підпали	Verb	set fire to! (a command); also: arson
 брати	Noun	brothers; also: to take
 добре	Adverb	well; good, all right
+жила-була	Verb	once upon a time there lived (at the start of a fairy tale)
+жив-був	Verb	once upon a time there lived (at the start of a fairy tale)
+незграбо	Noun	you clumsy thing (said to somebody)
+шух	Interjection	whoosh, the sound of something moving fast

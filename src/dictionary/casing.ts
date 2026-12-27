@@ -11,8 +11,9 @@
  *   definitions put together (see bothCasings), so that the definition that fits the sentence's translation can be
  *   picked from all of them.
  *
- * Each way of asking is cached apart (see casingSource), so that a lower-case lookup made without the print, by
- * Practice or the word list, never answers for the capitalised word, and the other way round.
+ * - A word asked for without its print, by Practice or the word list, may be either as well (see eitherCasing).
+ *
+ * Each way of asking is cached apart (see casingSource), so that the answer for one print never stands for another.
  */
 import { known } from '../languages/shape';
 import { descriptionOf } from '../languages/all';
@@ -68,8 +69,25 @@ export function opensSentenceAt(text: string, at: number): boolean {
   return i < 0 || OPENS.has(text[i]!);
 }
 
+/** The word with its first letter as a capital. */
+function capitalisedWord(language: string, word: string): string {
+  const [initial = '', ...rest] = [...word];
+  return initial.toLocaleUpperCase(primaryLanguage(language)) + rest.join('');
+}
+
 /**
- * How a word printed as `printed` is looked up; null without a capital in print, or where the word is asked for as
+ * How a word is looked up by those who only have it as it is saved, in lower case (Practice, the word list, Sort): in
+ * German it may be a noun, so both pages are asked. Until 27 Dec 2026 only the lower-case page was, and a reader
+ * practising Beutel "bag" was asked for beuteln "to sift", the verb beutel is a form of.
+ */
+function eitherCasing(language: string, word: string): { casing: Casing; capital: string } | null {
+  if (!capitalisesNouns(language)) return null;
+  const capital = capitalisedWord(language, word);
+  return capital === word ? null : { casing: 'either', capital };
+}
+
+/**
+ * How a word printed as `printed` is looked up; null for one printed in lower case, or where the word is asked for as
  * it is. German: as above. Other languages with capitals: a word printed with a capital inside a sentence is most
  * often a name, so its capitalised page is asked for first, then the word in lower case when that page has no entry
  * in the language (first-page check, 8 Dec: French Claire was "clear", Russian Том "volume", not the names). At the
@@ -85,14 +103,13 @@ export function lookupCasing(
   opening: boolean | undefined,
   before = '',
 ): { casing: Casing; capital: string } | null {
-  if (!printed) return null;
+  if (!printed) return printed === undefined ? eitherCasing(language, word) : null;
   const locale = primaryLanguage(language);
   const spelled = ownCapitals(language, word, printed);
   if (spelled && (!allCapitals(spelled) || /\p{Ll}/u.test(before))) return { casing: 'printed', capital: spelled };
   const [first = ''] = [...printed];
   if (first === first.toLocaleLowerCase(locale)) return null;
-  const [initial = '', ...rest] = [...word];
-  const capital = initial.toLocaleUpperCase(locale) + rest.join('');
+  const capital = capitalisedWord(language, word);
   if (capital === word) return null;
   // A name the whole book shows to be one is that name wherever it stands, also at a sentence's start (Anna, not "anna" a coin).
   if (isBookName(language, printed)) return { casing: 'capital', capital };

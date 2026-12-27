@@ -84,3 +84,7 @@ ad	Preposition	at, along, by (råbe ad: to shout at)
 længere	Adverb	longer; any more (ikke længere: no longer)
 voksbørnene	Noun	the wax children
 morgenlyset	Noun	the morning light
+bang	Interjection	bang, a sudden loud noise
+svisj	Interjection	whoosh, the sound of something moving fast
+impalaer	Noun	impalas, African antelopes
+ledte	Verb	looked, searched (ledte efter: looked for); led

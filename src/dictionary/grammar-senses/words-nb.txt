@@ -72,3 +72,7 @@ lei	Adjective	sorry, sad (lei seg: sad); tired (lei av: tired of)
 la	Verb	put, laid (la en plan: made a plan); let
 løp	Verb	ran; also: a run, a course
 morgenlyset	Noun	the morning light
+vær	Verb	be (a command); also: weather
+lette	Verb	looked, searched (lette etter: looked for); took off (a plane); also: easy
+svisj	Interjection	whoosh, the sound of something moving fast
+impalaer	Noun	impalas, African antelopes
