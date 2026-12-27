@@ -26,7 +26,7 @@ const LISTS = {
   pt: '3 91ed8f990324',
   ru: '3 45990a97f8f5',
   sv: '2 ca3f7bec3356',
-  tr: '2 636e455499bd',
+  tr: '2 871da14a64fb',
 };
 
 it('every list of usual words is the one its number was given to', () => {

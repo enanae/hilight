@@ -31,10 +31,10 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
   });
 
   it('knows a word whose every ending is a verb\'s from one that only starts like a verb', () => {
-    expect(turkishVerb('dallarla', (infinitive) => infinitive === 'dalmak', 'to the end')).toBeNull();
-    expect(turkishVerb('gelenlerin', (infinitive) => infinitive === 'gelmek', 'to the end')).toBe('gelmek');
-    expect(turkishVerb('gidebiliyordum', (infinitive) => infinitive === 'gitmek', 'to the end')).toBe('gitmek');
-    expect(turkishVerb('gelinceye', (infinitive) => infinitive === 'gelmek', 'to the end')).toBe('gelmek');
+    expect(turkishVerb('dallarla', (infinitive) => infinitive === 'dalmak', { toTheEnd: true })).toBeNull();
+    expect(turkishVerb('gelenlerin', (infinitive) => infinitive === 'gelmek', { toTheEnd: true })).toBe('gelmek');
+    expect(turkishVerb('gidebiliyordum', (infinitive) => infinitive === 'gitmek', { toTheEnd: true })).toBe('gitmek');
+    expect(turkishVerb('gelinceye', (infinitive) => infinitive === 'gelmek', { toTheEnd: true })).toBe('gelmek');
   });
 
   it('leaves postpositions, "not" and words that only start like a short verb alone', () => {
@@ -49,7 +49,7 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
     expect(turkishVerb('görerek', (infinitive) => infinitive === 'görmek')).toBe('görmek');
     expect(turkishVerb('göre', () => true)).toBeNull();
     expect(turkishVerb('yokladılar', (infinitive) => ['yoklamak', 'yoklatmak'].includes(infinitive))).toBe('yoklamak');
-    expect(turkishVerb('akıyordu', (infinitive) => infinitive === 'akmak', 'to the end')).toBe('akmak');
+    expect(turkishVerb('akıyordu', (infinitive) => infinitive === 'akmak', { toTheEnd: true })).toBe('akmak');
     // A tidy word is no form of inmek "to go down".
     expect(turkishVerb('intizamlı', (infinitive) => infinitive === 'inmek')).toBeNull();
   });

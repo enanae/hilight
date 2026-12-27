@@ -87,7 +87,6 @@ balas	Verb	to reply, to return
 balik	Noun	back, other side
 balik	Verb	to go back, to turn over
 banci	sissy
-bandung	Noun	pair
 bangkit	Verb	to rise, to get up
 bangsal	ward
 bangun	Verb	to wake up, to get up
@@ -2328,3 +2327,18 @@ enggak	Adverb	not, no (informal)
 gak	Adverb	not, no (informal)
 ketemu	Verb	to meet; to find
 lo	Pronoun	you (informal)
+pengeras	Noun	pengeras suara: loudspeaker; something that hardens
+penggalangan	Noun	raising (penggalangan dana: raising money)
+cocok	Adjective	suitable, fitting; to match
+aduan	Noun	complaint; fight, contest
+pembaruan	Noun	update; renewal, reform
+perkiraan	Noun	estimate, forecast
+trek	Noun	track (of music); path, trail
+penyedot	Noun	penyedot debu: vacuum cleaner; something that sucks up
+berbeda	Adjective	different
+brengsek	Adjective	jerk, bastard; rotten, awful (rude)
+pengaturan	Noun	arrangement, regulation; setting (of a device)
+pasta	Noun	pasta; paste
+kesadaran	Noun	awareness; consciousness
+elektronik	Adjective	electronic
+mengalikan	Verb	to multiply

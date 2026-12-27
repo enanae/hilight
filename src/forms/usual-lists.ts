@@ -204,8 +204,8 @@ const TURKISH_SINCE_25_DEC = `
 
 /**
  * The Turkish spellings that went over to another word in the version after 2.5.0 (elimle "with my hand" was "painful",
- * titreye of titremek "title"). Words the list names as themselves and no table has (stok, fiyatlandırmak) followed
- * themselves before too, so they are left out here.
+ * titreye of titremek "title"). Words the list names as themselves and no table has (stok) followed themselves before
+ * too, so they are left out here, unless other words are read as forms of them now (artırmak: artırdı).
  */
 const TURKISH_SINCE_26_DEC = `
   yanıtla arttır uyandır kurdum listele güncelle postala çalıştır neydi
@@ -228,6 +228,27 @@ const TURKISH_SINCE_26_DEC = `
   çıkarımda çıkarımdan çıkarımı çıkarımın ölçümde ölçümden ölçüme ölçümü ölçümün ölçümüz
   batımı batımına batımında batımından batımını
   iste yıka yıkıyor yıkıyorum koyun arı sus
+  pasta fayda ajanda belde balayı gözde torun filiz mevzuat abide valide hatırat ağda arşın payda gidiş arama büyüme
+  dokun yaptırım derdimle kesinleşmek konumlandırmak
+  acımasızlık adeta alacaklı analist analizci aracılık arayış araştırmak artist artırmak atletizm atılım avans
+  ayrıştırmak azaltmak ağrıtmak bakiye barındırmak basamaklı batım bayilik bağlayıcılık bağışçı benlik beraberinde
+  beraberlik bildiri bileşen bilinmeyen birbirlerini borçlanma boğuk bronz bucaksız bulandırmak bunaltmak
+  buruşturmak büyükelçilik camia caydırmak cezai cihatçı cinsiyetçilik cıvata dahası danışmanlık dağılım dedektör
+  denetlemek depolama derinleşmek destekçi direktörlük disk dondurmak doğumlu durgunluk dışındaki emeklilik
+  erozyon etrafındaki euro evdeki fon forvet frank frenlemek gazetecilik gençleştirmek gerginleştirmek getiri
+  golcü golf gönüllülük görevlendirmek gösterge göçürmek güvence güçlendirmek halef halen heyecanla hükümsüz
+  ihracatçı ilişkili incecik incitmek itibari iyimserlik işletmeci kadro kamp kandırmak kanyon katılımcı
+  kesinleştirmek kolaylaştırmak konaklama konsept konumlandırılmak kopuk kozmetik krater kırıklık laiklik lojistik
+  madencilik mikro minnettarlık momentum monte motivasyon muhatap müslüman naiplik nezdinde onarım organizatör
+  panjur paraşütçü parkur parlamenter partikül patent piskoposluk pişirmek podyum politikleştirmek protokol pub
+  pırıl radikal rahatlıkla reyting romancı romantizm romatizma sakıncalı sansasyonel saptırmak satım savcılık
+  savunmasız seksapel semptom serinletmek siber silahsızlandırmak silahsızlanma silik skorbord solgun soruşturmak
+  sosyalleşmek spa sponsor sponsorluk stok süresince sıkıştırmak sınıflandırmak sıvılaştırmak taraftarlık
+  taşımacılık tedavül tekli temerrüt teslimat ticarethane toparlamak toparlanmak toslamak tutarlı türbin ulaştırma
+  ustaca usulca uygulayıcı uğurlamak vergilendirmek veto vuruş web yaklaşım yanıltmak yanındaki yatıştırmak
+  yayıncı yaşayış yetiştirici yoksunluk yoktu yuhalamak yuhalanmak yumuşamak yumuşatmak yıldönümü yıldırmak yırtık
+  zorlaştırmak çamaşırhane çarptırılmak çatık çeviklik çevrelemek çoğaltmak çöküş önerge özenle ürkütmek ürpertmek
+  üstlenmek ıskarta şimdiden şnorkel
 `.trim().split(/\s+/);
 
 /** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */

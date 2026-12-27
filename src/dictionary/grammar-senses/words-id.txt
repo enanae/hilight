@@ -72,3 +72,35 @@ pukul	Noun	o'clock
 pukul	Verb	to hit
 dimanakah	Adverb	where
 carikan	Verb	to look for something for someone
+setel	Verb	to set, to adjust; to play (music, the radio)
+disetel	Verb	to be set, to be adjusted; to be played (of music, the radio)
+dicolok	Verb	to be plugged in
+tingginya	Noun	how tall, how high; his height, her height
+bandung	Proper noun	Bandung (a city on Java)
+dibanding	Preposition	compared with, than
+kedepannya	Adverb	in the future, from now on
+ratanya	Noun	rata-ratanya: the average, on average
+terdalam	Adjective	deepest
+terpadat	Adjective	densest, most crowded
+terhebat	Adjective	greatest, most amazing
+termudah	Adjective	easiest
+tercepat	Adjective	fastest
+terpanas	Adjective	hottest
+terpanjang	Adjective	longest
+terjadwal	Adjective	scheduled
+tercatat	Adjective	recorded, listed
+separuh	Noun	half
+berapi	Adjective	gunung berapi: volcano; burning, on fire
+cerah	Adjective	bright, sunny
+kecerahan	Noun	brightness
+berawan	Adjective	cloudy
+taksi	Noun	taxi
+melanggengkan	Verb	to make last, to keep going
+ketemuan	Verb	to meet up
+ngopi	Verb	to have a coffee
+kayaknya	Adverb	it seems, it looks like
+menurutmu	Adverb	in your opinion
+menyetir	Verb	to drive (a vehicle)
+kapankah	Adverb	when
+terigu	Noun	tepung terigu: wheat flour
+terakhir	Adjective	last; latest

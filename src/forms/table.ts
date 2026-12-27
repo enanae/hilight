@@ -48,7 +48,7 @@ export interface FormTable {
   readonly withoutUsual?: FormTable;
   /** The word a spelling usually is, as counted in real text (usual.ts); undefined where none was counted. */
   usualWord?(key: string): string | undefined;
-  /** Set on a table as it answered before a Turkish word with one more part written onto it was read (usual-lists.ts). */
+  /** Set on a table that reads Turkish endings as version 2.5.0 did, before one more part of a word was read (usual-lists.ts). */
   readonly beforeLastParts?: true;
 }
 
