@@ -1,6 +1,6 @@
 /**
- * Who marked a word (story KW11): a word the app gave its level, not the reader, says so. The app marks words when the
- * reader turns the page (the read-past setting), with the rest of a chapter, and when a backup is restored.
+ * Who marked a word: a word the app gave its level, not the reader, says so. The app marks words when the reader turns
+ * the page (the read-past setting), with the rest of a chapter, and when a backup is restored.
  *
  * That is kept with the word itself (its `how`, word-hows.ts), for as long as the word keeps that level (B-011,
  * N-vocab-12: read only from Changes, which go after 30 days, a word the app marked became one "you marked" by itself).
@@ -114,14 +114,14 @@ export function markedBy(levels: LevelsNow, language: string, word: string): Mar
   return markedByIn(index, levels, language, word);
 }
 
-/** The words of a language the app marked in one way (for Vocabulary's filter, KW12). */
+/** The words of a language the app marked in one way (for Vocabulary's filter). */
 export function wordsMarked(levels: LevelsNow, language: string, how: MarkedHow): Set<string> {
   return wordsMarkedByHow(levels, language)[how];
 }
 
 /**
- * The words of a language the app marked, by each way, in one pass over the words (Vocabulary's filters, KW12): three
- * passes took about 0.5 s at each opening for a reader with 30,000 words from a backup, on a phone 4x slower.
+ * The words of a language the app marked, by each way, in one pass over the words (Vocabulary's filters): three passes
+ * took about 0.5 s at each opening for a reader with 30,000 words from a backup, on a phone 4x slower.
  */
 export function wordsMarkedByHow(levels: LevelsNow, language: string): Record<MarkedHow, Set<string>> {
   watch();

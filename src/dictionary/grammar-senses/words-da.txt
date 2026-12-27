@@ -88,3 +88,7 @@ bang	Interjection	bang, a sudden loud noise
 svisj	Interjection	whoosh, the sound of something moving fast
 impalaer	Noun	impalas, African antelopes
 ledte	Verb	looked, searched (ledte efter: looked for); led
+næststørste	Adjective	second largest
+slags	Noun	kind, sort (en slags: a kind of)
+tænketanken	Noun	the think tank
+alle	Pronoun	all, everybody

@@ -264,3 +264,72 @@ once	Conjunction	as soon as, after
 far	Adverb	a long way away; also: much (far better)
 kept	Verb	went on doing something (kept crying); held on to something
 pow	Interjection	the sound of a hit or a bang
+# Shortened forms, 27 Dec 2026: they showed the first word alone (it's: "used to refer to an object", isn't: "am, are, is").
+don't	Contraction	do not
+doesn't	Contraction	does not
+didn't	Contraction	did not
+isn't	Contraction	is not
+aren't	Contraction	are not
+wasn't	Contraction	was not
+weren't	Contraction	were not
+won't	Contraction	will not
+wouldn't	Contraction	would not
+can't	Contraction	cannot
+couldn't	Contraction	could not
+shouldn't	Contraction	should not
+haven't	Contraction	have not
+hasn't	Contraction	has not
+hadn't	Contraction	had not
+mustn't	Contraction	must not
+needn't	Contraction	need not, do not have to
+mightn't	Contraction	might not
+ain't	Contraction	is not, are not, am not; has not, have not (in informal speech)
+i'm	Contraction	I am
+i've	Contraction	I have
+i'll	Contraction	I will
+i'd	Contraction	I would (I'd like: I would like); I had
+you're	Contraction	you are
+you've	Contraction	you have
+you'll	Contraction	you will
+you'd	Contraction	you would; you had
+he's	Contraction	he is; he has
+he'll	Contraction	he will
+he'd	Contraction	he would; he had
+she's	Contraction	she is; she has
+she'll	Contraction	she will
+she'd	Contraction	she would; she had
+it's	Contraction	it is; it has
+it'll	Contraction	it will
+it'd	Contraction	it would; it had
+we're	Contraction	we are
+we've	Contraction	we have
+we'll	Contraction	we will
+we'd	Contraction	we would; we had
+they're	Contraction	they are
+they've	Contraction	they have
+they'll	Contraction	they will
+they'd	Contraction	they would; they had
+that's	Contraction	that is; that has
+that'll	Contraction	that will
+that'd	Contraction	that would; that had
+there's	Contraction	there is; there has
+there're	Contraction	there are
+there'll	Contraction	there will
+here's	Contraction	here is
+who's	Contraction	who is; who has
+who'd	Contraction	who would; who had
+who'll	Contraction	who will
+what's	Contraction	what is; what has
+what're	Contraction	what are
+what'll	Contraction	what will
+where's	Contraction	where is; where has
+when's	Contraction	when is
+how's	Contraction	how is; how has
+why's	Contraction	why is
+let's	Contraction	let us; used to suggest doing something together (let's go: we should go)
+could've	Contraction	could have
+should've	Contraction	should have
+would've	Contraction	would have
+might've	Contraction	might have
+must've	Contraction	must have
+y'all	Contraction	you, all of you (to more than one person, mostly in the southern United States)

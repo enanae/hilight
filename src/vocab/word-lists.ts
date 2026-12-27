@@ -1,11 +1,11 @@
 /**
- * The reader's own word lists (targeted Practice, story TP1): named lists per language, each holding words (by the
- * key their level is stored under, vocabulary.levelWord) and phrases (by their practice item, warm-up.ts phraseItem).
- * A word can be on several lists. Lists change no level and no practice record: a word is practised on one schedule
- * whichever list or level it comes from.
+ * The reader's own word lists (targeted Practice): named lists per language, each holding words (by the key their level
+ * is stored under, vocabulary.levelWord) and phrases (by their practice item, warm-up.ts phraseItem). A word can be on
+ * several lists. Lists change no level and no practice record: a word is practised on one schedule whichever list or
+ * level it comes from.
  *
- * A list holds words of any level, Unknown ones too, and Practice asks every word on the list the reader chooses (rounds
- * of 27 Dec 2026). Kept in localStorage and carried by the backup.
+ * A list holds words of any level, Unknown ones too, and Practice asks every word on the list the reader chooses. Kept
+ * in localStorage and carried by the backup.
  *
  *   hilight-word-lists: { "<language>": [{ "id": "l1y2...", "name": "Market words", "items": ["mercado", ...], "at": <ms> }] }
  */

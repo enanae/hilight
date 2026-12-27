@@ -61,13 +61,13 @@ export interface ShelfBook {
   sectionCount?: number;
   /** How far through the book's text the reader was, 0..1; absent until measured. */
   progress?: number;
-  /** How far through the book's story the reader was, 0..1, as the bottom bar says it (story RK3); absent until measured. */
+  /** How far through the book's story the reader was, 0..1, as the bottom bar says it; absent until measured. */
   story?: number;
   /** When the reader last had the book open: when they opened it, or closed it if they have since. In milliseconds since 1970. */
   openedAt: number;
   /**
-   * When the book was first put on the shelf, in milliseconds since 1970; absent for books kept before this was
-   * saved, whose start is not known (the end of the book then shows only how much is known now, story Q14).
+   * When the book was first put on the shelf, in milliseconds since 1970; absent for books kept before this was saved,
+   * whose start is not known (the end of the book then shows only how much is known now).
    */
   firstOpenedAt?: number;
   /** The book at its first opening, once its words were read: the share of its running words known (0..1) and how many of its different words had a level. */
@@ -86,9 +86,9 @@ export interface BookStart {
 const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted'] as const;
 
 /**
- * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it (story RK3);
- * for a book last read before that was kept, the share of its text, or of its parts when its text was never measured;
- * 0 when none is known.
+ * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it; for a book last
+ * read before that was kept, the share of its text, or of its parts when its text was never measured; 0 when none is
+ * known.
  */
 export function shelfProgress(book: ShelfBook): number {
   if (book.story !== undefined) return Math.min(1, Math.max(0, book.story));
@@ -199,12 +199,10 @@ export class DatabaseTimeoutError extends Error {}
  * version, so that this tab does not block it in turn. `forget` drops the
  * module's promise, so the next call opens again.
  *
- * A database that opens without one of its `stores` (something else made it
- * first, empty, at this version) is repaired: it is opened again one version
- * up, so that `upgrade`, which makes only the stores that are missing, runs
- * (story M7). The version it was repaired to is kept, so that later opens ask
- * for it; a database at a version above that is still refused, as one made by
- * a newer HiLight.
+ * A database that opens without one of its `stores` (something else made it first, empty, at this version) is repaired:
+ * it is opened again one version up, so that `upgrade`, which makes only the stores that are missing, runs. The version
+ * it was repaired to is kept, so that later opens ask for it; a database at a version above that is still refused, as
+ * one made by a newer HiLight.
  */
 export async function open<T>(
   name: string,
@@ -249,8 +247,8 @@ export function queued(request: Promise<unknown>): void {
 /**
  * A read, made once more on a fresh connection when it fails. Safari drops a page's connection while the page is put
  * away, and the first read after that fails though everything is still stored: taken as "nothing there", it showed a
- * reader's start page without their books and left their words out of a backup (nightly red-team, 25 Dec 2026).
- * A database that is blocked or does not open is not waited for twice.
+ * reader's start page without their books and left their words out of a backup. A database that is blocked or does not
+ * open is not waited for twice.
  */
 export async function readAgainIfItFails<T>(read: () => Promise<T>): Promise<T> {
   try {
@@ -301,10 +299,10 @@ async function whileWriting(write: () => Promise<void>): Promise<void> {
 }
 
 /**
- * Calls `then` after `ms` of waiting for a database, counting no time the page spent busy, and time in which this page's
- * own writes of saved words were in progress only in part: a chain of short timers. Safari on an iPhone opens no other database while a
- * big write runs, and with one 8 s timer it gave up on hilight-changes and hilight-phrases while a backup of 30,000
- * words was added, then told the reader that changes might not be saved (20 Dec 2026). Returns a stop.
+ * Calls `then` after `ms` of waiting for a database, counting no time the page spent busy, and time in which this
+ * page's own writes of saved words were in progress only in part: a chain of short timers. Safari on an iPhone opens no
+ * other database while a big write runs, and with one 8 s timer it gave up on hilight-changes and hilight-phrases while
+ * a backup of 30,000 words was added, then told the reader that changes might not be saved. Returns a stop.
  */
 function afterWaiting(ms: number, then: () => void): () => void {
   let timer: ReturnType<typeof setTimeout>;
@@ -682,7 +680,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
   const { file, ...named } = book;
   const bytes = await file.arrayBuffer();
   const entry = { ...named, id: await shelfIdFor(named.id, bytes) };
-  // The titles of the books taken off the shelf to make room, so that the reader is told (B3: they went silently).
+  // The titles of the books taken off the shelf to make room, so that the reader is told (they went silently).
   const removed: string[] = [];
   for (;;) {
     try {
@@ -703,7 +701,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
 /**
  * The shelf id for a book's bytes: the id its title and author give, unless another file is kept under it (two books
  * with the same title, or two without one), when the next free "<id>\n2", "<id>\n3"... is used, so that neither
- * replaces the other (story M5). The same file opened again finds the id it was kept under.
+ * replaces the other. The same file opened again finds the id it was kept under.
  */
 /** The shelf's copies of a book: the books kept under its id, and under "<id>\n2", "<id>\n3"... (see shelfIdFor), most recently opened first. */
 export async function shelfCopiesOf(base: string): Promise<ShelfBook[]> {
@@ -886,7 +884,7 @@ export async function saveJapaneseByPack(kept: JapaneseByPack): Promise<void> {
   await (await library()).put('books', kept, JAPANESE_BY_PACK);
 }
 
-/** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
+/** Give a shelf book the title the reader chose for it. Returns whether it was on the shelf. */
 export async function renameShelfBook(id: string, title: string): Promise<boolean> {
   return changeBooks(async (store, firstMadeAt) => {
     const shelf = await store.get(SHELF);
@@ -898,8 +896,8 @@ export async function renameShelfBook(id: string, title: string): Promise<boolea
 }
 
 /**
- * Give shelf books the language the reader chose for them, by id. Each shelf entry keeps the language its book was
- * kept in, which a later choice in the language menu did not change (R22 ruth-1). Returns whether any changed.
+ * Give shelf books the language the reader chose for them, by id. Each shelf entry keeps the language its book was kept
+ * in, which a later choice in the language menu did not change. Returns whether any changed.
  */
 export async function setShelfLanguages(languages: ReadonlyMap<string, string>): Promise<boolean> {
   return changeBooks(async (store, firstMadeAt) => {
@@ -1070,15 +1068,15 @@ async function writeBookPosition({ sectionIndex, scrollFraction, progress, story
   await changeBooks(async (store, firstMadeAt) => {
     const [open, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
     // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
-    // opened is not on the shelf yet, and its place went onto that other copy (R22, graham-1).
+    // opened is not on the shelf yet, and its place went onto that other copy.
     const id = bookId ?? open;
     if (typeof id === 'string' && Array.isArray(shelf)) {
       queued(
         store.put(
           shelf.map((b) => {
             if (b.id !== id || openedSince(b, firstMadeAt)) return b;
-            // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So is
-            // how far, when it is not known here yet (the text still being measured): it was the old place's (R21).
+            // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
+            // is how far, when it is not known here yet (the text still being measured): it was the old place's.
             const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
             return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
           }),

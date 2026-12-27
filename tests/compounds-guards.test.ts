@@ -137,6 +137,11 @@ describe('a linking s gives way to a head that starts with s (tableSplit)', () =
   it('a first part that always takes a linking s keeps it: forsamlingshus', () => {
     expect(tableSplit('nb', 'forsamlingshus', formOf)).toEqual({ first: 'forsamling', head: 'hus' });
   });
+
+  it('handel keeps its s too: Danish handelskrig is a trade war, not trade + skrig ("scream")', () => {
+    const withScream = (part: string) => ({ handel: 'handel', krig: 'krig', skrig: 'skrig' })[part] ?? null;
+    expect(tableSplit('da', 'handelskrig', withScream)).toEqual({ first: 'handel', head: 'krig' });
+  });
 });
 
 describe('Dutch base forms come before a compound split', () => {

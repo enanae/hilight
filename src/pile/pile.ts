@@ -1,6 +1,6 @@
 /**
- * The sorting pile (stories SP3 to SP7): which words wait to be sorted, and one sort from its first pass to its end.
- * Pure rules only; the app keeps a sort and saves what it decides (src/app/sort.ts).
+ * The sorting pile: which words wait to be sorted, and one sort from its first pass to its end. Pure rules only; the
+ * app keeps a sort and saves what it decides (src/app/sort.ts).
  *
  * A sort goes: the first pass, one word at a time, answered Know it, Not sure, A name or Not for me; the check, where
  * every answer can still be changed and nothing is saved before it; the Not sure cards, each given a level; the end,
@@ -9,7 +9,7 @@
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { Around } from './scan';
 
-/** Where the words of a sort come from (SP3), in the order the start screen lists them. */
+/** Where the words of a sort come from, in the order the start screen lists them. */
 export type SourceId = 'tapped' | 'before' | 'came-back' | 'looked-up' | 'coming-up' | 'marked';
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
   // Its detail names the reader's first level: see tappedDetail.
@@ -21,12 +21,12 @@ export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] 
   { id: 'marked', name: 'Marked Known all at once', detail: 'Words you marked Known all at once: at a chapter end, with the K key or by reading past them' },
 ];
 
-/** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */
+/** "Marked while reading": the words a tap gave the first level, named as the reader calls that level. */
 export function tappedDetail(firstLevel: string): string {
   return `Words you marked ${firstLevel} while reading, still waiting for you to choose their level`;
 }
 
-/** A sort from "Before you read" takes this many words, whatever the reader's 5, 12 or 20 (SF2). */
+/** A sort from "Before you read" takes this many words, whatever the reader's 5, 12 or 20. */
 export const BEFORE_ROUND = 20;
 
 /** Met at least this many times in the pages read, a word "came back". */
@@ -45,7 +45,7 @@ export interface PileFacts {
   outside: (word: string) => boolean;
   /** The words of this book's "Mark the rest known", newest first. */
   marked: readonly string[];
-  /** Only these words (one sitting's, story SP10), when given. */
+  /** Only these words (one sitting's), when given. */
   only?: ReadonlySet<string>;
   /** Words a sort has already given a level by hand: "Marked all at once" no longer offers them. */
   sorted?: ReadonlySet<string>;
@@ -54,9 +54,9 @@ export interface PileFacts {
    * together, since a level given to one is given to all. Each word is its own when not given.
    */
   family?: (word: string) => string;
-  /** The reader is at the book's start (its first chapter, or under 5% read): "Before you read" is listed first (SF1). */
+  /** The reader is at the book's start (its first chapter, or under 5% read): "Before you read" is listed first. */
   early?: boolean;
-  /** The words of this book a tap marked, still waiting for their own level (QM4), in the order they were met. */
+  /** The words of this book a tap marked, still waiting for their own level, in the order they were met. */
   tapped?: readonly string[];
 }
 
@@ -145,7 +145,7 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
       return all.filter(unknown).sort(byBook).map(candidate);
     case 'came-back':
       return all
-        // One sitting's words (SP10) were all met in it: each counts, however few times, and its lookups come first.
+        // One sitting's words were all met in it: each counts, however few times, and its lookups come first.
         .filter((w) => unknown(w) && counts(w).met >= (facts.only ? 1 : CAME_BACK_MIN))
         .sort((a, b) => (facts.only ? looked(b) - looked(a) : 0) || counts(b).met - counts(a).met || byBook(a, b))
         .map(candidate);
@@ -171,7 +171,7 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
 
 /** The sources that have words now, each with its words. */
 export function sourcesWithWords(facts: PileFacts): { id: SourceId; words: Candidate[] }[] {
-  // "Marked while reading" always leads (QM6); "Before you read" follows it at the book's start, and comes last after it (SF1).
+  // "Marked while reading" always leads; "Before you read" follows it at the book's start, and comes last after it.
   const [tapped, before, ...rest] = SOURCES;
   const order = facts.early ? SOURCES : [tapped!, ...rest, before!];
   // The book's words by dictionary form, worked out once for every source.
@@ -192,10 +192,10 @@ export function roundTake(source: { id: SourceId; words: readonly unknown[] }, c
   return Math.min(roundSize(source.id, chosen), source.words.length);
 }
 
-/** In the last answers of a pass, at least this many of so many were Not sure: the words are getting harder (SF3). */
+/** In the last answers of a pass, at least this many of so many were Not sure: the words are getting harder. */
 export const HARDER = { unsure: 4, of: 6 } as const;
 
-/** The pass's last answers were mostly Not sure: the round end says the rest are best met in the book (SF3). */
+/** The pass's last answers were mostly Not sure: the round end says the rest are best met in the book. */
 export function gettingHarder(sort: Pick<Sort, 'answers'>): boolean {
   const last = sort.answers.slice(-HARDER.of);
   return last.length >= HARDER.of && last.filter((a) => a === 'unsure').length >= HARDER.unsure;
@@ -229,11 +229,11 @@ export interface SortItem extends Candidate {
    */
   stretches: number[];
   readTo: number | null;
-  /** Where the sentence shown is in the book, 0 to 1: its place is ringed on the bar (R21 C). */
+  /** Where the sentence shown is in the book, 0 to 1: its place is ringed on the bar. */
   at?: number;
   /**
    * A sentence for each stretch of the bar where the word is met, in reading order, so that a finger along the bar
-   * reads the word in other places (R21 C). Sorts kept from before have none: their bar shows, and does not follow.
+   * reads the word in other places. Sorts kept from before have none: their bar shows, and does not follow.
    */
   samples?: PlaceSample[];
   /**
@@ -317,8 +317,8 @@ export function startSort(language: string, book: string, source: SourceId, item
 }
 
 /**
- * A sort of the words a tap marked (QM5, QM6): no first pass, straight to a card per word, each given a level there.
- * `before` keeps what each word was, for Undo this sort at the end.
+ * A sort of the words a tap marked: no first pass, straight to a card per word, each given a level there. `before`
+ * keeps what each word was, for Undo this sort at the end.
  */
 export function startLevelCards(language: string, book: string, items: SortItem[], before: Record<string, Before>): Sort {
   return { ...startSort(language, book, 'tapped', items), step: 'cards', answers: items.map(() => 'unsure'), before };
@@ -410,8 +410,8 @@ export function saveCheck(sort: Sort, before: Record<string, Before>): { sort: S
 }
 
 /**
- * A sort closed during the pass or the check keeps what was answered (R18: closing lost every Know it). In the pass,
- * the words answered are saved as Save on the check would save them, and the sort left half done holds the words not
+ * A sort closed during the pass or the check keeps what was answered (closing lost every Know it). In the pass, the
+ * words answered are saved as Save on the check would save them, and the sort left half done holds the words not
  * reached yet, for Carry on. At the check every word is answered: closing saves it as Save does. Null when nothing was
  * answered.
  */
@@ -439,7 +439,7 @@ export function chooseCard(sort: Sort, outcome: Outcome): { sort: Sort; word: st
   return { sort: next, word: item.word };
 }
 
-/** The pass's word at `index` replaced by another (Not a word, SP11: the longer word it was cut from). */
+/** The pass's word at `index` replaced by another (Not a word: the longer word it was cut from). */
 export function replaceItem(sort: Sort, index: number, item: SortItem): Sort {
   if (sort.step !== 'pass' || index < 0 || index >= sort.items.length) return sort;
   const items = [...sort.items];

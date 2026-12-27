@@ -52,3 +52,10 @@ smälta	Verb	to melt
 längre	Adverb	longer; any more (inte längre: no longer)
 morgonljuset	Noun	the morning light
 flit	Noun	hard work; med flit: on purpose
+näst	Adverb	next, second (näst störst: second largest)
+kort	Adjective	short
+kort	Noun	card, cards
+pressens	Noun	of the press (newspapers and reporters)
+pressen	Noun	the press (newspapers and reporters); the pressure
+minst	Adverb	at least; least; smallest
+sej	Pronoun	himself, herself, itself, themselves (another spelling of sig); also a noun: saithe (a fish)

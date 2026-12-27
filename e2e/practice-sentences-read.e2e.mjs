@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { makeFullBook, READER_PLACE } from './fixtures/full-book.mjs';
-import { openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
+import { LAPTOP, openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
@@ -89,3 +89,28 @@ export async function practiceSentencesComeFromThePagesRead(ctx) {
 }
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
+
+/**
+ * A word that is only in a heading or a short line is shown in that line (Ane, 27 Dec: المستوى, "Level", is only in the
+ * line "المستوى 1" under each story's title, and its card said that the book had no sentence with it).
+ */
+export async function aWordFromAShortLineIsShownInThatLine(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(`${process.cwd()}/public/starters/ar.epub`);
+  await page.waitFor(() => window.__e2e.levelsOf('المستوى').length > 0, { timeout: 30_000, message: 'the line under a story title' });
+  await page.markWord('المستوى', 'Learning');
+  await page.key('Escape');
+  await openPlace(page, 'Practice', '.practice-content:is([open], .practice-column)');
+  await chooseDueOrNew(page);
+  await page.clickButton('Start with', { within: '.practice', partial: true });
+  const card = await page.waitFor(
+    () => {
+      const said = document.querySelector('.practice-sentence, .practice-no-sentence');
+      return said && { text: said.textContent.trim(), marked: said.querySelector('.practice-mark')?.textContent ?? null, direction: getComputedStyle(said).direction };
+    },
+    { timeout: 30_000, message: 'the line on the card' },
+  );
+  await shot(page, 'word-from-a-short-line');
+  assert.deepEqual(card, { text: 'المستوى 1', marked: 'المستوى', direction: 'rtl' });
+}
