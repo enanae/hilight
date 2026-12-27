@@ -24,7 +24,8 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.settled({ atLeast: 400 });
-  // Practice has one door on the reading screen, the desk (story DD5): the panel has no Practice button.
+  // Practice itself has one door on the reading screen, the menu (story DD5). "Practise 1 word" in the panel starts the
+  // words shown there (practice-offer.e2e.mjs), so no button there is called Practice.
   assert.equal(await page.evaluate(() => window.__e2e.button('Practice', '#vocab-panel')), null, 'no Practice button in the panel');
   await shot(page, 'phone-01-vocab-panel-practice');
   await page.openPlace('Practice');
