@@ -75,9 +75,13 @@ interface Nordic {
   participle: RegExp;
   /** "My", "all", "three": a noun follows. */
   beforeNoun: ReadonlySet<string>;
+  /** "Is", "had", "can", "should": what the subject that opens a sentence stands before. */
+  afterSubject: ReadonlySet<string>;
 }
 
 const NONE: ReadonlySet<string> = new Set();
+/** How a noun with "the" in it ends where a participle ends the same way: møtet, spillet. */
+const NEUTER_WITH_THE = /.{3}et$/u;
 const PRESENT = /[aeiouyæøåäö]r$/u;
 const PRESENT_OR_PAST = /(?:[aeiouyæøåäö]r|[td]e)$/u;
 
@@ -99,6 +103,9 @@ function nordicRules(of: Nordic): readonly Rule[] {
     // "Stemmene", "resorna", Norwegian "rammen": 144 of 145.
     [({ word }) => of.definiteNoun.test(word), ANY_BUT_VERB],
     [({ word }) => of.neverVerb.has(word), ANY_BUT_VERB],
+    // "[Møtet] var langt", "[Livet] kan være": the subject of the sentence. Norwegian 35 of 35; Danish 11, and two
+    // participles that the dictionary has no noun for, so that they stay the verb ("[Trøstet] er man").
+    [({ startsSentence, word, next }) => startsSentence && NEUTER_WITH_THE.test(word) && isIn(of.afterSubject, next), ANY_BUT_VERB],
     // "Nu [ved] jeg": 496 of 507.
     [({ last, next }) => isIn(of.subjects, next) && !isIn(of.beforeNounWithClause, last), VERB],
     // "Hvad han [siger]", where the pronoun does not follow a verb of its own: 406 of 413.
@@ -123,6 +130,7 @@ const DANISH = nordicRules({
   helpingVerbs: words('har havde have haft er var blev bliver blive blevet være været'),
   participle: /.{3}et$/u,
   beforeNoun: words('min mit mine din dit dine sin sit sine vores hans hendes deres alle mange flere to tre fire fem seks syv otte ni ti'),
+  afterSubject: words('er var har havde blev bliver kan kunne skal skulle vil ville må måtte'),
 });
 
 const NORWEGIAN = nordicRules({
@@ -138,6 +146,7 @@ const NORWEGIAN = nordicRules({
   helpingVerbs: words('har hadde ha hatt er var ble blir bli blitt være vært'),
   participle: /et$/u,
   beforeNoun: words('mitt mine ditt dine sitt sine vårt'),
+  afterSubject: words('er var har hadde ble blir kan kunne skal skulle vil ville må måtte'),
 });
 
 const SWEDISH = nordicRules({
@@ -153,6 +162,8 @@ const SWEDISH = nordicRules({
   helpingVerbs: words('har hade ha haft är var blev blir bli blivit vara varit'),
   participle: /(?<!^gif)t$/u,
   beforeNoun: words('min mitt mina din ditt dina sin sitt sina vår vårt våra hans hennes deras alla många flera två tre fyra fem sex sju åtta nio tio'),
+  // Hardly any Swedish noun with "the" in it is spelt as a participle.
+  afterSubject: NONE,
 });
 
 const DUTCH_BEFORE_NOUN = words('andere beide elke iedere hun mijn onze ons uw jouw veel vele twee drie vier vijf zes zeven acht negen tien geen haar alle enkele deze');
@@ -323,6 +334,7 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   es: words('tira haz borra cuenta llama toca marca busca programa'),
   fr: words('recherche commande programme réserve liste note marque montre mets'),
   it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia taglia'),
+  pl: words('ustaw'),
   pt: words('volta liga procura reserva marca conta toca toque compra lista'),
 };
 /** What a noun or an adjective has after it, where a command would have its object: "Spil er sjove", "Svar og spørgsmål". */

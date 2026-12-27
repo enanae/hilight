@@ -330,16 +330,16 @@ const words = (text: string): readonly string[] => text.split(' ');
 const PORTUGUESE_SINCE_2_5 = words(
   'abro achas amas amo basto bata causo cobro conta contas digamos dê dêem escolho estai falo levante mando nado nego oiça olhas perca recuso saí suba tento toco tomo trago valha vario verão cozinha doem preto pera pesado pesada pesados pesadas molhado molhada molhados molhadas ocupado ocupada ocupados ocupadas limpo limpa limpos limpas chateado chateada chateados chateadas casado casada casados casadas preocupado preocupada preocupados preocupadas aborrecido aborrecida aborrecidos aborrecidas divertido divertida divertidos divertidas zangado zangada zangados zangadas assustado assustada assustados assustadas deitado deitada deitados deitadas cansado cansada cansados cansadas sujo suja sujos sujas salgado salgada salgados salgadas fechado fechada fechados fechadas sentado sentada sentados sentadas',
 );
-const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
+const SWEDISH_SINCE_2_5 = ['slaget', 'utslaget', 'modern', 'snarare', 'sköts', 'vart'];
 /** करो "do" was a form of कर "tax". */
 const HINDI_SINCE_2_5 = ['करो', 'खोजें', 'खोजो', 'बदलो', 'जोड़ो', 'भूलें', 'जांचें', 'अपनाओ', 'बनो', 'समझो', 'त्यागो', 'फोड़ो', 'फूँको', 'स्वीकारो', 'चलो', 'खेलो', 'चाहो', 'सोओ', 'लड़ो', 'तलो', 'ढूंढो', 'बाँधो', 'रगड़ो', 'फेंको', 'घूरो', 'पालो', 'पहचानो', 'भेजो', 'तोड़ो', 'घूमो', 'घेरो', 'मारो', 'जलो', 'छापो', 'सुधारो', 'सोचो', 'रूठो', 'निचोड़ो', 'झाड़ो', 'लगो', 'छूटो', 'खोलो', 'भागो', 'हराओ', 'झूमो', 'टहलो', 'निकलो', 'पुकारो', 'तौलो', 'भरो', 'दौड़ो', 'माँजो', 'नहलाओ', 'सौंपो', 'पहुँचाओ', 'जपो', 'जोतो', 'हारो', 'हँसो', 'जाँचो', 'भूलो', 'कोसो', 'पूछो', 'काटो', 'उतारो', 'छेड़ो', 'हंसो', 'नाचो', 'ख़रीदो', 'खींचो', 'ललकारो', 'जीतो', 'जाओ', 'देओ', 'जगो', 'मांगो', 'चीरो', 'रोको', 'डाँटो', 'परखो', 'पकड़ो', 'नापो', 'चाटो', 'मिलो', 'मानो', 'लूटो', 'माँगो', 'छेदो', 'ढालो', 'मापो', 'सीखो', 'घटाओ', 'पहुँचो', 'बोलो', 'बसो', 'डालो', 'घुसो', 'थूको', 'मोड़ो', 'जानो', 'डरो', 'मनाओ', 'छुपाओ', 'जमाओ', 'बतियाओ', 'उलझाओ'];
-const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde', 'sulten'];
+const DANISH_SINCE_2_5 = ['synet', 'synets', 'døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde', 'sulten'];
 const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne', 'geboren'];
 const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit', 'mets', 'fatiguée', 'fatigués', 'fatiguées'];
 const ITALIAN_SINCE_2_5 = words(
   'affronto americana ami amo cado cerco cito compro do esca feci metropolitana operatori pago passino pongo provino ricordino scrivano temo vendo arrabbiato arrabbiata arrabbiati arrabbiate occupato occupata occupati occupate pulito pulita puliti pulite bagnato bagnata bagnati bagnate sposato sposata sposati sposate preoccupato preoccupata preoccupati preoccupate annoiato annoiata annoiati annoiate spaventato spaventata spaventati spaventate emozionato emozionata emozionati emozionate stanco stanca stanchi stanche affollato affollata affollati affollate salato salata salati salate malato malata malati malate',
 );
-const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
+const NORWEGIAN_SINCE_2_5 = ['innlegget', 'overfallet', 'spillets', 'vervet', 'døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
 const RUSSIAN_SINCE_2_5 = ['повести', 'правь', 'помести', 'дари', 'считай', 'смотри', 'кладу', 'брось', 'начал'];
 const DUTCH_SINCE_2_5 = ['opvallend'];
 const SPANISH_SINCE_2_5 = words(
@@ -385,7 +385,11 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     (today) => new Map(before(PORTUGUESE_SINCE_2_5)(today)).set('basta', 'bastar'),
     before(PORTUGUESE_SINCE_2_5),
   ],
-  nl: [before([...DUTCH_SINCE_24_DEC, ...DUTCH_SINCE_2_5]), before(DUTCH_SINCE_2_5)],
+  // voornamen "first names" was a form of voornemen "intention" until 27 Dec 2026.
+  nl: [
+    (today) => new Map(before([...DUTCH_SINCE_24_DEC, ...DUTCH_SINCE_2_5])(today)).set('voornamen', 'voornemen'),
+    (today) => new Map(before(DUTCH_SINCE_2_5)(today)).set('voornamen', 'voornemen'),
+  ],
   da: [
     before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
     before([...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
@@ -396,7 +400,11 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5)],
   es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5],
   fi: [before(FINNISH_SINCE_25_DEC)],
-  tr: [before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC]), before(TURKISH_SINCE_26_DEC)],
+  // adamda "on the man" was a form of ada "island" until 27 Dec 2026.
+  tr: [
+    (today) => new Map(before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC])(today)).set('adamda', 'ada'),
+    (today) => new Map(before(TURKISH_SINCE_26_DEC)(today)).set('adamda', 'ada'),
+  ],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map(), before(HINDI_SINCE_2_5)],
 };

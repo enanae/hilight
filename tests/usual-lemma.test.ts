@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setFormTable } from '../src/forms/registry';
 import { parseFormTable } from '../src/forms/table';
+import { withUsualFirst } from '../src/forms/usual';
 import { withUsualLemma } from '../src/dictionary/usual-lemma';
 import type { DictionaryEntry } from '../src/types';
 
@@ -39,6 +40,19 @@ describe('withUsualLemma', () => {
     setFormTable('it', parseFormTable('#hilight-forms 1 lemma-edits\npiccolo 6e 6a\n'));
     expect(withUsualLemma('it', piccole).lemma).toBe('piccola');
     setFormTable('it', null);
+  });
+
+  it('takes the word counted in real text though it shares fewer letters, but not the verb of the participle the page names', () => {
+    const formOf = (word: string, lemma: string): DictionaryEntry => ({ word, phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: `form of ${lemma}`, formOf: true, lemma }], lemma });
+    const danish = parseFormTable('#hilight-forms 1 lemma-edits\nsyn 3et|0\nsyne 4t|1\n');
+    setFormTable('da', danish);
+    expect(withUsualLemma('da', formOf('synet', 'syne')).lemma).toBe('syne');
+    setFormTable('da', withUsualFirst(danish, new Map([['synet', 'syn']])));
+    expect(withUsualLemma('da', formOf('synet', 'syne')).lemma).toBe('syn');
+    setFormTable('da', null);
+    const spanish = parseFormTable('#hilight-forms 1 lemma-edits\nabierto 6as|1\nabrir 2ierto|0 2iertas|0\n');
+    setFormTable('es', withUsualFirst(spanish, new Map([['abiertas', 'abrir'], ['abierto', 'abrir']])));
+    expect(withUsualLemma('es', formOf('abiertas', 'abierto')).lemma).toBe('abierto');
   });
 
   it('never takes a capitalised noun for a word in lower case: German spiele in "wenn ich spiele" is spielen', () => {

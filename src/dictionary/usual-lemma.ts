@@ -30,7 +30,10 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
   const sameCase = usual.toLocaleLowerCase() === usual || entry.word.toLocaleLowerCase() !== entry.word;
   // Nor one that explains less of the word than the page's: Turkish "kazanı" (the pot, accusative) is kazan, though the
   // table also lists it under the commoner kaza, "accident" (round 7 check, 14 Dec 2026).
-  const asLong = sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
+  // One counted in real text needs no such proof (Danish "synet" is syn, "sight", though its page names only the verb
+  // syne), unless the page's word is itself a form of it: Spanish "abiertas" stays under abierto, "open", not abrir, "to open".
+  const countedAsAnother = answer.counted === true && lookUpForms(table, language, entry.lemma)?.candidates[0] !== usual;
+  const asLong = countedAsAnother || sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
   // Without short vowels, one spelling is several words, and the table's order says nothing about which is usual: Arabic
   // الشركات, "the companies", is listed first under شرك, "trap" (seen after round 7, 15 Dec 2026). The dictionary page
   // read the same spelling, so there only a page that names the table's choice gives way to it.

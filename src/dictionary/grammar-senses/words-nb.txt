@@ -17,3 +17,9 @@ verste	Adjective	worst
 satt	Verb	to sit; to set, to put
 lukket	Adjective	closed, shut
 stengt	Adjective	closed, shut
+varte	Verb	to last
+innlegget	Noun	post, article; contribution (in a debate)
+overfallet	Noun	assault, attack
+overfallet	Verb	to attack, to assault
+vervet	Noun	position, office (a task you are elected to)
+spillets	Noun	game

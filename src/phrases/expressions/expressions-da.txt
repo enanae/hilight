@@ -547,7 +547,11 @@ hver anden	every other, every second
 hver dag	every day
 hver gang	every time
 hver især	each individually
+hver sin	one each, each their own
+hver sine	each their own
+hver sit	one each, each their own
 hverken fugl eller fisk	neither fish nor fowl
+hvert sit	one each, each their own
 hvile på laurbærrene	rest on one's laurels
 hvor er toilettet	where is the toilet?
 hvor kragerne har vendt	the middle of nowhere

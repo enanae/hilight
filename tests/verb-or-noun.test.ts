@@ -106,6 +106,10 @@ describe('a word that can be a verb and something else, read by the words beside
   });
 
   it.each([
+    ['nb', '[Møtet] var langt.', 'any but verb'],
+    ['da', '[Ønsket] kan opfyldes.', 'any but verb'],
+    ['nb', '[Møtet] av familien på stasjonen.', undefined],
+    ['pl', '[Ustaw] budzik na szóstą.', 'verb'],
     ['da', 'De har en stor [have].', 'noun'],
     ['da', 'Må jeg [have] vand?', 'verb'],
     ['da', 'Hvordan er [vejret]?', 'adjective'],

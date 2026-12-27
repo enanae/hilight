@@ -22,3 +22,5 @@ lærer	Noun	teacher
 lærer	Verb	to learn; to teach
 dannet	Adjective	formed; well educated
 dannet	Verb	to form
+faldet	Noun	fall, drop
+faldet	Verb	to fall

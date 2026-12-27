@@ -861,7 +861,7 @@ voetballen voetballen
 voetbalster voetbalster
 voltooide voltooien
 voorbehoud voorbehoud
-voornamen voornemen
+voornamen voornaam
 voornemens voornemens
 voorstel voorstel
 voorzet voorzet
