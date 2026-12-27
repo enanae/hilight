@@ -25,10 +25,9 @@ import { phraseCard } from './phrase-card';
 import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from './phrase-selection';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
-import { movedBy, setLevelBy, type LevelSource } from './level-source';
+import { setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk } from './open-word';
 import { chunkWordsAround, placeInChunk } from '../phrases/chunks';
-import { nextOpenMovesOn, nextOpenSteps } from './note-opening';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { reader } from './book-reader';
 import { addName, addNameRun, removeName, storedName } from './corrections';
@@ -36,6 +35,7 @@ import { definitionFound, guessName } from './name-guess';
 import { noteNoDefinition, pastSameNameCards } from './name-steps';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
+import type { OpenedBy } from './definition-card';
 import { definition, language, showNotice, showUndo } from './state';
 import { wordTab } from './panel-state';
 import { undoInPopup } from './popup-undo';
@@ -179,7 +179,7 @@ export function startWordMode(): boolean {
   const found = reader.firstStop(stepRule.value);
   if (!found) return false;
   tipDone('word-by-word');
-  open(found.span, found.onScreen);
+  open(found.span, found.onScreen, 'reader');
   return true;
 }
 
@@ -187,14 +187,14 @@ export function startWordMode(): boolean {
  * Open a stop: a marked phrase whole, a word by its definition. At once when it is on screen, or on a phone (the sheet
  * scrolls it into view); else scrolled to first.
  */
-function open(span: HTMLElement, onScreen: boolean): void {
+function open(span: HTMLElement, onScreen: boolean, openedBy: OpenedBy): void {
   if (!onScreen && !(widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true)) scrollTo(span);
-  openStop(span);
+  openStop(span, openedBy);
 }
 
-function openStop(span: HTMLElement): void {
+function openStop(span: HTMLElement, openedBy: OpenedBy): void {
   if (stepRule.value !== 'every' && openChunk(span)) return;
-  defineWord(span);
+  defineWord(span, openedBy);
 }
 
 /**
@@ -322,7 +322,7 @@ function goBackToWordJustLeft(): boolean {
   const word = takeWordJustLeft();
   if (!word) return false;
   clearWordModeNote();
-  stepTo(word, isOnScreen(word));
+  open(word, isOnScreen(word), 'step');
   return true;
 }
 
@@ -347,14 +347,8 @@ export function stepLine(dir: 1 | -1): void {
   });
 }
 
-/** Open the stop a step reached. */
-function stepTo(span: HTMLElement, onScreen: boolean): void {
-  movedBy('step');
-  nextOpenSteps();
-  open(span, onScreen);
-}
-
-function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
+/** Go on from the stop in focus to the one `find` reaches from it, or to the chapter's start or end when there is none. */
+function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null, openedBy: OpenedBy = 'step'): void {
   const from = stepFrom(dir);
   if (!from) return;
   if (crossing && dir === -1) {
@@ -366,7 +360,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   const found = find(from);
   if (found) {
     tipDone('word-by-word');
-    stepTo(found.span, found.onScreen);
+    open(found.span, found.onScreen, openedBy);
     return;
   }
   // A step down from the last line, or up from the first, with words still after or before it on that line goes nowhere.
@@ -400,7 +394,7 @@ async function crossBack(from: HTMLElement): Promise<void> {
     return;
   }
   if (reader.sectionIndex.value !== section || found.label) showNotice(found.label ? `Moved to “${found.label}”.` : 'Moved to the previous chapter.');
-  stepTo(found.span, isOnScreen(found.span));
+  open(found.span, isOnScreen(found.span), 'step');
 }
 
 /**
@@ -494,13 +488,12 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
   knock(marked);
   const rule = stepRule.value;
   const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word && !placeInChunk(span);
-  nextOpenMovesOn();
   step(1, (from) => {
     let found = reader.wordBeside(from, 1, rule);
     while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, rule);
     if (found) rememberStep(from, found.span);
     return found;
-  });
+  }, 'move-on');
 }
 
 /**
@@ -533,8 +526,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   const found = reader.wordBeside(span, 1, stepRule.value);
   if (found) {
     rememberStep(span, found.span);
-    nextOpenMovesOn();
-    open(found.span, found.onScreen);
+    open(found.span, found.onScreen, 'move-on');
   }
   // The last word of the chapter was a name: the chapter is over.
   else finishChapter(span);
@@ -609,10 +601,8 @@ export function namePhrase(): void {
   const span = place ? spanAt(place) : null;
   if (!span) return;
   const found = reader.wordBeside(span, 1, stepRule.value);
-  if (found) {
-    nextOpenMovesOn();
-    open(found.span, found.onScreen);
-  } else defineWord(span);
+  if (found) open(found.span, found.onScreen, 'move-on');
+  else defineWord(span);
 }
 
 /**

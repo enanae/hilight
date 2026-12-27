@@ -56,13 +56,7 @@ export function usePanelMemory() {
     pageFor: useRef<{ anchor: DOMRect; height: number; revealed: boolean; stop: number; tab: WordTab | null } | null>(null),
     /** The low sheet's height, measured when last drawn there (0 until then). */
     lowHeight: useRef(0),
-    /** The sheet's height at the default height, measured when last drawn there. */
-    restHeight: useRef(0),
-    /** A word's sheet's default height so far while it stays open (see place-panel.ts). */
-    restFloor: useRef(0),
-    /** The sheet's height as last drawn at its default height, for scrolling the next word clear of it. */
-    shownHeight: useRef(0),
-    /** The word the sheet's height in shownHeight was drawn for (story RT1). */
+    /** The word the low sheet was last drawn for (story RT1). */
     drawnFor: useRef<DOMRect | null>(null),
     /**
      * A control under the card's body just pressed with a pointer (Previous, Next, a level that moves on): the
