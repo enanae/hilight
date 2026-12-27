@@ -44,6 +44,8 @@ const CHOSEN: Record<string, unknown> = {
   practiceStartSteps: { '1': 'off' },
   practicePhrases: 'off',
   practiceMovesLevels: 'off',
+  newWordsADay: '0',
+  newWordsPauseAbove: 'never',
   showLastLookup: 'off',
   wordParts: 'off',
   showHanja: 'yes',

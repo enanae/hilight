@@ -41,6 +41,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
+| How many new words Practice brings, for Review on Home and for “Words due today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |

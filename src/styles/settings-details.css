@@ -13,8 +13,12 @@
 /* "In practice, Learning words start at ◕ Choose" (R21 C): the five choices are their circles in one joined row of
    equal cells (the steps' quarters as on the cards and the end's ladder, Left out an empty dashed circle), and the
    sentence above ends with the chosen step's circle and name. */
-.level-practice > .book-switch-label {
+:is(.level-practice, .new-words-choice) > .book-switch-label {
   margin: 0;
+}
+/* Each name stands nearer to its own numbers than to the row before it. */
+.new-words-choice {
+  margin-bottom: var(--gap-rows);
 }
 .level-practice-chosen {
   display: inline-flex;

@@ -206,7 +206,7 @@ chudy jak szczapa	thin as a rail
 chwila moment	^ wait a minute, wait a moment, wait a second
 chyba że	unless
 chytry jak lis	cunning as a fox, sly as a fox
-cieszyć się	to be happy; to enjoy, to have
+cieszyć się	to be happy, to be glad; to enjoy (cieszyć się popularnością: to be popular)
 cieszyć się z	to be happy about
 ciągnąć za język	to give the third degree
 co było do okazania	quod erat demonstrandum
@@ -1493,7 +1493,7 @@ pojechać po bandzie	to be beyond the pale, to push the envelope
 pojmować za żonę	to take a wife (to marry a woman)
 pojąć za żonę	to take a wife (to marry a woman)
 polecieć w ślinę	to french, to snog, to suck face
-polegać na	to consist of; to rely on
+polegać na	to consist in, to be based on; to rely on
 pomimo że	although
 pomylić się	to make a mistake
 ponad wszelką wątpliwość	beyond a reasonable doubt
@@ -1934,7 +1934,7 @@ uchodzić z życiem	to get out alive, to escape with one's life
 ucinać sobie pogawędkę	to shoot the breeze, to chat
 uczyć się	to learn, to study
 udawać się	to succeed, to work out; to go to
-udać się	to succeed, to work out; to go to
+udać się	to succeed, to work out (udało mi się: I managed it); to go (udać się do domu: to go home)
 uderzać do głowy	to go to someone's head, to fuddle
 uderzać na alarm	to raise the alarm, to sound the alarm
 uderzać po kieszeni	to be hard on the pocket, to burn a hole in one's pocket

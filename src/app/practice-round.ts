@@ -5,11 +5,11 @@
  * ROUND_SIZE words, never the size of the pile: the words that are due, the longest waiting first, then the words
  * marked while reading and never practised, the newest first. The round starts at once (practiceRound in state.ts).
  *
- * Some places are kept for new words (placesForNew). Until 25 Dec 2026 new words came only when nothing was due, and
- * after a simulated month 48 of 77 words being learned had never been offered.
+ * How many new words it takes is the reader's choice (src/practice/new-words.ts).
  */
 import { displayLevel } from '../levels/config';
 import { chosenStartSteps } from '../practice/settings';
+import { newWordsLeft, roundOf } from '../practice/new-words';
 import { answeredToday, dueParts } from '../practice/schedule';
 import { isStep, startSteps } from '../practice/steps';
 import { practiceLoaded, records } from '../practice/store';
@@ -20,14 +20,6 @@ import { levels } from './state';
 /** The most words a round from the start page takes. */
 export const ROUND_SIZE = 20;
 
-/** The places of a round kept for new words, however many are due. */
-const KEPT_FOR_NEW = 5;
-/**
- * With more words due than two rounds take, new words get only the places the due ones leave: were the places always
- * kept, a reader who marks 8 words a day would have 370 words overdue after 90 days (calculated, 25 Dec 2026).
- */
-const MANY_DUE = 2 * ROUND_SIZE;
-
 export interface PracticeRound {
   /** The round's words, in the order they come: those due again, then those marked while reading and never practised. */
   words: string[];
@@ -37,7 +29,7 @@ export interface PracticeRound {
   waiting: number;
 }
 
-/** The round the start page offers in `language` now, or null with nothing to practise (or until the records are read). */
+/** The round the start page offers in `language` now, or null with nothing more for today (or until the records are read). */
 export function practiceRound(language: string, now = Date.now()): PracticeRound | null {
   // Before the records are read, every word would look never practised.
   if (!practiceLoaded.value) return null;
@@ -59,15 +51,9 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
   const { due, fresh } = dueParts(notToday, recordOf, now);
   const markedAt = (word: string) => vocabulary.changedAt(language, vocabulary.levelWord(language, word)) ?? 0;
   const newest = [...fresh].sort((a, b) => markedAt(b) - markedAt(a));
-  const again = due.slice(0, ROUND_SIZE - placesForNew(due.length, fresh.length));
-  const added = newest.slice(0, ROUND_SIZE - again.length);
-  const words = [...again, ...added];
-  return words.length > 0 ? { words, due: again.length, waiting: due.length + fresh.length } : null;
-}
-
-/** How many of the round's places are kept for new words, with this many words due and this many new. */
-function placesForNew(due: number, fresh: number): number {
-  return due > MANY_DUE ? 0 : Math.min(KEPT_FOR_NEW, fresh);
+  const round = roundOf(due, newest.slice(0, newWordsLeft(language, due.length, now)), ROUND_SIZE);
+  const words = [...round.due, ...round.fresh];
+  return words.length > 0 ? { words, due: round.due.length, waiting: due.length + fresh.length } : null;
 }
 
 /**

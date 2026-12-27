@@ -12,7 +12,8 @@ import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { memoryKey, remember, sourceOf } from '../src/dictionary/definition-memory';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
-import { DAY_MS } from '../src/practice/schedule';
+import { answerAtStep, DAY_MS } from '../src/practice/schedule';
+import { newADay, pauseAbove } from '../src/practice/new-words';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, loadPractice, moveRecords, records, saveRecord, storedRecords } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
@@ -96,6 +97,8 @@ beforeEach(async () => {
   chosenStartSteps.value = {};
   practicePhrases.value = 'mixed';
   practiceMovesLevels.value = true;
+  newADay.value = 5;
+  pauseAbove.value = 40;
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
 });
 
@@ -195,15 +198,49 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
       return { round, due: round.words.filter((w) => w.startsWith('repaso')).length, fresh: round.words.filter((w) => w.startsWith('nueva')).length };
     }
 
-    it('fills the places the due words leave with new ones, after them', async () => {
+    it('adds the new words of the day after the few that are due, and no more', async () => {
+      const { round, due, fresh } = await roundWith(3, 30);
+      expect({ due, fresh }).toEqual({ due: 3, fresh: 5 });
+      expect(roundLabel(round)).toBe('Review 3 words that are due and 5 new words');
+    });
+
+    it('fills the places the due words leave with new ones, after them, for a reader who takes 20 new words a day', async () => {
+      newADay.value = 20;
       const { round, due, fresh } = await roundWith(3, 30);
       expect({ due, fresh }).toEqual({ due: 3, fresh: 17 });
       expect(round.words.slice(0, 3).every((w) => w.startsWith('repaso'))).toBe(true);
       expect(roundLabel(round)).toBe('Review 3 words that are due and 17 new words');
     });
 
-    it('keeps 5 places for new words when the due ones would fill the round', async () => {
+    it('keeps places for the new words of the day when the due ones would fill the round', async () => {
       expect(await roundWith(40, 30)).toMatchObject({ due: 15, fresh: 5 });
+    });
+
+    it('gives new words at most half of a round when many are due', async () => {
+      newADay.value = 20;
+      expect(await roundWith(30, 30)).toMatchObject({ due: 10, fresh: 10 });
+    });
+
+    it('brings no new words to a reader who chose None', async () => {
+      newADay.value = 0;
+      expect(await roundWith(3, 30)).toMatchObject({ due: 3, fresh: 0 });
+    });
+
+    it('pauses new words where the reader chose, or never', async () => {
+      pauseAbove.value = 20;
+      expect(await roundWith(21, 30)).toMatchObject({ due: 20, fresh: 0 });
+      pauseAbove.value = 'never';
+      expect(await roundWith(90, 30)).toMatchObject({ due: 15, fresh: 5 });
+    });
+
+    it('counts the new words already practised today, and starts again the next day', async () => {
+      const { round } = await roundWith(0, 30);
+      expect(round.words).toHaveLength(5);
+      for (const word of round.words.slice(0, 3)) saveRecord('es', word, answerAtStep(undefined, true, NOW, 1, 1));
+      expect(practiceRound('es', NOW)?.words).toHaveLength(2);
+      for (const word of round.words.slice(3)) saveRecord('es', word, answerAtStep(undefined, false, NOW, 0, 1));
+      expect(practiceRound('es', NOW)).toBeNull();
+      expect(practiceRound('es', NOW + DAY_MS)).toMatchObject({ due: 5, words: { length: 10 } });
     });
 
     it('gives the places not needed for new words to due ones', async () => {
@@ -402,7 +439,7 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.practice-choice.right')?.textContent).toContain('casa-meaning');
     expect(answerShown).toHaveBeenCalledTimes(1);
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
-    expect(records('es').casa).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r' });
+    expect(records('es').casa).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r', first: NOW });
     expect(currentWord()).toBe('perro');
   });
 
@@ -426,7 +463,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(false);
-    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm' });
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm', first: NOW });
   });
 
   it('Remember: the word, the meaning shown in its room on a tap of the card; Knew it moves it to Say it', async () => {
@@ -667,7 +704,7 @@ describe('practice: three steps', () => {
     }
     // a1 missed three times: it came back twice, then not again.
     expect(order).toEqual(['a1', 'a2', 'a3', 'a4', 'a1', 'a5', 'a6', 'a1']);
-    expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm' });
+    expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm', first: NOW });
     expect(practiceRoundDone).toHaveBeenCalledTimes(1);
     expect(practiceAnswered).toHaveBeenCalledTimes(8);
     // The words that went up are on the ladder; only the missed one keeps a row, saying the level it keeps (GP5).
@@ -879,15 +916,66 @@ describe('practice: levels set the starting step (P8)', () => {
 
   it('offers no "Practise N more" for words never practised: they are not due (rule 9)', async () => {
     // "Practise 4 more" offered 4 words with no card yet, while Practice's start said none of them was due.
+    newADay.value = 20;
     await save(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
     await loadPractice();
     await open();
     await start();
     for (let i = 0; i < 5; i++) await answer(true);
-    // The start page offers those 4 as new words, so it is not said that nothing is left today (three readers, 26 Dec 2026).
+    // The start page offers those 4 as new words of the day, so it is not said that nothing is left today (three readers, 26 Dec 2026).
     expect(practiceRound('es', NOW)?.words).toHaveLength(4);
     expect(screen.getByText('Done for now')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
+  });
+
+  it('says that nothing more is due once the new words of the day are practised', async () => {
+    await save(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
+    await loadPractice();
+    await open();
+    await start();
+    for (let i = 0; i < 5; i++) await answer(true);
+    expect(practiceRound('es', NOW)).toBeNull();
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+  });
+
+  describe('new words among the words due today', () => {
+    async function openWith(due: number, fresh: number) {
+      const again = Array.from({ length: due }, (_, i) => `repaso${i}`);
+      await save([...again, ...Array.from({ length: fresh }, (_, i) => `nueva${i}`)]);
+      for (const word of again) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
+      await loadPractice();
+      await open();
+    }
+    const pick = (name: string) => act(() => void fireEvent.click(within(screen.getByRole('group', { name: 'How many words?' })).getByRole('button', { name })));
+    /** The words of the session kept to go on with, once a card of it is answered. */
+    async function sessionWords(): Promise<string[]> {
+      await answer(true);
+      const { pausedRun } = await import('../src/practice/paused');
+      const { session } = pausedRun('es', NOW)!;
+      return [...session.answered, ...session.queue];
+    }
+
+    it('come in a session of 12 although 30 words are due', async () => {
+      await openWith(30, 30);
+      await pick('12');
+      await start();
+      const words = await sessionWords();
+      expect(words).toHaveLength(12);
+      expect(words.filter((word) => word.startsWith('nueva'))).toHaveLength(5);
+    });
+
+    it('do not come with All, which takes the words due', async () => {
+      await openWith(6, 30);
+      await pick('All');
+      expect(screen.getByRole('button', { name: 'Start with 6 words' })).toBeTruthy();
+    });
+
+    it('are at most as many as the reader chose for a day, and the start says how many words there are today', async () => {
+      await openWith(3, 30);
+      await pick('12');
+      expect(screen.getByText('There are only 8 words to practise today.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Start with 8 words' })).toBeTruthy();
+    });
   });
 
   it('draws in Help the step each of the reader\'s levels starts on', async () => {
@@ -940,6 +1028,20 @@ describe('practice settings', () => {
     expect(screen.queryByRole('button', { name: /^Cards per session|^Front of a card|^Sentence on cards|^Answers change levels/ })).toBeNull();
     await act(() => void fireEvent.click(phrases));
     expect(practicePhrases.value).toBe('off');
+  });
+
+  it('keep how many new words come a day, and when they pause, at the top of the Practice page', async () => {
+    const { PracticePage } = await import('../src/app/components/settings/PracticePage');
+    render(<PracticePage />);
+    const [aDay, pause] = screen.getAllByRole('group');
+    expect(aDay).toBe(screen.getByRole('group', { name: 'New words a day' }));
+    expect(pause).toBe(screen.getByRole('group', { name: 'Pause new words when more than this many are due' }));
+    const chosen = (row: HTMLElement) => within(row).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent);
+    expect([chosen(aDay!), chosen(pause!)]).toEqual([['5'], ['40']]);
+    await act(() => void fireEvent.click(within(aDay!).getByRole('button', { name: 'None' })));
+    await act(() => void fireEvent.click(within(pause!).getByRole('button', { name: 'Never' })));
+    expect([chosen(aDay!), chosen(pause!)]).toEqual([['None'], ['Never']]);
+    expect([localStorage.getItem('hilight-new-words-a-day'), localStorage.getItem('hilight-new-words-pause-above')]).toEqual(['0', 'never']);
   });
 
   it('reads "after the words" from an older version as mixed in', async () => {

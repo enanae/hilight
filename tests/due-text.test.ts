@@ -15,6 +15,7 @@ describe('fewerThan (R23 margit-9)', () => {
   it('says why the larger numbers are greyed out', () => {
     expect(fewerThan(1, 'words')).toBe('There is only 1 word to practise.');
     expect(fewerThan(4, 'words')).toBe('There are only 4 words to practise.');
+    expect(fewerThan(4, 'words', true)).toBe('There are only 4 words to practise today.');
     expect(fewerThan(1, 'phrases')).toBe('There is only 1 phrase to practise.');
   });
 });

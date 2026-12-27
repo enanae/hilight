@@ -7,6 +7,7 @@ import type { LevelConfig } from '../../../levels/config';
 import { phraseStore } from '../../../phrases/store';
 import { withFormAnswer } from '../../../practice/form-rotation';
 import { forgetPaused, keepPaused, pausedRun, type PausedRun } from '../../../practice/paused';
+import { roundOf } from '../../../practice/new-words';
 import { answerAtStep, answerCard, counts, readyForKnown, skipCard, startSession } from '../../../practice/schedule';
 import { practiceMovesLevels, sizeCells, sizeCount, type PracticeSize } from '../../../practice/settings';
 import { PRODUCE, levelAfterAnswer, stepAfter, type Step } from '../../../practice/steps';
@@ -49,6 +50,16 @@ export interface NewSession {
   items: readonly string[];
 }
 
+/**
+ * What a session of `size` takes of the items, of which the first `due` are due and the rest new: "All due" the due ones,
+ * never those not practised yet (R22 lucia-1), and a number that many, with places kept for the new ones.
+ */
+function itemsTaken(items: readonly string[], size: PracticeSize | number, due: number): string[] {
+  if (size === 'all') return items.slice(0, sizeCells(items.length, size, due).count);
+  const round = roundOf(items.slice(0, due), items.slice(due), sizeCount(size, items.length));
+  return [...round.due, ...round.fresh];
+}
+
 export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, dueCountOf, run, setRun, startsAtOnce, cards }: Needs) {
   // A session left halfway in this language, offered on the start screen (R16 P1); not when a warm-up was asked for.
   const [paused, setPaused] = useState<PausedRun | null>(() => (startsAtOnce ? null : pausedRun(lang, now())));
@@ -78,9 +89,8 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
     const phrases = phraseStore.list(lang);
     if (phrases.length > 0) prune(lang, new Set(phrases.map((p) => p.id)), PHRASE_PRACTICE_KEY);
     setUndos([]);
-    // "All due" takes the items due, never those not practised yet (R22 lucia-1); a number takes that many.
-    const due = source === 'any' ? dueCountOf(items) : items.length;
-    const session = startSession(items, typeof size === 'number' ? sizeCount(size, items.length) : sizeCells(items.length, size, due).count);
+    const taken = itemsTaken(items, size, source === 'any' ? dueCountOf(items) : items.length);
+    const session = startSession(taken, taken.length);
     const levels = new Map(session.queue.map((one) => [one, levelOfItem(lang, config, one)]));
     setRun({ session, source, from, levels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null, moved: new Map() });
     cards.prepare(session.queue, sectionOf(source));

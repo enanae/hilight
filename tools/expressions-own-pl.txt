@@ -252,7 +252,6 @@ zakochać się w	to fall in love with
 zawrzeć umowę	to make an agreement
 zawrzeć związek małżeński	to get married
 trzymać się	to hold on; to stay well
-udać się	to succeed, to work out; to go to
 udawać się	to succeed, to work out; to go to
 nadawać się	to be suitable
 nadawać się do	to be suitable for
@@ -470,8 +469,6 @@ za granicą	abroad
 za granicę	abroad (going there)
 pewnego dnia	one day
 tu i tam	here and there
-cieszyć się	to be happy; to enjoy, to have
-polegać na	to consist of; to rely on
 ani trochę	not at all, not in the slightest
 brać udział	to participate, to take part, to join in
 mimo to	however, nevertheless, nonetheless, notwithstanding
@@ -483,3 +480,6 @@ wraz z	along with, together with
 wziąć udział	to participate, to take part, to join in
 zgodnie z	according to, as per, in accordance with, in keeping with
 trzymać kciuki	to keep your fingers crossed
+polegać na	to consist in, to be based on; to rely on
+cieszyć się	to be happy, to be glad; to enjoy (cieszyć się popularnością: to be popular)
+udać się	to succeed, to work out (udało mi się: I managed it); to go (udać się do domu: to go home)
