@@ -87,7 +87,7 @@ bacino	basin
 badare	take
 baia	bay
 ballerino	dancer
-banco	bank
+banco	Noun	desk, counter; stall; bench
 banda	gang
 bara	coffin
 baracca	shack
@@ -348,7 +348,7 @@ funzionare	Verb	to work, to function
 fusto	stem
 futuro	Noun	future
 futuro	Adjective	future
-gala	frill
+gala	Noun	gala, a formal party; frill
 gamma	range
 gara	race
 gemma	gem
@@ -566,7 +566,7 @@ perdersi	lost
 personaggio	Noun	character (in a story); figure
 personale	Adjective	personal
 personale	Noun	staff
-pesca	fishing
+pesca	Noun	fishing; peach
 peschereccio	fishing
 piacere	Verb	to please, to be liked (mi piace: I like it)
 piacere	Noun	pleasure; favour
@@ -708,7 +708,7 @@ rivestimento	coating
 rivolgere	Verb	to address, to direct; (rivolgersi a) to turn to
 ronda	patrol
 rovescio	reverse
-rubrica	column
+rubrica	Noun	contacts, address book; column (in a newspaper)
 rude	rough
 sacramento	sacrament
 salmone	salmon
@@ -756,7 +756,7 @@ signorina	miss
 silenzio	Noun	silence
 sincero	sincere
 sindacato	union
-sito	site
+sito	Noun	website; site, place
 social	Noun	social media, social network
 società	Noun	company; society
 soffermare	Verb	(soffermarsi) to dwell on, to linger
@@ -952,7 +952,7 @@ denuncia	Noun	complaint, report to the police
 impennare	Verb	to rear up; to soar
 eruttare	to erupt
 profumino	Noun	nice smell
-brutto	ugly bad nasty
+brutto	Adjective	ugly, bad, nasty
 testare	to test
 compagna	Noun	partner, companion; classmate
 compagno	Noun	companion, mate, partner
@@ -989,3 +989,38 @@ piatto	Adjective	flat
 zuppa	Noun	soup
 arrabbiato	Adjective	angry
 ammalare	Verb	to fall ill (ammalarsi)
+maglia	Noun	jumper, top, shirt; stitch
+turno	Noun	turn; shift (at work)
+azione	Noun	action; share (in a company)
+riprodurre	Verb	to play (music, a video); to reproduce
+riproduzione	Noun	reproduction; playing (of music, a video)
+presa	Noun	socket (for a plug); grip, hold
+ricetta	Noun	recipe; prescription
+pranzo	Noun	lunch
+accendere	Verb	to switch on, to turn on; to light
+silenziare	Verb	to mute, to silence
+corriere	Noun	courier, delivery company
+bufala	Noun	fake news, hoax; buffalo
+fuso	Noun	fuso orario: time zone; spindle
+ricorrente	Adjective	recurring, that comes back regularly
+luminosità	Noun	brightness
+file	Noun	file (on a computer)
+pasta	Noun	pasta; pastry, dough
+bagno	Noun	bathroom; bath; swim
+coglione	Noun	idiot, jerk (rude); testicle (rude)
+scacchi	Noun	chess
+stancante	Adjective	tiring
+fornitore	Noun	supplier
+soggiorno	Noun	living room; stay
+ritiro	Noun	withdrawal; collection, picking up
+riconsegna	Noun	return, giving back
+economico	Adjective	economic; cheap
+cavo	Noun	cable; hollow
+impostazione	Noun	setting; approach, the way something is set out
+asporto	Noun	takeaway; removal
+hamburger	Noun	hamburger
+quarto	Noun	fourth; quarter
+valutazione	Noun	rating, assessment; valuation
+periodo	Noun	period, time
+segretaria	Noun	secretary
+autonoleggio	Noun	car hire, car hire company
