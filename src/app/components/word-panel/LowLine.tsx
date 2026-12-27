@@ -355,7 +355,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             <button
               type="button"
               class="panel-button word-panel-low-lists"
-              title={`Add to your lists (${ACTION_KEYS.lists})`}
+              title={`Add to a list (${ACTION_KEYS.lists})`}
               aria-keyshortcuts={ACTION_KEYS.lists}
               aria-pressed={picking}
               onClick={() => {

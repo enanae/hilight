@@ -174,8 +174,10 @@
   /* As round as the other buttons, but no rounder than one line's ends once it holds several. */
   border-radius: min(var(--button-corners), calc(var(--low-control-h) / 2));
   font-weight: 400;
-  /* One line of it is as tall as Show definition, which it takes the place of. */
+  /* One line of it is as tall as Show definition, which it takes the place of. In whole pixels, so that the card's
+     buttons do not move by a part of one from word to word. */
   line-height: 1.3;
+  line-height: round(1.3em, 1px);
   text-align: start;
 }
 .word-panel-low-row:has(> .word-panel-low-definitions) {

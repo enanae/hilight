@@ -385,7 +385,7 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
 
 /**
  * How much taller the low panel's line would be with a definition of the most lines it shows (word-panel-low.css clamps
- * it at three): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
+ * it): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
  * keeps room for the tallest, so that a word with a long definition covers no text and moves none (VR1). Null when the
  * line shows no definition (Show definition), which gives no line height to measure.
  */
@@ -394,8 +394,10 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   const gloss = row?.querySelector<HTMLElement>(':scope > .word-panel-low-gloss');
   if (!row || !gloss) return null;
   const most = parseInt(getComputedStyle(gloss).getPropertyValue('-webkit-line-clamp'), 10) || 3;
+  // The words alone: the button they are in has an arrow and a margin of its own around them.
+  const text = gloss.querySelector<HTMLElement>('.word-panel-low-gloss-text') ?? gloss;
   const range = document.createRange();
-  range.selectNodeContents(gloss);
+  range.selectNodeContents(text);
   const lines = Math.max(1, new Set([...range.getClientRects()].filter((r) => r.height > 0).map((r) => Math.round(r.top))).size);
   if (lines >= most) return 0;
   const glossBox = gloss.getBoundingClientRect();
@@ -407,7 +409,7 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   const before = parts.filter((r) => (r.right <= glossBox.left + 0.5 || r.left >= glossBox.right - 0.5) && r.bottom > glossBox.top + 0.5 && r.top < glossBox.bottom - 0.5);
   const rowGap = parseFloat(getComputedStyle(row).rowGap) || 0;
   const start = before.length > 0 ? Math.max(...before.map((r) => r.bottom)) + rowGap : glossBox.top;
-  const bottom = Math.max(...parts.map((r) => r.bottom), start + (most * glossBox.height) / lines);
+  const bottom = Math.max(...parts.map((r) => r.bottom), start + glossBox.height + ((most - lines) * text.getBoundingClientRect().height) / lines);
   const full = Math.max(rowHeight, bottom - top);
   return Math.max(0, full - rowHeight);
 }

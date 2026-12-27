@@ -1,5 +1,6 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
 import { storeLevelNames } from './lib/level-names.mjs';
 
@@ -163,6 +164,7 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
 }
 
 /** A definition the low panel cuts at three lines, its most (word-panel-low.css). */
+const JAPANESE_USUAL_SENSES = readFileSync(new URL('../src/dictionary/usual-senses/ja.txt', import.meta.url), 'utf8').split('\n').map((line) => line.split('\t')[0]);
 const THREE_LINES = "to read, to peruse, to recite (a sutra), to chant; to read aloud from a text; to guess, to predict, to read someone's mind, to fathom";
 
 export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) {
@@ -185,14 +187,15 @@ export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) 
   try {
     const page = await verticalBook(ctx, PHONE);
     await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
+    // The lowest word that shows the definition given here: a word in the list of usual senses shows that one instead.
     const lowWord = () =>
-      page.evaluate(() => {
+      page.evaluate((usual) => {
         const h = window.__e2e;
-        const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent) && s.getBoundingClientRect().height > 0);
+        const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && !usual.includes(s.dataset.word) && /\p{Script=Han}/u.test(s.textContent) && s.getBoundingClientRect().height > 0);
         words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
         const r = words[0].getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
+      }, JAPANESE_USUAL_SENSES);
     const definitionHas = (text, message) => page.waitFor((t) => document.querySelector('.hl-popup.word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss')?.textContent.includes(t), { message }, text);
     const margin = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hl-low-panel'));
     let at = await lowWord();
