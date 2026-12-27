@@ -36,13 +36,16 @@ export function shownCoverage(): { words: Coverage; bar: Coverage } | null {
 export function BookLevelsButton(): JSX.Element | null {
   const button = useRef<HTMLButtonElement>(null);
   const open = bookLevelsOpen.value;
-  /** Closed by a press while the pointer rests on it: it stays closed until the pointer has left. */
+  /** Closed by a press or Escape while the pointer rests on it: it stays closed until the pointer has left. */
   const [putAway, setPutAway] = useState(false);
   const shown = shownCoverage();
   const growing = useDrawn(shown !== null);
   const close = (): void => void (bookLevelsOpen.value = false);
   useBackCloses(open, close);
-  useEscapeCloses(open, close);
+  useEscapeCloses(open, () => {
+    setPutAway(button.current?.matches(':hover') === true);
+    close();
+  });
   useClosesFromOutside(open, button, close);
   useEffect(() => close, []);
   if (!shown) return null;

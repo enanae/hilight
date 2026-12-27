@@ -282,7 +282,8 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
 
 /**
  * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
- * is counted, so that the cards under it do not move.
+ * is counted, so that the cards under it do not move. The bar is filled from the left in every book, as the English
+ * under it is read, so that each share stands under its own piece.
  */
 function WordsInBook(): JSX.Element | null {
   const coverage = openBookCoverage();
@@ -291,7 +292,7 @@ function WordsInBook(): JSX.Element | null {
   return (
     <div class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
       <p class="hl-end-head">Words in this book</p>
-      <LevelBar parts={parts} dir={runsLeft() ? 'rtl' : 'ltr'} />
+      <LevelBar parts={parts} dir="ltr" />
       <LevelShares parts={parts} />
     </div>
   );
