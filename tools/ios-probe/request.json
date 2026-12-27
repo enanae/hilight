@@ -1,17 +1,13 @@
 {
-  "branch": "claude/project-thread-ugoc2t",
-  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
+  "branch": "claude/project-thread-hjy7dj",
+  "why": "A level's card dragged in Settings with a real finger, twice, as the first Mac was overloaded and never dragged anything",
   "runs": [
     {
-      "probe": "listen.js",
+      "probe": "level-drag.js",
       "pack": "es"
     },
     {
-      "probe": "double-tap.js",
-      "pack": "es"
-    },
-    {
-      "probe": "double-tap.js",
+      "probe": "level-drag.js",
       "pack": "es"
     }
   ]
