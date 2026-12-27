@@ -697,7 +697,7 @@ cedere il passo	to give way or step aside
 cercare di	to try to
 cercare il pelo nell'uovo	to split hairs
 cercasi personale	help wanted
-che c'è	what's the matter?
+che c'è	^ what's the matter?
 che cosa	what (interrogative pronoun)
 che diavolo	what the hell
 che ora è	what time is it?
@@ -960,7 +960,7 @@ di contrabbando	smuggled
 di corsa	quickly, hurriedly
 di cuore	willingly
 di dentro	inner, interior; internal, inside
-di diritto	as a right; by right
+di diritto	^ as a right; by right
 di faccia	^ in front of; faced with
 di fatto	effectively, de facto
 di fiducia	trusted
@@ -1163,6 +1163,7 @@ fare a meno di	to do without
 fare a ruffa raffa	to fight for possession of something
 fare a scaricabarile	to pass the buck; to play the blame game
 fare al caso	to suit [with di ‘someone’]; to be one's thing
+fare altro che	to do nothing but (non ho fatto altro che piangere: I did nothing but cry)
 fare amicizia	to make friends
 fare attenzione	to pay attention, to be careful
 fare atto di presenza	to put in an appearance
@@ -1200,6 +1201,7 @@ fare il gran passo	to make a big step or an important decision
 fare il nanni	to play the fool
 fare il pieno	to fuel up; to fill up
 fare il pollice verso	to thumb down, oppose, or condemn
+fare il possibile	to do everything you can, to do your best
 fare il punto	to take stock; to take a fix, take a bearing
 fare il suo corso	to run one's course
 fare il tifo	to support a team or sportsman
@@ -1228,6 +1230,7 @@ fare le spese	to pay; to bear the brunt
 fare le veci	to stand in for
 fare lo gnorri	to play dumb
 fare male	to hurt
+fare notizia	to make the news, to make the headlines
 fare orecchi da mercante	turn a deaf ear; to refuse to listen or hear something
 fare parte di	to be part of, to belong to
 fare paura	to be frightening
@@ -1482,7 +1485,7 @@ in gamba	healthy; showing initiative, industriousness, or vigor; on the ball
 in generale	in general
 in genere	generally, in general
 in ghingheri	dressed up, spruced up
-in ginocchio	on one's knees; completely defeated; overcome, in crisis, on one's last legs
+in ginocchio	on your knees; completely defeated, in crisis
 in gioco	at stake, at issue, at risk
 in giro	on the go, out and about; here and there, about, around
 in giù	down, downwards
@@ -1815,6 +1818,7 @@ mettersi d'accordo	to agree, to come to an agreement
 mettersi di traverso	to stand in the way, to obstruct
 mettersi in evidenza	to highlight oneself; to swagger; to show off (oneself)
 mettersi in ghingheri	to dress up; to spiff up
+mettersi in ginocchio	to kneel down
 mettersi in mostra	to swagger; to show off (oneself)
 mettersi insieme	to go steady, to start being a couple
 mettersi male	to go badly; to take a turn for the worse
@@ -1884,7 +1888,7 @@ non c'è di che	don't mention it, no problem, not at all
 non c'è partita	there is no comparison
 non capisco	I don't understand
 non ci piove	definitely, certainly (without question and beyond doubt)
-non esiste	that's ridiculous! no way!
+non esiste	^ that's ridiculous! no way!
 non fa per me	it is not my cup of tea
 non faccio per dire	not to brag; I don't mean to toot my own horn
 non farcela più	to be unable to put up with it any longer; can't take it anymore
@@ -2083,6 +2087,7 @@ portarsi a letto	to cop off with
 portarsi dietro	to take (something) with one; to bring along
 posare gli occhi	to lay eyes
 post mortem	post mortem
+posto di lavoro	workplace; job
 precorrere i tempi	to blaze the trail
 prendere a modello	to follow the example of; to take as a model; to pattern
 prendere al varco	to catch (an animal) by surprise when out in the open

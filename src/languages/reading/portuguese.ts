@@ -52,7 +52,27 @@ export const PORTUGUESE = describeReading({
       não já muito mais menos também ainda
       há tem têm tinha foi era é são
     `),
-    notThisPhrase: { onlyAtStart: new Set(['e se']), onlyBeforeVerb: { 'como se': /ss(e|es|em|emos|eis)$/u } },
+    notThisPhrase: {
+      onlyAtStart: new Set(['e se']),
+      onlyBeforeVerb: { 'como se': /ss(e|es|em|emos|eis)$/u },
+      notBefore: {
+        // "na época passada" is last season, "na época de 1990" in the period of.
+        'na época': wordSet('passada anterior seguinte atual actual de do da dos das em'),
+        // "de cabeça baixa": with your head bowed, not from memory.
+        'de cabeça': wordSet('baixa erguida alta quente fria cheia'),
+      },
+      notAfter: {
+        // "foi assim que": that was how.
+        'assim que': wordSet('é foi era será seria fora fosse for sido ser'),
+        // "afirma agora que": now says that.
+        'agora que': wordSet('diz dizem disse disseram afirma afirmam afirmou informa sei sabe sabemos sabem'),
+        // "se tinha sentido inspirado": had felt inspired.
+        'ter sentido': wordSet('me te se nos'),
+      },
+      onlyWithEarlier: {
+        'do que': wordSet('mais menos melhor pior maior menor melhores piores maiores menores antes outro outra outros outras superior inferior superiores inferiores diferente diferentes'),
+      },
+    },
   },
   wordPage: {
     articles: { one: byGender({ m: 'o', f: 'a' }), several: byGender({ m: 'os', f: 'as' }) },

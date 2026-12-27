@@ -53,7 +53,7 @@ a quantas anda	how is it going?
 a quo	a quo
 a respeito de	about
 a rodo	excessively and at will
-a saber	namely, i.e., to wit; that is to say
+a saber	^ namely, i.e., to wit; that is to say
 a salvo	safe (not in danger)
 a sangue frio	in cold blood (in a ruthless and unfeeling manner)
 a seco	without liquids, such as a glass of water, to help digestion
@@ -136,6 +136,7 @@ ao aveso	inside out (with the inside turned to be on the outside)
 ao avesso	inside out
 ao cabo de	at the end (furthermost part) of; at the end of (just after a period of time)
 ao calhas	randomly
+ao certo	for certain, exactly
 ao chou	randomly; without previous planning
 ao contrário	on the contrary; the other way round, upside down
 ao contrário de	unlike, contrary to
@@ -204,6 +205,7 @@ até parece	as if!, yeah right
 até parece que	denotes something unlikely
 até que	until (before a time)
 até que enfim	after a long time; finally; at last
+até que ponto	to what extent, how far
 au au	bow-wow (representing a dog’s bark)
 açular os cães	to throw to the wolves
 aí está	there you have it (that is it, that is the situation or state of things)
@@ -433,6 +435,8 @@ de borco	prone, face-down
 de braços abertos	with open arms
 de bruços	prone, face-down
 de cabeça	from memory; off the top of one's head
+de cabeça baixa	with your head down (sad or ashamed)
+de cabeça erguida	with your head held high
 de cabeça para baixo	upside down (inverted)
 de cabo a rabo	to a complete extent; one hundred percent; completely; utterly; fully
 de cama	resting in a bed due to fever or similar disease
@@ -603,7 +607,7 @@ e se	what if
 e tal	and so on
 e tudo	and everything
 e uns quebrados	and change (and some quantity, but less than the increment to the next round number)
-elevado a	to the power of (indicates an exponent)
+elevado a	^ to the power of (indicates an exponent)
 elevar-se às alturas	to skyrocket (to increase suddenly and extremely)
 em andamento	ongoing; occurring (presently or currently happening; being in progress)
 em antemão	beforehand; in advance (before it is necessary)
@@ -623,6 +627,8 @@ em cima da hora	at the last minute (for an appointment, etc.)
 em cima de	on; atop; on top of (located on the top surface of)
 em comparação com	compared with
 em comum	in common (shared with others); in common (having similar or identical qualities)
+em conformidade	accordingly
+em conformidade com	in accordance with
 em contramão	against the flow of traffic, in the wrong lane
 em contrapartida	however, on the other hand, nevertheless
 em contrário	otherwise (other than supposed)
@@ -833,6 +839,7 @@ ficar sem	to run out of
 fim de papo	that's that (there is nothing more to say or to do concerning the matter)
 fora da caixa	outside the box (beyond convention)
 fora de	outside (on the outside of); out of (towards the outside of)
+fora de casa	away from home; away (in sport)
 fora de controle	out of control
 fora de hora	out of turn (in an inappropriate time)
 fora de linha	offline; no longer being produced or supported
@@ -856,6 +863,7 @@ grosso modo	roughly, circa or approximately
 haver de	ought to; shall; Ele há de estar em casa. ― He must be at home.
 hip hip hurra	hip hip hooray (an exclamation of congratulations)
 hoje em dia	nowadays (at the present time)
+horário nobre	prime time (on television)
 há muito tempo	a long time ago
 há pouco	a short time ago
 há quanto tempo	long time no see (I haven’t seen you for a long time)
@@ -878,7 +886,7 @@ ir por água abaixo	to go down the drain (to be ruined; to become useless)
 ir às alturas	to skyrocket (to increase suddenly and extremely)
 ir às compras	to go shopping
 isso aí	all right! (used to indicate gladness with an outcome)
-isto é	that is; in other words
+isto é	^ that is; in other words
 isto é que é	this really is, now this is
 jogar a toalha	to throw in the towel
 jogar lenha na fogueira	to incentive or encourage, especially a fight
@@ -1189,6 +1197,7 @@ por conta própria	by oneself, on one's own
 por defeito	by default
 por dentro e por fora	inside and out
 por emquanto	pre-reform spelling (used until 1943 in Brazil and 1911 in Portugal) of por enquanto
+por engano	by mistake
 por enquanto	for now, for the time being (at the moment; until later)
 por entre	through or among; surrounded by
 por essas e outras	due to various reasons
