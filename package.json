@@ -34,7 +34,7 @@
     "fflate": "^0.8.3",
     "foliate-js": "^1.0.1",
     "idb": "^8.0.4",
-    "kiwi-nlp": "0.21.0",
+    "kiwi-nlp": "0.26.0",
     "lindera-wasm-cc-cedict-web": "^2.3.4",
     "lindera-wasm-ipadic-web": "^2.3.4",
     "onnxruntime-web": "1.31.1",
@@ -43,7 +43,7 @@
     "sudachi-wasm333": "1.0.4"
   },
   "devDependencies": {
-    "@babel/parser": "^7.29.15",
+    "@babel/parser": "^8.1.9",
     "@preact/preset-vite": "^2.10.6",
     "@testing-library/preact": "^3.2.6",
     "fake-indexeddb": "^6.2.8",
@@ -52,7 +52,7 @@
     "lindera-wasm-ipadic-nodejs": "^2.3.4",
     "opencc-js": "^1.4.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
