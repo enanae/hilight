@@ -413,13 +413,38 @@ export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closed Vocabulary' });
   // Closing Vocabulary gives the word back (its panel opens again): Escape closes that too, back to the page.
-  await page.waitFor(() => !document.querySelector('.hl-popup.leaving'), { message: 'the panel settled' });
-  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.key('Escape');
+  // Waited for: looked at once, a moment before it opened again, it was never closed (26 Dec 2026).
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the panel of casa open again' });
+  await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'back on the page' });
 
   await page.key('s');
   await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'S opened Sort' });
   await page.close();
+}
+
+/** Frames asked for come late, as on a slow computer: the app's next step after a change of the page waits. */
+const LATE_FRAMES = `{
+  const nextFrame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (step) => setTimeout(() => nextFrame(step), 300);
+}`;
+
+/** Escape out of Vocabulary, then S at once: the card of the word it was opened from came up over Sort (27 Dec 2026). */
+export async function sortOpenedRightAfterVocabularyHasNoCardOverIt(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the popup for casa' });
+  await page.key('v');
+  await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('#vocab-panel.open') !== null, { message: 'V opened casa in Vocabulary' });
+  await page.evaluate(LATE_FRAMES);
+  await page.key('Escape');
+  await page.key('s');
+  await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'S opened Sort' });
+  await page.settled({ atLeast: 2500 });
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), null, 'no card over Sort');
 }
 
 /** Press the key at `code` (where it is on the keyboard) as a layout that prints `key` on it sends it. */

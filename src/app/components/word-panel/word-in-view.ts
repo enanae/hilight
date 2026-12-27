@@ -48,6 +48,26 @@ export function revealWord(panel: OpenPanel, placeAgain: () => void): void {
   scrollForPanel(memory, scroller, delta, placeAgain);
 }
 
+/**
+ * Keeps the word clear of a panel that changed by itself (its definition arrived, a message came). Not once the reader
+ * has scrolled on from the word: a definition that came late took the page back from what they were reading (27 Dec 2026).
+ */
+export function keepWordClear(panel: OpenPanel, placeAgain: () => void): void {
+  const { surface, memory } = panel;
+  if (surface && memory.scrolledAwayFrom.current === surface.anchor) return;
+  revealWord(panel, placeAgain);
+}
+
+/** Called as the reader scrolls the page: remembers whether the word of the open panel is still in sight. */
+export function noteReaderScroll({ surface, element, memory, liveRect }: OpenPanel): void {
+  const word = liveRect();
+  if (!surface || !word) return;
+  const room = roomBetweenBars(visibleArea());
+  const foot = asSheet() ? (element.current?.getBoundingClientRect().top ?? room.bottom) : room.bottom;
+  const inSight = word.bottom > room.top && word.top < foot;
+  memory.scrolledAwayFrom.current = inSight ? null : surface.anchor;
+}
+
 /** What stands last on the page: the chapter's end, or the page itself where a chapter has none. */
 function chapterFoot(scroller: HTMLElement): HTMLElement {
   const root = scroller.querySelector('.book-host')?.shadowRoot;

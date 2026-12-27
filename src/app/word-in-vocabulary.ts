@@ -5,7 +5,7 @@ import { SIDE_BY_SIDE } from './use-media';
 import { effect, untracked } from '@preact/signals';
 import { closePhrase, closePopup } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt } from './state';
+import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt, modal } from './state';
 import { wideScreen } from './components/frame/frame-place';
 import { markPressed, pressedWordSpan, wordPieces } from './pressed-word';
 import { defineWord } from './open-word';
@@ -74,7 +74,8 @@ effect(() => {
   let last = '';
   let frames = 0;
   const settle = () => {
-    if (!span.isConnected || untracked(() => definition.value) || panel.peek() !== null) return;
+    // Nor over a place the reader has opened meanwhile (Escape, then S for Sort).
+    if (!span.isConnected || untracked(() => definition.value) || panel.peek() !== null || modal.peek() !== null) return;
     const box = span.getBoundingClientRect();
     const now = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)}`;
     if (now === last || ++frames > 60) return defineWord(span);

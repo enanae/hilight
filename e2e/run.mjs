@@ -276,6 +276,9 @@ async function main() {
   const work = mkdtempSync(join(tmpdir(), 'hilight-e2e-'));
   cleanups.push(async () => rmSync(work, { recursive: true, force: true }));
   lastResorts.push(() => rmSync(work, { recursive: true, force: true }));
+  // The files that tests write go to this run's own folder: a run beside it wrote the same long Korean book just as a test
+  // here opened it, and HiLight was given half a file ("not a zip archive", 27 Dec 2026).
+  process.env.TMPDIR = work;
   const books = { ...writeBooks(join(work, 'books')), ...writeFullBook(join(work, 'books')) };
   const fixtures = JSON.parse(readFileSync(join(E2E, 'fixtures', 'wiktionary.json'), 'utf8'));
 

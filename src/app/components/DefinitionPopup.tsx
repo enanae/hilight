@@ -105,7 +105,7 @@ export function DefinitionPopup() {
     liveScroller: () => (popup ? pressedWordScroller() : phrase?.anchor.isConnected ? scrollerOf(phrase.anchor) : null),
   };
   const placed = usePanelPlace(panel, { focusInside, setPlacement, close });
-  const { settleSheet, keepWordClear } = useSheetSpring(panel, { reveal: placed.reveal, setPose, close });
+  const { settleSheet, keepWordClear } = useSheetSpring(panel, { reveal: placed.reveal, keepClear: placed.keepClear, setPose, close });
   const { onPointerDown, onClickCapture } = useSheetDrag({ ...panel, ...memory, popup: popup !== null, drawnPose, setPose, settleSheet, reveal: placed.reveal });
 
   // On a phone or tablet, the back gesture closes the panel, as in an installed app (back-closes.ts).

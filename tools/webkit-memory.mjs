@@ -35,6 +35,12 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
 /** The MB given with a limit's option, or null when the run has no such limit. */
 const limitMb = (name) => (args.includes(name) ? Number(value(name)) : null);
 
+/** In the page: whether the first word is still waited for, and the steps the Piper voice has marked. */
+const voiceProgress = () => ({
+  busy: document.querySelector('.word-panel-low-listen[aria-busy="true"]') !== null,
+  steps: performance.getEntriesByType('mark').map(({ name }) => name).filter((name) => name.startsWith('hilight-voice')).at(-1) ?? 'no step yet',
+});
+
 async function main() {
   const require = createRequire(import.meta.url);
   const playwright = require('playwright');
@@ -165,9 +171,18 @@ async function main() {
     // A reader who chose the Piper voice is offered its download at the first word read aloud: Download, then wait
     // until the first word has been said.
     const offered = await page.waitForFunction(() => [...document.querySelectorAll('button')].find((b) => /^Download/u.test(b.textContent?.trim() ?? '') && b.getBoundingClientRect().width > 0) ?? null, null, { timeout: 30_000 }).catch(() => null);
+    console.log(offered ? 'voice: download offered' : 'voice: no download offered');
     if (offered) await offered.asElement().evaluate((b) => b.click());
-    await page.waitForFunction(() => document.querySelector('.word-panel-low-listen[aria-busy="true"]') === null, null, { timeout: 600_000, polling: 1000 }).catch(() => null);
-    console.log(`voice: ${offered ? 'downloaded' : 'no download offered'}`);
+    // Said each second, with the memory held: once WebKit crashed here, 36 s after the word was tapped (27 Dec 2026), and
+    // the log did not say how far the voice had come.
+    let reached = '';
+    for (let second = 0; second < 600 && !crashed; second++) {
+      const { busy, steps } = await page.evaluate(voiceProgress).catch(() => ({ busy: false, steps: 'the page does not answer' }));
+      if (steps !== reached) report(steps);
+      reached = steps;
+      if (!busy) break;
+      await sleep(1000);
+    }
     report('voice ready');
   }
   if (translate) {

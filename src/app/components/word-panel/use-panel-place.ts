@@ -15,15 +15,17 @@ import { useMessageBelow } from './use-message-below';
 import { focusedElement } from './use-popup-focus';
 import { useTapOutside } from './use-tap-outside';
 import { useViewportChange } from './use-viewport-change';
-import { revealWord } from './word-in-view';
+import { keepWordClear, noteReaderScroll, revealWord } from './word-in-view';
 
 export interface PanelPlace {
   /** Places the panel as it stands at this render. */
   place(): void;
   /** Places the panel as it stands when this is called, for what runs after the render. */
   placeLatest(): void;
-  /** Scrolls the word clear of the panel. */
+  /** Scrolls the word clear of the panel, for something the reader did with the panel. */
   reveal(): void;
+  /** Scrolls the word clear of a panel that changed by itself, unless the reader has scrolled on from the word. */
+  keepClear(): void;
   /** Places the panel after its content changed, and takes focus back if the control that had it is gone. */
   settle(): void;
   /** The message line stands under the card rather than above it. */
@@ -32,6 +34,8 @@ export interface PanelPlace {
 
 export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, close }: { focusInside: RefObject<boolean>; setPlacement(next: SheetPlacement): void; close(): void }): PanelPlace {
   const { element, surface, placement, lowShown, memory } = panel;
+  const latestPanel = useRef(panel);
+  latestPanel.current = panel;
   const latestPlace = useRef(() => {});
   const placeLatest = () => latestPlace.current();
   const place = () => {
@@ -39,6 +43,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
     if (next) setPlacement(next);
   };
   const reveal = () => revealWord(panel, placeLatest);
+  const keepClear = () => keepWordClear(panel, placeLatest);
   const settle = () => {
     place();
     // A control that had focus and was replaced (Try again, N more forms, a Fix tool) hands focus to the popup.
@@ -55,7 +60,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
   // once, by the least that shows it, only when it would (Ane, 7 Dec).
   const messageShown = panelMessageShown();
   useLayoutEffect(() => {
-    if (messageShown) reveal();
+    if (messageShown) keepClear();
   }, [messageShown]);
   const messageBelow = useMessageBelow(element, panel.liveRect, messageShown, placement, surface?.anchor);
   usePlaceKeptBetweenViews(panel, place);
@@ -76,6 +81,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
     ownScroll: (event) => memory.ownScroll.current !== null && event.target === memory.ownScroll.current,
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
     onPageScroll: () => {
+      noteReaderScroll(latestPanel.current);
       if (asSheet()) return;
       // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
       if (memory.keptCard.current && !clearOfCard(panel, memory.keptCard.current.box)) memory.keptCard.current = null;
@@ -84,7 +90,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
       if (word && word.bottom > room.top && word.top < room.bottom) placeLatest();
     },
   });
-  return { place, placeLatest, reveal, settle, messageBelow };
+  return { place, placeLatest, reveal, keepClear, settle, messageBelow };
 }
 
 /** The text gives back the room a pinned card took once the card closes. */
