@@ -246,6 +246,13 @@ export function previewPhrase(from: HTMLElement, to: HTMLElement): void {
   showStop(range.limit === null ? null : firstPiece(range.focus), range.words[0] === firstPiece(range.focus) && range.words.length > 1 ? 'start' : 'end');
 }
 
+/** Show the sheet of a phrase that was closed once more, where its words are now. */
+export function showPhraseAgain(closed: Phrase): void {
+  definition.value = null;
+  markPhrase(closed.words);
+  phrase.value = { ...closed, anchorRect: phraseRect(closed.words) ?? closed.anchorRect };
+}
+
 export function closePhrase(): void {
   phrase.value = null;
   markPhrase([]);

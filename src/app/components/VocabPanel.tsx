@@ -107,8 +107,8 @@ export function VocabPanel(): JSX.Element {
   useBackCloses(open, () => (panel.value = null));
   useBackCloses(open && chosen !== null, () => setChosen(null));
   useEscapeCloses(open && chosen !== null, () => setChosen(null));
-  useBackCloses(open && openPhraseId !== null, closePhrasePage);
-  useBackCloses(open && entries.length > 0, stepBack);
+  useBackCloses(open && openPhraseId !== null, () => goBack());
+  useBackCloses(open && entries.length > 0, () => goBack(), entries.length);
 
   const scan = useBookScan(open, book, lang, splitting);
   const index = scan?.index ?? null;
@@ -187,11 +187,14 @@ export function VocabPanel(): JSX.Element {
   // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
   // (Ane, 9 Dec): "Back to list" led to a list they never opened.
   const wordBackLabel = entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? backToBook(book) : 'Back to Vocabulary';
-  const backFromWord = () => {
+  /** One step back from the page shown, the same for its Back button, Escape and a phone's back gesture. */
+  function goBack(): void {
+    if (entries.length === 0) return closePhrasePage();
     if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
     if (entries.length === 1) setCameBackTo(entries[0]!);
     stepBack();
-  };
+  }
+  const givePhraseLevel = openPhrase && ((level: Level) => void choosePhraseLevel(openPhrase, level, levelNameOf(level)));
 
   const close = () => (panel.value = null);
   usePanelKeys({
@@ -211,14 +214,10 @@ export function VocabPanel(): JSX.Element {
       setFocused(key);
     },
     openWord,
-    goBack() {
-      if (openPhrase !== null) closePhrasePage();
-      // The word's page opened from a computer's word card (WP12): Escape goes back to the book, the card open again.
-      else if (entries.length === 1 && openedFromCard.current) close();
-      else stepBack();
-    },
+    goBack,
     close,
     giveLevels,
+    givePhraseLevel: entryGroup ? null : givePhraseLevel,
   });
   const { inScroll, searchBelow, barsFolded, shortcuts } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
@@ -345,21 +344,21 @@ export function VocabPanel(): JSX.Element {
           onCancel={() => setReviewing(false)}
         />
       )}
-      {!entryGroup && openPhrase && (
+      {!entryGroup && openPhrase && givePhraseLevel && (
         <PhraseView
           row={openPhrase}
           form={phraseForm(openPhrase)}
-          onChoose={(level) => void choosePhraseLevel(openPhrase, level, levelNameOf(level))}
+          onChoose={givePhraseLevel}
           onOpenWord={(word) => setEntries([word])}
           onForget={forgetOpenPhrase}
-          onBack={closePhrasePage}
+          onBack={goBack}
           book={page.wordBook}
           chapterOf={page.wordChapterOf}
           backLabel={phraseFromBook.current ? backToBook(book) : 'Back to Vocabulary'}
           onReadThere={page.readThere}
         />
       )}
-      {entryGroup && <WordPage group={entryGroup} lang={lang} book={book} splitting={splitting} page={page} pages={pages} backLabel={wordBackLabel} onBack={backFromWord} />}
+      {entryGroup && <WordPage group={entryGroup} lang={lang} book={book} splitting={splitting} page={page} pages={pages} backLabel={wordBackLabel} onBack={goBack} />}
       {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. With a word open beside
           the list (VT10) the edge sets that wider width, kept apart from the list's alone (vocab-layout.css --vt-wide). */}
       {wordBeside ? (

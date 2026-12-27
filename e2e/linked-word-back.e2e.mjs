@@ -44,6 +44,16 @@ async function openRelative(page, word) {
   await wait(page, 300);
 }
 
+/** A word in casita's family that is neither casa nor casita. */
+async function anotherRelative(page) {
+  await page.waitFor(() => document.querySelector('.vocab-panel .vb-tree-relatives .vb-node') !== null, { message: 'the family tree' });
+  const word = await page.evaluate(() =>
+    [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node:not(.vb-node-more) .vb-node-word')].map((n) => n.textContent).find((w) => w !== 'casa' && w !== 'casita'),
+  );
+  assert.ok(word, "another word in casita's family");
+  return word;
+}
+
 async function back(page) {
   await page.clickButton(await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').getAttribute('aria-label')), { within: '.vocab-panel .vt-word-last' });
   await wait(page, 400);
@@ -81,10 +91,7 @@ export async function backGoesToTheWordStudiedOneLinkAtATime(ctx) {
   await shot(page, '2-casita-back-to-casa');
   assert.deepEqual(await shown(page), { word: 'casita', tab: 'Define', back: 'Back to casa' }, 'a linked word opens on Define, its first tab (10 Dec), its Back names the word studied');
   await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
-  const second = await page.evaluate(() =>
-    [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node:not(.vb-node-more) .vb-node-word')].map((n) => n.textContent).find((w) => w !== 'casa' && w !== 'casita'),
-  );
-  assert.ok(second, 'another word in casita\'s family');
+  const second = await anotherRelative(page);
   await openRelative(page, second);
   assert.deepEqual(await shown(page), { word: second, tab: 'Define', back: 'Back to casita' });
 
@@ -115,6 +122,11 @@ export async function thePhonesBackStepsTheSameWay(ctx) {
   await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
   await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
   await openRelative(page, 'casita');
+  await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
+  await openRelative(page, await anotherRelative(page));
+  await page.evaluate(() => window.history.back());
+  await wait(page, 500);
+  assert.deepEqual(await shown(page), { word: 'casita', tab: 'Family', back: 'Back to casa' }, "the phone's Back goes to casita, on Family");
   await page.evaluate(() => window.history.back());
   await wait(page, 500);
   assert.deepEqual(await shown(page), { word: 'casa', tab: 'Family', back: 'Back to El reloj de la montaña' }, "the phone's Back goes to casa, on Family");

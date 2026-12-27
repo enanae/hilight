@@ -3,7 +3,7 @@ import type { SavedPhrase } from '../phrases/db';
 import { WORD_PANEL, goesAtOnce } from '../motion';
 import { SIDE_BY_SIDE } from './use-media';
 import { effect, untracked } from '@preact/signals';
-import { closePhrase, closePopup } from './phrase-selection';
+import { closePhrase, closePopup, showPhraseAgain, shownPhrase } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt, modal } from './state';
 import { wideScreen } from './components/frame/frame-place';
@@ -35,17 +35,25 @@ export function findInVocabulary(span: HTMLElement, { marking = false } = {}): b
   return true;
 }
 
-/** The word whose card opened its Vocabulary word page on a computer (WP12): its card opens again when Vocabulary closes. */
-let openedFromCard: HTMLElement | null = null;
+/** The card that opened its word's or phrase's page in Vocabulary (WP12): it opens again when Vocabulary closes. */
+let openedFromCard: { first: HTMLElement; openAgain(): void } | null = null;
+
+/** The reader goes to another place in the book from the page: the card that opened it stays closed. */
+export function leaveCard(): void {
+  openedFromCard = null;
+}
 
 /**
  * Open in Vocabulary on a phrase's low panel: the panel goes and Vocabulary opens on the phrase's page. A phrase not
  * saved yet (`unsaved`, the row it would be saved as) opens on its page too, still unsaved: it is saved only when a
- * level is picked (Ane, 4 Dec and 10 Dec).
+ * level is picked (Ane, 4 Dec and 10 Dec). Closing Vocabulary comes back to the same phrase, its card open, as for a word.
  */
 export function openPhraseInVocabulary(text: string, id: string, unsaved?: SavedPhrase): void {
   goesAtOnce(WORD_PANEL);
+  const shown = shownPhrase();
   closePhrase();
+  const first = shown?.words[0];
+  openedFromCard = shown && first ? { first, openAgain: () => showPhraseAgain(shown) } : null;
   panel.value = 'vocab';
   vocabularySeek.value = { language: language.value, word: text, phraseId: id, page: true, ...(unsaved && { phraseRow: unsaved }) };
 }
@@ -61,15 +69,16 @@ export function openCardInVocabulary(): void {
   // Vocabulary comes up over the word panel: the panel goes at once, under it, rather than sink away as it rises.
   goesAtOnce(WORD_PANEL);
   closePopup();
-  openedFromCard = span;
+  openedFromCard = span && { first: span, openAgain: () => defineWord(span) };
   openVocabularyAt(word, true);
 }
 
 effect(() => {
   if (panel.value !== null) return;
-  const span = openedFromCard;
+  const card = openedFromCard;
   openedFromCard = null;
-  if (!span?.isConnected) return;
+  if (!card?.first.isConnected) return;
+  const { first: span, openAgain } = card;
   // The book widens again as Vocabulary closes: the card opens once the word has stopped moving, so that it opens at it.
   let last = '';
   let frames = 0;
@@ -78,10 +87,10 @@ effect(() => {
     if (!span.isConnected || untracked(() => definition.value) || panel.peek() !== null || modal.peek() !== null) return;
     const box = span.getBoundingClientRect();
     const now = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)}`;
-    if (now === last || ++frames > 60) return defineWord(span);
+    if (now === last || ++frames > 60) return openAgain();
     last = now;
     requestAnimationFrame(() => requestAnimationFrame(settle));
   };
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settle);
-  else defineWord(span);
+  else openAgain();
 });

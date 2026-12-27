@@ -66,7 +66,7 @@ export function PhraseView(props: {
       label={props.form}
       openKey={row.id}
       head={<PhraseHead row={shownRow(row, props.form)} />}
-      levels={<LevelRow label={`Level of ${props.form}`} level={row.level} onChoose={props.onChoose} />}
+      levels={<LevelRow label={`Level of ${props.form}`} level={row.level} onChoose={props.onChoose} keys />}
       tabs={TABS}
       tab={tab}
       onTab={(next) => setTab(next)}

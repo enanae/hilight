@@ -100,8 +100,11 @@ function closedElsewhere(layer: Layer): void {
  */
 const onAComputer = () => screenMatches(COMPUTER_SCREEN) && !screenMatches('(pointer: coarse)');
 
-/** While `open`, a step back closes it (`close` is read when that happens). */
-export function useBackCloses(open: boolean, close: () => void): void {
+/**
+ * While `open`, a step back closes it (`close` is read when that happens). `depth`: how many steps are open inside it, one
+ * over the other, where one step back leaves the others open: each new depth waits for a step back of its own.
+ */
+export function useBackCloses(open: boolean, close: () => void, depth = 0): void {
   const latest = useRef(close);
   latest.current = close;
   // Before the browser draws: a dialog that takes the place of its "Loading" frame takes over the frame's entry. Counted a
@@ -120,5 +123,5 @@ export function useBackCloses(open: boolean, close: () => void): void {
     return () => {
       if (!wentBack) closedElsewhere(layer);
     };
-  }, [open]);
+  }, [open, depth]);
 }
