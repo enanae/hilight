@@ -97,6 +97,11 @@
 button.settings-row {
   cursor: pointer;
 }
+/* From the keyboard: the usual ring, drawn inside the row so that the card's edge does not cut it. */
+button.settings-row:focus-visible {
+  border-radius: var(--radius-lg);
+  outline-offset: var(--focus-inset);
+}
 .settings-row-label {
   display: inline-flex;
   flex: 1;
