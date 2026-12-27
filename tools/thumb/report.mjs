@@ -12,8 +12,8 @@ const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeA
 const shadeOf = (effort) => SHADES.findLastIndex((from) => effort >= from);
 
 const STYLE = `
-:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--soft:#666;--rule:#ddd;--main:#257de0;--other:#8a8a8a;--s0:#eef5fe;--s1:#cce3fd;--s2:#9dc8f7;--s3:#6aabf1;--s4:#338ced;--s5:#1757ac;--touch:#191919;--touchfill:#ffffffd9}
-@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--rule:#383838;--main:#338ced;--other:#8a8a8a;--s0:#14202e;--s1:#12304f;--s2:#0f4a96;--s3:#1b64be;--s4:#338ced;--s5:#84b9f3;--touch:#efefef;--touchfill:#191919d9}}
+:root{color-scheme:light dark;--page:light-dark(#f9f9f9,#0b0b0b);--card:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666,#9c9c9c);--rule:light-dark(#ddd,#383838);--main:light-dark(#257de0,#338ced);--other:light-dark(#8a8a8a,#8a8a8a);--s0:light-dark(#eef5fe,#14202e);--s1:light-dark(#cce3fd,#12304f);--s2:light-dark(#9dc8f7,#0f4a96);--s3:light-dark(#6aabf1,#1b64be);--s4:light-dark(#338ced,#338ced);--s5:light-dark(#1757ac,#84b9f3);--touch:light-dark(#191919,#efefef);--touchfill:light-dark(#ffffffd9,#191919d9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body{margin:0 auto;padding:24px 16px 48px;max-width:1120px;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:20px;margin:36px 0 8px}h3{font-size:16px;line-height:1.3;margin:0 0 2px}
 p{max-width:70ch;margin:0 0 10px}.soft{color:var(--soft);font-size:14px}
@@ -76,7 +76,7 @@ export function reportPage(designs, results) {
   const reference = results.find((r) => r.id === designs[0].id);
   const top = Math.max(...results.map((r) => r.line.at(-1).strain), 100) * 1.05;
   const legend = SHADES.map((_, i) => `<span><b class="s${i}"></b>${SHADE_NAMES[i]}</span>`).join('');
-  return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Thumb strain compared</title><style>${STYLE}</style>
+  return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Thumb strain compared</title><meta name="claude:search" content="A comparison of phone designs by how much they strain the thumb. A table with bars ranks the designs, and for each one a phone is drawn with its touches, shaded by how hard each place is to press, beside a line of the strain over fifty words."><style>${STYLE}</style>
 <h1>How much each design strains the thumb</h1>
 <p>A simulated reader goes through fifty words with every design and does the same jobs in the same order. The strain is how tired the most tired muscle of the thumb gets on the way. “${escape(reference.name)}” counts as 100 for the right hand alone, on an iPhone 15 with HiLight opened from the Home Screen. A lower number is easier.</p>
 <p>The numbers only compare designs. They do not say whether a real thumb will hurt, and small differences mean nothing.</p>
