@@ -7,7 +7,7 @@
 import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS } from '../../action-keys';
-import type { ComponentChildren, JSX } from 'preact';
+import { Fragment, type ComponentChildren, type JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../../../percent';
 import type { LookupResult } from '../../../types';
@@ -38,6 +38,10 @@ import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
 import { NO_DEFINITION } from './LookupFailed';
 import { isRightToLeft } from '../../../languages/writing';
+import { definitionPlace, lineEnd, lineOrder, type LineButton, type LineSlot, type PanelArrangement } from '../../../word-panel/arrangement';
+import { ownFacts, ownSizes } from './own/own-look';
+import { OwnInfo } from './own/OwnInfo';
+import { SingleButton } from './own/SingleButton';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -122,8 +126,13 @@ export function LowLine(props: {
   marked?: PhraseAround | null;
   /** The word's hanja, at a word that asks whether to show them. */
   asksHanja?: { word: string; hanja: string } | null;
+  /** The reader's own arrangement of the panel, which then has no row of buttons here: they stand with the levels. */
+  own?: PanelArrangement | null;
+  /** Every definition of the word, for the reader's own panel. */
+  senses?: readonly Sense[];
 }) {
-  const { asksHanja = null, word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, marked = null } = props;
+  const { asksHanja = null, word, lang, own = null, senses = [], result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, marked = null } = props;
+  const facts = own ? ownFacts(props.facts, own) : props.facts;
   const expression = marked ? null : (props.expression ?? null);
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
   // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
@@ -140,74 +149,61 @@ export function LowLine(props: {
   // readers, none last; a line and a separate "Show the whole phrase" button came last for 8): one look for "this word
   // is part of something bigger, which means this; press to open it".
   const card = !covered && !name && expression ? (expression.pattern ?? expressionCard(expression, sense)) : null;
+  // Listen stands beside the word it says, as on the computer's word card (word panel focus group, 9 Dec); in a panel the
+  // reader has put together, any button can stand on the line.
+  const lineButton = ({ id, look }: LineButton) => actions && <SingleButton key={id} id={id} look={look} say={run ?? actions.say} onHold={actions.onHold} />;
+  // The line's parts, which stand in HiLight's own order or in the reader's (own-word-panel.ts).
+  const line: Record<Exclude<LineSlot, LineButton>, ComponentChildren> = {
+    // It names the sheet, as the heading of the full panel does.
+    word: (
+      <Fragment key="word">
+        {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
+        {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
+        <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
+          {run === null ? <WordReading word={word} reading={facts.reading} lang={lang} /> : run}
+          {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
+        </span>
+      </Fragment>
+    ),
+    form: run === null && <FormFacts key="form" facts={facts} lang={lang} showsBase={!card && !marked} />,
+    definition: (
+      <Fragment key="definition">
+        {run !== null ? (
+          // Short, so that the whole name and Ignore all of it fit beside it on a phone.
+          <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
+        ) : name?.kind === 'name' ? (
+          <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
+        ) : covered ? (
+          <ShowDefinitionButton onShow={onShow} />
+        ) : card ? (
+          ownSense && (
+            <span class="word-panel-low-gloss" dir="auto">
+              {lineText(result, ownSense, null, word, lang)}
+            </span>
+          )
+        ) : (
+          // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
+          <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
+            {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
+          </span>
+        )}
+        {/* The dictionary could not be reached or was too slow: the way to ask again, on the line that says so. */}
+        {run === null && !covered && !sense && !machine && result !== null && !result.ok && result.reason !== 'not-found' && <TryAgainButton />}
+      </Fragment>
+    ),
+  };
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
-    <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }}>
+    <div class={own ? `word-panel-low ${ownSizes(own)}` : 'word-panel-low'} style={{ '--panel-book-size': `${fontSize.value}px` }}>
       <div class="word-panel-low-line">
         {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
         {/* A new row for each word (key): Safari kept the height a two-line definition had given the clamped definition
             (display: -webkit-box) when the next word's fitted on one line beside the word, and the panel stayed tall with
             an empty band under the line (Ane, 10 Dec, "la tía" then "el recibidor" on an iPhone). */}
-        <div key={word} class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
-          {/* It names the sheet, as the heading of the full panel does. */}
-          {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
-          {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
-          <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
-            {run === null ? <WordReading word={word} reading={facts.reading} lang={lang} /> : run}
-            {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
-          </span>
-          {/* Listen beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
-          {actions && <ListenButton say={run ?? actions.say} lang={lang} />}
-          {run === null && facts.base && !card && !marked && (
-            <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
-              {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
-              <WordReading word={facts.base} reading={facts.baseReading} lang={lang} />
-              {facts.hanja && <span class="word-panel-low-hanja">({facts.hanja})</span>}
-            </span>
-          )}
-          {run === null && facts.plural && (
-            <span class="word-panel-low-plural book-lang" lang={lang}>
-              · plural {facts.plural}
-            </span>
-          )}
-          {run === null && facts.after && (
-            <span class="word-panel-low-plural book-lang" lang={lang} dir="auto">
-              · {facts.after}
-            </span>
-          )}
-          {run !== null ? (
-            // Short, so that the whole name and Ignore all of it fit beside it on a phone.
-            <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
-          ) : name?.kind === 'name' ? (
-            <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
-          ) : covered ? (
-            <ShowDefinitionButton onShow={onShow} />
-          ) : card ? (
-            ownSense && (
-              <span class="word-panel-low-gloss" dir="auto">
-                {lineText(result, ownSense, null, word, lang)}
-              </span>
-            )
-          ) : (
-            // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
-            <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
-              {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
-            </span>
-          )}
-          {/* The dictionary could not be reached or was too slow: the way to ask again, on the line that says so. */}
-          {run === null && !covered && !sense && !machine && result !== null && !result.ok && result.reason !== 'not-found' && (
-            <button
-              type="button"
-              class="panel-button word-panel-low-retry"
-              onClick={(event) => {
-                event.stopPropagation();
-                retryDefinition();
-              }}
-            >
-              Try again
-            </button>
-          )}
+        <div key={word} class={own && definitionPlace(own) === 'below' ? 'word-panel-low-row own-definition-below' : 'word-panel-low-row'} dir={isRightToLeft(lang) ? 'rtl' : undefined}>
+          {lineOrder(own).map((slot) => (typeof slot === 'string' ? line[slot] : lineButton(slot)))}
         </div>
+        {own && lineEnd(own).map(lineButton)}
         {/* With a row of buttons under the line, Open in Vocabulary ends that row and the line keeps its whole width for the
             definition (Ane, 10 Dec). */}
         {!actions && <OpenInVocabulary onPress={onVocabulary} />}
@@ -242,8 +238,49 @@ export function LowLine(props: {
       {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
       {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
       {/* Last, right above the levels: what comes late stands above it, so that its buttons stay where they are. */}
-      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
+      {actions && !own && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
+      {actions && own && <OwnInfo own={own} word={word} lang={lang} senses={covered ? [] : senses} actions={actions} />}
     </div>
+  );
+}
+
+/** The word's dictionary form, and what a dictionary prints after it. */
+function FormFacts({ facts, lang, showsBase }: { facts: LowFacts; lang: string; showsBase: boolean }): JSX.Element {
+  return (
+    <>
+      {facts.base && showsBase && (
+        <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
+          {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
+          <WordReading word={facts.base} reading={facts.baseReading} lang={lang} />
+          {facts.hanja && <span class="word-panel-low-hanja">({facts.hanja})</span>}
+        </span>
+      )}
+      {facts.plural && (
+        <span class="word-panel-low-plural book-lang" lang={lang}>
+          · plural {facts.plural}
+        </span>
+      )}
+      {facts.after && (
+        <span class="word-panel-low-plural book-lang" lang={lang} dir="auto">
+          · {facts.after}
+        </span>
+      )}
+    </>
+  );
+}
+
+function TryAgainButton(): JSX.Element {
+  return (
+    <button
+      type="button"
+      class="panel-button word-panel-low-retry"
+      onClick={(event) => {
+        event.stopPropagation();
+        retryDefinition();
+      }}
+    >
+      Try again
+    </button>
   );
 }
 

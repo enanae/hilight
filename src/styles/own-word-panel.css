@@ -1,0 +1,227 @@
+/* === The word panel the reader has put together (own-word-panel.ts): the parts are HiLight's own, their order, their look
+   and the size of the letters are the reader's. === */
+.own-word-0 {
+  --own-word-scale: 0.9;
+}
+.own-word-2 {
+  --own-word-scale: 1.15;
+}
+.own-word-3 {
+  --own-word-scale: 1.4;
+}
+.own-text-0 {
+  --own-text-scale: 0.9;
+}
+.own-text-2 {
+  --own-text-scale: 1.12;
+}
+.own-text-3 {
+  --own-text-scale: 1.3;
+}
+
+/* --- The word's line --- */
+.own-panel .word-panel-low-word,
+.own-panel .word-panel-low-article {
+  font-size: calc(var(--low-word-size) * var(--own-word-scale, 1));
+  line-height: max(var(--control-h-small), var(--low-word-size) * var(--own-word-scale, 1) * 1.45);
+}
+.word-panel-low-sheet .own-panel .word-panel-low-row > .word-panel-low-gloss {
+  font-size: calc(max(var(--text-lg), var(--panel-book-size, 18px) - 2px) * var(--own-text-scale, 1));
+}
+.word-panel-low-card .own-panel .word-panel-low-row > .word-panel-low-gloss {
+  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
+}
+/* A definition the reader wants under the word has a line of its own, however short it is. */
+.own-definition-below > .word-panel-low-gloss {
+  flex-basis: 100%;
+}
+.word-panel-low-row > .own-listen-named {
+  width: auto;
+  gap: var(--gap-parts);
+  padding-inline: var(--space-4);
+}
+
+/* Other buttons on the word's line are as high as Listen, and at the end of the line level with the word. */
+.word-panel-low-line :is(.own-button, .own-close-icon, .panel-nav-close) {
+  flex: none;
+  align-self: flex-start;
+  min-width: var(--control-h-small);
+  height: var(--control-h-small);
+  min-height: var(--control-h-small);
+  padding: 0 var(--space-4);
+  gap: var(--gap-parts);
+  font-size: calc(var(--text-base) * var(--own-text-scale, 1));
+}
+.word-panel-low-line :is(.own-button-icon, .own-close-icon) {
+  padding: 0 var(--space-2);
+}
+.word-panel-low-line > .word-panel-low-listen:not(.own-listen-named) {
+  flex: none;
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  min-height: var(--control-h-small);
+  padding: 0;
+  justify-content: center;
+}
+
+/* --- What only shows something about the word: no filled button, but its name and a small arrow --- */
+.panel-button.own-button-shows {
+  background: none;
+  border-radius: var(--radius);
+}
+.own-button-shows > svg:last-child {
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--fill);
+}
+.own-panel-row > .own-button-shows:not(.own-button-icon) {
+  justify-content: space-between;
+  padding-inline: var(--space-1);
+  text-align: start;
+}
+
+/* --- What is read under it --- */
+/* It scrolls when there is much of it, so that the panel leaves the text its room and every button stays in sight. */
+.own-panel-info {
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: 32vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  cursor: auto;
+  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
+}
+.word-panel-low:has(.own-panel-info) {
+  flex-wrap: wrap;
+  row-gap: var(--gap-buttons);
+}
+.own-panel-part {
+  margin: 0;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--separator);
+}
+.own-panel-part:not(:has(*)) {
+  display: none;
+}
+.own-panel-definitions {
+  padding-inline-start: 1.5em;
+}
+.own-panel-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--separator);
+}
+.own-panel-more > .panel-button {
+  flex: 1 1 auto;
+}
+
+/* --- The rows of buttons --- */
+.own-panel-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}
+.own-panel-rows:not(.word-panel-band) {
+  padding: 0 var(--panel-gutter) var(--space-4);
+}
+.own-panel-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap-buttons);
+}
+.own-panel-row > .own-levels,
+.own-panel-row > .own-moves {
+  flex: 3 1 0;
+  min-width: 0;
+}
+.own-panel-row > button {
+  flex: 1 1 0;
+  min-width: min-content;
+}
+.own-panel-row > :is(.own-button-icon, .own-close-icon, .word-panel-low-listen:not(.own-listen-named)) {
+  flex: 0 0 60px;
+}
+/* Between the levels or the moves and Close there is a wider gap: a thumb that slips a little does not close the panel. */
+.own-panel-row:has(> .own-moves) > .panel-nav-close {
+  margin-inline-start: var(--space-4);
+}
+.own-panel-row > .panel-button,
+.own-panel-side > .panel-button,
+.own-panel-row > .panel-nav-close,
+.own-panel-side > .panel-nav-close {
+  justify-content: center;
+  min-height: var(--control-h);
+  padding-inline: var(--space-3);
+  gap: var(--gap-parts);
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+.own-panel-rows .own-button,
+.own-panel-rows .own-listen-named,
+.own-panel-more > .panel-button {
+  font-size: calc(var(--text-base) * var(--own-text-scale, 1));
+}
+.own-panel-rows .panel-nav-close,
+.own-panel-rows .panel-nav-next {
+  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
+}
+.own-button svg,
+.own-close-icon svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.own-close-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* A row of icons alone does not fill the panel's width: each stands at the start, in the centre or at the end. */
+.own-panel-row-icons {
+  gap: 0;
+}
+.own-panel-side {
+  display: flex;
+  gap: var(--gap-buttons);
+}
+.own-panel-side > button {
+  flex: none;
+  width: 60px;
+}
+.own-panel-side-start,
+.own-panel-side-end {
+  flex: 1 1 0;
+}
+.own-panel-side-start {
+  order: -1;
+}
+.own-panel-side-end {
+  justify-content: flex-end;
+}
+
+/* --- Previous and Next --- */
+.own-moves {
+  display: flex;
+  gap: var(--gap-buttons);
+}
+.own-moves-left-hand {
+  flex-direction: row-reverse;
+}
+.own-moves > .panel-nav-prev {
+  flex: 1 1 44px;
+}
+.own-moves > .panel-nav-next {
+  flex: 3 1 44px;
+}
+.own-moves-named > .panel-nav-next .panel-nav-next-label {
+  display: inline;
+}
+.hl-popup-sheet .own-moves:not(.own-moves-named) .panel-nav-next-label {
+  display: none;
+}

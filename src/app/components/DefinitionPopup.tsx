@@ -8,12 +8,13 @@ import { PhraseSheet } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
+import { LowControls } from './word-panel/own/LowControls';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { fixStep, recall, showRecalled, wordTab } from '../panel-state';
 import { closePopup, phraseRect, shownPhrase } from '../phrase-selection';
-import { definitionShown } from '../word-sheet';
+import { definitionWaits } from '../own-word-panel';
 import { useBackCloses } from '../back-closes';
 import { loadedParadigms, paradigmLanguage } from '../../forms/paradigms';
 import { sheetOverSlip } from '../offers';
@@ -182,7 +183,7 @@ export function DefinitionPopup() {
           head={null}
           corner={null}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} />}
+          controls={<LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} onHold={() => holdCard(panel)} />}
         >
           <WordPanelBody
             popup={popup}
@@ -190,7 +191,7 @@ export function DefinitionPopup() {
             onResize={placed.settle}
             onHold={() => holdCard(panel)}
             low={{
-              covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionShown.value === 'tap' && tappedFor !== popup.anchor),
+              covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
               onShow: () => {
                 setTappedFor(popup.anchor);
                 if (recall.value?.anchor === popup.anchor) showRecalled();

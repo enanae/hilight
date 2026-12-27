@@ -3,17 +3,18 @@ import { ACTION_KEYS } from '../../action-keys';
 import { formatCount } from '../../format';
 import { listen, voiceWorking } from '../../listen';
 import { pressedFirst } from '../../while-working';
+import type { ButtonLook } from '../../../word-panel/arrangement';
 import { Icon } from '../Icon';
 
 /** Listen, a round button beside the word: its own press, which does not open the page. */
-export function ListenButton({ say, lang }: { say: string; lang: string }) {
+export function ListenButton({ say, lang, look = 'icon' }: { say: string; lang: string; look?: ButtonLook | undefined }) {
   // While HiLight's voice downloads or speaks for the first time, the button shows it is working, its download filling it
   // as Translate the sentence's does.
   const working = voiceWorking.value?.lang === lang ? voiceWorking.value : null;
   return (
     <button
       type="button"
-      class={working ? 'panel-button word-panel-low-listen word-panel-low-working' : 'panel-button word-panel-low-listen'}
+      class={['panel-button word-panel-low-listen', look !== 'icon' && 'own-listen-named', working && 'word-panel-low-working'].filter(Boolean).join(' ')}
       aria-busy={working !== null}
       style={working?.fraction ? { '--done': `${Math.round(working.fraction * 100)}%` } : undefined}
       aria-label="Listen"
@@ -24,7 +25,8 @@ export function ListenButton({ say, lang }: { say: string; lang: string }) {
         void listen(say, lang);
       }}
     >
-      <Icon name="play" />
+      {look !== 'text' && <Icon name="play" />}
+      {look !== 'icon' && <span>Listen</span>}
     </button>
   );
 }

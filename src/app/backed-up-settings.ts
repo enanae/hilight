@@ -30,6 +30,8 @@ import { LISTEN_VOICE_KEY, READ_ALOUD_KEY, SOUNDS_KEY, VIBRATION_KEY } from '../
 import { GESTURE_SCHEME_KEY, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { isStoredLevelNames, LEVEL_NAMES_KEY } from './level-names';
+import { WORD_PANEL_KEY } from './own-word-panel';
+import { readArrangements } from '../word-panel/arrangement';
 import { READ_PAST_KEY } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -60,6 +62,12 @@ import {
   type BookPosition,
 } from './state';
 import { isObject, isText, isLanguage } from './backup-format';
+
+/** A panel that can be used, or nothing: a backup from another version may hold parts this one does not have. */
+function cleanWordPanel(value: unknown): unknown {
+  const clean = readArrangements(value);
+  return clean.all || clean.only ? clean : undefined;
+}
 
 interface Setting {
   /** Its name in the file. */
@@ -318,6 +326,7 @@ export const SETTINGS: Setting[] = [
   { name: 'wordSheetDefinition', said: 'show the definition', key: DEFINITION_SHOWN_KEY, format: 'text', clean: (v) => (v === 'always' || v === 'tap' ? v : undefined) },
   { name: 'readingHand', said: 'the hand you read with', key: READING_HAND_KEY, format: 'text', clean: (v) => (v === 'right' || v === 'left' ? v : undefined) },
   { name: 'levelNames', said: 'the names on the level buttons', key: LEVEL_NAMES_KEY, format: 'text', clean: (v) => (isStoredLevelNames(v) ? v : undefined) },
+  { name: 'wordPanel', said: 'your word panel', key: WORD_PANEL_KEY, format: 'json', clean: cleanWordPanel },
   {
     name: 'practiceStartSteps',
     said: 'how practice starts',
