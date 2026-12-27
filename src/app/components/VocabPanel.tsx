@@ -82,10 +82,9 @@ export function VocabPanel(): JSX.Element {
   const config = levels.value;
   const levelNameOf = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
 
-  // The open book's words when a book is open, all saved words when none is (VT1).
-  const bookMode = book !== null;
-  const choices = useListChoices(lang, bookMode);
-  const { kind, setKind, showingPhrases, search, setSearch, filter, setFilter, order } = choices;
+  // The open book's words when a book is open, all saved words when none is (VT1) or when the reader asks for them.
+  const choices = useListChoices(lang, book !== null, open);
+  const { bookMode, kind, setKind, showingPhrases, search, setSearch, filter, setFilter, order } = choices;
   const position = useListPosition();
   const { limit, setLimit, from, setFrom, setGoingTo, focused, setFocused, cameBackTo, setCameBackTo, listScroll } = position;
   const pages = useWordPageStack();
@@ -128,7 +127,7 @@ export function VocabPanel(): JSX.Element {
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
-  const coverage = useCoverageOf(bookMode ? bookWords : null, lang, listVersion);
+  const coverage = useCoverageOf(book ? bookWords : null, lang, listVersion);
   // A filter for a level that was removed falls back to All; so does Known in Most frequent, which leaves Known out.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -221,9 +220,9 @@ export function VocabPanel(): JSX.Element {
   });
   const { inScroll, searchBelow, barsFolded, shortcuts } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
-  const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
+  const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   const shareShown = !showingPhrases && !search;
-  const shareWaiting = shareShown && bookMode && coverage === null;
+  const shareWaiting = shareShown && book !== null && coverage === null;
   const shareLine = shareShown && (shareWaiting || (coverage && coverage.total > 0)) ? <ShareRoom coverage={coverage} book={book} reading={reading} /> : null;
   const rowProps: RowProps = {
     language: lang,

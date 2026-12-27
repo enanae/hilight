@@ -61,8 +61,7 @@ function withWords(lang: string, saved: readonly WordLevel[], more: readonly str
 export type ListedRows = ReturnType<typeof useListedRows>;
 
 export function useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown, pinned, pageOnly }: ListSource, choices: ListChoices, { goingTo, seeking }: ListPosition) {
-  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList } = choices;
-  const bookMode = book !== null;
+  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList, bookMode } = choices;
   const bookWords = index?.words ?? null;
   const onShownList = shownList ? new Set(shownList.items) : null;
   const listedWords = wordsAsText(shownList);

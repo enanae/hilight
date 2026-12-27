@@ -34,6 +34,32 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     expect(wordSenses(going, undefined, [], 'ذَهَبَ').map((s) => s.text)).toEqual(['going', 'to go, to travel']);
   });
 
+  it('keeps the own meaning first of a noun or adjective made from a verb, unless its page begins with a form (27 Dec 2026)', () => {
+    const coach: DictionaryEntry = {
+      word: 'مدرب',
+      phonetic: '',
+      lemma: 'درب',
+      lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'path, way', of: 'درب' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'active participle of دَرَّبَ (darraba)', formOf: true, lemma: 'درب', group: 0 },
+        { partOfSpeech: 'Noun', text: 'trainer, coach', group: 0 },
+      ],
+    };
+    expect(wordSenses(coach, undefined, [], 'درب').map((s) => s.text)).toEqual(['trainer, coach', 'path, way']);
+    const tire: DictionaryEntry = {
+      word: 'tire',
+      phonetic: '',
+      lemma: 'tirer',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to pull', of: 'tirer' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'third-person singular present of tirer', formOf: true, lemma: 'tirer', group: 0 },
+        { partOfSpeech: 'Noun', text: 'pulling', group: 1 },
+        { partOfSpeech: 'Noun', text: 'verbal noun of tirer; pulling', formOf: true, group: 1 },
+      ],
+    };
+    expect(wordSenses(tire, undefined, [], 'tirer').map((s) => s.text)).toEqual(['to pull', 'pulling']);
+  });
+
   it('puts what the page of an Indonesian verb with me- says before the word it is made from (memberikan "to give", 26 Dec 2026)', () => {
     const give: DictionaryEntry = {
       word: 'memberikan',

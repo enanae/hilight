@@ -187,7 +187,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
             <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {firstLine}
             </blockquote>
-            <OpenLine sitting={sitting} line={firstLine} section={sitting.startSection} chapter={sitting.startChapter} which="began" />
+            <OpenLine sitting={sitting} line={firstLine} section={sitting.startSection} which="began" />
           </>
         )}
         {lastLine && lastLine !== firstLine && (
@@ -196,7 +196,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
             <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {lastLine}
             </blockquote>
-            <OpenLine sitting={sitting} line={lastLine} section={sitting.endSection} chapter={sitting.endChapter} which="stopped" />
+            <OpenLine sitting={sitting} line={lastLine} section={sitting.endSection} which="stopped" />
           </>
         )}
       </>
@@ -221,7 +221,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
  * there): History closes and the book goes to the line, found by its text, keeping the place left with Back to my
  * place, as Open in book in Vocabulary does.
  */
-function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting; line: string; section: number; chapter?: string; which: 'began' | 'stopped' }): JSX.Element | null {
+function OpenLine({ sitting, line, section, which }: { sitting: Sitting; line: string; section: number; which: 'began' | 'stopped' }): JSX.Element | null {
   const book = reader.book.value;
   if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book)) return null;
   const open = async () => {
@@ -230,7 +230,7 @@ function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting
     modal.value = null;
     if (!found) return showNotice('Could not find this line in the book.', 'The book open now may be another edition of it. Open the copy you read then, and try again.');
     const { goKeepingPlace } = await import('../../back-to-place');
-    await goKeepingPlace(() => reader.returnTo({ sectionIndex: found.sectionIndex, scrollFraction: 0, textOffset: found.textOffset }), chapter ?? null);
+    await goKeepingPlace(() => reader.returnTo({ sectionIndex: found.sectionIndex, scrollFraction: 0, textOffset: found.textOffset }));
   };
   return (
     <button type="button" class="btn btn-secondary btn-small diary-open-line" aria-label={`Open in book where you ${which}`} onClick={whileWorking(() => open())}>

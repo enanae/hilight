@@ -587,7 +587,9 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed every step$/);
+    // Right at Produce, the last step: one of the three right answers it takes to be Known.
+    expect(document.querySelector('.way-to-known')!.textContent).toBe('casa✓→Known');
+    expect(screen.getByRole('img', { name: '1 of 3 right answers at Produce' })).toBeTruthy();
   });
 
   it('Previous goes back to the card before, shown as it was answered; its dot and record as they were until it is answered again (Ane, 10 Dec)', async () => {
@@ -688,6 +690,20 @@ describe('practice: three steps', () => {
     expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, background: false });
   });
 
+  it('never shows two cards in a row with the same sentence while another card is left (simulated readers, 25 Dec 2026)', async () => {
+    const sentences: Record<string, string> = { casa: 'La casa tiene un perro.', perro: 'La casa tiene un perro.', gato: 'El gato duerme.', mesa: 'El gato duerme.', luna: 'La luna sale.' };
+    await save(Object.keys(sentences));
+    await open({ sentenceFor: (word) => sentences[word]! });
+    await start();
+    const shown: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      shown.push(sentences[currentWord()!]!);
+      await answer(true);
+    }
+    expect(new Set(shown).size).toBe(3);
+    expect(shown.filter((sentence, i) => sentence === shown[i - 1])).toEqual([]);
+  });
+
   it('only the first answer in a session moves the step: a missed word comes back three cards later, at most twice', async () => {
     const words = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
     await save(words);
@@ -746,8 +762,9 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    // The ladder shows it passed; with no new level to offer it has no row of its own (GP5).
-    expect(document.querySelector('.step-ladder-passed')?.textContent).toContain('casa');
+    // One circle of three is ticked; with no new level to offer it has no row of its own (GP5).
+    expect(document.querySelector('.way-to-known')?.textContent).toContain('casa');
+    expect(document.querySelectorAll('.way-to-known-circles > .given')).toHaveLength(1);
     expect(endRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
     expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 3, level: 1, passes: 1, answers: 'r' });
@@ -1365,6 +1382,7 @@ describe('practice: moving words between levels (Ane, 10 Dec)', () => {
     await answer(true);
     expect(vocabulary.level('es', 'casa')).toBe(2);
     expect(records('es').casa).toMatchObject({ level: 2 });
+    expect(screen.getByRole('img', { name: '3 of 3 right answers at Produce' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Known' }).getAttribute('aria-pressed')).toBe('true');
     cleanup();
     modal.value = null;

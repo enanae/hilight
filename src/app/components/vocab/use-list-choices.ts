@@ -1,5 +1,6 @@
 /** What Vocabulary's list shows, as the reader chose it: words or phrases, a level, an order, a search, one of their lists. */
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import type { Level } from '../../../types';
 import type { ListOrder } from '../../../vocab/list-view';
 import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { vocabFilter } from '../../state';
@@ -9,7 +10,7 @@ import type { MarkedFilter } from './marked-filter';
 export type ListKind = 'words' | 'phrases';
 export type ListChoices = ReturnType<typeof useListChoices>;
 
-export function useListChoices(lang: string, bookMode: boolean) {
+export function useListChoices(lang: string, bookOpen: boolean, open: boolean) {
   // Words or saved phrases (the title row's pick-one); phrases are never counted with words.
   const [kind, setKind] = useState<ListKind>('words');
   const [search, setSearch] = useState('');
@@ -30,13 +31,21 @@ export function useListChoices(lang: string, bookMode: boolean) {
   const readerLists = wordLists(lang);
   const shownList = listShown === null ? null : (readerLists.find((list) => list.id === listShown) ?? null);
   const showingPhrases = kind === 'phrases';
+  // With a book open, the words at this level are listed from all the reader's books, not only the open one. Only until
+  // another level is picked or Vocabulary is closed: the list is the open book's again.
+  const [everyBookAt, setEveryBookAt] = useState<Level | null>(null);
+  useEffect(() => setEveryBookAt(null), [filter, lang, kind, bookOpen, open]);
+  const everyBook = bookOpen && !showingPhrases && filter !== 'all' && filter === everyBookAt;
+  const setEveryBook = (every: boolean) => setEveryBookAt(every && filter !== 'all' ? filter : null);
+  /** The list holds the open book's words. */
+  const bookMode = bookOpen && !everyBook;
   const order: ListOrder = chosenOrder === 'frequent' && (!bookMode || showingPhrases) ? 'recent' : chosenOrder;
   // In A to Z, what is typed is where the list goes, as in a dictionary: the whole list stays, at the first word that
   // starts with it (back-after-a-break round, letter jump 2D, 9 Dec: 102 simulated readers, best average rank; a
   // flick through 20,000 words went from "a" to "aco", R22 mats-6). The other orders still filter.
   const jumping = order === 'az' && !showingPhrases && search.trim() !== '';
   return {
-    kind, setKind, showingPhrases, search, setSearch, filter, setFilter, chosenOrder, setOrder, order, jumping,
+    kind, setKind, showingPhrases, bookMode, everyBook, setEveryBook, search, setSearch, filter, setFilter, chosenOrder, setOrder, order, jumping,
     markedFilter, setMarkedFilter, notesOnly, setNotesOnly, readerLists, shownList, setListShown, listEdit, setListEdit,
   };
 }

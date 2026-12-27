@@ -256,39 +256,6 @@ export async function chapterNameFollowsTheTextOnScreenWithoutScrollAnchoring(ct
 }
 
 /**
- * Motion round 3 done wide: a reopened book shows its place at once with a short ribbon under the start of the line of
- * its first word, hanging into the margin on the text's start side; it stays while the place settles, and goes once
- * the reader scrolls on.
- */
-export async function aReopenedBookMarksItsPlaceWithARibbonUntilTheReaderScrolls(ctx) {
-  const page = await newPage(ctx, true);
-  await page.openBook(ctx.books.spanish);
-  await chooseChapter(page, 'La montaña');
-  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 300));
-  await page.settled({ atLeast: 800 });
-  await page.reload();
-  await page.waitForBook({ timeout: 30_000 });
-  await page.settled({ atLeast: 800 });
-  const mark = await page.evaluate(() => {
-    const bar = window.__e2e.root().querySelector('.hl-place-mark > span');
-    if (!bar) return null;
-    const b = bar.getBoundingClientRect();
-    const box = window.__e2e.scroller().getBoundingClientRect();
-    const word = window.__e2e.words().find((s) => {
-      const r = s.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
-    });
-    const w = word.getBoundingClientRect();
-    const text = word.closest('p').getBoundingClientRect();
-    return { underTheLine: b.top >= w.bottom - 3 && b.top <= w.bottom + 4, hangsIntoTheMargin: b.left < text.left && b.right > text.left, aRibbon: b.height <= 7 && b.width > 20 };
-  });
-  assert.deepEqual(mark, { underTheLine: true, hangsIntoTheMargin: true, aRibbon: true }, `a ribbon under the start of the first line on screen`);
-  const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
-  await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: 200 });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-place-mark') === null, { message: 'the ribbon goes once the reader scrolls on' });
-}
-
-/**
  * A page at a chapter's start stays at its start when the text size changes, and opens there next time with the
  * chapter's title and the row above the text (surprise probe, 10 Dec): holding the first word let the rewrap move the
  * page by a pixel, the place was saved as that word, and the reopened book showed it at the top, the title gone.

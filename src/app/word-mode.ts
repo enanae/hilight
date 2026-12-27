@@ -70,9 +70,11 @@ export function switchEveryWord(say: boolean): void {
 export const stepRule = computed<StopRule>(() => (stopAtKnown.value ? 'every' : 'not-known'));
 /**
  * Marking a word (a digit, a level button in the popup) moves on to the next word.
- * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
+ * Off for a new reader (Ane, 27 Dec 2026: simulated readers were surprised that the panel left the word they had just
+ * marked). It was on until then, and every version has stored it at its first start, so a device that used HiLight
+ * before, and a backup from one, goes on as it was.
  */
-export const moveAfterMark = keptSetting(MOVE_AFTER_MARK_KEY, onOrOff('on'));
+export const moveAfterMark = keptSetting(MOVE_AFTER_MARK_KEY, onOrOff('off'));
 /**
  * Whether a level button moves on to the next word: with "Go to the next word" on, after any level but Unknown, and
  * after Unknown on a word that was Unknown already (it is a way to pass it). The book and Settings' try-out share it.

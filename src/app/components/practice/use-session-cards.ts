@@ -23,8 +23,9 @@ import { phraseIdOf, phraseItem, type practisedStarts } from '../../warm-up';
 import type { FindSentence } from './card-parts';
 import { levelOfItem } from './item-level';
 import type { Run } from './run';
+import { useCardSentences } from './use-card-sentences';
 import { useChooseCards } from './use-choose-cards';
-import { useProduceSentences, type ProduceSentences } from './use-produce-sentences';
+import type { ProduceSentences } from './use-produce-sentences';
 import { useRedraw } from './use-redraw';
 import { useSessionLookups, type SessionLookups } from './use-session-lookups';
 import { useWrongChoices } from './use-wrong-choices';
@@ -73,6 +74,8 @@ export interface SessionCards {
   formOfHere(word: string): ReturnType<typeof forms.formOf>;
   /** A card's sentence: from the pages read, or a warm-up's pages, never from further on (Ane, 10 Dec). */
   findSentence: FindSentence;
+  /** The sentence the item's card shows, as far as it is found; null with none. */
+  sentenceOf(item: string): string | null;
   produce: ProduceSentences;
   lookups: SessionLookups;
 }
@@ -91,12 +94,10 @@ const ENOUGH_FOR_CHOICES = 20;
 
 export function useSessionCards({ lang, config, starts, savedWords, allPhrases, run, sentenceFor, bookWordsFor, formsFor }: Needs): SessionCards {
   const redraw = useRedraw();
-  // A warm-up's section: its cards' sentences may come from the pages it is for when the pages read have none (card-sentence.ts).
-  const warmUpTo = useRef<number | undefined>(undefined);
-  const findSentence: FindSentence = (word, language, signal) => sentenceFor(word, language, signal, warmUpTo.current);
-  const produce = useProduceSentences(findSentence, (word, language) => formsFor(word, language, warmUpTo.current));
+  const sentences = useCardSentences(lang, { sentenceFor, formsFor }, (item) => stepOf(item) === PRODUCE);
+  const { findSentence, sentenceOf, produce } = sentences;
   const chooseCards = useChooseCards(lang, { own: savedWords, bookWordsFor, findSentence }, redraw);
-  const lookups = useSessionLookups(lang, (word) => findSentence(word, lang, chooseCards.signal()), redraw);
+  const lookups = useSessionLookups(lang, (word) => sentences.findForSense(word, lang, chooseCards.signal()), redraw);
   const wrongChoices = useWrongChoices(lang, bookWordsFor, redraw);
   /** Whether the session began a moment ago, so that the definitions of its other words may still come. */
   const [justBegun, setJustBegun] = useState(false);
@@ -113,8 +114,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   function prepare(items: readonly string[], section: number | undefined): void {
     lookups.forget();
     chooseCards.forget();
-    produce.forget();
-    warmUpTo.current = section;
+    sentences.startOver(section);
     shownWithout.current.clear();
     setJustBegun(true);
     const words = items.filter((item) => phraseIdOf(item) === null);
@@ -237,5 +237,5 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     return { step, choices: null, right: null };
   }
 
-  return { prepare, getReady, cardOf, pathOf, formOfHere, findSentence, produce, lookups };
+  return { prepare, getReady, cardOf, pathOf, formOfHere, findSentence, sentenceOf, produce, lookups };
 }

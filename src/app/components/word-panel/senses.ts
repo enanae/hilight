@@ -10,7 +10,7 @@
  * - the word class and dictionary form for the header ("verb · rozar");
  * - what form of which word it is ("first-person singular imperfect of rozar").
  */
-import { isMadeFrom } from '../../../dictionary/arabic-word-class';
+import { isMadeFrom, isMadeFromVerb } from '../../../dictionary/arabic-word-class';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
@@ -87,7 +87,7 @@ function lettersLast(senses: readonly Sense[]): Sense[] {
 function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolean {
   const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
   const followed = follows?.toLowerCase();
-  if (participleWithMeaning(entry) || activeVerbWithMeaning(entry) || differsInCapitals(entry)) return false;
+  if (madeFromVerbWithMeaning(entry) || activeVerbWithMeaning(entry) || differsInCapitals(entry)) return false;
   if (lemma !== undefined && followed === lemma) return true;
   if (followed !== undefined && entry.lemmaDefinitions?.some((d) => !d.ofParticiplesVerb && d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
@@ -102,14 +102,18 @@ const differsInCapitals = (entry: DictionaryEntry): boolean =>
   entry.lemma !== undefined && entry.lemma !== entry.word && entry.lemma.toLowerCase() === entry.word.toLowerCase() && entry.definitions[0]?.formOf !== true;
 
 /**
- * Whether the word is a participle with a meaning of its own under the same heading: ذَاهِب is "active participle of
+ * Whether the word is a participle or verbal noun with a meaning of its own under the same heading: ذَاهِب is "active participle of
  * ذَهَبَ", then "going", and "going" is what it means in a sentence, before the verb's "to go, to travel", also once its
- * level follows the verb (Arabic starter check, 18 Dec 2026: marking ذَاهِبُونَ changed "going" to "to go").
+ * level follows the verb (Arabic starter check, 18 Dec 2026: marking ذَاهِبُونَ changed "going" to "to go"). So is an
+ * Arabic one listed as a noun or adjective, and a verbal noun: مُتَاح is "available", not "to make possible", and مُدَرِّب
+ * "coach", not دَرْب "path" (27 Dec 2026).
  */
-function participleWithMeaning(entry: DictionaryEntry): boolean {
-  return entry.definitions.some(
-    (d) => d.formOf && /^participle$/iu.test(d.partOfSpeech.trim()) && /\bparticiple of\b/iu.test(d.text) && entry.definitions.some((own) => !own.formOf && own.group === d.group),
-  );
+function madeFromVerbWithMeaning(entry: DictionaryEntry): boolean {
+  const isParticiple = (d: Definition) => /^participle$/iu.test(d.partOfSpeech.trim()) && /\bparticiple of\b/iu.test(d.text);
+  // French tire is a verbal noun of tirer too, "pulling", but its page begins with the form of tirer it nearly always is.
+  const beginsWithForm = entry.definitions[0]?.formOf === true && !isMadeFrom(entry.definitions[0]);
+  const madeFromVerb = (d: Definition) => isParticiple(d) || (!beginsWithForm && isMadeFromVerb(d));
+  return entry.definitions.some((d) => d.formOf && madeFromVerb(d) && entry.definitions.some((own) => !own.formOf && own.group === d.group));
 }
 
 /**

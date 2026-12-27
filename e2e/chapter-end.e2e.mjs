@@ -815,12 +815,8 @@ export async function theEndOrnamentIsSetAsItComesIntoView(ctx) {
   assert.equal(after, '1', 'the ornament is plainly there once set');
 }
 
-/**
- * A phrase the reader marked is listed in "What you marked" with the words (interviews of 21 Dec 2026: a reader who
- * marked "Marta vivía en" asked where the phrase went at the chapter end).
- */
-export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
-  const page = await openSpanish(ctx, PHONE);
+/** Slide across "Marta vivía en" and save it as a phrase. */
+async function markMartaVivia(page) {
   const run = await page.evaluate(() => {
     const h = window.__e2e;
     const words = h.words();
@@ -831,6 +827,15 @@ export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
   await page.clickButton('Unknown', { within: '.hl-popup' });
   await page.escapeOut({ message: 'the sheet closed' });
+}
+
+/**
+ * A phrase the reader marked is listed in "What you marked" with the words (interviews of 21 Dec 2026: a reader who
+ * marked "Marta vivía en" asked where the phrase went at the chapter end).
+ */
+export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await markMartaVivia(page);
   await page.markWord('ventana');
   await page.escapeOut({ message: 'the card closed' });
   await scrollToEnd(page);
@@ -844,6 +849,31 @@ export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
   assert.ok(rows.includes('ventana'), `the word too (${rows})`);
   if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.escapeOut({ message: 'the card closed' });
   await shot(page, 'chapter-end-phrase');
+}
+
+/**
+ * The chapter end's count takes in the phrases marked, which it left out (simulated readers, 25 Dec 2026): a phrase
+ * alone first, when it said nothing was marked, then a word too. The count shows where the words wait behind the button.
+ */
+export async function phoneTheChapterEndCountsAPhraseMarked(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await page.settled({ atLeast: 500 });
+  const counted = (expected) =>
+    page.waitFor((text) => window.__e2e.root().querySelector('.hl-end-sub')?.textContent === text || null, { message: `"${expected}"` }, expected);
+  await markMartaVivia(page);
+  await scrollToEnd(page);
+  const when = await partOfDay(page);
+  await counted(`1 phrase marked ${when}`);
+  await page.markWord('ventana');
+  await page.escapeOut({ message: 'the card closed' });
+  await scrollToEnd(page);
+  await counted(`1 word and 1 phrase marked ${when}`);
+  await shot(page, 'chapter-end-phrase-counted');
 }
 
 /**

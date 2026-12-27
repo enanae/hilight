@@ -1,14 +1,15 @@
 /**
  * "Back to my place" (story D2): a jump from Contents keeps the place the reader left, and the slip offers the way
  * back. A second jump keeps the first place. The place is let go once the reader reads on for a page where they
- * landed, goes back, or opens another book. The desktop Contents column (story W4) reads `keptPlace` too.
+ * landed, goes back, or opens another book. Contents reads `keptPlace` too, and has the way back at its top.
  */
-import { percentText } from '../percent';
+import { percentOf, percentText } from '../percent';
 import { effect, signal } from '@preact/signals';
 import { keptPlace, type KeptPlace } from './kept-place';
 import type { BookLocation, TocItem } from '../types';
 import { reader } from './book-reader';
 import { onePage, pathTo } from './contents';
+import { storyProgress } from './story-range';
 import { actionToast, type ActionToast } from './state';
 import { wideScreen } from './components/frame/frame-place';
 
@@ -20,10 +21,13 @@ export { keptPlace, type KeptPlace } from './kept-place';
  */
 export const chosenEntry = signal<{ toc: readonly TocItem[]; path: number[] } | null>(null);
 
-/** Where the kept place is (Reader.progress), to tell a jump that went nowhere. */
-let keptAt: number | null = null;
-/** Where the reader landed after the last jump (Reader.progress), to tell when they have read on for a page. */
+/**
+ * Where the reader landed after the last jump (Reader.progress), to tell when they have read on for a page; further
+ * back when they went back from there (Previous chapter): they read on from that page.
+ */
 let landedAt: number | null = null;
+/** Jumps on their way: until they land, the reader's progress is still that of the page before. */
+let jumping = 0;
 /** The slip offered for the kept place, so that only that one is taken away. */
 let offered: ActionToast | null = null;
 
@@ -39,38 +43,42 @@ export function contentsStaysOpen(): boolean {
  * Go to an entry of the contents, keeping the place left (unless one is kept already), and offer the way back: by
  * the slip on a phone; wider, Contents stays open with Back to my place at its top (W4), so no slip.
  */
-export async function jumpTo(location: BookLocation, to: string | null, from: Omit<KeptPlace, 'place' | 'progress'>): Promise<void> {
+export async function jumpTo(location: BookLocation, from: Omit<KeptPlace, 'place' | 'progress'>): Promise<void> {
   if (!keptPlace.value) {
-    keptAt = reader.progress.value;
-    keptPlace.value = { place: reader.position(), progress: keptAt, ...from };
+    keptPlace.value = { place: reader.position(), progress: reader.progress.value, ...from };
   } else if (keptPlace.value.onlyLooking) {
     // Chosen in Contents after a look: now the reader means to read there.
     keptPlace.value = { ...keptPlace.value, onlyLooking: false };
   }
-  landedAt = null;
-  await reader.goTo(location);
-  landedAt = reader.progress.value;
-  // Landed within a page of the kept place (the start of the chapter the reader is at the start of): nothing to go back to.
-  if (landedAt !== null && keptAt !== null && Math.abs(landedAt - keptAt) < onePage(reader.sectionLengths.value)) return letGo();
-  if (!contentsStaysOpen()) offer(to, keptPlace.value);
+  await land(() => reader.goTo(location));
+  if (keptPlace.value && !contentsStaysOpen()) offer(keptPlace.value);
+}
+
+/** Make the jump. The kept place is let go when the reader landed within a page of it: there is nothing to go back to. */
+async function land(go: () => Promise<unknown>): Promise<void> {
+  jumping++;
+  try {
+    await go();
+  } finally {
+    jumping--;
+    landedAt = reader.progress.value;
+  }
+  const left = keptPlace.value?.progress ?? null;
+  if (landedAt !== null && left !== null && Math.abs(landedAt - left) < onePage(reader.sectionLengths.value)) letGo();
 }
 
 /**
  * Go somewhere else in the book from outside Contents (Open in book on a word's page in Vocabulary, R19), keeping the
  * place left as a jump from Contents does, and offer the way back with the slip.
  */
-export async function goKeepingPlace(go: () => Promise<void>, to: string | null): Promise<void> {
+export async function goKeepingPlace(go: () => Promise<void>): Promise<void> {
   if (!keptPlace.value) {
     const toc = reader.book.peek()?.toc ?? [];
     const path = pathTo(toc, reader.sectionIndex.peek(), chosenEntry.peek()?.path ?? null);
-    keptAt = reader.progress.value;
-    keptPlace.value = { place: reader.position(), progress: keptAt, path, label: path ? (entryLabel(toc, path) ?? null) : null, done: null, onlyLooking: true };
+    keptPlace.value = { place: reader.position(), progress: reader.progress.value, path, label: path ? (entryLabel(toc, path) ?? null) : null, done: null, onlyLooking: true };
   }
-  landedAt = null;
-  await go();
-  landedAt = reader.progress.value;
-  if (landedAt !== null && keptAt !== null && Math.abs(landedAt - keptAt) < onePage(reader.sectionLengths.value)) return letGo();
-  offer(to, keptPlace.value!);
+  await land(go);
+  if (keptPlace.value) offer(keptPlace.value);
 }
 
 function entryLabel(items: readonly TocItem[], path: readonly number[]): string | undefined {
@@ -84,9 +92,14 @@ function entryLabel(items: readonly TocItem[], path: readonly number[]): string 
   return item?.label.trim();
 }
 
-/** "II, 62%": the kept place as the column's Back to my place names it (W4). */
+/** How far into its chapter the kept place is, as a percentage; null at its start, or when that is not known. */
+function percentInto(kept: KeptPlace): string | null {
+  return kept.done === null || percentOf(kept.done) === 0 ? null : percentText(kept.done);
+}
+
+/** "II, 62%": the kept place as Back to my place in Contents names it (W4). */
 export function placeName(kept: KeptPlace): string {
-  return [kept.label, kept.done === null ? null : percentText(kept.done)].filter(Boolean).join(', ');
+  return [kept.label, percentInto(kept)].filter(Boolean).join(', ');
 }
 
 /** Back to the kept place, and let it go. */
@@ -99,26 +112,25 @@ export async function goBack(): Promise<void> {
   await reader.returnTo(kept.place);
 }
 
-/** The place named for the book's first page, which the slip says "on" (a chapter is "in"). */
-export const FIRST_PAGE = 'the first page';
-
-/** "Now in El puente." / "Now on the first page." / "You were 62% into La casa del río." with "Back to my place". */
-export function slipText(to: string | null, kept: KeptPlace): { message: string; detail: string } {
-  const message = to === FIRST_PAGE ? `Now on ${to}.` : to ? `Now in ${to}.` : 'Now at another chapter.';
-  if (kept.done === null) return { message, detail: kept.label ? `You were in ${kept.label}.` : 'You were in the chapter you left.' };
-  const percent = percentText(kept.done);
-  return { message, detail: kept.label ? `You were ${percent} into ${kept.label}.` : `You were ${percent} into the chapter you left.` };
+/**
+ * "You were 62% into La casa del río." beside "Back to my place": the place the button goes to. The chapter on screen is
+ * not named: the reader may go on to another one, and the page and the bottom bar say which it is.
+ */
+export function slipText(kept: KeptPlace): string {
+  const chapter = kept.label ?? 'the chapter you left';
+  const percent = percentInto(kept);
+  if (percent) return `You were ${percent} into ${chapter}.`;
+  return kept.done === null ? `You were in ${chapter}.` : `You were at the start of ${chapter}.`;
 }
 
-function offer(to: string | null, kept: KeptPlace): void {
+function offer(kept: KeptPlace): void {
   // The way back is part of the jump the reader just asked for, so it is there as soon as the page is (R21 graham-7).
-  offered = { ...slipText(to, kept), label: 'Back to my place', run: () => void goBack(), answers: true };
+  offered = { message: slipText(kept), label: 'Back to my place', run: () => void goBack(), answers: true };
   actionToast.value = offered;
 }
 
 function letGo(): void {
   keptPlace.value = null;
-  keptAt = null;
   landedAt = null;
   if (actionToast.peek() === offered) actionToast.value = null;
   offered = null;
@@ -128,10 +140,18 @@ function letGo(): void {
 effect(() => {
   const progress = reader.progress.value;
   const lengths = reader.sectionLengths.value;
-  if (landedAt !== null && progress !== null && progress - landedAt >= onePage(lengths)) letGo();
+  if (!keptPlace.value || jumping > 0 || progress === null) return;
+  // Not known yet: the text was not measured when they landed, or the book was opened again after a jump.
+  if (landedAt === null || progress < landedAt) landedAt = progress;
+  // A last story shorter than a page is read on to the end of the book.
+  else if (progress - landedAt >= onePage(lengths) || (progress > landedAt && (storyProgress.value ?? 0) >= 1)) letGo();
 });
+// Another book than when this file was loaded, or than the one before: a place stored with the open book stays.
+let bookNow = reader.book.peek();
 effect(() => {
-  void reader.book.value;
+  const book = reader.book.value;
+  if (book === bookNow) return;
+  bookNow = book;
   chosenEntry.value = null;
   if (keptPlace.peek()) letGo();
 });

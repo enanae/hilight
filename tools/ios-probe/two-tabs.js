@@ -5,6 +5,8 @@
 // process is killed while it is hidden, as iOS does with a tab out of sight when memory runs short.
 // With -nosw, the server refuses the service worker, to tell its memory from the page's; with -nofetch it answers no
 // requests, and with -nokeep it makes no copies for offline use when the page asks.
+// With -later, the first tab stays in sight for 30 s once its book is split. With -still, the probe does nothing in the
+// first tab while it is hidden, so that any growth there is not the probe's own; the second tab reports its footprint.
 // The second tab splits its book, then closes itself, and Safari shows the first again.
 // Every report has the footprint of each page process (`pages`), and which tab is telling. Runs in the page.
 (() => {
@@ -108,6 +110,7 @@
     const pid = await heaviest();
     localStorage.setItem('hilight-probe-first-pid', pid);
     await report('first-tab-ready', { pid });
+    if (how.includes('later')) await sleep(30_000);
     localStorage.setItem(TAB_KEY, 'second tab open');
     document.addEventListener('visibilitychange', () => void report('visibility'));
     addEventListener('pagehide', () => void post('/probe/report', { step: 'pagehide', tab }));
@@ -152,7 +155,11 @@
   }
 
   addEventListener('load', () => {
-    if (tab !== '1' || localStorage.getItem(TAB_KEY) !== null) setInterval(() => void report('tick'), 3_000);
+    if (tab !== '1' || localStorage.getItem(TAB_KEY) !== null) {
+      setInterval(() => {
+        if (!(how.includes('still') && document.visibilityState === 'hidden')) void report('tick');
+      }, 3_000);
+    }
     (tab === '1' ? firstTab() : secondTab()).catch((error) => post('/probe/report', { step: 'error', tab, error: String(error), errors }));
   });
 })();
