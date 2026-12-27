@@ -1007,4 +1007,22 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(named(0, ['May', 'may'], ['I', 'i'], ['ask', 'ask'])).toBe('may + verb');
     expect(named(0, ['as', 'as'], ['well', 'well'], ['as', 'as'], ['bats', 'bat'])).not.toBe('as … as');
   });
+
+  it('reads English "Should you …" as "if you should" only where a comma ends the clause, not in a question', () => {
+    const named = (last: string, ...page: [string, string][]) =>
+      patternAt([...spaced(...page), { printed: 'call', forms: ['call'], before: last }], 0, file('en'))?.pattern.shown;
+    const clause: [string, string][] = [['Should', 'should'], ['you', 'you'], ['have', 'have'], ['questions', 'question']];
+    expect(named(', ', ...clause)).toBe('had I known (inversion)');
+    expect(named('? ', ...clause)).toBe('should + verb');
+    expect(named(' ', ...clause)).toBe('should + verb');
+  });
+
+  it('reads English "the rich" as people only where no noun follows', () => {
+    const named = (...page: [string, string][]) => patternAt(spaced(...page), 0, file('en'))?.pattern.shown;
+    expect(named(['the', 'the'], ['rich', 'rich'])).toBe('the + adjective');
+    expect(named(['the', 'the'], ['rich', 'rich'], ['are', 'be'])).toBe('the + adjective');
+    expect(named(['the', 'the'], ['rich', 'rich'], ['food', 'food'])).toBeUndefined();
+    const listed = [...spaced(['the', 'the'], ['poor', 'poor']), { printed: 'workers', forms: ['worker'], before: ', ' }];
+    expect(patternAt(listed, 0, file('en'))?.pattern.shown).toBe('the + adjective');
+  });
 });
