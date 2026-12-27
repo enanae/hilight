@@ -58,6 +58,22 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(['Denotes absolute time', 'to exist, there be'], 'it was', 'en')).toBe(1);
   });
 
+  it('needs the translation to say a definition, not one loose word of it (Arabic starter book, 27 Dec 2026)', () => {
+    const fits = (meanings: string[], translation: string) => senseFittingTranslation(meanings, translation, 'en');
+    expect(fits(['life', 'to be ashamed'], 'was')).toBe(-1);
+    expect(fits(['scholarship, study grant', 'additional money given to the employees; bonus, premium'], 'she gave it to her')).toBe(-1);
+    expect(fits(['to fall down, to fall', 'to be firm, solid, fortified'], 'are')).toBe(-1);
+    expect(fits(['wax', 'to make waterproof or wax-coated'], 'the wax')).toBe(0);
+    expect(fits(['work, job', 'to make (someone) an administrator or governor'], 'to make')).toBe(-1);
+    expect(fits(['road', 'a transliteration of the English male given name Lewis'], 'Lewis Hamilton won')).toBe(1);
+    // One of its wordings is enough, and what stands in brackets does not count against it.
+    expect(fits(['to be confirmed', 'to be or become convinced or certain or sure'], 'make sure')).toBe(1);
+    expect(fits(['to laugh', 'to make (someone) laugh'], 'make me laugh')).toBe(1);
+    expect(fits(['to play (to render (a musical title, by an actor), as in a film)'], 'played')).toBe(0);
+    expect(fits(['a male given name, equivalent to English Robert'], 'Robert')).toBe(0);
+    expect(fits(['diminutive of цепь (cepʹ) chain, chainlet'], 'chains')).toBe(0);
+  });
+
   it("never picks an editor's note, and matches a description by no words while a sense gives words", () => {
     const lo = [
       { partOfSpeech: 'Pronoun', text: 'him, it' },
@@ -212,7 +228,8 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
 
   it('is not read as the word it is made from because the translation has one of that word\'s other meanings', () => {
     for (const written of ['noun or adjective', 'noun, adjective or adverb']) expect(fittingSense(complexity, translation, written), written).toBe(0);
-    expect(fittingSense(complexity, translation)).toBe(1);
+    // Nor without a class: "making" alone does not say "making of magic knots" (27 Dec 2026).
+    expect(fittingSense(complexity, translation)).toBe(-1);
   });
 
   it('is still read by the word it is a form of', () => {

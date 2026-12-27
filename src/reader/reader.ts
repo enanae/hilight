@@ -66,6 +66,8 @@ export interface ReaderOptions {
   onExtend?: WordGestureHandlers['onExtend'];
   /** A finger tap just beside a word (see WordGestureHandlers): returns whether it was taken. */
   onTapNear?: WordGestureHandlers['onTapNear'];
+  /** A press beside the text, which would turn the page: returns whether it was taken. */
+  onTapEdge?: () => boolean;
   /**
    * Whether a book that asks for vertical text is shown that way (story V4: the reader's choice for that book, else
    * yes). Read in an effect, so the signals it reads are followed; the reader follows it (see setVerticalText).

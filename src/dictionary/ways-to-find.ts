@@ -126,6 +126,26 @@ const nounWithMy: Way = {
   },
 };
 
+/** The tanween an Arabic noun or adjective may end in, and no verb. */
+const TANWEEN = /[\u064B-\u064D]/u;
+
+/**
+ * A verb's form that the tables have with all its vowels is that form before it is a shorter word with an ending:
+ * ذَهَبُوا is "they went", not ذَهَب "gold" with something after it (Arabic starter book, 27 Dec 2026). Not a word that
+ * may be a noun with ـي "my" (أُمِّي "my mother") or that ends in a tanween; one that starts as a present does
+ * (تَجْرِي "she runs") is the verb.
+ */
+const arabicVerbWithItsVowels: Way = {
+  notInOwnDictionary: true,
+  when: (attempt, soFar) => missing(attempt, soFar) && attempt.vowelled !== null && attempt.tried.length > 0 && !TANWEEN.test(attempt.vowelled),
+  async find(attempt) {
+    const { language, word, vowelled, present, tried } = attempt;
+    if (!/^[يت]/u.test(word) && tried.some((form) => arabicWithMy(vowelled!, form))) return null;
+    const found = await arabicLemmaByVowels(language, [word], vowelled!, present);
+    return found?.verb ? entryOfPrintedLemma(attempt, found) : null;
+  },
+};
+
 /**
  * Each shorter form keeps the print's vowels, so that its page's other words are left out (وَجَدَّتِي is جَدَّة
  * "grandmother", not جِدَّة "newness"; see printOfForm). When none has an entry so, they are read whole (shorterForms).
@@ -288,6 +308,7 @@ const nameElsewhere: Way = {
 const WAYS: readonly Way[] = [
   otherHindiSpelling,
   nounWithMy,
+  arabicVerbWithItsVowels,
   shorterFormsWithTheirVowels,
   arabicTableOfForms,
   ownWordBeforeShorterForms,

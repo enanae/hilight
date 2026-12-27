@@ -125,7 +125,10 @@ function listenForGestures({ options, reader, rtl, vertical, steps, followLink }
     ...(onRingMove && { onRingMove }),
     ...(onRingEnd && { onRingEnd }),
     // The edge the text runs towards pages forward.
-    onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
+    onEdgeTap: (edge) => {
+      if (options.onTapEdge?.()) return;
+      void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack());
+    },
     onLink: followLink,
   }, () => scroller.getBoundingClientRect(), gestureScheme);
 }

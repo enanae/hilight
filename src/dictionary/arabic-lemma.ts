@@ -18,6 +18,8 @@ const headwordOf = (paradigm: Paradigm): string | null => paradigm.cells.get(par
 export interface PrintedLemma {
   lemma: string;
   headword: string | null;
+  /** Whether the form is a verb's. */
+  verb: boolean;
 }
 
 /**
@@ -40,7 +42,7 @@ export async function arabicLemmaByVowels(language: string, forms: readonly stri
         const cells = [...paradigm.cells].filter(([name]) => !(present && paradigm.kind === 'verb' && name.startsWith('past.'))).map(([, cell]) => cell);
         if (!cells.some((cell) => cell.replace(ARABIC_MARKS, '') === form && vowelsAgree(print, cell, { strictEnd: true }))) continue;
         // A word spelled like another's has its line under its vowelled headword (مَكَّنَ): pages are asked by letters.
-        return { lemma: lemma.replace(ARABIC_MARKS, ''), headword: headwordOf(paradigm) };
+        return { lemma: lemma.replace(ARABIC_MARKS, ''), headword: headwordOf(paradigm), verb: paradigm.kind === 'verb' };
       }
     }
   }
@@ -73,7 +75,7 @@ export async function arabicLemmaByOneMark(language: string, forms: readonly str
   if (primaryLanguage(language) !== 'ar') return null;
   const usual = forms.map((form) => tableForm(language, form)).find((lemma) => lemma !== null);
   const withU = usual && PRESENT_WITH_U.test(vowelled) ? VERB_WITH_U.get(usual) : undefined;
-  if (withU) return { lemma: withU, headword: null };
+  if (withU) return { lemma: withU, headword: null, verb: true };
   if (!SHADDA_INSIDE.test(vowelled)) return null;
   const table = loadedParadigms(language) ?? (await loadParadigms(language));
   if (!table) return null;
@@ -84,7 +86,7 @@ export async function arabicLemmaByOneMark(language: string, forms: readonly str
     const lemmas = [...table.lemmasOf(form)].sort((a, b) => Number(b.replace(ARABIC_MARKS, '') === usual) - Number(a.replace(ARABIC_MARKS, '') === usual));
     for (const lemma of lemmas) {
       const paradigm = table.of(lemma).find(({ cells }) => [...cells.values()].some((cell) => cell.replace(ARABIC_MARKS, '') === form && vowelsAgree(print, cell) && doublesTheSame(print, cell)));
-      if (paradigm) return { lemma: lemma.replace(ARABIC_MARKS, ''), headword: headwordOf(paradigm) };
+      if (paradigm) return { lemma: lemma.replace(ARABIC_MARKS, ''), headword: headwordOf(paradigm), verb: paradigm.kind === 'verb' };
     }
   }
   return null;
