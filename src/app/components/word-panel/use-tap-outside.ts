@@ -1,7 +1,7 @@
 import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { endHandleAt } from '../../../phrases/end-handles';
-import { TAP_SLOP } from '../popup-place';
+import { TAP_SLOP } from '../../../reader/long-press';
 
 export interface TapOutside {
   /** The panel: presses and scrolls inside it are its own. */

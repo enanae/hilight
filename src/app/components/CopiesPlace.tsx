@@ -39,6 +39,7 @@ export function CopiesPlace(): JSX.Element {
       title={question ? `Restore this ${copyNoun(question.preview)}?` : PLACE_NAMES.copies}
       class="copies-place"
       place="copies"
+      pageClickCloses
       onClose={close}
       // Looking at a copy is one step in: "‹ Backups" goes back and opens nothing.
       back={question ? { label: PLACE_NAMES.copies, onBack: () => question.answer(null) } : null}

@@ -48,6 +48,7 @@ export function DiaryBook(): JSX.Element {
       title={PLACE_NAMES.diary}
       class="help-content diary-content"
       place="diary"
+      pageClickCloses
       onClose={close}
       footer={open ? <SittingNav sitting={open} /> : undefined}
       // A sitting's page is one step in: "‹ Reading log" goes back to the list (round E, CF3).
