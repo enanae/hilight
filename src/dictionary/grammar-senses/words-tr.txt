@@ -461,3 +461,65 @@ bilerek	Adverb	on purpose, knowingly
 yak	Verb	burn! (a command); also: a yak (an animal)
 çırpıyorum	Verb	I am clapping, I am flapping (el çırpmak: to clap your hands)
 üstünü	Noun	the top of it, the surface of it; para üstünü: the change (money given back)
+anansi	Proper noun	Anansi (the spider in West African stories)
+anita	Proper noun	Anita (a first name)
+kanyada	Proper noun	Kanyada (a name)
+koyi	Proper noun	Koyi (a surname)
+teli	Noun	a strand (of hair); a wire, a string
+tel	Noun	wire, string; strand (of hair)
+ot	Noun	grass, plant
+otlar	Noun	grass, plants
+otlara	Noun	to the grass, to the plants
+dikkatle	Adverb	carefully, with attention
+atılan	Adjective	thrown, thrown away
+açacaklar	Verb	they will open; they will dig (a well)
+dayanamamış	Verb	he, she or it could not resist, could not bear it
+dayanamayıp	Verb	unable to resist, unable to bear it
+terbiyesiz	Adjective	rude, bad-mannered
+dilinde	Noun	in his or her language, in your language; on his or her tongue
+onlardan	Pronoun	from them; of them
+gelenin	Noun	of the one who comes, of what comes (elinden gelenin en iyisi: the best that you can)
+karaltı	Noun	a dark shape, a shadowy figure
+karaltıya	Noun	to the dark shape, to the shadowy figure
+çifte	Adjective	double; a kick with both hind legs (çifte atmak: to kick)
+olabildiğince	Adverb	as much as possible
+dokunacağı	Verb	that he, she or it will touch; how it will be woven
+güvenle	Adverb	safely; with confidence
+güvende	Adverb	safe, in safety
+dolmuş	Verb	it filled up, it was full; a shared minibus
+dolmuştu	Verb	it had filled up, it was full
+kestirip	Verb	having something cut, having a ticket punched
+naylon	Adjective	nylon, plastic
+çerezler	Noun	snacks, nuts; cookies (on a website)
+ayrılığında	Noun	when leaving, at the parting
+ektiğim	Verb	that I planted, that I sowed
+rezil	Adjective	disgraced, shamed; disgraceful
+etrafa	Adverb	around, all around
+benimle	Pronoun	with me
+seninle	Pronoun	with you
+olanca	Adjective	all, with all of (olanca hızıyla: at full speed)
+sağa	Adverb	to the right
+büyükler	Noun	adults, older people
+yandığında	Verb	when it burns, when it burned
+kovanlarından	Noun	from their hives, from the beehives
+inmeye	Verb	to go down, to get off
+yarıyor	Verb	it is useful, it helps (ne işe yarıyor: what is it for)
+kalıp	Verb	staying (kalıp beklemek: to stay and wait); a mould, a pattern
+görünürde	Adverb	in sight, to be seen
+çalamayacağımı	Verb	that I will not be able to steal; that I will not be able to play
+kimseden	Pronoun	from anyone; from no one
+vahşi	Adjective	wild, savage
+yenmesini	Verb	that it is eaten, how it is eaten; that he or she beats someone
+akşamları	Adverb	in the evenings
+buruk	Adjective	bitter, sad; sharp (of a taste)
+duymasını	Verb	that he or she hears; that he or she feels
+ufaklık	Noun	little one, child; small change
+hatalıydım	Verb	I was wrong, I was at fault
+çatılı	Adjective	with a roof
+bilgelik	Noun	wisdom
+yukarıda	Adverb	above, up there
+yanımda	Adverb	beside me, with me
+akşam	Noun	evening; in the evening
+rahim	Noun	Rahim (a first name); womb, uterus
+rahim'e	Proper noun	to Rahim (a first name)
+rahim'in	Proper noun	of Rahim (a first name)

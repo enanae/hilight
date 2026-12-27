@@ -22,7 +22,7 @@ import { shortVowelsLeftOut } from '../languages/writing';
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
 import { isVerbFrom } from '../forms/indonesian-words';
-import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
+import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, ofKindsIn, type ArabicClass } from './arabic-word-class';
 
 /** What a file says of a word: the English words that point at one of the dictionary's senses, or senses in HiLight's own words. */
 export interface UsualSense {
@@ -81,9 +81,10 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
     if (isIndonesianVerb(dictionaryForm)) return 'verb';
     return kindKnown ? null : arabicClassBySpelling(word, dictionaryForm);
   };
-  const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
+  const inPlace = (known: UsualSense | undefined, given: Definition[]) => known && { ...known, written: ofKindsIn(given, known.written, language) };
+  const definitions = usualFirst(entry.definitions, inPlace(printed ?? usual(entry.word) ?? usual(word), entry.definitions), kindBy(entry.word));
   const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
-  const ofLemma = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
+  const ofLemma = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : inPlace(printed ?? usual(lemma), entry.lemmaDefinitions), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
   const lemmaDefinitions = ofLemma && !arabic ? eachWordsUsualFirst(ofLemma, lemma, usual, entry.definitions) : ofLemma;
   if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
