@@ -1433,7 +1433,7 @@ const SCENES = [
           await page.key('Escape');
           await pause(page, 120);
         }
-        await page.evaluate(() => document.querySelector('#footline .footline-row[aria-label="Close"]')?.click());
+        await page.evaluate(() => document.querySelector('#btn-desk[aria-label="Close"]')?.click());
         await pause(page, 200);
       };
       await ctx.ensureBook('es');

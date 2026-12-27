@@ -47,6 +47,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
 | How many new words Practice brings, for Review on Home and for “Words due today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
+| How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |

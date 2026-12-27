@@ -510,7 +510,7 @@ export const SETTINGS: Setting[] = [
   },
   {
     name: 'topStrip',
-    said: 'the strip at the top of the page',
+    said: 'the small bar beside ⋯ with the words in the book at each of your levels',
     key: TOP_STRIP_KEY,
     format: 'text',
     clean: (v) => (isTopStrip(v) ? v : undefined),

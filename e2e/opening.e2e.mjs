@@ -83,7 +83,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'nothing over the page');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta')), 'the first chapter on screen');
-  assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');
 
   const change = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-change')));
   await page.click(change.x, change.y);
@@ -107,14 +107,14 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.click(field.x, field.y);
   await page.evaluate(() => document.querySelector('#book-as-read .as-read-field').select());
   await page.session.send('Input.insertText', { text: 'Mi reloj' });
-  await page.waitFor(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj'), { message: 'the new title shown' });
+  await page.waitFor(() => document.querySelector('#book-title')?.textContent.includes('Mi reloj'), { message: 'the new title shown' });
   await page.clickButton('Close', { within: '#book-as-read' });
   await page.waitFor(() => !document.querySelector('#book-as-read.open'), { message: 'the sheet closed' });
 
   // Remembered for this book: opened again, it keeps its title, its language and its place, and the slip does not show again.
   await page.reload();
   await page.waitForBook();
-  assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj')), true, 'the title kept');
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent.includes('Mi reloj')), true, 'the title kept');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'NOVELA')), 'the place kept');
   await page.settled({ atLeast: 300 });
   assert.equal(await page.evaluate(assumedSlip), null, 'no line the second time');

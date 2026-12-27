@@ -49,6 +49,7 @@ function offScale(css: string): string[] {
 const ON_PURPOSE: Record<string, number> = {
   'definition-popup.css': 2,
   'fix-tab.css': 1,
+  'book-strip.css': 2,
   'footline.css': 1,
   'help.css': 2,
   'level-band.css': 1,
@@ -56,7 +57,6 @@ const ON_PURPOSE: Record<string, number> = {
   'message-line.css': 2,
   'practice-band.css': 2,
   'practice-sessions.css': 1,
-  'running-head.css': 2,
   'settings-book.css': 6,
   'settings-rows.css': 1,
   'settings-words-and-data.css': 2,

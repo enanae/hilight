@@ -117,17 +117,17 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   const signatures = new Set(Object.values(marks).map((m) => JSON.stringify(m)));
   assert.equal(signatures.size, 4, 'the four levels look different');
 
-  // The footline's bar has a part in each level's colour, known first, on one thin line at 375 px.
+  // The bottom bar's strip has a part in each level's colour, known first, on one thin line at 375 px.
   const bar = await page.evaluate(() => {
-    const parts = [...document.querySelectorAll('#footline .footline-bar i')];
+    const parts = [...document.querySelectorAll('#footline .book-strip i')].filter((p) => p.getBoundingClientRect().width > 0);
     const row = document.querySelector('#footline .footline-row').getBoundingClientRect();
     const tops = new Set(parts.map((p) => Math.round(p.getBoundingClientRect().top)));
     return { levels: parts.map((p) => p.dataset.level), rows: tops.size, right: Math.max(...parts.map((p) => p.getBoundingClientRect().right)), width: row.width };
   });
   // Known first, then back along the path (the word tapped round to unknown leaves Known with no part).
-  const order = ['2', '3', '1', '0'];
-  assert.deepEqual(bar.levels, order.filter((level) => bar.levels.includes(level)), 'known first, unknown last');
-  assert.ok(bar.levels.includes('0'), `unknown words have a part (${bar.levels})`);
+  const order = ['2', '3', '1'];
+  assert.deepEqual(bar.levels, order.filter((level) => bar.levels.includes(level)), 'known first, back along the path');
+  assert.ok(bar.levels.length > 0 && !bar.levels.includes('0'), `Unknown is what is left of the strip (${bar.levels})`);
   assert.equal(bar.rows, 1, 'the bar on one line');
   assert.ok(bar.right <= bar.width, 'the bar inside the footline');
 

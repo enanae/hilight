@@ -426,7 +426,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Name | What it is |
 |---|---|
 | Home | The first screen with no book open: recent books, a free book to try, Vocabulary and Practice. The app and the Menu call it Home (design check, 17 Dec: this list said Start page). |
-| Reading screen | A book open: the book's name at the top, the page, and the bottom bar. |
+| Reading screen | A book open: the house with the reader's books at the top, the page, and the bottom bar with the book's name. |
 | Bottom bar | The row under the book: pages left in the chapter and the Menu button. |
 | Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings, Help. |
 | Word panel | What opens when you tap a word in the book. On a laptop it sits beside the word. Its tabs are Context (Test on a Learning word), Define, Forms, Note and Fix, above the level row and ‹ Close ›. |

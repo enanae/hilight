@@ -45,4 +45,10 @@
   .start-compared-fill {
     background: var(--known);
   }
+  .house-cover {
+    fill: hsl(var(--cover-hue) 32% 72%);
+  }
+  .house-spine {
+    fill: hsl(var(--cover-hue) 35% 48%);
+  }
 }
