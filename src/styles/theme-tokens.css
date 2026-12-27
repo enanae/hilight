@@ -133,9 +133,8 @@
   --dur-trail: 0.45s;
   /* A word just marked is struck down and springs back over this (motion round 1: the typewriter strike). */
   --dur-knock: 0.2s;
-  /* A sign meant to be noticed in the book: a new chapter's title arriving, the ribbon at a place come back to (motion
-     round 3 done wide, 9 Dec: Ane found the 0.2 s chapter turn too quick to notice). Never waited on: the text is there
-     at once and readable throughout. */
+  /* A sign meant to be noticed in the book: a new chapter's title arriving (motion round 3 done wide, 9 Dec: Ane found
+     the 0.2 s chapter turn too quick to notice). Never waited on: the text is there at once and readable throughout. */
   --dur-notice: 0.8s;
   /* The book scrolling by itself: to make room for the word panel, or to the next word as the reader steps (Ane, 10 Dec:
      "a scrolling transition when the text moves"). Long enough to see the text go and where it went; it starts at
@@ -288,8 +287,6 @@
   /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow (Ane, 10 Dec). */
   --missed: var(--learning);
   --learning-bg: #584518;
-  /* The ribbon at a place the reader comes back to (place-mark.ts): a deep red, solid at night too. */
-  --ribbon: #c0574c;
   --known: #5cc497;
   /* The dotted line under a name. */
   --name: #77736c;
@@ -386,7 +383,6 @@
      colour reads as brown at dot size. */
   --missed: #b8860b;
   --learning-bg: #fbe3a0;
-  --ribbon: #b0453c;
   --known: #27714e;
   --name: #a8a296;
   --danger: #ad3026;
@@ -476,7 +472,6 @@
      colour reads as brown at dot size. */
   --missed: #a97c0c;
   --learning-bg: #e8cf8a;
-  --ribbon: #a4473a;
   --known: #41643d;
   --name: #a89a80;
   --danger: #9a3226;
