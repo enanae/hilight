@@ -44,22 +44,35 @@
     return { x: corner.x + (x - from.x) * visualViewport.scale, y: corner.y + (y - from.y) * visualViewport.scale };
   }
 
+  /**
+   * The tap that finds the page, kept from the app while it is under way. Listened for from the start, before the app
+   * does: an open word panel listens on the window too, and closed when the tap was between two words (27 Dec 2026).
+   */
+  let finding = null;
+  function keepFromTheApp(event) {
+    if (!finding) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const touch = event.touches?.[0];
+    if (touch) finding.touched ??= { x: touch.clientX, y: touch.clientY };
+  }
+  for (const kind of ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click']) {
+    addEventListener(kind, keepFromTheApp, { capture: true, passive: false });
+  }
+
   /** One tap that the app does not get tells where the page is on the screen. Again after a turn. */
   async function findThePage() {
-    let touched = null;
-    const taken = (event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      const touch = event.touches?.[0];
-      if (touch) touched ??= { x: touch.clientX, y: touch.clientY };
-    };
-    const KINDS = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
-    for (const kind of KINDS) addEventListener(kind, taken, { capture: true, passive: false });
+    const tap = { touched: null };
+    finding = tap;
     const at = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight / 2) };
-    await order('tap', at);
-    for (let i = 0; i < 100 && !touched; i++) await sleep(50);
-    await sleep(500);
-    for (const kind of KINDS) removeEventListener(kind, taken, { capture: true });
+    try {
+      await order('tap', at);
+      for (let i = 0; i < 100 && !tap.touched; i++) await sleep(50);
+      await sleep(500);
+    } finally {
+      finding = null;
+    }
+    const { touched } = tap;
     if (!touched) throw new Error('hand: the tap did not reach the page');
     const from = seenFrom();
     corner = { x: at.x - (touched.x - from.x) * visualViewport.scale, y: at.y - (touched.y - from.y) * visualViewport.scale };
