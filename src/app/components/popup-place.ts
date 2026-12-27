@@ -486,29 +486,6 @@ export function leastBody(inner: HTMLElement): number {
   return Math.ceil(LEAST_BODY_LINES * line + (parseFloat(style.paddingBottom) || 0) + 2);
 }
 
-/** Lines of a saved note shown at the sheet's default height. */
-export const NOTE_LINES = 3;
-
-/**
- * The room a saved note's first NOTE_LINES lines take in the body (its label and the lines, with the note's margin):
- * `need`, and `bottom`, the lower edge of those lines from the top of the body's content.
- * Null without a note.
- */
-export function noteRoom(inner: HTMLElement): { need: number; bottom: number } | null {
-  const text = inner.querySelector<HTMLElement>('.hl-note-text');
-  const note = text?.closest<HTMLElement>('.hl-note');
-  if (!text || !note) return null;
-  const style = getComputedStyle(text);
-  const line = parseFloat(style.lineHeight) || 1.45 * (parseFloat(style.fontSize) || 16);
-  const box = text.getBoundingClientRect();
-  const shown = Math.min(box.height, NOTE_LINES * line);
-  const own = getComputedStyle(inner);
-  const top = inner.getBoundingClientRect().top + (parseFloat(own.borderTopWidth) || 0) + (parseFloat(own.paddingTop) || 0);
-  const need = box.top - note.getBoundingClientRect().top + shown + (parseFloat(getComputedStyle(note).marginTop) || 0);
-  const bottom = box.top + shown - top + inner.scrollTop;
-  return { need: Math.ceil(need), bottom: Math.ceil(bottom) };
-}
-
 /** SHEET_BODY at the browser's text size: the room grows with the root font (16 px by default). */
 export function sheetBody(): number {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
