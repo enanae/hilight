@@ -122,6 +122,19 @@ function rieulVerbs(morphemes: readonly Morpheme[]): Morpheme[] {
 /** The stems whose -게 form is an adverb of its own (어떻게 "how"). */
 const MANNER = new Set(['어떻', '이렇', '그렇', '저렇', '아무렇']);
 
+/** The particles that only follow a noun: who does it, what it is done to, whose it is, and to whom. */
+const AFTER_NOUNS_ONLY = new Set(['JKS', 'JKO', 'JKG']);
+const TO_SOMEONE = new Set(['한테', '에게', '께']);
+
+/** A word Kiwi takes for an adverb though a noun's particle follows it (하마한테 "to the hippo", not 하마 "already"): the noun. */
+function nounsBeforeParticles(morphemes: readonly Morpheme[]): Morpheme[] {
+  const [first, second] = morphemes;
+  if (first?.tag !== 'MAG' || !second) return [...morphemes];
+  const nounFollows = AFTER_NOUNS_ONLY.has(second.tag) || (second.tag === 'JKB' && TO_SOMEONE.has(second.surface));
+  if (!nounFollows || !usualSense(first.surface, 'Noun')) return [...morphemes];
+  return [{ surface: first.surface, tag: 'NNG' }, ...morphemes.slice(1)];
+}
+
 /** Join what Kiwi cut finer than a dictionary's headword (see the list at the top of this file), other than noun compounds. */
 function joinHeadwords(morphemes: readonly Morpheme[]): Morpheme[] {
   const out: Morpheme[] = [];
@@ -188,7 +201,7 @@ function joinCompounds(morphemes: readonly Morpheme[]): { joined: Morpheme[]; pa
 /** A word's token, and the bound noun it is when it starts with one (진 채: 채), for boundNounGlosses. */
 function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: Token; bound?: string } {
   if (!/\p{L}/u.test(text)) return { token: { text, isWord: false } };
-  const { joined, parts } = joinCompounds(joinHeadwords(rieulVerbs(readable(morphemes))));
+  const { joined, parts } = joinCompounds(joinHeadwords(nounsBeforeParticles(rieulVerbs(readable(morphemes)))));
   // A particle written apart from its word ("…" 라고) is looked up as printed, not as the copula 이다 it may hide.
   const onlyGrammar = joined.every((morpheme) => isEndingTag(morpheme.tag)) && !text.startsWith('이');
   const lemma = (onlyGrammar ? undefined : koreanDictionaryLemma(joined)) ?? text;
@@ -380,6 +393,8 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   gap(text.length);
   boundNounGlosses(tokens, bound);
   helpersWrittenApart(tokens, helpers);
+  helpersOwnMeaning(tokens, helpers);
+  butAfterSpeech(tokens);
   bitesNotAsks(tokens);
   previousAndReach(tokens);
   rieulLookAlikes(tokens);
@@ -464,6 +479,37 @@ function helpersWrittenApart(tokens: readonly Token[], helpers: ReadonlyMap<Toke
     const [ending, tag] = before?.endings?.at(-1)?.split('/') ?? [];
     if (helper === undefined || tokens[i - 1]?.text.trim() !== '' || !before?.isWord || !before.endings || tag !== 'EC' || !isHelpedEnding(ending!, helper)) return;
     before.endings = [...before.endings, `${helper}/VX`];
+  });
+}
+
+/** What a helping verb adds to the verb before it, for those whose meaning alone is another (밟아 버렸어요 is no "threw away"). */
+const HELPER_MEANINGS: ReadonlyMap<string, string> = new Map([
+  ['버리', 'to do completely, to end up doing (after another verb)'],
+  ['주', 'to do for someone (after another verb)'],
+  ['드리', 'to do for someone, said politely (after another verb)'],
+  ['보', 'to try doing (after another verb)'],
+  ['놓', 'to do and leave it that way (after another verb)'],
+  ['두', 'to do and leave it that way (after another verb)'],
+]);
+
+/** A helping verb written apart says what it adds, not what the verb means by itself; after -고 it adds something else (알고 보니 "it turns out"). */
+function helpersOwnMeaning(tokens: readonly Token[], helpers: ReadonlyMap<Token, string>): void {
+  tokens.forEach((token, i) => {
+    const meaning = HELPER_MEANINGS.get(helpers.get(token) ?? '');
+    const afterGo = tokens[i - 2]?.endings?.includes('고/EC');
+    if (meaning && !afterGo) setSense(token, { english: meaning });
+  });
+}
+
+/** The end of a sentence or of someone's words. */
+const SENTENCE_END = /[.!?…"'”’」』»)]\s*$/u;
+
+/** 하지만 at the start of a sentence is "but". Kiwi reads it as 하다 "to do" where the sentence before ends in a quote mark. */
+function butAfterSpeech(tokens: readonly Token[]): void {
+  tokens.forEach((token, i) => {
+    if (token.text !== '하지만' || token.lemma !== '하다' || !SENTENCE_END.test(tokens[i - 1]?.text ?? '')) return;
+    delete token.endings;
+    reread(token, '하지만', 'Conjunction');
   });
 }
 

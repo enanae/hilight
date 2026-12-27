@@ -71,8 +71,8 @@
 เห็น	Verb	to see
 รอบ	Noun	round, turn
 รอบ	Preposition	around
-นัก	Prefix	(makes a person who does it: นักร้อง singer)
 นัก	Adverb	very, so much
+นัก	Prefix	(makes a person who does it: นักร้อง singer)
 คืน	Noun	night
 คืน	Verb	to return, to give back
 บริเวณ	Noun	area
@@ -673,3 +673,5 @@
 แสน	Adverb	very, so very; also: hundred thousand
 เนปาลี	Proper noun	Nepali (the language)
 เจ้า	Pronoun	you (old-fashioned)
+ลักกี้	Proper noun	Lucky (a name)
+เปิดเทอม	Verb	to start a new school term

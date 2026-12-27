@@ -927,3 +927,6 @@
 떨어지다	Verb		to fall, to drop; to be apart, to be away from
 뜨다	Verb		to rise (of the sun or moon); to float; to open (your eyes)
 이상	Noun		more than, or more (더 이상: no longer); something wrong
+야	Interjection		hey!; also: wow
+푸르다	Adjective		green (of grass, trees); blue (of the sky, the sea)
+머리	Noun		head; hair
