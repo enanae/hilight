@@ -540,6 +540,7 @@ export function createReader(options: ReaderOptions): Reader {
     firstVisibleWord: (spans) => firstVisibleWord(spans),
     partOf: (span) => partOf(span),
     partSpans: (index) => partSpans(index),
+    levelOf: (word) => vocabulary.level(open.language, word),
     countsAs: (word) => vocabulary.levelWord(open.language, word),
     spansOf: (word) => marker.spansByWord().get(word),
   });

@@ -46,7 +46,8 @@ async function lookUp(page, text, { close = true, nth = 0 } = {}) {
   assert.ok(rect, `"${text}" is on the page`);
   await page.longPress(rect.x, rect.y);
   await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
-  await page.waitFor(() => !window.__e2e.popup()?.querySelector('.hl-placeholder'), { message: 'the entry shown' });
+  // Closed before its answer came, the word had not told which word it is a form of (27 Dec 2026).
+  await page.waitFor(() => [...(window.__e2e.popup()?.querySelectorAll('.word-panel-low-gloss') ?? [])].some(({ textContent }) => textContent && !textContent.includes('Looking up')), { message: 'the entry shown' });
   if (close) {
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
