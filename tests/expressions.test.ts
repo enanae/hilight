@@ -529,7 +529,7 @@ describe('expressions in English (14 Dec)', () => {
     expect(english.get('the same')).toBe('identical; not different');
     expect(english.get('pass by')).toMatch(/^\^ /);
     expect(english.get('like to')).toMatch(/^\^ /);
-    expect(english.get('burn the midnight oil')).toMatch(/^To work/);
+    expect(english.get('burn the midnight oil')).toMatch(/^to work/);
   });
 });
 
@@ -817,6 +817,8 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('nl', 'na het bekijken van video', 2)).toBeNull();
     expect(await at('tr', 'en az birinin daha iddiaları', 2)).not.toBe('bir daha');
     expect(await at('tr', 'gazının yerini almak', 1)).toBe('yerini almak');
+    expect(await at('en', 'he is being held on a charge', 3)).not.toBe('hold on');
+    expect(await at('hi', 'वे कहते हैं कि', 1)).not.toBe('कहते हैं');
   });
 
   it('is "than" only with a comparison earlier in its clause: Portuguese "do que"', async () => {

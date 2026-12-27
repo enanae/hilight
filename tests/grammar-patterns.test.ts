@@ -998,4 +998,13 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(named(0, ['będzie', 'być'], ['musiał', 'musieć'], ['popracować', 'popracować'])).not.toBe('będzie + infinitive');
     expect(named(0, ['ma', 'mieć'], ['nadzieję', 'nadzieja'], ['wystąpić', 'wystąpić'])).not.toBe('mieć + infinitive');
   });
+
+  it('reads English May and Will as names inside a sentence, and as verbs where a sentence starts', () => {
+    const en = file('en');
+    const named = (at: number, ...page: [string, string][]) => patternAt(spaced(...page), at, en)?.pattern.shown;
+    expect(named(1, ['Mrs', 'mrs'], ['May', 'may'], ['said', 'say'])).not.toBe('may + verb');
+    expect(named(1, ['she', 'she'], ['may', 'may'], ['say', 'say'])).toBe('may + verb');
+    expect(named(0, ['May', 'may'], ['I', 'i'], ['ask', 'ask'])).toBe('may + verb');
+    expect(named(0, ['as', 'as'], ['well', 'well'], ['as', 'as'], ['bats', 'bat'])).not.toBe('as … as');
+  });
 });

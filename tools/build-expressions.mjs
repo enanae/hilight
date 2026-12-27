@@ -434,6 +434,7 @@ if (usageFile) {
 }
 const sorted = [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 mkdirSync('src/phrases/expressions', { recursive: true });
+/** English definitions are then written without capitals and full stops: node tools/plain-definitions.mjs. */
 /** Thai definitions often end with a full stop, also where two are joined ("once upon a time."): written without. */
 const written = (definition) => (language === 'th' ? definition.replace(/\.(?=;|$)/gu, '') : definition);
 writeFileSync(`src/phrases/expressions/expressions-${language}.txt`, sorted.map(([expression, definition]) => `${expression}\t${written(definition)}`).join('\n') + '\n');

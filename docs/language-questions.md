@@ -182,7 +182,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which grammar patterns are explained? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | How do its verbs work (endings, pronouns, helping verbs)? | words | ? | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Can a set phrase be found when its first word changes form? | setting |  | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● |  | ? | ? | ? | ● | ? | ● | ● | ● | ● | ● | ● |
-| When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● | ? | ? | ? | ? | ? | ? | ? | ? |  | ? | ? |  |  | ● | ● | ● | ? |
+| When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● | ? | ? | ? | ? | ? | ? |  | ? |  | ? | ? |  |  | ● | ● | ● | ? |
 | Which words are grammar words, by type? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which grammar words does the older, shorter list have? | words | ● | ● | ● | ● | ● | ● | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Are many of its words only one or two characters long? | setting |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
