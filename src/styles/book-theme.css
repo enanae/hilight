@@ -944,6 +944,12 @@
   margin: var(--gap-rows) 0 0 !important;
   font: 400 var(--text-lg) / 1.5 var(--font-book);
 }
+/* In vertical text on a phone the strip is short: the button without the words, so that everything is seen at once. */
+@media (max-width: 600px) {
+  :host([data-writing='vertical-rl']) .hl-end-words {
+    display: none;
+  }
+}
 .hl-end-words-more {
   color: var(--ink2, var(--text));
   font: 400 var(--text-base) / 1.5 var(--font-ui);
