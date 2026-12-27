@@ -72,6 +72,8 @@ export interface ShelfBook {
   firstOpenedAt?: number;
   /** The book at its first opening, once its words were read: the share of its running words known (0..1) and how many of its different words had a level. */
   start?: BookStart;
+  /** A text the reader pasted, not a book: it has its own places on the shelf (withinShelf). */
+  pasted?: true;
 }
 
 /** How much of a book the reader knew when they first opened it (see ShelfBook.start). */
@@ -81,7 +83,7 @@ export interface BookStart {
 }
 
 /** What a shelf entry keeps when the book is opened again (saveBook rewrites the rest). */
-const KEPT_ON_REOPENING = ['firstOpenedAt', 'start'] as const;
+const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted'] as const;
 
 /**
  * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it (story RK3);
@@ -147,6 +149,24 @@ const LEGACY_DATA = 'last-data';
 
 /** How many books the shelf keeps; the one opened longest ago goes first. */
 export const SHELF_MAX = 6;
+
+/** How many pasted texts the shelf keeps beside the books. */
+export const PASTED_MAX = 3;
+
+/**
+ * What the shelf keeps of a list with the one opened last first: the first books and the first pasted texts, each
+ * counted alone. A pasted text never takes the place of a book, which would look like the book was lost.
+ */
+function withinShelf<T extends Pick<ShelfBook, 'pasted'>>(list: readonly T[]): T[] {
+  let books = 0;
+  let texts = 0;
+  return list.filter((entry) => (entry.pasted ? ++texts <= PASTED_MAX : ++books <= SHELF_MAX));
+}
+
+/** The one that goes when the browser has no room for `entry`: the oldest pasted text, else the oldest book, but no book for a pasted text. */
+function firstToGo(entry: ShelfBook, others: readonly ShelfBook[]): ShelfBook | undefined {
+  return others.filter((other) => other.pasted).at(-1) ?? (entry.pasted ? undefined : others.at(-1));
+}
 
 /**
  * Lemma rows written before this tag existed may record a failed fetch as
@@ -650,9 +670,8 @@ export async function shelfBookFile(id: string): Promise<Blob | null> {
 
 /**
  * Put a book first on the shelf, keep its bytes, and make it the book reopened
- * at the next start. The books beyond SHELF_MAX go. When the browser refuses
- * the bytes for want of space, the books opened longest ago make room one at
- * a time; the error is passed on when there is none left to remove.
+ * at the next start. The books and texts the shelf has no place for go (withinShelf). When the browser refuses
+ * the bytes for want of space, others make room one at a time (firstToGo); the error is passed on when there is none left to remove.
  * The bytes are written once per book (Safari can lose a stored file rewritten
  * while the page goes away); its place is rewritten with the list.
  * `stillOpen` is asked once the bytes are read, which takes a moment for a large book: a book closed meanwhile, or
@@ -673,7 +692,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
       // What the books' reads take goes before any book does: they are made again when needed.
       if (isQuotaError(error) && (await dropAllBookReads()) > 0) continue;
       const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
-      const oldest = others.at(-1);
+      const oldest = firstToGo({ ...entry, openedAt }, others);
       if (!isQuotaError(error) || !oldest) throw error;
       await removeShelfBook(oldest.id);
       removed.push(oldest.title || oldest.name);
@@ -729,7 +748,7 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer, stillOpen: () => bo
     const before = all.find((b) => b.id === entry.id);
     const rest = all.filter((b) => b.id !== entry.id);
     // Books opened after this one, while its bytes were read, stay before it.
-    const kept = lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now(), entry.openedAt)]).slice(0, SHELF_MAX);
+    const kept = withinShelf(lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now(), entry.openedAt)]));
     if (!(await store.getKey(bookData(entry.id)))) queued(store.put(bytes, bookData(entry.id)));
     for (const dropped of all.filter((b) => !kept.some((k) => k.id === b.id))) {
       queued(store.delete(bookData(dropped.id)));
@@ -897,7 +916,7 @@ export async function setShelfLanguages(languages: ReadonlyMap<string, string>):
 /**
  * Put books from a backup on the shelf, after the books already there, with
  * their bytes; a book already on the shelf keeps its own entry and bytes.
- * The open book stays as it is, and the shelf keeps at most SHELF_MAX books.
+ * The open book stays as it is, and the shelf keeps no more than it has places for (withinShelf).
  * Returns how many books were added.
  */
 export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayBuffer })[]): Promise<number> {
@@ -905,7 +924,9 @@ export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayB
     const stored = await store.get(SHELF);
     const shelf: ShelfBook[] = Array.isArray(stored) ? stored : [];
     const known = new Set(shelf.map((b) => b.id));
-    const added = books.filter((b) => !known.has(b.id) && known.add(b.id)).slice(0, Math.max(0, SHELF_MAX - shelf.length));
+    const fresh = books.filter((b) => !known.has(b.id) && known.add(b.id));
+    const within = new Set(withinShelf([...shelf, ...fresh]).map((b) => b.id));
+    const added = fresh.filter((b) => within.has(b.id));
     for (const { bytes, ...entry } of added) {
       queued(store.put(bytes, bookData(entry.id)));
       shelf.push(entry);
@@ -939,7 +960,7 @@ export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook
     const shelf = books.filter((b) => b.id !== entry.id);
     shelf.splice(Math.min(index, shelf.length), 0, entry);
     queued(store.put(bytes, bookData(entry.id)));
-    queued(store.put(shelf.slice(0, SHELF_MAX), SHELF));
+    queued(store.put(withinShelf(shelf), SHELF));
   });
 }
 

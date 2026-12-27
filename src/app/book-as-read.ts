@@ -84,11 +84,12 @@ export function skippedPages(start: FoundStart, charsPerPage: number): string {
 export function assumedSlip(read: AsRead, charsPerPage: number): { message: string; detail: string; bookWords?: string } | null {
   const language = languageAssumed(read);
   if (!language && !read.start) return null;
+  if (read.pastedWhileLearning !== undefined) return { message: `Opened the text in ${languageName(read.language)}, because it looks like ${languageName(read.language)}.`, detail: '' };
   const inLanguage = language ? ` in ${languageName(read.language)}` : '';
   const at = read.start ? (read.start.label ? ` at ${read.start.label}` : ' where the story starts') : '';
   const detail = [read.start && skippedPages(read.start, charsPerPage), language && saidLanguage(read)].filter(Boolean).join(' ');
   // A label that ends a sentence itself ("Jeg kan lide at læse!") takes no full stop after it.
   const end = /[.!?…。！？]$/.test(at) ? '' : '.';
-  const message = `Opened the ${read.pastedWhileLearning === undefined ? 'book' : 'text'}${inLanguage}${at}${end}`;
+  const message = `Opened the book${inLanguage}${at}${end}`;
   return read.start?.label ? { message, detail, bookWords: read.start.label } : { message, detail };
 }

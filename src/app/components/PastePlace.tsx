@@ -7,7 +7,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { deviceNoun } from '../../device-kind';
 import { hasWords, pastedFile } from '../../import/pasted-text';
-import { SHELF_MAX } from '../../vocab/db';
+import { PASTED_MAX } from '../../vocab/db';
 import { canPaste, copiedText } from '../clipboard';
 import { pointsWithMouse } from '../input-modality';
 import { openBookFile } from '../later-actions';
@@ -67,7 +67,7 @@ export function PastePlace(): JSX.Element {
         onInput={(event) => (draft.value = event.currentTarget.value)}
       />
       <p class="paste-note">
-        The text is saved on this {deviceNoun()}, under Recent books. Only the {SHELF_MAX} books and texts you opened last are kept there.
+        The text is saved on this {deviceNoun()}, under Recent books. Only the {PASTED_MAX} pasted texts you opened last are kept there.
       </p>
     </Modal>
   );

@@ -70,6 +70,26 @@ export async function aPastedTextOpensLikeABook(ctx) {
   }
 }
 
+/** Coordinator, 27 Dec 2026: a short text must never push a book off Recent books. */
+export async function pastedTextsNeverTakeThePlaceOfABook(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const text of ['Uno.', 'Dos.', 'Tres.', 'Cuatro.']) {
+    await openPastePlace(page);
+    await page.evaluate(() => document.querySelector('.paste-field').focus());
+    await page.session.send('Input.insertText', { text });
+    await page.clickButton('Start reading', { within: '.paste-place' });
+    await page.waitFor((t) => (window.__e2e.root()?.textContent.includes(t) && !window.__e2e.busy()) || null, { message: `${text} open` }, text);
+  }
+  await page.moreBooks();
+  const titles = await page.waitFor(() => {
+    const shown = [...document.querySelectorAll('.start-recent-list .start-book-title')].map((t) => t.textContent);
+    return shown[0] === 'Cuatro.' ? shown : null;
+  }, { message: 'the last text first on Home' });
+  assert.deepEqual(titles, ['Cuatro.', 'Tres.', 'Dos.', 'El reloj de la montaña'], 'three texts, and the book');
+}
+
 export async function aTextIsNotLostWhenThePlaceIsClosed(ctx) {
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
