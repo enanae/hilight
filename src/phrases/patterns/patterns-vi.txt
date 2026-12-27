@@ -14,7 +14,7 @@ chưa + verb	not yet (tôi chưa ăn: I haven't eaten yet)	chưa …
 muốn + verb	want to (tôi muốn đi: I want to go)	muốn …
 phải + verb	must, have to (tôi phải đi: I have to go)	!có|!không|!chẳng|!chả|!bên|!tay|!đúng|!là phải !là|!không|!chăng|!chứ|!trái|!lòng|!đã|!hay
 nên + verb	should (bạn nên nghỉ: you should rest)	-tôi|-ta|-mình|bạn|anh|chị|em|họ|ông|bà|cô|ai|cháu|con|cậu|nó|-ấy|cần|sẽ|đã|vẫn|cũng|đều nên|-nên !là|!thì
-adjective + hơn	more … than, -er (cao hơn: taller)	!nói|!là|!có hơn
+adjective + hơn	more … than, -er (cao hơn: taller)	!nói|!là|!có|!với|!trong|!nhưng|!khiến|!của|!và|!khoảng|!đã|!từ|!biết|!tới|!đến|!hợp hơn
 adjective + nhất	the most … (đẹp nhất: the most beautiful)	!giải|!thứ|!hạng|!số|!khách nhất
 #
 # A2
@@ -22,11 +22,12 @@ sắp + verb	about to (trời sắp mưa: it is about to rain)	sắp …
 vừa … vừa	both … and, at the same time (vừa ăn vừa nói: eating and talking at once)	vừa …,8 vừa
 vừa + verb	have just done (tôi vừa ăn: I have just eaten)	vừa !như|!là|!rồi|!vặn|!phải|!đủ|!lòng
 verb + rồi	already (tôi ăn rồi: I have already eaten)	!năm|!số|!tháng|!ngày|!tuần|!lần|!lúc … rồi $
-không … gì	not … anything (tôi không biết gì: I don't know anything)	không …3 gì
+không … gì	not … anything (tôi không biết gì: I don't know anything)	không …3 <!những gì
 không … đâu	not … at all; not anywhere (không sao đâu: it's nothing at all)	không …4 đâu
 bị + verb	is (done), was (done), for something bad (anh ấy bị phạt: he was punished)	bị …
 được + verb	gets to, is allowed to; is done, for something good (tôi được khen: I was praised)	-tôi|-ta|-mình|tôi|ta|mình|ấy|bạn|anh|chị|em|họ|ông|bà|cô|ai|cháu|con|cậu|nó|-ấy|đã|sẽ|đang|không|chưa|cũng|đều|vẫn|mới|có|thì|lại|còn|-dần được !không|!phép|!rồi
-verb + được	can, managed to (tôi làm được: I can do it)	!-tôi|!-ta|!-mình|!tôi|!ta|!mình|!ấy|!bạn|!anh|!chị|!em|!họ|!nó|!-ấy|!còn|!dần|!-dần|!vừa|!đã|!sẽ|!đang|!không|!chưa|!cũng|!đều|!vẫn|!mới|!có|!thì|!lại|!là|!và được
+verb + được	can, managed to (tôi làm được: I can do it)	… <dành|hái|-hái|gây|-cản|ra|-cậy|-kiệm|xa|-xa|tới|-lý|-dõi|làm|nhận|đạt|giành|-nhận|-quyết|-thập|hiểu|-lời|tìm|thấy|ăn|nói|nghe|nhìn|mua|bán|học|viết|đọc|đi|ngủ|chịu|biết|mặc|dùng|-dụng|giữ|lấy|bắt|đến|thắng|gặp|kiếm|-phục|-hiện|-thành|-qua|tránh|đoán|nhớ|tin|mở|đóng|chạy|đứng|ngồi|bơi|lái|uống|sống|thoát|-tượng|-ra|-thấy|ngăn|cứu|chữa|sửa|-vệ|-soát|-minh|-ứng|-định|-đổi|-sánh|giúp|trả|thu|nắm|chạm|ghi|hưởng|mang|đánh|thở|quên được
+noun + được + verb	is done, was done; gets to (cuốn sách được xuất bản: the book is published)	… <!dành|!hái|!-hái|!gây|!-cản|!ra|!-cậy|!-kiệm|!xa|!-xa|!tới|!-lý|!-dõi|!làm|!nhận|!đạt|!giành|!-nhận|!-quyết|!-thập|!hiểu|!-lời|!tìm|!thấy|!ăn|!nói|!nghe|!nhìn|!mua|!bán|!học|!viết|!đọc|!đi|!ngủ|!chịu|!biết|!mặc|!dùng|!-dụng|!giữ|!lấy|!bắt|!đến|!thắng|!gặp|!kiếm|!-phục|!-hiện|!-thành|!-qua|!tránh|!đoán|!nhớ|!tin|!mở|!đóng|!chạy|!đứng|!ngồi|!bơi|!lái|!uống|!sống|!thoát|!-tượng|!-ra|!-thấy|!ngăn|!cứu|!chữa|!sửa|!-vệ|!-soát|!-minh|!-ứng|!-định|!-đổi|!-sánh|!giúp|!trả|!thu|!nắm|!chạm|!ghi|!hưởng|!mang|!đánh|!thở|!quên|!phải|!là|!và được !không|!phép|!rồi|!một|!hai|!ba|!gì
 đừng + verb	don't (đừng đi: don't go)	đừng …
 hãy + verb	do, let's (hãy ngồi xuống: please sit down)	hãy …
 để + verb	to, in order to; let someone (tôi học để biết: I study to know)	để …

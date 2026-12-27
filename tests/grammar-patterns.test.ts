@@ -974,4 +974,19 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(patternAt(spaced(['são', 'ser'], ['uma', 'um'], ['espécie', 'espécie'], ['protegida', 'proteger']), 0, file('pt'))).toBeNull();
     expect(patternAt(spaced(['foram', 'ser'], ['ontem', 'ontem'], ['detidas', 'deter']), 0, file('pt'))?.pattern.shown).toBe('ser + participle');
   });
+
+  it('reads Vietnamese được after a noun as "was done", and after a verb such as "receive" as "managed to"', () => {
+    const vi = file('vi');
+    const named = (...page: [string, string][]) => patternAt(spaced(...page), 1, vi)?.pattern.shown;
+    expect(named(['cáo buộc', 'cáo buộc'], ['được', 'được'], ['công bố', 'công bố'])).toBe('noun + được + verb');
+    expect(named(['nhận', 'nhận'], ['được', 'được'], ['tin tức', 'tin tức'])).toBe('verb + được');
+    expect(patternWords(vi.find((pattern) => pattern.shown === 'verb + được')!)).toEqual(['…', 'được']);
+  });
+
+  it('reads Finnish "yhtä helposti kuin" as "as … as", and "jos … niin" not where niin is "so many"', () => {
+    const fi = file('fi');
+    expect(patternAt(spaced(['yhtä', 'yhtä'], ['helposti', 'helposti'], ['kuin', 'kuin']), 0, fi)?.pattern.shown).toBe('yhtä … kuin');
+    expect(patternAt(spaced(['Jos', 'jos'], ['kokee', 'kokea'], ['niin', 'niin'], ['monia', 'moni'], ['asioita', 'asia']), 0, fi)).toBeNull();
+    expect(patternAt(words(['Jos', 'jos'], ['sataa', 'sataa', ' '], ['niin', 'niin', ', '], ['jään', 'jäädä', ' ']), 0, fi)?.pattern.shown).toBe('jos … niin');
+  });
 });

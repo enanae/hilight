@@ -335,3 +335,9 @@ faire l'amour	to make love, to have sex
 perdre connaissance	to lose consciousness, to pass out, to keel over, to faint
 rendre visite	to visit, to pay a visit to
 tomber malade	to fall ill, to take sick
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+un certain nombre de	a number of, several
+mise en garde	warning
+tenir le coup	to hold on, to cope
+en état d'ébriété	drunk
+sans pour autant	without actually, but without

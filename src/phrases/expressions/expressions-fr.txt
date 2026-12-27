@@ -1370,6 +1370,7 @@ en état	in shape
 en état d'alerte	in a state of alert, on alert
 en état d'arrestation	under arrest
 en état d'ivresse	under the influence, intoxicated, drunk
+en état d'ébriété	drunk
 en état de	in a state of; in a condition to (do something), in a fit state to (do something)
 en état de marche	in working order, functional, working
 encore et encore	again and again, over and over, time after time
@@ -2052,6 +2053,7 @@ milieu de gamme	mid-range, mid-market
 mille et un	thousand and one (a great many)
 mille mercis	thank you very much, thanks a million
 mis à part	apart from, aside from, putting aside
+mise en garde	warning
 mission accomplie	mission accomplished
 moi vivant	as long as I live, while I'm alive
 mon dieu	my God
@@ -2819,6 +2821,7 @@ sans oublier	not forgetting, as well as
 sans pardon	unpardonable
 sans pareil	nonpareil, peerless, unparalleled, unrivalled, unmatched
 sans parler de	to say nothing of, not to mention, not to speak of, let alone
+sans pour autant	without actually, but without
 sans problème	easily
 sans précédent	unprecedented
 sans prétention	unpretentious, unpretentiously; modest, humble; cheap and cheerful
@@ -3142,7 +3145,7 @@ tenir la corde	to be in the inside lane, to stay in the inside lane; to be in an
 tenir la distance	to go the distance, to cover the distance, to stay the course, to last the course
 tenir la dragée haute	to confront resolutely
 tenir la route	to hold the road; to hold water, to be valid, to make sense
-tenir le coup	to withstand the weather
+tenir le coup	to hold on, to cope
 tenir le crachoir	to hold the floor, to talk a mile a minute
 tenir le rythme	to keep up, to keep pace
 tenir les rênes	to hold the reins
@@ -3304,6 +3307,7 @@ têtu comme une mule	stubborn as a mule
 tôt ou tard	sooner or later
 un autre	another, a different; another one, a different one
 un bout de causette	a little chat
+un certain nombre de	a number of, several
 un coup	^ once, one time; just, quickly
 un de ces jours	one of these days
 un grand nombre de	a large number of, many
