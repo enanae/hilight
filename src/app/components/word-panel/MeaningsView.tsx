@@ -24,20 +24,22 @@ export function MeaningsView(props: {
   glossSource?: string;
   /** A line above the list; it may name the word in the book's face. */
   note?: ComponentChildren;
-  /** Under the list: Fix's way on when no definition fits (look it up as another word). */
+  /** Over the list: the way to undo a correction the word already has. */
+  before?: ComponentChildren;
+  /** Under the list: the ways on when no definition fits (look it up as another word, split it otherwise). */
   after?: ComponentChildren;
 }) {
-  const { word, entry, result, senses, here, glossSource, note, after } = props;
+  const { word, entry, result, senses, here, glossSource, note, before, after } = props;
   const lang = language.value;
   const list = useRef<HTMLDivElement>(null);
-  useRowsFromKeys(list, senses.length > 0);
+  useRowsFromKeys(list, result !== null);
   if (senses.length === 0) {
-    if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
     return (
-      <>
-        <p class="panel-empty-line">{result ? NO_DEFINITION : 'Looking up…'}</p>
+      <div ref={list} class="meanings-view">
+        {before}
+        {result && !result.ok && result.reason !== 'not-found' ? <LookupFailed reason={result.reason} /> : <p class="panel-empty-line">{result ? NO_DEFINITION : 'Looking up…'}</p>}
         {result && after}
-      </>
+      </div>
     );
   }
   // The heading already names the word class; each meaning names its own only when they differ, and the dictionary
@@ -48,6 +50,7 @@ export function MeaningsView(props: {
   const label = (sense: Sense) => [mixed ? sense.partOfSpeech : '', ofSeveral ? (sense.of ?? word) : ''].filter(Boolean).join(' · ');
   return (
     <div ref={list} class="meanings-view">
+      {before}
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
       {note && <p class="panel-small-line">{note}</p>}
       {entry?.via === 'search' && <p class="panel-small-line">Found under a related form. Check that it fits here.</p>}

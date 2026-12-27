@@ -10,7 +10,6 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../phrase-selection';
-import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
 import { levelHere } from '../../context-word';
 import { stopAtKnown, markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
@@ -20,7 +19,7 @@ import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
 import { asSheet } from '../popup-place';
 import { readingHand } from '../../word-sheet';
 
-/** A word's bottom band: the levels and the moves, or in the Fix step (`step`) its way back and Close. */
+/** A word's bottom band: the levels and the moves, or one step in (`step`) its way back and Close. */
 export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
   // Drawn again once subscribed too: a level given between the first draw and the subscription (the first click that
@@ -48,7 +47,7 @@ export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = nu
   );
 }
 
-/** A step of its own in the panel (Fix from the low word panel): the way back, named on the button and to a screen reader. */
+/** A step of its own in the panel (the definitions from the low word panel): the way back, named on the button and to a screen reader. */
 export interface PanelStep {
   label: string;
   name: string;
@@ -80,7 +79,7 @@ export function PanelBand(props: {
   // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
   // level row then holds the levels only. Not one step in (Fix), whose row has no room for it, nor in vertical text,
   // whose step buttons name their words.
-  const ignoreBeside = ignore !== undefined && asSheet() && !panelStepBack.value && !stepping && reader.vertical?.value !== true;
+  const ignoreBeside = ignore !== undefined && asSheet() && !stepping && reader.vertical?.value !== true;
   return (
     <div class={stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       <div class="word-panel-band">
@@ -115,11 +114,9 @@ export function PanelBand(props: {
  * Next word in one row, Close under them; ergonomics round, 9 Dec). In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
-export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disabled: boolean }) | undefined; step?: PanelStep | null | undefined } = {}) {
+export function PanelNav({ ignore, step = null }: { ignore?: (BandIgnore & { disabled: boolean }) | undefined; step?: PanelStep | null | undefined } = {}) {
   const vertical = reader.vertical?.value === true;
-  // A Fix tool's step, inside the panel's own step (Fix from the low panel): the tool's way back comes first.
-  const step = panelStepBack.value ?? own ?? null;
-  // One step in (a Fix tool): its way back and Close, laid on the word's own row of moves so that nothing lands under the
+  // One step in (the definitions, or a tool under them): its way back and Close, laid on the word's own row of moves so that nothing lands under the
   // finger that is not what it pressed (Ane's rule, 18 Dec: "‹ Back" beside Close put Close under the finger once Back
   // had gone back). Close keeps its place on every step; Back takes the place of ‹ and Next word, which the word's row
   // has there. On a computer's card Back is the ‹ in the place of the ‹ arrow, named in its title.

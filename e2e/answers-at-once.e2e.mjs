@@ -93,11 +93,11 @@ async function drawnPressedFirst(page, name, within) {
 async function busySteps(ctx, size) {
   const page = await openFullReader(ctx, size);
   await openWord(page);
-  await drawnPressedFirst(page, 'Open in Vocabulary', '.hl-popup');
+  await drawnPressedFirst(page, 'Details', '.hl-popup');
   await page.waitFor(() => document.querySelector('#vocab-panel.open') !== null, { message: 'Vocabulary' });
   await clear(page);
   await openWord(page);
-  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.openDefinitions();
   await page.clickButton('Word splits', { within: '.hl-popup' });
   await page.settled({ atLeast: 500 });
   await page.clickButton('Split between', { within: '.hl-popup', partial: true });

@@ -139,7 +139,7 @@ export async function laptopThePageMovesSmoothlyForTheSentencesTranslation(ctx) 
     };
     look();
   });
-  await page.clickButton('Translate the sentence', { within: '.hl-popup' });
+  await page.clickButton('Translate sentence', { within: '.hl-popup' });
   await page.settled({ atLeast: 1000 });
   const places = await page.evaluate(() => window.__places);
   assert.ok(places.at(-1) > places[0], `the page makes room for the translation: ${places}`);

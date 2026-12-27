@@ -15,7 +15,7 @@ export async function theWordPageHasARoundListsButtonOnTheWordsLine(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await openWord(page, 'casa');
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-lists-button'), { message: "the word page's Lists button" });
   const head = await page.evaluate(() => {
     const button = document.querySelector('#vocab-panel .vt-word-lists-button');
@@ -93,7 +93,7 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
     }
     await page.openBook(ctx.books.spanish);
     await openWord(page, 'casa');
-    // A round button with no word, between Fix and Open in Vocabulary (Ane, 13 Dec), inside the panel at this width.
+    // Named, between Translate sentence and Details (buttons round, 27 Dec), inside the panel at this width.
     const row = await page.evaluate(() => {
       const popup = window.__e2e.popup();
       const box = popup.getBoundingClientRect();
@@ -101,7 +101,7 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
       return {
         order: buttons.map((b) => [...b.classList].find((c) => c.startsWith('word-panel-low-') && c !== 'word-panel-low-working')),
         listsText: popup.querySelector('.word-panel-low-lists').textContent.trim(),
-        // Translate the sentence on one line: its words never wrap (a label that wraps is a rough edge).
+        // Translate sentence on one line: its words never wrap (a label that wraps is a rough edge).
         translateLines: (() => {
           const span = popup.querySelector('.word-panel-low-translate-words > span');
           const range = document.createRange();
@@ -115,17 +115,17 @@ export async function aWordGoesOnTwoListsFromTheLowPanel(ctx) {
         }),
       };
     });
-    assert.deepEqual(row.order.slice(-3), ['word-panel-low-fix', 'word-panel-low-lists', 'word-panel-low-open'], `${width} px: Fix, Lists, Open in Vocabulary`);
-    assert.equal(row.listsText, '', `${width} px: Lists has no word label`);
+    assert.deepEqual(row.order, ['word-panel-low-translate', 'word-panel-low-lists', 'word-panel-low-open'], `${width} px: Translate sentence, Add to a list, Details`);
+    assert.equal(row.listsText, 'Add to a list', `${width} px: Add to a list is named`);
     assert.ok(row.inside, `${width} px: the row fits in the panel`);
-    assert.equal(row.translateLines, 1, `${width} px: Translate the sentence on one line`);
-    if (width >= 375) assert.ok(row.oneRow, `${width} px: Translate the sentence and the three round buttons share one row`);
+    assert.equal(row.translateLines, 1, `${width} px: Translate sentence on one line`);
+    assert.ok(row.oneRow, `${width} px: the three buttons share one row`);
     const before = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-lists')));
     await page.click(before.x, before.y);
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.lists-picker'), { message: 'Add to your lists' });
     // The picker opens above the row: the button stays under the finger.
     const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-lists')));
-    assert.ok(Math.abs(after.y - before.y) < 2 && Math.abs(after.x - before.x) < 2, `${width} px: Lists stays where it was pressed (${before.y} → ${after.y})`);
+    assert.ok(Math.abs(after.y - before.y) < 2 && Math.abs(after.x - before.x) < 2, `${width} px: Add to a list stays where it was pressed (${before.y} → ${after.y})`);
     await newList(page, 'Market words');
     await newList(page, 'Trip');
     assert.deepEqual(await listsHolding(page, 'casa'), ['Market words', 'Trip'], 'a new list holds the word at once');

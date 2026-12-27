@@ -382,7 +382,7 @@ export async function keyboardReachesTheChapterAndBookEnd(ctx) {
 }
 
 /**
- * The word panel's buttons by key (Ane, 15 Dec): T Translate the sentence, + Add to your lists, V Open in Vocabulary,
+ * The word panel's buttons by key (Ane, 15 Dec): T Translate sentence, + Add to a list, V Details,
  * each pressing the panel's own button; every such button names its key in its tooltip. S opens Sort from the page.
  */
 export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
@@ -404,9 +404,9 @@ export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
   const pressedIs = (key, value, message) =>
     page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
   await page.key('t');
-  await pressedIs('T', 'true', 'T pressed Translate the sentence');
+  await pressedIs('T', 'true', 'T pressed Translate sentence');
   await page.key('+', { shift: true });
-  await pressedIs('+', 'true', '+ pressed Add to your lists');
+  await pressedIs('+', 'true', '+ pressed Add to a list');
   await pressedIs('T', 'false', 'the translation gave way to the lists, as a click does');
   await page.key('v');
   await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('#vocab-panel') !== null, { message: 'V opened casa in Vocabulary' });

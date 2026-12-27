@@ -28,13 +28,13 @@ export const TEXT_FIELDS = [
     name: 'a note on a word',
     component: 'components/word-panel/NoteTab.tsx',
     field: `${VOCABULARY} .note-tab-field`,
-    way: [{ word: 'casa' }, { press: 'Open in Vocabulary', within: LOW_PANEL }, { press: 'Add a note', within: VOCABULARY }],
+    way: [{ word: 'casa' }, { press: 'Details', within: LOW_PANEL }, { press: 'Add a note', within: VOCABULARY }],
   },
   {
     name: 'another word to look up', bookWords: true,
     component: 'components/word-panel/FixTab.tsx',
     field: `${LOW_PANEL} .word-fix-input`,
-    way: [{ word: 'casa' }, { press: 'Fix', within: LOW_PANEL }, { press: 'Definition', within: LOW_PANEL, partial: true }, { press: 'If no definition fits, look it up as another word', within: LOW_PANEL, partial: true }],
+    way: [{ word: 'casa' }, { tap: `${LOW_PANEL} .word-panel-low-definitions` }, { press: 'If no definition fits, look it up as another word', within: LOW_PANEL, partial: true }],
   },
   {
     name: 'a definition of a phrase',

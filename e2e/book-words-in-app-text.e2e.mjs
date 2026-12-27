@@ -51,10 +51,8 @@ export async function aCompoundsPartsAreInTheBooksFaceAndTheirMeaningsInTheAppsF
 
     // The Define list: the parts side by side, then each part's own definitions ("voks: wax"), and the
     // line above them naming the word.
-    // Fix › Definition opens the list (the low panel has no tabs of its own).
-    await page.clickButton('Fix', { within: '.hl-popup' });
-    await page.waitFor(() => document.querySelector('.hl-popup .fix-row') || null, { message: 'Fix' });
-    await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+    // The definition in the low panel opens the list.
+    await page.openDefinitions();
     await page.waitFor(() => document.querySelector('.hl-popup .meanings-list .meanings-pick') || null, { timeout: 10_000, message: 'the Define list' });
     await page.settled();
     await shot(page, 'voksbarna-define-320');

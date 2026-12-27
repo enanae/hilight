@@ -4,7 +4,7 @@
  * when there is none yet, and waits for the field.
  */
 export async function openNote(page) {
-  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.clickButton('Details', { within: '.hl-popup' });
   // A kept note is read a moment after the page opens: only then is it clear whether the field or "Add a note" comes.
   const shown = await page.waitFor(
     () => {

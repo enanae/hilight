@@ -76,7 +76,7 @@ async function openFamily(page, word, { laptop = false } = {}) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word panel of ${word}` });
   await wait(page, 400);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   // On a phone too, the word's page in Vocabulary (word panel tabs round, 9 Dec: the full panel has no Family tab).
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: `the word page in Vocabulary${laptop ? '' : ' on a phone'}` });
   await page.clickButton('Family');

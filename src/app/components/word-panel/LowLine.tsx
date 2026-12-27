@@ -59,7 +59,7 @@ export interface LowFacts {
 }
 
 /**
- * Listen beside the word, and the row of buttons under the line (WP2): Translate the sentence and Fix. The chosen
+ * Listen beside the word, and the row of buttons under the line (WP2): Translate sentence, Add to a list and Details. The chosen
  * level's name no longer ends the row: the level row shows it (Ane, 10 Dec).
  */
 export interface LowActions {
@@ -67,8 +67,8 @@ export interface LowActions {
   say: string;
   /** The sentence around the word, for Translate the sentence; null when there is none. */
   sentence: string | null;
-  /** Fix, for a word; a phrase has none (its words are fixed one by one). */
-  onFix?: (() => void) | undefined;
+  /** Opens the word's definitions, for a word; a phrase has none (its words are corrected one by one). */
+  onDefinitions?: (() => void) | undefined;
   onResize(): void;
   /** Just before the translation opens: a laptop card keeps its box, so that it grows upwards and the button stays under the pointer. */
   onHold?: (() => void) | undefined;
@@ -177,22 +177,21 @@ export function LowLine(props: {
           )}
           {run !== null ? (
             // Short, so that the whole name and Ignore all of it fit beside it on a phone.
-            <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
+            <DefinitionButton class="word-panel-low-fact" onPress={actions?.onDefinitions}>Is it a name?</DefinitionButton>
           ) : name?.kind === 'name' ? (
-            <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
+            <DefinitionButton class="word-panel-low-fact" onPress={actions?.onDefinitions}>ignored</DefinitionButton>
           ) : covered ? (
             <ShowDefinitionButton onShow={onShow} />
           ) : card ? (
-            ownSense && (
-              <span class="word-panel-low-gloss" dir="auto">
-                {lineText(result, ownSense, null, word, lang)}
-              </span>
+            // With no definition of its own here, the button still leads to the definitions and to where the word is split.
+            (ownSense || result !== null) && (
+              <DefinitionButton onPress={actions?.onDefinitions}>{ownSense ? lineText(result, ownSense, null, word, lang) : 'Definitions'}</DefinitionButton>
             )
           ) : (
             // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
-            <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
+            <DefinitionButton class={looking ? 'hl-wait-words' : arrived ? 'hl-arrived' : ''} onPress={actions?.onDefinitions}>
               {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
-            </span>
+            </DefinitionButton>
           )}
           {/* The dictionary could not be reached or was too slow: the way to ask again, on the line that says so. */}
           {run === null && !covered && !sense && !machine && result !== null && !result.ok && result.reason !== 'not-found' && (
@@ -208,7 +207,7 @@ export function LowLine(props: {
             </button>
           )}
         </div>
-        {/* With a row of buttons under the line, Open in Vocabulary ends that row and the line keeps its whole width for the
+        {/* With a row of buttons under the line, Details ends that row and the line keeps its whole width for the
             definition (Ane, 10 Dec). */}
         {!actions && <OpenInVocabulary onPress={onVocabulary} />}
       </div>
@@ -235,7 +234,7 @@ export function LowLine(props: {
         </button>
       )}
       {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
-          dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
+          dictionary form is chosen under its definitions only (Ane, 10 Dec). */}
       {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
       {parts && (!name || name.kind === 'word') && !expression && !marked && <WordPartsLine parts={parts} lang={lang} />}
       {/* Above the buttons, as a translation is: either can come after the panel has opened. */}
@@ -244,6 +243,31 @@ export function LowLine(props: {
       {/* Last, right above the levels: what comes late stands above it, so that its buttons stay where they are. */}
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
+  );
+}
+
+/**
+ * The definition as a button (buttons round, 27 Dec 2026, 42 simulated readers): a press shows the word's other
+ * definitions, where the word can also be looked up as another word or split otherwise. It took the place of a round
+ * button with a pencil, which readers took for "write my own note". What stands in a definition's place ("No definition
+ * was found.") is the same button, so the way there is always the same.
+ */
+function DefinitionButton({ class: extra = '', onPress, children }: { class?: string; onPress: (() => void) | undefined; children: ComponentChildren }) {
+  return (
+    <button
+      type="button"
+      class={`panel-button word-panel-low-gloss word-panel-low-definitions ${extra}`.trim()}
+      dir="auto"
+      title={`Other definitions (${ACTION_KEYS.fix})`}
+      aria-keyshortcuts={ACTION_KEYS.fix}
+      onClick={(event) => {
+        event.stopPropagation();
+        onPress?.();
+      }}
+    >
+      <span class="word-panel-low-gloss-text">{children}</span>
+      <Icon name="chevron-down" size={16} />
+    </button>
   );
 }
 
@@ -263,7 +287,8 @@ export interface ShownPattern {
 }
 
 /**
- * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
+ * Translate sentence, Add to a list and Details under the line (WP2), right above the levels, each named (buttons round,
+ * 27 Dec 2026: readers did not know what the pictures alone were for). Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
 function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null; lead?: ComponentChildren }) {
@@ -272,7 +297,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
   const [picking, setPicking] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
-  const { say, sentence, onFix, onResize, onHold, lists } = actions;
+  const { say, sentence, onResize, onHold, lists } = actions;
   useEffect(() => {
     setTranslating(false);
     setPicking(false);
@@ -291,7 +316,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
       {picking && lists && <ListsPicker lang={lists.lang} item={lists.item} onResize={onResize} onClose={() => setPicking(false)} />}
       <div class="word-panel-low-actions">
         {/* What a phrase with no definition needs (Download or Google Translate, and Add a definition), first in the row,
-            so that the round buttons stand beside them rather than alone on a row of their own (14 Dec). */}
+            so that the other buttons stand beside them rather than alone on a row of their own (14 Dec). */}
         {lead}
         {sentence !== null && (
           <button
@@ -299,7 +324,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             class={busy ? 'panel-button word-panel-low-translate word-panel-low-working' : 'panel-button word-panel-low-translate'}
             aria-pressed={translating}
             aria-busy={busy}
-            aria-label="Translate the sentence"
+            aria-label="Translate sentence"
             title={`Translate the sentence (${ACTION_KEYS.translate})`}
             aria-keyshortcuts={ACTION_KEYS.translate}
             style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
@@ -315,27 +340,21 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
                 labels stand in one place, so the button keeps the longer one's width. The sheet's live region says
                 the progress aloud. */}
             <span class="word-panel-low-translate-words" aria-hidden="true">
-              <span class={busy ? 'word-panel-low-translate-off' : undefined}>Translate the sentence</span>
+              <span class={busy ? 'word-panel-low-translate-off' : undefined}>
+                Translate<span class="word-panel-low-translate-what"> sentence</span>
+              </span>
               <span class={busy ? undefined : 'word-panel-low-translate-off'}>Translating…</span>
             </span>
           </button>
         )}
-        {/* The round buttons, one group at the row's end: where Translate the sentence leaves no room beside them, they
-            go on the next line together. */}
-        <span class="word-panel-low-round">
+        {/* One group at the row's end: where Translate sentence leaves no room beside them, they go on the next line together. */}
+        <span class="word-panel-low-more">
           {times !== null && <TimesInBook times={times} />}
-          {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
-          {onFix && (
-            <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title={`Fix (${ACTION_KEYS.fix})`} aria-keyshortcuts={ACTION_KEYS.fix} onClick={onFix}>
-              <Icon name="tab-fix" />
-            </button>
-          )}
-          {/* Lists (TP2): lines with a plus, a round button with no word, as Fix and Open in Vocabulary are (Ane, 13 Dec). */}
+          {/* Lists (TP2). */}
           {lists && (
             <button
               type="button"
               class="panel-button word-panel-low-lists"
-              aria-label="Add to your lists"
               title={`Add to your lists (${ACTION_KEYS.lists})`}
               aria-keyshortcuts={ACTION_KEYS.lists}
               aria-pressed={picking}
@@ -345,7 +364,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
                 setTranslating(false);
               }}
             >
-              <Icon name="lists" />
+              Add to a list
             </button>
           )}
           {onVocabulary && <OpenInVocabulary onPress={onVocabulary} />}
@@ -506,8 +525,8 @@ export function PhraseLowLine(props: {
   return (
     <>
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
-          its definition on one line, Translate the sentence and Open in Vocabulary under it. Only what a phrase lacks
-          differs: no Fix, and Open in Vocabulary once it is saved. */}
+          its definition on one line, Translate sentence and Details under it. Only what a phrase lacks
+          differs: its definition is not a button, and Details comes once it is saved. */}
       <div class="word-panel-low word-panel-low-phrase" style={{ '--panel-book-size': `${fontSize.value}px` }}>
         <div class="word-panel-low-line">
         {/* A new row for each phrase, as for each word (see LowLine). */}

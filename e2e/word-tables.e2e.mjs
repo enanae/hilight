@@ -87,7 +87,7 @@ async function rowOf(page, word) {
 }
 
 async function formsTabOf(page, word) {
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-tabs') || null, { message: `the page of ${word}`, timeout: 15_000 });
   await page.clickButton('Forms', { within: '#vocab-panel .vt-tabs' });
 }

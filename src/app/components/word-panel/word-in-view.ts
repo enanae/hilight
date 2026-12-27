@@ -2,6 +2,7 @@
 import { makeRoomToScrollTo } from '../../keep-under-finger';
 import { pressedExpressionRect } from '../../pressed-word';
 import { cardBeside } from '../../side-panel';
+import { isWordTool } from '../../panel-state';
 import { asSheet, END_DOT_ROOM_PX, GAP, placeSheet, revealScroll, roomBetweenBars } from '../popup-place';
 import { visibleArea } from '../../visible-area';
 import type { OpenPanel } from './open-panel';
@@ -35,7 +36,7 @@ export function revealWord(panel: OpenPanel, placeAgain: () => void): void {
   // In the Fix step its own height counts, which the sheet may not be drawn at yet (it grows for its body's lines).
   // A view grown past the stop under the word's line covers the word on purpose: the word is kept clear of the stop only.
   const kept = memory.pageFor.current;
-  const page = sheetHeight === 'large' && kept?.anchor === surface.anchor ? room.bottom - (kept.tab === 'fix' || kept.tab === null ? kept.height : Math.min(kept.height, kept.stop)) : Infinity;
+  const page = sheetHeight === 'large' && kept?.anchor === surface.anchor ? room.bottom - (isWordTool(kept.tab) || kept.tab === null ? kept.height : Math.min(kept.height, kept.stop)) : Infinity;
   const sheetTop = Math.min(page, drawn ? drawn.top : room.bottom - guess) - messageLineHeight(element.current);
   // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
   const wanted = revealScroll(popup ? wordOrExpression(word, room.top + END_DOT_ROOM_PX, sheetTop) : word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);

@@ -101,29 +101,28 @@ function assertWhole(b, label) {
   }
 }
 
-/** Open the Fix tab's outline tool (story FX3): cut the word, or join it with the word next to it. */
+/** Open Word splits, under the definitions (story FX3): cut the word, or join it with the word next to it. */
 async function openOutlineTool(page) {
-  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.openDefinitions();
   await page.clickButton('Word splits', { within: '.hl-popup', partial: true, reveal: true });
 }
 
-/** Fix, by mouse and keyboard on the desktop, and on a phone a step of its own that goes back (Ane, 10 Dec: no tabs). */
-export async function fixByMouseKeyboardAndTouch(ctx) {
+/** The definitions, by mouse and keyboard on the desktop, and on a phone a step of its own that goes back (Ane, 10 Dec: no tabs). */
+export async function definitionsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
   assert.equal(await desk.evaluate(() => document.querySelector('.hl-popup [role="tab"]')), null, 'no tabs on the card');
-  await desk.clickButton('Fix', { within: '.hl-popup' });
-  await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix step' });
-  for (const name of ['Definition', 'Word splits'])
-    assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
+  await desk.openDefinitions();
+  for (const name of ['If no definition fits', 'Word splits'])
+    assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `the definitions offer "${name}"`);
   await desk.key('Escape');
   await desk.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closes the panel' });
-  // F opens Fix from the keyboard.
+  // F opens them from the keyboard.
   await define(desk, 'casa');
   await desk.key('f');
-  await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'F opens the Fix step' });
+  await desk.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'F opens the definitions' });
 
-  // On a touch screen on a phone: Fix, a tool inside Fix's own step, and back.
+  // On a touch screen on a phone: a tool under the definitions, and back.
   const phone = await openBook(ctx, PHONE);
   await define(phone, 'casa');
   await openOutlineTool(phone);
@@ -133,7 +132,7 @@ export async function fixByMouseKeyboardAndTouch(ctx) {
     levels: document.querySelector('.hl-popup .level-band') !== null,
   }));
   assert.deepEqual(fix, { list: false, levels: false }, 'the tool takes the place of the list, with no levels');
-  await phone.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await phone.clickButton('Back to the definitions', { within: '.hl-popup' });
   await phone.waitFor(() => document.querySelector('.hl-popup .fix-row') && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the list' });
 }
 
@@ -188,7 +187,7 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
 }
 
 /**
- * Press in place (Ane, 3 Dec): going into the Fix step and back leaves the levels and the moves exactly where they
+ * Press in place (Ane, 3 Dec): going into the definitions and back leaves the levels and the moves exactly where they
  * were, and Close stays under where it was in the step, on a phone and on a computer, for a long entry and a short one.
  */
 export async function levelsAndMovesStayPutThroughTheFixStep(ctx) {
@@ -210,17 +209,17 @@ export async function levelsAndMovesStayPutThroughTheFixStep(ctx) {
         await define(page, word);
         const start = await where(page);
         assert.ok(start.levels && start.moves, `${label}, ${word}: the band is there`);
-        await page.clickButton('Fix', { within: '.hl-popup' });
+        await page.openDefinitions();
         await page.settled();
         if (label === 'phone') {
           // Close in the step makes room for ‹ Back at its start, and still covers where Close was: a finger on it stays on it.
           const [x, y, w, h] = (await where(page)).close;
           const middle = start.close[0] + start.close[2] / 2;
-          assert.ok(x <= middle && middle <= x + w && y === start.close[1] && h === start.close[3], `${label}, ${word}: Close still under where it was in the Fix step (${[x, y, w, h]} vs ${start.close})`);
+          assert.ok(x <= middle && middle <= x + w && y === start.close[1] && h === start.close[3], `${label}, ${word}: Close still under where it was on the definitions (${[x, y, w, h]} vs ${start.close})`);
         }
         await page.clickButton('Back to the word', { within: '.hl-popup' });
         await page.settled();
-        assert.deepEqual(await where(page), start, `${label}, ${word}: back from Fix, the levels and moves are where they were`);
+        assert.deepEqual(await where(page), start, `${label}, ${word}: back from the definitions, the levels and moves are where they were`);
         await page.clickButton('Close', { within: '.hl-popup' });
         await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
       }
@@ -233,7 +232,7 @@ export async function levelsAndMovesStayPutThroughTheFixStep(ctx) {
 }
 
 /**
- * A long definition: the low panel's controls are whole and under the line; in the Fix step, the long list of
+ * A long definition: the low panel's controls are whole and under the line; one step in, the long list of
  * definitions scrolls in the body, and the bottom row stays on screen under it.
  */
 export async function longDefinitionKeepsControlsInView(ctx) {
@@ -244,14 +243,13 @@ export async function longDefinitionKeepsControlsInView(ctx) {
       const page = await openBook(ctx, size);
       await define(page, 'tiempo');
       assertWhole(await boxes(page), `${label}, long definition in the low panel`);
-      await page.clickButton('Fix', { within: '.hl-popup' });
-      await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+      await page.openDefinitions();
       await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'the definitions' });
       await page.settled();
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
       assert.ok(b.body.scrolls, `${label}: the long list of definitions scrolls in the body`);
-      assert.ok(b.controls.some((c) => c.name === 'Back to the Fix list'), `${label}: the way back present`);
+      assert.ok(b.controls.some((c) => c.name === 'Back to the word'), `${label}: the way back present`);
       assertWhole(b, `${label}, long definition`);
       for (const c of b.controls) assert.ok(c.top >= b.body.bottom - 0.5, `${label}: "${c.name}" is under the body, not under the fold`);
       await page.close();
@@ -400,7 +398,7 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
 export async function desktopCardTranslatesTheSentenceInPlace(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await define(page, 'casa');
-  const before = await page.buttonCenter('Translate the sentence', { within: '.hl-popup' });
+  const before = await page.buttonCenter('Translate sentence', { within: '.hl-popup' });
   assert.ok(before, 'Translate the sentence in the card');
   await page.click(before.x, before.y);
   // The translation's place opens in the card (its progress is drawn in the button while it works).

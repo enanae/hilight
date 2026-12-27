@@ -126,12 +126,11 @@ export async function aTapOnTheLineOpensNothing(ctx) {
 export async function fixIsAStepThatGoesBackToTheLowPanel(ctx) {
   const page = await openCasa(ctx);
   const low = await sheet(page);
-  await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') != null, { message: 'the Fix step' });
+  await page.openDefinitions();
   await wait(page, 700);
   const fix = await sheet(page);
-  assert.equal(fix.low, false, 'the Fix step in the low line\'s place');
-  assert.equal(fix.levels, null, 'no levels in the Fix step');
+  assert.equal(fix.low, false, 'the definitions in the low line\'s place');
+  assert.equal(fix.levels, null, 'no levels beside the definitions');
   // Close makes room for ‹ Back at its start, on the same row, and still covers where it was.
   near(fix.close.y, low.close.y, 'Close down');
   assert.ok(Math.abs(fix.close.x - low.close.x) <= fix.close.width / 2, `Close still under where it was (${JSON.stringify(fix.close)}, ${low.close.x})`);
@@ -408,7 +407,7 @@ export async function aNounHasItsArticleFromTheFirstFrame(ctx) {
 export async function openInVocabularyOpensTheWordPageWithItsFamily(ctx) {
   // Ane, 10 Dec: everything the old pulled-up panel held is on the word's page in Vocabulary.
   const page = await openCasa(ctx);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary, with its family' });
 }
 
@@ -473,7 +472,7 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await page.openBook(ctx.books.spanish);
   await tapWord(page, 'casa', 0);
   // The family is on the word's page in Vocabulary (Ane, 10 Dec: the panel has no Family since 9 Dec, nor a page of its own).
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('#vocab-panel [role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page' });
   await page.clickButton('Family', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts') != null, { message: 'the parts above the tree' });
@@ -494,7 +493,7 @@ export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   // Word panel round (WP3): the line ends with a button named Open in Vocabulary. It opens the word's page in
   // Vocabulary, as the laptop's card does.
   const page = await openCasa(ctx);
-  const open = await page.buttonCenter('Open in Vocabulary', { within: '.hl-popup' });
+  const open = await page.buttonCenter('Details', { within: '.hl-popup' });
   assert.ok(open, 'Open in Vocabulary at the line\'s end');
   await page.click(open.x, open.y);
   await page.waitFor(() => window.__e2e.popup() === null && [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
@@ -514,7 +513,7 @@ export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card' });
   const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('.vt-word-sheet, .vocab-panel [aria-label="casa"], .vt-sheet') !== null, { message: 'the Vocabulary word page of casa' });
   await wait(page, 500);
   await page.screenshot('/tmp/wp12-laptop.png');

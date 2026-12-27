@@ -30,15 +30,14 @@ export function ListenButton({ say, lang }: { say: string; lang: string }) {
 }
 
 /**
- * Open in Vocabulary (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is not
- * taken for the next-word › near it.
+ * Details: the word's or the phrase's page in Vocabulary. Named since 27 Dec 2026 (buttons round, 42 simulated readers):
+ * nobody could guess Vocabulary's icon alone, and "Vocabulary" was read as the list of all saved words.
  */
 export function OpenInVocabulary({ onPress }: { onPress: () => void }) {
   return (
     <button
       type="button"
       class="panel-button word-panel-low-open"
-      aria-label="Open in Vocabulary"
       title={`Open in Vocabulary (${ACTION_KEYS.vocabulary})`}
       aria-keyshortcuts={ACTION_KEYS.vocabulary}
       onClick={(event) => {
@@ -46,7 +45,8 @@ export function OpenInVocabulary({ onPress }: { onPress: () => void }) {
         pressedFirst(onPress)(event);
       }}
     >
-      <Icon name="vocabulary" />
+      Details
+      <Icon name="chevron-right" class="btn-arrow" />
     </button>
   );
 }

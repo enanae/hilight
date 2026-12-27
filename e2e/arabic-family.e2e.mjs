@@ -87,7 +87,7 @@ export async function aPhoneShowsTheRootOverTheTree(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of كتاب' });
   await wait(page, 400);
   // The line's Open in Vocabulary opens the word's page in Vocabulary, where the family is (word panel tabs round, 9 Dec).
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'a Family tab for Arabic' });
   await page.clickButton('Family');
   await page.waitFor(() => document.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
@@ -107,7 +107,7 @@ export async function aWordWithTheArticleFindsItsRoot(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of الكتاب' });
   await wait(page, 400);
   // The line's Open in Vocabulary opens the word's page in Vocabulary, where the family is (word panel tabs round, 9 Dec).
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'a Family tab for Arabic' });
   await page.clickButton('Family');
   await page.waitFor(() => document.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
@@ -123,7 +123,7 @@ export async function aLaptopShowsTheRootInTheVocabularyColumn(ctx) {
   const word = await page.wordRect('كتاب', 0, { scroll: true });
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the card of كتاب' });
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
   await page.clickButton('Family');
   await page.waitFor(() => document.querySelector('.vb-root-letters') !== null, { message: 'the root over the tree' });
@@ -144,7 +144,7 @@ export async function arabicSentencesOutsideThePageRunRightToLeft(ctx) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of كتاب' });
   await wait(page, 400);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   // The word page opens on Define since 10 Dec (thread "Show all definitions on the word page"); the sentences are on Context.
   await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence') != null, { message: 'the word page with its sentences' });

@@ -145,7 +145,7 @@ async function aReadersMinute(page, k) {
   await step(page, 'open Vocabulary');
   await tapAWord(page, k + 1);
   await sleep(800);
-  await page.clickButton('Open in Vocabulary', { partial: true });
+  await page.clickButton('Details', { partial: true });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word'), { timeout: 60_000, message: 'the word’s page in Vocabulary' });
   await sleep(1500);
 

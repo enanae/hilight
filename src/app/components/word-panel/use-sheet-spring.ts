@@ -130,7 +130,7 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
       wordTab.value = 'here';
     } else if (to === 'large') {
       fixStep.value = true;
-      if (wordTab.peek() === 'here') wordTab.value = 'fix';
+      if (wordTab.peek() === 'here') wordTab.value = 'meanings';
     }
   };
 

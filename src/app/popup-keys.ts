@@ -231,11 +231,11 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     case letter('vocabulary'):
       return pressPanelButton(keyOf(event).toUpperCase(), event);
     case letter('fix'):
-      // The low panel's Fix button where it shows one; else the word's Fix step (story FX1); a phrase has none.
+      // The low panel's definition, which is a button; else the word's definitions (story FX1); a phrase has none.
       if (pressPanelButton(ACTION_KEYS.fix, event)) return true;
       if (!definition.value?.context) return false;
       event.preventDefault();
-      wordTab.value = 'fix';
+      wordTab.value = 'meanings';
       return true;
     case 's':
       event.preventDefault();

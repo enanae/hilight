@@ -767,6 +767,20 @@ export class Page {
     await this.click(at.x, at.y, options);
   }
 
+  /** Press the definition in the low word panel, a button that opens the word's other definitions, and wait for them. */
+  async openDefinitions() {
+    await this.settled();
+    const at = await this.waitFor(
+      () => {
+        const button = window.__e2e.popup()?.querySelector('.word-panel-low-definitions');
+        return button ? window.__e2e.rect(button) : null;
+      },
+      { message: 'the definition in the low word panel' },
+    );
+    await this.click(at.x, at.y);
+    await this.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-view') != null, { message: 'the definitions' });
+  }
+
   /**
    * Choose an option of the select or ink pill with this accessible name
    * (aria-label; a pill's starts "Name: "), as a person picking from its list

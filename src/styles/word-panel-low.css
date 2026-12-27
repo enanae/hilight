@@ -55,23 +55,12 @@
   flex: 1 1 0;
   min-width: 0;
 }
-/* The line's end (WP3): Open in Vocabulary, a round soft button with Vocabulary's icon, as Listen is. */
-.word-panel-low-open {
-  flex: none;
-  width: 40px;
-  padding: 0;
-  justify-content: center;
-}
-.word-panel-low-open svg {
-  width: 18px;
-  height: 18px;
-}
 .word-panel-low-row {
   /* The word's size and line, which Listen centres on (below). */
   --low-word-size: calc(20px * var(--book-lang-scale, 1));
   /* At least Listen's height, so that Listen and the word share one line, with the same middle. */
   --low-word-line: max(var(--control-h-small), var(--low-word-size) * 1.2);
-  /* Listen, Show definition and the buttons under the line: one height. */
+  /* Listen, the definition, Show definition and the buttons under the line: one height. */
   --low-control-h: var(--control-h-small);
   display: flex;
   align-items: baseline;
@@ -169,6 +158,52 @@
 .word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss {
   font-size: max(var(--text-lg), calc(var(--panel-book-size, 18px) - 2px));
 }
+/* The definition of a word is a button that shows its other definitions (buttons round, 27 Dec 2026): as wide as its
+   words, on a line of its own where they do not fit beside the word, and as tall as its lines. The arrow stands after
+   the last word, at the middle of a definition of several lines. */
+.word-panel-low-row > .word-panel-low-definitions {
+  flex: 0 1 auto;
+  /* Its middle is the word's and Listen's: on the word's baseline it stood 4 px lower than Listen beside it. */
+  align-self: flex-start;
+  margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
+  display: inline-flex;
+  gap: var(--gap-parts);
+  height: auto;
+  min-height: var(--low-control-h);
+  padding: var(--space-1) 12px;
+  /* As round as the other buttons, but no rounder than one line's ends once it holds several. */
+  border-radius: min(var(--button-corners), calc(var(--low-control-h) / 2));
+  font-weight: 400;
+  /* One line of it is as tall as Show definition, which it takes the place of. */
+  line-height: 1.3;
+  text-align: start;
+}
+.word-panel-low-row:has(> .word-panel-low-definitions) {
+  row-gap: var(--gap-buttons);
+}
+/* A card opened before the table of forms was in use: the definition has a line of its own from the start and keeps it,
+   so that the dictionary form coming beside the word does not push it there and the levels down (24 Dec 2026). */
+.word-panel-low-card.word-panel-forms-late .word-panel-low-row::after {
+  content: '';
+  order: 1;
+  flex: 0 0 100%;
+  margin-top: calc(-1 * var(--gap-buttons));
+}
+.word-panel-low-card.word-panel-forms-late .word-panel-low-row > :is(.word-panel-low-definitions, .word-panel-low-retry) {
+  order: 2;
+}
+.word-panel-low-definitions > .word-panel-low-gloss-text {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+.word-panel-low-definitions > svg {
+  flex: none;
+  color: var(--text-muted);
+}
 /* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
 .word-panel-low-sheet .word-panel-low-row {
   --low-word-size: calc(clamp(20px, var(--panel-book-size, 18px) + 2px, 28px) * var(--book-lang-scale, 1));
@@ -229,7 +264,7 @@
 .word-panel-low-part-join {
   margin-inline-end: 1px;
 }
-/* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
+/* Translate sentence, Add to a list and Details under the line (WP2), on one line on the smallest phone. */
 .word-panel-low:has(.word-panel-low-actions-wrap),
 .word-panel-low:has(.word-panel-low-parts) {
   flex-wrap: wrap;
@@ -248,6 +283,11 @@
   flex-wrap: wrap;
   gap: var(--gap-buttons);
   padding: 0 0 var(--space-4);
+  /* Small enough for three named buttons on one line of a 375 px phone and of a laptop's card. */
+  --action-text: var(--text-sm);
+}
+.word-panel-low-actions .panel-button {
+  font-size: var(--action-text);
 }
 /* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
    leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
@@ -262,6 +302,10 @@
   text-align: center;
   white-space: nowrap;
 }
+/* A phrase with no definition has two buttons more, and still one row on a laptop's card. */
+.word-panel-low-actions:has(> .phrase-low-actions) .panel-button {
+  padding-inline: var(--gap-buttons);
+}
 /* Translate the sentence never breaks its words: where it does not fit beside the round buttons on one line (the
    smallest phones, the phone's own larger text), the round buttons go on the next line at its end instead (coordinator's rule:
    a label that wraps is a rough edge). */
@@ -272,34 +316,29 @@
   min-width: min-content;
   white-space: normal;
 }
-/* The round buttons under the line (Fix, Lists, Open in Vocabulary, and a phrase's count) stand together as one group at
-   the row's end (Ane, 10 Dec). Where Translate the sentence does not fit beside the group on one line, the whole group goes
-   on the next line, at its end, rather than one button at a time. Each is drawn 40 px wide, so that Translate the sentence
-   keeps one line beside three of them on a 375 px phone (343 px of row: 3 x 40 + 3 x 8 gaps leaves 199 px for its 194),
-   and still takes the finger over 44 x 44 px, reaching 2 px into the 8 px gaps on either side. */
-.word-panel-low-round {
+/* Add to a list and Details (and a phrase's count) stand together as one group at the row's end (Ane, 10 Dec). Where
+   Translate sentence does not fit beside the group on one line, the whole group goes on the next line, at its end, rather
+   than one button at a time. Drawn 36 px tall, each still takes the finger over 44 px. */
+.word-panel-low-more {
   flex: none;
   display: flex;
   align-items: center;
   gap: var(--gap-buttons);
   margin-inline-start: auto;
 }
-.word-panel-low-round > .panel-button {
+.word-panel-low-more > .panel-button {
   position: relative;
   flex: none;
-  width: 40px;
+  gap: var(--gap-parts);
   min-height: var(--control-h-small);
-  padding: 0;
-  justify-content: center;
+  padding: var(--space-1) 12px;
+  line-height: 1.15;
+  white-space: nowrap;
 }
-.word-panel-low-round > .panel-button::after {
+.word-panel-low-more > .panel-button::after {
   content: '';
   position: absolute;
   inset: -4px -2px;
-}
-.word-panel-low-round > :is(.word-panel-low-fix, .word-panel-low-lists) svg {
-  width: 20px;
-  height: 20px;
 }
 /* A phrase's count in the book: the book's icon and the number, in muted text, first in the group. */
 .word-panel-low-times {
@@ -365,11 +404,17 @@
 .word-panel-low-translate-words > .word-panel-low-translate-off {
   visibility: hidden;
 }
-@media (max-width: 340px) {
+/* Under 390 px the three named buttons fit on one line with less space inside them, and under 360 px with "Translate" alone. */
+@media (max-width: 389px) {
   .word-panel-low-actions > .panel-button,
+  .word-panel-low-more > .panel-button,
   .word-panel-low-actions > .phrase-low-actions > .panel-button {
     padding: 0 8px;
-    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .word-panel-low-translate-what {
+    display: none;
   }
 }
 .word-panel-low-translation {
@@ -384,6 +429,9 @@
 .word-panel-low-sheet .word-panel-low-line .panel-button {
   min-height: var(--control-h-small);
   height: var(--control-h-small);
+}
+.word-panel-low-sheet .word-panel-low-line .word-panel-low-definitions {
+  height: auto;
 }
 /* Show definition in the definition's place stands on the word's line as Listen does, not on the word's baseline,
    which put it 4 px lower and made the line 4 px taller while the definition was covered. */

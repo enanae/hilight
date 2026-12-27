@@ -4,7 +4,7 @@
  * and the measures it takes of the drawn popup.
  */
 import { pointsWithMouse } from '../input-modality';
-import { definitionsFromFix, wordTab } from '../panel-state';
+import { wordTab } from '../panel-state';
 import { PHONE_LAYOUT_WIDTH, PHONE_MAX_WIDTH } from '../../screen-size';
 import { widthAtMost } from '../window-width';
 import { type Box } from '../visible-area';
@@ -255,11 +255,10 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
 
-/** The tabs a word's card grows for: Fix (its list and tools), and Forms (the tense that holds the form, 9 Dec). */
-const GROWING_TABS: readonly string[] = ['fix', 'forms'];
+/** The views a word's card grows for: the definitions and the tools under them, and Forms (the tense that holds the form, 9 Dec). */
+const GROWING_TABS: readonly string[] = ['meanings', 'edge', 'form', 'forms'];
 
-/** Whether the card grows for what it shows: a growing tab, or the definitions Fix opened, which are one of its steps. */
-const growsForTab = (): boolean => GROWING_TABS.includes(wordTab.value ?? '') || (wordTab.value === 'meanings' && definitionsFromFix.value);
+const growsForTab = (): boolean => GROWING_TABS.includes(wordTab.value);
 
 /**
  * How much taller a word's card grows while its Fix or Forms tab is open, so that what the tab holds shows whole

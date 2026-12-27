@@ -35,7 +35,7 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
     };
     requestAnimationFrame(look);
   });
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await settle(page, 1200);
   const frames = await page.evaluate(() => window.__frames);
   const shown = frames.filter((f) => f.vocab);
@@ -63,7 +63,7 @@ export async function laptopOpenInVocabularyKeepsTheListBesideThePage(ctx) {
   await page.rightClick(at.x, at.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word card of ${word}` });
   await settle(page, 400);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: "the book's marked words in the list beside the page" });
   await settle(page, 600);
@@ -92,7 +92,7 @@ export async function theWordPagesTabsStayWhereTheyAreWhenAWordHasNoHistory(ctx)
     };
     requestAnimationFrame(look);
   });
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await settle(page, 1500);
   const seen = [...new Set(await page.evaluate(() => window.__tabs))];
   assert.equal(seen.length, 1, `the tabs stayed where they came: ${seen.join(' then ')}`);
@@ -122,7 +122,7 @@ export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
   await page.rightClick(at.x, at.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word card of ${at.word}` });
   await settle(page, 400);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the rows around the word' });
   await settle(page, 800);
@@ -154,7 +154,7 @@ export async function laptopTheListShowsTheSecondWordOpenedToo(ctx) {
     const word = await page.wordRect(text, 0, { scroll: true });
     await page.rightClick(word.x, word.y);
     await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word card of ${text}` });
-    await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+    await page.clickButton('Details', { within: '.hl-popup' });
     await page.waitFor((w) => document.querySelector('#vocab-panel.open .vt-word-word')?.textContent.trim() === w, { message: `the page of ${text}` }, text);
     await page.waitFor((w) => [...document.querySelectorAll('#vocab-panel .vb-row')].some((row) => row.dataset.key === w), { message: `${text} among the rows of the list` }, text);
     await page.escapeOut();

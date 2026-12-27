@@ -5,7 +5,7 @@
 import { cardBetweenColumns, columnGapsOnScreen } from '../../../reader/vertical-pages';
 import { reader } from '../../book-reader';
 import { sentenceRect } from '../../pressed-word';
-import { wordTab } from '../../panel-state';
+import { isWordTool, wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
 import { readingHand } from '../../word-sheet';
 import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, wholeHeight, type Placement, type SheetPlacement } from '../popup-place';
@@ -46,7 +46,7 @@ export function placePanel(panel: OpenPanel): SheetPlacement | null {
   if (cardBeside.value) cardBeside.value = null;
   if (!asSheet()) return panel.memory.keptCard.current?.anchor === surface.anchor ? keptPlace(panel, measured) : cardPlace(panel, measured);
   // Writing in the Fix step's field with a phone's keyboard up (the visible area is shorter than the page).
-  if (wordTab.value === 'fix' && area.bottom < layoutHeight() - 1) return keyboardPlace(measured);
+  if (isWordTool(wordTab.value) && area.bottom < layoutHeight() - 1) return keyboardPlace(measured);
   return panel.lowShown ? lowSheetPlace(panel, measured) : sheetPlace(panel, measured);
 }
 
@@ -209,8 +209,8 @@ function cardPlace(panel: OpenPanel, { surface, inner, word, room, area, needed,
   return { ...withLateRoom(panel, placed, word, height), sheet: false, cramped: placed.maxHeight < fixed };
 }
 
-/** The most one line that comes late takes: a verb's form 28 px, a German noun's article and plural 34 px (39 px in larger text). */
-const LATE_LINE_PX = 40;
+/** The most one line that comes late takes: a verb's form 28 px, a German noun's article and plural 38 px (43 px in larger text). */
+const LATE_LINE_PX = 44;
 
 /** The room a line on its way needs on the card's side of the word: what the book cannot make by scrolling up. */
 function roomForLateLine({ awaiting, liveScroller }: OpenPanel, word: Box): number {
@@ -261,13 +261,13 @@ function keptPage({ surface, sheetHeight, memory }: OpenPanel, room: Box, area: 
     if (content !== undefined) {
       const shown = wordTab.peek();
       // Fix works on the word in the text and its list can be long: it stays under the word's line and scrolls.
-      const cap = shown === 'fix' ? Math.max(kept.stop, least) : most;
+      const cap = isWordTool(shown) ? Math.max(kept.stop, least) : most;
       const fit = Math.max(least, Math.min(content, cap));
       height = tab === shown ? Math.max(height, fit) : fit;
       tab = shown;
     }
     // Fix works on the word in the text: grown past the stop, the book scrolls the word up above it again.
-    const keepsWord = tab === 'fix';
+    const keepsWord = isWordTool(tab);
     if (Math.abs(height - kept.height) > 0.5 || tab !== kept.tab) memory.pageFor.current = { ...kept, height, tab, revealed: height > kept.height + 0.5 && (keepsWord || height <= kept.stop) ? false : kept.revealed };
     return memory.pageFor.current!.height;
   }

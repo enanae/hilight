@@ -27,8 +27,8 @@ const ROUNDS = Number(process.env.STEPS_ROUNDS ?? 1);
 /** Each step: its name, how to get ready for it, and the press. */
 const STEPS = [
   ['Tap a word', clear, async (page) => tapWord(page)],
-  ['Open in Vocabulary', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Open in Vocabulary', { partial: true })],
-  ['Fix', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Fix', { within: '.hl-popup' })],
+  ['Details', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Details', { partial: true })],
+  ['Other definitions', async (page) => (await clear(page), openWord(page)), (page) => page.openDefinitions()],
   ['Fix: Split', split, (page) => page.clickButton('Split', { within: '.hl-popup' })],
   ['Set a level', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Learning', { within: '.hl-popup' })],
   ['Ignore', commonWord, (page) => page.clickButton('Ignore', { within: '.hl-popup', partial: true })],
@@ -57,7 +57,7 @@ const STEPS = [
 async function split(page) {
   await clear(page);
   await openWord(page);
-  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.openDefinitions();
   await page.clickButton('Word splits', { within: '.hl-popup' });
   // A press in the first moments after a screen changed is let go by the app (press-guard.ts).
   await settle(page, 900);
@@ -102,13 +102,13 @@ async function vocabulary(page) {
 async function wordPage(page) {
   await clear(page);
   await openWord(page);
-  await page.clickButton('Open in Vocabulary', { partial: true });
+  await page.clickButton('Details', { partial: true });
   await page.waitFor(() => window.__e2e.button('Context', '#vocab-panel'), { message: "the word's page" });
 }
 
 async function sentences(page) {
   await commonWord(page);
-  await page.clickButton('Open in Vocabulary', { partial: true });
+  await page.clickButton('Details', { partial: true });
   await page.clickButton('Context', { within: '#vocab-panel' });
   await settle(page, 500);
   // The last sentence listed is far from the place read, in another chapter.

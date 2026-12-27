@@ -75,8 +75,8 @@ export async function laptopALongDefinitionShowsWholeOnTheWordCard(ctx) {
 
 export async function laptopAShortDefinitionStaysBesideTheWord(ctx) {
   const page = await openOnLaptop(ctx, ctx.books.spanish);
-  await openCard(page, 'hablaba', 'to speak');
-  const facts = await cardFacts(page, 'hablaba');
+  await openCard(page, 'casa', 'house');
+  const facts = await cardFacts(page, 'casa');
   assert.equal(facts.cut, false, `the definition is not cut ("${facts.text}")`);
   assert.ok(facts.gloss.top < facts.head.bottom && facts.gloss.left >= facts.head.right, 'a definition that fits stays on the word\'s line');
 }
@@ -106,13 +106,13 @@ export async function laptopTranslateTheSentenceStaysUnderThePointer(ctx) {
         const r = window.__e2e.popup().querySelector(s).getBoundingClientRect();
         return [Math.round(r.left), Math.round(r.top), Math.round(r.width)];
       };
-      return { translate: box('.word-panel-low-translate'), round: box('.word-panel-low-round') };
+      return { translate: box('.word-panel-low-translate'), more: box('.word-panel-low-more') };
     });
   const before = await place();
-  assert.equal(before.translate[1], before.round[1], 'Translate the sentence and the round buttons share a line');
-  await page.clickButton('Translate the sentence', { within: '.hl-popup' });
+  assert.equal(before.translate[1], before.more[1], 'Translate sentence and the buttons after it share a line');
+  await page.clickButton('Translate sentence', { within: '.hl-popup' });
   await page.settled({ atLeast: 300 });
-  assert.deepEqual(await place(), before, 'pressed, Translate the sentence and the round buttons stay where they were');
+  assert.deepEqual(await place(), before, 'pressed, Translate sentence and the buttons after it stay where they were');
 }
 
 /** The labels of every pick-one row in the laptop's column keep one line (laptop walkthrough, 14 Dec: "Most frequent"
@@ -178,9 +178,9 @@ export async function laptopAPhraseCardKeepsItsButtonsOnOneRow(ctx) {
   const rows = await page.evaluate(() => {
     const p = window.__e2e.popup();
     const top = (el) => Math.round(el.getBoundingClientRect().top);
-    return { add: top(window.__e2e.button('Add a definition', '.hl-popup')), round: top(p.querySelector('.word-panel-low-round')) };
+    return { add: top(window.__e2e.button('Add a definition', '.hl-popup')), more: top(p.querySelector('.word-panel-low-more')) };
   });
-  assert.equal(rows.round, rows.add, `the round buttons stand on Add a definition's row (${JSON.stringify(rows)})`);
+  assert.equal(rows.more, rows.add, `the other buttons stand on Add a definition's row (${JSON.stringify(rows)})`);
 }
 
 /** Sort, wide on purpose to show its list beside the card, never covers the book's text: the text makes room beside it

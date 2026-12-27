@@ -89,7 +89,8 @@ async function openWord(page, word) {
 export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
   // Word panel focus group (9 Dec): no empty line under a short definition. Two words with a definition of one line share
   // one top edge; a longer definition, and Schwester's, which carries its article and plural from the first frame
-  // (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most.
+  // (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most: since 27 Dec the definition is a button, so
+  // that line is a button's height and the 8 px over it.
   const page = await phoneWithInventedWords(ctx);
   const tops = {};
   for (const word of [...SHORT, ...LONG, 'Schwester']) {
@@ -102,7 +103,7 @@ export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
   // 60 px more since the ergonomics round (9 Dec): ‹ and Next word have a row of their own above Close.
   assert.ok(812 - tops[short] <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - tops[short]}`);
   for (const word of [...LONG, 'Schwester']) {
-    assert.ok(tops[short] - tops[word] > 0 && tops[short] - tops[word] <= 30, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
+    assert.ok(tops[short] - tops[word] > 0 && tops[short] - tops[word] <= 46, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
   }
 }
 
@@ -161,15 +162,15 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
     });
   const before = await read();
   assert.ok(before.listenBeside, 'Listen beside the word');
-  // Open in Vocabulary ends the row since 10 Dec (Ane), out of the word's line.
-  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix', 'Add to your lists', 'Open in Vocabulary']);
+  // Details (Open in Vocabulary until 27 Dec) ends the row since 10 Dec (Ane), out of the word's line.
+  assert.deepEqual(before.buttons, ['Translate sentence', 'Add to a list', 'Details']);
   assert.equal(before.named, false, 'no words name the chosen level');
 }
 
 export async function translateShowsItsProgressInsideItsButton(ctx) {
   const page = await germanPhone(ctx);
   const before = await openWordAt(page, 12);
-  await page.clickButton('Translate the sentence', { within: '.hl-popup' });
+  await page.clickButton('Translate sentence', { within: '.hl-popup' });
   await settle(page, 1200);
   const after = await page.evaluate(() => {
     const popup = window.__e2e.popup();
@@ -237,14 +238,14 @@ export async function theWordPanelNamesNoLevel(ctx) {
 
 /**
  * The word's line in the low panel (Ane, 10 Dec, with "Tendrá"): the word, Listen and the definition share one line, and a
- * definition of two lines wraps under itself without moving Listen off the word. Open in Vocabulary ends the row of
- * buttons under the line, beside Translate the sentence and Fix (drawn as a marked word and a pencil), so the line keeps
+ * definition of two lines wraps under itself without moving Listen off the word. Details ends the row of
+ * buttons under the line, beside Translate sentence and Add to a list, so the line keeps
  * its width for the definition.
  */
 export async function theLowPanelKeepsOneSpacingRule(ctx) {
   // Ane, 10 Dec ("like 6 different spacings going on on the low panel"): one rule, style guide part 4 "Spacing". The
   // edges 16 px (top, left, right), 8 px between buttons side by side and between rows, 16 px above Close (a group of
-  // its own); Fix and Open in Vocabulary, the two small buttons, together at the row's end.
+  // its own); Add to a list and Details together at the row's end.
   for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
     const page = await phoneWithInventedWords(ctx, size);
     for (const word of [LONG[0], 'Schwester']) {
@@ -254,7 +255,7 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
         const box = (s) => p.querySelector(s).getBoundingClientRect();
         const panel = p.getBoundingClientRect();
         const line = box('.word-panel-low-line');
-        const buttons = [...p.querySelectorAll('.word-panel-low-actions button')].map((b) => ({ name: b.getAttribute('aria-label'), ...b.getBoundingClientRect().toJSON() }));
+        const buttons = [...p.querySelectorAll('.word-panel-low-actions button')].map((b) => ({ name: b.getAttribute('aria-label') ?? b.textContent.replace('›', '').trim(), ...b.getBoundingClientRect().toJSON() }));
         const band = box('.word-panel-band');
         const levels = box('.word-panel-levels');
         const moves = [...p.querySelectorAll('.panel-nav > button:not(.panel-nav-close)')].map((b) => b.getBoundingClientRect().toJSON());
@@ -276,9 +277,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
       assert.deepEqual(m.ends, [16, 16, 16, 16, 16], `${where}: every row ends 16 px in`);
       assert.equal(m.top, 16, `${where}: 16 px above the word's line`);
       assert.deepEqual(m.rows, [8, 8, 8, 8, 16], `${where}: 8 px between rows, 16 above Close`);
-      assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Add to your lists', 'Open in Vocabulary'], where);
-      assert.equal(m.smallTogether, 8, `${where}: Lists and Open in Vocabulary side by side, 8 px apart`);
-      assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 4 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+      assert.deepEqual(m.order, ['Translate sentence', 'Add to a list', 'Details'], where);
+      assert.equal(m.smallTogether, 8, `${where}: Add to a list and Details side by side, 8 px apart`);
+      assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
       // Closed before the next word: a definition under its word makes the panel taller, over the next word on a small phone.
       await page.clickButton('Close', { within: '.hl-popup' });
       await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
@@ -293,15 +294,6 @@ export async function theWordsLineSharesOneMiddle(ctx) {
       await openWord(page, word);
       const line = await page.evaluate(() => {
         const p = window.__e2e.popup();
-        // Where a text's first line sits: a mark of no size at its start lies on its baseline.
-        const baseline = (el) => {
-          const mark = document.createElement('span');
-          mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-          el.prepend(mark);
-          const y = mark.getBoundingClientRect().top;
-          mark.remove();
-          return y;
-        };
         const middle = (el) => {
           const r = el.getBoundingClientRect();
           return r.top + r.height / 2;
@@ -314,17 +306,15 @@ export async function theWordsLineSharesOneMiddle(ctx) {
           lines: Math.round(glossBox.height / parseFloat(getComputedStyle(gloss).lineHeight)),
           beside: glossBox.top < word.getBoundingClientRect().bottom,
           listenOff: Math.abs(middle(p.querySelector('.word-panel-low-listen')) - middle(word)),
-          baselineOff: Math.abs(baseline(gloss) - baseline(word)),
+          glossOff: Math.abs(middle(gloss) - middle(word)),
           openInLine: p.querySelector('.word-panel-low-line .word-panel-low-open') !== null,
           openInRow: p.querySelector('.word-panel-low-actions .word-panel-low-open') !== null,
-          fixDrawn: p.querySelector('.word-panel-low-fix svg') !== null && p.querySelector('.word-panel-low-fix').textContent.trim() === '',
         };
       });
       const at = `${line.word} at ${size.width} px`;
       assert.ok(line.listenOff <= 1, `${at}: Listen's middle is the word's (${line.listenOff.toFixed(1)} px off)`);
-      if (line.beside) assert.ok(line.baselineOff <= 1, `${at}: the definition's first line stands on the word's baseline (${line.baselineOff.toFixed(1)} px off)`);
-      assert.ok(!line.openInLine && line.openInRow, `${at}: Open in Vocabulary ends the row of buttons, not the word's line`);
-      assert.ok(line.fixDrawn, `${at}: Fix is drawn, its name kept for screen readers`);
+      if (line.beside) assert.ok(line.glossOff <= 1, `${at}: the middle of the definition's button is the word's (${line.glossOff.toFixed(1)} px off)`);
+      assert.ok(!line.openInLine && line.openInRow, `${at}: Details ends the row of buttons, not the word's line`);
       if (word === LONGEST) assert.ok(line.lines >= 2, `${at}: a long definition (${line.lines} lines)`);
       await page.key('Escape');
       await settle(page);

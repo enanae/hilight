@@ -422,7 +422,7 @@ describe('App', () => {
     // way to the word's page in Vocabulary. No tabs.
     expect(popup.querySelector('.word-panel-low-base')?.textContent).toBe('casa');
     expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe('plural of casa');
-    expect(within(popup).getByRole('button', { name: 'Open in Vocabulary' })).toBeTruthy();
+    expect(within(popup).getByRole('button', { name: 'Details' })).toBeTruthy();
     expect(within(popup).queryByRole('tab')).toBeNull();
     // Named by the word as shown, in the book's language, which comes before Close (audit findings 6 and 16).
     const name = document.getElementById('hl-popup-name')!;

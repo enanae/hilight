@@ -1,6 +1,6 @@
 /**
- * Fix from the phone's low word panel (Ane, 10 Dec: "laggy", recorded frame by frame): the panel goes to the Fix
- * screen's height in one move. Before, it rose to the page's usual height, then dropped by 81 px once the Fix list
+ * The definitions from the phone's low word panel (Ane, 10 Dec: "laggy", recorded frame by frame): the panel goes to
+ * the step's height in one move. Before, it rose to the page's usual height, then dropped by 81 px once the step
  * sized the page anew.
  */
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { openFullReader, PHONE, settle } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
 
-export async function phoneFixRisesToItsHeightWithNoDropAfter(ctx) {
+export async function phoneDefinitionsRiseToTheirHeightWithNoDropAfter(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await page.setReducedMotion(false);
   await page.evaluate(async () => {
@@ -29,20 +29,20 @@ export async function phoneFixRisesToItsHeightWithNoDropAfter(ctx) {
     };
     requestAnimationFrame(look);
   });
-  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.openDefinitions();
   await settle(page, 1200);
   const tops = await page.evaluate(() => window.__tops);
-  // One move, in one direction: since Fix holds two rows (Ane, 10 Dec) it can be lower than the low panel, so the panel
+  // One move, in one direction: a short list can be lower than the low panel, so the panel
   // may go up or down to it, but never turns back on the way.
   const steps = tops.slice(1).map((top, i) => top - tops[i]).filter((step) => Math.abs(step) > 0);
   const ups = steps.filter((step) => step < 0).length;
   const downs = steps.filter((step) => step > 0).length;
-  assert.ok(ups === 0 || downs === 0, `the panel moves one way to the Fix screen, with no turn back: ${tops.join(' ')}`);
-  const fix = await page.evaluate(() => {
+  assert.ok(ups === 0 || downs === 0, `the panel moves one way to the definitions, with no turn back: ${tops.join(' ')}`);
+  const step = await page.evaluate(() => {
     const popup = window.__e2e.popup();
-    const list = popup.querySelector('.fix-tab')?.getBoundingClientRect();
+    const list = popup.querySelector('.meanings-view')?.getBoundingClientRect();
     return { list: list ? Math.round(list.bottom) : null, bottom: Math.round(popup.getBoundingClientRect().bottom), top: Math.round(popup.getBoundingClientRect().top) };
   });
-  assert.equal(fix.top, tops.at(-1), `it stays where the move ended: ${JSON.stringify(fix)}`);
-  assert.ok(fix.list !== null && fix.list <= fix.bottom, `the Fix list is whole on screen: ${JSON.stringify(fix)}`);
+  assert.equal(step.top, tops.at(-1), `it stays where the move ended: ${JSON.stringify(step)}`);
+  assert.ok(step.list !== null && step.list <= step.bottom, `the list is whole on screen: ${JSON.stringify(step)}`);
 }

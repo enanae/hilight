@@ -93,12 +93,10 @@ async function openOnPage(page, word, definition, nth = 0) {
   await page.waitFor((text) => window.__e2e.popup()?.textContent.includes(text), { message: `the panel of "${word}" says "${definition}"`, timeout: 8000 }, definition);
 }
 
-/** Picks a definition in Fix, and goes back to the word. */
+/** Picks another definition, and goes back to the word. */
 async function pickInPanel(page, definition) {
-  await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.openDefinitions();
   await page.clickButton(definition, { within: '.hl-popup', partial: true });
-  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
   await page.clickButton('Back to the word', { within: '.hl-popup' });
 }
 

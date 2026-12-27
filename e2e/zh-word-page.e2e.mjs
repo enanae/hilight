@@ -85,7 +85,7 @@ export async function aChineseCharactersWordPageReadsAsItsUsualSense(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of 河' });
   await wait(page, 400);
-  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.clickButton('Details', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-top .vt-word-def:not(:has(.vb-quiet))') || null, { message: "河's definition", timeout: 15_000 });
 
   const tabs = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-tabs [role="tab"]')].map((t) => ({ name: t.textContent.trim(), waiting: t.getAttribute('aria-disabled') === 'true', x: Math.round(t.getBoundingClientRect().x), icon: t.querySelector('svg')?.innerHTML ?? '' })));

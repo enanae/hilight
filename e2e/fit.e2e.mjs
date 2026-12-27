@@ -101,13 +101,13 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => document.querySelector('.hl-popup'), { message: 'the word panel', timeout: 8000 });
   await look('the word panel');
-  // The low panel is the only word panel (Ane, 10 Dec), on a phone and a laptop: its one step is Fix, and Fix's
-  // Definition list.
-  await page.clickButton('Fix', { within: '.hl-popup' });
-  await look('the Fix step');
-  await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
-  await look('the Fix step, Definition');
-  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  // The low panel is the only word panel (Ane, 10 Dec), on a phone and a laptop: its one step is the
+  // definitions, with the tools under them.
+  await page.openDefinitions();
+  await look('the definitions');
+  await page.clickButton('Word splits', { within: '.hl-popup', partial: true, reveal: true });
+  await look('Word splits');
+  await page.clickButton('Back to the definitions', { within: '.hl-popup' });
   await page.clickButton('Back to the word', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'back to the low panel' });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
@@ -193,13 +193,13 @@ export async function largestTextWithPhoneTextAt200Fits(ctx) {
     for (const p of shown(await fitProblems(page, { within }))) found.push(describe(label, p));
   };
 
-  // The low word panel: Listen, Translate the sentence and Fix all on the screen, each round its words.
+  // The low word panel: Listen, Translate sentence and Details all on the screen, each round its words.
   const word = await page.wordRect('remitente', 0, { scroll: true });
   await page.longPress(word.x, word.y);
   await page.waitFor(() => document.querySelector('.hl-popup .word-panel-low-actions'), { message: 'the low word panel', timeout: 8000 });
   await look('the low word panel', '.word-panel-low-actions');
-  const fix = await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup').getBoundingClientRect().toJSON());
-  assert.ok(fix.right <= 375 + 1, `Fix is on the screen (its right edge at ${Math.round(fix.right)})`);
+  const details = await page.evaluate(() => window.__e2e.button('Details', '.hl-popup').getBoundingClientRect().toJSON());
+  assert.ok(details.right <= 375 + 1, `Details is on the screen (its right edge at ${Math.round(details.right)})`);
   await closeAll(page);
 
   // Contents: each chapter's name keeps room for a word or two, and its pages never lie over it.

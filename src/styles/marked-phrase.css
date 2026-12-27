@@ -215,9 +215,8 @@
   }
 }
 .marked-phrase-buttons > .word-panel-low-open {
-  width: 40px;
+  gap: var(--gap-parts);
   margin-inline-start: auto;
-  padding: 0;
 }
 
 /* In a word's own panel: the marked phrase it is in, with its level, and the way back to it. */
