@@ -158,7 +158,6 @@
 держать себя в руках	to stay calm, to control yourself
 зависеть от	to depend on
 состоять из	to consist of
-относиться к	to treat, to feel about; to belong to
 заботиться о	to take care of
 заниматься спортом	to do sport
 думать о	to think about
@@ -279,3 +278,4 @@
 до того как	before, till
 между тем	in the meantime, meanwhile
 ни за что	never, not for any reason; for nothing
+относиться к	to belong to, to relate to; to treat, to regard

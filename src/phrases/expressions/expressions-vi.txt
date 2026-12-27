@@ -2,6 +2,7 @@ a ha	^ An expression of joy, approval, or delight.
 a men	^ amen
 ai ai	everyone, everybody
 ai bảo	serves you right, who told you to
+ai cũng	everyone
 ai dè	^ what do you know?; who would have thought it?
 ai khảo mà xưng	to disclose something (especially secrets) unprompted
 ai mượn	nobody asked you to
@@ -32,6 +33,10 @@ bách phát bách trúng	the person in question is a highly skilled marksman and
 bán sống bán chết	in a dire situation that puts your endurance to the test
 bây giờ	now; Indicates an imminent possibility
 bé hạt tiêu	little body, great mind
+bên kia	the other side
+bên phải	on the right
+bên trong	inside
+bên trái	on the left
 bên trời góc bể	remote place; faraway
 bình cũ rượu mới	old vase, new liquor
 bình nhật	ordinarily, usually
@@ -43,8 +48,12 @@ bản thân	self, oneself
 bảo trọng	^ be safe; take care
 bất chợt	suddenly; unexpectedly; all of a sudden
 bất cứ	any; whatever
+bất cứ ai	anyone
+bất cứ thứ gì	anything
+bất cứ điều gì	anything
 bất giác	involuntarily; automatically; suddenly; unexpectedly
 bất kể	no matter
+bất kỳ ai	anyone
 bất luận	despite; regardless of; in any case
 bất quá	if it has come to this; at this point
 bất thình lình	suddenly; all of a sudden (more emphatic than thình lình)
@@ -64,6 +73,11 @@ bặt vô âm tín	missing; whereabouts unknown; complete radio silent
 bế quan toả cảng	to cut off a country from the outside world
 bế quan tỏa cảng	Traditional tone placement spelling of bế quan toả cảng.
 bỉ sắc tư phong	is rich in this is poor in that; (figurative) one cannot have it both ways
+bị bắt	to be arrested, to be caught
+bị bệnh	to be ill
+bị lạc	to be lost
+bị thương	to be injured
+bị ốm	to be ill
 bịt tai trộm chuông	to fool oneself, to bury one's head in the sand
 bỏm bẻm	leisurely; casually (chewing)
 bố khỉ	^ darn it; dang it
@@ -85,11 +99,18 @@ chi bằng	to say nothing of
 chia uyên rẽ thuý	to separate two lovers
 chiếu lệ	perfunctorily (performed out of routine, with little care)
 chiếu theo	according to; based on; in light of
+chiều nay	this afternoon
 cho dù	even though; although; even if
 cho nên	therefore; hence; consequently
 cho rồi	just so that I/we can forget about this and move on
+cho tới khi	until
+cho xem	to show
 cho đến	until; up to
+cho đến khi	until
+cho đến nay	until now
 chung quy	in the end, all things considered
+chuyện gì	what, what matter
+chuyện này	this matter
 chà bá	humongously; enormously
 chàng hảng	in bow-legged
 chào buổi sáng	good morning
@@ -109,11 +130,16 @@ chúc mừng năm mới	^ Happy Lunar New Year!; Happy New Year!
 chúc mừng sinh nhật	^ happy birthday!
 chúng mình	we/us (inclusive)
 chút nào	at all, in the slightest, not a bit, not even a little
+chưa bao giờ	never (until now)
 chưa hề	never (ever)
+chưa từng	never (until now)
 chắc hẳn	certainly; surely; undoubtedly
 chằm chằm	intently
+chẳng ai	nobody
+chẳng bao giờ	never
 chẳng bao lâu	in no time; very soon; shortly
 chẳng chóng thì chầy	sooner or later
+chẳng còn	no longer; there is no more
 chẳng cứ	despite; regardless of; no matter; not necessarily; not only; not just; not merely
 chẳng hạn	for example; for instance
 chẳng lẽ	there is no reason; it is inconceivable that
@@ -124,6 +150,12 @@ chẳng trách	no wonder
 chết cha	^ doh; oops; whoops; crap
 chết tiệt	^ damn; fucking; shit (for expressing hatred and frustration)
 chễm chệ	impressively; majestically; imposingly
+chỉ còn	only, all that is left (chỉ còn gốc: only the stumps are left)
+chỉ có	only, there is only
+chỉ cần	only need, as long as
+chỉ là	to be only, only
+chỉ trong	in just, within only
+chịu trách nhiệm	to take responsibility, to be responsible
 chốc chốc	every short while, every moment
 chứ lị	of course, certainly
 chừng nào	when; how much more
@@ -140,35 +172,59 @@ các hạ	you
 cách đây	ago
 cái gì	something
 cái gọi là	that which is called...
+cái nào	which one
 cái này	this
 cái này là gì	what is this?
+cái đó	that, that thing
 cám ơn rất nhiều	thank you very much
 cáo mượn oai hùm	to use powerful connections to intimidate people
 còn nước còn tát	(as long as) there's water left, it can be drained out
+có ai	is there anyone
+có chuyện gì	what is the matter
+có cơ hội	to have the chance
 có gia đình	to be married, to have a family
+có gì	what is there, something
 có gì đâu	nothing, nothing important
 có khi	sometimes, once in a while
+có khả năng	possibly; to be able to
+có liên quan đến	connected with, to do with
 có lẽ	maybe; perhaps; probably; possibly
+có nghĩa là	to mean
+có người	someone, there are people who
+có phải	is it true that, is it
+có phải là	is it true that, is it
 có thể	can, may; possibly
+có vẻ như	it seems that
+có ý nghĩa	meaningful, significant; to matter
 có điều	yet; but
+có điều gì	is there anything
 có đôi có cặp	in some promising romantic relationship into a fulfilling family
+có đúng không	is that right
+có được	to get, to have
 cóc nhảy	skippingly
 cô ta	she
 cô ấy	she (towards a young girl or woman)
 công cha nghĩa mẹ	parents' kindness; parental affection
 công thành danh toại	merits accomplished, fame/honor achieved
+cùng một	the same
 cùng nhau	together
 cùng với	along with; together with; alongside; in company with
 cút đi	^ get out of here, beat it
+cũng có thể	may also, could also
+cũng không	also not, not either
 cũng như	besides; as well as; also; in addition to
+cũng vậy	the same, likewise; too
+cũng được	that is fine too, any will do
 cơ hồ	almost, nearly
 cơ mà	but; yet
 cơm bữa	frequently; very often
 cơm muối	^ bless you; gesundheit
 cơm thừa canh cặn	leftover rice and soup dregs
 cạp đất mà ăn	impoverished; impecunious; destitute
+cả hai	both
 cả ngày	all day
 cả thảy	altogether; in all
+cảm nhận được	to be able to feel
 cầm bằng	what if (it's...); what about if
 cần lời giải thích	I need explanation; this needs explanation
 cầu được ước thấy	the one getting what they want
@@ -197,12 +253,14 @@ dạo này	recently; nowadays
 dần dà	gradually
 dần dần	gradually; little by little
 dầu vậy	nonetheless; nevertheless; however
+dẫn đến	to lead to
 dẫu rằng	although; despite; in spite of
 dặt dìu	softly and slowly; gently and rhythmically; smoothly and consecutively
 dặt dẹo	unsettledly; lopsidedly
 dệt gấm thêu hoa	to embellish; to embroider
 dục tốc bất đạt	haste makes waste
 dữ thần	incredibly; unbelievably
+dựa vào	to rely on, to be based on
 e hèm	^ ahem
 eo ơi	^ ew
 ghi xương khắc cốt	to never forget; to be etched in one's memory
@@ -216,13 +274,26 @@ giống nhau như đúc	like two peas in a pod
 giờ đây	now, at present
 giữa chừng	midway
 giữa đường đứt gánh	to give up halfway through a task; (of love) to be unfinished
+gây ra	to cause
+gì cả	nothing at all, anything at all
+gì vậy	what, what is it
+gì đó	something
 gạn đục khơi trong	separate the wheat from the chaff
 gần như	almost, nearly
 gần đây	nearby; recently
+gần đây nhất	most recently
+gần đó	near there
 gần đất xa trời	to have one foot in the grave; to be dying; to be close to death
 gắt gao	sharp; fierce; severe; intense; extreme
 gắt như mắm tôm	easily irritable
+gặp nhau	to meet, to meet each other
+gọi là	to be called, to call
+gọi món	to order (food)
+gọi điện	to phone
+gọi điện thoại	to phone
 hai bàn tay trắng	two empty hands
+hai lần	twice
+hai người	the two of them, two people
 hay là	represents an alternative theory, option or solution in an interrogative form
 hiếm khi	rarely; seldom
 hiểm địa	dangerous place that is difficult to access and full of obstacles
@@ -248,9 +319,15 @@ hì hục	diligently and laboriously
 hì hụi	diligently (doing hard work)
 hình như	seemingly, although not certainly
 hôm nay	today (on the current day)
+hôm sau	the next day
+hôm trước	the other day, the day before
+hôm đó	that day
 hút hồn	mesmerizingly
 hơi đâu mà	why bother, it is not worth it
+hơn bao giờ hết	more than ever
 hơn hết	above all others; most importantly
+hơn là	rather than
+hơn nhiều	much more
 hơn nữa	moreover, besides
 hạ hồi phân giải	that will be explained in more detail later
 hầu hết	nearly all; almost all; most
@@ -289,20 +366,33 @@ khi ấy	then; at that time
 khoẻ như voi	very healthy and strong
 khuynh gia bại sản	to lose all of one’s assets, wealth, and housing; to go pear-shaped
 khác máu tanh lòng	Different blood breeds fishy hearts.
+khác với	different from
 khò khò	^ zzz
 khôn xiết	indescribably, enormously
 không ai	no one, nobody
 không bao giờ	never
+không biết	do not know; I wonder
+không chỉ	not only
 không chịu	refuse to, won't
 không chừng	probably
+không còn	no longer, not any more
+không có	there is no, do not have; without
 không có chi	you're welcome; no problem; it's nothing
 không có gì	you are welcome, no problem; nothing, nothing important
+không cần	do not need, there is no need
 không hề	never; emphatically no or not
 không khéo	probably, if you are not careful
 không mấy	not very
+không những	not only
+không nên	should not
+không phải	not, it is not
+không phải là	it is not
 không sao	^ no problem
 không thể	cannot; impossible
+không thể nào	cannot possibly, impossible
 không ít lần	many times, more than once
+không được	must not, not allowed to; not (không được mời: not invited)
+không đời nào	no way, never
 khăng khăng	insistently; persistently; pertinaciously
 khư khư	tightly; stubbornly
 khắc cốt ghi tâm	stamped or etched in one's memory; unforgettable
@@ -321,11 +411,14 @@ kẻ hầu người hạ	servants
 kế đến	immediately after; after (that)
 kể ra	actually, in fact
 kể từ	as from; since
+kể từ khi	since
 kịp lúc	in time, at the right moment
 la liệt	in disarray
 li bì	persistently
 lia lịa	very quickly and continuously without pause for a very short time period
+liên quan đến	to be connected with, about
 liền tay	immediately; at once
+lo lắng về	to worry about
 lom lom	intently
 long trời lở đất	world-shaking; earthshattering; landslide; resonant
 loạn xạ	chaotically
@@ -333,7 +426,10 @@ luân lưu	in a penalty shootout
 luôn luôn	always
 luôn thể	at the same time (for convenience); immediately after
 luống cuống	clumsy due to loss of cool or self-control
+làm gì	what to do, doing what
+làm lại	to do again
 làm sao	why; how; so
+làm thế nào	how
 làm ơn làm phước	for God's sake; for the love of God
 làm ơn mắc oán	benefactors often get hatred from beneficiaries; no good deed goes unpunished
 lách tách	sounds of tiny bursts or impacts: crackle or splatter
@@ -346,6 +442,9 @@ lí nhí	in small voice; mumbly
 lót dạ	decently enough that you stop feeling hungry
 lôi thôi	carelessly (in the appearance or the way things are organized)
 lùi lũi	without fanfare, with no further ado
+lúc nào	when; at any time
+lúc nào cũng	always
+lúc này	now, at this moment
 lúc đó	then; at that time; at that moment
 lúc ấy	at that time; at that moment
 lăn tăn	slightly emerging; gently rippling
@@ -357,8 +456,14 @@ lất phất	flutteringly in the wind; falling lightly and sideways in the direc
 lấy chồng	(of a woman) get married
 lấy lệ	perfunctorily (performed out of routine, with little care)
 lấy vợ	(of a man) get married
+lần cuối	the last time
+lần cuối cùng	the last time
 lần hồi	gradually; incrementally; day by day
 lần lượt	in turn, by roster
+lần này	this time
+lần trước	last time
+lần đầu	the first time
+lần đầu tiên	for the first time, the first time
 lập tức	immediately
 lẳng lặng	quietly; silently
 lẻ tẻ	sporadically
@@ -371,6 +476,7 @@ mai sau	in the future
 mang máng	vaguely
 may ra	possibly; with some level of hope or chance
 minh tâm khắc cốt	engraved in one's heart and carved on one's bones
+miễn là	as long as
 miệng ăn núi lở	to spend one's money without generating any income; to fritter away a great fortune
 muôn năm	^ long live; forever; all hail
 muối bỏ biển	a drop in the bucket
@@ -390,62 +496,103 @@ mẫu hậu	you, my mother the empress
 mật ngọt chết ruồi	sweet words are poison; a honey tongue, a heart of gall
 mắt nhắm mắt mở	bleary-eyed; turning a blind eye
 mặc dù	although; though
+mặc dù vậy	in spite of that
 mặc tình	to one's heart's content
 mặt búng ra sữa	baby-faced.
 mặt khác	conversely; on the other hand; on the flipside
 mẹ nó	you, our child(ren)'s mom; she/her, your child(ren)'s mom
 mẹ tròn con vuông	round mother, squared baby
 mệt quá	^ I'm so tired; I'm exhausted
+mọi chuyện	everything, all that happens
 mọi lúc	every time; previously
 mọi người	everybody; everyone; guys; you guys; y'all
+mọi thứ	everything
 mồn một	clearly, distinctly
+mỗi khi	whenever
+mỗi lần	every time
+mỗi ngày	every day
+mỗi người	each person, everyone
+một cách	in a way (một cách an toàn: safely, in a safe way); a way
+một cái gì đó	something
+một khi	once, as soon as
+một loạt	a series of
+một lúc	a while, a moment; at the same time
+một lần	once
+một lần nữa	once more
 một mai	one day
 một mình	alone
 một mất một còn	describing a struggle to the last; like a struggle to the finish; all-out; life-and-death
 một mực	persistently; insistingly
 một ngàn	one thousand
+một ngày nào đó	one day, some day
 một nắng hai sương	to work outside (as opposed to indoor) all day long
+một nửa	half
+một phần	partly, a part
 một sớm một chiều	overnight
 một thời	formerly, in the past
+một thời gian	a while, for some time
 một triệu	one million
+một trong những	one of
 một trăm	one hundred
 một trời một vực	extremely starkly
 một tỉ	billion; milliard (10⁹)
+một ít	a little, a few
+một điều	one thing
 mới đây	recently; lately; not long ago
 mới đầu	at first; initially; originally
+mở ra	to open
 mục sở thị	with one's own eyes
 mửa mật	with much effort, to the point of exhaustion
 nam tôn nữ ti	valuing men above women, the belief that men are superior to women
 nay mai	promptly; very soon; right away
+ngay bây giờ	right now
 ngay cạnh	right by; right beside
 ngay cả	even; even if
+ngay cả khi	even when, even if
+ngay khi	as soon as
+ngay lúc đó	just at that moment
 ngay lập tức	immediately, posthaste
 ngay ngáy	nervously; uneasily
+ngay sau khi	right after
+ngay tại	right at
 ngay tức thì	immediately; instantly
+nghe có vẻ	to sound like, to sound as if
 nghe máy	answer the phone
+nghe thấy	to hear
 nghiễm nhiên	without further ado, without trouble
 nghêu ngao	aloud, yet with no specific purpose
 nghìn xưa	from time immemorial; long ago
+nghĩ rằng	to think that
 nghĩ sao	how do you think
+nghĩ về	to think about
 ngoài ra	besides; additionally; in addition
+ngoài việc	apart from
 ngoại trú	not inside a school or a hospital
 ngoảnh đi ngoảnh lại	Describes time passing in a flash.
 ngàn trùng	impossibly; insurmountably
 ngàn xưa	from time immemorial; long ago
 ngày càng	more and more (as days go by)
+ngày hôm qua	yesterday
+ngày hôm sau	the next day
 ngày mai	tomorrow; the future
 ngày nay	nowadays; these days
 ngày ngày	every day
+ngày nào	which day, what day
+ngày nào cũng	every day
 ngày rày	by this time, on this date (in another year)
 ngày xưa	formerly; in the past
 ngày xửa ngày xưa	once upon a time
 ngá ngởn	carelessly; without paying much attention or regard to one's surrounding
 ngót nghét	nearly
+người khác	other people, someone else
 người người	people; everyone, everybody
 ngược lại	on the contrary; conversely; instead; vice versa
 ngại giùm	secondhand embarrassment
 ngặt nỗi	regrettably (due to one's inability)
 ngựa quen đường cũ	to lapse back into one's old ways; to relapse into vice
+nhiều hơn	more
+nhiều lần	many times
+nhiều nhất	the most; at most
 nhiều nhặn	much; a lot
 nhiệt liệt	enthusiastically; zealously
 nhà ngươi	thou, thee
@@ -453,19 +600,27 @@ nhà quân	I; me; we; us
 nhân dịp	on the occasion of
 nhân tiện	incidentally; conveniently; by the way
 nhân định thắng thiên	Man's determination will conquer nature.
+nhìn chằm chằm	to stare
 như cá gặp nước	to be in one's element
 như gió	like the wind
+như sau	as follows
 như thế	so, like that
+như thế nào	how
+như thế này	like this
 như thể	as if
+như trước	as before
 nhưng mà	but
 nhược bằng	if; in case; supposing that
 nhất là	especially, above all
 nhất tiếu thiên kim	a beautiful woman's smile is extremely precious
 nhất tề	to a man; unanimously
+nhận được	to receive
 nhập gia tuỳ tục	when in Rome, do as the Romans do
 nhập gia tùy tục	Traditional tone placement spelling of nhập gia tuỳ tục.
 nhắm mắt nhắm mũi	irresponsibly
 nhồm nhoàm	^ nom nom nom
+nhớ lại	to remember, to think back
+nhờ vào	thanks to
 nhởn nhơ	carefree, at ease
 nào giờ	ever; from then to now
 nào ngờ	but contrary to expectations; unexpectedly
@@ -475,10 +630,18 @@ nãy giờ	(time period) from a moment ago until now; up until now; for a short 
 nên chăng	should we perhaps, would it be better to
 nên hồn	for the life of one; to save one's life
 nói chung	in general, generally speaking
+nói chuyện với	to talk to
+nói rằng	to say that
 nói trắng ra	to be honest
+nói về	to talk about
+nói đùa	to joke
 nôm na	in crude terms; in layman's terms; essentially; basically
+năm nay	this year
+năm sau	next year; a year later
 năm thì mười hoạ	very rarely, once in a blue moon
 năm thì mười họa	Traditional tone placement spelling of năm thì mười hoạ.
+nơi nào	where, which place
+nơi nào đó	somewhere
 nơi nơi	everywhere
 nước chảy đá mòn	with patience, everything is possible
 nước đục thả câu	to fish in troubled waters
@@ -487,6 +650,9 @@ nắn nót	intently and carefully
 nằm gai nếm mật	to undergo self-imposed hardships; to nurse vengeance
 nằm lòng	by heart
 nằng nặc	insistently
+nếu có thể	if possible
+nếu không	otherwise, if not
+nếu như	if
 nội thành	within the borders of a thành phố trực thuộc trung ương or a thành phố trực thuộc tỉnh
 nội tỉnh	within the borders of a Vietnamese province
 nứt đố đổ vách	to be loaded; to be filthy rich
@@ -498,6 +664,8 @@ oàm oạp	imitative of the sound of waves breaking on a hard object
 phi công trẻ	Young pilot; Bachelor
 phiên phiến	half-assedly
 phành phạch	vigorously and noisily
+phía sau	behind
+phía trước	in front
 phòng khi	in case of; in case that; just in case
 phăm phăm	dashingly
 phăng phăng	instantly; immediately; straight away
@@ -507,8 +675,10 @@ phải không	is that true or not?; yes?; no?
 phần nào	in a way, to a certain extent
 phọt phẹt	haphazardly
 qua quýt	perfunctorily, quickly to get it over with
+quan tâm đến	to care about, to be interested in
 quanh năm	year-round
 quanh quất	close by, not far
+quay về	to go back
 quá lời	excessively talkative; bigmouthed; long-tongued
 quá sức	too; excessively; overly
 quá tam ba bận	after three attempts, the chance of the success decreases greatly
@@ -541,6 +711,7 @@ rốp rẻng	quickly; promptly
 rốt cuộc	finally; in the end; after all
 rốt cục	finally; in the end; after all
 rồng đến nhà tôm	someone of high status has paid a visit to someone of low status
+rời đi	to leave
 rứt ruột	in such a way as if one's endurance or resistance no longer exists
 rừng vàng biển bạc	golden forests and silver seas; natural resources are precious
 sang năm	next year
@@ -548,13 +719,17 @@ sao y bản chính	^ an exact copy (as a joke: they look just the same)
 sau cánh gà	behind the scenes; backstage
 sau cùng	in the end
 sau khi	after
+sau này	later, in the future
 sau tất cả	after all
 sau đó	later (on); afterwards; thereafter; after that; since that time; since that moment
 sinh nhật vui vẻ	happy birthday
+so với	compared with
 suy ra	which implies that; which means that; it follows that; ⇒
 suýt nữa	almost
 suốt ngày	all day
 suốt đời	all one's life; forever; ever after; in perpetuity
+sáng hôm sau	the next morning
+sáng nay	this morning
 sùi sụt	in a tearful melodramatic fashion; in a lachrymose way; prolongedly and continuously
 sơ ý	by accident, through inattention
 số dách	best (superlative of good); most (to a great extent or degree)
@@ -568,9 +743,11 @@ tay trên	quickly snatching something that would give oneself advantage
 tham sinh uý tử	to value one's life so much to the point of being cowardly
 tham thì thâm	grasp all, lose all
 than ôi	^ my God; dear Lord
+thay cho	instead of
 thay lòng đổi dạ	to have a change of heart, especially toward unfaithfulness
 thay vào đó	instead
 thay vì	instead of
+theo như	according to
 thi thoảng	occasionally; once in a while
 thiên hình vạn trạng	multiform; manifold; protean
 thiên la địa võng	inescapable net
@@ -584,8 +761,11 @@ thiếu trước hụt sau	full of hardship
 thong dong	leisurely
 thong thả	leisurely
 thuận buồm xuôi gió	the sail gets smoothly carried away by the wind; smooth sailing
+thuộc về	to belong to
 thành thử	this is the reason that, this is why, and so
 thái quá	excessively; immoderately
+tháng sau	next month
+tháng trước	last month
 thâm sơn cùng cốc	remote; off the beaten track; isolated
 thâu đêm suốt sáng	through day and night
 thình lình	suddenly
@@ -606,6 +786,9 @@ thấy mồ	very much
 thần nanh đỏ mỏ	kind of bird-like monster in Vietnamese folklore that pecks the dead
 thậm chí	even
 thậm thụt	in a roving and sneaky manner
+thật không	really
+thật không may	unfortunately
+thật là	really, so; what a (thật là một truyện cười: what a joke)
 thật lực	to the fullest
 thật ra	actually; really; in reality; the truth is
 thật sự mà nói	to be honest; honestly, frankly
@@ -615,9 +798,11 @@ thẳng cánh	without restraint
 thẳng cẳng	still
 thẳng như ruột ngựa	straightforward; honest; blunt; without guile or hidden motives
 thẳng rẵng	still, often in an exhausted manner
+thế là	and so, and then
 thế mà	but; however; yet; still; nevertheless; for all that
 thế nhưng	but then
 thế nào	how; what; in what manner; in what way; inevitably, somehow or other, one way or another
+thế này	like this
 thế thì	so; then; in that case
 thế à	^ really, truly
 thể nào	sure to, no matter what; in what way, how
@@ -626,28 +811,45 @@ thục mạng	life-threateningly recklessly
 thứ đến	secondly, next
 thực ra	actually; in fact; really
 thực sự	really, indeed, actually
+thực tế là	the fact is that
 ti chức	I
 tiến thoái lưỡng nan	it's difficult either to advance or to retreat.
+tiết kiệm tiền	to save money
 tiểu đệ	I
 tiện thể	while ... at it
 tre già măng mọc	when bamboos grow old, young shoots spring up
 trong chớp mắt	in the blink of an eye
 trong khi	while
 trong khi đó	meanwhile
+trong khoảng	within, between; about
+trong lúc	while
+trong quá khứ	in the past
+trong số	among
+trong số đó	among them
+trong thời gian	during, while
+trong trường hợp	in case
+trong tình huống này	in this situation
+trong tương lai	in the future
+trong vòng	within
 trái lại	contrarily, on the contrary
 trái với	against; contrary to; in opposition to; as opposed to; opposed
 trèo cao té đau	the bigger they are, the harder they fall
+trên thực tế	in reality, in fact
 trót lọt	without difficulty
 trông coi	to look after; to supervise; to oversee; to manage
+trông giống	to look like
 trăm phần trăm	^ let's finish our drinks
 trước hết	firstly; first of all
 trước khi	before (earlier than in time), prior to
+trước kia	in the past
 trước nhất	first of all, first and foremost
 trước sau	always; constantly; all along; sooner or later; in time
 trước sau như một	before and after, one and the same; the person in question still stands by their opinion
 trước tiên	first of all; firstly; foremost
 trước đây	before; formerly; in the past; ago
+trước đó	before that, earlier
 trường sinh bất lão	to be immortal; to never age
+trả tiền	to pay
 trầu quơ	^ good heavens; good God; good Lord; oh my God; for God's sake
 trắng trợn	barefacedly; shamelessly
 trộm nghĩ	in my humble opinion
@@ -657,6 +859,7 @@ trời tru đất diệt	the person in question shall be cursed/damned; the pers
 trời ơi	^ good heavens; good God; good Lord; oh my God; for God's sake
 trời ạ	^ for heaven's sake; for God's sake; for Christ's sake; for Pete's sake; for goodness' sake
 trứng khôn hơn vịt	the egg is smarter than the duck
+trừ khi	unless
 trừ phi	unless; except
 trực diện	directly
 tuy nhiên	however, but, nevertheless
@@ -664,6 +867,9 @@ tuy rằng	although; though
 tuy thế	however; nevertheless
 tuy vậy	however; nevertheless
 tuyệt nhiên	absolutely
+tuần sau	next week
+tuần trước	last week
+tuần tới	next week
 tuần tự	in order; one after another
 tuỳ theo	according to (in proportion); depending on
 tuỳ thời	from time to time; whenever necessary
@@ -675,6 +881,8 @@ tám đời vương	a long time ago; from time immemorial
 tán loạn	chaotically; in disorder
 tâm phục khẩu phục	to be sincerely convinced; to be won over completely
 té ra	apparently
+tìm cách	to look for a way, to try to
+tìm ra	to find out, to find
 tình ngay lí gian	when one's actions or results are objectively detrimental despite good intention
 tía lia	very quickly and continuously
 tía má ơi	^ Holy Mother of God!; Mother of mercy!; literally "Father and Mother!"
@@ -694,11 +902,15 @@ tại hạ	I/me
 tại sao	why
 tại vì	because
 tấc đất tấc vàng	an inch of land is worth an inch of gold; land is precious
+tất cả mọi người	everyone
+tất cả mọi thứ	everything
 tất nhiên	of course
 tầm tã	pouring
 tận mắt	in person
 tỉ như	for example
+tối nay	tonight
 tối ngày	all night and all day; all the time; habitually
+tối qua	last night
 tốt khoe xấu che	people tend to show what's good about themselves and hide what's bad
 tột độ	extremely
 tới bến	till we arrive at the final wharf; to one's heart's content
@@ -715,15 +927,25 @@ tức nước vỡ bờ	the straw that broke the camel's back
 tức thì	immediately; at once
 tức tốc	right away; at once; instantly
 từ khi	since
+từ lâu	for a long time, long ago
+từ lúc	since
 từ sông ra biển	from the river to the sea (a phrase supporting Palestinian self-determination)
+từ từ	slowly, little by little
+từ đó	from then on, from there
+từ đầu	from the beginning
 từ đầu đến chân	head to toe
+từng bước	step by step
 tự dưng	suddenly, unexpectedly, out of the blue
+tự hào về	to be proud of
+tự hỏi	to wonder, to ask yourself
 tự khắc	naturally, as an inevitable result of something
+tự mình	by yourself
 tự tiện	as one pleases
 tựa hồ	seemingly, as if
 u là trời	^ oh my god
 ui da	^ ouch! (expression of one's own physical pain)
 uống nước nhớ nguồn	to be grateful to one's benefactor
+uống thuốc	to take medicine
 vong ân bội nghĩa	to forget and deny the favors of one's benefactor; to betray one's kindness
 vung vãi	scatteredly
 vân vân	et cetera
@@ -741,13 +963,18 @@ vạn bất đắc dĩ	only if there is no other choice, very reluctantly
 vạn sự như ý	^ May you have all that you desire!
 vả chăng	besides; moreover; furthermore
 vả lại	besides; moreover; furthermore
+vẫn chưa	still not, not yet
 vẫn còn	still, yet
 vật đổi sao dời	everything changes
 vậy hả	^ really?
 vậy mà	but; however; yet; still
 vậy vay	final particle used for exclamatory or questioning tone
 về hướng	toward, towards
+về mặt	in terms of, as regards
+về nhà	to go home
 về phía	toward, towards
+về sau	later, afterwards
+về việc	about
 vị chi	as a result (of a computation)
 vị tất	not necessarily; not automatically
 vỏn vẹn	in all; only; merely
@@ -756,8 +983,10 @@ với chẳng	connects two ideas, or two syllables of a word for one idea
 với lại	in addition to
 với nhau	together; with each other; with one another
 vừa mới	just; recently; newly
+vừa rồi	just now
 word by word	word for word, verbatim
 xem ra	it seems
+xin vui lòng	please
 xong phim	the movie has ended; I'm/we're screwed; I'm/we're done for
 xoành xoạch	continuously; constantly; often, esp. as if on a whim
 xuyên suốt	during; throughout
@@ -767,11 +996,13 @@ xơ xác	denuded; withered; bare; abject
 xưa kia	formerly; in the past
 xưa nay	since always
 xướng ca vô loài	singers and (more generally) musicians are immoral
+xảy ra	to happen
 xếp bằng	cross-legged, tailorwise
 xỏ lá ba que	cheating and caddish; wicked and malicious; deceitful; roguish
 xởi lởi	with much outgoingness; with much enthusiasm
 y như	just like; exactly like
 y như rằng	sure enough
+yêu nhau	to love each other, to be in love
 à thế à	^ oh really?; is that right?
 à ơi	^ a sound made when singing a baby to sleep
 á à	^ aha, sound made when being surprised by a sudden realization
@@ -808,37 +1039,71 @@ y như rằng	sure enough
 đa mưu túc trí	resourceful
 đa tạ	^ many thanks, thank you very much
 đau đáu	restlessly; anxiously; worriedly
+đi chợ	to go to the market
+đi du lịch	to travel
+đi học	to go to school
+đi mua sắm	to go shopping
+đi ngủ	to go to bed
+đi qua	to go past, to go through
+đi theo	to follow
+điều gì	what, what thing
+điều gì đó	something
+điều này	this, this thing
 điều phải chứng minh	quod erat demonstrandum
+điều đó	that, that thing
 điệu hổ li sơn	to lure an opponent out; to get rid of an opponent or a problem to achieve one's goal
 đàn gảy tai trâu	talk to a brick wall
 đành phải	to have no choice but to
 đành rằng	admittedly; granted; I concede the fact that
 đáng kiếp	^ serves you right
+đáng lẽ	should have
+đáng tin cậy	reliable, trustworthy
 đánh bài ngửa	lay your cards on the table
 đâu có	not at all; not in the least
 đâu ra đấy	nice and (orderly)
 đâu đâu	everywhere
 đâu đó	somewhere
+đã từng	once, used to; ever
+đêm nay	tonight
+đêm qua	last night
 đêm đêm	every night
 đích thân	oneself (doing something usually relayed to others oneself)
 đích thị	certainly; without a doubt
+đóng vai	to play the part of
+đóng vai trò	to play a part
 đôi khi	sometimes; occasionally
 đôi lúc	sometimes
+đúng không	right, isn't it
+đúng là	it is true that, really
+đúng như	just as
+đúng vậy	that's right
 đăm đăm	intently or fixedly
 đơn thương độc mã	on one's own; by oneself
+đưa cho	to give, to hand to
+đưa ra quyết định	to make a decision
+đưa đến	to take to, to bring to
 đường đường chính chính	just and dignified
 được cái	the good thing is, fortunately
+được không	is that all right; can you, may I (at the end of a question)
 đại loại	generally speaking; basically
 đại để	for the most part; generally
 đất chật người đông	packed like sardines; overcrowding
 đất lành chim đậu	a safe haven; a place with beneficial living conditions, suitable for growth
 đầu trâu mặt ngựa	a thug (a criminal who treats others violently or roughly)
+đằng sau	behind
+đặt câu hỏi	to ask a question
 đến chốn	to the place; thoroughly
+đến khi	until, when
+đến lúc	it is time; until
 đến nơi	drawing near
 đến nơi đến chốn	very thoroughly, without half-assing
+đến tận	right up to
 đến tận răng	thoroughly
+đến từ	to come from
 đều đặn	regularly; steadily
 để cho	In order to.; In order that.
+để lại	to leave behind
+để tôi	so that I, for me to; let me
 định rõ	specified; made clear
 đỏ con mắt	expectantly; for a long time; desperately
 đối với	according to; relative to
@@ -859,7 +1124,16 @@ y như rằng	sure enough
 ạ ơi	^ a sound made when singing a baby to sleep
 ầu ơ	^ Placed at the beginning of a stanza in lullabies
 ồm ồm	hoarse; croaky
+ở bên	to be with, to be by your side
+ở dưới	below, under
+ở giữa	in the middle, between
+ở ngoài	outside
+ở nhà	at home
+ở trong	inside
+ở trên	above, on
 ở đâu	where (is it being/doing/happening?)
+ở đây	here
+ở đó	there
 ụm bò	^ moo
 ụt ịt	^ oink oink
 ủn ỉn	^ oink oink

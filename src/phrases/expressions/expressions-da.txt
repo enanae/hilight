@@ -1320,7 +1320,7 @@ vare ved	^ to persist, continue
 varme op	to warm up, to heat up
 vaske op	do the dishes
 vaske sine hænder	to wash one's hands; to absolve oneself of guilt; to (successfully) evade consequences
-ved at	by doing something; about to
+ved at	by (ved at læse: by reading); about to (han var ved at falde: he was about to fall)
 ved et uheld	by accident
 ved gud	^ by God
 ved hjælp af	through, by means of

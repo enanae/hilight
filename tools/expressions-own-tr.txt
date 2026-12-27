@@ -58,3 +58,273 @@ yalancıyı sikmiyorlar tabii	you are lying shamelessly (vulgar)
 şaka maka	joking aside, believe it or not
 bir türlü	just cannot, however hard you try; somehow
 buradan karşıya yol olur	there is a huge amount of it, or it is very long
+# Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
+# real sentences alone; a phrase the two readings disagreed on is left out.
+aksi halde	otherwise, or else
+aksi takdirde	otherwise, or else
+akşam yemeği	dinner
+akşama doğru	towards evening
+alışveriş yapmak	to do the shopping
+arka planda	in the background
+aynı anda	at the same moment
+aynı şekilde	in the same way
+aynı şey	the same thing
+az sonra	in a moment, a little later
+ağzını açmak	to open your mouth, to say something
+bana göre	in my opinion
+bana kalırsa	in my opinion
+bağlı olarak	depending on
+bağlı olmak	to depend on; to be attached to
+baş ağrısı	headache
+başa çıkmak	to cope with
+başarılı olmak	to succeed
+başka bir deyişle	in other words
+baştan beri	from the beginning
+başından beri	from the beginning
+belki de	perhaps, maybe
+belli ki	clearly, it is clear that
+benim için	for me
+bir anda	suddenly, all at once; at a moment (beklenmedik bir anda: at an unexpected moment)
+bir anlamda	in a way
+bir bakıma	in a way
+bir başka	another
+bir bir	one by one
+bir daha	again, once more
+bir dahaki sefere	next time
+bir de	also, and also
+bir diğer	another
+bir gün	one day; a day
+bir hayli	quite a lot, very
+bir kaç	a few, several
+bir kez	once
+bir miktar	some, a certain amount
+bir parça	a piece; a little
+bir süre sonra	after a while
+bir süre önce	some time ago
+bir süredir	for some time
+bir taraftan	on the one hand
+bir tek	only, a single
+bir yerde	somewhere
+bir yere kadar	up to a point
+bir çok	many
+bir şekilde	in a way (adil bir şekilde: fairly); somehow
+biraz daha	a little more
+biraz sonra	in a little while
+biraz önce	a moment ago
+bu akşam	this evening
+bu defa	this time
+bu durumda	in this case
+bu gece	tonight
+bu gidişle	at this rate, if things go on like this
+bu kadar	this much, so
+bu kez	this time
+bu konuda	on this subject, about this
+bu sabah	this morning
+bu sefer	this time
+bu sırada	meanwhile
+bugünden itibaren	from today
+bugüne kadar	until today
+buna ek olarak	in addition to this
+buna göre	according to this
+buna karşılık	on the other hand, in return
+buna karşın	in spite of this
+buna rağmen	in spite of this
+bundan böyle	from now on
+bundan sonra	from now on, after this
+bundan önce	before this
+bunun dışında	apart from this
+bunun gibi	like this
+bunun için	for this, for this reason
+bunun sonucunda	as a result of this
+bunun yanında	besides this
+bunun üzerine	at this, then
+cep telefonu	mobile phone
+cevap vermek	to answer
+daha az	less, fewer
+daha da	even more
+daha doğrusu	or rather, to be exact
+daha fazla	more, any longer
+daha iyi	better
+daha kötü	worse
+daha çok	more, mostly
+daha önce	before, earlier
+dans etmek	to dance
+diğer bir deyişle	in other words
+elbette ki	of course
+elde etmek	to get, to obtain
+ele almak	to deal with, to discuss
+ele geçirmek	to get hold of, to capture
+emin ol	be sure; make sure
+emin olmak	to be sure; to make sure
+en az	at least; least
+en fazla	at most
+en son	last, most recently
+en sonunda	in the end, at last
+en ufak bir	the slightest
+en çok	most, at most
+en önemlisi	most importantly
+ertesi gün	the next day
+ertesi sabah	the next morning
+farkında değil	is not aware, does not notice
+fotoğraf çekmek	to take a photo
+gece yarısı	midnight, in the middle of the night
+gelecek hafta	next week
+gelecek yıl	next year
+gene de	even so, still
+genel olarak	in general
+gerek yok	there is no need
+geri dönmek	to go back, to come back
+geçen hafta	last week
+geçen yıl	last year
+giderek daha	more and more
+gitgide artan	growing more and more
+gittikçe artan	growing more and more
+göz önünde	in view, before your eyes; göz önünde bulundurmak: to take into account
+gözden geçirmek	to look through, to check
+gün geçtikçe	as the days go by
+günün birinde	one day
+hafta sonu	weekend
+hareket etmek	to move; to set off; to act
+hava almak	to get some fresh air
+hayal kırıklığı	disappointment
+hayatta kalmak	to survive
+her biri	each one
+her defasında	every time
+her iki	both
+her ikisi de	both of them
+her nedense	for some reason
+her seferinde	every time
+her tarafta	everywhere
+her türlü	every kind of
+her yerde	everywhere
+her şeye rağmen	in spite of everything
+herhangi bir	any
+herhangi bir şey	anything
+herhangi biri	anyone; any one of them
+hizmet etmek	to serve
+hiç de	not at all
+hiç mi hiç	not at all
+hiçbir yerde	nowhere
+hiçbir zaman	never
+hiçbir şekilde	in no way
+hiçbir şey	nothing
+hiçbir şey olmamış gibi	as if nothing had happened
+iddia etmek	to claim
+ifade etmek	to express, to say
+ihtiyacı var	needs, is in need of
+ikna etmek	to persuade
+ilk başta	at first
+ilk defa	for the first time
+ilk kez	for the first time
+ilk olarak	first of all
+inkar etmek	to deny
+ister istemez	whether you want to or not
+itiraz etmek	to object
+iş yapmak	to do business, to work
+işaret etmek	to point, to point out
+işin aslı	the truth of the matter
+kabul etmek	to accept, to admit
+kan ter içinde	covered in sweat
+karar almak	to make a decision
+karşı taraf	the other side
+kendi başına	on your own, by yourself
+kendi kendine	to yourself, by yourself
+kitap okumak	to read a book
+kontrol etmek	to check, to control
+kısa bir süre sonra	a short time later
+kısa sürede	in a short time
+kısa zamanda	in a short time
+mücadele etmek	to fight, to struggle
+mümkün değil	it is not possible
+müzik dinlemek	to listen to music
+nasıl gidiyor	how is it going
+nasıl olsa	anyway, in any case
+ne demek	what does it mean; you're welcome
+ne diye	why, what for
+ne gibi	what kind of, such as what
+ne kadar	how much, how
+ne oldu	what happened
+ne oluyor	what is happening
+ne var	what is there; what is the matter
+ne yapalım	what can we do
+o andan itibaren	from that moment on
+o halde	in that case, then
+o kadar çok	so much, so many
+o nedenle	for that reason
+o sırada	at that moment, meanwhile
+o yüzden	so, for that reason
+o zamana kadar	until then
+o zamandan beri	since then
+olan biten	what is happening, what has happened
+olmak üzere	about to be; including
+ortadan kaldırmak	to get rid of, to remove, to abolish
+oyun oynamak	to play a game; to trick someone
+para biriktirmek	to save money
+para harcamak	to spend money
+para kazanmak	to earn money
+resim yapmak	to paint, to draw
+resmi olarak	officially
+sabaha kadar	until morning
+sabaha karşı	towards morning
+satın almak	to buy
+serbest bırakmak	to set free, to release
+seyahat etmek	to travel
+son anda	at the last moment
+son dakika	last minute; breaking news
+son defa	for the last time
+son günlerde	recently, in the last few days
+son olarak	finally, lastly
+son vermek	to put an end to
+son zamanlarda	recently, lately
+sonuç olarak	as a result, in conclusion
+söz etmek	to talk about, to mention
+tabii ki	of course
+tahmin etmek	to guess, to predict
+takip etmek	to follow
+talep etmek	to ask for, to demand
+tam o sırada	just at that moment
+tam olarak	exactly, completely
+tam tersine	quite the opposite
+tam zamanında	just in time, on time
+tedavi etmek	to treat, to cure
+tek bir	a single
+tek kelimeyle	in a word
+terk etmek	to leave, to abandon
+tespit etmek	to find out, to establish
+teşekkür etmek	to thank
+uykusu gelmek	to become sleepy
+uzun süre	for a long time
+uzun süredir	for a long time (and still now)
+uzun uzun	at length, for a long time
+uzun zamandır	for a long time now
+yanıt vermek	to answer
+yardımcı olmak	to help
+yavaş yavaş	slowly, little by little
+yemek yemek	to eat
+yerine getirmek	to carry out, to fulfil
+yeter ki	as long as, if only
+yine aynı	the same again
+yine de	even so, still, anyway
+yok etmek	to destroy
+yıllar sonra	years later
+yıllar önce	years ago
+zaman içinde	over time
+zamanı gelince	when the time comes
+ziyaret etmek	to visit
+çok az	very little, very few
+çok daha	much more
+çok fazla	too much, too many, very much
+çok uzun zaman önce	a very long time ago
+önceki gün	the day before; the day before yesterday
+önümüzdeki hafta	next week
+önüne geçmek	to prevent
+örnek olarak	as an example
+öyle ki	so much that; so that
+öyle mi	is that so
+öyle ya da böyle	one way or another
+özel olarak	specially, in private
+özellikle de	especially
+öğle yemeği	lunch
+şu an	now, at the moment
+şu ana kadar	until now
+şu sıralar	these days
