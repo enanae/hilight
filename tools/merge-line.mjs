@@ -6,13 +6,15 @@
  * with the newest dev, runs every check and all browser tests on the result, and merges them if it passes. So a fault is
  * found before it is in dev. GitHub's own merge queue is only for repositories owned by an organisation.
  *
- * Each label put on starts one run of the workflow, and the runs wait for each other. Every run therefore takes at least
- * one pull request out of the line, merged or sent back. Otherwise the last ones would wait for a run that never comes.
+ * Each label put on starts one run of the workflow, and the runs wait for each other. A run can leave some waiting (a
+ * change of a workflow is tested alone), so its last job starts the line again while anyone waits (27 Dec 2026: #1560
+ * waited two hours for a run that never came). Every run takes at least one out of the line, merged or sent back.
  *
  *   node tools/merge-line.mjs take                         choose the next pull requests; writes "pulls" and "join" to GITHUB_OUTPUT
  *   node tools/merge-line.mjs join <dev commit> <head>...  put the pull requests' changes on that commit of dev, here in the checkout
  *   node tools/merge-line.mjs judge <results folder>       merge what was tested, or send it back; writes "failing" when it is not known whose fault it is
  *   node tools/merge-line.mjs blame <results folder>       send back the pull requests on which the failing tests fail alone
+ *   node tools/merge-line.mjs next                         start the line again if any still wait
  *
  * They need GITHUB_TOKEN, GITHUB_REPOSITORY and RUN_URL. "judge" and "blame" also read PULLS and BASE (what "take" and
  * the join gave), and "judge" reads CHECKS (the result of the job with the other checks) and MACHINES.
@@ -33,6 +35,7 @@ export const MOST_TOGETHER = 4;
 const NOT_ABOUT_THE_CHANGE = [/^Merge line/, /^Look up the tests that fail on dev$/, /^Run only the failing tests$/];
 const PASSED = new Set(['success', 'skipped', 'neutral']);
 const WORKFLOWS = '.github/workflows/';
+const LINE_WORKFLOW = 'merge-line.yml';
 const AGAIN = `Put the label "${READY_LABEL}" on again when it is ready.`;
 /** GitHub works out anew whether a pull request can be merged each time dev changes, and refuses until it has. */
 const MERGE_TRIES = 6;
@@ -199,6 +202,19 @@ export class MergeLine {
     return [];
   }
 
+  /** Starts the line again for those that still wait. If GitHub refuses, they are sent back rather than left waiting. */
+  async callNext() {
+    const waiting = await this.waiting();
+    if (waiting.length === 0) return this.log('Nothing waits in the line.');
+    try {
+      await this.request('POST', `actions/workflows/${LINE_WORKFLOW}/dispatches`, { ref: 'dev' });
+      this.log(`The line starts again for ${numbers(waiting)}.`);
+    } catch (error) {
+      this.log(`GitHub did not start the line again: ${error.message}`);
+      for (const pull of waiting) await this.sendBack(pull, `The line could not start again by itself. ${AGAIN}`);
+    }
+  }
+
   async blame(pulls, resultsOf) {
     for (const pull of blamed(pulls, resultsOf)) {
       const alone = failedTwice(resultsOf(pull.number));
@@ -244,6 +260,7 @@ async function main([command, ...args]) {
     output('base', base);
     return output('join', pulls.length > 0 ? [base, ...pulls.map(({ sha }) => sha)].join(' ') : '');
   }
+  if (command === 'next') return line.callNext();
   const pulls = JSON.parse(process.env.PULLS);
   if (command === 'judge') {
     const machines = existsSync(args[0]) ? readMachines(args[0]) : [];
@@ -257,7 +274,7 @@ async function main([command, ...args]) {
     };
     return line.blame(pulls, resultsOf);
   }
-  throw new Error('usage: merge-line.mjs take|join|judge|blame …');
+  throw new Error('usage: merge-line.mjs take|join|judge|blame|next …');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));

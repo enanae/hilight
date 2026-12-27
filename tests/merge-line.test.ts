@@ -40,10 +40,18 @@ function fakeGitHub(pulls: Pull[]) {
   const dev = ['dev-0'];
   const statuses = new Map<string, Map<string, Status>>();
   const comments = new Map<number, string>();
-  const refusals = { merges: 0 };
+  const refusals = { merges: 0, starts: 0 };
+  const started: string[] = [];
   const of = (sha: string) => statuses.get(sha) ?? statuses.set(sha, new Map()).get(sha)!;
   const byNumber = (number: string) => pulls.find((one) => one.number === Number(number))!;
   const answers: [RegExp, (found: RegExpMatchArray, body: never) => unknown][] = [
+    [
+      /^POST actions\/workflows\/merge-line\.yml\/dispatches$/,
+      (_, { ref }: { ref: string }) => {
+        if (refusals.starts-- > 0) throw new Error('422 refused');
+        started.push(ref);
+      },
+    ],
     [/^GET branches\/dev$/, () => ({ commit: { sha: dev[0] } })],
     [/^GET pulls\?/, () => pulls.filter(({ state }) => state === 'open')],
     [/^GET pulls\/(\d+)$/, ([, number]) => byNumber(number!)],
@@ -71,7 +79,7 @@ function fakeGitHub(pulls: Pull[]) {
     throw new Error(`not expected: ${method} ${path}`);
   };
   const line = new MergeLine(request, { runUrl: 'https://run', wait: async () => {}, log: () => {} });
-  return { line, dev, comments, refusals, statusOf: (sha: string, context: string) => of(sha).get(context)?.state, setStatus: (sha: string, context: string, state: string) => of(sha).set(context, { context, state, description: '' }) };
+  return { line, dev, comments, refusals, started, statusOf: (sha: string, context: string) => of(sha).get(context)?.state, setStatus: (sha: string, context: string, state: string) => of(sha).set(context, { context, state, description: '' }) };
 }
 
 const always = () => true;
@@ -199,6 +207,23 @@ describe('after the run', () => {
     await line.blame(taken, (number: number) => [row('a:x', number === 2 ? 'FAIL' : 'PASS', number === 2 ? true : undefined)]);
     expect([...comments.keys()]).toEqual([2]);
     expect(numbersOf(await line.take(always))).toEqual([1, 3]);
+  });
+
+  it('starts the line again for one that waited, and not when none waits', async () => {
+    const { line, taken, started } = await tested([pull(1), pull(2, { files: ['.github/workflows/checks.yml'] })]);
+    await line.judge('dev-0', taken, passed);
+    await line.callNext();
+    expect(started).toEqual(['dev']);
+    await line.judge('merged-1', await line.take(always), passed);
+    await line.callNext();
+    expect(started).toEqual(['dev']);
+  });
+
+  it('sends back those that wait when GitHub does not start the line again', async () => {
+    const { line, comments, refusals } = await tested([pull(1)]);
+    refusals.starts = 1;
+    await line.callNext();
+    expect(comments.get(1)).toContain('could not start again');
   });
 
   it('sends back the last one when they fail only together', async () => {

@@ -155,7 +155,8 @@ function gitHubRequest({ GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = 'http
       body: body && JSON.stringify(body),
     });
     if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
-    return response.json();
+    // Some answers are empty, such as that of a workflow started.
+    return response.status === 204 ? null : response.json();
   };
 }
 

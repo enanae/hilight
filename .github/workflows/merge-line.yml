@@ -11,11 +11,13 @@ on:
   pull_request:
     branches: [dev]
     types: [labeled]
+  # Started by the last job here, for those that still wait.
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   # One run at a time. A label put on for something else must not wait here.
-  group: merge-line-${{ github.event.label.name == 'ready to merge' && 'dev' || github.run_id }}
+  group: merge-line-${{ (github.event_name == 'workflow_dispatch' || github.event.label.name == 'ready to merge') && 'dev' || github.run_id }}
   queue: max
 env:
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -25,7 +27,7 @@ env:
 jobs:
   take:
     name: Merge line, choose
-    if: github.event.label.name == 'ready to merge' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready to merge' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -178,3 +180,25 @@ jobs:
           PULLS: ${{ needs.take.outputs.pulls }}
           BASE: ${{ needs.take.outputs.base }}
         run: node tools/merge-line.mjs blame alone
+
+  next:
+    name: Merge line, call the next
+    needs: [take, judge, blame]
+    # Not after a job here that failed: what it could not do, the next run may not do either, again and again.
+    if: always() && needs.take.result == 'success' && needs.judge.result != 'failure' && needs.blame.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/merge-line.mjs next

@@ -35,7 +35,7 @@ concurrency:
   # A run on dev is never cut off by the next merge: merges close together would otherwise leave dev without a result
   # for hours. The newest merge waits for the run before it, and stands in for any merge that was waiting already.
   # Three rounds have a line of their own: they are neither stopped by a push nor replaced by the next merge.
-  group: browser-tests-${{ inputs.rounds && github.run_id || github.ref }}
+  group: browser-tests-${{ (inputs.rounds || inputs.join) && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   # Fetching the repository stood still for 11 and 14 minutes on one machine of two runs (25 Dec 2026), with the others
