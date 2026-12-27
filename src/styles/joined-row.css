@@ -53,7 +53,9 @@
   /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
   min-height: calc(var(--control-h) - 2 * var(--track-inset));
   margin: 0;
-  padding: var(--space-2) var(--space-4);
+  /* The room beside a name does not grow with the text: with text at 200 % on a phone, the last of four choices
+     ("Never") was pushed partly off the screen (27 Dec 2026). */
+  padding: var(--space-2) min(var(--space-4), 8px);
   border: none;
   border-radius: calc(var(--radius-track) - var(--track-inset));
   background-color: transparent;
