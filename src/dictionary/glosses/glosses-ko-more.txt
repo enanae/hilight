@@ -281,3 +281,9 @@
 확대시키다	Verb	to expand, to enlarge
 확률적	Noun	probabilistic, of chance
 확산시키다	Verb	to spread
+대체품	Noun	replacement, substitute
+비활성화	Noun	deactivation
+요리점	Noun	restaurant
+인구밀도	Noun	population density
+리마인더	Noun	reminder
+리마인	Noun	reminder

@@ -327,3 +327,9 @@
 得意	Adjective	good at; a strong point
 取材	Noun	collecting information for news, for example by interview
 移籍	Noun	a move to another team or company
+ちょうだい	Noun	please give me; please do
+ちょうだい	Verb	please give me; please do
+だれ	Pronoun	who
+だれ	Noun	who
+よし	Interjection	all right!, good!
+よし	Adjective	all right!, good!

@@ -921,3 +921,6 @@
 빨갛다	Adjective		red
 생선	Noun	生鮮	fish (as food)
 저기	Interjection		over there; excuse me (to get someone's attention)
+몇	Determiner		how many; a few, several
+몇	Numeral		how many; a few, several
+요리하다	Verb		to cook

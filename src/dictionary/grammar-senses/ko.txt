@@ -49,3 +49,7 @@
 라고	Particle	(quotes: that, called)
 이라고	Particle	(quotes: that, called)
 년	Noun	year
+제	Pronoun	I, my (polite)
+안녕하세요	Interjection	hello
+안녕하세요	Adjective	hello
+뭐해	Verb	what are you doing?
