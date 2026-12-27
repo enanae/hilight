@@ -226,20 +226,11 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
-/* The reader's note on a word or a phrase (NoteField.tsx), under the definition or the translation: "Add a note",
-   the note with "Edit note", or the field with Save and Cancel, all small buttons. */
-.hl-note {
-  margin-top: var(--gap-rows);
-}
+/* The field for the reader's note on a word or a phrase (NoteField.tsx), with Save and Cancel. */
 .hl-note-label {
   display: block;
   margin-bottom: var(--gap-parts);
   font-size: var(--text-sm);
-}
-.hl-note-text {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .hl-note-form .hl-note-label {
   margin-top: var(--gap-parts);

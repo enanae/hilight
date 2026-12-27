@@ -1243,7 +1243,7 @@ async function langMode(page, books, server, result, shots, size) {
         rec.popup = await page.evaluate(() => {
           const A = window.__a11y; const p = window.__e2e.popup(); const q = (s) => p.querySelector(s);
           const pick = (label, el) => (el ? { label, text: A.text(el).slice(0, 30), ...A.langOf(el) } : { label, missing: true });
-          return [pick('popup', p), pick('headword', q('.hl-popup-word, .hl-popup-entry-word')), pick('definition list', q('.hl-popup-defs')), pick('first definition', q('.hl-popup-defs li')), pick('lemma', q('.hl-popup-lemma')), pick('state line', q('.hl-popup-state')), pick('note', q('.hl-note-input, .hl-note-text'))];
+          return [pick('popup', p), pick('headword', q('.hl-popup-word, .hl-popup-entry-word')), pick('definition list', q('.hl-popup-defs')), pick('first definition', q('.hl-popup-defs li')), pick('lemma', q('.hl-popup-lemma')), pick('state line', q('.hl-popup-state')), pick('note', q('.hl-note-input'))];
         });
         await page.key('Escape');
         await pause(page, 300);

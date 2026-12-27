@@ -8,7 +8,7 @@ import { sentenceRect } from '../../pressed-word';
 import { wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
 import { readingHand } from '../../word-sheet';
-import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, noteRoom, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, wholeHeight, type Placement, type SheetPlacement } from '../popup-place';
+import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, wholeHeight, type Placement, type SheetPlacement } from '../popup-place';
 import { type Box, visibleArea } from '../../visible-area';
 import { scrollRoom } from './kept-card';
 import { wordsOf, type OpenPanel, type PanelSurface } from './open-panel';
@@ -154,7 +154,7 @@ function sheetPlace(panel: OpenPanel, measured: Measured): SheetPlacement {
 }
 
 /** The most the sheet may take (`maxHeight`) and its default height (`rest`), given its usual share of the screen and the ceiling over it. */
-function sheetHeights({ popup, memory }: OpenPanel, { el, inner, area, fixed, least }: Measured, share: number, ceiling: number): { maxHeight: number; rest: number } {
+function sheetHeights({ memory }: OpenPanel, { el, inner, area, fixed, least }: Measured, share: number, ceiling: number): { maxHeight: number; rest: number } {
   const growLimit = growShare() * (area.bottom - area.top);
   // The sheet grows beyond its usual height for the parts that do not scroll and three lines of the body, up to SHEET_GROW_SHARE.
   let maxHeight = Math.min(ceiling, Math.max(share, Math.min(least, growLimit, ceiling)));
@@ -173,14 +173,6 @@ function sheetHeights({ popup, memory }: OpenPanel, { el, inner, area, fixed, le
   usual = Math.max(usual, Math.min(wholeHeight(inner, fixed), growLimit, ceiling));
   // A question with buttons that must not be cut grows the sheet past SHEET_GROW_SHARE, up to the room there is.
   usual = Math.max(usual, Math.min(wholeHeight(inner, fixed, SHEET_WHOLE_TO_ROOM), ceiling));
-  // A saved note: the sheet grows by what the note's first NOTE_LINES lines need, so that its text shows without
-  // scrolling under a usual entry (within SHEET_GROW_SHARE; a longer note shows those lines, then the fade).
-  const note = popup ? noteRoom(inner) : null;
-  if (note) {
-    const grown = Math.min(usual + note.need, fixed + note.bottom, growLimit, ceiling);
-    usual = Math.max(usual, grown);
-    maxHeight = Math.max(maxHeight, grown);
-  }
   return { maxHeight, rest: Math.min(maxHeight, Math.max(memory.restFloor.current, usual, least)) };
 }
 
