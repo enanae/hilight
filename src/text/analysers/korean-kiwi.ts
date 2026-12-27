@@ -489,7 +489,7 @@ const HELPER_MEANINGS: ReadonlyMap<string, string> = new Map([
   ['드리', 'to do for someone, said politely (after another verb)'],
   ['보', 'to try doing (after another verb)'],
   ['놓', 'to do and leave it that way (after another verb)'],
-  ['두', 'to do and leave it that way (after another verb)'],
+  ['두', 'to do ahead of time, to do and keep it that way (after another verb)'],
 ]);
 
 /** A helping verb written apart says what it adds, not what the verb means by itself; after -고 it adds something else (알고 보니 "it turns out"). */

@@ -514,8 +514,8 @@
 أعمال	Noun	works, tasks; business
 فرح	Verb	he was glad, he rejoiced; also: joy
 يسيرون	Verb	they walk, they go
-تمكننا	Verb	enables us, makes us able
-اندلعت	Verb	broke out, flared up (fire, war)
+تمكننا	Verb	it enables us, she enables us, you enable us
+اندلعت	Verb	it broke out, it flared up (of a fire or a war)
 أفراس	Noun	horses, mares (أفراس النهر: hippopotamuses)
 فرس	Noun	horse, mare (فرس النهر: hippopotamus)
 سامحني	Verb	forgive me
