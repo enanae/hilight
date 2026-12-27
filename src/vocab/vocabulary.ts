@@ -21,7 +21,7 @@
  * printed form with that dictionary form shows it. A printed form whose
  * dictionary form is not known keeps a row of its own, as before. When a
  * printed form that has a row of its own gets a known dictionary form, its
- * level moves to the dictionary form (consolidate). When the forms of one word
+ * level moves to the dictionary form (join-forms.ts). When the forms of one word
  * have different levels, the level the reader set last wins (else the one
  * further along in the reader's order), and the change says so (`merged`), so
  * that the app can offer one undo (Ane, 10 Dec: forms that HiLight finds to be
@@ -32,23 +32,20 @@
  * keeps them apart from then on.
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
-import { isStoredLevel, type Level, type LevelMerge, type StoredLevel, type VocabChange, type VocabRow, type WordHow, type WordLevel } from '../types';
-import { saveFailed, readStored, reportStorageProblem, storedLength, writeStored } from '../storage';
-import { DatabaseBlockedError, getWordRows, getWords, putWords } from './db';
-import { formsLeft } from './forms-left';
-import { levelForms } from './level-forms';
-import { withWordKeys } from './same-word';
-import { putBack } from './put-back';
-import { createSavedUnder, keptSpelling } from './saved-under';
-import type { SavedLevels } from '../phrases/forms';
-import { createWordHows, howOfRow } from './word-hows';
-import { joinLevels } from './join-levels';
-import { openOtherTabs, type StoredElsewhere } from './other-tabs';
-import { createUnsavedChanges } from './unsaved-changes';
+import type { Level, VocabChange, VocabRow, WordHow, WordLevel } from '../types';
 import { onChangeKept } from './changes';
+import { formsLeft } from './forms-left';
+import { createImport } from './import-rows';
+import { createConsolidate, followForms } from './join-forms';
+import { levelForms } from './level-forms';
 import { markedByVersion } from './marked-by';
-import { slicePauses } from '../reader/slices';
-import { scriptsSharingLevels } from './both-scripts';
+import { openOtherTabs } from './other-tabs';
+import { putBack } from './put-back';
+import { createWordReader } from './read-words';
+import { keptSpelling } from './saved-under';
+import type { SavedLevels } from '../phrases/forms';
+import { createUnsavedChanges } from './unsaved-changes';
+import { createWordsInMemory, levelsBefore } from './words-in-memory';
 
 export { putBack };
 
@@ -147,18 +144,6 @@ export interface Vocabulary {
   subscribe(listener: (change: VocabChange) => void): () => void;
 }
 
-function isVocabRow(value: unknown): value is VocabRow {
-  if (typeof value !== 'object' || value === null) return false;
-  const row = value as Record<string, unknown>;
-  return typeof row.language === 'string' && typeof row.word === 'string' && isStoredLevel(row.level);
-}
-
-/** A row's date of its last change, when it holds a sound one. */
-function changedOf(row: { changed?: unknown }): number | undefined {
-  const at = row.changed;
-  return typeof at === 'number' && Number.isFinite(at) && at > 0 ? at : undefined;
-}
-
 export interface VocabularyOptions {
   /** The dictionary forms known; without them every word keeps its own level. */
   forms?: WordForms;
@@ -168,50 +153,6 @@ export interface VocabularyOptions {
   tabs?: string;
   /** Dictionary forms whose forms the reader chose to leave at their own levels: never joined on their own. */
   left?: (language: string) => ReadonlySet<string>;
-}
-
-/** From this many saved words in a language, the dictionary forms of all of them are worked out in slices (formsChangedAll). */
-const WORK_OUT_IN_SLICES_FROM = 300;
-
-/** localStorage key prefix (one per language) of the rows kept before levels moved to dictionary forms. */
-export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
-
-/**
- * The most localStorage may hold (characters) with a safety copy written. It holds about 5 MB for the whole site,
- * settings and place in the book included: a copy of 200,000 words took 2.9 MB, so a second language that size left no
- * room for them, and every setting written after it failed with "This device is full" (20 Dec 2026). A copy that
- * would pass this is not kept; the words stay in the database as they are.
- */
-export const MOST_STORED_WITH_BEFORE_FORMS = 2_000_000;
-
-/**
- * The longest safety copy kept (characters, about 4,000 words): nothing in localStorage may grow with the number of
- * saved words (e2e/long-book-memory.e2e.mjs). A larger Vocabulary keeps its safety in the backups made before each
- * update (src/app/update-copy.ts), which are kept in the database.
- */
-export const LONGEST_BEFORE_FORMS_COPY = 60_000;
-
-/**
- * The language's rows as they were the first time this version read them,
- * before any level moved from a printed form to its dictionary form: kept
- * once, in localStorage, so that the earlier state can be brought back by
- * hand if the move turns out wrong for someone's data (src/app/give-back-levels.ts reads it). Only a short one.
- */
-function keepBeforeForms(forms: WordForms | undefined, language: string, rows: VocabRow[]): void {
-  if (!forms || rows.length === 0) return;
-  const key = `${BEFORE_FORMS_KEY}:${language}`;
-  if (readStored(key) !== null) return;
-  const copy = JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) });
-  if (copy.length > LONGEST_BEFORE_FORMS_COPY) return;
-  if (storedLength() + key.length + copy.length <= MOST_STORED_WITH_BEFORE_FORMS) writeStored(key, copy);
-}
-
-/** The levels words had before a change, each with its date, so that putting it back (an undo, undoSet) puts the date back too. */
-function levelsBefore(changed: readonly (readonly [string, { before: Level }])[], dates: ReadonlyMap<string, number>): DatedWordLevel[] {
-  return changed.map(([word, { before }]) => {
-    const at = dates.get(word);
-    return before !== 0 && at !== undefined ? { word, level: before, changed: at } : { word, level: before };
-  });
 }
 
 /** Date each changed level: with the date given for it, where one is (undefined: no date), else now. A word with no level has none. */
@@ -224,333 +165,32 @@ function setDates(dates: Map<string, number>, changed: readonly WordLevel[], giv
   }
 }
 
-/** An export file's rows by language: each valid row with its level, date and `how`, the rest left out. */
-function validRowsByLanguage(rows: readonly unknown[]): Map<string, VocabRow[]> {
-  const byLanguage = new Map<string, VocabRow[]>();
-  for (const row of rows) {
-    if (!isVocabRow(row)) continue;
-    const changed = changedOf(row);
-    const how = howOfRow(row);
-    const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) };
-    const group = byLanguage.get(row.language);
-    if (group) group.push(clean);
-    else byLanguage.set(row.language, [clean]);
-  }
-  return byLanguage;
-}
-
 /** A language's words as rows, one at a time. */
 function* rowsOf(words: ReadonlyMap<string, Level> | undefined): Generator<WordLevel> {
   for (const [word, level] of words ?? []) yield { word, level };
 }
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
-  const loaded = new Map<string, Map<string, Level>>();
-  /** Goes up whenever a word is saved or forgotten, or a language's words are read: the forms keep answers until it does. */
-  let savedChanged = 0;
-  /** Which word a level is saved under, and the levels given before that is known. */
-  const under = createSavedUnder(forms);
-  const { keyOf } = under;
-  /** Per language, when each saved word's level was last set, where that is known (story VT3). */
-  const dates = new Map<string, Map<string, number>>();
-  const datesOf = (language: string): Map<string, number> => {
-    let found = dates.get(language);
-    if (!found) dates.set(language, (found = new Map()));
-    return found;
-  };
-  /** Per language, how each word got its level, where that is kept (B-011). */
-  const hows = createWordHows();
-  /** Reads in flight, by language. */
-  const reading = new Map<string, Promise<Map<string, Level>>>();
-  /** Languages whose saved words could not be read: their map holds only this session's changes. */
-  const unread = new Set<string>();
+  const memory = createWordsInMemory(forms, rank);
+  const { loaded, unread, under, hows, scripts, held, heldOf, datesOf, keyOf, shownLevel, apply, formsShowing, rowOf } = memory;
   const listeners = new Set<(change: VocabChange) => void>();
-  /** Per language, the printed forms kept apart from their dictionary form, each with that form (see `apart`). */
-  const held = new Map<string, Map<string, string>>();
-  const heldOf = (language: string): Map<string, string> => {
-    let found = held.get(language);
-    if (!found) held.set(language, (found = new Map()));
-    return found;
-  };
-  /** The level a word shows: its own while it is kept apart from its dictionary form, else its dictionary form's. */
-  const shownLevel = (language: string, words: Map<string, Level>, word: string): Level => {
-    if (under.waits(language, word)) return words.get(word) ?? 0;
-    const own = held.get(language)?.has(word) || under.isGuess(language) ? words.get(word) : undefined;
-    // A form with a row of its own whose dictionary form has none (not joined yet: the table of forms is still on its
-    // way, or its forms are kept apart) shows its own level, never Unknown (R22 hana-5: a Learning word drawn Unknown).
-    return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? scripts.level(language, words, keyOf(language, word)) ?? 0;
-  };
 
-  const scripts = scriptsSharingLevels(rank, (language) => loaded.get(language), (language, word) => keyOf(language, word)); // Chinese 書 and 书
   function notify(given: VocabChange): void {
     const change = scripts.told(given);
     for (const listener of [...listeners]) listener(change);
   }
 
-  const otherTabs = openOtherTabs(tabs, (told) => void takeStoredElsewhere(told));
-  /** A saved word as it is stored: with its date and `how` where they are kept. */
-  const rowOf = (language: string, word: string, level: StoredLevel): VocabRow => {
-    const changed = dates.get(language)?.get(word);
-    return hows.row(changed === undefined ? { language, word, level } : { language, word, level, changed });
-  };
+  const otherTabs = openOtherTabs(tabs, (told) => void reader.takeStoredElsewhere(told));
   const unsaved = createUnsavedChanges({ couldNotRead: (language) => unread.has(language), rowOf, onStored: otherTabs.tell });
   const { remember, flush } = unsaved;
 
-  /**
-   * Words another tab stored: their rows read again into a loaded language and shown (a language not loaded reads
-   * them when it is). A word changed here and not stored yet keeps this tab's level.
-   */
-  async function takeStoredElsewhere({ language, words: told }: StoredElsewhere): Promise<void> {
-    if (!loaded.has(language) || unread.has(language)) return;
-    let rows: VocabRow[];
-    try {
-      rows = await getWordRows(language, told);
-    } catch {
-      return; // Shown at the next load, as before.
-    }
-    const words = loaded.get(language);
-    if (!words || unread.has(language)) return;
-    const stored = new Map(rows.map((row) => [row.word, row]));
-    const waiting = unsaved.of(language);
-    const known = datesOf(language);
-    const entries: WordLevel[] = [];
-    for (const word of told) {
-      if (waiting?.has(word)) continue;
-      const row = stored.get(word);
-      const changed = row && changedOf(row);
-      if (changed === undefined) known.delete(word);
-      else known.set(word, changed);
-      hows.take(language, word, row);
-      const level = row?.level ?? 0;
-      if ((words.get(word) ?? 0) !== level) entries.push({ word, level });
-    }
-    if (entries.length === 0) return;
-    apply(words, entries);
-    const changedWords = new Set(entries.map((e) => e.word));
-    const shown = formsShowing(language, changedWords, changedWords);
-    notify({ language, entries, elsewhere: true, ...(shown.length > 0 && { forms: shown }) });
-  }
-
-  // A saved word is a dictionary form of its own (see src/phrases/forms.ts, rule (b)).
-  const isSaved = (language: string, word: string) => loaded.get(language)?.has(word) === true;
-  forms?.useSaved?.({
-    isSaved,
-    showsLevelOf: (language, word) => {
-      const key = keyOf(language, word);
-      return key !== word && isSaved(language, key) ? key : undefined;
-    },
-    version: () => savedChanged,
-  });
-
-  /** The language's words in memory, read first when they are not (or could not be). */
-  function wordsOf(language: string): Promise<Map<string, Level>> {
-    const words = loaded.get(language);
-    if (words && !unread.has(language)) return Promise.resolve(words);
-    let pending = reading.get(language);
-    if (!pending) {
-      pending = read(language).finally(() => reading.delete(language));
-      reading.set(language, pending);
-    }
-    return pending;
-  }
-
-  async function read(language: string): Promise<Map<string, Level>> {
-    const before = loaded.get(language);
-    let rows: VocabRow[];
-    try {
-      [rows] = await Promise.all([getWords(language), forms?.load(language)]);
-    } catch (error) {
-      if (!unread.has(language)) console.error('[hilight] could not read saved words:', error);
-      unread.add(language);
-      reportStorageProblem(error instanceof DatabaseBlockedError ? 'blocked' : 'unavailable');
-      const words = before ?? new Map<string, Level>();
-      loaded.set(language, words);
-      savedChanged++;
-      return words;
-    }
-    keepBeforeForms(forms, language, rows);
-    hows.read(language, rows, unsaved.of(language));
-    // The stored words, with this session's changes that are not stored yet on top.
-    const words = new Map(rows.map((row) => [row.word, row.level]));
-    const known = datesOf(language);
-    for (const row of rows) {
-      const at = changedOf(row);
-      if (at !== undefined && !known.has(row.word)) known.set(row.word, at);
-    }
-    apply(words, Array.from(unsaved.of(language) ?? [], ([word, level]) => ({ word, level })));
-    loaded.set(language, words);
-    savedChanged++;
-    const wasUnread = unread.delete(language);
-    // Rows of printed forms whose dictionary form is known now (words saved before levels followed it, or rows of an imported file).
-    const tidied = consolidate(language, words, [...words.keys()]);
-    if (wasUnread) {
-      const shown = before ?? new Map<string, Level>();
-      const appeared = [...words].filter(([word, level]) => shown.get(word) !== level).map(([word, level]) => ({ word, level }));
-      await flush(language);
-      if (appeared.length > 0 || tidied) notify({ language, entries: appeared, ...(tidied && { forms: tidied.forms, moved: tidied.moved, merged: tidied.merged, joined: true }) });
-    } else if (tidied) {
-      await flush(language);
-      notify({ language, ...tidied, joined: true });
-    }
-    return words;
-  }
-
-  function load(language: string): Promise<void> {
-    return wordsOf(language).then(() => undefined);
-  }
-
-  function apply(words: Map<string, Level>, entries: WordLevel[]): void {
-    for (const { word, level } of entries) {
-      if (words.has(word) === (level === 0)) savedChanged++;
-      if (level === 0) words.delete(word);
-      else words.set(word, level);
-    }
-  }
-
-  /** The printed forms that show the level of the given words, apart from the words themselves. */
-  function formsShowing(language: string, words: Iterable<string>, except: ReadonlySet<string>): string[] {
-    if (!forms) return [];
-    const result = new Set<string>();
-    for (const word of words) for (const form of forms.relatedForms?.(language, word) ?? forms.formsOf(language, word)) if (!except.has(form)) result.add(form);
-    return [...result];
-  }
-
-  /** The candidates that are printed forms with a row of their own, by their dictionary form. The others have nothing to be kept apart from. */
-  function formsByWord(language: string, words: ReadonlyMap<string, Level>, candidates: Iterable<string>): Map<string, string[]> {
-    const groups = new Map<string, string[]>();
-    for (const word of candidates) {
-      const key = words.has(word) ? keyOf(language, word) : word;
-      if (key === word) {
-        heldOf(language).delete(word);
-        continue;
-      }
-      const group = groups.get(key);
-      if (group) group.push(word);
-      else groups.set(key, [word]);
-    }
-    return groups;
-  }
-
-  /**
-   * Move the levels of the given words that are printed forms with a known
-   * dictionary form, and a row of their own, to that dictionary form, in
-   * memory, noted for the next write. Where the dictionary form and its forms
-   * have different levels, the one the reader set last wins (one with a
-   * date); where none has a date, the one further along. With a set to
-   * `match` (an import, or the chapter end's question), only those dictionary
-   * forms join; the others' forms are kept apart.
-   * Returns the change to announce, or null when nothing moved.
-   */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match: ReadonlySet<string> | 'all' = 'all'): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported' | 'joined'>> | null {
-    if (!forms || under.isGuess(language)) return null;
-    const apart = heldOf(language);
-    const leftAlone = match === 'all' ? left(language) : new Set<string>();
-    const groups = formsByWord(language, words, candidates);
-    if (groups.size === 0) return null;
-    const entries: WordLevel[] = [];
-    const moved: { from: string; to: string }[] = [];
-    const merged: LevelMerge[] = [];
-    const known = datesOf(language);
-    for (const [key, members] of groups) {
-      const joined = joinLevels(key, members, words, known, rank);
-      // Forms at different levels that HiLight found to be one word (a table, a lookup or a rule of forms that came
-      // later) are joined at once, to the level set last (Ane, 10 Dec). Rows brought in from a backup or another device
-      // wait for the reader (R21 design A): the chapter's end asks about them. Forms the reader left as they are stay so.
-      if (joined.merge && (match === 'all' ? leftAlone.has(key) : !match.has(key))) {
-        for (const word of members) apart.set(word, key);
-        continue;
-      }
-      if (words.get(key) !== joined.level) {
-        entries.push({ word: key, level: joined.level });
-        hows.forget(language, key);
-      }
-      if (joined.changed !== undefined) known.set(key, joined.changed);
-      for (const word of members) {
-        apart.delete(word);
-        known.delete(word);
-        hows.forget(language, word);
-        entries.push({ word, level: 0 });
-        moved.push({ from: word, to: key });
-      }
-      if (joined.merge) merged.push(joined.merge);
-    }
-    if (entries.length === 0) return null;
-    apply(words, entries);
-    remember(language, entries);
-    for (const { from } of moved) forms.keep(language, from);
-    return { entries, forms: formsShowing(language, groups.keys(), new Set(entries.map((e) => e.word))), moved, merged };
-  }
-
-  /**
-   * Any word's dictionary form may have changed (a table of forms came or
-   * went): every saved printed form whose dictionary form is known now moves
-   * to it, in one write (one transaction), and every word on the page is
-   * shown again. After a read in flight, which may have missed the change.
-   */
-  function formsChangedAll(language: string): void {
-    const run = () => {
-      const words = loaded.get(language);
-      if (!words || unread.has(language)) return;
-      under.settle(language, { words, dates: datesOf(language), held: heldOf(language) }, (entries) => {
-        for (const { word } of entries) hows.forget(language, word);
-        apply(words, entries);
-        remember(language, entries);
-      });
-      const tidied = consolidate(language, words, [...words.keys()]);
-      void flush(language);
-      notify({ language, entries: tidied?.entries ?? [], all: true, ...(tidied && { moved: tidied.moved, merged: tidied.merged, joined: true }) });
-    };
-    const pending = reading.get(language);
-    if (pending) void pending.then(() => runAfterWorkingOut(language, run), () => {});
-    else runAfterWorkingOut(language, run);
-  }
-
-  /**
-   * A large vocabulary's dictionary forms are worked out a few milliseconds at a time before `run` joins them, so that
-   * the join itself only reads answers already known (the forms keep them, see phrases/forms.ts). Asked all at once,
-   * 4,000 saved words held a phone for half a second each time the app opened, as the table of forms arrived (12 Dec).
-   */
-  function runAfterWorkingOut(language: string, run: () => void): void {
-    const words = loaded.get(language);
-    if (!forms || !words || words.size < WORK_OUT_IN_SLICES_FROM) {
-      run();
-      return;
-    }
-    void (async () => {
-      const pause = slicePauses();
-      for (const word of [...words.keys()]) {
-        keyOf(language, word);
-        await pause();
-      }
-      run();
-    })();
-  }
-
-  /** Dictionary forms became known: levels of those printed forms move, and the forms on the page take their word's level. */
-  forms?.subscribe((language, learned, all) => {
-    if (all) {
-      formsChangedAll(language);
-      return;
-    }
-    const words = loaded.get(language);
-    if (!words || unread.has(language) || reading.has(language)) return;
-    // What each word showed before: its own row, as it had none followed before (a changed form is rare and not told apart).
-    const before = new Map(learned.map((word) => [word, words.get(word) ?? 0]));
-    const tidied = consolidate(language, words, learned);
-    const changedWords = new Set(tidied?.entries.map((e) => e.word));
-    const shown = learned.filter((word) => !changedWords.has(word) && shownLevel(language, words, word) !== before.get(word));
-    if (!tidied && shown.length === 0) return;
-    if (tidied) void flush(language);
-    notify({
-      language,
-      entries: tidied?.entries ?? [],
-      forms: [...new Set([...(tidied?.forms ?? []), ...shown])],
-      ...(tidied && { moved: tidied.moved, merged: tidied.merged }),
-    });
-  });
+  const consolidate = createConsolidate({ forms, left, rank, memory, unsaved });
+  const reader = createWordReader({ forms, memory, unsaved, consolidate, notify });
+  const { wordsOf } = reader;
+  followForms({ forms, memory, unsaved, consolidate, readInFlight: reader.readInFlight, notify });
 
   return {
-    load,
+    load: (language) => wordsOf(language).then(() => undefined),
 
     level(language, word) {
       const words = loaded.get(language);
@@ -563,7 +203,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     eachSaved: (language) => rowsOf(loaded.get(language)),
 
     changedAt(language, word) {
-      return loaded.get(language)?.has(word) ? dates.get(language)?.get(word) : undefined;
+      return loaded.get(language)?.has(word) ? datesOf(language).get(word) : undefined;
     },
 
     async set(language, given, { exact = false, dated = false } = {}) {
@@ -645,49 +285,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       notify({ language, ...tidied });
     },
 
-    async importRows(rows, how) {
-      if (!Array.isArray(rows)) throw new Error('Expected an array of rows');
-      let stored = 0;
-      for (const [language, rowsAsGiven] of validRowsByLanguage(rows)) {
-        // An older file, or a device that saved both, may have "don’t" and "don't", or Arabic كَتَبَ and كتب: one word, under its key.
-        const languageRows: VocabRow[] = withWordKeys(rowsAsGiven, language, rank).map((row) => ({ language, ...row }));
-        const entries = languageRows.map(({ word, level }) => ({ word, level }));
-        const known = datesOf(language);
-        // A read in flight would otherwise miss the rows written below.
-        await reading.get(language);
-        hows.imported(language, languageRows, rowsAsGiven, unread.has(language) ? undefined : loaded.get(language), how);
-        // What the rows had here before, with their dates, when the language is in memory (the count of words changed since the last backup reads it).
-        const here = loaded.get(language);
-        const before = here && levelsBefore(languageRows.map(({ word }) => [word, { before: here.get(word) ?? 0 }] as const), known);
-        for (const row of languageRows) if (row.changed !== undefined) known.set(row.word, row.changed);
-        if (loaded.has(language)) {
-          apply(await wordsOf(language), entries);
-          remember(language, entries);
-          await flush(language);
-        } else {
-          try {
-            await putWords(languageRows);
-            otherTabs.tell(language, languageRows.map((row) => row.word));
-          } catch (error) {
-            console.error('[hilight] could not save imported words:', error);
-            saveFailed('words', error);
-            // Held in memory on top of the language's stored words, and written with its next change.
-            apply(await wordsOf(language), entries);
-            remember(language, entries);
-          }
-        }
-        stored += rowsAsGiven.length;
-        notify(before ? { language, entries, before, imported: true } : { language, entries, imported: true });
-        // Imported rows of printed forms whose dictionary form is known move to it, as at loading.
-        const words = loaded.get(language);
-        const tidied = words && !unread.has(language) ? consolidate(language, words, entries.map((e) => e.word), new Set()) : null;
-        if (tidied) {
-          await flush(language);
-          notify({ language, ...tidied });
-        }
-      }
-      return stored;
-    },
+    importRows: createImport({ rank, memory, unsaved, otherTabs, reader, consolidate, notify }),
 
     exportRows: (language) => [...rowsOf(loaded.get(language))].flatMap(({ word, level }) => (level === 0 ? [] : [rowOf(language, word, level)])),
     inMemory: (language) => loaded.has(language),

@@ -3,7 +3,7 @@
  * forms was still loading, a saved word's dictionary form was a guess from an earlier lookup ("los" → "el", "una" →
  * "un", "lo" → "él"), and the word's level was moved to that guess. Once the table was in use it said "los" is a
  * dictionary form of its own, so "los" showed no level, and a level given to it again was moved again at the next
- * start. See vocabulary.ts (consolidate) and forms/registry.ts (formTableSettled) for the fix itself.
+ * start. See join-forms.ts (consolidate) and forms/registry.ts (formTableSettled) for the fix itself.
  *
  * A word is given a level back when, with the table in use:
  * - it has no level of its own and is its own dictionary form (its level is shown on itself), and

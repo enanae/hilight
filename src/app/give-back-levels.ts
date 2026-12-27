@@ -9,7 +9,8 @@ import { readStored, writeStored } from '../storage';
 import { isStoredLevel, type Level } from '../types';
 import { getLemmas } from '../vocab/db';
 import { movedLevels } from '../vocab/restore-moved';
-import { BEFORE_FORMS_KEY, levelOrder, undoSet, vocabulary } from '../vocab/vocabulary';
+import { BEFORE_FORMS_KEY } from '../vocab/before-forms';
+import { levelOrder, undoSet, vocabulary } from '../vocab/vocabulary';
 import { showUndo } from './state';
 
 /** localStorage: the languages whose levels have been given back, { "es": "2026-12-04T13:50:00.000Z" }. */
