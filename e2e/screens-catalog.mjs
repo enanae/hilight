@@ -80,6 +80,7 @@ export const CATALOG = [
   ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
+  ['start-paste', 'start-paste', BOTH, 'Paste a text, opened from the start screen: the empty box, Paste and Start reading.'],
   ['popup-keys', 'popup-keys', BOTH, 'The word-by-word mode at the first word of chapter 2 after P: the line saying the chapter starts, and on desktop the key hint.'],
   ['panel-recall', 'panel-recall', BOTH, 'Story R7: a Learning word met again opens on Recall: a few words from where it was met before, and Show definition.'],
   ['panel-recall-shown', 'panel-recall-shown', BOTH, 'The same after Show definition, in the low line.'],

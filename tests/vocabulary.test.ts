@@ -10,6 +10,7 @@ import {
   removeShelfBook,
   shelfBookFile,
   shelfBooks,
+  PASTED_MAX,
   SHELF_MAX,
   putDefinition,
   putLemmas,
@@ -388,6 +389,18 @@ describe('the shelf of books', () => {
     expect(ids).toHaveLength(SHELF_MAX);
     expect(ids).not.toContain('book 0');
     expect(await shelfBookFile('book 0')).toBeNull();
+  });
+
+  it('never drops a book for a pasted text, and keeps the last pasted texts beside the books', async () => {
+    for (let i = 0; i < SHELF_MAX; i++) await saveBook({ ...entry(`book ${i}`), file: new Blob([`${i}`]) });
+    for (let i = 0; i <= PASTED_MAX; i++) await saveBook({ ...entry(`text ${i}`), pasted: true, file: new Blob([`t${i}`]) });
+    // Opened again from Home, a pasted text is still one.
+    await saveBook({ ...entry('text 1'), file: new Blob(['t1']) });
+    const kept = await shelfBooks();
+    expect(kept.filter((b) => !b.pasted)).toHaveLength(SHELF_MAX);
+    expect(kept.filter((b) => b.pasted).map((b) => b.id)).toEqual(['text 1', 'text 3', 'text 2']);
+    expect(await shelfBookFile('text 0')).toBeNull();
+    expect(await (await shelfBookFile('book 0'))!.text()).toBe('0');
   });
 
   it('removes a book with its bytes, and does not reopen it', async () => {
