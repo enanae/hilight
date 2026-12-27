@@ -2,6 +2,7 @@
 import { effect, signal } from '@preact/signals';
 import type { Encounter } from './encounters';
 import type { DictionaryEntry, LookupResult } from '../types';
+import type { Phrase } from './phrase-selection';
 import type { SavedPhrase } from '../phrases/db';
 import { language } from './language-settings';
 
@@ -69,6 +70,14 @@ export interface DefinitionPopup {
 export const isAskedFor = (openedBy: OpenedBy = 'reader'): boolean => openedBy !== 'move-on' && openedBy !== 'tip';
 
 export const definition = signal<DefinitionPopup | null>(null);
+
+/** The phrase whose sheet is open, or null. */
+export const phrase = signal<Phrase | null>(null);
+
+/** The phrase whose sheet is shown. */
+export function shownPhrase(): Phrase | null {
+  return phrase.value;
+}
 
 /**
  * The word looked at last in the open book, in the book (its definition opened) or in the word list (its sentence

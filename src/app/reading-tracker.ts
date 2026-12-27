@@ -8,11 +8,12 @@
  */
 import { effect, untracked } from '@preact/signals';
 import type { ScreenSpan } from '../reader/reader';
+import { offsets } from '../reader/text-lengths';
 import type { Book, TocItem } from '../types';
 import { reader } from './book-reader';
 import { readingOf, updateReading, type BookReading } from './book-reading';
 import { bookChapters } from './book-chapters';
-import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';
+import { CHARS_PER_PAGE, entriesBefore, entryBounds, type StoryChars } from './contents';
 import { isOpenStoryCollection, type StoriesRead } from './starter-books';
 import { openStory, storyChars, storyEdges } from './story-range';
 import { currentSitting, noteWordsRead } from './diary';

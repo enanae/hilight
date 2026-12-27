@@ -3,14 +3,15 @@ import { defineConfig } from 'vitest/config';
 import { buildNameInPage } from './build-name-plugin.ts';
 import { csp } from './csp-plugin.ts';
 import { offline } from './offline-plugin.ts';
+import { smallPage } from './small-page-plugin.ts';
 import { splittingCodeInPage } from './splitting-code-plugin.ts';
 import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
   base: '/hilight/',
-  // Each changes the built page or lists the built files, so in this order: the build's name in the page
+  // Each changes the built page or lists the built files, so in this order: the page made smaller (small-page-plugin.ts), the build's name in it
   // (build-name-plugin.ts), the hash of the code that splits text into words (splitting-code-plugin.ts), its Content Security Policy (csp-plugin.ts), then the service worker with the list of files (offline-plugin.ts).
-  plugins: [preact(), buildNameInPage(), splittingCodeInPage(), csp(), offline()],
+  plugins: [preact(), smallPage(), buildNameInPage(), splittingCodeInPage(), csp(), offline()],
   // __DEV_COMMIT__: set only when the dev site is built (docs/dev-site.md).
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEV_COMMIT__: JSON.stringify(process.env.HILIGHT_DEV_COMMIT ?? '') },
   // A lazy chunk's own imports are fetched with it, not one after another (the reading app comes after the start
