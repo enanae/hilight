@@ -115,9 +115,10 @@ async function until(code, what, seconds = 20, ...args) {
   }
   throw new Error(`not found: ${what}. On the page: ${await evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 250)).catch(() => '')}`);
 }
-/** A real press of the mouse in the page. */
+/** A real press of the mouse in the page. The driver counts in the window's points, not the page's pixels, where Safari zooms pages. */
 async function press({ x, y }) {
-  const at = { type: 'pointerMove', duration: 50, x: Math.round(x), y: Math.round(y) };
+  const zoom = await evaluate(() => outerWidth / innerWidth);
+  const at = { type: 'pointerMove', duration: 50, x: Math.round(x * zoom), y: Math.round(y * zoom) };
   await inSession('POST', '/actions', { actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [at, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 60 }, { type: 'pointerUp', button: 0 }] }] });
   await sleep(900);
 }
