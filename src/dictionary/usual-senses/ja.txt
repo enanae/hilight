@@ -287,7 +287,6 @@
 見守る	watch
 計	total
 設計	design
-許す	allow permit
 評価	evaluation
 誇る	proud
 認める	recognize
@@ -479,3 +478,20 @@
 感謝祭	Noun	Thanksgiving; event to thank customers
 通り	Noun	street; as, in the way that
 後で	Adverb	later
+腕	Noun	arm; also: skill
+外	Noun	outside
+訳	Noun	reason; also: translation
+御用	Noun	something you need, business
+機	Noun	chance, occasion; machine
+叩く	Verb	to hit, to knock; to clap (your hands)
+伸ばす	Verb	to stretch out; to make longer
+御免	Interjection	sorry!
+ごめん	Interjection	sorry!
+ワックス	Noun	wax
+インパラ	Noun	impala (an African animal like a deer)
+イボイノシシ	Noun	warthog
+バッファロー	Noun	buffalo
+吠える	Verb	to bark, to howl, to roar
+許す	Verb	to forgive; to allow
+お手伝い	Noun	help; also: maid
+間	Noun	the time while, during; space between

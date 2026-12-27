@@ -49,7 +49,7 @@ export const AREAS = [
        
         places: ['dictionary/fallback-forms.ts#capitalised'],
       },
-      { ask: 'Do ordinary words have a capital inside names of several words (Supreme Court)?', goesIn: 'writing.capitalsInLongNames', answer: 'setting', places: ['dictionary/definition-layers.ts#isNameOfItsOwn'] },
+      { ask: 'Do ordinary words have a capital inside names of several words (Supreme Court)?', goesIn: 'writing.capitalsInLongNames', answer: 'setting', places: ['dictionary/definition-layers.ts#isNameOfItsOwn', 'dictionary/casing.ts#ordinaryOrName'] },
       { ask: 'Which words are always a name when they have a capital (John)?', goesIn: 'words.surelyNames', answer: 'words' },
       { ask: 'Which marks are left out when two spellings are compared?', goesIn: 'writing.savedSpelling', answer: 'words' },
       { ask: 'Which other rules does its spelling have when words are saved and compared?', goesIn: 'writing.savedSpelling', answer: 'setting' },
@@ -96,6 +96,7 @@ export const AREAS = [
       { ask: 'Which dictionary form is meant most often?', staysOut: 'Its words stand in a file per language, and having the file is the answer.', answer: 'words', places: ['forms/usual.ts#files'], data: 'src/forms/usual' },
       { ask: 'How did earlier versions of HiLight choose that form?', staysOut: 'It is about HiLight’s past, not the language: it stays with the code that updates saved words.', answer: 'code', places: ['forms/usual-lists.ts#tableReadAsAt', 'forms/usual-lists.ts#EARLIER_LISTS', 'forms/usual-lists.ts#PARTICIPLES_UNDER_VERBS_SINCE'] },
       { ask: 'Which endings can be taken off when no table knows the word?', staysOut: 'The answer is a program for each language, and one table names them.', answer: 'code', lists: ['dictionary/fallback-forms.ts#FORMS'], places: ['dictionary/fallback-forms.ts#NORDIC', 'dictionary/fallback-forms.ts#feminineFirst', 'dictionary/fallback-forms.ts#endingInYaFirst', 'dictionary/fallback-forms.ts#ownFirstLetter', 'dictionary/fallback-forms.ts#arabicForms', 'dictionary/fallback-forms.ts#dutchForms', 'dictionary/fallback-forms.ts#finnishForms', 'dictionary/fallback-forms.ts#englishOwner', 'dictionary/fallback-forms.ts#englishForms', 'dictionary/fallback-forms.ts#indonesianForms', 'dictionary/fallback-forms.ts#fallbackLimit'] },
+      { ask: 'Is the table asked before an ending is guessed?', goesIn: 'dictionaryForm.askedForAForm', answer: 'setting' },
       { ask: 'Does the table need help with endings it does not list?', goesIn: 'dictionaryForm.missingFromTable', answer: 'code' },
       { ask: 'Does a noun take an -s that means “of”?', goesIn: 'dictionaryForm.genitiveS', answer: 'setting' },
       { ask: 'Which endings does a participle take, as an adjective does?', goesIn: 'dictionaryForm.declinedParticiples', answer: 'words' },

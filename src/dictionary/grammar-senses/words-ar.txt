@@ -500,3 +500,16 @@
 قوض	Verb	he undermined, it undermined, it weakened
 بحث	Noun	research; search; he searched
 نظم	Verb	organised, arranged; systems; verse
+وجدي	Noun	and my grandfather; also: Wagdi (a first name)
+رائعة	Adjective	wonderful, magnificent
+أغني	Verb	I sing
+لنعد	Verb	let's count; let's go back
+قدمه	Noun	his foot; also: he presented it
+سأفعل	Verb	I will do
+واحرقي	Verb	and burn! (a command)
+قط	Adverb	never, not at all; also: cat
+والديهم	Noun	their parents
+وهدوء	Noun	and calm, quietness
+برية	Adjective	wild; also: wilderness
+أعمال	Noun	works, tasks; business
+فرح	Verb	he was glad, he rejoiced; also: joy

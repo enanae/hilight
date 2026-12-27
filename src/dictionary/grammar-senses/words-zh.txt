@@ -1636,3 +1636,17 @@
 這不	Conjunction	this is not; you see, look (spoken)
 跑車	Noun	sports car
 啟動	Verb	to start, to switch on; to launch
+離	Verb	to leave; away from, from (離河岸很遠: far from the river bank)
+离	Verb	to leave; away from, from (离家很远: far from home)
+朝	Preposition	towards; also: dynasty
+那兒	Adverb	there
+那儿	Adverb	there
+蠟	Noun	wax; candle
+蜡	Noun	wax; candle
+幹	Verb	to do, to work; also: trunk, main part
+一頭	Noun	one (counting large animals: 一頭牛 a cow); one end, one side
+一头	Noun	one (counting large animals: 一头牛 a cow); one end, one side
+吼	Verb	to roar, to shout
+呼	Verb	to call, to shout; also: whoosh (the sound of wind)
+野草	Noun	weeds, wild grass
+青蛙	Noun	frog

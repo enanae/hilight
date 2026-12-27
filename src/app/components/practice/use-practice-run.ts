@@ -22,7 +22,7 @@ import { useKeyDown } from '../../use-key-down';
 import { phraseIdOf, readinessOf, type PagesAhead, type practisedStarts } from '../../warm-up';
 import { levelOfItem, storeLevel } from './item-level';
 import { onlyFromList, pruneWords, stillPractised } from './list-items';
-import { fromPaused, toPaused, type Run, type Undo } from './run';
+import { firstAnswer, fromPaused, toPaused, type Run, type Undo } from './run';
 import type { Source } from './StartChoice';
 import type { GivenAnswer } from './StepCard';
 import { useRedraw } from './use-redraw';
@@ -107,7 +107,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
     const taken = itemsTaken(items, size, source === 'any' ? dueCountOf(items) : items.length);
     const session = startSession(taken, taken.length);
     const levels = new Map(session.queue.map((one) => [one, levelOfItem(lang, config, one)]));
-    setRun({ session, source, from, levels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null, moved: new Map() });
+    setRun({ session, source, from, levels, shownSteps: [], firstSteps: new Map(), firstPasses: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null, moved: new Map() });
     cards.prepare(session.queue, sectionOf(source));
   }
 
@@ -133,7 +133,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
       ...run,
       session: partedBySentence(answerCard(session, correct), left, cards.sentenceOf),
       shownSteps: [...run.shownSteps, shownStep],
-      firstSteps: counted ? new Map(run.firstSteps).set(item, shownStep) : run.firstSteps,
+      ...(counted && firstAnswer(run, item, shownStep, counted.record?.before)),
       moved: counted?.moved ? new Map(run.moved).set(item, counted.moved.to) : run.moved,
     };
     moveOn(after, { run, record: counted?.record ?? null, given: { knew: correct, ...(picked !== undefined && { picked }) }, ...(counted?.moved && { level: counted.moved.from }) });

@@ -91,7 +91,7 @@ export function stepNow(record: StepRecord | undefined, level: Level, start: Ste
 }
 
 /** Where `step` stands on `path`: itself, or, for a step the path leaves out (Choose), the next one up. */
-function onPath(step: Step, path: readonly Step[]): number {
+export function onPath(step: Step, path: readonly Step[]): number {
   const at = path.findIndex((s) => s >= step);
   return at < 0 ? path.length - 1 : at;
 }

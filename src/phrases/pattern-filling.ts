@@ -22,8 +22,8 @@ export interface FilledDefinition {
   rest: string;
 }
 
-/** Where a definition takes the pattern's words: "…", or a doing word in brackets. */
-const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
+/** Where a definition takes the pattern's words: "…", a verb in "…ing" (a "make" in it read "makeing", 27 Dec 2026), or a doing word in brackets. */
+const PLACE = /…ing\b|…|\((?:do|does|doing|done|did)\)/g;
 /** A note that the pattern's words stand before it, so that they cannot follow its definition. */
 const COMES_AFTER = /[^\s,;] \((?:[^()]*[,;] ?)?after an? [^()]*\)/u;
 /** A definition that is one explanation in brackets, with none inside it: "(turns the sentence into a question)". */
@@ -133,8 +133,7 @@ function filled(sense: string, fillings: readonly string[], kinds: readonly Fill
   for (const match of sense.matchAll(PLACE)) {
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
     const before = sense.slice(0, match.index);
-    // "to …" on its own is where something goes ("to [the audit department]"); "want to …" takes a verb.
-    const place = match[0] === '…' ? (before.trim() === 'to' ? null : placeAfter(before.trim())) : (match[0].slice(1, -1) as VerbPlace);
+    const place = placeOf(match[0], before.trim());
     const gap = inGap(fillings[k]!, kinds[k] ?? 'words', place, before, sense);
     if (gap === null) return null;
     parts.push({ gap });
@@ -143,6 +142,14 @@ function filled(sense: string, fillings: readonly string[], kinds: readonly Fill
   }
   if (from < sense.length) parts.push({ text: sense.slice(from) });
   return parts;
+}
+
+/** The form of a verb that the place `written` in a definition asks for, after `before`; null where it is no verb's. */
+function placeOf(written: string, before: string): VerbPlace | null {
+  if (written === '…ing') return 'doing';
+  // "to …" on its own is where something goes ("to [the audit department]"); "want to …" takes a verb.
+  if (written === '…') return before === 'to' ? null : placeAfter(before);
+  return written.slice(1, -1) as VerbPlace;
 }
 
 /** The words as they read in a gap after `before`, in the form its place asks for; null when they cannot stand there. */

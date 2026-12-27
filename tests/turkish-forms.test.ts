@@ -32,9 +32,10 @@ describe('Turkish words the table of forms lacks', () => {
 
   it.each([
     ['kadrolu', 'kadro'],
-    ['doğrayın', 'doğramak'],
     ['zeka', 'zekâ'],
   ])('%s is %s', (word, form) => expect(fallbackForms('tr', word)[0]).toBe(form));
+
+  it('reads a command as a form of its verb', () => expect(tableForm('tr', 'doğrayın')).toBe('doğramak'));
 
   it('reads göre- as a form of görmek, so that nothing shorter is looked for', () => {
     expect(tableForm('tr', 'görebiliriz')).toBe('görmek');

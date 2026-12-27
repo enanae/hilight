@@ -182,22 +182,30 @@ describe('an English word printed with a capital inside a sentence', () => {
 
   it('puts the ordinary word first when the capitalised page gives only names (the Supreme Court)', () => {
     const capital = entry('Court', name('A surname from Middle English.'), name('A municipality in Bern canton, Switzerland.'));
-    expect(texts(ordinaryOrName(court, capital))).toEqual(['A tribunal that hears legal cases.', 'A surname from Middle English.', 'A municipality in Bern canton, Switzerland.']);
-    expect(ordinaryOrName(court, capital)?.word).toBe('court');
+    expect(texts(ordinaryOrName('en', court, capital))).toEqual(['A tribunal that hears legal cases.', 'A surname from Middle English.', 'A municipality in Bern canton, Switzerland.']);
+    expect(ordinaryOrName('en', court, capital)?.word).toBe('court');
   });
 
   it('keeps the capitalised page alone when it says more than names, or starts with a given name', () => {
     const may = entry('May', name('The fifth month of the Gregorian calendar.'), name('A female given name.'));
     const bill = entry('Bill', name('A diminutive of the male given name William.'), name('A surname.'));
-    expect(ordinaryOrName(entry('may', { partOfSpeech: 'Verb', text: 'To be able to.' }), may)).toBe(may);
-    expect(ordinaryOrName(entry('bill', { partOfSpeech: 'Noun', text: 'A beak.' }), bill)).toBe(bill);
+    expect(ordinaryOrName('en', entry('may', { partOfSpeech: 'Verb', text: 'To be able to.' }), may)).toBe(may);
+    expect(ordinaryOrName('en', entry('bill', { partOfSpeech: 'Noun', text: 'A beak.' }), bill)).toBe(bill);
+  });
+
+  it('explains an Italian church before the surname Chiesa, but a city before the verb spelled like it (Damasco)', () => {
+    const church = entry('chiesa', { partOfSpeech: 'Noun', text: 'church' });
+    expect(ordinaryOrName('it', church, entry('Chiesa', name('a surname')))?.word).toBe('chiesa');
+    expect(ordinaryOrName('it', church, entry('Chiesa', name('a surname transferred from the given name')))?.word).toBe('chiesa');
+    const damascus = entry('Damasco', name('Damascus (the capital city of Syria)'));
+    expect(ordinaryOrName('it', entry('damasco', { partOfSpeech: 'Verb', text: 'to damask' }), damascus)).toBe(damascus);
   });
 
   it('puts an everyday word first whatever its capitalised page says, also a form of one (the Navy, Save the Children)', () => {
     const navy = entry('Navy', name('A female given name.'));
-    expect(ordinaryOrName(entry('navy', { partOfSpeech: 'Noun', text: 'A country\'s ships of war.' }), navy)?.word).toBe('navy');
+    expect(ordinaryOrName('en', entry('navy', { partOfSpeech: 'Noun', text: 'A country\'s ships of war.' }), navy)?.word).toBe('navy');
     const children = { ...entry('children', { partOfSpeech: 'Noun', text: 'plural of child', formOf: true }), lemma: 'child', lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'A young person.' }] };
-    expect(ordinaryOrName(children, entry('Children', name('A surname.')))).toMatchObject({ word: 'children', lemma: 'child' });
+    expect(ordinaryOrName('en', children, entry('Children', name('A surname.')))).toMatchObject({ word: 'children', lemma: 'child' });
   });
 
   it('takes an English name for the name at the start of a sentence too, where its lower-case word is rare (john "a toilet")', () => {
@@ -208,9 +216,9 @@ describe('an English word printed with a capital inside a sentence', () => {
 
   it('keeps the capitalised page when the lower-case word is only a form of another, and either page when the other is missing', () => {
     const goode = entry('Goode', name('A surname.'));
-    expect(ordinaryOrName(entry('goode', { partOfSpeech: 'Adjective', text: 'Obsolete spelling of good.', formOf: true }), goode)).toBe(goode);
-    expect(ordinaryOrName(court, null)).toBe(court);
-    expect(ordinaryOrName(null, goode)).toBe(goode);
+    expect(ordinaryOrName('en', entry('goode', { partOfSpeech: 'Adjective', text: 'Obsolete spelling of good.', formOf: true }), goode)).toBe(goode);
+    expect(ordinaryOrName('en', court, null)).toBe(court);
+    expect(ordinaryOrName('en', null, goode)).toBe(goode);
   });
 });
 

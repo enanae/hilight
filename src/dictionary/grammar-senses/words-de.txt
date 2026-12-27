@@ -174,3 +174,10 @@ ganzen	Adjective	whole, entire
 ganzer	Adjective	whole, entire
 ganzes	Adjective	whole, entire
 ganzem	Adjective	whole, entire
+vergib	Verb	forgive! (a command)
+spendet	Verb	gives, provides; donates
+heißen	Verb	to be called; to mean; also: hot
+drauf	Adverb	on it, on top
+fing	Verb	caught; began (fing an: began)
+wachskinder	Noun	wax children
+los	Adverb	come on!, let's go!; loose, off; started (schrie los: started shouting)

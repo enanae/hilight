@@ -249,6 +249,31 @@ const TURKISH_SINCE_26_DEC = `
   yayıncı yaşayış yetiştirici yoksunluk yoktu yuhalamak yuhalanmak yumuşamak yumuşatmak yıldönümü yıldırmak yırtık
   zorlaştırmak çamaşırhane çarptırılmak çatık çeviklik çevrelemek çoğaltmak çöküş önerge özenle ürkütmek ürpertmek
   üstlenmek ıskarta şimdiden şnorkel
+  burundi tuvalu palau ruanda demeter yahudi kamerun kanada tatar varna helen atatürk almanca titania astana manasdır
+  selma tonya portia almanya çekçe romanya durango latince pekin alman kahire nasılsınız nasılsın barça bartu haldun
+  kazakça sefiller kırklareli kızıldeniz siktir asur göktürk okyanusya sicilya karadeniz alpler keşke karaman
+  kırklarelili yemenli tayca almancı akıner aksun akıntan aktuğ yakup tatarca birce göksu gülsu yıldıray hamza altan
+  hüsnü altınçiçek bayar altınnur altınay yelda şeyma tansu doğaner altınhan ataan tanaydın tamaydın erksun baştuğ
+  yamansoy yenerol yılmazok toydeniz hamdi dolun birtan lubunyaca bursa yamaner yamanöz yamantürk yamanyiğit altaner
+  emine gence tuğçe mekke burçin bennu edirne kayseri helike perdita mesudiye neredeyiz etiler hande kansu ulusalcılık
+  sarıdeniz dalmaçya öveçler galata bakmaksızın alanya bandırma makbule karaimce esnasında yenice mutki düzce susurluk
+  sakarya samiye manisa alupka edirneli alanyalı bursalı bartın burdur mardin esenler bakırköy çekmeköy çatalca
+  ümraniye gürsu demre döşemealtı kumluca başkale muradiye altındağ altınözü iskenderun aziziye yakutiye oltu tortum
+  incesu vasıtasıyla salıpazarı atakum ihsaniye altıeylül havran yenipazar karacasu germencik doğanşehir doğanyol
+  altınekin doğanhisar ikizce çağlayancerit göksun darıca kandıra karasu serdivan sapanca kaynarca arifiye fethiye
+  ortaca besni kâhta altıntaş içtimalcılık germenik şermin neticesinde efenim altınyayla doğanşar pireneler kevser
+  çeçen flaman ardanuç iskenderiye yıldızeli doğanyurt kızılırmak kemaliye refahiye sarıkamış tuzluca eğirdir
+  gelendost yenişarbademli karamanlı altınova güneysu kalkandere bulancak doğankent çukurca hizan nazımiye alacakaya
+  kovancılar sivrice yedisu altunhisar incila çekya fakriye saadettin ulviye neyleyim sirkiye safiye tataristan
+  korutürk gençtürk salur nurten nesrin hakaniye gümüşsuyu sekendiz cengiz kırgız berrin değirmencik sebebiyle
+  altınordu aracılığıyla yiddiş doğankaya doğandere zekeriya fahriye şeyda saksonya hamide nartan altınyazı altınkaya
+  karamanoğulları karamanoğlu barla çeltikyolu genelinde bağsaray değirmendere bildirge antlaşma içişleri tamsayı
+  eczacılık florida atlantik atlanta kevin içerde içersinde altar allan görüntülemek uyarlamak kapsamak ankara
+  istanbul adana konya izmir amerika avrupa türkiye ermeni ermenistan italya ispanya rusya fransa ingiltere belçika
+  california pensilvanya içerden içerdeki kapsar antlaşması antlaşmasının antlaşmasına antlaşmasını antlaşmasında
+  antlaşmalar antlaşmaları kaplandı yoldu ayırdı amerikan italyan
+  amerikanın helena selman
+  almanlar desenli eksenli baltık soğurum siliya sinerji
 `.trim().split(/\s+/);
 
 /** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */
@@ -354,7 +379,7 @@ const PORTUGUESE_SINCE_2_5 = words(
 const SWEDISH_SINCE_2_5 = ['slaget', 'utslaget', 'modern', 'snarare', 'sköts', 'vart'];
 /** करो "do" was a form of कर "tax". */
 const HINDI_SINCE_2_5 = ['करो', 'खोजें', 'खोजो', 'बदलो', 'जोड़ो', 'भूलें', 'जांचें', 'अपनाओ', 'बनो', 'समझो', 'त्यागो', 'फोड़ो', 'फूँको', 'स्वीकारो', 'चलो', 'खेलो', 'चाहो', 'सोओ', 'लड़ो', 'तलो', 'ढूंढो', 'बाँधो', 'रगड़ो', 'फेंको', 'घूरो', 'पालो', 'पहचानो', 'भेजो', 'तोड़ो', 'घूमो', 'घेरो', 'मारो', 'जलो', 'छापो', 'सुधारो', 'सोचो', 'रूठो', 'निचोड़ो', 'झाड़ो', 'लगो', 'छूटो', 'खोलो', 'भागो', 'हराओ', 'झूमो', 'टहलो', 'निकलो', 'पुकारो', 'तौलो', 'भरो', 'दौड़ो', 'माँजो', 'नहलाओ', 'सौंपो', 'पहुँचाओ', 'जपो', 'जोतो', 'हारो', 'हँसो', 'जाँचो', 'भूलो', 'कोसो', 'पूछो', 'काटो', 'उतारो', 'छेड़ो', 'हंसो', 'नाचो', 'ख़रीदो', 'खींचो', 'ललकारो', 'जीतो', 'जाओ', 'देओ', 'जगो', 'मांगो', 'चीरो', 'रोको', 'डाँटो', 'परखो', 'पकड़ो', 'नापो', 'चाटो', 'मिलो', 'मानो', 'लूटो', 'माँगो', 'छेदो', 'ढालो', 'मापो', 'सीखो', 'घटाओ', 'पहुँचो', 'बोलो', 'बसो', 'डालो', 'घुसो', 'थूको', 'मोड़ो', 'जानो', 'डरो', 'मनाओ', 'छुपाओ', 'जमाओ', 'बतियाओ', 'उलझाओ'];
-const DANISH_SINCE_2_5 = ['synet', 'synets', 'døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde', 'sulten'];
+const DANISH_SINCE_2_5 = ['synet', 'synets', 'døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde', 'sulten', 'normalt'];
 const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne', 'geboren'];
 const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit', 'mets', 'fatiguée', 'fatigués', 'fatiguées'];
 const ITALIAN_SINCE_2_5 = words(

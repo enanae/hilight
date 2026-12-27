@@ -70,6 +70,7 @@ ni	Conjunction	nor, neither
 car	Conjunction	because, for
 donc	Conjunction	so, therefore
 puis	Adverb	then
+puis	Verb	can, may (puis-je: may I, can I)
 si	Conjunction	if
 si	Adverb	so, such
 si	Conjunction	whether

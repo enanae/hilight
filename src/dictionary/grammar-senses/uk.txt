@@ -118,8 +118,8 @@
 до	Preposition	until, before
 від	Preposition	from
 від	Preposition	than (in a comparison)
-за	Preposition	behind
 за	Preposition	for (in exchange, in favour of)
+за	Preposition	behind
 за	Preposition	in, during (an amount of time)
 за	Preposition	by, according to
 по	Preposition	along, around, on

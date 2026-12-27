@@ -21,6 +21,8 @@ export const TURKISH = describe({
     headingWords: { chapter: ['bölüm'], part: ['kısım'] },
   },
   dictionaryForm: {
+    // The table took tartışmalar "discussions" for the verb "to discuss" (27 Dec 2026).
+    askedForAForm: 'endings first',
     missingFromTable: 'words with several endings',
   },
   definitions: {

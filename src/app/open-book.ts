@@ -119,6 +119,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     if (typeof epub === 'string') return failToOpen(file, epub, epub === 'offline' ? again : {});
     file = epub;
   }
+  const pasted = from === 'pasted';
   let locked = false;
   const book = await readEpub(file, undefined, () => (locked = true));
   if (overtaken()) return;
@@ -175,16 +176,16 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     const own = key === null ? null : await ownPlace(book, key, keptId);
     const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
     carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
-    const start = remembered || carried?.at ? null : await findStoryStart(book, lang);
+    const start = remembered || carried?.at ? null : await firstLineToRead(book, lang, pasted);
     if (overtaken()) return;
     at = remembered ?? carried?.at ?? (start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined);
-    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
+    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start, ...(pasted && { pastedWhileLearning: choice.current }) };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     splitFirst = await beginSplitFirst(book, lang, overtaken);
     if (splitFirst) {
       // On the shelf before the wait, so that the book opens again, and the split goes on, if HiLight is closed meanwhile.
-      const kept = await keepOnShelf(book, file, file.name, at, () => {}, overtaken);
+      const kept = await keepOnShelf(book, file, { name: file.name, pasted }, at, () => {}, overtaken);
       if (!overtaken()) {
         if (kept) rememberLastTitle(titleOf(book));
         waitForSplit();
@@ -206,11 +207,21 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0, from !== 'starter');
   if (carried) sayOtherEdition(book, carried);
-  // The free book starts at its first line: it was opened with "Start with a free book", and a title page with a second
-  // "Start reading" was one press too many (interviews, 24 Dec 2026).
-  if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && from !== 'starter');
-  const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }), overtaken);
+  if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && hasTitlePage(from));
+  const keep = (): Promise<boolean> => keepOnShelf(book, file, { name: file.name, pasted }, at, () => failToOpen(file, 'full', { retry: keep }), overtaken);
   void keep().then(keptOnShelf);
+}
+
+/**
+ * Whether a book opened for the first time may show its title page. The free book starts at its first line: it was
+ * opened with "Start with a free book", and a title page with a second "Start reading" was one press too many
+ * (interviews, 24 Dec 2026). A pasted text has no title page.
+ */
+const hasTitlePage = (from: OpeningFrom): boolean => from !== 'starter' && from !== 'pasted';
+
+/** Where a book opened for the first time starts. Everything in a text the reader pasted is there to be read, from its first word. */
+async function firstLineToRead(book: Book, lang: string, pasted: boolean): Promise<Awaited<ReturnType<typeof findStoryStart>>> {
+  return pasted ? null : findStoryStart(book, lang);
 }
 
 /** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */
@@ -310,7 +321,7 @@ function awaitKeeping(): (kept: boolean) => void {
  * start screen lists it. Failing to keep it is harmless, except that the
  * reader is told when there was no room for it.
  */
-function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void, overtaken: () => boolean = () => false): Promise<boolean> {
+function keepOnShelf(book: Book, file: Blob, { name, pasted = false }: { name: string; pasted?: boolean }, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void, overtaken: () => boolean = () => false): Promise<boolean> {
   // Closed, or another book in its place, while this one was being kept. A book kept before it is shown is not in the reader yet.
   const stillOpen = () => reader.book.peek() === book || !overtaken();
   const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
@@ -322,6 +333,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
     language: language.value,
     sectionCount: book.sectionCount,
     ...place,
+    ...(pasted && { pasted }),
     file,
   };
   return saveBook(entry, stillOpen).then(
@@ -399,15 +411,16 @@ function rememberLanguageOnce(book: Book, code: string): void {
   if (key && !rememberedLanguage(key)) rememberBookLanguage(key, code);
 }
 
-/** The language to open a book in (see chooseBookLanguage), and where it came from: the slip says so when HiLight chose it (story O2). */
-async function bookLanguage(book: Book): Promise<{ language: string; source: LanguageSource }> {
+/** The language to open a book in (see chooseBookLanguage), where it came from (the slip says so when HiLight chose it, story O2), and the language being learned before it opened. */
+async function bookLanguage(book: Book): Promise<{ language: string; source: LanguageSource; current: string }> {
   const key = bookKey(book);
   const remembered = key === null ? null : rememberedLanguage(key);
   // The sample is only read when there is no remembered choice.
   const sample = remembered ? '' : await textSample(book);
-  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: defaultBookLanguage.value ?? learningLanguage.value });
+  const current = defaultBookLanguage.value ?? learningLanguage.value;
+  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current });
   if (key && choice.source === 'remembered') rememberBookLanguage(key, choice.language);
-  return choice;
+  return { ...choice, current };
 }
 
 const SAMPLE_PARTS = 5;
@@ -493,7 +506,7 @@ export async function restoreLastBook(): Promise<void> {
     }
     if (overtaken()) return;
     // A book kept by a version before the shelf moves onto it.
-    if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position(), undefined, overtaken);
+    if (saved.id === undefined) keepOnShelf(book, saved.file, { name: saved.name }, reader.position(), undefined, overtaken);
   };
   // A long wait for the language pack holds up nothing else the app does as it starts, such as saying why it closed.
   if (splitFirst) void show().catch((error: unknown) => console.error('[hilight] could not show the last book:', error));

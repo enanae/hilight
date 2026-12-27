@@ -80,3 +80,7 @@ ajustes	Noun	settings; adjustments
 vale	Verb	OK, all right; is worth, costs
 marta	Proper noun	Marta (a first name)
 mas	Conjunction	but
+nadando	Verb	swimming
+quema	Verb	he, she or it burns; also: burning
+cocina	Noun	kitchen, cooking; also: he, she or it cooks
+anda	Verb	he, she or it walks; also: come on!, go on!
