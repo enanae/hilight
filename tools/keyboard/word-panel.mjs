@@ -1,0 +1,43 @@
+/**
+ * The word panel's keys as they were on 27 December 2026 (src/app/popup-keys.ts), in the four ways a reader can go
+ * through the words with them. With the usual three levels, 1 is Unknown, 2 Learning and 3 Known.
+ */
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `Digit${d}`);
+
+const PRESSES = [
+  { move: 'open (Enter)', keys: ['Enter'] },
+  { move: 'next', keys: ['ArrowRight'] },
+  { move: 'previous', keys: ['ArrowLeft'] },
+  { move: 'next (N)', keys: ['N'] },
+  { move: 'previous (P)', keys: ['P'] },
+  { move: 'learning', keys: ['Digit2'] },
+  { move: 'known', keys: ['Digit3'] },
+  { move: 'learning and go on', keys: ['Digit2'], shift: true },
+  { move: 'known and go on', keys: ['Digit3'], shift: true },
+  { move: 'translate', keys: ['T'] },
+  { move: 'listen', keys: ['L'] },
+  { move: 'ignore', keys: ['I'] },
+  { move: 'whole phrase', keys: ['W'] },
+  { move: 'whole sentence', keys: ['S'] },
+  { move: 'fix', keys: ['F'] },
+  { move: 'vocabulary', keys: ['V'] },
+  { move: 'every word', keys: ['M'] },
+  { move: 'undo', keys: ['Z'] },
+  { move: 'add to lists', keys: ['+', '='] },
+  { move: 'close', keys: ['Escape'] },
+];
+
+const PANEL = { claimed: DIGITS, presses: PRESSES };
+
+const STEPS = { sentence: ['translate'], listen: ['listen'], ignore: ['ignore'], close: ['close'] };
+/** The keys that open the first word, go on and go back. */
+const steppingWith = (open, next, previous) => ({ ...STEPS, open: [open], skip: [next], wrongNext: [next, previous] });
+const WITH_ARROWS = steppingWith('next', 'next', 'previous');
+const WITH_LETTERS = steppingWith('open (Enter)', 'next (N)', 'previous (P)');
+
+export const DESIGNS = [
+  { id: 'arrows', name: 'Arrow keys, and 2 or 3 for the level', ...PANEL, steps: { ...WITH_ARROWS, markAndGoOn: ['learning', 'next'], markKnownAndGoOn: ['known', 'next'], wrongLevel: ['learning'] } },
+  { id: 'letters', name: 'N and P, and 2 or 3 for the level', ...PANEL, steps: { ...WITH_LETTERS, markAndGoOn: ['learning', 'next (N)'], markKnownAndGoOn: ['known', 'next (N)'], wrongLevel: ['learning'] } },
+  { id: 'shift', name: 'Shift with 2 or 3, which also goes on', ...PANEL, steps: { ...WITH_ARROWS, markAndGoOn: ['learning and go on'], markKnownAndGoOn: ['known and go on'], wrongLevel: ['previous', 'learning'] } },
+  { id: 'on', name: '2 or 3 goes on by itself (a setting)', ...PANEL, steps: { ...WITH_ARROWS, markAndGoOn: ['learning'], markKnownAndGoOn: ['known'], wrongLevel: ['previous', 'learning'] } },
+];
