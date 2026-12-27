@@ -105,7 +105,7 @@ function endRows({ lang, config, starts, run, movesLevels, pathOf }: Pick<Props,
     const offer = correct && moved === null && !movesLevels ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
     // A form kept apart from its dictionary form is named as it is: its level is its own (R22 hana-5).
     const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : apartForms.has(target) ? target : vocabulary.levelWord(lang, target);
-    return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, correct, offer, moved }];
+    return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, passes: record?.passes ?? 0, correct, offer, moved }];
   });
 }
 

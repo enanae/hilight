@@ -92,7 +92,7 @@
 }
 
 /* What the session did to the steps, as a ladder (StepLadder.tsx, GT2): three columns on soft fills, each under its
-   step circle, with the words that climbed into it; under it the words that passed all three. */
+   step circle, with the words that climbed into it; under it how far the words right at the last step are from Known. */
 .step-ladder {
   margin-top: var(--gap-groups);
 }
@@ -144,17 +144,43 @@
   font: 400 var(--text-base) / 1.4 var(--book-lang-family, var(--font-book));
   overflow-wrap: anywhere;
 }
-.modal-body .step-ladder-passed {
+.way-to-known {
+  display: grid;
+  gap: var(--gap-rows);
+  margin: var(--gap-groups) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-lg);
+}
+.way-to-known > li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-rows);
-  margin: var(--gap-rows) 0 0;
-  font-size: var(--text-base);
-  color: var(--text);
 }
-.step-ladder-passed .step-ladder-chip {
+.way-to-known .step-ladder-chip {
+  min-width: 0;
   margin: 0;
+  font-size: var(--text-lg);
+}
+.way-to-known-circles {
+  display: inline-flex;
+  flex: none;
+  gap: var(--gap-parts);
+  margin-inline-start: auto;
+}
+.way-to-known-circles > span {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1.75px solid var(--border-control);
+  border-radius: 50%;
+  font: 700 14px / 20px var(--font-ui);
+  text-align: center;
+}
+.way-to-known-circles > .given {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .practice-known {
