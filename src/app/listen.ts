@@ -184,10 +184,10 @@ export function listenAhead(texts: readonly string[], lang: string): void {
   if (usesBuiltIn(lang)) sayAhead(texts, lang);
 }
 
-/** Read a word just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
+/** Read a word or a phrase just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
 export function readOpenedAloud(text: string, lang: string): void {
   if (!readsAloud.peek()) return;
-  // Called inside the tap that opens the word, before the rest of its work (actions.ts, openedByTap): a browser whose
+  // Called inside the press that opens it, before the rest of its work (actions.ts, openedByTap): a browser whose
   // speech throws costs the reader the sound only.
-  read(text, lang, false).catch((error: unknown) => console.warn('[hilight] could not read the word aloud:', error));
+  read(text, lang, false).catch((error: unknown) => console.warn('[hilight] could not read aloud:', error));
 }

@@ -1,15 +1,16 @@
 /**
- * "Read words aloud when you open them" (Settings → Opening a word; Ane, 17 Dec: as in Vocab Tracker, to tie a Chinese
- * character to its sound). Off for a new reader; once ticked, each word the panel opens on is read aloud, the word
- * Next word steps to included. The browser's voice is replaced by a recorder, so the test hears what would be said,
+ * "Read words and phrases aloud when you open them" (Settings → Opening a word; Ane, 17 Dec: as in Vocab
+ * Tracker, to tie a Chinese character to its sound). Off for a new reader; once ticked, each word the panel opens on is
+ * read aloud, the word Next word steps to included. The browser's voice is replaced by a recorder, so the test hears what would be said,
  * and the browser lists a Spanish voice of its own, so Listen uses it rather than offering HiLight's built-in voice.
  */
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
-const LABEL = 'Read words aloud when you open them';
+const LABEL = 'Read words and phrases aloud when you open them';
 
 /** Every utterance the page asks the browser to say goes in window.__said instead. */
 const RECORD_SPEECH = `
@@ -69,4 +70,89 @@ export async function tickedInSettingsEachOpenedWordIsReadAloud(ctx) {
 
   await page.clickButton('Next word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__said.length === 2, { message: 'the next word read aloud' });
+}
+
+/*
+ * A phrase is read aloud as a word is (Ane, 27 Dec 2026): once, when the reader lets go, and not while words are still
+ * being picked.
+ */
+
+const LAPTOP = { width: 1280, height: 800, mobile: false };
+
+/** A Spanish book open on a device, with the setting as the reader has it. */
+async function openSpanishWith(ctx, { size, readsAloud = true } = {}) {
+  const page = await ctx.newPage(size);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `${RECORD_SPEECH}; localStorage.setItem('hilight-read-aloud', '${readsAloud ? 'on' : 'off'}');` });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  return page;
+}
+
+/** The centres of "casa", "pequeña" and "junto", next to each other in the story (the first "casa" is in the chapter's heading). */
+const threeWords = (page) =>
+  page.evaluate(() => {
+    const words = window.__e2e.words();
+    const first = words.findIndex((word, at) => word.textContent === 'casa' && words[at + 1]?.textContent === 'pequeña');
+    return words.slice(first, first + 3).map((word) => window.__e2e.rect(word));
+  });
+
+const phraseShown = (page, phrase) => page.waitFor((label) => window.__e2e.popupLabel() === label, { message: `the card of "${phrase}"` }, `Phrase: ${phrase}`);
+
+export async function onAPhoneAPhraseIsReadOnceWhenTheFingerIsLifted(ctx) {
+  const page = await openSpanishWith(ctx);
+  const [first, , last] = await threeWords(page);
+  await page.holdFinger(first);
+  await page.moveFinger(pointsAlong(first, last).slice(1));
+  assert.deepEqual(await said(page), [], 'nothing is read while the finger is still down');
+  await page.touch('touchEnd', []);
+  await phraseShown(page, 'casa pequeña junto');
+  await page.settled();
+  assert.deepEqual(await said(page), ['casa pequeña junto'], 'the phrase is read once');
+}
+
+export async function onALaptopAPhraseIsReadOnceWhenTheMouseButtonIsLetGo(ctx) {
+  const page = await openSpanishWith(ctx, { size: LAPTOP });
+  const [first, , last] = await threeWords(page);
+  await page.dragMouse(pointsAlong(first, last));
+  await phraseShown(page, 'casa pequeña junto');
+  await page.settled();
+  assert.deepEqual(await said(page), ['casa pequeña junto'], 'the phrase is read once');
+}
+
+export async function aPhrasePickedWithShiftAndTheArrowsIsReadOnceShiftIsLetGo(ctx) {
+  const page = await openSpanishWith(ctx, { size: LAPTOP });
+  const [first] = await threeWords(page);
+  await page.longPress(first.x, first.y);
+  await page.waitFor(() => window.__said.length === 1, { message: 'the word read as it is opened' });
+  await page.key('ArrowRight', { shift: true });
+  await page.key('ArrowRight', { shift: true });
+  await phraseShown(page, 'casa pequeña junto');
+  assert.deepEqual(await said(page), ['casa'], 'the phrase is not read while Shift is held');
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16 });
+  await page.waitFor(() => window.__said.length === 2, { message: 'the phrase read once Shift is let go' });
+  assert.equal((await said(page))[1], 'casa pequeña junto');
+}
+
+export async function aPhraseIsNotReadAloudWhenTheSettingIsOff(ctx) {
+  const page = await openSpanishWith(ctx, { size: LAPTOP, readsAloud: false });
+  const [first, , last] = await threeWords(page);
+  await page.dragMouse(pointsAlong(first, last));
+  await phraseShown(page, 'casa pequeña junto');
+  await page.settled();
+  assert.deepEqual(await said(page), [], 'nothing is read aloud unless the reader asked for it');
+}
+
+export async function aPhraseMadeLongerByItsEndIsReadOnceWhenTheEndIsLetGo(ctx) {
+  const page = await openSpanishWith(ctx, { size: LAPTOP });
+  const [first, second, last] = await threeWords(page);
+  await page.dragMouse(pointsAlong(first, second));
+  await phraseShown(page, 'casa pequeña');
+  const end = await page.waitFor(() => {
+    const handle = window.__e2e.root().querySelector('.hl-end-handle-end');
+    return handle ? window.__e2e.rect(handle) : null;
+  }, { message: 'the handle at the end of the phrase' });
+  await page.dragMouse(pointsAlong(end, { x: last.x, y: end.y }));
+  await phraseShown(page, 'casa pequeña junto');
+  await page.settled();
+  assert.deepEqual(await said(page), ['casa pequeña', 'casa pequeña junto'], 'each phrase is read once');
 }
