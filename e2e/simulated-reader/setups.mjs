@@ -23,9 +23,19 @@ export const SETUPS = {
   'laptop-firefox': { engine: 'firefox', viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false },
 };
 
-export function setupNamed(name) {
+function describedAs(name) {
   if (!Object.hasOwn(SETUPS, name)) throw new Error(`unknown setup ${name}: one of ${Object.keys(SETUPS).join(', ')}`);
-  const { engine = 'chromium', standalone = false, device, phone = null, ...screen } = SETUPS[name];
+  return SETUPS[name];
+}
+
+/** Which phone the simulations take the device for, and how HiLight was opened on it. Needs no browser. */
+export function phoneOf(name) {
+  const { phone = null, standalone = false } = describedAs(name);
+  return { phone, opened: standalone ? 'home' : 'browser' };
+}
+
+export function setupNamed(name) {
+  const { engine = 'chromium', standalone = false, device, phone = null, ...screen } = describedAs(name);
   return { engine, standalone, phone, screen: device ? { ...playwright().devices[device], ...screen } : screen };
 }
 

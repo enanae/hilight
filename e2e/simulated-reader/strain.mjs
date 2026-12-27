@@ -17,7 +17,7 @@ import { NUMBERS as THUMB_NUMBERS } from '../../tools/thumb/numbers.mjs';
 import { simulate as simulateThumb } from '../../tools/thumb/simulate.mjs';
 import { scenesIn } from './scenes.mjs';
 import { HOLD_BEFORE_SLIDE_MS, HOLD_MS, SCROLL_PX } from './session.mjs';
-import { setupNamed } from './setups.mjs';
+import { phoneOf } from './setups.mjs';
 
 /** The simulations go through jobs with these names. A walk's task is done once, as one job. */
 const JOB = 'markAndGoOn';
@@ -70,10 +70,9 @@ const movedOnce = {};
 const inManyTries = (kind, resultWith) => (movedOnce[kind] ??= moved[kind]()).map(resultWith);
 
 function thumbStrain(lines, { setup, screen }) {
-  const { phone, standalone } = setupNamed(setup);
+  const reader = phoneOf(setup);
   const { design, nameOf } = thumbDesign(lines, screen);
-  if (!phone || design.steps[JOB].length === 0) return null;
-  const reader = { phone, opened: standalone ? 'home' : 'browser' };
+  if (!reader.phone || design.steps[JOB].length === 0) return null;
   const run = (changed) => simulateThumb(design, reader, { session: ONCE, changed });
   const { effortPerWord: total, moves } = run({});
   return {
