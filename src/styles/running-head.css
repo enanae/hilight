@@ -34,7 +34,9 @@
   gap: var(--gap-parts);
   width: 100%;
   height: var(--hl-head-h);
-  padding: 0 var(--space-6);
+  /* The caret with its gaps, kept free on both sides of the name, so that a long one leaves it on screen. */
+  --caret-room: calc(1em + 0.25em + var(--gap-parts));
+  padding: 0 calc(var(--space-6) + var(--caret-room));
   border: 0;
   background: var(--desk);
   color: var(--text-muted);
@@ -44,9 +46,9 @@
 }
 
 /* The name alone is centred, over the progress bar under it (Ane, 15 Dec): the caret after it takes no room in the
-   centring, its width and gap given back by a negative margin. The head's side padding keeps it on screen. */
+   centring, its width and gap given back by a negative margin. */
 .running-head-title > .running-head-caret {
-  margin-inline-end: calc(-1em - 0.25em - var(--gap-parts));
+  margin-inline-end: calc(-1 * var(--caret-room));
 }
 .running-head-name {
   overflow: hidden;
