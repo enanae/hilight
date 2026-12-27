@@ -16,7 +16,7 @@ export async function aBookOpenedAgainIsReadInItsOwnLanguage(ctx) {
   await page.waitFor(() => localStorage.getItem('hilight-lang') === 'ja', { message: 'the Japanese book opening' });
   await page.reload();
   await page.waitForBook();
-  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.lang), 'es', 'the Spanish book is read as Spanish');
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title bdi')?.lang), 'es', 'the Spanish book is read as Spanish');
   await page.close();
 }
 

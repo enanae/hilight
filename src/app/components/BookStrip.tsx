@@ -68,9 +68,9 @@ function StripDetail({ parts, dir }: { parts: Part[]; dir: 'rtl' | 'ltr' }): JSX
   const rows: Part[] = [...parts, { level: UNKNOWN as Level, share: unknown }];
   return (
     <span class="book-strip-detail" aria-hidden="true">
-      <span class="book-strip-detail-title">Text in this book</span>
+      <span class="book-strip-detail-title" dir="ltr">Text in this book</span>
       <StripBar class="book-strip-big" parts={parts} dir={dir} />
-      <span class="book-strip-key">
+      <span class="book-strip-key" dir="ltr">
         {rows.map(({ level, share }) => (
           <span key={level} class="book-strip-key-row" data-level={level}>
             <i />

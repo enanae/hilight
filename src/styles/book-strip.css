@@ -147,8 +147,8 @@
   }
 }
 
-/* On a phone the bar is shorter; beside "64% known" on the narrowest (320 px) it gives way, so that "in this chapter" is
-   never cut (RK2). The bar's own room is measured (footline.css, .footline-row). */
+/* On a phone the bar is shorter. The narrowest phones (320 px), and phones with large text, have no bar, so
+   that "in this chapter" is never cut (RK2). The bar's own room is measured (footline.css, .footline-row). */
 @container (max-width: 30rem) {
   .book-strip-place {
     width: 3.25rem;
@@ -158,15 +158,6 @@
   }
 }
 @container (max-width: 20rem) {
-  .book-strip-place {
-    width: 2.5rem;
-  }
-  .footline-words + .book-strip-place {
-    display: none;
-  }
-}
-/* With large text on a narrow phone the pages left need all the room there is. */
-@container (max-width: 17rem) {
   .book-strip-place {
     display: none;
   }
