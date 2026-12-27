@@ -1,8 +1,8 @@
 /**
- * The reading diary's sittings (sittings.ts), in their own IndexedDB database, one row per sitting. Kept in
- * localStorage before R22, where with hundreds of sittings it took most of the room a browser gives a site there
- * (Safari: about 5 MB for everything in localStorage; Mats's diary alone was 925,000 characters), and every note of
- * the reading rewrote all of it. Here a change writes only the sittings that changed.
+ * The reading diary's sittings (sittings.ts), in their own IndexedDB database, one row per sitting. Not in
+ * localStorage: hundreds of sittings (925,000 characters for one reader) would take most of the about 5 MB Safari gives
+ * a site there, and every note of the reading would write all of it again. Here a change writes only the sittings that
+ * changed.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { DatabaseBlockedError, DatabaseTimeoutError, finished, open } from '../vocab/db';

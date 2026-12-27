@@ -1,7 +1,7 @@
 /**
- * The open book's words and how often each occurs, read once per book, language and word splitting while the
- * reader is idle, for the footline's progress bar (story R2) and the end of the book (story Q14). A scan of another
- * book, language or splitting is stale and reads as none.
+ * The open book's words and how often each occurs, read once per book, language and word splitting while the reader is
+ * idle, for the footline's progress bar and the end of the book. A scan of another book, language or splitting is stale
+ * and reads as none.
  */
 import { computed, effect, signal, untracked } from '@preact/signals';
 import { displayLevel } from '../levels/config';
@@ -54,7 +54,7 @@ const SCAN_DELAY_MS = 1500;
 let watching = false;
 /**
  * Start reading every book opened (reading-part.ts): its words are read and its start kept at its first opening
- * whatever screen asks first. Before 12 Dec the hidden start page's comparisons asked, and nothing else did.
+ * whatever screen asks first.
  */
 export function watchOpenBook(): void {
   watch();
@@ -126,7 +126,7 @@ function keepWordCounts(book: Book, lang: string, words: ReadonlyMap<string, num
  * What the reader knows of a book, from its words: the share of its running words known, and how many of its different
  * words have a level. With `since` (the book's first opening), each word at the level it had then, rebuilt from the
  * diary (then-levels.ts): so that a start kept once the words are read, after a first round of Sort or a first mark,
- * still says what the reader knew before it (R21 B, lucia-8: "26% when you began" for a reader who began with nothing).
+ * still says what the reader knew before it ("26% when you began" for a reader who began with nothing).
  */
 export function bookStart(words: ReadonlyMap<string, number>, lang: string, since: number | null = null): BookStart {
   const config = levels.peek();
@@ -138,8 +138,8 @@ export function bookStart(words: ReadonlyMap<string, number>, lang: string, sinc
 }
 
 /**
- * What the reader knew of the open book when they first opened it (story Q14), with that day (null for a book kept
- * before the day was), for "40% on 4 October"; null when the start was not kept.
+ * What the reader knew of the open book when they first opened it, with that day (null for a book kept before the day
+ * was), for "40% on 4 October"; null when the start was not kept.
  */
 export function openBookBegan(): { start: BookStart; at: number | null } | null {
   const id = shelfIdOf(reader.book.value);
@@ -148,8 +148,8 @@ export function openBookBegan(): { start: BookStart; at: number | null } | null 
 }
 
 /**
- * At a book's first opening, once its words are read, what the reader knew of it is kept, for the end of the book
- * (story Q14). A book that was on the shelf before this was kept has no start.
+ * At a book's first opening, once its words are read, what the reader knew of it is kept, for the end of the book. A
+ * book that was on the shelf before this was kept has no start.
  */
 function keepBookStart(): void {
   const words = openBookWords();

@@ -1,27 +1,23 @@
 /**
- * The reading diary's record (story RD1): one entry per sitting, kept on this
- * device. A sitting is one time the reader sat down with a book: it starts when
- * a book is opened, or when reading goes on after a break of SITTING_GAP_MS,
- * and ends with the last moment of reading before the book is closed or the
- * break. Nothing is set by the reader.
+ * The reading diary's record: one entry per sitting, kept on this device. A sitting is one time the reader sat down
+ * with a book: it starts when a book is opened, or when reading goes on after a break of SITTING_GAP_MS, and ends with
+ * the last moment of reading before the book is closed or the break. Nothing is set by the reader.
  *
  * Each sitting holds the book, when it began and ended, the chapter and the
  * line it began and ended at, and the words looked up or whose level changed
  * in it, with the level each had before the sitting first changed it and the
  * level it ended at, so that a sitting's marks can be undone.
  *
- * For the sorting pile (story SP1), a sitting also holds the words passed on
- * screen while they had no level, with how many times each was met, the
- * phrases made, and a note for each "Mark the rest known" with the words it
- * marked, so that they can be looked over later. How many times a word was met
- * and looked up across sittings is worked out from these (metIn).
+ * For the sorting pile, a sitting also holds the words passed on screen while they had no level, with how many times
+ * each was met, the phrases made, and a note for each "Mark the rest known" with the words it marked, so that they can
+ * be looked over later. How many times a word was met and looked up across sittings is worked out from these (metIn).
  *
- * Stored in IndexedDB (db.ts), one row per sitting, and held in memory so
- * that reads are synchronous; before R22 as JSON under one localStorage key,
- * which is moved there once (loadSittings). At most MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
- * MAX_PHRASES phrases and MAX_BULK notes of at most BULK_NOTE_WORDS words each. A bulk mark of more words is kept as
- * several notes, so that every word of it can be sorted again. The words a bulk mark changed are kept in its notes
- * only, not among the sitting's words, so that a big Mark the rest known does not fill MAX_WORDS.
+ * Stored in IndexedDB (db.ts), one row per sitting, and held in memory so that reads are synchronous. Older versions
+ * kept them as JSON under one localStorage key, which is moved there once (loadSittings). At most MAX_SITTINGS, each
+ * with at most MAX_WORDS words, MAX_PASSED passed words, MAX_PHRASES phrases and MAX_BULK notes of at most
+ * BULK_NOTE_WORDS words each. A bulk mark of more words is kept as several notes, so that every word of it can be
+ * sorted again. The words a bulk mark changed are kept in its notes only, not among the sitting's words, so that a big
+ * Mark the rest known does not fill MAX_WORDS.
  */
 import { dayName, dayOf, daysBefore } from '../days';
 import { searchFold } from '../text/word-key';
@@ -90,15 +86,15 @@ export interface Sitting {
   firstLine?: string;
   lastLine?: string;
   words: DiaryWord[];
-  /** Words met without a level (story SP1), most recently met last. */
+  /** Words met without a level, most recently met last. */
   passed?: PassedWord[];
   /** The ids of the phrases made in the sitting. */
   phrases?: string[];
   /** The notes of the bulk marks made in the sitting. */
   bulk?: BulkMark[];
   /**
-   * Running words that came on screen while reading on (story PG3), each place in the text once per sitting; a screen
-   * reached by a jump is not counted. Sittings kept before this was noted have none.
+   * Running words that came on screen while reading on, each place in the text once per sitting; a screen reached by a
+   * jump is not counted. Sittings kept before this was noted have none.
    */
   read?: number;
   /**
@@ -394,7 +390,7 @@ let loading: Promise<Sitting[]> | null = null;
 let loaded = false;
 const hearers = new Set<(all: Sitting[]) => void>();
 
-/** The localStorage copy kept before R22 (or put there by an older version since), or null. */
+/** The localStorage copy put there by an older version, or null. */
 function legacySittings(): Sitting[] | null {
   const raw = readStored(DIARY_KEY);
   if (raw === null) return null;
@@ -543,7 +539,7 @@ export function whenSaid(at: number, now = Date.now()): string {
   return `on ${dayName(at, now)}, ${part === 'night' ? 'at night' : `in the ${part}`}`;
 }
 
-// ─── Dates for the Vocabulary tab (story VT3) ────────────────────────
+// ─── Dates for the Vocabulary tab ────────────────────────
 
 /**
  * When each word's level was last changed, as far as the diary knows: the end of the newest sitting that changed it,
@@ -562,7 +558,7 @@ export function lastChangeDates(all: readonly Sitting[], language: string): Map<
   return dates;
 }
 
-/** The words each bulk mark of a language gave a level, by the day it was made (R21 B: the stack in Vocabulary's days). */
+/** The words each bulk mark of a language gave a level, by the day it was made (the stack in Vocabulary's days). */
 export function bulkWordsByDay(all: readonly Sitting[], language: string): Map<string, Set<string>> {
   const days = new Map<string, Set<string>>();
   for (const sitting of all) {

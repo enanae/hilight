@@ -1,6 +1,6 @@
 /**
- * What a backup holds, and whether the app reminds the reader to save one (story KW15). The choices live in Settings
- * (Settings hold choices only); saving and opening backups live in Backups.
+ * What a backup holds, and whether the app reminds the reader to save one. The choices live in Settings (Settings hold
+ * choices only); saving and opening backups live in Backups.
  */
 import { keptSetting, onOrOff } from '../kept-setting';
 

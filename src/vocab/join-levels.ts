@@ -20,9 +20,8 @@ interface Row {
 }
 
 /**
- * A level the reader set (it has a date) is never overruled by one nobody set: the newest set one wins (story KW2;
- * "further along" undid marks the reader had just lowered, R20 L2). Only where none was set does the level further
- * along win.
+ * A level the reader set (it has a date) is never overruled by one nobody set: the newest set one wins ("further along"
+ * undid marks the reader had just lowered). Only where none was set does the level further along win.
  */
 function winnerOf(rows: readonly Row[], rank: (level: Level) => number): Row {
   const set = rows.filter(({ at }) => at > 0);

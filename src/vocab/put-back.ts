@@ -1,9 +1,8 @@
 /**
- * Putting words back as they were before a change: the one way every undo sets levels (a toast's Undo, Undo in
- * Recent changes, a sitting's marks undone, a restore stopped halfway). Each row gets its earlier level and its
- * earlier date (none when `changed` is absent), on the very row given. An undo is not a change the reader made: a
- * word set back does not become today's change, in the word list or in the next backup, where "the newer change wins"
- * (R22, stefan-1).
+ * Putting words back as they were before a change: the one way every undo sets levels (a toast's Undo, Undo in Recent
+ * changes, a sitting's marks undone, a restore stopped halfway). Each row gets its earlier level and its earlier date
+ * (none when `changed` is absent), on the very row given. An undo is not a change the reader made: a word set back does
+ * not become today's change, in the word list or in the next backup, where "the newer change wins".
  */
 import type { Level } from '../types';
 

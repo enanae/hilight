@@ -1,15 +1,14 @@
 /**
- * How many words the reader has saved in a language, and how many at each level: the one count that every screen
- * shows (R22 lucia-2, graham-3, hana-1 and 2, mats-5, priya-3). Vocabulary's search field and its level totals, the
- * end of Practice, a backup's message and the restore preview counted three different things (stored rows, the
- * list's rows, rows at a level), so that after a book joined word forms under their dictionary form one reader saw
- * 855, 960 and 1,663 for her Norwegian words, and the levels did not add up to the whole.
+ * How many words the reader has saved in a language, and how many at each level: the one count that every screen shows.
+ * Vocabulary's search field and its level totals, the end of Practice, a backup's message and the restore preview must
+ * all use it: counts of stored rows, of the list's rows and of rows at a level differ (855, 960 and 1,663 for one
+ * reader's Norwegian words).
  *
  * A word is counted once, under the word whose level it shows (its dictionary form where one is known, see
- * vocabulary.ts levelWord): abrió and abrir saved apart are one word. Its level is its dictionary form's row, or,
- * where only forms have rows (forms at different levels kept apart, R21 design A), the form's level furthest along,
- * the level Vocabulary's row shows. Words that are names are not counted, as Vocabulary does not list them. So the
- * levels always add up to the whole.
+ * vocabulary.ts levelWord): abrió and abrir saved apart are one word. Its level is its dictionary form's row, or, where
+ * only forms have rows (forms at different levels kept apart), the form's level furthest along, the level Vocabulary's
+ * row shows. Words that are names are not counted, as Vocabulary does not list them. So the levels always add up to the
+ * whole.
  */
 import { displayLevel, type LevelConfig } from '../levels/config';
 import { correctionsFor } from '../text/corrections';

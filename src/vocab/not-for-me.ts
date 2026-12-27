@@ -1,7 +1,7 @@
 /**
- * Words the reader put outside the levels with "Not for me" (sorting pile, story SP11): a fixed state, not a level.
- * Such a word leaves the sorting pile for good, until it is given back from the word list. Kept per language in
- * localStorage, under word keys (dictionary forms where the language has them), and carried by the backup.
+ * Words the reader put outside the levels with "Not for me" (sorting pile): a fixed state, not a level. Such a word
+ * leaves the sorting pile for good, until it is given back from the word list. Kept per language in localStorage, under
+ * word keys (dictionary forms where the language has them), and carried by the backup.
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
