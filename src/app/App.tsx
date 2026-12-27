@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { bookArrives } from '../book-card';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
 import { cover, coverLong } from './cover';
@@ -76,10 +75,11 @@ export function App() {
     readingScreen.value = hasBook;
   }, [hasBook]);
   // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
-  // drew the same page before the script ran, and moving it in again flashed (Ane, 17 Dec).
+  // drew the same page before the script ran, and moving it in again flashed (Ane, 17 Dec). The code for the move
+  // comes with the reading screen: until that is there, there is no card to move.
   const hadBook = useRef(hasBook);
   useLayoutEffect(() => {
-    if (hasBook && !hadBook.current) bookArrives();
+    if (hasBook && !hadBook.current) readingPart.peek()?.bookArrives();
     hadBook.current = hasBook;
   }, [hasBook]);
 
