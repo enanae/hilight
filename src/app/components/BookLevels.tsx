@@ -79,7 +79,7 @@ export function LevelsFace({ known, children }: { known: number; children: JSX.E
   );
 }
 
-/** Every level by its name with its share of the book's text, over the button; book-levels.css shows it. */
+/** Every level by its name with its share of the book's text, over the button; book-levels.css shows it. In a right-to-left book the panel changes sides, and its English does not. */
 export function BookLevelsPanel(): JSX.Element | null {
   const shown = shownCoverage();
   if (!shown) return null;
@@ -88,10 +88,12 @@ export function BookLevelsPanel(): JSX.Element | null {
   const classes = ['book-levels', bookLevelsOpen.value && 'open', atLeft && 'book-levels-left'].filter(Boolean).join(' ');
   return (
     <div id={PANEL_ID} class={classes} role="group" aria-labelledby={`${PANEL_ID}-title`}>
-      <p id={`${PANEL_ID}-title`} class="book-levels-title">
+      <p id={`${PANEL_ID}-title`} class="book-levels-title" dir="ltr">
         All the words in this book
       </p>
-      <p class="book-levels-note">A word that is 10 times in the book is counted 10 times.</p>
+      <p class="book-levels-note" dir="ltr">
+        A word that is 10 times in the book is counted 10 times.
+      </p>
       <LevelBar parts={parts} dir={bookDirection()} />
       <LevelRows parts={parts} />
     </div>

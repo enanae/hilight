@@ -250,7 +250,9 @@ function BookButton({ title }: { title: string }): JSX.Element {
       title={PLACE_NAMES.contents}
       onClick={pressBook}
     >
-      <span class="visually-hidden">{PLACE_NAMES.contents}: </span>
+      <span class="visually-hidden" dir="ltr">
+        {PLACE_NAMES.contents}:{' '}
+      </span>
       <NameAndPlace id="book-title" title={title} lang={language.value}>
         <Position />
         <WaitLine />

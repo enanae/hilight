@@ -62,7 +62,7 @@ export function LevelBar({ parts, class: className = '', ...rest }: { parts: rea
 export function LevelRows({ parts }: { parts: readonly Part[] }): JSX.Element {
   const config = levels.value;
   return (
-    <ul class="level-rows">
+    <ul class="level-rows" dir="ltr">
       {levelPercents(parts).map(({ level, percent }) => (
         <li key={level} data-level={level}>
           <span class="known-share-sample" aria-hidden="true">
@@ -82,7 +82,7 @@ export function LevelShares({ parts }: { parts: readonly Part[] }): JSX.Element 
   return (
     <ul class="level-shares">
       {said.map(({ level, percent }) => (
-        <li key={level}>
+        <li key={level} dir="ltr">
           <b>{percent}%</b> {levelName(config, level)}
         </li>
       ))}
