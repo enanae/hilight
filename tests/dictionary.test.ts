@@ -335,6 +335,15 @@ describe('wiktionary parsing', () => {
     expect(lemmaDefinitionsOfItsKind({ ...will, definitions: [{ ...will.definitions[0]!, partOfSpeech: 'Participle' }] }, wollen)).toHaveLength(2);
   });
 
+  it('gives a noun made from a verb the verb\'s definitions, though it is a noun itself (تخويف "frightening", 27 Dec 2026)', () => {
+    const frightening: DictionaryEntry = { word: 'تخويف', phonetic: '', lemma: 'خوف', definitions: [{ partOfSpeech: 'Noun', text: 'verbal noun of خَوَّفَ (ḵawwafa) (form II)', formOf: true, lemma: 'خوف' }] };
+    const fear = [
+      { partOfSpeech: 'Noun', text: 'fear' },
+      { partOfSpeech: 'Verb', text: 'to frighten' },
+    ];
+    expect(lemmaDefinitionsOfItsKind(frightening, fear).map((d) => d.text)).toEqual(['to frighten']);
+  });
+
   it('points a form of two words to the common one, and puts a letter after the other parts of speech (walk of 6 Dec)', () => {
     const vive = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: `${formOf('inflection', 'vivar')}:` }, { definition: `${formOf('inflection', 'vivir')}:` }] }] };
     expect(entryFrom(sectionsFor(vive, 'es'), 'vive', (lemma) => lemma === 'vivir')?.lemma).toBe('vivir');

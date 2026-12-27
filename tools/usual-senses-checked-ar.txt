@@ -256,7 +256,6 @@
 المجالات	area
 المجتمع	society
 المحرر	editor
-المحيطة	surroundings
 المخرج	director
 المدنيين	civilian
 المرور	traffic
@@ -434,7 +433,6 @@
 تقف	stand
 تقلب	Noun	change, fluctuation
 تقليد	tradition
-تقنيات	technique
 تكامل	integration
 تكشف	uncovered
 تكون	consist
@@ -761,7 +759,6 @@
 طرح	put
 طرد	Verb	to expel, to drive out, to dismiss
 طريقة	Noun	way, method
-طقوس	ritual
 طلب	request
 طلبت	ask
 طن	ton
@@ -880,11 +877,9 @@
 قضية	issue
 قطر	qatar
 قل	Verb	to be less, to be few
-قلة	lack
 قمع	Noun	repression, suppression
 قمعي	Adjective	repressive
 قمعية	Adjective	repressive
-قوض	undermine
 قومي	Adjective	national; nationalist
 قياس	measuring
 قيد	restriction
