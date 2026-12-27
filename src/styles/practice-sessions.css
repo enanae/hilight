@@ -39,7 +39,7 @@
   white-space: nowrap;
 }
 /* As wide in the chosen row as in the others: wider there, the words broke onto one more line, and the rows moved when another was chosen. */
-.joined-row > :is(button, button[aria-pressed='true']) .practice-source-sample > .level-mark {
+.practice-sources > .practice-source :is(.practice-source-sample, .list-words) .level-mark {
   padding-inline: 4px;
   border-radius: var(--radius-sm);
 }
