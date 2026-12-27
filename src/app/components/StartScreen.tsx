@@ -19,7 +19,8 @@ import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } 
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion, panel } from '../state';
-import { practiceRound, roundLabel } from '../practice-round';
+import { roundLabel } from '../practice-round';
+import { DONE_FOR_TODAY, practiceToday } from '../practice-today';
 import { loadPractice } from '../../practice/store';
 import { BookCover } from './BookCover';
 import { pointsWithMouse, pressWord } from '../input-modality';
@@ -382,13 +383,8 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
           <span class="start-row-label">{PLACE_NAMES.vocabulary}</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
-        <button type="button" class="start-row" onClick={() => (modal.value = 'practice')}>
-          <Icon name="practice" size={22} />
-          <span class="start-row-label">{PLACE_NAMES.practice}</span>
-          <Icon name="chevron-right" class="row-go" />
-        </button>
-        {/* It goes through all the saved words: not while a book covers the page. */}
-        {!hidden && <RoundRow />}
+        {/* What is left for today goes through all the saved words: not while a book covers the page. */}
+        {hidden ? <PracticeRow done={false} /> : <PracticeRows />}
       </nav>
       <CopiesLine />
       <AnotherBook books={books} />
@@ -397,11 +393,23 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
   );
 }
 
+/** Practice, with a ticked green card and "Done for today" once nothing is left for today (27 Dec 2026). */
+function PracticeRow({ done }: { done: boolean }) {
+  return (
+    <button type="button" class="start-row" onClick={() => (modal.value = 'practice')}>
+      <Icon name={done ? 'practice-done' : 'practice'} size={22} />
+      <span class="start-row-label">{PLACE_NAMES.practice}</span>
+      {done && <span class="start-row-note">{DONE_FOR_TODAY}</span>}
+      <Icon name="chevron-right" class="row-go" />
+    </button>
+  );
+}
+
 /**
- * One round of Practice, right under Practice (practice-round.ts): the words due, or the new words from the reader's
+ * Practice, and right under it one round (practice-round.ts): the words due, or the new words from the reader's
  * reading, never the size of the whole pile. It starts at once; once practised, the words are no longer offered.
  */
-function RoundRow() {
+function PracticeRows() {
   // Not read yet when a book was opened at the start (main.tsx).
   useEffect(() => void loadPractice(), []);
   vocabularyVersion.value;
@@ -409,13 +417,17 @@ function RoundRow() {
   // words" just reviewed (interviews, 24 Dec 2026).
   void panel.value;
   void modal.value;
-  const round = practiceRound(language.value);
-  if (!round) return null;
+  const { round, words, phrases, done } = practiceToday(language.value);
   return (
-    <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round.words, 'home')}>
-      <Icon name="play" size={22} />
-      <span class="start-row-label">{roundLabel(round)}</span>
-    </button>
+    <>
+      <PracticeRow done={done} />
+      {round && (
+        <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round.words, 'home')}>
+          <Icon name="play" size={22} />
+          <span class="start-row-label">{roundLabel(round, words + phrases > 0)}</span>
+        </button>
+      )}
+    </>
   );
 }
 

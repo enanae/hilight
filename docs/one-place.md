@@ -50,6 +50,9 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which words a list gives in Practice (all of them, whatever the level), and that an answer never moves an Unknown or Known one | `src/app/components/practice/list-items.ts` | `tests/targeted-practice.test.tsx` |
 | How a list shows its words | `src/app/components/ListWords.tsx` | `e2e/targeted-practice.e2e.mjs` |
 | How many right answers are left until a word is Known | `src/practice/until-known.ts` | `tests/until-known.test.ts` |
+| Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
+| Which words Practice asks by themselves when their time comes | `comesInPractice` in `src/app/practice-round.ts` | `tests/practice-today.test.ts` |
+| What Continue reading opens from a place over the page | `src/app/continue-reading.ts` | `e2e/practice-today.e2e.mjs` |
 | How many new words Practice brings, for Review on Home and for “Words due today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |

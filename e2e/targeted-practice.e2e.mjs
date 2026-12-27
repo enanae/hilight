@@ -169,9 +169,10 @@ export async function aListAndAKeptSessionArePractisedFromTheStartScreen(ctx) {
   assert.ok(names.includes('Most frequent Learning words'), `the built-in session (${names})`);
   assert.equal(names.at(-1), 'Market words', 'each list as its own row, last');
   assert.equal(await page.evaluate(() => document.querySelector('.practice-due')), null, 'no due count on the start screen');
-  // Its first four words in the Learning highlight (TP5).
-  const samples = await page.evaluate(() => [...document.querySelectorAll('.practice-source-samples .level-mark')].map((el) => el.dataset.level));
+  // The first four words due in the Learning highlight (TP5); not again under the built-in session, which begins with the same ones.
+  const samples = await page.evaluate(() => [...document.querySelectorAll('.practice-source[aria-pressed="true"] .practice-source-samples .level-mark')].map((el) => el.dataset.level));
   assert.deepEqual(samples, ['1', '1', '1', '1']);
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-source-own-first .practice-source-samples')), null, 'the same words are not shown twice');
   // A list shows its words in the marks of their levels, the last one added first, and gives all of them: ventana is Unknown.
   const listed = await page.evaluate(() => [...document.querySelectorAll('.practice-sources .list-words .level-mark')].map((el) => [el.textContent, el.dataset.level]));
   assert.deepEqual(listed, [['ventana', '0'], ['mesa', '1'], ['perro', '1']]);

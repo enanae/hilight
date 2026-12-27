@@ -52,6 +52,16 @@ describe('practice records', () => {
     expect(localStorage.getItem(PRACTICE_KEY)).toBeNull();
   });
 
+  it('are all gone once everything is deleted, also that of an answer taken back just before', async () => {
+    saveRecord('es', 'casa', { box: 1, due: 100 });
+    await practiceStored();
+    restoreRecord('es', 'casa', undefined);
+    localStorage.clear();
+    await loadPractice();
+    expect(records('es')).toEqual({});
+    expect(await rowsKept()).toEqual([]);
+  });
+
   it('hold a step under the code it always had, read back as this version numbers it', async () => {
     saveRecord('es', 'casa', { box: 1, due: 100, step: 3 });
     await practiceStored();

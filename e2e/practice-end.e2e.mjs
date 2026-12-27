@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { fitProblems } from './lib/fit.mjs';
 import { openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
+import { answerToTheEnd } from './lib/practice-session.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
@@ -15,36 +16,11 @@ export const timeouts = { phonePractiseMoreWhileWordsAreDue: 240_000 };
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
-/** Answer every card of the session as known, until its end. */
-async function answerToTheEnd(page) {
-  for (let i = 0; i < 40; i++) {
-    const kind = await page.waitFor(
-      () => {
-        if (document.querySelector('.practice-end')) return 'end';
-        if (document.querySelector('.practice-card .hl-placeholder')) return null;
-        if (document.querySelector('.practice-choice')) return 'choice';
-        return document.querySelector('.practice-show, .practice-knew') ? 'recall' : null;
-      },
-      { timeout: 30_000, message: 'a card or the end' },
-    );
-    if (kind === 'end') return;
-    if (kind === 'choice') {
-      await page.key('1');
-      await page.waitFor(() => document.querySelector('.practice-choice.right, .practice-choice.wrong'), { message: 'the pick shown' });
-      await page.key('Enter');
-    } else {
-      await page.key(' ');
-      await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the answer shown' });
-      await page.key('2');
-    }
-    await settle(page, 150);
-  }
-}
-
 const endState = (page) =>
   page.evaluate(() => ({
     title: document.querySelector('.practice-end-title')?.textContent ?? null,
     main: document.querySelector('.practice-end-actions .btn-primary')?.textContent ?? null,
+    more: document.querySelector('.practice-end-actions .practice-more-name')?.textContent ?? null,
     moveAll: document.querySelector('.practice-move-all')?.textContent ?? null,
   }));
 
@@ -65,8 +41,9 @@ export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   // The page scrolls, and the phone's scroll bar runs in its margin, over nothing (Ane, 10 Dec: "75% → 80%" under it).
   assert.ok(await page.evaluate(() => { const end = document.querySelector('.practice-end'); return end.scrollHeight > end.clientHeight; }), 'the end page scrolls');
   assert.deepEqual((await fitProblems(page, { within: '.practice-content' })).filter((p) => p.kind === 'underbar'), [], 'nothing under the scroll bar');
-  assert.equal(first.title, 'Done for now', `words are still due (${JSON.stringify(first)})`);
-  assert.match(first.main ?? '', /^Practise [1-5] more$/, `the end offers more (${JSON.stringify(first)})`);
+  assert.match(first.title ?? '', /^\d+ words( and \d+ phrases?)? practised today$/, `words are still due (${JSON.stringify(first)})`);
+  assert.equal(first.main, 'Continue reading');
+  assert.match(first.more ?? '', /^Practise [1-5] more$/, `the end offers more (${JSON.stringify(first)})`);
   // Move all up: one press, and the message line's Undo names how many words it puts back.
   assert.match(first.moveAll ?? '', /^Move all \d+ up$/, `the end offers to move all (${JSON.stringify(first)})`);
   const offered = Number(first.moveAll.replace(/\D/g, ''));
@@ -90,9 +67,9 @@ export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   );
   assert.ok(button.bottom <= line.top, `Move all is clear of the message line (${JSON.stringify({ button, line })})`);
   await shot(page, 'practice-end-moved');
-  await page.clickButton(first.main, { within: '.practice' });
+  await page.clickButton(first.more, { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'the next session' });
   const cards = await page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot').length);
-  assert.equal(String(cards), first.main.replace(/\D/g, ''), 'the button gives as many cards as it says');
+  assert.equal(String(cards), first.more.replace(/\D/g, ''), 'the button gives as many cards as it says');
   await page.close();
 }
