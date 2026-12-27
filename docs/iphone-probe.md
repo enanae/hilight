@@ -91,12 +91,17 @@ process, so add those up for what both tabs hold.
 The simulator has a Mac's memory: it neither freezes nor closes a tab out of sight, so it cannot show which of two tabs
 a real iPhone closes. Firefox and WebKitGTK can be measured in a cloud session itself (geckodriver and WebKitWebDriver).
 
-To measure without the app's service worker, end the pack with `-nosw`. With `-nofetch` the worker answers no requests,
-and with `-nokeep` it stores no word lists when the page asks. On 26 December 2026 a hidden tab with a finished Korean
-book grew by 135 to 195 MB in three runs with the whole worker, while the other tab loaded Japanese. It grew by about
-10 to 60 MB in one run without the worker, about 0 to 15 MB in one run with `-nofetch`, and 15 to 25 MB in one run with
-`-nokeep`. The worker is therefore the likely cause, but each kind of run without a part was made only once, and either
-part left out was enough. The lists stored for Japanese are only 149 KB, so they are not what fills the memory.
+To leave out a part, add to the pack: `-nosw` (no service worker), `-nofetch` (it answers no requests), `-nokeep` (it
+stores no word lists when the page asks), `-later` (the first tab stays in sight for 30 s once its book is split) and
+`-still` (the probe does nothing in the first tab while it is hidden). The log's `FILE` lines name every large file and
+everything the service worker asked for by itself.
+
+On 26 and 27 December 2026 a hidden tab with a finished Korean book grew by anything from nothing to about 235 MB while
+the other tab loaded Japanese. The cause was not found, but these were ruled out. It is not the service worker: a run
+without one grew from 121 to 282 MB, and a run with all of it stayed at 118 MB. It is not only the probe: with `-still`,
+two runs gave figures, and they grew by 10 and 85 MB. HiLight's own code does almost nothing in the hidden tab: in
+Chrome its memory stayed at 63 MB. So this is probably memory that Safari itself holds. A tab that was hidden within
+about 10 s of its book being ready mostly grew little.
 
 ## The eight actions readers use most
 
