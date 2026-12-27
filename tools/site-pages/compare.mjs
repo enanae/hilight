@@ -36,15 +36,15 @@ export function comparePage({ icon, contactFoot }, languages) {
 <table>
   <tr><th></th><th class="me">HiLight</th><th>LingQ</th><th>Readlang</th><th>Vocab Tracker</th></tr>
   ${row('check', 'Price', [say('Free'), say('Free plan: 20 saved words and 5 imports; paid plans'), say('Free plan: 10 phrase translations a day; paid plans'), say('Free')])}
-  ${row('name', 'Account required', [say('No'), say('Yes'), say('Yes'), say('Yes')])}
+  ${row('account', 'Account required', [say('No'), say('Yes'), say('Yes'), say('Yes')])}
   ${row('open-book', 'Import EPUB books', [yes, yes, yes, no])}
   ${row('open-book', 'Import PDF and Kindle books', [yes, yes, no, no])}
   ${row('open-book', 'Import text and subtitle files', [yes, yes, say('Text files only'), no])}
-  ${row('tab-context', 'Words marked by how well you know them', [yes, yes, no, yes])}
+  ${row('highlighter', 'Words marked by how well you know them', [yes, yes, no, yes])}
   ${row('tab-definitions', 'Dictionary lookup', [yes, yes, yes, yes])}
   ${row('search', 'Browser extension', [no, yes, yes, yes])}
   ${row('practice', 'Flashcards (spaced repetition)', [yes, yes, yes, yes])}
-  ${row('copies', 'Sync across devices', [no, yes, yes, say('Words saved to your account')])}
+  ${row('to-device', 'Sync across devices', [no, yes, yes, say('Words saved to your account')])}
   ${row('listen', 'Text-to-speech', [say('Words and phrases'), say('Full texts'), say('Full texts, paid plan'), say('Not listed')])}
   ${row('language', 'Languages', [say(betaCount ? `${languages.length} (${betaCount} in beta)` : `${languages.length}`), say('50+'), say('100+'), say('14')])}
 </table>

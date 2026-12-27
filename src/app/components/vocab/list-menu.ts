@@ -39,7 +39,7 @@ export function listMenu({ book, lang, refilter, startChoosing, showIgnored }: L
     // The ignored words, to put one back (Ane, 10 Dec): Ignore in the book has no Undo, so the list is one step away.
     ...(showingPhrases || ignoredCount(lang, names) === 0
       ? []
-      : [{ label: 'Ignored words', icon: 'name' as const, run: showIgnored }]),
+      : [{ label: 'Ignored words', icon: 'ignore' as const, run: showIgnored }]),
     // The list shown (TP1): renamed or deleted here, where its words are in view.
     ...(showingPhrases || !shownList
       ? []

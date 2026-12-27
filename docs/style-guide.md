@@ -632,11 +632,11 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Icons
 **Rule:**
 - One icon family: line icons on a 24 px grid, 1.75 stroke with round ends, in the text colour (`Icon.tsx`). Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
-- **A picture people already know** (Ane, 27 Dec 2026: each icon should be "as intuitively readable as possible"). Use the sign that other apps use for the same thing: a loudspeaker for Listen, a cogwheel for Settings, a triangle for a warning. It is still drawn for the app, in the family's lines, and not taken from a stock set.
+- **A picture people already know** (Ane, 27 Dec 2026: each icon should be "as intuitively readable as possible"). Use the sign that other apps use for the same thing: a loudspeaker for Listen, a cogwheel for Settings, a triangle for a warning. Where there is none, it shows what the thing is in HiLight: Ignore is a letter over the dotted underline that an ignored word gets. It is still drawn for the app, in the family's lines, and not taken from a stock set.
 - **No grey boxes.** The highlighted word as a soft box (7 Dec) is gone: all 6 simulated readers of the old set took those icons for another set, and most were not understood.
 - **Letters** have the shape of the A in the Text icon, tall and narrow (Ane, 27 Dec: "i like that text icon font").
 - **One thing, one picture:** the Test tab uses the Practice icon, Help's Your words uses the Vocabulary icon, Settings' Data tab uses the Storage icon, and "Back up now" is the same everywhere (`back-up-icon.ts`). A thing and its opposite, or two different places, never share one.
-- **Keep the word beside the picture** where readers could not guess it: Sort words, Backups, Word splits, Words and Phrases, Origin, Data. No drawing for these was understood alone.
+- **Keep the word beside the picture** where readers could not guess it: Sort words, Backups, Word splits, Words and Phrases, Origin, Ignore, Data. No drawing for these was understood alone.
 - **Sort** is the tray with a word slip going into it (Ane preferred it, 7 Dec 13:43 UTC, over a card going to two piles).
 - **Same size, same weight, same detail** (Ane: "one long and thin one looks weird next to a chunky one … same with little detail next to a lot"): near-square shapes, drawn area about 17.5 × 17.5 (wide at most 19 × 16, tall at most 16 × 18.5), two to four strokes each, no solid blocks. Glyphs (›, ×, ⋯, ✓) are the exception.
 

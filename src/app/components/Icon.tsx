@@ -17,9 +17,8 @@ const SHAPES = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
-  // Where the words are kept (motion round 12): a phone or tablet, and a laptop.
-  // Lines of text with a check: every word of the chapter marked known.
-  'mark-known': <path d="M3.5 6h13M3.5 10.5h13M3.5 15h6M12.5 17l2.75 2.75L20.5 14" />,
+  // Two ticks: every word of the rest of the chapter marked known.
+  'mark-known': <path d="M2.75 12.75l4.25 4.25L16 6.75M11.25 16.25l.75.75 9.25-10.25" />,
   // A word boxed in a line of text and an arrow on to the next: words one at a time.
   review: (
     <>
@@ -152,10 +151,14 @@ const SHAPES = {
   ),
   undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,
   search: <path d="M15.2 15.2L20 20M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />,
-  name: (
+  // A letter over the dotted underline that an ignored word gets in the book.
+  ignore: (
     <>
-      <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7z" />
-      <Dot x={8.5} y={8.5} r={1.3} />
+      <path d="M7.53 15.75l4.5-12.5 4.5 12.5M9.14 11.25h5.76" />
+      <Dot x={4.5} y={20} r={1.25} />
+      <Dot x={9.5} y={20} r={1.25} />
+      <Dot x={14.5} y={20} r={1.25} />
+      <Dot x={19.5} y={20} r={1.25} />
     </>
   ),
   // Scissors: where a word is split.
@@ -253,14 +256,8 @@ const SHAPES = {
   'tab-phrase': <path d="M7.75 6.25h9.5M7.75 12h9.5M7.75 17.75h5M5.25 3.25h-2v17.5h2M18.75 3.25h2v17.5h-2" />,
   // Numbered lines: the definitions of a word.
   'tab-definitions': <path d="M4 4.9l1.75-1.15V9.5M3.9 15.6c.2-1.9 3.3-1.8 3.3.1 0 1.5-3.3 2.6-3.3 4.55h3.5M11.25 6.6h9.5M11.25 17.4h9.5" />,
-  // History: a clock with its hand turned back, the usual sign for "history" (a row of dots read as "more").
-  'tab-history': (
-    <>
-      <path d="M3.25 12a8.75 8.75 0 1 0 8.75-8.75 9.5 9.5 0 0 0-6.55 2.66L3.25 8.1" />
-      <path d="M3.25 3.6v4.5h4.5" />
-      <path d="M12 7.5v4.5l3.2 1.9" />
-    </>
-  ),
+  // A letter with roots: where a word comes from.
+  'tab-origin': <path d="M7.95 13.75l3.96-11 3.96 11M9.38 9.79h5.07M3.25 16.25h17.5M12 16.25v4.5M8 16.25c0 2-1 3.25-2.75 4M16 16.25c0 2 1 3.25 2.75 4" />,
   // An open book and a clock: where the reader has been reading.
   'reading-log': (
     <>
@@ -278,6 +275,8 @@ const SHAPES = {
       <path d="M12 8.75V12M6 15.25V12h12v3.25" />
     </>
   ),
+  // The sign for "about equal": words with a similar meaning.
+  'tab-similar': <path d="M3.75 9.5c2.75-3.25 5.5-3.25 8.25-1.25s5.5 2 8.25-1.25M3.75 16.5c2.75-3.25 5.5-3.25 8.25-1.25s5.5 2 8.25-1.25" />,
   // A big A and a small a: the Text sheet (size, scheme, spacing).
   text: (
     <>
@@ -315,6 +314,19 @@ const SHAPES = {
       <Dot x={12} y={16.75} r={1.1} />
     </>
   ),
+  // A highlighter over a line: marking words, and their levels and colours (the website).
+  highlighter: <path d="M3.25 20.25h17.5M9 16.25l-1.75-1.75 8.5-10a1.9 1.9 0 0 1 2.9 2.5L10.25 15.5zM7.25 14.5l-2 2.75h3L9 16.25M13.1 7.7l2.8 2.35" />,
+  // A cloud and an arrow down: downloaded, for reading without a connection (the website).
+  offline: <path d="M7.25 17.25a4.25 4.25 0 0 1-.6-8.45 5.75 5.75 0 0 1 11.1 1.2 3.7 3.7 0 0 1 .25 7.25M12 11.5v8.75M9 17.5l3 3 3-3" />,
+  // A person: an account (the website).
+  account: (
+    <>
+      <circle cx="12" cy="8" r="4.25" />
+      <path d="M4.25 20.25c.9-3.75 3.9-5.5 7.75-5.5s6.85 1.75 7.75 5.5" />
+    </>
+  ),
+  // A moon: dark colours (the website).
+  dark: <path d="M20.25 14.25A8.75 8.75 0 1 1 9.75 3.75a7 7 0 0 0 10.5 10.5z" />,
 } satisfies Record<string, JSX.Element>;
 
 export type IconName = keyof typeof SHAPES;
