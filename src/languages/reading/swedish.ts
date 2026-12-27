@@ -43,6 +43,19 @@ export const SWEDISH = describeReading({
       är var varit har hade haft blir blev blivit kan kunde ska skulle vill ville måste får fick inte vid hos under över efter före utan mot
     `),
     notThisPhrase: {
+      notAfter: {
+        // "rädd för att falla", "risken för att": the word before asks for its "för", and no purpose is meant.
+        'för att': wordSet(`
+          rädd rädda risk risken stället misstänkt misstänkta åtalad åtalade dömd dömda anklagad anklagade tack tacka
+          tacksam förståelse ansvar ansvaret ansvarig känd kända orolig oroliga oro ängslan ångest rädsla rädslan
+          förutsättning förutsättningen förutsättningar möjlighet möjligheten bevis argument sannolikheten
+        `),
+      },
+      notBefore: {
+        // "få rätt till asyl" is to get the right to it; "med ens eget namn" is with your own name.
+        'få rätt': wordSet('till att'),
+        'med ens': wordSet('eget egen egna'),
+      },
       passive: { by: 'av', helpers: wordSet('är var blev blir bli blivit vara varit'), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
       verbsWithOtherFirstLetter: new Set(['vara']),
       strongParticiple: /(en|na)$/u,

@@ -20,7 +20,7 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
 
 Ane, 26 Dec 2026: "why do our browser tests keep failing? can't we catch them at an earlier stage?" On 25 Dec, 27 of 37 full runs on `dev` failed. Seven causes failed every time, kept `dev` failing for 11 hours, and would all have been found by a full run before the merge. So the full run now comes first. GitHub's own merge queue is only for repositories owned by an organisation, so [`merge-line.yml`](../.github/workflows/merge-line.yml) and `tools/merge-line.mjs` do it.
 
-**It starts when version 2.5.0 is out (27 Dec 2026).** Until then merge as before, once your checks are green.
+It is in use since version 2.5.0 came out (27 Dec 2026).
 
 1. **Joining the line.** Put the label on when the pull request's own checks are green. One whose checks failed or are still running is sent back.
 2. **Testing.** Up to four pull requests are joined with the newest `dev`, oldest first, and get the type check, the unit tests, the check of the built app and all the browser tests. This takes about 15 minutes. One run goes on at a time.
@@ -28,10 +28,11 @@ Ane, 26 Dec 2026: "why do our browser tests keep failing? can't we catch them at
 4. **When a test fails twice.** The failing tests are run on each of the pull requests alone. Those on which they fail are sent back, and the others are tried again. When the tests fail only on all of them together, the last one is sent back.
 5. **Being sent back.** The label goes away, and a comment says why. Correct it, wait for the checks, and put the label on again.
 
+- The line starts again by itself while any pull request waits in it. GitHub starts nothing for a label put on a pull request that conflicts with `dev`: merge `dev` into it first.
 - A new push while the pull request is being tested sends it back, because something else would be merged than was tested.
-- GitHub does not let a workflow merge a change of a workflow (`.github/workflows/`). Such a pull request is tested alone, and a comment then asks you to merge it by hand.
+- Two kinds are tested alone, and a comment then asks you to merge them by hand: a change of a workflow (`.github/workflows/`), which GitHub does not let a workflow merge, and `main` into `dev`, which needs a merge commit so that its history comes along.
 - A test that fails once and then passes does not stop a merge. It is kept in the list of tests that give different answers (`node tools/dev-gate.mjs changing`).
-- A merge by hand while others are being tested sends the last of them back. Keep it for urgent fixes and for `main` into `dev`.
+- A merge by hand while others are being tested sends the last of them back. Keep it for urgent fixes.
 
 ## When a browser test fails on `dev`
 

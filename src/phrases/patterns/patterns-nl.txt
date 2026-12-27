@@ -29,7 +29,7 @@ om … te + verb	to, in order to (om te leren: to learn)	om …6? te @V
 # B1
 zowel … als	both … and, as well as	zowel …,8 als
 niet alleen … maar ook	not only … but also	niet alleen …,8 maar ook?
-of … of	either … or	of …,6 of
+of … of	either … or	<!-a|!-b|!-c|!-d|!-e|!-f|!-g|!-h|!-i|!-j|!-k|!-l|!-m|!-n|!-o|!-p|!-q|!-r|!-s|!-t|!-u|!-v|!-w|!-x|!-y|!-z of …,6 of >!dat|!zoiets|!om|!als|!wanneer
 noch … noch	neither … nor	noch …,6 noch
 hoe … hoe	the more … the more (hoe eerder hoe beter: the sooner the better)	hoe …,4 hoe|des
 zo … dat	so … that	zo …,3 dat

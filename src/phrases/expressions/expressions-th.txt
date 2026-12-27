@@ -18,7 +18,7 @@
 คน ส่วนใหญ่	most people
 คน หนึ่ง	a person, one person
 คน อื่น	other people, someone else
-คน เดียว	alone; unaccompanied; by oneself
+คน เดียว	alone; unaccompanied; by yourself
 ครับ ผม	yes, sir (said by a man)
 ครั้ง ต่อไป	next time
 ครั้ง ที่ แล้ว	last time
@@ -53,7 +53,7 @@
 ด้วย การ	by (ด้วยการใช้: by using)
 ด้วย ความ	with (ด้วยความรัก: with love)
 ด้วย ความ ยินดี	my pleasure; you're welcome
-ด้วย ตัวเอง	by oneself
+ด้วย ตัวเอง	by yourself
 ด้วย เหตุ ที่	because of, as a result of, for
 ด้วย เหตุ นี้	for this reason, therefore
 ด้าน ล่าง	below; under; underneath
@@ -63,7 +63,7 @@
 ตลอด ทั้ง วัน	all day
 ตลอด ไป	all the time; always; forever (from this or the understood time on)
 ตอน ที่	when; episode (ตอนที่เจ็ด: episode seven)
-ตาม ที่	as to
+ตาม ที่	as, according to what
 ตาม ธรรมชาติ	natural, by nature
 ตาม ปกติ	as usual
 ต่อ จาก นี้	from now on
@@ -73,7 +73,7 @@
 ทันที ที่	as soon as
 ทั่ว โลก	worldwide, around the world
 ทั้ง คืน	all night
-ทั้ง ที่	whilst: during the time that, at the same time as; even though, although
+ทั้ง ที่	even though; while
 ทั้ง บ้าน ทั้ง เมือง	throughout a country; across a country; countrywide; generally; universally; everywhere
 ทั้ง วัน	all day; daylong; throughout the day
 ทั้ง สอง	both
@@ -96,7 +96,7 @@
 ทุก คน	everyone, everybody
 ทุก ครั้ง	every time; always, at all times, all the time
 ทุก ที่	everywhere
-ทุก ท่าน	(all) of you, everybody
+ทุก ท่าน	all of you, everybody (polite)
 ทุก ปี	every year
 ทุก วัน	every day
 ทุก สัปดาห์	every week
@@ -176,7 +176,7 @@
 วัน ยัง ค่ำ	all the time, always; forever, perpetually; throughout the day; all day
 วัน ไหน	which day, what day
 วันหยุด สุดสัปดาห์	the weekend
-ว่า ด้วย	dealing with; related to; concerning; regarding
+ว่า ด้วย	about, concerning
 สบาย ดี	well, comfortably
 สบาย ดี หรือ	how are you?
 สบาย ดี ไหม	how are you?
@@ -206,7 +206,7 @@
 หมายความ ว่า	to mean, it means that
 หยั่ม มา	^ an exclamation telling someone not to do something, roughly equivalent to "don't"
 หรือ ยัง	... or not; whether
-หรือ เปล่า	..or not?
+หรือ เปล่า	or not? (at the end of a question)
 หรือ ไม่	or not (in a question)
 หรือ ไม่ ก็	or else
 หลังจาก ที่	after

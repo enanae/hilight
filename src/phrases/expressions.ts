@@ -249,6 +249,20 @@ function verbLast(text: string, expressions: ReadonlyMap<string, string>, langua
   return last;
 }
 
+/** Whether an expression ends in a verb that is found in any form: German "zur Verfügung stehen", Turkish "devam etmek", Hindi "काम करना". */
+function endsInVerb(text: string, expressions: ReadonlyMap<string, string>, language: string): boolean {
+  if (verbLast(text, expressions, language) !== null) return true;
+  return matching(language).anyFormOfLastVerb?.test(text) === true && isVerbs(expressions.get(text) ?? '');
+}
+
+/** Whether the word at `last` stands where it is no form of a verb: Hindi "की" before a noun is "of" (lastVerbOnlyBefore). */
+function lastVerbIsAnotherWord(words: readonly string[], last: number, expression: string, language: string): boolean {
+  if (expression.endsWith(` ${words[last]!}`)) return false;
+  const before = matching(language).lastVerbOnlyBefore?.[words[last]!];
+  const next = words[last + 1];
+  return before !== undefined && next !== undefined && !before.has(next);
+}
+
 /**
  * An expression of a language that writes the verb last, as a sentence with the verb first may print it, each with
  * the verb it starts with: "zur Verfügung stellen" as "stellen zur verfügung" or with words between ("stellt ihm das
@@ -363,8 +377,9 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     }
     return null;
   }
+  const beforeVowel = matching(language).beforeVowel;
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && beforeVowel?.[part.word] === word) || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || (((i === 0 && anyForm) || (lastAny && i > 0 && i === pattern.length - 1 && !lists.has('personal', part.word))) && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -524,7 +539,7 @@ export function expressionAt(
   spellingOf: (word: string) => string = (word) => modernForm(language, word),
 ): ExpressionAt | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
-  const anyForm = matching(language).anyFormOfFirstWord === true;
+  const { anyFormOfFirstWord: anyForm = false, anyFormOfLastVerb } = matching(language);
   const parts: Part[] = [];
   words.forEach((printed, from) => {
     // A book in an older spelling is read in today's ("satte sig ned" is sette seg ned): the lists are in today's.
@@ -533,7 +548,7 @@ export function expressionAt(
     const lower = printed.toLocaleLowerCase(language).replace('’', "'");
     const word = spellingOf(shortVowelsLeftOut(language) ? lower.replace(ARABIC_MARKS, '') : lower);
     word.split(' ').flatMap((one) => elidedParts(one, language)).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
-      parts.push({ word: part, from, forms: anyForm ? dictionaryForms(part, language, formsOf) : [], ...(k === 0 && all.length > 1 && { joined: word }) });
+      parts.push({ word: part, from, forms: anyForm || anyFormOfLastVerb ? dictionaryForms(part, language, formsOf) : [], ...(k === 0 && all.length > 1 && { joined: word }) });
     });
   });
   const byFirst = indexed(expressions, language);
@@ -567,7 +582,7 @@ export function expressionAt(
       }
       // A verb-last expression as written ("zur Verfügung stehen") takes its verb in any form at its end.
       const asWritten = turnedFrom.get(text) ?? text;
-      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, asWritten === text && verbLast(text, expressions, language) !== null);
+      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, asWritten === text && endsInVerb(text, expressions, language));
       const found = matched && pronounAt !== null ? { ...matched, own: [pronounAt, ...matched.own] } : matched;
       if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;
       // A verb with a pronoun is an expression in its own form only: "Ha det!" is goodbye, "Hadde det vært" is not.
@@ -629,8 +644,8 @@ export function expressionAt(
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
       if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => notThisPhrase(language).exclamationNotBefore?.has(word))) continue;
       if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
-      if (outOfPlace(asWritten, first, words[last + 1], language)) continue;
-      if (anotherWithCapital(words, first, last, asWritten, language)) continue;
+      if (wrongAfter(asWritten, words.slice(0, first), language) || wrongBefore(asWritten, words[last + 1], language)) continue;
+      if (anotherWithCapital(words, first, last, asWritten, language) || lastVerbIsAnotherWord(words, last, asWritten, language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
       // as good as nothing, not "så som", such as (held-out Norwegian novel, 15 Dec).
@@ -704,10 +719,19 @@ function wantsMoodAfter(expression: string, after: readonly string[], language: 
   return !after.some((word) => shape.test(word.toLocaleLowerCase(language)));
 }
 
-/** Whether the place of an expression shows that it is not meant: `next` is the word after it. */
-function outOfPlace(expression: string, first: number, next: string | undefined, language: string): boolean {
-  const { onlyAtStart, onlyAtEnd, notBefore } = notThisPhrase(language);
-  if (first > 0 && onlyAtStart?.has(expression)) return true;
+/** Whether the words before an expression in its clause show that it is not meant. */
+function wrongAfter(expression: string, before: readonly string[], language: string): boolean {
+  const { onlyAtStart, notAfter, onlyWithEarlier } = notThisPhrase(language);
+  if (before.length > 0 && onlyAtStart?.has(expression)) return true;
+  const earlier = before.map((word) => word.toLocaleLowerCase(language));
+  if (earlier.length > 0 && notAfter?.[expression]?.has(earlier.at(-1)!)) return true;
+  const needed = onlyWithEarlier?.[expression];
+  return needed !== undefined && !earlier.some((word) => needed.has(word));
+}
+
+/** Whether the word after an expression, if any, shows that it is not meant. */
+function wrongBefore(expression: string, next: string | undefined, language: string): boolean {
+  const { onlyAtEnd, notBefore } = notThisPhrase(language);
   if (next === undefined) return false;
   const word = next.toLocaleLowerCase(language);
   if (notBefore?.[expression]?.has(word)) return true;

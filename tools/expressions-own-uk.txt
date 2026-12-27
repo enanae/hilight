@@ -46,7 +46,6 @@
 в кінці кінців	in the end, after all
 у кінці кінців	in the end, after all
 врешті-решт	in the end, at last
-до кінця	to the end
 з самого початку	from the very beginning
 із самого початку	from the very beginning
 від самого початку	from the very beginning
@@ -431,3 +430,6 @@
 з метою	in order to, for the purpose of
 із тим самим	with the same
 тим самим	thereby, in this way; that same (з тим самим чоловіком: with that same man)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+тримати себе в руках	to control yourself, to stay calm
+до кінця	to the end; completely

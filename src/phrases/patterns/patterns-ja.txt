@@ -69,11 +69,11 @@
 二度と〜ない	never again	二度と …,6? -ない|-なかった|-ません|-ませんでした|-ず|-なくて|-ないで|-なく|-ぬ
 〜ための	for (the purpose of) …	… ため|為 の
 〜という	says that …; called …; (it is said) that …	… と|って =いう|=言う|=云う
-〜とされる	is said to be, is regarded as	… と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
+〜とされる	is said to be, is regarded as	!必要 と された|される|されて|されていた|されている|されています|されていました|されており|されます|されました
 〜とみられる	is thought to be, is seen as	… と =みられる|=見られる
 〜によると	according to …	… に =よる|=依る|=因る と
 〜ようなので	it seems …, so …	… よう|様 な ので
-〜ような	like …, as if …	… よう|様 な
+〜ような	like …, as if …	!この|!その|!あの|!どの よう|様 な
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
 # Not followed by を, へ or から, where 通り is a street (その通りを歩いた: walked along that street).
@@ -1173,7 +1173,7 @@
 〜ずつ	each, at a time: 一つずつ one at a time	… ずつ
 〜程度	about, around (an amount); to the degree of …	… 程度
 〜にこだわる	be particular about …, fuss over …	… に =こだわる
-〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと|事 に >!する|!なる|!気づく|!気付く
+〜ことに (how one feels)	…ly, to show how the speaker feels about what follows: 残念なことに unfortunately, 驚いたことに surprisingly	-な|-い こと|事 に >!する|!なる|!気づく|!気付く|!思う|!思える|!見える|!感じる|!関する|!対する
 〜以上に	more than …	… 以上 に
 〜よりも	(even) more than …, rather than …	… より も
 〜など	such as …, and so on	… など|なんか
@@ -1196,7 +1196,7 @@
 〜と比べて	compared with …	… と 比べて|比べ|比べる|比べると|くらべて|較べて
 〜ほど〜ない	not as … as …	… ほど …3 -ない|-ません|-なかった
 〜わけでもない	it isn't that …, not necessarily …	… わけ でも|で も? ない|ありません
-〜のほか	besides …, apart from …	… の ほか|他
+〜のほか	besides …, apart from …	… の ほか|他 >!の
 〜たところ	when you did …, it turned out that …	-た|-だ ところ|所 $
 様になる	looks the part, looks right	=様 =に =なる
 絵になる	makes a fine picture, looks good	=絵 =に =なる
@@ -1497,3 +1497,12 @@
 あとは (the rest)	the rest is …, all that's left is …	^ あと|後 は
 〜めく	with a touch of …, seeming like …: 春めく feel like spring	… めいた|めいて|めく|めいている|めかして|めかした|めかす
 〜っぱなし	left …ing, keeps …ing: つけっぱなし left on	-っぱなし で|だ|の|に|だった
+# Added 27 Dec 2026: missed in 900 lines of news, or read as another pattern (どのような as "like").
+どのような	what kind of …	どの よう|様 な
+このような	this kind of …, such …	この|その|あの よう|様 な
+〜を通して	through …, by way of …; throughout …	… を 通して|通じて
+〜にわたって	over …, throughout … (a length of time or an area)	… に わたって|わたり|渡って|渡り|わたる|渡る
+〜を通して (one word)	through …, by way of …; throughout …	… を通して|を通じて
+〜にわたって (one word)	over …, throughout … (a length of time or an area)	… にわたって|にわたり|にわたる
+〜さえすれば	if only …, as long as …	… さえ すれ|すれば|したら
+〜最中	in the middle of … (doing or happening)	… の|いる|た 最中

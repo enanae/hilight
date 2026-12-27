@@ -194,9 +194,10 @@ jobs:
             echo "SHOT-END $f"
           done
       # A probe that looks for faults of the page (finger/page.js) says what it found in each report: the run fails for any,
-      # and also when the probe did not get to its end.
-      - name: Nothing wrong with the page after any press or typing
-        if: env.HAND == 'yes'
+      # and also when the probe did not get to its end. A reader's update is judged so too: on 26 Dec 2026 its script
+      # stopped with an error at the first word, and the run was green.
+      - name: Nothing wrong with the page after any press, typing or update
+        if: env.HAND == 'yes' || matrix.probe == 'update-walk.js'
         run: node tools/ios-probe/faults-found.mjs ios-probe-out/report.jsonl
   # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
   android:

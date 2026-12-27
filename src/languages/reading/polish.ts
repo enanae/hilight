@@ -4,6 +4,12 @@ import { describeReading } from './describe';
 export const POLISH = describeReading({
   code: 'pl',
   phrases: {
+    notThisPhrase: {
+      // "broń w związku z tym incydentem" is in connection with this incident; "W związku z tym zawetowała" because of that.
+      onlyAtStart: new Set(['w związku z tym']),
+      // "w tym samym wieku": at the same age, not "thereby".
+      notAfter: { 'tym samym': new Set(['w', 'z', 'o', 'na', 'przy', 'po', 'nad', 'pod', 'przed']) },
+    },
     verbs: {
       infinitive: /(?:ć|c)$/u,
       subjects: ['ja', 'ty', 'on', 'ona', 'ono', 'my', 'wy', 'oni', 'one'],

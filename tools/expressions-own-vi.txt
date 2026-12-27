@@ -1,8 +1,8 @@
 # Vietnamese: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
 # found unmarked on new text by readers acting as Vietnamese teachers. Words are parted as the page parts them.
 nghe máy	answer the phone
-lấy vợ	(of a man) get married
-lấy chồng	(of a woman) get married
+lấy vợ	to get married (of a man)
+lấy chồng	to get married (of a woman)
 không ít lần	many times, more than once
 không chịu	refuse to, won't
 đánh bài ngửa	lay your cards on the table
@@ -308,3 +308,12 @@ yêu nhau	to love each other, to be in love
 ở trên	above, on
 ở đây	here
 ở đó	there
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+đối với	to, towards, for; with regard to
+gần đây	recently; nearby
+không có gì	nothing; you are welcome (said after thank you)
+để cho	so that, for; to let
+hàng ngày	every day; daily
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+còn nước còn tát	do not give up while there is still hope
+nãy giờ	from a moment ago until now

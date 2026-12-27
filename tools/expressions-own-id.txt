@@ -133,8 +133,8 @@ lebih suka	to prefer
 kurang lebih	more or less, about
 paling tidak	at least
 paling sedikit	at least
-sedikit pun	(not) even a little
-seorang diri	alone, by oneself
+sedikit pun	even a little; with a "not": not at all
+seorang diri	alone, by yourself
 jatuh cinta	to fall in love
 jatuh sakit	to fall ill
 putus asa	to lose hope; desperate
@@ -153,7 +153,7 @@ kerja sama	cooperation
 memberi tahu	to tell, to inform
 diberi tahu	to be told
 beri tahu	to tell, to inform
-tahu diri	to know one's place
+tahu diri	to know your place
 tanggung jawab	responsibility
 bertanggung jawab	to be responsible
 angkat bicara	to speak up
@@ -167,18 +167,18 @@ memakan waktu	to take time
 makan siang	lunch; to have lunch
 makan malam	dinner; to have dinner
 makan pagi	breakfast; to have breakfast
-gosok gigi	to brush one's teeth
-menggosok gigi	to brush one's teeth
-cuci tangan	to wash one's hands
+gosok gigi	to brush your teeth
+menggosok gigi	to brush your teeth
+cuci tangan	to wash your hands
 tepuk tangan	applause
-bertepuk tangan	to clap one's hands
-geleng kepala	to shake one's head
-menggelengkan kepala	to shake one's head
+bertepuk tangan	to clap your hands
+geleng kepala	to shake your head
+menggelengkan kepala	to shake your head
 menganggukkan kepala	to nod
 menarik napas	to take a breath
 mengambil keputusan	to make a decision
 membuat keputusan	to make a decision
-angkat tangan	to raise one's hand; to give up
+angkat tangan	to raise your hand; to give up
 rendah hati	humble
 tinggi hati	arrogant
 besar hati	proud, glad
@@ -189,7 +189,7 @@ patah hati	heartbroken
 sakit hati	hurt, offended
 buah hati	darling, beloved child
 isi hati	inmost feelings
-dalam hati	to oneself, silently
+dalam hati	to yourself, silently
 keras kepala	stubborn
 besar kepala	conceited
 kepala dingin	a cool head
@@ -250,13 +250,13 @@ harga diri	self-respect
 percaya diri	confident
 jati diri	identity
 melarikan diri	to run away, to escape
-menyerahkan diri	to give oneself up
-bunuh diri	to kill oneself
+menyerahkan diri	to give yourself up
+bunuh diri	to kill yourself
 mengundurkan diri	to resign, to withdraw
-membela diri	to defend oneself
+membela diri	to defend yourself
 mempersiapkan diri	to get ready
 menyesuaikan diri	to adapt
-memperkenalkan diri	to introduce oneself
+memperkenalkan diri	to introduce yourself
 ada apa	what's the matter?
 kenapa tidak	why not
 ya ampun	oh my goodness
@@ -276,7 +276,6 @@ mau tidak mau	like it or not, having no choice
 yang terhormat	dear, honoured (to begin a letter or a speech)
 jatuh tempo	to be due (of a payment)
 paling lambat	at the latest
-dalam hal	in the matter of, in the case of
 en masse	all together, in a crowd
 seperti biasa	as usual
 seperti ini	like this
@@ -592,3 +591,6 @@ untuk pertama kali	for the first time
 untuk pertama kalinya	for the first time
 untuk sementara	for now, for a time
 yakin bahwa	to be sure that
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+kali lipat	times as much, times as many (dua kali lipat: twice as much)
+dalam hal	when it comes to, in terms of; in the case of

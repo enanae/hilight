@@ -6,7 +6,7 @@
  * this backup, then Continue reading. The backup holds the book, so the book opens from the shelf at chapter 9.
  */
 import { setTimeout as sleep } from 'node:timers/promises';
-import { FULL_BOOK, FULL_CHAPTERS, READER_PLACE } from '../fixtures/full-book.mjs';
+import { FULL_CHAPTERS, READER_PLACE } from '../fixtures/full-book.mjs';
 
 export const PHONE = { width: 375, height: 812 };
 /** A 13-inch laptop's browser window (MacBook Air), and a smaller one. */
@@ -277,6 +277,3 @@ export const cutShort = (page, within) =>
     }
     return [...new Set(found)];
   }, within);
-
-/** The book's title, for messages. */
-export const BOOK_TITLE = FULL_BOOK.title;

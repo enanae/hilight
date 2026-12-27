@@ -65,6 +65,16 @@ export const FRENCH = describeReading({
     `),
     notThisPhrase: {
       exclamationNotBefore: new Set(['de', "d'", 'du', 'des']),
+      // "Elle va dans un sens": goes one way, not "in a way".
+      onlyAtStart: new Set(['dans un sens']),
+      notAfter: {
+        // "un certain nombre de" is a number of, "le nombre de" the number of; "nombre de" alone is quite a few.
+        'nombre de': wordSet('grand certain petit le bon faible même ce'),
+        // "sans pour autant dire": without saying.
+        'autant dire': wordSet('pour'),
+        // "très en vue": prominent.
+        'en vue': wordSet('très plus'),
+      },
       verbAfterPreposition: { preposition: 'en', ending: /ant$/u },
     },
   },

@@ -511,6 +511,13 @@ export interface VerbFacts {
 export interface ExpressionMatching {
   /** Found with their first word in any form ("dio cuenta" is darse cuenta). */
   anyFormOfFirstWord?: true;
+  /** How an expression ends whose last word is a verb, found in any of its forms: Turkish "devam etti" is devam etmek. */
+  anyFormOfLastVerb?: RegExp;
+  /**
+   * A form of that verb which is another word before most words, each with the words it is the verb before: Hindi
+   * "मदद की" is helped at the end of a clause, and "काम की देखरेख" is care of the work.
+   */
+  lastVerbOnlyBefore?: Readonly<Record<string, ReadonlySet<string>>>;
   /**
    * A verb and one grammar word after it ("ir de", "ser como") are mostly their own words: such a two-word
    * expression is found in its own form only.
@@ -525,6 +532,8 @@ export interface ExpressionMatching {
    * the pronoun before the verb in any person ("me he dado cuenta").
    */
   reflexiveVerbs?: true;
+  /** Small words printed longer before a vowel, each with its usual spelling: Italian "in seguito ad un accordo" is in seguito a. */
+  beforeVowel?: Readonly<Record<string, string>>;
   /** The dictionary's reflexive pronoun in an expression stands for any person's ("være lei seg" in "er lei meg"). */
   reflexiveInAnyPerson?: true;
   /**
@@ -594,6 +603,16 @@ export interface NotThisPhrase {
    * election day; Danish "tale ud" is to finish speaking, "tale ud fra" to speak from.
    */
   notBefore?: Readonly<Record<string, ReadonlySet<string>>>;
+  /**
+   * Something else right after a given word: Portuguese "assim que" is as soon as, "foi assim que" that was how; Italian
+   * "ammesso che" is supposing that, "ha ammesso che" admitted that.
+   */
+  notAfter?: Readonly<Record<string, ReadonlySet<string>>>;
+  /**
+   * Meant only where one of these words stands earlier in its clause: Portuguese "do que" is "than" after "mais" or
+   * "melhor", and "of what" in "esquecer do que aconteceu".
+   */
+  onlyWithEarlier?: Readonly<Record<string, ReadonlySet<string>>>;
   /** A command or exclamation ("au pied!", to heel) is none before a word for "of" ("au pied de l'escalier"). */
   exclamationNotBefore?: ReadonlySet<string>;
   /**

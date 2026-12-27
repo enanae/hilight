@@ -50,7 +50,7 @@ più … di	more … than (più alto di me: taller than me)	più !volte|!di|!che
 o meno	or not (che sia vero o meno: whether it is true or not)	o meno
 meno … di	less … than	meno …3 di|che|del|della|dei|delle
 così … come	as … as (così alto come: as tall as)	così|tanto …3 come|quanto
-il più … di	the most … in, the … -est (il più alto della classe: the tallest in the class)	il|la|i|le|gli|lo …2? più|meno …2 di|del|della|dei|delle|degli
+il più … di	the most … in, the … -est (il più alto della classe: the tallest in the class)	il|la|i|le|gli|lo …1? più|meno …2 di|del|della|dei|delle|degli
 #
 # A2
 non … niente, nessuno, mai	not … anything, anyone, ever (non vedo niente: I see nothing)	non …4 niente|nulla|nessuno|nessuna|nessun|mai

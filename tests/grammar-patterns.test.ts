@@ -948,3 +948,81 @@ describe('a named step for an open word class is a slot, never an own word', () 
     expect(patternAt(words(['har'], ['ätit']), 0, swedish)?.pattern.shown).toBe('har + supine');
   });
 });
+
+describe('words that look like a pattern and are not (27 Dec 2026)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+
+  it('reads どのような as "what kind of", not as 〜ような "like"', () => {
+    expect(patternAt(words(['どの', 'どの'], ['よう', 'よう'], ['な', 'だ'], ['選手', '選手']), 1, file('ja'))?.pattern.shown).toBe('どのような');
+    expect(patternAt(words(['夢', '夢'], ['の', 'の'], ['よう', 'よう'], ['な', 'だ'], ['話', '話']), 2, file('ja'))?.pattern.shown).toBe('〜ような');
+  });
+
+  it('keeps 〜のほか "besides" out of の他の "other"', () => {
+    expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['他', '他'], ['の', 'の'], ['人', '人']), 2, file('ja'))?.pattern.shown).not.toBe('〜のほか');
+    expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['ほか', 'ほか'], ['警察', '警察']), 2, file('ja'))?.pattern.shown).toBe('〜のほか');
+  });
+
+  it('finds the Portuguese "mais … do que", kept under the same words as before, and no "sem que" after "mais"', () => {
+    const pt = file('pt');
+    const found = patternAt(spaced(['mais', 'mais'], ['alto', 'alto'], ['do', 'do'], ['que', 'que'], ['ele', 'ele']), 0, pt);
+    expect(found?.own).toEqual([0, 2, 3]);
+    expect(patternWords(found!.pattern).join(' ')).toBe('mais … que');
+    expect(patternAt(spaced(['mais', 'mais'], ['antigos', 'antigo'], ['sem', 'sem'], ['que', 'que'], ['haja', 'haver']), 0, pt)).toBeNull();
+  });
+
+  it('reads no passive in "são uma espécie protegida"', () => {
+    expect(patternAt(spaced(['são', 'ser'], ['uma', 'um'], ['espécie', 'espécie'], ['protegida', 'proteger']), 0, file('pt'))).toBeNull();
+    expect(patternAt(spaced(['foram', 'ser'], ['ontem', 'ontem'], ['detidas', 'deter']), 0, file('pt'))?.pattern.shown).toBe('ser + participle');
+  });
+
+  it('reads Vietnamese được after a noun as "was done", and after a verb such as "receive" as "managed to"', () => {
+    const vi = file('vi');
+    const named = (...page: [string, string][]) => patternAt(spaced(...page), 1, vi)?.pattern.shown;
+    expect(named(['cáo buộc', 'cáo buộc'], ['được', 'được'], ['công bố', 'công bố'])).toBe('noun + được + verb');
+    expect(named(['nhận', 'nhận'], ['được', 'được'], ['tin tức', 'tin tức'])).toBe('verb + được');
+    expect(patternWords(vi.find((pattern) => pattern.shown === 'verb + được')!)).toEqual(['…', 'được']);
+  });
+
+  it('reads Finnish "yhtä helposti kuin" as "as … as", and "jos … niin" not where niin is "so many"', () => {
+    const fi = file('fi');
+    expect(patternAt(spaced(['yhtä', 'yhtä'], ['helposti', 'helposti'], ['kuin', 'kuin']), 0, fi)?.pattern.shown).toBe('yhtä … kuin');
+    expect(patternAt(spaced(['Jos', 'jos'], ['kokee', 'kokea'], ['niin', 'niin'], ['monia', 'moni'], ['asioita', 'asia']), 0, fi)).toBeNull();
+    expect(patternAt(words(['Jos', 'jos'], ['sataa', 'sataa', ' '], ['niin', 'niin', ', '], ['jään', 'jäädä', ' ']), 0, fi)?.pattern.shown).toBe('jos … niin');
+  });
+
+  it('reads Polish by after a comma as "so that", and "będzie musiał" and "ma nadzieję" as no future and no "supposed to"', () => {
+    const pl = file('pl');
+    const named = (at: number, ...page: [string, string][]) => patternAt(spaced(...page), at, pl)?.pattern.shown;
+    expect(named(0, ['by', 'by'], ['konferencja', 'konferencja'], ['się', 'się'], ['odbyła', 'odbyć'])).toBe('żeby + past form');
+    expect(named(1, ['on', 'on'], ['by', 'by'], ['przyszedł', 'przyjść'])).toBe('by + past form');
+    expect(named(0, ['będzie', 'być'], ['musiał', 'musieć'], ['popracować', 'popracować'])).not.toBe('będzie + infinitive');
+    expect(named(0, ['ma', 'mieć'], ['nadzieję', 'nadzieja'], ['wystąpić', 'wystąpić'])).not.toBe('mieć + infinitive');
+  });
+
+  it('reads English May and Will as names inside a sentence, and as verbs where a sentence starts', () => {
+    const en = file('en');
+    const named = (at: number, ...page: [string, string][]) => patternAt(spaced(...page), at, en)?.pattern.shown;
+    expect(named(1, ['Mrs', 'mrs'], ['May', 'may'], ['said', 'say'])).not.toBe('may + verb');
+    expect(named(1, ['she', 'she'], ['may', 'may'], ['say', 'say'])).toBe('may + verb');
+    expect(named(0, ['May', 'may'], ['I', 'i'], ['ask', 'ask'])).toBe('may + verb');
+    expect(named(0, ['as', 'as'], ['well', 'well'], ['as', 'as'], ['bats', 'bat'])).not.toBe('as … as');
+  });
+
+  it('reads English "Should you …" as "if you should" only where a comma ends the clause, not in a question', () => {
+    const named = (last: string, ...page: [string, string][]) =>
+      patternAt([...spaced(...page), { printed: 'call', forms: ['call'], before: last }], 0, file('en'))?.pattern.shown;
+    const clause: [string, string][] = [['Should', 'should'], ['you', 'you'], ['have', 'have'], ['questions', 'question']];
+    expect(named(', ', ...clause)).toBe('had I known (inversion)');
+    expect(named('? ', ...clause)).toBe('should + verb');
+    expect(named(' ', ...clause)).toBe('should + verb');
+  });
+
+  it('reads English "the rich" as people only where no noun follows', () => {
+    const named = (...page: [string, string][]) => patternAt(spaced(...page), 0, file('en'))?.pattern.shown;
+    expect(named(['the', 'the'], ['rich', 'rich'])).toBe('the + adjective');
+    expect(named(['the', 'the'], ['rich', 'rich'], ['are', 'be'])).toBe('the + adjective');
+    expect(named(['the', 'the'], ['rich', 'rich'], ['food', 'food'])).toBeUndefined();
+    const listed = [...spaced(['the', 'the'], ['poor', 'poor']), { printed: 'workers', forms: ['worker'], before: ', ' }];
+    expect(patternAt(listed, 0, file('en'))?.pattern.shown).toBe('the + adjective');
+  });
+});

@@ -11,7 +11,7 @@
 أستغفر الله	astaghfirullah, I ask God for forgiveness; to do istighfar.
 أسطوانة مشروخة	broken record
 أصيب بجروح	to be wounded
-أضعف الإيمان	the least one can do to support a cause
+أضعف الإيمان	the least you can do to support a cause
 أعتقد أن	I think that
 أفرادا وجماعات	individually and collectively
 أقل من	less than
@@ -31,14 +31,14 @@
 أي أحد	anyone, anybody
 أي شخص	anyone, any person
 أي شيء	anything
-أي ما	whichever; whichsoever
+أي ما	that is, which is (أي ما يعادل: which is equal to)
 إبرة في كومة قش	needle in a haystack
 إذ إن	and then, as, since, because, when
 إذا ما	if, when; whether (after a word such as ask, know or unclear)
 إربا إربا	limb from limb
 إضافة إلى ذلك	in addition to that, besides
 إطلاق النار	shooting, gunfire
-إلا أن	only; but, however, except that
+إلا أن	but, however
 إلقاء القبض على	the arrest of, arresting
 إلى الأبد	forever
 إلى الأمام	forward, ahead
@@ -66,7 +66,7 @@
 الاتحاد الأوروبي	the European Union
 الاعتماد على	relying on, depending on
 البحث عن	looking for, searching for
-البحر يحب الزيادة	the more one has, the more one wants (literally, the sea likes to increase)
+البحر يحب الزيادة	the more you have, the more you want (literally, the sea likes to increase)
 البريد الإلكتروني	email
 البنية التحتية	infrastructure
 التخلي عن	giving up, abandoning
@@ -112,7 +112,7 @@
 الهاتف المحمول	mobile phone
 الوصول إلى	access to, reaching
 الولايات المتحدة	the United States
-انقلب على عقبيه	to turn on one's heel, to turn tail
+انقلب على عقبيه	to turn on your heel, to turn tail
 بأبهى حلة	to the nines, to the hilt, at its best, at its finest
 بأي حال من الأحوال	in any way; with a negative: in no way
 بإذن الله	"If God permits", "by God's leave"; God willing.
@@ -166,7 +166,7 @@
 بما فيها	including
 بمن فيهم	including
 بناء عليه	therefore, consequently
-بيد أن	only; but, however, except that
+بيد أن	but, however
 بين الحين والآخر	from time to time
 بين المطرقة والسندان	between the hammer and the anvil; between a rock and a hard place
 بين بين	in-between, lying between, neither one thing nor the other
@@ -205,7 +205,7 @@
 حل محل	to take the place of, to replace
 حل مكان	to take the place of, to replace
 حول العالم	around the world
-حيث إن	since, due to, whereas, because
+حيث إن	since, because
 خاصة أن	especially since
 خيبة أمل	disappointment
 خيرها بغيرها	better luck next time
@@ -244,11 +244,11 @@
 شخص ما	someone
 شكرا جزيلا	^ thank you very much, thanks a lot, many thanks
 شكرا لك	thank you (to a male)
-شمر عن ساعد الجد	to roll up one's sleeves (prepare to fight or work)
+شمر عن ساعد الجد	to roll up your sleeves (prepare to fight or work)
 شهية طيبة	^ bon appétit
 شيء ما	something
 شيئا فشيئا	gradually, bit by bit
-صال وجال	to have free rein (to do or say whatever one wants)
+صال وجال	to have free rein (to do or say whatever you want)
 صباح الخير	^ good morning
 صباح النور	^ good morning (in answer to صَبَاح الخَيْر (ṣabāḥ al-ḵayr))
 صباحا ومساء	morning and evening, a.m. and p.m.
@@ -276,7 +276,7 @@
 علاوة على ذلك	moreover, in addition
 علما أن	bearing in mind that
 علما وعملا	in knowledge and action
-على أثر	following on, immediately after
+على أثر	as a result of, following
 على أساس	on the basis of, based on
 على أي حال	anyway, anyhow, at any rate
 على إثر	following on, immediately after
@@ -303,7 +303,7 @@
 على طول	along
 على عكس	unlike, contrary to
 على علم	aware, informed
-على غرار	similar to, in the manner of, akin to, on a par with
+على غرار	like, along the lines of
 على قيد الحياة	alive
 على كل حال	anyway; in any case
 على ما أعتقد	I think
@@ -318,7 +318,7 @@
 على هامش	on the sidelines of
 على وجه التحديد	specifically
 على وجه الخصوص	in particular, especially
-على وشك	almost, nearly; about to, almost
+على وشك	about to, on the point of
 على يد	at the hands of, by
 عليه السلام	peace be upon him; a eulogy used after mentioning the names of holy persons
 عليه الصلاة والسلام	blessings and peace be upon him; a eulogy used after mentioning the names of holy persons
@@ -338,8 +338,8 @@
 عيد ميلاد مجيد	Merry Christmas
 عيدكم مبارك	Eid Mubarak; happy Eid (literally, "your Eid is blessed" or "may your Eid be blessed")
 غرفة النوم	bedroom
-غسل يديه من الأمر	to wash one's hands of
-غير أن	only; but, however, except that
+غسل يديه من الأمر	to wash your hands of
+غير أن	but, however
 فرادا وجماعات	individually and collectively
 فرادى وجماعات	individually and collectively
 فرصة سعيدة	^ pleased to meet you
@@ -383,7 +383,7 @@
 في ذلك الوقت	at that time
 في سياق	in the context of
 في شك	in doubt
-في ظل	under; in the light of
+في ظل	under, amid, in view of
 في غضون	within (في غضون عامين: within two years)
 في غير حينه	unseasonably, untimely
 في كثير من الأحيان	often
@@ -546,7 +546,7 @@
 مما يجعل	which makes
 مما يعني	which means
 من أجل	for, in order to (من أجل السلام: for peace)
-من أصل	by origin (من أصل كوري: of Korean origin); out of
+من أصل	out of (ثلاث نقاط من أصل أربع: three points out of four); of … origin (من أصل كوري: of Korean origin)
 من أين	where from, from where
 من الآن فصاعدا	henceforth, from now on, hereafter
 من الأفضل	it is better
@@ -574,7 +574,7 @@
 من جراء	as a result of, because of
 من جهة	on the one hand; on the side of (من جهة الشمال: to the north)
 من جهة أخرى	on the other hand
-من حيث	from where, whence, wherefrom; as for, concerning, regarding
+من حيث	in terms of, as for; from where
 من حين لآخر	from time to time
 من خلاف	on opposite (sides)
 من خلال	through; by means of
@@ -582,9 +582,9 @@
 من سابع المستحيلات	next to impossible
 من شأنه أن	that would, which would (من شأنه أن يدفعهم: that would push them)
 من عدمه	or not
-من غير	without
+من غير	not (من غير الواضح: it is unclear); without
 من فضلك	please (“interjection to make commands polite”)
-من قبل	by (whoever does it); before, previously
+من قبل	by (whoever does it); before
 من ناحية	on the one hand; in terms of
 من ناحية أخرى	on the other hand
 من هنا	from here
@@ -638,7 +638,7 @@
 يا للهول	^ Yikes!
 يبدو أن	it seems that
 يجب أن	must, should
-يصول ويجول	to roam freely, to do as one pleases
+يصول ويجول	to roam freely, to do as you please
 يعتمد على	depends on
 يعني أن	means that
 يفترض أن	is supposed to, should

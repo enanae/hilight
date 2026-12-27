@@ -31,7 +31,7 @@
 в разі	in case of
 в рамках	within, as part of
 в результаті	as a result
-в руках	in one's hands, in one's power, under one's control or management
+в руках	in your hands, in your power, under your control or management
 в свою чергу	in turn
 в середньому	on average
 в той же час	at the same time
@@ -89,7 +89,7 @@
 грубо кажучи	roughly speaking
 давати змогу	to make it possible, to allow
 дати в руку	to hand over, to put into someone's hands, to entrust
-дати з рук	to hand over, to give out of one's hands, to relinquish; to get rid of
+дати з рук	to hand over, to give out of your hands, to relinquish; to get rid of
 дати за руки	to give as a deposit, to give as collateral, to pawn
 дати змогу	to make it possible, to allow
 дати знати	to let someone know
@@ -105,7 +105,7 @@
 для того щоб	in order to
 до біса	to hell with it; damn
 до зустрічі	see you, until we meet
-до кінця	to the end
+до кінця	to the end; completely
 до побачення	goodbye
 до речі	by the way
 до сих пір	until now, still
@@ -128,8 +128,8 @@
 дійти висновку	to come to the conclusion
 жодного разу	not once
 з висоти пташиного польоту	from a bird's-eye view
-з вільної руки	of one's own free will, voluntarily; freehand
-з глузду з'їхати	to go crazy, to lose one's mind
+з вільної руки	of your own free will, voluntarily; freehand
+з глузду з'їхати	to go crazy, to lose your mind
 з днем народження	^ happy birthday!
 з допомогою	with the help of
 з другого боку	on the other hand
@@ -264,7 +264,7 @@
 набути чинності	to come into force
 навряд чи	hardly, it is unlikely that
 найближчим часом	soon, in the near future
-накласти на себе руки	to commit suicide, to kill oneself, to take one's own life
+накласти на себе руки	to commit suicide, to kill yourself, to take your own life
 наступного дня	the next day
 наступного року	next year
 наступного тижня	next week
@@ -358,7 +358,7 @@
 призводити до	to lead to
 приймати рішення	to make a decision
 прийняти рішення	to make a decision
-прийти до тями	to come to one's senses, to recover one's senses
+прийти до тями	to come to your senses, to recover your senses
 притягнутий за вуха	far-fetched
 приємно познайомитися	pleased to meet you, nice to meet you
 про вовка промовка	speak of the devil
@@ -368,7 +368,7 @@
 протягом дня	during the day
 прошу пробачення	I beg your pardon, I am sorry
 під впливом	under the influence of
-під диктовку	according to someone's will, as one wishes
+під диктовку	according to someone's will, as you wish
 під керівництвом	led by
 під назвою	called, with the name
 під час	during
@@ -420,7 +420,7 @@
 так єс сі	^ An expression of strong approval.
 таким чином	in this way, thus
 те саме	the same thing
-теплою рукою	during one's lifetime, before death
+теплою рукою	during your lifetime, before death
 тет-а-тет	in private, one to one
 тим більше	all the more so
 тим не менш	nevertheless
@@ -431,6 +431,7 @@
 то є	this; Optionally used after a noun to introduce its definition or explanation.
 того разу	that time
 тому що	because
+тримати себе в руках	to control yourself, to stay calm
 туди-сюди	to and fro
 тут і там	here and there
 тільки що	just now

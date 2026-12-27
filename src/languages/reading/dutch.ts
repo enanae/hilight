@@ -39,7 +39,7 @@ export const DUTCH = describeReading({
       mijn jouw uw zijn onze ons
       is was ben bent waren heb hebt heeft had hadden word wordt werd kan kun kunt kunnen kon zal zou wil wilt moet mag niet er
     `),
-    notThisPhrase: { mostlyLiteral: /^(?:het|'t)\s\p{L}+n$/iu },
+    notThisPhrase: { mostlyLiteral: /^(?:het|'t)\s\p{L}+n$/iu, notBefore: { 'het bekijken': new Set(['van']) } },
   },
   wordPage: {
     articles: { one: byGender({ n: 'het', m: 'de', f: 'de', c: 'de' }), several: byGender({ m: 'de', f: 'de', n: 'de', c: 'de' }) },
