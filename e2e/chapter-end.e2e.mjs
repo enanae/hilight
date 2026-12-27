@@ -10,6 +10,7 @@
  *   The footline says Finished.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
@@ -95,9 +96,8 @@ async function chapterEndInOrder(ctx, size) {
   await shot(page, `chapter-end-${size === PHONE ? 'phone' : 'desktop'}`);
   assert.equal(parts.ornament, '❦');
   assert.equal(parts.title, 'End of La casa del río');
-  assert.equal(parts.cards.length, 2, `how much is known and Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
-  assert.equal(parts.cards[0], 'Words in this book');
-  assert.match(parts.cards[1], /^\d+ words in this chapter are still unknown\.$/);
+  assert.equal(parts.cards.length, 1, `Mark the rest alone: no word is marked yet, and nothing in El puente to warm up for (${parts.cards})`);
+  assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
   // Mark them Known or Check them one by one, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
   // press; the button under them closes them again (SP5).
   assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Check them one by one']);
@@ -124,6 +124,19 @@ export async function phoneChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
 
 export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
   await chapterEndInOrder(ctx, DESKTOP);
+}
+
+/** Once words are marked, how much of the book is known comes first at a chapter's end, and its shares add up to 100. */
+export async function chapterEndSaysHowMuchOfTheBookIsKnown(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await knowMuchOfTheBook(page);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-words-in-book .level-shares') !== null, { message: 'the card "Words in this book"' });
+  assert.equal((await endParts(page)).cards[0], 'Words in this book');
+  const shares = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares b')].map((b) => parseInt(b.textContent, 10)));
+  assert.ok(shares[0] >= 50, `half of the book or more is Known (${shares})`);
+  assert.equal(shares.reduce((sum, share) => sum + share, 0), 100, `the shares add up (${shares})`);
+  await page.close();
 }
 
 /**

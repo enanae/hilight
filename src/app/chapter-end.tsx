@@ -283,11 +283,13 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
 /**
  * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
  * is counted, so that the cards under it do not move. The bar is filled from the left in every book, as the English
- * under it is read, so that each share stands under its own piece.
+ * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
+ * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
  */
 function WordsInBook(): JSX.Element | null {
+  vocabularyVersion.value;
   const coverage = openBookCoverage();
-  if (coverage?.total === 0) return null;
+  if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
   const parts = coverage ? levelParts(coverage) : [];
   return (
     <div class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
@@ -350,6 +352,12 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead | null): b
   if (formsToAsk(language.value).length > 0) return true;
   if (markedHereFor(section) !== null) return true;
   return ahead !== null && warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
+}
+
+/** Whether any word of the language has a level. */
+function hasMarkedWords(lang: string): boolean {
+  for (const _ of vocabulary.eachSaved(lang)) return true;
+  return false;
 }
 
 /**
