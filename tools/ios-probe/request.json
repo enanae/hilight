@@ -1,10 +1,18 @@
 {
-  "branch": "claude/project-thread-et4qiv",
-  "why": "Vocabulary's search on a phone on its side: its top edge was cut off by 16 px",
+  "branch": "claude/project-thread-ugoc2t",
+  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
   "runs": [
     {
-      "probe": "typing.js",
-      "pack": "es-side"
+      "probe": "listen.js",
+      "pack": "es"
+    },
+    {
+      "probe": "double-tap.js",
+      "pack": "es"
+    },
+    {
+      "probe": "double-tap.js",
+      "pack": "es"
     }
   ]
 }

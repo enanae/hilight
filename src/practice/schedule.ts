@@ -13,6 +13,7 @@
  */
 
 import { isSameDay } from '../days';
+import { KNOWN } from '../types';
 import { isStep, type Step } from './steps';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -46,6 +47,11 @@ export interface PracticeRecord {
   lastForm?: string;
   /** When the word was practised for the first time (new-words.ts counts those of today). Absent in records kept before. */
   first?: number;
+  /**
+   * The last answer was given because a list holds the word, not because of its level, which Practice does not ask by
+   * itself (Unknown, or Known as the reader marked it): the word comes back only from its lists.
+   */
+  listed?: true;
 }
 
 /** How many of a word's last answers its record keeps. */
@@ -76,7 +82,8 @@ export function isRecord(value: unknown): value is PracticeRecord {
     (r.forms === undefined ||
       (typeof r.forms === 'object' && r.forms !== null && !Array.isArray(r.forms) && Object.values(r.forms).every((a) => typeof a === 'string' && /^[rm]{1,4}$/u.test(a)))) &&
     (r.lastForm === undefined || typeof r.lastForm === 'string') &&
-    (r.first === undefined || Number.isFinite(r.first))
+    (r.first === undefined || Number.isFinite(r.first)) &&
+    (r.listed === undefined || r.listed === true)
   );
 }
 
@@ -122,6 +129,17 @@ export function answerAtStep(record: PracticeRecord | undefined, correct: boolea
   const first = record === undefined ? now : record.first;
   const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers, ...forms, ...(first !== undefined && { first }) };
   return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
+}
+
+/** Whether Practice made the word Known, so that it keeps asking it, at long gaps; a word the reader marked Known is never asked but from a list. */
+export function madeKnownByPractice(level: number, record: PracticeRecord | undefined): boolean {
+  return level === KNOWN && record?.level === KNOWN && !record.listed;
+}
+
+/** `record` with the mark that only a list asked for the word, or without it. */
+export function askedByList(record: PracticeRecord, byList: boolean): PracticeRecord {
+  const { listed: _before, ...rest } = record;
+  return byList ? { ...rest, listed: true } : rest;
 }
 
 /** How many of the word's last answers were misses; a record kept before answers were kept counts its last miss. */

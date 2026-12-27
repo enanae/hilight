@@ -417,3 +417,4 @@ ukraina	Noun	Ukraine; Ukrainian (language)
 hollanti	Noun	the Netherlands; Dutch (language)
 havaiji	Noun	Hawaii; Hawaiian (language)
 lahti	Noun	bay, gulf; Lahti (a city in Finland)
+vieriä	Verb	to roll

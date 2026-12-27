@@ -164,5 +164,5 @@ export async function listsPickerOnACardAndOnAWordsPage(ctx) {
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-back'), { message: 'the page of casa in Vocabulary' });
   await settle(page);
-  await closesEachWay(page, { open: () => page.clickButton('Add to your lists', { within: '#vocab-panel' }), sheet, under: '#vocab-panel.open .vt-word-back', ways: NO_HANDLE });
+  await closesEachWay(page, { open: () => page.clickButton('Add to a list', { within: '#vocab-panel' }), sheet, under: '#vocab-panel.open .vt-word-back', ways: NO_HANDLE });
 }

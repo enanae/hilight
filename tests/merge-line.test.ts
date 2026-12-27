@@ -66,7 +66,11 @@ function fakeGitHub(pulls: Pull[]) {
     [/^GET commits\/([^/]+)\/status/, ([, sha]) => ({ statuses: [...of(sha!).values()] })],
     [/^POST statuses\/(.+)$/, ([, sha], body: Status) => of(sha!).set(body.context, body)],
     [/^POST issues\/(\d+)\/comments$/, ([, number], body: { body: string }) => comments.set(Number(number), body.body)],
-    [/^DELETE issues\/(\d+)\/labels\/ready%20to%20merge$/, ([, number]) => (byNumber(number!).labels = byNumber(number!).labels.filter(({ name }) => name !== READY_LABEL))],
+    [/^DELETE issues\/(\d+)\/labels\/ready%20to%20merge$/, ([, number]) => {
+      const one = byNumber(number!);
+      if (!one.labels.some(({ name }) => name === READY_LABEL)) throw Object.assign(new Error('404 Label does not exist'), { status: 404 });
+      one.labels = one.labels.filter(({ name }) => name !== READY_LABEL);
+    }],
     [
       /^PUT pulls\/(\d+)\/merge$/,
       ([, number]) => {
@@ -191,6 +195,17 @@ describe('after the run', () => {
     expect(dev).toEqual(['merged-3', 'merged-1', 'dev-0']);
     expect([...comments.keys()]).toEqual([2]);
     expect(statusOf('merged-3', ANSWER)).toBeUndefined();
+  });
+
+  it('goes on when the author has already taken the label off', async () => {
+    const pulls = [pull(1), pull(2)];
+    const { line, taken, dev, comments } = await tested(pulls);
+    pulls[0]!.labels = [];
+    await line.judge('dev-0', taken, passed);
+    expect(dev).toEqual(['merged-2', 'dev-0']);
+    expect([...comments.keys()]).toEqual([1]);
+    await line.blame([taken[0]], () => [row('a:x', 'FAIL', true)]);
+    expect(comments.get(1)).toContain('a:x');
   });
 
   describe('and a merge by hand', () => {

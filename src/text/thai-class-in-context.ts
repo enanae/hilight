@@ -7,6 +7,10 @@
  * - ตัว counts animals and clothes beside a number or "this" (หมาสองตัว, ตัวนี้); elsewhere it is "body, self".
  * - ขึ้น and ลง after a verb or a describing word are "up, more" and "down, less"; alone they are "go up", "go down".
  * - ถูก and แก่ before "very", "more" or the end of a clause are "cheap, right" and "old", not "is done to" and "to".
+ * - ผม after a word for cutting, washing or colouring, or before a colour or a shape, is "hair", not "I".
+ * - พัน before a wound, a cloth or "around" is "to wrap", not "thousand".
+ * - ยัง after "go", "come" or "send" is "to, towards" (ไปยัง), not "still".
+ * - กันเอง after a verb is "among themselves", not "friendly".
  * - ใช่ after "not" is "to be" (ไม่ใช่อาหาร "is not food"), not "yes".
  *
  * Pure.
@@ -63,6 +67,14 @@ const AFTER_DESCRIBING = /^(?:$|\s*\p{P}|มาก|กว่า|แล้ว|ไ
 /** Before หลัง these make it a part of the body: ปวดหลัง "a sore back". */
 const BEFORE_BACK = /(?:ปวด|เจ็บ|แผ่น)$/u;
 
+const BEFORE_HAIR = /(?:ตัด|สระ|หวี|ย้อม|เป่า|ถัก|มัด|รวบ|โกน|สี|ทรง|เส้น|กัดสี|ไว้|ปอย|ม้วน)$/u;
+const AFTER_HAIR = /^(?:สี|ยาว|สั้น|หยิก|ตรง|ร่วง|หงอก|ดำ|ทอง|เปีย|เปียก|ยุ่ง|ม้า|เผ้า|ของ|เขาเริ่ม)/u;
+const WRAPPED = /^(?:แผล|ผ้า|รอบ|คอ|ด้วยผ้า|ข้อ|ศีรษะ|หัว|เชือก|สาย|กัน)/u;
+const GOING = /(?:ไป|มา|ส่ง|ถึง|กลับ|เดินทาง|ย้าย|หัน|มอง|นำ|ลง|ขึ้น|เข้า|กระจาย|ขยาย|โทร|ติดต่อ)$/u;
+/** After ยัง these are what still is or is still done, not a place. */
+const STILL_DOING = /^(?:ไม่|ได้|คง|มี|เป็น|ต้อง|อยู่|ไป|มา)/u;
+const DONE_AMONG_THEMSELVES = /(?:โทษ|คุย|ทะเลาะ|เล่น|ตกลง|แบ่ง|ฆ่า|ช่วย|พูด|ทำ|จัดการ|สู้|แข่ง|ขัดแย้ง)$/u;
+
 /** The class (as sense-fit.ts names classes) of a Thai `word` between `before` and `after`; undefined when they do not tell. */
 export function thaiClassInContext(word: string, before: string, after: string): string | undefined {
   switch (word) {
@@ -78,6 +90,14 @@ export function thaiClassInContext(word: string, before: string, after: string):
     case 'ถูก':
     case 'แก่':
       return AFTER_DESCRIBING.test(after) ? 'adjective' : undefined;
+    case 'ผม':
+      return BEFORE_HAIR.test(before) || AFTER_HAIR.test(after) ? 'noun' : undefined;
+    case 'พัน':
+      return !AFTER_NUMBER.test(before) && WRAPPED.test(after) ? 'verb' : undefined;
+    case 'ยัง':
+      return GOING.test(before) && !STILL_DOING.test(after) ? 'preposition' : undefined;
+    case 'กันเอง':
+      return DONE_AMONG_THEMSELVES.test(before) ? 'adverb' : undefined;
     case 'ใช่':
       return before.endsWith('ไม่') ? 'verb' : undefined;
     case 'หลัง':

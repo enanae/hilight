@@ -125,3 +125,6 @@
 смотри	Verb	look! (a command); see
 растопленный	Adjective	melted; lit (of a fire or stove)
 наступил	Verb	came, began; stepped on (наступил на)
+считаем	Verb	we count; we think, we consider
+жила-была	Verb	once upon a time there lived (at the start of a fairy tale)
+жил-был	Verb	once upon a time there lived (at the start of a fairy tale)

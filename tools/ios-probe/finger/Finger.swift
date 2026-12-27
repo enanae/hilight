@@ -83,6 +83,11 @@ final class Finger: XCTestCase {
       XCUIDevice.shared.press(.home)
     case "come-back":
       safari.activate()
+    case "leave-and-come-back":
+      // In one order: a page out of sight can be put to sleep before it asks to be shown again (27 Dec 2026).
+      XCUIDevice.shared.press(.home)
+      Thread.sleep(forTimeInterval: order.seconds ?? 4)
+      safari.activate()
     case "look":
       answer.found = names()
     case "keyboard":

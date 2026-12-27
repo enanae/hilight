@@ -82,3 +82,6 @@
 जान	Noun	life; जान बूझकर: on purpose
 पड़ेगी	Verb	will have to (after a verb); will fall
 लगा	Verb	began to (after a verb); felt, seemed; put, attached
+किसके	Pronoun	whose; किसके लिए: for whom
+ज़ेबरे	Noun	zebras
+इंपाले	Noun	impalas, African antelopes

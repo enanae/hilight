@@ -82,7 +82,8 @@ describe('which entries a German word printed with a capital may be', () => {
     expect(lookupCasing('de', 'bis', 'Bis', true)).toEqual({ casing: 'either', capital: 'Bis' });
     expect(lookupCasing('de', 'äpfel', 'Äpfel', undefined)?.casing).toBe('either');
     expect(lookupCasing('de', 'lese', 'lese', false)).toBeNull();
-    expect(lookupCasing('de', 'mutter', undefined, false)).toBeNull();
+    // Without its print, as Practice and the word list ask, a German word may be a noun.
+    expect(lookupCasing('de', 'mutter', undefined, undefined)).toEqual({ casing: 'either', capital: 'Mutter' });
   });
 
   it('in other languages asks for a word printed with a capital inside a sentence capitalised first, as a name', () => {
@@ -92,7 +93,7 @@ describe('which entries a German word printed with a capital may be', () => {
     expect(lookupCasing('fr', 'claire', 'Claire', true)).toBeNull();
     expect(lookupCasing('fr', 'claire', 'Claire', undefined)).toBeNull();
     expect(lookupCasing('fr', 'claire', 'claire', false)).toBeNull();
-    expect(lookupCasing('de', 'mutter', undefined, false)).toBeNull();
+    expect(lookupCasing('fr', 'claire', undefined, undefined)).toBeNull();
   });
 
   it('starts a sentence after its end, a colon, an opening quotation mark or nothing', () => {
@@ -120,13 +121,17 @@ describe('looking up a German word printed with a capital', () => {
     expect(meanings(await lookupWord('nb', 'mamma', { printed: 'Mamma', opening: false }))).toEqual(['mum']);
   });
 
-  it('asks for the lower-case word first when the print gives no capital', async () => {
-    await lookupWord('de', 'mutter');
+  it('asks for the lower-case word alone when it is printed in lower case', async () => {
+    await lookupWord('de', 'mutter', { printed: 'mutter' });
     expect(askedFor()[0]).toBe('mutter');
   });
 
-  it('keeps the noun and the lower-case word apart: a lookup without the print never answers for Haar inside a sentence', async () => {
-    expect(meanings(await lookupWord('de', 'haar'))).toEqual(['to moult']);
+  it('gives the noun first where the print is not known and the lower-case word is only a form: Practice asks for Haar "hair"', async () => {
+    expect(meanings(await lookupWord('de', 'haar'))).toEqual(['hair', 'to moult']);
+  });
+
+  it('keeps the noun and the lower-case word apart: haar in lower case never answers for Haar inside a sentence', async () => {
+    expect(meanings(await lookupWord('de', 'haar', { printed: 'haar' }))).toEqual(['to moult']);
     expect(meanings(await lookupWord('de', 'haar', { printed: 'Haar', opening: false }))).toEqual(['hair']);
   });
 

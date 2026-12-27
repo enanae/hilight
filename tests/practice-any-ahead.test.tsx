@@ -78,7 +78,7 @@ async function runAnyOfMyWords(): Promise<void> {
   render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
   await findDialog('Practice');
   await act(async () => {});
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^New words to practise/ })));
+  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Words not practised yet/ })));
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Start with/ })));
   await lookupsSettle();
   for (let i = 0; i < 3; i++) {

@@ -4,8 +4,8 @@
  * A word can be on several lists. Lists change no level and no practice record: a word is practised on one schedule
  * whichever list or level it comes from.
  *
- * Only saved words show on a list (Practice and Vocabulary read them through what is saved), so a word forgotten leaves
- * its lists at once, and Undo brings it back on them. Kept in localStorage and carried by the backup.
+ * A list holds words of any level, Unknown ones too, and Practice asks every word on the list the reader chooses (rounds
+ * of 27 Dec 2026). Kept in localStorage and carried by the backup.
  *
  *   hilight-word-lists: { "<language>": [{ "id": "l1y2...", "name": "Market words", "items": ["mercado", ...], "at": <ms> }] }
  */
@@ -163,9 +163,21 @@ export function keyWordsOnLists(language: string): () => void {
     );
 }
 
+/** Everything on the language's lists, each item once. */
+export function itemsOnLists(language: string): string[] {
+  return [...new Set(wordLists(language).flatMap((list) => list.items))];
+}
+
 /** The ids of the lists an item is on. */
 export function listsOf(language: string, item: string): Set<string> {
   return new Set(wordLists(language).filter((list) => list.items.includes(item)).map((list) => list.id));
+}
+
+/** What the button for lists says of an item: the list's name, "2 lists" for several, or null when it is on none. */
+export function namesOfLists(language: string, item: string): string | null {
+  const on = wordLists(language).filter((list) => list.items.includes(item));
+  if (on.length === 0) return null;
+  return on.length === 1 ? on[0]!.name : `${on.length} lists`;
 }
 
 /**

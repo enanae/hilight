@@ -8,12 +8,12 @@
  */
 import { effect, untracked } from '@preact/signals';
 import type { ScreenSpan } from '../reader/reader';
-import type { TocItem } from '../types';
+import type { Book, TocItem } from '../types';
 import { reader } from './book-reader';
 import { readingOf, updateReading, type BookReading } from './book-reading';
 import { bookChapters } from './book-chapters';
 import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';
-import { isOpenStoryCollection } from './starter-books';
+import { isOpenStoryCollection, type StoriesRead } from './starter-books';
 import { openStory, storyChars, storyEdges } from './story-range';
 import { currentSitting, noteWordsRead } from './diary';
 import { isVocabularySpan } from '../reader/highlighter';
@@ -129,6 +129,18 @@ export function storiesFinished(stories: readonly string[], read: ReadonlySet<st
   if (stories.length === 0) return lastPage;
   const count = stories.filter((story) => read.has(story)).length;
   return count === stories.length || (lastPage && count * 2 >= stories.length);
+}
+
+/**
+ * How many stories of an open book of short stories are read, while reaching its last page would not finish it
+ * (storiesFinished); else null. The last story's end is then the end of a story, not of the book.
+ */
+export function storiesLeft(book: Pick<Book, 'title' | 'author'>): StoriesRead | null {
+  if (!isOpenStoryCollection(book)) return null;
+  const { chapters = [], read, finished } = readingOf(book);
+  const done = new Set(read);
+  if (finished || storiesFinished(chapters, done, true)) return null;
+  return { read: chapters.filter((key) => done.has(key)).length, all: chapters.length };
 }
 
 /** A record with the entries read and Finished added; the same record when nothing is new. */

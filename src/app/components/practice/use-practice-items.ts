@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { bookOrder } from '../../../practice/ahead';
-import { dueParts, dueWords, knownToday, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
+import { dueParts, dueWords, knownToday, madeKnownByPractice, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
 import { newWordsLeft } from '../../../practice/new-words';
 import { practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { BUILT_IN_ID, builtInSession, keptSessions, sessionsVersion, type FirstOrder, type KeptSession } from '../../../practice/sessions';
 import { orderedFirst } from '../../../practice/session-words';
 import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
 import { phraseStore } from '../../../phrases/store';
-import { KNOWN, type Level } from '../../../types';
+import type { Level } from '../../../types';
 import { bookWordsOf } from '../../../vocab/db';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { listsVersion, wordList, wordLists } from '../../../vocab/word-lists';
+import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { openBookWords } from '../../book-words';
 import { shelfIdOf } from '../../shelf';
 import { shownBook } from '../../what-is-open';
 import { inTurn, isPractised, phraseIdOf, phraseItem, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
+import { itemsOfList } from './list-items';
 import type { Source } from './StartChoice';
 
 /**
@@ -68,7 +69,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
   // With "Let Practice move words between levels" on, a word Practice made Known keeps coming back when due, at its
   // long gaps, so that a word forgotten can move down again; a word the reader marked Known never comes.
   const movesLevels = practiceMovesLevels.value;
-  const madeKnown = (level: Level, record: PracticeRecord | undefined) => movesLevels && level === KNOWN && record?.level === KNOWN;
+  const madeKnown = (level: Level, record: PracticeRecord | undefined) => movesLevels && madeKnownByPractice(level, record);
   const anyParts = (): { due: string[]; fresh: string[] } => {
     const words = [
       ...new Map(
@@ -147,20 +148,9 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
     const { due, fresh } = dueParts(words, recordOf, now());
     return [...due, ...fresh];
   };
-  /** The words and phrases on a list that are saved at a practised level and were not known today. */
-  const wordsOnList = (id: string): string[] => {
-    const list = wordList(lang, id);
-    if (!list) return [];
-    return list.items.filter((item) => {
-      const phrase = phraseIdOf(item);
-      const level = phrase === null ? displayLevel(config, vocabulary.level(lang, item)) : displayLevel(config, phraseStore.get(lang, phrase)?.level ?? 0);
-      if (phrase !== null && !phraseStore.get(lang, phrase)) return false;
-      return isPractised(starts, level) && !knownToday(recordOf(item), now());
-    });
-  };
   /** A session's words, the ones it takes first at the front. */
   const sessionItems = (session: Pick<KeptSession, 'words' | 'first'>): string[] =>
-    orderedFirst(session.words.list === undefined ? wordsAtLevel(session.words.level) : wordsOnList(session.words.list), session.first, orderFacts());
+    orderedFirst(session.words.list === undefined ? wordsAtLevel(session.words.level) : itemsOfList(lang, session.words.list, recordOf, now()), session.first, orderFacts());
   /** A list's own row: its words, the longest waiting first, so that a word due comes before one practised yesterday. */
   const listOrder: FirstOrder = 'waiting';
 

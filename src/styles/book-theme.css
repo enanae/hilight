@@ -930,6 +930,10 @@
   color: var(--ink2, var(--text));
   text-align: center !important;
 }
+/* How many stories are read, over the opened words and offers: as far from them as the title is. */
+.hl-end-sub + .hl-end-open {
+  margin-top: var(--gap-rows) !important;
+}
 .hl-end-count {
   font-weight: 600;
   color: var(--learning);

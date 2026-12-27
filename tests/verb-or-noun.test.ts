@@ -199,6 +199,32 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read('da', 'Han vaskede [sig] grundigt.')).not.toBe('verb');
   });
 
+  it('tells Danish at and Swedish att before an infinitive, "to", from "that"', () => {
+    expect(read('da', 'Jeg kan lide [at] læse.')).toBe('particle');
+    expect(read('da', 'Prøv [at] ikke falde.')).toBe('particle');
+    expect(read('da', 'Hun så ikke, [at] Kanin var der.')).toBeUndefined();
+    expect(read('da', 'Hun sagde, [at] pengene var væk.')).toBeUndefined();
+    expect(read('sv', 'Jag gillar [att] läsa.')).toBe('particle');
+    expect(read('sv', 'Det är svårt [att] gå.')).toBe('particle');
+    expect(read('sv', 'Hon sa [att] flickorna sov.')).toBeUndefined();
+    expect(read('sv', 'Hon sa [att] jag sov.')).toBeUndefined();
+  });
+
+  it('tells the uses of small words that two classes share: Portuguese se and foi, Italian lo and sei, French puis', () => {
+    expect(read('pt', 'Ela está esticando-[se].')).toBe('pronoun');
+    expect(read('pt', 'O homem que [se] chama Pedro.')).toBe('pronoun');
+    expect(read('pt', '[Se] ele vier, eu fico.')).toBe('conjunction');
+    expect(read('pt', 'Não sei [se] ele vem.')).toBe('conjunction');
+    expect(read('pt', 'O Coelho [foi] procurar o Fogo.')).toBe('verb');
+    expect(read('pt', 'Ele [foi] professor.')).toBe('auxiliary');
+    expect(read('it', '[Lo] hai fatto apposta!')).toBe('pronoun');
+    expect(read('it', '[Lo] zio dorme.')).toBeUndefined();
+    expect(read('it', 'Cinque impala e [sei] facoceri.')).toBe('numeral');
+    expect(read('it', 'Tu [sei] gentile.')).toBeUndefined();
+    expect(read('fr', 'À qui [puis]-je lire ?')).toBe('verb');
+    expect(read('fr', 'Il mange, [puis] il dort.')).toBeUndefined();
+  });
+
   it('says nothing where the words beside it do not tell, and in other languages', () => {
     expect(read('es', 'La [llama] cada noche.')).toBeUndefined();
     expect(read('it', '[Sale] e pepe.')).toBeUndefined();

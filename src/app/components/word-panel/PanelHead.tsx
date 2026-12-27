@@ -11,7 +11,7 @@ import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '..
 import { Icon } from '../Icon';
 import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
-import { errorAboveSheet, offerAboveSheet, sheetOverSlip } from '../../offers';
+import { answerAboveSheet, errorAboveSheet, offerAboveSheet, sheetOverSlip } from '../../offers';
 import { unsavedWarning } from '../../state';
 import { ToastLine, UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
@@ -37,7 +37,7 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
 }
 
 /** Whether the message line above the panel is showing (read in a render, it re-renders when that changes). */
-export const panelMessageShown = (): boolean => (unsavedWarning.value !== null && sheetOverSlip.value) || errorAboveSheet() !== null || popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null;
+export const panelMessageShown = (): boolean => (unsavedWarning.value !== null && sheetOverSlip.value) || errorAboveSheet() !== null || popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null || answerAboveSheet() !== null;
 
 /**
  * The panel's top row: the chapter's edge ("End of chapter II") beside the grab handle, else nothing. It keeps its
@@ -72,6 +72,8 @@ export function PanelMessage() {
   const error = errorAboveSheet();
   if (error) return <ToastLine key={error} toast={error} class="panel-message-line" />;
   const message = panelNote();
+  const answer = answerAboveSheet();
+  if (!message && answer) return <ToastLine key={answer} toast={answer} class="panel-message-line" />;
   if (!message) return <OfferMessage />;
   const { undo } = message;
   return (

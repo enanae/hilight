@@ -4016,7 +4016,6 @@
 액	Noun	液	liquid
 액면	Noun	額面	face value
 액상	Noun	液狀	liquid; being liquefied
-야	Interjection		wow; yay
 야단	Noun		scolding; uproar
 야만	Noun	野蠻	barbarism
 야만적	Determiner	野蠻的	barbarous; uncivilized
@@ -7004,3 +7003,6 @@
 힘쓰다	Verb		to work hard at; to make an effort
 힘줄	Noun		tendon; sinew
 힝	Adverb		honk
+야	Interjection		hey!; also: wow
+푸르다	Adjective		green (of grass, trees); blue (of the sky, the sea)
+머리	Noun		head; hair

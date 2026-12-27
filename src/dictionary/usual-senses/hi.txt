@@ -838,3 +838,8 @@
 रोशन	Adjective	lit up, bright
 मूल्य	Noun	price; value, worth
 फेंटना	Verb	to beat, to whisk
+दरियाई	Adjective	of a river or the sea; दरियाई घोड़ा: hippopotamus
+घोड़ा	Noun	horse; दरियाई घोड़ा: hippopotamus
+खुशहाल	Adjective	happy, well off
+ओह	Interjection	oh
+दहाड़	Noun	roar; दहाड़ना: to roar

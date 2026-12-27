@@ -189,6 +189,7 @@
 .vt-list-edit {
   flex-wrap: wrap;
   justify-content: flex-start;
+  scroll-margin-block: var(--space-4);
 }
 /* The question before a list is deleted has a line of its own, so that its two buttons stay side by side under it. */
 .vt-list-edit > span {
@@ -197,9 +198,8 @@
 .vt-list-edit > .lists-picker-field {
   flex: 1 1 10em;
 }
-/* Add to your lists on the word's page (TP3): a round icon button at the end of the word's line, as on the low word
-   panel (Ane, 14 Dec: a pill alone on its own row looked out of place). Drawn 40 px wide, it takes the finger over
-   44 x 44 px. Add to your lists opens under the head. */
+/* Add to a list on the word's page (TP3): at the end of the word's line (Ane, 14 Dec: alone on its own row it looked out
+   of place). It takes the finger over 44 px. The lists open under the head. */
 .vt-word-title-row {
   display: flex;
   align-items: center;
@@ -212,18 +212,18 @@
 .vt-word-lists-button {
   position: relative;
   flex: none;
-  width: 40px;
-  padding: 0;
-  justify-content: center;
+  gap: var(--gap-parts);
+  max-width: 50%;
+  white-space: nowrap;
 }
 .vt-word-lists-button::after {
   content: '';
   position: absolute;
   inset: -4px -2px;
 }
-.vt-word-lists-button svg {
-  width: 20px;
-  height: 20px;
+.vt-word-lists-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .vt-word-lists {
   margin-top: var(--gap-parts);
