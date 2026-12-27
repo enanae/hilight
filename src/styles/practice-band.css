@@ -87,7 +87,7 @@
   content: '';
   position: absolute;
   inset: calc(-1 * var(--space-4) - 1px) calc(-0.5 * var(--space-4) - 1px)
-    calc(-1 * var(--practice-bar-foot, calc(var(--space-5) + env(safe-area-inset-bottom, 0px))));
+    calc(-1 * var(--practice-bar-foot, calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px))));
 }
 
 .practice-answer-room .practice-defs {

@@ -386,9 +386,9 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
     if (await page.evaluate(() => !!window.__e2e.button('Next', document.querySelector('.practice')))) await page.clickButton('Next', { within: '.practice' });
   }
   assert.ok(gap, 'a phrase with no definition comes up with a gap');
-  assert.ok(gap.includes('Think of the phrase, then tap to show it'));
+  assert.ok(gap.includes('Show the phrase'));
   assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')?.getAttribute('aria-label')), 'hidden phrase');
-  await page.clickButton('Think of the phrase, then tap to show it', { within: '.practice' });
+  await page.clickButton('Show the phrase', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-card')?.textContent.includes('No definition yet'), { message: 'the back' });
   const back = await page.evaluate(() => document.querySelector('.practice-card').textContent);
   assert.ok(back.includes('Get definition') && back.includes('Add a definition'), back);

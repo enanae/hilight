@@ -315,7 +315,7 @@ export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; 
 export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly SentencePiece[]; lang: string; level: Level; blank: boolean }) {
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
-      {pieces.map((piece, i) =>
+      {withPunctuationKept(pieces.map((piece, i) =>
         !piece.own ? (
           piece.text
         ) : blank ? (
@@ -327,7 +327,7 @@ export function PatternSentence({ pieces, lang, level, blank }: { pieces: readon
             <LevelMark level={level}>{piece.text}</LevelMark>
           </mark>
         ),
-      )}
+      ))}
     </p>
   );
 }
