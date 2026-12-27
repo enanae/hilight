@@ -61,8 +61,12 @@ export async function practiceBarStaysAtTheFootWhenThePageGetsShorter(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'Practice' });
   await page.clickButton('Practice settings', { within: '.practice-content' });
   await page.settled({ atLeast: 400 });
-  await page.evaluate(() => (document.querySelector('.practice-content > .modal-body').scrollTop = 9999));
-  // The settings close again, under a scroll at their end.
+  // The button at the top of the page, whatever the settings below it show (a sample, once the saved word has a definition).
+  await page.evaluate(() => {
+    const body = document.querySelector('.practice-content > .modal-body');
+    body.scrollTop += window.__e2e.button('Practice settings', '.practice-content').getBoundingClientRect().top - body.getBoundingClientRect().top - 20;
+  });
+  // The settings close again: too little is left below the button to keep it there.
   await page.clickButton('Practice settings', { within: '.practice-content' });
   await page.settled({ atLeast: 800 });
   const foot = await page.evaluate(() => {
