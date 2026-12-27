@@ -276,7 +276,6 @@ mau tidak mau	like it or not, having no choice
 yang terhormat	dear, honoured (to begin a letter or a speech)
 jatuh tempo	to be due (of a payment)
 paling lambat	at the latest
-dalam hal	in the matter of, in the case of
 en masse	all together, in a crowd
 seperti biasa	as usual
 seperti ini	like this
@@ -592,3 +591,6 @@ untuk pertama kali	for the first time
 untuk pertama kalinya	for the first time
 untuk sementara	for now, for a time
 yakin bahwa	to be sure that
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+kali lipat	times as much, times as many (dua kali lipat: twice as much)
+dalam hal	when it comes to, in terms of; in the case of

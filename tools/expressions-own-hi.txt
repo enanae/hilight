@@ -11,14 +11,12 @@
 नजर रखना	to keep an eye on
 इंतजार करना	to wait (for)
 शुरू करना	to start, to begin
-शुरू होना	to start, to begin (as in: the film began)
 मदद करना	to help
 इस्तेमाल करना	to use
 हिस्सा लेना	to take part
 भाग लेना	to take part
 की वजह से	because of
 के द्वारा	by, through
-हो सकता है	maybe, it may be that
 अक़्ल बड़ी या भैंस	brains matter more than strength
 हिंदी की चिंदी करना	to find fault with every little thing
 खरी खोटी सुनाना	to tell someone off, to give someone a piece of your mind
@@ -85,7 +83,6 @@
 कितने बजे	what time, at what time
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
 किसी को	someone, anyone
-किसी तरह	somehow (किसी न किसी तरह: one way or another)
 किसी भी	any
 की आवश्यकता है	is needed (मुझे मदद की आवश्यकता है: I need help)
 की ओर से	from; on behalf of
@@ -221,3 +218,30 @@
 हर साल	every year
 हाल ही के	recent (हाल ही के महीनों में: in recent months)
 हाल ही में	recently
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+के लिए	for; to, in order to
+के पास	to, near; used to say what someone has (उसके पास: he has, she has)
+तब तक	until then, by then
+अब तक	so far, until now; ever
+ढंग से	in a … way (शानदार ढंग से: splendidly); properly
+के अंदर	inside, within
+के भीतर	inside, within
+के समक्ष	in front of, before
+के सामने	in front of, facing
+एक साथ	together, at the same time
+अपने आप	by itself, automatically; on your own
+के बारे	about
+के बारे में	about
+के मुक़ाबले	compared to, than
+की तुलना में	compared to, than
+की अपेक्षा	compared with, than; requirement, expectation
+के विपरीत	unlike, contrary to
+फिर से	again
+हो सकता है	can be, may be; maybe, it may be that
+के ज़रिए	through, by means of
+के अनुसार	according to
+किसी तरह	somehow; some kind of (किसी तरह का मज़ाक: some kind of joke)
+के अतिरिक्त	besides, in addition to; except
+कोई बात नहीं	never mind, it does not matter, no problem
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)

@@ -529,7 +529,7 @@ describe('expressions in English (14 Dec)', () => {
     expect(english.get('the same')).toBe('identical; not different');
     expect(english.get('pass by')).toMatch(/^\^ /);
     expect(english.get('like to')).toMatch(/^\^ /);
-    expect(english.get('burn the midnight oil')).toMatch(/^To work/);
+    expect(english.get('burn the midnight oil')).toMatch(/^to work/);
   });
 });
 
@@ -811,6 +811,14 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('pt', 'assim que chegou', 0)).toBe('assim que');
     expect(await at('fr', 'un plus grand nombre de pays', 3)).toBeNull();
     expect(await at('fr', 'nombre de pays', 0)).toBe('nombre de');
+    expect(await at('pl', 'w tym samym wieku', 1)).not.toBe('tym samym');
+    expect(await at('pl', 'W związku z tym zawetowała przyłącze', 0)).toBe('w związku z tym');
+    expect(await at('pl', 'broń w związku z tym incydentem', 1)).toBe('w związku z');
+    expect(await at('nl', 'na het bekijken van video', 2)).toBeNull();
+    expect(await at('tr', 'en az birinin daha iddiaları', 2)).not.toBe('bir daha');
+    expect(await at('tr', 'gazının yerini almak', 1)).toBe('yerini almak');
+    expect(await at('en', 'he is being held on a charge', 3)).not.toBe('hold on');
+    expect(await at('hi', 'वे कहते हैं कि', 1)).not.toBe('कहते हैं');
   });
 
   it('is "than" only with a comparison earlier in its clause: Portuguese "do que"', async () => {
@@ -821,5 +829,25 @@ describe('words that look like a phrase and are not, by the words around them (2
   it('is found where a small word is longer before a vowel: Italian "in seguito ad un attacco"', async () => {
     expect(await at('it', 'in seguito ad un attacco', 2)).toBe('in seguito a');
     expect(await at('it', 'in seguito alla ferita', 1)).toBe('in seguito a');
+  });
+});
+
+describe('phrases of a language whose verb stands last, with their verb in any form (27 Dec 2026)', () => {
+  const FORMS: Record<string, string[]> = { ederken: ['etmek'], çıkardı: ['çıkmak', 'çıkarmak'], olduğunu: ['olmak'], nedenlerin: ['neden'], देते: ['देना'], की: ['करना'] };
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => FORMS[printed] ?? [printed])?.text ?? null;
+  };
+
+  it.each([
+    ['tr', 'toplantılar devam ederken', 1, 'devam etmek'],
+    ['tr', 'zaman akışını ortaya çıkardı', 2, 'ortaya çıkarmak'],
+    ['hi', 'सवालों का जवाब देते हैं', 2, 'जवाब देना'],
+    ['hi', 'उसने मेरी मदद की', 2, 'मदद करना'],
+  ])('finds a phrase in %s: "%s"', async (language, clause, word, phrase) => expect(await at(language, clause, word)).toBe(phrase));
+
+  it('leaves a noun in another form alone, and Hindi "की" (of) before a noun', async () => {
+    expect(await at('tr', 'ekonomik nedenlerin olduğunu', 1)).toBeNull();
+    expect(await at('hi', 'इस काम की देखरेख', 1)).toBeNull();
   });
 });

@@ -25,7 +25,15 @@ export const ENGLISH = describeReading({
       thing time day year man woman life world way good new first last long great little own other old big
     `),
     verbs: 'not checked',
-    notThisPhrase: { verbAfterPreposition: { ending: /ing$/iu } },
+    notThisPhrase: {
+      verbAfterPreposition: { ending: /ing$/iu },
+      notAfter: {
+        // "is being held on a murder charge" is no holding on.
+        'hold on': new Set(['is', 'are', 'was', 'were', 'be', 'been', 'being']),
+        // "they had a good result in their last game".
+        'result in': new Set(['the', 'a', 'this', 'that', 'good', 'great', 'bad', 'best', 'first', 'final', 'last']),
+      },
+    },
   },
   wordPage: {
     prefixesAndEndings: { 'un-': 'not', 're-': 'again', '-less': 'without', '-ness': '-ness', '-ful': 'full of' },

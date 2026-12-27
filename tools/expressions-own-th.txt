@@ -289,3 +289,9 @@
 ไม่ ใช่	not, it is not
 ไม่ ได้	not, did not; cannot
 ไม่ค่อย ดี	not very good
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+ทั้ง ที่	even though; while
+ว่า ด้วย	about, concerning
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+ตาม ที่	as, according to what
+หรือ เปล่า	or not? (at the end of a question)

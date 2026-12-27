@@ -701,7 +701,6 @@ stay up	not to go to bed
 stick to	to continue with, not to change
 think of	to have as an idea; to have an opinion about; to remember
 think over	to consider carefully
-used to	did often in the past; familiar with
 in love	loving someone very much
 be in love	to love someone very much
 at the moment	now
@@ -837,7 +836,6 @@ care about	to think that something is important
 consist of	to be made of
 succeed in	to manage to do what you wanted
 bring down	to make lower; to make fall
-bring in	to earn; to start using (a law); to ask to help
 bring out	to make easy to see; to publish
 back up	to support; to make a copy of files; to move backwards
 back down	to stop asking for something, to give way
@@ -1397,7 +1395,6 @@ followed by	and after that
 as such	exactly in that sense; in itself
 behind bars	in prison
 this way	like this; in this direction
-live on	to have as food or money to live; to continue to exist
 in power	having control of a country
 in jail	in prison
 in school	being a pupil or student; inside a school building
@@ -1499,7 +1496,6 @@ most of the time	usually
 scare up	to find with difficulty; to frighten an animal out of hiding
 with flying colors	very successfully
 with flying colours	very successfully
-heads up	a warning; watch out
 gear up	to prepare for
 best wishes	a friendly way to end a letter; I hope all goes well for you
 flesh out	to add more details to
@@ -2180,3 +2176,55 @@ with foal	going to have a foal (of a horse)
 need to	to have to, must; to be necessary for
 be used to	to be familiar with, so that it is not strange; to be used for doing something
 just assume	^ to believe without asking; just as soon (a wrong spelling of "just as soon")
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+get off to	to begin in a certain way (get off to a good start)
+bring in	to take inside, to bring to a place; to earn; to introduce (a law); to ask someone to help
+used to	did often in the past; familiar with; used in order to
+live on	to have enough food or money to live; to continue to exist; shown on television or radio as it happens
+lay out	to arrange, to explain clearly; to spend (money)
+weigh in	to give your opinion; to be weighed before a fight
+pitch in	to help, to join in with the work
+hang in the balance	to be uncertain, to be able to go either way
+crash out	to leave suddenly; to lose and be out of a competition; to fall asleep
+dive in	to start with energy; to jump into water
+wave away	to refuse, to dismiss, often with a wave of the hand
+without incident	without any trouble
+under oath	having promised in court to tell the truth
+all night	during the whole night
+spell out	to explain in detail; to say or write the letters of a word
+hammer out	to agree on after long discussion; to make flat with a hammer
+squeeze into	to get into a small space; to get into tight clothes
+jump off	to jump down from something
+slot in	to put into place; to fit into a place or a plan
+sweep up	to clean with a brush; to gather up
+choke off	to stop, to cut off
+heads up	a warning; watch out; with heads held high
+wrapped up	finished; very interested in, busy with; covered in paper or warm clothes
+feel the heat	^ to be under pressure
+in perspective	seen as important as it really is, and no more
+on the heels of	soon after, close behind
+to the tune of	to the amount of; with the melody of
+without fail	always, with no exception
+lit up	filled with light; made bright
+shy away	to avoid something because you are afraid or unsure
+lock away	to keep in a locked place
+scream for	to demand loudly; to need very clearly
+stumble across	to find by accident
+tune out	to stop listening, to stop paying attention
+dole out	to give out, a little to each person
+claw back	to get back with effort
+out of bounds	outside the area of play; where you are not allowed to go
+one or two	a few
+that's why	that is the reason
+for one	^ for example; speaking for yourself (I, for one, agree)
+in the spotlight	getting a lot of public attention
+make the headlines	to be an important story in the news
+quite a bit	a lot, a fair amount
+on a regular basis	regularly
+all over the place	everywhere; in disorder
+spin off	to make something new out of something larger
+upwards of	more than
+out of kilter	not balanced, not working as it should
+sweep away	to carry off; to remove completely
+all manner of	all kinds of
+sewn up	closed with thread; settled, sure to be won

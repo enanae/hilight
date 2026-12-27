@@ -36,9 +36,7 @@
 قبل ذلك	before that
 مع ذلك	even so; nevertheless
 كما أن	moreover; just as
-في ظل	under; in the light of
 على حساب	at the expense of
-من قبل	by (whoever does it); before, previously
 # Added 17 Dec 2026: common ones that Arabic teachers found unmarked on new news text.
 من أجل	for, in order to (من أجل السلام: for peace)
 إضافة إلى ذلك	in addition to that, besides
@@ -352,7 +350,6 @@
 مقطع فيديو	video, video clip
 مما أدى إلى	which led to, resulting in
 مما يجعل	which makes
-من أصل	by origin (من أصل كوري: of Korean origin); out of
 من الأفضل	it is better
 من السهل	it is easy
 من الصعب	it is hard, it is difficult
@@ -401,8 +398,22 @@
 وسائل التواصل الاجتماعي	social media
 وقف إطلاق النار	ceasefire
 ونتيجة لذلك	as a result
-يؤدي إلى	leads to
 يجب أن	must, should
 يعتمد على	depends on
 يعني أن	means that
 يمكن أن	can, may
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+من غير	not (من غير الواضح: it is unclear); without
+على وشك	about to, on the point of
+من حيث	in terms of, as for; from where
+من أصل	out of (ثلاث نقاط من أصل أربع: three points out of four); of … origin (من أصل كوري: of Korean origin)
+بيد أن	but, however
+إلا أن	but, however
+غير أن	but, however
+على أثر	as a result of, following
+أي ما	that is, which is (أي ما يعادل: which is equal to)
+على غرار	like, along the lines of
+في ظل	under, amid, in view of
+حيث إن	since, because
+يؤدي إلى	leads to
+من قبل	by (whoever does it); before

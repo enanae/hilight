@@ -186,7 +186,6 @@ nie wiem	I don't know
 czy mówisz po angielsku	do you speak English?
 daj głos	^ speak! (telling a dog to bark)
 w nogi	^ run!
-w stanie	in a state of; able to
 z tej strony	on this side, from this side; on the telephone: this is me speaking
 okazać się	to turn out, to prove to be
 w tym razie	in this case; suddenly (dialect)
@@ -483,3 +482,13 @@ trzymać kciuki	to keep your fingers crossed
 polegać na	to consist in, to be based on; to rely on
 cieszyć się	to be happy, to be glad; to enjoy (cieszyć się popularnością: to be popular)
 udać się	to succeed, to work out (udało mi się: I managed it); to go (udać się do domu: to go home)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+z urzędu	by law, appointed by the court (obrońca z urzędu: a public defender); from office
+w pierwszym rzędzie	in the front row; above all, first of all
+na stronie	on the page, on the website; aside
+w stanie	in a state of; in the state of (w stanie Teksas: in Texas); able to
+w miarę	as (w miarę upływu czasu: as time goes by); relatively, quite
+i koniec	^ and that's that
+pod adresem	aimed at, directed at; at the address of
+w sytuacji	in a situation; in case of
+ze strony	from, on the part of

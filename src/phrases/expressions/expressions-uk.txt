@@ -105,7 +105,7 @@
 для того щоб	in order to
 до біса	to hell with it; damn
 до зустрічі	see you, until we meet
-до кінця	to the end
+до кінця	to the end; completely
 до побачення	goodbye
 до речі	by the way
 до сих пір	until now, still
@@ -431,6 +431,7 @@
 то є	this; Optionally used after a noun to introduce its definition or explanation.
 того разу	that time
 тому що	because
+тримати себе в руках	to control yourself, to stay calm
 туди-сюди	to and fro
 тут і там	here and there
 тільки що	just now

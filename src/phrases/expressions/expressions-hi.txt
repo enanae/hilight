@@ -8,9 +8,9 @@
 अगले हफ्ते	next week
 अच्छी तरह	well, properly
 अच्छी तरह से	well, properly
-अपने आप	by oneself, without assistance; without external help
+अपने आप	by itself, automatically; on your own
 अपने आप को	yourself, himself, herself
-अब तक	yet
+अब तक	so far, until now; ever
 अब भी	still, even now
 अब से	from now on; from now (अब से दो घंटे: two hours from now)
 अभी तक	so far, until now; (with नहीं) not yet
@@ -77,7 +77,7 @@
 एक पंथ दो काज	to accomplish two things with a single effort; kill two birds with one stone
 एक बार	once
 एक बार फिर	once again
-एक साथ	together
+एक साथ	together, at the same time
 एकदम से	suddenly
 और अधिक	more, even more
 और भी	even more; and also
@@ -102,9 +102,9 @@
 कितने बजे हैं	what time is it?
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
 किसी को	someone, anyone
-किसी तरह	somehow (किसी न किसी तरह: one way or another)
+किसी तरह	somehow; some kind of (किसी तरह का मज़ाक: some kind of joke)
 किसी भी	any
-की अपेक्षा	in comparison, compared to
+की अपेक्षा	compared with, than; requirement, expectation
 की आदत करना	to make a habit of
 की आवश्यकता है	is needed (मुझे मदद की आवश्यकता है: I need help)
 की ओर	in the direction of, toward
@@ -116,7 +116,7 @@
 की तरफ	towards
 की तरफ़	in the direction of, toward
 की तरह	like; in the manner of
-की तुलना में	in comparison, compared to, versus
+की तुलना में	compared to, than
 की बजाय	instead of
 की भाँति	like, similar to
 की मदद से	with the help of
@@ -132,10 +132,10 @@
 कुछ हद तक	to some extent
 के अंत में	at the end of
 के अंतर्गत	within, inside of
-के अंदर	inside, within, in; under, within
-के अतिरिक्त	besides, other than; except, apart from
+के अंदर	inside, within
+के अतिरिक्त	besides, in addition to; except
 के अनुरूप	in accordance with, corresponding with
-के अनुसार	according to, on the authority of
+के अनुसार	according to
 के अलावा	besides, in addition to, aside from
 के आगे	in front of, ahead of
 के आधार पर	on the basis of, based on
@@ -146,7 +146,7 @@
 के ख़िलाफ़	against
 के खिलाफ	against
 के जरिए	through, by means of
-के ज़रिए	by means of, by, via, using; through
+के ज़रिए	through, by means of
 के तहत	under (a law, a plan)
 के तौर पर	as, in the role of
 के दौरान	during
@@ -157,7 +157,7 @@
 के नीचे	under, below
 के परे	beyond, removed from; away from
 के पार	across (from one side to another)
-के पास	near to; belonging to (possession marker)
+के पास	to, near; used to say what someone has (उसके पास: he has, she has)
 के पीछे	behind
 के प्रति	towards (feelings or duty towards someone)
 के बग़ल में	near, about, around, next to (in the immediate neighborhood of)
@@ -166,33 +166,33 @@
 के बदले	instead of, in exchange for
 के बराबर	equal to
 के बाद	after
-के बारे	about, pertaining to
-के बारे में	about, pertaining to
+के बारे	about
+के बारे में	about
 के बावजूद	despite, in spite of, nonetheless
 के बाहर	outside, out
 के बिना	without
 के बीच	between
-के भीतर	inside of, within; included in
+के भीतर	inside, within
 के मद्देनज़र	in view of, in light of
 के माध्यम से	through, by
 के मामले में	in the matter of, when it comes to
-के मुक़ाबले	in comparison, compared to, versus, than
+के मुक़ाबले	compared to, than
 के मुताबिक	according to
 के मुताबिक़	according to
 के योग्य	worthy of, fit for
 के रूप में	as, in the role of
-के लिए	marks a recipient or beneficiary: for; marks purpose: for, to, in order to
+के लिए	for; to, in order to
 के वास्ते	for the sake of, for
-के विपरीत	contrary to, inverse to
+के विपरीत	unlike, contrary to
 के विरुद्ध	against, opposed to
 के संग	together, with
 के संबंध में	regarding, about
-के समक्ष	in front of, before one's eyes
+के समक्ष	in front of, before
 के समय	at the time of
 के समान	like, similar to
 के समीप	near
 के साथ	with
-के सामने	in front of; facing to
+के सामने	in front of, facing
 के सिवाय	except; besides, other than
 के हिसाब से	according to
 कैसा है	how is, what is it like
@@ -200,7 +200,7 @@
 कैसे हो	how are you?
 कोई और	someone else, something else; another
 कोई नहीं	nobody, no one
-कोई बात नहीं	no problem; it’s no big deal
+कोई बात नहीं	never mind, it does not matter, no problem
 कोई भी	any, anyone; with a negative: nobody
 कोशिश करना	to try
 कोशिश की	tried
@@ -266,9 +266,9 @@
 टाइम क्या है	what time is it?
 टिक टिक	^ tick tock (the sound of a clock)
 ठीक से	properly
-ढंग से	fittingly, properly
+ढंग से	in a … way (शानदार ढंग से: splendidly); properly
 ढाक के तीन पात	same old story, same old same old
-तब तक	until
+तब तक	until then, by then
 तब से	since then
 तरह-तरह का	versatile, various, diverse, multifarious
 ताकि वे	so that they
@@ -337,7 +337,7 @@
 प्राप्त करना	to get, to receive; to gain
 फिर कभी	ever again, another time
 फिर भी	even then, still, in spite of that
-फिर से	once again
+फिर से	again
 बंद करना	to close; to turn off; to stop
 बड़े पैमाने पर	on a large scale, widely
 बधाई हो	^ congratulations!
@@ -409,7 +409,7 @@
 शुभ रात्रि	^ good night
 शुभ संध्या	^ good evening
 शुरू करना	to start, to begin
-शुरू होना	to start, to begin (as in: the film began)
+शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
 सच में	really, truly
 सत श्री अकाल	^ hello; goodbye, farewell
 सत्यमेव जयते	Satyameva Jayate; national motto of India, meaning "truth alone triumphs"
@@ -459,5 +459,5 @@
 हिंदी की चिंदी निकालना	To explain a very obvious fact; to nitpick.
 हिस्सा लेना	to take part
 हो जाना	to become; to occur, be done
-हो सकता है	maybe, it may be that
+हो सकता है	can be, may be; maybe, it may be that
 होली की शुभकामनाएँ	^ Happy Holi! (an interjection commonly used on the festival of Holi to greet each other)

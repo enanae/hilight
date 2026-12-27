@@ -511,6 +511,13 @@ export interface VerbFacts {
 export interface ExpressionMatching {
   /** Found with their first word in any form ("dio cuenta" is darse cuenta). */
   anyFormOfFirstWord?: true;
+  /** How an expression ends whose last word is a verb, found in any of its forms: Turkish "devam etti" is devam etmek. */
+  anyFormOfLastVerb?: RegExp;
+  /**
+   * A form of that verb which is another word before most words, each with the words it is the verb before: Hindi
+   * "मदद की" is helped at the end of a clause, and "काम की देखरेख" is care of the work.
+   */
+  lastVerbOnlyBefore?: Readonly<Record<string, ReadonlySet<string>>>;
   /**
    * A verb and one grammar word after it ("ir de", "ser como") are mostly their own words: such a two-word
    * expression is found in its own form only.

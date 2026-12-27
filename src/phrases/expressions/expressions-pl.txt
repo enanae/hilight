@@ -491,7 +491,7 @@ hyle tyle	a little
 i basta	and that's that, so much for
 i bądź tu mądry	^ how are you supposed to know, go figure
 i cześć	and that's that, so much for
-i koniec	and that's that, so much for
+i koniec	^ and that's that
 i koniec kropka	and that's that, so much for
 i kropka	and that's that, so much for
 i kwita	and that's that, so much for
@@ -1025,7 +1025,7 @@ na stałe	forever, for good, permanently
 na sto procent	completely, entirely, totally
 na stojaka	while standing
 na stojąco	while standing
-na stronie	aloof, off the beaten path, off the beaten track
+na stronie	on the page, on the website; aside
 na styk	edge-to-edge, end-to-end; cutting it close
 na szczęście	fortunately, luckily (it is fortunate that)
 na szkodę	to the detriment of
@@ -1438,7 +1438,7 @@ pociągnąć do odpowiedzialności	to make someone accountable [with accusative 
 pociągnąć za język	to give the third degree
 pociągnąć za sznurki	to pull strings
 poczuć się	to feel, to begin to feel
-pod adresem	care of, directed towards, under the address of
+pod adresem	aimed at, directed at; at the address of
 pod auspicjami	under the aegis of
 pod batem	under the thumb
 pod batutą	conducted by; conducted by, led by
@@ -2028,7 +2028,7 @@ w locie	on the fly (spontaneously or extemporaneously)
 w lot	in a flash, in no time
 w memlu być	to be in motion, to be busy
 w mgnieniu oka	in the blink of an eye, in a flash, in no time
-w miarę	relatively, quite (to a certain degree)
+w miarę	as (w miarę upływu czasu: as time goes by); relatively, quite
 w miarę możliwości	as far as possible, viably
 w miejsce	in place of
 w miejscu	^ in place (without progress)
@@ -2062,7 +2062,7 @@ w pewnym momencie	at some point
 w pewnym sensie	in a way, kind of, so to speak
 w pełnej krasie	in all one's glory
 w pełni	in full, wholly, fully, completely
-w pierwszym rzędzie	above all, first of all
+w pierwszym rzędzie	in the front row; above all, first of all
 w pień	so that no one is left alive
 w pigułce	brief, concise, short
 w pobliżu	nearby, close by
@@ -2112,12 +2112,12 @@ w siną dal	into the wide blue yonder (far away and without being sure where exa
 w skrytości serca	in one's heart of hearts
 w skrócie	for short; in short
 w sprawie	about, regarding, concerning
-w stanie	in a state of; able to
+w stanie	in a state of; in the state of (w stanie Teksas: in Texas); able to
 w stosunku do	concerning, in relation to, in respect of, regarding
 w stronę	toward (in the direction of)
 w sumie	in fact (actually, in truth); all in all, altogether, in sum, in total, overall
 w swoim czasie	in good time (at a suitable time)
-w sytuacji	in case, in case of, in the event of (if there should be)
+w sytuacji	in a situation; in case of
 w szczególności	especially, mainly, mostly, particularly
 w sztok	blind drunk (so intoxicated as to appear to have difficulty seeing)
 w sąsiedztwie	in the neighbourhood of, near, close to
@@ -2435,7 +2435,7 @@ z tyłu	aback, behind (in the rear)
 z udziałem	along with, together with
 z ukosa	at a slant, askew, obliquely; furtively, stealthily
 z uporem maniaka	stubbornly, obstinately
-z urzędu	ex officio (by virtue of the law, without the need for anyone to request it)
+z urzędu	by law, appointed by the court (obrońca z urzędu: a public defender); from office
 z uwagi na	due to, given, in view of, owing to (caused by; resulting from; because of)
 z uwagą	advertently, alertly
 z użyciem	by means of, through the use of, with the aid of
@@ -2560,7 +2560,7 @@ zdjąć z afisza	to stop being shown, to lose popularity
 zdjąć z barków	to lift off of someone's shoulders (tor relieve of responsibility)
 zdrowy jak ryba	fit as a fiddle, right as rain
 ze jaz	very good; excellently
-ze strony	from a direction of
+ze strony	from, on the part of
 ze wsim	entirely
 ze wszech miar	by all means (in any defition or from any point of view)
 ze wszech stron	from everywhere
