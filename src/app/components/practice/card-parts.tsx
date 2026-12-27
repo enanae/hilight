@@ -3,6 +3,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { missingSentence, type MissingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { bookText } from '../../../text/script';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
@@ -110,7 +111,7 @@ export function CardSentence({ text, word, lang, level, blank, printed, hint }: 
     ),
   );
   return (
-    <p class="practice-sentence" lang={lang} dir="auto">
+    <p class="practice-sentence" {...bookText(lang)}>
       {withPunctuationKept(pieces)}
     </p>
   );
@@ -189,7 +190,7 @@ export function PhraseSentence({ text, phrase, lang, level, blank }: { text: str
   }
   pieces.push(text.slice(at));
   return (
-    <p class="practice-sentence" lang={lang} dir="auto">
+    <p class="practice-sentence" {...bookText(lang)}>
       {places.length === 0 ? text : withPunctuationKept(pieces)}
     </p>
   );
@@ -314,7 +315,7 @@ export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; 
  */
 export function PatternSentence({ pieces, lang, level, blank }: { pieces: readonly SentencePiece[]; lang: string; level: Level; blank: boolean }) {
   return (
-    <p class="practice-sentence" lang={lang} dir="auto">
+    <p class="practice-sentence" {...bookText(lang)}>
       {withPunctuationKept(pieces.map((piece, i) =>
         !piece.own ? (
           piece.text
