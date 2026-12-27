@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { OFFLINE_MESSAGE } from '../src/app/components/word-panel/use-offline-notice';
+import { DICTIONARY_UNREACHABLE, OFFLINE_MESSAGE } from '../src/app/components/word-panel/use-offline-notice';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { definition, language, toasts } from '../src/app/state';
 import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definition-memory';
@@ -103,13 +103,16 @@ describe('offline', () => {
     act(() => noteRequest('unreachable'));
     act(() => noteRequest('unreachable'));
     act(() => noteRequest('unreachable'));
-    expect(toasts.value.filter((t) => t.message === OFFLINE_MESSAGE)).toHaveLength(1);
+    // The device has a connection: only the dictionary is known to be out of reach.
+    expect(toasts.value.map((t) => t.message)).toEqual([DICTIONARY_UNREACHABLE]);
     act(() => noteRequest('answered'));
-    expect(toasts.value.filter((t) => t.message === OFFLINE_MESSAGE)).toHaveLength(0);
+    expect(toasts.value).toHaveLength(0);
     // A new offline period says it again, once.
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     act(() => noteRequest('unreachable'));
-    expect(toasts.value.filter((t) => t.message === OFFLINE_MESSAGE)).toHaveLength(1);
+    expect(toasts.value.map((t) => t.message)).toEqual([OFFLINE_MESSAGE]);
+    onLine.mockRestore();
     act(() => void window.dispatchEvent(new Event('online')));
     expect(toasts.value).toHaveLength(0);
   });

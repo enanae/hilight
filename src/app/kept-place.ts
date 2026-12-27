@@ -1,10 +1,12 @@
 /**
  * The place a jump left (Contents, or Open in book on a word's page), kept until the reader reads on for a page where
- * they landed, goes back, or opens another book (src/app/back-to-place.ts, story D2). Apart from back-to-place, which
- * is loaded when first used, so that saving the reading place can read it without loading it (src/app/reading-place.ts):
- * while the reader is only looking (Open in book on a word's page), the place saved for the shelf, the start page and
- * the next visit stays the one left, so a look at another sentence does not move the bookmark (R21, graham-7). A jump
- * the reader chose in Contents is where they mean to read: it is saved as they read there, as before.
+ * they landed, goes back, or opens another book (src/app/back-to-place.ts, story D2). Until then it is the reader's
+ * place on every screen, and how much is read is counted to it (src/app/reader-place.ts). Apart from back-to-place,
+ * which is loaded when first used, so that saving the reading place can read it without loading it.
+ *
+ * What the book opens at next time is another question. After a look (Open in book on a word's page) it is the place
+ * left, so that a look at another sentence does not move the bookmark (R21, graham-7). After a jump chosen in Contents
+ * it is where they landed, as they mean to read there, and the place left is stored with it (src/app/reading-place.ts).
  */
 import { signal } from '@preact/signals';
 import type { ReadingPlace } from '../reader/reader';

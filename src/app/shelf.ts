@@ -211,7 +211,7 @@ export function readShareText(share: number): string {
 }
 
 /**
- * How far through a shelf book's story the reader is: `live`, the open book's place now (storyProgress), when the book
+ * How far through a shelf book's story the reader is: `live`, the open book's place now (readShare in reader-place.ts), when the book
  * is the one open, else the place kept (shelfShare). Both are counted by storyShare, so they agree.
  */
 export function shelfReadShare(book: ShelfBook, live: number | null = null): number | null {

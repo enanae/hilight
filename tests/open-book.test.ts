@@ -45,6 +45,7 @@ vi.mock('../src/reader/reader', () => {
       sectionIndex: signal(0),
       partLabel: signal('Capítulo 1'),
       progress: signal(0.25),
+      sectionLengths: signal(null),
       open: vi.fn(async (opened: Book, _language: string, at?: typeof place.value) => {
         book.value = opened;
         place.value = at ?? { sectionIndex: 0, scrollFraction: 0 };
@@ -451,6 +452,22 @@ describe('the reader’s place', () => {
     saveReadingPosition();
     expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 1, scrollFraction: 0.5 });
     expect(saveBookPosition).toHaveBeenLastCalledWith(1, 0.5, 0.3, null, undefined, key('Cuentos'));
+  });
+
+  it('after a jump chosen in Contents opens again where the reader went, with how much is read as it was', async () => {
+    await opensBook(book('Cuentos'));
+    const left = { place: { sectionIndex: 1, scrollFraction: 0.5 }, label: 'Uno', path: [0], done: 0.5, progress: 0.3 };
+    keptPlace.value = left;
+    await reader.goTo({ sectionIndex: 3, fragment: null });
+    saveReadingPosition();
+    expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 3, left });
+    const [section, , progress] = vi.mocked(saveBookPosition).mock.lastCall!;
+    expect([section, progress]).toEqual([3, 0.3]);
+    // Closed and opened again, the place left is still theirs, with the way back.
+    closeBook();
+    keptPlace.value = null;
+    await opensBook(book('Cuentos'));
+    expect(keptPlace.value).toEqual(left);
   });
 
   it('that could not be stored is stored once there is room', async () => {

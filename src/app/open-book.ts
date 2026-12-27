@@ -12,6 +12,7 @@ import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
 import { clearBook, loadBook, openLast, removeShelfBook, renameShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
+import { keptPlace, type KeptPlace } from './kept-place';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
@@ -503,12 +504,12 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction, textOffset, lineShift, fragment } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset, lineShift, fragment, left } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
   const shift = lineShift === undefined ? {} : { lineShift };
   const chosen = fragment === undefined ? {} : { fragment };
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift, ...chosen } : undefined, overtaken);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift, ...chosen, ...(left && { left }) } : undefined, overtaken);
 }
 
 /** A book file that would unpack to more than a device can hold (a "zip bomb"). */
@@ -558,6 +559,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   dismissUndo();
   try {
     await reader.open(book, language.value, at);
+    if (at?.left && reader.book.peek() === book) keepPlaceLeft(at.left);
   } finally {
     opening.value = null;
   }
@@ -582,6 +584,13 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
       if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
     });
   }
+}
+
+/** The book was closed after a jump the reader had not read on from: the place they left is still theirs. */
+function keepPlaceLeft(left: KeptPlace): void {
+  keptPlace.value = left;
+  // Loaded when used, as after a jump: it lets the place go once the reader has read on for a page.
+  void import('./back-to-place');
 }
 
 /** How long a book waits for its language's word lists before it is shown without them, ms: they are files of the app's own. */

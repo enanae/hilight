@@ -5,7 +5,7 @@
  * opens the start page and keeps this book's place (DD7): the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
-import { storyProgress } from '../story-range';
+import { readShare } from '../reader-place';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
@@ -190,7 +190,7 @@ function ShelfTile({ book }: { book: ShelfBook }) {
   // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start
   // page and the bottom bar agree.
-  const done = shelfReadShare(book, isCurrent ? storyProgress.value : null);
+  const done = shelfReadShare(book, isCurrent ? readShare.value : null);
   const how = shelfFinished(book) ? 'Finished' : done === null ? null : readShareText(done);
   return (
     <li>

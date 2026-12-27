@@ -63,17 +63,21 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.goToChapter('La montaña');
   let notes = await contentsNotes(page);
   assert.doesNotMatch(notes['La casa del río'], /^Read/, `a chapter jumped over is not read (${JSON.stringify(notes)})`);
-  // Its length, to compare with what Contents says of it once it is read.
-  const firstChapterPages = notes['La casa del río'].match(/\d+ pages?$/)?.[0];
-  // The bottom bar and Contents count the pages left in the chapter the same way.
-  const pagesLeft = (text) => text.match(/(\d+) pages? left|last page/i)?.[0].toLowerCase();
-  foot = await footline(page);
-  assert.equal(pagesLeft(foot.place), pagesLeft(notes['La montaña'] ?? ''), `the same pages left (bottom bar ${foot.place}, Contents ${notes['La montaña']})`);
+  // Its length, to compare with what Contents says of it once it is read: the page on screen and the pages left.
+  const firstChapterPages = `${Number(notes['La casa del río'].match(/^Your place · (\d+) pages? left$/)?.[1]) + 1} pages`;
+  // Until the reader reads on, the chapter jumped to is only looked at.
+  assert.match(notes['La montaña'], /^Viewing/, `the chapter jumped to is looked at (${JSON.stringify(notes)})`);
   assert.doesNotMatch(notes['El puente'], /^Read/, `a chapter jumped over is not read (${JSON.stringify(notes)})`);
 
   // A chapter read to its end, page by page, is ticked.
   await page.goToChapter('La casa del río');
   await page.settled({ atLeast: 1000 });
+  // The bottom bar and Contents count the pages left in the reader's chapter the same way.
+  const pagesLeft = (text) => text.match(/(\d+) pages? left|last page/i)?.[0].toLowerCase();
+  foot = await footline(page);
+  notes = await contentsNotes(page);
+  assert.match(notes['La casa del río'], /^You are here/, `back in their chapter, it is the place (${JSON.stringify(notes)})`);
+  assert.equal(pagesLeft(foot.place), pagesLeft(notes['La casa del río']), `the same pages left (bottom bar ${foot.place}, Contents ${notes['La casa del río']})`);
   // Page down a screen at a time, as a reader scrolls, until the chapter's end is on screen.
   for (let i = 0; i < 40; i++) {
     const atEnd = await page.evaluate(() => {
