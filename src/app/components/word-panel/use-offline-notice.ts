@@ -9,7 +9,7 @@ export const OFFLINE_MESSAGE = `You are offline. ${STILL_WORKS}`;
  * The same when the device says it has a connection: the dictionary may be the only thing out of reach, and a reader
  * whose other pages open does not believe "You are offline".
  */
-export const DICTIONARY_UNREACHABLE = `HiLight could not reach the dictionary. It tries again the next time you look up a word. ${STILL_WORKS}`;
+export const DICTIONARY_UNREACHABLE = `HiLight could not reach the dictionary, and will try again the next time you look up a word. ${STILL_WORKS}`;
 
 /**
  * One notice when the dictionary cannot be reached, saying what still works;
