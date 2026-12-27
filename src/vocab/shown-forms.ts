@@ -107,7 +107,7 @@ onRemembered((language, word, entry) => {
 /**
  * The spelling a saved word is shown in: as first met (with its vowel marks), else its key. In a language that writes
  * every noun with a capital, a noun is saved in lower case (src/text/word-key.ts) and shown with the capital the
- * dictionary gave it: Löwe, saved as löwe (R21, daniel-4). That capital is then kept, so that it stays after a reload.
+ * dictionary gave it: Löwe, saved as löwe. That capital is then kept, so that it stays after a reload.
  */
 export function shownForm(language: string, key: string): string {
   const kept = stored()[language]?.[key];

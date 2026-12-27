@@ -1,11 +1,8 @@
 /**
- * Line breaks inside Chinese and Japanese text. Some books (Project
- * Gutenberg's Japanese texts among them) keep the printed edition's line
- * breaks inside a paragraph. A browser shows such a break as a space, and
- * the word splitter then cuts a word in two: "きりぎ\nりす" became きり / ぎ /
- * りす (fix story S8). Written without spaces between words, these
- * languages lose nothing when a line break between two of their characters
- * goes.
+ * Line breaks inside Chinese and Japanese text. Some books (Project Gutenberg's Japanese texts among them) keep the
+ * printed edition's line breaks inside a paragraph. A browser shows such a break as a space, and the word splitter then
+ * cuts a word in two: "きりぎ\nりす" became きり / ぎ / りす. Written without spaces between words, these languages lose nothing
+ * when a line break between two of their characters goes.
  */
 
 /** Characters of text set without spaces: kanji, kana, the prolonged sound mark, and the full-width punctuation between them. */

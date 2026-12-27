@@ -1,7 +1,7 @@
 /**
- * Which of the reader's words go with a book whose language they corrected (red team 21 Dec 2026, F3; settled by
- * reader and expert interviews, 22 Dec: /mnt/project-files/redteam-21dec/decisions/f3-ranks.md). HiLight asks before
- * moving anything (book-words-move.ts); this file holds the rules alone, read off the reading diary's sittings:
+ * Which of the reader's words go with a book whose language they corrected (settled by reader and expert interviews).
+ * HiLight asks before moving anything (book-words-move.ts); this file holds the rules alone, read off the reading
+ * diary's sittings:
  *
  * - the words are those the reader marked while reading this book (a level given by hand or by a "Mark the rest
  *   known") that are saved in the old language; the phrases those first saved while reading it, still saved there;

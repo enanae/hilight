@@ -14,7 +14,7 @@ export interface Backup {
   backup: 1;
   /** ISO date and time. */
   created: string;
-  /** The kind of device it was saved on (device-kind.ts), shown before it is opened (story KW3). Absent from older files. */
+  /** The kind of device it was saved on (device-kind.ts), shown before it is opened. Absent from older files. */
   device?: string;
   words: VocabRow[];
   /** Saved phrases. Absent from backups made before phrases existed. */
@@ -47,7 +47,7 @@ export interface BackupOptions {
 export interface RestoreSummary {
   /** 'words' for an older word list, which holds nothing else. */
   kind: 'backup' | 'words';
-  /** Words the file gave a level: new here, or changed later in the file than here (story KW1). */
+  /** Words the file gave a level: new here, or changed later in the file than here. */
   words: number;
   languages: number;
   /** Words the file held another level for that changed later here: they stay as they are. Absent counts as none. */
@@ -66,7 +66,7 @@ export interface RestoreSummary {
   corrections: number;
   /** Settings the file changed here (one with the same value here is not counted). */
   settings: number;
-  /** Those of them the reader knows by name, as the notice names them (R22, stefan-6); absent counts as none. */
+  /** Those of them the reader knows by name, as the notice names them; absent counts as none. */
   settingNames?: string[];
   /** Places in books, chapters read and other records the file changed, named apart from settings (D-025). */
   recordNames?: string[];
@@ -76,13 +76,13 @@ export interface RestoreSummary {
   language?: string;
   /** The file held custom dictionary addresses, which a restore leaves out. */
   dictionariesSkipped: boolean;
-  /** The language whose words were replaced with the file's (story KW9), when the reader chose Replace. */
+  /** The language whose words were replaced with the file's, when the reader chose Replace. */
   replaced?: string;
 }
 
 /**
  * The reader's answer to a backup's preview: add from it, with their picks in the list of words with another level
- * (language to picks, KW10), or replace one language's words with it (KW9).
+ * (language to picks), or replace one language's words with it.
  */
 export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks> } | { kind: 'replace'; language: string };
 

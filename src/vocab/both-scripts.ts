@@ -1,5 +1,5 @@
 /**
- * Chinese words printed in Traditional and in Simplified characters share a level (Ane, 22 Dec 2026, S-3): 書 marked
+ * Chinese words printed in Traditional and in Simplified characters share a level (Ane, 22 Dec 2026): 書 marked
  * Known in a Taiwan book shows Known as 书 in a mainland book, and 頭髮 shows the level of 头发. Each word stays saved
  * as it was printed: the two spellings are compared through the Simplified form (simplified.ts), and nothing saved is
  * ever rewritten in the other script.

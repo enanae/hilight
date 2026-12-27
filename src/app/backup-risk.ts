@@ -58,7 +58,7 @@ export const MUCH_TO_LOSE = 100;
 /**
  * The seven days, for the browsers that count them (deletesAfterSevenDays): first what to do, then why. "Open HiLight
  * at least once a week, or Safari will delete them" gave new readers a fright, though the backup was named in the next
- * line, and told a reader about to travel nothing that they could do (26 Dec 2026).
+ * line, and told a reader about to travel nothing that they could do.
  */
 export const BEFORE_A_LONG_BREAK = 'Make a backup before you stay away from HiLight for more than a week.';
 
@@ -76,8 +76,8 @@ export function onceBackedUp(clues: RiskClues): string {
 /**
  * Why a backup is worth making where no seven days are counted. Browsers there hardly ever delete the data of a site
  * that is visited now and then (MDN, "Storage quotas and eviction criteria"), so what a backup does is said, and not
- * that the browser "may delete" the words: that frightened six of six new readers on their first evening, though
- * there was nothing for them to do about it (26 Dec 2026).
+ * that the browser "may delete" the words: that frightened six of six new readers on their first evening, though there
+ * was nothing for them to do about it.
  */
 export function whyBackUp({ device, place, standalone }: RiskClues): string {
   const here = deviceHere(device);
@@ -92,8 +92,8 @@ export function aboutBackups(clues: RiskClues, everyWordInBackup: boolean): stri
 }
 
 /**
- * What stands on the start page's Backups card (26 Dec 2026: two paragraphs stood above the button). `saved`: when
- * the last backup was made, undefined with none; `changed`: how many words have changed since.
+ * What stands on the start page's Backups card. `saved`: when the last backup was made, undefined with none; `changed`:
+ * how many words have changed since.
  */
 export function cardSentence(clues: RiskClues, saved: number | undefined, changed: number): string {
   const none = saved === undefined;
