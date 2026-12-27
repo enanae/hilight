@@ -26,6 +26,7 @@ import type { FormMet } from '../../practice/form-rotation';
 import { keepSession, lastChoice, rememberChoice } from '../../practice/sessions';
 import { practicePhrases } from '../../practice/settings';
 import { vocabulary } from '../../vocab/vocabulary';
+import { packForPractice } from '../analysers';
 import { bookWords, cardSentence, formsMet } from '../card-sentence';
 import { firstChoice } from '../focus';
 import { lastInput } from '../input-modality';
@@ -202,6 +203,7 @@ function phraseGone(lang: string, item: string): boolean {
 /** What the cards need, read as Practice opens, so that Start finds it ready. */
 function usePracticeData(lang: string, bookWordsFor: (language: string) => Promise<readonly string[]>): void {
   useEffect(() => void vocabulary.load(lang), [lang]);
+  useEffect(() => void packForPractice(lang), [lang]);
   // Produce's gap names the form it asks for from the form tables: fetched as Practice opens, so its first card has them.
   useEffect(() => void loadParadigms(lang), [lang]);
   useEffect(() => void phraseStore.load(lang).then(() => phrasesVersion.value++), [lang]);

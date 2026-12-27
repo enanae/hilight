@@ -69,6 +69,11 @@ describe('a row\'s short meaning', () => {
     expect(rowGloss(entry([{ partOfSpeech: 'Noun', text: '(colloquial) mate' }]))).toBe('mate');
   });
 
+  it('leaves out other spellings before the definition', () => {
+    // のむ showed "飲む, 呑む" in place of a definition (simulated readers, 27 Dec 2026).
+    expect(rowGloss(entry([{ partOfSpeech: 'Verb', text: '飲む, 呑む: to drink; to swallow' }]))).toBe('to drink; to swallow');
+  });
+
   it('keeps the letter where it is all the entry has', () => {
     expect(rowGloss(entry([{ partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' }]))).toBe('The name of the Latin-script…');
   });

@@ -334,12 +334,17 @@ export async function pagingByMarginTaps(ctx) {
   await page.click(nearLine.x, nearLine.y);
   await page.settled({ atLeast: 300 });
   assert.equal(await scrollTop(), start, `a tap just after "${nearLine.word}" at the end of a line does not page`);
+  // That tap opened the word's panel, and the next one beside the text only closes it (card-rules has the rule for every card).
+  // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after the page was filled, which takes the tap.
+  const margin = { x: Math.min(page.width, geometry.content.right) - 12, y: (geometry.box.top + geometry.box.bottom) / 2 };
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the tap beside the line opened the word');
+  await page.click(margin.x, margin.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await scrollTop(), start, 'the tap that closed the panel does not page');
 
   // In the margin, away from text: the right edge of the screen, mid-height.
-  // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after the page was filled, which takes the tap.
-  const x = Math.min(page.width, geometry.content.right) - 12;
-  const y = (geometry.box.top + geometry.box.bottom) / 2;
-  await page.click(x, y);
+  await page.click(margin.x, margin.y);
   const after = await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100 && window.__e2e.scroller().scrollTop, { message: 'the page moved forward' }, start);
   const screen = await page.evaluate(() => window.__e2e.scroller().clientHeight);
   assert.ok(Math.abs(after - start - (screen - 40)) < 5, `paged one screen less 40 px overlap (moved ${after - start}, screen ${screen})`);
