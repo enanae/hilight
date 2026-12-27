@@ -46,7 +46,7 @@ export function OpeningPage(): JSX.Element {
       </CardSection>
       {readsWords && (
         <CardSection title="Reading aloud">
-          <TickRow label="Read words aloud when you open them" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />
+          <TickRow label="Read words and phrases aloud when you open them" checked={readsAloud.value} onChange={(on) => (readsAloud.value = on)} />
           {canSpeak() && hasBuiltInVoices() && <VoiceRow />}
         </CardSection>
       )}

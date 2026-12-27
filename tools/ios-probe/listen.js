@@ -1,7 +1,7 @@
 // Listen in the iPhone's own Safari, with a real finger (Ane, 27 Dec 2026: a downloaded voice that was not used, and two
 // voices at once). Safari lists its voices in its own way, and lets a page make sound only from a press. Run with the
-// iphone-probe workflow: `pack` es walks the device's voice, words read aloud as they are opened, and HiLight's own voice
-// from the question to the download and after; `pack` ar the same on an iPhone for a language whose voice from HiLight
+// iphone-probe workflow: `pack` es walks the device's voice, words and a phrase read aloud as they are opened, and
+// HiLight's own voice from the question to the download and after; `pack` ar the same on an iPhone for a language whose voice from HiLight
 // needs too much memory there, so that the device's must read. A new device for every part. A report's `faults` must be
 // empty: the workflow fails otherwise. `heard` is what was read since the report before.
 (() => {
@@ -85,6 +85,19 @@
     const { words, popup } = window.__e2e;
     await hand.tap(words().find((word) => word.textContent.trim().length > 3));
     await until(popup, 'the word panel');
+    await sleep(1000);
+  };
+  const slideOverTwoWords = async () => {
+    const { words, popup, rect, inView } = window.__e2e;
+    const onOneLine = (word, next) => next && inView(word) && inView(next) && Math.abs(rect(word).y - rect(next).y) < 2;
+    // Waited for: the first look found none in the run of 27 Dec 2026.
+    const pair = await until(() => {
+      const all = words();
+      const first = all.findIndex((word, at) => word.textContent.trim().length > 3 && onOneLine(word, all[at + 1]));
+      return first >= 0 && all.slice(first, first + 2);
+    }, 'two words on one line');
+    await hand.drag(...pair.map(rect));
+    await until(popup, "the phrase's panel");
     await sleep(1000);
   };
   const nextWord = async () => {
@@ -174,6 +187,23 @@
         await say('a word opened', 'device');
         await nextWord();
         await say('the next word opened', 'device');
+      },
+    },
+    {
+      name: 'a phrase read aloud when the finger is lifted',
+      settings: { 'hilight-read-aloud': 'on' },
+      async walk() {
+        // A press that opens no word: Safari lets a page speak only once the reader has pressed something.
+        const contents = () => document.querySelector('#toc-panel.open');
+        await hand.tap(document.querySelector('#btn-contents'));
+        await until(contents, 'Contents');
+        await sleep(1000);
+        await hand.tap(await button('Close contents', '#toc-panel'));
+        await until(() => !contents(), 'Contents closed');
+        await sleep(1000);
+        await slideOverTwoWords();
+        const phrase = window.__e2e.popupLabel();
+        await say('a phrase picked', 'device', { phrase, faults: phrase?.startsWith('Phrase: ') ? [] : [`not a phrase: ${phrase}`] });
       },
     },
     {

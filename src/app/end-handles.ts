@@ -9,10 +9,10 @@
  */
 import { effect, untracked } from '@preact/signals';
 import { hideEndHandles, showEndHandles, type PhraseEnd } from '../phrases/end-handles';
-import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type Phrase } from './phrase-selection';
+import { markPhrase, phrase, phraseRange, shownPhrase, type Phrase } from './phrase-selection';
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { statusId, takeOverSavedPhrase } from './components/PhraseSheet';
-import { defineWord } from './open-word';
+import { defineWord, openFinishedPhrase } from './open-word';
 import { pressedWordSpan } from './pressed-word';
 import { definition, language } from './state';
 import { tipDone } from './tips';
@@ -50,7 +50,7 @@ function onDrop(): void {
   if (!drag) return;
   tipDone('ends');
   const before = savedRowOf(shownPhrase());
-  const next = openPhrase(drag.fixed, drag.to);
+  const next = openFinishedPhrase(drag.fixed, drag.to);
   if (next) {
     if (before) void takeOverSavedPhrase(before, next);
     return;

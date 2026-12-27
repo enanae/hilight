@@ -4,7 +4,7 @@
  * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
  * keeps a shortcut from running while a side panel is open.
  */
-import { ACTION_KEYS, keyOf } from './action-keys';
+import { ACTION_KEYS, bothKeys, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
 import { openCopies } from './copies';
 import { openDiary } from './diary';
@@ -195,7 +195,7 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.lists,
+    mode: 'popup', section: 'In a definition', keys: [], label: bothKeys('lists', ' / '),
     help: 'Add to your lists',
     run: () => {},
   },

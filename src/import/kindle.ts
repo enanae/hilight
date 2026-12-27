@@ -152,7 +152,7 @@ export async function kindleBook(file: Blob, fileName: string): Promise<DraftBoo
     }
   }
   const author = Array.isArray(book.metadata.author) ? book.metadata.author.join(', ') : (book.metadata.author ?? '');
-  // The language the book's record names (EXTH 524), kept as an epub's would be (red team 21 Dec, F2).
+  // The language the book's record names (EXTH 524), kept as an epub's would be.
   const language = [book.metadata.language].flat().find((tag) => typeof tag === 'string' && tag.trim())?.trim();
   return { title, author, chapters, ...(language && { language }) };
 }

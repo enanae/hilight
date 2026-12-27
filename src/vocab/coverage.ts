@@ -56,7 +56,7 @@ export class CoverageTally {
 
   /**
    * The same tally, its words counted a few at a time with `pause()` between them: a long book's first count was one
-   * task of 200-300 ms at 4x slower, seconds after the app opened, wherever the reader was (speed budget, 18 Dec).
+   * task of 200-300 ms at 4x slower, seconds after the app opened, wherever the reader was.
    */
   static async inSlices(
     counts: ReadonlyMap<string, number>,

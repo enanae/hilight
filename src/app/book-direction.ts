@@ -1,7 +1,7 @@
 /**
- * Which way a book made in vertical text is read (story V4): down the columns, right to left, as it was made, or
- * across in horizontal lines. Chosen in the Text sheet for each book; a book nobody chose for follows how it was made.
- * Kept by the book's title and author, as its language is (state.ts, bookKey), for the books opened last.
+ * Which way a book made in vertical text is read: down the columns, right to left, as it was made, or across in
+ * horizontal lines. Chosen in the Text sheet for each book; a book nobody chose for follows how it was made. Kept by
+ * the book's title and author, as its language is (state.ts, bookKey), for the books opened last.
  */
 import { keptSetting } from '../kept-setting';
 import type { Book } from '../types';

@@ -1,15 +1,13 @@
 /**
- * How often the reader looks words up, against the words they read (story PG3): a number that follows how reading
- * feels. Worked out from the diary's sittings: each sitting holds the running words read (`read`), the words the reader
- * opened themselves (`lookUps`, each word once per sitting) and the words the panel went on to by itself (`walked`:
- * Next, Previous, or after a mark). Sittings kept before both were noted are left out.
+ * How often the reader looks words up, against the words they read: a number that follows how reading feels. Worked out
+ * from the diary's sittings: each sitting holds the running words read (`read`), the words the reader opened themselves
+ * (`lookUps`, each word once per sitting) and the words the panel went on to by itself (`walked`: Next, Previous, or
+ * after a mark). Sittings kept before both were noted are left out.
  *
  * Only a word the reader opened themselves is a look-up: it is the reader asking for help. A word the panel went on to
- * is shown whether or not the reader needed it. Counting those too, or some of them, made the number follow how the
- * reader moved through the words instead of how much help they needed: before 10 Dec 2026 a word reached by Next
- * counted and one reached after a mark did not, so a reader who marked their way through the words at the start of a
- * book seemed to look up 1 word in 80 then and 1 in 9 later. Over a span where the panel went on to more words than the
- * reader opened, how much help the reader needed cannot be told, and the rate says nothing.
+ * is shown whether or not the reader needed it. Counting those too, or some of them, would make the number follow how
+ * the reader moves through the words instead of how much help they need. Over a span where the panel went on to more
+ * words than the reader opened, how much help the reader needed cannot be told, and the rate says nothing.
  *
  * Said as "1 word in every N you read", N rounded to two significant figures (25, 90, 250, 1,200). Never per page or
  * per letter: it counts the analyser's words, so it works the same in Korean, Japanese and Chinese. A span with fewer
@@ -124,8 +122,8 @@ export function monthOf(at: number): string {
 }
 
 /**
- * The language's months whose rate can be told (measurable), oldest first (story PG5); other months are left out, with
- * no gap. A sitting belongs to the month it began in.
+ * The language's months whose rate can be told (measurable), oldest first; other months are left out, with no gap. A
+ * sitting belongs to the month it began in.
  */
 export function monthCounts(all: readonly Sitting[], language: string): MonthCount[] {
   const months = new Map<string, MonthCount>();

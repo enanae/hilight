@@ -9,10 +9,11 @@
  * press is read (Ane, 27 Dec 2026: two voices spoke over each other).
  */
 import { computed, signal } from '@preact/signals';
-import { dismissToast, languageName, showAnswer, showError, toasts, type Toast } from './state';
+import { dismissToast, language, languageName, showAnswer, showError, toasts, type Toast } from './state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
 import { lightVisit } from './crash-guard';
-import { canSpeak, listenVoice, speak as speakWithDevice, stopSpeaking, voicesListed, voicesToCome } from '../sound/speech';
+import { canSpeak, letPageSpeak, listenVoice, speak as speakWithDevice, stopSpeaking, voicesListed, voicesToCome } from '../sound/speech';
+import { thisDevice } from '../device-kind';
 import { builtInVoice } from '../voice/voice-table';
 import { sayAhead, soundOf, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
 import { play, stopPlaying, unlockAudio } from '../voice/play-sound';
@@ -185,10 +186,27 @@ export function listenAhead(texts: readonly string[], lang: string): void {
   if (usesBuiltIn(lang)) sayAhead(texts, lang);
 }
 
-/** Read a word just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
+/** Read a word or a phrase just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
 export function readOpenedAloud(text: string, lang: string): void {
   if (!readsAloud.peek()) return;
-  // Called inside the tap that opens the word, before the rest of its work (actions.ts, openedByTap): a browser whose
+  // Called inside the press that opens it, before the rest of its work (actions.ts, openedByTap): a browser whose
   // speech throws costs the reader the sound only.
-  read(text, lang, false).catch((error: unknown) => console.warn('[hilight] could not read the word aloud:', error));
+  read(text, lang, false).catch((error: unknown) => console.warn('[hilight] could not read aloud:', error));
+}
+
+/**
+ * Ready the page's sound in the first press of the visit, for a reader who has words read aloud as they are opened:
+ * Safari on an iPhone lets sound begin only in a press, and a finger that slides over a phrase is none, so a phrase
+ * picked before any word was opened was not read (iPhone simulator, 27 Dec 2026). Before the first press of all,
+ * nothing can be done: the reader can press Listen.
+ */
+export function readySoundInFirstPress(): void {
+  if (!['iPhone', 'iPad'].includes(thisDevice())) return;
+  const ready = () => {
+    if (!readsAloud.peek()) return;
+    removeEventListener('click', ready);
+    letPageSpeak();
+    if (usesBuiltIn(language.peek())) unlockAudio();
+  };
+  addEventListener('click', ready);
 }

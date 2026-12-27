@@ -1,7 +1,7 @@
 /**
- * What HiLight decided about a book the first time it opened (story O2): the language it reads it in, why, and where
- * the story starts. The slip says it, but only what differs from the file; its Change opens the sheet "This book, as
- * HiLight read it" (BookAsRead.tsx), where each decision is one tap to correct.
+ * What HiLight decided about a book the first time it opened: the language it reads it in, why, and where the story
+ * starts. The slip says it, but only what differs from the file; its Change opens the sheet "This book, as HiLight read
+ * it" (BookAsRead.tsx), where each decision is one tap to correct.
  */
 import { signal } from '@preact/signals';
 import type { FoundStart } from '../reader/story-start';
@@ -25,8 +25,8 @@ export interface AsRead {
 export const asRead = signal<AsRead | null>(null);
 
 /**
- * The reader chose "Choose…" for where the story starts or ends (story RK3): the next entry picked in Contents is
- * the story's first chapter, or the first one after it. Null when not choosing.
+ * The reader chose "Choose…" for where the story starts or ends: the next entry picked in Contents is the story's first
+ * chapter, or the first one after it. Null when not choosing.
  */
 export const choosingEdge = signal<'start' | 'end' | null>(null);
 

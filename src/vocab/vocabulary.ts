@@ -16,20 +16,15 @@
  * the message, so that the last write wins here as in the database; a word with a change of its own not stored yet
  * keeps it, as that write comes after.
  *
- * A level belongs to a word's dictionary form where one is known (see
- * WordForms): it is stored as the row of the dictionary form, and every
- * printed form with that dictionary form shows it. A printed form whose
- * dictionary form is not known keeps a row of its own, as before. When a
- * printed form that has a row of its own gets a known dictionary form, its
- * level moves to the dictionary form (join-forms.ts). When the forms of one word
- * have different levels, the level the reader set last wins (else the one
- * further along in the reader's order), and the change says so (`merged`), so
- * that the app can offer one undo (Ane, 10 Dec: forms that HiLight finds to be
- * one word join at once). Rows just brought in from a backup or another device
- * are the exception: there each form keeps and shows its own level (`apart`)
- * until the reader is asked, at a chapter's end, and matches them
- * (`matchForms`, R21 design A), or leaves them as they are (`left`), which
- * keeps them apart from then on.
+ * A level belongs to a word's dictionary form where one is known (see WordForms): it is stored as the row of the
+ * dictionary form, and every printed form with that dictionary form shows it. A printed form whose dictionary form is
+ * not known keeps a row of its own, as before. When a printed form that has a row of its own gets a known dictionary
+ * form, its level moves to the dictionary form (join-forms.ts). When the forms of one word have different levels, the
+ * level the reader set last wins (else the one further along in the reader's order), and the change says so (`merged`),
+ * so that the app can offer one undo (Ane, 10 Dec: forms that HiLight finds to be one word join at once). Rows just
+ * brought in from a backup or another device are the exception: there each form keeps and shows its own level (`apart`)
+ * until the reader is asked, at a chapter's end, and matches them (`matchForms`), or leaves them as they are (`left`),
+ * which keeps them apart from then on.
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import type { Level, VocabChange, VocabRow, WordHow, WordLevel } from '../types';
@@ -117,8 +112,8 @@ export interface Vocabulary {
    */
   set(language: string, entries: DatedWordLevel[], options?: { exact?: boolean; dated?: boolean }): Promise<DatedWordLevel[]>;
   /**
-   * Words whose forms have different levels, kept apart until the reader matches them (R21 design A): each dictionary
-   * form, with its printed forms that keep a level of their own. A level set on any of them gives them all that level.
+   * Words whose forms have different levels, kept apart until the reader matches them: each dictionary form, with its
+   * printed forms that keep a level of their own. A level set on any of them gives them all that level.
    */
   apart(language: string): { word: string; forms: string[] }[];
   /** Give each of these dictionary forms and its forms one level: the one the reader set last, else the one further along. Announced with `merged`. */
@@ -253,10 +248,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       if (apart) for (const { word, level } of next) if (level === 0) apart.delete(word);
       // A word whose level was taken away shows none: not that of another word its spelling may be a form of.
       if (!exact) for (const { word, level } of entries) if (level === 0 && shownLevel(language, words, word) !== 0) forms?.keepItself?.(language, word);
-      // Told before it is stored: the page shows a level the moment it is set (a mark is drawn on the word as the reader
-      // presses), not after the database's write, which takes 20 to 150 ms on a phone and landed in the middle of the
-      // mark's motion (thread "Smooth the word-marking animation", 10 Dec). A write that fails is reported (saveFailed)
-      // and its changes are kept for the next one, so the level shown stays the one this session holds.
+      // Told before it is stored: the page shows a level the moment it is set (a mark is drawn on the word as the
+      // reader presses), not after the database's write, which takes 20 to 150 ms on a phone and landed in the middle
+      // of the mark's motion. A write that fails is reported (saveFailed) and its changes are kept for the next one, so
+      // the level shown stays the one this session holds.
       const shown = formsShowing(language, changes.keys(), new Set(changes.keys()));
       notify(shown.length > 0 ? { language, entries: next, before: previous, forms: shown } : { language, entries: next, before: previous });
       await flush(language);
@@ -337,7 +332,7 @@ function changeLog(vocab: Pick<Vocabulary, 'subscribe'>): { count: number; words
 export function undoSet(vocab: Pick<Vocabulary, 'set' | 'subscribe'>, language: string, previous: DatedWordLevel[]): (only?: readonly string[]) => Promise<DatedWordLevel[]> {
   const log = changeLog(vocab);
   const since = log.count;
-  // `only`: these words alone, as the list of words changed undoes one row (R21 design A).
+  // `only`: these words alone, as the list of words changed undoes one row.
   return (only?: readonly string[]) =>
     putBack(
       vocab,

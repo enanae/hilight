@@ -4,7 +4,7 @@ import { isFirstMark, tapResult } from './tap-marks';
 import { noteQuickMark } from '../vocab/quick-marks';
 import { createChapterEnd } from './chapter-end';
 import { isVocabularySpan } from '../reader/highlighter';
-import { closePhrase, firstPiece, openPhrase, previewPhrase, shownPhrase } from './phrase-selection';
+import { closePhrase, firstPiece, previewPhrase, shownPhrase } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import type { Level } from '../types';
 import { patternPicked } from './expression-here';
@@ -30,7 +30,7 @@ import { findInVocabulary } from './word-in-vocabulary';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import type { OpenedBy } from './definition-card';
 import { noteFirstMet } from './note-opening';
-import { extendSelection, openChunk, defineWord } from './open-word';
+import { extendSelection, openChunk, defineWord, openFinishedPhrase } from './open-word';
 
 /** The word the ring of levels is open for. */
 let ringWord: HTMLElement | null = null;
@@ -244,7 +244,7 @@ function openPicked(from: HTMLElement, to: HTMLElement): void {
   void loadPatterns(lang).then(() => {
     if (pick !== picks || lang !== language.value) return;
     const pattern = patternPicked(from, to, lang);
-    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { inPattern: pattern.pattern });
-    else openPhrase(from, to);
+    if (pattern?.pattern) openFinishedPhrase(pattern.firstSpan, pattern.lastSpan, { inPattern: pattern.pattern });
+    else openFinishedPhrase(from, to);
   });
 }

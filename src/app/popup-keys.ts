@@ -9,16 +9,16 @@
  *   word; the other pair of arrows to the line after / before;
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
  * - I says the word is a name; M switches between every word and words not known;
- * - L, T, W, + and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
+ * - L, T, W, + (or C) and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
  *   Open in Vocabulary (pressPanelButton): F presses Fix where the panel shows it.
  */
-import { ACTION_KEYS, keyOf, type Action } from './action-keys';
+import { ACTION_KEYS, SECOND_KEYS, keyOf, type Action } from './action-keys';
 import { wordTab } from './panel-state';
 import { PANEL_ROW } from './focus';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from './phrase-selection';
 import { blockOf } from '../text/blocks';
-import { defineWord, extendSelection } from './open-word';
+import { defineWord, extendSelectionByKey } from './open-word';
 import { reader } from './book-reader';
 import { definition } from './state';
 import { phraseCard } from './phrase-card';
@@ -105,7 +105,7 @@ export function handlePhraseKey(event: KeyboardEvent): boolean {
     if (shown) phrase.value = { ...shown, limit: 'block' };
     return true;
   }
-  extendSelection(next, shown?.anchor ?? word);
+  extendSelectionByKey(next, shown?.anchor ?? end);
   return true;
 }
 
@@ -130,11 +130,29 @@ function handlePhraseLevelKey(event: KeyboardEvent): boolean {
  */
 function pressPanelButton(key: string, event: KeyboardEvent): boolean {
   const popup = document.querySelector('.hl-popup[role="dialog"]:not(.leaving)');
-  const button = popup?.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts="${key}"]:not(:disabled)`);
+  const button = popup?.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts~="${key}"]:not(:disabled)`);
   if (!button) return false;
   event.preventDefault();
   if (!event.repeat) button.click();
   return true;
+}
+
+/** Whether a digit key gives the open word a level that no other key gives: Unknown is the same with Shift as without. */
+export function givesLevel(event: KeyboardEvent): boolean {
+  const digit = digitOf(event);
+  const level = digit === null ? undefined : shownLevels.value[digit - 1];
+  return level !== undefined && !(event.shiftKey && level.id === UNKNOWN);
+}
+
+/**
+ * + presses Add to your lists. It takes Shift on many keyboards, where = is the same key without it. In some countries +
+ * or = is on a digit key (Shift+1 in Switzerland, Shift+4 in Turkey): it is then the sign, unless the key gives a level
+ * (Shift+3 in Hungary). True when the button was pressed.
+ */
+function pressLists(event: KeyboardEvent): boolean {
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  if ((event.key !== ACTION_KEYS.lists && event.key !== '=') || givesLevel(event)) return false;
+  return pressPanelButton(ACTION_KEYS.lists, event);
 }
 
 /**
@@ -178,6 +196,8 @@ function onControl(event: KeyboardEvent): boolean {
  * nothing else).
  */
 export function handlePopupKey(event: KeyboardEvent): boolean {
+  // Before the levels, since + is on a digit key in some countries.
+  if (pressLists(event)) return true;
   if (handlePhraseLevelKey(event)) return true;
   // A phrase's sheet takes the keys that move on; the others are a word's.
   if (!definition.value && !onPhraseSheet()) return false;
@@ -206,8 +226,6 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     else stepLine(arrow.line);
     return true;
   }
-  // + takes Shift on many keyboards; = is the same key without it.
-  if (event.key === ACTION_KEYS.lists || event.key === '=') return pressPanelButton(ACTION_KEYS.lists, event);
   if (event.shiftKey) return false;
   switch (keyOf(event).toLowerCase()) {
     case letter('next'):
@@ -225,6 +243,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       return true;
     case letter('wholePhrase'):
       return backToWordShownFrom(event) || pressPanelButton(keyOf(event).toUpperCase(), event);
+    case SECOND_KEYS.lists.toLowerCase():
     case letter('listen'):
     case letter('translate'):
     case letter('vocabulary'):
