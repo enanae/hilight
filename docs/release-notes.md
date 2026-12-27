@@ -37,12 +37,15 @@ Released on 27 December 2026, with the changes from 24 to 26 December.
 - If you turn a tablet or phone, or open Vocabulary beside the book, you now stay at the same place in the text.
 - If you hold your phone sideways and choose a chapter in Contents, you now see the chapter at once. Before, Contents still covered the book.
 - In Safari on a slow phone, the text no longer moves down while the words above it are being highlighted.
+- In Safari on an iPhone, HiLight now opens your book when you come back from the Help page. Before, it could stay on “Opening the book”.
+- On an iPhone, the page is no longer enlarged and cut off when you type in a small field. When you search in Vocabulary or write a note in Practice, you can now see what you type above the keyboard.
 - On a computer, there is now a shortcut key for every row in the menu, and you can see the key on the row.
 
 ### Vocabulary and Practice
 
+- When you look up a word in a book, you now see the same definition for it in Vocabulary and Practice.
 - In Vocabulary, you can now also find a saved word by searching for the English definition or the pronunciation.
-- In Practice, you now get some new words even when other words are due, unless more than 40 words are due.
+- If you start Practice with the Review button on Home, you now get some new words even when other words are due, unless more than 40 words are due.
 - In Hindi and Thai, many more sentences from your books are now used in Practice.
 - Some German nouns were saved twice, with and without a capital letter, or were shown as Unknown in Vocabulary although you had marked them. HiLight now joins the two the first time you open this version, and you can undo this.
 

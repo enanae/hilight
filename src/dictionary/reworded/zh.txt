@@ -65,3 +65,5 @@
 隻	(for animals, one of a pair)	counts animals, or one of a pair
 会	can (a learned skill)	can, to know how to
 會	can (a learned skill)	can, to know how to
+米	rice	rice; metre
+待	to treat, to wait for	to wait for; to treat (a person)

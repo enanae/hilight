@@ -1,2 +1,9 @@
 कर	having done (after a verb stem)	having done, and then (खाकर: after eating)
 कर	do	to do
+पता	address	address; पता होना: to know; पता चलना: to find out
+पता	knowledge (पता होना, to know)	address; पता होना: to know; पता चलना: to find out
+पता	knowledge (पता चलना: to find out)	address; पता होना: to know; पता चलना: to find out
+मिलना	to be found, to get	to get, to be found; to meet
+मिलना	to meet	to get, to be found; to meet
+मेल	match, harmony	mail, email; match, harmony
+मेल	mail, email	mail, email; match, harmony
