@@ -113,7 +113,7 @@ function useShelfOfOtherTabs(hidden: boolean): void {
 
 /** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
 function Welcome({ onBrowse }: { onBrowse(): void }) {
-  const starter = starterBook(language.value);
+  const starter = starterBook(learningLanguage.value);
   return (
     <div class="start-welcome">
       <section class="start-intro" aria-labelledby="start-intro-title">
@@ -140,7 +140,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             </div>
           </div>
         )}
-        <FreeBooks language={language.value} />
+        <FreeBooks language={learningLanguage.value} />
       </section>
       <section class="start-tile start-own" aria-labelledby="start-own-title">
         <div>
@@ -188,7 +188,7 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  */
 function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): void }) {
   if (!returning) {
-    const starter = starterBook(language.value);
+    const starter = starterBook(learningLanguage.value);
     if (!starter) return null;
     return (
       <div class="start-band">
@@ -201,8 +201,8 @@ function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): vo
     );
   }
   const books = shelf.value;
-  if (nextBookIsDue(books, language.value, learningChosenAt.value)) return <OpenNextBook onBrowse={onBrowse} />;
-  const book = bookToContinue(books, language.value, learningChosenAt.value);
+  if (nextBookIsDue(books, learningLanguage.value, learningChosenAt.value)) return <OpenNextBook onBrowse={onBrowse} />;
+  const book = bookToContinue(books, learningLanguage.value, learningChosenAt.value);
   return book && <GoOnReading book={book} />;
 }
 
@@ -214,8 +214,8 @@ function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): vo
  */
 function Steps() {
   const learning = readerLevels(levels.value)[0]?.id ?? KNOWN;
-  const page = samplePage(language.value);
-  const sample = sampleWords(language.value);
+  const page = samplePage(learningLanguage.value);
+  const sample = sampleWords(learningLanguage.value);
   const [fox, dog] = page ? [page.fox, page.dog] : sample.words;
   const lang = page?.lang ?? sample.lang;
   const dir = page?.dir ?? sample.dir;
@@ -279,12 +279,15 @@ function LanguageQuestion() {
   const choose = (code: string) => {
     markLearningAsked();
     chooseLearningLanguage();
+    // The page is about it at once. On a slow connection the switch below waits for the reading app, and the free book
+    // of the language before it was opened meanwhile (27 Dec 2026).
+    learningLanguage.value = code;
     void changeLanguage(code);
   };
   // The reader's own languages first, the one used last at the top (R23 nina-1).
   const withWords = useLanguagesWithWords();
   const books = shelf.value.map((book) => ({ language: appLanguage(book.language) ?? book.language, openedAt: book.openedAt }));
-  const ordered = orderLanguages(LANGUAGES, { books, withWords, current: language.value, chosenAt: learningChosenAt.value });
+  const ordered = orderLanguages(LANGUAGES, { books, withWords, current: learningLanguage.value, chosenAt: learningChosenAt.value });
   return (
     <div class="start-language ink-sentence">
       <p class="ink-sentence-text start-language-sentence">
@@ -292,13 +295,13 @@ function LanguageQuestion() {
         <InkPill
           name="Language you are learning"
           question="Which language are you learning?"
-          value={language.value}
+          value={learningLanguage.value}
           options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group, tag: isBeta(l.code) ? 'Beta' : undefined }))}
           onChange={choose}
         />
       </p>
       {/* Must 4.9: a language whose definitions fall short of the measured rule says so, in one line. */}
-      {isBeta(language.value) && <p class="start-language-beta">Still in beta, so some definitions may be wrong.</p>}
+      {isBeta(learningLanguage.value) && <p class="start-language-beta">Still in beta, so some definitions may be wrong.</p>}
     </div>
   );
 }
@@ -349,7 +352,7 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
   const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
   const rows: Array<ShelfBook | RemovedRow> = [...books];
   // "Open a book" is offered once: in the band when the last book is finished, else in this list.
-  const inBand = nextBookIsDue(books, language.value, learningChosenAt.value);
+  const inBand = nextBookIsDue(books, learningLanguage.value, learningChosenAt.value);
   if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
@@ -634,7 +637,7 @@ export function StoriesLine({ starter }: { starter: StarterBook }) {
  * only its heading looks like a button that does nothing.
  */
 function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
-  const lang = language.value;
+  const lang = learningLanguage.value;
   const starter = starterBook(lang);
   const showStarter = starter && !books.some((book) => book.name === starter.file);
   if (!showStarter && freeBooksUrl(lang) === null) return null;
