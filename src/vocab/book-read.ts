@@ -53,6 +53,8 @@ export interface WordPlace {
 /** A paragraph that holds chosen words, with each place they stand, in reading order. */
 export interface BlockHolding {
   block: number;
+  /** Where the paragraph's text starts in the section's. */
+  textStart: number;
   places: WordPlace[];
 }
 
@@ -126,7 +128,7 @@ export class SectionRead {
         const end = this.lists.ends[i]! - this.lists.textStarts[block]!;
         places.push({ word: this.lexicon.words[number]!, nth, start: end - this.lists.lengths[i]!, end, isName: (this.lists.marks[i]! & NAME) !== 0 });
       }
-      if (places.length > 0) found.push({ block, places });
+      if (places.length > 0) found.push({ block, textStart: this.lists.textStarts[block]!, places });
     }
     return found;
   }
