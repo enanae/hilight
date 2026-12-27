@@ -1,18 +1,23 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
+  "why": "Two quick taps, with the app taking the second one itself (src/app/quick-taps.ts)",
   "runs": [
     {
-      "probe": "listen.js",
-      "pack": "es"
-    },
-    {
       "probe": "double-tap.js",
       "pack": "es"
     },
     {
       "probe": "double-tap.js",
       "pack": "es"
+    },
+    {
+      "probe": "double-tap.js",
+      "pack": "es",
+      "device": "iPhoneSmall"
+    },
+    {
+      "probe": "safari-walk.js",
+      "pack": "es-reading"
     }
   ]
 }
