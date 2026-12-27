@@ -38,7 +38,7 @@ export const DANISH = describe({
       // Not ur (a clock), bi (a bee: bikube) or gen (a gene: gensplejset), which start joined words as often as the prefix does.
       prefixes: new Set(['u', 'und', 'mis', 'van', 'be', 'sam']),
       suffixes: new Set(['hed', 'løs']),
-      linkingSAfter: ['ing', 'hed', 'tion', 'dom', 'else', 'skab', 'tet'],
+      linkingSAfter: ['ing', 'hed', 'tion', 'dom', 'else', 'skab', 'tet', 'handel'],
       verbalNoun: /^else(?:n|r|rne|rna|ne)?s?$/u,
       nounEndings: ['', 'en', 'et', 'n', 'er', 'r', 'ene', 'ne', 'e'],
       nameGenitives: ['s'],

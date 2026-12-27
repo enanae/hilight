@@ -112,3 +112,5 @@
 жив-був	Verb	once upon a time there lived (at the start of a fairy tale)
 незграбо	Noun	you clumsy thing (said to somebody)
 шух	Interjection	whoosh, the sound of something moving fast
+мито	Noun	customs duty
+п'яти	Numeral	of five, five
