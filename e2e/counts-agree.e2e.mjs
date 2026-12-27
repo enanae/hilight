@@ -252,3 +252,53 @@ export async function thePickedLanguageSticksAndContinueReadingOpensItsBook(ctx)
   assert.match(await pill(), /French/, 'the language picked stays after the app is opened again');
   await page.close();
 }
+
+/**
+ * "Show all" beside "5 Learning words" lists those 5, not every word of the book (simulated readers, 25 Dec 2026), and
+ * the button is still under the finger, now to go back to this book.
+ */
+async function showAllKeepsTheLevel(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await readSome(page);
+  await putWords(page, ['casa', 'ventana', 'barco', 'nube', 'queso'].map((word) => ({ language: 'es', word, level: 1 })));
+  await page.reload();
+  await page.waitForBook();
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'Vocabulary listed' });
+  await page.clickButton('Learning, ', { within: '#vocab-panel .vt-level-row', partial: true });
+  const listed = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row')].map((r) => r.dataset.key).sort());
+  const button = (label) => page.waitFor((name) => {
+    const b = document.querySelector('#vocab-panel .vt-showing button');
+    return b?.textContent.trim() === name ? window.__e2e.rect(b) : null;
+  }, { message: `"${label}"` }, label);
+  await page.settled({ atLeast: 300 });
+  const showAll = await button('Show all 5');
+  assert.deepEqual(await listed(), ['casa', 'ventana'], "this book's Learning words");
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/show-all-before-${size.width}.png`);
+  await page.click(showAll.x, showAll.y);
+  await page.settled({ atLeast: 300 });
+  const back = await button('Only this book');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/show-all-after-${size.width}.png`);
+  assert.deepEqual(await listed(), ['barco', 'casa', 'nube', 'queso', 'ventana'], 'every Learning word');
+  assert.ok(Math.abs(back.y - showAll.y) <= 1 && back.left <= showAll.x && back.right >= showAll.x, `the button stays under the finger (${JSON.stringify([showAll, back])})`);
+  await page.click(showAll.x, showAll.y);
+  await button('Show all 5');
+  assert.deepEqual(await listed(), ['casa', 'ventana'], "this book's again");
+  await page.close();
+}
+
+export async function smallPhoneShowAllKeepsTheLevel(ctx) {
+  await showAllKeepsTheLevel(ctx, { width: 320, height: 640 });
+}
+
+export async function phoneShowAllKeepsTheLevel(ctx) {
+  await showAllKeepsTheLevel(ctx, { width: 390, height: 844 });
+}
+
+export async function laptopShowAllKeepsTheLevel(ctx) {
+  await showAllKeepsTheLevel(ctx, { width: 1280, height: 800 });
+}

@@ -688,6 +688,20 @@ describe('practice: three steps', () => {
     expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, background: false });
   });
 
+  it('never shows two cards in a row with the same sentence while another card is left (simulated readers, 25 Dec 2026)', async () => {
+    const sentences: Record<string, string> = { casa: 'La casa tiene un perro.', perro: 'La casa tiene un perro.', gato: 'El gato duerme.', mesa: 'El gato duerme.', luna: 'La luna sale.' };
+    await save(Object.keys(sentences));
+    await open({ sentenceFor: (word) => sentences[word]! });
+    await start();
+    const shown: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      shown.push(sentences[currentWord()!]!);
+      await answer(true);
+    }
+    expect(new Set(shown).size).toBe(3);
+    expect(shown.filter((sentence, i) => sentence === shown[i - 1])).toEqual([]);
+  });
+
   it('only the first answer in a session moves the step: a missed word comes back three cards later, at most twice', async () => {
     const words = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
     await save(words);
