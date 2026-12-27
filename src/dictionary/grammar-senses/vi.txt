@@ -20,7 +20,7 @@ một	Numeral	one
 những	Determiner	(makes plural: some, the)
 các	Determiner	(makes plural: the, all the)
 người	Noun	person, people
-người	Classifier	(for people)
+người	Classifier	used to count people
 cho	Preposition	for, to
 cho	Verb	give
 cho	Verb	let, allow
@@ -190,17 +190,17 @@ thế	Adverb	so, like that
 vậy	Adverb	so, like that
 như vậy	Adverb	like that, so
 như thế	Adverb	like that, so
-cái	Classifier	(for things)
+cái	Classifier	used to count things
 cái	Noun	thing
-con	Classifier	(for animals and some things)
+con	Classifier	used to count animals and some things
 con	Noun	child
-chiếc	Classifier	(for vehicles and single things)
-cuốn	Classifier	(for books)
-quyển	Classifier	(for books)
-bức	Classifier	(for pictures, letters, walls)
-tờ	Classifier	(for sheets of paper, newspapers)
-ngôi	Classifier	(for houses, stars, graves)
-cuộc	Classifier	(for events: life, war, meeting)
+chiếc	Classifier	used to count vehicles and single things
+cuốn	Classifier	used to count books
+quyển	Classifier	used to count books
+bức	Classifier	used to count pictures, letters and walls
+tờ	Classifier	used to count sheets of paper and newspapers
+ngôi	Classifier	used to count houses, stars and graves
+cuộc	Classifier	used to count events, such as a life, a war or a meeting
 việc	Noun	work, job, matter
 việc	Noun	(makes an action a noun: the -ing)
 sự	Noun	(makes a noun: the -ing, -ness)

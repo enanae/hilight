@@ -528,3 +528,6 @@
 راخين	Proper noun	Rakhine (a state in Myanmar)
 الفاعل	Noun	the one who did it, the doer; subject (in grammar)
 مطلقي	Noun	those who shoot (مطلقي النار: the gunmen); those who set free
+تحلل	Verb	she analyses, you analyse; it breaks down, it decays
+تضلل	Verb	she misleads, it misleads, you mislead
+يخلف	Verb	he or it leaves behind; he or it follows, he replaces

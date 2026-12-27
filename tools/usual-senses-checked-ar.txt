@@ -1319,7 +1319,7 @@
 شائعة	Adjective	common, widespread
 شائعة	Noun	rumour
 شبه	Verb	to resemble, to look like
-شبه	Noun	likeness, resemblance; semi-, almost
+شبه	Noun	semi-, almost (شبه رسمي: semi-official); likeness
 شبه	Verb	to compare, to liken
 علنا	Adverb	publicly, openly
 امتنان	Noun	gratitude
