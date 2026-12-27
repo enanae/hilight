@@ -328,6 +328,19 @@ describe('+ in the layouts of different countries (27 Dec)', () => {
     expect(pressing('tr', '+')).toBe('level 2');
   });
 
+  it('opens Add to your lists with C as well, which every keyboard has', () => {
+    for (const layout of Object.keys(LAYOUTS)) {
+      const { keys } = LAYOUTS[layout] as { keys: Record<string, string[]> };
+      const [code, typed] = Object.entries(keys).find(([, [alone]]) => alone === 'c') ?? ['KeyC', keys.KeyC!];
+      open();
+      const lists = screen.getByRole('button', { name: /^Add to your lists/ });
+      const before = lists.getAttribute('aria-pressed');
+      press({ key: typed[0]!, code });
+      expect(`${layout} ${lists.getAttribute('aria-pressed')}`).not.toBe(`${layout} ${before}`);
+    }
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+
   it('leaves Ctrl and + to the browser, which enlarges the page', () => {
     open();
     const lists = screen.getByRole('button', { name: /^Add to your lists/ });
@@ -620,7 +633,7 @@ describe('the keys in help and in the popup', () => {
       ['L', 'Listen to the word'],
       ['T', 'Translate the sentence'],
       ['W', 'Show the whole phrase, when the word is part of one'],
-      ['+', 'Add to your lists'],
+      ['+ / C', 'Add to your lists'],
       ['V', 'Open the word in Vocabulary'],
       ['Shift+letter', 'Use a letter from the General list while a word is open, for example Shift+T to open Contents'],
       ['M', 'Switch Next and Previous between every word and only Unknown and highlighted words'],

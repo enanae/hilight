@@ -45,6 +45,15 @@ export const ACTION_KEYS = {
 
 export type Action = keyof typeof ACTION_KEYS;
 
+/**
+ * A second key that does the same. + has no key of its own on a Czech, Hungarian or Hindi keyboard, nor on a Japanese one
+ * that types kana (27 Dec), and a browser does not tell which keyboard it is: C, as in collect, is there on all of them.
+ */
+export const SECOND_KEYS = { lists: 'C' } as const;
+
+/** Both keys of an action that has two, for its button: "+ C" for aria-keyshortcuts, "+ or C" to read. */
+export const bothKeys = (action: keyof typeof SECOND_KEYS, between = ' '): string => `${ACTION_KEYS[action]}${between}${SECOND_KEYS[action]}`;
+
 /** The name a button carries in data-key for Sort's keys: letters in lower case, as keyName gives them. */
 export function dataKey(action: Action): string {
   const key = ACTION_KEYS[action];

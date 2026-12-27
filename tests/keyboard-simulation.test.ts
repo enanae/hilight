@@ -149,11 +149,11 @@ describe('comparing', () => {
     for (const { cells } of ways) expect(cells[1]).toMatchObject({ strain: 100, sure: null });
   });
 
-  it('finds that no key adds to lists on a Hindi keyboard, and that every other key works there and on a Thai one', () => {
+  it('finds a key for everything on a Thai and a Hindi keyboard', () => {
     const missing = (id: string) => pressesByLayout(TODAY[0]).find((l: { layout: string }) => l.layout === id).presses.filter((p: { keys: number }) => p.keys === 0).map((p: { move: string }) => p.move);
     expect(missing('no')).toEqual([]);
     expect(missing('th')).toEqual([]);
-    expect(missing('in')).toEqual(['add to lists']);
+    expect(missing('in')).toEqual([]);
   });
 
   it('names what is wrong with a design', () => {

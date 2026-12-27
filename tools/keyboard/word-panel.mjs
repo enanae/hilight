@@ -24,7 +24,7 @@ const PRESSES = [
   { move: 'vocabulary', keys: ['V'] },
   { move: 'every word', keys: ['M'] },
   { move: 'undo', keys: ['Z'] },
-  { move: 'add to lists', keys: ['+', '='] },
+  { move: 'add to lists', keys: ['+', '=', 'C'] },
   { move: 'close', keys: ['Escape'] },
 ];
 

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { LAYOUTS } from '../tools/keyboard/strokes.mjs';
-import { ACTION_KEYS, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
+import { ACTION_KEYS, SECOND_KEYS, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -23,7 +23,7 @@ const KEYS = new Set<string>(Object.values(ACTION_KEYS).filter((key) => key.leng
 
 describe('action keys', () => {
   it('gives every action its own key', () => {
-    const keys = Object.values(ACTION_KEYS);
+    const keys = [...Object.values(ACTION_KEYS), ...Object.values(SECOND_KEYS)];
     expect(new Set(keys).size).toBe(keys.length);
   });
 

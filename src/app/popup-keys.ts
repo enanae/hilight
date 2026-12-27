@@ -9,10 +9,10 @@
  *   word; the other pair of arrows to the line after / before;
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
  * - I says the word is a name; M switches between every word and words not known;
- * - L, T, W, + and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
+ * - L, T, W, + (or C) and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
  *   Open in Vocabulary (pressPanelButton): F presses Fix where the panel shows it.
  */
-import { ACTION_KEYS, keyOf, type Action } from './action-keys';
+import { ACTION_KEYS, SECOND_KEYS, keyOf, type Action } from './action-keys';
 import { wordTab } from './panel-state';
 import { PANEL_ROW } from './focus';
 import { shownLevels } from './level-order';
@@ -130,7 +130,7 @@ function handlePhraseLevelKey(event: KeyboardEvent): boolean {
  */
 function pressPanelButton(key: string, event: KeyboardEvent): boolean {
   const popup = document.querySelector('.hl-popup[role="dialog"]:not(.leaving)');
-  const button = popup?.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts="${key}"]:not(:disabled)`);
+  const button = popup?.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts~="${key}"]:not(:disabled)`);
   if (!button) return false;
   event.preventDefault();
   if (!event.repeat) button.click();
@@ -243,6 +243,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       return true;
     case letter('wholePhrase'):
       return backToWordShownFrom(event) || pressPanelButton(keyOf(event).toUpperCase(), event);
+    case SECOND_KEYS.lists.toLowerCase():
     case letter('listen'):
     case letter('translate'):
     case letter('vocabulary'):

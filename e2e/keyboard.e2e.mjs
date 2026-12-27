@@ -402,12 +402,12 @@ export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
     [...window.__e2e.popup().querySelectorAll('button[aria-keyshortcuts]')].map((b) => ({ key: b.getAttribute('aria-keyshortcuts'), title: b.getAttribute('title') })),
   );
   for (const { key, title } of keyed) {
-    if (title) assert.ok(title.endsWith(`(${key})`), `the tooltip "${title}" names its key ${key}`);
+    if (title) assert.ok(title.endsWith(`(${key.replace(' ', ' or ')})`), `the tooltip "${title}" names its key ${key}`);
   }
-  assert.ok(['T', '+', 'V'].every((key) => keyed.some((b) => b.key === key)), `the panel has T, + and V (${JSON.stringify(keyed)})`);
+  assert.ok(['T', '+', 'V'].every((key) => keyed.some((b) => b.key.split(' ').includes(key))), `the panel has T, + and V (${JSON.stringify(keyed)})`);
 
   const pressedIs = (key, value, message) =>
-    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
+    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts~="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
   await page.key('t');
   await pressedIs('T', 'true', 'T pressed Translate the sentence');
   await page.key('+', { shift: true });
@@ -534,9 +534,9 @@ export async function wordPanelKeysWorkInEveryCountry(ctx) {
   const openWord = () => page.evaluate(() => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')));
   const levelOf = (index) => page.evaluate((i) => window.__e2e.words()[i].className, index);
   const isPressed = (key, value, message) =>
-    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
+    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts~="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
 
-  for (const layout of ['us', 'no', 'de', 'fr', 'ch', 'tr', 'th', 'il', 'in']) {
+  for (const layout of ['us', 'no', 'de', 'fr', 'ch', 'tr', 'th', 'il', 'cz', 'hu', 'in', 'kana']) {
     const { name, keys } = LAYOUTS[layout];
     const letter = (latin) => {
       const own = Object.entries(keys).find(([, [typed]]) => typed === latin);
@@ -553,7 +553,13 @@ export async function wordPanelKeysWorkInEveryCountry(ctx) {
     await pressOnLayout(page, translate.code, translate.typed);
     await isPressed('T', 'false', `T again closed the translation (${name})`);
 
-    if (layout === 'in') continue; // No key with + on it.
+    const c = letter('c');
+    await pressOnLayout(page, c.code, c.typed);
+    await isPressed('+', 'true', `C pressed Add to your lists (${name})`);
+    await pressOnLayout(page, c.code, c.typed);
+    await isPressed('+', 'false', `C again closed the lists (${name})`);
+
+    if (['cz', 'hu', 'in', 'kana'].includes(layout)) continue; // + gives a level there, or is on no key.
     const word = await openWord();
     const level = await levelOf(word);
     const plus = keyThatTypes('+', layout);
