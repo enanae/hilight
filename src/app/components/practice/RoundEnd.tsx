@@ -2,10 +2,10 @@ import type { JSX } from 'preact';
 import type { LevelConfig } from '../../../levels/config';
 import { phraseStore } from '../../../phrases/store';
 import { answeredToday, dueParts, readyForKnown, type PracticeRecord } from '../../../practice/schedule';
-import { stepAfter, suggestion } from '../../../practice/steps';
+import { stepAfter, suggestion, type Step } from '../../../practice/steps';
 import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
 import { rightAnswersFromTheStart, rightAnswersUntilKnown } from '../../../practice/until-known';
-import { KNOWN } from '../../../types';
+import { KNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
@@ -105,13 +105,22 @@ function endRows({ lang, config, starts, run, movesLevels, pathOf }: Pick<Props,
     const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, target)];
     // Moved by the answer (levelAfterAnswer), or else offered for the reader to take.
     const moved = run.moved.get(target) ?? null;
-    const offer = correct && moved === null && !movesLevels ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
+    const offer = correct && moved === null ? offerFor({ config, starts, movesLevels }, level, step, passed && readyForKnown(record), record?.listed === true) : null;
     // A form kept apart from its dictionary form is named as it is: its level is its own (R22 hana-5).
     const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : apartForms.has(target) ? target : vocabulary.levelWord(lang, target);
     const leftBefore = level === KNOWN ? 0 : rightAnswersUntilKnown(before, run.firstPasses.get(target) ?? 0, path);
     const left = rightAnswersUntilKnown(step, record?.passes ?? 0, path);
     return [{ item: target, phrase: id !== null, text, lang, level, correct, leftBefore, left, steps: rightAnswersFromTheStart(path), offer, moved }];
   });
+}
+
+/**
+ * The level to offer after a right answer that moved the item nowhere, or null. An item asked only because of a list is
+ * never moved, as the reader chose its level: once it has the right answers it takes, the reader is asked about Known.
+ */
+function offerFor({ config, starts, movesLevels }: Pick<Props, 'config' | 'starts' | 'movesLevels'>, level: Level, step: Step, ready: boolean, fromList: boolean): Level | null {
+  if (fromList) return ready && level !== KNOWN ? KNOWN : null;
+  return movesLevels ? null : (suggestion(config, starts, level, step, ready)?.to ?? null);
 }
 
 /**
