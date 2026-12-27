@@ -1,14 +1,14 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "Listen after two presses with a pause, and which buttons Safari enlarges the page at when they are tapped twice quickly (PR 1580)",
+  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
   "runs": [
     {
       "probe": "listen.js",
       "pack": "es"
     },
     {
-      "probe": "listen.js",
-      "pack": "ar"
+      "probe": "double-tap.js",
+      "pack": "es"
     },
     {
       "probe": "double-tap.js",

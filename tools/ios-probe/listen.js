@@ -115,9 +115,7 @@
   }
 
   async function leaveAndComeBack() {
-    await hand.leave();
-    await sleep(3000);
-    await hand.comeBack();
+    await hand.leaveAndComeBack();
     await sleep(3000);
   }
 

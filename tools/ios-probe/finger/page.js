@@ -183,6 +183,8 @@
     closeTab: (way) => order('close-tab', { text: way }),
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
+    /** Another app for some seconds, and Safari again: also for a page that iOS puts to sleep meanwhile. */
+    leaveAndComeBack: (seconds = 4) => order('leave-and-come-back', { seconds }),
     look: () => order('look'),
     /** Not through order(): nothing answers after this, not even where the keyboard is. */
     end: () => done('end'),
