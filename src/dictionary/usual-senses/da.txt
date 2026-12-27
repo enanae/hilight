@@ -1016,3 +1016,7 @@ hals	Noun	neck; throat
 aktiekurs	Noun	share price
 reservation	Noun	reservation, booking
 sød	Adjective	sweet; kind; vær sød: please
+slag	Noun	battle; blow, hit
+tænketank	Noun	think tank
+grobund	Noun	fertile ground (for something to grow)
+næststørst	Adjective	second largest

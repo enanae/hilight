@@ -39,8 +39,7 @@ denn	Particle	(softens a question: then)
 dass	Conjunction	that
 daß	Conjunction	that
 als	Conjunction	when (in the past)
-als	Conjunction	than
-als	Preposition	as (in the role of)
+als	Preposition	as (als Kind: as a child); than (größer als: bigger than); when (als ich kam: when I came)
 wie	Conjunction	as, like
 wie	Adverb	how
 wenn	Conjunction	if
@@ -52,6 +51,8 @@ nachdem	Conjunction	after
 bevor	Conjunction	before
 während	Preposition	during
 während	Conjunction	while
+damit	Conjunction	so that
+damit	Adverb	with it, with that, with them
 bis	Preposition	until, up to
 bis	Conjunction	until
 seit	Preposition	since, for (a time)

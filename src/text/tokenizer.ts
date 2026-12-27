@@ -354,13 +354,6 @@ export function wordsOf(text: string, locale: string): string[] {
     .map((token) => wordKey(token, locale));
 }
 
-/** Trimmed, non-empty sentences. */
-export function splitSentences(text: string, locale: string): string[] {
-  return sentenceBounds(text, locale)
-    .map(({ start, end }) => text.slice(start, end).trim())
-    .filter(Boolean);
-}
-
 /** The titles of every language, as a book in one names people of others ("Mme de Staël"). */
 const TITLES = [...new Set(OFFERED.flatMap(({ words }) => listed(words.titlesWithFullStop)))].join('|');
 /**

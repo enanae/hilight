@@ -5,12 +5,12 @@ import {
   normalizeWord,
   sentenceBounds,
   setAnalyser,
-  splitSentences,
   tokenize,
   wordKey,
   wordsOf,
   type Analyser,
 } from '../src/text/tokenizer';
+import { splitSentences } from './support/split-sentences';
 
 describe('tokenize', () => {
   it('separates words from spaces and punctuation', () => {

@@ -108,3 +108,12 @@ chamas	Noun	flames; also: you call
 cozinha	Noun	kitchen, cooking; also: he, she or it cooks
 coelho	Noun	rabbit; also a surname
 palmas	Noun	palms (of the hands); bater palmas: to clap
+melhores	Adjective	better; best
+maré	Noun	tide
+marés	Noun	tides
+determinadas	Adjective	certain, particular; determined
+determinados	Adjective	certain, particular; determined
+determinada	Adjective	certain, particular; determined
+determinado	Adjective	certain, particular; determined
+públicos	Adjective	public; also a noun: audiences
+singulares	Adjective	singular; also a noun: singles (in tennis)

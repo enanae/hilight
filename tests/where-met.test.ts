@@ -44,11 +44,21 @@ describe('the sentence a word was met in', () => {
     expect(kept('hermana')).toBe('Mi hermana está cantando.');
   });
 
-  it('is not kept from a heading that is no sentence, nor from the book’s own contents', () => {
+  it('is the heading itself when the text has the word nowhere else', () => {
     open('nivel', 'h2');
+    expect(kept('nivel')).toBe('Nivel 1');
+  });
+
+  it('is not kept from the book’s own contents', () => {
     open('sigue', 'nav');
-    expect(kept('nivel')).toBeUndefined();
     expect(kept('sigue')).toBeUndefined();
+  });
+
+  it('gives way to a sentence of the text, looked up or only marked, when it was only a heading', () => {
+    open('nivel', 'h2');
+    document.body.insertAdjacentHTML('beforeend', `<p class="later">El ${word('nivel')} del agua sube.</p>`);
+    noteFirstMet(span('nivel', '.later'), 'nivel');
+    expect(kept('nivel')).toBe('El nivel del agua sube.');
   });
 
   it('gives way to a longer one, and never replaces it', () => {

@@ -359,3 +359,6 @@ twój	Pronoun	your (to one person)
 swój	Pronoun	own (my own, your own, his own, her own, their own)
 nasz	Pronoun	our
 łódź	Noun	boat; Łódź (a city in Poland)
+puchar	Noun	cup, trophy; goblet
+wydać	Verb	to spend (money); to issue, to publish; to give out
+wydawać	Verb	to spend (money); to issue, to publish; to give out (wydawać się: to seem)

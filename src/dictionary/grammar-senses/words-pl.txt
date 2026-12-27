@@ -97,3 +97,22 @@ kiedyś	Adverb	once, a long time ago; one day, some day
 kłócili	Verb	they argued, they quarrelled (kłócić się: to argue)
 mach	Interjection	whoosh, swish (of something waved or moved fast)
 podjadał	Verb	he nibbled, he snacked
+skazana	Adjective	sentenced; doomed (skazana na: doomed to)
+skazany	Adjective	sentenced; doomed (skazany na: doomed to)
+skazany	Noun	convict
+skazane	Adjective	sentenced; doomed (skazane na: doomed to)
+przegrana	Noun	defeat, loss
+przegraną	Noun	defeat, loss
+przegranej	Noun	defeat, loss
+myślą	Verb	they think
+myślą	Noun	with the thought
+szacunków	Noun	of estimates
+szacunki	Noun	estimates
+wydawało	Verb	with się: it seemed (wydawało mi się: it seemed to me); without it: it spent, it published
+wydają	Verb	with się: they seem; without it: they spend, they publish
+został	Verb	he or it was (został wybrany: he was chosen); he or it stayed; he or it became
+została	Verb	she or it was (została wybrana: she was chosen); she or it stayed; she or it became
+zostało	Verb	it was (zostało zrobione: it was done); it stayed, it was left; it became
+zostały	Verb	they were (zostały sprzedane: they were sold); they stayed, they were left; they became
+zostali	Verb	they were (zostali wybrani: they were chosen); they stayed; they became
+wydaje	Verb	with się: he, she or it seems (wydaje mi się: it seems to me); without it: he, she or it spends, publishes
