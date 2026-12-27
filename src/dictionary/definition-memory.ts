@@ -1,12 +1,11 @@
 /**
  * What this session knows about definitions without waiting: entries read
  * from the cache (IndexedDB) or looked up, kept in memory so that a popup can
- * show a cached entry in its first frame; and how many lookups the reader
- * asked for are running, so that fetch-ahead.ts gives way to them. Apart from
- * lookup.ts so that the components and fetch-ahead can use it while tests
- * replace lookupWord.
+ * show a cached entry in its first frame. Apart from lookup.ts so that the
+ * components and fetch-ahead can use it while tests replace lookupWord.
  */
 import { lettersLast } from './letter-names';
+import { tellOfEntry } from './lookup-events';
 import { onlyPointsToWords } from './meanings';
 import { EARLIER_WIKTIONARY_SOURCES, WIKTIONARY_SOURCE } from '../stored-versions';
 import type { Definition, DictionaryEntry } from '../types';
@@ -124,27 +123,12 @@ export function remembers(key: string): DictionaryEntry | null {
   return kept ? madeWhole(key, kept).entry : null;
 }
 
-/** Who hears of every entry read or looked up: the language, the word it was asked for, the entry. */
-const entryListeners = new Set<(language: string, word: string, entry: DictionaryEntry) => void>();
-
 export function remember(key: string, given: DictionaryEntry): void {
   const [, language, word] = key.split('\n');
   remembered.delete(key);
   const { entry } = madeWhole(key, { given, entry: given, whole: false });
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
-  if (language !== undefined && word !== undefined) for (const listener of [...entryListeners]) listener(language, word, entry);
-}
-
-/**
- * Hear of every entry this session reads from the cache or looks up, with the
- * word it was asked for (the saved phrases learn dictionary forms from it,
- * src/phrases/forms.ts). Returns a function that stops listening.
- */
-export function onRemembered(listener: (language: string, word: string, entry: DictionaryEntry) => void): () => void {
-  entryListeners.add(listener);
-  return () => {
-    entryListeners.delete(listener);
-  };
+  if (language !== undefined && word !== undefined) tellOfEntry(language, word, entry);
 }
 
 /**
@@ -187,26 +171,4 @@ export async function keptDefinition(language: string, word: string): Promise<Di
 /** Forget the memory of definitions, for tests. */
 export function forgetRemembered(): void {
   remembered.clear();
-}
-
-/** Lookups running that the reader asked for (not fetch-ahead's), and who wants to hear when that number changes. */
-let foreground = 0;
-const foregroundListeners = new Set<(running: number) => void>();
-
-export function changeForeground(by: 1 | -1): void {
-  foreground += by;
-  for (const listener of [...foregroundListeners]) listener(foreground);
-}
-
-/** How many lookups the reader asked for are running (popup, vocabulary detail, practice card). */
-export function foregroundLookups(): number {
-  return foreground;
-}
-
-/** Hear when a lookup the reader asked for starts or ends. */
-export function onForegroundLookups(listener: (running: number) => void): () => void {
-  foregroundListeners.add(listener);
-  return () => {
-    foregroundListeners.delete(listener);
-  };
 }

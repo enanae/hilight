@@ -20,7 +20,7 @@ import { effect } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { isLookupCached } from '../dictionary/cached-lookup';
 import { fetchAheadKey, mayLookAhead } from '../dictionary/fetch-ahead-page';
-import { foregroundLookups, onForegroundLookups } from '../dictionary/definition-memory';
+import { foregroundLookups, onForegroundLookups } from '../dictionary/lookup-events';
 import { missedLately, rememberMissed } from '../dictionary/missed-words';
 import { createLookAhead, type LookAhead } from '../dictionary/look-ahead-queue';
 import { onNetworkChange } from '../dictionary/network';

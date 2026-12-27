@@ -8,7 +8,7 @@
  * other languages it is the printed word, and its dictionary form becomes
  * known only from a dictionary entry: the lemma cache that the vocabulary
  * panel fills (`lemma-cache` in hilight-vocab), and every entry this session
- * reads or looks up (definition-memory.ts). Forms learned from an inflected
+ * reads or looks up (lookup-events.ts). Forms learned from an inflected
  * entry are added to the lemma cache, so that they are there after a reload,
  * and so is a lookup's answer that a word is its own dictionary form.
  * A word whose form is not known stands for itself.
@@ -42,7 +42,7 @@
  * stored on a word's dictionary form, and formsOf() names the printed forms
  * that show it.
  */
-import { foregroundLookups, onRemembered } from '../dictionary/definition-memory';
+import { foregroundLookups, onRemembered } from '../dictionary/lookup-events';
 import { whenReaderPauses } from '../reader-pause';
 import { formTable, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/registry';
 import { getLemmas, putLemmas } from '../vocab/db';
