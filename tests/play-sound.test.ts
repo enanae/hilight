@@ -4,6 +4,9 @@ import { waveFile } from '../src/voice/wave-file';
 const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15';
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1';
+const IPHONE_HOME_SCREEN = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+const IPHONE_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0.0.0 Mobile/15E148 Safari/604.1';
+const FIREFOX = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:152.0) Gecko/20100101 Firefox/152.0';
 const WORD = { samples: new Float32Array([0, 0.5, -0.5, 2]), sampleRate: 44100 };
 
 /** The page's sound elements and what each was asked to do; `refuse` makes the next play fail. */
@@ -55,12 +58,21 @@ afterEach(() => {
 
 async function playerIn(userAgent: string, maxTouchPoints = 0) {
   vi.resetModules();
-  vi.stubGlobal('navigator', { userAgent, maxTouchPoints });
+  vi.stubGlobal('navigator', { userAgent, maxTouchPoints, audioSession: { type: 'auto' } });
   return import('../src/voice/play-sound');
 }
 
 describe('how a built-in voice is played', () => {
-  it('as a sound file in Safari on a Mac, where a tab can lose the sound of Web Audio', async () => {
+  it('as a sound file in Safari, and in every browser on an iPhone, where a page can lose the sound of Web Audio', async () => {
+    for (const [userAgent, touch] of [[SAFARI, 0], [SAFARI, 5], [IPHONE, 5], [IPHONE_HOME_SCREEN, 5], [IPHONE_CHROME, 5]] as const) {
+      const { play } = await playerIn(userAgent, touch);
+      await play(WORD);
+    }
+    expect(elements).toHaveLength(5);
+    expect(contexts).not.toHaveBeenCalled();
+  });
+
+  it('with one sound element, which the first press readies', async () => {
     const { unlockAudio, play } = await playerIn(SAFARI);
     unlockAudio();
     await play(WORD);
@@ -70,13 +82,19 @@ describe('how a built-in voice is played', () => {
     expect(elements[0]!.asked).toEqual(['play blob:1', 'pause', 'play blob:2', 'pause', 'play blob:3']);
   });
 
-  it('from its samples in Chrome on a Mac, on an iPhone and on an iPad that asks for the desktop site', async () => {
-    for (const [userAgent, touch] of [[CHROME, 0], [IPHONE, 5], [SAFARI, 5]] as const) {
-      const { play } = await playerIn(userAgent, touch);
+  it("from its samples in Chrome's engine and in Firefox", async () => {
+    for (const userAgent of [CHROME, FIREFOX]) {
+      const { play } = await playerIn(userAgent);
       await play(WORD);
     }
-    expect(starts).toHaveBeenCalledTimes(3);
+    expect(starts).toHaveBeenCalledTimes(2);
     expect(elements).toHaveLength(0);
+  });
+
+  it("follows an iPhone's silent switch, and mixes with other apps' music", async () => {
+    const { unlockAudio } = await playerIn(IPHONE, 5);
+    unlockAudio();
+    expect((navigator as unknown as { audioSession: { type: string } }).audioSession.type).toBe('ambient');
   });
 
   it('says so when Safari refuses to play, but not when the reader has stopped the word meanwhile', async () => {

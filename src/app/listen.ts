@@ -84,11 +84,13 @@ function readFailed(asked: Asked, error: unknown, retry: () => void): void {
   sayFailed(error instanceof Error && name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, retry);
 }
 
-async function readWithBuiltIn(asked: Asked): Promise<void> {
+async function readWithBuiltIn(asked: Asked, pressed = true): Promise<void> {
   try {
     const sound = await whileReadying(asked, soundOf(asked.text, asked.lang));
     if (asked === newest) await play(sound);
   } catch (error) {
+    // The browser let no sound begin, as nothing had been pressed yet: a reader who did not ask for it is told nothing.
+    if (!pressed && error instanceof Error && error.name === 'NotAllowedError') return;
     readFailed(asked, error, () => void listen(asked.text, asked.lang));
   }
 }
@@ -170,7 +172,7 @@ async function read(text: string, lang: string, pressed: boolean): Promise<void>
   if (asked !== newest) return;
   if (!stored) return offerDownload(asked, voiceDownloadMb(voice));
   withdrawVoiceOffer();
-  await readWithBuiltIn(asked);
+  await readWithBuiltIn(asked, pressed);
 }
 
 /** Read `text` aloud in `lang`: the reader pressed Listen. */

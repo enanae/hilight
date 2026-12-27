@@ -2,11 +2,13 @@
  * Plays what a built-in voice said. One sound at a time: a new one stops the one before.
  *
  * A browser plays a sound a page has made in two ways: straight from its samples (Web Audio), or as a sound file. HiLight
- * uses the first, except in Safari on a Mac. There, one tab of Ane's stopped sounding by Web Audio (27 Dec 2026, Safari
- * 27.0): the samples were right and Safari said they were played, a new AudioContext and a reload did not help, and
- * the same samples were heard as a sound file.
+ * uses the first, except in Safari and in every browser on an iPhone or iPad. There, a page can lose the sound of Web
+ * Audio for good, most often after another app was open: Safari still says that it plays, and only a new tab, or closing
+ * the app, brings it back (webkit.org/b/276687 and 291892, both open in December 2026). Ane met it on a Mac and in the
+ * Home Screen app of an iPhone (27 Dec 2026). In the silent tab on the Mac, the same samples were heard as a sound file.
  */
-import { thisDevice } from '../device-kind';
+import { mixWithOtherApps } from '../sound/audio-session';
+import { isSafarisEngine } from '../device-kind';
 import { waveFile } from './wave-file';
 
 export interface Sound {
@@ -67,9 +69,10 @@ class FilePlayer implements Player {
   /** Safari lets an element play later, without a press, once a press has made it play something. */
   unlock(): void {
     if (this.unlocked) return;
+    mixWithOtherApps();
     this.unlocked = true;
     this.load(SILENCE);
-    this.element.play().catch(() => (this.unlocked = false));
+    this.element.play().catch((error: Error) => (this.unlocked = error.name !== 'NotAllowedError'));
   }
 
   async play(sound: Sound): Promise<void> {
@@ -96,11 +99,8 @@ class FilePlayer implements Player {
   }
 }
 
-/** Whether the voices are played as sound files: in Safari on a Mac. Chrome and others there also name Safari, but give no "Version/". */
-export const playsAsFile = (userAgent = navigator.userAgent): boolean => thisDevice() === 'Mac' && /Version\/[\d.]+ Safari\//.test(userAgent);
-
 let chosen: Player | null = null;
-const player = (): Player => (chosen ??= playsAsFile() ? new FilePlayer() : new SamplePlayer());
+const player = (): Player => (chosen ??= isSafarisEngine() ? new FilePlayer() : new SamplePlayer());
 
 /**
  * Ready the page's sound while the reader's press is still going on: Safari lets a page play only after a press has

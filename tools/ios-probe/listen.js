@@ -6,7 +6,7 @@
 // empty: the workflow fails otherwise. `heard` is what was read since the report before.
 (() => {
   const STEP_KEY = 'hilight-probe-listen';
-  const { sleep, post, until, report, openTheBook, emptyTheDevice, answerForWiktionary } = window.walk;
+  const { sleep, post, until, report, openTheBook, take, emptyTheDevice, answerForWiktionary } = window.walk;
   const { hand } = window;
   const lang = new URLSearchParams(location.search).get('pack') === 'ar' ? 'ar' : 'es';
   const BOOK = { ar: 'arabic', es: 'spanish' }[lang];
@@ -34,6 +34,8 @@
   function hearTheDevice() {
     const speak = speechSynthesis.speak.bind(speechSynthesis);
     speechSynthesis.speak = (utterance) => {
+      // Nothing to read: HiLight readies the page's sound with it (readySoundInFirstPress in src/app/listen.ts).
+      if (utterance.text === '') return speak(utterance);
       note({ by: 'device', event: 'asked', text: utterance.text, voice: utterance.voice?.name ?? null, address: utterance.voice?.voiceURI ?? null });
       utterance.addEventListener('start', () => begins(utterance, 'device', { text: utterance.text }));
       utterance.addEventListener('end', () => ends(utterance, 'device', 'end'));
@@ -50,22 +52,26 @@
     };
   }
 
+  /** HiLight's voice is played as sound files in Safari (src/voice/play-sound.ts); the silent one that readies the page's sound is no word. */
+  const SHORTEST_WORD_S = 0.05;
   function hearHiLight() {
-    const { start } = AudioBufferSourceNode.prototype;
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      const seconds = Math.round((this.buffer?.duration ?? 0) * 100) / 100;
-      const { context } = this;
-      const began = context.currentTime;
-      begins(this, 'hilight', { seconds, state: context.state });
-      this.addEventListener('ended', () => ends(this, 'hilight', 'end'));
-      start.apply(this, args);
-      // The clock of the page's sound stands still when Safari has not let the page play.
-      setTimeout(() => note({ by: 'hilight', event: 'clock', moved: Math.round((context.currentTime - began) * 100) / 100, state: context.state }), 300);
-    };
-    const { stop } = AudioBufferSourceNode.prototype;
-    AudioBufferSourceNode.prototype.stop = function (...args) {
-      ends(this, 'hilight', 'stopped');
-      return stop.apply(this, args);
+    const { play } = HTMLMediaElement.prototype;
+    const heardFrom = new WeakSet();
+    HTMLMediaElement.prototype.play = function () {
+      const asked = performance.now();
+      this.dataset.asked = String(asked);
+      if (!heardFrom.has(this)) {
+        heardFrom.add(this);
+        this.addEventListener('playing', () => {
+          if (this.duration < SHORTEST_WORD_S) return;
+          begins(this, 'hilight', { seconds: Math.round(this.duration * 100) / 100, waitedMs: Math.round(performance.now() - Number(this.dataset.asked)) });
+          // The clock of the sound stands still when Safari has not let the page play.
+          setTimeout(() => note({ by: 'hilight', event: 'clock', moved: Math.round(this.currentTime * 100) / 100 }), 300);
+        });
+        this.addEventListener('ended', () => ends(this, 'hilight', 'end'));
+        this.addEventListener('pause', () => ends(this, 'hilight', 'stopped'));
+      }
+      return play.call(this);
     };
   }
 
@@ -132,6 +138,18 @@
     await sleep(3000);
   }
 
+  /** What Ane did before the voice went silent on an iPhone (27 Dec 2026). */
+  async function visitSettingsAndAnotherApp() {
+    const open = () => document.querySelector('dialog[open]');
+    await take({ place: 'Settings' });
+    await until(open, 'Settings');
+    await hand.leaveAndComeBack(60);
+    await sleep(3000);
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await until(() => !open(), 'Settings closed', 5000);
+    await sleep(1000);
+  }
+
   async function theDevicesVoiceReads(from) {
     await pressListen();
     await say(`${from}: Listen`, 'device', { faults: messages().length > 0 ? [`a message: ${messages().join(' | ')}`] : [] });
@@ -171,6 +189,10 @@
     await leaveAndComeBack();
     await pressListen();
     await say('Listen after another app', 'hilight');
+    await visitSettingsAndAnotherApp();
+    await openAWord();
+    await pressListen();
+    await say('Listen after Settings and a minute in another app', 'hilight');
     await sleep(UNTIL_THE_VOICE_SLEEPS_MS);
     await nextWord();
     await pressListen();

@@ -23,7 +23,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Rule | Decided in | Held by |
 |---|---|---|
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
-| How a downloaded voice is played, and that Safari on a Mac plays it as a sound file | `src/voice/play-sound.ts` | `tests/play-sound.test.ts` |
+| How a downloaded voice is played, and that Safari, and every browser on an iPhone or iPad, plays it as a sound file | `src/voice/play-sound.ts` | `tests/play-sound.test.ts` |
 | When a word or a phrase is read aloud as it is opened: once, and a phrase only when the reader has finished picking it | `readOpenedAloud` in `src/app/listen.ts`, asked in `src/app/open-word.ts` | `e2e/read-aloud.e2e.mjs` |
 | Which key does which action, in the keyboard layout of any country | `src/app/action-keys.ts`, and `src/app/popup-keys.ts` for a + on a digit key | `tests/action-keys.test.ts`, `tests/popup-keys.test.tsx`, `wordPanelKeysWorkInEveryCountry` in `e2e/keyboard.e2e.mjs` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |

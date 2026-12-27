@@ -9,6 +9,7 @@
  * or a podcast playing elsewhere instead of stopping it (the "ambient" audio
  * session). Nothing here throws: a sound that cannot play is left out.
  */
+import { mixWithOtherApps } from './audio-session';
 import pageUrl from './clips/page.mp3?url';
 import strokeUrl from './clips/stroke.mp3?url';
 import tickUrl from './clips/tick.mp3?url';
@@ -41,10 +42,6 @@ const VARIATION = 0.03;
 /** A clip cut short ends with a fade this long instead of a click. */
 const FADE_SECONDS = 0.04;
 
-interface AudioSessionNavigator {
-  audioSession?: { type: string };
-}
-
 let context: AudioContext | null = null;
 const buffers = new Map<Clip, Promise<AudioBuffer | null>>();
 
@@ -58,7 +55,7 @@ export async function playClip(clip: Clip, { share = 1, rate = 1, delay = 0 }: P
   const audio = audioContext();
   if (!audio) return;
   // Resumed while the reader's tap is still being handled: browsers start audio only then.
-  if (audio.state === 'suspended') void audio.resume().catch(() => undefined);
+  if (audio.state !== 'running') void audio.resume().catch(() => undefined);
   if (buffers.size === 0) preloadClips();
   const buffer = await bufferOf(audio, clip);
   if (!buffer) return;
@@ -81,9 +78,14 @@ function audioContext(): AudioContext | null {
   if (context) return context;
   const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Context) return null;
-  const session = (navigator as AudioSessionNavigator).audioSession;
-  if (session) session.type = 'ambient';
-  context = new Context();
+  mixWithOtherApps();
+  const made = new Context();
+  // Put to rest while another app or tab is open, and woken by the next sound: left running, Safari can lose its sound
+  // for good (webkit.org/b/276687).
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) void made.suspend().catch(() => undefined);
+  });
+  context = made;
   return context;
 }
 
