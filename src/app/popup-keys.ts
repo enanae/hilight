@@ -35,7 +35,6 @@ import {
   switchEveryWord,
   takeSentence,
   toggleName,
-  wordModeNote,
 } from './word-mode';
 
 /** The key of an action as event.key gives it with Shift up: its letter in lower case (action-keys.ts). */
@@ -250,5 +249,3 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
   }
   return false;
 }
-
-export { wordModeNote as popupNote };

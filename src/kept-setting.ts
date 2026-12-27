@@ -62,13 +62,18 @@ export function oneOf<T extends string>(choices: readonly T[], first: T): KeptAs
 /** Not stored while it is what it is at first and nothing was stored: a reader who never chose gets a later version's first value. */
 export const onceChosen = <T>(as: KeptAs<T>, first = as.write(as.read(null))): KeptAs<T> => ({ ...as, first });
 
+/** Go by what is stored now under this key, when it was put there by something else than the setting: another tab, a restored backup. */
+export function takeOverStored(key: string): void {
+  followers.get(key)?.();
+}
+
 function followAll(): void {
   for (const follow of followers.values()) follow();
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key !== null) followers.get(event.key)?.();
+    if (event.key !== null) takeOverStored(event.key);
   });
   // A tab the browser had put to sleep may have missed what the others stored.
   document.addEventListener('visibilitychange', () => {
