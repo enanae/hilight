@@ -164,7 +164,7 @@ const PLACE = `() => {
     print: words.slice(index, index + 6).map((w) => w.textContent).join(' '),
     offset: vertical ? box.right - r.right : r.top - box.top,
     line,
-    chapter: document.querySelector('#footline')?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60) ?? '',
+    chapter: document.querySelector('#footline .footline-place')?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60) ?? '',
   };
 }`;
 

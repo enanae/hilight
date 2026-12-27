@@ -3,8 +3,8 @@
    so that the pictures follow the screen. */
 .page-picture,
 .page-picture-edge {
-  --hl-head-h: calc(1.75rem + var(--hl-strip-room));
-  --hl-foot-h: 1.75rem;
+  --hl-head-h: 1.75rem;
+  --hl-foot-h: 2.5rem;
   /* The bars' stacking stays inside the picture. */
   isolation: isolate;
   pointer-events: none;
@@ -37,29 +37,26 @@
     linear-gradient(var(--fill-strong), var(--fill-strong)) 0 0 / 100% 3px no-repeat,
     linear-gradient(var(--fill-strong), var(--fill-strong)) 0 9px / 70% 3px no-repeat;
 }
-.running-head + .page-picture-lines {
-  margin-block: var(--gap-groups) 0;
-}
 :is(.page-picture, .page-picture-edge) > .running-head {
   --layer-radius: 10px;
   display: block;
-}
-:is(.page-picture, .page-picture-edge) .book-strip.known-share-bar {
-  top: calc(1.75rem - 3px);
 }
 :is(.page-picture, .page-picture-edge) > .footline {
   --layer-radius: 10px;
   display: block;
 }
-:is(.page-picture, .page-picture-edge) .footline-row {
-  padding: 0 var(--space-6);
-}
 /* A choice's picture is narrower than any screen: what it says wraps onto a second line rather than lose its end ("1
    page left in this ch…" could not be told from "Chapter 3 of 12"). */
 .page-picture .footline-row {
   height: auto;
-  min-height: 1.875rem;
-  padding: var(--space-1) var(--space-4);
+  min-height: 2.5rem;
+}
+.page-picture .footline-contents {
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+}
+.page-picture .footline-menu {
+  min-width: 0;
+  padding: 0 var(--space-4) 0 var(--space-1);
 }
 .page-picture .footline-place {
   white-space: normal;
@@ -83,8 +80,10 @@
 }
 /* The bar stays on one line, as on the screen, in letters small enough for "2 pages left" beside how much is known. */
 .page-picture-whole .footline-row {
-  gap: var(--gap-parts);
   font-size: 0.6875rem;
+}
+.page-picture-whole .footline-menu {
+  gap: var(--gap-parts);
 }
 .page-picture-whole .footline-place {
   white-space: nowrap;

@@ -26,10 +26,26 @@ export async function footlineAndDeskOnAPhone(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   const before = await layout(page);
-  assert.ok(before.head.top < 1 && before.head.bottom <= 44, `the book's name is a thin line at the top (${JSON.stringify(before.head)})`);
+  assert.ok(before.head.top < 1 && before.head.bottom <= 44, `the house stands on a thin line at the top (${JSON.stringify(before.head)})`);
   assert.ok(Math.abs(before.foot.bottom - before.height) < 1, `the footline ends at the screen's bottom (${before.foot.bottom})`);
   assert.ok(before.foot.bottom - before.foot.top <= 60, `the footline is one thin line (${before.foot.bottom - before.foot.top} px)`);
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
+
+  // The book's name and the reader's place open Contents (Ane, 27 Dec 2026), and a second press on them closes it.
+  const pressName = async () => {
+    const name = await page.evaluate(() => window.__e2e.rect(document.querySelector('#book-title')));
+    await page.click(name.x, name.y);
+  };
+  await pressName();
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents opened from the name' });
+  await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed again' });
+  await page.settled({ atLeast: 300 });
+  // With the menu open, a press there only closes the menu.
+  await page.openDesk();
+  await pressName();
+  await page.waitFor(() => document.querySelector('#desk') === null, { message: 'the menu closed' });
+  assert.equal(await page.evaluate(() => document.querySelector('#toc-panel.open')), null, 'and nothing else opened');
 
   // ⋯ opens the tools menu over the page, growing up from ⋯ (SP4); the text does not move (design rule 1).
   const dots = await page.buttonCenter('Menu', { within: '#footline' });
@@ -56,7 +72,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
   await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed' });
 
-  // The book's name opens the shelf, which pushes the page down whole instead of covering it (Ane, 8 Dec): the
+  // The house opens the shelf, which pushes the page down whole instead of covering it (Ane, 8 Dec): the
   // first word moves down by the shelf's height and keeps its line, and no book lies over the page.
   await page.click(before.head.left + (before.head.right - before.head.left) / 2, (before.head.top + before.head.bottom) / 2);
   await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile.current'), { message: 'the shelf with this book' });

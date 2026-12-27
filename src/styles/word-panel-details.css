@@ -21,16 +21,12 @@
   color: var(--text);
 }
 
-/* A chapter, or a book over the one on screen, opening (motion round 8, 1C): the wait in words over the place and
-   "64% known", short of ⋯, with a small turning circle; the page above is not dimmed. Drawn when the wait starts and
+/* A chapter, or a book over the one on screen, opening (motion round 8, 1C): the wait in words over the place, under
+   the book's name, with a small turning circle; the page above is not dimmed. Drawn when the wait starts and
    shown from 200 ms on, so a quick turn shows nothing (the work to come may hold the main thread). */
-.footline-row {
-  position: relative;
-}
 .footline-wait {
   position: absolute;
-  inset-block: 0 env(safe-area-inset-bottom, 0px);
-  inset-inline: 16px 56px;
+  inset: 0;
   display: flex;
   align-items: center;
   gap: var(--gap-parts);
@@ -90,8 +86,8 @@
 }
 
 @media (pointer: coarse), (max-width: 600px) {
+  /* As tall as the covers it stands beside, so it has their corners and not a button's round ends. */
   .shelf-open-epub.shelf-open-epub {
-    border-radius: var(--radius-pill);
     font-weight: 600;
   }
 }

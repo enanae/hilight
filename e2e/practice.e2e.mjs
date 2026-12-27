@@ -260,7 +260,7 @@ export async function practiseMoreAfterAWarmUp(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end' });
   await page.clickButton('Practise more', { within: '.practice' });
-  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen, for another round' });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-make'), { message: 'the start screen, for another round' });
 }
 
 /** A key of a French (AZERTY) keyboard: the key marked 1 gives "&" without Shift, the one marked 2 gives "é". */

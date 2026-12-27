@@ -1,11 +1,11 @@
 /**
- * The top strip (top-strip.ts, BookStrip.tsx): the whole book's text in its levels, under the book's name, in 10 px the
- * running head grows by for it (Ane, 15 Dec: above the name it sat in the blur iOS draws over a Home Screen app). A mark of a common word grows its level's part; Settings turns it off.
+ * The book's strip (top-strip.ts, BookStrip.tsx): the whole book's text in its levels, beside ⋯ in the bottom bar. A
+ * mark of a common word grows its level's part; Settings turns it off.
  */
 import assert from 'node:assert/strict';
 import { pointsAlong } from './lib/points.mjs';
 
-/** The running head's box, the strip's box and each part's level and width share of the strip. */
+/** The bottom bar's parts and each part's level and width share of the strip. */
 const head = (page) =>
   page.evaluate(() => {
     const box = (el) => {
@@ -15,8 +15,9 @@ const head = (page) =>
     };
     const strip = document.querySelector('.book-strip');
     return {
-      head: box(document.querySelector('.running-head-title')),
+      foot: box(document.querySelector('#footline')),
       name: box(document.querySelector('#book-title')),
+      dots: box(document.querySelector('.footline-end')),
       strip: box(strip),
       parts: [...(strip?.querySelectorAll('i') ?? [])].map((i) => ({ level: i.dataset.level, share: parseFloat(i.style.width) / 100 })),
     };
@@ -30,9 +31,7 @@ export async function topStripShowsTheWholeBookAndGrowsWithAMark(ctx) {
   await page.openBook(ctx.books.spanish);
   await scanned(page);
   const before = await head(page);
-  // The head grows by the strip's room only (15 Dec); the strip is under the name, both inside the head.
-  assert.ok(Math.abs(before.head.height - 42) < 1, `the head grows by 10 px for the strip (${before.head.height})`);
-  assert.ok(before.strip.top > before.name.bottom && before.strip.bottom <= before.head.bottom, `the strip under the name (${JSON.stringify(before)})`);
+  assert.ok(before.strip.left > before.name.right && before.strip.right < before.dots.left, `the strip between the name and ⋯ (${JSON.stringify(before)})`);
   assert.equal(before.parts[0]?.level, '2', 'Known first');
 
   // Marking a word that comes up often grows Known's part.
@@ -42,7 +41,7 @@ export async function topStripShowsTheWholeBookAndGrowsWithAMark(ctx) {
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor((was) => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0') > was * 100 + 0.5, { message: "Known's part grew" }, before.parts[0].share);
   const after = await head(page);
-  assert.ok(Math.abs(after.head.height - before.head.height) < 0.5, 'the head did not grow');
+  assert.deepEqual([after.name, after.dots], [before.name, before.dots], 'the name and ⋯ stay where they were');
   // The same count as the whole book counted again (known-share.ts), through Vocabulary's top line.
   const known = after.parts.find((part) => part.level === '2').share;
   await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
@@ -65,9 +64,7 @@ export async function topStripTurnsOffInSettings(ctx) {
   await page.settled({ atLeast: 2500 });
   const off = await head(page);
   assert.equal(off.strip, null, 'no strip');
-  // The strip's room goes with it: the head is its plain height again, and the name stays where it was.
-  assert.ok(Math.abs(on.head.height - off.head.height - 10) < 0.5, `the head 10 px shorter without the strip (${on.head.height} -> ${off.head.height})`);
-  assert.ok(Math.abs(off.name.top - on.name.top) < 0.5, 'the name where it was');
+  assert.deepEqual([off.foot, off.dots, off.name.left, off.name.top], [on.foot, on.dots, on.name.left, on.name.top], 'the bar, the name and ⋯ where they were');
 }
 
 const SIX_LEVELS = [
@@ -141,21 +138,16 @@ export async function topStripStaysAndMovesWhenAWordIsIgnored(ctx) {
 /**
  * In the Home Screen app iOS blurs the top of the page itself, so the app starts below a 24 px band (--top-blur,
  * base.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The blur fades
- * out about 30 px down, and the strip, 4 px under the band above the name, came out soft (Ane, 15 Dec). It sits under
- * the name now, well clear of it, and the name keeps the place measured sharp.
+ * out about 30 px down, so the house starts there.
  */
-export async function topStripSitsBelowTheHomeScreenBlur(ctx) {
-  for (const width of [390, 393, 430]) {
-    const page = await ctx.newPage({ width, height: 844 });
-    await page.goto(ctx.appUrl);
-    await page.evaluate(() => document.documentElement.style.setProperty('--top-blur', '24px'));
-    await page.openBook(ctx.books.spanish);
-    await scanned(page);
-    const at = await head(page);
-    assert.ok(at.strip.top >= 24 + 30, `${width} px: the strip clear of the blur under the 24 px band (${at.strip.top})`);
-    assert.ok(Math.abs(at.head.top - 24) < 1 && at.name.top >= 24 + 6, `${width} px: the name where it was measured sharp (${JSON.stringify(at.name)})`);
-    assert.ok(at.strip.left > 0 && at.strip.right < width, `${width} px: the strip within the screen`);
-  }
+export async function theHouseStandsBelowTheHomeScreenBlur(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 844 });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => document.documentElement.style.setProperty('--top-blur', '24px'));
+  await page.openBook(ctx.books.spanish);
+  await scanned(page);
+  const house = await page.evaluate(() => document.querySelector('.house-mark').getBoundingClientRect().toJSON());
+  assert.ok(house.top >= 24 + 4 && house.bottom <= 24 + 32, `the house within the head, clear of the blur (${JSON.stringify(house)})`);
 }
 
 /** Draw a finger across the two words starting at the first "la" followed by "casa", as a reader saves a phrase. */
@@ -187,8 +179,7 @@ export async function topStripGrowsWhenAPhraseIsMarked(ctx) {
   assert.ok(levels.every((level) => level === '0'), `the words keep their own level (${levels})`);
 }
 
-/** On a laptop, a pointer resting on the strip shows it larger with each level's share (Ane, 15 Dec), and the name
- * over it is centred on the strip, its caret aside (Ane, 15 Dec). */
+/** On a laptop, a pointer resting on the strip shows it larger with each level's share (Ane, 15 Dec). */
 export async function topStripShowsEachLevelsShareUnderThePointer(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800 });
   await page.goto(ctx.appUrl);
@@ -199,20 +190,20 @@ export async function topStripShowsEachLevelsShareUnderThePointer(ctx) {
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== undefined, { message: `"${word}" marked` }, word);
   }
   await page.settled({ atLeast: 500 });
-  const at = await page.evaluate(() => {
-    const r = (el) => el.getBoundingClientRect();
-    const name = r(document.querySelector('#book-title'));
-    const strip = r(document.querySelector('.book-strip'));
-    return { nameMid: name.left + name.width / 2, stripMid: strip.left + strip.width / 2, x: strip.left + strip.width / 2, y: strip.top + strip.height / 2 };
-  });
-  assert.ok(Math.abs(at.nameMid - at.stripMid) < 1, `the name centred over the strip (${at.nameMid} / ${at.stripMid})`);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.book-strip-detail')).display), 'none', 'no card before the pointer comes');
+  const at = await page.evaluate(() => window.__e2e.rect(document.querySelector('.book-strip')));
+  const card = () => page.evaluate(() => getComputedStyle(document.querySelector('.book-strip-detail')).visibility);
+  assert.equal(await card(), 'hidden', 'no card before the pointer comes');
   await page.mouse('mouseMoved', at.x, at.y);
-  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).display !== 'none', { message: 'the larger strip under the pointer' });
+  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).visibility === 'visible', { message: 'the larger strip under the pointer' });
   const rows = await page.evaluate(() => [...document.querySelectorAll('.book-strip-key-row')].map((row) => row.textContent));
   assert.ok(rows.some((row) => /^Unknown\d+%$/.test(row)), `Unknown with its share: ${JSON.stringify(rows)}`);
   assert.ok(rows.some((row) => /^Known\d+%$/.test(row)) && rows.some((row) => /^Learning\d+%$/.test(row)), `Known and Learning with theirs: ${JSON.stringify(rows)}`);
   if (process.env.SHOT) await page.screenshot(process.env.SHOT);
   await page.mouse('mouseMoved', at.x, at.y + 200);
-  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).display === 'none', { message: 'gone when the pointer leaves' });
+  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).visibility === 'hidden', { message: 'gone when the pointer leaves' });
+  // A press on the strip opens the menu it lies beside, and nothing else.
+  await page.click(at.x, at.y);
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the menu' });
+  assert.equal(await page.evaluate(() => document.querySelector('.running-head.shelf-open')), null, 'the shelf stays closed');
+  assert.equal(await card(), 'hidden', 'no card under the menu');
 }

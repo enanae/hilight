@@ -30,6 +30,17 @@ export async function measureSections(book: Book, signal: AbortSignal): Promise<
   return signal.aborted ? null : lengths;
 }
 
+/** The characters of text before each section, and the book's total. */
+export function offsets(lengths: readonly number[]): { before: number[]; total: number } {
+  const before: number[] = [];
+  let total = 0;
+  for (const n of lengths) {
+    before.push(total);
+    total += n;
+  }
+  return { before, total };
+}
+
 /**
  * The share of the book's text before a place: the text of the sections
  * before it plus the scrolled fraction of its own. Null when the book has no

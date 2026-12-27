@@ -4,10 +4,10 @@
  * popup-keys.ts). The words are the reader's word spans; a word cut by markup
  * into several spans counts once, by its first piece.
  */
-import { signal } from '@preact/signals';
 import { blockOf } from '../text/blocks';
 import { runPlace } from '../text/block-model';
 import { definition } from './state';
+import { phrase, shownPhrase } from './definition-card';
 import type { SavedPhrase } from '../phrases/db';
 import { clearOutline, drawOutline } from '../phrases/outline';
 
@@ -51,13 +51,7 @@ export interface Phrase {
   shownFrom?: HTMLElement;
 }
 
-/** The phrase whose sheet is open, or null. */
-export const phrase = signal<Phrase | null>(null);
-
-/** The phrase whose sheet is shown. */
-export function shownPhrase(): Phrase | null {
-  return phrase.value;
-}
+export { phrase, shownPhrase };
 
 const PHRASE_CLASS = 'hl-phrase';
 

@@ -68,7 +68,7 @@ export async function closeAll(page) {
     await page.key('Escape');
     await settle(page, 150);
   }
-  if (await page.evaluate(() => document.querySelector('#footline .footline-row')?.getAttribute('aria-label') === 'Close')) {
+  if (await page.evaluate(() => document.querySelector('#btn-desk')?.getAttribute('aria-label') === 'Close')) {
     await page.clickButton('Close', { within: '#footline' });
   }
   await settle(page, 400);

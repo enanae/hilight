@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   answer,
-  answerAtStep,
+  answerAtStep, answeredToday, knownToday,
   answerCard,
   readyForKnown,
   counts,
@@ -70,8 +70,14 @@ describe('answer', () => {
 describe('Known after on-time passes over growing gaps (Anki-style, Ane 3 Dec)', () => {
   it('a right answer before the word is due moves its step, not its box, due time or passes', () => {
     const record: PracticeRecord = { box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1, passes: 1 };
-    expect(answerAtStep(record, true, NOW, 2, 1, true)).toEqual({ ...record, answers: 'r' });
-    expect(answerAtStep({ box: 1, due: NOW + DAY_MS, step: 0, level: 1 }, true, NOW, 1, 1)).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r' });
+    expect(answerAtStep(record, true, NOW, 2, 1, true)).toEqual({ ...record, answers: 'r', early: NOW });
+    expect(answerAtStep({ box: 1, due: NOW + DAY_MS, step: 0, level: 1 }, true, NOW, 1, 1)).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r', early: NOW });
+  });
+
+  it('knows a word answered early as answered that day, until it is answered again', () => {
+    const early = answerAtStep({ box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1 }, true, NOW, 2, 1);
+    expect([answeredToday(early, NOW), knownToday(early, NOW), answeredToday(early, NOW + DAY_MS)]).toEqual([true, true, false]);
+    expect(answerAtStep(early, true, early.due, 2, 1).early).toBeUndefined();
   });
 
   it('a miss counts at any time, and ends the passes', () => {
@@ -87,7 +93,7 @@ describe('Known after on-time passes over growing gaps (Anki-style, Ane 3 Dec)',
       record = answerAtStep(record, true, now, 2, 1, true);
       gaps.push((record.due - now) / DAY_MS);
       // Practised again the next day, early (a warm-up): it doesn't count.
-      expect(answerAtStep(record, true, now + DAY_MS, 2, 1, true)).toEqual({ ...record, answers: `${record.answers}r` });
+      expect(answerAtStep(record, true, now + DAY_MS, 2, 1, true)).toEqual({ ...record, answers: `${record.answers}r`, early: now + DAY_MS });
       now = record.due;
     }
     expect(readyForKnown(record)).toBe(true);

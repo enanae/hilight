@@ -18,6 +18,9 @@ import type { StoriesRead } from './starter-books';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
+/** Whether the shelf has been read since the app started, so that no books can be told from not known yet. */
+export const shelfRead = signal(false);
+
 /** The book just taken off the shelf and where it was, so that its row can say "Removed" with Undo (MA4). */
 export const removedFromShelf = signal<{ book: ShelfBook; index: number } | null>(null);
 
@@ -58,8 +61,12 @@ const hasReadBefore = (): boolean => readStored(BOOK_POSITIONS_KEY) !== null;
 /** Read the shelf again; one that cannot be read stays as it is shown, and an empty start page says why it is empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
-    (books) => (shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)))),
+    (books) => {
+      shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)));
+      shelfRead.value = true;
+    },
     (error: unknown) => {
+      shelfRead.value = true;
       console.error('[hilight] could not read the shelf:', error);
       if (shelf.peek().length === 0 && hasReadBefore()) showError(SHELF_NOT_READ, refreshShelf);
     },

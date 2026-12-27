@@ -5,15 +5,16 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findDialog } from './find-dialog';
 import { PracticeView } from '../src/app/components/PracticeView';
-import { language, levels, modal } from '../src/app/state';
+import { language, levels, modal, readingScreen } from '../src/app/state';
 import { nextChapter, type PagesAhead } from '../src/app/warm-up';
 import { pickSense, pickedSense } from '../src/app/sense-picks';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { phraseStore } from '../src/phrases/store';
 import { pausedRun } from '../src/practice/paused';
+import { DAY_MS } from '../src/practice/schedule';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
-import { PHRASE_PRACTICE_KEY, records, saveRecord } from '../src/practice/store';
+import { PHRASE_PRACTICE_KEY, loadPractice, records, saveRecord } from '../src/practice/store';
 import type { Book, DictionaryEntry } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -52,7 +53,8 @@ const THREE_LEVELS: LevelConfig = [
 
 const noun = (text: string): DictionaryEntry['definitions'][number] => ({ partOfSpeech: 'noun', text });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await loadPractice();
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
   sessionSize.value = 5;
@@ -65,6 +67,7 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup();
   modal.value = null;
+  readingScreen.value = false;
   ahead.current = null;
   await vocabulary.set('es', vocabulary.saved('es').map(({ word }) => ({ word, level: 0 })));
   for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
@@ -294,20 +297,21 @@ describe('a warm-up started from Practice', () => {
     };
   }
 
-  it('is chosen first when the pages ahead have enough words, ends with Read on, and Practise more goes back to the start', async () => {
+  it('is chosen first when the pages ahead have enough words, ends with Continue reading, and Practise more goes back to the start', async () => {
     await save(['rabo', 'regalo', 'bigote']);
     ahead.current = await nextChapter(book('El rabo, el regalo y el bigote.'), 'es', 0);
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up with 3/ })).toBeTruthy();
     await start();
     for (let i = 0; i < 3; i++) await knowIt();
-    expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Read on' })).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Continue reading' })).toBeTruthy();
     await press('Practise more');
-    expect(document.querySelector('.practice-sources')).toBeTruthy();
+    // Practice's start again: nothing is left to choose from, but the reader can still choose words.
+    expect(screen.getByRole('button', { name: 'Choose words to practise' })).toBeTruthy();
   });
 
-  it('closes Practice with Read on, without moving the reader', async () => {
+  it('closes Practice with Continue reading, without moving the reader', async () => {
     const { reader } = await import('../src/app/book-reader');
     await save(['rabo', 'regalo', 'bigote']);
     ahead.current = await nextChapter(book('El rabo, el regalo y el bigote.'), 'es', 0);
@@ -315,8 +319,69 @@ describe('a warm-up started from Practice', () => {
     await openPractice();
     await start();
     for (let i = 0; i < 3; i++) await knowIt();
-    await press('Read on');
+    await press('Continue reading');
     expect(modal.value).toBeNull();
     expect(reader.goTo).not.toHaveBeenCalled();
+  });
+
+  it('shows the very words its button takes, as many as the size chosen, in place of figures', async () => {
+    await save(['rabo', 'regalo', 'bigote', 'queso', 'puerta', 'silla']);
+    ahead.current = await nextChapter(book('El rabo, el regalo, el bigote, el queso, la puerta y la silla.'), 'es', 0);
+    await openPractice();
+    const shown = () => [...document.querySelector('.practice-source')!.querySelectorAll('.practice-source-sample')].map((one) => one.textContent);
+    expect(shown()).toHaveLength(5);
+    expect(document.querySelector('.practice-source')!.textContent).not.toMatch(/%/);
+    const offered = shown();
+    await press('All');
+    expect(shown()).toHaveLength(6);
+    await press('5');
+    await start();
+    expect(offered).toContain(word());
+  });
+});
+
+describe('once nothing is left for today', () => {
+  const calendar = () => document.querySelector('.practice-done .practice-calendar');
+
+  it('ends with the ticked calendar page, and Continue reading goes back to the book', async () => {
+    await save(['rabo']);
+    readingScreen.value = true;
+    modal.value = 'practice';
+    await openPractice();
+    await start();
+    await knowIt();
+    expect(calendar()).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
+    // The only ways on are the book and Close.
+    expect(screen.queryByRole('button', { name: /^Practi[cs]e/ })).toBeNull();
+    await press('Continue reading');
+    expect(modal.value).toBeNull();
+  });
+
+  it('says so when Practice is opened again, without the words due, and more can still be chosen', async () => {
+    await save(['rabo', 'regalo']);
+    saveRecord('es', 'rabo', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    saveRecord('es', 'regalo', { box: 1, due: NOW + DAY_MS, step: 0, level: 1 });
+    readingScreen.value = true;
+    await openPractice();
+    expect(calendar()).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Words due today/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue reading' }).className).toContain('btn-primary');
+    expect(screen.getByRole('button', { name: 'Start with 1 word' }).className).toContain('btn-secondary');
+  });
+
+  it('keeps the tick back while words still wait: the end counts the words of the day, and shows which come next', async () => {
+    const words = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'];
+    await save(words);
+    for (const one of words) saveRecord('es', one, { box: 1, due: NOW });
+    readingScreen.value = true;
+    await openPractice();
+    await start();
+    for (let i = 0; i < 5; i++) await knowIt();
+    expect(calendar()).toBeNull();
+    expect(screen.getByText('5 words practised today')).toBeTruthy();
+    const more = screen.getByRole('button', { name: 'Practise 2 more' });
+    expect([...more.querySelectorAll('.practice-source-sample')].map((one) => one.textContent)).toEqual(['a6', 'a7']);
+    expect(screen.getByRole('button', { name: 'Continue reading' }).className).toContain('btn-primary');
   });
 });
