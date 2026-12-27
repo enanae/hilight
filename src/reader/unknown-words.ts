@@ -35,15 +35,14 @@ interface Page {
   open: OpenSection;
   part: Pick<ShownPart, 'index' | 'update'>;
   partSpans(index: number): HTMLElement[];
-  spansByWord(): ReadonlyMap<string, HTMLElement[]>;
   whenMarked(): Promise<void>;
   vocabulary: Pick<Vocabulary, 'level' | 'levelWord' | 'set'> & Partial<Pick<Vocabulary, 'load'>>;
   ordinaryWord(language: string, printed: string): boolean;
   slices?: Pick<SliceOptions, 'budgetMs' | 'yieldTo' | 'now'>;
 }
 
-export function createUnknownWords({ open, part, partSpans, spansByWord, whenMarked, vocabulary, ordinaryWord, slices }: Page): UnknownWords {
-  const context = () => unaskedContextFor(open.language, ordinaryWord, spansByWord());
+export function createUnknownWords({ open, part, partSpans, whenMarked, vocabulary, ordinaryWord, slices }: Page): UnknownWords {
+  const context = () => unaskedContextFor(open.language, ordinaryWord, open.spansByWord);
 
   function spansOf(which: WhichPart): HTMLElement[] {
     const { parts } = open.words;

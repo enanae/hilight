@@ -34,7 +34,7 @@ export function createPageScrolls(host: PlaceHost) {
   function layOutBefore(node: Node | null): void {
     const mounted = open.screen;
     if (!mounted || mounted.view.content.dataset.hlLong === undefined) return;
-    host.farText()?.bringBackAround(node);
+    open.farText?.bringBackAround(node);
     layOutUpTo(mounted.view.content, node);
   }
 

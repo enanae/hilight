@@ -14,29 +14,28 @@ import { previewNextLevel, type LevelPainter } from './level-paint';
 import type { LongLayout } from './long-layout';
 import type { OpenSection } from './open-section';
 import type { PagePlace } from './page-place';
-import type { Paging } from './paging';
 import { createPaleLines } from './pale-lines';
 import type { Reader, ReaderElements, ReaderOptions } from './reader';
 import { watchScreenShape, watchWidth } from './screen-shape';
 import { keepScrollInRange } from './scroll-range';
 import { watchScroller } from './scroller-watch';
 import type { SectionMarking } from './section-marking';
-import type { createSectionMoves } from './section-moves';
+import type { SectionMoves } from './section-moves';
 import { createSectionView, type SectionView } from './section-view';
 import type { ShownPart } from './shown-part';
-import type { createWordSteps } from './word-steps';
+import type { VerticalLayout } from './vertical-layout';
 
-export interface ScreenHost extends Pick<ReturnType<typeof createSectionMoves>, 'step' | 'stepPart'> {
+export interface ScreenHost {
   options: ReaderOptions;
-  reader: Pick<Reader, 'nextSection' | 'pageForward' | 'pageBack'>;
+  reader: Pick<Reader, 'pageForward' | 'pageBack'>;
   open: OpenSection;
   place: PagePlace;
-  paging: Paging;
+  layout: VerticalLayout;
   part: ShownPart;
+  moves: Pick<SectionMoves, 'next' | 'step' | 'stepPart'>;
   long: LongLayout;
   marker: SectionMarking;
   painter: LevelPainter;
-  steps: Pick<ReturnType<typeof createWordSteps>, 'startAt' | 'forget'>;
   /** The level that the next tap on a word gives it. */
   levelAfter(span: HTMLElement): Level;
   followLink(href: string): void;
@@ -59,7 +58,7 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
     ...(clickMovesOn ? [previewNextLevel(view.content, clickMovesOn, page.levelAfter)] : []),
     listenForGestures(page, scroller, view),
     ...followScreen(page, scroller, view),
-    ...(rows.endOffer ? [watchWidth(rows.endOffer.row, () => page.paging.verticalPages()?.afterTextChanged())] : []),
+    ...(rows.endOffer ? [watchWidth(rows.endOffer.row, () => open.verticalPages?.afterTextChanged())] : []),
     ...followWords(page),
     keepScrollInRange(scroller, host, () => open.vertical.value),
   ];
@@ -68,7 +67,7 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
   return () => {
     open.returnAt({ fraction: place.scrollFraction(), textOffset: place.firstWordOffset(), lineShift: place.firstWordShift() });
     for (const stop of stops) stop();
-    page.paging.stop();
+    page.layout.stop();
     scroller.style.writingMode = '';
     delete scroller.dataset.writing;
     delete host.dataset.writing;
@@ -76,12 +75,12 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
     place.release();
     page.stopMarking();
     page.long.stopAhead();
-    page.long.farText()?.stop();
+    open.farText?.stop();
     rows.start.remove();
     rows.end.remove();
     view.clear();
     open.screenRemoved();
-    page.steps.forget();
+    open.lastUsedWord = null;
   };
 }
 
@@ -91,16 +90,16 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
  * read from there. Next goes to the next contents entry: the next part of this section when it has one, else the next
  * section.
  */
-function chapterRowsAround({ options, reader, open, step, stepPart }: ScreenHost, host: HTMLElement, view: SectionView) {
+function chapterRowsAround({ options, open, moves }: ScreenHost, host: HTMLElement, view: SectionView) {
   return buildChapterRows(host, view, {
     vertical: () => open.vertical.value,
-    onPrevious: (pressed) => void step(-1, pressed),
+    onPrevious: (pressed) => void moves.step(-1, pressed),
     onNext: (pressed) => {
       // Within the section no new section is shown to end the pressed look: it ends here.
-      if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
-      else void step(1, pressed);
+      if (moves.stepPart(1)) pressed.keep.removeAttribute('aria-busy');
+      else void moves.step(1, pressed);
     },
-    onGoOn: ({ keep }) => void open.readOn(() => reader.nextSection()).finally(() => keep.removeAttribute('aria-busy')),
+    onGoOn: ({ keep }) => void open.readOn(() => moves.next()).finally(() => keep.removeAttribute('aria-busy')),
     chapterEnd: options.chapterEnd,
     chapterStart: options.chapterStart,
   });
@@ -128,7 +127,7 @@ function listenForGestures({ options, reader, open, followLink }: ScreenHost, sc
 }
 
 /** Follow the screen's shape and the reader's scrolling. */
-function followScreen({ options, open, paging, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
+function followScreen({ options, open, layout, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
   const paleLines = createPaleLines({ scroller, content: view.content, vertical: () => open.vertical.peek(), words: () => open.words.spans, firstWord: place.firstMarkedWord });
   return [
     paleLines.stop,
@@ -138,7 +137,7 @@ function followScreen({ options, open, paging, place, part, updateProgress }: Sc
     }),
     // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
     // pages once the screen shows.
-    watchScreenShape(scroller, () => paging.verticalPages()?.measure(), () => paging.start()),
+    watchScreenShape(scroller, () => open.verticalPages?.measure(), () => layout.start()),
     watchScroller(scroller, {
       vertical: () => open.vertical.value,
       firstWord: place.firstMarkedWord,
@@ -162,7 +161,7 @@ function followScreen({ options, open, paging, place, part, updateProgress }: Sc
 function followWords({ options, open, marker, painter }: ScreenHost): Stop[] {
   const stopLevels = options.vocabulary.subscribe((change) => {
     if (change.language !== open.language || !open.screen) return;
-    painter.repaint(change.all ? [...marker.spansByWord().keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
+    painter.repaint(change.all ? [...open.spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
   });
   const stopChunks = options.chunks?.subscribe((changed, words) => {
     if (changed === open.language) marker.rechunk(words);

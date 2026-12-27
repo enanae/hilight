@@ -7,9 +7,11 @@ import { stopGlide } from '../glide';
 import { signal, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import type { Book, Section } from '../types';
 import type { RowFrame } from './chapter-rows';
+import type { FarText } from './far-text';
 import type { Part } from './parts';
 import type { Arrival } from './place-host';
 import type { SlicedJob } from './slices';
+import type { VerticalPages } from './vertical-pages';
 
 /** The elements the text is read in: the section's view, the rows around it, and what scrolls them. */
 export interface ReadingScreen extends RowFrame {
@@ -70,6 +72,14 @@ export interface OpenSection {
   words: SectionWords;
   /** The words still being wrapped in spans, a slice at a time: until it ends, the page can hold others than `words` (section-marking.ts sets it). */
   markJob: SlicedJob | null;
+  /** Every word span of the shown section marked so far, by its word: filled as they are made (section-marking.ts). */
+  spansByWord: Map<string, HTMLElement[]>;
+  /** The word last tapped, or last open in the word panel: the arrows start there. Null once the words are drawn again. */
+  lastUsedWord: HTMLElement | null;
+  /** The shown long section's paragraphs far from the screen, left out of the layout (long-layout.ts sets it). */
+  farText: FarText | null;
+  /** The whole pages of vertical text, while it is shown in them (vertical-layout.ts sets it). */
+  verticalPages: VerticalPages | null;
 
   readIn(language: string): void;
   show(section: ShownSection): void;
@@ -124,6 +134,10 @@ export function createOpenSection({ book, vertical, rtl, marking }: ShownIn = {}
     jumps,
     words: { spans: [], parts: [] },
     markJob: null,
+    spansByWord: new Map(),
+    lastUsedWord: null,
+    farText: null,
+    verticalPages: null,
 
     readIn(next) {
       language = next;

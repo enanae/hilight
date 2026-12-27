@@ -18,8 +18,8 @@ function partOf(words: string[], countsAs: (word: string) => string) {
     index: createSectionWordIndex(open),
     firstMarkedWord: () => spans[0]!,
     countsAs,
-    spansOf: (word) => spans.filter((span) => span.dataset.word === word),
   });
+  for (const span of spans) open.spansByWord.set(span.dataset.word!, [span]);
   part.divide();
   return { part, spans };
 }

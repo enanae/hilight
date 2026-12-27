@@ -74,8 +74,6 @@ export interface SectionMarking {
   finishBehind(): boolean;
   /** What the running marking has left, while it runs (marking-left.ts). */
   left(): Marking | null;
-  /** The shown section's word spans (every piece) by word, filled as they are made. */
-  spansByWord(): Map<string, HTMLElement[]>;
 }
 
 export function createSectionMarking(host: MarkingHost): SectionMarking {
@@ -85,8 +83,6 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
   let leftToMark: { job: SlicedJob; left: Marking } | null = null;
   /** The saved phrases being drawn again, block by block (rechunk). */
   let chunkJob: SlicedJob | null = null;
-  /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
-  let spansByWord = new Map<string, HTMLElement[]>();
   /** Texts split otherwise while the section was being marked: their blocks are split again once it is (reader marked). */
   let splitAfterMarking: string[] = [];
 
@@ -138,12 +134,12 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
 
   /** Every word span of the section, by its word. */
   function findSpans(content: ParentNode): void {
-    spansByWord = new Map();
+    open.spansByWord = new Map();
     for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
       const word = span.getAttribute('data-word') ?? '';
-      const list = spansByWord.get(word);
+      const list = open.spansByWord.get(word);
       if (list) list.push(span);
-      else spansByWord.set(word, [span]);
+      else open.spansByWord.set(word, [span]);
     }
   }
 
@@ -165,7 +161,7 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     open.markJob = null;
     chunkJob?.cancel();
     chunkJob = null;
-    spansByWord = new Map();
+    open.spansByWord = new Map();
   }
 
   /**
@@ -183,7 +179,7 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     const runs = again ? markedRuns(content) : wordRuns(content);
     const lang = open.language;
     const levelOf = (word: string) => vocabulary.level(lang, word);
-    const index = spansByWord;
+    const index = open.spansByWord;
     const remember = (span: HTMLElement, word = span.dataset.word ?? '') => {
       const list = index.get(word);
       if (list) list.push(span);
@@ -298,7 +294,7 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     const patterns = chunks.patterns(open.language);
     if (!patterns && content.querySelector(DRAWN_SELECTOR) === null) return;
     // Forms of some words arrived: only the blocks holding them can match differently (blocksHolding).
-    const only = words && !chunkJob ? blocksHolding(words, spansByWord, content, host.firstVisibleWord()) : null;
+    const only = words && !chunkJob ? blocksHolding(words, open.spansByWord, content, host.firstVisibleWord()) : null;
     chunkJob?.cancel();
     chunkJob = null;
     let shownFirst = only ?? [];
@@ -349,6 +345,5 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     finishChunks: () => chunkJob?.finish(),
     marksAtOnce,
     left: () => (leftToMark?.job === open.markJob && open.markJob?.running ? leftToMark.left : null),
-    spansByWord: () => spansByWord,
   };
 }

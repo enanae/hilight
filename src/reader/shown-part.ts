@@ -22,8 +22,6 @@ interface Options {
   firstMarkedWord: () => HTMLElement | null;
   /** The dictionary word a printed word counts as. */
   countsAs: (word: string) => string;
-  /** The spans of a printed word. */
-  spansOf: (word: string) => readonly HTMLElement[] | undefined;
 }
 
 export interface ShownPart {
@@ -53,7 +51,7 @@ function noCounts(levels: LevelConfig): WordCounts {
   return Object.fromEntries(levels.map((level) => [level.id, 0]));
 }
 
-export function createShownPart({ open, index: { partOf, partSpans }, levels, firstMarkedWord, countsAs, spansOf }: Options): ShownPart {
+export function createShownPart({ open, index: { partOf, partSpans }, levels, firstMarkedWord, countsAs }: Options): ShownPart {
   const counts = signal<WordCounts>(noCounts(levels()));
   const label = signal<string | null>(null);
   const fragment = signal<string | null | undefined>(undefined);
@@ -100,7 +98,7 @@ export function createShownPart({ open, index: { partOf, partSpans }, levels, fi
 
   /** Count again only the words a mark changed, once their spans show it; everything when that cannot be done. */
   function countChanged(changed: readonly string[]): void {
-    const again = open.screen?.view.content ? tally.again([open.words.spans, index], changed, spansOf) : null;
+    const again = open.screen?.view.content ? tally.again([open.words.spans, index], changed, (word) => open.spansByWord.get(word)) : null;
     if (again) counts.value = again;
     else countWords();
   }

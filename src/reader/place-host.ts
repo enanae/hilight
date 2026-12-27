@@ -1,5 +1,4 @@
 /** What the page's place (page-place.ts) needs to know from the reader, and where a section can be arrived at. */
-import type { FarText } from './far-text';
 import type { OpenSection } from './open-section';
 import type { SectionWordIndex } from './section-word-index';
 
@@ -13,6 +12,4 @@ export type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: numb
 export interface PlaceHost {
   open: OpenSection;
   index: Pick<SectionWordIndex, 'shownSpans' | 'offsetOf'>;
-  /** The shown long section's far paragraphs, while followed (far-text.ts). */
-  farText(): FarText | null;
 }

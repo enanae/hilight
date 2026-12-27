@@ -6,8 +6,7 @@ import { stopGlide } from '../glide';
 import { scrollAxis, smoothScroll } from './axis';
 import type { OpenSection } from './open-section';
 import { notePageTurn } from './page-turns';
-import { showsSpread } from './screen-shape';
-import { startVerticalPages, type VerticalPages } from './vertical-pages';
+import type { SectionMoves } from './section-moves';
 
 /** How much of the screen just read stays on the next one, in px. */
 const SCREEN_OVERLAP_PX = 40;
@@ -16,73 +15,26 @@ const END_SLACK_PX = 5;
 
 interface Options {
   open: OpenSection;
-  /** Whether the text is laid out: not while the page is hidden (or in jsdom). */
-  laidOut: () => boolean;
-  firstWord: () => HTMLElement | null;
-  /** The word in focus (an open word's panel). */
-  inFocus?: () => HTMLElement | null;
   /** How much of the screen's end is covered, in px. */
   coveredAtEnd?: (scroller: HTMLElement) => number;
-  /** Another vertical page is shown. */
-  onPage: () => void;
-  /** Read on into the section after or before the shown one. */
-  toNextSection: () => Promise<void>;
-  toPreviousSection: () => Promise<void>;
+  moves: Pick<SectionMoves, 'next' | 'step'>;
 }
 
 export interface Paging {
-  /** The whole pages of vertical text (story VR7), while shown. */
-  verticalPages(): VerticalPages | null;
-  /** Start or stop the whole pages of vertical text, as the shown text now runs. */
-  apply(): void;
-  /** The reading screen changed its shape or is shown again. */
-  start(): void;
-  stop(): void;
   forward(): Promise<void>;
   back(): Promise<void>;
 }
 
-export function createPaging({ open, laidOut, firstWord, inFocus, coveredAtEnd, onPage, toNextSection, toPreviousSection }: Options): Paging {
-  let pages: VerticalPages | null = null;
-  const verticalPages = () => pages;
-
-  function stop(): void {
-    pages?.stop();
-    pages = null;
-  }
-
-  /** Vertical text turns whole pages (story VR7): one on a phone, two side by side wider (VR11). */
-  function apply(): void {
-    const screen = open.screen;
-    // Pages are measured from the laid-out text: none while the page is hidden (or in jsdom); the next section's
-    // layout starts them.
-    if (!screen || !open.vertical.value || !laidOut()) return stop();
-    pages ??= startVerticalPages(screen.scroller, {
-      root: () => open.screen?.host.shadowRoot ?? null,
-      ...(inFocus && { inFocus }),
-      words: () => open.words.spans,
-      firstWord,
-      onPage,
-      // Wider than a phone, two pages side by side (story VR11).
-      spread: showsSpread,
-    });
-  }
+export function createPaging({ open, coveredAtEnd, moves }: Options): Paging {
+  const toNextSection = () => open.readOn(() => moves.next());
+  const toPreviousSection = () => open.readOn(() => moves.step(-1));
 
   return {
-    verticalPages,
-    apply,
-    start() {
-      if (pages || !open.vertical.value) return;
-      apply();
-      verticalPages()?.measure();
-    },
-    stop,
-
     async forward() {
       notePageTurn();
       stopGlide();
-      if (pages) {
-        if (!pages.forward()) await toNextSection();
+      if (open.verticalPages) {
+        if (!open.verticalPages.forward()) await toNextSection();
         return;
       }
       const scroller = open.screen?.scroller;
@@ -97,8 +49,8 @@ export function createPaging({ open, laidOut, firstWord, inFocus, coveredAtEnd, 
     async back() {
       notePageTurn();
       stopGlide();
-      if (pages) {
-        if (!pages.back()) await toPreviousSection();
+      if (open.verticalPages) {
+        if (!open.verticalPages.back()) await toPreviousSection();
         return;
       }
       const scroller = open.screen?.scroller;

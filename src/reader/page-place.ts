@@ -181,7 +181,7 @@ export function createPagePlace(host: PlaceHost) {
   function layOutPassed(): boolean {
     const mounted = open.screen;
     if (!mounted || open.vertical.value || mounted.view.content.dataset.hlLong === undefined) return false;
-    host.farText()?.follow();
+    open.farText?.follow();
     const word = firstVisibleWord(open.words.spans);
     if (!word) return false;
     const before = word.getBoundingClientRect().top;

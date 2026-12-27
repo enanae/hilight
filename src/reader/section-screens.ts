@@ -11,7 +11,8 @@ import { paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
 import type { OpenSection } from './open-section';
 import { createPageMeasure } from './page-measure';
-import type { VerticalPages } from './vertical-pages';
+import type { SectionWordIndex } from './section-word-index';
+import type { ShownPart } from './shown-part';
 
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
@@ -72,18 +73,15 @@ function shortTextMeasure(content: HTMLElement, scroller: HTMLElement, chars: nu
 /** What the screen measures need from the reader around them. */
 export interface ScreensHost {
   open: OpenSection;
-  /** Whole pages of vertical text on a phone, while shown. */
-  pages(): VerticalPages | null;
-  /** Characters of text in the shown section's marked words, else 0. */
-  markedTotal(): number;
-  /** The start of the part after the one on screen, or null. */
-  nextPartStart(): Element | null;
+  index: Pick<SectionWordIndex, 'markedOffsets'>;
+  part: Pick<ShownPart, 'onScreen'>;
 }
 
 export type SectionScreens = ReturnType<typeof createSectionScreens>;
 
-export function createSectionScreens(host: ScreensHost) {
-  const { open } = host;
+export function createSectionScreens({ open, index: { markedOffsets }, part }: ScreensHost) {
+  /** Characters of text in the shown section's marked words, else 0. */
+  const markedTotal = () => markedOffsets()?.total ?? 0;
   /** Characters of text in the shown section, once measured, else 0. */
   const sectionLength = () => open.sectionLengths.value?.[open.sectionIndex.value] ?? 0;
   /** The measure of charsPerScreen kept for the open book at the layout on screen. */
@@ -93,7 +91,7 @@ export function createSectionScreens(host: ScreensHost) {
   const measurePageLater = onceIdle(() => {
     const mounted = open.screen;
     if (!mounted || !open.shown || open.busy.value || open.marking.value || open.vertical.value || pageMeasure.settled()) return;
-    const text = [mounted.view.content, mounted.scroller, sectionLength(), host.markedTotal()] as const;
+    const text = [mounted.view.content, mounted.scroller, sectionLength(), markedTotal()] as const;
     const taken = perScreenMeasure(...text) ?? shortTextMeasure(...text);
     if (taken && pageMeasure.keep(taken.perScreen, taken.screens)) pageMeasured.value++;
   });
@@ -114,7 +112,7 @@ export function createSectionScreens(host: ScreensHost) {
     const mounted = open.screen;
     if (!mounted || mounted.view.content.dataset.hlLong === undefined) return 0;
     const perScreen = charsPerScreen();
-    const total = host.markedTotal();
+    const total = markedTotal();
     const chars = sectionLength();
     const screen = mounted.scroller.getBoundingClientRect().height;
     if (!perScreen || total <= 0 || chars <= 0) return 0;
@@ -138,13 +136,13 @@ export function createSectionScreens(host: ScreensHost) {
   function measureSection(): void {
     const mounted = open.screen;
     const b = open.book.value;
-    if (!b || !mounted || !open.shown || open.busy.value || open.marking.value || (open.vertical.value && !host.pages())) return;
+    if (!b || !mounted || !open.shown || open.busy.value || open.marking.value || (open.vertical.value && !open.verticalPages)) return;
     const layout = layoutNow();
     if (!screensBySection || screensBySection.book !== b || screensBySection.layout !== layout) screensBySection = { book: b, layout, screens: new Map() };
     let screens: number;
-    if (host.pages()) screens = host.pages()!.place().of;
+    if (open.verticalPages) screens = open.verticalPages!.place().of;
     else {
-      const at = [open.sectionIndex.value, layout, mounted.view.content.getBoundingClientRect().height, paragraphsLaid(), host.markedTotal(), sectionLength(), charsPerScreen() ?? 0].join('|');
+      const at = [open.sectionIndex.value, layout, mounted.view.content.getBoundingClientRect().height, paragraphsLaid(), markedTotal(), sectionLength(), charsPerScreen() ?? 0].join('|');
       if (at === measuredAt && screensBySection.screens.has(open.sectionIndex.value)) return;
       measuredAt = at;
       // From the top of what scrolls, as screensLeft counts from the screen: on the first, one screen fewer.
@@ -160,9 +158,9 @@ export function createSectionScreens(host: ScreensHost) {
   function charsPerScreen(): number | null {
     const mounted = open.screen;
     // Vertical text that turns whole pages (story VR7) is measured by its pages.
-    if (host.pages() && mounted && open.shown && !open.busy.value && !open.marking.value) {
+    if (open.verticalPages && mounted && open.shown && !open.busy.value && !open.marking.value) {
       const chars = sectionLength();
-      const { of } = host.pages()!.place();
+      const { of } = open.verticalPages!.place();
       if (chars > 0 && of >= MEASURED_SCREENS) pageMeasure.keep(chars / of, of);
       return pageMeasure.kept()?.perScreen ?? null;
     }
@@ -175,8 +173,8 @@ export function createSectionScreens(host: ScreensHost) {
 
   function screensLeft(): number | null {
     const mounted = open.screen;
-    if (host.pages() && mounted && open.shown && !open.busy.value) {
-      const { at, of } = host.pages()!.place();
+    if (open.verticalPages && mounted && open.shown && !open.busy.value) {
+      const { at, of } = open.verticalPages!.place();
       return of - at;
     }
     // While the section is marked, its parts are not yet found and its later blocks may be held back.
@@ -185,7 +183,7 @@ export function createSectionScreens(host: ScreensHost) {
     const box = scroller.getBoundingClientRect();
     if (box.height <= 0) return null;
     // The chapter ends where the next part of the file starts, else where the section's text ends.
-    const next = host.nextPartStart();
+    const next = open.words.parts[part.onScreen() + 1]?.start;
     // A whole section already measured: its screens as Contents counts them, less those above the screen's foot, so
     // that its first page says one page fewer than Contents, whatever the guessed heights below came to since (B2).
     const kept = next ? null : keptScreens(open.sectionIndex.value);

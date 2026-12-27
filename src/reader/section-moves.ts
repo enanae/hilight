@@ -50,6 +50,8 @@ export interface SectionMoves {
    * not the book's files, which skipped ten stories of one book at once (bug check, 4 Dec). Returns whether it moved.
    */
   stepPart(dir: 1 | -1): boolean;
+  /** To the next part of the section on screen, or else to the next section. */
+  next(): Promise<void>;
 }
 
 export function createSectionMoves({ open, search, part, place, goingTo, drawFrame, render, whenMarked, updateProgress }: Page): SectionMoves {
@@ -131,5 +133,7 @@ export function createSectionMoves({ open, search, part, place, goingTo, drawFra
     return loading;
   }
 
-  return { show, step, stepPart };
+  const next = (): Promise<void> => (stepPart(1) ? Promise.resolve() : step(1));
+
+  return { show, step, stepPart, next };
 }

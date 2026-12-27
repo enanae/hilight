@@ -9,14 +9,14 @@ import type { LeadRow } from './lead-row';
 import { laysOutLate, type LongLayout } from './long-layout';
 import type { OpenSection } from './open-section';
 import type { PagePlace } from './page-place';
-import type { Paging } from './paging';
 import type { SectionMarking } from './section-marking';
+import type { VerticalLayout } from './vertical-layout';
 
 export interface DrawingHost {
   open: OpenSection;
   /** The reader's setting for vertical text. The book decides whether it applies. */
   verticalWanted(): boolean;
-  paging: Paging;
+  layout: VerticalLayout;
   long: LongLayout;
   marker: SectionMarking;
   place: PagePlace;
@@ -38,7 +38,7 @@ function setDefaultDirection(content: HTMLElement, language: string): void {
   else content.removeAttribute('dir');
 }
 
-export function createSectionDrawing({ open, verticalWanted, paging, long, marker, place, lead, chapterRows, stopMarking, updateProgress }: DrawingHost) {
+export function createSectionDrawing({ open, verticalWanted, layout, long, marker, place, lead, chapterRows, stopMarking, updateProgress }: DrawingHost) {
   /** The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. */
   function setLanguage(content: HTMLElement, html: string): void {
     // A Traditional Chinese book is tagged zh-Hant, so that it is drawn in the Traditional face (chinese-script.ts).
@@ -65,7 +65,7 @@ export function createSectionDrawing({ open, verticalWanted, paging, long, marke
       if (open.vertical.value) element.dataset.writing = 'vertical-rl';
       else delete element.dataset.writing;
     }
-    paging.apply();
+    layout.apply();
   }
 
   /**
@@ -104,7 +104,7 @@ export function createSectionDrawing({ open, verticalWanted, paging, long, marke
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       place.holdArrival(open.shown.arrival);
       // The new section's pages, from where it was opened.
-      paging.verticalPages()?.measure();
+      open.verticalPages?.measure();
     }
     updateProgress();
   }
