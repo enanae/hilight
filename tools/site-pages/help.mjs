@@ -104,7 +104,8 @@ function flashcards() {
   <li><b>Choose</b>: pick the form of the word the sentence needs, out of three. Phrases skip this step, and so do words in some languages.</li>
   <li><b>Produce</b>: recall the word from its definition.</li>
 </ol>
-<p>When you answer correctly, the word moves on to the next step; when you get it wrong, it moves back a step. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days (spaced repetition). A word you miss comes back in your next session. When a word reaches the step of the next level, Practice moves it up to that level, and a miss can move it down one. If you would rather choose each new level yourself, turn off Let Practice move words between levels in Settings, on the Study page.</p>`;
+<p>When you answer correctly, the word moves on to the next step; when you get it wrong, it moves back a step. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days (spaced repetition). A word you miss comes back in your next session. When a word reaches the step of the next level, Practice moves it up to that level, and a miss can move it down one. If you would rather choose each new level yourself, turn off Let Practice move words between levels in Settings, on the Study page.</p>
+<p>You can also start practising from Home. When you have words to practise, press <b>Review</b> under Practice to practise up to 20 words. You get words that are due, new words you marked while reading, or both.</p>`;
 }
 
 function keys(shortcuts) {
