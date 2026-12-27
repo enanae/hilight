@@ -286,6 +286,26 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     expect(screen.getByText('Nothing to practise right now.')).toBeTruthy();
   });
 
+  it('asks at the end whether an Unknown word from a list is Known, once it has the right answers that takes', async () => {
+    createList('es', 'Travel', ['ocupado']);
+    for (const [passes, asks] of [[1, false], [2, true]] as const) {
+      saveRecord('es', 'ocupado', { box: 3, due: NOW - 1, step: 3, level: 0, passes, listed: true });
+      await open();
+      await act(() => void fireEvent.click(screen.getByRole('button', { name: /Travel/ })));
+      await start();
+      await act(() => void fireEvent.click(document.querySelector<HTMLElement>('.practice-show')!));
+      await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Knew it/ })));
+      expect(document.querySelector('.word-stairs')).toBeTruthy();
+      expect(screen.queryByText('Do you know it now?') !== null).toBe(asks);
+      // The answer itself moves nothing.
+      expect(vocabulary.level('es', 'ocupado')).toBe(0);
+      if (!asks) cleanup();
+    }
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Known' })));
+    expect(vocabulary.level('es', 'ocupado')).toBe(KNOWN);
+    expect(document.querySelector('.word-stairs-words[role="group"]')!.getAttribute('aria-label')).toBe('Known');
+  });
+
   it('opens on the start screen when the only words are Unknown ones on a list', async () => {
     createList('es', 'Travel', ['ocupado']);
     await open();

@@ -57,8 +57,6 @@ final class Finger: XCTestCase {
     switch order.action {
     case "tap":
       point(order.x, order.y).tap()
-    case "double-tap":
-      point(order.x, order.y).doubleTap()
     case "hold":
       point(order.x, order.y).press(forDuration: order.seconds ?? 0.8)
     case "drag":
