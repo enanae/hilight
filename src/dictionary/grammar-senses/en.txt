@@ -253,3 +253,8 @@ goods	Noun	things that are made to be sold
 glasses	Noun	two pieces of glass or plastic in a frame, worn to see better; or containers to drink from
 chose	Verb	picked, decided on
 mr	Noun	the title before a man's name
+burns	Verb	to burn, to be on fire; also: injuries caused by fire
+cooks	Verb	to prepare food by heating it; also: people who cook
+leaves	Noun	the flat green parts of a plant or tree; also: goes away
+rose	Verb	went up (past of rise); also: a flower with a sweet smell
+strikes	Verb	hits; also: times when people refuse to work

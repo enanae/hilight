@@ -60,3 +60,7 @@ amusant	Adjective	funny, amusing
 potins	Noun	gossip
 parti	Noun	party (in politics); left, gone
 boston	Proper noun	Boston (a city in the United States)
+tape	Verb	hits, taps; types (tape dans ses mains: claps); also: a pat
+cire	Noun	wax
+disputaient	Verb	they argued, they quarrelled (se disputer: to argue)
+fondue	Adjective	melted; also: a fondue (melted cheese to dip bread in)

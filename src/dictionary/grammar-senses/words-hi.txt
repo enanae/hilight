@@ -75,3 +75,10 @@
 थका	Adjective	tired
 नीली	Adjective	blue
 बी	Noun	the letter B
+ताली	Noun	clapping, applause; also: key
+उत्तर	Noun	answer; also: north
+जल	Verb	to burn; also: water
+घूम	Verb	to stroll, to walk around; to turn
+जान	Noun	life; जान बूझकर: on purpose
+पड़ेगी	Verb	will have to (after a verb); will fall
+लगा	Verb	began to (after a verb); felt, seemed; put, attached

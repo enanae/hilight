@@ -61,3 +61,14 @@ ok	Interjection	OK, all right
 kule	Adjective	cool, great; ball, bullet
 budsjettmøte	Noun	budget meeting
 lagets	Noun	of the team; of the layer
+fisker	Noun	fish (more than one); also: a fisherman; fishes
+svømmer	Verb	swims; also: a swimmer
+brøler	Verb	roars, bellows
+klapper	Verb	claps; pats
+voksbarna	Noun	the wax children
+voksklumpen	Noun	the lump of wax
+steg	Verb	rose, climbed; also: a step
+lei	Adjective	sorry, sad (lei seg: sad); tired (lei av: tired of)
+la	Verb	let; put, laid
+løp	Verb	ran; also: a run, a course
+morgenlyset	Noun	the morning light

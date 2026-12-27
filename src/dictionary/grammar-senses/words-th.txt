@@ -574,8 +574,6 @@
 เมตร	Noun	metre
 ชา	Noun	tea
 ชา	Adjective	numb
-เจ้า	Noun	prince, lord, spirit
-เจ้า	Pronoun	you (old-fashioned)
 ทัพ	Noun	army
 หลากหลาย	Adjective	varied, diverse
 กษัตริย์	Noun	king
@@ -653,3 +651,25 @@
 แรง	Adjective	strong
 แรง	Noun	force, strength
 เชน	Noun	chain (of shops); also Jain
+จัง	Adverb	very, so much
+เจ้า	Noun	prince, lord; also a friendly word before an animal or a child: เจ้าลิง (the little monkey)
+จับมือ	Verb	to take someone's hand; to shake hands
+ชัก	Verb	to pull; also: to begin to (ชักจะ)
+ชักกะเย่อ	Noun	tug of war
+พาย	Verb	to row, to paddle; also: a paddle; pie
+เบ่ง	Verb	to show off, to act big; to push hard
+จอม	Noun	chief, master; the greatest at something; top, peak
+กระโดดโลดเต้น	Verb	to jump up and down for joy
+ลงเรือลำเดียวกัน	Verb	to get into the same boat
+ลงเรือ	Verb	to get into a boat
+จ้วง	Verb	to dip deep and pull (when rowing); to stab
+ลำ	Classifier	counts boats and planes; also: trunk, stalk
+หัวเราะเยาะ	Verb	to laugh at, to mock
+ขัน	Verb	to crow (of a cock); to tighten, to screw; also: a bowl for water
+ตัวผู้	Noun	a male animal
+สนิท	Adverb	completely, soundly (หลับสนิท: sound asleep); also: close, intimate
+กล่าว	Verb	to say, to state
+พา	Verb	to take or bring someone; พากัน: to do something together
+แสน	Adverb	very, so very; also: hundred thousand
+เนปาลี	Proper noun	Nepali (the language)
+เจ้า	Pronoun	you (old-fashioned)

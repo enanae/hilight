@@ -368,3 +368,10 @@ báo thức	Noun	alarm (that wakes you up)
 báo thức	Verb	to wake somebody up
 thêm	Adverb	more, in addition
 thêm	Verb	to add
+chú	Noun	uncle (your father's younger brother); also counts animals in stories: chú thỏ (a rabbit)
+ba	Numeral	three; also: father, dad
+năm	Noun	year; also: five
+thỏ	Noun	rabbit, hare
+ngùn ngụt	Adverb	(of fire and smoke) rising fast and thick
+ráng	Verb	to try hard; also: red clouds at sunset
+trả giá	Verb	to pay the price; to bargain
