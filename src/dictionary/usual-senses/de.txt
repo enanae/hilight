@@ -252,7 +252,7 @@ Schwerpunkt	focus
 Schwindel	dizziness
 Sekretariat	secretariat
 Sender	broadcaster
-Sendung	broadcasting
+Sendung	Noun	programme (on TV or radio); parcel
 Sicherheit	safety
 Sockel	socket
 Sorge	worry
@@ -478,7 +478,7 @@ freilich	of course
 fremd	foreign
 freuen	happy
 frieren	freezing
-ganz	quite
+ganz	Adverb	quite; completely
 gar	at all
 geboren	Adjective	born
 gelangen	arrive
@@ -719,3 +719,14 @@ schwer	Adjective	heavy; difficult
 boden	Noun	floor, ground
 rad	Noun	wheel; bicycle
 bad	Noun	bathroom; bath
+gut	Adjective	good; well
+hinzufügen	Verb	to add
+streichen	Verb	to stroke; to paint; to cross out, to cancel
+senden	Verb	to send; to broadcast
+Pfund	Noun	pound (money or weight)
+befinden	Verb	to be (in a place or a state)
+Arbeit	Noun	work; job
+meinen	Verb	to think; to mean; to say
+Engpass	Noun	shortage; bottleneck
+einvernehmlich	Adjective	agreed by both sides
+Gut	Noun	property, possession

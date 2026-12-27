@@ -1013,3 +1013,5 @@ lide	Verb	to like; to suffer
 vedtaget	Verb	to pass, to adopt (a law or a plan)
 objektivt	Adjective	objective
 hals	Noun	neck; throat
+aktiekurs	Noun	share price
+reservation	Noun	reservation, booking

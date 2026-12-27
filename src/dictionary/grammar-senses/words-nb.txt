@@ -23,3 +23,40 @@ overfallet	Noun	assault, attack
 overfallet	Verb	to attack, to assault
 vervet	Noun	position, office (a task you are elected to)
 spillets	Noun	game
+vennligst	Adverb	please
+nyeste	Adjective	newest, latest
+største	Adjective	biggest, largest
+størst	Adjective	biggest, largest
+høyeste	Adjective	highest
+høyest	Adjective	highest
+lengste	Adjective	longest
+lengst	Adjective	longest; furthest
+nærmeste	Adjective	nearest, closest
+senere	Adjective	later
+mindre	Adjective	smaller; less
+dårligere	Adjective	worse
+varsler	Noun	notifications, warnings
+slankekur	Noun	diet (to lose weight)
+slankekuren	Noun	the diet (to lose weight)
+verdens	Noun	of the world
+hvite	Adjective	white
+stoler	Noun	chairs
+rettsmedisinsk	Adjective	forensic
+ventende	Adjective	waiting
+frihetsgudinnen	Noun	the Statue of Liberty
+hjemløshet	Noun	homelessness
+skinner	Verb	shines; rails
+skuffet	Adjective	disappointed
+tjueen	Numeral	twenty-one
+høyt	Adverb	loudly; high
+stillehavets	Noun	of the Pacific Ocean
+stillehavet	Noun	the Pacific Ocean
+medier	Noun	media (newspapers, TV and the internet)
+sentral	Adjective	central; centre
+nylig	Adverb	recently
+nylige	Adjective	recent
+virker	Verb	seems; works
+innstillinger	Noun	settings; attitudes
+ok	Interjection	OK, all right
+kule	Adjective	cool, great; ball, bullet
+budsjettmøte	Noun	budget meeting

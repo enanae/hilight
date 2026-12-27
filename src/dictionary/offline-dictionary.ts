@@ -354,11 +354,13 @@ const NAMES_A_SPELLING =
  * Turkish başla is "second-person singular present simple imperative positive degree of başlamak", Indonesian carikan
  * "ditransitive/transitive of cari" (26 Dec 2026). Portuguese chegaram is "third-person plural preterite/pluperfect indicative of chegar" (26 Dec 2026).
  * Russian летняя is "feminine (singular) nominative of ле́тний" (26 Dec 2026).
+ * Dutch uitkomt is "second/third-person singular dependent-clause present indicative of uitkomen", as every verb in two
+ * parts is after "dat" or "die" (27 Dec 2026).
  * Written in grammar words alone, so that "degree of purity" and "first of all" stay definitions.
  */
 const GRAMMAR_WORD =
-  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|\\(singular\\)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative?|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:positive|negative) degree|ability participle)';
-const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
+  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|\\(singular\\)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative?|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:dependent|main)-clause|\\(gij\\)|(?:positive|negative) degree|ability participle)';
+const NAMES_A_FORM = new RegExp(`^((?:\\([^()]*\\) )?(?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
 
 /**
  * A verb with its pronouns written onto it, in Italian: "compound of the infinitive vedere with lo" (vederlo), "compound of

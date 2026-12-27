@@ -350,6 +350,9 @@ describe('a line that only says which form of a word this is, offline', () => {
     ['id', 'merenggang', 'renggang', 'active of renggang'],
     ['fi', 'puin', 'puida', 'first-person singular present/past indicative of puida'],
     ['tr', 'halatımıza', 'halat', 'first-person plural single-possession possessive dative of halat'],
+    ['nl', 'uitkomt', 'uitkomen', 'second/third-person singular dependent-clause present indicative of uitkomen'],
+    ['nl', 'afkwaamt', 'afkomen', 'second-person (gij) singular dependent-clause past indicative of afkomen'],
+    ['nl', 'afbreke', 'afbreken', '(dated or formal) singular dependent-clause present subjunctive of afbreken'],
   ])('leads to the word it names, though the export does not mark it (%s %s)', async (language, form, word, line) => {
     serveOnePart(language, [`${word}\tNoun\tits meaning`, `${form}\tNoun\t${line}`]);
     expect(await downloadDictionary(language)).toBe('done');

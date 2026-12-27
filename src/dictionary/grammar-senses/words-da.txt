@@ -24,3 +24,55 @@ dannet	Adjective	formed; well educated
 dannet	Verb	to form
 faldet	Noun	fall, drop
 faldet	Verb	to fall
+bedre	Adjective	better
+bedste	Adjective	best
+bedst	Adjective	best
+største	Adjective	biggest, largest
+størst	Adjective	biggest, largest
+nyeste	Adjective	newest, latest
+længste	Adjective	longest
+længst	Adjective	longest; furthest
+højeste	Adjective	highest; loudest
+seneste	Adjective	latest, most recent
+senere	Adjective	later
+nærmeste	Adjective	nearest, closest
+mindre	Adjective	smaller; less
+slankekur	Noun	diet (to lose weight)
+venligst	Adverb	please
+sankt	Adjective	Saint
+jordlig	Adjective	earthly
+nitten	Numeral	nineteen
+nittende	Adjective	nineteenth
+crashede	Verb	crashed
+central	Adjective	central
+følgende	Adjective	following
+sund	Adjective	healthy
+sat	Verb	put, set
+kaldet	Verb	called, named
+trættende	Adjective	tiring
+nærliggende	Adjective	nearby; obvious
+koblet	Verb	connected, linked
+noter	Noun	notes
+genoptage	Verb	to resume, to start again
+genoptager	Verb	to resume, to start again
+genoptaget	Verb	resumed, started again
+genoptog	Verb	resumed, started again
+genstart	Verb	to restart
+genstarte	Verb	to restart
+måder	Noun	ways, manners
+indstillinger	Noun	settings; attitudes
+overskyet	Adjective	cloudy, overcast
+seje	Adjective	cool, great; tough
+solrig	Adjective	sunny
+solrigt	Adjective	sunny
+solrige	Adjective	sunny
+automatiseret	Adjective	automated
+automatiserede	Adjective	automated
+tilbageværende	Adjective	remaining
+indkommende	Adjective	incoming
+tjekket	Verb	checked; well organised
+mellemøsten	Proper noun	the Middle East
+medier	Noun	media (newspapers, TV and the internet)
+kammertjener	Noun	valet (a man's personal servant)
+vagt	Noun	guard; shift (time on duty)
+middagstid	Noun	noon, midday

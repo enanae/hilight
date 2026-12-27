@@ -691,7 +691,7 @@ pratiquement	Adverb	practically, almost
 pratiquer	Verb	to practise, to do (a sport, a job)
 presser	press
 prestation	Noun	service; performance; benefit (money paid)
-prise	Noun	hold, grip; taking, capture; socket, plug
+prise	Noun	hold, grip; taking, capture; socket (for a plug)
 prix	Noun	price; prize, award
 prochain	Adjective	next
 procurer	Verb	to provide, to give; (se procurer) to get
@@ -735,7 +735,7 @@ quai	Noun	platform (at a station); quay
 quarantaine	quarantine
 quart	quarter
 que	only
-quelconque	nondescript
+quelconque	Adjective	some, any; ordinary
 quelqu'un	somebody
 question	Noun	question; matter, issue
 quinzaine	Noun	about fifteen; two weeks
@@ -1032,3 +1032,44 @@ réplique	response reply
 propre	Adjective	own; clean
 sol	Noun	ground, floor
 escalier	Noun	stairs, staircase
+enregistrer	Verb	to record; to save (a file)
+information	Noun	piece of information
+info	Noun	piece of news
+régime	Noun	diet; regime
+bourse	Noun	stock exchange; grant (for a student); purse
+boursier	Adjective	of the stock exchange
+midi	Noun	noon, midday
+facteur	Noun	factor; postman
+dégrader	Verb	to damage, to make worse
+copie	Noun	copy
+courtois	Adjective	polite, courteous
+assez	Adverb	enough; quite
+chaîne	Noun	chain; channel (on TV)
+voiturier	Noun	valet (someone who parks cars)
+trafic	Noun	traffic; illegal trade
+aimer	Verb	to like, to love
+terrestre	Adjective	of the earth; on land
+sujet	Noun	subject, topic
+réveil	Noun	waking up; alarm clock
+pacifique	Adjective	peaceful; Pacific
+clair	Adjective	clear; light, bright
+circulation	Noun	traffic; circulation
+grand	Adjective	big, tall; great
+chef	Noun	boss, head; chef
+devise	Noun	currency (the money of a country); motto
+boisson	Noun	drink
+galant	Adjective	gallant, courteous
+toujours	Adverb	always; still
+trajet	Noun	journey, route
+programme	Noun	programme; program (for a computer)
+crime	Noun	crime; murder
+disposer	Verb	to arrange (disposer de: to have)
+alternatif	Adjective	alternative
+lecteur	Noun	reader; player (for music or films)
+ensuite	Adverb	then, next, afterwards
+grossier	Adjective	rude; coarse
+célébrité	Noun	fame; celebrity
+chambre	Noun	bedroom, room
+océan	Noun	ocean
+gâteau	Noun	cake
+ordinateur	Noun	computer

@@ -1,7 +1,7 @@
 # Usual senses of pt words where Wiktionary lists another first (tools/build-usual-senses.py).
 abater	slaughter
 aborrecimento	tedium
-acabar	end
+acabar	Verb	to finish, to end; to end up
 aceder	access
 acionista	shareholder
 acontecimento	happening
@@ -152,7 +152,7 @@ feitiço	spell
 filial	branch
 folha	sheet
 fracasso	failure
-gala	jizz
+gala	Noun	gala, formal party
 gelado	ice
 gesso	plaster
 gola	collar
@@ -274,7 +274,7 @@ remo	rowing
 renascença	renaissance
 renovação	renewal
 reparar	repair
-repor	reset
+repor	Verb	to put back, to replace; to reset
 requerimento	request
 resfriado	cold
 resolução	resolution
@@ -371,7 +371,7 @@ disputar	compete
 quadro	painting
 apurar	gather facts
 indicador	indicator
-tomada	capture
+tomada	Noun	taking, capture; socket (for a plug)
 fonte	source
 risco	risk
 aliança	alliance
@@ -395,7 +395,7 @@ orçamento	budget
 eventual	Adjective	possible
 quarto	room
 apoiar	support
-compromisso	Noun	commitment
+compromisso	Noun	commitment; appointment
 cidadão	Noun	citizen
 tratado	treaty
 ambiente	environment
@@ -450,7 +450,7 @@ extração	Noun	extraction
 faixa preta	Noun	black belt
 fatal	Adjective	fatal
 faz favor	Interjection	please, do me a favour
-fazer	Verb	to make
+fazer	Verb	to do, to make
 filtro	Noun	filter
 frio	Adjective	cold
 fruto proibido	Noun	forbidden fruit
@@ -505,9 +505,9 @@ zen	Noun	Zen
 ópio	Noun	opium
 privado	Adjective	private
 tarde	Noun	afternoon; late
-conseguir	be able to
+conseguir	Verb	to manage to, to be able to; to get
 ficar	Verb	to stay; to become; to be
-ligar	Verb	to call, to phone; to turn on; to connect
+ligar	Verb	to turn on; to call, to phone; to connect
 achar	Verb	to think; to find
 história	Noun	history; story
 cachorro	Noun	dog
@@ -522,3 +522,45 @@ frango	Noun	chicken
 carne	Noun	meat; flesh
 despachar	Verb	to send off, to dispatch; despachar-se: to hurry
 sentar	Verb	to sit, to sit down; to seat
+próximo	Adjective	next; near, close
+jogo	Noun	game, match
+taxa	Noun	rate; fee
+agendar	Verb	to schedule, to arrange (a date)
+reprodução	Noun	playback, playing; reproduction
+reproduzir	Verb	to play (a song, a video); to reproduce
+desligar	Verb	to turn off; to hang up (the phone)
+eliminar	Verb	to remove, to delete; to eliminate
+apagar	Verb	to erase, to delete; to turn off; to put out
+feira	Noun	fair, market (sexta-feira: Friday)
+aspirador	Noun	vacuum cleaner
+trem	Noun	train
+ter	Verb	to have
+manobrista	Noun	valet (someone who parks cars)
+grosseiro	Adjective	rude; coarse
+morador	Noun	resident
+aniversário	Noun	birthday; anniversary
+graça	Noun	grace, charm; fun
+atendimento	Noun	service (the way customers are looked after)
+interessante	Adjective	interesting
+alto	Adjective	high, tall; loud
+filho	Noun	son; child (filhos: children)
+libra	Noun	pound (money or weight)
+ananás	Noun	pineapple
+mandar	Verb	to send; to order, to command
+peru	Noun	turkey (the bird)
+conduzir	Verb	to drive; to lead
+rebentar	Verb	to burst, to break
+programa	Noun	programme; program (for a computer)
+ensaio	Noun	rehearsal; essay; test
+apanhar	Verb	to catch; to pick up, to collect
+leal	Adjective	loyal, faithful
+aula	Noun	class, lesson; classroom
+pasta	Noun	folder; briefcase; paste
+deletar	Verb	to delete
+calcular	Verb	to calculate
+desapontar	Verb	to disappoint
+namorar	Verb	to go out with, to date
+claro	Adjective	clear; light, bright; of course
+câmara	Noun	chamber; camera
+consulta	Noun	appointment (with a doctor); consultation
+partida	Noun	departure; match, game

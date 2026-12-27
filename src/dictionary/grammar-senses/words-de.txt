@@ -45,8 +45,8 @@ linkem	Adjective	left
 älterer	Adjective	older
 älteres	Adjective	older
 älterem	Adjective	older
-älteste	Adjective	oldest
-ältesten	Adjective	oldest
+älteste	Adjective	oldest, eldest
+ältesten	Adjective	oldest, eldest
 ältester	Adjective	oldest
 ältestes	Adjective	oldest
 ältestem	Adjective	oldest
@@ -113,3 +113,64 @@ passiert	Verb	to happen
 bist	Verb	are
 bist	Auxiliary	have (as in bist gegangen: have gone)
 reich	Noun	empire, realm
+gestellt	Verb	put, placed
+besser	Adjective	better
+bessere	Adjective	better
+besserer	Adjective	better
+besseren	Adjective	better
+besseres	Adjective	better
+besserem	Adjective	better
+jüngste	Adjective	youngest; latest, most recent
+jüngsten	Adjective	youngest; latest, most recent
+neueste	Adjective	newest, latest
+neuesten	Adjective	newest, latest
+neuestes	Adjective	newest, latest
+neuester	Adjective	newest, latest
+neusten	Adjective	newest, latest
+email	Noun	email
+emails	Noun	emails
+laut	Adjective	according to; loud
+gekochte	Adjective	cooked, boiled
+gekochten	Adjective	cooked, boiled
+gekochter	Adjective	cooked, boiled
+gekochtes	Adjective	cooked, boiled
+wieviele	Pronoun	how many
+könnte	Verb	could, might
+könnten	Verb	could, might
+könntest	Verb	you could, you might
+könntet	Verb	you could, you might
+könne	Verb	can, could
+kannst	Verb	you can
+wäre	Verb	would be, were
+wären	Verb	would be, were
+wärst	Verb	you would be, you were
+seien	Verb	are, be
+würden	Verb	would
+würdest	Verb	you would
+würdet	Verb	you would
+wirst	Verb	you will; you become
+hast	Verb	you have
+habt	Verb	you have
+da	Adverb	there; then; because
+plan	Noun	plan
+schaffen	Verb	to manage to do; to create
+fangen	Verb	to catch
+gerecht	Adjective	fair, just
+rande	Noun	edge
+bekannt	Adjective	known, well-known
+bekannte	Adjective	known, well-known
+bekannten	Adjective	known, well-known
+bekannter	Adjective	known, well-known
+bekanntes	Adjective	known, well-known
+bedeutend	Adjective	important; considerable
+presse	Noun	the press (newspapers and news programmes)
+jungs	Noun	boys, guys
+anstieg	Noun	rise, increase
+oberste	Adjective	highest, top
+obersten	Adjective	highest, top
+unterlagen	Noun	documents, papers
+ganze	Adjective	whole, entire
+ganzen	Adjective	whole, entire
+ganzer	Adjective	whole, entire
+ganzes	Adjective	whole, entire
+ganzem	Adjective	whole, entire

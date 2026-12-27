@@ -8,3 +8,25 @@ besloten	Adjective	private, only for some people
 brusselse	Adjective	of or from Brussels
 goed	Adjective	good
 goed	Adverb	well
+weer	Adverb	again; weather
+email	Noun	email
+emails	Noun	emails
+emailadres	Noun	email address
+mailadres	Noun	email address
+broertje	Noun	little brother
+zusje	Noun	little sister
+nieuwste	Adjective	newest, latest
+grootste	Adjective	biggest, largest
+teleurgesteld	Adjective	disappointed
+vriendje	Noun	boyfriend; little friend
+vriendjes	Noun	boyfriends; little friends
+aanstaande	Adjective	coming, next
+geld	Noun	money
+boodschappen	Noun	shopping, groceries; messages, errands
+verzending	Noun	sending, delivery
+instellingen	Noun	settings; institutions
+beroemdheden	Noun	celebrities, famous people
+beroemdheid	Noun	celebrity; fame
+inkomende	Adjective	incoming
+erger	Adjective	worse
+druk	Noun	pressure; busy, crowded

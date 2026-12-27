@@ -40,3 +40,43 @@ fuimos	Verb	we went
 fuiste	Auxiliary	you were
 fuiste	Verb	you went
 date	Verb	give yourself (date prisa: hurry up)
+recordatorio	Noun	reminder
+recordatorios	Noun	reminders
+fondos	Noun	funds, money; bottoms
+promotores	Noun	promoters, developers
+pasadas	Adjective	past, last
+incendio	Noun	fire (that burns something down)
+incendios	Noun	fires
+cerca	Adverb	near, close
+hace	Verb	does, makes; ago (hace un año: a year ago)
+novedades	Noun	news, new things
+vamos	Verb	we go, we are going; let's go
+haz	Verb	do, make (haz esto: do this)
+cancela	Verb	to cancel
+controlador	Noun	controller
+controladores	Noun	controllers
+maleducado	Adjective	rude, bad-mannered
+maleducada	Adjective	rude, bad-mannered
+navidad	Noun	Christmas
+navidades	Noun	Christmas, the Christmas holidays
+ahumada	Adjective	smoked
+ahumadas	Adjective	smoked
+consumidor	Noun	consumer
+consumidores	Noun	consumers
+indicaciones	Noun	directions, instructions
+hervido	Adjective	boiled
+hervida	Adjective	boiled
+hervidos	Adjective	boiled
+hervidas	Adjective	boiled
+flamenco	Noun	flamenco (music and dance from southern Spain); flamingo
+pronóstico	Noun	forecast; prognosis
+pronósticos	Noun	forecasts; prognoses
+judías	Adjective	Jewish; beans (judías verdes: green beans)
+cosas	Noun	things
+dieciocho	Numeral	eighteen
+cuadrada	Adjective	square
+mudo	Adjective	silent; unable to speak
+ajustes	Noun	settings; adjustments
+vale	Verb	OK, all right; is worth, costs
+marta	Proper noun	Marta (a first name)
+mas	Conjunction	but
