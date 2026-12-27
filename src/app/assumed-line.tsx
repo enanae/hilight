@@ -1,8 +1,7 @@
 /**
- * What HiLight guessed when a book first opened (story O2), as a line in the book under the chapter's heading (round A,
- * story MA5): "Opened in Spanish." with Change, which opens "This book, as HiLight read it". It scrolls with the page,
- * covers nothing, and shows only in the chapter the book first opened at, until another book opens or the reader
- * changes what was guessed.
+ * What HiLight guessed when a book first opened, as a line in the book under the chapter's heading: "Opened in
+ * Spanish." with Change, which opens "This book, as HiLight read it". It scrolls with the page, covers nothing, and
+ * shows only in the chapter the book first opened at, until another book opens or the reader changes what was guessed.
  */
 import { effect, signal } from '@preact/signals';
 import { render, type ComponentChildren } from 'preact';

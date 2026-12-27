@@ -1,9 +1,8 @@
 /**
- * A word's parts that carry meaning (word parts round, stories WP1, WP3, WP5), as the low word panel, the Family tab
- * and Practice show them, split the same way on every screen.
+ * A word's parts that carry meaning, as the low word panel, the Family tab and
+ * Practice show them, split the same way on every screen.
  *
- * Readers trusted a wrong part less than none (interviews, and the walkthrough of 8 Dec), so a split is shown only when
- * the reader can check it against the word:
+ * Readers trusted a wrong part less than none, so a split is shown only when the reader can check it against the word:
  * - each part can be seen, in order, in the written word (jetzt is not je + zu, which is the word's history);
  * - joining letters (Biene-n-stock, barn-e-barn) count for that but are never shown on their own;
  * - a prefix or ending takes its meaning from a short list checked by hand per language (src/languages/), never from the
@@ -188,10 +187,10 @@ function bareOf(part: string): string {
 }
 
 /**
- * A part as the Family tab offers it (story WP3, combined check W1): the part, a line under it (its meaning; for a
- * Korean syllable, its hanja for a reader who reads them and a word that shares it), and the family it grows when
- * chosen: a prefix or an ending grows the family of the words built with it. `family` is null for a part no other
- * word shares: it shows, but cannot be chosen.
+ * A part as the Family tab offers it: the part, a line under it (its meaning; for a Korean syllable, its hanja for a
+ * reader who reads them and a word that shares it), and the family it grows when chosen: a prefix or an ending grows
+ * the family of the words built with it. `family` is null for a part no other word shares: it shows, but cannot be
+ * chosen.
  */
 export interface PartChoice {
   text: string;
@@ -230,8 +229,8 @@ export function familyParts(data: FamilyData, word: string, showHanja: boolean, 
 }
 
 /**
- * A Chinese or Japanese word's characters as the Family tab offers them (WF6): each with its reading in this word
- * first (readers' rule: reading before meaning), then its meaning where the file has one that fits its family.
+ * A Chinese or Japanese word's characters as the Family tab offers them: each with its reading in this word first
+ * (readers' rule: reading before meaning), then its meaning where the file has one that fits its family.
  */
 function characterParts(data: CharactersData, word: string): PartChoice[] | null {
   if (hanCharacters(word).length < 2) return null;

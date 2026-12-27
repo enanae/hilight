@@ -1,8 +1,8 @@
 /**
- * What each book's reading has been (stories RK1 and RK3), kept on this device and in backups with the book's other
- * choices: the Contents entries read to their end, whether the story's last page was reached by reading on, where
- * the story was found to start and end, and the reader's corrections of those. Kept by the book's title and author,
- * as its language is (state.ts, bookKey), for the books read last.
+ * What each book's reading has been, kept on this device and in backups with the book's other choices: the Contents
+ * entries read to their end, whether the story's last page was reached by reading on, where the story was found to
+ * start and end, and the reader's corrections of those. Kept by the book's title and author, as its language is
+ * (state.ts, bookKey), for the books read last.
  */
 import { keptSetting } from '../kept-setting';
 import type { StoryPlace } from '../reader/story-end';
@@ -11,12 +11,12 @@ import type { Book } from '../types';
 import { BOOK_POSITIONS_KEY, bookKey } from './state';
 
 export const BOOK_READING_KEY = 'hilight-book-reading';
-/** Set once this device's books read before story RK1 were given their old ticks to keep (see LegacyPlace). */
+/** Set once this device's books read before ticks were kept were given their old ticks to keep (see LegacyPlace). */
 export const READING_KEPT_KEY = 'hilight-book-reading-kept';
 /** How many books are kept: the most recently changed. */
 export const BOOK_READING_MAX = 200;
 
-/** Where a book read before story RK1 was left: Contents then ticked every chapter before it. */
+/** Where a book read before ticks were kept was left: Contents then ticked every chapter before it. */
 export interface LegacyPlace {
   sectionIndex: number;
   scrollFraction: number;
@@ -35,11 +35,11 @@ export interface BookReading {
   /** Where the reader said it starts or ends, in "This book, as HiLight read it". */
   start?: StoryEdge;
   end?: StoryEdge;
-  /** A book read before story RK1, not opened since: its old ticks are worked out once its text is measured. */
+  /** A book read before ticks were kept, not opened since: its old ticks are worked out once its text is measured. */
   legacy?: LegacyPlace;
   /**
-   * The story's chapters, keyed as `read` is, as the book was last measured (book-chapters.ts): so that the start
-   * page can draw a book's chapters, those read filled, without opening it (R21 B).
+   * The story's chapters, keyed as `read` is, as the book was last measured (book-chapters.ts): so that the start page
+   * can draw a book's chapters, those read filled, without opening it.
    */
   chapters?: string[];
 }
@@ -146,9 +146,9 @@ export function mergeBookReading(value: unknown): void {
 }
 
 /**
- * Once per device: every book with a place kept before story RK1 keeps the ticks Contents showed for it then
- * (Decision beyond the studies, flagged to Ane). They are worked out when the book is next opened and its text is
- * measured; from then on only reading to a chapter's end adds a tick.
+ * Once per device: every book with a place kept before ticks were keeps those Contents showed for it then. They are
+ * worked out when the book is next opened and its text is measured; from then on only reading to a chapter's end adds a
+ * tick.
  */
 export function keepOldTicksOnce(): void {
   if (readStored(READING_KEPT_KEY) !== null) return;

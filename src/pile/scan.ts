@@ -1,8 +1,8 @@
 /**
- * The sorting pile's view of a book (story SP3): every word met in the pages already read, how many times, how many
- * times it comes again further on, and how often in the next pages. Counted from the book's own text, so that it
- * works for a book read before the reading record existed. Little words (de, la, och) are counted too, in every
- * language: met so often, they come first, and a reader can give them a level early on (Ane, 4 Dec).
+ * The sorting pile's view of a book: every word met in the pages already read, how many times, how many times it comes
+ * again further on, and how often in the next pages. Counted from the book's own text, so that it works for a book read
+ * before the reading record existed. Little words (de, la, och) are counted too, in every language: met so often, they
+ * come first, and a reader can give them a level early on (Ane, 4 Dec).
  */
 import { chapterPages, nextPages, type Span } from '../practice/ahead';
 import type { SectionRead } from '../vocab/book-read';

@@ -1,13 +1,13 @@
 /**
- * Changes to many words at once, kept for 30 days so that each can be undone later (story KW4): opening a copy of
- * the reader's words, forms of a word listed under one word, words marked Known when the reader turned the page, the
- * rest of a chapter marked Known, words forgotten. A one-shot Undo toast vanishes when the reader leaves the screen
- * (R20, L1); this record does not.
+ * Changes to many words at once, kept for 30 days so that each can be undone later: opening a copy of the reader's
+ * words, forms of a word listed under one word, words marked Known when the reader turned the page, the rest of a
+ * chapter marked Known, words forgotten. A one-shot Undo toast vanishes when the reader leaves the screen; this record
+ * does not.
  *
  * Each record keeps, per word, the level before and after, and the date of the level before. Undo sets back only the
- * words that still have the level the change gave them: a word the reader changed since stays as it is. A word set
- * back gets its earlier level and its earlier date, exactly as before the change (putBack): an undo is not a change
- * the reader made today, so it does not move the word to Today or win "the newer change" in a later backup (R22).
+ * words that still have the level the change gave them: a word the reader changed since stays as it is. A word set back
+ * gets its earlier level and its earlier date, exactly as before the change (putBack): an undo is not a change the
+ * reader made today, so it does not move the word to Today or win "the newer change" in a later backup.
  *
  * Kept in its own IndexedDB database, in the same browser storage as the words: it is not a copy, and never called one.
  */
@@ -35,8 +35,8 @@ export type ChangeCause =
       kept: 'set' | 'further' | 'both';
     }
   /**
-   * Saved forms of words joined under their dictionary form, all at the same level (R22 hana-1): nothing to undo, as a
-   * form and its dictionary form are one word. `example` names one of them.
+   * Saved forms of words joined under their dictionary form, all at the same level: nothing to undo, as a form and its
+   * dictionary form are one word. `example` names one of them.
    */
   | { kind: 'joined'; example?: { from: string; to: string } }
   /** Words saved in two spellings at two levels, joined into one (join-words.ts). `kept` as for `forms`. */

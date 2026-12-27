@@ -24,7 +24,7 @@ export interface WordsInMemory {
   /** Per language, the printed forms kept apart from their dictionary form, each with that form (Vocabulary.apart). */
   held: Map<string, Map<string, string>>;
   heldOf(language: string): Map<string, string>;
-  /** Per language, when each saved word's level was last set, where that is known (story VT3). */
+  /** Per language, when each saved word's level was last set, where that is known. */
   datesOf(language: string): Map<string, number>;
   keyOf(language: string, word: string): string;
   /** The level a word shows: its own while it is kept apart from its dictionary form, else its dictionary form's. */
@@ -77,7 +77,7 @@ export function createWordsInMemory(forms: WordForms | undefined, rank: (level: 
     if (under.waits(language, word)) return words.get(word) ?? 0;
     const own = held.get(language)?.has(word) || under.isGuess(language) ? words.get(word) : undefined;
     // A form with a row of its own whose dictionary form has none (not joined yet: the table of forms is still on its
-    // way, or its forms are kept apart) shows its own level, never Unknown (R22 hana-5: a Learning word drawn Unknown).
+    // way, or its forms are kept apart) shows its own level, never Unknown (a Learning word drawn Unknown).
     return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? scripts.level(language, words, keyOf(language, word)) ?? 0;
   };
 

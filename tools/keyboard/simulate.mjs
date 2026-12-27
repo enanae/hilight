@@ -17,7 +17,7 @@ import { strokesFor } from './strokes.mjs';
  *       { move: 'lists', keys: ['+', '='] },               a letter in capitals or a sign: wherever the layout has it
  *       { move: 'known', keys: ['Digit3'], shift: true },  a place, as event.code names it, with Shift held
  *     ],
- *     claimed: ['Digit1', ...],   places that mean something else, also when their key types a sign that is wanted
+ *     claimed: ['Digit1', 'Shift+Digit2', ...],   presses that mean something else, also when their key types a sign that is wanted
  *     steps: { markAndGoOn: ['known', 'next'], ... },      the jobs, as in tools/thumb/session.mjs
  *   }
  */
