@@ -590,6 +590,20 @@ async function assertBars(page, where) {
   assert.deepEqual(foot, [], `${where}: the footline fits its line`);
 }
 
+/** On a phone, the arrow after a book's name is on screen however long the name is, as far from the edge as the name (red team, 27 Dec 2026). */
+export async function longBookNameLeavesItsArrow(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const side = await page.evaluate(() => {
+    document.querySelector('.running-head-name').textContent = 'Mucho ruido y pocas nueces en la ciudad y otros cuentos '.repeat(3);
+    const head = document.querySelector('.running-head').getBoundingClientRect();
+    const [name, arrow] = ['.running-head-name', '.running-head-caret'].map((part) => document.querySelector(part).getBoundingClientRect());
+    return { beforeName: Math.round(name.left - head.left), afterArrow: Math.round(head.right - arrow.right) };
+  });
+  assert.ok(side.beforeName > 0 && side.afterArrow >= 16, `the arrow keeps the page's margin beside a long name: ${JSON.stringify(side)}`);
+}
+
 /** The book's name and the footline fit, a dialog's close button is on screen, and the definition leaves a third of the page. */
 export async function sizesBetweenPhoneAndDesktop(ctx) {
   for (const size of [{ width: 667, height: 375, mobile: true }, { width: 768, height: 1024, mobile: true }]) {

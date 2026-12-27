@@ -18,7 +18,7 @@ import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
 import { cleanNoteText, joinNotes } from '../notes/store';
-import { leaveNote, noteLeft, settleNoteLeft } from '../notes/note-left';
+import { isStillToStore, leaveNote, noteLeft, settleNoteLeft } from '../notes/note-left';
 import { spellingKeyOf } from '../text/word-key';
 
 export type { PhraseDefinition, PhraseVariant, SavedPhrase } from './db';
@@ -212,7 +212,7 @@ export function createPhraseStore(tabs?: string): PhraseStore {
     const left = noteLeft('phrase', language);
     if (!left) return null;
     const row = map.get(left.key);
-    if (!row || (row.note ?? null) !== left.before) {
+    if (!row || !isStillToStore(left, row.note)) {
       settleNoteLeft();
       return null;
     }

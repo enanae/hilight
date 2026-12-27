@@ -13,9 +13,10 @@ export interface NoteLeft {
   language: string;
   /** The word the note is kept under, or the phrase's id. */
   key: string;
-  /** The note as typed and as it was before; null for none. */
+  /** The note as typed; null for none. */
   text: string | null;
-  before: string | null;
+  /** What may be stored where this one is not: the note as it was before, and each one left since then that may have been dropped too. */
+  before: (string | null)[];
 }
 
 let isPageLeft = false;
@@ -29,12 +30,14 @@ if (typeof window !== 'undefined') {
  * Keep a note for the next page, if this one is being left. Returns it as kept, or null. Written while the page is on
  * screen, the note takes the place of one left before (the reader went Back to this page).
  */
-export function leaveNote(note: NoteLeft): string | null {
+export function leaveNote({ before, ...note }: Omit<NoteLeft, 'before'> & { before: string | null }): string | null {
+  const last = noteLeft(note.about, note.language);
+  const leftBefore = last?.key === note.key ? last : null;
   if (!isPageLeft) {
-    if (noteLeft(note.about, note.language)?.key === note.key) settleNoteLeft();
+    if (leftBefore) settleNoteLeft();
     return null;
   }
-  const kept = JSON.stringify(note);
+  const kept = JSON.stringify({ ...note, before: [...(leftBefore?.before ?? []), before] });
   writeStored(NOTE_LEFT_KEY, kept);
   return kept;
 }
@@ -51,6 +54,9 @@ export function noteLeft(about: NoteLeft['about'], language: string): NoteLeft |
   return left && left.about === about && left.language === language && !left.settled ? left : null;
 }
 
+/** Whether nothing but the note left was written since: what is stored now is the note as it was before. */
+export const isStillToStore = (left: NoteLeft, stored: string | null | undefined): boolean => left.before.includes(stored ?? null);
+
 /** The note left is stored, or out of date: it is not looked at again. With `kept`, only if no other was left since. */
 export function settleNoteLeft(kept?: string): void {
   if (kept !== undefined && readStored(NOTE_LEFT_KEY) !== kept) return;
@@ -61,7 +67,7 @@ export function settleNoteLeft(kept?: string): void {
 function readNoteLeft(): (NoteLeft & { settled?: true }) | null {
   try {
     const left = JSON.parse(readStored(NOTE_LEFT_KEY) ?? 'null') as NoteLeft | null;
-    return left && typeof left.key === 'string' ? left : null;
+    return left && typeof left.key === 'string' && Array.isArray(left.before) ? left : null;
   } catch {
     return null;
   }
