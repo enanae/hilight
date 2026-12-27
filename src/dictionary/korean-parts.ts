@@ -123,6 +123,12 @@ const LAST_SYLLABLES_AFTER_NAMES: Readonly<Record<string, string>> = {
   도: 'province; island',
 };
 
+/**
+ * A number written in letters: 십오 "fifteen", 스무 "twenty", 몇 "a few". What follows it in one word is counted by it:
+ * 십오분 is "fifteen minutes", not "fifteen" + "part", and 삼십초 no "candle" (27 Dec 2026).
+ */
+const NUMBER = /^(?:[일이삼사오육칠팔구십백천만억]+|(?:열|스물|서른|마흔|쉰|예순|일흔|여든|아흔)?(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉)|열|스무|서른|마흔|쉰|예순|일흔|여든|아흔|몇)$/u;
+
 /** The sense of a syllable that starts a longer word: 총책임자 is "general" + "person in charge", not "gun" (25 Dec 2026). */
 const FIRST_SYLLABLES: Record<string, string> = {
   각: 'each',
@@ -156,11 +162,15 @@ const FIRST_SYLLABLES: Record<string, string> = {
 };
 
 let koreanSenses: typeof import('../text/analysers/korean-usual-senses') | null = null;
+let koreanCounters: typeof import('../text/analysers/korean-bound-nouns') | null = null;
 let japaneseSuffixes: typeof import('../text/analysers/japanese-suffixes') | null = null;
 
 /** Reads what the sense of a part is chosen from. Nothing to read outside Korean and Japanese. */
 export async function loadPartSenses(language: string): Promise<void> {
-  if (primaryLanguage(language) === 'ko') koreanSenses ??= await import('../text/analysers/korean-usual-senses');
+  if (primaryLanguage(language) === 'ko') {
+    koreanSenses ??= await import('../text/analysers/korean-usual-senses');
+    koreanCounters ??= await import('../text/analysers/korean-bound-nouns');
+  }
   if (primaryLanguage(language) === 'ja') japaneseSuffixes ??= await import('../text/analysers/japanese-suffixes');
 }
 
@@ -181,7 +191,12 @@ export function withPartSensesRead(language: string, parts: DictionaryEntry[]): 
 
 function endingSense(syllable: string, before: DictionaryEntry): string | undefined {
   const afterName = before.definitions[0]?.partOfSpeech === 'Proper noun' ? LAST_SYLLABLES_AFTER_NAMES[syllable] : undefined;
-  return afterName ?? LAST_SYLLABLES[syllable];
+  const counted = NUMBER.test(before.word) ? counterSense(syllable) : undefined;
+  return afterName ?? counted ?? LAST_SYLLABLES[syllable];
+}
+
+function counterSense(syllable: string): string | undefined {
+  return koreanCounters?.boundNounGloss(syllable, false) ?? koreanSenses?.usualSense(syllable, 'Bound')?.english;
 }
 
 /** The same, once what it needs is read. */

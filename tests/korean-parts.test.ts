@@ -31,6 +31,13 @@ describe('the parts of a Korean compound', () => {
     expect((await firsts('ko', entry('사고', 'accident'), entry('시', 'poem')))[1]).toBe('when, at the time of; city');
   });
 
+  it('read a last syllable after a number as what is counted (삼십초 "thirty" + "second", not "candle")', async () => {
+    expect((await firsts('ko', entry('삼십', 'thirty'), entry('초', 'candle')))[1]).toBe('second');
+    expect((await firsts('ko', entry('십오', 'fifteen'), entry('분', 'anger')))[1]).toMatch(/^minute/);
+    expect((await firsts('ko', entry('스무', 'twenty'), entry('살', 'flesh')))[1]).toBe('years old');
+    expect((await firsts('ko', entry('부', 'part'), entry('분', 'anger')))[1]).toBe('part; portion');
+  });
+
   it('read a syllable that starts a word as the prefix it is there (총책임자 "general" + "person in charge", not "gun")', async () => {
     expect((await firsts('ko', entry('총', 'gun; rifle'), entry('책임자', 'person in charge')))[0]).toBe('total, general');
   });
