@@ -5,6 +5,7 @@
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
 import { fetchWordLists, openBookFile, openShelfBook } from './later-actions';
+import { formatCount } from './format';
 import { opening } from './opening';
 import { descriptionOf, OFFERED } from '../languages/all';
 import type { StarterBookFacts } from '../languages/shape';
@@ -44,6 +45,17 @@ export function isOpenStoryCollection(book: { title: string; author: string }): 
 /** How many stories a free book holds, or null where it is not a book of stories. */
 export function storyCount(starter: StarterBook): number | null {
   return starter.levels?.reduce((sum, count) => sum + count, 0) ?? starter.stories ?? null;
+}
+
+/** How many of a collection's stories are read. */
+export interface StoriesRead {
+  read: number;
+  all: number;
+}
+
+/** "4 of 29 stories read". */
+export function storiesReadSaid({ read, all }: StoriesRead): string {
+  return `${formatCount(read)} of ${formatCount(all)} stories read`;
 }
 
 /** The reading level that starts at the open book's nth story (counted from 0), or null when none starts there. */

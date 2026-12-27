@@ -902,3 +902,35 @@ export async function phoneATapAtTheEdgeBesideTheEndTurnsThePage(ctx) {
   const after = await page.evaluate(() => ({ top: window.__e2e.scroller().scrollTop, chapterTwo: window.__e2e.root().querySelector('#cap2') !== null }));
   assert.ok(after.top > at.top + 100 || after.chapterTwo, `the page turned from beside the end (${JSON.stringify({ at, after })})`);
 }
+
+/**
+ * "The End" came after the last story of a book of short stories with 4 of its 29 read (simulated reader, 27 Dec
+ * 2026). It is the end of that story, and the way on is another story.
+ */
+export async function phoneTheLastStoryOfACollectionIsNotTheBooksEnd(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(new URL('../public/starters/de.epub', import.meta.url).pathname, { timeout: 30_000 });
+  const openContents = () => document.querySelector('#toc-panel.open .toc-link') !== null;
+  await page.key('t');
+  await page.waitFor(openContents, { message: 'Contents open' });
+  await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].find((link) => link.textContent.includes('Magozwe')).click());
+  await page.waitFor(() => !window.__e2e.busy() && /Magozwe/.test(window.__e2e.root().querySelector('.hl-end-title')?.textContent ?? ''), { message: 'the end of the last story' });
+  // Where the stories end, before the pages about the book, is found a moment after the book opens.
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-primary'), { message: 'the way on from the last story', timeout: 10_000 });
+  await scrollToEnd(page);
+  const end = await page.evaluate(() => {
+    const block = window.__e2e.root().querySelector('.hl-chapter-end');
+    return { title: block.querySelector('.hl-end-title').textContent, said: block.textContent, main: block.querySelector('.hl-end-primary').textContent };
+  });
+  assert.equal(end.title, 'End of Magozwe');
+  assert.doesNotMatch(end.said, /The End/);
+  assert.match(end.said, /\d of 29 stories read/);
+  assert.equal(end.main, 'Choose another story');
+  // The way back to where the reader was lies over the button until it is put away.
+  await page.clickButton('Dismiss');
+  await shot(page, 'last-story-end');
+  const main = await rectOf(page, '.hl-end-primary');
+  await page.click(main.x, main.y);
+  await page.waitFor(openContents, { message: 'Contents open from the end' });
+}
