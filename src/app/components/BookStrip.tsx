@@ -1,10 +1,10 @@
 /**
- * The top strip (Ane, 14 Dec): the whole book's text in its levels, as a short bar of rounded pieces under the book's
- * name (15 Dec). Known from the side the book starts on, then each middle level nearest Known first, then Unknown.
+ * The book's strip (Ane, 14 Dec): the whole book's text in its levels, as a short bar of rounded pieces beside ⋯ in the
+ * bottom bar, where the book's name is too (27 Dec 2026). Known from the side the book starts on, then each middle level nearest Known first, then Unknown.
  * Counted by occurrence from the open book's tally (book-coverage.ts), with the words inside saved phrases at the
  * phrase's level where that is further along, so marking a common phrase grows it too. A mark grows its level's part
  * gently (motion rule: shows what changed); the first fill is at once, so opening a book does not look like progress.
- * It lies in the running head, under the name, which grows by the strip's room (running-head.css).
+ * Its look is in book-strip.css.
  */
 import type { HTMLAttributes, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -15,11 +15,11 @@ import { reader } from '../book-reader';
 import { openBookStripCoverage } from '../book-coverage';
 import { offPath } from '../level-order';
 import { percentText } from '../../percent';
-import { shelfOpen } from '../light-surfaces';
 import { levels } from '../state';
 import { levelName } from './LevelMark';
 
-export function BookStrip(): JSX.Element | null {
+/** The strip in the bottom bar. `id` names the bar, so that the button it lies in can point a screen reader to it. */
+export function BookStrip({ id }: { id: string }): JSX.Element | null {
   const coverage = openBookStripCoverage();
   // Grows only once it has been drawn: the first fill comes at once.
   const [drawn, setDrawn] = useState(false);
@@ -29,23 +29,24 @@ export function BookStrip(): JSX.Element | null {
     const frame = requestAnimationFrame(() => setDrawn(true));
     return () => cancelAnimationFrame(frame);
   }, [counted, drawn]);
+  // Its room is kept while the book is counted, so that "64% known" beside it never moves.
+  if (coverage === null) return <span class="book-strip-place" />;
   if (!counted) return null;
   const parts = stripParts(coverage);
   // In vertical text and right-to-left books it fills from the right, the way the book goes (as the bottom bar's, story V2).
   const fromRight = reader.vertical?.value === true || reader.rtl.value;
   const dir = fromRight ? 'rtl' : 'ltr';
   return (
-    <>
-      {/* A pointer that rests on it shows it larger, with each level's share (Ane, 15 Dec); a press opens the shelf,
-          as the name over it does. */}
-      <StripBar class={drawn ? 'book-strip growing' : 'book-strip'} parts={parts} role="img" aria-label={stripSaid(parts)} dir={dir} onClick={() => (shelfOpen.value = !shelfOpen.value)} />
+    <span class="book-strip-place">
+      {/* A pointer that rests on it shows it larger, with each level's share (Ane, 15 Dec). */}
+      <StripBar id={id} class={drawn ? 'book-strip growing' : 'book-strip'} parts={parts} role="img" aria-label={stripSaid(parts)} dir={dir} />
       <StripDetail parts={parts} dir={dir} />
-    </>
+    </span>
   );
 }
 
 /**
- * The bar itself: a piece for each level in `parts`. Unknown is the last piece, drawn by the bar (running-head.css);
+ * The bar itself: a piece for each level in `parts`. Unknown is the last piece, drawn by the bar (book-strip.css);
  * there is none when the whole book is further along. Settings draws its pictures of the strip with it.
  */
 export function StripBar({ parts, class: className, ...rest }: { parts: readonly Part[]; class: string } & Omit<HTMLAttributes<HTMLSpanElement>, 'class'>): JSX.Element {
@@ -59,7 +60,7 @@ export function StripBar({ parts, class: className, ...rest }: { parts: readonly
   );
 }
 
-/** The strip drawn large under it, with a line for each level: its colour, its name and its share of the book's text. */
+/** The strip drawn large over it, with a line for each level: its colour, its name and its share of the book's text. */
 function StripDetail({ parts, dir }: { parts: Part[]; dir: 'rtl' | 'ltr' }): JSX.Element {
   const config = levels.value;
   const unknown = Math.max(0, 1 - parts.reduce((sum, part) => sum + part.share, 0));

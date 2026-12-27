@@ -40,7 +40,7 @@ export function openingStep(step: OpeningStep, more: Partial<Opening> = {}): voi
 export const opening = signal<Opening | null>(null);
 
 /**
- * The title the screen's frame names (the running head, the page's heading): while a book opens, the book being
+ * The title the screen's frame names (the bottom bar, the page's heading): while a book opens, the book being
  * opened, by its title once read and by its file's name until then, even over the book still on screen; otherwise the
  * book open. The frame and the page in its middle always speak of the same book (guidelines audit, 8 Dec: the Japanese
  * book's language pack question sat under the Spanish book's name).

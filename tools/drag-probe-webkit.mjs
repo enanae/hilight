@@ -71,7 +71,7 @@ async function dismiss(page) {
 
 async function openPlace(page, name) {
   await dismiss(page);
-  if ((await page.locator('#footline .footline-row[aria-label="Close"]').count()) > 0) await closeFromFootline(page);
+  if ((await page.locator('#btn-desk[aria-label="Close"]').count()) > 0) await closeFromFootline(page);
   await page.locator('#footline').getByRole('button', { name: /^(Menu|Desk)$/ }).first().click();
   await page.locator('#desk').getByRole('button', { name, exact: true }).first().click();
   await sleep(1200);

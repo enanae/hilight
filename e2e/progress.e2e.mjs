@@ -92,7 +92,7 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
     field.scrollIntoView({ block: 'center' });
     return { ticked: field.querySelector('input.tick-box').checked, drawing: field.querySelector('.page-picture').textContent };
   }, KNOWN_LABEL);
-  assert.deepEqual(row, { ticked: false, drawing: '2 pages left in this chapter64% known' });
+  assert.deepEqual(row, { ticked: false, drawing: 'Your book2 pages left in this chapter64% known' });
   await page.settled({ atLeast: 300 });
   await shot(page, 'pg1-settings');
   const boxAt = () => page.evaluate((l) => window.__e2e.rect([...document.querySelectorAll('.modal .book-switch')].find((x) => x.querySelector('.book-switch-label').textContent === l).querySelector('input.tick-box')), KNOWN_LABEL);

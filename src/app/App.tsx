@@ -144,15 +144,15 @@ export function App() {
       {!reading && cover.value && (
         // index.html's loading page, drawn by the app: the same frame and the same places (loading.css, "Frame before the script").
         <div class="opening-before-reader boot-book" aria-live="polite">
-          <div class="boot-toolbar">
+          <div class="boot-toolbar" />
+          <div class="boot-page">
+            <OpeningPage open={cover.value.open} long={coverLong.value} />
+          </div>
+          <div class="boot-bottom">
             <span class="boot-title" lang={language.value} dir="auto">
               {cover.value.open.title ?? cover.value.open.file?.name ?? ''}
             </span>
           </div>
-          <div class="boot-page">
-            <OpeningPage open={cover.value.open} long={coverLong.value} />
-          </div>
-          <div class="boot-bottom" />
         </div>
       )}
       <input
