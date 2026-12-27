@@ -1149,3 +1149,21 @@ PM	Adverb	in the afternoon or evening: between noon and midnight
 PM	Noun	prime minister: the head of a government
 ATM	Noun	a cash machine: a machine in the street or in a bank that gives you money from your bank account
 FBI	Proper noun	Federal Bureau of Investigation: a police organisation of the United States
+person	Noun	a human being: a man, a woman or a child (people: more than one person)
+ever	Adverb	at any time; always (as in for ever)
+less	Determiner	a smaller amount of
+less	Adverb	not as much
+deep	Adjective	going a long way down or in; strong (of feelings); low (of a voice)
+double	Adjective	two times as much or as many; made of two parts; for two people
+double	Verb	to become twice as big, or to make something twice as big
+prime	Adjective	first in importance (prime minister: the head of a government); of the best quality
+cent	Noun	a coin of small value, a hundredth of a dollar or a euro (per cent: in every hundred)
+sanction	Noun	a punishment that one country or group puts on another, such as stopping trade; or official permission
+hysterical	Adjective	unable to control strong feelings such as fear or anger; or very funny
+calibre	Noun	quality, or level of ability; or the width of the inside of a gun
+caliber	Noun	quality, or level of ability; or the width of the inside of a gun
+normalcy	Noun	the state of being normal
+Jordan	Proper noun	a country in Western Asia, or the river there; or a first name
+Washington	Proper noun	the capital city of the United States (Washington, D.C.); or a state in the north-west of the country
+Tony	Proper noun	a first name, short for Anthony; or a prize for plays and musicals in New York
+Ross	Proper noun	a first name; or a surname
