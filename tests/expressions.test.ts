@@ -795,3 +795,29 @@ describe('the lists of phrases (26 Dec)', () => {
     expect(at('how long does it take to train', 'take')).toBeNull();
   });
 });
+
+describe('words that look like a phrase and are not, by the words around them (27 Dec 2026)', () => {
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    await loadGrammarLists(language);
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language))?.text ?? null;
+  };
+
+  it('is another phrase right after some words: "ha ammesso che" is admitted that, not supposing that', async () => {
+    expect(await at('it', 'ha ammesso che si trovava', 1)).toBeNull();
+    expect(await at('it', 'ammesso che sia vero', 0)).toBe('ammesso che');
+    expect(await at('pt', 'foi assim que aconteceu', 1)).toBeNull();
+    expect(await at('pt', 'assim que chegou', 0)).toBe('assim que');
+  });
+
+  it('is "than" only with a comparison earlier in its clause: Portuguese "do que"', async () => {
+    expect(await at('pt', 'se vão esquecer do que aconteceu', 3)).toBeNull();
+    expect(await at('pt', 'as coisas mais úteis do que os olhos', 4)).toBe('do que');
+  });
+
+  it('is found where a small word is longer before a vowel: Italian "in seguito ad un attacco"', async () => {
+    expect(await at('it', 'in seguito ad un attacco', 2)).toBe('in seguito a');
+    expect(await at('it', 'in seguito alla ferita', 1)).toBe('in seguito a');
+  });
+});

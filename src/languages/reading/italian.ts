@@ -53,7 +53,7 @@ export const ITALIAN = describeReading({
         personEndings: { mi: /^sono$|(?<!nn|an|on)o$|i$/u, ti: /i$/u, ci: /mo$/u, vi: /te$/u },
       },
     },
-    expressionMatching: { anyFormOfFirstWord: true, twoWordsAsPrinted: true, onlyVerbsInAnyForm: true, reflexiveVerbs: true },
+    expressionMatching: { anyFormOfFirstWord: true, twoWordsAsPrinted: true, onlyVerbsInAnyForm: true, reflexiveVerbs: true, beforeVowel: { ad: 'a', ed: 'e', od: 'o' } },
     participleAfterHelpingVerb: {
       have: new Set('ho hai ha abbiamo avete hanno avevo avevi aveva avevamo avevate avevano ebbe ebbero avrò avrà avranno abbia abbiano avessi avesse avessero avrei avresti avrebbe avrebbero avendo stato stata stati state'.split(' ')),
       reflexiveBe: /^(?:(?:mi|ti|si) (?:sono|sei|è|ero|eri|era|erano|sarà|saranno|sia|siano|fosse|fossero|sarei|sarebbe|sarebbero)|ci (?:siamo|eravamo)|vi (?:siete|eravate))$/u,
@@ -78,7 +78,22 @@ export const ITALIAN = describeReading({
       non più molto già ancora
       ho hai ha abbiamo avete hanno è sono era erano
     `),
-    notThisPhrase: { onlyAtEnd: new Set(['in tutto', 'lo stesso', 'per poco', 'a due', 'per dieci', 'sulle prime', 'ci siamo']) },
+    notThisPhrase: {
+      // "in forma anonima" is anonymously, "lo status di persona residente" the status of a person.
+      onlyAtEnd: new Set(['in tutto', 'lo stesso', 'per poco', 'a due', 'per dieci', 'sulle prime', 'ci siamo', 'in forma', 'di persona']),
+      // "Dicevano sempre che" is they always said that, "non ho fatto altro che" I did nothing but.
+      onlyAtStart: new Set(['sempre che', 'altro che']),
+      notBefore: {
+        // "in vita mia": in my life.
+        'in vita': wordSet('mia tua sua nostra vostra loro'),
+        // "in serie B": in the second division.
+        'in serie': wordSet('a b c d'),
+        // "sul posto di lavoro": at work.
+        'sul posto': wordSet('di del'),
+      },
+      // "ha ammesso che": admitted that.
+      notAfter: { 'ammesso che': wordSet('ho hai ha abbiamo avete hanno avevo avevi aveva avevamo avevano avere avendo avrebbe avrebbero') },
+    },
   },
   wordPage: {
     articles: { one: italianArticle, several: italianPluralArticle },

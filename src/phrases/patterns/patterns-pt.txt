@@ -39,7 +39,7 @@ em vez de + infinitive	instead of (doing)	em vez de @INF
 # @V is an infinitive whose dictionary form is itself (falar, comer, pôr); @PART a past participle whose dictionary form
 # is a verb (falado, comido, feito, dito).
 @V	-ar=ar|-er=er|-ir=ir|pôr|-á-lo|-ê-lo|-i-lo|-ar-se|-er-se|-ir-se|!lugar|!mar|!par|!bar|!altar|!olhar|!jantar|!lar|!mulher|!poder|!dever|!prazer|!ser|!ver|!ir|!colher
-@PART	-ído=ir|-ída=ir|-ídos=ir|-ídas=ir|-ado=ar|-ada=ar|-ados=ar|-adas=ar|-ido=er|-ida=er|-idos=er|-idas=er|-ido=ir|-ida=ir|-idos=ir|-idas=ir|feito|feita|feitos|feitas|dito|dita|ditos|ditas|visto|vista|vistos|vistas|posto|posta|postos|postas|escrito|escrita|escritos|escritas|aberto|aberta|abertos|abertas|coberto|coberta|vindo|ganho|gasto|pago|paga|morto|morta|mortos|preso|presa|presos|aceito|aceite|entregue|entregues|eleito|eleita|eleitos|suspenso|expulso|impresso|descoberto|descoberta|!mercado|!estado|!lado|!passado|!resultado|!cuidado|!soldado|!senado|!advogado|!deputado|!dado|!pecado|!fado|!bocado|!significado|!mercados|!estados|!resultados|!dados|!advogados|!deputados|!soldados|!partida|!vida|!saída|!entrada|!chegada|!comida|!bebida|!medida|!ferida|!dúvida|!jornada|!estrada|!temporada|!rodada|!rodadas|!década|!décadas
+@PART	-ído=ir|-ída=ir|-ídos=ir|-ídas=ir|-ado=ar|-ada=ar|-ados=ar|-adas=ar|-ido=er|-ida=er|-idos=er|-idas=er|-ido=ir|-ida=ir|-idos=ir|-idas=ir|feito|feita|feitos|feitas|dito|dita|ditos|ditas|visto|vista|vistos|vistas|posto|posta|postos|postas|escrito|escrita|escritos|escritas|aberto|aberta|abertos|abertas|coberto|coberta|vindo|ganho|gasto|pago|paga|morto|morta|mortos|preso|presa|presos|aceito|aceite|entregue|entregues|eleito|eleita|eleitos|suspenso|expulso|impresso|descoberto|descoberta|!mercado|!estado|!lado|!passado|!resultado|!cuidado|!soldado|!senado|!advogado|!deputado|!dado|!pecado|!fado|!bocado|!significado|!mercados|!estados|!resultados|!dados|!advogados|!deputados|!soldados|!partida|!vida|!saída|!entrada|!chegada|!comida|!bebida|!medida|!ferida|!dúvida|!jornada|!estrada|!temporada|!rodada|!rodadas|!década|!décadas|!pesado|!pesada|!pesados|!pesadas|!divertido|!divertida|!divertidos|!divertidas|!parecido|!parecida|!parecidos|!parecidas
 #
 # A1
 poder + infinitive	can, may (posso ir? can I go?)	=poder …2? @V
@@ -53,13 +53,14 @@ há + time	ago (há dois anos: two years ago)	há|ha uns|umas|um|uma|sete|nove|d
 ter … anos	be … years old (tenho vinte anos: I am twenty)	=ter …2 anos
 estar morto por	be dying to (estou morta por vê-lo: I am dying to see him)	=estar morto|morta|mortos|mortas por|pela|pelo …? @V
 ter + participle	has been doing, keeps doing (tenho feito: I have been doing); with tinha: had done (tinha feito: I had done)	=ter|havia|haviam|havíamos|haveria|haveriam|houvesse|houvera|haver|havendo …2? @PART
-ser + participle	is done, was done (the passive: foi construído, was built)	=ser …2? @PART
+ser + participle	is done, was done (the passive: foi construído, was built)	=ser !um|!uma|!o|!a|!os|!as|!uns|!umas|!e|!ou|!nem? !um|!uma|!o|!a|!os|!as|!uns|!umas|!e|!ou|!nem? @PART
 estar + participle	is, was (in a state: está fechado, is closed; estava cansado, was tired)	=estar|!tão|!tao …? @PART
 não … nada	not … anything, nothing	não …4 nada
 não … nunca	never, not … ever	não …4 nunca
 não … ninguém	not … anyone, no one	não …4 ninguém
 nem … nem	neither … nor	nem …,6 nem
-mais … do que	more … than (mais alto do que: taller than)	mais …3 do? que
+mais … do que	more … than (mais alto do que: taller than)	mais …3 do? <do que
+mais … que	more … than (mais alto que ele: taller than him)	mais !sem|!sobre|!de|!em que >o|a|os|as|um|uma|eu|tu|ele|ela|eles|elas|nós|nunca|qualquer|outro|outra|este|esta|esse|essa …
 menos … do que	less … than (menos caro do que: cheaper than)	menos …3 do? que
 tão … como	as … as (tão alto como: as tall as)	tão …3 como|quanto
 tanto … como	both … and; as much … as	tanto …,6 como|quanto
@@ -88,7 +89,7 @@ ainda que	even if, although (ainda que seja difícil: even if it is difficult)	a
 a não ser que	unless (a não ser que chova: unless it rains)	a não ser que
 o que quer que	whatever (o que quer que aconteça: whatever happens)	o que quer que
 quem quer que	whoever (quem quer que seja: whoever it is)	quem quer que
-infinitive with a subject	for someone to (é melhor tu saberes: it is better for you to know)	para|ao|sem|até|depois|antes -armos|-ermos|-irmos|-arem|-erem|-irem|-ares|-eres|-ires
+infinitive with a subject	for someone to (é melhor tu saberes: it is better for you to know)	para|ao|sem|até|depois|antes -armos|-ermos|-irmos|!termos|-arem|-erem|-irem|-ares|-eres|-ires
 #
 # C2
 mal … quando	hardly … when (mal chegou, quando começou: hardly had he arrived when it began)	mal …,8 quando|e

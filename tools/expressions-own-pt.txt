@@ -355,3 +355,16 @@ dar valor	to appreciate
 fazer amor	to make love, to have sex
 mais cedo ou mais tarde	sooner or later, eventually
 tomar cuidado	to watch out, to take care
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+até que ponto	to what extent, how far
+de cabeça baixa	with your head down (sad or ashamed)
+de cabeça erguida	with your head held high
+fora de casa	away from home; away (in sport)
+por engano	by mistake
+em conformidade com	in accordance with
+em conformidade	accordingly
+ao certo	for certain, exactly
+horário nobre	prime time (on television)
+isto é	^ that is; in other words
+a saber	^ namely, i.e., to wit; that is to say
+elevado a	^ to the power of (indicates an exponent)

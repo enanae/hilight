@@ -363,8 +363,9 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     }
     return null;
   }
+  const beforeVowel = matching(language).beforeVowel;
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && beforeVowel?.[part.word] === word) || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -629,7 +630,7 @@ export function expressionAt(
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
       if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => notThisPhrase(language).exclamationNotBefore?.has(word))) continue;
       if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
-      if (outOfPlace(asWritten, first, words[last + 1], language)) continue;
+      if (wrongAfter(asWritten, words.slice(0, first), language) || wrongBefore(asWritten, words[last + 1], language)) continue;
       if (anotherWithCapital(words, first, last, asWritten, language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
@@ -704,10 +705,19 @@ function wantsMoodAfter(expression: string, after: readonly string[], language: 
   return !after.some((word) => shape.test(word.toLocaleLowerCase(language)));
 }
 
-/** Whether the place of an expression shows that it is not meant: `next` is the word after it. */
-function outOfPlace(expression: string, first: number, next: string | undefined, language: string): boolean {
-  const { onlyAtStart, onlyAtEnd, notBefore } = notThisPhrase(language);
-  if (first > 0 && onlyAtStart?.has(expression)) return true;
+/** Whether the words before an expression in its clause show that it is not meant. */
+function wrongAfter(expression: string, before: readonly string[], language: string): boolean {
+  const { onlyAtStart, notAfter, onlyWithEarlier } = notThisPhrase(language);
+  if (before.length > 0 && onlyAtStart?.has(expression)) return true;
+  const earlier = before.map((word) => word.toLocaleLowerCase(language));
+  if (earlier.length > 0 && notAfter?.[expression]?.has(earlier.at(-1)!)) return true;
+  const needed = onlyWithEarlier?.[expression];
+  return needed !== undefined && !earlier.some((word) => needed.has(word));
+}
+
+/** Whether the word after an expression, if any, shows that it is not meant. */
+function wrongBefore(expression: string, next: string | undefined, language: string): boolean {
+  const { onlyAtEnd, notBefore } = notThisPhrase(language);
   if (next === undefined) return false;
   const word = next.toLocaleLowerCase(language);
   if (notBefore?.[expression]?.has(word)) return true;

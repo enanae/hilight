@@ -948,3 +948,30 @@ describe('a named step for an open word class is a slot, never an own word', () 
     expect(patternAt(words(['har'], ['ätit']), 0, swedish)?.pattern.shown).toBe('har + supine');
   });
 });
+
+describe('words that look like a pattern and are not (27 Dec 2026)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+
+  it('reads どのような as "what kind of", not as 〜ような "like"', () => {
+    expect(patternAt(words(['どの', 'どの'], ['よう', 'よう'], ['な', 'だ'], ['選手', '選手']), 1, file('ja'))?.pattern.shown).toBe('どのような');
+    expect(patternAt(words(['夢', '夢'], ['の', 'の'], ['よう', 'よう'], ['な', 'だ'], ['話', '話']), 2, file('ja'))?.pattern.shown).toBe('〜ような');
+  });
+
+  it('keeps 〜のほか "besides" out of の他の "other"', () => {
+    expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['他', '他'], ['の', 'の'], ['人', '人']), 2, file('ja'))?.pattern.shown).not.toBe('〜のほか');
+    expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['ほか', 'ほか'], ['警察', '警察']), 2, file('ja'))?.pattern.shown).toBe('〜のほか');
+  });
+
+  it('finds the Portuguese "mais … do que", kept under the same words as before, and no "sem que" after "mais"', () => {
+    const pt = file('pt');
+    const found = patternAt(spaced(['mais', 'mais'], ['alto', 'alto'], ['do', 'do'], ['que', 'que'], ['ele', 'ele']), 0, pt);
+    expect(found?.own).toEqual([0, 2, 3]);
+    expect(patternWords(found!.pattern).join(' ')).toBe('mais … que');
+    expect(patternAt(spaced(['mais', 'mais'], ['antigos', 'antigo'], ['sem', 'sem'], ['que', 'que'], ['haja', 'haver']), 0, pt)).toBeNull();
+  });
+
+  it('reads no passive in "são uma espécie protegida"', () => {
+    expect(patternAt(spaced(['são', 'ser'], ['uma', 'um'], ['espécie', 'espécie'], ['protegida', 'proteger']), 0, file('pt'))).toBeNull();
+    expect(patternAt(spaced(['foram', 'ser'], ['ontem', 'ontem'], ['detidas', 'deter']), 0, file('pt'))?.pattern.shown).toBe('ser + participle');
+  });
+});
