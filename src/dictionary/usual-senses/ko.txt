@@ -1,0 +1,24 @@
+# The usual sense of a Korean word whose first sense online or in the learners' dictionary is a rare one, in plain English
+# (27 Dec 2026, chosen by reading what is shown for every word of 1,300 everyday sentences).
+# word<TAB>Word class<TAB>definition.
+미팅	Noun	meeting; blind date
+활성화	Noun	activation, turning on; boosting (경제 활성화: boosting the economy)
+지질	Noun	geology; lipid, a kind of fat
+제	Pronoun	I, my (polite)
+너	Pronoun	you (to a friend or a younger person)
+당신	Pronoun	you (in songs and writing; said to a stranger it can sound rude); dear (between husband and wife)
+훈제	Noun	smoked food; smoking meat or fish
+미치다	Verb	to go mad; to reach, to affect
+제목	Noun	title
+인도	Noun	pavement; India
+드라이버	Noun	driver; screwdriver
+안녕하다	Adjective	to be well; 안녕하세요: hello
+강남	Proper noun	Gangnam, the south of Seoul
+강남	Noun	Gangnam, the south of Seoul
+모음	Noun	collection; vowel
+타이어	Noun	tyre
+캘린더	Noun	calendar
+싶다	Adjective	to want to
+싶다	Verb	to want to
+뭐하다	Adjective	to be awkward; 뭐해?: what are you doing?
+개봉하다	Verb	to be released (of a film); to open (a parcel)

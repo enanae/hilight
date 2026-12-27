@@ -196,7 +196,7 @@
 歲	Classifier	years old
 岁	Noun	year (of age)
 岁	Classifier	years old
-米	Noun	rice
+米	Noun	rice; metre
 米	Classifier	metre
 元	Classifier	yuan, dollar
 步	Noun	step
@@ -1610,3 +1610,29 @@
 到家	Verb	to arrive home; perfect, excellent (of a skill)
 担心	Verb	to worry, to be worried
 擔心	Verb	to worry, to be worried
+调	Verb	to adjust, to turn up or down; to transfer
+帖子	Noun	post on a website or a forum; card, note
+节食	Verb	to go on a diet, to eat less
+理发	Verb	to have a haircut, to cut hair
+中的	Preposition	in, among (生活中的问题: problems in life)
+到了	Verb	arrived, reached; after a verb, that it worked (找到了: found, 看到了: saw)
+才能	Noun	only then can; talent, ability
+我去	Interjection	I go, I went; wow!, damn! (slang)
+这不	Conjunction	this is not; you see, look (spoken)
+奶	Noun	milk; breast
+价	Noun	price, value
+跑车	Noun	sports car
+泡	Verb	to soak, to make (tea or coffee)
+泡	Noun	bubble, foam
+八卦	Noun	gossip; the eight signs used to tell fortunes
+启动	Verb	to start, to switch on; to launch
+些	Classifier	some, a few; a little (after an adjective)
+計劃	Noun	plan, project
+計劃	Verb	to plan
+臺灣	Proper noun	Taiwan
+調	Verb	to adjust, to turn up or down; to transfer
+節食	Verb	to go on a diet, to eat less
+理髮	Verb	to have a haircut, to cut hair
+這不	Conjunction	this is not; you see, look (spoken)
+跑車	Noun	sports car
+啟動	Verb	to start, to switch on; to launch

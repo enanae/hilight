@@ -2175,8 +2175,8 @@
 명장	Noun		artisan; great commander
 명찰	Noun		name tag; famous temple
 명하다	Verb		to name; to order
-몇	Determiner		some; several
-몇	Numeral		some; several
+몇	Determiner		how many; a few, several
+몇	Numeral		how many; a few, several
 몇몇	Determiner		some; several
 몇몇	Numeral		some; several
 모	Determiner	某	some; one
@@ -4450,7 +4450,7 @@
 요리	Adverb		in this direction; here
 요리	Noun	料理	cooking
 요리조리	Adverb		randomly; this way and that way
-요리하다	Verb		to do something this way; to cook
+요리하다	Verb		to cook
 요만	Adverb		by this; here
 요만	Determiner		this much
 요만조만	Noun		little; small
