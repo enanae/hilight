@@ -229,6 +229,36 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read('fr', 'Il mange, [puis] il dort.')).toBeUndefined();
   });
 
+  it('tells German "when", "so that" and "while" from "as", "with it" and "during"', () => {
+    expect(read('de', '[Als] ich kam, schlief er.')).toBe('conjunction');
+    expect(read('de', 'Sie benutzt es [als] Waffe.')).toBe('preposition');
+    expect(read('de', 'Er ist größer [als] ich.')).toBe('preposition');
+    expect(read('de', 'Komm her, [damit] du es siehst.')).toBe('conjunction');
+    expect(read('de', 'Er spielt [damit].')).toBe('adverb');
+    expect(read('de', '[Während] er schlief, las ich.')).toBe('conjunction');
+    expect(read('de', '[Während] des Krieges blieb er.')).toBe('preposition');
+  });
+
+  it('tells the Scandinavian "who", "as", "if" and "even" apart, and Danish "there"', () => {
+    expect(read('da', 'Manden, [der] bor her, er rar.')).toBe('pronoun');
+    expect(read('da', 'Jeg tror, at [der] er kaffe.')).toBe('adverb');
+    expect(read('nb', 'Hun [som] bor her, er lege.')).toBe('pronoun');
+    expect(read('da', 'Han arbejder [som] en gal.')).toBe('conjunction');
+    expect(read('sv', 'Hon arbetar [som] lärare.')).toBe('conjunction');
+    expect(read('nb', 'Jeg vet ikke [om] han kommer.')).toBe('conjunction');
+    expect(read('nb', 'Vi snakker [om] været.')).toBeUndefined();
+    expect(read('nb', '[Selv] om det regner, går han.')).toBe('adverb');
+    expect(read('da', 'Han gjorde det [selv].')).not.toBe('adverb');
+  });
+
+  it('tells Dutch "than" from "then", and "at" from "to"', () => {
+    expect(read('nl', 'Hij is groter [dan] ik.')).toBe('conjunction');
+    expect(read('nl', '[Dan] gaan we naar huis.')).toBe('adverb');
+    expect(read('nl', 'Wij komen [om] drie uur.')).toBe('preposition');
+    expect(read('nl', 'Wij komen [om] 8 uur.')).toBe('preposition');
+    expect(read('nl', 'Hij werkt [om] te leven.')).toBeUndefined();
+  });
+
   it('says nothing where the words beside it do not tell, and in other languages', () => {
     expect(read('es', 'La [llama] cada noche.')).toBeUndefined();
     expect(read('it', '[Sale] e pepe.')).toBeUndefined();

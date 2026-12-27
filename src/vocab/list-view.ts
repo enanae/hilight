@@ -1,7 +1,7 @@
 /**
- * What the Vocabulary tab's list shows (stories VT2, VT3, VT5), worked out from the rows in scope: the rows a search
- * finds, by their words or by the sentences they are met in; the count of each level among them; the rows of the
- * level picked; and their order: Recent (by day), Most frequent (from the reader's place on, Known left out) or A to Z.
+ * What the Vocabulary tab's list shows, worked out from the rows in scope: the rows a search finds, by their words or
+ * by the sentences they are met in; the count of each level among them; the rows of the level picked; and their order:
+ * Recent (by day), Most frequent (from the reader's place on, Known left out) or A to Z.
  */
 import { KNOWN, type Level } from '../types';
 import type { WordGroup } from './groups';
@@ -18,11 +18,11 @@ export interface ListInput {
   matchesText(row: WordGroup): boolean;
   /**
    * How closely a row's own spelling matches the text typed: 0 the same word, 1 starts with it, 2 holds it; undefined
-   * when it does not (a row found by its note or a sentence) or nothing is typed. The rows found by their spelling
-   * come first, closest first (R21: a search for a word listed other words met in its sentences above the word itself).
+   * when it does not (a row found by its note or a sentence) or nothing is typed. The rows found by their spelling come
+   * first, closest first (a search for a word listed other words met in its sentences above the word itself).
    */
   spellingRank?(row: WordGroup): number | undefined;
-  /** The words of the book's sentences that hold the text typed (story VT5); null when nothing is typed or no book is open. */
+  /** The words of the book's sentences that hold the text typed; null when nothing is typed or no book is open. */
   sentenceWords: ReadonlySet<string> | null;
   /** The level picked in the level row, or all. */
   filter: Level | 'all';
@@ -34,7 +34,7 @@ export interface ListInput {
   /** Rows kept listed whatever their level now (changed while the list is open). */
   pinned?(row: WordGroup): boolean;
   /**
-   * Leave the rows never marked (Unknown, with no date) out of the list when no level is picked (R19 Q2): a book's
+   * Leave the rows never marked (Unknown, with no date) out of the list when no level is picked: a book's
    * unmarked words are listed behind the Unknown filter, under "Not marked yet". Most frequent keeps them, since it
    * lists the words still to learn.
    */

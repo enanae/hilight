@@ -128,3 +128,4 @@
 считаем	Verb	we count; we think, we consider
 жила-была	Verb	once upon a time there lived (at the start of a fairy tale)
 жил-был	Verb	once upon a time there lived (at the start of a fairy tale)
+очков	Noun	of points; of glasses, of spectacles

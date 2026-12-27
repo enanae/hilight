@@ -5,8 +5,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
+import { readFileSync } from 'node:fs';
 import { signal } from '@preact/signals';
+import { openEpub } from '../src/epub/epub';
 import type { Book, LookupResult } from '../src/types';
+import { readBook } from '../src/vocab/book-scan';
+import { examplesInBook } from '../src/vocab/word-examples';
 
 const missing: LookupResult = { ok: false, reason: 'not-found' };
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: async () => missing }));
@@ -57,7 +61,7 @@ describe("a practice card's sentence from the book", () => {
       shown.sectionIndex.value = 0;
       expect(await cardSentence('cantando', 'es', aborted())).toBe('Estoy cantando.');
       expect((await formsMet('cantando', 'es')).map((met) => met.sentence)).toEqual(['Estoy cantando.']);
-      expect(await cardSentence('zas', 'es', aborted())).toBe(null);
+      expect(await cardSentence('zas', 'es', aborted())).toBe('¡Zas!');
       shown.sectionIndex.value = 2;
       expect(await cardSentence('cantando', 'es', aborted())).toBe('La niña está cantando con su madre.');
       expect(await cardSentence('llamando', 'es', aborted())).toBe('Está llamando.');
@@ -143,6 +147,63 @@ describe('a word the book prints only with a capital, as part of a name (Ane, 10
   });
 });
 
+describe('a word that is in no sentence, only in a heading or a short line (Ane, 27 Dec: "المستوى 1")', () => {
+  async function inBook(blocks: string[][], test: () => Promise<void>, title = ''): Promise<void> {
+    shown.book.value = { title, author: '', sectionCount: blocks.length, textBlocks: async (index: number) => blocks[index] ?? [] } as unknown as Book;
+    try {
+      await test();
+    } finally {
+      shown.book.value = book;
+    }
+  }
+
+  it.each([
+    ['ar', 'المستوى', ['لنعد الحيوانات', 'المستوى 1', 'فيل واحد ذاهب لشرب الماء.'], 'المستوى 1'],
+    ['es', 'nivel', ['Nivel 1', 'Un elefante va a beber agua.'], 'Nivel 1'],
+    ['de', 'tiere', ['Tiere zählen', 'Ein Elefant geht zum Wasser.'], 'Tiere zählen'],
+    ['th', 'ระดับ', ['ระดับ 1', 'ช้างหนึ่งตัวกำลังไปดื่มน้ำ'], 'ระดับ 1'],
+    ['hi', 'स्तर', ['स्तर 1', 'एक हाथी पानी पीने जा रहा है।'], 'स्तर 1'],
+  ])('is shown in that line (%s)', async (language, word, section, line) => {
+    await inBook([section], async () => {
+      shown.sectionIndex.value = 0;
+      expect(await cardSentence(word, language, aborted())).toBe(line);
+    });
+  });
+
+  it('is shown in a sentence rather than a heading, even when the heading is nearer', async () => {
+    await inBook([['El nivel del agua sube.'], ['Nivel 2', 'Otra cosa pasa aquí.']], async () => {
+      shown.sectionIndex.value = 1;
+      expect(await cardSentence('nivel', 'es', aborted())).toBe('El nivel del agua sube.');
+    });
+  });
+
+  it('is offered from further on, and never said to be nowhere in the book', async () => {
+    await inBook([['Marta abrió la puerta.'], ['Nivel 2', 'Otra cosa pasa aquí.']], async () => {
+      shown.sectionIndex.value = 0;
+      expect(await cardSentence('nivel', 'es', aborted())).toBe(null);
+      expect(await missingSentence('nivel', 'es', aborted())).toEqual({ why: 'ahead', later: 'Nivel 2' });
+    });
+  });
+
+  it('is shown in the title only when the story has it nowhere', async () => {
+    await inBook([['Cuentos del nivel', 'Marta abrió la puerta.'], ['Nivel 2', 'Otra cosa pasa aquí.']], async () => {
+      shown.sectionIndex.value = 1;
+      expect(await cardSentence('nivel', 'es', aborted())).toBe('Nivel 2');
+      expect(await cardSentence('cuentos', 'es', aborted())).toBe('Cuentos del nivel');
+    }, 'Cuentos del nivel');
+  });
+
+  it('is shown in the heading it was looked up in when no book is open', async () => {
+    recordEncounter('es', 'nivel', { sentence: 'Nivel 1', book: 'Cuentos', at: 1, section: 0 });
+    shown.book.value = null;
+    try {
+      expect(await cardSentence('nivel', 'es', aborted())).toBe('Nivel 1');
+    } finally {
+      shown.book.value = book;
+    }
+  });
+});
+
 describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)", () => {
   it('names Sort only when the word was marked there, and offers the first sentence from further on', async () => {
     shown.sectionIndex.value = 0;
@@ -200,5 +261,17 @@ describe('a word that stands only in a name', () => {
 
   it('is never told by a capital in German, where every noun has one', () => {
     expect(keysOfSentence('Sie ging in das Haus am Fluss.', 'de').get('haus')?.onlyInNames).toBe(false);
+  });
+});
+
+describe('the free books', () => {
+  it.each(['ar', 'de', 'ja'])('have a sentence or a line for every word in them (%s)', async (language) => {
+    const starter = await openEpub(new Uint8Array(readFileSync(`public/starters/${language}.epub`)));
+    const text = { book: starter, language, splitting: 0 };
+    const { words } = await readBook(text);
+    const all = await examplesInBook(text, () => true);
+    const missing = [...words.keys()].filter((word) => !all.examples.has(word) && !all.lastResort.has(word) && !all.lines.has(word));
+    // Those only on the title page or in the notes at the end are found when they are looked for on their own.
+    for (const word of missing) expect((await examplesInBook(text, (key) => key === word)).lines.has(word), word).toBe(true);
   });
 });

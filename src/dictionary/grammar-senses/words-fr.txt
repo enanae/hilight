@@ -66,3 +66,7 @@ disputaient	Verb	they argued, they quarrelled (se disputer: to argue)
 fondue	Adjective	melted; also: a fondue (melted cheese to dip bread in)
 faits	Verb	made, done; also: facts
 brulés	Adjective	burnt
+audiences	Noun	hearings (in court or before a committee); audiences
+audience	Noun	hearing (in court or before a committee); audience
+charges	Noun	charges, costs; duties, responsibilities; loads
+simples	Adjective	simple, easy; also a noun: singles (in tennis)

@@ -11,6 +11,8 @@ import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
 import { headerNote } from '../src/app/panel-state';
 import { openPhrase, shownPhrase } from '../src/app/phrase-selection';
 import { highlightWords } from '../src/reader/highlighter';
+// @ts-expect-error: a plain JavaScript tool, without types
+import { LAYOUTS } from '../tools/keyboard/strokes.mjs';
 
 /** The span of the word whose popup is open, and the word after it in the book. */
 let pressed: HTMLElement;
@@ -286,6 +288,69 @@ describe('a level digit in the word-by-word mode', () => {
   });
 });
 
+describe('+ in the layouts of different countries (27 Dec)', () => {
+  /** What the layout's key for `sign` does: opens Add to your lists, gives a level, or nothing. */
+  function pressing(layout: string, sign: string): string {
+    const found = Object.entries(LAYOUTS[layout].keys as Record<string, string[]>).find(([, typed]) => typed.includes(sign));
+    if (!found) return 'no such key';
+    const [code, typed] = found;
+    const lists = screen.getByRole('button', { name: /^Add to your lists/ });
+    const pressedLists = vi.fn();
+    lists.addEventListener('click', pressedLists);
+    press({ key: sign, code, shiftKey: typed.indexOf(sign) === 1 });
+    lists.removeEventListener('click', pressedLists);
+    const level = mocked.setLevel.mock.calls.at(-1)?.[1];
+    return pressedLists.mock.calls.length > 0 ? 'lists' : level === undefined ? 'nothing' : `level ${level}`;
+  }
+
+  it.each(['no', 'de', 'fr', 'us', 'gb', 'es', 'ru', 'ch', 'tr', 'th'])('opens Add to your lists with + on the %s layout', (layout) => {
+    open();
+    expect(pressing(layout, '+')).toBe('lists');
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+
+  it('keeps the level where + is on its key, and takes = there', () => {
+    open();
+    expect(pressing('hu', '=')).toBe('lists');
+    expect(pressing('cz', '=')).toBe('lists');
+    expect(pressing('hu', '+')).toBe('level 2');
+    expect(pressing('cz', '+')).toBe('level 0');
+  });
+
+  it('keeps every level key: with four levels, Shift+4 in Turkey gives the fourth', () => {
+    levels.value = parseLevels([
+      { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+      { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+      { id: 3, name: 'Nouns', color: 'teal', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ]);
+    open();
+    expect(pressing('tr', '+')).toBe('level 2');
+  });
+
+  it('opens Add to your lists with C as well, which every keyboard has', () => {
+    for (const layout of Object.keys(LAYOUTS)) {
+      const { keys } = LAYOUTS[layout] as { keys: Record<string, string[]> };
+      const [code, typed] = Object.entries(keys).find(([, [alone]]) => alone === 'c') ?? ['KeyC', keys.KeyC!];
+      open();
+      const lists = screen.getByRole('button', { name: /^Add to your lists/ });
+      const before = lists.getAttribute('aria-pressed');
+      press({ key: typed[0]!, code });
+      expect(`${layout} ${lists.getAttribute('aria-pressed')}`).not.toBe(`${layout} ${before}`);
+    }
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+
+  it('leaves Ctrl and + to the browser, which enlarges the page', () => {
+    open();
+    const lists = screen.getByRole('button', { name: /^Add to your lists/ });
+    const pressedLists = vi.fn();
+    lists.addEventListener('click', pressedLists);
+    press({ key: '+', code: 'Equal', shiftKey: true, ctrlKey: true });
+    expect(pressedLists).not.toHaveBeenCalled();
+  });
+});
+
 describe('moving in the word-by-word mode', () => {
   it('opens the next word with N or the forward arrow, and the previous with P or the back arrow; down and up change line', () => {
     open();
@@ -467,12 +532,12 @@ describe('moving in the word-by-word mode', () => {
     await vi.waitFor(() => expect(popup.textContent).toContain('There are no more words to mark before this one in this book.'));
   });
 
-  it('scrolls a next word that is not on screen into view by the least amount, and opens it at once without closing the definition (R9)', () => {
+  it('scrolls the line of a next word that is not on screen to the middle, and opens it at once without closing the definition (R9)', () => {
     mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
     next.scrollIntoView = vi.fn();
     open();
     press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'auto' });
     expect(defineWord).toHaveBeenCalledWith(next, 'step');
     expect(definition.value).not.toBeNull();
   });
@@ -568,7 +633,7 @@ describe('the keys in help and in the popup', () => {
       ['L', 'Listen to the word'],
       ['T', 'Translate the sentence'],
       ['W', 'Show the whole phrase, when the word is part of one'],
-      ['+', 'Add to your lists'],
+      ['+ / C', 'Add to your lists'],
       ['V', 'Open the word in Vocabulary'],
       ['Shift+letter', 'Use a letter from the General list while a word is open, for example Shift+T to open Contents'],
       ['M', 'Switch Next and Previous between every word and only Unknown and highlighted words'],

@@ -636,3 +636,5 @@ program	Noun	programme; program (for a computer)
 skvallra	Verb	to gossip; to tell on someone
 lita	Verb	to trust (lita på någon: to trust someone)
 dämpa	Verb	to soften; to turn down (light or sound)
+överskådlig	Adjective	foreseeable (inom överskådlig tid: in the near future); easy to take in, clear
+uppskatta	Verb	to appreciate; to estimate

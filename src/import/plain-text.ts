@@ -178,9 +178,9 @@ const entities = (text: string): string =>
 
 /**
  * What subtitles for the deaf say about sounds and speakers, which nobody says aloud: "[MUSIK]" anywhere, "(skrattar)"
- * at a line's start, and a speaker's name in capitals before a colon ("ANNA:"). They were read as words to learn
- * (red team 21 Dec, F6). Japanese and Chinese subtitles write them in full-width brackets: ［音楽］, 〔ドアが閉まる〕 and
- * 【音乐】 anywhere, （拍手） or a speaker （太郎） at a line's start. A voice in ＜＞ (on a phone, off screen) is said.
+ * at a line's start, and a speaker's name in capitals before a colon ("ANNA:"). They were read as words to learn.
+ * Japanese and Chinese subtitles write them in full-width brackets: ［音楽］, 〔ドアが閉まる〕 and 【音乐】 anywhere, （拍手） or a speaker
+ * （太郎） at a line's start. A voice in ＜＞ (on a phone, off screen) is said.
  */
 const soundsAndSpeakers = (line: string): string =>
   line

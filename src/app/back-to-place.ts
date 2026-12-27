@@ -1,7 +1,7 @@
 /**
- * "Back to my place" (story D2): a jump from Contents keeps the place the reader left, and the slip offers the way
- * back. A second jump keeps the first place. The place is let go once the reader reads on for a page where they
- * landed, goes back, or opens another book. Contents reads `keptPlace` too, and has the way back at its top.
+ * "Back to my place": a jump from Contents keeps the place the reader left, and the slip offers the way back. A second
+ * jump keeps the first place. The place is let go once the reader reads on for a page where they landed, goes back, or
+ * opens another book. Contents reads `keptPlace` too, and has the way back at its top.
  */
 import { percentOf, percentText } from '../percent';
 import { effect, signal } from '@preact/signals';
@@ -33,15 +33,15 @@ let offered: ActionToast | null = null;
 
 /**
  * Whether Contents stays open after a jump, with Back to my place at its top instead of the slip: where it is a column
- * beside the page (story W4, Ane's pick 3B), and not where it covers the page, as on a phone held on its side.
+ * beside the page (Ane's pick 3B), and not where it covers the page, as on a phone held on its side.
  */
 export function contentsStaysOpen(): boolean {
   return wideScreen();
 }
 
 /**
- * Go to an entry of the contents, keeping the place left (unless one is kept already), and offer the way back: by
- * the slip on a phone; wider, Contents stays open with Back to my place at its top (W4), so no slip.
+ * Go to an entry of the contents, keeping the place left (unless one is kept already), and offer the way back: by the
+ * slip on a phone; wider, Contents stays open with Back to my place at its top, so no slip.
  */
 export async function jumpTo(location: BookLocation, from: Omit<KeptPlace, 'place' | 'progress'>): Promise<void> {
   if (!keptPlace.value) {
@@ -68,8 +68,8 @@ async function land(go: () => Promise<unknown>): Promise<void> {
 }
 
 /**
- * Go somewhere else in the book from outside Contents (Open in book on a word's page in Vocabulary, R19), keeping the
- * place left as a jump from Contents does, and offer the way back with the slip.
+ * Go somewhere else in the book from outside Contents (Open in book on a word's page in Vocabulary), keeping the place
+ * left as a jump from Contents does, and offer the way back with the slip.
  */
 export async function goKeepingPlace(go: () => Promise<void>): Promise<void> {
   if (!keptPlace.value) {
@@ -97,7 +97,7 @@ function percentInto(kept: KeptPlace): string | null {
   return kept.done === null || percentOf(kept.done) === 0 ? null : percentText(kept.done);
 }
 
-/** "II, 62%": the kept place as Back to my place in Contents names it (W4). */
+/** "II, 62%": the kept place as Back to my place in Contents names it. */
 export function placeName(kept: KeptPlace): string {
   return [kept.label, percentInto(kept)].filter(Boolean).join(', ');
 }
@@ -124,7 +124,7 @@ export function slipText(kept: KeptPlace): string {
 }
 
 function offer(kept: KeptPlace): void {
-  // The way back is part of the jump the reader just asked for, so it is there as soon as the page is (R21 graham-7).
+  // The way back is part of the jump the reader just asked for, so it is there as soon as the page is.
   offered = { message: slipText(kept), label: 'Back to my place', run: () => void goBack(), answers: true };
   actionToast.value = offered;
 }

@@ -298,9 +298,10 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
 
 /**
  * Story R9: stepping to a word below the screen keeps the definition open the whole time (it never closes and
- * reopens), answers at once, and moves the page only as far as needed to show the word (design rule 1).
+ * reopens), answers at once, and brings the word's line to the middle of the page, with the text before and after it
+ * (Ane, 27 Dec 2026: "so i can see the word in its context"). Until then the page moved by the least.
  */
-export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(ctx) {
+export async function nextWordOffScreenKeepsTheDefinitionOpenAndShowsTheWordInItsText(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   await page.startStepping();
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the first word open' });
@@ -328,8 +329,8 @@ export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(
   }
   assert.ok(scrolled, 'a step reached a word below the screen');
   const view = await page.evaluate(() => window.__e2e.rect(document.querySelector('.epub-scroller')));
-  // The word ends up just inside the bottom of the page, not in its middle.
-  assert.ok(scrolled.after.rect.y > view.top + view.height * 0.6, `the word is near the bottom edge (${JSON.stringify(scrolled.after.rect)} in ${JSON.stringify(view)})`);
+  const fromTheMiddle = Math.abs(scrolled.after.rect.y - (view.top + view.height / 2));
+  assert.ok(fromTheMiddle < view.height * 0.1, `the word's line is in the middle of the page (${JSON.stringify(scrolled.after.rect)} in ${JSON.stringify(view)})`);
   const closed = await page.evaluate(() => {
     cancelAnimationFrame(window.__watching);
     return window.__closedFrames;
