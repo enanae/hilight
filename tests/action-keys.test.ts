@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { LAYOUTS } from '../tools/keyboard/strokes.mjs';
-import { ACTION_KEYS, SECOND_KEYS, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
+import { ACTION_KEYS, SECOND_KEYS, arrowKeyOf, bothKeys, bothShortcuts, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -33,6 +33,14 @@ describe('action keys', () => {
     expect(isActionKey('I', 'ignore') && isActionKey('i', 'ignore')).toBe(true);
     expect(isActionKey(' ', 'show')).toBe(true);
     expect(keyLabel('known')).toBe('→');
+  });
+
+  it('takes A and D for the two arrows, in either case and in any alphabet (Ane, 27 Dec)', () => {
+    expect(['a', 'A', 'd', 'n', 'ArrowLeft'].map((key) => arrowKeyOf({ key }))).toEqual(['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'n', 'ArrowLeft']);
+    expect(arrowKeyOf({ key: 'ф', code: 'KeyA' })).toBe('ArrowLeft');
+    expect(isActionKey('d', 'known') && isActionKey('ArrowRight', 'known')).toBe(true);
+    expect(isActionKey('d', 'notKnown') || isActionKey('a', 'next')).toBe(false);
+    expect([bothKeys('notKnown'), bothShortcuts('notKnown')]).toEqual(['← or A', 'ArrowLeft A']);
   });
 
   it('is where every button and hint of an action takes its key from', () => {

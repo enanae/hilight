@@ -15,7 +15,7 @@ readers download.
 ## Use it
 
 ```
-node tools/keyboard-simulation.mjs                              the word panel's keys of today, used in four ways
+node tools/keyboard-simulation.mjs                              the word panel's keys of today, used in five ways
 node tools/keyboard-simulation.mjs my-keys.mjs                  your designs against them
 node tools/keyboard-simulation.mjs --layouts                    which keys each country's layout lacks
 node tools/keyboard-simulation.mjs --doubt                      how sure the comparison is (about 20 seconds)

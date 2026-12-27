@@ -4,7 +4,7 @@
  * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
  * keeps a shortcut from running while a side panel is open.
  */
-import { ACTION_KEYS, bothKeys, keyOf } from './action-keys';
+import { ACTION_KEYS, SECOND_KEYS, bothKeys, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
 import { openCopies } from './copies';
 import { openDiary } from './diary';
@@ -61,6 +61,9 @@ const backArrow = (): string => (forwardArrow() === 'ArrowLeft' ? 'ArrowRight' :
 
 /** How the help writes an arrow key. */
 const arrowSign = (key: string): string => (key === 'ArrowLeft' ? '←' : '→');
+
+/** The letter that does the same as an arrow key while a word is open. */
+const arrowLetter = (key: string): string => (key === ACTION_KEYS.notKnown ? SECOND_KEYS.notKnown : SECOND_KEYS.known);
 
 export const SHORTCUTS: Shortcut[] = [
   // One row per arrow, each naming the arrow the book's direction gives it (R23 youssef-7: "← →" beside "Previous page,
@@ -142,7 +145,8 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'popup', section: 'In a definition', keys: [],
     // Next first, as the help says it, by the book's direction (popup-keys.ts, arrowMove).
     get label() {
-      return `${arrowSign(forwardArrow())} ${arrowSign(backArrow())} / N / P`;
+      const arrows = [forwardArrow(), backArrow()];
+      return `${arrows.map(arrowSign).join(' ')} / ${arrows.map(arrowLetter).join(' ')} / N / P`;
     },
     help: 'Next or previous word',
     run: () => {},
@@ -283,6 +287,12 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W',
     help: 'Close book', letter: true, needsClosedPanels: true, needsBook: true,
     run: () => closeBook(),
+  },
+  {
+    // Pressed by the cards themselves (StepCard.tsx, sort-keys.ts).
+    mode: 'popup', section: 'General', keys: [], label: `← → / ${SECOND_KEYS.notKnown} ${SECOND_KEYS.known}`,
+    help: 'Did not know and Knew it in Practice, Not sure and Know it in Sort',
+    run: () => {},
   },
   {
     // Pressed by undo-key.ts, wherever an Undo button is shown (R23 daniel-5).

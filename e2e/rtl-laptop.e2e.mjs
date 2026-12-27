@@ -180,7 +180,7 @@ export async function helpNamesTheBooksArrows(ctx) {
   await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keys'), { message: 'the keys' });
   const keys = await page.evaluate(() => [...document.querySelectorAll('.help-keys dt, .help-keys kbd')].map((k) => k.textContent.trim()));
   // In a right-to-left book ← goes forward: it is named first, and → turns back a page.
-  assert.ok(keys.includes('← → / N / P'), `next and previous word, forward first: ${keys.join(' | ')}`);
+  assert.ok(keys.includes('← → / A D / N / P'), `next and previous word, forward first: ${keys.join(' | ')}`);
   assert.ok(keys.includes('Shift+← →'), 'the phrase keys, forward first');
   assert.ok(keys.indexOf('→') < keys.indexOf('←'), 'previous page is →, then ← selects the first word');
 }
