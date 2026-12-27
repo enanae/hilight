@@ -139,6 +139,8 @@ export interface VerticalPages {
   place(): { at: number; of: number };
   /** Measure the pages again (the text was laid out again). */
   measure(): void;
+  /** What stands after the text was drawn or changed its width: the page shown stays, and is cut and masked again. */
+  afterTextChanged(): void;
   /** The text changes size with only part of it laid out: until `settled`, the pages are cut from the one shown. */
   hold(): void;
   /** Text before the page came back into the layout, and the scroller was moved to keep the page where it is. */
@@ -425,6 +427,12 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       const to = pageAt(starts, axis.offset(scroller), axis.range(scroller));
       lastPage = to;
       goTo(to, 'auto');
+    },
+    afterTextChanged() {
+      // While held, the pages are measured again at `settled`.
+      if (held) return;
+      measure();
+      show(page, 'auto');
     },
     hold() {
       held = true;

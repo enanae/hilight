@@ -19,26 +19,28 @@ async function turn(page, key, options) {
   await page.settled();
 }
 
-async function openVerticalBook(ctx, size) {
+/** Open `book` in vertical Japanese; with `closedEnds`, on a device that has seen a chapter's end, where they are drawn closed. */
+async function openVerticalBook(ctx, size, { book = ctx.books.japaneseChapters, closedEnds = false } = {}) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
-  await page.openBook(ctx.books.japaneseChapters);
+  if (closedEnds) await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
+  await page.openBook(book);
   await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.settled();
   return page;
 }
 
-/** The coloured card at the end of the chapter: how much of its width shows on the page, in px, and its whole width. */
-const endCard = (page) =>
+/** What stands at the end of the chapter: how much of its width shows on the page, in px, and its whole width. */
+const chapterEnd = (page) =>
   page.evaluate(() => {
     const scroller = window.__e2e.scroller();
     const screen = scroller.getBoundingClientRect();
     const hidden = (side) => parseFloat(getComputedStyle(scroller).getPropertyValue(`--hl-page-hide-${side}`)) || 0;
-    const card = window.__e2e.root().querySelector('.hl-end-open').getBoundingClientRect();
-    const shown = Math.min(card.right, screen.right - hidden('right')) - Math.max(card.left, screen.left + hidden('left'));
-    return { shown: Math.max(0, Math.round(shown)), whole: Math.round(card.width) };
+    const end = window.__e2e.root().querySelector('.hl-chapter-end').getBoundingClientRect();
+    const shown = Math.min(end.right, screen.right - hidden('right')) - Math.max(end.left, screen.left + hidden('left'));
+    return { shown: Math.max(0, Math.round(shown)), whole: Math.round(end.width) };
   });
 
 export async function pagesTurnIntoTheNextChapterAndBack(ctx) {
@@ -59,25 +61,41 @@ export async function pagesTurnIntoTheNextChapterAndBack(ctx) {
   assert.ok(await lastWordOnScreen(page), "on the page that holds the chapter's last word");
 }
 
-/** The page before the card at the chapter's end showed a strip of the card's colour at its left edge (25 Dec 2026). */
-async function theEndCardIsShownWholeOrNotAtAll(ctx, size) {
-  const page = await openVerticalBook(ctx, size);
+/**
+ * The page before the card at the chapter's end showed a strip of the card's colour at its left edge (25 Dec 2026), and
+ * a closed end was cut on every page that showed it (27 Dec 2026).
+ */
+async function theEndIsShownWholeOrNotAtAll(ctx, size, options) {
+  const page = await openVerticalBook(ctx, size, options);
   let whole = 0;
   for (let pages = 0; pages < MOST_PAGES && /第一章/.test(await chapterOnScreen(page)); pages++) {
-    const card = await endCard(page);
+    const end = await chapterEnd(page);
     // Edges are rounded to whole pixels.
-    if (card.shown >= card.whole - 1) whole++;
-    else assert.ok(card.shown <= 1, `page ${pages + 1} shows ${card.shown} of the ${card.whole} px of the card`);
+    if (end.shown >= end.whole - 1) whole++;
+    else assert.ok(end.shown <= 1, `page ${pages + 1} shows ${end.shown} of the ${end.whole} px of the chapter's end`);
     await turn(page, ' ');
   }
-  assert.equal(whole, 1, 'one page shows the card');
+  assert.equal(whole, 1, "one page shows the chapter's end");
   await page.close();
 }
 
 export async function theEndCardHasItsOwnPageOnALaptop(ctx) {
-  await theEndCardIsShownWholeOrNotAtAll(ctx, LAPTOP);
+  await theEndIsShownWholeOrNotAtAll(ctx, LAPTOP);
 }
 
 export async function theEndCardHasItsOwnPageOnAPhone(ctx) {
-  await theEndCardIsShownWholeOrNotAtAll(ctx, PHONE);
+  await theEndIsShownWholeOrNotAtAll(ctx, PHONE);
+}
+
+export async function theClosedEndHasItsOwnPageOnALaptop(ctx) {
+  await theEndIsShownWholeOrNotAtAll(ctx, LAPTOP, { closedEnds: true });
+}
+
+export async function theClosedEndHasItsOwnPageOnAPhone(ctx) {
+  await theEndIsShownWholeOrNotAtAll(ctx, PHONE, { closedEnds: true });
+}
+
+/** The end is drawn after the text: the first page, cut before that, already showed part of it. */
+export async function theClosedEndOfAOnePageChapterHasItsOwnPage(ctx) {
+  await theEndIsShownWholeOrNotAtAll(ctx, LAPTOP, { book: ctx.books.japaneseShort, closedEnds: true });
 }

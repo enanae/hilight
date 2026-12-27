@@ -15,12 +15,12 @@ export interface Ink {
   to: number;
 }
 
-/** The coloured cards after the text: what the reader is offered at the end of a chapter, and of the book. */
-const END_CARD = '.hl-end-open, .hl-book-end-area';
+/** What stands after the text of a chapter or a tale, and of the book: closed, or open as a coloured card. */
+const END_CARD = '.hl-chapter-end, .hl-book-end-area';
 /**
- * Elements measured as one piece of ink, beside the text: pictures, buttons, the cards after the text, whose colour
- * reaches further than their words, and an empty block that stands for text left out of the layout, which counts as many
- * pages as that text fills.
+ * Elements measured as one piece of ink, beside the text: pictures, buttons, what stands after the text, which a page
+ * shows whole or not at all, and an empty block that stands for text left out of the layout, which counts as many pages
+ * as that text fills.
  */
 const SOLID = `img, svg, video, canvas, button, hr, ${END_CARD}, [${SPACE}]`;
 

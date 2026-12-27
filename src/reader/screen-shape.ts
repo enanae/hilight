@@ -1,4 +1,4 @@
-/** Changes to the reading screen's shape that vertical text's pages follow (stories VR7, VR11). */
+/** Changes of shape that vertical text's pages follow (stories VR7, VR11): the reading screen's, and of what stands after the text. */
 
 import { PHONE_WIDTH } from '../screen-size';
 
@@ -24,4 +24,20 @@ export function watchScreenShape(scroller: HTMLElement, onPagedChange: () => voi
     pagedScreen?.removeEventListener?.('change', onPagedChange);
     resized?.disconnect();
   };
+}
+
+/**
+ * Call `onChanged` whenever `element` changes its width. A chapter's end is drawn after the text: the pages cut before
+ * that showed part of it at the last page's left edge (27 Dec 2026). Returns a function that stops watching.
+ */
+export function watchWidth(element: HTMLElement, onChanged: () => void): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => {};
+  let width = element.offsetWidth;
+  const resized = new ResizeObserver(() => {
+    if (element.offsetWidth === width) return;
+    width = element.offsetWidth;
+    onChanged();
+  });
+  resized.observe(element);
+  return () => resized.disconnect();
 }

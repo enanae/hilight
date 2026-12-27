@@ -11,6 +11,7 @@
  *   the Chinese text with front pages, so that both open at their chapter with the line "Opened at …".
  * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
  * - japaneseChapters.epub: the same in two short chapters, for the end of a vertical chapter.
+ * - japaneseShort.epub: two chapters of one paragraph, whose end begins on their first page.
  * - large.epub: a short first section, then one of about 30,000 words.
  * - chapters.epub: six chapters, long and shorter than a screen in turn,
  *   for pressing the chapter buttons again and again.
@@ -352,19 +353,19 @@ function japanese() {
   });
 }
 
-/** The Japanese book in two chapters: a vertical chapter end before the book's end. */
-function japaneseChapters() {
-  const chapter = (n, title) => `<h2>${title}</h2>\n${paragraphs(Array.from({ length: n }, () => JAPANESE).flat())}`;
+/** A vertical Japanese book in two chapters of `paragraphsEach` paragraphs: a chapter end before the book's end. */
+function japaneseInTwoChapters(id, paragraphsEach) {
+  const chapter = (title) => `<h2>${title}</h2>\n${paragraphs(paragraphsEach)}`;
   return epub({
-    id: 'e2e-ja-0002',
+    id,
     title: '駅の地図　二章',
     author: 'テスト',
     lang: 'ja',
     spineDir: 'rtl',
     css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }\nbody { margin: 0; }\n',
     sections: [
-      { file: 'c1.xhtml', title: '第一章', body: chapter(2, '第一章　朝の駅') },
-      { file: 'c2.xhtml', title: '第二章', body: chapter(2, '第二章　地図') },
+      { file: 'c1.xhtml', title: '第一章', body: chapter('第一章　朝の駅') },
+      { file: 'c2.xhtml', title: '第二章', body: chapter('第二章　地図') },
     ],
     toc: [
       { label: '第一章　朝の駅', href: 'c1.xhtml' },
@@ -626,7 +627,8 @@ export function writeBooks(dir) {
     arabicPlain: arabicPlain(),
     arabicVowelled: arabicVowelled(),
     japanese: japanese(),
-    japaneseChapters: japaneseChapters(),
+    japaneseChapters: japaneseInTwoChapters('e2e-ja-0002', [...JAPANESE, ...JAPANESE]),
+    japaneseShort: japaneseInTwoChapters('e2e-ja-0003', JAPANESE.slice(0, 1)),
     chinese: chinese(),
     chineseVertical: chineseVertical(),
     chineseFront: chineseFront(),
