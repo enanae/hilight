@@ -191,6 +191,35 @@ export async function phoneOnlyTheCardOfAPageMoves(ctx) {
   }
 }
 
+/** A message that stays, as a page comes and goes over the book: clear of the page's last row, then back where it was. */
+export async function phoneAMessageKeepsClearOfAPageThatComesAndGoes(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  // A full device: the message that a word is not saved stays on screen.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('No room', 'QuotaExceededError');
+    };
+  });
+  const word = await page.evaluate(() => window.__e2e.words().find((s) => window.__e2e.inView(s) && s.dataset.level === '0' && s.textContent.length > 3).textContent);
+  await page.markWord(word);
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('.slip-area .unsaved-line'), { message: 'the message that the word is not saved' });
+  await settle(page);
+  const edge = (selector, side) => page.evaluate((s, e) => Math.round(document.querySelector(s).getBoundingClientRect()[e]), selector, side);
+  const atRest = await edge('.slip-area .unsaved-line', 'bottom');
+  // By its key: the message lies over that row of the menu.
+  await page.key('v');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-bottom'), { message: 'Vocabulary open' });
+  await settle(page);
+  const lastRow = await edge('#vocab-panel .vt-bottom', 'top');
+  const foot = await edge('.slip-area .unsaved-line', 'bottom');
+  assert.ok(foot <= lastRow, `the message (foot ${foot}) is above Vocabulary's last rows (${lastRow})`);
+  await close(page, '#vocab-panel.open');
+  await settle(page);
+  assert.equal(await edge('.slip-area .unsaved-line', 'bottom'), atRest, 'the message is back where it was');
+  await page.close();
+}
+
 /** A finger that swipes a page down takes its card, not the table: let go early, the card goes back; pulled on, it closes. */
 export async function phoneASwipeDownTakesTheCardAlone(ctx) {
   const page = await openBook(ctx, PHONE, ctx.books.spanish);

@@ -14,6 +14,8 @@ import { PHONE_SCREEN, screenMatches } from './screen-size';
 
 /** On the place while its card is off its resting place, and on the reading screen while the book's card is (motion.css). */
 const OFF_PLACE = 'card-moving';
+/** Sent from a place when its card has come to rest, on the table or off it, as a CSS animation sends `animationend`. */
+export const CARD_RESTS = 'cardrests';
 /** A piece this close to the band's foot, in px, starts there: its top corners are the card's. */
 const TOUCHING_PX = 2;
 
@@ -109,6 +111,8 @@ export class PageCard {
   }
 
   private constructor(private readonly place: HTMLElement) {
+    // First, as a place already closed is parked off the screen until its card moves (vocab-layout.css).
+    place.classList.add(OFF_PLACE);
     // Vocabulary's open word lies over the list with a band of its own.
     const band = place.querySelector<HTMLElement>('.vt-word-top') ?? place.querySelector<HTMLElement>('.frame-head');
     const box = place.getBoundingClientRect();
@@ -118,7 +122,6 @@ export class PageCard {
     // Measured before anything is changed, so that the place is laid out once.
     const tops = this.parts.map((part) => part.getBoundingClientRect().top - box.top);
     this.book = BookUnder.below(box.top + bandFoot, place.classList.contains('leaving'));
-    place.classList.add(OFF_PLACE);
     this.parts.forEach((part, i) => {
       const above = bandFoot - tops[i]!;
       if (above >= -TOUCHING_PX) part.style.clipPath = `inset(${Math.max(0, above)}px 0 0 round var(--layer-radius) var(--layer-radius) 0 0)`;
@@ -216,6 +219,7 @@ export class PageCard {
     }
     this.added.forEach((box) => box.remove());
     this.place.classList.remove(OFF_PLACE);
+    this.place.dispatchEvent(new Event(CARD_RESTS, { bubbles: true }));
   }
 }
 
