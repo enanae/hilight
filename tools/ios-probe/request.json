@@ -1,17 +1,14 @@
 {
-  "branch": "claude/project-thread-ugoc2t",
-  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
+  "branch": "claude/project-thread-hjy7dj",
+  "why": "A level's card dragged in Settings with a real finger: the version before the correction, then this one",
   "runs": [
     {
-      "probe": "listen.js",
-      "pack": "es"
+      "probe": "level-drag.js",
+      "pack": "es",
+      "app": "3033bb6d8a0b8e4d8ae7d1a05336e6272264e596"
     },
     {
-      "probe": "double-tap.js",
-      "pack": "es"
-    },
-    {
-      "probe": "double-tap.js",
+      "probe": "level-drag.js",
       "pack": "es"
     }
   ]
