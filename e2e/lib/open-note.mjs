@@ -20,6 +20,3 @@ export async function openNote(page) {
   }
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-define .note-tab-field'), { message: 'the note field' });
 }
-
-/** The note field openNote opened. */
-export const NOTE_FIELD = '#vocab-panel .vt-define .note-tab-field';

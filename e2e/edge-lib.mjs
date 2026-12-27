@@ -123,6 +123,3 @@ export async function tabTo(page, id, { shift = false, max = 30 } = {}) {
   }
   return false;
 }
-
-/** A level of the word at `index`, by the page's word list. */
-export const levelAt = (page, index) => page.evaluate((i) => window.__e2e.words()[i]?.dataset.level ?? null, index);

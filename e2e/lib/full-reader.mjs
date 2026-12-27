@@ -277,6 +277,3 @@ export const cutShort = (page, within) =>
     }
     return [...new Set(found)];
   }, within);
-
-/** The book's title, for messages. */
-export const BOOK_TITLE = FULL_BOOK.title;
