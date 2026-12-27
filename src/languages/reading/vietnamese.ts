@@ -5,6 +5,8 @@ export const VIETNAMESE = describeReading({
   code: 'vi',
   phrases: {
     verbs: 'not checked',
+    // "cũng được cấp" is "was also given"; "cũng được" that is fine too.
+    notThisPhrase: { onlyAtEnd: new Set(['cũng được']) },
     expressionMatching: 'not checked',
     grammarWords: 'not checked',
   },

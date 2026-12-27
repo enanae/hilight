@@ -809,6 +809,8 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('it', 'ammesso che sia vero', 0)).toBe('ammesso che');
     expect(await at('pt', 'foi assim que aconteceu', 1)).toBeNull();
     expect(await at('pt', 'assim que chegou', 0)).toBe('assim que');
+    expect(await at('fr', 'un plus grand nombre de pays', 3)).toBeNull();
+    expect(await at('fr', 'nombre de pays', 0)).toBe('nombre de');
   });
 
   it('is "than" only with a comparison earlier in its clause: Portuguese "do que"', async () => {
