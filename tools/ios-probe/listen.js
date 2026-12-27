@@ -89,10 +89,14 @@
   };
   const slideOverTwoWords = async () => {
     const { words, popup, rect, inView } = window.__e2e;
-    const all = words();
     const onOneLine = (word, next) => next && inView(word) && inView(next) && Math.abs(rect(word).y - rect(next).y) < 2;
-    const first = all.findIndex((word, at) => word.textContent.trim().length > 3 && onOneLine(word, all[at + 1]));
-    await hand.drag(rect(all[first]), rect(all[first + 1]));
+    // Waited for: the first look found none in the run of 27 Dec 2026.
+    const pair = await until(() => {
+      const all = words();
+      const first = all.findIndex((word, at) => word.textContent.trim().length > 3 && onOneLine(word, all[at + 1]));
+      return first >= 0 && all.slice(first, first + 2);
+    }, 'two words on one line');
+    await hand.drag(...pair.map(rect));
     await until(popup, "the phrase's panel");
     await sleep(1000);
   };
