@@ -1,0 +1,5 @@
+представление	idea, notion	idea, notion; performance, show
+представление	performance, show	idea, notion; performance, show
+собираться	to gather, to meet	to be going to, to intend to; to gather, to meet
+собираться	to be going to, to intend to	to be going to, to intend to; to gather, to meet
+спутник	companion (on a journey)	satellite; companion on a journey
