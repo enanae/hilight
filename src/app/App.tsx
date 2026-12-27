@@ -19,7 +19,7 @@ import { definition, language, modal, panel, readingScreen, shownBook } from './
 import { shownPhrase } from './phrase-selection';
 import { loadPractice } from '../practice/store';
 import { readingPart } from './reading-part-loader';
-import { PLACE_NAMES } from './place-names';
+import { PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
 
 // The start page is in the main chunk. The reading app (reading-part.tsx) comes right after it, and the rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
@@ -33,7 +33,7 @@ const SettingsBook = lazyComponent(() => import('./components/settings/SettingsB
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: PLACE_NAMES.help, onClose: closeFrame } });
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: PLACE_NAMES.diary, onClose: closeFrame } });
 const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: PLACE_NAMES.copies, onClose: closeFrame } });
-const PastePlace = lazyComponent(() => import('./components/PastePlace').then((m) => m.PastePlace), { frame: { title: PLACE_NAMES.paste, onClose: closeFrame } });
+const PastePlace = lazyComponent(() => import('./components/PastePlace').then((m) => m.PastePlace), { frame: { title: PASTE_PLACE_NAME, onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
@@ -47,6 +47,20 @@ function closePanel(which: 'toc' | 'vocab'): void {
 }
 function closeModal(which: NonNullable<typeof modal.value>): void {
   if (modal.value === which) modal.value = null;
+}
+
+/** The places that open as a dialog of their own, one at a time. Practice and Sort stand in the main area instead. */
+function DialogPlaces() {
+  return (
+    <>
+      {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
+      {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
+      {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
+      {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
+      {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
+      {modal.value === 'paste' && <PastePlace onFail={() => closeModal('paste')} />}
+    </>
+  );
 }
 
 /** The whole interface: the start screen or the reader, plus panels, dialogs, popup and toasts. */
@@ -151,12 +165,7 @@ export function App() {
         hidden
         onChange={onFileChosen}
       />
-      {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
-      {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
-      {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
-      {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
-      {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
-      {modal.value === 'paste' && <PastePlace onFail={() => closeModal('paste')} />}
+      <DialogPlaces />
       {/* Fetched once a book is open, or when a word or a phrase is opened elsewhere (Vocabulary). */}
       <DefinitionPopup when={definition.value !== null || shownPhrase() !== null || (hasBook && opening.value === null)} />
       {/* Drawn plain if it fails: it is where every other failure is said. */}

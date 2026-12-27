@@ -12,7 +12,7 @@ import { canPaste, copiedText } from '../clipboard';
 import { pointsWithMouse } from '../input-modality';
 import { openBookFile } from '../later-actions';
 import { openFailure } from '../open-failure';
-import { PLACE_NAMES } from '../place-names';
+import { PASTE_PLACE_NAME } from '../place-names';
 import { shelf } from '../shelf';
 import { modal } from '../state';
 import { LEARNED_WORD } from '../typing-help';
@@ -41,7 +41,7 @@ export function PastePlace(): JSX.Element {
   };
   return (
     <Modal
-      title={PLACE_NAMES.paste}
+      title={PASTE_PLACE_NAME}
       class="paste-place"
       onClose={() => (modal.value = null)}
       footer={

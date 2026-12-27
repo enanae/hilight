@@ -10,8 +10,10 @@ export const PLACE_NAMES = {
   contents: 'Contents',
   diary: 'Reading log',
   copies: 'Backups',
-  paste: 'Paste a text',
   settings: 'Settings',
   help: 'Help',
   home: 'Home',
 } as const;
+
+/** Opened from the list of recent books on Home, and not in the menu: the text a reader pastes is opened as a book. */
+export const PASTE_PLACE_NAME = 'Paste a text';

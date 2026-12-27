@@ -34,7 +34,7 @@ import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
-import { PLACE_NAMES } from '../place-names';
+import { PASTE_PLACE_NAME, PLACE_NAMES } from '../place-names';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -371,7 +371,7 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
           <li>
             <button type="button" class="start-row" onClick={() => (modal.value = 'paste')}>
               <Icon name="paste" size={22} />
-              <span class="start-row-label">{PLACE_NAMES.paste}</span>
+              <span class="start-row-label">{PASTE_PLACE_NAME}</span>
               <Icon name="chevron-right" class="row-go" />
             </button>
           </li>

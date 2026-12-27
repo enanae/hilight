@@ -159,7 +159,6 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     const lang = choice.language;
     openedIn = lang;
     if (overtaken()) return;
-    const learning = defaultBookLanguage.peek() ?? learningLanguage.peek();
     await switchLanguage(lang);
     if (hasTwoSetsOfCharacters(lang)) await followFirstChineseBook(book);
     // The first Japanese, Chinese or Korean book asks about the word list before its first page (story O3).
@@ -178,7 +177,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     const start = remembered || carried?.at ? null : await firstLineToRead(book, lang, from);
     if (overtaken()) return;
     at = remembered ?? carried?.at ?? (start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined);
-    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start, ...(from === 'pasted' && { pastedWhileLearning: learning }) };
+    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start, ...(from === 'pasted' && { pastedWhileLearning: choice.current }) };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     splitFirst = await beginSplitFirst(book, lang, overtaken);
@@ -404,15 +403,16 @@ function rememberLanguageOnce(book: Book, code: string): void {
   if (key && !rememberedLanguage(key)) rememberBookLanguage(key, code);
 }
 
-/** The language to open a book in (see chooseBookLanguage), and where it came from: the slip says so when HiLight chose it (story O2). */
-async function bookLanguage(book: Book): Promise<{ language: string; source: LanguageSource }> {
+/** The language to open a book in (see chooseBookLanguage), where it came from (the slip says so when HiLight chose it, story O2), and the language being learned before it opened. */
+async function bookLanguage(book: Book): Promise<{ language: string; source: LanguageSource; current: string }> {
   const key = bookKey(book);
   const remembered = key === null ? null : rememberedLanguage(key);
   // The sample is only read when there is no remembered choice.
   const sample = remembered ? '' : await textSample(book);
-  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: defaultBookLanguage.value ?? learningLanguage.value });
+  const current = defaultBookLanguage.value ?? learningLanguage.value;
+  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current });
   if (key && choice.source === 'remembered') rememberBookLanguage(key, choice.language);
-  return choice;
+  return { ...choice, current };
 }
 
 const SAMPLE_PARTS = 5;
