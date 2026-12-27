@@ -99,7 +99,7 @@ export function DefinitionPopup() {
     sheetHeight,
     lowFits,
     lowShown,
-    awaiting: popup !== null && (result === null || (paradigmLanguage(language.value) !== null && loadedParadigms(language.value) === null)),
+    awaiting: phrase !== null || (popup !== null && (result === null || (paradigmLanguage(language.value) !== null && loadedParadigms(language.value) === null))),
     memory,
     liveRect: () => (popup ? pressedWordRect() : phrase ? phraseRect(phrase.words) : null),
     liveScroller: () => (popup ? pressedWordScroller() : phrase?.anchor.isConnected ? scrollerOf(phrase.anchor) : null),

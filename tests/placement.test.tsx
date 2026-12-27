@@ -52,7 +52,7 @@ vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 vi.mock('../src/app/pressed-word', () => ({
   wordPieces: (span: HTMLElement) => [span],
   pressedWordRect: () => null,
-  pressedSentenceRect: () => null,
+  sentenceRect: () => null,
   pressedWordSpan: () => null,
   pressedWordScroller: () => null,
 }));

@@ -12,6 +12,7 @@ export const timeouts = {
   aLevelGoesOnToTheNextWord: 300_000,
   spaceGivesTheLastLevelAndGoesOn: 300_000,
   sTakesTheWholeSentence: 300_000,
+  everyCardLeavesItsSentenceInView: 300_000,
   everyCardTakesFocusFromTheKeyboardAndGivesItBack: 300_000,
 };
 
@@ -129,5 +130,31 @@ export async function everyCardTakesFocusFromTheKeyboardAndGivesItBack(ctx) {
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popupLabel() === null, { message: 'the card closed' });
     assert.ok(await page.evaluate(() => document.activeElement !== null && document.activeElement !== document.body), 'focus was lost when the card closed');
+  });
+}
+
+/** A card beside a word once covered the rest of its sentence (Ane, 3 Dec); until 27 Dec 2026 a phrase's still did. */
+export async function everyCardLeavesItsSentenceInView(ctx) {
+  await onEveryKind(ctx, async (page, kind) => {
+    if (kind.what === 'word') {
+      // Opened again once the dictionary's files are in use: on the first card of a book, the expression a word is part
+      // of can arrive after the card is drawn, and the card then grows (panel-growth.e2e.mjs has the rules for that).
+      await page.key('Escape');
+      await page.settled();
+      await kind.open(page);
+      await page.settled({ atLeast: 250 });
+    }
+    const { covered, lines } = await page.evaluate((word) => {
+      const card = window.__e2e.popup().getBoundingClientRect();
+      const range = document.createRange();
+      // Each paragraph of the book is one sentence.
+      range.selectNodeContents(window.__e2e.words(word)[0].closest('p'));
+      const boxes = [...range.getClientRects()].filter((box) => box.width > 0);
+      return {
+        covered: boxes.filter((box) => box.left < card.right && box.right > card.left && box.top < card.bottom && box.bottom > card.top).length,
+        lines: new Set(boxes.map((box) => Math.round(box.bottom / 10))).size,
+      };
+    }, kind.words[0]);
+    assert.equal(covered, 0, `the card covers part of its sentence, which has ${lines} lines`);
   });
 }

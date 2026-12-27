@@ -36,7 +36,7 @@ vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {
 vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 vi.mock('../src/app/pressed-word', () => ({
   pressedWordRect: () => null,
-  pressedSentenceRect: () => null,
+  sentenceRect: () => null,
   pressedWordSpan: () => null,
   pressedWordScroller: () => null,
 }));
