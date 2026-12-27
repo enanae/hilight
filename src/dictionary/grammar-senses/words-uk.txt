@@ -23,3 +23,80 @@
 давай	Verb	come on, let's; to give
 давайте	Verb	come on, let's; to give
 пора	Noun	it is time (пора йти: it is time to go); time, season
+верхи	Adverb	on horseback, astride; the tops
+гнила	Adjective	rotten; it rotted
+графіті	Noun	graffiti
+добродії	Noun	gentlemen (when speaking to them)
+дурні	Adjective	stupid, silly; fools
+забирайтеся	Verb	go away!, get out!
+забирайтесь	Verb	go away!, get out!
+забирайся	Verb	go away!, get out!
+збуджено	Adverb	excitedly
+зле	Adverb	badly; angrily
+кесар	Noun	Caesar, emperor
+крою	Noun	cut (of clothes)
+купи	Noun	heap, pile (до купи: together); buy!
+любо	Adverb	pleasantly; it is nice
+математика	Noun	mathematics; of the mathematician
+очками	Noun	points (in a game); little eyes
+очках	Noun	points (in a game); little eyes
+палати	Verb	to blaze, to burn; ward, chamber
+подолі	Noun	Podil (a district of Kyiv); hem
+поділля	Noun	Podillia (a region of Ukraine)
+поробиш	Verb	you will do (що поробиш: what can you do, it cannot be helped)
+пускове	Adjective	starting, launching
+рвали	Verb	tore, were tearing
+родом	Adverb	by birth, from; kind, gender
+самий	Adjective	the very, the same (такий самий: just the same); alone
+саму	Adjective	the very, the same (ту саму: the same); herself
+самого	Adjective	the very, the same; himself
+самому	Adjective	the very, the same; himself, alone
+самій	Adjective	the very, the same; herself, alone
+самою	Adjective	the very, the same; herself, alone
+самих	Adjective	the very, the same; themselves, alone
+сни	Noun	dreams
+сні	Noun	dream (уві сні: in a dream, in your sleep)
+снів	Noun	dreams
+снами	Noun	dreams
+снах	Noun	dreams
+сходах	Noun	stairs
+сходи	Noun	stairs
+сходами	Noun	stairs
+сходів	Noun	stairs
+тире	Noun	dash (the mark: —)
+топила	Verb	heated; melted; drowned
+тризуба	Noun	trident; three-toothed
+умів	Verb	could, knew how to; minds
+вмів	Verb	could, knew how to
+усьому	Adjective	all, the whole; everything
+всьому	Adjective	all, the whole; everything
+заплаканими	Adjective	tear-stained, red from crying
+мило	Adverb	nicely, sweetly; soap
+їдь	Verb	go! (by car, bus or train)
+їдьте	Verb	go! (by car, bus or train)
+єси	Verb	you are (old word)
+світлі	Adjective	light, bright
+веселіше	Adverb	more cheerful, more fun
+дешевше	Adverb	cheaper
+глибша	Adjective	deeper
+ширша	Adjective	wider
+гірше	Adverb	worse
+спокійніше	Adverb	more calmly
+цікавіше	Adverb	more interesting
+вимогливішій	Adjective	more demanding
+найближчі	Adjective	nearest, closest; next (of days)
+найближчий	Adjective	nearest, closest; next (of days)
+найближча	Adjective	nearest, closest
+найближчим	Adjective	nearest, closest; next (of days)
+найбільших	Adjective	biggest, largest
+найважливіше	Adjective	most important; the most important thing
+найважливіший	Adjective	most important
+найголовніше	Adjective	most important; the main thing
+найголовніший	Adjective	most important, main
+найефективніші	Adjective	most effective
+наймогутніша	Adjective	most powerful
+найпоширеніші	Adjective	most common, most widespread
+найпростіше	Adverb	simplest, easiest
+найсильніша	Adjective	strongest
+найпрекрасніший	Adjective	most beautiful
+багатозначно	Adverb	meaningfully
