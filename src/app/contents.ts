@@ -4,6 +4,7 @@
  * text in each spine section (reader/text-lengths.ts), how far through the book's text the reader is, and the record
  * of the entries read (reading-record.ts).
  */
+import { offsets } from '../reader/text-lengths';
 import type { TocItem } from '../types';
 
 /** The characters of text on one printed page, roughly: what "11 pages" counts. */
@@ -51,17 +52,6 @@ export interface StoryChars {
 export interface ShownParts {
   sectionIndex: number;
   parts: readonly { fragment: string | null; from: number }[];
-}
-
-/** The characters of text before each section, and the book's total. */
-export function offsets(lengths: readonly number[]): { before: number[]; total: number } {
-  const before: number[] = [];
-  let total = 0;
-  for (const n of lengths) {
-    before.push(total);
-    total += n;
-  }
-  return { before, total };
 }
 
 /**

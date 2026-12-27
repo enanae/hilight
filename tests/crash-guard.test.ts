@@ -118,7 +118,7 @@ describe('telling that HiLight closed unexpectedly', () => {
   });
 
   it('names what was running and what is off, in full sentences', async () => {
-    const { closeMessage } = await freshGuard();
+    const { closeMessage } = await import('../src/app/crash-message');
 
     expect(closeMessage({ inARow: 1, holder: { kind: 'pack', language: 'ko' } }, 'Book').message).toBe(
       'HiLight closed unexpectedly while the Korean language pack was in use. To use less memory, HiLight has turned the language pack off.',
