@@ -184,11 +184,14 @@ export function startWordMode(): boolean {
 }
 
 /**
- * Open a stop: a marked phrase whole, a word by its definition. At once when it is on screen, or on a phone (the sheet
- * scrolls it into view); else scrolled to first.
+ * Open a stop: a marked phrase whole, a word by its definition. At once when it is in view, or on a phone (the sheet
+ * scrolls it into view); else scrolled to first. `onScreen`: whether any part of it shows. That is enough for the word
+ * the reader starts from; a step also scrolls to a word that the screen's edge cuts (Ane, 27 Dec 2026: Next word went
+ * to a line behind the footline, and the page stayed).
  */
 function open(span: HTMLElement, onScreen: boolean, openedBy: OpenedBy): void {
-  if (!onScreen && !(widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true)) scrollTo(span);
+  const sheetScrolls = widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true;
+  if (!sheetScrolls && !(onScreen && (openedBy === 'reader' || isWhollyOnScreen(span)))) scrollTo(span);
   openStop(span, openedBy);
 }
 
@@ -331,6 +334,13 @@ function isOnScreen(span: HTMLElement): boolean {
   const box = scrollerOf(span)?.getBoundingClientRect();
   const rect = span.getBoundingClientRect();
   return !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
+}
+
+/** Whether no part of a word is cut by the edges of its scroller's visible area, give or take a pixel of rounding. */
+function isWhollyOnScreen(span: HTMLElement): boolean {
+  const box = scrollerOf(span)?.getBoundingClientRect();
+  const rect = span.getBoundingClientRect();
+  return !box || (rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1 && rect.left >= box.left - 1 && rect.right <= box.right + 1);
 }
 
 /**
@@ -619,11 +629,13 @@ export function takeSentence(): void {
 }
 
 /**
- * A word off screen: the page scrolls it into view by the least amount, at once, before it opens in place of the one
- * shown, which stays open (story R9: the panel never closes and reopens, and the text moves only as far as it must).
+ * A word out of view: the page scrolls to it at once, before it opens in place of the one shown, which stays open
+ * (story R9: the panel never closes and reopens). Its line comes to the middle of the screen, with the text before and
+ * after it in view: scrolled by the least, it stood on the last line, and every new line moved the page again. Columns
+ * of vertical text move by the least that shows the word.
  */
 function scrollTo(span: HTMLElement): void {
   // A word in a far paragraph of a long chapter has no box until its paragraph is back (far-text.ts).
   bringBackFar(span);
-  span.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+  span.scrollIntoView?.({ block: reader.vertical?.value === true ? 'nearest' : 'center', inline: 'nearest', behavior: 'auto' });
 }

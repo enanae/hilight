@@ -467,12 +467,12 @@ describe('moving in the word-by-word mode', () => {
     await vi.waitFor(() => expect(popup.textContent).toContain('There are no more words to mark before this one in this book.'));
   });
 
-  it('scrolls a next word that is not on screen into view by the least amount, and opens it at once without closing the definition (R9)', () => {
+  it('scrolls the line of a next word that is not on screen to the middle, and opens it at once without closing the definition (R9)', () => {
     mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
     next.scrollIntoView = vi.fn();
     open();
     press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'auto' });
     expect(defineWord).toHaveBeenCalledWith(next, 'step');
     expect(definition.value).not.toBeNull();
   });
