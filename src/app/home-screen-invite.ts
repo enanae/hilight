@@ -59,7 +59,7 @@ export function countSavedWords(count: number, place = currentPlace()): void {
 /** The ask, at the next chapter end, after more urgent requests (story MA6). */
 function ask(): void {
   if (isWaiting('home-screen')) return;
-  askAtChapterEnd({ id: 'home-screen', message: INVITE, detail: INVITE_DETAIL, label: HOW, run: showHow, dismissed: notNow, atRisk: false });
+  askAtChapterEnd({ id: 'home-screen', message: INVITE, detail: INVITE_DETAIL, label: HOW, run: showHow, opensSheet: true, dismissed: notNow, atRisk: false });
 }
 
 function showHow(): void {

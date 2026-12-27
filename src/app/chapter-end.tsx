@@ -679,7 +679,8 @@ const capitalised = (text: string): string => text.charAt(0).toLocaleUpperCase()
  * shown when it came into view stays the one this chapter end asks, and another waits for the next chapter end.
  *
  * Answered or put away, the card keeps its room (Ane's press-in-place rule): what came of its button is said in it, as
- * "Saved …" after Back up, and nothing below slides up under the finger that pressed (R21 inspect-5, lucia-6).
+ * "Saved …" after Back up, and nothing below slides up under the finger that pressed (R21 inspect-5, lucia-6). A button
+ * that opens a sheet over the chapter's end leaves no room behind: the reader came back to an empty place there (27 Dec 2026).
  */
 function RequestCard(): JSX.Element | null {
   const waiting = requestForChapterEnd.value;
@@ -708,7 +709,7 @@ function RequestCard(): JSX.Element | null {
             class="hl-end-small-button"
             tabIndex={-1}
             onClick={() => {
-              keep();
+              if (!shown.opensSheet) keep();
               answer(shown, { place: 'request', key: shown.id });
             }}
           >
