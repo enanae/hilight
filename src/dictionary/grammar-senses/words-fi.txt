@@ -244,4 +244,4 @@ vierailla	Verb	to visit
 vanhemmiltaan	Noun	from his, her or their parents
 yhtäkään	Pronoun	not a single one
 henkeä	Noun	breath (vetää henkeä: to take a breath); people (sata henkeä: a hundred people)
-kulmiaan	Noun	(his, her or their) eyebrows; corners
+kulmiaan	Noun	his, her or their eyebrows; corners

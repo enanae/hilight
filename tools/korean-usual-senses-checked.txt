@@ -923,7 +923,7 @@
 몇	Determiner		how many; a few, several
 몇	Numeral		how many; a few, several
 요리하다	Verb		to cook
-물가	Noun		the water's edge; also: prices, the cost of living
+물가	Noun		the edge of the water, the waterside; also: prices, the cost of living
 떨어지다	Verb		to fall, to drop; to be apart, to be away from
 뜨다	Verb		to rise (of the sun or moon); to float; to open (your eyes)
 이상	Noun		more than, or more (더 이상: no longer); something wrong

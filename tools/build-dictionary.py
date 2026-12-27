@@ -198,7 +198,8 @@ def with_pointed_to(found, pointing):
         for target, end in ends:
             # A kanji's own section repeats the meanings of its words.
             lines = [item for item in by_word[end] if item[1] != 'Han character'] or by_word[end]
-            spellings = {word, target}
+            # A line that names the word itself (キリン: "a giraffe") before those of the spelling it points to (麒麟: "a qilin").
+            spellings = {word} if any(names_one_of({word}, item[3]) for item in lines) else {target}
             for _, pos, head, definitions in [item for item in lines if names_one_of(spellings, item[3])] or lines:
                 definitions = for_spelling(spellings, definitions)
                 if several:

@@ -663,7 +663,7 @@
 ลงเรือลำเดียวกัน	Verb	to get into the same boat
 ลงเรือ	Verb	to get into a boat
 จ้วง	Verb	to dip deep and pull (when rowing); to stab
-ลำ	Classifier	counts boats and planes; also: trunk, stalk
+ลำ	Classifier	used to count boats and planes; also: trunk, stalk
 หัวเราะเยาะ	Verb	to laugh at, to mock
 ขัน	Verb	to crow (of a cock); to tighten, to screw; also: a bowl for water
 ตัวผู้	Noun	a male animal

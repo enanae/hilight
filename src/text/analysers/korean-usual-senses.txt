@@ -2323,7 +2323,7 @@
 묻다	Verb		to ask; to inquire; to interrogate
 묻히다	Verb		to be buried; to be covered with
 물	Noun		water
-물가	Noun		the water's edge; also: prices, the cost of living
+물가	Noun		the edge of the water, the waterside; also: prices, the cost of living
 물갈이하다	Verb		to have a case of traveler's diarrhea; to change water
 물건	Noun		thing, object; goods
 물다	Verb		to bite; to pay (a fine)

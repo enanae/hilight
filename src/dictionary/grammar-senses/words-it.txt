@@ -356,7 +356,7 @@ stretto	Noun	strait (lo Stretto di Messina: the Strait of Messina)
 manco	Noun	Manchu
 impala	Noun	an impala (an African animal like a deer)
 cucina	Noun	kitchen, cooking; also: he, she or it cooks
-piano	Adverb	plan; floor (of a building); also: slowly, softly; a piano
+piano	Adverb	slowly, softly; floor (of a building); plan; a piano
 dirigono	Verb	they lead, they direct (si dirigono verso: they head for)
 stirando	Verb	stretching; ironing
 affamato	Adjective	hungry, starving
