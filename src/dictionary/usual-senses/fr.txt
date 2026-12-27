@@ -1073,3 +1073,5 @@ chambre	Noun	bedroom, room
 océan	Noun	ocean
 gâteau	Noun	cake
 ordinateur	Noun	computer
+signaler	Verb	to report, to point out; to signal
+ignorer	Verb	to be unaware of, to have no idea about; to ignore

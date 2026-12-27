@@ -183,3 +183,11 @@ wachskinder	Noun	wax children
 los	Adverb	come on!, let's go!; loose, off; started (schrie los: started shouting)
 zack	Interjection	bang!, wham!; quick as a flash
 wusch	Interjection	whoosh, the sound of something moving fast; also: washed
+wütend	Adjective	angry, furious; angrily
+güter	Noun	goods; estates
+gute	Adjective	good
+deutsche	Adjective	German; also a noun: German (a person from Germany)
+richterposten	Noun	post as a judge, posts as a judge
+algenblüte	Noun	algal bloom (algae growing very fast in water)
+blütebedingungen	Noun	conditions for blooming
+herzog	Noun	duke; also a verb: he or she spoke ill of somebody (from herziehen)

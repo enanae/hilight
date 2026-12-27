@@ -1317,3 +1317,4 @@
 свічник	Noun	candlestick
 світлий	Adjective	light, bright
 синій	Adjective	blue, dark blue
+дотриматися	Verb	to keep (a promise), to follow (a rule)

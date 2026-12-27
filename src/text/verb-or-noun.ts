@@ -520,6 +520,89 @@ const PORTUGUESE_INFINITIVE = /[aei]r$/u;
 const NOUNS_IN_R = words('ser lugar qualquer melhor maior menor pior autor diretor professor particular popular militar titular sequer');
 
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
+/** What follows "if", and never "about" or "in", in Danish, Norwegian and Swedish: the subject of its clause, or "not". */
+const SUBJECT_AFTER_IF = words('jeg jag du han hun hon vi man i ni dere ikke inte ikkje eg ho dei');
+/** "[Om] det regner": these are "if" only where a clause starts; "tale [om] det" is about it. */
+const SUBJECT_OR_OBJECT = words('det de den der en et ett noen noe nogen noget någon något alle alla dette denne detta denna');
+/** "Jeg vet ikke [om] det går", whether. */
+const BEFORE_WHETHER = words('ikke inte ikkje selv även som på se eller spurte spurgte undrar undrer undre fråga spørge spørre lurer');
+/** Scandinavian om is "if, whether" before a subject, elsewhere "about" or "in". */
+const ABOUT_OR_IF: readonly Rule[] = [
+  // "[Selv] om", "[även] om": although; "tale [om], hvordan" and "fråga [om] hur" are about something.
+  [({ last }) => isIn(words('selv även'), last), 'conjunction'],
+  [({ next }) => isIn(SUBJECT_AFTER_IF, next), 'conjunction'],
+  [({ last, next }) => (last === undefined || BEFORE_WHETHER.has(last)) && isIn(SUBJECT_OR_OBJECT, next), 'conjunction'],
+  [({ startsSentence }) => startsSentence, 'conjunction'],
+];
+
+/** Words that follow "who, which, that" and not "as": helping verbs, subjects, prepositions and adverbs of its clause. */
+const AFTER_WHO = words(
+  'er var har hadde havde hade kan kunne skal skulle vil ville må måtte får fikk fik fick blir ble bliver blev ska skall vill är kunde måste bör fanns finns finnes findes gir giver ger gikk gik gick går gjør gjorde gør gör ser så sa sagde sade sier siger säger kom kommer sto stod står lå låg ligger bor skjer sker hender heter hedder ' +
+  'jeg jag du han hun hon vi man de ni dere det ikke inte aldri aldrig også också alltid altid altså bare bara nå nu ofte ofta selv fortsatt stadig fremdeles faktisk virkelig allerede redan bäst dessutom på til till med gjennom gennem genom etter efter under uten uden utan direkte direkt gjerne gärna helt',
+);
+/** How a verb ends that follows "who, which, that" ("som [bodde]"); most nouns and adjectives after "as" end otherwise. */
+const VERB_AFTER_WHO = /(?:er|ar|et|at|it|ede|te|de|od|t|s)$/u;
+const AFTER_AS = words('en et ett ei om för helst regel følge exempel eksempel mulig möjligt kjent kendt sagt sådan den dette sin sitt sit mor far barn lærer leder politiker journalist forfatter forventet følger tidligere første');
+const BEFORE_AS = words('så samme samma slik slike sådan sådana sådant like lige lika likesom ut ud opp op rolle rollen ord betraktes betragtes betraktas regnes räknas regnet kjent kendt känd brukt brugt används oppfattes oppleves oppleve fremstår fungerer fungerar jobber jobbet arbejder arbetar sent begynte bedre');
+/** "Det [som] teller", "noe [som] skjer". */
+const BEFORE_WHO = words('det de dem den dei hva hvad vad hvem hvilken noe noen noget nogen något någon alt allt alle alla mange mennesker människor folk ingen samtidig samtidigt første siste eneste');
+/** Scandinavian som is "as, like" before what somebody is or is compared with, elsewhere "who, which, that". */
+const WHO_OR_AS: readonly Rule[] = [
+  [({ next }) => isIn(AFTER_WHO, next), 'pronoun'],
+  [({ startsSentence, last, next }) => startsSentence || isIn(BEFORE_AS, last) || isIn(AFTER_AS, next), 'conjunction'],
+  [({ last }) => last === undefined || BEFORE_WHO.has(last), 'pronoun'],
+  [({ next }) => next !== undefined && !VERB_AFTER_WHO.test(next), 'conjunction'],
+  [() => true, 'pronoun'],
+];
+/** Danish der after these is "there" ("at [der] er", "er [der] kaffe?"); after a comma or a noun it is "who, which, that". */
+const DANISH_BEFORE_THERE = words('at er men var hvor om og hvis kan blev skal fordi så når kommer da bliver må indtil har mens vil ville kunne skulle findes sker selvom siden inden før end end hvordan hvorfor sidder sad står stod ligger lå bor opstår havde kom gik går eller som');
+const DANISH_THERE_OR_WHO: readonly Rule[] = [
+  [({ printed, last, next }) => printed === 'Der' || isIn(DANISH_BEFORE_THERE, last) || ends(/.{2}es$/u, last) || (last !== undefined && isIn(words('en et ingen ikke være nogen intet'), next)), 'adverb'],
+  [() => true, 'pronoun'],
+];
+/** "[Selv] om", "[selv] barn": even, though; "seg [selv]", "han [selv]": himself. */
+const EVEN_OR_SELF: readonly Rule[] = [
+  [({ last, next }) => next === 'om' || last === undefined || isIn(words('men og at for som er'), last), 'adverb'],
+];
+/** Before Dutch "than": "groter [dan]", "meer [dan]", "anders [dan]"; elsewhere dan is "then". */
+const DUTCH_COMPARISON = /.{2}er$|^(?:meer|minder|anders|andere|liever|eerder)$/u;
+const DUTCH_THEN_OR_THAN: readonly Rule[] = [
+  [({ last, earlier, next }) => !isIn(words('ook wel niet toch maar'), next) && last !== undefined && [last, earlier].some((word) => ends(DUTCH_COMPARISON, word) && !isIn(words('er hier daar maar weer onder over zeker'), word)), 'conjunction'],
+  [({ last, next }) => last !== undefined && isIn(words('de het een ik jij jullie voorheen normaal vorig'), next), 'conjunction'],
+  [() => true, 'adverb'],
+];
+
+const DUTCH_HOURS = words('één twee drie vier vijf zes zeven acht negen tien elf twaalf half kwart ongeveer middernacht');
+/** Dutch om is "to" before an infinitive further on ("[om] te eten"), but "at" in "[om] acht uur" and "about" in "het gaat [om] geld". */
+const DUTCH_AT_OR_TO: readonly Rule[] = [
+  [({ next, endsClause }) => (next === undefined && !endsClause) || isIn(DUTCH_HOURS, next), 'preposition'],
+  [({ last, next }) => next !== 'te' && isIn(words('gaat gaan ging gingen draait draaide vraagt vragen vroeg vroegen strijd geeft'), last), 'preposition'],
+];
+
+/** What follows German "when" where a clause starts: its subject, a day or a place ("[als] er kam", "[als] nach drei Tagen"). */
+const GERMAN_AFTER_WHEN = words(
+  'ich du er sie es wir ihr man der die das dies dieser diese dieses jemand niemand mein meine sein seine ihre unser unsere sich mir mich ihm ihn uns ihnen plötzlich dann endlich keiner einer in im nach vor bei an am ab auf mit',
+);
+/**
+ * German als is "when" only where a clause starts; elsewhere it is "as" or "than". Every one was shown as "when" until
+ * 27 Dec 2026, which is right for 137 of 1,575 in UD German GSD.
+ */
+const GERMAN_WHEN: readonly Rule[] = [
+  [({ last, next }) => (last === undefined || isIn(words('erst aber'), last)) && isIn(GERMAN_AFTER_WHEN, next), 'conjunction'],
+  [() => true, 'preposition'],
+];
+
+/** "[Damit] du kommst", so that; elsewhere damit is "with it" (149 of 159 in UD German GSD; every one was "so that"). */
+const GERMAN_SO_THAT: readonly Rule[] = [
+  [({ last, next }) => last === undefined && isIn(words('ich du er sie es wir ihr man die der das dieser diese dieses jeder alle mein meine unser unsere'), next), 'conjunction'],
+  [() => true, 'adverb'],
+];
+/** "[Während] er schlief", while; "[während] des Krieges", during. */
+const GERMAN_WHILE: readonly Rule[] = [
+  [({ last, startsSentence, next }) => (startsSentence || last === undefined) && !ends(/^(?:der|des|dem|den)$|.(?:er|es|em|en|s)$/u, next), 'conjunction'],
+  [() => true, 'preposition'],
+];
+
 /** The past of "to go" and of "to be", which Spanish and Portuguese write alike: "[Fui] al mercado" (went), "[fui] feliz" (was). */
 const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, readonly Rule[]>> =>
   Object.fromEntries(forms.split(' ').map((form) => [form, [[isGoing, VERB], [() => true, 'auxiliary']]]));
@@ -543,6 +626,10 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   },
   da: {
     at: DANISH_TO_OR_THAT,
+    der: DANISH_THERE_OR_WHO,
+    om: ABOUT_OR_IF,
+    som: WHO_OR_AS,
+    selv: EVEN_OR_SELF,
     // "[Sig] mig det", tell me.
     sig: [[({ startsSentence, next }) => startsSentence && next !== undefined && next !== 'selv', VERB]],
     få: FEW_OR_GET,
@@ -555,14 +642,18 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     ],
   },
   // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
-  nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
+  nb: { om: ABOUT_OR_IF, som: WHO_OR_AS, selv: EVEN_OR_SELF, få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
   sv: {
     att: SWEDISH_TO_OR_THAT,
+    om: ABOUT_OR_IF,
+    som: WHO_OR_AS,
     få: SWEDISH_FEW_OR_GET,
     // "[Var] bor du?" (where); "[Var] du där?" (were).
     var: [[({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb']],
   },
   nl: {
+    dan: DUTCH_THEN_OR_THAN,
+    om: DUTCH_AT_OR_TO,
     // "Alles komt [goed]", all will be well; never the rare verb "to supply with goods".
     goed: [[() => true, ANY_BUT_VERB]],
     // "We zwemmen in het [meer]", but "het [meer] dan waard" and "een [meer] uitgebreide keuze".
@@ -578,6 +669,9 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     ],
   },
   de: {
+    als: GERMAN_WHEN,
+    damit: GERMAN_SO_THAT,
+    während: GERMAN_WHILE,
     sein: [
       [({ last, next, lists }) => next === undefined || isGrammarWord(next, lists) || last === 'zu', VERB],
       [() => true, 'determiner'],
