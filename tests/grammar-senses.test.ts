@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { grammarSensesOf, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
+import { grammarSensesOf, loadGrammarSenses, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
 import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { isOwnMeaning, shownLemma } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
@@ -12,7 +12,7 @@ const { readFileSync, readdirSync } = await vi.importActual<{
 
 const DIR = 'src/dictionary/grammar-senses';
 const CLASSES = new Set(
-  'Conjunction Preposition Postposition Pronoun Article Determiner Adverb Particle Verb Auxiliary Adjective Numeral Interjection Classifier Noun Prefix Suffix'.split(' '),
+  'Conjunction Preposition Postposition Pronoun Article Determiner Adverb Particle Verb Auxiliary Adjective Numeral Interjection Classifier Noun Prefix Suffix Contraction'.split(' '),
 ).add('Proper noun');
 /** Grammar words no learner should be shown: the jargon the files promise to leave out. */
 const JARGON = /\b(?:nominative|accusative|genitive|dative|clitic|copula|enclitic|proclitic)\b/i;
@@ -27,6 +27,12 @@ const wiktionaryDe: DictionaryEntry = {
 };
 
 describe('grammar senses', () => {
+  it('English shortened forms say both their words: "isn\'t" was "am, are, is", without its "not"', async () => {
+    await loadGrammarSenses('en');
+    expect(grammarSensesOf('en', "isn't")?.[0]?.text).toBe('is not');
+    expect(grammarSensesOf('en', "it's")?.[0]?.text).toBe('it is; it has');
+  });
+
   it('every language file is well formed: three fields, a known word class, lower-case keys, at most 4 uses, plain words', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.txt'));
     expect(files.length).toBeGreaterThanOrEqual(20);
