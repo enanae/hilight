@@ -2,7 +2,7 @@
 # catch them at an earlier stage?"). On 25 Dec, 27 of 37 full runs on dev failed, and every fault that came each time
 # would have been stopped here.
 #
-# A pull request into dev joins the line with the label "ready to merge". Up to four are joined with the newest dev and
+# A pull request into dev joins the line with the label "ready to merge". Up to six are joined with the newest dev and
 # tested together. If everything passes, they are merged. If a browser test fails twice, only the failing tests are run
 # on each pull request alone, and those on which they fail are sent back with a comment. The others are tried again.
 # See docs/branches.md, "The line for merging", and tools/merge-line.mjs.
@@ -129,7 +129,7 @@ jobs:
     timeout-minutes: 30
     concurrency:
       # The two places that dev-gate.yml has for running only the failing tests.
-      group: failing-tests-${{ (strategy.job-index == 0 || strategy.job-index == 2) && 'push' || 'pull_request' }}
+      group: failing-tests-${{ (strategy.job-index == 0 || strategy.job-index == 2 || strategy.job-index == 4) && 'push' || 'pull_request' }}
       queue: max
     strategy:
       fail-fast: false
