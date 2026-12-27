@@ -215,8 +215,9 @@ export function bookReadNow(text: BookText): BookRead | null {
 }
 
 /**
- * The words met in the book's sentences that hold the text (story VT5), by key. Found by the search fold (case,
- * accents on Latin letters, Arabic vowel marks set aside, see src/text/word-key.ts); a language written without spaces is matched inside words too, as every language is.
+ * The words met in the book's sentences that hold the text, by key. Found by the search fold (case, accents on Latin
+ * letters, Arabic vowel marks set aside, see src/text/word-key.ts); a language written without spaces is matched inside
+ * words too, as every language is.
  */
 export function wordsInSentencesWith(read: BookRead, query: string): Set<string> {
   const found = new Set<string>();

@@ -1,10 +1,10 @@
 /**
  * Very long sections and paragraphs, cut into pieces a phone can show.
  *
- * Many epubs keep a whole book in one file, and a .txt copied from the web can hold a whole novel in one paragraph.
- * The reader puts a section's every word on the page at once, so a section of a million characters made 590,000
- * page elements: ten seconds frozen while it opened and over a gigabyte of memory in Chrome, past the point where an
- * iPhone closes the page. The same text in one paragraph never showed at all (crash red team, 21 Dec 2026).
+ * Many epubs keep a whole book in one file, and a .txt copied from the web can hold a whole novel in one paragraph. The
+ * reader puts a section's every word on the page at once, so a section of a million characters made 590,000 page
+ * elements: ten seconds frozen while it opened and over a gigabyte of memory in Chrome, past the point where an iPhone
+ * closes the page. The same text in one paragraph never showed at all.
  *
  * A paragraph longer than LONGEST_PARAGRAPH_CHARS is cut into paragraphs at sentence ends, and a section longer than
  * PART_CHARS into parts, each shown as a section of its own, cut where a paragraph starts.
@@ -82,7 +82,7 @@ function cutsEvery(root: Node, every: number): Cut[] {
   let next = every;
   for (const node of textNodes(root)) {
     // Read once: each read of a text node's data is a new copy of it, and a book on one line is one node of millions of
-    // characters (a one-line .txt froze a 4x slowed phone for 3 s, 21 Dec 2026).
+    // characters (a one-line .txt froze a 4x slowed phone for 3 s).
     const data = node.data;
     const length = data.length;
     while (next < seen + length && total - next > every / 4) {

@@ -1,8 +1,7 @@
 /**
- * A seal on a backup file, so that a file cut short or changed after it was
- * saved is noticed before anything is restored from it (safety epic, S6).
- * A half-finished download or a sync that stopped can leave a file that is
- * still valid JSON but holds fewer words; restored, it would look fine.
+ * A seal on a backup file, so that a file cut short or changed after it was saved is noticed before anything is
+ * restored from it. A half-finished download or a sync that stopped can leave a file that is still valid JSON but holds
+ * fewer words; restored, it would look fine.
  *
  * The seal is the file's `check` field: the number of words, phrases and
  * notes, and the SHA-256 of the rest of the file as JSON.stringify writes it.

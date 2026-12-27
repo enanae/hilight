@@ -2,8 +2,8 @@
  * Which word a level is saved under (vocabulary.ts): the word's dictionary form once the language's dictionary forms
  * are settled, the word itself before that. Until the table of forms is in use a dictionary form is a guess ("los",
  * taken for a form of el by an earlier lookup), and a level given then was saved under the guess: once the table came,
- * the word the reader had pressed showed no level, and one they never touched did (22 Dec 2026). So a level given
- * early stays on the word pressed, and goes to its dictionary form when that is known (settle).
+ * the word the reader had pressed showed no level, and one they never touched did. So a level given early stays on the
+ * word pressed, and goes to its dictionary form when that is known (settle).
  */
 import { spellingKeyOf } from '../text/word-key';
 import type { Level, WordLevel } from '../types';
@@ -46,8 +46,8 @@ export interface SavedUnder {
 /**
  * The spelling a word is saved in, of a word given as the dictionary writes it: a German noun is saved in lower case
  * (word-key.ts), and a table of forms, a family or a definition names it with its capital. Asked for and saved as
- * Schwester, the word schwester showed no level and was saved a second time (25 Dec 2026). A word saved with its
- * capital before that is still found under it. Other languages keep the capital of a name, and are left as they are.
+ * Schwester, the word schwester showed no level and was saved a second time. A word saved with its capital before that
+ * is still found under it. Other languages keep the capital of a name, and are left as they are.
  */
 export function keptSpelling(saved: ReadonlyMap<string, Level> | undefined, language: string, word: string): string {
   return !capitalisesNouns(language) || saved?.has(word) ? word : spellingKeyOf(word, language);

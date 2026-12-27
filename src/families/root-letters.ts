@@ -1,7 +1,7 @@
 /**
- * Where an Arabic root's letters stand in a word (story WF5): كتب in مَكْتَبَة is the ك, the ت and the ب, the
- * rest is what the pattern adds. The Family tab draws those letters dark and the others pale, the build of the family
- * file (tools/build-families.mjs) checks with it that a word it was not told the root of really has its letters.
+ * Where an Arabic root's letters stand in a word: كتب in مَكْتَبَة is the ك, the ت and the ب, the rest is what the
+ * pattern adds. The Family tab draws those letters dark and the others pale, the build of the family file
+ * (tools/build-families.mjs) checks with it that a word it was not told the root of really has its letters.
  *
  * A root is written as Wiktionary names it: its letters with a space between ("ك ت ب"), hamza as ء.
  * Some root letters can be missing from a word, as Arabic writes it:

@@ -1,7 +1,7 @@
 /**
  * Where the reads of books (book-read.ts) are kept between visits, so that a book opened again is not read through
- * again: a million characters took 4 to 13 seconds of a phone's work at every opening (22 Dec 2026). Nothing is kept
- * until app/keep-book-reads.ts gives the place, since which book is on the shelf is the app's to know.
+ * again: a million characters took 4 to 13 seconds of a phone's work at every opening. Nothing is kept until
+ * app/keep-book-reads.ts gives the place, since which book is on the shelf is the app's to know.
  */
 import type { Book } from '../types';
 import type { KeptBookRead } from './book-read';
