@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { bookArrives } from '../book-card';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
 import { cover, coverLong } from './cover';
@@ -74,11 +75,12 @@ export function App() {
   useEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
-  // From the first change of screen on, one screen replacing another fades in (motion.css 4; main.tsx set it).
-  const firstScreen = useRef(true);
-  useEffect(() => {
-    if (firstScreen.current) return void (firstScreen.current = false);
-    document.documentElement.removeAttribute('data-first-screen');
+  // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
+  // drew the same page before the script ran, and moving it in again flashed (Ane, 17 Dec).
+  const hadBook = useRef(hasBook);
+  useLayoutEffect(() => {
+    if (hasBook && !hadBook.current) bookArrives();
+    hadBook.current = hasBook;
   }, [hasBook]);
 
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).

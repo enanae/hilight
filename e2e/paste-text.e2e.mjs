@@ -16,7 +16,7 @@ async function openPastePlace(page) {
   await page.moreBooks();
   await page.waitFor(() => window.__e2e.button('Paste a text') || null, { message: 'the row on Home' });
   await page.clickButton('Paste a text', { reveal: true });
-  await page.waitFor(() => document.querySelector('.paste-place[open]') && !document.querySelector('.paste-place')?.getAnimations().length, { message: 'the place open' });
+  await page.waitFor(() => document.querySelector('.paste-place[open]') && !document.querySelector('.paste-place')?.getAnimations({ subtree: true }).length, { message: 'the place open' });
 }
 
 /** What is pressed must be on the screen, above Close and clear of the box. */

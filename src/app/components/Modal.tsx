@@ -7,7 +7,8 @@ import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
 import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './frame/frame-place';
-import { leaveAfterRemoval, stopLeaving } from '../../motion';
+import { leaveAfterRemoval, stopLeaving } from '../../leaving';
+import { pageArrives } from '../../page-card';
 import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
 import { PanelResizer } from './PanelResizer';
 import { Toasts } from './Toasts';
@@ -130,6 +131,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
       box.show();
       columnPlace.value = title;
     } else box.showModal();
+    if (arrives) pageArrives(box);
     // Read once the dialog shows: a control in a closed dialog has no box, and is passed over as hidden.
     const choice = byKeys ? firstChoice(box.querySelector('.frame-body') ?? box) : null;
     const first = choice ?? (column ? box.querySelector<HTMLElement>('.frame-title') : closeButton.current);

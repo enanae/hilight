@@ -7,6 +7,8 @@
       that opened them is; on a laptop a place comes in from the right edge, while the book moves aside together with
       it, and goes back out to the right. Coming in takes --dur-panel and settles softly (--ease-arrive); going takes
       --dur-leave and speeds away (--ease-leave). A place Preact removes on closing leaves as a copy (motion.ts).
+   1b. Cards move, the table does not (Ane, 27 Dec 2026). The desk tone is one table under every card. A whole page on
+      a phone moves as its paper card alone; its band of table and title stay, and the title fades in or out.
    2. A small card used while reading and opened from a button (the menu, Text on a laptop) rises a little from that
       button and fades in.
    3. A page turns from the side it comes from in reading order: the next page from the end of the line (the right in
@@ -14,7 +16,7 @@
       book's chapters and vertical pages (reader.ts, vertical-pages.ts) and Settings' pages turn the same way, over
       --dur-turn, from --turn-shift away. A practice card does not turn: its answer buttons would move under the finger
       that pressed them (2.1), so the next card is there at once, as the next word is in the word card.
-   4. A screen that replaces another (the start page and the book) fades in over --dur-panel; nothing slides.
+   4. The start page lies on the same table as the book: a book slides up over it, and Home draws the book's card back off it.
    5. What the reader asked for by touching the text appears at once, where it is (the word card), and so does what
       follows a finger: a drag moves with the finger, and on letting go carries on at the finger's speed
       (drag-motion.ts). Nothing pressed moves out from under the finger (2.1).
@@ -68,6 +70,12 @@
   .modal.frame-modal[open],
   .modal.frame-column[open] {
     animation: hl-arrive-from-right var(--dur-panel) var(--ease-arrive);
+  }
+}
+/* A whole page on a phone: its card alone moves (1b). */
+@media (max-width: 600px), (max-height: 500px) {
+  .modal.frame-modal.frame-page:not(.frame-low)[open] {
+    animation: none;
   }
 }
 /* Taking over from the frame that stood in while it loaded: it is there already (Modal.tsx). */
@@ -124,18 +132,80 @@
   animation-name: hl-turn-from-end;
 }
 
-/* --- 4. One screen for another: the start page and the book --- */
-.upload-area:not(.hidden),
-.reader-area.open {
-  animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
+/* --- 1b. Cards on the table: a whole page on a phone (page-card.ts) and the book over the start page (book-card.ts) ---
+   The table is the page's own desk tone, and never moves. What moves is taken apart from it for the length of the move:
+   see-through where it was drawn on a piece of table of its own, its card with the corners and shadow of a card. */
+.frame-page.card-moving.card-moving {
+  isolation: isolate;
+  visibility: visible;
+  /* Over each place's own tone, whichever file sets it. */
+  background: transparent !important;
 }
-/* Except the first screen, which takes over from the same page drawn before the script ran (index.html): fading it in
-   from nothing flashed the whole screen pale (Ane, 17 Dec, "the korean book loads a bit glitchily"). A book's loading
-   page then lifts off the finished page in one fade (loading.css, .lifting). The start page too: on a first visit it
-   faded in once under the header drawn before the script ran (launch checklist F2, 20 Dec). */
-[data-first-screen] .upload-area:not(.hidden),
-[data-first-screen] .reader-area.open {
-  animation: none;
+.card-edge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--paper);
+  box-shadow: var(--shadow-up);
+  pointer-events: none;
+}
+/* The band of table a page's own list or word holds, copied to stay where it is while the list slides. */
+.card-band.card-band {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 23;
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+}
+/* A card at rest gets its round corners from two desk-toned pieces hung under the band: they would stay behind. */
+.card-moving > .frame-head::before,
+.card-moving > .frame-head::after,
+.reader-area.card-moving > .running-head::before,
+.reader-area.card-moving > .running-head::after {
+  display: none;
+}
+.reader-area.card-moving > .reader-content-area {
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--bg);
+  box-shadow: var(--shadow-up);
+}
+.reader-area.card-moving > .reader-content-area > * {
+  clip-path: inset(0 round var(--layer-radius) var(--layer-radius) 0 0);
+}
+
+/* The start page under the book's card while that slides over it or off it (book-card.ts): drawn where it lies with no
+   book open, under a header that takes no room from the book. */
+.app[data-book-card] {
+  --start-head-h: 57px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .app[data-book-card] {
+    --start-head-h: 61px;
+  }
+}
+.app[data-book-card] > .app-header.app-header {
+  position: fixed;
+  inset: var(--top-blur) 0 auto;
+  display: flex;
+  box-sizing: border-box;
+  height: var(--start-head-h);
+  border-bottom-color: transparent;
+  background: none;
+  pointer-events: none;
+}
+.app[data-book-card] .upload-area.hidden {
+  position: absolute;
+  inset: var(--start-head-h) 0 0;
+  /* All of it under the book's card, its own pinned button too. */
+  z-index: 0;
+  display: flex;
+  height: auto;
+  pointer-events: none;
+}
+.app[data-book-card] .reader-area {
+  z-index: 1;
 }
 
 /* --- 6b. What arrives after the page is shown (the book's strip under its name, counted in the background) fades in

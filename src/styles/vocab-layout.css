@@ -10,6 +10,9 @@
     border-radius: 0;
     box-shadow: none;
     background: var(--desk);
+    /* A page stays where it is; its card slides on and off it (motion.css 1b), and closed it is not drawn. */
+    transform: none;
+    transition: none;
   }
   /* The status bar shows the page's own background: the desk tone while Vocabulary is open. */
   html:has(#vocab-panel.open),
