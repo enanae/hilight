@@ -85,10 +85,106 @@
 किसके	Pronoun	whose; किसके लिए: for whom
 ज़ेबरे	Noun	zebras
 इंपाले	Noun	impalas, African antelopes
-कहीं	Adverb	somewhere, anywhere (कहीं नहीं: nowhere)
 नांव	Noun	boat (another spelling of नाव)
 कभी-कभी	Adverb	sometimes
 रहीं	Auxiliary	are or were (doing something), said of women; kept on
 गुस्सा	Noun	anger
 गुस्सा	Adjective	angry
 महीला	Noun	woman (another spelling of महिला)
+भाग	Noun	part, share; also: run away, flee (भाग गया: ran away)
+खाने	Verb	to eat, eating
+खाने	Noun	food, meal
+न्यार	Proper noun	Nyar (a name)
+लगे	Verb	began to; felt, seemed; are attached, planted (आँगन में लगे पेड़: the trees in the yard)
+लगीं	Verb	they began to; they felt, they seemed
+पंखों	Noun	feathers, wings; fans
+पके	Adjective	ripe; cooked
+पका	Adjective	ripe; cooked
+पक	Verb	ripen; be cooked
+जाना	Verb	to go; found out, knew (from जानना, to know)
+बाँध	Verb	tie, fasten
+बाँध	Noun	dam
+पड़ता	Verb	has to, had to (करना पड़ता है: has to do); falls
+पड़ती	Verb	has to, had to (करनी पड़ती है: has to do); falls
+पड़ा	Verb	had to (करना पड़ा: had to do); fell, lay
+पड़े	Verb	had to; fell; lying about (पड़े कागज़: papers lying about)
+पड़ी	Verb	had to; fell; set off (निकल पड़ी: set out)
+हार	Noun	defeat (हार मानना: to give up); necklace
+हार	Verb	lose, be beaten
+आता	Verb	comes; knows how to (बनाना आता है: knows how to make)
+बाल	Noun	hair
+पड़ती	Verb	has to, had to (करनी पड़ती है: has to do); falls
+ओ	Interjection	oh!, hey! (calling someone)
+काटूँगा	Verb	I will bite; I will cut
+काट	Verb	bite, sting; cut
+काटते	Verb	bite, sting; cut
+जुमा	Proper noun	Juma (a first name)
+जुमा	Noun	Friday
+हल	Noun	solution (हल करना: to solve); plough
+हत्था	Noun	handle
+पाता	Verb	is able to (नहीं कर पाता: is not able to do); gets, finds
+पाती	Verb	is able to (नहीं कर पाती: is not able to do); gets, finds
+पा	Verb	be able to (नहीं कर पा रहा: is not managing to do); get, find
+भाव	Noun	feeling, emotion; price
+दौड़	Verb	run
+दौड़	Noun	race, run
+बुनकर	Verb	having woven, having knitted
+बुनकर	Noun	weaver
+सिलें	Verb	let us sew, may sew
+खेलकर	Verb	having played, after playing
+भाड़	Noun	oven for roasting grain (भीड़-भाड़: crowd, crowding)
+तख़्तों	Noun	planks, shelves; thrones
+पहल	Noun	first step, initiative (चहल पहल: hustle and bustle)
+सिरा	Noun	end, tip
+ज्वार	Noun	sorghum (a grain); tide
+पकाती	Verb	cooks, ripens (something)
+वैसे	Adverb	by the way; like that, in that way (वैसे ही: just then, just so)
+बढ़ी	Verb	moved forward; grew, increased
+समान	Adjective	equal, the same
+समान	Noun	goods, things (also written सामान)
+बसी	Verb	settled (चल बसी: she died)
+बसे	Verb	settled (चल बसे: they died)
+मारती	Verb	hits, beats; kills
+मारा	Verb	hit, beat; killed
+मारेगा	Verb	will hit, will beat; will kill
+लिया	Verb	took
+आदि	Noun	and so on, etc.; beginning
+बात	Noun	thing said, words; matter, thing
+रहते	Verb	live, stay; keep on (घूमते रहते: keep wandering)
+मिलकर	Adverb	together, jointly
+गले	Noun	throat, neck (गले लगाना: to hug)
+देर	Noun	lateness, delay (देर हो गई: it is late); a while
+तभी	Adverb	just then; only then
+मानी	Verb	accepted, agreed (हार मानी: gave up)
+कहीं	Adverb	somewhere, anywhere; in case, lest
+भरी	Adjective	full, filled
+बड़ी	Adjective	big; elder
+आ	Verb	come
+शिकार	Noun	hunting; prey
+तैर	Verb	swim, float
+लगाई	Verb	put, attached (आवाज़ लगाई: called out)
+चाव	Noun	eagerness, enjoyment
+बदमाश	Adjective	naughty, wicked
+बदमाश	Noun	rascal, scoundrel
+भरते	Verb	fill (आह भरते: sighing)
+काँटे	Noun	forks; thorns
+सूखा	Noun	drought
+सूखा	Adjective	dry
+सूझा	Verb	came to mind, occurred to
+चलो	Verb	come on, let's go; walk
+जोड़	Verb	join, attach; add
+घबराया	Adjective	nervous, frightened
+नाश्ता	Noun	breakfast, snack
+हल्की	Adjective	light; faint, slight
+इन्हें	Pronoun	these, them, to them
+मना	Adjective	forbidden (मना करना: to refuse, to forbid)
+उतर	Verb	climb down, get off
+पीछा	Noun	pursuit (पीछा करना: to follow, to chase)
+छूट	Verb	slip away, be left behind
+बचाकर	Verb	having saved; avoiding (आँख बचाकर: without being seen)
+दबे	Adjective	pressed down (दबे पाँव: on tiptoe)
+भुनी	Adjective	roasted
+निकलता	Verb	comes out, goes out
+डरा	Adjective	afraid, frightened (डरा हुआ: frightened)
+मान	Verb	accept, agree (हार मान: give up)
+मान	Noun	respect, honour

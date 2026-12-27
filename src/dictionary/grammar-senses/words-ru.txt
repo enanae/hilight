@@ -126,6 +126,47 @@
 растопленный	Adjective	melted; lit (of a fire or stove)
 наступил	Verb	came, began; stepped on (наступил на)
 считаем	Verb	we count; we think, we consider
-жила-была	Verb	once upon a time there lived (at the start of a fairy tale)
-жил-был	Verb	once upon a time there lived (at the start of a fairy tale)
 очков	Noun	of points; of glasses, of spectacles
+тинги	Proper noun	Tingi (a first name)
+зама	Proper noun	Zama (a first name)
+тома	Noun	volumes, of a volume (a book); of Tom, Tom (a first name)
+сот	Noun	of the honeycomb; of hundreds
+стирать	Verb	to wash (clothes); to rub out, to erase
+стирала	Verb	she washed (clothes); she rubbed out
+хлопаю	Verb	I clap; I slam
+слепили	Verb	they moulded, they shaped; they blinded
+ящик	Noun	box, crate; drawer
+джума	Proper noun	Juma (a first name)
+застигнуть	Verb	to catch, to take by surprise; also a misspelling of застегнуть, to button up
+машинам	Noun	to the cars, to the machines
+сдачу	Noun	change (money given back)
+отдать	Verb	to give, to hand over; to give back
+стал	Verb	he or it became; he or it began to
+всем	Pronoun	everyone, to all; everything (обо всём: about everything)
+ха	Interjection	ha! (laughter)
+проведя	Verb	having led, having spent (time)
+подтянулся	Verb	he pulled himself up
+подвернул	Verb	he twisted, he sprained (an ankle); he tucked in
+похоже	Adverb	it seems, apparently
+похоже	Adjective	similar, alike
+присмотрите	Verb	you will look after; look after (to more than one person, or said politely)
+доносящуюся	Verb	that can be heard, coming from (of a sound)
+дерева	Noun	of a tree; of wood
+содержание	Noun	contents (of a book); content
+сидел	Verb	he sat, he was sitting
+легче	Adjective	easier; lighter
+дома	Adverb	at home
+дома	Noun	houses, of a house
+рассматривает	Verb	he, she or it looks closely at, examines
+бросали	Verb	they threw; they gave up, they quit (бросали школу: they dropped out of school)
+зашёл	Verb	he or it came in, dropped in; went down (of the sun)
+достал	Verb	he took out, he pulled out; he got, he obtained
+проделал	Verb	he did, he carried out
+развёл	Verb	he lit (a fire); he bred (animals), he laid out (a garden)
+взволнован	Adjective	excited, upset
+уроки	Noun	lessons; homework (делать уроки: to do homework)
+несчастлива	Adjective	unhappy
+праздник	Noun	celebration, feast; holiday
+ею	Pronoun	her, it (after some verbs); by her, by it
+должен	Adjective	he must, he has to; he owes (money)
+стрит	Noun	street (in names); straight (in poker)

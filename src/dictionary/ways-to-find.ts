@@ -4,7 +4,7 @@
  * place of a page that has only rare forms of a verb. The order is the point of the list: each way's comment says why
  * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
  */
-import { otherSpellings, tableBeforeEndings } from '../languages/words';
+import { joinedWordsOf, otherSpellings, tableBeforeEndings } from '../languages/words';
 import { shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
 import { arabicLemmaByOneMark, arabicLemmaByVowels, type PrintedLemma } from './arabic-lemma';
@@ -21,7 +21,7 @@ import { hasNameCases } from './name-cases';
 import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './other-ways';
 import { usualWordWithoutVowels } from './usual-lemma';
 import { fetchWiktionary } from './wiktionary-lookup';
-import { hasWordGlosses } from './word-glosses';
+import { glossEntry, hasWordGlosses } from './word-glosses';
 import { straightApostrophes } from '../text/apostrophes';
 
 /** A form asked for before the word itself: a German word printed with a capital inside a sentence, Haar for haar. */
@@ -347,10 +347,29 @@ function shorterFormsOf({ language, word, first, vowelled }: WordAsked): string[
   return [...(owner ? [owner] : []), ...printedForms, ...fallbackForms(language, vowelled ?? word)];
 }
 
+/**
+ * The app's own definition of a word spelled just so, before any request: its files hold words Wiktionary has no page
+ * for (136 of their 45,500 had one on 27 Dec 2026), and asking first cost five round trips one after another (Ane, 27
+ * Dec 2026, of Жила-була on the first line of the Ukrainian starter book: "very slow load"). Not for a print that may
+ * be another word: a name, a capital that tells, a vowelled print, a form asked for on its own, or a Korean word that
+ * may have a particle at its end (사고가 is "accident" with its particle, not "thinker").
+ */
+async function ownDefinitionAtOnce(asked: WordAsked, otherForms: readonly string[]): Promise<LookupResult | null> {
+  const { language, word, first, vowelled, names, exact, template } = asked;
+  if (exact || template || first || vowelled || !hasWordGlosses(language)) return null;
+  const mayBeAName = names.length > 0 && !word.includes('-');
+  const mayHaveAParticle = joinedWordsOf(language)?.dividedAt === 'syllables' && otherForms.length > 0;
+  if (mayBeAName || mayHaveAParticle) return null;
+  const entry = await glossEntry(language, word);
+  return entry ? { ok: true, entry } : null;
+}
+
 /** The word's entry, by the first way that finds it, without its dictionary form's definitions and not kept. */
 export async function findEntry(asked: WordAsked, search: Search): Promise<LookupResult> {
   const firstForms = ownForms(asked);
   const otherForms = asked.exact ? [] : shorterFormsOf(asked).filter((form) => !firstForms.includes(form));
+  const known = await ownDefinitionAtOnce(asked, otherForms);
+  if (known) return known;
   const attempt: Attempt = { ...asked, ...search, firstForms, otherForms, tried: otherForms.slice(0, fallbackLimit(asked.language)), pageReads: new Map() };
   let result = await ownPage(attempt);
   if (asked.exact) return result;

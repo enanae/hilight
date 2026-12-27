@@ -15,6 +15,7 @@
 ให้	Verb	to give
 ให้	Auxiliary	to let, to have (someone do)
 ให้	Preposition	for, to
+ให้	Conjunction	so as to be, so that it is (ให้พร้อม: so as to be ready)
 แต่	Conjunction	but
 หรือ	Conjunction	or
 เพราะ	Conjunction	because
@@ -30,6 +31,7 @@
 แก่	Preposition	to (someone)
 แก่	Adjective	old (of a person)
 ต่อ	Preposition	to, toward, per
+ต่อ	Adverb	on, further (พูดต่อ: to go on speaking)
 ไม่	Adverb	not
 จะ	Particle	will, would (marks what is to come)
 ได้	Verb	can, be able to (after a verb)
@@ -82,6 +84,8 @@
 คง	Adverb	probably
 ถึง	Preposition	until, up to, to
 ถึง	Verb	to reach, to arrive
+ถึง	Conjunction	even though, although (ถึงจะ: even if)
+ถึง	Adverb	that is why, so (ทำไมถึง: why is it that)
 หลัง	Preposition	after, behind
 หลัง	Noun	back
 ก่อน	Adverb	before, first
@@ -123,6 +127,7 @@
 ตัว	Classifier	(counts animals, letters, clothes)
 ตัว	Noun	body, yourself
 อัน	Classifier	(counts things)
+อัน	Pronoun	which is, that is (before a description); also: a thing, a piece (used to count small things)
 จึง	Adverb	so, therefore
 ส่วน	Noun	part, share
 ส่วน	Conjunction	as for

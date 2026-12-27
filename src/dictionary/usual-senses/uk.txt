@@ -1190,7 +1190,6 @@
 цілком	Adverb	quite, completely
 ціль	Noun	goal, aim; target
 цінувати	Verb	to value, to appreciate
-чарівний	Adjective	charming, lovely; magic
 часопис	magazine
 частка	Noun	share, part; particle
 черга	Noun	turn
@@ -1318,3 +1317,6 @@
 світлий	Adjective	light, bright
 синій	Adjective	blue, dark blue
 дотриматися	Verb	to keep (a promise), to follow (a rule)
+вилазити	Verb	to climb up; to climb out
+вилізти	Verb	to climb up; to climb out
+чарівний	Adjective	magic; charming, lovely

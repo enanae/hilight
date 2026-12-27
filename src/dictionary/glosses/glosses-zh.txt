@@ -1,0 +1,145 @@
+一遍又一遍	Adverb	again and again
+丁吉	Proper noun	Tingi (a first name)
+不慌不忙	Adverb	calmly, without hurrying
+不識字	Verb	cannot read
+不识字	Verb	cannot read
+世界各地	Noun	all over the world
+交給	Verb	to hand over to, to give to
+交给	Verb	to hand over to, to give to
+从来不	Adverb	never
+从来没有	Adverb	never (before now)
+传遍	Verb	to spread all over
+做到	Verb	to manage to do, to achieve
+傳遍	Verb	to spread all over
+划伤	Verb	to scratch, to cut (the skin)
+劃傷	Verb	to scratch, to cut (the skin)
+卡莱	Proper noun	Khalai (a first name)
+卡萊	Proper noun	Khalai (a first name)
+吃完	Verb	to finish eating
+听到	Verb	to hear
+哈哈大笑	Verb	to laugh out loud
+嗡嗡声	Noun	buzzing sound
+嗡嗡聲	Noun	buzzing sound
+坎亚达	Proper noun	Kanyada (a name)
+坎亞達	Proper noun	Kanyada (a name)
+坐好	Verb	to sit properly
+堆满	Verb	to be piled full of
+堆滿	Verb	to be piled full of
+夢到	Verb	to dream of
+大城市	Noun	big city
+奈吉	Proper noun	Ngede (a name)
+学到	Verb	to learn
+孩子们	Noun	children
+孩子們	Noun	children
+學到	Verb	to learn
+小商販	Noun	street seller
+小商贩	Noun	street seller
+小树	Noun	small tree
+小樹	Noun	small tree
+尼亚	Proper noun	Nyar (a name)
+尼亞	Proper noun	Nyar (a name)
+带上	Verb	to take along, to take with you
+帶上	Verb	to take along, to take with you
+建筑工人	Noun	builder, construction worker
+建築工人	Noun	builder, construction worker
+开往	Verb	to go to (of a bus or train)
+开走	Verb	to drive away
+從來不	Adverb	never
+從來沒有	Adverb	never (before now)
+忙着	Verb	to be busy (doing something)
+忙著	Verb	to be busy (doing something)
+急着	Verb	to be in a hurry to
+急著	Verb	to be in a hurry to
+想出	Verb	to think of, to come up with
+手裡	Noun	in the hand
+手里	Noun	in the hand
+找不到	Verb	cannot find
+找到	Verb	to find
+找遍	Verb	to search everywhere
+抬起	Verb	to lift up, to raise
+拉希姆	Proper noun	Rahim (a first name)
+拎起	Verb	to pick up, to lift (by a handle)
+拴住	Verb	to tie up, to tether
+指蜜鳥	Noun	honeyguide (a bird)
+指蜜鸟	Noun	honeyguide (a bird)
+挨餓受凍	Verb	to be hungry and cold
+挨饿受冻	Verb	to be hungry and cold
+推推搡搡	Verb	to push and shove
+有沒有	Verb	is there, are there; do you have (used to ask a question)
+有没有	Verb	is there, are there; do you have (used to ask a question)
+朝着	Preposition	towards
+朝著	Preposition	towards
+村裡	Noun	in the village
+村里	Noun	in the village
+梦到	Verb	to dream of
+欧东格	Proper noun	Odongo (a first name)
+歐東格	Proper noun	Odongo (a first name)
+每个	Determiner	every, each
+每個	Determiner	every, each
+游泳	Verb	to swim
+火堆	Noun	bonfire, campfire
+熟透	Adjective	completely ripe; cooked through
+燃起	Verb	to light (a fire), to start to burn
+猛地	Adverb	suddenly, with force
+玛格威	Proper noun	Magozwe (a first name)
+瑪格威	Proper noun	Magozwe (a first name)
+留給	Verb	to leave for (somebody)
+留给	Verb	to leave for (somebody)
+直到现在	Adverb	until now, even now
+直到現在	Adverb	until now, even now
+看一看	Verb	to have a look
+福思	Proper noun	Vusi (a first name)
+第一輪	Noun	the first round
+第一轮	Noun	the first round
+第二輪	Noun	the second round
+第二轮	Noun	the second round
+聽到	Verb	to hear
+萨可满	Proper noun	Sakima (a first name)
+薩可滿	Proper noun	Sakima (a first name)
+血盆大口	Noun	huge, wide open mouth (of a wild animal)
+衣扣	Noun	button (on clothes)
+衣釦	Noun	button (on clothes)
+試著	Verb	to try to
+諾孜貝兒	Proper noun	Nozibele (a first name)
+諾貝爾和平獎	Proper noun	the Nobel Peace Prize
+譯成	Verb	to translate into
+译成	Verb	to translate into
+试着	Verb	to try to
+诺孜贝儿	Proper noun	Nozibele (a first name)
+诺贝尔和平奖	Proper noun	the Nobel Peace Prize
+跑出	Verb	to run out (of a place)
+跑走	Verb	to run away
+跳进	Verb	to jump into
+跳進	Verb	to jump into
+辛波薇亚	Proper noun	Simbegwire (a first name)
+辛波薇亞	Proper noun	Simbegwire (a first name)
+过马路	Verb	to cross the road
+运球	Verb	to dribble (a ball)
+这天	Noun	this day, that day
+这种	Determiner	this kind of
+进门	Verb	to come in through the door
+迷迷糊糊	Adjective	half asleep, confused
+送給	Verb	to give to (as a present)
+送给	Verb	to give to (as a present)
+這天	Noun	this day, that day
+這種	Determiner	this kind of
+進門	Verb	to come in through the door
+遊泳	Verb	to swim
+運球	Verb	to dribble (a ball)
+過馬路	Verb	to cross the road
+那天	Noun	that day
+銀針	Noun	silver needle
+银针	Noun	silver needle
+開往	Verb	to go to (of a bus or train)
+開走	Verb	to drive away
+阿南西	Proper noun	Anansi (a clever spider in African stories)
+阿妮塔	Proper noun	Anita (a first name)
+阿皮尤	Proper noun	Apiyo (a first name)
+青其儿	Proper noun	Gingile (a first name)
+青其兒	Proper noun	Gingile (a first name)
+頂上	Noun	on top of, the very top
+顶上	Noun	on top of, the very top
+飛來飛去	Verb	to fly here and there
+飞来飞去	Verb	to fly here and there
+馬塔伊	Proper noun	Maathai (a surname)
+马塔伊	Proper noun	Maathai (a surname)

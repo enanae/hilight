@@ -30,10 +30,10 @@ describe('a grammar word the dictionary has no page for', () => {
     expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['(makes a question)']);
   });
 
-  it('leaves a verb form not found, so the table of forms finds its verb (Spanish "tenía" is tener, not a word of its own)', async () => {
-    useGrammarSenses('es', 'tenía\tVerb\thad\n');
-    const result = await lookupWord('es', 'tenía');
-    expect(result.ok).toBe(false);
+  it('shows a verb form\'s own definition when the word was found in no way, not its parts (Ukrainian "жила-була" was "sinew + was")', async () => {
+    useGrammarSenses('uk', 'сталося-не-сталося\tVerb\twhether it happened or not\n');
+    const result = await lookupWord('uk', 'сталося-не-сталося');
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['whether it happened or not']);
   });
 
   it('leaves any other word not found', async () => {

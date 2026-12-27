@@ -123,13 +123,16 @@ export function withGrammarSenses(language: string, word: string, entry: Diction
 }
 
 /**
- * The word's own senses as an entry of their own, for a word the dictionary has no page for (Turkish "mu", the question
- * particle), or null. A verb form's senses are left out: only the page says which verb it is a form of, and without it
- * the form would be saved as a word of its own ("tenía" instead of tener), so the lookup goes on to the table of forms.
+ * The word's own senses as an entry of their own, for a word that was found in no way (Turkish "mu", the question
+ * particle), or null. A verb form's senses name the verb the table of forms gives it, so that it is saved as that verb
+ * and not as a word of its own (kuohuessa: kuohua). They were left out before, and жила-була "once upon a time there
+ * lived" was shown as its parts, "sinew + was" (Ane, 27 Dec 2026).
  */
 export function ownEntryWithoutPage(language: string, word: string): DictionaryEntry | null {
-  const senses = grammarSensesOf(language, word)?.filter((sense) => !INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase()));
-  return senses && senses.length > 0 ? { word, phonetic: '', definitions: senses.map((sense) => ({ ...sense })) } : null;
+  const senses = grammarSensesOf(language, word);
+  if (!senses || senses.length === 0) return null;
+  const verb = senses.some((sense) => INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase())) ? tableForm(language, word) : null;
+  return { word, phonetic: '', definitions: senses.map((sense) => ({ ...sense })), ...(verb && verb !== word && { lemma: verb }) };
 }
 
 /** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */

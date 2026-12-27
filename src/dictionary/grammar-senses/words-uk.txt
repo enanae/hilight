@@ -71,7 +71,6 @@
 усьому	Adjective	all, the whole; everything
 всьому	Adjective	all, the whole; everything
 заплаканими	Adjective	tear-stained, red from crying
-мило	Adverb	nicely, sweetly; soap
 їдь	Verb	go! (by car, bus or train)
 їдьте	Verb	go! (by car, bus or train)
 єси	Verb	you are (old word)
@@ -108,9 +107,86 @@
 підпали	Verb	set fire to! (a command); also: arson
 брати	Noun	brothers; also: to take
 добре	Adverb	well; good, all right
-жила-була	Verb	once upon a time there lived (at the start of a fairy tale)
-жив-був	Verb	once upon a time there lived (at the start of a fairy tale)
 незграбо	Noun	you clumsy thing (said to somebody)
 шух	Interjection	whoosh, the sound of something moving fast
 мито	Noun	customs duty
 п'яти	Numeral	of five, five
+із	Preposition	from, out of; with
+том	Proper noun	Tom (a first name)
+том	Noun	volume (a book)
+став	Verb	he or it became; he stood, he took his place; he or it began to; also: pond
+дерева	Noun	of a tree, trees; of wood
+дереві	Noun	in the tree; in wood
+якось	Adverb	once, one day; somehow
+історії	Noun	stories, of a story; of history
+чим	Pronoun	what (with what); than
+чим	Conjunction	the more (чим більше: the more); than
+ціпок	Noun	stick, cane
+об	Preposition	against, on; at (an hour)
+дереться	Verb	he, she or it climbs, scratches, fights
+зла	Adjective	angry (of a woman); evil
+зла	Noun	of evil
+злі	Adjective	angry; evil
+колонки	Noun	water pumps, of the water pump; columns; loudspeakers
+колонці	Noun	in the water pump; in the column
+босі	Adjective	barefoot, bare
+коло	Preposition	near, beside
+коло	Noun	circle
+винен	Adjective	guilty, to blame; owes (money)
+поміститись	Verb	to fit, to have room
+виходило	Verb	it went out; it worked out (не виходило: did not work)
+опанував	Verb	he or it mastered; he or it took hold of (of a feeling)
+захід	Noun	west; sunset; event, measure (захід сонця: sunset)
+згадувала	Verb	she remembered; she mentioned
+усього	Pronoun	of all, of the whole; in all
+позичити	Verb	to lend; to borrow
+курчата	Noun	chicks
+посадка	Noun	boarding (of a bus or a plane); landing; planting
+пробити	Verb	to break through; to take (a penalty)
+ворота	Noun	gate; goal (in football)
+голів	Noun	of goals (in football); of heads
+стелила	Verb	she made (a bed), she spread out
+провести	Verb	to lead, to see off; to spend (time), to hold (an event)
+іди	Verb	go! (said to one person)
+ха	Interjection	ha! (laughter)
+розвів	Verb	he lit (a fire); he bred (animals); he moved apart
+вивернувши	Verb	having twisted, having sprained
+велика	Adjective	big, large; great
+великому	Adjective	big, large; great
+застав	Verb	he or it caught, found (someone doing something)
+дозрілих	Adjective	ripe
+дозрілі	Adjective	ripe
+стягнула	Verb	she pulled off, she dragged down; she pulled tight
+пригнічено	Adverb	sadly, in low spirits
+давно	Adverb	long ago; for a long time
+віддати	Verb	to give, to hand over; to give back
+мило	Noun	soap
+мило	Adverb	sweetly, nicely
+справи	Noun	matters, affairs; deeds (добрі справи: good deeds)
+хлюпалися	Verb	they splashed about
+тепло	Noun	warmth
+тепло	Adverb	it is warm; warmly
+охопило	Verb	it seized, it spread over (of flames, a feeling)
+солдатів	Noun	of soldiers, soldiers
+чужих	Adjective	other people's, strange; foreign
+любе	Adjective	dear, darling
+відраховував	Verb	he counted out
+сором'язливою	Adjective	shy
+сприйняла	Verb	she accepted, she took in
+злетів	Verb	he or it flew up, took off
+зіграти	Verb	to play (a game, a piece of music)
+дратуватися	Verb	to get annoyed
+повела	Verb	she led; she drove, she dribbled (the ball)
+заперечили	Verb	they objected; they denied
+наробив	Verb	he did, he caused (що ти наробив: what have you done)
+наробили	Verb	they or you did, caused (що ви наробили: what have you done)
+наробила	Verb	she did, she caused (що ти наробила: what have you done)
+правда	Noun	truth; true; isn't it? (at the end of a question)
+проведуть	Verb	they will spend (time); they will hold (an event); they will lead
+проводила	Verb	she spent (time); she held (an event)
+посмішкою	Noun	with a smile
+посміхнувся	Verb	he smiled
+зачепилася	Verb	she or it got caught, snagged
+матусю	Noun	mummy (when you speak to her)
+бабусині	Adjective	granny's, belonging to granny
+воскоїда	Noun	of the honeyguide (a bird)
