@@ -547,6 +547,7 @@ on bir	eleven
 on parasız	without having any money, pennilessly
 ortadan kaldırmak	to get rid of, to remove, to abolish
 ortaya koymak	to put forward, to show
+ortaya çıkarmak	to reveal, to bring to light; to bring out
 ortaya çıkmak	to appear, to come out, to emerge
 otuz bir	thirty-one
 oyun oynamak	to play a game; to trick someone
@@ -609,7 +610,7 @@ sıcağı sıcağına	right away, without delay, immediately, while the iron is 
 sırası gelmişken	by the way
 sırt sırta	back to back (with one's back facing that of somebody else)
 tabii ki	of course
-tahmin etmek	to guess, to predict
+tahmin etmek	to estimate, to guess, to predict
 takip etmek	to follow
 taksit taksit	in installments; little by little, piece by piece, piecemeal
 talep etmek	to ask for, to demand
@@ -679,7 +680,7 @@ yağmur yağıyor	it's raining
 yemek yemek	to eat
 yemin et	^ Expression of disbelief or amazement.
 yeni yılın kutlu olsun	^ happy New Year!
-yer almak	to take place; to take part, to be located
+yer almak	to be in, to appear in; to take part
 yer yer	partly, from place to place, part by part
 yerine getirmek	to carry out, to fulfil
 yerini almak	to take the place of, to replace
@@ -728,7 +729,7 @@ ziyaret etmek	to visit
 önemli değil	^ no problem, you're welcome
 önümüzdeki hafta	next week
 önünde sonunda	sooner or later, eventually
-önüne geçmek	to prevent
+önüne geçmek	to prevent; to get ahead of
 örnek olarak	as an example
 öte taraftan	on the other hand
 öte yandan	on the other hand

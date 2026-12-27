@@ -409,7 +409,7 @@
 शुभ रात्रि	^ good night
 शुभ संध्या	^ good evening
 शुरू करना	to start, to begin
-शुरू होना	to start, to begin (as in: the film began)
+शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
 सच में	really, truly
 सत श्री अकाल	^ hello; goodbye, farewell
 सत्यमेव जयते	Satyameva Jayate; national motto of India, meaning "truth alone triumphs"

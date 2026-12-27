@@ -15,7 +15,6 @@ dahil olmak üzere	including
 kısa bir süre önce	a short while ago
 kısa süre içinde	shortly, soon
 söz konusu	in question, being talked about (söz konusu olmak: to be at issue)
-yer almak	to take place; to take part, to be located
 ortaya çıkmak	to appear, to come out, to emerge
 ortaya koymak	to put forward, to show
 göz önünde bulundurmak	to take into account
@@ -278,7 +277,6 @@ son zamanlarda	recently, lately
 sonuç olarak	as a result, in conclusion
 söz etmek	to talk about, to mention
 tabii ki	of course
-tahmin etmek	to guess, to predict
 takip etmek	to follow
 talep etmek	to ask for, to demand
 tam o sırada	just at that moment
@@ -316,7 +314,6 @@ ziyaret etmek	to visit
 çok uzun zaman önce	a very long time ago
 önceki gün	the day before; the day before yesterday
 önümüzdeki hafta	next week
-önüne geçmek	to prevent
 örnek olarak	as an example
 öyle ki	so much that; so that
 öyle mi	is that so
@@ -339,3 +336,9 @@ bir takım	some, a number of; a team
 bir nebze	a little, slightly
 şaka yollu	jokingly, as a joke
 çok yaşa	long live; bless you (said when someone sneezes)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+ortaya çıkarmak	to reveal, to bring to light; to bring out
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+yer almak	to be in, to appear in; to take part
+tahmin etmek	to estimate, to guess, to predict
+önüne geçmek	to prevent; to get ahead of

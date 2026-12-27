@@ -3,7 +3,7 @@ import { describeReading } from './describe';
 export const TURKISH = describeReading({
   code: 'tr',
   phrases: {
-    expressionMatching: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true },
+    expressionMatching: { anyFormOfLastVerb: /\p{L} \p{L}*m[ae]k$/u },
     verbs: 'not checked',
     grammarWords: 'not checked',
   },

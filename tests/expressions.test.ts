@@ -831,3 +831,23 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('it', 'in seguito alla ferita', 1)).toBe('in seguito a');
   });
 });
+
+describe('phrases of a language whose verb stands last, with their verb in any form (27 Dec 2026)', () => {
+  const FORMS: Record<string, string[]> = { ederken: ['etmek'], çıkardı: ['çıkmak', 'çıkarmak'], olduğunu: ['olmak'], nedenlerin: ['neden'], देते: ['देना'], की: ['करना'] };
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => FORMS[printed] ?? [printed])?.text ?? null;
+  };
+
+  it.each([
+    ['tr', 'toplantılar devam ederken', 1, 'devam etmek'],
+    ['tr', 'zaman akışını ortaya çıkardı', 2, 'ortaya çıkarmak'],
+    ['hi', 'सवालों का जवाब देते हैं', 2, 'जवाब देना'],
+    ['hi', 'उसने मेरी मदद की', 2, 'मदद करना'],
+  ])('finds a phrase in %s: "%s"', async (language, clause, word, phrase) => expect(await at(language, clause, word)).toBe(phrase));
+
+  it('leaves a noun in another form alone, and Hindi "की" (of) before a noun', async () => {
+    expect(await at('tr', 'ekonomik nedenlerin olduğunu', 1)).toBeNull();
+    expect(await at('hi', 'इस काम की देखरेख', 1)).toBeNull();
+  });
+});

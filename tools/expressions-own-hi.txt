@@ -11,7 +11,6 @@
 नजर रखना	to keep an eye on
 इंतजार करना	to wait (for)
 शुरू करना	to start, to begin
-शुरू होना	to start, to begin (as in: the film began)
 मदद करना	to help
 इस्तेमाल करना	to use
 हिस्सा लेना	to take part
@@ -244,3 +243,5 @@
 किसी तरह	somehow; some kind of (किसी तरह का मज़ाक: some kind of joke)
 के अतिरिक्त	besides, in addition to; except
 कोई बात नहीं	never mind, it does not matter, no problem
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
