@@ -80,6 +80,7 @@
   const messages = () => [...document.querySelectorAll('.message-line')].map((line) => line.textContent.replace(/\s+/g, ' ').trim());
   const button = (name, within) => until(() => window.__e2e.button(name, within), name);
   const pressListen = async () => hand.tap(await button('Listen', '.hl-popup'));
+  const pressListenTwice = async () => (await pressListen(), pressListen());
   const openAWord = async () => {
     const { words, popup } = window.__e2e;
     await hand.tap(words().find((word) => word.textContent.trim().length > 3));
@@ -124,7 +125,7 @@
     await pressListen();
     await say(`${from}: Listen`, 'device', { faults: messages().length > 0 ? [`a message: ${messages().join(' | ')}`] : [] });
     await nextWord();
-    await hand.doubleTap(await button('Listen', '.hl-popup'));
+    await pressListenTwice();
     await say(`${from}: Listen pressed twice on the next word`, 'device');
     await leaveAndComeBack();
     await pressListen();
@@ -154,7 +155,7 @@
     await nextWord();
     await pressListen();
     await say('the next word', 'hilight');
-    await hand.doubleTap(await button('Listen', '.hl-popup'));
+    await pressListenTwice();
     await say('Listen pressed twice', 'hilight');
     await leaveAndComeBack();
     await pressListen();

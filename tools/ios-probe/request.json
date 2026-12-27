@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "Listen and the download of a voice in the iPhone's Safari (PR 1580)",
+  "why": "Listen after two presses with a pause, and which buttons Safari enlarges the page at when they are tapped twice quickly (PR 1580)",
   "runs": [
     {
       "probe": "listen.js",
@@ -9,6 +9,10 @@
     {
       "probe": "listen.js",
       "pack": "ar"
+    },
+    {
+      "probe": "double-tap.js",
+      "pack": "es"
     }
   ]
 }
