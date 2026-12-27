@@ -1,10 +1,10 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { usePageClickCloses } from '../page-click-closes';
 import { useBackCloses } from '../back-closes';
 import { findControl, firstChoice, focusReturn, markControl, type ControlMark } from '../focus';
 import { focusedByKeyboard, lastInput } from '../input-modality';
 import { dialogStepBack } from '../state';
-import { usePageClickCloses } from '../page-click-closes';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
 import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './frame/frame-place';
