@@ -368,6 +368,13 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
               </button>
             </li>
           )}
+          <li>
+            <button type="button" class="start-row" onClick={() => (modal.value = 'paste')}>
+              <Icon name="paste" size={22} />
+              <span class="start-row-label">{PLACE_NAMES.paste}</span>
+              <Icon name="chevron-right" class="row-go" />
+            </button>
+          </li>
         </ul>
       </section>
       <nav class="start-group-card" aria-label="Your words">

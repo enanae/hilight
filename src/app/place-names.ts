@@ -10,6 +10,7 @@ export const PLACE_NAMES = {
   contents: 'Contents',
   diary: 'Reading log',
   copies: 'Backups',
+  paste: 'Paste a text',
   settings: 'Settings',
   help: 'Help',
   home: 'Home',

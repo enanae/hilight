@@ -159,6 +159,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     const lang = choice.language;
     openedIn = lang;
     if (overtaken()) return;
+    const learning = defaultBookLanguage.peek() ?? learningLanguage.peek();
     await switchLanguage(lang);
     if (hasTwoSetsOfCharacters(lang)) await followFirstChineseBook(book);
     // The first Japanese, Chinese or Korean book asks about the word list before its first page (story O3).
@@ -174,10 +175,10 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     const own = key === null ? null : await ownPlace(book, key, keptId);
     const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
     carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
-    const start = remembered || carried?.at ? null : await findStoryStart(book, lang);
+    const start = remembered || carried?.at ? null : await firstLineToRead(book, lang, from);
     if (overtaken()) return;
     at = remembered ?? carried?.at ?? (start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined);
-    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
+    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start, ...(from === 'pasted' && { pastedWhileLearning: learning }) };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     splitFirst = await beginSplitFirst(book, lang, overtaken);
@@ -206,10 +207,15 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0, from !== 'starter');
   if (carried) sayOtherEdition(book, carried);
   // The free book starts at its first line: it was opened with "Start with a free book", and a title page with a second
-  // "Start reading" was one press too many (interviews, 24 Dec 2026).
-  if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && from !== 'starter');
+  // "Start reading" was one press too many (interviews, 24 Dec 2026). So does a pasted text, which has no title page.
+  if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && from !== 'starter' && from !== 'pasted');
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }), overtaken);
   void keep().then(keptOnShelf);
+}
+
+/** Where a book opened for the first time starts. Everything in a text the reader pasted is there to be read, from its first word. */
+async function firstLineToRead(book: Book, lang: string, from: OpeningFrom): Promise<Awaited<ReturnType<typeof findStoryStart>>> {
+  return from === 'pasted' ? null : findStoryStart(book, lang);
 }
 
 /** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */

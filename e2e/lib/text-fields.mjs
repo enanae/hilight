@@ -71,6 +71,7 @@ export const TEXT_FIELDS = [
     field: '.dictionary-link input',
     way: [{ place: 'Settings' }, { press: 'Language', within: '.book-tabs' }, { press: 'Dictionary: Wiktionary', within: '.modal', partial: true }, { press: 'your own dictionary service (one that returns JSON)', within: '.ink-menu', partial: true }],
   },
+  { name: 'a text to paste', bookWords: true, component: 'components/PastePlace.tsx', field: '.paste-field', way: [{ place: 'Home' }, { press: 'Paste a text' }] },
 ];
 
 /**
