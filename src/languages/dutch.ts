@@ -25,6 +25,8 @@ export const DUTCH = describe({
     titlesWithFullStop: ['Dr', 'Drs', 'Prof'],
   },
   dictionaryForm: {
+    // The table took staten "states" for staan "to stand" (27 Dec 2026).
+    askedForAForm: 'endings first',
     agreeingParticiples: {
       endings: ['e'],
       first: '',

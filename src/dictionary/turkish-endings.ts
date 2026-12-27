@@ -2,7 +2,7 @@
  * What is written onto Turkish words, taken off again: the words a form may belong to where the table of forms does not
  * know it (fallback-forms.ts, word-glosses.ts).
  */
-import { tableForm } from '../forms/registry';
+import { formTable, tableForm } from '../forms/registry';
 
 /**
  * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
@@ -117,6 +117,13 @@ function asNameWritten(word: string): string[] {
   return form === null || form === name ? [name.charAt(0).toLocaleUpperCase('tr') + name.slice(1)] : [];
 }
 
+/**
+ * The dictionary word with a capital, for a name that only HiLight's own list of usual words has, in lower case: the
+ * page of ermeniler "Armenians" is Ermeni. An everyday word is in the table itself: ülkeler "countries" is no Ülke.
+ */
+const asNationWritten = (listed: string): string[] =>
+  formTable('tr')?.withoutUsual?.candidates(listed) === null ? [listed.charAt(0).toLocaleUpperCase('tr') + listed.slice(1)] : [];
+
 /** Each stem, with its hard end first where it may have one. */
 function withHardEnds(stems: readonly string[]): string[] {
   const both = stems.flatMap((stem) => {
@@ -152,7 +159,7 @@ const isOnlyTheBeginning = (shorter: string, longer: string, spelling: string): 
 export function turkishForms(word: string): string[] {
   const cut = withoutTurkishEnding(word);
   const listed = tableForm('tr', word);
-  if (listed !== null) return cut.filter((form) => !isOnlyTheBeginning(form, listed, word));
+  if (listed !== null) return [...cut.filter((form) => !isOnlyTheBeginning(form, listed, word)), ...asNationWritten(listed)];
   const spelled = withCircumflex(word.toLocaleLowerCase('tr'));
   if (spelled.length > 0) return spelled;
   if (TURKISH_AFTER_NAME.test(word)) return [...turkishStems(word), ...asNameWritten(word)];

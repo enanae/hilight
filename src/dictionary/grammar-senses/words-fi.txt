@@ -242,3 +242,5 @@ turkkiin	Noun	to Turkey
 porissa	Noun	in Pori (a city in Finland)
 kotkassa	Noun	in Kotka (a city in Finland)
 vierailla	Verb	to visit
+vanhemmiltaan	Noun	from his, her or their parents
+yhtäkään	Pronoun	not a single one

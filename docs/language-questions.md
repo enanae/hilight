@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 97 questions about a language, in 125 places in 69 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 98 questions about a language, in 125 places in 69 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -102,6 +102,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which dictionary form is meant most often? | words |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | How did earlier versions of HiLight choose that form? | own steps |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |
 | Which endings can be taken off when no table knows the word? | own steps | ● |  |  | ● |  | ● | ● |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● | ● | ● | ● |
+| Is the table asked before an ending is guessed? | setting | ? | ? | ? | ● | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ● | ● | ● | ● | ● |
 | Does the table need help with endings it does not list? | own steps | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? |
 | Does a noun take an -s that means “of”? | setting | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ● | ? |
 | Which endings does a participle take, as an adjective does? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ● |
@@ -120,6 +121,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which dictionary form is meant most often? Not in the descriptions: Its words stand in a file per language, and having the file is the answer. Asked in `forms/usual.ts#files`; data: `src/forms/usual`
 - How did earlier versions of HiLight choose that form? Not in the descriptions: It is about HiLight’s past, not the language: it stays with the code that updates saved words. Asked in `forms/usual-lists.ts#tableReadAsAt`, `forms/usual-lists.ts#EARLIER_LISTS`, `forms/usual-lists.ts#PARTICIPLES_UNDER_VERBS_SINCE`
 - Which endings can be taken off when no table knows the word? Not in the descriptions: The answer is a program for each language, and one table names them. Asked in `dictionary/fallback-forms.ts#FORMS`, `dictionary/fallback-forms.ts#NORDIC`, `dictionary/fallback-forms.ts#feminineFirst`, `dictionary/fallback-forms.ts#endingInYaFirst`, `dictionary/fallback-forms.ts#ownFirstLetter`, `dictionary/fallback-forms.ts#arabicForms`, `dictionary/fallback-forms.ts#dutchForms`, `dictionary/fallback-forms.ts#finnishForms`, `dictionary/fallback-forms.ts#englishOwner`, `dictionary/fallback-forms.ts#englishForms`, `dictionary/fallback-forms.ts#indonesianForms`, `dictionary/fallback-forms.ts#fallbackLimit`
+- Is the table asked before an ending is guessed? Answered in `dictionaryForm.askedForAForm`. Also asked in no other place
 - Does the table need help with endings it does not list? Answered in `dictionaryForm.missingFromTable`. Also asked in no other place
 - Does a noun take an -s that means “of”? Answered in `dictionaryForm.genitiveS`. Also asked in no other place
 - Which endings does a participle take, as an adjective does? Answered in `dictionaryForm.declinedParticiples`. Also asked in no other place

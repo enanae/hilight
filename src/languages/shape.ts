@@ -357,7 +357,14 @@ export type MissingFromTable =
   /** Turkish edilmiştir is etmek, karşısına is karşı. */
   | 'words with several endings';
 
+/**
+ * What is asked for the dictionary word of a word with no page of its own: the table of word forms, or first the word
+ * without what looks like an ending. Danish hentede "fetched" without its ending looks like a form of "over, to".
+ */
+export type AskedForAForm = 'the table first' | 'endings first';
+
 export interface DictionaryForm {
+  askedForAForm: Answer<AskedForAForm>;
   otherSpellings: Answer<LeftOutOfPrint>;
   missingFromTable: Answer<MissingFromTable>;
   separateParticles: Answer<SeparateParticles>;

@@ -25,6 +25,7 @@ export const SWEDISH = describe({
     adjectives: 'before the noun',
   },
   dictionaryForm: {
+    askedForAForm: 'the table first',
     genitiveS: 'in the table',
     joinedWords: {
       dividedAt: 'letters',

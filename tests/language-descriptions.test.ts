@@ -24,6 +24,7 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'dictionaryForm.genitiveS': 'ar de en es fi fr hi id it ja ko nl pl pt ru th tr uk vi zh',
   'wordPage.historyThroughCharacters': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi',
   'wordPage.familyWordsForYou': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk zh',
+  'dictionaryForm.askedForAForm': 'ar en es fr hi it ja pl pt ru th uk vi zh',
   'dictionaryForm.declinedParticiples': 'ar da de en es fr hi id it ja ko nb nl pt sv th tr vi zh',
   'dictionaryForm.agreeingParticiples': 'ar da de en es fi hi id ja ko nb pl ru sv th tr uk vi zh',
   'dictionaryForm.lastVerb': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi zh',

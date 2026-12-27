@@ -60,3 +60,4 @@ innstillinger	Noun	settings; attitudes
 ok	Interjection	OK, all right
 kule	Adjective	cool, great; ball, bullet
 budsjettmøte	Noun	budget meeting
+lagets	Noun	of the team; of the layer
