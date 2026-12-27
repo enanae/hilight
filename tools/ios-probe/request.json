@@ -1,10 +1,10 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "Once more, with the list of what is new closed first: after a press on the page, which lets Safari speak: a phrase read aloud as the finger is lifted, as the first sound of the page: Safari may refuse a sound that does not come from a touch",
+  "why": "The downloaded voices as sound files on an iPhone: heard after Settings and a minute in another app (Ane, 27 Dec 2026), and how long a word waits",
   "runs": [
     {
       "probe": "listen.js",
-      "pack": "es-phrase"
+      "pack": "es-voice"
     }
   ]
 }

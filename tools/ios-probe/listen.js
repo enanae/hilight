@@ -146,7 +146,7 @@
     await until(open, 'Settings');
     await hand.leaveAndComeBack(60);
     await sleep(3000);
-    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await take({ press: 'Close', within: 'dialog[open]', partial: true });
     await until(() => !open(), 'Settings closed', 5000);
     await sleep(1000);
   }
