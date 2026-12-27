@@ -79,6 +79,46 @@ const isIngForm = (word: string, english: boolean) => english && word.endsWith('
 /** Whether a meaning is a verb's: "to burn". */
 const isVerbMeaning = (meaning: string) => /^to\s/iu.test(meaning.replace(/^\([^)]*\)\s*/u, ''));
 
+/** The share of a gloss's telling words that the translation must have for the gloss to be what it says. */
+const ENOUGH = 0.5;
+
+/**
+ * Whether the translation says one of the English meaning's glosses, between commas and semicolons, and not only a word
+ * that happens to stand in it: "his life was hard" does not say "to be ashamed", nor "she gave it to her" "additional
+ * money given to the employees" (Arabic starter book, 27 Dec 2026). Words that say nothing alone ("have", "he") count
+ * only in a gloss made of nothing else: "to be", "will".
+ */
+function saysEnoughOf(meaning: string, said: readonly { base: string }[]): boolean {
+  if (beAlone(meaning) && said.some((one) => one.base === 'be')) return true;
+  const glosses = withoutBrackets(meaning).replace(ABOUT_THE_WORD, ',').split(/[,;/]/u);
+  // Of "to be convinced or certain or sure" each wording counts, when the translation has all of it.
+  return glosses.some((gloss) => shareSaid(gloss, said) >= ENOUGH || gloss.split(/\bor\b/u).some((wording) => shareSaid(wording, said) === 1));
+}
+
+/** The share of a gloss's telling words that the translation has. */
+function shareSaid(gloss: string, said: readonly { base: string }[]): number {
+  // The word itself may stand in it, in its own letters (цепочка: "diminutive of цепь chain").
+  const all = tellingWords(gloss, true).filter((w) => /^[a-z']/u.test(w));
+  const telling = all.filter((w) => !SAYS_NOTHING.has(englishBase(w)));
+  const counted = telling.length > 0 ? telling : all;
+  const matched = counted.filter((w) => said.some((one) => same(one.base, englishBase(w))));
+  return counted.length > 0 ? matched.length / counted.length : 0;
+}
+
+/** What a definition says about a word or name, not what the word means: only the name after it counts. */
+const ABOUT_THE_WORD =
+  /\b(?:a transliteration of(?: the English(?: (?:male|female|given|name|surname|and|or))*)?|equivalent to English|diminutive of|clipping of|short for)\b/giu;
+
+/** A meaning without its notes in brackets, brackets within brackets too; the whole of one that is all notes. */
+function withoutBrackets(meaning: string): string {
+  let outside = meaning;
+  for (let before = ''; before !== outside; ) {
+    before = outside;
+    outside = outside.replace(/\([^()]*\)/g, ' ');
+  }
+  return outside.trim() === '' ? meaning : outside;
+}
+
 /**
  * The index of the meaning the translation fits best: the one with most of its words in the translation; the
  * dictionary's order breaks a tie. -1 when no meaning shares a word with it. `target`: the translation's language.
@@ -92,6 +132,7 @@ export function senseFittingTranslation(meanings: readonly string[], translation
   // Whether the best meaning has its word only with -ing, where the translation has it otherwise.
   let bestIngOnly = false;
   meanings.forEach((meaning, i) => {
+    if (english && !saysEnoughOf(meaning, said)) return;
     let score = 0;
     let ingOnly = false;
     // "be" beside other words is mostly a helper ("to be called", "to be different", "to be reprimanded") and matched

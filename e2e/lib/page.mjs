@@ -774,7 +774,7 @@ export class Page {
    * opens and the option is pressed. Fails when there is no such choice or option.
    */
   async choose(label, value, { within = null } = {}) {
-    const pill = await this.waitFor(
+    const chosen = await this.waitFor(
       (l, v, w) => {
         const root = w ? document.querySelector(w) : document;
         const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
@@ -783,16 +783,19 @@ export class Page {
           // A pill with words after it (then) sits in a span of its own: its menu follows that span.
           const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`) ?? pill.closest('.ink-pill-then')?.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
           if (!option) return false;
-          const before = pill.getAttribute('aria-label');
-          const same = option.getAttribute('aria-checked') === 'true';
+          // Some pills say something else than the option's name: those are not waited for.
+          const nameOf = (o) => o?.querySelector('.ink-menu-label')?.textContent;
+          const says = (name) => name && pill.getAttribute('aria-label') === `${l}: ${name}`;
+          const saysItsOption = says(nameOf(option.closest('.ink-menu')?.querySelector('[aria-checked="true"]')));
+          const shows = saysItsOption ? `${l}: ${nameOf(option)}` : null;
           option.click();
-          return { before: same ? null : before };
+          return { shows };
         }
         const select = root?.querySelector(`select[aria-label="${l}"]`);
         if (!select || ![...select.options].some((option) => option.value === v)) return false;
         select.value = v;
         select.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
+        return { shows: null };
       },
       { message: `a select named "${label}" with the option "${value}"` },
       label,
@@ -800,14 +803,17 @@ export class Page {
       within,
     );
     await sleep(40);
-    // On a slow machine the page still shows the choice before for a second: "Start with a free book", pressed then,
-    // opened the Spanish book after Korean was chosen (27 Dec 2026).
-    if (!pill.before) return;
+    if (chosen.shows === null) return;
+    // A language chosen on the start page is shown once its words are read, and on a cold first visit once the reading
+    // app has arrived too: a button pressed before that still opened the free book of the language before it.
     await this.waitFor(
-      (old, w) => ![...((w ? document.querySelector(w) : document)?.querySelectorAll('.ink-pill') ?? [])].some((p) => p.getAttribute('aria-label') === old),
-      { message: `"${label}" to show "${value}"` },
-      pill.before,
-      within,
+      (shows, start) => {
+        const pills = [...document.querySelectorAll('.ink-pill')].filter((p) => p.getAttribute('aria-label')?.startsWith(start));
+        return pills.length === 0 || pills.some((p) => p.getAttribute('aria-label') === shows);
+      },
+      { message: `"${label}" showing what was chosen`, timeout: 20_000 },
+      chosen.shows,
+      `${label}: `,
     );
   }
 

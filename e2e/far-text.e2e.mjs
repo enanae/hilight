@@ -410,3 +410,30 @@ export async function textSizeInLongVerticalTextKeepsThePageAndEveryWord(ctx) {
   }
   await page.close();
 }
+
+/** A real book with its notes in the same file as its one story: Contents has a place in the middle of the long section. */
+const STORY_AND_NOTES = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
+
+/** The pages the bottom bar says are left in the chapter. */
+const pagesLeft = (page) => page.evaluate(() => Number(/(\d+) pages? left/.exec(document.querySelector('#footline .footline-how')?.textContent ?? '')?.[1] ?? NaN));
+
+/**
+ * The pages left in a chapter fall by about one a page. Where the next chapter begins among far paragraphs, the count
+ * went to the start of the empty block in their place: 36, then 12, then 6 page after page (27 Dec 2026).
+ */
+export async function pagesLeftFallAsTheChapterIsRead(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(STORY_AND_NOTES);
+  await page.settled({ atLeast: 300 });
+  const counts = [await pagesLeft(page)];
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => window.__e2e.scroller().scrollBy(0, window.__e2e.scroller().clientHeight));
+    await page.settled({ atLeast: 200 });
+    counts.push(await pagesLeft(page));
+  }
+  assert.ok((await leftOut(page)) > 0, 'far paragraphs are left out');
+  const falls = counts.slice(1).map((count, i) => counts[i] - count);
+  assert.ok(falls.every((fall) => fall >= 0 && fall <= 2), `the pages left fall by about one a page: ${counts.join(', ')}`);
+  assert.ok(Math.abs(counts[0] - counts.at(-1) - 12) <= 2, `12 pages read take 12 off the pages left: ${counts.join(', ')}`);
+}
