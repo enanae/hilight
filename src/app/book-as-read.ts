@@ -17,6 +17,8 @@ export interface AsRead {
   tag: string | null;
   /** Where the story was found to start, or null when the book opens at its beginning. */
   start: FoundStart | null;
+  /** For a text the reader pasted, which has no file and no label: the language they had chosen when they pasted it. */
+  pastedWhileLearning?: string;
 }
 
 /** What was decided for the book open now, when it opened for the first time in this visit; else null. */
@@ -44,6 +46,8 @@ export function labelName(tag: string | null): string | null {
 
 /** The language was decided by HiLight, not taken from the book's label. */
 export function languageAssumed(read: AsRead): boolean {
+  // A pasted text is taken to be in the language being learned, so only another language is news.
+  if (read.pastedWhileLearning !== undefined) return read.language !== read.pastedWhileLearning;
   return read.source === 'script' || read.source === 'words' || read.source === 'current';
 }
 
@@ -52,6 +56,7 @@ export function languageAssumed(read: AsRead): boolean {
  * (Ane, 15 Dec: no object acts or speaks, never "the book said" or "the file says"; HiLight's own acts go without a subject, "Opened the book…").
  */
 export function saidLanguage(read: AsRead): string {
+  if (read.pastedWhileLearning !== undefined) return `The text looks like ${languageName(read.language)}.`;
   const said = labelName(read.tag);
   if (read.source === 'current') {
     return said
@@ -79,6 +84,7 @@ export function skippedPages(start: FoundStart, charsPerPage: number): string {
 export function assumedSlip(read: AsRead, charsPerPage: number): { message: string; detail: string; bookWords?: string } | null {
   const language = languageAssumed(read);
   if (!language && !read.start) return null;
+  if (read.pastedWhileLearning !== undefined) return { message: `Opened the text in ${languageName(read.language)}, because it looks like ${languageName(read.language)}.`, detail: '' };
   const inLanguage = language ? ` in ${languageName(read.language)}` : '';
   const at = read.start ? (read.start.label ? ` at ${read.start.label}` : ' where the story starts') : '';
   const detail = [read.start && skippedPages(read.start, charsPerPage), language && saidLanguage(read)].filter(Boolean).join(' ');

@@ -11,7 +11,7 @@
 }
 
 /* "In practice, Learning words start at ◕ Choose" (R21 C): the five choices are their circles in one joined row of
-   equal cells (the steps' quarters as on the cards and the end's ladder, Left out an empty dashed circle), and the
+   equal cells (the steps' quarters as on the cards, Left out an empty dashed circle), and the
    sentence above ends with the chosen step's circle and name. */
 :is(.level-practice, .new-words-choice) > .book-switch-label {
   margin: 0;
@@ -56,11 +56,6 @@
   visibility: hidden;
   font-weight: 700;
 }
-/* The circles take their cell's colour: the page's on the chosen (ink) cell. */
-.level-practice .step-ladder-circle {
-  color: inherit;
-}
-
 /* What the chosen step asks, with one of the reader's own words (StepSample.tsx): a small practice card, the
    question on the left and the three answers, when the step has them, on the right. */
 .step-sample {

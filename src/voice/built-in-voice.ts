@@ -65,6 +65,8 @@ export function voiceDownloadMb(voice: BuiltInVoice): number {
 export async function voiceStored(lang: string): Promise<boolean> {
   const voice = builtInVoice(lang);
   if (!voice) return false;
+  // Running, it can speak also where its files could not be kept (a private window): no second download is asked for.
+  if (speaker?.voice.id === voice.id && speaker.running) return true;
   const files = filesOf(voice);
   return (await voiceFiles.storedOf(files)).size === files.length;
 }
@@ -118,17 +120,27 @@ class Speaker implements BigWorker {
     return this.worker !== null;
   }
 
-  async say(text: string, lang: string, onProgress?: DownloadProgress): Promise<Sound> {
-    this.asking++;
-    this.cancelSleep();
-    try {
-      const worker = await (this.worker ??= this.start(onProgress));
+  say(text: string, lang: string): Promise<Sound> {
+    return this.withWorker((worker) => {
       const id = this.nextId++;
-      return await new Promise<Sound>((resolve, reject) => {
+      return new Promise<Sound>((resolve, reject) => {
         this.waiting.set(id, { resolve, reject });
         worker.postMessage({ type: 'say', id, text, lang } satisfies VoiceSayRequest);
         this.heard();
       });
+    });
+  }
+
+  /** Download the voice if it is not on the device, and start it. */
+  async ready(onProgress?: DownloadProgress): Promise<void> {
+    await this.withWorker(() => undefined, onProgress);
+  }
+
+  private async withWorker<T>(work: (worker: Worker) => T | Promise<T>, onProgress?: DownloadProgress): Promise<T> {
+    this.asking++;
+    this.cancelSleep();
+    try {
+      return await work(await (this.worker ??= this.start(onProgress)));
     } catch (error) {
       // Looked up again next time: the browser may have cleared the files.
       voiceFiles.forget(filesOf(this.voice));
@@ -300,10 +312,16 @@ function speakerFor(voice: BuiltInVoice, lang: string): Speaker {
 }
 
 /**
- * The sound of `text` in the language's built-in voice: kept from before, else made (downloading the voice first if it
- * is not on the device, which the caller asks the reader about). Rejects when the language has no built-in voice.
+ * Download the language's voice, if it is not on this device, and start it, so that it can speak at once. The caller
+ * asks the reader about the download. Rejects when the language has no built-in voice.
  */
-export function soundOf(text: string, lang: string, onProgress?: DownloadProgress): Promise<Sound> {
+export function readyVoice(lang: string, onProgress?: DownloadProgress): Promise<void> {
+  const voice = builtInVoice(lang);
+  return voice ? speakerFor(voice, lang).ready(onProgress) : Promise.reject(new Error(`No built-in voice for ${lang}`));
+}
+
+/** The sound of `text` in the language's built-in voice: kept from before, else made. Rejects when the language has none. */
+export function soundOf(text: string, lang: string): Promise<Sound> {
   const voice = builtInVoice(lang);
   if (!voice) return Promise.reject(new Error(`No built-in voice for ${lang}`));
   const key = `${lang}\u0000${text}`;
@@ -313,7 +331,7 @@ export function soundOf(text: string, lang: string, onProgress?: DownloadProgres
     sounds.set(key, kept);
     return kept;
   }
-  const made = speakerFor(voice, lang).say(text, lang, onProgress);
+  const made = speakerFor(voice, lang).say(text, lang);
   sounds.set(key, made);
   made.catch(() => sounds.delete(key));
   while (sounds.size > KEPT_SOUNDS) sounds.delete(sounds.keys().next().value!);
@@ -334,6 +352,8 @@ export function sayAhead(texts: readonly string[], lang: string): void {
 
 let audio: AudioContext | null = null;
 let playing: AudioBufferSourceNode | null = null;
+/** Counts what was asked to play or to stop, so that a sound that waited for the page's sound to start is not played late. */
+let plays = 0;
 
 /**
  * Ready the page's sound while the reader's press is still going on: iOS lets a page play only after a press has
@@ -344,12 +364,21 @@ export function unlockAudio(): void {
   if (audio.state === 'suspended') void audio.resume();
 }
 
+/** Stop the sound that plays, and any that waits to. */
+export function stopPlaying(): void {
+  plays++;
+  playing?.stop();
+  playing = null;
+}
+
 /** Play a sound, stopping the one before. */
 export async function play(sound: Sound): Promise<void> {
+  stopPlaying();
+  const mine = plays;
   unlockAudio();
   if (audio!.state === 'suspended') await audio!.resume();
+  if (mine !== plays) return;
   const context = audio!;
-  playing?.stop();
   const buffer = context.createBuffer(1, sound.samples.length, sound.sampleRate);
   buffer.copyToChannel(sound.samples as Float32Array<ArrayBuffer>, 0);
   const source = context.createBufferSource();

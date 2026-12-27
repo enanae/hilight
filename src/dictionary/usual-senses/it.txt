@@ -1024,3 +1024,23 @@ valutazione	Noun	rating, assessment; valuation
 periodo	Noun	period, time
 segretaria	Noun	secretary
 autonoleggio	Noun	car hire, car hire company
+pollice	Noun	thumb; inch
+arena	Noun	arena
+focolaio	Noun	outbreak, source of an infection
+droga	Noun	drug
+impianto	Noun	system, installation, plant
+titanio	Noun	titanium
+scontro	Noun	clash, fight; crash
+produttore	Noun	producer, manufacturer
+adesione	Noun	membership, joining, support
+foro	Noun	hole; forum
+infortunio	Noun	accident, injury
+insediamento	Noun	settlement; taking office
+licenza	Noun	licence, permit; leave from work
+svolgimento	Noun	carrying out, course
+primate	Noun	primate, an animal such as a monkey or an ape
+funerale	Noun	funeral
+elettro	Noun	electrum, a mix of gold and silver
+pellicola	Noun	film; plastic wrap
+Palladio	Proper noun	Andrea Palladio, an Italian architect of the 16th century
+Dover	Proper noun	Dover (a town in England)

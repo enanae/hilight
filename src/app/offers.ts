@@ -72,3 +72,6 @@ export const newestError = (): Toast | null => [...toasts.value].reverse().find(
  * download failed said so where nobody could see it, and Try again could not be pressed (25 Dec 2026).
  */
 export const errorAboveSheet = (): Toast | null => (sheetOverSlip.value ? newestError() : null);
+
+/** What a press on the panel led to (toasts.ts, showAnswer), in the line above a word's sheet, if any. */
+export const answerAboveSheet = (): Toast | null => (sheetOverSlip.value ? (toasts.value.find((toast) => toast.answers) ?? null) : null);

@@ -377,10 +377,22 @@ const VERB_WITH_PRONOUNS = /^compound of (?:the infinitive |[^,]+, the [^,]+ of 
  */
 const THROUGH_A_FORM = new RegExp(`^(?:the )?(?:(?:first|second|third|fourth|fifth|long) )*(?:${GRAMMAR_WORD}[ /])+of (\\S+)$`, 'u');
 const TWO_SPELLINGS = /^([^/]+) \/\S/u;
+/**
+ * What the export takes for a part of the word in an old German spelling: "Fluss which was deprecated in the spelling
+ * reform" for Fluß. 950 words of older books (Kuß, Schloß, muß) said so and gave no meaning (27 Dec 2026).
+ */
+const DEPRECATED_SINCE = / which was deprecated in .*$/u;
 function dictionaryFormIn(given: string, language: string): string {
-  const word = THROUGH_A_FORM.exec(given)?.[1] ?? given;
+  const named = given.replace(DEPRECATED_SINCE, '');
+  const word = THROUGH_A_FORM.exec(named)?.[1] ?? named;
   return (primaryLanguage(language) !== 'zh' && TWO_SPELLINGS.exec(word)?.[1]) || word;
 }
+
+/**
+ * A Norwegian form that is no longer correct: "form removed with the spelling reform of 2005; superseded by mycel".
+ * The dictionary has 300 (27 Dec 2026), and the word it names has the meaning.
+ */
+const REPLACED_BY = /^(?:\([^()]*\) )?form removed .*; superseded by ([^\s(),;:]+)\.?$/u;
 
 /** Languages whose nouns may have a gender for each sense, printed after it: Swedish värme "heat, warmth (high temperature) c". */
 const SENSE_GENDER_IN = new Set(['sv', 'da', 'nl']);
@@ -392,6 +404,8 @@ function withNamedWord(definition: string): { label: string; definition: string 
   if (definition.startsWith('@')) return { label: '', definition };
   const form = NAMES_A_FORM.exec(definition)?.[2] ?? VERB_WITH_PRONOUNS.exec(definition)?.[1];
   if (form) return { label: '', definition: `@${form}@${definition}` };
+  const newer = REPLACED_BY.exec(definition)?.[1];
+  if (newer) return { label: '', definition: `@${newer}@former spelling of ${newer}` };
   const [, label = '', lead, word, rest] = NAMES_A_SPELLING.exec(definition) ?? [];
   if (!lead || !word || word.includes('@')) return { label: '', definition };
   return { label: label.trim(), definition: `@${word}@${lead}${word}${rest}` };

@@ -4,6 +4,7 @@ import { mergeRecords, practiceStored, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from 
 import { rememberShownForm } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
 import { loadSittings, sittingsStored } from '../diary/sittings';
+import { takeOverStored } from '../kept-setting';
 import { readStored, writeLaterNow, writeStored } from '../storage';
 import { addToGroup } from '../groups';
 import { phraseStore } from '../phrases/store';
@@ -164,6 +165,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
       summary.settings++;
       if (setting.said && !summary.settingNames!.includes(setting.said)) summary.settingNames!.push(setting.said);
     }
+    takeOverStored(setting.key);
     if (setting.apply?.(value) === true) summary.reload = true;
   }
   await settleLevelNamesAfterRestore(given.levelNames !== undefined);

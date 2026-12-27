@@ -1486,7 +1486,7 @@ const SCENES = [
   },
   {
     name: 'start-links',
-    keys: ['start-returning', 'start-links', 'start-vocab', 'start-practice'],
+    keys: ['start-returning', 'start-links', 'start-vocab', 'start-practice', 'start-paste'],
     async run(page, ctx) {
       // A returning reader: a book open before (also when this scene runs alone, with --only).
       if (ctx.current === null) await ctx.ensureBook('es');
@@ -1499,6 +1499,12 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
       await page.evaluate(() => document.querySelector('.upload-links').scrollIntoView({ block: 'center' }));
       await ctx.capture('start-links');
+      await page.clickButton('Paste a text', { reveal: true });
+      await page.waitFor(() => document.querySelector('.paste-place[open]'), { message: 'Paste a text open' });
+      await pause(page, 400);
+      await ctx.capture('start-paste');
+      await page.clickButton('Close', { within: '.paste-place' });
+      await page.waitFor(() => document.querySelector('.paste-place') === null, { message: 'Paste a text closed' });
       // The start page lists Vocabulary and Practice as rows under the books (guidelines build, group 4).
       if (await page.evaluate(() => ![...document.querySelectorAll('#upload-area .start-row, #upload-area .upload-link')].some((b) => b.textContent.trim() === 'Vocabulary'))) {
         ctx.skip('start-vocab', 'the start page has no Vocabulary button');

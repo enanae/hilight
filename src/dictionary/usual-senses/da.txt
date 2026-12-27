@@ -1015,3 +1015,4 @@ objektivt	Adjective	objective
 hals	Noun	neck; throat
 aktiekurs	Noun	share price
 reservation	Noun	reservation, booking
+sød	Adjective	sweet; kind; vær sød: please

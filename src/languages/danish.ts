@@ -24,6 +24,7 @@ export const DANISH = describe({
     titlesWithFullStop: ['Hr', 'Dr', 'Prof'],
   },
   dictionaryForm: {
+    askedForAForm: 'the table first',
     genitiveS: 'in the table',
     // Before the reform of 1948.
     olderSpellings: {

@@ -1,5 +1,7 @@
 // The spelling a saved word is shown in (src/vocab/shown-forms.ts): what is kept, what is not, and what an undo does.
+import type { DictionaryEntry } from '../src/types';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { tellOfEntry } from '../src/dictionary/lookup-events';
 import { forgetShownForms, rememberNounCapital, rememberShownForm, restoreShownForm, SHOWN_FORMS_KEY, shownForm, storedShownForm } from '../src/vocab/shown-forms';
 
 beforeEach(() => {
@@ -32,6 +34,14 @@ describe('the spelling a saved word is shown in', () => {
     rememberNounCapital('de', 'gehen', 'gehen');
     rememberNounCapital('de', 'löwe', 'Hund');
     expect([storedShownForm('es', 'casa'), storedShownForm('de', 'gehen'), storedShownForm('de', 'löwe')]).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("is a noun's capital from the entry of the word as saved, not from the capitalised page looked up beside it", () => {
+    const entry = (word: string) => ({ word, language: 'de', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'a definition' }] }) as unknown as DictionaryEntry;
+    tellOfEntry('de', 'Trinken', entry('Trinken'));
+    tellOfEntry('de', 'trinken', entry('trinken'));
+    tellOfEntry('de', 'beutel', entry('Beutel'));
+    expect([shownForm('de', 'trinken'), shownForm('de', 'beutel')]).toEqual(['trinken', 'Beutel']);
   });
 
   it('goes back to what it was with an undo: another spelling, or none', () => {

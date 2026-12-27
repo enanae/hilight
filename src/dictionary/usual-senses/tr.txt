@@ -24,7 +24,6 @@ beşer	man
 bile	even
 bitiş	finish
 boya	paint
-boşalmak	cum
 bulanık	fuzzy
 buluş	invention
 cebir	algebra
@@ -139,7 +138,6 @@ saklamak	store
 salak	idiot
 sap	stem
 saçma	lead
-sefer	time
 seyretmek	watch
 siktiğim	fucking
 sinir	nerve
@@ -188,7 +186,6 @@ yoldaş	comrade
 yıkık	demolished
 zorba	bully
 çerez	cookie
-çevirmek	translate
 çoktan	already
 çöp	garbage
 öküz	ox
@@ -461,8 +458,6 @@ garip	Adjective	strange
 geçit	Noun	passage; pass (in the mountains)
 görevli	Noun	official, person on duty
 görüşmek	Verb	to meet, to talk with
-hakim	Noun	judge
-hakim	Adjective	ruling, dominant
 halkının	Noun	of the people of
 hasta	Adjective	ill, sick
 hasta	Noun	patient, ill person
@@ -1002,3 +997,230 @@ dilim	Noun	slice; saat dilimi: time zone
 hisse	Noun	share (in a company); share, part
 kutlama	Noun	celebration
 ışıklandırma	Noun	lighting
+ortak	Adjective	shared, common; partner
+takviye	Noun	reinforcement; supplement
+çapraz	Adjective	diagonal, crosswise
+örtü	Noun	cover, covering
+hakim	Noun	judge; dominant
+hane	Noun	household, house; digit
+Han	Noun	Khan (a ruler's title); inn
+Selçuklu	Noun	Seljuk
+Abaza	Noun	Abkhaz (from the Caucasus)
+kampüs	Noun	campus
+asal	Adjective	prime (of a number); main, basic
+dahili	Adjective	internal
+tahrik	Noun	provocation; drive (of a machine)
+boşalmak	Verb	to become empty; to be discharged
+pervane	Noun	propeller; moth
+ittifak	Noun	alliance
+set	Noun	set; bank, embankment
+gösterim	Noun	showing, screening (of a film); display
+sürülmek	Verb	to be driven; to be driven out, to be exiled; to be spread on
+matkap	Noun	drill
+bit	Noun	louse; bit (in computing)
+antlaşma	Noun	treaty, pact
+dışişleri	Noun	foreign affairs
+yönetmenlik	Noun	directing (of films or plays)
+işletmecilik	Noun	management, running a business
+yetiştiricilik	Noun	breeding, growing
+kararlılık	Noun	determination; stability
+kararsızlık	Noun	indecision; instability
+karmaşıklık	Noun	complexity
+düzensizlik	Noun	disorder, irregularity
+gelişmişlik	Noun	level of development
+bayındırlık	Noun	public works
+donanımlı	Adjective	well equipped
+Adalet	Noun	justice
+Akrep	Noun	scorpion; Scorpio
+Akıl	Noun	mind, reason
+Akıllı	Adjective	clever, smart
+Alkış	Noun	applause
+Amaç	Noun	aim, purpose
+Arkadaş	Noun	friend
+Armağan	Noun	gift, present
+Arı	Noun	bee
+Aslan	Noun	lion; Leo (also a first name)
+Atlı	Noun	on horseback, mounted; rider, horseman
+Atom	Noun	atom
+Avcı	Noun	hunter
+Avrupalı	Noun	European
+Bahçe	Noun	garden
+Bakır	Noun	copper
+Balık	Noun	fish; Pisces
+Batı	Noun	west; the West
+Bayrak	Noun	flag
+Bebek	Noun	baby
+Beyaz	Adjective	white
+Bodrum	Noun	basement; Bodrum (a town on the coast)
+Cennet	Noun	heaven, paradise
+Damar	Noun	vein
+Dağ	Noun	mountain
+Dede	Noun	grandfather
+Demir	Noun	iron (also a first name)
+Derin	Adjective	deep (also a first name)
+Değer	Noun	value, worth
+Dil	Noun	language; tongue
+Dost	Noun	friend
+Doğu	Noun	east; the East
+Durak	Noun	stop (for buses)
+Duygu	Noun	feeling, emotion (also a first name)
+Emek	Noun	work, effort
+Ergen	Noun	teenager
+Erik	Noun	plum
+Etik	Noun	ethics; ethical
+Eşit	Adjective	equal
+Fikir	Noun	idea, thought
+Gök	Noun	sky
+Gönül	Noun	heart, feelings (also a first name)
+Gümüş	Noun	silver
+Gün	Noun	day
+Günaydın	Interjection	good morning
+Gündüz	Noun	daytime
+Güney	Noun	south
+Güneş	Noun	sun (also a first name)
+Güven	Noun	trust, confidence (also a first name)
+Güzel	Adjective	beautiful, nice
+Güçlü	Adjective	strong, powerful
+Hamur	Noun	dough
+Hayal	Noun	dream, imagination (also a first name)
+Hayat	Noun	life (also a first name)
+Hayran	Noun	fan, admirer
+Hendek	Noun	ditch
+Hürriyet	Noun	freedom, liberty
+İkiz	Noun	twin
+İl	Noun	province
+İlgi	Noun	interest, attention
+İlginç	Adjective	interesting
+İlham	Noun	inspiration (also a first name)
+İlkbahar	Noun	spring (the season)
+İlke	Noun	principle (also a first name)
+İnanç	Noun	belief, faith
+İtibar	Noun	reputation, respect
+İçten	Adjective	sincere
+Kadın	Noun	woman
+Kahraman	Noun	hero (also a first name)
+Kanat	Noun	wing
+Kaplan	Noun	tiger (also a first name)
+Kara	Adjective	black, dark; land (as opposed to sea)
+Kartal	Noun	eagle (also a first name)
+Kaş	Noun	eyebrow
+Kemer	Noun	belt; arch
+Keskin	Adjective	sharp
+Kiraz	Noun	cherry
+Konak	Noun	mansion; host (of a parasite or a cell)
+Kudret	Noun	power, might
+Kurt	Noun	wolf; worm, maggot
+Kuzey	Noun	north (also a first name)
+Kök	Noun	root
+Kültür	Noun	culture
+Kılıç	Noun	sword
+Kızıl	Adjective	red, scarlet
+Masum	Adjective	innocent (also a first name)
+Melek	Noun	angel (also a first name)
+Mutlu	Adjective	happy (also a first name)
+Müşteri	Noun	customer
+Nadir	Adjective	rare
+Nehir	Noun	river (also a first name)
+Okyanus	Noun	ocean
+Olgun	Adjective	mature; ripe
+Onay	Noun	approval (also a first name)
+Orta	Adjective	middle, central
+Oy	Noun	vote
+Oğul	Noun	son
+Pamuk	Noun	cotton
+Pek	Adverb	very (pek iyi değil: not very good)
+Rüya	Noun	dream
+Saniye	Noun	second (of time)
+Saray	Noun	palace
+Savaş	Noun	war (also a first name)
+Saygı	Noun	respect
+Sel	Noun	flood
+Servet	Noun	wealth, fortune (also a first name)
+Sevgi	Noun	love, affection (also a first name)
+Sevinç	Noun	joy (also a first name)
+Seçkin	Adjective	distinguished, select
+Seçme	Noun	selection, choosing
+Sonbahar	Noun	autumn
+Soylu	Adjective	noble
+Su	Noun	water
+Sultan	Noun	sultan (also a first name)
+Taze	Adjective	fresh
+Tebrik	Noun	congratulations
+Temiz	Adjective	clean
+Terim	Noun	term (a word)
+Tur	Noun	tour; lap, round
+Tutku	Noun	passion
+Ulu	Adjective	great, exalted
+Ulus	Noun	nation
+Uzay	Noun	space, outer space
+Uğurlu	Adjective	lucky
+Uşak	Noun	servant; Uşak (a province)
+Vatan	Noun	homeland
+Vize	Noun	visa
+Volkan	Noun	volcano
+Yaban	Noun	the wild
+Yalın	Adjective	plain, simple
+Yaprak	Noun	leaf (also a first name)
+Yağmur	Noun	rain (also a first name)
+Yaşam	Noun	life
+Yoğun	Adjective	busy; dense, intense
+Yurt	Noun	homeland; student residence (yurt içi: within the country)
+Yüce	Adjective	lofty, sublime
+Zaman	Noun	time
+Zengin	Adjective	rich
+Çalışkan	Adjective	hard-working
+Çam	Noun	pine
+Çay	Noun	tea; stream, brook
+Çağ	Noun	age, era
+Çağdaş	Adjective	modern, contemporary (also a first name)
+Çelik	Noun	steel (also a first name)
+Çeşme	Noun	fountain; Çeşme (a town on the coast)
+Çiftlik	Noun	farm
+Çiftçi	Noun	farmer
+Çiçek	Noun	flower (also a first name)
+Çoban	Noun	shepherd
+Çubuk	Noun	stick, rod
+Ömür	Noun	life, lifetime (also a first name)
+Önemli	Adjective	important
+Örnek	Noun	example
+Öykü	Noun	story (also a first name)
+Öz	Noun	essence, core
+Özel	Adjective	special; private
+Özgün	Adjective	original
+Özgür	Adjective	free (also a first name)
+Özlem	Noun	longing (also a first name)
+Ülke	Noun	country
+Ünlü	Adjective	famous; vowel
+Üstün	Adjective	superior (also a first name)
+Işık	Noun	light (also a first name)
+Şafak	Noun	dawn (also a first name)
+Şair	Noun	poet
+Şimşek	Noun	lightning
+Zafer	Noun	victory (also a first name)
+Doğa	Noun	nature (also a first name)
+Devrim	Noun	revolution (also a first name)
+Evren	Noun	universe (also a first name)
+Evrim	Noun	evolution (also a first name)
+Bulut	Noun	cloud (also a first name)
+Damla	Noun	drop (also a first name)
+Deniz	Noun	sea (also a first name)
+Dilek	Noun	wish (also a first name)
+Barış	Noun	peace (also a first name)
+Çağrı	Noun	call (also a first name)
+Ufuk	Noun	horizon (also a first name)
+Korkut	Noun	frighten, scare (said to one person); Korkut (a first name)
+dahil	Adjective	included, including
+neden	Noun	reason, cause; why
+sefer	Noun	time, occasion; journey, campaign
+sokulmak	Verb	to be put in; to come close
+eğri	Noun	curve; crooked
+aygır	Noun	stallion; su aygırı: hippopotamus
+fiş	Noun	receipt, slip of paper; plug
+devrilmek	Verb	to fall over, to topple; to overturn
+tırmanmak	Verb	to climb
+mahal	Noun	place, scene
+çevirmek	Verb	to turn; to translate
+kasmak	Verb	to tense, to flex (a muscle)
+kitli	Adjective	locked
+kalifiye	Adjective	qualified, skilled
+dedektif	Noun	detective

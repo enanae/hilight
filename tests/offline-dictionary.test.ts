@@ -367,6 +367,13 @@ describe('a line that only says which form of a word this is, offline', () => {
 });
 
 describe('a line that only names another spelling of the word, offline', () => {
+  it('leads an old German spelling and a Norwegian one that was replaced to the word they name', async () => {
+    expect(definitionHtml('@Kuss which was deprecated in the spelling reform@Formerly standard spelling of Kuss which was deprecated in the spelling reform (Rechtschreibreform) of 1996.', 'German', 'de')).toContain('title="Kuss"');
+    const replaced = definitionHtml('form removed by a 1982 spelling decision; superseded by musikal', 'Norwegian Bokmål', 'nb');
+    expect(replaced).toContain('title="musikal"');
+    expect(replaced).toContain('former spelling of');
+  });
+
   // The gloss was cut at its semicolon, "evening meal”)", and the note on where a spelling is used was shown as its definition (26 Dec 2026).
   it.each([
     ['nb', 'kveldsmaten\tNoun\t@kveldsmat@definite singular of kveldsmat (“supper; evening meal”)', 'kveldsmaten', 'supper; evening meal'],

@@ -677,7 +677,6 @@
 일상적	Noun	日常的	everyday, daily
 시위	Noun	示威	demonstration, protest
 부역	Noun		forced labour; helping the enemy
-물가	Noun		prices, the cost of living; the water's edge
 국면	Noun		phase, situation
 핵	Noun	核	nucleus; nuclear weapon; core
 표정	Noun		look, facial expression
@@ -924,3 +923,10 @@
 몇	Determiner		how many; a few, several
 몇	Numeral		how many; a few, several
 요리하다	Verb		to cook
+물가	Noun		the edge of the water, the waterside; also: prices, the cost of living
+떨어지다	Verb		to fall, to drop; to be apart, to be away from
+뜨다	Verb		to rise (of the sun or moon); to float; to open (your eyes)
+이상	Noun		more than, or more (더 이상: no longer); something wrong
+야	Interjection		hey!; also: wow
+푸르다	Adjective		green (of grass, trees); blue (of the sky, the sea)
+머리	Noun		head; hair

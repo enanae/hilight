@@ -333,3 +333,7 @@
 だれ	Noun	who
 よし	Interjection	all right!, good!
 よし	Adjective	all right!, good!
+お	Prefix	added before a word to make it polite
+いけない	Adjective	must not, not allowed; no good
+すまない	Interjection	sorry, I'm sorry
+ろ	Auxiliary	right?, I suppose (after だ: だろ)

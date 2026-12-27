@@ -40,6 +40,7 @@ export const MOST_LANGUAGES = {
     suggestNames: 'no',
   },
   dictionaryForm: {
+    askedForAForm: 'not checked',
     otherSpellings: 'not checked',
     missingFromTable: 'not checked',
     separateParticles: 'not checked',

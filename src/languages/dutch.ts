@@ -18,6 +18,7 @@ export const DUTCH = describe({
   writing: {
     commonWords: 'de het een en van ik te dat die in is niet op hij zij met voor was maar ze er aan',
     headingWords: { chapter: ['hoofdstuk'], part: ['deel'] },
+    capitalsInLongNames: 'yes',
   },
   words: {
     startWithApostrophe: ['t', 's', 'n', 'k', 'm', 'r', 'ns'],
@@ -25,6 +26,8 @@ export const DUTCH = describe({
     titlesWithFullStop: ['Dr', 'Drs', 'Prof'],
   },
   dictionaryForm: {
+    // The table took staten "states" for staan "to stand" (27 Dec 2026).
+    askedForAForm: 'endings first',
     agreeingParticiples: {
       endings: ['e'],
       first: '',

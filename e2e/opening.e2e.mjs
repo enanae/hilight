@@ -294,7 +294,8 @@ async function asIphone(page, { homeScreen = false, script = '' } = {}) {
   });
 }
 
-export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
+/** The Spanish book at its first chapter's end in an iPhone's Safari, just after the reader saved a fiftieth word. */
+async function atAChapterEndAfterFiftyWords(ctx) {
   const page = await ctx.newPage({});
   // 49 words saved already: the next one is the fiftieth.
   await asIphone(page, { script: `try { if (localStorage.getItem('hilight-home-screen-invite') === null) localStorage.setItem('hilight-home-screen-invite', '{"saved":49,"declined":0,"next":50,"taken":false}'); } catch {}` });
@@ -314,6 +315,11 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
   await page.key('Escape');
   await page.evaluate(() => window.__e2e.scroller().scrollTo(0, window.__e2e.scroller().scrollHeight));
+  return page;
+}
+
+export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
+  const page = await atAChapterEndAfterFiftyWords(ctx);
   const card = await page.waitFor(
     () => {
       const c = window.__e2e.root().querySelector('.hl-request');
@@ -338,6 +344,34 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-request-done')), null, 'no empty place is left where the invitation was');
+}
+
+/** A reader marked the rest of a chapter, answered the invitation under it, and found the Undo gone (27 Dec 2026). */
+export async function phoneUndoStaysWhileTheHomeScreenInvitationIsAnswered(ctx) {
+  const page = await atAChapterEndAfterFiftyWords(ctx);
+  const press = async (selector, name) => {
+    await page.waitFor((css, label) => [...window.__e2e.root().querySelectorAll(css)].some((b) => b.textContent.trim().startsWith(label)), { message: `the button ${name || selector}` }, selector, name);
+    // The app takes no second press on new buttons within this moment (press-guard.ts), nor counts a press so soon as a step.
+    await page.settled({ atLeast: 700 });
+    const at = await page.evaluate((css, label) => {
+      const button = [...window.__e2e.root().querySelectorAll(css)].find((b) => b.textContent.trim().startsWith(label));
+      button.scrollIntoView({ block: 'center' });
+      return window.__e2e.rect(button);
+    }, selector, name);
+    await page.click(at.x, at.y);
+  };
+  await press('.hl-mark-rest button', 'Mark them');
+  await press('.hl-mark-rest-yes', '');
+  const undoes = () => page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo')?.textContent.trim() ?? null);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo after marking the rest' });
+  const undo = await undoes();
+  await press('.hl-request button', 'Show me how');
+  await page.waitFor(() => document.querySelector('#home-screen-how.open'), { message: 'the How sheet' });
+  await page.settled({ atLeast: 700 });
+  await page.clickButton('Close');
+  await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
+  assert.equal(await undoes(), undo, 'the Undo is still there');
 }
 
 export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {

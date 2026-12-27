@@ -89,6 +89,8 @@ const SHAPES = {
       <path d="M12 8.5v7M8.5 12h7" />
     </>
   ),
+  // A text the reader copied: a clipboard with lines on it.
+  paste: <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3.5h6v3.5H9zM9 12h6M9 16h4" />,
   // Words carried from one place to the other: two arrows, there and back.
   move: <path d="M4 8.5h14M14.5 5L18 8.5 14.5 12M20 15.5H6M9.5 12L6 15.5 9.5 19" />,
   language: (

@@ -1,20 +1,18 @@
 /**
  * The end of a session (story P7): for a warm-up, how much more of the
  * pages ahead the reader knows now, and how the saved phrases went; then
- * what the session did to the steps, drawn as a ladder, and a row for each
- * word missed (where it went back to) or ready for a new level. A word that passed Produce gets "Keep practising" and "Known"; a word
+ * what the session did to each word, drawn as stairs up to Known (WordStairs), and a row for each
+ * word that moved to a new level or is ready for one. A word that passed Produce gets "Keep practising" and "Known"; a word
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. With "Let
  * Practice move words between levels" on (the default, Ane 10 Dec), Practice
  * has already moved those words: each such row says it moved up or down, and a
- * joined row of its two levels, the new one chosen, puts it back with one tap. A warm-up's share is one bar with "54% → 57%" and a key of totals,
- * and what the session did to the steps is drawn as a ladder (story GT2).
+ * joined row of its two levels, the new one chosen, puts it back with one tap. A warm-up's share is one bar with "54% → 57%" and a key of totals.
  */
 import type { JSX } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import type { Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
 import { languageName, levels, showUndo, vocabularyVersion } from '../../state';
@@ -28,7 +26,7 @@ import { PanelWord } from '../vocab/PanelWord';
 import { shownForm } from '../../../vocab/shown-forms';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
-import { StepLadder } from './StepLadder';
+import { WordStairs, type StairWord } from './WordStairs';
 import { PreviousCard, PreviousCardAction } from './PreviousCard';
 import { percentOf, percentText } from '../../../percent';
 import { middleNames } from '../../known-words';
@@ -41,13 +39,12 @@ export interface EndRow {
   lang: string;
   /** The level the item had when the session took it. */
   level: Level;
-  /** The step its first answer was given at, whether it was right, the step it went to, and whether it passed Produce. */
-  before: Step;
+  /** Whether its first answer was right. */
   correct: boolean;
-  after: Step;
-  passed: boolean;
-  /** How many times in a row it has been right at Produce when it was due, this session's answer included. */
-  passes: number;
+  /** How many right answers it took until Known before the session, how many it takes now unless it is Known, and from the start. */
+  leftBefore: number;
+  left: number;
+  steps: number;
   /** The level the end screen offers, or null. */
   offer: Level | null;
   /** The level the session's answer moved the item to, or null. */
@@ -157,6 +154,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
     };
   }, [doneLabel]);
   const [chosen, setChosen] = useState<ReadonlyMap<string, Level>>(new Map());
+  const levelNow = (row: EndRow): Level => chosen.get(row.item) ?? row.moved ?? row.level;
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
   const phrases = rows.filter((row) => row.phrase);
   const rank = (level: Level) => (level === KNOWN ? config.length : config.findIndex((l) => l.id === level));
@@ -164,6 +162,12 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   const movedRows = rows.filter((row) => row.moved !== null);
   const movedTo = (up: boolean) => movedRows.filter((row) => movedUp(row) === up).map((row) => name(row.moved!));
   const offers = offersText(rows.filter((row) => row.offer !== null).length) ?? movesText(movedTo(true), movedTo(false));
+
+  /** A word as it stands on the stairs: with the level it has now, as in its row below, and on the top step when that is Known. */
+  function onStairs(row: EndRow): StairWord {
+    const level = levelNow(row);
+    return { ...row, level, left: level === KNOWN ? 0 : row.left };
+  }
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -220,8 +224,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           </div>
         )}
         {wordsIn && <YourWords lang={wordsIn} />}
-        {/* Each word on the ladder wears the level it has now, as in its row below. */}
-        <StepLadder climbs={rows.map((row) => ({ ...row, level: chosen.get(row.item) ?? row.moved ?? row.level }))} />
+        <WordStairs words={rows.map(onStairs)} steps={Math.max(...rows.map((row) => row.steps))} knownName={name(KNOWN)} />
         {offers && <p class="practice-calm">{offers}</p>}
         <PanelTapHint />
         {/* Above the words it moves, so it is seen before the list (Ane, 10 Dec). */}
@@ -232,10 +235,9 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           </button>
         )}
         <ul class="practice-end-rows">
-          {/* A word that went up is drawn on the ladder, so it gets a row only to offer it a new level (GP5); a missed
-              word keeps its row, which says the level it keeps. */}
-          {rows.filter((row) => !row.correct || row.offer !== null || row.moved !== null).map((row) => {
-            const pick = chosen.get(row.item) ?? row.moved ?? row.level;
+          {/* Every word is on the stairs; it gets a row only for a new level (GP5). */}
+          {rows.filter((row) => row.offer !== null || row.moved !== null).map((row) => {
+            const pick = levelNow(row);
             // The two levels of a move, the lower first, as on the level row.
             const pair = row.moved === null ? [] : movedUp(row) ? [row.level, row.moved] : [row.moved, row.level];
             return (
@@ -250,13 +252,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                       </PanelWord>
                     )}
                   </span>
-                  {row.moved !== null ? (
-                    <span class="practice-end-change">{`${movedUp(row) ? 'moved up' : 'moved down'} to ${name(row.moved)}`}</span>
-                  ) : (
-                    // A missed word whose level did not move says the level it keeps, not the practice step it went
-                    // back to (Ane, 10 Dec: "stays at Recognise" named a step, not a level).
-                    !row.correct && <span class="practice-end-change">still {name(pick)}</span>
-                  )}
+                  {row.moved !== null && <span class="practice-end-change">{`${movedUp(row) ? 'moved up' : 'moved down'} to ${name(row.moved)}`}</span>}
                 </div>
                 {row.moved !== null && (
                   <>

@@ -88,3 +88,12 @@ kogoś	Pronoun	someone
 znów	Adverb	again
 gdańska	Proper noun	Gdańsk (a city in Poland)
 zakopanego	Proper noun	Zakopane (a town in southern Poland)
+zając	Noun	hare
+łapce	Noun	paw, little hand; trap
+odparł	Verb	he answered, he replied; he fought off
+pragnienie	Noun	desire, wish; thirst
+zajęte	Adjective	busy; taken, occupied
+kiedyś	Adverb	once, a long time ago; one day, some day
+kłócili	Verb	they argued, they quarrelled (kłócić się: to argue)
+mach	Interjection	whoosh, swish (of something waved or moved fast)
+podjadał	Verb	he nibbled, he snacked

@@ -21,6 +21,7 @@ export const FINNISH = describe({
     headingWords: { chapter: ['kappale', 'luku'], part: ['osa'] },
   },
   dictionaryForm: {
+    askedForAForm: 'the table first',
     declinedParticiples: FINNISH_PARTICIPLES,
     joinedWords: {
       dividedAt: 'letters',

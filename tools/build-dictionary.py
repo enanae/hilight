@@ -29,6 +29,9 @@ vowels takes only the lines whose headword agrees with the print, as online (src
 Chinese: Wiktionary defines a word under one spelling, mostly the Traditional one, and its page in the other spelling
 only points there ("see 說"), as an entry with no definitions. Each word's lines are also written under its other
 spellings (the pointers and the entry's Simplified and Traditional forms), so that a book in either finds them.
+
+Japanese: the same pointers lead from 飲む to のむ and from キリン to 麒麟 (43,000 words, 27 Dec 2026). A line that names the
+spellings it is for ("飲む, 呑む: to drink") goes only to those of them that point to it, and without the names.
 """
 import gzip
 import hashlib
@@ -138,6 +141,75 @@ def entries(paths, only_missing_from=None, spellings=None):
                     yield word, HEADINGS.get(pos, pos.replace('_', ' ').capitalize()), headword(entry), definitions[:MAX_DEFINITIONS]
 
 
+def pointers(path):
+    """Japanese: the words each word's page points to ("see のむ"), in the page's order."""
+    found = {}
+    with open(path, encoding='utf-8') as lines:
+        for line in lines:
+            entry = json.loads(line)
+            for target in entry.get('redirects', []):
+                target = target.split('#', 1)[0]
+                if target and target != entry['word'] and '\t' not in entry['word']:
+                    found.setdefault(entry['word'], []).append(target)
+    return {word: list(dict.fromkeys(targets)) for word, targets in found.items()}
+
+
+# The spellings a Japanese definition is for: "飲む, 呑む: to drink". Labels stand in brackets, so they are no spelling.
+SPELLINGS_FIRST = re.compile(r'^([^\sA-Za-z(),:;]+(?:, [^\sA-Za-z(),:;]+)*): (.+)$')
+KANA_ONLY = re.compile(r'^[\u3040-\u30ffー]+$')
+
+
+def for_spelling(spellings, definitions):
+    """
+    The definitions that hold for one of `spellings`: those that name it, without the names. Where none does, those
+    that name no spelling at all (入る is いる "to go in", not "要る: to be necessary").
+    """
+    named = [(match.group(1).split(', '), match.group(2)) if (match := SPELLINGS_FIRST.match(text)) else (None, text) for text in definitions]
+    ours = [text for names, text in named if names and spellings & set(names)]
+    return ours or [text for names, text in named if not names] or definitions
+
+
+def names_one_of(spellings, definitions):
+    return any((match := SPELLINGS_FIRST.match(text)) and spellings & set(match.group(1).split(', ')) for text in definitions)
+
+
+def with_pointed_to(found, pointing):
+    """
+    The entries, and under each word whose page only points on, the entries of the words it points to. A word in kana
+    that stands for several others (すむ: 住む, 済む, 澄む) shows with each definition which of them it is of, in the
+    brackets the page has online (【住む】, src/dictionary/wiktionary-see.ts). A word in kanji with lines of its own
+    keeps to them: its pointer leads to a rare reading (僕: やつがれ).
+    """
+    by_word = {}
+    for item in found:
+        by_word.setdefault(item[0], []).append(item)
+
+    def defined(word, seen):
+        if word in by_word:
+            return [word]
+        return [end for target in pointing.get(word, []) if target not in seen and len(seen) < 4 for end in defined(target, seen | {target})]
+
+    added = []
+    for word, targets in pointing.items():
+        if word in by_word and not KANA_ONLY.match(word):
+            continue
+        ends = [(target, end) for target in targets for end in defined(target, {word, target})]
+        several = KANA_ONLY.match(word) and len({end for _, end in ends}) > 1
+        for target, end in ends:
+            # A kanji's own section repeats the meanings of its words.
+            lines = [item for item in by_word[end] if item[1] != 'Han character'] or by_word[end]
+            # A line that names the word itself (キリン: "a giraffe") before those of the spelling it points to (麒麟: "a qilin").
+            spellings = {word} if any(names_one_of({word}, item[3]) for item in lines) else {target}
+            for _, pos, head, definitions in [item for item in lines if names_one_of(spellings, item[3])] or lines:
+                definitions = for_spelling(spellings, definitions)
+                if several:
+                    definitions = [text if text.startswith('@') else f'【{target}】 {text}' for text in definitions]
+                entry = (word, pos, head, definitions)
+                if entry not in by_word.get(word, []) and entry not in added[-MAX_DEFINITIONS:]:
+                    added.append(entry)
+    return found + added
+
+
 def js_order(word):
     """How JavaScript's < orders strings: by UTF-16 code units."""
     return word.encode('utf-16-be')
@@ -219,6 +291,8 @@ def main():
         found += entries(sisters, only_missing_from=words)
     if spellings:
         found = with_other_spellings(found, spellings)
+    if language == 'ja':
+        found = with_pointed_to(found, pointers(own))
     format = 2 if language in HEADWORD_LANGUAGES else FORMAT
     fields = (lambda word, pos, head, definitions: [word, pos, head, *definitions]) if format == 2 else (lambda word, pos, head, definitions: [word, pos, *definitions])
     lines = sorted(((item[0], '\t'.join(fields(*item)) + '\n') for item in found), key=lambda pair: js_order(pair[0]))

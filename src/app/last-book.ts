@@ -22,7 +22,10 @@ function lastSincePick(books: readonly ShelfBook[], chosenAt: number): ShelfBook
  * finished, the start page offers the next one instead of Continue reading (nextBookIsDue).
  */
 export function bookToContinue(books: readonly ShelfBook[], language: string, chosenAt: number): ShelfBook | null {
-  return lastSincePick(books, chosenAt) ?? books.find((book) => appLanguage(book.language) === language || book.language === language) ?? null;
+  const lastOf = (list: readonly ShelfBook[]) =>
+    lastSincePick(list, chosenAt) ?? list.find((book) => appLanguage(book.language) === language || book.language === language) ?? null;
+  // A pasted text read to its end is over in a minute: the reader goes on with the book they had open before it.
+  return lastOf(books.filter((book) => !(book.pasted && shelfFinished(book)))) ?? lastOf(books);
 }
 
 /**

@@ -156,6 +156,9 @@ async function answer(knew: boolean): Promise<void> {
 }
 
 const dots = () => [...document.querySelectorAll('.practice-dots .practice-dot')].map((dot) => `${dot.className.replace('practice-dot ', '')}:${dot.getAttribute('data-step')}`);
+/** The words at a session's end by the step they stand on, as heard, each with its arrow. */
+const onStairs = () =>
+  Object.fromEntries([...document.querySelectorAll('.word-stairs-words[role="group"]')].map((step) => [step.getAttribute('aria-label'), [...step.querySelectorAll('.word-stairs-word')].map((word) => word.textContent).sort()]));
 const endRows = () => [...document.querySelectorAll('.practice-end-row')].map((row) => row.textContent);
 
 describe('practice: the start page round (walks of 21 Dec 2026)', () => {
@@ -295,7 +298,7 @@ describe('practice: the start', () => {
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
     // Nothing missed often yet: that source is not offered.
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /Words not practised yet/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
     // Three are waiting, never practised: none is due, so All takes all three, and 5, 12 and 20 would give no more,
     // so they are greyed out (GP2). All was greyed out here before, so a tap on it did nothing (walks of 21 Dec 2026).
@@ -403,7 +406,7 @@ describe('practice: Choose (CH1-CH3)', () => {
     expect(records('es').hablar).toMatchObject({ step: 3, level: 1 });
     // Produce is stored under the code it had before Choose came.
     expect(storedRecords(PRACTICE_KEY).es!.hablar!.step).toBe(2);
-    expect([...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith('Produce'))?.textContent).toContain('hablar');
+    expect(onStairs()).toEqual({ 'Known after 3 more right answers': ['hablar↑'] });
   });
 
   it('never offers a grammar word beside a noun, though "a" has a noun\'s table, for the letter (Ane, 10 Dec)', async () => {
@@ -571,25 +574,20 @@ describe('practice: three steps', () => {
     expect(dots()[0]).toBe('missed:0');
   });
 
-  it('the end screen draws the steps as a ladder, with the words that climbed into each (GT2)', async () => {
-    await save(['casa']);
+  it('the end screen draws every word on stairs up to Known, one step for each right answer it takes', async () => {
+    await save(['casa', 'perro', 'gato', 'mesa']);
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    saveRecord('es', 'perro', { box: 3, due: NOW, step: 3, level: 1, passes: 1 });
+    saveRecord('es', 'gato', { box: 1, due: NOW, step: 1, level: 1 });
+    saveRecord('es', 'mesa', { box: 0, due: NOW, step: 0, level: 1 });
     await open();
     await start();
-    await answer(true);
-    const column = (name: string) => [...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith(name))!;
-    expect([...document.querySelectorAll('.step-ladder-name')].map((n) => n.textContent)).toEqual(['Recognise', 'Remember', 'Choose', 'Produce']);
-    // A Learning word starts at Remember: a right answer moves it up into Choose.
-    expect(column('Choose').querySelector('.step-ladder-chip')!.textContent).toMatch(/^casa ↑/);
-    expect(column('Remember').querySelector('.step-ladder-chip')).toBeNull();
-    expect(document.querySelector('.practice-explain')).toBeNull();
-    cleanup();
-    saveRecord('es', 'casa', { box: 1, due: NOW, step: 3, level: 1 });
-    await open();
-    await start();
-    await answer(true);
-    // Right at Produce, the last step: one of the three right answers it takes to be Known.
-    expect(document.querySelector('.way-to-known')!.textContent).toBe('casa✓→Known');
-    expect(screen.getByRole('img', { name: '1 of 3 right answers at Produce' })).toBeTruthy();
+    const missed = ['gato', 'mesa'];
+    for (let i = 0; i < 12 && !document.querySelector('.practice-end'); i++) await answer(!missed.includes(currentWord() ?? ''));
+    expect(document.querySelectorAll('.word-stairs-step')).toHaveLength(6);
+    // mesa was at the start, and stays there.
+    expect(onStairs()).toEqual({ 'Known after 1 more right answer': ['perro↑'], 'Known after 4 more right answers': ['casa↑'], 'Known after 6 more right answers': ['gato↓', 'mesa'] });
+    expect(screen.getByRole('img', { name: 'went down a step' }).closest('.word-stairs-word')!.textContent).toBe('gato↓');
   });
 
   it('Previous goes back to the card before, shown as it was answered; its dot and record as they were until it is answered again (Ane, 10 Dec)', async () => {
@@ -723,8 +721,9 @@ describe('practice: three steps', () => {
     expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm', first: NOW });
     expect(practiceRoundDone).toHaveBeenCalledTimes(1);
     expect(practiceAnswered).toHaveBeenCalledTimes(8);
-    // The words that went up are on the ladder; only the missed one keeps a row, saying the level it keeps (GP5).
-    expect(endRows()).toEqual(['a1still Learning']);
+    // Every word is on the stairs, and none has a new level that needs a row (GP5).
+    expect(onStairs()['Known after 6 more right answers']).toEqual(['a1']);
+    expect(endRows()).toEqual([]);
   });
 
   it('wraps the dots of twenty words and three misses rather than shrinking them', async () => {
@@ -762,9 +761,8 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    // One circle of three is ticked; with no new level to offer it has no row of its own (GP5).
-    expect(document.querySelector('.way-to-known')?.textContent).toContain('casa');
-    expect(document.querySelectorAll('.way-to-known-circles > .given')).toHaveLength(1);
+    // With no new level to offer it has no row of its own (GP5).
+    expect(onStairs()).toEqual({ 'Known after 2 more right answers': ['casa↑'] });
     expect(endRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
     expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 3, level: 1, passes: 1, answers: 'r' });
@@ -788,13 +786,15 @@ describe('practice: the end screen', () => {
     await start();
     await answer(true);
     expect(screen.getByText('Nothing more due today')).toBeTruthy();
-    // A row only to offer the new level: the ladder already says it passed (GP5).
+    // A row only to offer the new level: the stairs show the rest (GP5).
     expect(endRows()).toEqual(['casa']);
     const keep = screen.getByRole('button', { name: 'Keep practising' });
     expect(keep.getAttribute('aria-pressed')).toBe('true');
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Known' })));
     expect(vocabulary.level('es', 'casa')).toBe(2);
     expect(screen.getByRole('button', { name: 'Known' }).getAttribute('aria-pressed')).toBe('true');
+    // It stands on the top step while the reader calls it Known.
+    expect(onStairs()).toEqual({ Known: ['casa↑'] });
     await act(async () => void fireEvent.click(keep));
     expect(vocabulary.level('es', 'casa')).toBe(1);
   });
@@ -1195,7 +1195,22 @@ describe('phrases in practice (P9)', () => {
     await answer(true);
     // casa and perro are still new words to review.
     expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(document.querySelectorAll('.step-ladder-chip')).toHaveLength(2);
+    // Five steps: a phrase is never asked at Choose.
+    expect(document.querySelectorAll('.word-stairs-step')).toHaveLength(5);
+    expect(document.querySelectorAll('.word-stairs-word')).toHaveLength(2);
+  });
+
+  it('a phrase missed near Known goes down the stairs as far as its steps do', async () => {
+    await loadPractice();
+    saveRecord('es', 'no mostraba señales', { box: 3, due: NOW, step: 3, level: 1, passes: 2 }, PHRASE_PRACTICE_KEY);
+    saveRecord('es', 'de vez', { box: 3, due: NOW + 9 * DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
+    await open();
+    await start();
+    await answer(false);
+    for (let i = 0; i < 6 && !document.querySelector('.practice-end'); i++) await answer(true);
+    // One right answer was left; missed, it is asked at Remember again.
+    expect(document.querySelector<HTMLElement>('.word-stairs-word')!.dataset.leftBefore).toBe('1');
+    expect(onStairs()).toEqual({ 'Known after 4 more right answers': ['no mostraba señales↓'] });
   });
 
   it('My phrases says why it has nothing: all known today', async () => {
@@ -1382,7 +1397,7 @@ describe('practice: moving words between levels (Ane, 10 Dec)', () => {
     await answer(true);
     expect(vocabulary.level('es', 'casa')).toBe(2);
     expect(records('es').casa).toMatchObject({ level: 2 });
-    expect(screen.getByRole('img', { name: '3 of 3 right answers at Produce' })).toBeTruthy();
+    expect(onStairs()).toEqual({ Known: ['casa↑'] });
     expect(screen.getByRole('button', { name: 'Known' }).getAttribute('aria-pressed')).toBe('true');
     cleanup();
     modal.value = null;

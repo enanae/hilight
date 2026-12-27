@@ -1,6 +1,6 @@
 /**
  * The words of a targeted Practice session (stories TP5 and TP6), and how the session is said: in a sentence on the
- * Make a session page ("Practise the 20 most frequent Learning words") and as a row's name on the start screen ("Most
+ * page for choosing words ("Practise the 20 most frequent Learning words") and as a row's name on the start screen ("Most
  * frequent Learning words"). The level's name and the list's name are left as pieces for the screen to draw, the
  * level's in its highlight.
  */
@@ -17,7 +17,7 @@ export type NamePiece = string | { level: Level } | { list: string };
 const BEFORE_WORDS: Record<FirstOrder, string> = { frequent: 'most frequent', waiting: 'most overdue', newest: 'newest' };
 /** How "first" reads after the words: "most frequent first". */
 const AFTER_WORDS: Record<FirstOrder, string> = { frequent: 'most frequent', waiting: 'most overdue', newest: 'newest' };
-/** The choices under Which words first?, as the Make a session page names them. */
+/** The choices under Which words first?, as the page for choosing words names them. */
 export const FIRST_NAMES: Record<FirstOrder, string> = { frequent: 'Most frequent', waiting: 'Most overdue', newest: 'Newest' };
 
 function whose(words: SessionWords): NamePiece {
@@ -25,7 +25,7 @@ function whose(words: SessionWords): NamePiece {
 }
 
 /**
- * The sentence at the top of Make a session (TP6), which changes as the reader chooses: "Practise the 20 most frequent
+ * The sentence at the top of the page for choosing words (TP6), which changes as the reader chooses: "Practise the 20 most frequent
  * Learning words", "Practise the 12 newest words from Market words", "Practise all Learning words, most frequent first".
  */
 export function sessionSentence(words: SessionWords, first: FirstOrder, size: PracticeSize): NamePiece[] {

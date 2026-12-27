@@ -64,6 +64,9 @@ describe('a word\'s definition takes the form its place asks for (17 Dec: "have 
     expect(text('have just (done)', 'eat')).toBe('have just eaten');
     expect(text('stop (doing)', 'run')).toBe('stop running');
     expect(text('keep (doing)', 'try')).toBe('keep trying');
+    // Chinese 在做 read "is makeing (right now)".
+    expect(text('is …ing (right now): 他在猶豫 he is hesitating', 'make')).toBe('is making (right now): 他在猶豫 he is hesitating');
+    expect(text('nothing worth …ing', 'see')).toBe('nothing worth seeing');
     expect(text('(did) again', 'stop')).toBe('stopped again');
     expect(text('(does) again', 'go out')).toBe('goes out again');
     expect(text('(do) again', 'arrive')).toBe('arrive again');

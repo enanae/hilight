@@ -12,9 +12,9 @@ Every item was checked against the code and the tests, not against old notes. Th
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (57) | 39 | 14 | 4 | 0 |
+| Musts (57) | 40 | 14 | 3 | 0 |
 
-What is left falls into two groups: four things to do (4.1, 4.6, 4.7 and 4.8), and fourteen things that are built and wait for a look on a real device. Must 1.13 is no longer counted, because it is only needed before a change of web address, and HiLight launches at the address it has. The table of 17 December counted the states wrongly; this one is counted from the rows below.
+What is left falls into two groups: three things to do (4.1, 4.7 and 4.8), and fourteen things that are built and wait for a look on a real device. Must 1.13 is no longer counted, because it is only needed before a change of web address, and HiLight launches at the address it has. The table of 17 December counted the states wrongly; this one is counted from the rows below.
 
 ## 1. Words are never lost
 
@@ -74,7 +74,7 @@ These come from the six-week plan's measures. Each lane owns its own.
 | 4.3 | The reading place is never lost: turning a page, resizing, changing text size, updating, reopening | Done again. It went back on 15 Dec and was fixed in sprint 1; `place-events:*` and `opening:*` pass on `main` on 17 Dec | `place-events:*` on phone, tablet and laptop, all events at 0 to 0.1 line |
 | 4.4 | A button just pressed stays under the finger | Done again. It went back on 15 Dec and was fixed in sprint 1; `motion-on:*` and `press-in-place:*` pass on `main` on 17 Dec | `press-in-place:*`, `press-sweep:*`, surprise probe "Moved under the finger" at most 1 px |
 | 4.5 | Often-used phone controls sit in the thumb's easy reach | Done for the word panel | `reach:*`; `tools/reach-report.mjs` for the rest (Lane C, step C5) |
-| 4.6 (A2 of the six-week plan) | At least 90 % of the words on the first page of every starter book get a fitting definition | Still to do. Last measured on 20 December, when 11 of 18 languages reached 90 %; the lowest were Japanese 81 %, English, Turkish, Finnish and Vietnamese 86 %, and Dutch and Hindi 87 %. Since then almost every language has had one or more rounds of corrections, and Finnish got a new free book. Ukrainian, Indonesian, Korean and Chinese have not been measured this way. It needs a new count before anyone can say what is left | First pages of the free books, measured again by the language thread; `/mnt/project-files/first-page-check/` |
+| 4.6 (A2 of the six-week plan) | At least 90 % of the words on the first page of every starter book get a fitting definition | Done for all 23 languages, counted on 27 December: between 94 and 99 of 100 words get a fitting definition, and at most 3 of 100 a misleading one. The count covers about the first 230 different words of each book, looked up in the app with its downloaded dictionary, and was judged by one reader (Claude). Two things to know when reading it: many definitions had been corrected on these same pages, so other books will do somewhat worse, and the method is not the one of 20 December, so the two counts cannot be compared number by number | Every word that did not fit, by language: `/mnt/project-files/first-page-check/27dec/judged.md` |
 | 4.7 | The start page shows within 1.3 s on a slowed phone (was 1.0 s; changed 20 Dec, see the note) | Still to do, and it has gone the wrong way. On 27 December the start page took 1.70 s in 2.5.0 and 1.82 s in `dev` (middle of three tries), against 1.49 s on 20 December. The first script has grown from 124 kB to 164 kB in 2.5.0 and 186 kB in `dev`, because the start page now loads code for definitions, phrases and word forms that it does not need yet: `vocabulary.ts` leads to `level-forms.ts`, `phrases/forms.ts` and `definition-memory.ts`. No test limits the size. What it needs now: cut that chain and add a limit to the test, which should bring back about 1.5 s. The last step to 1.3 s needs the start page drawn into the page itself, which was put after launch on 20 December as too large a change. So either the goal for launch becomes 1.5 s, or launch waits for that change; the suggestion is 1.5 s | `tools/load-probe.mjs` (Lane C, step C6), `tests/start-page-imports.test.ts` |
 | 4.8 (G4) | A last walk of the simulated readers on the release build, with first use as the focus | Still to do, on the launch version in the week of 11 January | A report page of the walk |
 | 4.9 | Every language is measured again on text never used for a check, and the start page and the site say plainly how well each language is supported | Done. All 23 languages have been scored on text not used before, and each passes the rule for full support (at least 80 of 100 first definitions fit, at most 6 mislead), so none is marked as beta. The start page and the site read the same scores. The scores of Chinese, Danish, Spanish, Polish, Portuguese and Turkish are from 15 December, before the latest corrections. The language thread is now working towards at most 4 misleading in every language | `definitionScore` in `src/languages/` |
@@ -163,7 +163,7 @@ The memory notes listed about twenty choices as "waiting on Ane". Checked one by
 | 3 | Settle the new header of the reading page, the one that shows that the book can be drawn back, then build it | It changes a screen every reader uses. If it is not in `dev` by 3 January, it waits until after launch | Ane picks, then the first-month thread |
 | 4 | Bring out what is in `dev` as the next version | 133 commits wait there, among them fixes for lost Practice records and lost notes. A large move of code is in it too, and it is better met by readers in early January than at launch. It needs the full update test from 2.5.0, and each language pack tried without internet | The coordinator; planned for Friday 1 January |
 | 5 | Put the nightly iPhone Safari check on `main` | GitHub starts timed checks only from `main`, and the file is only in `dev`, so this check has never run by itself | The coordinator |
-| 6 | Count the first pages of the free books again (Must 4.6) | It shows which languages need the last rounds | The language thread |
+| 6 | Count the first pages of the free books again (Must 4.6). Done on 27 December | It shows which languages need the last rounds | The language thread |
 
 **What can wait until after 4 January,** because it is checking or small fixes: the promises about what is new (4.1), the message "You are offline" (S15), the last walk of the simulated readers (4.8), and installing on Android (3.5).
 
@@ -221,7 +221,7 @@ Sprints 1 and 2 are done, apart from story 1.9, which is Ane's part (part 6).
 | 3.3 | **Ane: picks the header of the reading page**; it is built and tested | In `dev` by 3 January, or put after launch |
 | 3.4 | The next version from `dev` | Three full test runs pass, and an update from 2.5.0 loses nothing |
 | 3.5 | The nightly iPhone Safari check runs by itself | A run started by GitHub's timer is seen |
-| 3.6 | The first pages of all 23 free books counted again (Must 4.6) | A score for each language |
+| 3.6 | The first pages of all 23 free books counted again (Must 4.6). Done on 27 December | A score for each language |
 
 **Sprint 4, 4 to 8 January: only fixes from now on.** Done when every device Must has been tried on its device or in its simulator.
 
