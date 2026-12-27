@@ -32,8 +32,8 @@
 }
 
 /* The reading screen's frame as the app draws it (running-head.css, footline.css), from the same tokens, so that nothing moves or
-   changes colour when the app takes over (cover.ts; e2e/loading-page.e2e.mjs measures both): the book's name on the
-   desk tone, the page's paper rounded at its top, and the footline's darker card over its foot. */
+   changes colour when the app takes over (cover.ts; e2e/loading-page.e2e.mjs measures both): the desk
+   tone above, the page's paper rounded at its top, and the book's name on the footline's darker card over its foot. */
 [data-boot='book'] #boot-frame {
   background: var(--desk);
 }
@@ -43,26 +43,20 @@
 }
 
 .boot-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   height: 2rem;
-  padding: 0 var(--space-6);
 }
 
-.boot-toolbar .boot-title {
+.boot-bottom .boot-title {
+  position: relative;
   overflow: hidden;
+  /* Over the empty line that says how far the reader is, once the app has come. */
+  margin-bottom: 1.4em;
   color: var(--text);
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* The book's progress strip under its name makes the head taller by --hl-strip-room (running-head.css, footline.css). */
-[data-boot-strip] .boot-toolbar {
-  height: calc(2rem + var(--hl-strip-room));
-  padding-bottom: var(--hl-strip-room);
 }
 
 .boot-page {
@@ -80,6 +74,10 @@
 /* The footline's card lies on the page's paper: the paper shows round its corners. */
 .boot-bottom {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 16px env(safe-area-inset-bottom, 0px);
   height: calc(3.25rem + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
 }

@@ -1,4 +1,4 @@
-/* --- The footline: where you are, the book's words, ⋯; the desk opens above it, over the page. ---
+/* --- The footline: the book's name over where you are, the book's words, ⋯; the desk opens above it, over the page. ---
    A darker card lying on the page's card, as the word panel does: rounded at its top, with the short shadow of a card
    on a card, and the page going on under it (Ane, 15 Dec: "the bottom menu bar is a darker card lying on top of the
    light card of the text, not like the text is lying on top of the bottom bar"). Phone and laptop alike. The page's
@@ -39,24 +39,64 @@
 .footline-row {
   container-type: inline-size;
   display: flex;
-  align-items: center;
-  gap: var(--gap-rows);
+  align-items: stretch;
   width: 100%;
   height: var(--hl-foot-h);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* Its two buttons fill it, so that no press between them is lost: the book takes the room ⋯ and what is beside it leave. */
+.footline-contents,
+.footline-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
   padding: 0 16px env(safe-area-inset-bottom, 0px);
   border: 0;
   background: none;
-  color: var(--text-muted);
+  color: inherit;
   font: inherit;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
   text-align: start;
   cursor: pointer;
+}
+.footline-contents {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline-end: var(--space-2);
+}
+.footline-menu {
+  flex: none;
+  justify-content: flex-end;
+  min-width: var(--target-min);
+  padding-inline-start: var(--space-3);
+}
+
+/* The book's name, over how far the reader is in it. */
+.footline-book {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+.footline-name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* It keeps its line's height with nothing in it, so that the name never moves. */
+.footline-under-name {
+  position: relative;
+  display: flex;
+  min-height: 1.4em;
 }
 
 /* The bar is as wide as the screen and stands at its foot: the keyboard's ring goes inside it, clear of its edge, all
    round. Outside, all but a 1 px line along its top fell off the screen (R23 daniel-3). */
-.footline-row:focus-visible {
+:is(.footline-contents, .footline-menu):focus-visible {
   outline-offset: var(--focus-inset);
   border-radius: var(--radius);
 }
@@ -91,10 +131,16 @@
   }
 }
 
-/* The narrowest phones (320 px): "in this chapter" is never cut (RK2), so the small level bar gives way; "64% known" stays. */
-@container (max-width: 20rem) {
-  .footline-row:has(.footline-place-long) .footline-bar {
-    display: none;
+/* With large text on a narrow phone it still is not cut: the line is a little smaller, and its room goes up to ⋯. */
+@container (max-width: 17rem) {
+  .footline-under-name {
+    font-size: 0.9em;
+  }
+  .footline-contents {
+    padding-inline-end: 0;
+  }
+  .footline-menu {
+    padding-inline-start: 0;
   }
 }
 
@@ -103,35 +149,13 @@
   font-weight: 600;
 }
 
-/* The small level bar sits right beside "64% known", apart from the place (RK2). */
+/* "64% known" stands beside the book's strip, apart from the place (RK2). */
 .footline-words {
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: 8px;
-  margin-inline-start: auto;
 }
 
 .footline-words-waiting {
   visibility: hidden;
-}
-
-.footline-bar {
-  display: flex;
-  flex: none;
-  width: var(--target-min);
-  height: 5px;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--selected);
-}
-
-/* Each level's part in the colour its mark shows, as the vocabulary panel's band (vocab-panel.css). */
-.footline-bar i {
-  display: block;
-  flex: 1 1 0;
-  height: 100%;
-  background: var(--level-band, var(--level-text));
 }
 
 .footline-end {
@@ -140,12 +164,7 @@
   text-align: end;
 }
 
-/* With "64% known" hidden (story PG1), ⋯ keeps its place at the line's end. */
-.footline-row:not(:has(.footline-words)) .footline-end {
-  margin-inline-start: auto;
-}
-
-.footline:not(.desk-open) .footline-row[aria-expanded='false'] .footline-end {
+.footline:not(.desk-open) .footline-menu[aria-expanded='false'] .footline-end {
   font-size: var(--text-xl);
 }
 
@@ -263,12 +282,13 @@
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
   }
-  .footline-row:hover .footline-end,
+  .footline-menu:hover .footline-end,
+  .footline-contents:hover .footline-place,
   .running-head-title:hover {
     color: var(--text);
   }
   /* Close, drawn as a small button at the bar's end, takes the wash as every button does (hover.css). */
-  .footline-row:hover .footline-close {
+  .footline-row:has(button:hover) .footline-close {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }

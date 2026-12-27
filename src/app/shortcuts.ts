@@ -427,28 +427,29 @@ function isLightSurfaceControl(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('#desk, #shelf, #text-sheet') !== null && target.closest('button, input, select, a[href]') !== null;
 }
 
-/** The footline's or the book name's button: focus returned there after a dialog closed counts as the page's (see input-modality.ts), and Escape still lets go of it. */
+/** One of the footline's buttons or the house at the top: focus returned there after a dialog closed counts as the page's (see input-modality.ts), and Escape still lets go of it. */
 function isToolbarButton(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('.footline-row, .running-head-title') !== null;
 }
 
 /**
  * Tab and Shift+Tab between the page and its two bars (stories RT7 and M1): Shift+Tab from the page goes to the
- * footline's Desk button, from there to the book's name, and from the book's name round to the footline; Tab from
- * the book's name goes to the footline. The browser would otherwise walk through the links in the book's text (a
+ * footline's menu button, then its book button, the house at the top, and round to the menu button; Tab goes the other
+ * way, from the house to the footline's two buttons. The browser would otherwise walk through the links in the book's text (a
  * footnote far down, the end of the book) and scroll the page there. Returns whether the key was taken.
  */
 function tabAmongBars(event: KeyboardEvent): boolean {
   if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || !reader.book.value) return false;
-  const title = document.getElementById('btn-shelf');
-  const footline = document.getElementById('btn-desk');
-  if (!title || !footline) return false;
+  const house = document.getElementById('btn-shelf');
+  const contents = document.getElementById('btn-contents');
+  const menu = document.getElementById('btn-desk');
+  if (!house || !contents || !menu) return false;
   const target = event.target instanceof Element ? event.target : null;
   let to: HTMLElement | null = null;
-  if (target === title && !shelfOpen.value) to = footline;
-  else if (event.shiftKey && target === footline && !deskOpen.value) to = title;
+  if (target === house && !shelfOpen.value) to = event.shiftKey ? menu : contents;
+  else if (event.shiftKey && target === contents && !deskOpen.value) to = house;
   // Inside Contents or Vocabulary beside the page, Shift+Tab goes back along the panel's own controls.
-  else if (event.shiftKey && !onABar(target) && !target?.closest('#toc-panel, #vocab-panel')) to = footline;
+  else if (event.shiftKey && !onABar(target) && !target?.closest('#toc-panel, #vocab-panel')) to = menu;
   if (!to) return false;
   event.preventDefault();
   to.focus({ preventScroll: true });
@@ -461,7 +462,7 @@ function onABar(target: Element | null): boolean {
 }
 
 /**
- * Enter or Space on the footline's or the book name's button while its focus ring shows: the button is pressed
+ * Enter or Space on one of the footline's buttons or the house while its focus ring shows: the button is pressed
  * (story M1). Without the ring (focus the app gave back after a dialog, not seen), the keys still mean the page.
  */
 function pressesBarButton(event: KeyboardEvent): boolean {

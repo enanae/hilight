@@ -24,10 +24,6 @@
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem);
 }
-/* The book's progress strip under the name makes the head taller (running-head.css). */
-:root:has(.reader-area.open > .running-head.with-strip) {
-  --frame-top: calc(var(--top-blur, 0px) + 2rem + var(--hl-strip-room));
-}
 
 /* --- The parts --- */
 
