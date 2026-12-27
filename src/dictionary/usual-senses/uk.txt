@@ -277,7 +277,7 @@
 город	garden
 горілка	Noun	vodka
 господар	Noun	owner, host, master
-господарство	economy
+господарство	Noun	household; farm; economy
 господарський	economic
 готувати	Verb	to prepare; to cook
 граната	Noun	grenade
@@ -741,7 +741,7 @@
 охоплювати	Verb	to cover, to include; to seize (of a feeling)
 охорона	Noun	protection
 охорона	Noun	guard, security
-очко	point
+очко	Noun	point (in a game); little eye
 очікувати	Verb	to expect; to wait for
 падати	fall
 пакет	Noun	bag; packet, package
@@ -909,7 +909,7 @@
 причому	Conjunction	and what is more, moreover
 приємно	Adverb	nice, pleasant; pleasantly
 пробіг	mileage
-провал	failure
+провал	Noun	failure; gap, hole
 проведення	Noun	holding, carrying out
 провести	Verb	to hold, to carry out; to spend (time)
 провести	Verb	to see off, to walk someone somewhere
@@ -1146,7 +1146,7 @@
 тупий	Adjective	blunt
 тупий	Adjective	stupid
 тур	Noun	round; tour
-тяжкий	Adjective	serious, severe; heavy
+тяжкий	Adjective	heavy; hard, serious
 тяжко	Adverb	hard, difficult; heavily, badly
 тікати	run
 ув'язнений	prisoner
@@ -1163,7 +1163,7 @@
 уявлення	Noun	idea, notion
 фантастика	Noun	science fiction, fantasy; fantastic!
 флагман	flagship
-фокус	Noun	focus
+фокус	Noun	trick (with cards, of a conjurer); focus
 фокус	Noun	(magic) trick
 фінал	Noun	final; ending
 халат	Noun	dressing gown, robe
@@ -1239,3 +1239,81 @@
 плита	Noun	stove; slab, plate
 скучати	Verb	to miss someone; to be bored
 скучити	Verb	to miss someone; to be bored
+багатозначний	Adjective	having several meanings; meaningful
+бовдур	Noun	blockhead, fool; chimney
+бідолашний	Adjective	poor, unfortunate
+виклад	Noun	presentation, account (of facts or ideas)
+випасання	Noun	grazing
+владний	Adjective	powerful, commanding
+водойма	Noun	body of water: a lake, pond or reservoir
+востаннє	Adverb	for the last time; last
+віршований	Adjective	written in verse
+гніт	Noun	oppression, yoke; wick
+горіх	Noun	nut; walnut
+господиня	Noun	hostess; lady of the house; landlady
+груди	Noun	chest, breast
+дзвінкий	Adjective	ringing, clear (of a voice or sound)
+дивина	Noun	strange thing, wonder
+добродій	Noun	sir, gentleman; benefactor
+жменя	Noun	handful; the hollow of the hand
+запастися	Verb	to stock up, to get a supply
+запеклий	Adjective	fierce, bitter (of a fight); sworn (of an enemy)
+зводитися	Verb	to come down to, to amount to; to rise
+змушений	Adjective	forced, obliged
+знаменитість	Noun	celebrity, famous person; fame
+кат	Noun	executioner, torturer
+князь	Noun	prince
+коса	Noun	plait, braid; scythe; spit (a narrow strip of land)
+лапки	Noun	quotation marks; little paws
+лихий	Adjective	evil, wicked; bad, hard (of times)
+лоза	Noun	vine; willow
+математика	Noun	mathematics
+машиніст	Noun	train driver; machine operator
+мрець	Noun	dead person
+морщитися	Verb	to wrinkle; to wince, to make a face
+мотлох	Noun	junk, old things
+нервово	Adverb	nervously
+нерухомо	Adverb	motionless, without moving
+нівелювати	Verb	to level out, to cancel out
+обробка	Noun	processing, treatment; arrangement (of music)
+обійти	Verb	to go round; to get round, to avoid
+одруження	Noun	marriage, wedding
+околиця	Noun	outskirts; surroundings
+окоп	Noun	trench
+переживання	Noun	strong feeling, worry; experience
+перебивати	Verb	to interrupt; to break
+платний	Adjective	that you have to pay for, paid
+погань	Noun	scum, filth
+подруга	Noun	friend (a woman or girl)
+полегшення	Noun	relief; making easier
+проходження	Noun	passing through; completing (a course or a test)
+підкинути	Verb	to toss up, to throw in the air; to give a lift; to slip in
+рублений	Adjective	chopped; short and abrupt (of speech)
+рівносильний	Adjective	equivalent, amounting to the same
+рідкий	Adjective	liquid, thin; rare
+рідкість	Noun	rarity
+скажений	Adjective	mad, rabid; furious
+сталий	Adjective	steady, constant; sustainable
+становлення	Noun	formation, development
+статичний	Adjective	static, not moving
+творчість	Noun	creative work, creativity
+термін	Noun	term, period, deadline; term (word)
+уражений	Adjective	affected, damaged; struck, impressed
+чоловік	Noun	man; husband
+казковий	Adjective	fairy-tale, magical
+заплаканий	Adjective	tear-stained, with eyes red from crying
+батюшка	Noun	priest, Father
+голий	Adjective	naked, bare
+тисячний	Numeral	thousandth
+хвостик	Noun	little tail
+хитрун	Noun	sly person
+хаща	Noun	thicket, dense forest
+хіба	Particle	really?; unless, perhaps
+ямочка	Noun	dimple; little hole
+шапочка	Noun	little cap
+шпага	Noun	sword
+швець	Noun	shoemaker
+раунд	Noun	round (in a contest)
+свічник	Noun	candlestick
+світлий	Adjective	light, bright
+синій	Adjective	blue, dark blue
