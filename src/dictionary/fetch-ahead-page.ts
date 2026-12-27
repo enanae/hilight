@@ -15,7 +15,7 @@ import { placeInChunk } from '../phrases/chunks';
 import { KNOWN, type DictionaryEntry } from '../types';
 import { isVocabularySpan } from '../reader/highlighter';
 import { stopsAt } from '../reader/word-stops';
-import { foregroundLookups, onForegroundLookups } from './definition-memory';
+import { foregroundLookups, onForegroundLookups } from './lookup-events';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAheadConditions, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
 import { isLookupCached, peekLookup } from './cached-lookup';

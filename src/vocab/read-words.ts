@@ -2,6 +2,7 @@
 import { reportStorageProblem } from '../storage';
 import type { Level, VocabChange, VocabRow, WordLevel } from '../types';
 import { keepBeforeForms } from './before-forms';
+import { loadScripts } from './both-scripts';
 import { DatabaseBlockedError, getWordRows, getWords } from './db';
 import type { Consolidate } from './join-forms';
 import type { StoredElsewhere } from './other-tabs';
@@ -46,7 +47,7 @@ export function createWordReader({ forms, memory, unsaved, consolidate, notify }
     const before = loaded.get(language);
     let rows: VocabRow[];
     try {
-      [rows] = await Promise.all([getWords(language), forms?.load(language)]);
+      [rows] = await Promise.all([getWords(language), forms?.load(language), loadScripts(language)]);
     } catch (error) {
       if (!unread.has(language)) console.error('[hilight] could not read saved words:', error);
       unread.add(language);
