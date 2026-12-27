@@ -50,7 +50,7 @@ const NEW_AT_LEAST = 50;
 
 /**
  * nameOrder, kept per language from one call to the next: Vocabulary put its whole list in order again at every
- * opening after a level was given (15,000 words, 220 ms of each opening at 4x slower, 23 Dec 2026), though one word
+ * opening after a level was given (15,000 words, 220 ms of each opening at 4x slower), though one word
  * had changed. Words that came since are compared by the collator, which keeps the same order; once they are many
  * the order is put together again.
  */

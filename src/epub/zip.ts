@@ -157,7 +157,7 @@ function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number)
   for (const name of entries.keys()) {
     if (!lowerCase.has(name.toLowerCase())) lowerCase.set(name.toLowerCase(), name);
   }
-  /** The texts read lately, the one used longest ago first, with their lengths once known (safety epic, S13). */
+  /** The texts read lately, the one used longest ago first, with their lengths once known. */
   const texts = new Map<string, Promise<string | undefined>>();
   const lengths = new Map<string, number>();
   let keptChars = 0;

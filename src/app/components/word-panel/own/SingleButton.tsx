@@ -51,7 +51,7 @@ function PlainButton({ id, look, onHold }: { id: PlainButtonId; look: ButtonLook
       type="button"
       class={`panel-button own-button own-button-${icon ? look : 'text'}${opensAPart(id) && id !== 'list' ? ' own-button-shows' : ''}`}
       aria-label={label}
-      title={key ? `${label} (${key})` : label}
+      title={key ? `${label} (${key.replace(' ', ' or ')})` : label}
       aria-keyshortcuts={key}
       aria-expanded={opensAPart(id) ? isOpen : undefined}
       disabled={(id === 'ignore' && !takesLevel()) || (id === 'sentence' && !hasSentence())}

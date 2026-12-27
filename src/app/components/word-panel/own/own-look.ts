@@ -1,7 +1,7 @@
 /** What the parts of the reader's own word panel are called, their icons, and the classes for its letter sizes. */
 import type { ButtonId, PanelArrangement } from '../../../../word-panel/arrangement';
 import { targetLanguage } from '../../../../translate/translator';
-import { ACTION_KEYS } from '../../../action-keys';
+import { ACTION_KEYS, bothKeys } from '../../../action-keys';
 import { languageName } from '../../../languages';
 import type { IconName } from '../../Icon';
 import type { LowFacts } from '../LowLine';
@@ -15,6 +15,7 @@ interface PlainButtonLook {
   hides?: string;
   /** None yet for Ignore, which then says its name in every look. */
   icon?: IconName;
+  /** As aria-keyshortcuts has it: two keys with a space between them. */
   key?: string;
 }
 
@@ -24,7 +25,7 @@ export const PLAIN_BUTTONS: Record<PlainButtonId, PlainButtonLook> = {
   times: { name: () => 'How often in this book', hides: 'Hide the count', icon: 'repeat' },
   more: { name: () => 'More about this word', hides: 'Show less', icon: 'more' },
   fix: { name: () => 'Fix', icon: 'tab-fix', key: ACTION_KEYS.fix },
-  list: { name: () => 'Add to a list', icon: 'lists', key: ACTION_KEYS.lists },
+  list: { name: () => 'Add to a list', icon: 'lists', key: bothKeys('lists') },
   page: { name: () => 'Vocabulary page', icon: 'vocabulary', key: ACTION_KEYS.vocabulary },
   ignore: { name: () => 'Ignore', key: ACTION_KEYS.ignore },
 };

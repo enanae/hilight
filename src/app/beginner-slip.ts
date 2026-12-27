@@ -1,9 +1,8 @@
 /**
- * The message for a reader with almost no saved words in a language, on a book they know little of (study D2-B): once
- * they have looked up a word, they are told once that so many underlined words is normal at the start. It is a notice in
- * the page's one message place, with × only, and goes with the reader's next step like every message (round A, MA9).
- * It names no beginner: one who had lived in Sweden for eight years was insulted by "new to Swedish" (interviews, 24
- * Dec 2026).
+ * The message for a reader with almost no saved words in a language, on a book they know little of: once they have
+ * looked up a word, they are told once that so many underlined words is normal at the start. It is a notice in the
+ * page's one message place, with × only, and goes with the reader's next step like every message. It names no beginner:
+ * one who had lived in Sweden for eight years was insulted by "new to Swedish".
  */
 import { effect } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
@@ -85,9 +84,9 @@ export function watchForBeginners(): () => void {
 }
 
 function showIfBeginner(lang: string): void {
-  // Asked first, and answered after ten words: this runs each time a definition closes, and until 23 Dec 2026 it went
-  // through all the reader's saved words and all the words of the book each time. Words counted as every screen counts
-  // them (rule 8), not stored rows.
+  // Asked first, and answered after ten words: this runs each time a definition closes, and going through all the saved
+  // words and all the words of the book each time is slow. Words counted as every screen counts them (rule 8), not
+  // stored rows.
   if (savesAtLeast(lang, BEGINNER_BELOW, levels.peek())) return;
   const words = openBookWords();
   const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;

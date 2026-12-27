@@ -25,9 +25,9 @@ export interface RowKeys {
 /**
  * The key of each word's row. A dictionary form is spelled as saved words are (spellingKeyOf): the dictionary writes
  * the German noun Schwester, saved as schwester, and a row called Schwester showed the word as Unknown on its page and
- * saved it a second time when a level was chosen there (25 Dec 2026). Where the dictionary's spelling differs from the
- * word only in what the word's key leaves out (a capital, Arabic vowel marks), the word is its own row. A word whose
- * level is kept under another word (`levelWord`) is on that word's row, before the dictionary form given in `lemmas`.
+ * saved it a second time when a level was chosen there. Where the dictionary's spelling differs from the word only in
+ * what the word's key leaves out (a capital, Arabic vowel marks), the word is its own row. A word whose level is kept
+ * under another word (`levelWord`) is on that word's row, before the dictionary form given in `lemmas`.
  */
 export function rowKeys(words: readonly WordLevel[], lemmas: ReadonlyMap<string, string | null>, language: string, levelWord: (word: string) => string): RowKeys {
   const keys = new Map<string, string>();
@@ -55,11 +55,11 @@ export interface Counts {
 }
 
 /**
- * Group words by dictionary form (the word itself when its form is unknown), sorted as the panel shows them.
- * Without counts: largest group first, words alphabetical. With counts and 'frequency': most occurrences first,
- * for groups by the sum of their words. With counts and 'alphabetical': groups and words alphabetical.
- * Ties break alphabetically, by `compare`: give it the language's order (nameOrder), Norwegian Å after Z, not with A
- * (R17, Kasia). Without it, the words are put in order once here.
+ * Group words by dictionary form (the word itself when its form is unknown), sorted as the panel shows them. Without
+ * counts: largest group first, words alphabetical. With counts and 'frequency': most occurrences first, for groups by
+ * the sum of their words. With counts and 'alphabetical': groups and words alphabetical. Ties break alphabetically, by
+ * `compare`: give it the language's order (nameOrder), Norwegian Å after Z, not with A. Without it, the words
+ * are put in order once here.
  */
 export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, string | null>, counts?: Counts, compare?: NameOrder): WordGroup[] {
   compare ??= nameOrder(wordsAndForms(words, lemmas));

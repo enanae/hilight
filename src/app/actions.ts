@@ -37,7 +37,7 @@ import { keepOpenWordThrough } from './keep-open-word';
 // The reader's answers to taps, given as this file loads.
 import './taps';
 
-// A word whose level changed since a tap gave it its first one leaves the note (QM4).
+// A word whose level changed since a tap gave it its first one leaves the note.
 vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabulary.level(lang, word)));
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
@@ -48,10 +48,9 @@ const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
 // Every change to the words here counts toward "changed since your last backup", words taken from another backup too:
-// the last backup saved here lacks them (step 1 walk, Priya). Each word counts once, with its level and date before
-// its first change, and a change that puts both back (an undo) takes it off the count again (R22, stefan-2). Only
-// levels moved to their dictionary form are not new words. A change another tab stored is counted there (the tallies
-// are shared).
+// the last backup saved here lacks them (step 1 walk, Priya). Each word counts once, with its level and date before its
+// first change, and a change that puts both back (an undo) takes it off the count again. Only levels moved to their
+// dictionary form are not new words. A change another tab stored is counted there (the tallies are shared).
 vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewhere }) => {
   if (moved || merged || elsewhere) return;
   const was = new Map((before ?? []).map((b) => [b.word, b]));
@@ -65,10 +64,10 @@ vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewher
     reminderBusy,
     backUpNow,
   );
-  // Once, with no backup yet, the next chapter end says where the words are kept (motion round 12, 1B).
+  // Once, with no backup yet, the next chapter end says where the words are kept.
   if (tellKeptHereNow(changesSinceBackup())) ask({ id: 'kept-here', message: keptHereMessage(), label: 'Back up now', run: backUpNow, atRisk: false });
 });
-// The Home Screen invitation (story O5) counts the words saved.
+// The Home Screen invitation counts the words saved.
 vocabulary.subscribe(({ entries, elsewhere }) => {
   if (!elsewhere) countSavedWords(entries.filter((entry) => entry.level !== 0).length);
 });
@@ -84,13 +83,14 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   if (joined && moved && moved.length > 0 && !allJustSaved(moved, (word) => vocabulary.changedAt(lang, word), Date.now())) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
-  // The level kept is the one the reader set last (story KW2), or, where none was set, the one further along.
+  // The level kept is the one the reader set last, or, where none was set, the one further along.
   const message = joinedLevelsMessage(merged, (id) => levelDef(levels.peek(), id).name);
-  // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card (MA4), not over the round.
+  // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card, not over the
+  // round.
   const onCard = matchingAt.current ?? (untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined);
   const earlier = merged.map(({ word, earlier, earlierChanged }) => ({ word, level: earlier, ...(earlierChanged !== undefined && { changed: earlierChanged }) }));
   const undo = undoSet(vocabulary, lang, earlier);
-  // Kept in Changes too, where it can be undone for 30 days (story KW4).
+  // Kept in Changes too, where it can be undone for 30 days.
   const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelAfter = new Map(merged.map((m) => [m.word, m.level]));
@@ -122,9 +122,9 @@ export function joinedLevelsMessage(merged: readonly Pick<LevelMerge, 'word' | '
 
 /**
  * Saved forms joined under their dictionary form all at once (the table of forms came into use when a book opened):
- * said once, with one example, and kept under Backups, Recent changes, where the forms are listed (R22 hana-1, lucia-2,
- * mats-5, priya-3: the count of words went down with no word, and readers thought words were lost). Nothing to undo:
- * the forms had one level, and a form and its dictionary form are one word.
+ * said once, with one example, and kept under Backups, Recent changes, where the forms are listed (the count of words
+ * went down with no word, and readers thought words were lost). Nothing to undo: the forms had one level, and a form
+ * and its dictionary form are one word.
  */
 function sayJoined(lang: string, moved: readonly { from: string; to: string }[]): void {
   const n = moved.length;
@@ -137,8 +137,8 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
       : // Short, as it stays beside its button on a small phone until put away.
         `${formatCount(n)} saved ${languageName(lang)} words are now listed under their dictionary forms, such as ${first.from} under ${first.to}.`;
   // A row on the What's new card, with the update's other changes (Ane, 21 Dec 2026), until the card is closed. Its
-  // button opens the list of those words, wherever it is kept, so that no place has to be named (R23 nina-3:
-  // "Backups, under Recent changes" is not where a reader looks for words).
+  // button opens the list of those words, wherever it is kept, so that no place has to be named ("Backups, under Recent
+  // changes" is not where a reader looks for words).
   tellUpdateChange({
     key: `${lang}-listed-under`,
     message,

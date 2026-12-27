@@ -31,7 +31,7 @@ interface ManifestItem {
   properties: string[];
 }
 
-/** The name of the error for a book whose text a shop has locked (DRM) so that only its own app can read it (story O4). */
+/** The name of the error for a book whose text a shop has locked (DRM) so that only its own app can read it. */
 export const LOCKED_BOOK = 'LockedBookError';
 
 class LockedBookError extends Error {
@@ -213,10 +213,10 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   const recentSections = new Map<number, Promise<Section>>();
   /**
    * Each section's text blocks once read, kept for the book's life. The whole book is read through several times while
-   * it is opened and read (its words, its coverage, the language pack, Sort, examples), and each read of a section parsed
-   * its markup into a document of its own: 123 documents while a book of a million characters opened (20 Dec 2026),
-   * and Safari keeps a parsed document's memory long after it is no longer used. The text itself is small: about two
-   * bytes a character.
+   * it is opened and read (its words, its coverage, the language pack, Sort, examples), and each read of a section
+   * parsed its markup into a document of its own: 123 documents while a book of a million characters opened, and Safari
+   * keeps a parsed document's memory long after it is no longer used. The text itself is small: about two bytes a
+   * character.
    */
   const keptBlocks = new Map<number, Promise<string[]>>();
   /** A blob URL for the image `href` found in `base`, or undefined when it is not in the zip or cannot be read. */

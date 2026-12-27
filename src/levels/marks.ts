@@ -80,7 +80,7 @@ function rule(levels: LevelConfig, id: Level): string {
   return `[data-level='${id}'] {\n${props.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
 }
 
-/** How much of a level's colour its faint preview keeps (R21 design A): clearly fainter than the real mark. */
+/** How much of a level's colour its faint preview keeps: clearly fainter than the real mark. */
 const PREVIEW_TINT_PERCENT = 55;
 const PREVIEW_LINE_PERCENT = 50;
 const PREVIEW_EDGE_PERCENT = 35;

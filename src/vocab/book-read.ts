@@ -5,8 +5,8 @@
  * here (SectionRead.blocksHolding), and only those are looked at closely.
  *
  * Kept small, as it stays in memory while the book is open: each different word is kept once, by number (Lexicon), and
- * the running words are lists of those numbers. A book of a million characters takes 4 to 8 MB; with an object
- * for every sentence and a string for every running word it took 20 to 45 MB (22 Dec 2026).
+ * the running words are lists of those numbers. A book of a million characters takes 4 to 8 MB; with an object for
+ * every sentence and a string for every running word it took 20 to 45 MB.
  */
 import { opensSentenceAt } from '../dictionary/casing';
 import { capitalised, countWord, emptyCapitals, type CapitalCounts } from '../text/book-names';
