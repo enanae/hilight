@@ -25,6 +25,16 @@ on:
       pack:
         description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh); for long-book.js, the language with -listen (Listen pressed) or -fresh (the app opened again after the words are added)
         default: ko
+  # From iphone-standing-check.yml: the runs of tools/ios-probe/standing-runs.json.
+  workflow_call:
+    inputs:
+      standing:
+        type: boolean
+        required: true
+      ref:
+        description: The commit or branch looked at
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -37,10 +47,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
       - id: runs
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.standing && 'standing' || github.event_name }}
           BEFORE: ${{ github.event.before }}
           BRANCH: ${{ github.ref_name }}
           PROBE: ${{ inputs.probe }}
@@ -55,9 +66,11 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
     name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -90,12 +103,17 @@ jobs:
           (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           cp -R ../from/dist dist-before
       # An iPad is the 9th generation where the machine can make one: 1,080 px wide on its side, one of the narrowest.
+      # The small iPhone is 375 px wide with a Home button, the large one 440 px.
       - name: Boot an iPhone or iPad
         env:
           DEVICE: ${{ matrix.device }}
         run: |
           UDID=""
-          if [ "$DEVICE" = iPad ]; then UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true); fi
+          case "$DEVICE" in
+            iPad) UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true);;
+            iPhoneSmall) UDID=$(xcrun simctl create "HiLight small iPhone" "iPhone SE (3rd generation)");;
+            iPhoneLarge) UDID=$(xcrun simctl create "HiLight large iPhone" "iPhone 16 Pro Max");;
+          esac
           if [ -z "$UDID" ]; then
             UDID=$(xcrun simctl list devices available -j | node -e 'const family=process.env.DEVICE||"iPhone"; const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))).filter(x=>x.name.startsWith(family)).sort((a,b)=>b.rt.localeCompare(a.rt)); const pick=all.find(x=>/^iPhone \d+( Pro)?$/.test(x.name))||all[0]; console.log(pick.udid); console.error(pick.name, pick.rt)')
           fi
@@ -159,7 +177,7 @@ jobs:
       - name: Reports and memory into the log
         if: always()
         run: |
-          tail -40 ios-probe-out/hand.log || true
+          tail -80 ios-probe-out/hand.log || true
           echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
           echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log
@@ -176,9 +194,10 @@ jobs:
             echo "SHOT-END $f"
           done
       # A probe that looks for faults of the page (finger/page.js) says what it found in each report: the run fails for any,
-      # and also when the probe did not get to its end.
-      - name: Nothing wrong with the page after any press or typing
-        if: env.HAND == 'yes'
+      # and also when the probe did not get to its end. A reader's update is judged so too: on 26 Dec 2026 its script
+      # stopped with an error at the first word, and the run was green.
+      - name: Nothing wrong with the page after any press, typing or update
+        if: env.HAND == 'yes' || matrix.probe == 'update-walk.js'
         run: node tools/ios-probe/faults-found.mjs ios-probe-out/report.jsonl
   # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
   android:
