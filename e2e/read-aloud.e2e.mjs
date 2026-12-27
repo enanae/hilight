@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 import { pointsAlong } from './lib/points.mjs';
+import { startFromTitlePage } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 
@@ -155,4 +156,17 @@ export async function aPhraseMadeLongerByItsEndIsReadOnceWhenTheEndIsLetGo(ctx) 
   await phraseShown(page, 'casa pequeña junto');
   await page.settled();
   assert.deepEqual(await said(page), ['casa pequeña', 'casa pequeña junto'], 'each phrase is read once');
+}
+
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+
+/** Safari on an iPhone lets a page speak only once the reader has pressed something: "Start reading" counts, a sliding finger does not. */
+export async function onAnIPhoneTheFirstPressReadiesTheSound(ctx) {
+  const page = await ctx.newPage({ width: 402, height: 714, mobile: true, titlePage: true });
+  await page.session.send('Emulation.setUserAgentOverride', { userAgent: IPHONE });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `${RECORD_SPEECH} localStorage.setItem('hilight-read-aloud', 'on');` });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await startFromTitlePage(page);
+  assert.deepEqual(await said(page), [''], 'something without a word is said, within the press');
 }

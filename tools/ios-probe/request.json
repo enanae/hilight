@@ -1,14 +1,10 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "A phrase read aloud as the finger is lifted, after a press on the page; and the downloaded voices as sound files, heard after Settings and a minute in another app (Ane, 27 Dec 2026)",
+  "why": "A phrase read aloud as the finger is lifted, after Start reading was pressed: Safari lets a page speak only after a press",
   "runs": [
     {
       "probe": "listen.js",
       "pack": "es-phrase"
-    },
-    {
-      "probe": "listen.js",
-      "pack": "es-voice"
     }
   ]
 }

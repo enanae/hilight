@@ -206,9 +206,10 @@ export function readySoundInFirstPress(): void {
   if (!['iPhone', 'iPad'].includes(thisDevice())) return;
   const ready = () => {
     if (!readsAloud.peek()) return;
-    removeEventListener('click', ready);
+    removeEventListener('click', ready, true);
     letPageSpeak();
     if (usesBuiltIn(language.peek())) unlockAudio();
   };
-  addEventListener('click', ready);
+  // On its way down: the book keeps some of its presses to itself.
+  addEventListener('click', ready, true);
 }

@@ -7,7 +7,7 @@
 // `heard` is what was read since the report before.
 (() => {
   const STEP_KEY = 'hilight-probe-listen';
-  const { sleep, post, until, report, openTheBook, take, emptyTheDevice, answerForWiktionary } = window.walk;
+  const { sleep, post, until, report, openTheBook, take, closeWhatsNew, emptyTheDevice, answerForWiktionary } = window.walk;
   const { hand } = window;
   const [lang, onlyPart] = (new URLSearchParams(location.search).get('pack') ?? 'es').split('-');
   const BOOK = { ar: 'arabic', es: 'spanish' }[lang];
@@ -218,10 +218,11 @@
       name: 'a phrase read aloud when the finger is lifted',
       settings: { 'hilight-read-aloud': 'on' },
       async walk() {
-        // A press that opens no word: Safari lets a page speak only once the reader has pressed something.
-        await take({ tap: '#btn-contents' });
-        await take({ press: 'Close contents', within: '#toc-panel' });
-        await until(() => !document.querySelector('#toc-panel.open'), 'Contents closed');
+        // The reader's first press in a new book, and one that opens no word: Safari lets a page speak only after a press.
+        const start = () => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start');
+        await closeWhatsNew();
+        await hand.tap(await until(start, 'Start reading'));
+        await until(() => !start(), 'the title page gone');
         await sleep(1000);
         await slideOverTwoWords();
         const phrase = window.__e2e.popupLabel();
