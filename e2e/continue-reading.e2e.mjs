@@ -198,6 +198,9 @@ export async function afterPickingTheOtherLanguage(ctx) {
  */
 const COUNTED_AS_READ = { timeout: 20_000 };
 
+/** In the page: whether the end of the book is shown, or that of a collection's last story while others are unread. Each has a main button of its own. */
+const storiesEndHere = () => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-band .hl-end-primary') !== null;
+
 /** Reads to the end of the open book, chapter by chapter, with the buttons at the chapters' ends. */
 async function readToTheEnd(page) {
   const LONGEST_TEST_BOOK = 12;
@@ -209,8 +212,8 @@ async function readToTheEnd(page) {
     await page.settled({ atLeast: 300 });
     // A chapter's end is drawn once its words are counted. Before that, the button to the next page is there already, and
     // pressing it went past the end of the book. A page outside the story has no such end, and is gone on from.
-    const end = await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end')?.className, { message: 'the end of the chapter' }).catch(() => '');
-    if (end.includes('hl-book-end')) break;
+    await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end'), { message: 'the end of the chapter' }).catch(() => null);
+    if (await page.evaluate(storiesEndHere)) break;
     await page.evaluate(() => window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])')?.click());
     await page.settled({ atLeast: 300 });
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
@@ -218,7 +221,7 @@ async function readToTheEnd(page) {
     // page had settled after the jump (reading-tracker.ts), and a scroll to its end before that is a jump too.
     await page.settled({ atLeast: 1000 });
   }
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book' });
+  await page.waitFor(storiesEndHere, { message: 'the end of the book' });
   await page.waitForPlaceKept();
 }
 
@@ -249,6 +252,8 @@ async function openTheLastStory(ctx) {
   await page.evaluate((title) => [...document.querySelectorAll('#toc-panel .toc-name')].find((name) => name.textContent.trim() === title).scrollIntoView({ block: 'center' }), last);
   await page.settled();
   await page.goToChapter(last);
+  // Where the stories end, before the page about the book, is found a moment after the book is opened.
+  await page.waitFor(storiesEndHere, { message: 'the end of the last story', timeout: 10_000 });
   return page;
 }
 
@@ -288,8 +293,18 @@ export async function aStoryThatFitsOnTheScreenCountsAsRead(ctx) {
 /** The free book's stories end before its "About" page: one black button there, and the way on under it on the same tone (six readers, 26 Dec 2026). */
 export async function theEndOfTheFreeBookHasOneMainButton(ctx) {
   const page = await openTheLastStory(ctx);
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-next-book') && window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])'), { message: 'the end of the book, with a page after it' });
-  await readToTheEnd(page);
+  // As kept for a reader who has finished the stories: only then is the last story's end the book's.
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('hilight-book-reading'));
+    for (const book of Object.values(kept)) book.finished = true;
+    localStorage.setItem('hilight-book-reading', JSON.stringify(kept));
+  });
+  await page.reload();
+  await page.waitFor(() => window.__e2e.root()?.querySelector('.hl-book-end .hl-end-next-book') && window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])'), { message: 'the end of the book, with a page after it' });
+  await page.evaluate(() => {
+    const scroller = window.__e2e.scroller();
+    scroller.scrollTop = scroller.scrollHeight;
+  });
   await page.settled({ atLeast: 500 });
   const end = await page.evaluate(() => {
     const root = window.__e2e.root();
