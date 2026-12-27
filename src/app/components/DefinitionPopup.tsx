@@ -145,17 +145,7 @@ export function DefinitionPopup() {
   useChangingEndsWith(surface !== null);
 
   if (!surface) return null;
-  // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
-  const style = !placement
-    ? { left: `${surface.anchor.left}px`, top: `${surface.anchor.bottom + GAP}px` }
-    : {
-        left: `${placement.left}px`,
-        width: `${placement.width}px`,
-        maxHeight: `${placement.maxHeight}px`,
-        ...(placement.minHeight !== undefined && { minHeight: `${placement.minHeight}px` }),
-        ...('top' in placement ? { top: `${placement.top}px` } : { bottom: `${layoutHeight() - placement.bottom}px` }),
-        ...sheetStyle(placement, sheetHeight, pose),
-      };
+  const style = placedStyle(surface.anchor, placement, sheetHeight, pose);
 
   // The dialog is named by the word or the phrase as shown (in the book's language), after a fixed part in English.
   return (
@@ -235,6 +225,19 @@ export function DefinitionPopup() {
       {popup && !placement?.sheet && <ChangePanel language={language.value} card />}
     </>
   );
+}
+
+/** Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport. */
+function placedStyle(anchor: DOMRect, placement: SheetPlacement | null, sheetHeight: SheetHeight, pose: SheetPose | null): Record<string, string | number> {
+  if (!placement) return { left: `${anchor.left}px`, top: `${anchor.bottom + GAP}px` };
+  return {
+    left: `${placement.left}px`,
+    width: `${placement.width}px`,
+    maxHeight: `${placement.maxHeight}px`,
+    ...(placement.minHeight !== undefined && { minHeight: `${placement.minHeight}px` }),
+    ...('top' in placement ? { top: `${placement.top}px` } : { bottom: `${layoutHeight() - placement.bottom}px` }),
+    ...sheetStyle(placement, sheetHeight, pose),
+  };
 }
 
 /** Whether two flat records hold the same values under the same keys. */

@@ -61,18 +61,18 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 3px;
+  gap: var(--space-2);
   box-sizing: border-box;
   width: 48px;
-  height: 52px;
-  padding: 4px;
-  border-radius: 6px 6px 0 0;
+  height: 56px;
+  padding: var(--space-2);
+  border-radius: 6px;
   background: var(--surface);
 }
 .panel-picture > *,
 .panel-picture-row > * {
   flex: none;
-  height: 5px;
+  height: 4px;
   border-radius: 2px;
 }
 .panel-picture-word {
@@ -81,7 +81,7 @@
 }
 .panel-picture-word-3 > .panel-picture-word {
   width: 80%;
-  height: 9px;
+  height: 8px;
 }
 .panel-picture-text {
   height: 2px;
@@ -89,7 +89,7 @@
 }
 .panel-picture-row {
   display: flex;
-  gap: 2px;
+  gap: var(--space-2);
 }
 .panel-picture-row > * {
   flex: 1 1 0;
