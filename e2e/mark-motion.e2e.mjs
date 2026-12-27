@@ -25,6 +25,8 @@ async function aWordOpen(ctx) {
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
   const rect = await page.wordRect('vivía', 0, { scroll: true });
   await page.click(rect.x, rect.y);
+  // First that a panel came at all: once it did not say "vivía" in time, and the log could not tell which of the two it was (27 Dec 2026).
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a word panel after the press on vivía' });
   await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of vivía', { message: 'the panel on vivía' });
   await page.settled({ atLeast: 400 });
   return page;
@@ -59,14 +61,20 @@ const recordFrames = (page) =>
         const tick = (t) => {
           const strike = marked.getAnimations().find((a) => a.animationName === undefined);
           // `finished` is refused when a motion is cut off.
-          if (strike && !window.__strike) window.__strike = strike.finished.then(() => 'finished', () => 'cut off');
+          if (strike && !window.__strike) {
+            window.__strike = strike.finished.then(() => 'finished', () => 'cut off');
+            window.__strikeDepth = Math.max(...strike.effect.getKeyframes().map((k) => parseFloat(k.top) || 0));
+          }
           seen.push({
             t: t - pressed,
             level: marked.dataset.level,
             top: parseFloat(getComputedStyle(marked).top) || 0,
             running: marked.getAnimations().filter((a) => a.playState === 'running').map((a) => ({ name: a.animationName ?? 'strike', start: a.startTime })),
           });
-          if (t - pressed < 400) requestAnimationFrame(tick);
+          // On to the word's rest: a busy machine starts the strike late, and it was still on its way back up after 400 ms.
+          const moving = marked.getAnimations().some((a) => a.playState === 'running');
+          if (t - pressed < 400 || moving) requestAnimationFrame(tick);
+          else window.__framesEnded = true;
         };
         requestAnimationFrame(tick);
       },
@@ -80,7 +88,7 @@ export async function phoneAMarkIsDrawnAtOnceAndStruckWhileItsStrokeRuns(ctx) {
   await recordFrames(page);
   const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
   await page.click(learning.x, learning.y);
-  await page.waitFor(() => window.__frames.length > 0 && window.__frames.at(-1).t >= 400, { message: 'the frames after the press' });
+  await page.waitFor(() => window.__framesEnded === true, { message: 'the word at rest after the press' });
   const frames = await page.evaluate(() => window.__frames);
   const strip = frames.map((f) => `${Math.round(f.t)}ms L${f.level} top ${f.top.toFixed(1)} [${f.running.map((r) => r.name).join(',')}]`).join(' | ');
 
@@ -97,8 +105,9 @@ export async function phoneAMarkIsDrawnAtOnceAndStruckWhileItsStrokeRuns(ctx) {
   const [draw, strike] = ['hl-word-draw', 'strike'].map((n) => first.running.find((r) => r.name === n).start);
   assert.ok(Math.abs(draw - strike) < 20, `from the same frame (${Math.round(draw)} and ${Math.round(strike)} ms): ${strip}`);
 
-  // The strike goes all the way down and back: never cut off on its way up.
-  const deepest = Math.max(...frames.map((f) => f.top));
+  // The strike goes all the way down and back: never cut off on its way up. How far down is asked of the motion itself,
+  // since a busy machine draws no frame at its lowest point.
+  const deepest = await page.evaluate(() => window.__strikeDepth);
   assert.ok(deepest > 3, `the word is struck down about 5 px: ${strip}`);
   assert.equal(await page.evaluate(() => window.__strike), 'finished', `the strike goes on to its end: ${strip}`);
   assert.equal(frames.at(-1).top, 0, `the word is back at its line: ${strip}`);
