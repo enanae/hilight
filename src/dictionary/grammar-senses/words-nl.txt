@@ -41,3 +41,8 @@ brand	Noun	fire
 morgenlicht	Noun	morning light
 s	Particle	part of ’s nachts (at night), ’s avonds (in the evening), ’s morgens (in the morning)
 impala’s	Noun	impalas, African antelopes
+snel	Adverb	quickly, soon
+snel	Adjective	fast, quick
+verder	Adverb	further, on; besides
+vind	Verb	I think (ik vind dat: I think that); I find
+schat	Noun	treasure; darling; also: I estimate (ik schat), he, she or it estimates (hij schat)

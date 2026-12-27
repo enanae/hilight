@@ -62,15 +62,15 @@ function pins(mouse: boolean, pressMarks: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the name of the book. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
+    { name: 'Home and your books', demo: mouse ? 'click' : 'tap', text: `${press} the house to see the books you opened last and to open another one. Home is at the start of that list.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Page and text, you can also have it show how much of the text in the book you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `In the bottom bar, you see the name of the book, the chapter you are in, and how many pages are left in the chapter, or another number you choose in Settings. ${press} the name to open Contents, where you can go to another chapter. In Settings, under Reading, then Page and text, you can also have it show how much of the text in the book you know, counted by how often each word comes up, so a common word counts more than a rare one. In the small bar of colours beside ⋯, you see how many words in the whole book are at each of your levels.` },
     { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings and Help. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and your place in this book is kept. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
 
 /**
- * A small drawing of the reading screen in the reader's own colours, with numbered pins on the book's name, a marked
+ * A small drawing of the reading screen in the reader's own colours, with numbered pins on the house, a marked
  * word, the footline and ⋯ (story D3, mockup H1). The chosen pin's part is said under the drawing, with the tips'
  * looping drawing of what to do there.
  */

@@ -8,7 +8,7 @@ import { useId, useRef } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
-import { BottomBarPicture, TopStripPicture } from '../page-picture';
+import { BottomBarPicture } from '../page-picture';
 import { TickRow } from './parts';
 import { topStrip } from '../../top-strip';
 import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';
@@ -29,7 +29,7 @@ export function PageTab(): JSX.Element {
       <EvenEdge />
       <BottomBarChoice />
       <KnownWhileReading />
-      <StripAtTheTop />
+      <BookInColours />
     </div>
   );
 }
@@ -286,15 +286,15 @@ function KnownWhileReading(): JSX.Element {
 }
 
 /**
- * Whether the top of the page shows the whole book's words in their levels (top-strip.ts), a yes/no, so the one tick
- * box. Under it, the top of a page as it then looks.
+ * Whether the bottom bar shows the whole book's words in their levels (top-strip.ts), a yes/no, so the one tick box.
+ * Under it, the bar as it then looks.
  */
-function StripAtTheTop(): JSX.Element {
+function BookInColours(): JSX.Element {
   return (
     <div class="try-field try-card">
       <TickRow
-        label="Show how much of the whole book you know, at the top of the page"
-        sample={<TopStripPicture />}
+        label="Show a small bar beside ⋯ with the words in the whole book at each of your levels"
+        sample={<BottomBarPicture shows={bottomBarShows.value} strip />}
         checked={topStrip.value === 'show'}
         onChange={(on) => (topStrip.value = on ? 'show' : 'hide')}
       />

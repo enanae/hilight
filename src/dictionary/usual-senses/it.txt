@@ -1044,3 +1044,10 @@ elettro	Noun	electrum, a mix of gold and silver
 pellicola	Noun	film; plastic wrap
 Palladio	Proper noun	Andrea Palladio, an Italian architect of the 16th century
 Dover	Proper noun	Dover (a town in England)
+testimone	Noun	witness; baton (in a relay race)
+congresso	Noun	congress; conference
+udienza	Noun	hearing (in court); audience (with an important person)
+miglio	Noun	mile; millet
+sostenere	Verb	to claim, to maintain; to support, to hold up
+verificare	Verb	to check, to verify; verificarsi: to happen
+arrabbiare	Verb	arrabbiarsi: to get angry; to have rabies

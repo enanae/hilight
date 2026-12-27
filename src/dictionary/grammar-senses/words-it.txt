@@ -362,3 +362,9 @@ affamato	Adjective	hungry, starving
 fatti	Verb	made, done; also: facts, events
 po	Adverb	a little, a bit (un po’)
 dirigono	Verb	they go, they head (si dirigono verso: they head towards); they lead, they direct
+persa	Adjective	lost; Persian
+determinate	Adjective	certain, particular; determined
+determinati	Adjective	certain, particular; determined
+determinata	Adjective	certain, particular; determined
+determinato	Adjective	certain, particular; determined
+miglia	Noun	miles

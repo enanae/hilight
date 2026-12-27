@@ -15,7 +15,7 @@
  * --no-fonts         answer Google Fonts with nothing (the fallback typefaces), as the tests do, for runs to compare pixel by pixel
  * --reuse            serve the last e2e build (e2e/.artifacts/build) without building
  * --only             only these scenes (see SCENES), for trying one out
- * --sizes            only these sizes; the default is phone and desktop. In between: phone-landscape (667 × 375), tablet (768 × 1024),
+ * --sizes            only these sizes; the default is phone and desktop. iphone-home: as opened from the Home Screen. In between: phone-landscape (667 × 375), tablet (768 × 1024),
  *                     desktop-narrow (900 × 700), desktop-1024 (1024 × 768). Their scenes are the phone's (phone-landscape) or the desktop's
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  * --contrast         emulate prefers-contrast (more or less)
@@ -55,6 +55,7 @@ import { BOTH, CATALOG, catalogFileName, statesUnaccountedFor } from './screens-
 import { fitProblems } from './lib/fit.mjs';
 import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
+import { STEPS_SCENES } from './lib/steps-scenes.mjs';
 import { lastButtonSpaces } from './lib/spacing.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
@@ -112,6 +113,9 @@ const SIZES = {
   phone: { width: 375, height: 812, mobile: true, label: 'Phone, 375 × 812 CSS px at scale 2, touch' },
   'phone-320': { width: 320, height: 568, mobile: true, like: 'phone', extra: true, label: 'Small phone, 320 × 568 CSS px at scale 2, touch' },
   'phone-390': { width: 390, height: 844, mobile: true, like: 'phone', extra: true, label: 'Phone, 390 × 844 CSS px at scale 2, touch' },
+  // As opened from the Home Screen of an iPhone 15: the page stands under the status bar, the top 24 px are kept clear
+  // (base.css --top-blur), and the app stays above the bar at the foot of the glass (34 px).
+  'iphone-home': { width: 393, height: 793, mobile: true, like: 'phone', extra: true, homeScreen: true, label: 'iPhone 15 from the Home Screen, 393 × 793 CSS px at scale 2, touch' },
   desktop: { width: 1280, height: 800, mobile: false, label: 'Desktop, 1280 × 800 at scale 1, mouse' },
   // The sizes in between (story 23.7), only with --sizes. `like` says which of the two sets of scenes they run: the
   // phone's (it has the phone-only scenes) or the desktop's (it has the reference pane).
@@ -1433,7 +1437,7 @@ const SCENES = [
           await page.key('Escape');
           await pause(page, 120);
         }
-        await page.evaluate(() => document.querySelector('#footline .footline-row[aria-label="Close"]')?.click());
+        await page.evaluate(() => document.querySelector('#btn-desk[aria-label="Close"]')?.click());
         await pause(page, 200);
       };
       await ctx.ensureBook('es');
@@ -1672,6 +1676,7 @@ const SCENES = [
       else ctx.skip('toast-backup', 'no backup reminder came at the chapter end');
     },
   },
+  ...STEPS_SCENES,
 ];
 
 async function captureScrolled(page, ctx, key, firstPart = 1) {
@@ -1990,7 +1995,7 @@ async function main() {
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
       // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (base.css --top-blur).
-      if (options.topBlur && size.mobile) {
+      if ((options.topBlur && size.mobile) || size.homeScreen) {
         const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root { --top-blur: 24px !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
@@ -2031,6 +2036,7 @@ async function main() {
         // Every scene starts on a new tab with a new reader (storage cleared), so a scene taken alone with --only
         // shows the same screen as in a run of every scene, and nothing one scene leaves open trips the next.
         const page = await newPage(dims);
+        if (dims.homeScreen) await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: 0, bottom: 34, left: 0 } });
         await page.goto(server.url);
         page.state ??= { current: null, chapter: null, mixed: {} };
         const state = page.state;

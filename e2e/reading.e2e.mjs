@@ -67,17 +67,14 @@ export async function uploadScreenThenBook(ctx) {
     return area && !area.classList.contains('hidden') && window.__e2e.button('Open a book') !== null;
   }, { message: 'the upload screen with its "Open a book" button' });
   assert.ok(upload);
-  // The bottom bar shows how much is known only when turned on (story PG1).
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
   await page.openBook(ctx.books.spanish);
-  await page.waitFor(() => window.__e2e.visible(document.querySelector('#footline .footline-bar')), { timeout: 30_000, message: 'the bar drawn once the book is scanned' });
+  await page.waitFor(() => window.__e2e.visible(document.querySelector('#footline .book-strip')), { timeout: 30_000, message: 'the bar drawn once the book is scanned' });
   const shown = await page.evaluate(() => ({
     upload: window.__e2e.visible(document.querySelector('#upload-area')),
     words: window.__e2e.words().length,
     text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
     toolbar: window.__e2e.button('Menu', '#footline') !== null && window.__e2e.visible(document.querySelector('.running-head-title')),
-    bar: window.__e2e.visible(document.querySelector('#footline .footline-bar')),
+    bar: window.__e2e.visible(document.querySelector('#footline .book-strip')),
     counts: window.__e2e.counts(),
   }));
   assert.equal(shown.upload, false, 'the upload screen is hidden once a book is open');

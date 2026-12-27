@@ -320,7 +320,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     const spans = await page.evaluate(() =>
       window.__e2e.words().map((s) => ({ text: s.textContent, key: s.dataset.word, level: s.dataset.level, sentence: (s.closest('p,h1,h2,h3,h4,li,div')?.textContent ?? '').trim().slice(0, 200) })),
     );
-    const chapterTitle = await page.evaluate(() => document.querySelector('#footline')?.innerText.split('\n')[0] ?? '');
+    const chapterTitle = await page.evaluate(() => document.querySelector('#footline .footline-place')?.innerText.split('\n')[0] ?? '');
     // The book opens where its story starts (past a Gutenberg notice and title pages): the check starts there too.
     const opensAt = chapter > 0 ? 0 : await page.evaluate(() => Math.max(0, window.__e2e.words().findIndex((s) => s.getBoundingClientRect().bottom > 0)));
     for (let i = opensAt; i < spans.length && (everyWord || keys.size < target); i++) {

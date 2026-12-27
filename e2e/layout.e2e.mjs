@@ -569,7 +569,7 @@ function barProblems(selector, controls) {
   const bar = document.querySelector(selector);
   const problems = [];
   if (bar.scrollWidth > bar.clientWidth + 1) problems.push(`scrolls sideways by ${bar.scrollWidth - bar.clientWidth} px`);
-  const boxes = [...bar.querySelectorAll(controls)].map((el) => ({ name: (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 24), r: el.getBoundingClientRect() })).filter((b) => b.r.width > 0 && b.r.height > 0);
+  const boxes = [...bar.querySelectorAll(controls)].map((el) => ({ name: (el.getAttribute('aria-label') || el.textContent || el.getAttribute('class')).trim().slice(0, 24), r: el.getBoundingClientRect() })).filter((b) => b.r.width > 0 && b.r.height > 0);
   for (const b of boxes) if (b.r.left < -1 || b.r.right > innerWidth + 1) problems.push(`"${b.name}" reaches past the window (${Math.round(b.r.left)} to ${Math.round(b.r.right)} of ${innerWidth})`);
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
@@ -580,28 +580,27 @@ function barProblems(selector, controls) {
   }
   return problems;
 }
-const HEAD_PARTS = '.running-head-name';
-const FOOT_PARTS = '.footline-place, .footline-bar, .footline-end';
+const HEAD_PARTS = '.house-mark, .running-head-caret';
+const FOOT_PARTS = '.footline-name, .footline-place, .book-strip, .footline-end';
 
 async function assertBars(page, where) {
   const head = await page.evaluate(barProblems, '.running-head', HEAD_PARTS);
-  assert.deepEqual(head, [], `${where}: the book's name fits its line`);
+  assert.deepEqual(head, [], `${where}: the house and its arrow fit the head`);
   const foot = await page.evaluate(barProblems, '#footline .footline-row', FOOT_PARTS);
   assert.deepEqual(foot, [], `${where}: the footline fits its line`);
 }
 
-/** On a phone, the arrow after a book's name is on screen however long the name is, as far from the edge as the name (red team, 27 Dec 2026). */
-export async function longBookNameLeavesItsArrow(ctx) {
+/** On a phone, a long book name is cut short of what stands at the bottom bar's end, and ⋯ stays on screen. */
+export async function longBookNameLeavesTheMenuButton(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  const side = await page.evaluate(() => {
-    document.querySelector('.running-head-name').textContent = 'Mucho ruido y pocas nueces en la ciudad y otros cuentos '.repeat(3);
-    const head = document.querySelector('.running-head').getBoundingClientRect();
-    const [name, arrow] = ['.running-head-name', '.running-head-caret'].map((part) => document.querySelector(part).getBoundingClientRect());
-    return { beforeName: Math.round(name.left - head.left), afterArrow: Math.round(head.right - arrow.right) };
+  const at = await page.evaluate(() => {
+    document.querySelector('#book-title bdi').textContent = 'Mucho ruido y pocas nueces en la ciudad y otros cuentos '.repeat(3);
+    const [name, menu, dots] = ['#book-title', '#btn-desk', '.footline-end'].map((part) => document.querySelector(part).getBoundingClientRect());
+    return { nameEnds: Math.round(name.right), menuStarts: Math.round(menu.left), afterDots: Math.round(innerWidth - dots.right) };
   });
-  assert.ok(side.beforeName > 0 && side.afterArrow >= 16, `the arrow keeps the page's margin beside a long name: ${JSON.stringify(side)}`);
+  assert.ok(at.nameEnds <= at.menuStarts && at.afterDots >= 16, `a long name leaves ⋯ its place: ${JSON.stringify(at)}`);
 }
 
 /** The book's name and the footline fit, a dialog's close button is on screen, and the definition leaves a third of the page. */
