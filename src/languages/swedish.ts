@@ -34,7 +34,7 @@ export const SWEDISH = describe({
       // Not ur (a clock) or bi (a bee: bikupa).
       prefixes: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam']),
       suffixes: new Set(['het', 'lös', 'skap']),
-      linkingSAfter: ['ing', 'het', 'tion', 'dom', 'else', 'skap', 'tet', 'nad'],
+      linkingSAfter: ['ing', 'het', 'tion', 'dom', 'else', 'skap', 'tet', 'nad', 'handel'],
       verbalNoun: /^else(?:n|r|rne|rna|ne)?s?$/u,
       nounEndings: ['', 'en', 'et', 'n', 't', 'ar', 'or', 'er', 'r', 'arna', 'orna', 'erna', 'na', 'a'],
       nameGenitives: ['s'],

@@ -555,7 +555,6 @@ parejo	even
 paro	unemployment
 participante	participant
 partida	Noun	game; departure
-partido	party
 pasaje	passage
 pasajero	Noun	passenger
 pasar	get
@@ -874,3 +873,4 @@ cliente	Noun	customer, client
 púrpura	Adjective	purple
 púrpura	Noun	purple
 tarta	Noun	cake; tart
+partido	Noun	party (in politics); match, game
