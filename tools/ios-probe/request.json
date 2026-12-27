@@ -1,38 +1,10 @@
 {
-  "branch": "claude/project-thread-hnr5mb",
-  "why": "Whether a hidden tab with a finished Korean book also grows when the probe itself does nothing in it",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "Vocabulary's search on a phone on its side: its top edge was cut off by 16 px",
   "runs": [
     {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later-still"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later-still"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later-still"
-    },
-    {
-      "probe": "two-tabs.js",
-      "pack": "ko-ja-idle-later-still"
+      "probe": "typing.js",
+      "pack": "es-side"
     }
   ]
 }
