@@ -42,6 +42,7 @@ const AGAIN = `Put the label "${READY_LABEL}" on again when it is ready.`;
 /** GitHub works out anew whether a pull request can be merged each time dev changes, and refuses until it has. */
 const MERGE_TRIES = 6;
 const MERGE_WAIT_MS = 10_000;
+const NOT_FOUND = 404;
 
 /** Kept on what was tested, so that `alreadyTested` can tell which commit of dev it was tested with. */
 const allPassedOn = (base) => `All passed on dev ${base.slice(0, 7)}`;
@@ -146,10 +147,19 @@ export class MergeLine {
     return (await this.request('GET', `compare/dev...${newestOfMain.sha}`)).ahead_by > 0;
   }
 
+  /** The author may have taken the label off already, which GitHub answers with 404 (#1587, 27 Dec 2026). */
+  async takeLabelOff(number) {
+    try {
+      await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
+    } catch (error) {
+      if (error.status !== NOT_FOUND) throw error;
+    }
+  }
+
   /** Takes a pull request out of the line and says why, where its thread hears it. */
   async sendBack({ number, sha, head }, reason) {
     this.log(`#${number} goes back: ${reason}`);
-    await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
+    await this.takeLabelOff(number);
     await this.gate.setStatus(sha ?? head.sha, LINE_STATUS, { state: 'failure', description: 'Not merged. The comment on the pull request says why.' });
     await this.request('POST', `issues/${number}/comments`, { body: `**Not merged.** ${reason}\n\n[The run](${this.runUrl})` });
   }
@@ -193,7 +203,7 @@ export class MergeLine {
   }
 
   async askToMerge({ number, sha, byHand }) {
-    await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
+    await this.takeLabelOff(number);
     await this.request('POST', `issues/${number}/comments`, { body: `**All tests passed with the newest dev.** ${byHand} now (${sha.slice(0, 7)}), before anything else is merged.\n\n[The run](${this.runUrl})` });
   }
 
