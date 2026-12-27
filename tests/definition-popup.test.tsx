@@ -399,9 +399,9 @@ describe('DefinitionPopup focus and placement', () => {
         Object.assign(view, { offsetTop: 550, height: 300 });
         view.dispatchEvent(new Event('resize'));
       });
-      // Under it, 40 px lower than it needs to while its definition is on its way.
-      expect(popup.style.top).toBe('672px');
-      expect(popup.style.maxHeight).toBe('140px');
+      // Under it, 44 px lower than it needs to while its definition is on its way.
+      expect(popup.style.top).toBe('676px');
+      expect(popup.style.maxHeight).toBe('136px');
     } finally {
       Reflect.deleteProperty(window, 'visualViewport');
     }

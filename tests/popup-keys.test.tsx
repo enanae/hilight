@@ -564,7 +564,7 @@ describe('the keys in help and in the popup', () => {
       ['Shift+→ ←', 'Add the next or previous word, to make a phrase you can translate or save'],
       ['S', 'Select the whole sentence'],
       ['I', 'Ignore the word (for example a name), then go to the next word'],
-      ['F', 'Show the other definitions, look it up as another word, or change where it starts and ends'],
+      ['F', 'Show other definitions, look the word up as another word, or change where the word starts and ends'],
       ['L', 'Listen to the word'],
       ['T', 'Translate the sentence'],
       ['W', 'Show the whole phrase, when the word is part of one'],
