@@ -15,11 +15,12 @@ import { SingleButton } from './SingleButton';
 /**
  * What is read under the word in the reader's own panel: the information shown for every word, then what a button has
  * opened. It stands above every button, so that the panel grows upwards and the buttons stay under the finger.
+ * While the definition is covered, a sentence that is always shown waits with it: its translation has the answer in it.
  */
-export function OwnInfo({ own, word, lang, senses, actions }: { own: PanelArrangement; word: string; lang: string; senses: readonly Sense[]; actions: LowActions }): JSX.Element | null {
+export function OwnInfo({ own, word, lang, senses, covered, actions }: { own: PanelArrangement; word: string; lang: string; senses: readonly Sense[]; covered: boolean; actions: LowActions }): JSX.Element | null {
   const opened = openedPart();
   const more = opened === 'more' ? underMore(own) : null;
-  const shown: InfoId[] = [...own.always, ...(more?.info ?? [])];
+  const shown: InfoId[] = [...own.always.filter((id) => !(covered && id === 'sentence')), ...(more?.info ?? [])];
   if (opened !== null && opened !== 'more' && opened !== 'list' && !shown.includes(opened)) shown.push(opened);
   const { sentence, onResize, lists } = actions;
   useEffect(onResize, [shown.join(), opened, senses.length]);

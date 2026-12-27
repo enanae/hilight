@@ -57,7 +57,7 @@ export function LevelBand({
   keys?: boolean;
   disabled?: boolean;
   ignore?: BandIgnore | undefined;
-  /** Whether the buttons say the names, where the reader's own word panel says so; else as Settings has it. */
+  /** False where the reader's own word panel has the levels without names; else as Settings has it. */
   names?: boolean | undefined;
 }) {
   const shown = shownLevels.value;

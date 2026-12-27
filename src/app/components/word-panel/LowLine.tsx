@@ -239,7 +239,7 @@ export function LowLine(props: {
       {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
       {/* Last, right above the levels: what comes late stands above it, so that its buttons stay where they are. */}
       {actions && !own && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
-      {actions && own && <OwnInfo own={own} word={word} lang={lang} senses={covered ? [] : senses} actions={actions} />}
+      {actions && own && <OwnInfo own={own} word={word} lang={lang} senses={covered ? [] : senses} covered={covered} actions={actions} />}
     </div>
   );
 }

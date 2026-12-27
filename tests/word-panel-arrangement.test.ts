@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arrangementIn, definitionPlace, hasOnlyIcons, isOnPanel, lineEnd, lineOrder, readArrangements, rowsByPlace, scopeIn, underMore, withPanel, type PanelArrangement } from '../src/word-panel/arrangement';
+import { arrangementIn, definitionPlace, hasOnlyIcons, isOnPanel, lineEnd, lineOrder, mergeArrangements, readArrangements, rowsByPlace, scopeIn, underMore, withPanel, type PanelArrangement } from '../src/word-panel/arrangement';
 import { READY_MADE, readyMadeName, type ReadyMadeName } from '../src/word-panel/ready-made';
 
 const PANEL: PanelArrangement = {
@@ -90,6 +90,13 @@ describe('choosing a panel', () => {
   it("can be HiLight's own, for one language too", () => {
     const kept = readArrangements(JSON.parse(JSON.stringify(withPanel({ all: PANEL }, 'da', null, 'language'))));
     expect([arrangementIn(kept, 'da'), arrangementIn(kept, 'es')]).toEqual([null, PANEL]);
+  });
+
+  it('keeps a panel for a language that a restored backup has none for', () => {
+    const here = { all: PANEL, only: { da: PANEL, ko: PANEL } };
+    expect(mergeArrangements(here, { all: READY_MADE.less, only: { ko: READY_MADE.large } })).toEqual({ all: READY_MADE.less, only: { da: PANEL, ko: READY_MADE.large } });
+    expect(mergeArrangements(here, { only: { es: READY_MADE.less } })).toEqual({ all: PANEL, only: { ...here.only, es: READY_MADE.less } });
+    expect(mergeArrangements({}, { all: PANEL })).toEqual({ all: PANEL });
   });
 
   it('has ready-made ones that can be stored, and are known again also with other letter sizes', () => {

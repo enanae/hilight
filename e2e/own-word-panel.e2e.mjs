@@ -28,8 +28,8 @@ const PANEL = {
 /** Above the first line of the chapter, where no word is. */
 const EMPTY_PAPER = { x: 90, y: 50 };
 
-const openOwn = (ctx, panel, settings = {}) =>
-  openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: panel }))})` });
+const openOwn = (ctx, panel, settings = {}, alsoStored = '') =>
+  openCasa(ctx, { ...settings, setup: `${alsoStored}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: panel }))})` });
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTimeout(resolve, t)), ms);
 
@@ -110,6 +110,19 @@ export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
   assert.equal(await shown(), false, 'the definition waits');
   await page.clickButton('Show definition', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup().textContent.includes('house'), { message: 'the definition' });
+}
+
+export async function choicesInSettingsHoldWithAPanelOfTheReadersOwn(ctx) {
+  const chosen = "localStorage.setItem('hilight-word-sheet-definition', 'tap'); localStorage.setItem('hilight-level-names', 'samples-chosen');";
+  const rows = [[{ id: 'more', look: 'text' }], ...PANEL.rows.slice(1)];
+  const page = await openOwn(ctx, { ...PANEL, always: ['sentence'], rows }, {}, chosen);
+  named(await places(page), 'More about this word');
+  const popupHas = (selector) => page.evaluate((s) => window.__e2e.popup().querySelector(s) !== null, selector);
+  assert.equal(await page.evaluate(() => window.__e2e.popup().textContent.includes('house')), false, 'the definition waits');
+  assert.equal(await popupHas('.own-panel-part'), false, 'and so does the sentence, which has the answer in it');
+  assert.equal(await popupHas('.level-band-names'), false, 'the levels are without names');
+  await page.clickButton('Show definition', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup().querySelector('.own-panel-part') !== null, { message: 'the sentence, with the definition' });
 }
 
 export async function theCardOnAComputerHasTheSameParts(ctx) {

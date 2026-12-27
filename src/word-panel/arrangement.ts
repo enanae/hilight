@@ -148,6 +148,12 @@ export function withPanel(stored: StoredArrangements, language: string, panel: P
   return { all: chosen, ...(Object.keys(only).length > 0 && { only }) };
 }
 
+/** What is stored after a backup is restored: the backup's panels, and those for languages it has none for. */
+export function mergeArrangements(stored: StoredArrangements, restored: StoredArrangements): StoredArrangements {
+  const only = { ...stored.only, ...restored.only };
+  return { ...stored, ...restored, ...(Object.keys(only).length > 0 && { only }) };
+}
+
 /**
  * What is stored, as far as it makes a panel that can be used: an arrangement from another version of HiLight, or one
  * without the levels or the moves, is left out, and the reader then has HiLight's own panel.

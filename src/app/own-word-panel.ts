@@ -41,10 +41,11 @@ export function ownArrangement(language: string): PanelArrangement | null {
   return offered() ? arrangementIn(arrangements.value, language) : null;
 }
 
-/** Whether the definition waits until the reader asks for it: said by the reader's own panel, or else in Settings. */
+/** Whether the definition waits until the reader asks for it: a choice in Settings holds with a panel of the reader's own too. */
 export function definitionWaits(language: string): boolean {
+  if (definitionShown.value === 'tap') return true;
   const own = ownArrangement(language);
-  return own ? definitionPlace(own) === 'asked' : definitionShown.value === 'tap';
+  return own !== null && definitionPlace(own) === 'asked';
 }
 
 /** While the reader changes the panel: what was stored when they began, which Undo gives back. Null at other times. */

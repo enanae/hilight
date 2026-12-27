@@ -69,7 +69,7 @@ function OwnButton({ button: { id, look }, ...props }: WordControls & { button: 
   if (id !== 'levels') return <SingleButton id={id} look={look} say={say} onHold={onHold} />;
   return (
     <div class="own-levels">
-      <LevelRow level={level} marks={marks} noLevel={noLevel} onStopIgnoring={onStopIgnoring} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, level)} names={look !== 'icon'} />
+      <LevelRow level={level} marks={marks} noLevel={noLevel} onStopIgnoring={onStopIgnoring} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, level)} names={look === 'icon' ? false : undefined} />
     </div>
   );
 }
