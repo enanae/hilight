@@ -72,7 +72,7 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   // Arabic spells several words alike, so there the spelling says which one is meant: by its own line in the file, which
   // comes before its dictionary word's (القدم is "foot", قدم "to present"), and by its shape (arabic-word-class.ts).
   const arabic = shortVowelsLeftOut(language);
-  const printed = arabic ? (usual(word) ?? (hasOwnSenses(entry, word) ? undefined : writtenWithoutArticle(word, usual))) : undefined;
+  const printed = arabic ? (usual(word) ?? writtenForPage(word, entry, usual)) : undefined;
   // HiLight's own words for exactly this spelling already are of the right kind.
   const kindKnown = !arabic || (printed?.written.length ?? 0) > 0;
   // Indonesian makes a verb from any word with me- or di-: menumpuk is "to stack", though tumpuk is first "pile" (26 Dec 2026).
@@ -127,6 +127,42 @@ const hasOwnSenses = (entry: DictionaryEntry, word: string): boolean =>
  */
 function writtenWithoutArticle(word: string, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
   for (const spelling of arabicBareSpellings(word)) {
+    const written = (usual(spelling)?.written ?? []).filter((sense) => isOfClass(sense, 'noun'));
+    if (written.length > 0) return { said: [], written };
+  }
+  return undefined;
+}
+
+/**
+ * HiLight's own words for an Arabic word with no line for its very spelling: those of the same word without its article
+ * or feminine or plural ending, else those of the page the word was found on: بمتابعة "by following" is on the page of
+ * متابعة, "following", though that page names the verb تابع, whose own line is "belonging to" (27 Dec 2026).
+ */
+function writtenForPage(word: string, entry: DictionaryEntry, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
+  const found = hasOwnSenses(entry, word) ? undefined : (writtenWithoutArticle(word, usual) ?? (hasNoPage(entry) ? writtenWithoutEnding(word, usual) : undefined));
+  if (found || entry.lemma === undefined || entry.lemma === entry.word || entry.word === word) return found;
+  const ofPage = usual(entry.word);
+  return ofPage && ofPage.written.length > 0 ? ofPage : undefined;
+}
+
+/** Whether the dictionary has no page for the word, and only the table of forms or the word's own shape says which word it is a form of. */
+const hasNoPage = (entry: DictionaryEntry): boolean => entry.definitions.every((d) => d.formOf && d.text === `form of ${d.lemma}`);
+
+/** The article and the small words written onto an Arabic word: وللمدونين is و "and", ل "for", the article and مدونين. */
+const ARABIC_BEFORE = /^[وف]?(?:[بك]?ال|لل|[بكل])?/u;
+/** The feminine and plural endings of an Arabic noun or adjective. */
+const ARABIC_ENDING = /(?:ة|ات|ون|ين)$/u;
+
+/**
+ * HiLight's own words for the noun or adjective that an Arabic word with no page is the feminine or a plural of: المهمشة
+ * is مهمش "marginalised", though the table of forms has it under the verb همش, whose first sense is "to bite", and
+ * للمدونين "for the bloggers" is مدون, not دون "low" (27 Dec 2026).
+ */
+function writtenWithoutEnding(word: string, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
+  const [bare = word] = arabicBareSpellings(word);
+  const stem = bare.replace(ARABIC_BEFORE, '').replace(ARABIC_ENDING, '');
+  if (stem.length < 3 || stem === bare) return undefined;
+  for (const spelling of [stem, `${stem}ة`]) {
     const written = (usual(spelling)?.written ?? []).filter((sense) => isOfClass(sense, 'noun'));
     if (written.length > 0) return { said: [], written };
   }
