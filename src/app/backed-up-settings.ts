@@ -428,7 +428,7 @@ export const SETTINGS: Setting[] = [
   },
   {
     name: 'newWordsADay',
-    said: 'how many new words Practice adds a day',
+    said: 'how many new words are added to Practice each day',
     key: NEW_A_DAY_KEY,
     format: 'text',
     // Kept as stored: "0" is None.
@@ -439,7 +439,7 @@ export const SETTINGS: Setting[] = [
   },
   {
     name: 'newWordsPauseAbove',
-    said: 'when new words pause in Practice',
+    said: 'when new words are paused in Practice',
     key: PAUSE_ABOVE_KEY,
     format: 'text',
     clean: (v) => (readPauseAbove(v) === undefined ? undefined : v),
