@@ -139,6 +139,8 @@ export interface VerticalPages {
   place(): { at: number; of: number };
   /** Measure the pages again (the text was laid out again). */
   measure(): void;
+  /** What stands after the text was drawn or changed its width: the page shown stays, and is cut and masked again. */
+  afterTextChanged(): void;
   /** The text changes size with only part of it laid out: until `settled`, the pages are cut from the one shown. */
   hold(): void;
   /** Text before the page came back into the layout, and the scroller was moved to keep the page where it is. */
@@ -196,6 +198,16 @@ export function cardBetweenColumns(card: { left: number; width: number }, wordRi
   if (right >= columns.end) return { left, width: card.width };
   const fits = columns.gaps.filter((x) => x - left >= least && x <= right);
   return { left, width: fits.length ? fits.at(-1)! - left : card.width };
+}
+
+/** The middle of the gap between two of the columns that is nearest `place`; null where none is within `reach` of it. */
+function gapNearest(columns: readonly Ink[], place: number, reach: number): number | null {
+  let best: number | null = null;
+  for (let i = 1; i < columns.length; i++) {
+    const gap = (columns[i - 1]!.to + columns[i]!.from) / 2;
+    if (best === null || Math.abs(gap - place) < Math.abs(best - place)) best = gap;
+  }
+  return best !== null && Math.abs(best - place) <= reach ? best : null;
 }
 
 /** Page the vertical text in `scroller` (story VR7); returns its controls. */
@@ -302,21 +314,13 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     const spread = options.spread?.() === true;
     scroller.toggleAttribute('data-spread', spread);
     const shown = spread ? columns.filter((column) => column.from >= offset - 0.5 && column.to <= offset + width() + 0.5) : [];
-    const middle = offset + width() / 2;
-    let best: number | null = null;
-    for (let i = 1; i < shown.length; i++) {
-      const gap = (shown[i - 1]!.to + shown[i]!.from) / 2;
-      if (best === null || Math.abs(gap - middle) < Math.abs(best - middle)) best = gap;
-    }
     // Only a gap near the middle makes two pages: a chapter's last few columns are one page.
-    if (best === null || Math.abs(best - middle) > width() / 6) {
-      rule.hidden = true;
-      return;
-    }
-    rule.hidden = false;
+    const gap = gapNearest(shown, offset + width() / 2, width() / 6);
+    rule.hidden = gap === null;
+    if (gap === null) return;
     const box = scroller.getBoundingClientRect();
     const parent = (rule.offsetParent ?? scroller.parentElement)?.getBoundingClientRect();
-    rule.style.left = `${Math.round(box.right - (best - offset) - (parent?.left ?? 0))}px`;
+    rule.style.left = `${Math.round(box.right - (gap - offset) - (parent?.left ?? 0))}px`;
   }
 
   /** Settle a scroll this module did not make on the page of the word in focus, else of the first column shown. */
@@ -425,6 +429,12 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       const to = pageAt(starts, axis.offset(scroller), axis.range(scroller));
       lastPage = to;
       goTo(to, 'auto');
+    },
+    afterTextChanged() {
+      // While held, the pages are measured again at `settled`.
+      if (held) return;
+      measure();
+      show(page, 'auto');
     },
     hold() {
       held = true;

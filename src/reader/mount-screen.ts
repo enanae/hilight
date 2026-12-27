@@ -15,7 +15,7 @@ import type { OpenSection } from './open-section';
 import type { PagePlace } from './page-place';
 import type { Paging } from './paging';
 import type { Reader, ReaderElements, ReaderOptions } from './reader';
-import { watchScreenShape } from './screen-shape';
+import { watchScreenShape, watchWidth } from './screen-shape';
 import { keepScrollInRange } from './scroll-range';
 import { watchScroller } from './scroller-watch';
 import type { SectionMarking } from './section-marking';
@@ -59,6 +59,7 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
     ...(clickMovesOn ? [previewNextLevel(view.content, clickMovesOn, page.levelAfter)] : []),
     listenForGestures(page, scroller, view),
     ...followScreen(page, scroller, view),
+    ...(rows.endOffer ? [watchWidth(rows.endOffer.row, () => page.paging.verticalPages()?.afterTextChanged())] : []),
     ...followWords(page),
     keepScrollInRange(scroller, host, () => vertical.value),
   ];

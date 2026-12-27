@@ -39,7 +39,7 @@ import { PracticeFrame } from './practice/PracticeFrame';
 import { PreviousCardAction, PreviousCardName } from './practice/PreviousCard';
 import { RoundEnd } from './practice/RoundEnd';
 import { SessionCard } from './practice/SessionCard';
-import type { Source } from './practice/StartChoice';
+import { CHOOSE_WORDS, type Source } from './practice/StartChoice';
 import { GivenAnswerContext, useHidesAnswer } from './practice/StepCard';
 import type { FindSentence } from './practice/card-parts';
 import type { Run } from './practice/run';
@@ -79,7 +79,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     setChosenSource(chosen);
     rememberChoice(lang, chosen);
   };
-  // Make a session (TP6): its page, over the start screen.
+  // Choose words to practise (TP6): its page, over the start screen.
   const [making, setMaking] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
 
@@ -118,7 +118,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The book beside a running session stays hidden to its end, not flashing between cards (Ane, 18 Dec; StepCard).
   useHidesAnswer(run !== null);
 
-  /** Start and keep this session (TP6): kept on the start screen, chosen there, and its size kept as the next one. */
+  /** Save and start (TP6): kept on the start screen, chosen there, and its size kept as the next one. */
   function startMade(made: MadeSession): void {
     const session = keepSession(lang, made, items.builtIn);
     const chosen: Source = `session:${session.id}`;
@@ -175,7 +175,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   return (
     <PracticeFrame
-      title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? 'Make a session' : PLACE_NAMES.practice}
+      title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? CHOOSE_WORDS : PLACE_NAMES.practice}
       onClose={close}
       // At a session's end too (18 Dec): ‹ Practice stays above Close, so the end's buttons stand where the cards' did.
       back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: round.toStart } : making && !run ? { label: PLACE_NAMES.practice, onBack: () => setMaking(false) } : null}

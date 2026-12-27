@@ -4,6 +4,7 @@ import { tipInSlip, toastsAside } from '../slip';
 import { actionToast, backUpUnsaved, changedList, dismissToast, modal, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning, updateChangesReady, whatChangedOnScreen } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
+import { homeScreenHowOpen } from '../light-surfaces';
 import { overdueRequest } from '../requests';
 import { newestError, sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
@@ -409,6 +410,15 @@ let pressStartedAt = -Infinity;
 const PRESS_MS = 2000;
 
 /**
+ * Whether a press or a key at `target` answers what HiLight asks at a chapter's end, in its card or in the sheet that its
+ * button opens. HiLight asked there, just under what the reader had done: the Undo of that stays (27 Dec 2026, "Undo 18" gone after
+ * Show me how and Close).
+ */
+function answersRequest(target: EventTarget | undefined): boolean {
+  return homeScreenHowOpen.peek() || (target instanceof Element && target.closest('.hl-request') !== null);
+}
+
+/**
  * A press or a key outside the toasts is the reader's next step (story MA9): an undo or a notice before it goes, and a
  * tip too. A press counts from its pointerdown, so that what the press itself brings (a tip after a tap, raised on its
  * pointerup) stays; a scroll, which ends in no click, is reading and no step.
@@ -421,6 +431,7 @@ function stepOutside(event: Event): void {
   const target = event.composedPath()[0];
   // Undo in a message's own place (MA4) is part of that message, as a toast's own buttons are.
   if (target instanceof Element && target.closest('.toast-area, .placed-message')) return;
+  if (answersRequest(target)) return;
   const when = event.type === 'click' && event.timeStamp - pressStartedAt < PRESS_MS ? pressStartedAt : event.timeStamp;
   stepTaken(when);
   if (!(target instanceof Element && target.closest('.slip-tip'))) closeTip(when);
