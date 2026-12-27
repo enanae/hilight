@@ -117,3 +117,292 @@
 اللهم إلا	except perhaps, unless
 نكص على عقبيه	to turn back, to retreat
 هل لك	would you like to, could you
+# Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
+# real sentences alone; a phrase the two readings disagreed on is left out.
+أحد أكثر	one of the most
+أدى إلى	led to, resulted in
+أريد أن	I want to
+أعتقد أن	I think that
+أكثر فأكثر	more and more
+أكثر من اللازم	too much, more than needed
+أم لا	or not
+أمر طبيعي	something normal, a natural thing
+أو حتى	or even
+أي أحد	anyone, anybody
+أي شخص	anyone, any person
+أي شيء	anything
+إطلاق النار	shooting, gunfire
+إلقاء القبض على	the arrest of, arresting
+إلى الأبد	forever
+إلى الأمام	forward, ahead
+إلى اليسار	to the left, on the left
+إلى اليمين	to the right
+إلى حد بعيد	to a great extent, largely
+إلى حد كبير	to a great extent, largely
+الأسبوع القادم	next week
+الأسبوع الماضي	last week
+الأسبوع المقبل	next week
+الأمم المتحدة	the United Nations
+الاتحاد الأوروبي	the European Union
+الاعتماد على	relying on, depending on
+البحث عن	looking for, searching for
+البريد الإلكتروني	email
+البنية التحتية	infrastructure
+التخلي عن	giving up, abandoning
+التركيز على	focusing on
+التعامل مع	dealing with, handling
+التعبير عن	expressing
+التعرف على	recognising, identifying; getting to know
+التفكير في	thinking about
+التواصل الاجتماعي	social networking, social media
+الحفاظ على	protecting, preserving
+الدفاع عن	defending (الدفاع عن النفس: self-defence)
+الذكاء الاصطناعي	artificial intelligence, AI
+الرأي العام	public opinion
+الرعاية الصحية	health care
+السيطرة على	control of, controlling
+الشرق الأوسط	the Middle East
+الشهر الماضي	last month
+الطاقة الشمسية	solar energy, solar power
+الطاقة المتجددة	renewable energy
+العام الماضي	last year
+العام المقبل	next year
+العثور على	finding
+العودة إلى	returning to, going back to
+القبض على	arrest (أُلقي القبض على: was arrested)
+الكثير من	a lot of, many
+المملكة المتحدة	the United Kingdom
+الهاتف المحمول	mobile phone
+الوصول إلى	access to, reaching
+الولايات المتحدة	the United States
+بأي حال من الأحوال	in any way; with a negative: in no way
+بالنسبة ل	for, as for
+بالنسبة لي	for me, as for me
+بالنظر إلى	given, considering
+بحاجة إلى	in need of, needs
+بدعم من	with the support of, backed by
+بشكل أساسي	mainly, basically
+بشكل أكبر	more, to a greater degree
+بشكل جيد	well
+بشكل دائم	permanently
+بشكل مباشر	directly
+بشكل متزايد	increasingly
+بصرف النظر عن	apart from, regardless of
+بصورة عامة	in general, generally
+بعد الظهر	in the afternoon, the afternoon
+بعد فترة	after a while
+بعض الشيء	somewhat, a little
+بغض النظر عن	regardless of
+بلا شك	without doubt, undoubtedly
+بمن فيهم	including
+تغير المناخ	climate change
+جزء من	part of
+حتى اليوم	until today, still today
+حتى بعد	even after
+حرية التعبير	freedom of speech
+حقوق الإنسان	human rights
+حول العالم	around the world
+خيبة أمل	disappointment
+درجات الحرارة	temperatures
+درجة الحرارة	temperature
+ذات مرة	once, one time
+ذات يوم	one day, once (in the past)
+رئيس الوزراء	prime minister
+رغم ذلك	even so, nevertheless
+سبيل المثال	example (على سبيل المثال: for example)
+سلسلة من	a series of
+سيارة أجرة	taxi
+سيارة إسعاف	ambulance
+شخص ما	someone
+شيء ما	something
+طوال الوقت	all the time, the whole time
+طوال اليوم	all day
+عبر الإنترنت	online, over the internet
+عدد كبير من	a large number of
+عدد من	a number of, several
+عطلة نهاية الأسبوع	the weekend
+علاوة على ذلك	moreover, in addition
+على أساس	on the basis of, based on
+على الإطلاق	at all; ever (أغرب تجربة على الإطلاق: the strangest experience ever)
+على الإنترنت	on the internet, online
+على الرغم من أن	although, even though
+على الرغم من ذلك	even so, despite that
+على العكس	on the contrary; the opposite
+على الفور	at once, immediately
+على المدى الطويل	in the long term, in the long run
+على بعد	away, at a distance (على بعد خمس عشرة دقيقة: fifteen minutes away)
+على حد سواء	alike, both (الضحايا والجناة على حد سواء: both victims and offenders)
+على طول	along
+على عكس	unlike, contrary to
+على علم	aware, informed
+على قيد الحياة	alive
+على ما أعتقد	I think
+على ما يبدو	apparently, it seems
+على ما يرام	all right, fine
+على مدار	over, throughout (على مدار الخمسة عشر عامًا: over the past fifteen years)
+على مدى	over, during
+على مر السنين	over the years
+على مستوى العالم	worldwide, around the world
+على نطاق واسع	widely, on a large scale
+على وجه التحديد	specifically
+على وجه الخصوص	in particular, especially
+على يد	at the hands of, by
+عن بعد	remotely, from a distance (الاستشعار عن بعد: remote sensing)
+عن طريق الخطأ	by mistake, accidentally
+عن قرب	closely
+عن قصد	on purpose, deliberately (عن غير قصد: by accident)
+عن كثب	closely
+عيد الميلاد	Christmas; birthday
+عيد ميلاد	birthday
+غرفة النوم	bedroom
+في أعقاب	in the wake of, after
+في أقرب وقت ممكن	as soon as possible
+في أي مكان	anywhere
+في أي وقت	at any time, whenever; at what time
+في الأصل	originally
+في الحقيقة	in fact, actually
+في الخارج	abroad
+في السابق	before, in the past
+في السنوات الأخيرة	in recent years
+في الغالب	mostly, usually
+في المئة	per cent
+في المائة	per cent
+في الماضي	in the past
+في المستقبل	in the future
+في الوقت الحالي	at present, at the moment
+في بداية	at the beginning of
+في جميع أنحاء	throughout, all over
+في جميع أنحاء العالم	all over the world
+في حالة	in case of, in the event of; in a state of (في حالة صدمة: in a state of shock)
+في خضم	in the middle of, in the midst of
+في ذلك الوقت	at that time
+في سياق	in the context of
+في غضون	within (في غضون عامين: within two years)
+في كل مرة	every time
+في كل مكان	everywhere
+في مجال	in the field of
+في مكان ما	somewhere
+في منتصف	in the middle of
+في مواجهة	facing, in the face of
+في نفس الوقت	at the same time
+في نهاية	at the end of
+في هذا السياق	in this context
+في هذه الحالة	in this case
+في وقت سابق	earlier
+في وقت لاحق	later
+قبل كل شيء	above all
+قدر الإمكان	as much as possible
+كثير من	many, a lot of (في كثير من الحالات: in many cases)
+كثير من الأحيان	often (في كثير من الأحيان: often)
+كرة القدم	football
+كل أسبوع	every week
+كل ذلك	all of that, all this
+كل شهر	every month
+كل شيء	everything
+كل عام	every year
+كل ما	all that, everything that
+كل مرة	every time
+كل من	each of; both (في كل من العراق وأفغانستان: in both Iraq and Afghanistan)
+كل هذا	all this
+كل واحد	each one (كل واحد منا: each one of us)
+كل يوم	every day
+كم عدد	how many
+كم عمر	how old
+كم من الوقت	how long
+كما هو الحال	as is the case
+لا أحد	nobody, no one
+لا بد أن	must, there must be
+لا بد من	it is necessary to, must (كان لا بد من: had to)
+لا توجد	there is no, there are no
+لا سيما	especially
+لا شك	there is no doubt, without doubt
+لا شيء	nothing
+لا يمكن	cannot, it is not possible
+لا يوجد	there is no, there are no
+لبعض الوقت	for a while
+لفترة طويلة	for a long time
+لقطة شاشة	screenshot
+للمرة الأولى	for the first time
+لم تعد	no longer (لم تعد تهديدًا: is no longer a threat)
+لو سمحت	please
+ليس فقط	not only
+ليس لدي	I do not have
+ليس لديه	he does not have
+ليس مجرد	not just, not merely
+ليس هناك	there is no, there are no
+ليلة أمس	last night
+ما إذا	whether
+ما إذا كان	whether
+ما زلت	still (ما زلت أنتظر: I am still waiting)
+ما لا يقل عن	at least, no fewer than
+ما لم	unless
+ما هذا	what is this
+ما هو	what is
+ما هي	what is, what are
+ما يزال	still
+ما يصل إلى	up to, as many as
+ما يقارب	nearly, almost, about
+ما يقرب من	nearly, almost, about
+ماذا حدث	what happened
+ماذا يعني	what does it mean
+مثل هذا	such, like this
+مثل هذه	such, like these
+مجموعة من	a group of, a set of
+مرة واحدة	once, one time
+مقطع فيديو	video, video clip
+مما أدى إلى	which led to, resulting in
+مما يجعل	which makes
+من أصل	by origin (من أصل كوري: of Korean origin); out of
+من الأفضل	it is better
+من السهل	it is easy
+من الصعب	it is hard, it is difficult
+من الضروري	it is necessary
+من المتوقع	it is expected
+من المتوقع أن	it is expected that
+من المرجح أن	it is likely that
+من المستحيل	it is impossible
+من الممكن	it is possible
+من الممكن أن	it is possible that, may
+من المهم	it is important
+من الواضح أن	it is clear that, clearly
+من بين	among
+من بينها	among them, including
+من بينهم	among them, including
+من جانب	on the part of, by
+من جهة	on the one hand; on the side of (من جهة الشمال: to the north)
+من حين لآخر	from time to time
+من شأنه أن	that would, which would (من شأنه أن يدفعهم: that would push them)
+من هنا	from here
+من هناك	from there
+من هو	who is
+من هي	who is (for a woman)
+من وقت لآخر	from time to time
+منذ أن	since
+منذ فترة طويلة	for a long time
+منذ وقت طويل	for a long time, long ago
+نتيجة لذلك	as a result
+نهاية الأسبوع	the weekend
+نوع من	a kind of, a sort of
+هذا الأسبوع	this week
+هذا الشهر	this month
+هذا الصباح	this morning
+هذا العام	this year
+هذا المساء	this evening
+هذا النوع من	this kind of
+هذه الأيام	these days
+هذه السنة	this year
+هذه المرة	this time
+واحد من	one of
+واحدة من	one of
+واسع النطاق	wide, widespread
+واسعة النطاق	wide-scale, widespread
+وجهة نظر	point of view
+وسائل الإعلام	the media
+وسائل التواصل الاجتماعي	social media
+وقف إطلاق النار	ceasefire
+ونتيجة لذلك	as a result
+يؤدي إلى	leads to
+يجب أن	must, should
+يعتمد على	depends on
+يعني أن	means that
+يمكن أن	can, may
