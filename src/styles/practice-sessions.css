@@ -83,13 +83,6 @@
   padding: var(--space-1) 8px;
   border-radius: 6px;
 }
-.practice-make-list .practice-source-detail {
-  margin-inline-start: var(--gap-parts);
-}
-/* "Your list" in the interface's own face beside the list's name, as on the start screen. */
-.practice-make-list .practice-source-detail {
-  font-family: var(--font-ui);
-}
 /* The three choices under Which words first? on one line on a 375 px phone, as M4 draws them; they wrap only where they must. */
 .practice-make-first > button {
   padding-inline: var(--space-2);

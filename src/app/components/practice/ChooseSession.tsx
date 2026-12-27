@@ -11,6 +11,7 @@ import { formatCount } from '../../format';
 import { languageName } from '../../state';
 import { phraseIdOf, readinessOf, scopeOf, type PagesAhead } from '../../warm-up';
 import { LevelMark } from '../LevelMark';
+import { ListWords } from '../ListWords';
 import { NothingSaved } from './NothingSaved';
 import { SessionName } from './SessionName';
 import { StartChoice, type OwnRow, type Source } from './StartChoice';
@@ -48,7 +49,7 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
   const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) || ownGone ? 'any' : source;
   const shownItems = itemsOf(shownSource);
   useFirstCardAhead(shownItems, shownSource === 'ahead' ? ahead?.sectionIndex : undefined, getReady);
-  if (saved.length + allPhrases.length === 0) return <NothingSaved lang={lang} onClose={onClose} />;
+  if (saved.length + allPhrases.length === 0 && lists.every((list) => list.items.length === 0)) return <NothingSaved lang={lang} onClose={onClose} />;
 
   const knewToday = practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length;
   const oldestDue = shownSource === 'any' ? oldestDueOf(shownItems) : null;
@@ -148,7 +149,7 @@ function ownRows(lang: string, config: LevelConfig, { builtIn, kept, lists, item
     });
   }
   for (const one of kept) rows.push({ value: `session:${one.id}`, label: <SessionName pieces={sessionName(one.words, one.first)} config={config} lang={lang} /> });
-  for (const list of lists) rows.push({ value: `list:${list.id}`, label: list.name, detail: <span class="practice-source-detail">Your list</span> });
+  for (const list of lists) rows.push({ value: `list:${list.id}`, label: list.name, detail: <ListWords lang={lang} list={list} /> });
   return rows;
 }
 
