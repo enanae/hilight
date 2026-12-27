@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../src/types';
 import { clipAround, clipAroundWord, isGoodExample } from '../src/text/examples';
-import { isListLike, splitSentences } from '../src/text/tokenizer';
+import { isListLike } from '../src/text/tokenizer';
+import { splitSentences } from './support/split-sentences';
 import { findOccurrences } from '../src/vocab/occurrences';
 import { wordsInSentencesWith } from '../src/vocab/book-scan';
 import { examplesInBook } from '../src/vocab/word-examples';

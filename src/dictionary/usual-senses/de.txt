@@ -541,7 +541,6 @@ rechnen	expect
 recht	quite
 rechtens	right
 rechtzeitig	time
-reichen	suffice
 sanieren	Verb	to renovate
 schaden	harm
 schauen	look
@@ -731,3 +730,6 @@ Engpass	Noun	shortage; bottleneck
 einvernehmlich	Adjective	agreed by both sides
 Gut	Noun	property, possession
 auftreiben	Verb	to get hold of, to find (Geld auftreiben: to find money)
+Meile	Noun	mile
+Golf	Noun	golf; gulf (der Golf: the gulf, a large bay)
+reichen	Verb	to be enough; to reach; to pass, to hand

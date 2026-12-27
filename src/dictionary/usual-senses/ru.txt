@@ -132,7 +132,6 @@
 деятель	Noun	figure (a person active in public life, art or science)
 дно	Noun	bottom (of the sea, of a cup)
 добыча	prey
-довольно	quite
 долг	Noun	debt
 долг	Noun	duty
 должен	Adjective	must, have to; to owe
@@ -222,7 +221,6 @@
 итоговый	final
 капитальный	capital
 капот	hood
-карта	map
 картина	painting
 касаться	Verb	to touch
 касаться	Verb	to concern, to be about
@@ -287,7 +285,6 @@
 мечта	Noun	dream (something you wish for)
 мешать	Verb	to disturb, to get in the way
 мешать	Verb	to stir
-мир	world
 мирный	peaceful
 много	lot
 многогранный	multifaceted
@@ -877,3 +874,10 @@
 веселый	Adjective	cheerful, merry; funny
 самый	Pronoun	the most; the very
 импала	Noun	impala, an African antelope
+карта	Noun	map; card, playing card
+срыв	Noun	breakdown; failure
+датский	Adjective	Danish
+европа	Proper noun	Europe
+довольно	Adverb	quite, rather; enough
+сложный	Adjective	complicated, difficult; complex
+мир	Noun	world; peace

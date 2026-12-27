@@ -564,3 +564,4 @@ claro	Adjective	clear; light, bright; of course
 câmara	Noun	chamber; camera
 consulta	Noun	appointment (with a doctor); consultation
 partida	Noun	departure; match, game
+prestar	Verb	to provide, to give (help, a service); to be good, to be useful

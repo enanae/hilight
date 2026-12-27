@@ -35,7 +35,7 @@ export const NORWEGIAN = describe({
       // Not ur, a clock: urmaker (check of each language, 18 Dec 2026).
       prefixes: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
       suffixes: new Set(['het', 'løs']),
-      linkingSAfter: ['ing', 'het', 'sjon', 'dom', 'else', 'skap', 'tet', 'nad'],
+      linkingSAfter: ['ing', 'het', 'sjon', 'dom', 'else', 'skap', 'tet', 'nad', 'handel'],
       verbalNoun: /^else(?:n|r|rne|rna|ne)?s?$/u,
       nounEndings: ['', 'en', 'et', 'a', 'er', 'r', 'ene', 'ne', 'e', 'n'],
       nameGenitives: ['s'],
