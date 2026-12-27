@@ -139,7 +139,7 @@ export class DevGate {
 }
 
 /** The tests in the statuses whose names start with `prefix`. */
-const testsNamed = (statuses, prefix, wanted) => statuses.filter(({ context, state }) => context.startsWith(prefix) && state === wanted).map(({ context }) => context.slice(prefix.length));
+export const testsNamed = (statuses, prefix, wanted) => statuses.filter(({ context, state }) => context.startsWith(prefix) && state === wanted).map(({ context }) => context.slice(prefix.length));
 
 /** Asks through the "gh" command, which knows who is signed in. Only for reading. */
 const ghRequest = async (_method, path) => {
