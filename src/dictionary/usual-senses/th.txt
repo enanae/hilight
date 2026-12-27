@@ -18,7 +18,7 @@
 กระแส	flow
 กรุง	city
 กรุงเทพมหานคร	bangkok
-กรุณา	please
+กรุณา	Verb	please; to be kind
 กลางวัน	day
 กลาย	become
 กล้อง	camera
@@ -87,7 +87,7 @@
 จังหวะ	rhythm
 จังหวัด	province
 จัด	arrange
-จันทร์	monday
+จันทร์	Proper noun	Monday; moon
 จับ	catch
 จำ	mind
 จำนำ	pledge
@@ -95,7 +95,7 @@
 จืด	bland
 จุดหมาย	destination
 จ่า	sergeant
-จ่าย	pay
+จ่าย	Verb	to pay
 จ้าง	hire
 ฉาว	scandalous
 ฉี่	pee
@@ -176,7 +176,7 @@
 บรรยาย	describe
 บริสุทธิ์	pure
 บริโภค	consume
-บวก	plus
+บวก	Verb	to add; plus; positive
 บังคับ	force
 บัญญัติ	commandment
 บัณฑิต	graduate
@@ -231,9 +231,9 @@
 พรหมจรรย์	virginity
 พระ	priest
 พระราชบัญญัติ	act
-พระเจ้า	god
+พระเจ้า	Noun	God, a god; title of a king
 พรุน	prune
-พฤหัสบดี	thursday
+พฤหัสบดี	Proper noun	Thursday; Jupiter
 พวงกุญแจ	keychain
 พวงมาลัย	steering
 พัฒนา	develop
@@ -325,7 +325,7 @@
 ล่าสุด	latest
 ล้อ	wheel
 ล้าน	million
-วง	band
+วง	Noun	circle, ring; music group
 วงจร	circuit
 วลี	phrase
 วอน	won
@@ -337,14 +337,14 @@
 วินัย	discipline
 ศักดิ์	dignity
 ศาสดา	prophet
-ศุกร์	friday
+ศุกร์	Proper noun	Friday; Venus
 ศูนย์	center
 สงกรานต์	songkran
 สงสาร	pity
 สงเคราะห์	assistance
 สติ	consciousness
 สถาน	place
-สถานี	station
+สถานี	Noun	station
 สนาม	field
 สบู่	soap
 สมบัติ	fortune
@@ -415,7 +415,7 @@
 หนี้	debt
 หน้าที่	duty
 หมด	all
-หมอ	doctor
+หมอ	Noun	doctor
 หมัด	punch
 หมากรุก	chess
 หม้อน้ำ	radiator
@@ -448,7 +448,7 @@
 อสุจิ	sperm
 อสุรกาย	monster
 อักษร	letter
-อังคาร	tuesday
+อังคาร	Proper noun	Tuesday; Mars
 อัศวิน	knight
 อาการ	symptom
 อาชีพ	profession
@@ -487,7 +487,7 @@
 เจ็ด	seven
 เจ็บ	pain
 เจ้านาย	boss
-เฉลี่ย	average
+เฉลี่ย	Verb	to average; average
 เชื่อม	connect
 เช็ค	check
 เช่น	like
@@ -518,7 +518,7 @@
 เลี้ยง	raise
 เลือกตั้ง	election
 เสมอ	always
-เสาร์	saturday
+เสาร์	Proper noun	Saturday; Saturn
 เสี่ยง	risk
 เหนียว	sticky
 เหมือน	like
@@ -546,7 +546,7 @@
 แฟ้ม	file
 แมงดา	pimp
 แสดง	show
-แห่	flock
+แห่	Verb	to move in a crowd; to parade
 แอบ	secretly
 โกหก	lie
 โค้ก	coke
@@ -562,7 +562,7 @@
 โปรด	please
 โลก	world
 โสม	ginseng
-ไก่	chicken
+ไก่	Noun	chicken
 ไข้	fever
 ไต่	climb
 ไทย	Proper noun	Thai; Thailand
@@ -738,3 +738,45 @@
 ม้า	Noun	horse
 ล้าง	Verb	to wash
 กลับบ้าน	Verb	to go home
+การแข่งขัน	Noun	competition, contest
+การประชุม	Noun	meeting, conference
+การกระทำ	Noun	action, act
+ความสูง	Noun	height
+ความสว่าง	Noun	brightness
+ความอ้วน	Noun	being overweight
+ความปลอดภัย	Noun	safety, security
+คำสั่ง	Noun	order, command
+สร้าง	Verb	to build, to create
+ช่อง	Noun	opening, gap; TV channel
+เด็ก	Noun	child
+บัญชี	Noun	account; list
+อัจฉริยะ	Adjective	brilliant, very clever; smart, as in a smart device
+ค้าง	Verb	to stay overnight; to be stuck; to be unpaid
+สุ่ม	Verb	to pick at random
+ยำ	Noun	spicy Thai salad; to mix
+ทุ่ม	Noun	o'clock in the evening, counted from 7 pm; หนึ่งทุ่ม: 7 pm
+ช่าง	Noun	skilled worker, repairer; so, really
+งานเลี้ยง	Noun	party
+คะ	Particle	polite ending for questions and requests, said by a woman
+ทำแท้ง	Verb	to have an abortion
+ดารา	Noun	film star, TV star; star in the sky
+ศึกษา	Verb	to study
+สิ	Particle	makes a suggestion or an order stronger
+เลื่อน	Verb	to move, to slide; to put off
+ค่าตัว	Noun	fee paid to an actor or a player
+นางพญา	Noun	queen; queen bee
+แลกเปลี่ยน	Verb	to exchange
+ขยาย	Verb	to enlarge, to expand
+ล่ะ	Particle	makes a question or a statement stronger; what about
+ซะ	Particle	makes an order or an action stronger
+เท่าไหร่	Adverb	how much, how many
+อีสาน	Proper noun	Isan, the northeast of Thailand
+โรง	Noun	building, hall; used in names of buildings
+เกิด	Verb	to be born; to happen
+โคตร	Noun	very, extremely (rude); family line, ancestors
+เยือน	Verb	to visit
+สถานะ	Noun	status, state
+เครดิต	Noun	credit
+สมควร	Verb	to deserve, to be suitable; should, ought to
+ประเทศไทย	Proper noun	Thailand
+จ้า	Adjective	a friendly word at the end of a sentence; bright, glaring
