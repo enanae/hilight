@@ -171,6 +171,8 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
   if (slipTaken() || tipInSlip.value) return null;
   // A notice ("You are offline") waits while the What's new card is up, one message at a time, and while a menu is open,
   // whose choices it covered (25 Dec 2026); an undo of the reader's own action does not.
+  // An answer to a press on a word's sheet is in the line above the sheet, too.
+  if (sheetOverSlip.value) all = all.filter((toast) => !toast.answers);
   const shown = whatChangedOnScreen.value || openPill.value !== null ? all.filter((toast) => toast.kind !== 'notice') : all;
   return shown.at(-1) ?? null;
 }
