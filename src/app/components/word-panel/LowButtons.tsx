@@ -24,7 +24,7 @@ export function ListenButton({ say, lang }: { say: string; lang: string }) {
         void listen(say, lang);
       }}
     >
-      <Icon name="play" />
+      <Icon name="listen" />
     </button>
   );
 }

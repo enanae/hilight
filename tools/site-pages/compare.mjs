@@ -45,7 +45,7 @@ export function comparePage({ icon, contactFoot }, languages) {
   ${row('search', 'Browser extension', [no, yes, yes, yes])}
   ${row('practice', 'Flashcards (spaced repetition)', [yes, yes, yes, yes])}
   ${row('copies', 'Sync across devices', [no, yes, yes, say('Words saved to your account')])}
-  ${row('play', 'Text-to-speech', [say('Words and phrases'), say('Full texts'), say('Full texts, paid plan'), say('Not listed')])}
+  ${row('listen', 'Text-to-speech', [say('Words and phrases'), say('Full texts'), say('Full texts, paid plan'), say('Not listed')])}
   ${row('language', 'Languages', [say(betaCount ? `${languages.length} (${betaCount} in beta)` : `${languages.length}`), say('50+'), say('100+'), say('14')])}
 </table>
 <p class="note">Checked in December 2026. Prices and plans change; tell me if something here is out of date.</p>

@@ -75,7 +75,7 @@ export const MENU_GROUPS: readonly Place[][] = [
     { icon: 'contents', name: PLACE_NAMES.contents, title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'tab-history', name: PLACE_NAMES.diary, title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
+    { icon: 'reading-log', name: PLACE_NAMES.diary, title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
     { icon: 'copies', name: PLACE_NAMES.copies, title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },

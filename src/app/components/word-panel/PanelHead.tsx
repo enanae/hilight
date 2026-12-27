@@ -125,7 +125,7 @@ export function PanelHead({ heading, say, lang, wordClass }: { heading: Componen
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
       {canListen(lang) && (
         <button type="button" class="word-panel-say" aria-label="Listen" title={`Listen (${ACTION_KEYS.listen})`} aria-keyshortcuts={ACTION_KEYS.listen} aria-busy={voiceWorking.value?.lang === lang} onClick={() => void listen(say, lang)}>
-          <Icon name="play" size={16} />
+          <Icon name="listen" size={16} />
         </button>
       )}
       {wordClass && <span class="word-panel-class">{wordClass}</span>}
