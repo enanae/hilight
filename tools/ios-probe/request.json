@@ -1,10 +1,14 @@
 {
-  "branch": "claude/project-thread-et4qiv",
-  "why": "Vocabulary's search on a phone on its side: its top edge was cut off by 16 px",
+  "branch": "claude/project-thread-ugoc2t",
+  "why": "Listen and the download of a voice in the iPhone's Safari (PR 1580)",
   "runs": [
     {
-      "probe": "typing.js",
-      "pack": "es-side"
+      "probe": "listen.js",
+      "pack": "es"
+    },
+    {
+      "probe": "listen.js",
+      "pack": "ar"
     }
   ]
 }

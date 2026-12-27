@@ -94,7 +94,7 @@ async function readWithBuiltIn(asked: Asked): Promise<void> {
 /** Read with the device's voice; where it has none for the language, a reader who pressed Listen is told. */
 function readWithDevice({ text, lang }: Asked, pressed: boolean): void {
   if (voicesListed() && listenVoice(lang) === null) {
-    if (pressed) showAnswer(`This device has no ${languageName(lang)} voice, so the word can't be read aloud.`, 'On most phones and computers, you can add voices in the settings.');
+    if (pressed) showAnswer(`This device has no ${languageName(lang)} voice, so the word can't be read aloud.`, 'On most phones and computers, you can add voices in the device settings.');
     return;
   }
   speakWithDevice(text, lang);
@@ -106,7 +106,7 @@ let heldBackSaid = false;
 function sayHeldBack(): void {
   if (!lightVisit.value || listenVoiceChoice.value !== 'hilight' || heldBackSaid) return;
   heldBackSaid = true;
-  showAnswer('Words are read with the voice on your device until you open HiLight again.', 'HiLight closed unexpectedly last time, and this uses less memory.');
+  showAnswer('HiLight closed unexpectedly last time.', 'To use less memory, words are read with the voice on your device until the next time you open HiLight.');
 }
 
 /** Download the voice, then read what the reader last asked to hear in its language. */

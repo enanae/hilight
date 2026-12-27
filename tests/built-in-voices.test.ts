@@ -290,7 +290,7 @@ describe('Listen', () => {
     await listen('reven', 'nb');
     lightVisit.value = false;
     expect(spoken).toEqual(['reven']);
-    expect(toasts.value.at(-1)?.message).toBe('Words are read with the voice on your device until you open HiLight again.');
+    expect(toasts.value.at(-1)?.message).toBe('HiLight closed unexpectedly last time.');
   });
 
   it("speaks at once with HiLight's voice once it is on the device and chosen in Settings", async () => {
