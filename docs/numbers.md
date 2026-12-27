@@ -121,6 +121,7 @@ changes meaning.
 | Book end | "12 words from this book are Learning." and "Practise them", or "Practise 5 of them" | The book's words at a middle level; the button practises exactly those words, as many as the size chosen takes. |
 | Practice end | "Practise 5 more", or "Nothing more due today" | Rule 9: items of the same session's kind that are due and not answered today, at most 5. Never a word not practised yet. |
 | Practice end, summary | "12 words: 9 right, 3 missed." | Answers in this session. |
+| Practice end, the stairs | Six steps up to Known, five for phrases and in languages without Choose | One step for each right answer it takes when given on the day the word is due: one for each step of its path, and three in a row at Produce (`src/practice/until-known.ts`). |
 | Practice end (not a warm-up) | "Your words in Norwegian: 111 Known · 40 Learning" | Saved words per level in the language. No bar: it read as "almost done". |
 | Sort end | "40 words sorted", "20 in this round" | Every word sorted since Sort opened; the round apart once there is more than one. "Undo this round" undoes the last round only. |
 | Sort check | "2 known, 1 ignored. 2 to sort next." | Answers in this round. |
