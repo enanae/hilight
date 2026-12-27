@@ -152,7 +152,7 @@ const place = (page) =>
       const r = w.getBoundingClientRect();
       return r.height > 0 && r.top + r.height / 2 > top;
     });
-    return { index, word: words[index]?.textContent, chapter: document.querySelector('#footline')?.textContent.split('·')[0].trim() };
+    return { index, word: words[index]?.textContent, chapter: document.querySelector('#footline .footline-place')?.textContent.split('·')[0].trim() };
   });
 
 export async function placesKeepTheBookWhereItWas(ctx, size) {

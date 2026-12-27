@@ -7,13 +7,14 @@ import { phrase } from '../phrase-selection';
 import { useUnasked } from '../unasked';
 import { FrameLastRow } from './frame/FrameParts';
 import { MenuDots } from './bottom-bar-parts';
+import { BooksHouse } from './HouseMark';
 import { Icon } from './Icon';
 import { useSheetCloses } from './use-sheet';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
   { picture: <>II · <MenuDots /></>, text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
-  { picture: <>Name <Icon name="chevron-down" size="1em" class="text-arrow" /></>, text: () => `${pressWord()} the name of the book at the top to switch books.` },
+  { picture: <><BooksHouse hues={[28, 205, 140]} /> <Icon name="chevron-down" size="1em" class="text-arrow" /></>, text: () => `${pressWord()} the house at the top to go Home or to switch books.` },
   { picture: <><Icon name="chevron-left" size="1em" class="text-arrow" /> Close <Icon name="chevron-right" size="1em" class="text-arrow" /></>, text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 

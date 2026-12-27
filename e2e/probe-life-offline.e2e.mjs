@@ -126,7 +126,7 @@ export async function offlineEveryPlace(ctx) {
       out[name] = 'FAILED ' + e.message.slice(0, 80);
     }
     for (let i = 0; i < 3; i++) await page.key('Escape');
-    if (await page.evaluate(() => document.querySelector('#footline .footline-row')?.getAttribute('aria-label') === 'Close')) await page.clickButton('Close', { within: '#footline' }).catch(() => {});
+    if (await page.evaluate(() => document.querySelector('#btn-desk')?.getAttribute('aria-label') === 'Close')) await page.clickButton('Close', { within: '#footline' }).catch(() => {});
     await sleep(400);
   }
   // A Help page link (the guide), and the start page with its starter books.

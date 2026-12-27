@@ -1,6 +1,6 @@
 /**
  * The top and the bottom of the reading screen, drawn small in Settings and Help with the screen's own parts and
- * styles (BookStrip.tsx, bottom-bar-parts.tsx, running-head.css, footline.css). Only room and size are set for the
+ * styles (HouseMark.tsx, BookStrip.tsx, bottom-bar-parts.tsx, running-head.css, footline.css). Only room and size are set for the
  * pictures (page-picture.css): colours, shapes and words come from the screen, so they follow it.
  */
 import type { ComponentChildren, JSX } from 'preact';
@@ -10,12 +10,15 @@ import { openBookStripCoverage } from '../book-coverage';
 import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { nextLevelOnPath } from '../level-order';
+import { shelf } from '../shelf';
 import { language } from '../state';
 import { topStrip } from '../top-strip';
 import { StripBar, stripParts, type Part } from './BookStrip';
-import { ChapterOf, HowFar, KnownWords, MenuDots, PagesLeft, ShareOfBook, type LevelPart } from './bottom-bar-parts';
+import { ChapterOf, HowFar, KnownWords, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
 import { KnownShare, Position } from './Footline';
+import { BooksHouse } from './HouseMark';
 import { Icon } from './Icon';
+import { houseHues } from './RunningHead';
 
 /** The example book's words: how much is Known, and how much is at the first level a mark gives. */
 const EXAMPLE = { known: 0.64, marked: 0.08 };
@@ -35,26 +38,37 @@ const EXAMPLE_PLACES: Record<BottomBarShows, JSX.Element> = {
   none: <>The Letter</>,
 };
 
-/** The top of the page: the book's name, and the strip of its words under it. */
-function PageHead({ strip, children }: { strip: JSX.Element | null | false; children: ComponentChildren }): JSX.Element {
+/** The colours of the example shelf's books. */
+const EXAMPLE_HUES = [28, 205, 140];
+
+/** The top of the page: the house with the reader's books. */
+function PageHead({ hues = EXAMPLE_HUES }: { hues?: readonly number[] }): JSX.Element {
   return (
-    <span class={strip === false ? 'running-head' : 'running-head with-strip'}>
-      {strip}
+    <span class="running-head">
       <span class="running-head-title">
-        {children}
+        <BooksHouse hues={hues} />
         <Icon name="chevron-down" class="running-head-caret" />
       </span>
     </span>
   );
 }
 
-function PageFoot({ children }: { children: ComponentChildren }): JSX.Element {
+/** The bottom bar: the book's name over the reader's place (`children`), then what else is asked for, and ⋯. */
+function PageFoot({ title, lang, known, strip, rtl = false, children }: { title: string; lang?: string; known?: ComponentChildren; strip?: ComponentChildren; rtl?: boolean; children: ComponentChildren }): JSX.Element {
   return (
     <span class="footline">
-      <span class="footline-row">
-        {children}
-        <span class="footline-end">
-          <MenuDots />
+      <span class="footline-row" dir={rtl ? 'rtl' : undefined}>
+        <span class="footline-contents">
+          <NameAndPlace title={title} lang={lang}>
+            {children}
+          </NameAndPlace>
+        </span>
+        <span class="footline-menu">
+          {known}
+          {strip}
+          <span class="footline-end">
+            <MenuDots />
+          </span>
         </span>
       </span>
     </span>
@@ -70,51 +84,46 @@ function ExamplePlace({ shows }: { shows: BottomBarShows }): JSX.Element {
 }
 
 function ExampleKnown(): JSX.Element {
-  const parts = exampleParts();
-  const unknown: LevelPart = { level: UNKNOWN, size: 1 - parts.reduce((sum, part) => sum + part.share, 0) };
-  return <KnownWords parts={[...parts.map(({ level, share }) => ({ level, size: share })), unknown]} known={EXAMPLE.known} />;
+  return <KnownWords known={EXAMPLE.known} />;
 }
 
-/** The bottom of a page: two lines of text, and the bottom bar with what it says; `known`: with how much of the book is known. */
-export function BottomBarPicture({ shows, known = false }: { shows: BottomBarShows; known?: boolean }): JSX.Element {
+function ExampleStrip(): JSX.Element {
+  return <StripPicture parts={exampleParts()} />;
+}
+
+/** The strip in its place in the bar, with nothing under a pointer. */
+function StripPicture({ parts, dir }: { parts: readonly Part[]; dir?: 'rtl' | 'ltr' }): JSX.Element {
+  return (
+    <span class="book-strip-place">
+      <StripBar class="book-strip" parts={parts} dir={dir} />
+    </span>
+  );
+}
+
+const EXAMPLE_TITLE = 'Your book';
+
+/** The bottom of a page: two lines of text, and the bottom bar with what it says; `known` and `strip`: with how much of the book is known, in a number and in colours. */
+export function BottomBarPicture({ shows, known = false, strip = false }: { shows: BottomBarShows; known?: boolean; strip?: boolean }): JSX.Element {
   return (
     <span class="page-picture" aria-hidden="true">
       <span class="page-picture-lines" />
-      <PageFoot>
+      <PageFoot title={EXAMPLE_TITLE} known={known && <ExampleKnown />} strip={strip && <ExampleStrip />}>
         <ExamplePlace shows={shows} />
-        {known && <ExampleKnown />}
       </PageFoot>
     </span>
   );
 }
 
-/** The top of a page with the strip of the book's words. */
-export function TopStripPicture(): JSX.Element {
-  return (
-    <span class="page-picture" aria-hidden="true">
-      <PageHead strip={<StripBar class="book-strip" parts={exampleParts()} />}>
-        <span class="running-head-name">Your book</span>
-      </PageHead>
-      <span class="page-picture-lines" />
-    </span>
-  );
-}
-
-/** A whole reading screen with an example book: its page is `children`, its top and bottom show what the reader has chosen. */
+/** A whole reading screen with an example book: its page is `children`, its bottom shows what the reader has chosen. */
 export function ScreenPicture({ title, lang, children }: { title: string; lang: string; children: ComponentChildren }): JSX.Element {
   return (
     <div class="page-picture page-picture-whole" aria-hidden="true">
-      <PageHead strip={topStrip.value === 'show' && <StripBar class="book-strip" parts={exampleParts()} />}>
-        <span class="running-head-name" lang={lang}>
-          {title}
-        </span>
-      </PageHead>
+      <PageHead />
       <div class="page-picture-text" lang={lang}>
         {children}
       </div>
-      <PageFoot>
+      <PageFoot title={title} lang={lang} known={bottomBarKnown.value === 'show' && <ExampleKnown />} strip={topStrip.value === 'show' && <ExampleStrip />}>
         <ExamplePlace shows={bottomBarShows.value} />
-        {bottomBarKnown.value === 'show' && <ExampleKnown />}
       </PageFoot>
     </div>
   );
@@ -125,32 +134,32 @@ function OpenBookStrip(): JSX.Element | null {
   const coverage = openBookStripCoverage();
   if (coverage === null || coverage.total === 0) return null;
   const fromRight = reader.vertical?.value === true || reader.rtl.value;
-  return <StripBar class="book-strip" parts={stripParts(coverage)} dir={fromRight ? 'rtl' : 'ltr'} />;
+  return <StripPicture parts={stripParts(coverage)} dir={fromRight ? 'rtl' : 'ltr'} />;
 }
 
-/** The open book's top as the reading screen shows it now, with its name; an example without a book. */
+/** The top of the reading screen as it is now, with the reader's own books in the house; an example without a book. */
 export function OpenBookHead(): JSX.Element {
   const book = reader.book.value;
-  const strip = topStrip.value === 'show' && (book ? <OpenBookStrip /> : <StripBar class="book-strip" parts={exampleParts()} />);
   return (
     <div class="page-picture-edge" aria-hidden="true">
-      <PageHead strip={strip}>
-        <span class="running-head-name" lang={book ? language.value : undefined} dir="auto">
-          {book ? titleOf(book) : 'Your book'}
-        </span>
-      </PageHead>
+      <PageHead hues={book ? houseHues(shelf.value, titleOf(book)) : undefined} />
     </div>
   );
 }
 
-/** The open book's bottom bar as the reading screen shows it now; an example without a book. */
+/** The open book's bottom bar as the reading screen shows it now, with its name; an example without a book. */
 export function OpenBookFoot({ shows }: { shows: BottomBarShows }): JSX.Element {
   const book = reader.book.value;
   return (
     <div class="page-picture-edge" aria-hidden="true">
-      <PageFoot>
+      <PageFoot
+        title={book ? titleOf(book) : EXAMPLE_TITLE}
+        lang={book ? language.value : undefined}
+        rtl={book !== null && reader.rtl.value}
+        known={bottomBarKnown.value === 'show' && (book ? <KnownShare /> : <ExampleKnown />)}
+        strip={topStrip.value === 'show' && (book ? <OpenBookStrip /> : <ExampleStrip />)}
+      >
         {book ? <Position /> : <ExamplePlace shows={shows} />}
-        {bottomBarKnown.value === 'show' && (book ? <KnownShare /> : <ExampleKnown />)}
       </PageFoot>
     </div>
   );
