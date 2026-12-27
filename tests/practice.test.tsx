@@ -100,6 +100,7 @@ beforeEach(async () => {
   newADay.value = 5;
   pauseAbove.value = 40;
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
+  await loadPractice();
 });
 
 afterEach(async () => {
@@ -269,7 +270,7 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     });
   });
 
-  it('leaves a word missed today for another day, as "Nothing more due today" says', async () => {
+  it('leaves a word missed today for another day, as "Done for today" says', async () => {
     await save(['casa']);
     saveRecord('es', 'casa', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
     await loadPractice();
@@ -362,7 +363,8 @@ describe('practice: the start', () => {
     expect(screen.getByRole('button', { name: 'Start with a book' })).toBeTruthy();
     cleanup();
     await save(['casa']);
-    saveRecord('es', 'casa', { box: 1, due: NOW + DAY_MS });
+    // Practised two days ago, and due tomorrow.
+    saveRecord('es', 'casa', { box: 2, due: NOW + DAY_MS });
     await open();
     expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
     // No greyed Start: the line says why there is nothing to start (story M8, edge paths rare 6).
@@ -628,7 +630,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
     expect(records('es').casa).toBeDefined();
     // The end keeps Previous at the band's start, where it was on every card; alone there, it names its card.
     const previous = screen.getByRole('button', { name: 'Back to casa, the card before' });
@@ -785,7 +787,7 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
     // A row only to offer the new level: the stairs show the rest (GP5).
     expect(endRows()).toEqual(['casa']);
     const keep = screen.getByRole('button', { name: 'Keep practising' });
@@ -901,7 +903,7 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(screen.getAllByRole('button', { name: 'Keep New' }).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
   });
 
-  it('says "Nothing more due today" once every due word was practised today, with Close as the way on (R21 D)', async () => {
+  it('says "Done for today" once every due word was practised today, with Close as the way on when there is no book to read (R21 D)', async () => {
     await save(['casa', 'perro']);
     await open();
     await start();
@@ -909,7 +911,7 @@ describe('practice: levels set the starting step (P8)', () => {
     await answer(true);
     for (let i = 0; i < 4 && !document.querySelector('.practice-end'); i++) await answer(true);
     // casa was missed: due again at once, but it was practised today.
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
   });
 
@@ -922,13 +924,13 @@ describe('practice: levels set the starting step (P8)', () => {
     await start();
     // The first session takes 5, the smallest size (R21 D); 4 are left, all of them due.
     for (let i = 0; i < 5; i++) await answer(true);
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('5 words practised today')).toBeTruthy();
     const more = screen.getByRole('button', { name: 'Practise 4 more' });
     await act(() => void fireEvent.click(more));
     await lookupsSettle();
     expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0']);
     for (let i = 0; i < 4; i++) await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
   });
 
   it('offers no "Practise N more" for words never practised: they are not due (rule 9)', async () => {
@@ -941,7 +943,7 @@ describe('practice: levels set the starting step (P8)', () => {
     for (let i = 0; i < 5; i++) await answer(true);
     // The start page offers those 4 as new words of the day, so it is not said that nothing is left today (three readers, 26 Dec 2026).
     expect(practiceRound('es', NOW)?.words).toHaveLength(4);
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('5 words practised today')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
   });
 
@@ -952,7 +954,7 @@ describe('practice: levels set the starting step (P8)', () => {
     await start();
     for (let i = 0; i < 5; i++) await answer(true);
     expect(practiceRound('es', NOW)).toBeNull();
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
   });
 
   describe('new words among the words due today', () => {
@@ -1194,7 +1196,7 @@ describe('phrases in practice (P9)', () => {
     await answer(true);
     await answer(true);
     // casa and perro are still new words to review.
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('2 phrases practised today')).toBeTruthy();
     // Five steps: a phrase is never asked at Choose.
     expect(document.querySelectorAll('.word-stairs-step')).toHaveLength(5);
     expect(document.querySelectorAll('.word-stairs-word')).toHaveLength(2);
@@ -1216,6 +1218,9 @@ describe('phrases in practice (P9)', () => {
   it('My phrases says why it has nothing: all known today', async () => {
     saveRecord('es', 'no mostraba señales', { box: 1, due: NOW + DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
     saveRecord('es', 'de vez', { box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1 }, PHRASE_PRACTICE_KEY);
+    // A word is still due: with nothing left at all, "Done for today" says it.
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 1, due: NOW });
     await open();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Phrases' })));
     expect(screen.getByRole('status').textContent).toBe('You knew all 2 of your saved phrases today.');

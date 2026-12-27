@@ -52,6 +52,8 @@ export interface PracticeRecord {
    * itself (Unknown, or Known as the reader marked it): the word comes back only from its lists.
    */
   listed?: true;
+  /** When the last answer was a right one given before the word was due: `box` and `due` tell only of the one before it. */
+  early?: number;
 }
 
 /** How many of a word's last answers its record keeps. */
@@ -83,12 +85,14 @@ export function isRecord(value: unknown): value is PracticeRecord {
       (typeof r.forms === 'object' && r.forms !== null && !Array.isArray(r.forms) && Object.values(r.forms).every((a) => typeof a === 'string' && /^[rm]{1,4}$/u.test(a)))) &&
     (r.lastForm === undefined || typeof r.lastForm === 'string') &&
     (r.first === undefined || Number.isFinite(r.first)) &&
-    (r.listed === undefined || r.listed === true)
+    (r.listed === undefined || r.listed === true) &&
+    (r.early === undefined || Number.isFinite(r.early))
   );
 }
 
 /** When the word was last answered, as far as its record says: a correct answer is due one box-interval later, a miss is due at once. */
 export function reviewedAt(record: PracticeRecord): number {
+  if (record.early !== undefined) return record.early;
   return record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
 }
 
@@ -123,7 +127,7 @@ export function isEarly(record: PracticeRecord | undefined, now: number): boolea
  */
 export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number, passed = false): PracticeRecord {
   const answers = `${record?.answers ?? ''}${correct ? 'r' : 'm'}`.slice(-HISTORY_LENGTH);
-  if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers };
+  if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers, early: now };
   // Produce's forms (form-rotation.ts) outlast a miss, which starts the rest of the record afresh.
   const forms = record?.forms ? { forms: record.forms, ...(record.lastForm !== undefined && { lastForm: record.lastForm }) } : {};
   const first = record === undefined ? now : record.first;
@@ -164,18 +168,15 @@ export function readyForKnown(record: PracticeRecord | undefined): boolean {
   return (record?.passes ?? 0) >= PASSES_FOR_KNOWN;
 }
 
-/** Whether the word's last answer, given on the same day as `now`, was right: its box's wait ends after then (FS4). */
+/** Whether the word's last answer, given on the same day as `now`, was right (FS4). */
 export function knownToday(record: PracticeRecord | undefined, now: number): boolean {
   if (record === undefined || record.missed || record.box === 0) return false;
-  const answered = record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-  return isSameDay(answered, now);
+  return isSameDay(reviewedAt(record), now);
 }
 
-/** Whether the word's last answer, right or missed, was given on the same day as `now` (R21 D, "Nothing more due today"). */
+/** Whether the word's last answer, right or missed, was given on the same day as `now` (R21 D, "Done for today"). */
 export function answeredToday(record: PracticeRecord | undefined, now: number): boolean {
-  if (record === undefined) return false;
-  const answered = record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-  return isSameDay(answered, now);
+  return record !== undefined && isSameDay(reviewedAt(record), now);
 }
 
 /** Whether the word is due: never practised, or its time has come. */

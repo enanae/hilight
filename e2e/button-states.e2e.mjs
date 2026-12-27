@@ -101,8 +101,9 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
 
-  // The end: Close is the main button, Previous an ordinary one at the band's start; Close took the focus after a tap, with no ring.
-  assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Close'], 'Close is the one main button at the end');
+  // The end: Continue reading is the main button, Previous an ordinary one at the band's start.
+  // Continue reading took the focus after a tap, with no ring.
+  assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Continue reading'], 'Continue reading is the one main button at the end');
   assert.equal((await page.evaluate(looks, '.practice-prev')).primary, false, 'Previous is not a main button at the end');
   assert.equal(await page.evaluate(() => document.querySelector('.undo-button, .message-line')), null, 'no Undo or message line after the answers');
   const ring = () => {
@@ -110,12 +111,12 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
     const s = getComputedStyle(el);
     return { name: el?.textContent.trim(), shown: s.outlineStyle !== 'none' && s.outlineColor !== 'rgba(0, 0, 0, 0)' };
   };
-  await page.waitFor(() => document.activeElement?.textContent.trim() === 'Close', { message: 'Close focused' });
-  assert.equal((await page.evaluate(ring)).shown, false, 'no focus ring on Close after a tap');
+  await page.waitFor(() => document.activeElement?.textContent.trim() === 'Continue reading', { message: 'Continue reading focused' });
+  assert.equal((await page.evaluate(ring)).shown, false, 'no focus ring on Continue reading after a tap');
   await page.key('Tab', { shift: true });
   await page.key('Tab');
   const keyed = await page.evaluate(ring);
-  assert.deepEqual(keyed, { name: 'Close', shown: true }, 'the ring shows after a key press');
+  assert.deepEqual(keyed, { name: 'Continue reading', shown: true }, 'the ring shows after a key press');
 }
 
 export async function phoneChosenOptionsAreAnOutlineWithNoTick(ctx) {

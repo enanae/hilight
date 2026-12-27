@@ -1,11 +1,12 @@
 /* === Targeted sessions (stories TP4 to TP6, mockups M3 and M4) === */
 /* The reader's own sessions and lists start under a thin line across the card, after a gap twice the row's own
    (principle 12, group with space): the book's choices above, the reader's own below. */
-.practice-sources > .practice-source-own-first {
+/* With nothing of the book's above it, it starts the card. */
+.practice-sources > .practice-source-own-first:not(:first-child) {
   margin-top: calc(2 * var(--space-3) + 1px);
   overflow: visible;
 }
-.practice-sources > .practice-source-own-first::before {
+.practice-sources > .practice-source-own-first:not(:first-child)::before {
   content: '';
   position: absolute;
   inset-inline: var(--space-3);
@@ -36,6 +37,15 @@
 }
 .practice-source-sample {
   white-space: nowrap;
+}
+/* As wide in the chosen row as in the others: wider there, the words broke onto one more line, and the rows moved when another was chosen. */
+.joined-row > :is(button, button[aria-pressed='true']) .practice-source-sample > .level-mark {
+  padding-inline: 4px;
+  border-radius: var(--radius-sm);
+}
+/* A phrase can be longer than its line. */
+.practice-source-sample.phrase {
+  white-space: normal;
 }
 .practice-source-more {
   color: var(--ink2, var(--text));

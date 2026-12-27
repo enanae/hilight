@@ -20,16 +20,6 @@
   font-weight: 600;
   line-height: 1.3;
 }
-.practice-source-detail {
-  font-size: var(--text-sm);
-  /* Plain also in the chosen cell. */
-  font-weight: 400;
-  color: var(--ink2, var(--text));
-}
-.practice-sources > .practice-source[aria-pressed='true'] .practice-source-detail {
-  color: var(--ink2, var(--text));
-  opacity: 1;
-}
 /* Words you often miss: three missed dots, a little larger than a session's (the grown dot), in place of a sentence. */
 .practice-source-dots {
   display: flex;
@@ -279,4 +269,69 @@
 /* After a warm-up, another round: a whole row of its own over the main button (the band wraps; Ane, 10 Dec). */
 .practice-end-actions > .practice-more {
   flex: 1 1 100%;
+}
+
+/* "Done for today" beside today's page of a calendar with a tick on it (DoneToday.tsx). Every length follows the
+   page's own size, so that the small one is the same drawing. */
+.practice-done {
+  --calendar: 72px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.practice-done-small {
+  --calendar: 58px;
+}
+.practice-calendar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--calendar);
+  height: calc(var(--calendar) * 1.06);
+  overflow: hidden;
+  border: 2px solid var(--text);
+  border-radius: calc(var(--calendar) * 0.12);
+  background: var(--paper);
+  /* The page under it. */
+  box-shadow: 3px 3px 0 var(--fill-strong);
+}
+.practice-calendar-head {
+  padding-block: calc(var(--calendar) * 0.04);
+  background: var(--text);
+  color: var(--paper);
+  font: 600 calc(var(--calendar) * 0.18) / 1.2 var(--font-ui);
+  text-align: center;
+}
+.practice-calendar-tick {
+  flex: 1;
+  min-height: 0;
+  padding: calc(var(--calendar) * 0.09) calc(var(--calendar) * 0.16);
+  fill: none;
+  stroke: var(--known);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.modal-body .practice-done-small > .practice-end-title {
+  font-size: var(--text-xl);
+}
+/* Once today is done, Practice's start has two buttons, one under the other. */
+.practice-start-actions > button {
+  flex: 1 1 100%;
+}
+/* "Practise 5 more" and the first of those words: a word that does not fit beside it whole is left out. */
+.practice-more-words {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--gap-rows);
+  min-width: 0;
+}
+.practice-more-name {
+  flex: none;
+}
+.practice-more-words > .practice-source-samples {
+  height: 1.4em;
+  margin-top: 0;
+  overflow: hidden;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { bookOrder } from '../../../practice/ahead';
-import { dueParts, dueWords, knownToday, madeKnownByPractice, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
+import { dueParts, dueWords, knownToday, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
 import { newWordsLeft } from '../../../practice/new-words';
 import { practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { BUILT_IN_ID, builtInSession, keptSessions, sessionsVersion, type FirstOrder, type KeptSession } from '../../../practice/sessions';
@@ -13,6 +13,7 @@ import { bookWordsOf } from '../../../vocab/db';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { openBookWords } from '../../book-words';
+import { comesInPractice } from '../../practice-round';
 import { shelfIdOf } from '../../shelf';
 import { shownBook } from '../../what-is-open';
 import { inTurn, isPractised, phraseIdOf, phraseItem, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
@@ -66,22 +67,19 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
   // The due ones first, then those never practised (rule 9, dueParts): "All due" takes the due ones. Each saved word
   // once, under the word its level belongs to, as the reader's words are counted (rule 8): two saved forms of one word
   // are one word due.
-  // With "Let Practice move words between levels" on, a word Practice made Known keeps coming back when due, at its
-  // long gaps, so that a word forgotten can move down again; a word the reader marked Known never comes.
   const movesLevels = practiceMovesLevels.value;
-  const madeKnown = (level: Level, record: PracticeRecord | undefined) => movesLevels && madeKnownByPractice(level, record);
   const anyParts = (): { due: string[]; fresh: string[] } => {
     const words = [
       ...new Map(
         saved
-          .filter((s) => isPractised(starts, displayLevel(config, s.level)) || madeKnown(displayLevel(config, s.level), recordIn(wordRecords)(vocabulary.levelWord(lang, s.word))))
+          .filter((s) => comesInPractice(config, starts, s.level, recordIn(wordRecords)(vocabulary.levelWord(lang, s.word))))
           .map((s) => [vocabulary.levelWord(lang, s.word), s.word]),
       ).values(),
     ];
     const phrases = withPhrases
       ? [...allPhrases]
           .reverse()
-          .filter((p) => isPractised(starts, displayLevel(config, p.level)) || madeKnown(displayLevel(config, p.level), recordIn(phraseRecords)(p.id)))
+          .filter((p) => comesInPractice(config, starts, p.level, recordIn(phraseRecords)(p.id)))
           .map((p) => phraseItem(p.id))
       : [];
     const wordParts = dueParts(words, recordOf, now());
