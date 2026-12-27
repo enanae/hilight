@@ -1,5 +1,5 @@
 /**
- * Which card comes next, so that two cards in a row never show the same sentence where the round has another card to
+ * Which card comes next, so that cards close to each other do not show the same sentence where the round has others to
  * put between them: the sentence just read with its word in full gave away the next card's gap (simulated readers,
  * 25 Dec 2026).
  */
@@ -29,21 +29,34 @@ function shareAStretch(a: string, b: string): boolean {
   return false;
 }
 
-/** The card just left: its item, and the sentence it showed. */
+/** A card the reader has left: its item, and the sentence it showed. */
 export interface CardLeft {
   item: string;
   sentence: string | null;
 }
 
 /**
- * `queue` with the item to ask after the card `left` at its front, the others in the order they had. That is the first item
- * whose sentence is another one; an item whose sentence more than half of the cards left share goes before it, or those
+ * A sentence is remembered over this many cards: with one card between them, it still gave the gap away (27 Dec 2026).
+ * In rounds of 12 from 45 simulated readers' words, 67 of 568 cards showed a sentence again within four cards when only
+ * the last card was looked at, and 40 when four are.
+ */
+export const CARDS_REMEMBERED = 4;
+
+/**
+ * `queue` with the item to ask next at its front, the others in the order they had. `left` are the cards just left, the
+ * last one first. Next comes the first item whose sentence none of them showed, or, where every item's was shown, as few
+ * cards ago as can be avoided; an item whose sentence more than half of the cards left share goes before it, or those
  * cards would be left over for the end, one after another. With nothing else to ask, the queue is as it was.
  */
-export function withAnotherSentenceNext(queue: readonly string[], left: CardLeft, sentenceOf: SentenceOfItem): string[] {
-  const isAnother = (item: string) => item !== left.item && !sameSentence(sentenceOf(item), left.sentence);
-  const isCrowded = (item: string) => isAnother(item) && sharing(queue, item, sentenceOf) * 2 > queue.length;
-  const next = (queue.length <= LOOKED_THROUGH ? queue.find(isCrowded) : undefined) ?? queue.find(isAnother);
+export function withAnotherSentenceNext(queue: readonly string[], left: readonly CardLeft[], sentenceOf: SentenceOfItem): string[] {
+  const [last] = left;
+  if (!last) return [...queue];
+  // A missed card that comes back shows its own sentence again: only just after itself is that too soon.
+  const shownBy = (item: string) => (card: CardLeft) => item !== card.item && sameSentence(sentenceOf(item), card.sentence);
+  const isAnother = (item: string, cards: number) => item !== last.item && !left.slice(0, cards).some(shownBy(item));
+  const isCrowded = (item: string) => isAnother(item, 1) && sharing(queue, item, sentenceOf) * 2 > queue.length;
+  let next = queue.length <= LOOKED_THROUGH ? queue.find(isCrowded) : undefined;
+  for (let cards = left.length; cards > 0; cards--) next ??= queue.find((item) => isAnother(item, cards));
   if (next === undefined || next === queue[0]) return [...queue];
   const at = queue.indexOf(next);
   return [next, ...queue.slice(0, at), ...queue.slice(at + 1)];

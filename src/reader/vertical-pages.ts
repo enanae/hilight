@@ -200,6 +200,16 @@ export function cardBetweenColumns(card: { left: number; width: number }, wordRi
   return { left, width: fits.length ? fits.at(-1)! - left : card.width };
 }
 
+/** The middle of the gap between two of the columns that is nearest `place`; null where none is within `reach` of it. */
+function gapNearest(columns: readonly Ink[], place: number, reach: number): number | null {
+  let best: number | null = null;
+  for (let i = 1; i < columns.length; i++) {
+    const gap = (columns[i - 1]!.to + columns[i]!.from) / 2;
+    if (best === null || Math.abs(gap - place) < Math.abs(best - place)) best = gap;
+  }
+  return best !== null && Math.abs(best - place) <= reach ? best : null;
+}
+
 /** Page the vertical text in `scroller` (story VR7); returns its controls. */
 export function startVerticalPages(scroller: HTMLElement, options: Options): VerticalPages {
   const axis = scrollAxis(true);
@@ -304,21 +314,13 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     const spread = options.spread?.() === true;
     scroller.toggleAttribute('data-spread', spread);
     const shown = spread ? columns.filter((column) => column.from >= offset - 0.5 && column.to <= offset + width() + 0.5) : [];
-    const middle = offset + width() / 2;
-    let best: number | null = null;
-    for (let i = 1; i < shown.length; i++) {
-      const gap = (shown[i - 1]!.to + shown[i]!.from) / 2;
-      if (best === null || Math.abs(gap - middle) < Math.abs(best - middle)) best = gap;
-    }
     // Only a gap near the middle makes two pages: a chapter's last few columns are one page.
-    if (best === null || Math.abs(best - middle) > width() / 6) {
-      rule.hidden = true;
-      return;
-    }
-    rule.hidden = false;
+    const gap = gapNearest(shown, offset + width() / 2, width() / 6);
+    rule.hidden = gap === null;
+    if (gap === null) return;
     const box = scroller.getBoundingClientRect();
     const parent = (rule.offsetParent ?? scroller.parentElement)?.getBoundingClientRect();
-    rule.style.left = `${Math.round(box.right - (best - offset) - (parent?.left ?? 0))}px`;
+    rule.style.left = `${Math.round(box.right - (gap - offset) - (parent?.left ?? 0))}px`;
   }
 
   /** Settle a scroll this module did not make on the page of the word in focus, else of the first column shown. */

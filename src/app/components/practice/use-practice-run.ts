@@ -7,7 +7,7 @@ import type { LevelConfig } from '../../../levels/config';
 import { phraseStore } from '../../../phrases/store';
 import { withFormAnswer } from '../../../practice/form-rotation';
 import { forgetPaused, keepPaused, pausedRun, type PausedRun } from '../../../practice/paused';
-import { withAnotherSentenceNext, type CardLeft, type SentenceOfItem } from '../../../practice/sentence-order';
+import { CARDS_REMEMBERED, withAnotherSentenceNext, type CardLeft, type SentenceOfItem } from '../../../practice/sentence-order';
 import { roundOf } from '../../../practice/new-words';
 import { answerAtStep, answerCard, counts, readyForKnown, skipCard, startSession, type Session } from '../../../practice/schedule';
 import { practiceMovesLevels, sizeCells, sizeCount, type PracticeSize } from '../../../practice/settings';
@@ -61,9 +61,15 @@ function itemsTaken(items: readonly string[], size: PracticeSize | number, due: 
   return [...round.due, ...round.fresh];
 }
 
-/** The session with a card next that shows another sentence than the card just left. */
-function partedBySentence(session: Session, left: CardLeft, sentenceOf: SentenceOfItem): Session {
+/** The session with a card next that shows another sentence than the cards just left, the last one first. */
+function partedBySentence(session: Session, left: readonly CardLeft[], sentenceOf: SentenceOfItem): Session {
   return { ...session, queue: withAnotherSentenceNext(session.queue, left, sentenceOf) };
+}
+
+/** The card shown and those before it, the last one first: Previous knows them. */
+function cardsLeft(shown: string, undos: readonly Undo[], sentenceOf: SentenceOfItem): CardLeft[] {
+  const before = undos.slice(-(CARDS_REMEMBERED - 1)).reverse().flatMap((undo) => undo.run.session.queue.slice(0, 1));
+  return [shown, ...before].map((item) => ({ item, sentence: sentenceOf(item) }));
 }
 
 /** The word or phrase of the card Previous goes back to, as the reader sees it; null on the first card. */
@@ -129,7 +135,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
     if (!run || item === undefined) return;
     const { session } = run;
     // Read before the answer moves the item to another step, whose card may show another sentence.
-    const left = { item, sentence: cards.sentenceOf(item) };
+    const left = cardsLeft(item, undos, cards.sentenceOf);
     const counted = counts(session) ? storeFirstAnswer(item, shownStep, correct) : null;
     practiceAnswered(correct);
     const after: Run = {
@@ -166,7 +172,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
 
   function skip(): void {
     if (!run || item === undefined) return;
-    const left = { item, sentence: cards.sentenceOf(item) };
+    const left = cardsLeft(item, undos, cards.sentenceOf);
     moveOn({ ...run, session: partedBySentence(skipCard(run.session), left, cards.sentenceOf) }, { run, record: null });
   }
 

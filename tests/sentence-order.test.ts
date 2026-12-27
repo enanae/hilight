@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sameSentence, withAnotherSentenceNext } from '../src/practice/sentence-order';
+import { CARDS_REMEMBERED, sameSentence, withAnotherSentenceNext } from '../src/practice/sentence-order';
 
 /** Items named by their sentence: a1 and a2 show sentence "a". */
 const byLetter = (item: string) => `The sentence ${item[0]}.`;
@@ -9,20 +9,30 @@ function asked(items: string[], sentenceOf: (item: string) => string | null = by
   const order = [items[0]!];
   let queue = items.slice(1);
   while (queue.length > 0) {
-    const item = order.at(-1)!;
-    queue = withAnotherSentenceNext(queue, { item, sentence: sentenceOf(item) }, sentenceOf);
+    const left = order.slice(-CARDS_REMEMBERED).reverse().map((item) => ({ item, sentence: sentenceOf(item) }));
+    queue = withAnotherSentenceNext(queue, left, sentenceOf);
     order.push(queue.shift()!);
   }
   return order;
 }
 
 describe('the card after another', () => {
-  it('keeps the order where no two in a row share a sentence', () => {
-    expect(asked(['a1', 'b1', 'a2', 'c1'])).toEqual(['a1', 'b1', 'a2', 'c1']);
+  it('keeps the order where no two near each other share a sentence', () => {
+    expect(asked(['a1', 'b1', 'c1', 'd1', 'e1', 'a2'])).toEqual(['a1', 'b1', 'c1', 'd1', 'e1', 'a2']);
+  });
+
+  it('puts several cards between two that share a sentence, when the round has them', () => {
+    expect(asked(['a1', 'b1', 'a2', 'c1', 'd1', 'e1'])).toEqual(['a1', 'b1', 'c1', 'd1', 'e1', 'a2']);
+    expect(asked(['a1', 'b1', 'a2', 'c1'])).toEqual(['a1', 'b1', 'c1', 'a2']);
+  });
+
+  it('lets a missed card come back with its own sentence', () => {
+    const left = [{ item: 'b1', sentence: byLetter('b1') }, { item: 'a1', sentence: byLetter('a1') }];
+    expect(withAnotherSentenceNext(['a1', 'c1'], left, byLetter)).toEqual(['a1', 'c1']);
   });
 
   it('is the next one with another sentence', () => {
-    expect(asked(['a1', 'a2', 'b1', 'c1'])).toEqual(['a1', 'b1', 'a2', 'c1']);
+    expect(asked(['a1', 'a2', 'b1', 'c1'])).toEqual(['a1', 'b1', 'c1', 'a2']);
   });
 
   it('does not leave the cards of one sentence over for the end', () => {
