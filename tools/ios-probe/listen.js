@@ -3,12 +3,13 @@
 // iphone-probe workflow: `pack` es walks the device's voice, words and a phrase read aloud as they are opened, and
 // HiLight's own voice from the question to the download and after; `pack` ar the same on an iPhone for a language whose voice from HiLight
 // needs too much memory there, so that the device's must read. A new device for every part. A report's `faults` must be
-// empty: the workflow fails otherwise. `heard` is what was read since the report before.
+// empty: the workflow fails otherwise. One part alone: es-device, es-words, es-phrase or es-voice.
+// `heard` is what was read since the report before.
 (() => {
   const STEP_KEY = 'hilight-probe-listen';
   const { sleep, post, until, report, openTheBook, take, emptyTheDevice, answerForWiktionary } = window.walk;
   const { hand } = window;
-  const lang = new URLSearchParams(location.search).get('pack') === 'ar' ? 'ar' : 'es';
+  const [lang, onlyPart] = (new URLSearchParams(location.search).get('pack') ?? 'es').split('-');
   const BOOK = { ar: 'arabic', es: 'spanish' }[lang];
   const LONGEST_WAIT_FOR_A_VOICE_MS = 90000;
   const LONGEST_DOWNLOAD_MS = 600000;
@@ -199,9 +200,10 @@
     await say('Listen after the voice was ended', 'hilight');
   }
 
-  const PARTS = [
-    { name: "the device's voice", settings: {}, walk: async () => (await openAWord(), theDevicesVoiceReads("the device's voice")) },
+  const ALL_PARTS = [
+    { id: 'device', name: "the device's voice", settings: {}, walk: async () => (await openAWord(), theDevicesVoiceReads("the device's voice")) },
     {
+      id: 'words',
       name: 'words read aloud when opened',
       settings: { 'hilight-read-aloud': 'on' },
       async walk() {
@@ -212,16 +214,14 @@
       },
     },
     {
+      id: 'phrase',
       name: 'a phrase read aloud when the finger is lifted',
       settings: { 'hilight-read-aloud': 'on' },
       async walk() {
         // A press that opens no word: Safari lets a page speak only once the reader has pressed something.
-        const contents = () => document.querySelector('#toc-panel.open');
-        await hand.tap(document.querySelector('#btn-contents'));
-        await until(contents, 'Contents');
-        await sleep(1000);
-        await hand.tap(await button('Close contents', '#toc-panel'));
-        await until(() => !contents(), 'Contents closed');
+        await take({ tap: '#btn-contents' });
+        await take({ press: 'Close contents', within: '#toc-panel' });
+        await until(() => !document.querySelector('#toc-panel.open'), 'Contents closed');
         await sleep(1000);
         await slideOverTwoWords();
         const phrase = window.__e2e.popupLabel();
@@ -229,11 +229,13 @@
       },
     },
     {
+      id: 'voice',
       name: "HiLight's voice chosen",
       settings: { 'hilight-listen-voice': 'hilight' },
       walk: async () => (await openAWord(), lang === 'ar' ? theDevicesVoiceReads("HiLight's voice chosen") : theDownloadedVoiceReads()),
     },
   ];
+  const PARTS = ALL_PARTS.filter(({ id }) => !onlyPart || id === onlyPart);
 
   async function walkPart({ name, walk }) {
     await hand.closeTips();
