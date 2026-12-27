@@ -225,3 +225,20 @@ maksaa	Verb	to cost; to pay
 soita	Verb	to call (by phone); to play (music)
 soitti	Verb	to call (by phone); to play (music)
 soitan	Verb	to call (by phone); to play (music)
+tapaaminen	Noun	meeting
+kynsien	Noun	nails, claws
+tasan	Adverb	exactly, evenly
+peruttu	Adjective	cancelled
+toistuva	Adjective	repeated, recurring
+kiinnostava	Adjective	interesting
+ärsyttävä	Adjective	annoying
+tuleva	Adjective	coming, future
+tunnettu	Adjective	well known, famous
+mulle	Pronoun	to me, for me (in speech)
+sinusta	Pronoun	about you; in your opinion
+turkissa	Noun	in Turkey
+turkista	Noun	from Turkey
+turkkiin	Noun	to Turkey
+porissa	Noun	in Pori (a city in Finland)
+kotkassa	Noun	in Kotka (a city in Finland)
+vierailla	Verb	to visit

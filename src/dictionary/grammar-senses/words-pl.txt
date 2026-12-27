@@ -66,3 +66,25 @@ bądź	Conjunction	or
 bądź	Verb	be (bądź cicho: be quiet)
 stało	Verb	to stand; stało się: it happened
 dobrze	Adverb	well; all right
+maili	Noun	emails
+odtwarzanie	Noun	playing (of a recording); recreating
+pieczonego	Adjective	roast, baked
+kopię	Noun	copy
+należy	Verb	you should, you must; to belong
+zajęcia	Noun	classes, lessons; activities
+jaśniej	Adverb	more brightly; more clearly
+śmieci	Noun	rubbish
+ubrania	Noun	clothes
+ubranie	Noun	clothes, clothing
+korkami	Noun	traffic jams; corks
+korki	Noun	traffic jams; corks; private lessons (in speech)
+wypada	Verb	to fall out; to fall (on a day); to be fitting
+słucham	Verb	I listen, I am listening; hello? (on the phone)
+pomiędzy	Preposition	between, among
+poza	Preposition	outside, beyond; apart from
+czym	Pronoun	what (by what, with what, about what)
+coraz	Adverb	more and more (coraz lepiej: better and better)
+kogoś	Pronoun	someone
+znów	Adverb	again
+gdańska	Proper noun	Gdańsk (a city in Poland)
+zakopanego	Proper noun	Zakopane (a town in southern Poland)
