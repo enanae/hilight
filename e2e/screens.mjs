@@ -20,12 +20,13 @@
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  * --contrast         emulate prefers-contrast (more or less)
  * --forced-colors    emulate forced-colors: active (Windows high contrast)
- * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (style.css --top-blur)
+ * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (base.css --top-blur)
  * --css              a style sheet laid over the app's own, after it loads: for trying out a look on the real screens
  * --styles           beside each picture, a .styles.json of every element's computed style (and its ::before and ::after),
  *                     for compare-styles.mjs: proves a change to the style files changes no rule that applies
  * --reach            beside the pictures, reach.json: every control a reader can press and its box (e2e/lib/reach.mjs),
  *                     for tools/reach-report.mjs
+ * --spacing          beside the pictures, spacing.json: the space above every Close and step back (e2e/lib/spacing.mjs)
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --faces            beside the pictures, faces.json: the typeface that drew each visible piece of text (e2e/lib/fonts-used.mjs),
@@ -54,6 +55,8 @@ import { BOTH, CATALOG, catalogFileName, statesUnaccountedFor } from './screens-
 import { fitProblems } from './lib/fit.mjs';
 import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
+import { lastButtonSpaces } from './lib/spacing.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
@@ -86,6 +89,7 @@ function parseArgs(argv) {
     else if (arg === '--forced-colors') options.forcedColors = true;
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
+    else if (arg === '--spacing') options.spacing = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--faces') options.faces = true;
     else if (arg === '--reach') options.reach = true;
@@ -826,7 +830,7 @@ const SCENES = [
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
-      await page.clickButton('Words due today', { within: '.practice', partial: true });
+      await chooseDueOrNew(page);
       await page.evaluate(() => document.querySelector('.practice-start').click());
       // casa right, hablar missed (and right when it comes back), era right.
       const answers = [true, false, true, true];
@@ -874,7 +878,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
       // Each tab, and each page one step in, from its top to its end.
       let part = 1;
-      for (const at of ['reading', 'text', 'levels', 'study', 'edits', 'data', 'privacy']) {
+      for (const at of ['reading', 'text', 'levels', 'study', 'edits', 'data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'privacy', 'changes', 'reset', 'delete-everything']) {
         await turnSettingsTo(page, at);
         await page.evaluate(() => document.querySelector('.modal .modal-body')?.scrollTo(0, 0));
         await pause(page, 200);
@@ -1244,7 +1248,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
       await pause(page, 200);
       await ctx.capture('practice-start');
-      await page.clickButton('Words due today', { within: '.practice', partial: true });
+      await chooseDueOrNew(page);
       await page.evaluate(() => document.querySelector('.practice-start').click());
       const seen = new Set();
       for (let i = 0; i < 8; i++) {
@@ -1924,6 +1928,7 @@ async function main() {
     const fitFound = [];
     const fontsFound = [];
     const reachFound = [];
+    const spacingFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
@@ -1961,7 +1966,7 @@ async function main() {
         const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
-      // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (style.css --top-blur).
+      // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (base.css --top-blur).
       if (options.topBlur && size.mobile) {
         const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root { --top-blur: 24px !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
@@ -2040,6 +2045,7 @@ async function main() {
             if (options.fit) for (const problem of await fitProblems(page).catch(() => [])) fitFound.push({ size, file, ...problem });
             if (options.faces) fontsFound.push({ size, file, entries: await fontsUsed(page).catch((error) => [{ error: String(error) }]) });
             if (options.reach) reachFound.push({ size, file, ...(await controlsOnPage(page).catch(() => ({ controls: [] }))) });
+            if (options.spacing) spacingFound.push({ size, file, buttons: await lastButtonSpaces(page) });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -2125,6 +2131,7 @@ async function main() {
     if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
     if (options.faces) writeFileSync(join(options.out, 'faces.json'), JSON.stringify(fontsFound, null, 1));
     if (options.reach) writeFileSync(join(options.out, 'reach.json'), JSON.stringify(reachFound, null, 1));
+    if (options.spacing) writeFileSync(join(options.out, 'spacing.json'), JSON.stringify(spacingFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;
     console.log(`${count} screenshots, ${skipped} states skipped, in ${total}${options.live ? `; ${liveRequests} Wiktionary requests` : ''}.`);

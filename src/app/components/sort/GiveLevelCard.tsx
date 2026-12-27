@@ -20,6 +20,7 @@ import { asSheet } from '../popup-place';
 import { DefinitionText } from '../BookPieces';
 import { reader } from '../../book-reader';
 import { shortGloss, useLookup } from '../vocab/meaning';
+import { useWordTypes } from '../../../dictionary/word-types';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence } from './sort-parts';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
@@ -64,7 +65,8 @@ export function GiveLevelCard({ sort, onLevel, onNext }: Props): JSX.Element {
 /** The word's short definition, once the dictionary answers. */
 function Gloss({ word, lang }: { word: string; lang: string }): JSX.Element {
   const result = useLookup(lang, word, 0);
-  const text = result === null ? '' : result.ok ? shortGloss(result.entry) : NO_DEFINITION;
+  const types = useWordTypes(lang);
+  const text = result === null ? '' : result.ok ? shortGloss(result.entry, { language: lang, word }, types) : NO_DEFINITION;
   return (
     <span class="give-gloss">
       <DefinitionText text={text} word={word} lang={lang} />

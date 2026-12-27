@@ -4,7 +4,7 @@
   font-size: var(--text-lg);
 }
 .diary-sitting-title h2 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--gap-parts);
   font: 600 1.5rem / 1.2 var(--font-book);
 }
 .diary-sub {
@@ -15,9 +15,9 @@
 .diary-search {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   height: var(--control-h);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
   padding: 0 var(--space-5);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
@@ -31,7 +31,9 @@
   border: 0;
   background: none;
   color: var(--text);
-  font: 400 1rem / 1 var(--font-ui);
+  --field-text: 1rem;
+  font-family: var(--font-ui);
+  line-height: 1;
   outline: none;
 }
 .diary-search:focus-within {
@@ -39,11 +41,11 @@
   outline-offset: var(--focus-gap);
 }
 .diary-scope {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-groups);
 }
 /* A section heading in the book's face, as the days are pages of a diary (style guide, part 5). */
 .diary-day-head {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--gap-groups);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
   font: var(--heading);
@@ -51,7 +53,7 @@
   color: var(--text);
 }
 .diary-ornament {
-  margin: var(--space-6) 0 0;
+  margin: var(--gap-groups) 0 0;
   text-align: center;
   font: 400 1.25rem / 1 var(--font-book);
   color: var(--text-muted);
@@ -63,7 +65,7 @@
 .diary-entry-head {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   width: 100%;
   min-height: var(--target-min, 44px);
   padding: 0;
@@ -90,7 +92,7 @@
   color: var(--text-muted);
 }
 .diary-lines {
-  margin: var(--space-2) 0;
+  margin: var(--gap-parts) 0;
   font: italic 400 0.9375rem / 1.5 var(--font-book);
   color: var(--text);
 }
@@ -102,8 +104,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--space-6);
-  margin: var(--space-3) 0 0;
+  gap: 0 var(--gap-groups);
+  margin: var(--gap-rows) 0 0;
   font: 400 1.0625rem / 2 var(--font-book);
 }
 .diary-words .panel-word {
@@ -118,20 +120,20 @@
   color: var(--text-muted);
 }
 .diary-empty {
-  margin: var(--space-6) 0;
+  margin: var(--gap-groups) 0;
   color: var(--text-muted);
   text-align: center;
 }
 .diary-kicker {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--gap-rows);
   font: 600 var(--text-sm) / 1.3 var(--font-ui);
   color: var(--text-muted);
 }
 .diary-sitting-title {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--gap-groups);
 }
 .diary-label {
-  margin: var(--space-7) 0 var(--space-3);
+  margin: var(--gap-sections) 0 var(--gap-rows);
   font: var(--heading);
   color: var(--text);
 }
@@ -142,7 +144,7 @@
 }
 /* Open in book under a session's line (R22, graham-6): a small side action, as under a sentence in Vocabulary. */
 .diary-open-line {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 .diary-word-rows {
   margin: 0;
@@ -153,7 +155,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
   min-height: var(--row-h);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--border);
@@ -170,7 +172,7 @@
 .last-time-buttons {
   display: grid;
   gap: var(--gap-buttons, 8px);
-  margin-top: var(--space-7);
+  margin-top: var(--gap-sections);
 }
 .diary-actions .btn,
 .last-time-buttons .btn,
@@ -178,7 +180,7 @@
   width: 100%;
 }
 .diary-undo-ask p {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }
 .diary-undo-answers {
   display: grid;
@@ -197,9 +199,9 @@
 .diary-hits button {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   width: 100%;
-  min-height: 44px;
+  min-height: var(--target-min);
   padding: var(--space-4) 0;
   border: 0;
   border-top: 1px solid var(--border);
@@ -221,7 +223,7 @@
   color: var(--text);
 }
 .diary-clear {
-  margin-top: var(--space-6);
+  margin-top: var(--gap-groups);
   text-align: center;
   font-size: var(--text-base);
   color: var(--text-muted);
@@ -258,10 +260,10 @@
   font-size: var(--text-lg);
 }
 .last-time > p {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }
 .last-time .diary-ornament {
-  margin-top: var(--space-5);
+  margin-top: var(--gap-groups);
 }
 @media (min-width: 600.02px) {
   .last-time {
@@ -289,15 +291,15 @@
 /* Over time (story PG5): one row per month, a bar in grey and the number, the books under it. */
 .diary-over-time-lede,
 .diary-over-time-sum {
-  margin: var(--space-3) 0;
+  margin: var(--gap-rows) 0;
   font: 400 var(--text-base) / 1.45 var(--font-book);
   color: var(--text);
 }
 .diary-months {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin: var(--space-4) 0;
+  gap: var(--gap-rows);
+  margin: var(--gap-rows) 0;
   padding: 0;
   list-style: none;
 }
@@ -305,8 +307,8 @@
   display: grid;
   grid-template-columns: 2.75rem 1fr auto;
   align-items: center;
-  column-gap: var(--space-3);
-  row-gap: 2px;
+  column-gap: var(--gap-rows);
+  row-gap: var(--gap-parts);
 }
 .diary-month-name {
   font-size: var(--text-sm);
@@ -314,14 +316,14 @@
 }
 .diary-month-bar {
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--border);
   overflow: hidden;
 }
 .diary-month-bar > i {
   display: block;
   height: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--text-muted);
 }
 .diary-month-value {

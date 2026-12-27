@@ -1,0 +1,10 @@
+# Usual senses of fi words checked by hand, in HiLight's own words where three columns stand.
+mielestä	Postposition	in (someone's) opinion
+mielestäni	Postposition	in my opinion
+mielestäsi	Postposition	in your opinion
+mielestään	Postposition	in his, her or their opinion
+mielestämme	Postposition	in our opinion
+mielestänne	Postposition	in your opinion
+mielelläni	Adverb	gladly, with pleasure
+mielellään	Adverb	gladly, with pleasure
+laskea	Verb	to count, to calculate; to lower, to go down

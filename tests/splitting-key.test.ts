@@ -75,8 +75,10 @@ const sources = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
 /** What a module of the word splitting may hold that is not in the key, and why it changes no split. */
 const CHANGES_NO_SPLIT: Record<string, string> = {
   'src/forms/registry.ts settled': 'whether the table is still awaited; the table itself is in the key',
+  'src/forms/registry.ts kept': 'what a table said last time, for the levels alone, until the table is in use',
   'src/forms/registry.ts listeners': 'who hears of a table',
   'src/forms/registry.ts olderBooks': "read by dictionaryForms, not by the word splitting, which asks the table's own forms",
+  'src/downloads/no-room.ts notKept': 'whether the reader is told that a download could not be kept',
   'src/text/book-names.ts kept': 'the names of the book, worked out from its read',
   'src/text/chinese-script.ts reading': 'how readings are written',
 };

@@ -289,6 +289,16 @@ export function joinWords(language: string, text: string, { quiet = false } = {}
   change(language, { removed: inside, added: [{ kind: 'join', text: joined }] }, message, quiet);
 }
 
+/**
+ * Make each printed text one word, for words the reader marked as one where the pack splits them (marked-without-pack.ts).
+ * The reader's own corrections of the same text stay, a split included; listed in Settings, each can be removed there.
+ */
+export function keepAsOneWord(language: string, texts: readonly string[]): void {
+  const about = new Set(correctionList(language).flatMap((c) => (c.kind === 'join' || c.kind === 'split' ? [c.text] : [])));
+  const joined = new Set(texts.map((text) => normalizeWord(text, language)).filter((text) => text !== '' && !about.has(text)));
+  if (joined.size > 0) store(language, { removed: [], added: [...joined].map((text): Correction => ({ kind: 'join', text })) });
+}
+
 /** Make a printed word several words; the parts must join to it. Splitting a stored join removes the join instead. */
 export function splitWord(language: string, text: string, parts: string[]): void {
   const whole = normalizeWord(text, language);

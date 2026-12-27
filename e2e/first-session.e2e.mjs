@@ -2,14 +2,12 @@
  * A brand-new reader's first session, tried hard (break test, 17 Dec 2026): an empty device, a shaky connection,
  * storage the browser keeps from the app, fast double taps.
  *
- * - A reload on "Before you start" comes back to it, and then to the title page, instead of dropping a brand-new
- *   reader into the text with neither.
  * - The reader's code that fails to download once (a phone on a shaky connection, on its first visit, before the
- *   service worker keeps the app's files) is tried again: "Start with this book" opens the book, and a tap made while
+ *   service worker keeps the app's files) is tried again: "Start with a free book" opens the book, and a tap made while
  *   the code is still missing opens it once the connection is back. Before, the tap did nothing until a reload.
  */
 import assert from 'node:assert/strict';
-import { answerSetup, startFromTitlePage, waitForSetup } from './lib/before-reading.mjs';
+import { startFromTitlePage } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 
@@ -25,19 +23,16 @@ async function startPageWithoutTheReader(ctx) {
   return page;
 }
 
-const pressStart = (page) => page.evaluate(() => window.__e2e.button('Start with this book', document, true).click());
+const pressStart = (page) => page.evaluate(() => window.__e2e.button('Start with a free book', document, true).click());
 
 async function intoTheBook(page) {
-  await answerSetup(page, 'New to');
-  await startFromTitlePage(page);
-  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the first chapter', timeout: 15_000 });
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the first chapter', timeout: 20_000 });
 }
 
 export async function phoneReaderThatFailedToDownloadOnceStillOpensTheFreeBook(ctx) {
   const page = await startPageWithoutTheReader(ctx);
   await page.session.send('Network.setBlockedURLs', { urls: [] });
   await pressStart(page);
-  await waitForSetup(page);
   await intoTheBook(page);
   assert.deepEqual(
     (await page.evaluate(messages)).filter((m) => m === READER_FAILED || /could not load/i.test(m)),
@@ -55,7 +50,6 @@ export async function phoneFreeBookTappedWhileTheReaderIsMissingOpensOnceItComes
   await page.waitFor(() => document.querySelector('.opening-before-reader .hl-opening-title')?.checkVisibility(), { message: "the book's title while the reading screen loads" });
   await page.session.send('Network.setBlockedURLs', { urls: [] });
   // Tried again on its own after a few seconds, with no reload and no second tap.
-  await page.waitFor(() => document.querySelector('dialog.before-page[open]'), { message: 'the setup page, once the reader came', timeout: 20_000 });
   await intoTheBook(page);
 }
 
@@ -70,9 +64,8 @@ export async function phoneFreeBookTappedWhileTheReaderAndItsActionsAreMissingOp
   await pressStart(page);
   await page.settled({ atLeast: 500 });
   await page.session.send('Network.setBlockedURLs', { urls: [] });
-  await page.waitFor(() => document.querySelector('dialog.before-page[open]'), { message: 'the setup page, once the reader came', timeout: 20_000 });
-  assert.deepEqual((await page.evaluate(messages)).filter((m) => /could not load/i.test(m)), [], 'no message that part of HiLight could not load');
   await intoTheBook(page);
+  assert.deepEqual((await page.evaluate(messages)).filter((m) => /could not load/i.test(m)), [], 'no message that part of HiLight could not load');
 }
 
 // Try again, pressed while the connection is still gone, takes the message away; the try fails too, and the start page
@@ -88,13 +81,13 @@ export async function phoneTryAgainThatFailsAgainSaysSoAgain(ctx) {
 
 /** The middle of a button and whether a finger there touches it (and not a message lying over it). */
 const startButtonReachable = () => {
-  const b = window.__e2e.button('Start with this book', document, true);
+  const b = window.__e2e.button('Start with a free book', document, true);
   const r = b.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, reachable: b === hit || b.contains(hit), hit: hit?.className ?? null };
 };
 
-export async function phoneAMessageOnTheStartPageLeavesStartWithThisBookFree(ctx) {
+export async function phoneAMessageOnTheStartPageLeavesStartWithAFreeBookFree(ctx) {
   // A browser that keeps no storage for the app (some private windows): the start page says so at once.
   const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { Object.defineProperty(window, 'indexedDB', { get: () => undefined }); } catch {}` });
@@ -102,12 +95,11 @@ export async function phoneAMessageOnTheStartPageLeavesStartWithThisBookFree(ctx
   await page.waitFor(() => document.querySelector('.message-line-text')?.textContent.includes("can't save"), { message: "the message that HiLight can't save" });
   await page.settled({ quietMs: 300 });
   const start = await page.evaluate(startButtonReachable);
-  assert.ok(start.reachable, `a finger on Start with this book touches the button, not ${start.hit}`);
+  assert.ok(start.reachable, `a finger on Start with a free book touches the button, not ${start.hit}`);
   const line = await page.evaluate(() => document.querySelector('.message-line').getBoundingClientRect().bottom);
   const band = await page.evaluate(() => document.querySelector('.start-band').getBoundingClientRect().top);
   assert.ok(line <= band, `the message sits above the band (its foot at ${line}, the band's top at ${band})`);
   await page.click(start.x, start.y);
-  await waitForSetup(page);
   await intoTheBook(page);
 }
 
@@ -123,9 +115,8 @@ export async function laptopTabFromTheTitlePageGoesToStartReading(ctx) {
   // words instead, and the first word's panel opened over Start reading.
   const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true, sortFirst: true, titlePage: true });
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
-  await page.clickButton('Start with this book', { partial: true });
-  await answerSetup(page, 'New to');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.openBook(ctx.books.spanish);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start'), { message: 'the title page' });
   await page.settled({ quietMs: 300 });
   await page.key('Tab');
@@ -144,9 +135,8 @@ export async function laptopEnterOnTheTitlePageStartsReading(ctx) {
   // browser's Back) turned a page and Alt+→ opened a word.
   const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true, sortFirst: true, titlePage: true });
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
-  await page.clickButton('Start with this book', { partial: true });
-  await answerSetup(page, 'New to');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.openBook(ctx.books.spanish);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start'), { message: 'the title page' });
   await page.settled({ quietMs: 300 });
   await page.key('Enter');
@@ -161,39 +151,13 @@ export async function laptopEnterOnTheTitlePageStartsReading(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), top, 'and turns no page');
 }
 
-export async function phoneAMessageOverBeforeYouStartLeavesOpenTheBookFree(ctx) {
-  // A message still showing when Before you start opens (here, that the browser keeps no storage for the app; also
-  // "You are offline" when the connection goes) lay over Open the book.
-  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
-  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { Object.defineProperty(window, 'indexedDB', { get: () => undefined }); } catch {}` });
-  await page.goto(ctx.appUrl);
-  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
-  await page.settled({ quietMs: 300 });
-  const start = await page.evaluate(startButtonReachable);
-  await page.click(start.x, start.y);
-  await waitForSetup(page);
-  await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => m.checkVisibility()), { message: 'a message on Before you start' });
-  await page.evaluate(() => [...document.querySelector('dialog.before-page[open]').querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('New to')).click());
-  await page.settled({ quietMs: 300 });
-  const open = await page.evaluate(() => {
-    const b = document.querySelector('dialog.before-page[open] .before-open');
-    const r = b.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, reachable: b === hit || b.contains(hit), hit: hit?.className ?? null, disabled: b.disabled };
-  });
-  assert.equal(open.disabled, false);
-  assert.ok(open.reachable, `a finger on Open the book touches the button, not ${open.hit}`);
-  await page.click(open.x, open.y);
-  await page.waitFor(() => !document.querySelector('dialog.before-page[open]'), { message: 'Before you start closed' });
-}
-
 export async function phoneTheWordPanelWorksAfterTheConnectionDroppedForAMoment(ctx) {
   // On a first visit the service worker does not yet serve the app's files. The connection gone for a moment right
   // after the book opened left the word panel's code missing for the whole visit: no tap opened a word.
   const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
   await page.session.send('Network.setBlockedURLs', { urls: ['*/assets/DefinitionPopup-*.js'] });
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
+  await page.waitFor(() => window.__e2e?.button?.('Start with a free book', document, true), { message: 'the start page' });
   await pressStart(page);
   await intoTheBook(page);
   await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => m.textContent.startsWith('Could not load that panel')), { message: 'the panel could not load' });
@@ -204,20 +168,6 @@ export async function phoneTheWordPanelWorksAfterTheConnectionDroppedForAMoment(
   await new Promise((resolve) => setTimeout(resolve, 11_000));
   await page.click(at.x, at.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tap opens the word panel' });
-}
-
-export async function phoneAReloadOnBeforeYouStartComesBackToIt(ctx) {
-  const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
-  await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
-  await pressStart(page);
-  await waitForSetup(page);
-  // The book is kept on the shelf in the background: a reload right after it is shown may come before that.
-  await page.waitFor(() => localStorage.getItem('hilight-book-positions') !== null, { message: 'the book kept' });
-  await page.settled({ quietMs: 500 });
-  await page.reload();
-  await waitForSetup(page);
-  await intoTheBook(page);
 }
 
 // A place whose code does not come says so each time the reader opens it: the message was said once a visit, so once
@@ -264,7 +214,32 @@ export async function laptopADoubleClickMarksAWordOnce(ctx) {
 }
 
 /**
- * Walks of 21 Dec 2026 (laptop reader A3): the start page drew a definition for "Click an underlined word", but on a
+ * Ane, 25 Dec 2026: on a laptop too, a new reader's click on a word shows its definition and marks nothing, as the
+ * start page says; the level is chosen in the card, and a right-click changes it.
+ */
+export async function laptopNewReadersClickShowsTheDefinition(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-step'), { message: 'the start page' });
+  await page.click(4, 400, { pointer: 'mouse' });
+  const steps = await page.evaluate(() => [...document.querySelectorAll('.start-step')].map((s) => s.textContent.trim()).join(' | '));
+  assert.match(steps, /Click an underlined word \| Mark how well you know it/);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ quietMs: 300 });
+  const word = await page.wordRect('casa');
+  await page.click(word.x, word.y);
+  await page.waitFor(() => /house/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition of "casa"' });
+  assert.equal((await page.wordRect('casa')).level, '0', 'the click marked nothing');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/laptop-click-definition.png`);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  const other = await page.wordRect('jardín');
+  await page.rightClick(other.x, other.y);
+  await page.waitFor(() => window.__e2e.levelsOf('jardín')[0] === '1', { message: 'a right-click marks the word Learning' });
+}
+
+/**
+ * Walks of 21 Dec 2026 (laptop reader A3), for a reader whose clicks mark, as every laptop reader's did until 25 Dec: the start page drew a definition for "Click an underlined word", but on a
  * laptop a click marks the word (Ane, 2 Dec) and nothing said how to see a definition. Settled by reader and expert
  * interviews: the start page says what a click does, and the first click that marks a word opens its card once, with a
  * tip on the right-click and the choice to swap.

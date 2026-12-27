@@ -2,7 +2,7 @@
  * The vocabulary panel's width, chosen by dragging its edge wider than a
  * phone, and kept for next time. Stored in CSS pixels; null means the panel's
  * own width (a phone's, PHONE_LAYOUT_WIDTH). The CSS keeps the book at least BOOK_ROOM_REM wide
- * however wide the stored width is (vocab-panel.css, --hl-vocab-w).
+ * however wide the stored width is (vocab-list.css, --hl-vocab-w).
  */
 import { readStored, writeStored } from '../storage';
 import { PHONE_LAYOUT_WIDTH } from '../screen-size';

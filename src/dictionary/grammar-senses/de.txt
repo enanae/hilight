@@ -146,8 +146,8 @@ meinen	Determiner	my
 meinem	Determiner	my
 dein	Determiner	your
 deine	Determiner	your
-sein	Determiner	his, its
 sein	Verb	to be
+sein	Determiner	his, its
 seine	Determiner	his, its
 seiner	Determiner	his, its
 seinen	Determiner	his, its

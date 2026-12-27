@@ -1,0 +1,303 @@
+# Indonesian: HiLight's own expressions, in our own words (24 Dec 2026; tools/build-expressions.mjs): common ones that
+# English Wiktionary lacks or defines by a rarer use.
+terima kasih	thank you
+selamat pagi	good morning
+selamat siang	good day (around noon)
+selamat sore	good afternoon, good evening
+selamat malam	good night, good evening
+selamat datang	welcome
+selamat tinggal	goodbye (to someone who stays)
+selamat jalan	goodbye (to someone who leaves)
+selamat ulang tahun	happy birthday
+sampai jumpa	see you later
+apa kabar	how are you?
+di mana	where
+ke mana	where, to where
+dari mana	from where
+di sini	here
+di sana	over there
+di situ	there
+ke sini	here, to here
+ke sana	there, to there
+di mana pun	anywhere, wherever
+di atas	on, on top of, above
+di bawah	under, below
+di dalam	in, inside
+ke dalam	into
+dari dalam	from inside
+di luar	outside
+ke luar	out, to the outside
+di depan	in front of
+ke depan	forward, to the front
+di belakang	behind
+ke belakang	back, to the back
+di samping	beside, next to; besides
+di antara	between, among
+di tengah	in the middle of
+di sekitar	around
+di sebelah	beside, next to
+di seberang	across from, on the other side of
+di tepi	at the edge of
+ke atas	up, upwards
+ke bawah	down, downwards
+dari atas	from above
+satu sama lain	each other
+satu lagi	one more
+sekali lagi	once more, again
+satu kali	once
+salah satu	one of
+salah seorang	one of (people)
+orang tua	parents; old person
+orang lain	someone else, other people
+semua orang	everyone
+setiap orang	everyone, each person
+setiap hari	every day
+setiap kali	every time
+suatu hari	one day
+suatu ketika	once, at one time
+pada suatu hari	one day, once upon a time
+pada akhirnya	in the end
+pada dasarnya	basically
+pada umumnya	in general
+pada saat itu	at that time
+pada waktu itu	at that time
+saat ini	now, at this time
+saat itu	at that time
+hari ini	today
+malam ini	tonight
+minggu depan	next week
+minggu lalu	last week
+tahun lalu	last year
+tahun depan	next year
+bulan lalu	last month
+bulan depan	next month
+yang lalu	ago; last
+yang akan datang	coming, next
+tidak lama kemudian	not long after
+beberapa saat kemudian	a little later
+tidak usah	no need to, don't have to
+tidak perlu	no need to
+tidak mungkin	impossible
+tidak boleh	must not, may not
+tidak begitu	not very, not so
+tidak terlalu	not very, not too
+tidak seperti	unlike
+tidak sengaja	by accident, not on purpose
+tentu saja	of course
+begitu saja	just like that
+sama sekali	at all, completely
+lagi pula	besides, what is more
+apa lagi	what else
+siapa lagi	who else
+apa pun	whatever, anything
+siapa pun	whoever, anyone
+kapan pun	whenever, any time
+bagaimana pun	however, no matter how
+walau bagaimanapun	however, in any case
+oleh karena itu	therefore, because of that
+karena itu	therefore, because of that
+oleh sebab itu	therefore, because of that
+selain itu	besides that, in addition
+setelah itu	after that
+sesudah itu	after that
+sebelum itu	before that
+sementara itu	meanwhile
+meskipun demikian	even so, nevertheless
+meskipun begitu	even so, nevertheless
+walaupun demikian	even so, nevertheless
+walaupun begitu	even so, nevertheless
+namun demikian	however, even so
+dengan demikian	thus, so
+dengan begitu	in that way, so
+dengan kata lain	in other words
+dan sebagainya	and so on
+dan seterusnya	and so on
+antara lain	among others, for example
+sampai sekarang	until now
+hingga kini	until now
+sejak itu	since then
+mulai dari	starting from
+terdiri dari	to consist of
+terdiri atas	to consist of
+tergantung pada	to depend on
+bergantung pada	to depend on
+berbeda dengan	different from
+sesuai dengan	in accordance with, matching
+bersama dengan	together with
+sehubungan dengan	in connection with
+berkaitan dengan	to be connected with
+tertarik pada	interested in
+percaya pada	to believe in
+ingat akan	to remember
+lebih baik	better; had better
+lebih suka	to prefer
+kurang lebih	more or less, about
+paling tidak	at least
+paling sedikit	at least
+sedikit pun	(not) even a little
+seorang diri	alone, by oneself
+jatuh cinta	to fall in love
+jatuh sakit	to fall ill
+putus asa	to lose hope; desperate
+minta maaf	to apologize
+meminta maaf	to apologize
+minta tolong	to ask for help
+mohon maaf	to apologize; sorry
+masuk akal	to make sense
+tidak masuk akal	to make no sense
+ikut serta	to take part
+mengambil bagian	to take part
+ambil bagian	to take part
+turut serta	to take part
+bekerja sama	to work together
+kerja sama	cooperation
+memberi tahu	to tell, to inform
+diberi tahu	to be told
+beri tahu	to tell, to inform
+tahu diri	to know one's place
+tanggung jawab	responsibility
+bertanggung jawab	to be responsible
+angkat bicara	to speak up
+angkat kaki	to leave, to clear off
+naik darah	to get angry
+buang air	to go to the toilet
+buang air besar	to have a bowel movement
+buang air kecil	to urinate
+makan waktu	to take time
+memakan waktu	to take time
+makan siang	lunch; to have lunch
+makan malam	dinner; to have dinner
+makan pagi	breakfast; to have breakfast
+gosok gigi	to brush one's teeth
+menggosok gigi	to brush one's teeth
+cuci tangan	to wash one's hands
+tepuk tangan	applause
+bertepuk tangan	to clap one's hands
+geleng kepala	to shake one's head
+menggelengkan kepala	to shake one's head
+menganggukkan kepala	to nod
+menarik napas	to take a breath
+mengambil keputusan	to make a decision
+membuat keputusan	to make a decision
+angkat tangan	to raise one's hand; to give up
+rendah hati	humble
+tinggi hati	arrogant
+besar hati	proud, glad
+kecil hati	discouraged
+baik hati	kind, kind-hearted
+murah hati	generous
+patah hati	heartbroken
+sakit hati	hurt, offended
+buah hati	darling, beloved child
+isi hati	inmost feelings
+dalam hati	to oneself, silently
+keras kepala	stubborn
+besar kepala	conceited
+kepala dingin	a cool head
+panjang tangan	thieving
+ringan tangan	ready to help; quick to hit
+buah tangan	gift, souvenir
+kaki tangan	henchman
+kambing hitam	scapegoat
+buah bibir	talk of the town
+air mata	tears
+mata air	spring (of water)
+matahari terbit	sunrise
+matahari terbenam	sunset
+kereta api	train
+rumah sakit	hospital
+rumah makan	restaurant
+rumah tangga	household
+kamar mandi	bathroom
+kamar tidur	bedroom
+meja makan	dining table
+pesawat terbang	aeroplane
+sepeda motor	motorbike
+kebun binatang	zoo
+jalan raya	main road
+jalan kaki	to walk, to go on foot
+berjalan kaki	to walk, to go on foot
+hujan deras	heavy rain
+anak perempuan	girl, daughter
+adik perempuan	younger sister
+kakak perempuan	older sister
+kakak beradik	brothers and sisters
+teman sekelas	classmate
+masa depan	future
+masa lalu	past
+masa kecil	childhood
+sumber daya	resources
+sumber daya alam	natural resources
+sumber daya manusia	human resources
+hak asasi manusia	human rights
+kepala negara	head of state
+perdana menteri	prime minister
+warga negara	citizen
+luar negeri	abroad, foreign countries
+dalam negeri	domestic, within the country
+luar biasa	extraordinary, amazing
+luar angkasa	outer space
+ibu kota	capital city
+bahasa ibu	mother tongue
+media sosial	social media
+lalu lintas	traffic
+tanda tangan	signature
+tanda tanya	question mark
+bulan madu	honeymoon
+ulang tahun	birthday, anniversary
+hari raya	religious holiday
+tahun baru	New Year
+harga diri	self-respect
+percaya diri	confident
+jati diri	identity
+melarikan diri	to run away, to escape
+menyerahkan diri	to give oneself up
+bunuh diri	to kill oneself
+mengundurkan diri	to resign, to withdraw
+membela diri	to defend oneself
+mempersiapkan diri	to get ready
+menyesuaikan diri	to adapt
+memperkenalkan diri	to introduce oneself
+ada apa	what's the matter?
+kenapa tidak	why not
+ya ampun	oh my goodness
+sayang sekali	what a pity
+ayo pergi	let's go
+tidak apa-apa	it's all right, never mind
+dan lain-lain	and so on
+di mana-mana	everywhere
+anak laki-laki	boy, son
+adik laki-laki	younger brother
+kakak laki-laki	older brother
+undang-undang dasar	constitution
+panjang umur	to live long; may you live long
+di samping itu	besides that, in addition
+di sisi lain	on the other hand
+mau tidak mau	like it or not, having no choice
+yang terhormat	dear, honoured (to begin a letter or a speech)
+jatuh tempo	to be due (of a payment)
+paling lambat	at the latest
+dalam hal	in the matter of, in the case of
+en masse	all together, in a crowd
+seperti biasa	as usual
+seperti ini	like this
+seperti itu	like that
+lama kelamaan	in the course of time, gradually
+begitu juga	likewise, so too
+lebih lanjut	further, in more detail
+lebih dari	more than
+kurang dari	less than
+sekitar pukul	at about (a time)
+akhir pekan	weekend
+sedikit demi sedikit	little by little
+satu per satu	one by one
+sejauh ini	so far
+suku cadang	spare part
+air tawar	fresh water
+uskup agung	archbishop
+juru bicara	spokesperson
+tutup usia	to die, to pass away
+negara bagian	state (within a country)
+amerika serikat	United States
+adik laki-laki	younger brother
+kakak laki-laki	older brother

@@ -246,3 +246,4 @@ may	Auxiliary	might, is allowed to
 might	Auxiliary	perhaps will, may
 must	Auxiliary	has to, needs to
 shall	Auxiliary	will (the future, or a duty)
+lit	Verb	set fire to, made burn (they lit a fire); gave light to

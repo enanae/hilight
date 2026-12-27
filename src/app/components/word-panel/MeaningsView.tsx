@@ -4,16 +4,15 @@
  * Pressing another makes it the one shown for this word from then on.
  */
 import type { ComponentChildren } from 'preact';
-import { getDictionarySetting } from '../../../dictionary/settings';
-import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { pickSense, pickedSense } from '../../sense-picks';
+import { isSensePicked, pickSenseInPanel } from './panel-senses';
 import { language } from '../../state';
 import { useRowsFromKeys } from '../../focus';
 import { useRef } from 'preact/hooks';
 import type { Sense } from './senses';
 import { LookupFailed, NO_DEFINITION } from './LookupFailed';
 import { DefinitionText, NamingText } from '../BookPieces';
+import { DictionaryCredit } from '../DictionaryCredit';
 
 export function MeaningsView(props: {
   word: string;
@@ -45,7 +44,7 @@ export function MeaningsView(props: {
   // form it belongs to when the word is a form of more than one ("adjective · bajo", "verb · bajar"), as the heading does.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
   const ofSeveral = new Set(senses.map((sense) => sense.of ?? word)).size > 1;
-  const picked = pickedSense(lang, word) !== null;
+  const picked = isSensePicked(senses[here], word);
   const label = (sense: Sense) => [mixed ? sense.partOfSpeech : '', ofSeveral ? (sense.of ?? word) : ''].filter(Boolean).join(' · ');
   return (
     <div ref={list} class="meanings-view">
@@ -54,7 +53,7 @@ export function MeaningsView(props: {
       {entry?.via === 'search' && <p class="panel-small-line">Found under a related form. Check that it fits here.</p>}
       <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
         {senses.map((sense, i) => (
-          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} data-panel-row="" aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
+          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} data-panel-row="" aria-pressed={i === here} onClick={() => pickSenseInPanel(sense, senses, word, entry)}>
             {/* The dictionary word it belongs to and the word's own words in the book's face (style guide 6). */}
             {label(sense) && (
               <em>
@@ -72,14 +71,7 @@ export function MeaningsView(props: {
       <p class={picked ? 'panel-small-line meanings-picked' : 'panel-small-line meanings-picked not-yet'} aria-hidden={picked ? undefined : 'true'}>
         You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.
       </p>
-      {entry && getDictionarySetting(lang) === null && (
-        <p class="panel-small-line">
-          From{' '}
-          <a href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
-            Wiktionary
-          </a>
-        </p>
-      )}
+      <DictionaryCredit entry={entry} lang={lang} class="panel-small-line" />
       {after}
     </div>
   );

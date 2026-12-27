@@ -51,6 +51,34 @@ describe('kiwiTokens', () => {
     expect(alone.gloss).not.toBe('township (myeon)');
   });
 
+  it('reads a word after a number as a counter, so that a sentence on Japan does not make the 일 of 19일 "Japan"', () => {
+    const counter = (text: string, morphemes: KiwiMorpheme[]) => {
+      const last = kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!;
+      return [last.lemma, last.wordClass, last.gloss];
+    };
+    expect(counter('19일', word(0, ['19', 'SN'], ['일', 'NNB']))).toEqual(['일', 'Counter', 'day']);
+    expect(counter('29도', word(0, ['29', 'SN'], ['도', 'NNB']))).toEqual(['도', 'Counter', 'degree']);
+    expect(counter('4천 만원', [...word(0, ['4', 'SN'], ['천', 'NR']), ...word(3, ['만원', 'NNG'])])).toEqual(['만원', 'Counter', 'ten thousand won']);
+    expect(counter('제1회', word(0, ['제', 'XPN'], ['1', 'SN'], ['회', 'NNB']))).toEqual(['회', 'Counter', 'time (occurrence); round']);
+    expect(counter('시장', word(0, ['시장', 'NNG']))).toEqual(['시장', 'Noun', 'market']);
+  });
+
+  it('reads 제 before a number as the ordinal it makes, not "my" (제 5 보병사단 "the 5th infantry division")', () => {
+    const first = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes)[0]!.gloss;
+    expect(first('제 5', [...word(0, ['제', 'XPN']), ...word(2, ['5', 'SN'])])).toContain('number');
+    expect(first('제 이름', [...word(0, ['제', 'NP']), ...word(2, ['이름', 'NNG'])])).toBe('I');
+  });
+
+  it('gives a suffix cut off by a sign its own meaning (㎡당 "per")', () => {
+    const suffix = kiwiTokens('㎡당', [...word(0, ['㎡', 'SW']), ...word(1, ['당', 'XSN'])]).filter((t) => t.isWord).at(-1)!;
+    expect([suffix.text, suffix.gloss]).toEqual(['당', 'per']);
+  });
+
+  it('does not read a family name as the noun spelled like it (천 회장, not 천 "cloth")', () => {
+    const [name] = kiwiTokens('천 회장', [...word(0, ['천', 'NNP']), ...word(2, ['회장', 'NNG'])]);
+    expect([name!.wordClass, name!.gloss]).toEqual(['Proper noun', undefined]);
+  });
+
   it('covers the text exactly, breaking words at spaces and punctuation', () => {
     const text = '금도끼를 주었다.';
     const morphemes = [...word(0, ['금', 'NNG'], ['도끼', 'NNG'], ['를', 'JKO']), ...word(5, ['주', 'VV'], ['었', 'EP'], ['다', 'EF']), ...word(8, ['.', 'SF'])];
@@ -59,6 +87,25 @@ describe('kiwiTokens', () => {
       ['금도끼를', '금도끼', ['금', '도끼']],
       ['주었다', '주다'],
     ]);
+  });
+
+  it('gives a verb the helping verb written apart after its ending (나오고 있어요: "-고 있다", not "-고, and")', () => {
+    const [verb] = kiwiTokens('나오고 있어요', [...word(0, ['나오', 'VV'], ['고', 'EC']), ...word(4, ['있', 'VX'], ['어요', 'EF'])]);
+    expect(verb!.endings).toEqual(['고/EC', '있/VX']);
+    const [other] = kiwiTokens('나오고, 있어요', [...word(0, ['나오', 'VV'], ['고', 'EC']), ...word(3, [',', 'SP']), ...word(5, ['있', 'VX'], ['어요', 'EF'])]);
+    expect(other!.endings).toEqual(['고/EC']);
+    const [although] = kiwiTokens('가지만 말고', [...word(0, ['가', 'VV'], ['지만', 'EC']), ...word(4, ['말', 'VX'], ['고', 'EC'])]);
+    expect(although!.endings).toEqual(['지만/EC']);
+  });
+
+  it('reads 물었어요 straight after an animal that bites as "bit", and beside what is said as "asked"', () => {
+    const asked = (from: number): KiwiMorpheme[] => [{ str: '묻', tag: 'VV-I', position: from, length: 1 }, { str: '었', tag: 'EP', position: from + 1, length: 1 }, { str: '어요', tag: 'EF', position: from + 2, length: 2 }];
+    const verb = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).find((token) => token.text === '물었어요')!;
+    const crocodile = (from: number) => word(from, ['악어', 'NNG'], ['가', 'JKS']);
+    expect(verb('악어가 물었어요!', [...crocodile(0), ...asked(4)])).toMatchObject({ lemma: '물다', gloss: 'to bite; to pay (a fine)' });
+    expect(verb('“왜?” 악어가 물었어요.', [...word(1, ['왜', 'MAG']), ...crocodile(5), ...asked(9)]).lemma).toBe('묻다');
+    expect(verb('악어가 물었어요. “왜?”', [...crocodile(0), ...asked(4), ...word(11, ['왜', 'MAG'])]).lemma).toBe('묻다');
+    expect(verb('소가 물었어요.', [...word(0, ['소', 'NNG'], ['가', 'JKS']), ...asked(3)]).lemma).toBe('묻다');
   });
 
   it('drops the irregular mark, so 물었습니다 is 묻다', () => {
@@ -140,6 +187,9 @@ describe('kiwiTokens', () => {
     const glossOf = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)?.gloss;
     expect(glossOf('진 채', [...contracted('진', ['지', 'VV'], ['ᆫ', 'ETM']), ...word(2, ['채', 'NNB'])])).toBe('still; as it is');
     expect(glossOf('두 채', [...word(0, ['두', 'MM']), ...word(2, ['채', 'NNB'])])).toBe('house, building (counter)');
+    // 초 after a month or a year is its beginning; after a number, a second.
+    expect(glossOf('달 초', [...word(0, ['달', 'NNG']), ...word(2, ['초', 'NNB'])])).toBe('beginning, early part');
+    expect(glossOf('십 초', [...word(0, ['십', 'NR']), ...word(2, ['초', 'NNB'])])).toBe('second');
     expect(glossOf('한 번', [...word(0, ['한', 'MM']), ...word(2, ['번', 'NNB'])])).toMatch(/^time/);
   });
 
@@ -180,6 +230,16 @@ describe('kiwiTokens', () => {
     const name = kiwiTokens('더즐리네', word(0, ['더즐리', 'NNP'], ['네', 'XSN'])).find((t) => t.isWord)!;
     expect([name.lemma, name.endings]).toEqual(['더즐리', ['네/XSN']]);
     expect(kiwiTokens('사람들은', word(0, ['사람', 'NNG'], ['들', 'XSN'], ['은', 'JX'])).find((t) => t.isWord)?.endings).toEqual(['들/XSN', '은/JX']);
+  });
+
+  it('reads 이전 as "previous", not a family name, and 이르다 after 에 as "to reach", not "early"', () => {
+    const previous = kiwiTokens('이전', word(0, ['이', 'NNP'], ['전', 'NNB'])).find((t) => t.isWord)!;
+    expect([previous.lemma, previous.wordClass]).toEqual(['이전', 'Noun']);
+    expect(previous.gloss).toMatch(/previous/);
+    const reach = [...word(0, ['수준', 'NNG'], ['에', 'JKB']), ...contracted('이를까', ['이르', 'VA'], ['ᆯ까', 'EF']).map((m) => ({ ...m, position: m.position + 4 }))];
+    expect(kiwiTokens('수준에 이를까', reach).filter((t) => t.isWord).at(-1)).toMatchObject({ wordClass: 'Verb', gloss: 'to reach, to arrive at; to say, to tell' });
+    const early = [...word(0, ['결혼하', 'VV'], ['기', 'ETN'], ['에', 'JKB']), ...contracted('이를까', ['이르', 'VA'], ['ᆯ까', 'EF']).map((m) => ({ ...m, position: m.position + 6 }))];
+    expect(kiwiTokens('결혼하기에 이를까', early).filter((t) => t.isWord).at(-1)?.wordClass).toBe('Adjective');
   });
 
   it('glosses 단 before a number as the determiner "just", not 달다 "sweet"', () => {

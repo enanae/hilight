@@ -8,7 +8,7 @@ import { closeDatabases, getWords, putWords } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { lookUpForms, setOlderSpelling } from '../src/forms/registry';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import type { FormTable } from '../src/forms/table';
 import type { FormsManifest } from '../src/forms/download';
@@ -27,7 +27,7 @@ function usualOf(language: string): ReadonlyMap<string, string> {
 }
 
 function load(language: string): FormTable {
-  return withUsualFirst(joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path)))))), usualOf(language));
+  return tableInUse(joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path)))))), language, usualOf(language));
 }
 
 function storeFor(tables: Record<string, FormTable>) {
@@ -66,6 +66,52 @@ describe('the real tables', { timeout: 20_000 }, () => {
       casas: 'casa',
       dio: 'dar',
     });
+  });
+
+  it('keep common Swedish words out of another word\'s row (skydd "protection" was filed under sky, son under so "sow")', () => {
+    const swedish = storeFor({ sv: load('sv') });
+    const words = ['skydd', 'son', 'katt', 'andas', 'uttalande', 'stöds', 'månen'];
+    expect(Object.fromEntries(words.map((word) => [word, swedish.formOf('sv', word)]))).toEqual({
+      skydd: 'skydd',
+      son: 'son',
+      katt: 'katt',
+      andas: 'andas',
+      uttalande: 'uttalande',
+      stöds: 'stödja',
+      månen: 'måne',
+    });
+  });
+
+  it('file the feminine and plural of a participle under its verb, unless the participle is a word of its own (24 Dec 2026)', () => {
+    const words = {
+      it: ['considerato', 'considerata', 'fatte', 'permesse', 'prodotti', 'sole', 'gatto', 'canti'],
+      fr: ['connue', 'utilisés', 'étudiants', 'réfugiés', 'produite', 'produits', 'soupe', 'planche', 'parent'],
+      pt: ['compostas', 'organizados', 'ruídos'],
+    };
+    const store = storeFor({ it: load('it'), fr: load('fr'), pt: load('pt') });
+    expect(Object.fromEntries(Object.entries(words).map(([language, list]) => [language, list.map((word) => store.formOf(language, word))]))).toEqual({
+      it: ['considerare', 'considerare', 'fare', 'permettere', 'prodotto', 'sole', 'gatto', 'canto'],
+      fr: ['connaître', 'utiliser', 'étudiant', 'réfugié', 'produire', 'produit', 'soupe', 'planche', 'parent'],
+      pt: ['compor', 'organizar', 'ruído'],
+    });
+  });
+
+  it('file common Dutch words under themselves, and words made from names under their first form (24 Dec 2026)', () => {
+    const store = storeFor({ nl: load('nl') });
+    const followed = ['kat', 'boer', 'acteur', 'daarna', 'nederlandse', 'Amerikanen', 'mislukte', 'ouders', 'katten'].map((word) => store.formOf('nl', word));
+    expect(followed).toEqual(['kat', 'boer', 'acteur', 'daarna', 'nederlands', 'amerikaan', 'mislukken', 'ouder', 'kat']);
+  });
+
+  it('file Norwegian verbs under the verb, not a noun with the same ending (24 Dec 2026)', () => {
+    const store = storeFor({ nb: load('nb') });
+    const followed = ['jobber', 'ender', 'passer', 'kunder', 'kopper'].map((word) => store.formOf('nb', word));
+    expect(followed).toEqual(['jobbe', 'ende', 'passe', 'kunde', 'kopp']);
+  });
+
+  it('file common Danish words under themselves (24 Dec 2026)', () => {
+    const store = storeFor({ da: load('da') });
+    const followed = ['mange', 'læge', 'død', 'angreb', 'selvom', 'båden', 'lærerne', 'handler'].map((word) => store.formOf('da', word));
+    expect(followed).toEqual(['mange', 'læge', 'død', 'angreb', 'selvom', 'båd', 'lærer', 'handle']);
   });
 
   it('give a spelling that is also a rarer word of its own the word it usually is in text (Ane, 10 Dec: van and iba)', () => {
@@ -192,6 +238,18 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('read the words of a Norwegian novel in today\'s spelling as their usual words, not as rare Nynorsk words of their own (12 Dec 2026)', () => {
+    const nb = answers('nb', ['sto', 'var', 'gjorde', 'fant', 'hans', 'rakel']);
+    expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      sto: 'stå',
+      var: 'være',
+      gjorde: 'gjøre',
+      fant: 'finne',
+      hans: 'hans',
+      rakel: 'rakel',
+    });
+  });
+
   it('give Norwegian words the word real text usually means, keep one-letter words as themselves, and stop at a dictionary form reached from another spelling', () => {
     const nb = answers('nb', ['å', 'i', 'ble', 'går', 'kan', 'håret', 'tankene', 'døra', 'spilleren', 'arbeiderne', 'helt', 'videre', 'sukker']);
     console.log('nb usual', nb);
@@ -264,6 +322,19 @@ describe('the real tables', { timeout: 20_000 }, () => {
 describe('the tables built for Russian, Turkish, Finnish, Swedish, Danish, Dutch and Polish', { timeout: 60_000 }, () => {
   const store = storeFor({ ru: load('ru'), tr: load('tr'), fi: load('fi'), sv: load('sv'), da: load('da'), nl: load('nl'), pl: load('pl') });
   const formOf = (language: string, word: string) => store.formOf(language, word);
+
+  it('give a Russian or Polish participle with any ending its verb (24 Dec 2026)', () => {
+    const lemma = (language: string, words: string[]) => Object.fromEntries(words.map((word) => [word, formOf(language, word)]));
+    expect(lemma('ru', ['построенные', 'смотрящих', 'представлена', 'нанесенными', 'отличающимся', 'строгая'])).toEqual({
+      построенные: 'построить',
+      смотрящих: 'смотреть',
+      представлена: 'представить',
+      нанесенными: 'нанести',
+      отличающимся: 'отличаться',
+      строгая: 'строгий',
+    });
+    expect(lemma('pl', ['siedzącego', 'zbudowanych'])).toEqual({ siedzącego: 'siedzieć', zbudowanych: 'zbudować' });
+  });
 
   it('read Russian without stress marks, and a form printed with е for ё', () => {
     expect(formOf('ru', 'столы')).toBe('стол');

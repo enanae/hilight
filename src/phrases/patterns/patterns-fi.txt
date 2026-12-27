@@ -55,7 +55,7 @@ olisi + -nut	would have done; after jos: if (one) had done	olisi|olisin|olisit|o
 olisi + -ttu	would have been done; after jos: if (it) had been done	olisi|olisivat @TTU
 kuin olisi	as if (one) were, as if (one) had	ikään? kuin …? olisi|olisin|olisit|olisimme|olisitte|olisivat
 tulla + -maan	come to (do); in the present also: will (do), is going to (do)	=tulla -maan|-mään
-on + -ttava	must (be done): minun on mentävä, I must go; se on tehtävä, it must be done	on|oli|olisi|ole -ttava|-ttävä|-tava|-tävä|!huomattava|!mahtava|!valtava|!merkittävä|!kiinnostava|!luotettava|!riittävä|!kestävä|!jännittävä|!yllättävä|!hämmästyttävä|!pelottava|!vakuuttava|!liikuttava|!ihastuttava|!vaikuttava|!väsyttävä|!masentava|!tyydyttävä|!ymmärrettävä
+on + -ttava	must (do), must be done (minun on mentävä: I must go; se on tehtävä: it must be done)	on|oli|olisi|ole -ttava|-ttävä|-tava|-tävä|!huomattava|!mahtava|!valtava|!merkittävä|!kiinnostava|!luotettava|!riittävä|!kestävä|!jännittävä|!yllättävä|!hämmästyttävä|!pelottava|!vakuuttava|!liikuttava|!ihastuttava|!vaikuttava|!väsyttävä|!masentava|!tyydyttävä|!ymmärrettävä
 on pakko	have to, must (do)	=olla pakko @INF
 kannattaa + infinitive	it's worth (doing), (one) should	=kannattaa @INF
 uskaltaa + infinitive	dare to (do)	=uskaltaa @INF
@@ -67,7 +67,7 @@ kuulostaa + -lta	sound (like)	=kuulostaa …? -lta|-ltä
 maistua + -lta	taste (like)	=maistua …? -lta|-ltä
 sekä … että	both … and	sekä …,4 että
 joko … tai	either … or	joko …,4 tai
-ei … eikä	neither … nor	@NEG …4 eikä|enkä|etkä|emmekä|ettekä|eivätkä
+ei … eikä	not … and not, neither … nor	@NEG …4 eikä|enkä|etkä|emmekä|ettekä|eivätkä
 niin … että	so … that	niin …,1 että
 sen jälkeen, kun	after (something happened)	sen jälkeen …,1? kun
 ennen kuin	before (something happens)	ennen …,1? kuin

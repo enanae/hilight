@@ -14,8 +14,9 @@ import { restoreLastBook } from './open-book';
 import { saveReadingPosition } from './reading-place';
 import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
-import { language, modal } from './state';
-import { BeforeYouStartPage } from './sort-first';
+import { language } from './state';
+import { watchForKnownWords } from './common-words-offer';
+import { saveAnswersFromLastVisit } from './sort';
 import { startUseRecord } from './use-record';
 import { startDiary } from './diary';
 import { watchReading } from './reading-tracker';
@@ -24,13 +25,14 @@ import { watchStoryEdges } from './story-range';
 import { watchReadingTime } from './requests';
 import { saveWhenLeaving } from './save-when-leaving';
 import { preloadLazyParts } from './lazy';
-import { afterOpening } from './opening';
+import { prepareAhead } from './prepare-ahead';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
 import { watchOpenBook } from './book-words';
 import { stopWorkOnClosedBooks } from './closed-book';
 import { keepBookReads } from './keep-book-reads';
+import { watchChapterForms } from './chapter-forms';
 
 export { ReaderArea } from './components/ReaderArea';
 export { restoreLastBook };
@@ -39,6 +41,7 @@ export { restoreLastBook };
 export function startReading(): void {
   startTipEvents();
   watchForBeginners();
+  watchForKnownWords();
   startEndHandles();
   startUseRecord({ book: reader.book });
   startDiary(reader);
@@ -48,9 +51,11 @@ export function startReading(): void {
   if (!import.meta.env.DEV) keepBookReads();
   // The open book's words, for its counts and its start (what the reader knew when they began).
   watchOpenBook();
+  watchChapterForms();
   stopWorkOnClosedBooks(reader.book);
   // Words read past become Known, where the reader turned that on (R19 Q4).
   watchReadPast();
+  void saveAnswersFromLastVisit();
   // Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
   watchReadingTime(() => reader.book.peek() !== null);
 
@@ -78,7 +83,7 @@ export function startReading(): void {
   effect(() => {
     const lang = language.value;
     if (reader.book.value === null) return;
-    afterOpening(() => void import('../forms/noun-facts').then((m) => m.loadNounTables(lang)));
+    return prepareAhead('noun articles', () => import('../forms/noun-facts').then((m) => m.loadNounTables(lang)));
   });
   effect(() => {
     void reader.sectionIndex.value;
@@ -99,7 +104,6 @@ export function ReadingExtras() {
 
   return (
     <>
-      {modal.value === 'before' && <BeforeYouStartPage />}
       <ChangedList />
     </>
   );

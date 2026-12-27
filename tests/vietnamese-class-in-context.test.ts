@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { vietnameseClassInContext } from '../src/text/vietnamese-class-in-context';
+
+describe('Vietnamese words read two ways', () => {
+  it.each([
+    ['Đây ', 'là', ' một lời nói dối', 'verb', 'this is a lie'],
+    ['Tôi nghĩ ', 'là', ' anh đúng', 'conjunction', 'I think that you are right'],
+    ['trong đó ', 'có', ' cả anh', 'verb', 'you among them'],
+    ['Anh ', 'có', ' biết không?', undefined, 'do you know?'],
+    ['Tôi làm ', 'được', '.', 'auxiliary', 'I can do it'],
+    ['Nhà đã ', 'được', ' xây', 'particle', 'the house was built'],
+    ['Thông tin này ', 'được', ' tiết lộ', 'particle', 'this information was revealed'],
+    ['Bạn sẽ thấy ', 'được', ' ý nghĩa', 'auxiliary', 'you can see the meaning'],
+    ['Cô ấy ', 'được', ' hai điểm', undefined, 'she gets two points'],
+    ['trả ', 'lại', ' tiền', 'particle', 'gives the money back'],
+    ['Họ ', 'lại', ' đi', undefined, 'they go again'],
+    ['tranh cử ', 'tối', ' thứ bảy', 'noun', 'campaign on Saturday evening'],
+    ['Phòng này ', 'tối', ' quá', undefined, 'this room is so dark'],
+    ['', 'nào', ', hãy đợi', 'interjection', 'come on, wait'],
+    ['Người ', 'nào', ' đó', 'determiner', 'some person'],
+  ])('%s[%s]%s is %s (%s)', (before, word, after, wordClass, means) => {
+    expect(vietnameseClassInContext(word, before, after), means).toBe(wordClass);
+  });
+});

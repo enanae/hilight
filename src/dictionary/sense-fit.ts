@@ -10,7 +10,10 @@
  */
 
 import { englishBase, sameBase as same } from './english-forms';
-import { MOST_WORDS } from './word-by-translation';
+import { MOST_WORDS, farApart } from './word-by-translation';
+import { ADJECTIVE_OF_ITS_NOUN, BEFORE_NOUN } from '../text/degree-words';
+import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
+import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
 
@@ -108,10 +111,14 @@ export interface SenseLine {
   note?: true;
   /** Set on HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
   ownSense?: true;
+  /** Set on a definition in simple words (Definition.simple, simple-english.ts). */
+  simple?: true;
   /** Set on the sense the language's analyser gave the word in its sentence (Token.gloss), which names no class. */
   fromAnalyser?: true;
   /** The dictionary form whose sense this is, where it is not the word's own (Definition.of). */
   of?: string;
+  /** Set on a sense of the word that this one is only made from ("verbal noun of"), not a form of (senses.ts). */
+  ofItsRoot?: true;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -135,11 +142,18 @@ export interface SentenceTranslations {
    * are then `own`: the word is read by them first, and as a grammar word when they fit no sense.
    */
   emptyMark?: true;
+  /**
+   * Where each word of `own` stands in the sentence, when they were read off a translation without the word. Words far
+   * apart may still fit a sense, but together they are no definition.
+   */
+  places?: number[];
 }
 
 /** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
 const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   noun: ['noun', 'proper noun'],
+  // After a preposition or "the" (NOUN_OR_NUMBER, degree-words.ts).
+  'noun or number': ['noun', 'proper noun', 'numeral', 'number'],
   'proper noun': ['proper noun', 'noun'],
   pronoun: ['pronoun'],
   numeral: ['numeral', 'number'],
@@ -148,6 +162,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   adverb: ['adverb'],
   // An Arabic word with the article al- (class-in-sentence.ts).
   'noun or adjective': ['noun', 'proper noun', 'adjective', 'adjectival noun'],
+  // An Arabic word printed with a tanween (class-in-sentence.ts).
+  'noun, adjective or adverb': ['noun', 'proper noun', 'adjective', 'adjectival noun', 'adverb'],
   // After a word such as muy or très (degree-words.ts).
   'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
   determiner: ['determiner', 'adnominal', 'prenoun'],
@@ -156,17 +172,40 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
   conjunction: ['conjunction', 'adverb'],
   interjection: ['interjection'],
+  // A Korean counter after a number (19일, 29도; korean-kiwi.ts).
+  counter: ['counter', 'classifier'],
+  // A Chinese measure word after a number (chinese-class-in-context.ts).
+  classifier: ['classifier', 'counter'],
   prefix: ['prefix'],
   suffix: ['suffix'],
 };
 
+/** The classes that say an Arabic word is no verb by the way it is written. */
+const WRITTEN_AS_NO_VERB = new Set(['noun or adjective', 'noun, adjective or adverb']);
+
+/**
+ * For an Arabic word written as no verb, the senses that are the word's own, where it has any: those of the word it is
+ * made from share its root, and the translation chose them by that word's other meanings. التعقيد "complexity" showed
+ * عقد "making of magic knots" for a sentence with "making", and شعورًا "feeling" شعر "to sense" (24 Dec 2026). None where the only senses left say "verbal noun of" its verb: the
+ * verb's meaning tells more (في جعل "in making", 25 Dec 2026).
+ */
+function ownPlaces(senses: readonly SenseLine[], places: number[], wordClass: string | null | undefined): number[] {
+  if (!wordClass || !WRITTEN_AS_NO_VERB.has(wordClass)) return places;
+  const own = places.filter((i) => !senses[i]!.ofItsRoot && !isMadeFrom(senses[i]!));
+  if (own.length > 0) return own;
+  return places.every((i) => isMadeFrom(senses[i]!)) ? [] : places;
+}
+
 /** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
+  if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
+  if (wordClass === ADJECTIVE_OF_ITS_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun or adjective');
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
   const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
-  return places.length > 0 ? places : null;
+  const own = ownPlaces(senses, places, wordClass);
+  return own.length > 0 ? own : null;
 }
 
 /**
@@ -191,7 +230,12 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // A grammar word with HiLight's own short definitions is read by them alone: the translation or the word's class
   // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
   // time sense, English to "towards" (round 8, 14 Dec 2026).
-  const own = usable.filter((i) => senses[i]!.ownSense);
+  // Not a counter spelled like a grammar word (Korean 29도 "29 degrees", where 도 alone is "also").
+  // Nor a sense as a noun where the analyser reads a particle: the の of 羽根の色 "the colour of the feather" was "one, the
+  // one", its use as a noun (赤いの "the red one"), as soon as the translation held a "one" (24 Dec 2026).
+  const particle = wordClass === 'Particle' && usable.some((i) => senses[i]!.ownSense && senses[i]!.partOfSpeech === 'Particle');
+  const ownSenses = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense && !(particle && senses[i]!.partOfSpeech === 'Noun'));
+  const own = wordClass === NO_MEASURE_WORD ? orAll(ownSenses, (i) => senses[i]!.partOfSpeech !== 'Classifier') : ownSenses;
   const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
@@ -199,8 +243,18 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
-  if (inClass && inClass.length > 0) return inClass[0]!;
+  // A form's own rare verb is not in simple words, the verb it is a form of is: "spoke" is speak, not "to furnish with
+  // spokes", and "drove" is drive, not "to herd cattle" (English round 2, 23 Dec 2026).
+  // Nor is a class the word is rarely used in: "these words reveal a shift", read as a noun, is still "to make known".
+  const likely = wordClass === 'proper noun' ? inClass : [...(inClass ?? []), ...words];
+  if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
+}
+
+/** Those that pass the test, or all of them where none does. */
+function orAll(places: readonly number[], passes: (place: number) => boolean): number[] {
+  const passing = places.filter(passes);
+  return passing.length > 0 ? passing : [...places];
 }
 
 /**
@@ -218,11 +272,20 @@ function ownSenseNamed(senses: readonly SenseLine[], places: readonly number[], 
     for (const i of places) {
       const sense = senses[i]!;
       if (!sense.ownSense) continue;
-      const given = sense.text.replace(/\([^)]*\)/gu, ' ').toLowerCase().split(/[\s,;/]+/u);
+      const given = senseWords(sense);
       if (given.some((word) => word && said.has(word))) return i;
     }
   }
   return -1;
+}
+
+/**
+ * The words one of the app's own senses gives for the word: without its notes, and without the "to" of a verb. That "to"
+ * is only how a verb is written: Chinese 上, "to" in the translation, was "to go up" and not "on" (25 Dec 2026).
+ */
+function senseWords(sense: SenseLine): string[] {
+  const plain = sense.text.replace(/\([^)]*\)/gu, ' ').toLowerCase();
+  return (sense.partOfSpeech === 'Verb' ? plain.replace(/(^|[,;])\s*to\s+/gu, '$1') : plain).split(/[\s,;/]+/u);
 }
 
 /** Word classes of words that carry meaning of their own, which a grammar word (en, för, kan) is seldom used as. */
@@ -273,13 +336,16 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   // It is still the grammar sense of step 2.
   const glossed = senses.some((sense) => !sense.describes);
   const meanings = senses.map((sense) => (glossed && sense.describes ? '' : sense.text));
+  // The analyser has read the word in its sentence, so a helper "be" says nothing against it: Korean 갔었다 "went" was "to
+  // be knocked out", and 됐을 "became" was "to be permissible", when the translation held "was" (25 Dec 2026).
+  const helperBe = senses.some((sense) => sense.fromAnalyser) ? 0 : undefined;
   if (clause && clause.length <= MOST_WORDS && clause.some((w) => !SAYS_NOTHING.has(w.toLowerCase()))) {
-    const fit = senseFittingTranslation(meanings, clause.join(' '), to);
+    const fit = senseFittingTranslation(meanings, clause.join(' '), to, helperBe);
     if (fit >= 0) return fit;
   }
   const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
   if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
-    const fit = senseFittingTranslation(meanings, own.join(' '), to);
+    const fit = senseFittingTranslation(meanings, own.join(' '), to, helperBe);
     if (fit >= 0) return fit;
   }
   if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
@@ -301,13 +367,15 @@ export function onlyRareSenses(definitions: readonly Definition[]): boolean {
 
 /**
  * Whether the word's own words in its sentence's translation fit none of its senses, where they say something: the
- * translation then stands in for a definition that cannot be the one meant (see onlyRareSenses for when).
+ * translation then stands in for a definition that cannot be the one meant (see onlyRareSenses for when). Words that
+ * stand far apart, those that say nothing counted too, are too uncertain to overrule the dictionary (Danish "end",
+ * than, showed "protesters’", 23 Dec 2026).
  */
 export function translationFitsNoSense(senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
   if (!translations || senses.length === 0 || translations.emptyMark) return false;
   const { own, clause, to } = translations;
   const telling = own?.filter((w) => !SAYS_NOTHING.has(w.toLowerCase())) ?? [];
-  if (!own || telling.length === 0 || own.length > MOST_WORDS) return false;
+  if (!own || telling.length === 0 || own.length > MOST_WORDS || farApart(translations.places ?? [])) return false;
   const meanings = senses.map((sense) => sense.text);
   if (senseFittingTranslation(meanings, own.join(' '), to) >= 0) return false;
   return !(clause && clause.length <= MOST_WORDS && senseFittingTranslation(meanings, clause.join(' '), to) >= 0);
@@ -321,15 +389,22 @@ export function translationFitsNoSense(senses: readonly SenseLine[], translation
  * North" fits "north"). Never for a word printed without a capital, or in capitals throughout (an abbreviation).
  */
 export function translationKeepsName(printed: string, senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
-  if (!translations || translations.emptyMark || senses.length === 0) return false;
-  const first = [...printed][0] ?? '';
-  if (first === first.toLowerCase() || !/\p{Ll}/u.test(printed)) return false;
-  const { whole, own, to } = translations;
-  const kept = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${printed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'u');
-  if (!kept.test(whole)) return false;
+  if (senses.length === 0 || !translationKeepsWord(printed, translations)) return false;
+  const { whole, own, to } = translations!;
   const meanings = senses.map((sense) => sense.text);
   if (own && own.length > 0) return own.includes(printed) && senseFittingTranslation(meanings, own.join(' '), to) < 0;
   return senseFittingTranslation(meanings, whole, to) < 0;
+}
+
+/**
+ * Whether the sentence's translation keeps the word as printed, capital and all, whatever the dictionary says of it.
+ * Never for a word printed without a capital, or in capitals throughout (an abbreviation).
+ */
+export function translationKeepsWord(printed: string, translations: SentenceTranslations | null): boolean {
+  if (!translations || translations.emptyMark) return false;
+  const first = [...printed][0] ?? '';
+  if (first === first.toLowerCase() || !/\p{Ll}/u.test(printed)) return false;
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${printed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'u').test(translations.whole);
 }
 
 /**
@@ -345,7 +420,9 @@ function grammarSense(sense: SenseLine): boolean {
  * The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when
  * unknown. Words that say nothing at either end are a slip of the alignment, not part of the word (Ane, 14 Dec: 콧등
  * "bridge of the nose" showed "nose and", 주르르 "with"): they are left off, and when nothing else is left the
- * translation stands in for nothing, since no definition is better than a wrong one.
+ * translation stands in for nothing, since no definition is better than a wrong one. Nor do words that stand far apart
+ * in the sentence: of the 543 such readings found in 20 languages, about 200 were read by hand, and almost none was a
+ * definition as it stood (23 Dec 2026).
  */
 export function ownWords(translations: SentenceTranslations | null): string | null {
   const own = translations?.own;
@@ -354,5 +431,7 @@ export function ownWords(translations: SentenceTranslations | null): string | nu
   const first = own.findIndex(says);
   if (first < 0) return null;
   const last = own.length - 1 - [...own].reverse().findIndex(says);
+  // Measured between the words that say something: "the diving expedition, which was" is "diving expedition".
+  if (farApart(translations.places?.slice(first, last + 1) ?? [])) return null;
   return own.slice(first, last + 1).join(' ');
 }

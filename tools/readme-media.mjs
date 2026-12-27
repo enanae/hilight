@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// The machine's own Playwright, as the browser tests use it (e2e/simulated-reader-setups.mjs).
+// The machine's own Playwright, as the simulated readers' device uses it (e2e/simulated-reader/setups.mjs).
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 
 const APP = 'http://localhost:4173/hilight/';
@@ -58,11 +58,9 @@ async function newReader(browser, theme, language = 'es') {
 /** Opens a starter book (Spanish unless told) as a new reader, ready on its first page. */
 async function openStarterBook(browser, theme, language = { code: 'es', name: 'Spanish' }) {
   const page = await newReader(browser, theme, language.code);
-  await page.getByRole('button', { name: 'Start with this book' }).click();
+  await page.getByRole('button', { name: 'Start with a free book' }).click();
   // Japanese, Chinese and Korean books first ask to download their word analyser.
   await page.getByRole('button', { name: 'Download and start reading' }).click({ timeout: 2000 }).catch(() => {});
-  await page.getByRole('button', { name: `New to ${language.name}` }).click();
-  await page.getByRole('button', { name: 'Start reading' }).click();
   await page.waitForTimeout(2500);
   // The "Opened at …" note's close button (the book that needed a download has no such note).
   await page.locator('p, div', { hasText: /^Opened at/ }).last().locator('xpath=..').getByRole('button').last().click({ timeout: 3000 }).catch(() => {});
@@ -95,7 +93,7 @@ async function saveShot(page, name) {
 /** Sort words from the starter book, as a reader who knows some Spanish, a few words in. */
 async function shootSort(browser) {
   const page = await newReader(browser, 'light');
-  await page.getByRole('button', { name: 'Start with this book' }).click();
+  await page.getByRole('button', { name: 'Start with a free book' }).click();
   await page.getByRole('button', { name: /I know some/ }).click();
   await page.waitForTimeout(2500);
   for (const answer of ['Know it', 'Know it', 'Not sure', 'Know it']) {

@@ -34,7 +34,7 @@ describe('Thai compounds joined by the word list', () => {
     // เขตต์แดน, an old spelling of เขตแดน "border": the browser leaves ต์ on its own.
     const words = wordsOf('ได้เกินเขตต์แดนกรุงไทย', 'th');
     expect(words).not.toContain('ต์');
-    expect(words.some((w) => w.endsWith('ต์'))).toBe(true);
+    expect(words).toContain('เขตต์แดน');
   });
 
   it('saves sara am typed in two parts as the one letter (ทํา is ทำ)', () => {
@@ -105,6 +105,11 @@ describe('the words a Thai word with no entry is made of (sprint 2, 15 Dec 2026)
       expect(parts!.length, word).toBeGreaterThan(1);
     }
     expect(thaiParts('ความแตกต่าง')).toEqual(['ความ', 'แตกต่าง']);
+  });
+
+  it('gives nothing for a name the list does not have', () => {
+    // ริชาร์ด (Richard) was explained by ริ "to initiate" (24 Dec 2026).
+    expect(thaiParts('ริชาร์ด')).toBeUndefined();
   });
 
   it('gives nothing for one piece, for other scripts, or without the word list', () => {

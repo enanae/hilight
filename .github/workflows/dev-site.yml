@@ -1,0 +1,91 @@
+name: Dev site
+
+# The newest work on dev, on a site of its own that Ane tests on (docs/dev-site.md). It is never started from here:
+# the dev site's own repository, in another GitHub organisation, calls it (tools/dev-site/caller.yml) and publishes to
+# its own GitHub Pages. In there `github` and its token are that repository's, which can change nothing in this one,
+# so a dev build that fails, or a broken one, cannot touch the live site.
+on:
+  workflow_call:
+
+# As much as any job below asks for; the calling workflow has to allow the same.
+permissions:
+  contents: read
+
+env:
+  SOURCE: enanae/hilight
+  # In the dev site's repository: the last commit of dev that was taken up, whether or not its build passed. One that
+  # fails is then tried once, not every fifteen minutes with a mail each time.
+  TAKEN_UP: taken-up-commit.txt
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.newest.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Started by hand, or by a change of the calling workflow, the site is built again also without a new commit.
+      # Each commit written here also keeps GitHub from stopping the timetable, as it does after 60 days without one.
+      - name: Is there a new commit on dev?
+        id: newest
+        run: |
+          newest=$(git ls-remote "https://github.com/$SOURCE" refs/heads/dev | cut -f1)
+          [ -n "$newest" ] || { echo "dev was not found"; exit 1; }
+          if [ "$newest" = "$(cat "$TAKEN_UP" 2>/dev/null)" ]; then
+            [ "${{ github.event_name }}" = schedule ] || echo "commit=$newest" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$newest" > "$TAKEN_UP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$TAKEN_UP"
+          git commit -m "Take up dev ${newest:0:7}"
+          git push
+          echo "commit=$newest" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: look
+    if: needs.look.outputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ needs.look.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run language-packs
+      - run: node tools/dev-site/mark.mjs
+      - name: Build
+        env:
+          COMMIT: ${{ needs.look.outputs.commit }}
+        run: |
+          HILIGHT_DEV_COMMIT="${COMMIT:0:7}" npm run build
+          echo "{\"commit\":\"$COMMIT\"}" > dist/version.json
+      # As before a version goes live: a build that cannot start leaves the last dev site that could.
+      - name: The built app in a browser
+        run: node e2e/run.mjs --dist --files=release-check.e2e.mjs,safe-start.e2e.mjs
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

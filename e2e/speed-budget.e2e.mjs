@@ -15,7 +15,8 @@
  * reason, in the same PR. See docs/speed-budget.md.
  *
  *   node e2e/run.mjs --files=speed-budget.e2e.mjs
- * The minute runs three times (SPEED_ROUNDS to change it) and each step is judged by its median.
+ * The minute runs three times (SPEED_ROUNDS to change it) and each step is judged by its median. The step that draws the
+ * page after reopening is judged by its shortest try as well (`lowest`, see BUDGETS).
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -29,12 +30,21 @@ export const timeouts = { aReadersMinuteStaysWithinTheSpeedBudget: 600_000, lapt
 const SLOWER = 4;
 const ROUNDS = Number(process.env.SPEED_ROUNDS ?? 3);
 
+const REOPEN = 'reopen, after the words show';
+/** The app is reopened at most this many times to find the shortest time its page takes to be drawn. */
+const MOST_REOPENINGS = 10;
+
 /**
  * Per step: the longest frame (ms) and the time blocked in all (ms), at 4x slower. See the table this test prints for
  * what main measures; the budgets are set from those numbers (docs/speed-budget.md).
  */
 export const BUDGETS = {
-  'reopen, after the words show': { frame: 350, blocked: 1000 },
+  // One frame draws the page here, and how long it takes swings with the machine: 198 to 574 ms for the same build on a
+  // cloud machine, where the median of three went over 350 ms about one time in eight (24 Dec 2026, 112 reopenings of
+  // four builds in turns). The shortest of seven stayed between 198 and 259 ms in all 16 runs. So the shortest is what
+  // tells a slower app from a busy machine: work added to this frame is in every try. The median still has a budget,
+  // for a slowdown that comes only some of the time.
+  [REOPEN]: { frame: 500, blocked: 1000, lowest: 270 },
   'tap a word': { frame: 350, blocked: 400 },
   // The word family file is read once the browser is idle after reopening, and that often falls here (~400 ms).
   'Next word': { frame: 550, blocked: 1000 },
@@ -73,8 +83,6 @@ const wordOnScreen = (page, k) =>
     return span ? window.__e2e.rect(span) : null;
   }, k);
 
-const panelWord = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null);
-
 async function tapAWord(page, k) {
   const word = await wordOnScreen(page, k);
   assert.ok(word, 'a word on screen to tap');
@@ -92,11 +100,17 @@ async function swipeUp(page, distance) {
   await page.touch('touchEnd', []);
 }
 
+/** Reopen the app on the book and let it settle; returns the long frames so far. */
+async function reopen(page) {
+  await page.reload({ timeout: 60_000 });
+  await page.waitFor((name) => window.__speed?.step === name, { timeout: 60_000, message: 'the book’s words on screen after reopening' }, REOPEN);
+  await sleep(4000);
+  return page.evaluate(() => window.__speed.frames);
+}
+
 /** One reader's minute; returns the long frames of each step. */
 async function aReadersMinute(page, k) {
-  await page.reload({ timeout: 60_000 });
-  await page.waitFor(() => window.__speed?.step === 'reopen, after the words show', { timeout: 60_000, message: 'the book’s words on screen after reopening' });
-  await sleep(4000);
+  await reopen(page);
 
   await step(page, 'tap a word');
   await tapAWord(page, k);
@@ -104,9 +118,7 @@ async function aReadersMinute(page, k) {
 
   await step(page, 'Next word');
   for (let i = 0; i < 4; i++) {
-    const before = await panelWord(page);
-    await page.clickButton('Next word', { partial: true });
-    await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+    await page.nextWord();
     await sleep(600);
   }
 
@@ -141,6 +153,16 @@ async function aReadersMinute(page, k) {
   return page.evaluate(() => window.__speed.frames);
 }
 
+/** The longest frame of a step in one round. */
+const longestFrame = (frames, name) => Math.max(0, ...frames.filter((f) => f.step === name).map((f) => f.ms));
+
+/** The shortest time the page takes to be drawn after reopening, over the rounds and, while over its budget, more reopenings. */
+async function shortestReopening(page, rounds) {
+  const times = rounds.map((round) => longestFrame(round, REOPEN));
+  while (Math.min(...times) > BUDGETS[REOPEN].lowest && times.length < MOST_REOPENINGS) times.push(longestFrame(await reopen(page), REOPEN));
+  return { lowest: Math.min(...times), times };
+}
+
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
@@ -153,8 +175,10 @@ export async function aReadersMinuteStaysWithinTheSpeedBudget(ctx) {
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
   const rounds = [];
+  let reopened;
   try {
     for (let k = 0; k < ROUNDS; k++) rounds.push(await aReadersMinute(page, k));
+    reopened = await shortestReopening(page, rounds);
   } finally {
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   }
@@ -166,7 +190,7 @@ export async function aReadersMinuteStaysWithinTheSpeedBudget(ctx) {
   console.log(`\n  Speed budget, phone at ${SLOWER}x slower (${ROUNDS} round${ROUNDS === 1 ? '' : 's'}): longest frame / blocked in all, against the budget`);
   for (const [name, budget] of Object.entries(BUDGETS)) {
     const frames = rounds.map((round) => round.filter((f) => f.step === name));
-    const frame = median(frames.map((fs) => Math.max(0, ...fs.map((f) => f.ms))));
+    const frame = median(rounds.map((round) => longestFrame(round, name)));
     const blocked = median(frames.map((fs) => fs.reduce((sum, f) => sum + f.blocked, 0)));
     const worst = frames.flat().sort((a, b) => b.ms - a.ms)[0];
     const bad = frame > budget.frame || blocked > budget.blocked;
@@ -175,6 +199,10 @@ export async function aReadersMinuteStaysWithinTheSpeedBudget(ctx) {
     ctx.measure(`speed: ${name}, blocked`, blocked, 'ms');
     if (bad) over.push(`${name}: longest frame ${frame} ms (budget ${budget.frame}), blocked ${blocked} ms (budget ${budget.blocked}); longest script: ${worst?.what ?? '?'}`);
   }
+  const { lowest, times } = reopened;
+  const { lowest: lowestBudget } = BUDGETS[REOPEN];
+  console.log(`  ${lowest > lowestBudget ? 'OVER' : 'ok  '} ${REOPEN}, shortest of ${times.length}: ${lowest} ms   (budget ${lowestBudget}; ${times.join(', ')})`);
+  if (lowest > lowestBudget) over.push(`${REOPEN}: the shortest longest frame of ${times.length} reopenings is ${lowest} ms (budget ${lowestBudget})`);
   assert.deepEqual(over, [], `over the speed budget at ${SLOWER}x slower (see docs/speed-budget.md)`);
 }
 

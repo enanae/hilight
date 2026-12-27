@@ -66,7 +66,7 @@ export async function aCardGivesBackTheRoomOfAStepThatCloses(ctx) {
   const wait = (ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
   // Halfway down the screen, so that the card has room to grow upwards and the button just pressed can stay put.
   const start = await page.wordRect('casa', 3, { scroll: true });
-  await page.evaluate((y) => window.__e2e.scroller().scrollBy(0, y), start.y - 450);
+  await page.evaluate((y) => window.__e2e.scroller().scrollBy(0, y), start.y - 470);
   await wait(400);
   const casa = await page.wordRect('casa', 3);
   await page.rightClick(casa.x, casa.y);

@@ -37,8 +37,8 @@ describe('a contents page written as text', () => {
     expect(entriesFromContentsPage(short, 'c')).toEqual([]);
   });
 
-  it('gives the Finnish starter its stories as entries, each leading into the text', async () => {
-    const book = await openEpub(new Uint8Array(readFileSync('public/starters/fi.epub')).buffer);
+  it('gives an old Finnish book of tales (Gutenberg) its stories as entries, each leading into the text', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/satukirja.epub')).buffer);
     const labels = book.toc.map((item) => item.label);
     expect(labels).not.toContain('SISÄLTÖ:');
     expect(labels.slice(1, 4)).toEqual(['Pässi ja porsas, jotka menivät metsään asumaan', 'Kultalintu', 'Kettu paimenena']);

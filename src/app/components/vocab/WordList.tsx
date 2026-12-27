@@ -12,7 +12,7 @@ import { shownForm } from '../../../vocab/shown-forms';
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
-import type { WordGroup } from '../../../vocab/groups';
+import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { DefinitionText } from '../BookPieces';
 import { Icon } from '../Icon';
@@ -53,7 +53,7 @@ export function WordList({ groups, ...rowProps }: RowProps & { groups: readonly 
 
 function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFocusRow, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
   const rowElement = useRef<HTMLLIElement>(null);
-  const gloss = useRowGloss(language, group.key, rowElement);
+  const gloss = useRowGloss(language, writtenWord(group), rowElement);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
   const times = timesOf?.(group);
   return (
@@ -76,11 +76,11 @@ function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFoc
           {chosen ? (
             // While choosing, a tap or a click only ticks the row: the word does not change level under the pointer.
             <LevelMark level={levelOf(group)} class="vb-row-word" lang={language}>
-              {shownForm(language, group.key)}
+              {group.asWritten ?? shownForm(language, group.key)}
             </LevelMark>
           ) : (
             <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)}>
-              {shownForm(language, group.key)}
+              {group.asWritten ?? shownForm(language, group.key)}
             </PanelWord>
           )}
           <span class="vb-row-rest">

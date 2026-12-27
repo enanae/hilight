@@ -9,22 +9,26 @@ import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, shelfBookForUndo, putBackShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding, type ShelfBook } from '../vocab/db';
+import { clearBook, loadBook, openLast, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
 import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
-import { nameBook, titleInside, titleOf } from './book-titles';
+import { nameBook, takeBackChapterTitle, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
-import { loadGrammarLists } from '../text/grammar-lists';
-import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
+import { loadWordClasses } from '../text/english-word-class';
+import { grammarListsKey, loadGrammarLists } from '../text/grammar-lists';
+import { noteShelfFile } from './shown-book-name';
+import { bringKeptAnswers } from './form-tables';
+import { inTime } from '../in-time';
+import { chosenLanguage, openOnShelf, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
-import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
+import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
-import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
+import { expectShelfBook, forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { bookFontReady } from '../reader/book-fonts';
-import { offerSetupAgain, offerSortFirst } from './sort-first';
+import { offerTitlePage } from './sort-first';
 import {
   actionToast,
   bookKey,
@@ -45,19 +49,22 @@ import {
   dismissToast,
   showError,
   showNotice,
-  showUndo,
   toasts,
   wordSplitting,
   type LanguageSource,
   type ReadingPosition,
 } from './state';
 import { primaryLanguage } from '../text/word-key';
+import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
-import { changeLanguage, switchLanguage, useFormTable } from './book-language';
+import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
+import { beginSplitFirst, type SplitFirst } from './split-first';
 
-/** How many files the reader has chosen; restoreLastBook gives way to one chosen while it reads the database. */
+/** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
 let fileOpens = 0;
+/** How many times the reader has chosen a file or gone back to the start page: an opening under way gives way to either. */
+let turns = 0;
 
 /** Said when more than one file is dropped or chosen at once. */
 export const ONE_BOOK_AT_A_TIME = 'Only one book can open at a time. Opened the first file.';
@@ -76,24 +83,24 @@ export function openBookFiles(files: ArrayLike<File>): void {
  * book's own label unless the reader chose another for this book before.
  */
 export async function openBookFile(file: File, language?: string, from: OpeningFrom = 'files'): Promise<void> {
-  const mine = ++fileOpens;
+  fileOpens++;
+  const mine = ++turns;
   // A question asked for a book still opening is about that book: this one replaces it.
   dropWordListQuestion();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
-  const overtaken = () => fileOpens !== mine;
+  const overtaken = () => turns !== mine;
   openFailure.value = null;
   dropOpenErrors();
-  // A starter book's title is known before its file is read: it stays.
-  const known = from === 'starter' ? (opening.peek()?.title ?? null) : null;
+  // The title of a starter book, or of a book kept here, is known before its file is read: it stays.
+  const known = from !== 'files' ? (opening.peek()?.title ?? null) : null;
   opening.value = { title: known, step: 'unpack', first: reader.book.value === null || (opening.peek()?.first ?? false), file: { name: file.name.replace(/\.epub$/i, ''), from, size: file.size } };
   // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
   const cause = await fileCause(file);
   if (overtaken()) return;
   if (cause === 'other') return (await isCopyOfWords(file)) ? openCopyInstead(file) : failToOpen(file, 'other');
   // A book dropped while Settings, Help or Practice is open opens in front, not hidden behind the place left open over
-  // the book before (red team, 21 Dec 2026). A file that is not a book leaves the reader where they are. Before you
-  // start belongs to an opening and is left to it.
-  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
+  // the book before (red team, 21 Dec 2026). A file that is not a book leaves the reader where they are.
+  if (modal.peek() !== null) closeDialog();
   const made = cause !== 'epub';
   if (made) {
     // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.
@@ -127,6 +134,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   // A book whose label is only its file's name is named by the title inside it (story O2), unless the reader named it.
   // A book HiLight made from another kind of file already has the best title there is: the file's own, else its name.
+  if (!made) await takeBackChapterTitle(book, file.name);
+  if (overtaken()) return;
   if (!made && titleOf(book) === book.title) {
     const inside = await titleInside(book, file.name);
     if (overtaken()) return;
@@ -137,6 +146,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   saveReadingPosition();
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
+  let splitFirst: SplitFirst | null = null;
   let firstOpen: AsRead | null = null;
   let openedIn: string | null = null;
   let carried: CarriedPlace | null = null;
@@ -157,6 +167,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).
     const key = bookKey(book);
     const keptId = key === null ? null : await shelfIdHolding(key, file).catch(() => null);
+    if (keptId !== null) noteShelfFile(book, { id: keptId, bytes: file.size });
     const own = key === null ? null : await ownPlace(book, key, keptId);
     const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
     carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
@@ -166,11 +177,23 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
+    splitFirst = await beginSplitFirst(book, lang, overtaken);
+    if (splitFirst) {
+      // On the shelf before the wait, so that the book opens again, and the split goes on, if HiLight is closed meanwhile.
+      const kept = await keepOnShelf(book, file, file.name, at, () => {}, overtaken);
+      if (!overtaken()) {
+        if (kept) rememberLastTitle(titleOf(book));
+        waitForSplit();
+      }
+      await splitFirst.done;
+      if (overtaken()) return keptOnShelf(false);
+    }
     await showBook(book, at, overtaken);
   } catch (error) {
     keptOnShelf(false);
     throw error;
   } finally {
+    splitFirst?.end();
     if (!overtaken()) opening.value = null;
   }
   if (overtaken()) {
@@ -179,9 +202,22 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0, from !== 'starter');
   if (carried) sayOtherEdition(book, carried);
-  if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
-  const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
+  // The free book starts at its first line: it was opened with "Start with a free book", and a title page with a second
+  // "Start reading" was one press too many (interviews, 24 Dec 2026).
+  if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && from !== 'starter');
+  const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }), overtaken);
   void keep().then(keptOnShelf);
+}
+
+/** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */
+function waitForSplit(): void {
+  if (reader.book.peek() !== null) {
+    saveReadingPosition();
+    reader.close();
+    panel.value = null;
+    definition.value = null;
+  }
+  openingStep('mark', { first: true, pack: true });
 }
 
 /**
@@ -268,9 +304,11 @@ function awaitKeeping(): (kept: boolean) => void {
  * start screen lists it. Failing to keep it is harmless, except that the
  * reader is told when there was no room for it.
  */
-function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void): Promise<boolean> {
+function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void, overtaken: () => boolean = () => false): Promise<boolean> {
+  // Closed, or another book in its place, while this one was being kept. A book kept before it is shown is not in the reader yet.
+  const stillOpen = () => reader.book.peek() === book || !overtaken();
   const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
-  return saveBook({
+  const entry = {
     id: bookKey(book) ?? name,
     name,
     title: titleOf(book) || name,
@@ -279,9 +317,11 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
     sectionCount: book.sectionCount,
     ...place,
     file,
-  }).then(
+  };
+  return saveBook(entry, stillOpen).then(
     ({ id, removed }) => {
-      openOnShelf.value = { book, id };
+      if (stillOpen()) openOnShelf.value = { book, id };
+      noteShelfFile(book, { id, bytes: file.size });
       refreshShelf();
       if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
       return true;
@@ -309,41 +349,30 @@ export function roomMadeDetail(count: number): string {
   return count === 1 ? 'Your words are kept. To read that book again, open its file.' : 'Your words are kept. To read those books again, open their files.';
 }
 
-/** A book on the start screen whose stored copy is gone. */
-export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
-
 /** Open a book from the shelf (the start screen's recent books), where it was left. */
-export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
-  const file = await shelfBookFile(entry.id).catch(() => null);
+export async function openShelfBook(entry: KeptBook): Promise<void> {
+  const mine = ++turns;
+  expectShelfBook(entry);
+  let file: Blob | null;
+  try {
+    await shelfFileIsBack(entry.id);
+    file = await shelfBookFile(entry.id);
+  } catch (error) {
+    // The browser's storage did not answer (Safari drops its connection): the file may well be there, so the book stays.
+    if (turns !== mine) return;
+    opening.value = null;
+    throw error;
+  }
+  // Another book chosen, or the start page gone back to, while the file was fetched.
+  if (turns !== mine) return;
   if (!file) {
+    opening.value = null;
     showError(SHELF_BOOK_GONE);
     await removeShelfBook(entry.id).catch(() => {});
     refreshShelf();
     return;
   }
   await openBookFile(new File([file], entry.name, { type: file.type }), undefined, 'device');
-}
-
-/** Take a book off the shelf; its words and its place are kept. */
-export async function removeFromShelf(id: string): Promise<void> {
-  // Kept first, so that the × (which takes it off at once, R17 Leo) can be undone.
-  const kept = await shelfBookForUndo(id).catch(() => null);
-  // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
-  const lastBook = shelf.peek().length <= 1;
-  await removeShelfBook(id).catch(() => {});
-  refreshShelf();
-  if (kept) {
-    // In the book's own row of Your books (MA4), which stays where the book was.
-    removedFromShelf.value = { book: kept.entry, index: kept.index };
-    showUndo(
-      `Removed ${kept.entry.title || kept.entry.name} from Recent books.`,
-      async () => {
-        await putBackShelfBook(kept);
-        refreshShelf();
-      },
-      lastBook ? undefined : { place: 'shelf-row', key: id },
-    );
-  }
 }
 
 /** Whether any section of the book has a letter in it (a book of pictures only has none). */
@@ -401,7 +430,10 @@ export const RESTORE_FAILED = 'Could not reopen your last book. Open the file ag
 export async function restoreLastBook(): Promise<void> {
   // A file chosen before the restore began (on a slow phone, while the words were still loading) wins outright.
   if (fileOpens > 0) return;
-  const opens = fileOpens;
+  const mine = turns;
+  // The saved words may take a while to read (showBook), and a very long book to be split: a file chosen meanwhile is
+  // the one to show.
+  const overtaken = () => turns !== mine;
   const title = lastTitle();
   // Forgotten only while it is the title seen at the start: another tab may have kept a newer one meanwhile.
   const forget = () => {
@@ -409,7 +441,7 @@ export async function restoreLastBook(): Promise<void> {
   };
   const saved = await loadBook().catch(() => null);
   // A file the reader chose meanwhile wins; its opening and its title are left alone.
-  if (fileOpens !== opens) return;
+  if (overtaken()) return;
   if (!saved) {
     // The title was kept but the book was not (storage was cleared, or the record never written): the start screen.
     opening.value = null;
@@ -418,6 +450,7 @@ export async function restoreLastBook(): Promise<void> {
   }
   openingStep('unpack', { first: true, file: { name: (saved.name ?? opening.peek()?.title ?? '').replace(/\.epub$/i, ''), from: 'device', size: saved.file.size } });
   const book = await readEpub(saved.file, RESTORE_FAILED);
+  if (overtaken()) return;
   if (!book) {
     opening.value = null;
     forget();
@@ -428,18 +461,36 @@ export async function restoreLastBook(): Promise<void> {
   openingStep('mark', { title: titleOf(book) });
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
-  if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
-  try {
-    await showSavedBook(book, saved);
-  } finally {
-    opening.value = null;
+  if (saved.id !== undefined) {
+    openOnShelf.value = { book, id: saved.id };
+    noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
-  void offerSetupAgain(language.value);
-  // A book kept by a version before the shelf moves onto it.
-  if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
+  // HiLight may have been closed while a book in another language was opening: the language in use was that book's
+  // already, and this one was read, and its words saved, in it (25 Dec 2026).
+  const readIn = (saved.id === undefined ? null : chosenLanguage(saved.id)) ?? saved.language;
+  if (readIn !== undefined && readIn !== language.peek()) await switchLanguage(readIn);
+  if (overtaken()) return;
+  const splitFirst = await beginSplitFirst(book, language.value, overtaken);
+  if (splitFirst && !overtaken()) waitForSplit();
+  const show = async (): Promise<void> => {
+    try {
+      await splitFirst?.done;
+      if (overtaken()) return;
+      await showSavedBook(book, saved, overtaken);
+    } finally {
+      splitFirst?.end();
+      if (!overtaken()) opening.value = null;
+    }
+    if (overtaken()) return;
+    // A book kept by a version before the shelf moves onto it.
+    if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position(), undefined, overtaken);
+  };
+  // A long wait for the language pack holds up nothing else the app does as it starts, such as saying why it closed.
+  if (splitFirst) void show().catch((error: unknown) => console.error('[hilight] could not show the last book:', error));
+  else await show();
 }
 
-async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }, overtaken: () => boolean): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
@@ -447,7 +498,7 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
   const shift = lineShift === undefined ? {} : { lineShift };
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined, overtaken);
 }
 
 /** A book file that would unpack to more than a device can hold (a "zip bomb"). */
@@ -477,13 +528,16 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first, and waited for with the rest, so that the page is split with it from the start.
-  const wordList = loadWordList(language.value);
+  const wordList = loadWordLists(language.value);
+  // Not waited for: a definition picked before it is here is picked again at the next tap.
+  void loadWordClasses(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
-  const [listInTime] = await Promise.all([
+  const [list] = await Promise.all([
     inTime(wordList, WORD_LIST_WAIT_MS),
     vocabulary.load(language.value),
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
-    loadGrammarLists(language.value),
+    packForKeptBook(book, language.value),
+    bringKeptAnswers(language.value),
   ]);
   // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
   // book chosen right after a small one, on a busy machine: the small one stayed).
@@ -509,56 +563,60 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
   void noteBookSpelling(book, language.value);
   // A dictionary downloaded before the site rebuilt it is replaced in the background, the old one answering meanwhile.
-  void updateDictionary(language.value).catch((error: unknown) => console.warn('[hilight] the downloaded dictionary could not be updated:', error));
+  const lang = language.value;
+  prepareAhead('newer dictionary', () => updateDictionary(lang));
   // Only a list that came too late for the first split splits the page again: splitting a long novel's page a second
   // time kept it busy 9 to 10 s more on a phone 4x slower (red-team walk, 22 Dec 2026).
-  if (!listInTime) {
+  if (list === undefined) {
     void wordList.then((changed) => {
       if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
     });
   }
 }
 
-/** How long a book waits for its language's word list before it is shown without it, ms: the list is a file of the app's own. */
+/** How long a book waits for its language's word lists before it is shown without them, ms: they are files of the app's own. */
 const WORD_LIST_WAIT_MS = 3000;
 
-/** Whether `work` is done within `ms`. */
-function inTime(work: Promise<unknown>, ms: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const late = setTimeout(() => resolve(false), ms);
-    void work.then(
-      () => {
-        clearTimeout(late);
-        resolve(true);
-      },
-      () => resolve(false),
-    );
-  });
-}
+/** How many characters before the place are asked for too: a line above it, and what the count of a place may be off by. */
+const BEFORE_THE_PLACE = 500;
 
-/** The text of the section a book opens at, without its markup, or '' when it cannot be read. */
+/** The text a book opens at, without its markup, from just before the place on; '' when it cannot be read. */
 async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
   const section = await book.section(at?.sectionIndex ?? 0).catch(() => null);
-  return section?.html.replace(/<[^>]*>/gu, '') ?? '';
+  const text = section?.html.replace(/<[^>]*>/gu, '') ?? '';
+  return text.slice(Math.max(0, (at?.textOffset ?? 0) - BEFORE_THE_PLACE));
 }
 
 /**
- * Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the
- * list of words written with a hyphen (text/hyphenated-words.ts); Thai: fetch the list of compounds the browser cuts
- * in two (text/thai-words.ts). Resolves true when one newly came into use.
+ * The lists a page is split into words with. Every language: its grammar words (text/grammar-lists.ts). Vietnamese: the
+ * list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the list of words written
+ * with a hyphen (text/hyphenated-words.ts); Thai: the list of compounds the browser cuts in two (text/thai-words.ts).
+ * Resolves true when one newly came into use.
  */
-async function loadWordList(code: string): Promise<boolean> {
+export async function loadWordLists(code: string): Promise<boolean> {
   const base = primaryLanguage(code);
-  const [syllables, hyphens, compounds] = await Promise.all([
+  const [grammar, syllables, hyphens, compounds] = await Promise.all([
+    loadGrammarWords(code),
     base === 'vi' ? loadVietnameseWords() : false,
     loadHyphenatedWords(code),
     base === 'th' && !hasThaiWords() ? loadThaiWords() : false,
   ]);
-  return syllables || hyphens || compounds;
+  return grammar || syllables || hyphens || compounds;
+}
+
+/** Load the language's grammar words. Resolves true when they newly came into use. */
+async function loadGrammarWords(code: string): Promise<boolean> {
+  const before = grammarListsKey(code);
+  await loadGrammarLists(code);
+  return grammarListsKey(code) !== before;
 }
 
 export function closeBook(): void {
+  // Also a book still opening: it does not come up over the start page once it is ready, nor does its language.
+  turns++;
+  dropLanguageSwitch();
   saveReadingPosition();
+  const closed = openShelfId();
   reader.close();
   panel.value = null;
   modal.value = null;
@@ -570,5 +628,14 @@ export function closeBook(): void {
   forgetLastTitle();
   // The book's end may have been on screen: the footline it darkened goes back to its own tone (chapter-end.tsx).
   document.documentElement.removeAttribute('data-book-end-in-view');
-  clearBook().then(refreshShelf, () => {});
+  const at = Date.now();
+  // At once, so that the start page never offers to go on with another book while this is stored.
+  if (closed !== null) shelf.value = openLast(shelf.peek(), closed, at);
+  clearBook(closed, at).then(refreshShelf, () => {});
+}
+
+/** The id the book on screen is kept under on the shelf, or null when no book is open or it is not kept yet. */
+function openShelfId(): string | null {
+  const kept = openOnShelf.peek();
+  return kept !== null && kept.book === reader.book.peek() ? kept.id : null;
 }

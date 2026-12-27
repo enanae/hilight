@@ -43,7 +43,7 @@ export async function aCompoundIsSplitAtItsLinkingS(ctx) {
     await page.reload();
     await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
     await page.openBook(ctx.books.norwegianLinkingS);
-    assert.equal(await partsOf(page, 'landsveien', 'landsveien'), 'land country + vei road');
+    assert.equal(await partsOf(page, 'landsveien', 'landsveien'), 'land country + vei road; way');
     await page.close();
     const again = await ctx.newPage({ width: 390, height: 760, formTables: 'real' });
     await again.goto(ctx.appUrl);

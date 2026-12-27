@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { lookUpForms, modernForm, setFormTable, setOlderSpelling } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { expressionAt, parseExpressions } from '../src/phrases/expressions';
 import { grammarLists, useGrammarLists } from '../src/text/grammar-lists';
 import { parseWordTypes, setWordTypes } from '../src/dictionary/word-types';
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   } catch {
     // No usual words for the language.
   }
-  const table = tables.length ? withUsualFirst(joinTables(tables), usual) : null;
+  const table = tables.length ? tableInUse(joinTables(tables), language, usual) : null;
   // As the app's forms.candidates: the table's dictionary forms, the word itself when it has none.
   // --older: the text is in an older spelling (Hamsun's "sig", "efter"), read as the app reads such a book.
   if (table) setFormTable(language, table);

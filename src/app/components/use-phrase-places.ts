@@ -30,7 +30,7 @@ export function usePhrasePlaces(book: Book | null, lang: string, source: SavedPh
     const controller = new AbortController();
     void forms
       .load(lang)
-      .then(() => placesInBook({ book, language: lang, splitting }, source, (word) => forms.formOf(lang, word), controller.signal, forms.settled(lang)))
+      .then(() => placesInBook({ book, language: lang, splitting }, source, (word) => forms.formOf(lang, word), controller.signal, forms.settled(lang), (printed) => forms.candidates(lang, printed)))
       .then((found) => {
         if (found !== null && !controller.signal.aborted) setPlaces({ book, key, places: found });
       })

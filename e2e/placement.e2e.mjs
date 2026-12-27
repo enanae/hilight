@@ -100,6 +100,7 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
 
   await showLinks();
   await page.clickButton('Practice', { within: '.start-links' });
-  const dialog = await page.waitFor(() => document.querySelector('dialog[open]')?.textContent ?? null, { message: 'the practice dialog' });
-  assert.match(dialog, /Spanish words you mark will show up here|due/, `practice opens with the stored language: "${dialog.slice(0, 80)}"`);
+  // Until the saved words are read it says "Loading…".
+  const saysWhatToPractise = () => /Spanish words you mark will show up here|due/.test(document.querySelector('dialog[open]')?.textContent ?? '');
+  await page.waitFor(saysWhatToPractise, { message: 'Practice open, about the stored language' });
 }

@@ -4,9 +4,11 @@
  * recent books first, and the practice that is due.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/later-actions';
-import { goOnWith, languageInProgress, lastBookIn, StartScreen } from '../src/app/components/StartScreen';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { changeLanguage, openBookFile, openShelfBook } from '../src/app/later-actions';
+import { StartScreen } from '../src/app/components/StartScreen';
+import { bookToContinue, languageInProgress } from '../src/app/last-book';
+import { LANGUAGE_SCORES, LEAST_FIT, MOST_MISLEADING } from '../src/app/language-scores';
 import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
 import { chooseLearningLanguage, guessLearningLanguage, language, learningAsked, learningChosenAt, learningLanguage, toasts } from '../src/app/state';
@@ -15,9 +17,9 @@ import { writeStored } from '../src/storage';
 
 vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
+  fetchWordLists: vi.fn(),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),
-  removeFromShelf: vi.fn(async () => {}),
 }));
 
 const book = (id: string, title: string): ShelfBook => ({
@@ -78,6 +80,10 @@ describe('a new reader', () => {
   });
 
   it('sees which languages are in beta in the menu, and one line under the question when such a language is chosen (Must 4.9)', () => {
+    // No language is in beta today: one is put there for this test.
+    const measured = LANGUAGE_SCORES.en;
+    onTestFinished(() => void Object.assign(LANGUAGE_SCORES, { en: measured }));
+    Object.assign(LANGUAGE_SCORES, { en: { fit: LEAST_FIT - 1, misleading: MOST_MISLEADING, measured: '2026-12-17' } });
     language.value = 'en';
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByText('Still in beta, so some definitions may be wrong.')).toBeTruthy();
@@ -91,7 +97,7 @@ describe('a new reader', () => {
 
   it('is not told about beta in a language that passed its check', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.queryByText(/is in beta/)).toBeNull();
+    expect(screen.queryByText(/in beta/)).toBeNull();
   });
 
   it('is pointed to free books in the chosen language', () => {
@@ -146,6 +152,20 @@ describe('a returning reader', () => {
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
   });
 
+  it('offers the next book, once, when the last one is finished, and the finished one from its row', () => {
+    const finished = { ...book('done', 'Platero'), openedAt: 9, story: 1, progress: 1 };
+    shelf.value = [finished, book('m', 'Marianela')];
+    const onBrowse = vi.fn();
+    const { container } = render(<StartScreen hidden={false} onBrowse={onBrowse} />);
+    expect(screen.queryByRole('button', { name: 'Continue reading' })).toBeNull();
+    const open = screen.getByRole('button', { name: 'Open a book' });
+    expect(container.querySelector('.start-band')?.contains(open)).toBe(true);
+    fireEvent.click(open);
+    expect(onBrowse).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: /^Platero/ }));
+    expect(openShelfBook).toHaveBeenCalledWith(finished);
+  });
+
   it('keeps the language picked under "I am learning", and Continue reading opens its last book (R22 hana-3)', () => {
     const norwegian = { ...book('n', 'Fiskeren'), language: 'nb', openedAt: 2_000, story: 0.3, progress: 0.3 };
     const french = { ...book('f', 'Le poisson'), language: 'fr', openedAt: 1_000, story: 0.2, progress: 0.2 };
@@ -155,7 +175,6 @@ describe('a returning reader', () => {
     // French was picked after the Norwegian book was last opened.
     chooseLearningLanguage(3_000);
     expect(languageInProgress(shelf.value, learningChosenAt.value)).toBeNull();
-    expect(lastBookIn(shelf.value, 'fr')).toBe(french);
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(changeLanguage).not.toHaveBeenCalled();
     expect(learningLanguage.value).toBe('fr');
@@ -164,9 +183,22 @@ describe('a returning reader', () => {
     // A book read after the pick is followed again.
     expect(languageInProgress([{ ...norwegian, openedAt: 4_000 }, french], learningChosenAt.value)).toBe('nb');
     // With no book in the language, the book read last, unless the language was picked after it was opened.
-    expect(goOnWith([norwegian], 'de', 0)).toBe(norwegian);
-    expect(goOnWith([norwegian], 'de', 3_000)).toBeNull();
+    expect(bookToContinue([norwegian], 'de', 0)).toBe(norwegian);
+    expect(bookToContinue([norwegian], 'de', 3_000)).toBeNull();
     chooseLearningLanguage(0);
+  });
+
+  it('goes on with the book open last when it was closed at its first page, whatever language the page is about (Ane, 25 Dec 2026)', () => {
+    const finnish = { ...book('f', 'Seitsemän veljestä'), language: 'fi', openedAt: 2_000, story: 0 };
+    const chinese = { ...book('z', '默读'), language: 'zh', openedAt: 1_000, story: 0.3 };
+    shelf.value = [finnish, chinese];
+    language.value = 'zh';
+    learningLanguage.value = 'zh';
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue reading' }));
+    expect(openShelfBook).toHaveBeenCalledWith(finnish);
+    // A book only opened does not change what the reader is learning.
+    expect(learningLanguage.value).toBe('zh');
   });
 
   it('has one door each to Vocabulary and Practice: their rows, with no second link line (DD1)', () => {
@@ -222,7 +254,7 @@ describe('a returning reader', () => {
   it('can take a book off the list', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Remove Marianela from recent books' }));
-    expect(removeFromShelf).toHaveBeenCalledWith('b');
+    expect(shelf.value.map((b) => b.id)).not.toContain('b');
   });
 });
 

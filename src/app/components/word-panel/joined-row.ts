@@ -1,7 +1,7 @@
 /**
  * The row of parts for a word with other words written onto it (Ane, 18 Dec 2026: "isn't there grammar in the Arabic
  * text?", then "any other languages missing the same?"): Arabic وَ "and" + جَدَّة + ـي "my", Turkish ev + -ler + -den,
- * Finnish talossa + -ni + -kin, Spanish dá + -me + -lo. Korean, Japanese and Chinese have their endings row
+ * Indonesian di- + ambil + -nya, Finnish talossa + -ni + -kin, Spanish dá + -me + -lo. Korean, Japanese and Chinese have their endings row
  * (korean-endings.ts) and keep it. What the word's own form adds (form-meaning.ts) is asked for the word without what
  * is written onto it, and shown with it.
  */
@@ -9,6 +9,7 @@ import type { WordPart } from '../../../families/word-parts';
 import { printOfForm } from '../../../dictionary/arabic-vowels';
 import { arabicPieces } from '../../../text/arabic-pieces';
 import { finnishSplit } from '../../../text/finnish-pieces';
+import { indonesianPieces } from '../../../text/indonesian-pieces';
 import { romancePieces } from '../../../text/romance-pieces';
 import { turkishPieces } from '../../../text/turkish-pieces';
 import type { ShownParts } from './use-word-parts';
@@ -19,7 +20,7 @@ export interface JoinedSplit {
   core: string;
   /** The parts to show, in the order they are written; the form's meaning goes in at `formAt`. */
   parts: WordPart[];
-  /** The place of the word itself among the parts, where its form's meaning goes; null where the parts already say it all (Turkish). */
+  /** The place of the word itself among the parts, where its form's meaning goes; null where the parts already say it all (Turkish, Indonesian). */
   formAt: number | null;
 }
 
@@ -37,6 +38,10 @@ export function joinedSplit(language: string, printed: string, found: string | n
     }
     case 'tr': {
       const parts = lemma ? turkishPieces(printed, lemma, partOfSpeech) : null;
+      return parts ? { core: printed, parts, formAt: null } : null;
+    }
+    case 'id': {
+      const parts = lemma ? indonesianPieces(printed, lemma, partOfSpeech) : null;
       return parts ? { core: printed, parts, formAt: null } : null;
     }
     case 'fi': {

@@ -16,7 +16,7 @@
  *   the book does (R18 Q5): with "A tap on a word: Marks it", one level along,
  *   with an undo; else its page in Vocabulary opens.
  * - under a mouse pointer, when a click moves it on: it wears the level a click will give it, faintly, as in the book
- *   (R21 design A; data-next, drawn by style.css), until a press or the pointer leaves.
+ *   (R21 design A; data-next, drawn by base.css), until a press or the pointer leaves.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';

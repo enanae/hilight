@@ -62,10 +62,11 @@ export function pinRing(pick: (index: number) => void): void {
 export const TAP_CHANGES_LEVEL_KEY = 'hilight-tap-changes-level';
 
 /**
- * The mouse row of the gesture map (Settings → Try on → Taps): on, the
- * default, a click moves a word one level along and a right-click gives its
- * meaning; off, the two swap. It was the switch "Click or tap a word to change
- * its level", kept under the same key, so a reader's choice carries over.
+ * What a click on a word does (Settings → Reading → When you click a word): off, the default, it shows the definition,
+ * as a tap does on a phone, and a right-click moves the word one level along; on, the two swap. A click marked by
+ * default until 25 Dec 2026, when Ane changed it for new readers: all three laptop readers of the first-visit
+ * interviews expected a definition, and two marked words Known without wanting to. The value has always been kept from
+ * the first visit on, so a device that used HiLight before has 'on' and keeps it.
  */
-export const clickChangesLevel = signal(readStored(TAP_CHANGES_LEVEL_KEY) !== 'off');
+export const clickChangesLevel = signal(readStored(TAP_CHANGES_LEVEL_KEY) === 'on');
 effect(() => void writeStored(TAP_CHANGES_LEVEL_KEY, clickChangesLevel.value ? 'on' : 'off'));

@@ -13,7 +13,7 @@
 ของ	Preposition	of, 's (belonging to)
 ใน	Preposition	in, inside
 ให้	Verb	to give
-ให้	Verb	to let, to have (someone do)
+ให้	Auxiliary	to let, to have (someone do)
 ให้	Preposition	for, to
 แต่	Conjunction	but
 หรือ	Conjunction	or
@@ -119,8 +119,10 @@
 อื่น	Adjective	other
 เดียว	Adjective	single, only one
 ตัว	Classifier	(counts animals, letters, clothes)
+ตัว	Noun	body, yourself
 อัน	Classifier	(counts things)
 จึง	Adverb	so, therefore
+ส่วน	Noun	part, share
 ส่วน	Conjunction	as for
 สำหรับ	Preposition	for
 เกี่ยวกับ	Preposition	about

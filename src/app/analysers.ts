@@ -18,6 +18,8 @@ import {
   isAnalyserLoaded,
   loadAnalyser,
   analyserBookText,
+  analyserHoldsShownBook,
+  analyserOpensKeptBook,
   analyserRefined,
   otherAnalyserHeld,
   prepareAnalyser,
@@ -33,9 +35,14 @@ import {
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
-import type { WordLevel } from '../types';
+import type { Book, WordLevel } from '../types';
+import { isKeptWhole } from '../text/analysers/kept-splits';
+import { inTime } from '../in-time';
+import { whileItMoves } from '../while-it-moves';
+import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
+import { keepAsOneWord } from './corrections';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
-import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
+import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, splitByThePack, wordsMarkedSince } from './marked-without-pack';
 import {
   ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
@@ -120,7 +127,7 @@ export function offerAnalyser(language: string): void {
   const info = analyserFor(language);
   if (!info) return;
   if (isAnalyserLoaded(language)) {
-    void prepareShownBook(language);
+    if (!analyserHoldsShownBook(language)) void prepareShownBook(language);
     return;
   }
   const answer = analyserAnswer(language);
@@ -135,6 +142,39 @@ export function offerAnalyser(language: string): void {
     analyserQuestion.value = language;
     modal.value = 'analyser';
   }
+}
+
+/**
+ * Before a book on the shelf is shown: the language pack ready for it, when all it split of the book is kept on the
+ * device. The page is then split once, with the pack's words, instead of first without them. Any other book is shown
+ * first, and the pack splits it then (offerAnalyser), since that may take minutes. So is this one when the pack is late:
+ * the device's storage may not answer, or the pack may have to be downloaded again.
+ */
+export async function packForKeptBook(book: Book, language: string): Promise<void> {
+  const name = keptBookName(book, packName());
+  if (name === null || !(await isBookKeptWhole(book, language))) return;
+  if (isAnalyserLoaded(language)) {
+    // The book before, still being split, comes to its end first (prepareShownBook).
+    if (shownBookSplitting.peek() === null) await inTime(analyserOpensKeptBook(language, name), KEPT_PACK_WAIT_MS);
+  } else if (startsBeforeThePage(language)) await namedAs(book, () => inTime(startAnalyser(language), KEPT_PACK_WAIT_MS));
+}
+
+/** How long a book waits for each step of readying its pack before it is shown without it, ms. */
+export const KEPT_PACK_WAIT_MS = 5000;
+
+/**
+ * Whether a book on the shelf is known, without its text being read, to have every split kept on the device; undefined
+ * when the device's storage does not answer in time.
+ */
+export async function isBookKeptWhole(book: Book, language: string): Promise<boolean | undefined> {
+  const name = keptBookName(book, packName());
+  return name === null ? false : inTime(isKeptWhole(language, name), KEPT_PACK_WAIT_MS);
+}
+
+/** Whether nothing is asked, held back or left to be moved before the pack is used. */
+function startsBeforeThePage(language: string): boolean {
+  const usual = analyserFor(language) !== null && analyserAnswer(language) === 'yes' && !lightVisit.peek();
+  return usual && !savedWordsToConvert(language) && otherAnalyserHeld(language) === null;
 }
 
 /** A book opening that waits for the reader's answer about its language's word list (story O3); null while none does. */
@@ -228,6 +268,10 @@ async function prepareShownBook(language: string): Promise<void> {
   }
 }
 
+/** The language pack in use, as the names of the books it splits say it: Japanese has two. */
+const packName = (): string => japanesePack.peek();
+analyserBookText.naming = () => namingShownBook(packName);
+
 analyserRefined.notify = (language, texts) => {
   if (isAnalyserLoaded(language)) splittingChanged(language, texts, texts !== undefined && !analyserBookText.holdsAny(texts));
 };
@@ -237,7 +281,8 @@ analyserRefined.notify = (language, texts) => {
  * `texts` is one of the book's blocks, so the reads of the whole book stay (see bookSplitting in state.ts).
  */
 function splittingChanged(language: string, texts?: readonly string[], outsideBook = false): void {
-  const count = wordSplitting.value.count + 1;
+  // Peeked: effects call this, and one that read the count here would set itself off again ("Cycle detected", 25 Dec 2026).
+  const count = wordSplitting.peek().count + 1;
   wordSplitting.value = { count, language, ...(texts && { texts }), ...(outsideBook && { outsideBook: true as const }) };
 }
 
@@ -259,6 +304,16 @@ export const reloadForAnalyser = {
 /** The load in progress per language; a load that is no longer listed was cancelled and reports nothing. */
 const attempts = new Map<string, object>();
 
+/** Whether the language's pack is being loaded now. */
+export const isAnalyserStarting = (language: string): boolean => attempts.has(language);
+
+/** The saved words the pack moves to its dictionary forms once it is in use: all of them the first time, then those marked without it since. */
+export function savedWordsToMove(language: string): WordLevel[] {
+  if (!convertedLanguages().includes(conversionKey(language))) return vocabulary.saved(language);
+  const since = markedWithoutPackSince(language);
+  return since === undefined ? [] : wordsMarkedSince(language, since);
+}
+
 /** A light visit: load a pack that keeps its splits only when it is downloaded already. */
 async function startHeldBack(language: string): Promise<void> {
   if (await isAnalyserDownloaded(language).catch(() => false)) await startAnalyser(language);
@@ -276,6 +331,12 @@ export function resumeAnalyser(language: string): void {
   void convertSavedWords(language).then(() => prepareShownBook(language));
 }
 
+/**
+ * How long a language pack may get ready without getting any further, in seconds: the reader waits for it on the
+ * loading page (cover.ts). Longer than its worker may be silent (ANSWER_SECONDS in prepared.ts), which gives it a new one.
+ */
+export const PACK_STANDSTILL_SECONDS = 60;
+
 /** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
 async function startAnalyser(language: string): Promise<void> {
   if (isAnalyserLoaded(language)) {
@@ -291,12 +352,18 @@ async function startAnalyser(language: string): Promise<void> {
   const attempt = {};
   attempts.set(language, attempt);
   const current = () => attempts.get(language) === attempt;
-  setState(language, { kind: 'loading', progress: 0 });
+  // A very long book split before it was shown (split-first.ts) has the bar near its end: it goes on from there.
+  const before = analyserStates.peek()[language];
+  const reached = before?.kind === 'loading' ? before.progress : 0;
+  setState(language, { kind: 'loading', progress: reached });
   if (language === 'ja') readAsThePackDoes();
   try {
-    await loadAnalyser(language, (progress) => {
-      if (current()) setState(language, { kind: 'loading', progress });
-    });
+    await whileItMoves(PACK_STANDSTILL_SECONDS, (moved) =>
+      loadAnalyser(language, (progress) => {
+        moved();
+        if (current()) setState(language, { kind: 'loading', progress: Math.max(reached, progress) });
+      }),
+    );
   } catch (error) {
     if (!current()) {
       // Cancelled; an analyser that got as far as starting keeps its memory until a reload, unless a new load is under way.
@@ -304,12 +371,14 @@ async function startAnalyser(language: string): Promise<void> {
       return;
     }
     attempts.delete(language);
+    // One that stopped answering is still loading: Try again starts afresh, and a late answer is not used.
+    unloadAnalyser(language);
     console.error('[hilight] could not load the word analyser:', error);
     setState(language, { kind: 'failed' });
     // A file that is not on the device failed to download, most often for want of a connection.
     const name = languageName(language);
     showError(
-      (await isAnalyserDownloaded(language))
+      (await inTime(isAnalyserDownloaded(language), KEPT_PACK_WAIT_MS)) !== false
         ? `Could not load the ${name} language pack, so HiLight finds words in a simpler way for now. Press Try again to load it.`
         : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
       () => setAnalyserEnabled(language, true),
@@ -379,13 +448,25 @@ async function planMoves(language: string, first: boolean): Promise<{ plan: Retu
   return { plan, entries: conversionEntries(plan, saved, (level) => levelRank(levels.value, level)) };
 }
 
+/** Whether words were saved without the pack: all of them before its first use, or some since. */
+const savedWordsToConvert = (language: string): boolean =>
+  !convertedLanguages().includes(conversionKey(language)) || markedWithoutPackSince(language) !== undefined;
+
+/** Words marked without the pack stay the words the reader marked where the pack splits them (splitByThePack). */
+async function keepMarkedWordsWhole(language: string): Promise<void> {
+  const since = markedWithoutPackSince(language);
+  if (since === undefined) return;
+  keepAsOneWord(language, await splitByThePack(wordsMarkedSince(language, since), language, await analyserBookText.blocks()));
+}
+
 /** Move words saved without the pack to the keys it gives, with undo. */
 async function convertSavedWords(language: string): Promise<void> {
+  if (!savedWordsToConvert(language)) return;
   const key = conversionKey(language);
   const first = !convertedLanguages().includes(key);
-  if (!first && markedWithoutPackSince(language) === undefined) return;
   try {
     await vocabulary.load(language);
+    await keepMarkedWordsWhole(language);
     const { plan, entries } = await planMoves(language, first);
     const previous = entries.length > 0 ? await vocabulary.set(language, entries) : [];
     // Read again: another tab may have converted a language meanwhile.

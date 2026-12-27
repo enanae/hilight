@@ -11,6 +11,7 @@ import { wordSpans } from '../src/reader/highlighter';
 import { createReader } from '../src/reader/reader';
 import type { Book, Level, Section } from '../src/types';
 import { createVocabulary, vocabulary } from '../src/vocab/vocabulary';
+import { pressesAreDeliberate } from './support/deliberate-press';
 
 const FOUR: LevelConfig = parseLevels([
   { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
@@ -225,6 +226,7 @@ describe('the interface with the reader\'s levels', () => {
       expect(levels.value).toHaveLength(4);
       fireEvent.click(screen.getByRole('button', { name: 'Remove the level Useful nouns' }));
       await waitFor(() => expect((screen.getByRole<HTMLButtonElement>('button', { name: 'Remove level' })).disabled).toBe(false));
+      pressesAreDeliberate();
       await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Remove level' })));
       await waitFor(() => expect(levels.value.map((l) => l.id)).toEqual([0, 1, 2]));
       expect(vocabulary.level('es', 'mesa')).toBe(1);

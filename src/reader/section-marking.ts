@@ -8,7 +8,7 @@ import { blockOf } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
 import type { Vocabulary } from '../vocab/vocabulary';
-import { freshBlock, markedRuns, markRun, wordRuns } from './highlighter';
+import { freshBlock, holdsBlocks, markedRuns, markRun, wordRuns } from './highlighter';
 import { runsNearScreen } from './screen-words';
 import { sectionParts, type Part } from './parts';
 import type { SectionView } from './section-view';
@@ -16,9 +16,13 @@ import { runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { markInSlices, type Marking } from './marking-left';
 import { blocksHolding } from './blocks-holding';
 import { runsHolding } from './split-again';
+import { createSplitBehind, type ReadyBlock } from './split-behind';
 
 /** How many blocks, from the first on screen, rechunk draws again at once: a phone screen holds a few paragraphs. */
 const RECHUNK_AT_ONCE = 12;
+
+/** How many blocks splitAgainWhere splits in one go, wherever they are: more go behind, but for those near the screen. */
+const SPLIT_AT_ONCE = 12;
 
 /** What marking puts around the book's text: word spans and drawn phrases. */
 const WRAPPERS = `.hl-word, ${DRAWN_SELECTOR}`;
@@ -46,6 +50,8 @@ export interface MarkingHost {
   progressed(fraction: number): void;
   /** Every word of the shown section is marked. */
   marked(): void;
+  /** The blocks away from the screen are split again and ready: `commit` puts them on the page. */
+  splitBehind(commit: () => void): void;
 }
 
 export interface SectionMarking {
@@ -66,6 +72,14 @@ export interface SectionMarking {
   finishChunks(): void;
   /** A section of ordinary length, or one on a page not laid out, is marked at once. */
   marksAtOnce(): boolean;
+  /** Whether the paragraph of `word` is still to be split again. */
+  waits(word: Element): boolean;
+  /** The word `step` goes to from `from` while paragraphs away from the screen are still to be split again: null when the way leads through one of them, or none is left. */
+  beforeWaiting(from: Element, step: () => HTMLElement | null): HTMLElement | null;
+  /** The splitting again of the blocks away from the screen, while it runs. */
+  behindJob(): SlicedJob | null;
+  /** Put the blocks still to be split again on the page now; whether there were any. */
+  finishBehind(): boolean;
   /** The marking running now, or null. */
   job(): SlicedJob | null;
   /** What the running marking has left, while it runs (marking-left.ts). */
@@ -96,20 +110,45 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     const mounted = host.shown();
     if (!mounted) return false;
     const content = mounted.view.content;
-    const runs = runsHolding(markedRuns(content), texts);
+    // Those of an earlier correction still to be split are taken along.
+    const changed = [...new Set([...behind.drop(), ...texts])];
+    const runs = runsHolding(markedRuns(content), changed);
     if (runs.length === 0) return false;
     const lang = host.language();
     const levelOf = (word: string) => vocabulary.level(lang, word);
     const patterns = chunks?.patterns(lang) ?? null;
-    for (const run of runs) {
+    const blockOfRun = (run: TextRun) => blockOf(run.nodes[0]!.parentElement!, content);
+    const prepare = (run: TextRun): ReadyBlock | null => {
       const fresh = freshBlock(run, content, WRAPPERS);
-      if (!fresh) continue;
+      if (!fresh) return null;
       const made: HTMLElement[] = [];
       markRun(fresh.run, lang, levelOf, (span) => made.push(span));
       if (patterns) chunkBlock(made, patterns);
-      fresh.commit();
+      return {
+        commit() {
+          // A word marked since this was made ready has its new level.
+          for (const span of made) {
+            const level = String(levelOf(span.dataset.word ?? ''));
+            if (span.dataset.level !== undefined && span.dataset.level !== level) span.dataset.level = level;
+          }
+          fresh.commit();
+        },
+      };
+    };
+    const [from, to] = runs.length <= SPLIT_AT_ONCE || !host.laidOut() ? [0, runs.length] : runsNearScreen({ scroller: mounted.scroller, content, vertical: host.vertical() }, runs);
+    const far = [...runs.slice(to), ...runs.slice(0, from)];
+    for (const run of runs.slice(from, to)) prepare(run)?.commit();
+    findSpans(content);
+    if (far.length > 0) {
+      const blocks = far.map(blockOfRun);
+      // A block with others inside it is changed on the page itself, so it waits for the end.
+      behind.start(blocks, changed, (i) => (holdsBlocks(blocks[i]!) ? { commit: () => prepare(far[i]!)?.commit() } : prepare(far[i]!)));
     }
-    // The words found anew: every span by its word, then the section's words, parts and counts.
+    return true;
+  }
+
+  /** Every word span of the section, by its word. */
+  function findSpans(content: ParentNode): void {
     spansByWord = new Map();
     for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
       const word = span.getAttribute('data-word') ?? '';
@@ -117,10 +156,21 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
       if (list) list.push(span);
       else spansByWord.set(word, [span]);
     }
+  }
+
+  /** The blocks away from the screen, split again and put on the page. */
+  const behind = createSplitBehind({ slices, ended: () => host.splitBehind(() => void finishBehind()) });
+
+  function finishBehind(): boolean {
+    if (!behind.finish()) return false;
+    const content = host.shown()?.view.content;
+    if (content) findSpans(content);
+    host.marked();
     return true;
   }
 
   function stop(): void {
+    behind.drop();
     splitAfterMarking = [];
     markJob?.cancel();
     markJob = null;
@@ -254,6 +304,8 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     const mounted = host.shown();
     if (!mounted || !chunks) return;
     const { content } = mounted.view;
+    // Blocks made ready with the phrases of before are put on the page first, to be drawn with the others.
+    finishBehind();
     const patterns = chunks.patterns(host.language());
     if (!patterns && content.querySelector(DRAWN_SELECTOR) === null) return;
     // Forms of some words arrived: only the blocks holding them can match differently (blocksHolding).
@@ -297,6 +349,13 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     splitLater: (texts) => void splitAfterMarking.push(...texts),
     takeSplitLater: () => splitAfterMarking.splice(0),
     stop,
+    waits: (word) => behind.waitsBetween(word, word),
+    beforeWaiting(from, step) {
+      const to = behind.job() ? step() : null;
+      return to && !behind.waitsBetween(from, to) ? to : null;
+    },
+    behindJob: () => behind.job(),
+    finishBehind,
     finish,
     finishChunks: () => chunkJob?.finish(),
     marksAtOnce,

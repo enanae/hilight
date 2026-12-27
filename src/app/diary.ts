@@ -14,6 +14,7 @@
 import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
+import { chapterEndOnScreen } from '../dictionary/fetch-ahead-page';
 import { isVocabularySpan } from '../reader/highlighter';
 import { afterFrame } from '../browser-turns';
 import { phraseStore } from '../phrases/store';
@@ -101,11 +102,30 @@ function firstSentenceOnScreen(reader: Reader): string | null {
   return null;
 }
 
-/** Where the reader is: the part, its name, and the sentence at the top of the screen. */
-function here(reader: Reader): { section: number; chapter?: string; line?: string } {
+/**
+ * The last whole sentence on screen once the chapter's end is there, else null. A reader at the end has read to it: the
+ * sentence at the top of a screen that holds a whole short story is its first, and the reading log gave that as the
+ * place where they stopped (first test with simulated readers, 25 Dec 2026).
+ */
+function lastSentenceOfChapter(reader: Reader): string | null {
+  const scroller = document.querySelector<HTMLElement>('.epub-scroller');
+  if (!scroller || !chapterEndOnScreen(scroller)) return null;
+  for (const { span } of reader.wordsOnScreen().slice(-LINE_SEARCH_WORDS).reverse()) {
+    const sentence = exampleAround(span, language.peek());
+    if (sentence) return sentence;
+  }
+  return null;
+}
+
+/**
+ * Where the reader is: the part, its name, the sentence at the top of the screen, and the one they have read to: the
+ * same, or the chapter's last.
+ */
+function here(reader: Reader): { section: number; chapter?: string; line?: string; readTo?: string } {
   const line = shortLine(firstSentenceOnScreen(reader));
+  const readTo = shortLine(lastSentenceOfChapter(reader)) ?? line;
   const chapter = reader.partLabel.peek() ?? undefined;
-  return { section: reader.sectionIndex.peek(), ...(chapter && { chapter }), ...(line && { line }) };
+  return { section: reader.sectionIndex.peek(), ...(chapter && { chapter }), ...(line && { line }), ...(readTo && { readTo }) };
 }
 
 /** The places in the text (section and word) already noted as passed in the sitting under way. */
@@ -178,7 +198,7 @@ export function noteReading(now = Date.now()): Sitting | null {
       end: now,
       endSection: at.section,
       ...(at.chapter && { endChapter: at.chapter }),
-      ...(at.line && { lastLine: at.line }),
+      ...(at.readTo && { lastLine: at.readTo }),
       ...(!current.firstLine && at.line && { firstLine: at.line }),
       ...(!current.startChapter && at.chapter && { startChapter: at.chapter }),
     };
@@ -197,7 +217,8 @@ export function noteReading(now = Date.now()): Sitting | null {
     startSection: at.section,
     endSection: at.section,
     ...(at.chapter && { startChapter: at.chapter, endChapter: at.chapter }),
-    ...(at.line && { firstLine: at.line, lastLine: at.line }),
+    ...(at.line && { firstLine: at.line }),
+    ...(at.readTo && { lastLine: at.readTo }),
     words: [],
     lookUps: 0,
     walked: 0,
@@ -253,6 +274,16 @@ export function noteDiaryLookup(lang: string, word: string, by: 'reader' | 'step
   replace(by === 'move-on' ? counted : withLookup(counted, key));
 }
 
+/** Level changes that wait for the next frame before they are noted (startDiary), oldest first. */
+let levelsToNote: (() => void)[] = [];
+
+/** Note the level changes still waiting, now: the frame came, or a note that builds on them is being made. */
+function noteWaitingLevels(): void {
+  const waiting = levelsToNote;
+  levelsToNote = [];
+  for (const note of waiting) note();
+}
+
 /** Levels changed while a book is open: each word's change goes on the sitting under way. */
 function noteLevels(lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level; changed?: number }[]): void {
   if (!readerRef?.book.peek()) return;
@@ -275,6 +306,9 @@ function noteLevels(lang: string, entries: { word: string; level: Level }[], bef
  */
 export function noteBulkMark(lang: string, words: readonly string[], level: Level, undone = false): void {
   if (words.length === 0) return;
+  // The mark's own level changes first. On a busy device the marks can be saved before the next frame: noted after this,
+  // they counted as marked one by one, and "Check them" at the chapter's end opened Sort with no words (25 Dec 2026).
+  noteWaitingLevels();
   const sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
   const keys = words.map((word) => vocabulary.levelWord(lang, word));
@@ -360,6 +394,23 @@ export function clearDiary(): void {
   writeSittings([]);
 }
 
+/**
+ * Close Where you were once the reader goes on to another chapter: they have read on, by the chapter end's button
+ * rather than the card's, and it lay over the new chapter's first lines (a returning simulated reader, 25 Dec 2026).
+ * The chapter the book is opened at is the first one shown in full. Returns a function that stops.
+ */
+function closeLastTimeInAnotherChapter(reader: Reader): () => void {
+  let openedAt: { book: Book; section: number } | null = null;
+  return effect(() => {
+    const book = reader.book.value;
+    const section = reader.sectionIndex.value;
+    // Until the chapter is on screen, the section may still be the one the last book was in.
+    if (!book || reader.busy.value) return;
+    if (openedAt?.book !== book) openedAt = { book, section };
+    else if (section !== openedAt.section) lastTime.value = null;
+  });
+}
+
 /** Start keeping the diary for the reader's books. Returns a function that stops. */
 export function startDiary(reader: Reader): () => void {
   readerRef = reader;
@@ -384,23 +435,27 @@ export function startDiary(reader: Reader): () => void {
     const timer = setTimeout(() => noteReading(), 1500);
     return () => clearTimeout(timer);
   });
+  const stopLastTime = closeLastTimeInAnotherChapter(reader);
   const stopVocab = vocabulary.subscribe((change) => {
     const before = change.before;
     if (!before || change.imported || undoing) return;
     // Once the press is drawn, and outside the drawing of any frame, as reading is noted (onActivity): noting reads the
     // words on screen, which lays out the page the mark has just changed; in a long chapter on a slow phone it held the
     // mark's first frame back by a third of a second (thread "Smooth the word-marking animation", 10 Dec).
-    void afterFrame().then(() => noteLevels(change.language, change.entries, before));
+    levelsToNote.push(() => noteLevels(change.language, change.entries, before));
+    void afterFrame().then(noteWaitingLevels);
   });
   const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
   for (const name of events) window.addEventListener(name, onActivity, { capture: true, passive: true });
   return () => {
     stopBook();
+    stopLastTime();
     stopVocab();
     stopPhrases();
     for (const name of events) window.removeEventListener(name, onActivity, { capture: true });
     noteLater.cancel();
+    levelsToNote = [];
     readerRef = null;
   };
 }

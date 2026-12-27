@@ -1,0 +1,370 @@
+/* === The reading screen (stories R1 to R4, locked 3 Dec 2026) ===
+   The page owns the screen: the book's name at the top (the running head), one thin footline at the bottom, and
+   everything else lies over the page when it is open (the shelf, the desk, the text sheet, the panels): the text
+   never reflows (design rule 1). Sizes and colours follow the locked mockups. */
+
+.main-area {
+  /* The running head's height, and with the footline's what lies between them (panels, the definition card). */
+  --hl-head-h: 2rem;
+}
+/* The footline's height, for every place in the page: a computer's column of Settings or Practice ends above it. */
+:root {
+  --hl-foot-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* --- The running head: the book's name in small type; it opens the shelf. ---
+   Layer look A (guidelines GB2): the name sits on the desk tone with no line under it, and the page below is a sheet
+   of paper with a rounded top, drawn as two desk-toned corners hung under the head (as panel-frame.css does). */
+.running-head {
+  --layer-radius: 20px;
+  position: relative;
+  z-index: var(--z-menu);
+  flex: none;
+}
+.running-head::before,
+.running-head::after {
+  content: '';
+  position: absolute;
+  /* Under the shelf too, while it is open: the page's paper starts below the books (--shelf-h, RunningHead.tsx). */
+  top: calc(100% + var(--shelf-h, 0px));
+  width: var(--layer-radius);
+  height: var(--layer-radius);
+  pointer-events: none;
+  transition: top var(--dur-panel) var(--ease-arrive);
+}
+.running-head::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.running-head::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+
+.running-head-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-parts);
+  width: 100%;
+  height: var(--hl-head-h);
+  padding: 0 var(--space-6);
+  border: 0;
+  background: var(--desk);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* The name alone is centred, over the progress bar under it (Ane, 15 Dec): the caret after it takes no room in the
+   centring, its width and gap given back by a negative margin. The head's side padding keeps it on screen. */
+.running-head-title > .running-head-caret {
+  margin-inline-end: calc(-1em - 0.25em - var(--gap-parts));
+}
+.running-head-name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The top strip (BookStrip.tsx): the whole book's text in its levels, thin, under the book's name, as wide as a short
+   line so it does not read as a page-loading bar (Ane, 15 Dec: the shorter bar under the name).
+   Under the name, not above it: in an app opened from the iPhone's Home Screen, iOS blurs the top of the page down to
+   about 30 px under the status bar, and the strip above the name sat inside that blur (Ane, 15 Dec, her iPhone
+   screenshots; sharp in a Safari tab). The head grows by --hl-strip-room for it, and the name stays where it was
+   measured sharp (PR 184).
+   Each level is a rounded piece with a small gap between pieces, as the Practice dots are, so a thin middle level
+   never runs into the next one; a level with any text is at least a dot wide. The middle levels take a strong form of
+   their colour, halfway between the highlight and the level's text colour, the same in every theme (Ane, 15 Dec: "the
+   color that would show on sepia and not on light mode"). Known is in ink. Unknown is the last piece, a lighter violet.
+   Centred by its margins, with no transform. */
+.main-area:has(> .reader-area > .running-head.with-strip) {
+  --hl-head-h: calc(2rem + var(--hl-strip-room));
+}
+:root {
+  --hl-strip-room: 10px;
+}
+.book-strip.known-share-bar {
+  position: absolute;
+  top: calc(2rem - 1px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  gap: var(--space-1);
+  width: min(10rem, 100% - 2 * var(--space-6));
+  height: 6px;
+  margin: 0 auto;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  pointer-events: none;
+}
+.book-strip.known-share-bar i {
+  flex: 0 1 auto;
+  min-width: 6px;
+  border-radius: 3px;
+  background-color: color-mix(in oklab, var(--level-band) 50%, var(--level-text));
+}
+.book-strip.known-share-bar i[data-level='2'] {
+  background-color: currentColor;
+}
+.book-strip.known-share-bar i[style*='width: 0%'] {
+  display: none;
+}
+.book-strip.known-share-bar::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--unknown) 40%, var(--desk));
+}
+.book-strip.known-share-bar.all-known::after {
+  display: none;
+}
+/* Where a pointer can rest (a laptop), the strip can be pointed at: a band of 8 px over and under it catches the
+   pointer, and resting there shows it larger under it with each level's share (Ane, 15 Dec: "a bigger more
+   informative version of it pop up that lists the levels in percentages"). A press opens the shelf, as the name does.
+   On a touch screen it stays a picture, under the name's own button, so a tap never leaves the card showing. */
+.book-strip-detail {
+  display: none;
+}
+.book-strip.known-share-bar.known-share-bar {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.book-strip.known-share-bar::before {
+  content: '';
+  position: absolute;
+  inset: -8px -12px;
+}
+.book-strip:hover + .book-strip-detail {
+  display: grid;
+}
+@media (pointer: coarse) {
+  .book-strip.known-share-bar.known-share-bar {
+    pointer-events: none;
+  }
+}
+.book-strip-detail {
+  position: absolute;
+  top: calc(2rem + 12px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  gap: var(--gap-rows);
+  width: 16rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+.book-strip-detail-title {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.book-strip-big.known-share-bar {
+  gap: var(--space-1);
+  height: var(--known-bar-h);
+  margin: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+}
+.book-strip-big.known-share-bar i,
+.book-strip-key-row > i {
+  flex: 0 1 auto;
+  min-width: 12px;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--level-band) 50%, var(--level-text));
+}
+.book-strip-big.known-share-bar i[data-level='2'],
+.book-strip-key-row[data-level='2'] > i {
+  background-color: currentColor;
+}
+.book-strip-big.known-share-bar i[style*='width: 0%'] {
+  display: none;
+}
+.book-strip-big.known-share-bar::after,
+.book-strip-key-row[data-level='0'] > i {
+  background: color-mix(in oklab, var(--unknown) 40%, var(--desk));
+}
+.book-strip-big.known-share-bar::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 12px;
+  border-radius: 6px;
+}
+.book-strip-big.known-share-bar.all-known::after {
+  display: none;
+}
+.book-strip-key {
+  display: grid;
+  gap: var(--gap-parts);
+}
+.book-strip-key-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+.book-strip-key-row > i {
+  height: 12px;
+}
+.book-strip-key-share {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* A mark grows its level's part (motion rule: it shows what changed), gently, once the strip has been drawn. */
+.book-strip.growing i {
+  transition: width var(--dur-trail) var(--ease-arrive);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-strip.growing i {
+    transition: none;
+  }
+}
+/* The name keeps its place; the strip's room is under it. */
+.running-head.with-strip .running-head-title {
+  padding-bottom: var(--hl-strip-room);
+}
+
+/* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
+   it (Ane, 8 Dec): the page moves down whole and keeps its lines, so the text still never reflows (design rule 1). */
+.shelf {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  max-height: calc(var(--screen-h) - var(--hl-head-h));
+  overflow-y: auto;
+  background: var(--desk);
+}
+/* Only while the shelf is open: a transform makes the page a frame for what is fixed inside it, which the page turn
+   and the word's sheet measure against. */
+.reader-content-area {
+  transition: transform var(--dur-panel) var(--ease-arrive);
+}
+.running-head.shelf-open ~ .reader-content-area {
+  transform: translateY(var(--shelf-h, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-content-area,
+  .running-head::before,
+  .running-head::after {
+    transition: none;
+  }
+}
+
+/* The shelf lies under the page's card: as the card slides down, the books show above its top edge, and as it slides
+   back up they go under it (Ane, 15 Dec: "the text card is sliding down to reveal the books, not like it just jumps
+   down"). The books were drawn at once over the top of the card, so the slide under them could not be seen. The shelf
+   is cut from below in step with the card, at the card's own speed and curve. */
+.shelf {
+  clip-path: inset(0);
+  transition:
+    clip-path var(--dur-panel) var(--ease-arrive),
+    display var(--dur-panel) allow-discrete;
+}
+@starting-style {
+  .shelf {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.shelf[hidden] {
+  display: none;
+  clip-path: inset(0 0 100% 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf {
+    transition: none;
+  }
+}
+
+.shelf-row {
+  display: flex;
+  gap: var(--gap-groups);
+  margin: 0;
+  padding: 12px 16px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.shelf-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  width: 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.book-cover-shelf {
+  width: 92px;
+  height: 120px;
+  aspect-ratio: auto;
+  justify-content: flex-end;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.book-cover-shelf .book-cover-title {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.book-cover-language {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+
+.shelf-tile.current .book-cover {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.shelf-tile-text {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+/* A copy of a book with the same title as another (R22, graham-2): its file's name under the author, cut at two lines. */
+.shelf-tile-copy {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.shelf-open-epub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  /* The words keep clear of the edge, as the covers' titles do of theirs. A plain edge: dashed means "greyed out"
+     (round B). */
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}

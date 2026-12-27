@@ -4,9 +4,9 @@
  * in place of the start screen (a book stored from the last visit) or over
  * the book open now (another file). Set by open-book.ts.
  */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
-import { whenIdle } from '../browser-turns';
+import { shownBook } from './what-is-open';
 
 /**
  * The three steps the page names while a book opens (story O1): the file is unpacked, the story's start is found,
@@ -26,6 +26,8 @@ export interface Opening {
   first: boolean;
   /** The file, once it is known: its name (shown until the title is read), where it came from and its size in bytes. */
   file?: { name: string; from: OpeningFrom; size: number };
+  /** Its language pack splits the book before it is shown (split-first.ts): the last step names the pack. */
+  pack?: true;
 }
 
 /** Move an opening on to `step`, keeping what is known of it. */
@@ -35,22 +37,6 @@ export function openingStep(step: OpeningStep, more: Partial<Opening> = {}): voi
 }
 
 export const opening = signal<Opening | null>(null);
-
-/**
- * Run `work` now, or once the book being opened is open (or did not open) and the browser is idle after it, so that
- * keeping the book on the shelf and drawing its first page go first. For background downloads: a book's file and the
- * reader's code go first on a slow connection (felt speed, 9 Dec).
- */
-export function afterOpening(work: () => void): void {
-  if (opening.peek() === null) return work();
-  let waiting = true;
-  const stop = effect(() => {
-    if (!waiting || opening.value !== null) return;
-    waiting = false;
-    queueMicrotask(() => stop());
-    void whenIdle(2000, 200).then(work);
-  });
-}
 
 /**
  * The title the screen's frame names (the running head, the page's heading): while a book opens, the book being
@@ -86,6 +72,12 @@ export function forgetLastTitle(): void {
 /** The last book is not opened after all (crash-guard.ts, two unexpected closes in a row): the start page shows. */
 export function dropExpectedBook(): void {
   opening.value = null;
+}
+
+/** Show a book kept on this device as being opened, from the press on: its file, and the reading app itself, may take a moment to come. */
+export function expectShelfBook({ name, title }: { name: string; title?: string }): void {
+  const first = shownBook.peek() === null;
+  opening.value = { title: title ?? null, step: 'unpack', first, file: { name: name.replace(/\.epub$/i, ''), from: 'device', size: 0 } };
 }
 
 /** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). True when a book is expected. */

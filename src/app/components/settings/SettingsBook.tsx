@@ -7,15 +7,21 @@
  */
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { isTab, tabOf, takeSettingsPlace, turnedTab, type SettingsPage, type SettingsTab } from '../../settings-book';
+import { INNER_PAGES, isTab, takeSettingsPlace, turnedTab, type InnerPage, type SettingsPage, type SettingsTab } from '../../settings-book';
+import { deviceNoun } from '../../../device-kind';
 import { backOutOfSettings, closeSettings } from '../../state';
 import { reader } from '../../book-reader';
 import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
 import { PlaceTabs, type PlaceTab } from '../PlaceTabs';
-import { DataPage, PrivacyPage } from './DataPage';
+import { BackupOptionsPage, MovePage, RecentChangesPage, RestorePage } from './BackupPages';
+import { DataPage } from './DataPage';
 import { FixPage } from './FixPage';
+import { KeptFilesPage } from './KeptFilesPage';
+import { PrivacyPage } from './PrivacyPage';
 import { ReadingPage } from './ReadingPage';
+import { DeleteEverythingPage, ResetPage, resetWordsTitle, ResetWordsPage } from './ResetPages';
+import { StoragePage } from './StoragePage';
 import { StudyPage } from './StudyPage';
 import { TryOnPage } from './TryOnPage';
 import { useSwipeToTurn } from './use-swipe-to-turn';
@@ -28,21 +34,48 @@ const TABS: readonly PlaceTab<SettingsTab>[] = [
 ];
 
 /** The title of each inner page; the tabs' pages are all "Settings". */
-const INNER_TITLES = { text: 'Text', levels: 'Levels and how they look', privacy: 'Privacy' } as const;
+const INNER_TITLES: Record<InnerPage, () => string> = {
+  text: () => 'Text',
+  levels: () => 'Levels and how they look',
+  move: () => 'Move to another device',
+  restore: () => 'Restore from backup',
+  'backup-options': () => 'Backup options',
+  storage: () => `Storage on this ${deviceNoun()}`,
+  'kept-files': () => 'HiLight and your words',
+  privacy: () => 'Privacy',
+  changes: () => 'Undo recent changes',
+  reset: () => 'Reset or delete',
+  'reset-words': resetWordsTitle,
+  'delete-everything': () => 'Delete everything',
+};
+
+const titleOf = (page: SettingsPage): string => (isTab(page) ? 'Settings' : INNER_TITLES[page]());
+
+/** The pages about the whole of HiLight on this device, where "For all books" would say nothing. */
+const ABOUT_DEVICE = new Set<SettingsPage>(['data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'changes', 'reset', 'reset-words', 'delete-everything']);
+
+/** Whether `inner` is opened from `outer`. */
+const isInside = (inner: SettingsPage, outer: SettingsPage): boolean => !isTab(inner) && INNER_PAGES[inner] === outer;
 
 export function SettingsBook(): JSX.Element {
   const [place, setPlace] = useState<{ page: SettingsPage; turn: 1 | -1 | 0 }>(() => ({ page: takeSettingsPlace().page, turn: 0 }));
   const body = useRef<HTMLDivElement>(null);
   const page = place.page;
-  const tab = tabOf(page);
+  // Where each page was left, for coming back to it from one step in.
+  const leftAt = useRef(new Map<SettingsPage, number>()).current;
 
   function go(to: SettingsPage): void {
     const turn = isTab(to) && isTab(page) ? (Math.sign(TABS.findIndex((t) => t.id === to) - TABS.findIndex((t) => t.id === page)) as 1 | -1 | 0) : 0;
+    if (isInside(to, page)) leftAt.set(page, body.current?.scrollTop ?? 0);
+    else if (!isInside(page, to)) leftAt.delete(to);
     setPlace({ page: to, turn });
   }
 
-  // Each page opens at its top, so the tab just pressed stays under the finger.
-  useLayoutEffect(() => body.current?.scrollTo?.({ top: 0 }), [page]);
+  // Each page opens at its top, so the tab just pressed stays under the finger; the way back leads to where it was left.
+  useLayoutEffect(() => {
+    body.current?.scrollTo?.({ top: leftAt.get(page) ?? 0 });
+    leftAt.delete(page);
+  }, [page]);
   const turnedTo = (by: 1 | -1) => (isTab(page) ? turnedTab(page, by) : null);
   useSwipeToTurn(
     body,
@@ -55,19 +88,19 @@ export function SettingsBook(): JSX.Element {
 
   return (
     <Modal
-      title={isTab(page) ? 'Settings' : INNER_TITLES[page]}
+      title={titleOf(page)}
       // Data holds "Forget this book's words" and Language holds "This book is in…" and choices kept per language, so
       // "For all books" would promise the wrong scope on either (findings 20-7; B1 promise F-003). Language names the
       // book it is about. The row keeps room for the line on every tab, so the title never moves (design check F4).
-      subtitle={page === 'edits' ? reader.book.value?.title : page === 'data' ? undefined : 'For all books'}
+      subtitle={page === 'edits' ? reader.book.value?.title : ABOUT_DEVICE.has(page) ? undefined : 'For all books'}
       class="settings-book"
       place="settings"
-      // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3).
-      back={isTab(page) ? null : { label: 'Settings', onBack: () => go(tab) }}
+      // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3), or to the page it was opened from.
+      back={isTab(page) ? null : { label: titleOf(INNER_PAGES[page]), onBack: () => go(INNER_PAGES[page]) }}
       bodyRef={body}
       onClose={closeSettings}
       onBackOut={backOutOfSettings}
-      footer={isTab(page) ? <PlaceTabs tabs={TABS} chosen={tab} onPick={go} label="Settings pages" class="book-tabs" /> : null}
+      footer={isTab(page) ? <PlaceTabs tabs={TABS} chosen={page} onPick={go} label="Settings pages" class="book-tabs" /> : null}
     >
       <div key={page} class={'book-page' + (place.turn === 1 ? ' turn-from-end' : place.turn === -1 ? ' turn-from-start' : '')} data-page={page}>
         {page === 'reading' && <ReadingPage onGo={go} />}
@@ -76,7 +109,16 @@ export function SettingsBook(): JSX.Element {
         {page === 'study' && <StudyPage />}
         {page === 'edits' && <FixPage />}
         {page === 'data' && <DataPage onGo={go} />}
+        {page === 'move' && <MovePage />}
+        {page === 'restore' && <RestorePage />}
+        {page === 'backup-options' && <BackupOptionsPage />}
+        {page === 'storage' && <StoragePage onGo={go} />}
+        {page === 'kept-files' && <KeptFilesPage />}
         {page === 'privacy' && <PrivacyPage />}
+        {page === 'changes' && <RecentChangesPage />}
+        {page === 'reset' && <ResetPage onGo={go} />}
+        {page === 'reset-words' && <ResetWordsPage onGo={go} />}
+        {page === 'delete-everything' && <DeleteEverythingPage onGo={go} />}
       </div>
       <LevelRing />
     </Modal>

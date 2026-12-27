@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, mayBeParts, tableSplit } from '../src/dictionary/compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, mayBeParts, tableSplit } from '../src/dictionary/compounds';
 import { useGrammarLists } from '../src/text/grammar-lists';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 
@@ -230,5 +230,12 @@ describe('prefixes asked for before a first part', () => {
     expect(isPrefix('nb', 'ur')).toBe(false);
     expect(isPrefix('sv', 'bi')).toBe(false);
     expect(isPrefix('da', 'gen')).toBe(false);
+  });
+
+  it('knows the endings asked for as endings, and leaves the words that end compounds', () => {
+    expect(isSuffix('da', 'hed')).toBe(true);
+    expect(isSuffix('de', 'Keit')).toBe(true);
+    // skab is a cupboard (klædeskab).
+    expect(isSuffix('da', 'skab')).toBe(false);
   });
 });

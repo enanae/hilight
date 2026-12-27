@@ -81,7 +81,6 @@ lainaus	quote
 lakkauttaa	abolish
 lakki	cap
 lappu	tag
-laskea	count
 laskenta	calculation
 laskeva	descending
 lasku	invoice
@@ -223,3 +222,12 @@ ylläpitäjä	administrator
 yllättäen	unexpectedly
 yritys	company
 ämmä	bitch
+mielestä	Postposition	in (someone's) opinion
+mielestäni	Postposition	in my opinion
+mielestäsi	Postposition	in your opinion
+mielestään	Postposition	in his, her or their opinion
+mielestämme	Postposition	in our opinion
+mielestänne	Postposition	in your opinion
+mielelläni	Adverb	gladly, with pleasure
+mielellään	Adverb	gladly, with pleasure
+laskea	Verb	to count, to calculate; to lower, to go down

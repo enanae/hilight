@@ -7,6 +7,8 @@
  *   node e2e/run.mjs --files=drag-probe.e2e.mjs            (add PROBE_PROFILE=1 for the busiest functions of each drag)
  * Thread "Find why dragging feels laggy", 8 Dec 2026.
  */
+import { chooseDueOrNew } from './lib/practice-start.mjs';
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const knownDefects = {};
@@ -385,7 +387,7 @@ export async function phoneCards(ctx) {
   await page.key('Escape').catch(() => {});
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'Practice' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
   await sleep(600);

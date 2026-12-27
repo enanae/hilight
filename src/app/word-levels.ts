@@ -23,7 +23,7 @@ export function startLevelMarks(): () => void {
     if (!style) {
       style = document.createElement('style');
       style.id = STYLE_ID;
-      // First in the head: style.css comes later and its rules (a filter in use takes no marks) win.
+      // First in the head: base.css comes later and its rules (a filter in use takes no marks) win.
       document.head.prepend(style);
     }
     style.textContent = css;

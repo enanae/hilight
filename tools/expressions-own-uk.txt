@@ -1,0 +1,314 @@
+# uk: HiLight's own expressions, in our own words, written 24 Dec 2026 (tools/build-expressions.mjs): common set phrases
+# that English Wiktionary lacks or defines by a rarer use.
+будь ласка	please; you're welcome
+доброго ранку	good morning
+добрий ранок	good morning
+добрий день	hello, good day
+доброго дня	hello, good day
+добрий вечір	good evening
+доброго вечора	good evening
+на добраніч	good night
+до побачення	goodbye
+до зустрічі	see you, until we meet
+як справи	how are you? how are things?
+все гаразд	everything is all right
+все добре	everything is fine
+дуже приємно	nice to meet you
+щиро дякую	thank you very much
+немає за що	you're welcome, don't mention it
+прошу пробачення	I beg your pardon, I am sorry
+на жаль	unfortunately
+на щастя	luckily, fortunately
+до речі	by the way
+таким чином	in this way, thus
+перш за все	first of all
+перш ніж	before (doing something)
+в першу чергу	first of all, in the first place
+у першу чергу	first of all, in the first place
+крім того	besides, also
+окрім того	besides, also
+більше того	what is more
+тим не менш	nevertheless
+тим більше	all the more so
+тим часом	meanwhile
+в той час	at that time
+у той час	at that time
+в той же час	at the same time
+у той же час	at the same time
+з одного боку	on the one hand
+з іншого боку	on the other hand
+з другого боку	on the other hand
+в цілому	on the whole
+у цілому	on the whole
+в основному	mainly
+в середньому	on average
+у середньому	on average
+в кінці кінців	in the end, after all
+у кінці кінців	in the end, after all
+врешті-решт	in the end, at last
+до кінця	to the end
+з самого початку	from the very beginning
+із самого початку	from the very beginning
+від самого початку	from the very beginning
+час від часу	from time to time
+з часом	with time, as time goes on
+весь час	all the time
+увесь час	all the time
+останнім часом	recently, lately
+найближчим часом	soon, in the near future
+цього разу	this time
+того разу	that time
+іншим разом	another time
+кожного разу	every time
+одного разу	once, one day
+одного дня	one day
+жодного разу	not once
+ще раз	once more, again
+раз на	once every
+раз у раз	again and again
+і так далі	and so on
+та інші	and others
+тому що	because
+через те	because of that
+для того щоб	in order to
+так само	in the same way, just as
+так званий	so-called
+в тому числі	including
+у тому числі	including
+як правило	as a rule, usually
+як відомо	as everyone knows
+як завжди	as always
+як тільки	as soon as
+як раз	just, exactly
+як би там не було	be that as it may
+хоч би	at least; if only
+хоча б	at least
+навряд чи	hardly, it is unlikely that
+майже ніколи	hardly ever
+ледве не	almost, nearly
+мало не	almost, nearly
+мало того	what is more, not only that
+не дуже	not very, not much
+не зовсім	not quite
+зовсім не	not at all
+аж ніяк	by no means, not at all
+нічого собі	wow! well, well!
+ще б пак	of course! I should think so!
+отож-бо й воно	that is just it
+що ж	well then
+ну що ж	well then
+та ну	oh, come on; really?
+оце так	wow, now that is something
+от би	if only
+саме тому	that is exactly why
+саме так	exactly, just so
+тільки що	just now
+ось чому	that is why
+ось так	like this
+то й що	so what?
+ну і що	so what?
+ну й що	so what?
+не лише	not only
+не тільки	not only
+не раз	more than once
+не варто	it is not worth it, you should not
+має бути	should be, must be
+може бути	maybe; can be
+без сумніву	without doubt
+поза сумнівом	beyond doubt
+звичайно ж	of course
+зрозуміло що	it is clear that
+мати на увазі	to mean; to bear in mind
+маю на увазі	I mean
+брати участь	to take part
+взяти участь	to take part
+мати рацію	to be right
+мати справу	to deal (with)
+мати змогу	to be able to, to have the chance
+мати місце	to take place
+мати значення	to matter
+не має значення	it doesn't matter
+дати змогу	to make it possible, to allow
+давати змогу	to make it possible, to allow
+звертати увагу	to pay attention
+звернути увагу	to pay attention, to notice
+не звертати уваги	to take no notice
+приймати рішення	to make a decision
+прийняти рішення	to make a decision
+ставити питання	to ask a question
+поставити питання	to ask a question
+ставити запитання	to ask a question
+грати роль	to play a part, to matter
+відігравати роль	to play a part, to matter
+спадати на думку	to come to mind
+спасти на думку	to come to mind
+на мою думку	in my opinion
+на думку	in the opinion of
+на мій погляд	in my view
+на перший погляд	at first sight
+з точки зору	from the point of view of
+в очах	in the eyes of
+мова йде про	it is about
+йдеться про	it is about
+справа в тому	the thing is
+річ у тім	the thing is
+річ у тому	the thing is
+у чому річ	what is the matter?
+в чому річ	what is the matter?
+у разі	in case of
+в разі	in case of
+у випадку	in the case of
+у будь-якому разі	in any case
+в будь-якому разі	in any case
+у будь-якому випадку	in any case
+в будь-якому випадку	in any case
+у жодному разі	in no case, on no account
+в жодному разі	in no case, on no account
+ні в якому разі	on no account
+ні за що	not for anything; for nothing
+за допомогою	with the help of
+з допомогою	with the help of
+за рахунок	at the expense of, thanks to
+за винятком	except for
+за умови	on condition
+за межами	outside, beyond
+за кордоном	abroad
+за кордон	abroad (going there)
+з-за кордону	from abroad
+за словами	according to (what someone says)
+за даними	according to (figures, reports)
+відповідно до	in accordance with
+згідно з	according to
+у зв'язку з	in connection with, because of
+в зв'язку з	in connection with, because of
+у відповідь	in reply
+у результаті	as a result
+в результаті	as a result
+у вигляді	in the form of
+у порівнянні з	compared with
+порівняно з	compared with
+на відміну від	unlike
+залежно від	depending on
+незалежно від	regardless of
+разом з	together with
+разом із	together with
+поруч з	next to
+поруч із	next to
+поряд з	next to; along with
+поряд із	next to; along with
+починаючи з	starting from
+судячи з	judging by
+що стосується	as for, as regards
+з приводу	about, on the subject of
+на честь	in honour of
+на користь	in favour of
+від імені	on behalf of
+у напрямку	towards
+на території	in the area of
+на чолі	at the head of
+під час	during
+під впливом	under the influence of
+під назвою	called, with the name
+протягом дня	during the day
+цілий день	all day
+весь день	all day
+цілу ніч	all night
+вся ніч	the whole night
+наступного дня	the next day
+наступного року	next year
+минулого року	last year
+цього року	this year
+минулого тижня	last week
+наступного тижня	next week
+цього тижня	this week
+на світанку	at dawn
+рано вранці	early in the morning
+пізно ввечері	late in the evening
+о котрій годині	at what time?
+котра година	what time is it?
+скільки років	how old; how many years
+день народження	birthday
+новий рік	New Year
+один одного	each other, one another
+одне одного	each other, one another
+одна одну	each other, one another
+один одному	each other, to one another
+одне одному	each other, to one another
+один за одним	one after another
+крок за кроком	step by step
+день у день	day in, day out
+рік у рік	year after year
+пліч-о-пліч	side by side
+віч-на-віч	face to face, alone together
+сам на сам	alone, one to one
+сам по собі	by itself, on its own
+само собою	of itself, naturally
+тет-а-тет	in private, one to one
+по-перше	first, firstly
+по-друге	second, secondly
+по-третє	third, thirdly
+по суті	in essence, really
+по черзі	in turn
+за чергою	in turn
+на власні очі	with your own eyes
+від щирого серця	from the bottom of your heart
+від душі	heartily, sincerely
+з задоволенням	with pleasure
+із задоволенням	with pleasure
+на здоров'я	you're welcome (after food); cheers
+будьте здорові	bless you; cheers
+слава богу	thank God
+не дай боже	God forbid
+боже мій	my God, oh my
+господи боже	good Lord
+чорт забирай	damn it
+до біса	to hell with it; damn
+іди сюди	come here
+ходи сюди	come here
+зачекай хвилинку	wait a minute
+одну хвилинку	just a minute
+не хвилюйся	don't worry
+не переживай	don't worry
+нічого страшного	it's all right, no harm done
+усе одно	all the same; it makes no difference
+все одно	all the same; it makes no difference
+мені байдуже	I don't care
+все ж	still, all the same
+все ж таки	still, all the same
+все-таки	still, all the same
+усе-таки	still, all the same
+то тут, то там	here and there
+сюди-туди	here and there, to and fro
+туди-сюди	to and fro
+тут і там	here and there
+більш-менш	more or less
+більш або менш	more or less
+рано чи пізно	sooner or later
+так чи інакше	one way or another
+у будь-який час	at any time
+будь-який час	any time
+до цих пір	until now, still
+до сих пір	until now, still
+з тих пір	since then
+з того часу	since that time
+на той час	at that time, by that time
+на цей час	at this time, now
+на даний момент	at the moment
+на сьогодні	as of today
+на сьогоднішній день	today, as things stand
+в наш час	nowadays
+у наш час	nowadays
+в майбутньому	in the future
+у майбутньому	in the future
+в минулому	in the past
+у минулому	in the past
+по дорозі	on the way
+на вулиці	outside; in the street
+на свіжому повітрі	in the open air
+на дворі	outside
+у голос	out loud
+в голос	out loud
+на пам'ять	by heart; as a keepsake
+ні з того ні з сього	for no reason, out of the blue
+зі швидкістю	at a speed of
+швидше за все	most likely

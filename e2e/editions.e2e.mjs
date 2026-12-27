@@ -5,7 +5,6 @@
  * page tells the two copies apart; and History opens the book at a session's line (graham-6).
  */
 import assert from 'node:assert/strict';
-import { answerSetup } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 export const timeouts = { eachEditionKeepsItsPlace: 120_000 };
@@ -41,11 +40,9 @@ async function atTop(page, start) {
 /** The places kept for each edition of the book. */
 const keptPlaces = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]').filter((e) => e.book.startsWith('El reloj de la montaña')));
 
-/** Open a book file; the setup page of a first book is answered. */
+/** Open a book file. */
 async function open(page, path) {
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
-  await page.waitFor(() => (window.__e2e.words().length > 0 && !window.__e2e.busy()) || document.querySelector('dialog.before-page[open]'), { timeout: 15_000, message: 'the book or its setup page' });
-  if (await page.evaluate(() => document.querySelector('dialog.before-page[open]') !== null)) await answerSetup(page, 'I know some');
   await page.waitForBook();
   await page.settled({ atLeast: 400 });
 }

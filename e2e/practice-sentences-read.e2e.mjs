@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { makeFullBook, READER_PLACE } from './fixtures/full-book.mjs';
 import { openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -25,7 +26,7 @@ export async function practiceSentencesComeFromThePagesRead(ctx) {
   const chapters = makeFullBook().chapters.map((c) => c.text.join('\n'));
   const page = await openFullReader(ctx, PHONE);
   await openPlace(page, 'Practice', '.practice-content[open]');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });

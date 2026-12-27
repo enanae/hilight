@@ -128,7 +128,7 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   const dy = await page.evaluate(() => {
     const last = [...document.querySelectorAll('.practice-sources .practice-source')].at(-1).getBoundingClientRect();
     const bar = document.querySelector('.practice-content .practice-actions').getBoundingClientRect();
-    // Since 17 Dec the bar stands beside the choices on a wide enough screen (practice.css): nothing to scroll clear of.
+    // Since 17 Dec the bar stands beside the choices on a wide enough screen (practice-band.css): nothing to scroll clear of.
     if (bar.left >= last.right || bar.right <= last.left) return 0;
     return Math.max(0, Math.ceil(last.bottom - bar.top + 16));
   });
@@ -362,4 +362,32 @@ export async function sidewaysCardStaysPutFromWordToWord(ctx) {
     await page.key('Escape');
     await page.waitFor(() => !window.__e2e.popup() && getComputedStyle(document.querySelector('.epub-scroller')).paddingLeft === '0px' && getComputedStyle(document.querySelector('.epub-scroller')).paddingRight === '0px', { message: 'the text gets its room back' });
   }
+}
+
+/**
+ * On a phone held sideways, Vocabulary and Contents cover the book, so going to a sentence or a chapter from them
+ * closes them. Until 25 Dec 2026 the book went there behind a page that stayed open, as if the press had done nothing.
+ */
+export async function goingToAPlaceInTheBookShowsTheBookSideways(ctx) {
+  const page = await openFullReader(ctx, { ...SIDEWAYS, mobile: true });
+  const closed = (id) => page.waitFor((id) => !document.querySelector(id)?.classList.contains('open'), { message: `${id} closed, so that the book shows` }, id);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { timeout: 15_000, message: 'the list' });
+  await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence-toggle'), { timeout: 20_000, message: 'a sentence' });
+  await settle(page, 400);
+  await page.evaluate(() => {
+    if (!document.querySelector('#vocab-panel .vt-read-there')) document.querySelector('#vocab-panel .vt-sentence-toggle').click();
+  });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-read-there'), { message: 'Open in book' });
+  await page.evaluate(() => document.querySelector('#vocab-panel .vt-read-there').click());
+  await closed('#vocab-panel');
+
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open li button, #toc-panel.open li a'), { message: 'the chapters' });
+  await settle(page, 400);
+  await page.evaluate(() => [...document.querySelectorAll('#toc-panel li button, #toc-panel li a')].at(-1).click());
+  await closed('#toc-panel');
+  await page.close();
 }

@@ -1,0 +1,1229 @@
+# Usual senses of uk words where Wiktionary lists another first (tools/build-usual-senses.py).
+автомат	Noun	machine gun; machine
+аж	Adverb	as much as, even
+аж	Adverb	(аж до) up to, until
+акт	action
+актуальний	Adjective	relevant, topical, current
+акція	Noun	campaign, event; special offer
+акція	Noun	share (in a company)
+апаратура	Noun	equipment
+аудиторія	Noun	audience; lecture room
+баба	Noun	grandmother; old woman
+бажано	Adverb	preferably, it is desirable
+бажаючий	Noun	anyone who wants to
+базовий	basic
+байдуже	Adverb	it does not matter
+байдуже	Adverb	(мені байдуже) I do not care
+бал	Noun	ball (dance)
+бал	Noun	point, mark
+батько	Noun	father
+батько	Noun	(plural батьки) parents
+безвісти	Adverb	missing (зник безвісти: went missing)
+безліч	Noun	a great many, lots of
+безпека	Noun	safety, security
+благословення	blessing
+благоустрій	Noun	improving streets, parks and yards
+ближче	Adverb	closer, nearer
+близько	Adverb	near, close
+близько	Adverb	about, approximately
+блок	Noun	block
+блок	Noun	unit
+блок	Noun	bloc
+бляха	Noun	sheet metal; badge; (mild swear word)
+боб	Noun	bean; bobsled
+бодай	Particle	at least
+божевільний	Adjective	crazy, mad
+божевільний	Noun	madman
+божий	Adjective	God's, of God
+боляче	Adverb	painfully
+боляче	Adverb	it hurts
+боліти	Verb	to hurt, to ache
+бот	bot
+бруд	dirt
+бувати	Verb	to be (sometimes, often), to happen; to visit
+буда	Noun	doghouse, kennel
+бум	boom
+бюлетень	ballot
+біг	Noun	running, run
+бійка	Noun	fight
+бік	Noun	side
+бік	Noun	direction
+білок	Noun	protein; egg white; white of the eye
+більше	Adverb	more
+більше	Adverb	(не … більше) no longer
+більшість	Noun	most, the majority
+вадити	Verb	to harm, to be bad for
+важко	Adverb	hard, difficult; it is hard
+важко	Adverb	heavily
+важливо	Adverb	it is important
+варіант	Noun	option, possibility; version
+вбивати	Verb	to kill
+вбивати	Verb	to hammer in
+вбити	Verb	to kill
+вбити	Verb	to hammer in
+вбрання	Noun	clothes, outfit
+введення	Noun	introduction, bringing in
+ввести	Verb	to bring in, to introduce; to enter (data)
+вводити	Verb	to bring in, to introduce; to enter (data)
+вдаватися	Verb	to manage, to succeed; to resort to
+вдатися	Verb	to succeed, to manage (to do something)
+вдвічі	Adverb	twice, by half
+вдень	Adverb	in the daytime
+ведення	Noun	running, conducting; keeping (records)
+ведучий	host
+вентилятор	fan
+веселий	Adjective	cheerful, merry
+веселий	Adjective	fun
+весело	Adverb	cheerfully; it is fun
+вести	Verb	to lead
+вести	Verb	to conduct, to keep up
+вести	Verb	(себе) to behave
+вечеря	Noun	dinner, supper
+вживати	Verb	to use
+вживати	Verb	to consume
+вибачення	Noun	apology, forgiveness
+виведення	Noun	withdrawal; taking out, removing
+вивести	Verb	to lead out, to take out; to remove
+вивчити	Verb	to learn; to study
+вигляд	Noun	look, appearance
+вигляд	Noun	form
+вигляд	Noun	view
+виглядати	Verb	to look, to seem
+виглядати	Verb	to look out, to appear from
+вигода	Noun	benefit, advantage
+виграш	winnings
+вид	Noun	kind, type; species
+вид	Noun	view
+видавати	issue
+видаватися	Verb	to seem; to be published
+видання	publication
+видати	Verb	to publish, to issue
+видати	Verb	to give out
+видача	Noun	issuing, handing out; extradition
+видно	Adverb	can be seen; it is clear, apparently
+видовище	spectacle
+виділення	Noun	allocation; highlighting; secretion
+виділити	Verb	to highlight, to single out; to allocate
+виділяти	Verb	to highlight, to single out; to allocate
+визначений	Adjective	defined, set, certain
+визначення	Noun	definition
+визначення	Noun	determining
+викладати	teach
+викладач	Noun	teacher, lecturer
+викласти	Verb	to post (online); to lay out; to set out
+виклик	Noun	challenge
+виклик	Noun	call
+викликати	Verb	to cause
+викликати	Verb	to call, to summon
+виключити	Verb	to rule out, to exclude; to expel
+виконавець	Noun	performer
+вилучення	Noun	removal, seizure
+вина	Noun	guilt, fault
+винагорода	reward
+винен	Adjective	guilty, to blame
+винен	Adjective	owing (money)
+виникнути	Verb	to arise, to appear
+винищувач	fighter
+винний	Adjective	guilty, to blame
+виноград	grapes
+випадково	Adverb	by chance, accidentally
+випливати	Verb	to follow (from something); to surface
+виповнитися	Verb	to turn (an age), to have been (so many years)
+випробування	Noun	test, trial
+випуск	issue
+вирушити	Verb	to set off, to leave
+вирішення	Noun	solving, solution
+вирішити	Verb	to decide
+вирішити	Verb	to solve
+вирішувати	Verb	to decide
+вирішувати	Verb	to solve
+висвітлення	coverage
+висловитися	Verb	to speak out, to express yourself
+висловлення	Noun	statement, expression
+виставити	display
+виставляти	expose
+вистачати	Verb	to be enough
+виступ	Noun	performance, speech
+виступ	Noun	ledge, something that sticks out
+виступати	Verb	to perform, to speak in public; to argue for or against
+виступати	Verb	to stick out
+виступити	Verb	to perform, to speak in public; to come out for or against
+витік	leak
+вихованець	Noun	pupil, someone raised or taught (by)
+виходити	Verb	to go out
+виходити	Verb	to turn out
+виходити	Verb	to come out
+вихід	Noun	way out, exit
+вихід	Noun	release
+вихідний	Noun	day off (вихідні: weekend)
+вихідний	Adjective	outgoing; initial
+вище	Adverb	above
+вище	Adverb	higher
+виявити	Verb	to find, to discover; to show
+виявитися	Verb	to turn out (to be)
+виявлення	Noun	finding, detecting
+вказівка	Noun	instruction, order
+включити	Verb	to include; to turn on
+влада	Noun	power
+влада	Noun	authorities
+власне	Adverb	actually, in fact
+влучно	aptly
+внаслідок	Preposition	because of, as a result of
+внесення	Noun	bringing in, entering; paying in
+внесок	contribution
+внести	Verb	to bring in; to enter, to add; to pay in
+внизу	Adverb	below, at the bottom, downstairs
+внутрішній	Adjective	internal, inner
+внутрішній	Adjective	domestic
+вогонь	Noun	fire
+вогонь	Noun	(plural вогні) lights
+володар	ruler
+воротар	goalkeeper
+воєнний	Adjective	war, military
+впливати	influence
+вправа	Noun	exercise
+впродовж	Preposition	during, throughout
+вражати	Verb	to amaze, to impress; to hit
+вразити	Verb	to impress, to amaze
+вразити	Verb	to strike
+враховувати	Verb	to take into account
+врешті	Adverb	in the end, finally
+встановити	Verb	to establish, to set; to install
+встановлення	Noun	setting up, establishing; installation
+встановлювати	Verb	to establish, to set; to install
+вступати	Verb	to join; to enter (a university)
+вступити	Verb	to join; to enter (a university)
+втекти	escape
+втілити	Verb	to put into practice, to embody
+втім	Adverb	however, though
+входити	Verb	to enter
+входити	Verb	(до) to be part of
+вчений	Noun	scientist, scholar
+вчений	Adjective	learned
+вчинити	Verb	to do, to act; to commit (a crime)
+вчити	Verb	to teach
+вчити	Verb	to learn
+відвідування	Noun	visit, visiting; attendance
+відвідувати	Verb	to visit; to attend
+відгук	Noun	review, comment, response
+відділ	department
+відзначатися	Verb	to stand out; to be celebrated
+відзначення	Noun	celebration, marking (a date); award
+відзначити	Verb	to mark, to celebrate
+відзначити	Verb	to note
+відкинути	discard
+відкладати	postpone
+відкласти	postpone
+відключення	Noun	disconnection, power cut
+відміна	Noun	cancellation
+відміна	Noun	(на відміну від) unlike
+відмінний	Adjective	excellent; different
+відмінно	Adverb	excellently, great
+відміняти	cancel
+віднести	Verb	to take away, to carry; to count among
+відновити	Verb	to restore, to renew
+відновлення	Noun	recovery, restoring; renewal
+відносини	Noun	relations, relationship
+відносити	Verb	to take away; to count among
+відноситися	Verb	to treat, to feel about; to belong to
+відношення	Noun	relation, relationship; attitude
+відняти	subtract
+відображати	Verb	to reflect, to show
+відомо	Adverb	it is known
+відповідати	Verb	to answer
+відповідати	Verb	to match
+відповідати	Verb	to be responsible for
+відповідний	Adjective	suitable, appropriate; corresponding
+відповісти	Verb	to answer, to reply
+відпочинок	Noun	rest
+відпочинок	Noun	holiday
+відпустка	Noun	holiday, leave (from work)
+відрядження	business
+відступати	retreat
+відступити	retreat
+відтворення	Noun	reproduction; playing (a recording)
+відхилити	Verb	to reject, to turn down; to push aside
+відчуження	Noun	alienation; exclusion (as in exclusion zone)
+вік	Noun	age
+вік	Noun	century
+вільно	Adverb	freely; fluently
+вірно	right
+віруючий	Noun	believer, religious person
+вісник	Noun	bulletin, newspaper; messenger
+вітати	Verb	to greet, to welcome
+вітати	Verb	to congratulate
+вітаю	congratulations
+гадати	Verb	to think, to suppose; to guess
+галузь	branch
+гаразд	Interjection	all right, okay
+гаразд	Particle	all right, okay, fine
+гарний	Adjective	beautiful, nice; good
+гарно	Adverb	nicely, well; beautifully
+ген	gene
+геніальний	genial
+геть	Adverb	completely, entirely
+геть	Adverb	away
+гинути	Verb	to die (in a war, an accident)
+глава	chapter
+годі	Particle	enough! stop!
+годі	Adverb	it is impossible to
+голова	Noun	head
+голова	Noun	chairperson, leader
+головний	main
+голод	Noun	hunger
+голод	Noun	famine
+голодування	Noun	fasting, hunger strike; starvation
+голосування	Noun	vote, voting
+город	garden
+горілка	Noun	vodka
+господар	Noun	owner, host, master
+господарство	economy
+господарський	economic
+граната	Noun	grenade
+гриб	Noun	mushroom; fungus
+гривня	hryvnia
+громада	Noun	community; hromada (local district)
+громадянський	Adjective	civil, civic
+грошовий	Adjective	of money, financial
+губа	Noun	lip
+губи	Noun	lips
+гусак	Noun	goose
+гідний	Adjective	worthy; decent
+гірше	Adverb	worse
+да	Particle	yes (informal)
+давати	Verb	to give
+давати	Verb	to let
+давати	Verb	(давай) let's
+далеко	Adverb	far, far away
+дальність	range
+далі	Adverb	further
+далі	Adverb	then, next
+дані	Noun	data, information
+дедалі	Adverb	more and more, increasingly
+дерев'яний	wooden
+деревина	wood
+дещо	Pronoun	something, a few things
+дещо	Adverb	somewhat, slightly
+джерело	Noun	source
+джерело	Noun	spring (of water)
+дзвонити	Verb	to ring; to call, to phone
+дзвінок	call
+дивний	Adjective	strange
+дивно	Adverb	strange, it is strange; strangely
+довести	prove
+довестися	Verb	to have to
+доводити	prove
+доводитися	Verb	to have to
+доволі	Adverb	quite, rather
+довше	Adverb	longer
+довідка	Noun	certificate; information, reference
+доглядати	care
+додаток	Noun	app, application
+додаток	Noun	appendix, addition
+доказ	Noun	proof, evidence
+доктор	doctor
+долар	Noun	dollar
+доля	Noun	fate, destiny
+доля	Noun	share, part
+дома	Adverb	at home
+домашній	Adjective	home, domestic; homemade
+донести	convey
+донецький	Adjective	of Donetsk, Donetsk (as in Donetsk region)
+доносити	convey
+допис	post
+допускати	allow
+допустити	allow
+дорогий	expensive
+дорого	Adverb	expensive; at a high price
+доручити	Verb	to give (someone a task), to entrust
+досвід	Noun	experience
+досить	Adverb	quite, rather
+досить	Adverb	enough
+достатньо	Adverb	enough
+достатньо	Adverb	quite
+досі	Adverb	still
+досі	Adverb	until now
+доти	Adverb	until then
+дотримуватися	Verb	to keep to, to follow (rules, a promise)
+дружина	wife
+дрібний	Adjective	small, minor
+дума	Noun	thought; epic song; Duma (parliament)
+думка	Noun	thought, idea
+думка	Noun	opinion
+дурня	Noun	nonsense, trifle
+дух	spirit
+дійти	come
+ділитися	share
+діло	Noun	matter, business; deed
+ділянка	Noun	plot of land; section, area
+дістати	get
+екологічний	Adjective	environmental, ecological
+економія	Noun	saving, savings
+експлуатація	Noun	use, operation; exploitation
+екіпаж	Noun	crew; carriage
+електронний	Adjective	electronic
+ему	Noun	emu (a large bird)
+енергетика	Noun	energy industry
+епоха	Noun	era, age
+жаль	Adverb	it is a pity; unfortunately (на жаль)
+жаль	Noun	regret, sorrow
+жар	heat
+жвавий	Adjective	lively, brisk
+живлення	Noun	power supply; nutrition
+житло	Noun	housing, a place to live
+житомирський	Adjective	of Zhytomyr
+жіночий	Adjective	women's, female; feminine
+з'ясуватися	Verb	to become clear, to turn out
+з'єднання	joint
+забезпечення	Noun	providing, supplying; ensuring
+забезпечити	Verb	to provide, to supply; to ensure
+забезпечувати	Verb	to provide, to supply; to ensure
+забирати	pick
+забити	Verb	to score (a goal); to hammer in
+заборгованість	debt
+завадити	Verb	to prevent, to get in the way
+заважати	Verb	to disturb, to get in the way
+завантажити	download
+завантажувати	download
+завгодно	Particle	(що завгодно: anything; хто завгодно: anyone)
+завести	Verb	to start (an engine, a talk); to get (a pet, a child); to lead somewhere
+завоювання	conquest
+завчасно	advance
+загадка	Noun	riddle, mystery
+заголовок	Noun	title, heading, headline
+загроза	Noun	threat, danger
+загін	squad
+задача	task
+задоволення	Noun	pleasure
+задоволення	Noun	meeting (a need, a demand)
+зазнати	Verb	to suffer, to go through
+зазначати	Verb	to note, to state
+зазначити	Verb	to note, to point out
+зайвий	Adjective	extra, unnecessary
+займатися	Verb	to do, to be busy with; to study
+зайнятий	Adjective	busy; taken, occupied
+зайнятися	Verb	to take up, to start doing
+закарпатський	Adjective	of Zakarpattia (Transcarpathia)
+закривати	close
+закрити	close
+залежність	Noun	dependence; addiction
+залишок	Noun	rest, remainder; balance
+заняття	Noun	activity; class, lesson
+заодно	Adverb	at the same time, while at it
+запалити	Verb	to light
+заперечувати	Verb	to deny; to object
+запис	Noun	recording
+запис	Noun	record, entry, note
+запорізький	Adjective	of Zaporizhzhia
+запропонувати	Verb	to offer, to suggest
+засада	Noun	principle, basis; ambush
+заслужений	Adjective	deserved; honoured
+застосунок	application
+засудити	Verb	to condemn; to sentence
+засіб	Noun	means, tool, way
+засіб	Noun	(plural засоби) media, resources
+затемнення	eclipse
+затишний	cozy
+затишок	comfort
+затриманий	Noun	detained person
+затриманий	Adjective	detained; delayed
+зауважити	Verb	to remark; to notice
+захват	Noun	delight, enthusiasm
+захоплення	Noun	delight, admiration; hobby
+захоплення	Noun	capture, seizure
+захоплювати	seize
+захід	Noun	event; measure, step
+захід	Noun	west
+захід	Noun	sunset
+заявити	Verb	to state, to announce
+зберегти	Verb	to keep, to save
+зберегтися	Verb	to be kept, to survive
+зберігання	Noun	storage, keeping
+зберігати	Verb	to keep, to save; to store
+зберігатися	Verb	to be kept, to be stored
+збиратися	Verb	to be going to, to intend
+збиратися	Verb	to gather
+збігатися	Verb	to coincide, to match
+збільшення	Noun	increase; enlargement
+збір	Noun	collecting; gathering; fee
+збірка	Noun	collection (of stories, poems); assembling
+збірний	Adjective	national (team: збірна); combined
+зв'язок	Noun	connection, link; communication
+зважати	Verb	to pay attention to, to take into account
+зважаючи	Preposition	(на) taking into account, given
+звалитися	Verb	to fall, to collapse
+звати	Verb	to call; (мене звати: my name is)
+звернути	Verb	to turn
+звернути	Verb	(увагу) to pay (attention)
+звернутися	Verb	to turn to, to speak to; to apply
+звертатися	Verb	to turn to, to speak to; to apply
+зверху	Adverb	on top, from above
+звичайний	ordinary
+звичайно	Adverb	of course
+звичайно	Adverb	usually
+зворотний	Adjective	opposite, reverse
+зворотний	Adjective	return
+звук	Noun	sound
+звуковий	sonic
+звільнений	Adjective	freed; dismissed
+звільнитися	quit
+згідно	according
+здаватися	Verb	to seem
+здаватися	Verb	to give up
+здатися	Verb	to seem
+здатися	Verb	to give up, to surrender
+здобути	Verb	to win, to gain, to get
+здорово	Adverb	great, really well (informal)
+здригнутися	Verb	to shudder, to give a start
+здійснювати	Verb	to carry out
+здійснюватися	Verb	to be carried out; to come true
+земля	Noun	ground, land
+земля	Noun	earth
+ззаду	Adverb	from behind, at the back
+злетіти	take
+злиття	Noun	merger; joining together
+змога	Noun	opportunity
+змога	Noun	(мати змогу) to be able to
+змогти	Verb	to be able to, to manage
+зміст	content
+знак	Noun	sign, mark
+знаходитися	Verb	to be (somewhere), to be located
+значення	Noun	meaning
+значення	Noun	importance
+значення	Noun	value
+значить	Adverb	so, that means
+значно	Adverb	much, considerably
+знести	demolish
+зниження	Noun	decrease, reduction
+знімати	Verb	to take off, to remove; to film; to rent
+зображення	Noun	image, picture
+зовсім	Adverb	quite, completely
+зовсім	Adverb	(зовсім не) not at all
+зосередитися	focus
+зрозуміло	Adverb	clear, it is clear; clearly
+зростати	Verb	to grow, to increase
+зрости	Verb	to grow, to increase
+зручний	Adjective	convenient
+зручний	Adjective	comfortable
+зручно	Adverb	convenient, comfortable; comfortably
+зріст	height
+зір	Noun	eyesight
+зір	Noun	(точка зору) point of view
+зіткнення	Noun	clash, collision
+зіткнутися	Verb	to collide
+зіткнутися	Verb	(з) to face, to run into
+йтися	Verb	(йдеться про: it is about)
+кабінет	Noun	office, study
+кабінет	Noun	(Кабінет Міністрів) cabinet
+кадр	Noun	shot, frame (of a film)
+кадри	Noun	staff, personnel
+кадри	Noun	(of a film) shots
+камера	Noun	camera
+камера	Noun	cell (in a prison)
+капелюх	Noun	hat
+капець	Noun	slipper; the end, a disaster (informal)
+квітка	Noun	flower
+керування	Noun	control, managing; driving
+керувати	Verb	to run, to manage; to drive
+керівництво	Noun	management, leaders; leadership
+керівництво	Noun	guide, manual
+кинути	Verb	to throw
+кинути	Verb	to leave, to quit
+клас	Noun	class
+клас	Noun	grade
+клас	Noun	classroom
+клієнт	customer
+колектив	Noun	team, group (of people who work together)
+колоти	Verb	to stab, to prick
+колоти	Verb	to chop
+колія	Noun	track, rails; rut
+кома	Noun	comma; coma
+команда	Noun	team
+команда	Noun	command, order
+комбайн	combine
+комбінат	Noun	large factory, plant
+компенсувати	make
+конструкція	Noun	structure, construction, design
+копійка	Noun	kopiyka (a hundredth of a hryvnia), cent
+кордон	Noun	border
+кордон	Noun	(за кордоном) abroad
+коротко	Adverb	briefly, in short
+корпус	Noun	building (one of several); corps; body, case
+костюм	Noun	suit; costume
+коханий	Noun	sweetheart, boyfriend
+коханий	Adjective	beloved
+кошт	Noun	money, funds; cost
+край	Noun	edge; land, region
+краще	Adverb	better
+кредит	Noun	loan, credit
+крем	cream
+кругом	Adverb	all around
+крутий	Adjective	cool, great (informal); steep
+круто	Adverb	cool, great (informal)
+круто	Adverb	steeply; sharply
+кубок	cup
+кулька	Noun	balloon; small ball
+кулька	Noun	scoop (of ice cream)
+купа	Noun	heap, pile
+купа	Noun	a lot of
+курити	Verb	to smoke
+кут	Noun	corner
+кут	Noun	angle
+кшталт	Noun	kind (на кшталт: like, such as)
+кільце	ring
+лава	Noun	bench
+лава	Noun	lava
+лад	Noun	order; way; system
+лан	land
+ласка	Noun	kindness, favour (будь ласка: please)
+ласка	Noun	tenderness, affection
+легкий	Adjective	light
+легкий	Adjective	easy
+легко	Adverb	easily; it is easy
+легко	Adverb	lightly
+легкість	ease
+лист	Noun	letter (written to someone)
+лист	Noun	leaf; sheet
+листівка	Noun	postcard; leaflet
+людина	Noun	person, human being
+лікар	Noun	doctor
+літак	Noun	plane
+м'яти	Verb	to crumple, to crease
+мабуть	Adverb	probably, perhaps
+майданчик	Noun	playground; site, area
+максимально	Adverb	as much as possible, extremely
+масло	Noun	butter; oil (for machines)
+мати	Verb	to have
+мати	Verb	to have to, to be supposed to
+мати	Noun	mother
+матка	uterus
+махнути	Verb	to wave
+маячня	Noun	nonsense; delirium
+межа	Noun	limit, border, boundary
+мем	Noun	meme
+менше	Adverb	less, fewer
+мережа	Noun	network
+мережа	Noun	chain (of shops)
+мета	Noun	goal, aim, purpose
+метод	Noun	method, way
+миколаївський	Adjective	of Mykolaiv
+минати	Verb	to pass, to go by
+минулий	Adjective	last (week, year)
+минулий	Adjective	past
+мовити	Verb	to say
+мовляв	Particle	(he, she) says, as they say
+модуль	Noun	module
+може	Adverb	maybe, perhaps
+можливо	Adverb	maybe, perhaps; it is possible
+можливість	Noun	opportunity
+можливість	Noun	possibility, ability
+молодець	Interjection	well done! good for you!
+молодець	Noun	good, clever person (as praise)
+момент	Noun	moment
+момент	Noun	point
+мусор	Noun	cop (slang); rubbish (slang)
+міна	Noun	mine (that explodes)
+міна	Noun	expression (on a face)
+міняти	change
+мінімум	Noun	minimum
+мінімум	Noun	at least
+міра	Noun	measure
+міра	Noun	extent, degree
+міцний	Adjective	strong, firm
+міцно	Adverb	firmly, tightly, strongly
+набирати	Verb	to gain, to gather; to dial; to type
+набрати	Verb	to gain, to gather; to dial; to type
+нав'язати	impose
+навести	Verb	to give (an example); to point (at); to bring
+навколишній	Adjective	surrounding
+навчальний	Adjective	teaching, study, educational
+навчання	learning
+навчатися	Verb	to study, to learn
+нагода	Noun	chance, opportunity
+наголосити	Verb	to stress, to emphasise
+нагорода	award
+нагорі	Adverb	upstairs, at the top
+надання	Noun	giving, providing
+надходження	Noun	income
+надходження	Noun	arrival, receipt
+назва	Noun	name, title
+названий	Adjective	named, called
+назустріч	Adverb	towards (someone), to meet
+найбільше	Adverb	most, most of all
+найменше	Adverb	least
+найменше	Adverb	(щонайменше) at least
+найчастіше	Adverb	most often
+наказати	Verb	to order, to tell (to do)
+накласти	Verb	to put on
+накласти	Verb	to impose
+наклеп	slander
+напевно	Adverb	probably
+напевно	Adverb	for certain
+напруга	tension
+наразі	Adverb	currently, now
+наречений	Noun	groom, fiancé
+народжений	born
+народження	Noun	birth
+народження	Noun	(день народження) birthday
+науково	Adverb	scientifically
+начхати	Verb	not to care at all (informal); to sneeze
+наявний	Adjective	available, present
+небагато	Adverb	a little, not much
+небезпечно	Adverb	it is dangerous; dangerously
+небо	Noun	sky; heaven
+невиразний	Adjective	unclear, expressionless
+невідомо	Adverb	it is not known
+недолік	Noun	shortcoming, drawback
+незалежно	Adverb	independently
+незалежно	Adverb	(незалежно від) regardless of
+незрозуміло	Adverb	unclear, it is not clear
+неможливо	Adverb	it is impossible
+необхідність	Noun	need, necessity
+неповнолітній	Noun	minor, person under 18
+неповторний	unique
+непростий	Adjective	difficult, not simple
+нерухомість	real
+нерівність	inequality
+нижче	Adverb	below
+нижче	Adverb	lower
+низка	Noun	a number of, a series; string (of beads)
+но	Conjunction	but (informal)
+новина	Noun	news, a piece of news
+новинка	novelty
+нога	Noun	leg
+нога	Noun	foot
+номер	Noun	number
+номер	Noun	room (in a hotel)
+нормально	Adverb	fine, all right; normally
+носити	Verb	to wear; to carry
+ну	well
+нібито	Conjunction	as if, supposedly
+ніяк	Adverb	in no way, not at all
+обвинувачення	Noun	accusation, charge
+обвинувачення	Noun	prosecution
+область	Noun	region, province
+область	Noun	field, area
+обов'язково	Adverb	definitely, without fail
+обожнювати	Verb	to adore
+обраний	Adjective	chosen, elected
+обстановка	situation
+обстежити	Verb	to examine, to inspect
+обстріляти	Verb	to fire at, to shell
+обійми	Noun	embrace, hug, arms
+оволодіти	master
+огляд	Noun	review, overview; examination
+одиниця	unit
+однаково	same
+однозначно	Adverb	definitely, clearly
+одягнути	Verb	to put on (clothes)
+одягнути	Verb	to dress
+окрім	Preposition	except
+окрім	Preposition	besides, in addition to
+окуляри	Noun	glasses
+оновлення	Noun	update; renewal
+опинитися	Verb	to end up, to find yourself (somewhere)
+оповідь	Noun	story, telling
+опуститися	Verb	to go down, to sink, to drop
+орган	Noun	body, authority
+орган	Noun	organ
+організм	Noun	body, organism
+освоїти	master
+оселя	Noun	home, house
+осередок	cell
+оскільки	Conjunction	since, because
+основний	Adjective	main, basic
+особа	Noun	person
+оточення	Noun	surroundings, the people around someone
+отримання	Noun	getting, receiving
+отримати	Verb	to get, to receive
+отримувати	Verb	to get, to receive
+охоплювати	Verb	to cover, to include; to seize (of a feeling)
+охорона	Noun	protection
+охорона	Noun	guard, security
+очко	point
+очікувати	Verb	to expect; to wait for
+падати	fall
+пакет	Noun	bag; packet, package
+палата	chamber
+палець	Noun	finger
+палець	Noun	toe
+палити	Verb	to burn; to smoke
+паличка	stick
+паління	smoking
+пам'ятка	Noun	monument, sight; leaflet with advice
+пан	Noun	Mr, sir; gentleman, lord
+панель	Noun	panel
+пара	Noun	pair, couple
+пара	Noun	steam
+паша	pasha
+певний	Adjective	certain, some; sure
+певно	Adverb	probably, surely
+пекло	hell
+перебувати	Verb	to be (somewhere), to stay
+перевага	Noun	advantage, benefit
+перевага	Noun	preference
+переворот	Noun	coup; revolution
+перегляд	Noun	viewing, watching; review
+переглянути	Verb	to watch, to look through; to reconsider
+передавати	Verb	to pass on, to hand over
+передавати	Verb	to convey, to transmit
+передача	Noun	transfer, transmission; broadcast
+передбачати	Verb	to provide for, to include; to foresee
+передбачити	Verb	to foresee; to provide for
+передовий	Adjective	advanced, leading; front
+переживати	Verb	to worry; to live through
+перейти	Verb	to cross; to move on, to switch
+переказ	Noun	money transfer; retelling
+переконання	Noun	belief, conviction
+переконатися	make
+перекрити	Verb	to block, to close off; to cover over
+перелік	list
+перемовини	Noun	talks, negotiations
+перенести	Verb	to move, to put off; to carry over; to go through
+перепрошувати	Verb	to apologise (перепрошую: excuse me)
+перервати	interrupt
+пересадка	change
+переслідування	Noun	persecution; chase
+переходити	Verb	to cross; to move on, to switch
+перехід	Noun	crossing; move, transition
+переїхати	move
+перспектива	Noun	prospect
+перспектива	Noun	perspective
+пиріг	Noun	pie, cake
+плавно	Adverb	smoothly
+плата	Noun	payment, fee
+плащ	Noun	coat, cloak
+плащ	Noun	raincoat
+побачення	date
+побут	Noun	everyday life, home life
+повернути	return
+повернутися	return
+повертати	return
+повертатися	return
+поверховий	superficial
+повести	lead
+повно	Adverb	full (of), lots of
+повністю	completely
+поводити	lead
+повідомити	Verb	to say, to report
+повідомити	Verb	to inform
+повість	Noun	long story, short novel
+погляд	Noun	look, glance; view, opinion
+подання	Noun	submission, handing in; presentation
+подати	Verb	to give, to hand
+подати	Verb	to submit, to file
+подекуди	Adverb	in some places, sometimes
+подзвонити	call
+подорож	Noun	journey, trip
+подібний	Adjective	similar, like
+подібний	Adjective	such
+поділитися	Verb	to share
+поділитися	Verb	to be divided
+подільський	Adjective	of Podolia; of Podil (in Kyiv)
+поза	Preposition	outside, beyond
+поза	Noun	pose, posture
+позбутися	get
+познайомити	acquaint
+показник	Noun	indicator, figure
+покидати	leave
+покриття	Noun	covering, coating; coverage
+полегшити	Verb	to make easier, to ease
+полонений	prisoner
+полотно	canvas
+полягати	Verb	to lie in, to consist in
+полігон	Noun	landfill; testing ground
+політика	Noun	politics
+політика	Noun	policy
+поліцейський	Noun	police officer
+поліцейський	Adjective	police (as in police car)
+помада	lipstick
+помилитися	Verb	to make a mistake, to be wrong
+поміж	Preposition	among, between
+понад	Preposition	more than, over
+понад	Preposition	above
+попередження	warning
+попередити	warn
+поперек	across
+поповнити	Verb	to add to, to top up
+порох	Noun	gunpowder; dust
+поруч	Adverb	nearby, next to
+порядок	Noun	order
+порядок	Noun	(порядок денний) agenda
+порятунок	Noun	rescue
+посад	Noun	trading quarter outside the walls (in the past)
+посадка	landing
+посилання	link
+поспіль	Adverb	in a row, one after another
+постановка	Noun	production, staging (of a play)
+постановка	Noun	setting
+постраждалий	Noun	victim, injured person
+постійний	Adjective	constant
+постійний	Adjective	permanent
+постійно	constantly
+потерпілий	victim
+потрапити	Verb	to get to, to end up in
+потрапити	Verb	to hit (a target)
+потрапляти	Verb	to get to, to end up in
+похід	Noun	hike; campaign
+почуватися	Verb	to feel
+поширення	Noun	spread, spreading
+поширювати	spread
+правління	Noun	board (of an organisation); rule
+прагнення	Noun	desire, striving
+прагнути	Verb	to strive for, to want
+прапор	Noun	flag
+представлення	Noun	presentation; representation
+представляти	Verb	to represent; to introduce, to present
+прекрасно	Adverb	wonderfully, great
+премія	Noun	prize, award; bonus
+препарат	drug
+преподобний	reverend
+претендент	Noun	candidate, contender
+прибрати	Verb	to clean up, to tidy; to take away
+прибулець	Noun	newcomer
+прибулець	Noun	alien
+привід	Noun	reason, occasion
+привід	Noun	(з приводу) about, regarding
+привіт	Interjection	hi, hello
+привіт	Noun	greeting, regards
+пригода	Noun	adventure
+пригода	Noun	accident
+призначати	Verb	to appoint; to set (a time); to prescribe
+призначення	Noun	purpose
+призначення	Noun	appointment
+призначити	Verb	to appoint; to set (a time); to prescribe
+приймати	Verb	to accept, to receive; to take
+прийняти	Verb	to accept, to take
+прийняти	Verb	to adopt
+прийняття	Noun	acceptance
+прийняття	Noun	adoption
+прийняття	Noun	(рішення) making (a decision)
+прийом	Noun	reception
+прийом	Noun	technique, method
+приклад	example
+прикро	Adverb	it is a pity, it is upsetting
+приміщення	Noun	room, premises
+припустити	Verb	to suppose, to assume; to allow
+притулок	Noun	shelter; asylum
+причому	Conjunction	and what is more, moreover
+приємно	Adverb	nice, pleasant; pleasantly
+пробіг	mileage
+провал	failure
+проведення	Noun	holding, carrying out
+провести	Verb	to hold, to carry out; to spend (time)
+провести	Verb	to see off, to walk someone somewhere
+провина	Noun	guilt, fault
+проводити	Verb	to hold, to carry out; to spend (time)
+проводити	Verb	to see off, to walk someone somewhere
+проводитися	Verb	to be held, to be carried out
+провід	wire
+програмний	Adjective	software, program (as in software update)
+пролунати	Verb	to sound, to ring out
+промовити	Verb	to say
+проникати	penetrate
+проникнути	penetrate
+пропонувати	Verb	to offer, to suggest
+пропуск	pass
+пропускати	skip
+пропустити	Verb	to miss, to skip; to let through
+прорив	Noun	breakthrough; burst, break
+просувати	Verb	to promote, to move forward
+проте	nevertheless
+протистояння	Noun	conflict, confrontation
+протистояти	resist
+протокол	Noun	official record, minutes; protocol
+протягом	Preposition	during, for, over (a time)
+профілактика	Noun	prevention
+проходити	Verb	to pass, to go through
+проходити	Verb	to take place
+прошепотіти	Verb	to whisper
+проїзд	Noun	travel, fare; passage
+прямо	Adverb	straight
+прямо	Adverb	directly
+прізвище	Noun	surname, last name
+пункт	Noun	point, item
+пункт	Noun	place
+пухлина	tumor
+південь	Noun	south
+південь	Noun	midday
+північ	Noun	north
+північ	Noun	midnight
+підвести	Verb	to raise, to lift
+підвести	Verb	to let down
+підвестися	Verb	to stand up, to get up
+підвищити	Verb	to increase, to raise
+підйом	Noun	rise, climb; getting up
+підказка	Noun	hint, clue, tip
+підкорятися	obey
+підкреслити	Verb	to underline, to stress
+підрозділ	Noun	unit, department
+підряд	Adverb	in a row
+підряд	Noun	contract (for work)
+підсудний	defendant
+підсумок	Noun	result, conclusion; total
+пізніше	Adverb	later
+пікнік	picnic
+радник	advisor
+радувати	Verb	to make happy, to please
+раз	once
+район	Noun	district, area
+рак	cancer
+рамка	Noun	frame
+рамка	Noun	(у рамках) within, as part of
+рамки	Noun	frame
+рамки	Noun	limits
+рамки	Noun	(у рамках) within, as part of
+раніше	Adverb	before, earlier
+рахунок	Noun	account
+рахунок	Noun	bill
+рахунок	Noun	score
+рахунок	Noun	(за рахунок) at the expense of, thanks to
+рація	Noun	walkie-talkie, radio set
+рація	Noun	sense, reason (мати рацію: to be right)
+реагувати	Verb	to react, to respond
+реалізація	Noun	carrying out, implementation
+режим	Noun	mode
+режим	Noun	regime
+режим	Noun	schedule
+рецепт	Noun	recipe; prescription
+рис	Noun	rice
+риса	Noun	feature, trait; line
+робитися	Verb	to be done, to be made; to become; to happen
+робочий	Noun	worker
+робочий	Adjective	work, working
+роз'яснення	clarification
+розвести	dilute
+розводити	breed
+розглядатися	Verb	to be considered, to be examined; to look around
+розгорнути	Verb	to open, to unfold
+розклад	schedule
+розкривати	reveal
+розкриття	Noun	disclosure; solving (a crime); opening
+розлад	disorder
+розміщення	Noun	placing; accommodation
+розповсюджувати	spread
+розповідь	Noun	story, tale
+розпустити	dissolve
+розрахунок	calculation
+розум	Noun	mind, intelligence
+розумний	smart
+розібратися	figure
+розіграш	draw
+ролик	video
+рота	Noun	company (of soldiers)
+руда	Noun	ore
+рудий	red
+рука	Noun	hand
+рука	Noun	arm
+рус	Noun	person of the Rus people
+руський	Adjective	of Rus
+ряд	Noun	row; a number of
+рядок	Noun	line (of text)
+рівний	equal
+рівно	Adverb	exactly; evenly
+рівність	equality
+ріг	Noun	corner (of a street)
+ріг	Noun	horn
+рід	Noun	kind
+рід	Noun	family, clan
+рід	Noun	(свого роду) a kind of
+рідний	Adjective	own, native
+рідний	Adjective	dear
+рідний	Adjective	(plural рідні) family, relatives
+річний	Adjective	yearly, annual; ... years old
+саджати	plant
+садок	Noun	kindergarten; small garden
+самий	Pronoun	the very, the same; most
+самостійно	Adverb	independently, on your own
+самота	Noun	loneliness, solitude
+святий	Adjective	holy; saint
+святкувати	celebrate
+свято	Noun	holiday, celebration
+середній	Adjective	average; middle
+сидіти	Verb	to sit
+сила	Noun	strength, force, power
+сильно	Adverb	very much, strongly
+скачати	download
+скинути	Verb	to throw off, to drop; to send (informal); to reset
+склад	Noun	composition, the people or things in something
+склад	Noun	warehouse, store
+склад	Noun	syllable
+складати	Verb	to make up, to put together; to fold
+складати	Verb	to take (an exam); to amount to
+складатися	Verb	to consist (of), to be made up (of)
+складатися	Verb	to turn out, to develop
+складно	Adverb	it is difficult; in a complicated way
+скласти	Verb	to make up, to put together; to fold
+скласти	Verb	to pass (an exam); to amount to
+скластися	Verb	to turn out, to develop, to take shape
+скликати	convene
+скучно	Adverb	boring, it is boring
+слідство	Noun	investigation
+сліду	Noun	trace, trail, footprint
+слідчий	Noun	investigator
+слідчий	Adjective	investigating
+смішно	Adverb	funny, it is funny
+снувати	Verb	to run back and forth, to scurry about
+сон	Noun	sleep
+сон	Noun	dream
+соромно	Adverb	ashamed, it is a shame
+спалах	Noun	outbreak; flash
+сподіватися	Verb	to hope
+сполучення	connection
+спостерігати	Verb	to watch, to observe
+справа	Noun	matter, business
+справа	Noun	case
+справа	Noun	affair
+справедливий	fair
+сприяти	Verb	to help, to promote
+спрямований	Adjective	aimed, directed
+співбесіда	Noun	interview (for a job)
+співвідношення	Noun	ratio, relation
+ставити	Verb	to put, to set
+ставити	Verb	(питання) to ask
+ставок	Noun	pond
+стан	condition
+становити	Verb	to be, to amount to
+становище	Noun	situation, position
+старший	Adjective	older, elder; senior
+статися	Verb	to happen
+статок	Noun	wealth, property
+створення	Noun	creation, creating
+сторіччя	Noun	century; hundredth anniversary
+стосовно	Preposition	about, regarding
+стосуватися	Verb	to concern, to be about
+стояти	Verb	to stand
+страшно	Adverb	terribly
+страшно	Adverb	it is scary
+строгий	Adjective	strict, stern
+стрімкий	Adjective	rapid, swift; steep
+стрічка	Noun	tape, ribbon
+стрічка	Noun	film
+стрічка	Noun	feed (online)
+стягувати	Verb	to pull tight
+стягувати	Verb	to charge, to collect (a tax or fine)
+стійкість	resistance
+стінка	Noun	wall
+суб'єкт	subject
+суворо	Adverb	strictly, severely
+сума	Noun	amount, sum
+сумувати	Verb	to be sad; to miss (someone)
+супутник	satellite
+сусідній	Adjective	next, neighbouring
+сфера	Noun	field, area
+сфера	Noun	sphere
+сходи	Noun	stairs, staircase
+схід	Noun	east
+схід	Noun	(plural сходи) stairs
+сцена	Noun	stage; scene
+сільський	Adjective	rural, of a village
+сільський	Adjective	(господарство) agriculture
+сім'я	Noun	family
+сітка	Noun	net; grid
+та	yeah
+таки	Particle	after all, still, indeed
+талон	coupon
+таємниця	Noun	secret; mystery
+терен	Noun	area, territory; blackthorn
+техніка	Noun	machines, equipment; technology
+техніка	Noun	technique
+тил	Noun	back, rear (behind the front line)
+тис	Noun	short for тисяча: thousand
+то	then
+товар	Noun	product, item
+товар	Noun	(plural товари) goods
+товариство	Noun	society, association; company
+точка	Noun	point, spot; full stop
+точно	Adverb	exactly
+точно	Adverb	definitely
+травмувати	Verb	to injure
+травмувати	Verb	to traumatise
+тренажер	simulator
+тримати	Verb	to hold, to keep
+труба	pipe
+труднощі	hardships
+тупий	Adjective	blunt
+тупий	Adjective	stupid
+тур	Noun	round; tour
+тяжкий	Adjective	serious, severe; heavy
+тяжко	Adverb	hard, difficult; heavily, badly
+тікати	run
+ув'язнений	prisoner
+увага	attention
+уздовж	along
+україна	Noun	Ukraine
+ураження	Noun	injury, damage; hitting (a target)
+устрій	Noun	system, structure
+усього	Adverb	only, in total
+утриматися	abstain
+ухвала	Noun	decision, ruling (of a court)
+ухвалити	Verb	to adopt, to pass (a law, a decision)
+участь	Noun	part, participation
+уявлення	Noun	idea, notion
+фантастика	Noun	science fiction, fantasy; fantastic!
+флагман	flagship
+фокус	Noun	focus
+фокус	Noun	(magic) trick
+фінал	Noun	final; ending
+халат	Noun	dressing gown, robe
+халат	Noun	white coat
+характер	Noun	character
+характер	Noun	nature
+характеристика	Noun	characteristic, feature; description
+хвилювати	Verb	to worry, to upset, to excite
+хвилюватися	worry
+хворіти	Verb	to be ill
+хлопець	Noun	boy, guy
+хлопець	Noun	boyfriend
+хліб	bread
+хмельницький	Adjective	of Khmelnytskyi
+ходити	Verb	to go, to walk (regularly, there and back)
+холодно	Adverb	cold, it is cold
+холодно	Adverb	coldly
+хрін	horseradish
+худоба	Noun	cattle, livestock
+хід	Noun	course, progress; move
+цивільний	Adjective	civil; civilian
+цифра	Noun	number, figure, digit
+цікаво	Adverb	interesting; it is interesting, I wonder
+цілком	Adverb	quite, completely
+ціль	Noun	goal, aim; target
+цінувати	Verb	to value, to appreciate
+чарівний	Adjective	charming, lovely; magic
+часопис	magazine
+частка	Noun	share, part; particle
+черга	Noun	turn
+черга	Noun	queue, line
+черкаський	Adjective	of Cherkasy
+чин	Noun	way
+чин	Noun	(таким чином) thus, in this way
+чинити	act
+чинний	Adjective	in force, current, valid
+число	Noun	number
+число	Noun	date
+член	Noun	member
+чоловічий	Adjective	men's, male; masculine
+чудово	Adverb	great, wonderfully
+чужий	Adjective	someone else's
+чужий	Adjective	foreign, strange
+чутно	Adverb	can be heard, audible
+швидше	Adverb	faster
+швидше	Adverb	rather, sooner
+шкода	Adverb	it is a pity; sorry (for someone)
+шкода	Noun	damage, harm
+штука	Noun	thing; piece; thousand (money, informal)
+штучний	artificial
+щеплення	Noun	vaccination
+що	what
+щойно	Adverb	just (now)
+щойно	Adverb	as soon as
+явка	turnout
+якісний	Adjective	good-quality
+яр	Noun	ravine, gully
+єнот	raccoon
+ідіотизм	idiocy
+інше	Noun	something else, other things
+іти	Verb	to go (on foot), to walk
+їдальня	Noun	dining room
+їдальня	Noun	canteen
+їздити	Verb	to go (by car, bus ...), to travel, to ride

@@ -20,7 +20,7 @@
  * two saved words of one (R21, daniel-3: "Büffel" and "büffel", both practised and counted). Their spelling key is
  * the key, lower case, as every word met in the text is saved (src/dictionary/casing.ts: Haar is saved as haar).
  *
- * Russian: the stress marks of learners' texts (молоко́) are left out, as running text and Wiktionary's page names do.
+ * Russian and Ukrainian: the stress marks of learners' texts (молоко́) are left out, as running text and Wiktionary's page names do.
  *
  * Arabic (Ane, 8 Dec): a word is saved without its vowel marks (U+064B to U+0652), the superscript alef (U+0670) and
  * the tatweel (U+0640), as Wiktionary's page names and the tables of forms write it. Hamza forms (أ إ آ ؤ ئ) and
@@ -32,6 +32,8 @@
  *   2: NFC, İ as i in languages other than Turkish, Arabic vowel marks, Russian stress marks (8 Dec 2026).
  *   3: German and Luxembourgish dictionary forms in lower case (9 Dec 2026): Büffel and büffel are one word.
  *      Thai: sara am typed in two parts is the one letter ำ (9 Dec 2026): ทํา and ทำ are one word.
+ *   4: every language, with no change of rule (25 Dec 2026): from the 9th on, a word's page in Vocabulary could save the
+ *      word again as the dictionary writes it (German Schwester beside schwester, Arabic with its vowel marks).
  */
 import { straightApostrophes } from './apostrophes';
 import { ARABIC_MARKS } from './arabic-marks';
@@ -47,21 +49,22 @@ interface KeyRule {
 
 
 /**
- * The stress marks of Russian learners' texts and dictionaries (молоко́), combining acute and grave. Taken off with
- * the word decomposed, so that ѐ and ѝ lose theirs too; й and ё keep their own marks.
+ * The stress marks of Russian and Ukrainian learners' texts and dictionaries (молоко́, кни́га), combining acute and grave. Taken off with
+ * the word decomposed, so that ѐ and ѝ lose theirs too; й, ї and ё keep their own marks.
  */
-const RUSSIAN_STRESS = /[\u0300\u0301]/gu;
+const STRESS_MARKS = /[\u0300\u0301]/gu;
 
 /** Per language (primary subtag): how its key differs from the common rule. */
 const RULES: Readonly<Record<string, KeyRule>> = {
   tr: { caseLocale: 'tr' },
   az: { caseLocale: 'az' },
   ar: { marks: ARABIC_MARKS },
-  ru: { marks: RUSSIAN_STRESS },
+  ru: { marks: STRESS_MARKS },
+  uk: { marks: STRESS_MARKS },
 };
 
-/** The version of each language's key rule (see above); every language has had the first two changes. */
-const KEY_VERSION = 2;
+/** The version of the key rule of every language (see above). */
+const KEY_VERSION = 4;
 
 /** Languages that write every noun with a capital: a noun's dictionary form is saved in lower case, as its key. */
 const CAPITALISED_NOUNS = new Set(['de', 'lb']);
@@ -89,10 +92,8 @@ export function primaryLanguage(language: string): string {
 
 const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?? {};
 
-/** The version of the language's key rule: saved words are joined again when it goes up. */
-export function keyVersion(language: string): number {
-  return capitalisesNouns(language) || primaryLanguage(language) === 'th' ? 3 : KEY_VERSION;
-}
+/** The version of the key rule: a language's saved words are joined again when it goes up. */
+export const keyVersion = (): number => KEY_VERSION;
 
 const letterPatterns = new Map<Readonly<Record<string, string>>, RegExp>();
 function replaceLetters(text: string, letters: Readonly<Record<string, string>>): string {

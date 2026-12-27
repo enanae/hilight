@@ -5,8 +5,9 @@ import { actionToast, backUpUnsaved, changedList, dismissToast, modal, panel, pu
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
-import { sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
+import { newestError, sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
+import { openPill } from './InkPill';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
@@ -157,7 +158,7 @@ function keepRoomAbove(footer: Element | null, height: number): void {
   if (!(footer instanceof HTMLElement)) return;
   const room = `${Math.round(height)}px`;
   if (footer.style.getPropertyValue('--message-room') !== room) footer.style.setProperty('--message-room', room);
-  // The room is kept by the element before the footer (practice.css), which reads it from their parent: a custom
+  // The room is kept by the element before the footer (practice-band.css), which reads it from their parent: a custom
   // property set on the footer alone does not reach its sibling, which then kept 44 px whatever the line's height.
   const parent = footer.parentElement;
   if (parent && parent.style.getPropertyValue('--message-room') !== room) parent.style.setProperty('--message-room', room);
@@ -169,15 +170,16 @@ const slipTaken = (): boolean => shownBook.value !== null && toastsAside.value;
 
 /**
  * The toast the page's slip shows (story Q10): the newest error, always, which a tip makes way for (TipLine.tsx);
- * else none while the slip's place is taken or a tip is in it; else the newest. The others wait their turn.
+ * else none while the slip's place is taken or a tip is in it; else the newest. The others wait their turn. While a
+ * word's sheet lies over the slip, the error is in the line above the sheet (PanelHead.tsx).
  */
 function toastForTheSlip(all: readonly Toast[]): Toast | null {
-  const error = [...all].reverse().find((toast) => toast.kind === 'error');
-  if (error) return error;
+  const error = newestError();
+  if (error) return sheetOverSlip.value ? null : error;
   if (slipTaken() || tipInSlip.value) return null;
-  // A notice ("You are offline") waits while the What's new card is up, one message at a time; an undo of the
-  // reader's own action does not.
-  const shown = whatChangedOnScreen.value ? all.filter((toast) => toast.kind !== 'notice') : all;
+  // A notice ("You are offline") waits while the What's new card is up, one message at a time, and while a menu is open,
+  // whose choices it covered (25 Dec 2026); an undo of the reader's own action does not.
+  const shown = whatChangedOnScreen.value || openPill.value !== null ? all.filter((toast) => toast.kind !== 'notice') : all;
   return shown.at(-1) ?? null;
 }
 
@@ -373,13 +375,13 @@ const KIND_OF: Record<Toast['kind'], MessageKind> = { undo: 'word', notice: 'not
  * swipe sideways, and an undo or a notice with the reader's next step (MA9). The message alone is said (by the page's
  * live region), without the names of the buttons beside it.
  */
-function ToastLine({ toast }: { toast: Toast }) {
+export function ToastLine({ toast, class: extra = '' }: { toast: Toast; class?: string }) {
   const gone = () => close(toast);
   const changed = toast.changed;
   return (
     <MessageLine
       kind={KIND_OF[toast.kind]}
-      class={`${toast.kind}-toast`}
+      class={`${toast.kind}-toast ${extra}`.trim()}
       text={toast.message}
       detail={toast.detail}
       level={toast.level}

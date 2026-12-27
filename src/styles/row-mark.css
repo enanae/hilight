@@ -76,7 +76,7 @@
 @media (hover: hover) {
   /* Hovered: the row is lit when it is the control, or when its first button is (a book's row is the book and its ×;
      a Contents row is its link). A × or other small button at a row's end keeps its own hover. Vocabulary's rows
-     keep the hover of their own (the definition's side lights, vocab-panel.css). The row takes its own layer only
+     keep the hover of their own (the definition's side lights, vocab-list.css). The row takes its own layer only
      while lit, so that nothing in it (a level's name bubble, a menu) is held under the rows after it otherwise. */
   :is(.card-section-card, .start-group-card) > :is(button, label:has(> input)):not(:disabled, [aria-pressed='true']):hover,
   :is(.card-section-card, .start-group-card) > :has(> :is(button, a[href]):first-child:not(:disabled):hover),

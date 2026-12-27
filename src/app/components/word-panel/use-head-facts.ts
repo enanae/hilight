@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadedParadigms, loadParadigms, type ParadigmTable } from '../../../forms/paradigms';
 import { nounFactsFromTable } from '../../../forms/noun-facts';
-import { ARTICLE_LANGUAGES, articleFor, factsFor, isProperNoun, type HeadFacts } from '../../../dictionary/head-facts';
+import { ARTICLE_LANGUAGES, articleFor, factsFor, genderBehindArticle, isProperNoun, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
 import { showsHanja } from '../../state';
 import { primaryLanguage } from '../../../text/word-key';
@@ -16,7 +16,7 @@ export interface ShownHeadFacts {
   article: string | null;
   plural: string | null;
   hanja: string | null;
-  /** What a dictionary prints after the word, in ink: a Polish noun's gender ("masculine"), a Polish verb's aspect
+  /** What a dictionary prints after the word, in ink: a Polish noun's gender ("masculine"), a Spanish one's that its article does not show (el agua, "feminine"), a Polish verb's aspect
    * partner ("perfective zrobić"), an Arabic word's root ("ك ت ب"). */
   after: string | null;
 }
@@ -80,7 +80,7 @@ export function useHeadFacts(language: string, page: string | null, partOfSpeech
       article: noun ? articleFor(language, page, facts.genders, facts.pluralNoun === true) : null,
       plural: noun && code === 'de' ? facts.plural : null,
       hanja: code === 'ko' ? facts.hanja : null,
-      after: afterFor(code, facts),
+      after: noun ? (genderBehindArticle(language, page, facts.genders, facts.pluralNoun === true) ?? afterFor(code, facts)) : afterFor(code, facts),
     };
   };
   const key = `${language}|${page}|${partOfSpeech}`;
@@ -98,7 +98,7 @@ export function useHeadFacts(language: string, page: string | null, partOfSpeech
   const found: ShownHeadFacts = local ? { ...NONE, ...local } : kept ? shown(kept) : fetched?.key === key ? fetched.facts : NONE;
   // A word the panel shows as a name (the reader named it, or the book's analyser or the sentence's translation reads
   // it as one) takes no article, whatever class the dictionary gives its page: Rosa is not "la Rosa".
-  const facts = name && (found.article !== null || found.plural !== null) ? { ...found, article: null, plural: null } : found;
+  const facts = name && (found.article !== null || found.plural !== null) ? { ...found, article: null, plural: null, after: null } : found;
   // Hanja only for a reader who said they read them (WP2): to others they are characters they cannot read.
   return showsHanja.value === true || facts.hanja === null ? facts : { ...facts, hanja: null };
 }

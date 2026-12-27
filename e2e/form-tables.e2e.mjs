@@ -103,9 +103,9 @@ export async function aReloadKeepsTheLevelsOfWordsThatAreTheirOwnForm(ctx) {
   }
 }
 
-/** On Settings › Data › What leaves this device, download a file that is not on the device, or remove one that is (answering its question). */
+/** On Settings › Data › Storage, download a file that is not on the device, or remove one that is (answering its question). */
 async function flip(page, name) {
-  await openSettingsAt(page, 'privacy');
+  await openSettingsAt(page, 'storage');
   const action = await page.waitFor(
     (n) => {
       const b = window.__e2e.button(`Download ${n}`, '.modal') ?? window.__e2e.button(`Remove ${n}`, '.modal');
@@ -116,7 +116,11 @@ async function flip(page, name) {
     name,
   );
   await page.clickButton(action, { within: '.modal' });
-  if (action.startsWith('Remove')) await page.clickButton(`Remove ${name} for now`, { within: '.modal' });
+  if (action.startsWith('Remove')) {
+    // A second press that comes too soon to be meant does nothing.
+    await page.settled({ atLeast: 1000 });
+    await page.clickButton(action, { within: '.modal' });
+  }
 }
 
 export async function phoneAFormTakesItsWordsLevelWithNoLookup(ctx) {
@@ -171,10 +175,10 @@ export async function desktopTurningTheTableOffInSettings(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('preguntó').join() === '0' && window.__e2e.levelsOf('preguntaba').join() === '0', {
     message: 'the forms back to their own levels',
   });
-  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .space-part')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Download')?.textContent, {
+  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .stored-row')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Download')?.textContent, {
     message: 'the row offers to download the forms again',
   });
-  assert.match(row, /Not on this (device|computer|phone|tablet)/);
+  assert.match(row, /Removed\. You can download it again\./);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-form-tables')), '{"es":"off"}');
 }
 

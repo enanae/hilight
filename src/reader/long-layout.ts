@@ -12,6 +12,9 @@ import type { SectionView } from './section-view';
 export const PUT_BACK_CHARS = 15_000;
 /** Characters of text of a long section's far paragraphs laid out each frame once its words are marked (late-layout.ts). */
 const LAY_OUT_CHARS = 8_000;
+/** Characters of vertical text brought back into the layout at a time after a change of its size, and the pause before the first: another press may follow. */
+const BRING_BACK_CHARS = 2_500;
+const BRING_BACK_AFTER_MS = 600;
 
 /** Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css; see late-layout.ts). */
 export function laysOutLate(): boolean {
@@ -31,6 +34,8 @@ export interface LongLayoutHost {
   layOutPassed(): boolean;
   /** Every paragraph is laid out: what counts pages works them out again. */
   allLaidOut(): void;
+  /** Vertical text left out for a change of its size came back into the layout: some of it, or the last of it. */
+  broughtBack(all: boolean): void;
 }
 
 export type LongLayout = ReturnType<typeof createLongLayout>;
@@ -57,9 +62,26 @@ export function createLongLayout(host: LongLayoutHost) {
     }
     host.allLaidOut();
     const mounted = host.shown();
-    if (host.vertical() || !mounted) return;
-    const far = (farText = followFarText(mounted.view.content, mounted.scroller));
+    if (!mounted) return;
+    const far = (farText = followFarText(mounted.view.content, mounted.scroller, host.vertical()));
     void whenIdle().then(() => token === host.navigation() && far === farText && far.start());
+  }
+
+  /** Bumped at each change of the text's size: the bringing back of the change before ends. */
+  let sizeChanges = 0;
+
+  /** Bring vertical text left out for a change of its size back into the layout, a few paragraphs each idle moment. */
+  async function bringBackVertical(far: FarText): Promise<void> {
+    const change = ++sizeChanges;
+    await new Promise((resolve) => setTimeout(resolve, BRING_BACK_AFTER_MS));
+    const current = () => change === sizeChanges && far === farText;
+    let more = true;
+    while (more) {
+      await whenIdle();
+      if (!current()) return;
+      more = far.bringBackSome(BRING_BACK_CHARS);
+      host.broughtBack(!more);
+    }
   }
 
   /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
@@ -93,5 +115,11 @@ export function createLongLayout(host: LongLayoutHost) {
     /** Done when every block of the shown section is in the layout. */
     puttingBack: () => puttingBack,
     farText: () => farText,
+    /** The text is about to change size: only what is around the screen changes with it at once. Whether any was left out. */
+    leaveOutForSize(): boolean {
+      const left = farText?.narrow() ?? false;
+      if (left && farText && host.vertical()) void bringBackVertical(farText);
+      return left;
+    },
   };
 }

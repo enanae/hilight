@@ -1,11 +1,10 @@
 /* === Tabs: parts of a place (style guide part 7, shared parts SP2) ===
-   A 24 px line icon above a 15 px word, each tab an equal share of a 60 px row. The chosen tab: a 56 × 32 soft pill
+   A 24 px line icon above a 15 px word, each tab an equal share of a 54 px row, as tall as the two. The chosen tab: a 56 × 32 soft pill
    behind its icon, icon and word in ink at 600. The others: icon and word in the second ink. No bar, no ink fill. */
 .place-tabs {
   display: flex;
   flex: none;
-  height: 60px;
-  margin-top: 6px;
+  height: 54px;
 }
 
 .place-tab {
@@ -14,7 +13,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--gap-parts);
   min-width: 0;
   padding: 0;
   border: 0;
@@ -65,8 +64,8 @@
    second row of the same columns, rather than each shrinking to "Co…". Wide rows stay one row of equal shares. */
 .place-tabs:not(.place-tabs-sideways) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--place-tab-min, 60px), 1fr));
-  grid-auto-rows: 60px;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  grid-auto-rows: 54px;
   height: auto;
 }
 
@@ -82,7 +81,7 @@
   position: relative;
   flex: none;
   flex-direction: row;
-  gap: 6px;
+  gap: var(--gap-parts);
   min-height: 36px;
   padding: 0 12px 0 8px;
   border-radius: var(--radius-pill);
@@ -96,4 +95,3 @@
 .place-tabs-sideways > .place-tab:is([aria-pressed='true'], [aria-current='page']) {
   background: var(--fill-strong);
 }
-/* Where the soft pill barely shows (an e-ink screen, more contrast asked for), the chosen tab is outlined as well. */

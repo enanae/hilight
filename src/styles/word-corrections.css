@@ -1,0 +1,57 @@
+/* === Word corrections === */
+/* "Fix this word", in place of the popup's body (WordFix.tsx), and its list under Settings. */
+
+/* "This is a name" under "No definition found": a small button (.btn-small), right under the message. */
+.hl-popup-name {
+  margin-top: var(--gap-parts);
+}
+/* The fixes, one under another: the undo and the joins as plain rows with a hairline between them, then Split and
+   the dictionary form, each under its label. */
+.word-fix-save {
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+}
+/* The field and Save; Save goes under the field when the row is too narrow. */
+.word-fix-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-rows);
+}
+.word-fix-input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  --field-text: var(--text-lg);
+}
+.word-fix-input:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+}
+/* "12 names set aside" and "Find names in this book", under the vocabulary panel's count line */
+.vocab-names-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-buttons);
+  flex-shrink: 0;
+  margin: 0 var(--gap-rows) var(--gap-rows);
+}
+.vocab-names-row > .vb-show-more {
+  margin: 0;
+}
+/* The name search's progress or result, in the button's place: muted text of the button's height. */
+.vocab-names-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

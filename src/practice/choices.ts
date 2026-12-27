@@ -15,7 +15,7 @@ function firstSense(entry: DictionaryEntry) {
 
 /**
  * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon; null when it has
- * none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice.css).
+ * none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice-card.css).
  */
 export function shortMeaning(entry: DictionaryEntry): string | null {
   const sense = firstSense(entry);

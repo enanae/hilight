@@ -19,7 +19,7 @@
  *
  *   node tools/update-probe.mjs --old /tmp/dist-old --new /tmp/dist-new [--engine webkit] [--out result.json]
  *   [--budget] fails (exit code 1) over UPDATE_BUDGET below (Chrome only).
- *   node tools/update-probe.mjs --judge run1.json run2.json run3.json [--against same1.json same2.json same3.json]: the
+ *   node tools/update-probe.mjs --judge run1.json run2.json run3.json [--against same1.json same2.json same3.json] [--each]: the
  *   median of runs against UPDATE_BUDGET, beside an update that changes no code, as the speed-budget workflow judges.
  *   [--detail] prints the scripts of each long frame; [--profile file.cpuprofile] records the first open (Chrome).
  *   [--no-names] leaves out the names to give back.
@@ -67,6 +67,7 @@ export const UPDATE_OVER_SAME = 1000;
  * runs of an update that changes no code (the base build again, under a new service worker) on the same machine: the
  * time blocked passes when within UPDATE_BUDGET, or when no more than UPDATE_OVER_SAME above that. The fix of 13 Dec
  * took about 1,500 ms off it, so a slowdown that size still fails. The longest frame is always held to the budget.
+ * --each passes only when every run is within the budget: two such runs settle the median of three.
  */
 const runsOf = (files) => files.map((file) => JSON.parse(readFileSync(file, 'utf8')).results['first open after the update']);
 const filesAfter = (flag) => {
@@ -86,6 +87,11 @@ if (args.includes('--judge')) {
   const blocked = median(runs.map((r) => r.blocked));
   const sameBlocked = same.length > 0 ? median(same.map((r) => r.blocked)) : null;
   const allowed = sameBlocked === null ? UPDATE_BUDGET.blocked : Math.max(UPDATE_BUDGET.blocked, sameBlocked + UPDATE_OVER_SAME);
+  if (args.includes('--each')) {
+    const within = runs.every((r) => r.frame <= UPDATE_BUDGET.frame && r.blocked <= UPDATE_BUDGET.blocked);
+    console.log(within ? `  ok   each of ${runs.length} runs is within the budget (${UPDATE_BUDGET.frame} / ${UPDATE_BUDGET.blocked})` : '  not every run is within the budget');
+    process.exit(within ? 0 : 1);
+  }
   const bad = frame > UPDATE_BUDGET.frame || blocked > allowed;
   const against = sameBlocked === null ? '' : `; with no code changed ${sameBlocked} ms, so up to ${allowed} ms here`;
   console.log(`  ${bad ? 'OVER' : 'ok  '} first open after the update, median of ${runs.length}: longest frame ${frame} ms (budget ${UPDATE_BUDGET.frame}), blocked ${blocked} ms (budget ${UPDATE_BUDGET.blocked}${against})`);

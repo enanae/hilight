@@ -275,3 +275,21 @@ sta	Verb	stays, is
 stanno	Verb	are (stanno facendo, are doing)
 fa	Verb	does, makes
 fa	Adverb	ago (due anni fa)
+dallo	Preposition	from the, by the
+dagli	Preposition	from the, by the
+nello	Preposition	in the
+sullo	Preposition	on the; about the
+sui	Preposition	on the; about the
+sugli	Preposition	on the; about the
+sulle	Preposition	on the; about the
+quegli	Determiner	those
+dovremmo	Verb	should
+dovrebbero	Verb	should
+potrebbero	Verb	could, might
+vorrei	Verb	would like
+vorrebbe	Verb	would like
+sarebbero	Verb	would be
+avrebbero	Verb	would have
+stava	Verb	was
+stavano	Verb	were
+li	Pronoun	them

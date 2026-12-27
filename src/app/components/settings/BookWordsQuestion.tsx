@@ -4,6 +4,7 @@
  * and expert interviews, 22 Dec). Shown in place, never as a dialog or a message that times out.
  */
 import type { JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { useEffect, useState } from 'preact/hooks';
 import { bookWordsAnswer, bookWordsQuestion, countOf, forgetBookWordsAnswer, keepBookWords, moveBookWords } from '../../book-words-move';
 import { language, languageName } from '../../state';
@@ -22,7 +23,7 @@ export function BookWordsQuestion(): JSX.Element | null {
       <div class="book-words" role="status">
         <p class="ink-note">{answer.said}</p>
         {answer.undo && (
-          <button type="button" class="btn-secondary" onClick={() => void answer.undo?.()}>
+          <button type="button" class="btn-secondary" onClick={whileWorking(() => answer.undo?.())}>
             Undo
           </button>
         )}
@@ -47,7 +48,7 @@ export function BookWordsQuestion(): JSX.Element | null {
       )}
       {listed && <p class="ink-note book-words-list">{asked.words.join(', ')}</p>}
       <div class="book-words-buttons">
-        <button type="button" class="btn-primary" onClick={() => void moveBookWords(to, from)}>
+        <button type="button" class="btn-primary" onClick={whileWorking(() => moveBookWords(to, from))}>
           Move {one ? 'it' : 'them'}
         </button>
         <button type="button" class="btn-secondary" onClick={() => keepBookWords(from)}>

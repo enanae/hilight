@@ -11,7 +11,9 @@
  *  - long: a novel of about a million characters, made from the starter, for a reader with WALK_WORDS saved words
  *    (5,000 unless set), restored from a backup as a reader moving to a new device does;
  *  - files: the other kinds of file a reader opens (PDF, Kindle, text in older encodings, subtitles), each in its own
- *    language, in place of the languages.
+ *    language, in place of the languages;
+ *  - vertical: the books set in vertical lines (Traditional Chinese, Japanese in one chapter and in two), in place
+ *    of the languages.
  * Besides the reader's actions, the walk turns or resizes the screen in the middle of a hold, cuts the network or
  * slows it, and comes back after days or weeks away.
  *
@@ -19,11 +21,11 @@
  *   WALK_ONLY=ar,ja WALK_STEPS=60 WALK_SEED=7 node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  *   WALK_START=long WALK_WORDS=20000 WALK_ONLY=zh,es node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pageProcessMb } from './lib/page-memory.mjs';
 import { longBookReader } from './fixtures/long-books.mjs';
 
 export const onlyWhenNamed = true;
@@ -60,7 +62,7 @@ const FILES = [
   ['srt', FILE('la-casa-del-rio.srt'), 'es'],
   ['vtt', FILE('la-casa-del-rio.vtt'), 'es'],
 ];
-const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
+const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'uk', 'vi', 'zh'];
 const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
 const SIZES = { touch: { width: 375, height: 812 }, mouse: { width: 1280, height: 800 }, keyboard: { width: 1280, height: 800 } };
 
@@ -321,7 +323,7 @@ async function openLongBook(page, language) {
   await page.clickButton('Continue reading', { timeout: 10_000 });
 }
 
-/** What each walk starts from: [label, language, open(page)]. */
+/** What each walk starts from: [label, language, open(page)]. WALK_START=vertical: the books set in vertical lines. */
 function subjects(ctx) {
   if (START === 'langfiles') {
     // Each language's own files, made beforehand from its starter book into WALK_FILES_DIR/<language>/ (a Kindle book,
@@ -336,6 +338,11 @@ function subjects(ctx) {
   }
   if (START === 'files') {
     return FILES.filter(([name]) => !ONLY || ONLY.has(name)).map(([name, path, language]) => [name, language, (page) => openFile(page, ctx.books[path] ?? path, language)]);
+  }
+  if (START === 'vertical') {
+    // Books set in vertical lines: Traditional Chinese, and Japanese in one chapter and in two.
+    const books = [['zh-vertical', 'chineseVertical', 'zh'], ['ja-vertical', 'japanese', 'ja'], ['ja-vertical-chapters', 'japaneseChapters', 'ja']];
+    return books.filter(([name]) => !ONLY || ONLY.has(name)).map(([name, book, language]) => [name, language, (page) => openFile(page, ctx.books[book], language)]);
   }
   const open = START === 'long' ? openLongBook : (page, language) => openFile(page, STARTER(language), language);
   return LANGUAGES.filter((language) => !ONLY || ONLY.has(language)).map((language) => [language, language, (page) => open(page, language)]);
@@ -428,17 +435,6 @@ export async function aReaderWalksEveryLanguage(ctx) {
   console.log(`WALK done: ${found.length ? `problems in ${found.join(', ')}` : 'every walk clean'}`);
 }
 
-/** The memory of Chrome's largest page process in MB, or null where `ps` cannot tell. */
-function pageProcessMb() {
-  try {
-    const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n');
-    const sizes = lines.filter((line) => line.includes('--type=renderer')).map((line) => Number(line.trim().split(/\s+/)[0]) / 1024);
-    return sizes.length > 0 ? Math.round(Math.max(...sizes)) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** The books of a long session, in turn (SESSION_BOOKS, comma list of starter languages; "long" is the long novel). */
 const SESSION_BOOKS = (process.env.SESSION_BOOKS ?? 'long,de,ko,fr,ja,es,zh,ar,long,ru,th,vi').split(',');
 const SESSION_ROUNDS = Number(process.env.SESSION_ROUNDS ?? SESSION_BOOKS.length);
@@ -461,7 +457,7 @@ export async function aLongSessionStaysWell(ctx) {
     await page.session.send('HeapProfiler.collectGarbage').catch(() => {});
     const { usedSize } = await page.session.send('Runtime.getHeapUsage').catch(() => ({ usedSize: 0 }));
     const elements = await page.evaluate(() => document.getElementsByTagName('*').length + [...document.querySelectorAll('*')].reduce((n, e) => n + (e.shadowRoot?.querySelectorAll('*').length ?? 0), 0)).catch(() => -1);
-    console.log(`SESSION ${label.padEnd(18)} ${Math.round((Date.now() - started) / 60_000)} min  heap ${Math.round(usedSize / 1e6)} MB  elements ${elements}  page process ${pageProcessMb() ?? '?'} MB  problems ${problems.length}`);
+    console.log(`SESSION ${label.padEnd(18)} ${Math.round((Date.now() - started) / 60_000)} min  heap ${Math.round(usedSize / 1e6)} MB  elements ${elements}  page process ${pageProcessMb(ctx) ?? '?'} MB  problems ${problems.length}`);
   };
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: LONG_TASKS });
   await page.goto(ctx.appUrl);

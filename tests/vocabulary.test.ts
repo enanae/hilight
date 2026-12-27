@@ -342,6 +342,31 @@ describe('the shelf of books', () => {
     expect((await shelfBooks())[0]!.firstOpenedAt).toBeUndefined();
   });
 
+  it('puts the book closed first, also when another was opened after it in another tab (Ane, 25 Dec 2026)', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    await saveBook({ ...entry('b'), file: new Blob(['b']) });
+    await clearBook('a', Date.now() + 1);
+    expect((await shelfBooks()).map((b) => b.id)).toEqual(['a', 'b']);
+    expect(await loadBook()).toBeNull();
+  });
+
+  it('puts the book opened first after one kept while the clock was a year ahead', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    await clearBook('a', Date.now() + 365 * 24 * 60 * 60 * 1000);
+    // A large book takes a while to read, so that it is kept some time after it was opened.
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 5));
+    await saveBook({ ...entry('b'), file: new Blob(['b']) });
+    clock.mockRestore();
+    expect((await shelfBooks()).map((b) => b.id)).toEqual(['b', 'a']);
+  });
+
+  it('keeps a book closed while its file was still being read, without opening it again at the next start', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) }, () => false);
+    expect((await shelfBooks()).map((b) => b.id)).toEqual(['a']);
+    expect(await loadBook()).toBeNull();
+  });
+
   it('lists the books most recently opened first, each with its own place', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['a']) });
     await saveBookPosition(2, 0.25, null);

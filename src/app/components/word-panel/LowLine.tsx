@@ -4,8 +4,11 @@
  * A covered definition (Recall, or "Show the definition: After I tap Show definition") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import { HanjaQuestion } from './HanjaQuestion';
+import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS } from '../../action-keys';
 import { listen, voiceWorking } from '../../listen';
+import { pressedFirst } from '../../while-working';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -29,7 +32,9 @@ import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { ListsPicker } from '../ListsPicker';
 import { shortGloss, useLookup } from '../vocab/meaning';
+import { useWordTypes } from '../../../dictionary/word-types';
 import type { PatternPiece, SlotWord } from '../../expression-here';
+import { ShowDefinitionButton } from './ShowDefinition';
 import { PatternCard } from './PatternCard';
 import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
@@ -114,8 +119,10 @@ export function LowLine(props: {
     slots?: readonly SlotWord[];
     pattern?: ShownPattern | null;
   } | null;
+  /** The word's hanja, at a word that asks whether to show them. */
+  asksHanja?: { word: string; hanja: string } | null;
 }) {
-  const { word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
+  const { asksHanja = null, word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
   // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
   // line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
@@ -172,16 +179,7 @@ export function LowLine(props: {
           ) : name?.kind === 'name' ? (
             <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
           ) : covered ? (
-            <button
-              type="button"
-              class="panel-button word-panel-low-show"
-              onClick={(event) => {
-                event.stopPropagation();
-                onShow();
-              }}
-            >
-              Show definition
-            </button>
+            <ShowDefinitionButton onShow={onShow} />
           ) : card ? (
             ownSense && (
               <span class="word-panel-low-gloss" dir="auto">
@@ -237,6 +235,10 @@ export function LowLine(props: {
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
       {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
       {parts && (!name || name.kind === 'word') && !expression && <WordPartsLine parts={parts} lang={lang} />}
+      {/* Above the buttons, as a translation is: either can come after the panel has opened. */}
+      {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
+      {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
+      {/* Last, right above the levels: what comes late stands above it, so that its buttons stay where they are. */}
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
@@ -398,7 +400,7 @@ function OpenInVocabulary({ onPress }: { onPress: () => void }) {
       aria-keyshortcuts={ACTION_KEYS.vocabulary}
       onClick={(event) => {
         event.stopPropagation();
-        onPress();
+        pressedFirst(onPress)(event);
       }}
     >
       <Icon name="vocabulary" />
@@ -575,16 +577,7 @@ export function PhraseLowLine(props: {
           </span>
           <ListenButton say={text} lang={lang} />
           {covered ? (
-            <button
-              type="button"
-              class="panel-button word-panel-low-show"
-              onClick={(event) => {
-                event.stopPropagation();
-                onShow();
-              }}
-            >
-              Show definition
-            </button>
+            <ShowDefinitionButton onShow={onShow} />
           ) : shown ? (
             // Where it comes from is said on the full panel, as for a word: the line holds the definition only.
             <span class="word-panel-low-gloss word-panel-low-definition" dir="auto">
@@ -688,9 +681,10 @@ function SlotWordLine({ slot, lang }: { slot: SlotWord; lang: string }) {
   const { word } = slot;
   // Looked up as the word's own panel looks it up: by the form the analyser gives, where it gives one (see SlotWord).
   const result = useLookup(lang, slot.lookup ?? word, 0);
+  const types = useWordTypes(lang);
   // The analyser's own definition comes first, as on the word's own line (wordSenses); then the dictionary's.
   const own = glossSenses(slot.gloss)[0];
-  const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry) : '';
+  const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry, { language: lang, word }, types) : '';
   const gloss = definition || (result === null ? 'Looking up…' : NO_DEFINITION);
   const found = definition !== '';
   return (

@@ -4,9 +4,10 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CopiesPlace, copyWordCount, gapText, settingsChangeText, whenText } from '../src/app/components/CopiesPlace';
+import { CopiesPlace, gapText, settingsChangeText } from '../src/app/components/CopiesPlace';
+import { copyWordCount } from '../src/app/components/copies/UpdateCopies';
+import { whenText } from '../src/app/day-text';
 import { NEWER_BACKUP, NOT_A_BACKUP } from '../src/app/backup';
-import { DataPage } from '../src/app/components/settings/DataPage';
 import { copyQuestion } from '../src/app/copies';
 import { language, modal, placedMessage, toasts } from '../src/app/state';
 import { listChanges, forgetChange, recordChange } from '../src/vocab/changes';
@@ -81,14 +82,6 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe('Backups', () => {
-  it('is opened from Settings, which keep only a way to it', () => {
-    modal.value = 'settings';
-    render(<DataPage onGo={() => {}} />);
-    expect(screen.queryByRole('button', { name: 'Back up' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Backups' }));
-    expect(modal.value).toBe('copies');
-  });
-
   it('saves a copy with every language, named by device and day, and says when it was saved', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     await vocabulary.set('fr', [{ word: 'chat', level: 2 }]);
@@ -368,26 +361,26 @@ describe('Move to another device', () => {
   const on = (userAgent: string, maxTouchPoints = 0) => vi.stubGlobal('navigator', { ...navigator, userAgent, maxTouchPoints });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('names the places an Android phone has, never iCloud Drive or AirDrop (R22 graham-5)', () => {
+  it('names the places an Android phone has, never AirDrop (R22 graham-5)', () => {
     on('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', 5);
     render(<CopiesPlace />);
-    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in Google Drive, or share it to the other device.');
+    expect(step()).toBe('Tap “Back up and send”, and send the file to your other device, for example with Quick Share or email.');
   });
 
-  it('names iCloud Drive and AirDrop on an iPhone and a Mac', () => {
+  it('names AirDrop on an iPhone and a Mac', () => {
     on('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 5);
     render(<CopiesPlace />);
-    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.');
+    expect(step()).toMatch(/for example with AirDrop or email\.$/);
     cleanup();
     on('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15');
     render(<CopiesPlace />);
-    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.');
+    expect(step()).toMatch(/for example with AirDrop or email\.$/);
   });
 
   it('names no brand on another computer', () => {
     on('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
     render(<CopiesPlace />);
-    expect(step()).toBe('Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.');
+    expect(step()).toMatch(/for example with email or a USB stick\.$/);
   });
 });
 

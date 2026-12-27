@@ -31,8 +31,8 @@ describe('the slip for a reader new to a language (study D2-B)', () => {
   });
 
   it('says it is normal, in plain words, with no button of its own (a notice with × only)', () => {
-    const slip = beginnerSlip('es');
-    expect(slip.message).toBe('Lots of underlined words? That is normal when you are new to Spanish.');
+    const slip = beginnerSlip();
+    expect(slip.message).toBe('Lots of underlined words? That is normal at the start.');
     expect(slip.detail).toMatch(/Tap only the words you want to learn/);
     expect(slip).not.toHaveProperty('label');
   });
@@ -43,7 +43,7 @@ describe('the slip for a reader new to a language (study D2-B)', () => {
     for (const word of ['casa', 'ventana', 'jardín']) definition.value = { word } as typeof definition.value;
     modal.value = 'practice';
     definition.value = null;
-    const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip('es').message);
+    const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip().message);
     expect(slipShown()).toBe(false);
     modal.value = null;
     vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS);
@@ -60,7 +60,7 @@ describe('the slip for a reader new to a language (study D2-B)', () => {
     vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS / 3);
     modal.value = 'practice';
     vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS);
-    const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip('es').message);
+    const slipShown = () => toasts.value.some((toast) => toast.message === beginnerSlip().message);
     expect(slipShown()).toBe(false);
     modal.value = null;
     vi.advanceTimersByTime(BACK_ON_THE_PAGE_MS);

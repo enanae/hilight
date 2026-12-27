@@ -1,4 +1,5 @@
 import { lettersLast } from './letter-names';
+import { readableGloss } from '../text/cedict-wording';
 import { onlyPointsToWords } from './meanings';
 import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
@@ -23,9 +24,11 @@ export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
   zh: 'Chinese',
   ar: 'Arabic',
   ru: 'Russian',
+  uk: 'Ukrainian',
   hi: 'Hindi',
   th: 'Thai',
   vi: 'Vietnamese',
+  id: 'Indonesian',
   tr: 'Turkish',
   pl: 'Polish',
   nl: 'Dutch',
@@ -75,6 +78,11 @@ export function wiktionaryPageUrl(word: string, language: string): string {
   const name = WIKTIONARY_LANGUAGE_NAMES[language];
   const section = name ? `#${encodeURIComponent(name.replaceAll(' ', '_'))}` : '';
   return `https://en.wiktionary.org/wiki/${encodeURIComponent(word.replaceAll(' ', '_'))}${section}`;
+}
+
+/** The word's page on Simple English Wiktionary. */
+export function simpleWiktionaryPageUrl(word: string): string {
+  return `https://simple.wiktionary.org/wiki/${encodeURIComponent(word.replaceAll(' ', '_'))}`;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -299,6 +307,16 @@ function withoutUseLeadIn(body: HTMLElement): void {
 }
 
 /**
+ * The gender printed after a definition goes, where a noun's senses differ in it: Swedish värme was "heat, warmth (high
+ * temperature) c", and "What is the c?" (first-visit interviews, 24 Dec 2026).
+ */
+function withoutLastGender(body: HTMLElement): void {
+  if (body.querySelector(REFERENCE)) return;
+  const last = [...body.querySelectorAll('.gender')].at(-1);
+  if (last && (body.textContent ?? '').trimEnd().endsWith(last.textContent ?? '') && (last.textContent ?? '').trim() !== (body.textContent ?? '').trim()) last.remove();
+}
+
+/**
  * A definition's own text, without the definitions nested in it, editors' notes or labels. Wiktionary embeds <style>
  * elements in definitions; their CSS is not text.
  */
@@ -307,6 +325,7 @@ function readDefinition(html: string): Line {
   const nested = body.querySelectorAll('li').length;
   for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
   withoutUseLeadIn(body);
+  withoutLastGender(body);
   const reference = body.querySelector(REFERENCE) !== null;
   const qualified = body.querySelector(LABELS) !== null;
   const labels = takeLabels(body);
@@ -361,14 +380,21 @@ export function readableMeasureWords(text: string): string {
  */
 const ORIGIN_NOTE = /\s*\[(?:(?:in turn|ultimately|originally|itself|probably|possibly) )?(?:(?:(?:borrowed|derived) )?(?:from|via) (?:the )?\p{Lu}[^\]]*|of (?:the )?\p{Lu}[^\]]* origin)\]/gu;
 
-/** A definition without the notes of where the word came from (ORIGIN_NOTE). */
+/**
+ * When the word had this meaning, or the number of a footnote, in square brackets: "[from 850]", "[since c. 2008]",
+ * "[14th–19th c.]", "[note 1]" (readers, 25 Dec 2026). "[2,3-b]" in a chemical name and "[2.5 liters]" stay.
+ */
+const YEARS = String.raw`(?:(?:from|since|until|till|before|after|attested in) (?:the )?(?:(?:c\.|ca\.|circa|mid|late|early)[\s-]*)*\d[^\]]*|[^\]]*\d(?:st|nd|rd|th)(?: (?:c\.|centur(?:y|ies)))[^\]]*)`;
+const PERIOD_NOTE = new RegExp(String.raw`\s*\[(?:(?:first|chiefly) )?(?:note \d+|${YEARS})\]`, 'gu');
+
+/** A definition without the notes of where and when the word came to its meaning (ORIGIN_NOTE, PERIOD_NOTE). */
 export function withoutOriginNotes(text: string): string {
-  return text.replace(ORIGIN_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
+  return text.replace(ORIGIN_NOTE, '').replace(PERIOD_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
 }
 
 /**
  * A definition's text as the app shows it: no pointers to parts of the page it does not show, no notes in brackets on
- * where the word came from, readable measure words.
+ * where the word came from or when, readable measure words.
  */
 export function readableDefinition(text: string): string {
   return readableMeasureWords(withoutOriginNotes(withoutPointers(text)));
@@ -377,10 +403,11 @@ export function readableDefinition(text: string): string {
 /**
  * Whether a definition as shown is the one `kept` names: a meaning the reader picked is kept as its text as it read
  * then, and a pick made before definitions were made readable (17 Dec 2026: "See usage note", "Classifier: …") must
- * still find its meaning, or the panel quietly goes back to the dictionary's first.
+ * still find its meaning, or the panel quietly goes back to the dictionary's first. So must one made before CC-CEDICT's
+ * notes came after its words (cedict-wording.ts, 25 Dec 2026).
  */
 export function sameDefinition(shown: string, kept: string): boolean {
-  return shown === kept || shown === readableDefinition(kept);
+  return shown === kept || shown === readableDefinition(kept) || shown === readableGloss(kept);
 }
 
 /** The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing changes. */

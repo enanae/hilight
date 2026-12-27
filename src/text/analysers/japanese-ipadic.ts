@@ -12,7 +12,7 @@ import { otherReadingOf } from './japanese-both-readings';
 import { readBesideOtherPack } from './japanese-marked-words';
 import { IPADIC_SPLITS, SUDACHI_SPLITS } from './japanese-split-versions';
 import type { SudachiPiece } from './japanese-sudachi-words';
-import { KeptSplits, type KeptPart } from './kept-splits';
+import { KeptSplits, type ReadPart } from './kept-splits';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
 /** Of the progress bar: the download, then starting the worker; the rest is splitting the shown book. */
@@ -46,13 +46,13 @@ async function startWorker(wasm: Uint8Array): Promise<StartedWorker<Token>> {
  * there, and return the analyser; progress covers all three steps. The
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
-export async function loadJapanese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadJapanese(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const start = async (progress: (fraction: number) => void = () => {}) => startWorker(await download(wasmUrl, progress));
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedIpadic(worker, (texts) => analyserRefined.notify('ja', texts));
-  const besideSudachi = async (parts: KeptPart<SudachiPiece>[]) =>
+  const besideSudachi = async (parts: ReadPart<SudachiPiece>[]) =>
     readBesideOtherPack(parts.length > 0 ? otherReadingOf(parts, (await import('./japanese-sudachi-words')).sudachiTokens) : null, SUDACHI_SPLITS);
   const kept = new KeptSplits<Token, SudachiPiece>('ja', IPADIC_SPLITS, undefined, { version: SUDACHI_SPLITS, use: besideSudachi });
-  return readyForBook(analyser, worker, kept, SHARES, onProgress);
+  return readyForBook(analyser, worker, kept, SHARES, onProgress, givenUp);
 }

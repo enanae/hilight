@@ -1,0 +1,248 @@
+/* === Vocabulary's bars: a level's total, search and Words / Phrases at the bottom, the reader's lists === */
+
+/* A chosen level's total in the language, over the list (LevelTotal.tsx, R21 B): the count as a heading and where it
+   counts under it, in the device's face: the app says them (style guide 6; Ane 14 Dec). */
+.vt-level-total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-parts);
+  min-width: 0;
+}
+.vt-level-total-count {
+  font: 600 var(--text-xl) / 1.25 var(--font-ui);
+  color: var(--text);
+}
+.vt-level-total-where {
+  font: 400 var(--text-sm) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.vocab-search {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.vb-step-btn,
+
+.vb-chip {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .vb-step-btn.vb-step-btn {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.vocab-panel > .vocab-header .frame-title,
+.vocab-scroll > .vocab-header .frame-title {
+  font-size: 1.25rem;
+}
+
+/* === A phone held upright: search, ⋯ and Words / Phrases at the bottom (ergonomics round 3, 9 Dec, study C) ===
+   Above the level row, in the thumb's easy sweep; at the top they were out of reach of the hand holding the phone.
+   Search first, so the keyboard opens right under it; Words / Phrases across the band's width, as under a word page's
+   tabs. */
+.vt-thumb-bars {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: var(--gap-buttons);
+  transition:
+    grid-template-rows var(--dur-panel) var(--ease-arrive),
+    margin-bottom var(--dur-panel) var(--ease-arrive),
+    opacity var(--dur-panel) var(--ease-arrive);
+}
+.vt-thumb-bars-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  min-height: 0;
+  overflow: hidden;
+  /* Room for the chosen tab's ring and the field's focus ring, which overflow would clip. */
+  padding: var(--space-2);
+  margin: calc(-1 * var(--gap-parts));
+}
+/* Scrolling down the list (use-folding-bars.ts): the bars slide down under the level row, which never moves. */
+.vt-thumb-bars-folded {
+  grid-template-rows: 0fr;
+  margin-bottom: 0;
+  opacity: 0;
+}
+.vt-thumb-bars-inner > .vt-kind {
+  display: flex;
+}
+.vt-thumb-bars-inner > .vt-kind > .place-tab {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+/* While the reader types in the search with a phone's keyboard open (use-part-behind-keyboard.ts): its contents end
+   at the keyboard, and the level row and Close, which need no reach then, leave their room to the words found. */
+.vocab-panel.above-keyboard {
+  box-sizing: border-box;
+  padding-bottom: var(--behind-keyboard);
+}
+.vocab-panel.above-keyboard > .vt-bottom > .vt-levels,
+.vocab-panel.above-keyboard > .frame-last {
+  display: none;
+}
+
+/* The tray under a word's or a phrase's page (Ane, 10 Dec: the controls ran straight into the scrolling page): the
+   tabs, the level row and the way back sit on the card layer, one tone off the paper, with a rounded top, as the word
+   panel's tray does in the book (word-panel-low.css). The sheet behind them is paper, so the tray's top corners show
+   paper, not the desk. No line between them: the change of tone is the edge. */
+.vocab-panel .vt-word {
+  background: var(--paper);
+}
+.vocab-panel .vt-word > .vt-word-last {
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--layer-card);
+  box-shadow: var(--shadow-up);
+}
+
+/* A definition chosen on the word page's Define tab shows where it reached (thread "Show all definitions on the word
+   page", from the reader test of Define: nothing showed that Forms, Family and History had changed). The line under
+   the word and those tabs take a soft fill (--fill-strong, the chosen tab's pill) that fades over --dur-notice, each
+   time the choice changes the definition; never when the page opens. Only its opacity moves (2.13), behind the text.
+   With reduced motion there is none: the line itself shows the new definition. */
+.vt-word-def,
+.vt-tabs > .place-tab {
+  position: relative;
+  isolation: isolate;
+}
+.vt-changed {
+  position: absolute;
+  inset: -2px -6px;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--fill-strong);
+  opacity: 0;
+  pointer-events: none;
+  animation: hl-changed-fade var(--dur-notice) var(--ease-leave) 1;
+}
+.vt-tabs > .place-tab > .vt-changed {
+  inset: 2px;
+  border-radius: var(--radius-pill);
+}
+@keyframes hl-changed-fade {
+  from,
+  30% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-changed {
+    display: none;
+  }
+}
+/* "Show 17 more" under a long group on Define: a small button, 8 px under the column. */
+.vt-define-more {
+  margin-top: var(--gap-rows);
+}
+/* A phrase's Similar tab (Ane, 10 Dec): its other forms in the book, each in its sentence with the question under it.
+   The head is the chapter heading's look; rows are the Context rows; the buttons sit 8 px apart, 8 px under the
+   sentence (style guide 4, Spacing). */
+.vt-similar-head {
+  margin: 0 0 var(--gap-parts);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.vt-similar-row {
+  padding: var(--space-4) 0;
+}
+.vt-similar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-buttons);
+  margin-top: var(--gap-rows);
+}
+.vt-similar-said {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* The form asked about, before it is counted: underlined in the text colour, as a question, not yet in a level's mark. */
+.vt-similar-shape {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* The Lists button (TP3) beside the level row, 8 px from it, as tall as the row: one of the reader's lists as a filter. */
+.vt-levels-with-lists {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons, 8px);
+}
+.vt-levels-with-lists > .vt-level-row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.vt-levels-with-lists > .vt-lists-button {
+  width: var(--target-min);
+  height: var(--target-min);
+}
+/* A list is shown: the button wears the pressed toggle's ink fill (style guide, chosen menu options and toggles). */
+.vt-lists-button[data-pressed] {
+  background: var(--chosen-fill);
+  color: var(--on-chosen);
+}
+.vt-list-edit {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+/* The question before a list is deleted has a line of its own, so that its two buttons stay side by side under it. */
+.vt-list-edit > span {
+  flex: 1 1 100%;
+}
+.vt-list-edit > .lists-picker-field {
+  flex: 1 1 10em;
+  min-height: 36px;
+}
+/* Add to your lists on the word's page (TP3): a round icon button at the end of the word's line, as on the low word
+   panel (Ane, 14 Dec: a pill alone on its own row looked out of place). Drawn 40 px wide, it takes the finger over
+   44 x 44 px. Add to your lists opens under the head. */
+.vt-word-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+}
+.vt-word-title-row > .vt-word-word {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.vt-word-lists-button {
+  position: relative;
+  flex: none;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.vt-word-lists-button::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+.vt-word-lists-button svg {
+  width: 20px;
+  height: 20px;
+}
+.vt-word-lists {
+  margin-top: var(--gap-parts);
+}
+
+/* A grammar pattern's name (vocab/PhraseName.tsx): its own words in the level's mark, the place for the reader's word
+   drawn as the word panel's pattern card draws a gap, in the interface's type (pattern leftovers round, 17 Dec). */
+.pattern-name-slot {
+  font-family: var(--font-ui);
+  color: var(--text-muted);
+}
+.pattern-name > .level-mark,
+.pattern-name-slot {
+  white-space: nowrap;
+}

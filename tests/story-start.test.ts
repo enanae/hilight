@@ -5,7 +5,6 @@
  * book opens past its title page, copyright page and contents (story O2).
  */
 import { describe, expect, it, vi } from 'vitest';
-import { STARTER_BOOKS } from '../src/app/starter-books';
 import { openEpub } from '../src/epub/epub';
 import { findStoryStart, firstFullSentence, storyStart } from '../src/reader/story-start';
 import { textPointAt } from '../src/reader/text-place';
@@ -13,11 +12,6 @@ import { blockTexts } from '../src/text/blocks';
 import type { Book } from '../src/types';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
-
-/** How each starter book's own text begins. */
-const OPENS_ON: Record<string, string> = {
-  'fi.epub': 'Pässi ja porsas, jotka menivät metsään asumaan.',
-};
 
 /** The text from offset on in an element made of html, whitespace collapsed. */
 function textFrom(html: string, offset: number): string {
@@ -177,7 +171,7 @@ describe('a book that is not from Gutenberg', () => {
   });
 });
 
-describe('each starter book from Gutenberg', () => {
+describe('a book from Gutenberg', () => {
   it('a Gutenberg classic opens on its own first sentence (羅生門, kept for the tests)', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/rashomon.epub')).buffer);
     const start = await storyStart(book, 'ja');
@@ -185,12 +179,12 @@ describe('each starter book from Gutenberg', () => {
     expect(text.startsWith('或日の暮方の事である。')).toBe(true);
   }, 20_000);
 
-  it.each(STARTER_BOOKS.filter((book) => book.file in OPENS_ON).map((book) => [book.file, book] as const))('%s opens on its own first sentence', async (file, starter) => {
-    const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${file}`)).buffer);
-    const start = await storyStart(book, starter.language);
+  it('opens on its own first sentence past a list of contents (Satukirja lapsille, kept for the tests)', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/satukirja.epub')).buffer);
+    const start = await storyStart(book, 'fi');
     expect(start).not.toBeNull();
     const text = textFrom((await book.section(start!.sectionIndex)).html, start!.textOffset);
-    expect(text.startsWith(OPENS_ON[file]!)).toBe(true);
+    expect(text.startsWith('Pässi ja porsas, jotka menivät metsään asumaan.')).toBe(true);
     // A whole book is read: slow on a busy machine.
   }, 20_000);
 });

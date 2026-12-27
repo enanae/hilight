@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
  * smaller ways (doubled words such as 看看, tones of 一 and 不), so the page says only that verbs are not conjugated
  * (interview round 18 Dec 2026, /mnt/project-files/languages-page/interviews.md).
  */
-const VERBS_NOT_CONJUGATED = new Set(['zh', 'th', 'vi']);
+const VERBS_NOT_CONJUGATED = new Set(['zh', 'th', 'vi', 'id']);
 
 /**
  * A feature a language has only in part, with what the reader should expect. Arabic's tables (PR 1107, 17 Dec 2026)

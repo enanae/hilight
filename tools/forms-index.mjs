@@ -68,6 +68,8 @@ const LANGUAGES = {
   fr: [['forms.fr.txt.gz', 'wiktionary']],
   de: [['forms.de.txt.gz', 'wiktionary']],
   ru: [['forms.ru.txt.gz', 'wiktionary']],
+  uk: [['forms.uk.txt.gz', 'wiktionary']],
+  id: [['forms.id.txt.gz', 'wiktionary']],
   tr: [['forms.tr.txt.gz', 'wiktionary']],
   sv: [['forms.sv.txt.gz', 'wiktionary']],
   // Danish: Wiktionary's table first, then the forms of COR it lacks (lækkert, stråler; tools/build-danish-dannet.py).

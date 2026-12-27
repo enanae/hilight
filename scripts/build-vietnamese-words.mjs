@@ -22,6 +22,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const OUT = fileURLToPath(new URL('../src/text/vietnamese-words-list.ts', import.meta.url));
+const OWN_GLOSSES = fileURLToPath(new URL('../src/dictionary/glosses/glosses-vi.txt', import.meta.url));
 const SKIPPED_POS = new Set(['name', 'proverb', 'phrase', 'romanization', 'character', 'syllable', 'symbol', 'punct', 'prefix', 'suffix', 'affix', 'combining_form']);
 const MAX_SYLLABLES = 4;
 const SYLLABLE = /^\p{Ll}[\p{Ll}\p{M}]*$/u;
@@ -44,6 +45,11 @@ for await (const line of createInterface({ input: createReadStream(source, 'utf8
   const entry = JSON.parse(line);
   if (entry.lang_code !== 'vi' || SKIPPED_POS.has(entry.pos)) continue;
   const word = String(entry.word).normalize('NFC');
+  if (isJoinable(word)) words.add(word);
+}
+// A word HiLight explains itself must be one word to be found (đưa tin "to report": đưa "bring" + tin "believe").
+for (const line of readFileSync(OWN_GLOSSES, 'utf8').split('\n')) {
+  const word = line.split('\t')[0];
   if (isJoinable(word)) words.add(word);
 }
 const sorted = [...words].sort();
@@ -79,7 +85,8 @@ writeFileSync(
  * https://kaikki.org/dictionary/Vietnamese/ (enwiktionary dump of 2026-10-01).
  * Wiktionary is licensed under the Creative Commons Attribution-ShareAlike 4.0
  * International License, https://creativecommons.org/licenses/by-sa/4.0/
- * (and the GNU Free Documentation License).
+ * (and the GNU Free Documentation License). With them, the few HiLight
+ * explains itself (src/dictionary/glosses/glosses-vi.txt).
  *
  * After a tab, how often the word is in the UD Vietnamese treebank (VTB,
  * https://github.com/UniversalDependencies/UD_Vietnamese-VTB, ${total} words in all),

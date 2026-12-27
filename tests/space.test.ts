@@ -30,7 +30,7 @@ describe('nearly full', () => {
     expect(space.nearlyFull({ usage: 1e6, quota: 15e6 })).toBe(true);
   });
 
-  it('is said at start with Make room, which opens Settings at Data', async () => {
+  it('is said at start with Make room, which opens Settings at Storage', async () => {
     Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate: async () => ({ usage: 98e6, quota: 100e6 }) } });
     const { space, state } = await fresh();
     expect(await space.warnIfNearlyFull()).toBe(true);
@@ -62,18 +62,17 @@ describe('copies of the words kept before a join', () => {
     expect(localStorage.getItem('hilight-words-before-forms:it')).not.toBeNull();
   });
 
-  it('are listed with their size and can be removed by hand', async () => {
+  it('count with the words until they go, as there is nothing in them for the reader to judge', async () => {
     localStorage.setItem('hilight-words-before-forms:es', copy(5));
     const { space } = await fresh();
-    const part = (await space.spaceParts(NOW)).find((p) => p.name === 'Older copy of your words')!;
+    const part = (await space.spaceParts(NOW)).find((p) => p.key === 'words')!;
     expect(part.bytes).toBe(copy(5).length * 2);
-    await space.freePart(part);
-    expect(localStorage.getItem('hilight-words-before-forms:es')).toBeNull();
+    expect(part.free).toBeUndefined();
   });
 });
 
 describe('what takes the room', () => {
-  it('lists the reading diary with its older entries, which can be removed, and notes, which stay', async () => {
+  it('lists the reading diary with its older entries, which can be removed, and notes with the words, which stay', async () => {
     const { space, diary } = await fresh();
     const sitting = (id: string, end: number) => ({ id, language: 'es', book: 'b', title: 'Libro', start: end - 60_000, end, startSection: 0, endSection: 0, words: [{ word: 'casa', looked: true as const }] });
     diary.sittings.value = [sitting('old', NOW - 300 * DAY), sitting('new', NOW - DAY)];
@@ -86,9 +85,11 @@ describe('what takes the room', () => {
     const diaryPart = parts.find((p) => p.key === 'diary')!;
     expect(diaryPart.hint).toBe('1 reading session is older than 6 months.');
     expect(diaryPart.freeLabel).toBe('Remove older sessions');
-    expect(parts.find((p) => p.key === 'notes')?.free).toBeUndefined();
+    expect(parts.find((p) => p.key === 'words')).toMatchObject({ name: 'Your words and notes' });
 
-    await space.freePart(diaryPart);
+    const left = await space.freePart(diaryPart);
+    expect(left).toMatchObject({ key: 'diary', hint: 'Every reading session is from the last 6 months.' });
+    expect(left?.free).toBeUndefined();
     expect(diary.sittings.value.map((s) => s.id)).toEqual(['new']);
   });
 });

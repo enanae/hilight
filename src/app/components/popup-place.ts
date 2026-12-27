@@ -363,7 +363,7 @@ export function clearOfSides(area: Box, sides: { left: number; right: number }):
 let sides: { left: number; right: number } | null = null;
 
 /**
- * What a notch or rounded corner takes at each side, as the body keeps clear of it (style.css, the safe-area insets).
+ * What a notch or rounded corner takes at each side, as the body keeps clear of it (base.css, the safe-area insets).
  * Read once per window size: it changes only as the phone turns, and is not read again during a drag.
  */
 function safeSides(): { left: number; right: number } {
@@ -421,7 +421,7 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
   if (footline && !asSheet() && area.bottom - area.top <= SHORT_SCREEN_PX) return { ...area };
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
-  for (const bar of document.querySelectorAll(footline ? '.running-head-title, #footline .footline-row' : '.running-head-title')) {
+  for (const bar of document.querySelectorAll(footline ? '#btn-shelf, #footline .footline-row' : '#btn-shelf')) {
     const r = bar.getBoundingClientRect();
     // A bar not shown takes no room.
     if (r.height <= 0 || r.width <= 0) continue;
@@ -432,7 +432,7 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
 }
 
 /**
- * How much taller the low panel's line would be with a definition of the most lines it shows (reading-screen.css clamps
+ * How much taller the low panel's line would be with a definition of the most lines it shows (word-panel-low.css clamps
  * it at three): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
  * keeps room for the tallest, so that a word with a long definition covers no text and moves none (VR1). Null when the
  * line shows no definition (Show definition), which gives no line height to measure.
@@ -458,6 +458,21 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   const bottom = Math.max(...parts.map((r) => r.bottom), start + (most * glossBox.height) / lines);
   const full = Math.max(rowHeight, bottom - top);
   return Math.max(0, full - rowHeight);
+}
+
+/** The parts of the low panel that any word can have: its line, the line for its ending, and the row of buttons. */
+const USUAL_PARTS = '.word-panel-low-line, .word-panel-low-parts, .word-panel-low-actions-wrap:not(:has(> :not(.word-panel-low-actions)))';
+
+/** Whether the low panel `el` holds one word's usual parts and nothing more: no phrase around it, translation or list. */
+export function hasOnlyUsualParts(el: HTMLElement): boolean {
+  const low = el.querySelector('.word-panel-low:not(.word-panel-low-phrase)');
+  return low !== null && [...low.children].every((part) => part.matches(USUAL_PARTS));
+}
+
+/** What the low panel's line heights follow: its width and its text size. */
+export function lowPanelShape(el: HTMLElement): string {
+  const row = el.querySelector('.word-panel-low-row') ?? el;
+  return `${el.clientWidth}px ${getComputedStyle(row).fontSize}`;
 }
 
 /** The height of the state line(s) among the controls, which come and go from word to word (a word's sheet keeps its height whether they are there or not). */
@@ -601,8 +616,11 @@ export { reducedMotion } from '../../motion';
 
 /** The focused element, inside shadow roots too. */
 
-/** Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. */
-export type SheetPlacement = Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
+/**
+ * Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. `madeFor` is the anchor of
+ * the word or phrase it was made for: a word just opened is first drawn where the last one's panel stood.
+ */
+export type SheetPlacement = Placement & { sheet: boolean; madeFor?: DOMRect; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
 
 /** The room above a word or phrase for its start dot (a 12 px knob above the outline, end-handles.ts). */
 export const END_DOT_ROOM_PX = 14;

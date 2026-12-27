@@ -1,0 +1,324 @@
+/* === TOC Panel === */
+.toc-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18.75rem;
+  max-width: 100vw;
+  height: 100%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-panel-left);
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform var(--dur-leave) var(--ease-leave);
+  pointer-events: none;
+}
+
+/* A closed panel's shadow would show at the screen's edge on a light page. */
+
+.toc-panel.open {
+  transform: translateX(0);
+  transition: transform var(--dur-panel) var(--ease-arrive);
+  pointer-events: auto;
+}
+
+/* A right-to-left book's contents open from the right. */
+.toc-panel[dir='rtl'] {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-panel-right);
+  transform: translateX(100%);
+}
+
+.toc-panel[dir='rtl'].open {
+  transform: translateX(0);
+}
+
+/* === Frames ===
+   Every panel, dialog and sheet of the menus is one frame: a header, a body,
+   and an optional footer. The header is 48 px, as tall as the toolbar, so the
+   rules line up across the split: the title (18 px, 600) at the start, the
+   header's buttons at the end, a hairline under it. */
+.toc-header,
+.vocab-header,
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-rows);
+  box-sizing: border-box;
+  min-height: 3rem;
+  flex-shrink: 0;
+  padding: 0 var(--space-2) 0 var(--space-6);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.toc-header .panel-title,
+.vocab-header .panel-title,
+.modal-header h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.toc-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  padding: 0 var(--space-6) var(--space-4);
+  background: var(--desk);
+}
+
+.toc-list ul {
+  list-style: none;
+}
+
+/* A contents page (open points P3): the name in the book face with "You are here" under it where it applies, and the
+   pages in grey at the end. The text is set in from the card's edge, as Settings' rows; a sub-chapter's start is set
+   in further by its depth (TocPanel.tsx). */
+.toc-row {
+  --toc-row-pad: var(--space-6);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding-inline: var(--toc-row-pad);
+}
+
+/* The entry the reader is in: the soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it
+   (4.0 to 4.3:1 before). In a list it is drawn as the row's rounded mark (row-mark.css). */
+.toc-entry.here > .toc-row {
+  background: var(--fill);
+}
+
+/* Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry looked at is marked, without the
+   shading of the reader's place. In a list it is drawn as the row's rounded mark with the chosen outline (row-mark.css). */
+.toc-entry.now > .toc-row {
+  box-shadow: inset 3px 0 0 var(--text);
+}
+.toc-panel[dir='rtl'] .toc-entry.now > .toc-row {
+  box-shadow: inset -3px 0 0 var(--text);
+}
+
+/* --- Lists: rounded inset groups (Ane, 6 Dec: "I really liked the design of these edges") ---
+   A list is a card of the page's paper with 12 px corners, inset 16 px from the edges, on the desk tone. Its heading
+   (a day, a part) stands above the card, outside it, in small grey type. Between rows a thin line that starts where
+   the row's text starts. */
+
+/* The hairline between rows, in Vocabulary, Contents and Settings' contents page. */
+.vocab-panel .vb-list > .vb-row + .vb-row::before,
+.toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--space-6);
+  height: 1px;
+  background: var(--separator);
+  content: '';
+  pointer-events: none;
+}
+@media (min-resolution: 2dppx) {
+  .vocab-panel .vb-list > .vb-row + .vb-row::before,
+  .toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before {
+    transform: scaleY(0.5);
+    transform-origin: top;
+  }
+}
+
+/* Contents: the chapters are one card, one tone off the paper sheet (layer look A, lines-compare-contents frame A). */
+.toc-list > .toc-entry {
+  background: var(--layer-card);
+}
+.toc-list > .toc-entry:first-child {
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry:last-child {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry:is(:first-child, :last-child) {
+  overflow: hidden;
+}
+/* A free book of stories: one card for each reading level, its heading above the card, outside it. */
+.toc-list > .toc-entry:has(> .toc-level) {
+  position: relative;
+  margin-top: calc(1.4 * var(--text-base) + var(--gap-sections));
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry:has(+ .toc-entry > .toc-level) {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry + .toc-entry:has(> .toc-level) > .toc-row::before {
+  content: none;
+}
+.toc-level {
+  position: absolute;
+  inset-inline: var(--space-6) 0;
+  bottom: calc(100% + var(--space-2));
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+/* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
+   the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
+.toc-panel > .toc-list {
+  padding-top: var(--space-6);
+}
+
+/* Back to my place, full width at the top of the column, in the same spot after every jump. */
+.toc-back {
+  flex: none;
+  padding: var(--space-5) var(--space-6) 0;
+}
+.toc-back-btn {
+  width: 100%;
+  margin-bottom: var(--gap-groups);
+}
+
+/* The disclosure button in front of an entry with children; an empty one keeps a leaf's name aligned. */
+.toc-toggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.toc-toggle:hover {
+    color: var(--text);
+    background: var(--surface-hover-strong);
+  }
+}
+
+.toc-toggle[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+
+/* A closed branch's chevron points to the inline end: left in a right-to-left list. */
+.toc-panel[dir='rtl'] .toc-toggle:not([aria-expanded="true"]) .icon {
+  transform: scaleX(-1);
+}
+
+/* When the text is large (the phone's own larger text, a browser's text zoom), the pages and the › go under the name,
+   at the row's end, rather than squeeze the name to a letter a line: the name keeps room for a word or two (.toc-head).
+   The end is the list's, in either direction: the pages run left to right in themselves. */
+.toc-link {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--gap-parts) var(--gap-groups);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--row-h);
+  padding: var(--space-3) 0;
+  border: none;
+  background: none;
+  text-align: start;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* The number and the name. Where even the name would be squeezed (a nested entry, with very large text), the number
+   goes above it, at the start. */
+.toc-head {
+  display: flex;
+  flex: 1 1 8em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-parts) var(--gap-groups);
+  min-width: 0;
+}
+
+.toc-text {
+  flex: 1 1 5em;
+  min-width: 0;
+}
+
+.toc-name {
+  display: block;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.toc-note {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  /* A one-line name with its note fits the row's height, so the rows below do not move when a note comes or goes
+     ("Viewing" after a jump on a laptop moved them 0.8 px; stability probe, 18 Dec). */
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+
+/* "Pick the first chapter after the story." while choosing in "This book, as HiLight read it" (RK3). */
+.toc-choosing {
+  margin: 0 var(--gap-rows) var(--gap-parts);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+
+/* At the row's end, in grey (open points P3): the entry's pages, the pages left where the reader is, or "Read". */
+.toc-pages {
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the narrowest phones (320 px) the set-in edge, the tick column and the gaps took a third of the row, so a two-word
+   name wrapped and the › fell onto a line of its own under the pages (design check, 17 Dec, F-3): less of each there. */
+@media (max-width: 359px) {
+  .toc-list {
+    padding-inline: var(--space-4);
+  }
+  .toc-row {
+    --toc-row-pad: var(--space-4);
+  }
+  .toc-head,
+  .toc-link {
+    column-gap: var(--gap-rows);
+  }
+}
+
+/* How far into the entry the reader is: a thin bar along the foot of the current row, inset to its text, ink on a
+   soft track (open points P3, variant C). Only on that row: lengths of other rows read as empty bars (RK1). */
+.toc-row:has(> .toc-progress) {
+  padding-bottom: var(--space-4);
+}
+.toc-progress {
+  position: absolute;
+  bottom: var(--space-3);
+  inset-inline: var(--space-6);
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-strong);
+  overflow: hidden;
+  pointer-events: none;
+}
+.toc-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+}

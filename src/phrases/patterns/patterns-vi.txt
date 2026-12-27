@@ -15,7 +15,7 @@ muốn + verb	want to (tôi muốn đi: I want to go)	muốn …
 phải + verb	must, have to (tôi phải đi: I have to go)	!có|!không|!chẳng|!chả|!bên|!tay|!đúng|!là phải !là|!không|!chăng|!chứ|!trái|!lòng|!đã|!hay
 nên + verb	should (bạn nên nghỉ: you should rest)	-tôi|-ta|-mình|bạn|anh|chị|em|họ|ông|bà|cô|ai|cháu|con|cậu|nó|-ấy|cần|sẽ|đã|vẫn|cũng|đều nên|-nên !là|!thì
 adjective + hơn	more … than, -er (cao hơn: taller)	!nói|!là|!có hơn
-adjective + nhất	the most, the … -est (đẹp nhất: the most beautiful)	!giải|!thứ|!hạng|!số|!khách nhất
+adjective + nhất	the most … (đẹp nhất: the most beautiful)	!giải|!thứ|!hạng|!số|!khách nhất
 #
 # A2
 sắp + verb	about to (trời sắp mưa: it is about to rain)	sắp …
@@ -24,7 +24,7 @@ vừa + verb	have just done (tôi vừa ăn: I have just eaten)	vừa !như|!là
 verb + rồi	already (tôi ăn rồi: I have already eaten)	!năm|!số|!tháng|!ngày|!tuần|!lần|!lúc … rồi $
 không … gì	not … anything (tôi không biết gì: I don't know anything)	không …3 gì
 không … đâu	not … at all; not anywhere (không sao đâu: it's nothing at all)	không …4 đâu
-bị + verb	is done to someone, for something bad (anh ấy bị phạt: he was punished)	bị …
+bị + verb	is (done), was (done), for something bad (anh ấy bị phạt: he was punished)	bị …
 được + verb	gets to, is allowed to; is done, for something good (tôi được khen: I was praised)	-tôi|-ta|-mình|tôi|ta|mình|ấy|bạn|anh|chị|em|họ|ông|bà|cô|ai|cháu|con|cậu|nó|-ấy|đã|sẽ|đang|không|chưa|cũng|đều|vẫn|mới|có|thì|lại|còn|-dần được !không|!phép|!rồi
 verb + được	can, managed to (tôi làm được: I can do it)	!-tôi|!-ta|!-mình|!tôi|!ta|!mình|!ấy|!bạn|!anh|!chị|!em|!họ|!nó|!-ấy|!còn|!dần|!-dần|!vừa|!đã|!sẽ|!đang|!không|!chưa|!cũng|!đều|!vẫn|!mới|!có|!thì|!lại|!là|!và được
 đừng + verb	don't (đừng đi: don't go)	đừng …

@@ -2,31 +2,33 @@ import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
 import { byReflexiveRank, isReflexiveSense } from './pronominal';
-import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, changeForeground, isEarlierShape, isOwnDictionary, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
-import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, nameForms, tableSplit } from './compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, nameForms, tableSplit } from './compounds';
+import { hasNameCases } from './name-cases';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
-import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
+import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
 import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource, type PrintRules } from './arabic-vowels';
 import { loadedParadigms, loadParadigms } from '../forms/paradigms';
 import { ARABIC_MARKS } from '../text/arabic-marks';
-import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
+import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName, ownCapitals } from './casing';
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, readableEntry } from './wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
+import { otherHindiSpellings } from './hindi-spelling';
 import { isOnline } from './network';
 import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
-import { loadGrammarSenses, ownEntryWithoutPage, withGrammarSenses } from './grammar-senses';
-import { loadUsualSenses, withUsualSenses } from './usual-senses';
+import { ownEntryWithoutPage } from './grammar-senses';
+import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
 import { whenIdle } from '../browser-turns';
 
@@ -34,6 +36,8 @@ import { whenIdle } from '../browser-turns';
 const MAX_CONCURRENT = 5;
 /** The most forms looked up to find a compound's parts. */
 const MAX_PART_LOOKUPS = 12;
+/** Lookups more for a word with an ending that makes nouns or adjectives (sårbar|het): the word before it, the ending, and the word spelled like it. */
+const MORE_FOR_AN_ENDING = 3;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /**
@@ -487,10 +491,11 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   if (known !== undefined && !lookup.fresh) return known;
   const { controller, release } = follow(signal);
   let failed = false;
+  let mostLookups = MAX_PART_LOOKUPS;
   const started = new Map<string, Promise<DictionaryEntry | null>>();
   const start = (form: string): Promise<DictionaryEntry | null> | null => {
     let entry = started.get(form) ?? null;
-    if (!entry && started.size < MAX_PART_LOOKUPS) {
+    if (!entry && started.size < mostLookups) {
       entry = entryOf(form, lookup, controller.signal).then(
         (found) => {
           if (found === undefined && !controller.signal.aborted) failed = true;
@@ -516,15 +521,26 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   );
   // A first part that is one of the language's prefixes is asked for as the prefix first (unn-, not unne "grant").
   const firstsOf = (first: string) => (isPrefix(lookup.language, first) ? [`${first}-`, first] : [first]);
+  // So is a second part that is one of its endings (-hed "-ness", not hed "hot").
+  const headsOf = (heads: string[]) => heads.flatMap((head) => (isSuffix(lookup.language, head) ? [`-${head.toLocaleLowerCase()}`, head] : [head]));
+  const guesses = TABLE_SPLITS_ONLY.has(primaryLanguage(lookup.language)) ? [] : compoundSplits(lookup.language, whole);
+  // The split before an ending is the last guess, since a second part that is a word says more (valg|frihet "freedom of
+  // choice"), but it is so often the right one that its lookups are always made.
+  // Every letter before the ending belongs to the word before it (trøstesløs|het, not trøsteslø + s + het).
+  const beforeEnding = guesses.find(({ first, heads }) => heads.some((head) => isSuffix(lookup.language, head) && first.length + head.length === whole.length));
+  if (beforeEnding) {
+    mostLookups += MORE_FOR_AN_ENDING;
+    for (const form of [...firstsOf(beforeEnding.first), ...headsOf(beforeEnding.heads)]) void start(form);
+  }
   const splits = [
     ...(recorded ? [{ firsts: [recorded.first, recorded.plainFirst], heads: [recorded.head, recorded.plainHead] }] : []),
     ...(fromTable ? [{ firsts: firstsOf(fromTable.first), heads: [fromTable.head] }] : []),
-    ...(TABLE_SPLITS_ONLY.has(primaryLanguage(lookup.language)) ? [] : compoundSplits(lookup.language, whole)).map(({ first, heads }) => ({
+    ...guesses.map(({ first, heads }) => ({
       firsts: firstsOf(first),
       // A dictionary form's head is a dictionary form already: as printed first (vike, not vik "bay").
       heads: whole === word ? heads : [...heads.slice(-1), ...heads.slice(0, -1)],
     })),
-  ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(heads)].map(start) }));
+  ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(headsOf(heads))].map(start) }));
   let parts: DictionaryEntry[] | null = null;
   try {
     for (const split of splits) {
@@ -699,15 +715,16 @@ export async function lookupWord(
   const counts = options.background !== true;
   if (counts) changeForeground(1);
   try {
-    // The language's own definitions of its commonest grammar words go first in their entries (grammar-senses.ts),
-    // then a word's usual sense where the dictionary lists another first (usual-senses.ts). Loaded alongside the
-    // lookup, so the lookup starts at once.
-    const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language), loadUsualSenses(language)]);
-    if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(result.entry))) };
+    const [result] = await Promise.all([find(language, word, options), loadLayers(language, word)]);
+    if (result.ok) {
+      await loadLayersOfEntry(language, word, result.entry);
+      return { ...result, entry: withLayers(language, word, result.entry, isOwnDictionary(sourceOf(language).source)) };
+    }
     // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;
-    return own ? { ok: true, entry: own } : result;
+    if (own) return { ok: true, entry: own };
+    return result.parts ? { ...result, parts: partsWithUsualSenses(language, result.parts) } : result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();
@@ -721,8 +738,9 @@ async function find(
 ): Promise<LookupResult> {
   const vowelled = vowelledPrint(language, options.printed);
   if (vowelled) return findAs(language, word, null, { ...options, vowelled, present: presentAfter(language, options.before) });
-  const casing = lookupCasing(language, word, options.printed, options.opening);
-  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, { ...options, name: printedName(language, word, options.printed) });
+  const casing = lookupCasing(language, word, options.printed, options.opening, options.before);
+  const names = printedNames(language, word, options.printed);
+  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: casing.casing }, { ...options, names });
   // At the start of a sentence a capitalised German word may be either word, and so may an English word with a
   // capital inside a sentence (see casing.ts): both are looked up.
   const { fresh = false, signal, onRequest } = options;
@@ -737,7 +755,7 @@ async function find(
   }
   const german = primaryLanguage(language) === 'de';
   const lowerAs = german ? null : { first: word, source: 'inside' as const };
-  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, name: casing.capital }), findAs(language, casing.capital, null, { ...options, exact: true })]);
+  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, names }), capitalised(language, casing.capital, options)]);
   if (signal?.aborted) return CANCELLED;
   const combine = german ? bothCasings : ordinaryOrName;
   const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
@@ -746,6 +764,13 @@ async function find(
   const entry: DictionaryEntry = offline && !combined.offline ? { ...combined, offline: true } : combined;
   keep(key, language, word, source, entry);
   return { ok: true, entry };
+}
+
+/** The entry of the word's capitalised page alone; for an English possessive without one, that of the name before its 's (China's: China, not china "dishes"). */
+async function capitalised(language: string, capital: string, options: FindOptions): Promise<LookupResult> {
+  const printed = await findAs(language, capital, null, { ...options, exact: true });
+  const owner = englishOwner(language, capital);
+  return printed.ok || !owner ? printed : findAs(language, owner, null, { ...options, exact: true });
 }
 
 type FindOptions = {
@@ -757,17 +782,34 @@ type FindOptions = {
   /** A vowelled print right after أَنْ, لَمْ, سَوْفَ…: a verb is in the present (see presentAfter). */
   present?: boolean;
   /** The word as a name, when it is printed with a capital: tried before the word is split into parts (see nameForms). */
-  name?: string | null;
+  names?: readonly string[];
 };
 
-/** The word with the capital it is printed with, or null when it is printed in lower case. */
-function printedName(language: string, word: string, printed: string | undefined): string | null {
+/** The word with the capitals it is printed with (Hà Nội, USA), then with the first one alone (Usa); none when it is printed in lower case. */
+function printedNames(language: string, word: string, printed: string | undefined): string[] {
+  if (printed === undefined) return likelyNames(language, word);
   const locale = primaryLanguage(language);
   const [first = ''] = [...(printed ?? '')];
-  if (first === '' || first === first.toLocaleLowerCase(locale)) return null;
   const [initial = '', ...rest] = [...word];
   const capital = initial.toLocaleUpperCase(locale) + rest.join('');
-  return capital === word ? null : capital;
+  const spelled = ownCapitals(language, word, printed);
+  const names = [...(spelled ? [spelled] : []), ...(first === first.toLocaleLowerCase(locale) ? [] : [capital])];
+  return [...new Set(names)].filter((name) => name !== word);
+}
+
+/** The longest word that is also asked for as a short form in capitals, when nobody knows how it was printed. */
+const SHORT_FORM_LETTERS = 5;
+
+/**
+ * The names a saved word may be when nobody knows how it was printed (the Vocabulary list): a capital on each of its
+ * pieces (hà nội: Hà Nội), or a short form (usa: USA). Asked for only once the word itself has no entry.
+ */
+function likelyNames(language: string, word: string): string[] {
+  const locale = primaryLanguage(language);
+  const pieces = word.replace(/(^|[\s-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toLocaleUpperCase(locale));
+  const several = /[\s-]/u.test(word);
+  const short = !several && [...word].length > 1 && [...word].length <= SHORT_FORM_LETTERS;
+  return [...(several ? [pieces] : []), ...(short ? [word.toLocaleUpperCase(locale)] : [])].filter((name) => name !== word);
 }
 
 /** How long a lookup nobody waits for any more keeps going, for a caller about to ask for the same word (see shared-lookups.ts). */
@@ -781,8 +823,8 @@ const sharing = createSharing<LookupResult>(CANCELLED, SHARE_GRACE_MS);
  */
 function findAs(language: string, word: string, first: { first: string; source: Casing } | null, options: FindOptions): Promise<LookupResult> {
   if (options.fresh) return findAsAlone(language, word, first, options);
-  const { exact = false, vowelled = null, name = null, present = false } = options;
-  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', name ?? '', present ? 'present' : ''].join('\n');
+  const { exact = false, vowelled = null, names = [], present = false } = options;
+  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', names.join(' / '), present ? 'present' : ''].join('\n');
   return sharing.share(key, options.signal, (signal) => findAsAlone(language, word, first, { ...options, signal }));
 }
 
@@ -798,7 +840,7 @@ async function findAsAlone(
   language: string,
   word: string,
   first: { first: string; source: Casing } | null,
-  { fresh = false, signal, onRequest, exact = false, vowelled = null, name = null, present = false }: FindOptions,
+  { fresh = false, signal, onRequest, exact = false, vowelled = null, names = [], present = false }: FindOptions,
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
   const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled, present);
@@ -807,7 +849,7 @@ async function findAsAlone(
   if (!fresh) {
     const hit = current(remembers(key) ?? (await cached(language, word, source)));
     if (hit) {
-      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, name, present }));
+      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, names, present }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
@@ -818,7 +860,7 @@ async function findAsAlone(
   const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   const pageReads: PageReads = new Map();
-  const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, word] : [word]);
+  const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, ...(first.source === 'printed' ? names : []), word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
   for (const form of usual ? [usual, ...firstForms] : firstForms) {
@@ -827,11 +869,16 @@ async function findAsAlone(
   }
   if (notFound(result) && !exact && primaryLanguage(language) === 'hi') {
     // Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts).
-    const spelled = await nuktaSpelling(word);
-    if (spelled) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);
+    // Or in the other of two spellings: मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
+    for (const spelled of [await nuktaSpelling(word), ...otherHindiSpellings(word)]) {
+      if (spelled && notFound(result)) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);
+    }
   }
   // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
-  const otherForms = exact ? [] : fallbackForms(language, vowelled ?? word).filter((form) => !firstForms.includes(form));
+  const owner = first?.source === 'capital' ? englishOwner(language, first.first) : null;
+  // A name with more than one capital keeps them in its other forms too: Finnish Valko-Venäjän is Valko-Venäjä.
+  const printedForms = first?.source === 'printed' ? [...nameForms(language, first.first), ...fallbackForms(language, first.first)] : [];
+  const otherForms = exact ? [] : [...(owner ? [owner] : []), ...printedForms, ...fallbackForms(language, vowelled ?? word)].filter((form) => !firstForms.includes(form));
   const tried = otherForms.slice(0, fallbackLimit(language));
   if (result.ok && vowelled && !exact && onlyVerbForms(result.entry)) {
     // أُمِّي is also "go (to a woman)", a form of أَمَّ, written the same: a noun with ـي "my" is read first, when it has an entry.
@@ -860,6 +907,11 @@ async function findAsAlone(
       early.set(lemma, answer);
       result = await tableFormLookup(language, word, limit, signal, new Map([[lemma, answer]]));
     }
+  }
+  if (notFound(result) && tried.length > 0 && !template && !exact) {
+    // A dictionary word Wiktionary lacks is not a form of a shorter one: "prestere" is to achieve, not prest "priest".
+    const own = await ownDictionaryWord(language, word);
+    if (own) result = own;
   }
   if (notFound(result) && tried.length > 0) {
     result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);
@@ -891,18 +943,22 @@ async function findAsAlone(
   if (notFound(result) && !template && !exact) {
     result = await tableFormLookup(language, word, limit, signal, early);
   }
+  // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec
+  // 2026). The name and its forms without a case ending are asked for before the word is split, and where the language
+  // has a rule for each case, before the search too, which the downloaded dictionary cannot answer (Лондоном).
+  const namesFirst = hasNameCases(language);
+  const nameLookup = async (otherwise: LookupResult): Promise<LookupResult> => {
+    const forms = names.flatMap((name) => nameForms(language, name)).filter((form) => !firstForms.includes(form) && !tried.includes(form));
+    return forms.length > 0 ? firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal) : otherwise;
+  };
+  if (notFound(result) && !exact && namesFirst) result = await nameLookup(result);
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);
   }
   if (notFound(result) && vowelled && !exact && otherForms.length === 0 && wholePageLast) {
     result = await firstSettled([formLookup(language, word, template, limit, vowelled, true, {}, pageReads)], signal);
   }
-  if (notFound(result) && !exact && name) {
-    // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec
-    // 2026). The name and its forms without a genitive ending are asked for before the word is split.
-    const names = nameForms(language, name).filter((form) => !firstForms.includes(form) && !tried.includes(form));
-    if (names.length > 0) result = await firstSettled(names.map((form) => formLookup(language, form, template, limit)), signal);
-  }
+  if (notFound(result) && !exact && !namesFirst) result = await nameLookup(result);
   if (notFound(result) && !exact) {
     const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
     if (signal?.aborted) return CANCELLED;
@@ -937,13 +993,25 @@ function current(entry: DictionaryEntry | null): DictionaryEntry | null {
   return entry?.offline && isOnline() ? null : entry;
 }
 
+/**
+ * The entry from the app's own definitions of the word's dictionary form, as the table of forms gives it: the word
+ * itself (prestere) or the one it is a form of (presterer).
+ */
+async function ownDictionaryWord(language: string, word: string): Promise<LookupResult | null> {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, word);
+  const entry = answer ? await glossEntry(language, answer.candidates[0] ?? answer.self) : null;
+  return entry ? { ok: true, entry } : null;
+}
+
 /** The word's entry from the app's own definitions (word-glosses.ts), found by itself or its dictionary forms. */
 async function ownGlosses(language: string, word: string): Promise<LookupResult | null> {
   const table = formTable(language);
   const answer = table && lookUpForms(table, language, word);
   // Arabic writes other words onto a word (والإخبارية is إخباري), so there its shorter forms are looked for too.
   const shorter = primaryLanguage(language) === 'ar' ? fallbackForms(language, word) : [];
-  const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter]);
+  const spelledOtherwise = primaryLanguage(language) === 'hi' ? otherHindiSpellings(word) : [];
+  const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter, ...spelledOtherwise]);
   return entry ? { ok: true, entry } : null;
 }
 

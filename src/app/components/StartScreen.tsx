@@ -1,31 +1,34 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { whileWorking } from '../while-working';
 import { percentOf } from '../../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
+import { bookToContinue, languageInProgress, nextBookIsDue } from '../last-book';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
-import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
+import { changeLanguage, openShelfBook } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
 import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { chaptersRead, copyNote, refreshShelf, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
-import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
+import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, storyCount, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
 import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion, panel } from '../state';
 import { practiceRound, roundLabel } from '../practice-round';
+import { loadPractice } from '../../practice/store';
 import { BookCover } from './BookCover';
 import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
-import { COPY_MESSAGE, openCopyFile } from '../copies';
-import { riskClues, riskToWords, whereWordsAre } from '../backup-risk';
+import { COPY_MESSAGE } from '../copies';
+import { BACKUP_BRINGS_BACK, BACKUP_BRINGS_BACK_ANYWAY, deletesAfterSevenDays, fewWordsHere, MUCH_TO_LOSE, riskClues, riskToWords, whereWordsAre } from '../backup-risk';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
@@ -54,6 +57,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
     if (followed !== null) learningLanguage.value = followed;
     if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
   }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
+  useShelfOfOtherTabs(hidden);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -79,25 +83,31 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
       onDrop={() => setDragOver(false)}
     >
       <div class="upload-content">
-        {returning ? <Returning books={shelf.value} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
+        {returning ? <Returning books={shelf.value} hidden={hidden} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
         <footer class="start-footer">
           <Inspiration />
           <Links returning={returning} />
         </footer>
-        <StartBand returning={returning} />
+        <StartBand returning={returning} onBrowse={onBrowse} />
       </div>
     </div>
   );
 }
 
-/**
- * The language of the book read last, once the reader has read in it; null when there is none, none started, or it
- * was opened before the reader last picked a language (`chosenAt`).
- */
-export function languageInProgress(books: readonly ShelfBook[], chosenAt = 0): string | null {
-  const [current] = books;
-  if (!current || notStarted(current) || current.openedAt <= chosenAt) return null;
-  return appLanguage(current.language);
+/** Another tab may have opened a book since this page was drawn: the shelf is read again when the reader comes back to it. */
+function useShelfOfOtherTabs(hidden: boolean): void {
+  useEffect(() => {
+    if (hidden) return;
+    const whenBack = () => {
+      if (document.visibilityState === 'visible') refreshShelf();
+    };
+    document.addEventListener('visibilitychange', whenBack);
+    window.addEventListener('focus', whenBack);
+    return () => {
+      document.removeEventListener('visibilitychange', whenBack);
+      window.removeEventListener('focus', whenBack);
+    };
+  }, [hidden]);
 }
 
 /** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
@@ -105,9 +115,6 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
   return (
     <div class="start-welcome">
-      {/* First, above the headline: a reader whose words were wiped looks for the way back before anything else, and a
-          new reader passes one short line (R22 priya). */}
-      <BringWordsBack />
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
           Read books in the language you are learning
@@ -128,6 +135,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
                 {starter.title}
               </p>
               <p class="start-book-meta">{starter.author}</p>
+              <StoriesLine starter={starter} />
             </div>
           </div>
         )}
@@ -179,55 +187,27 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  * always in sight while the page scrolls above it (story GS1). It is the last thing on the page, after About HiLight: a
  * pinned band stays at the foot only inside the box it is in, so a band placed above the footer was left behind when the
  * reader scrolled to the footer, and its card, drawn to meet the foot of the screen, ended in a straight cut in the
- * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with the last
- * book in the language the page is about, not the last of all (R22 hana-3: French picked, and Continue reading opened
- * the Norwegian book).
+ * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with
+ * the book open last (last-book.ts).
  */
-function StartBand({ returning }: { returning: boolean }) {
+function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): void }) {
   if (!returning) {
     const starter = starterBook(language.value);
     if (!starter) return null;
     return (
       <div class="start-band">
-        <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
-          Start with this book
+        <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openStarterBook(starter))}>
+          {/* Not "this book": on a phone the book is still below the screen (interviews, 24 Dec 2026). */}
+          Start with a free book
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
     );
   }
-  const book = goOnWith(shelf.value, language.value, learningChosenAt.value);
+  const books = shelf.value;
+  if (nextBookIsDue(books, language.value, learningChosenAt.value)) return <OpenNextBook onBrowse={onBrowse} />;
+  const book = bookToContinue(books, language.value, learningChosenAt.value);
   return book && <GoOnReading book={book} />;
-}
-
-/**
- * A way back from an empty start (story KW7): on a first visit, or after the browser's data was cleared, the reader who
- * saved a copy can bring their words back. It is one compact row at the top of the page, so the way back is in sight
- * without scrolling on any phone, and the free book below it still is for a new reader (R22 priya). Its line answers
- * the belief most new readers held, that their words were kept in an account.
- */
-function BringWordsBack() {
-  const input = useRef<HTMLInputElement>(null);
-  const open = async (field: HTMLInputElement) => {
-    const file = field.files?.[0];
-    field.value = '';
-    if (file) await openCopyFile(file, changeLanguage);
-  };
-  return (
-    <section class="start-back" aria-labelledby="start-back-title">
-      <div class="start-back-text">
-        <h2 id="start-back-title" class="start-tile-title">
-          Used HiLight before?
-        </h2>
-        <p class="start-back-note">HiLight has no account, so your words are not online.</p>
-      </div>
-      <button type="button" class="btn-secondary btn-small start-back-button" onClick={() => input.current?.click()}>
-        Restore from backup
-        <Icon name="chevron-right" class="btn-arrow" />
-      </button>
-      <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup file" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
-    </section>
-  );
 }
 
 /**
@@ -279,7 +259,7 @@ function Steps() {
       </div>
       <ol class="start-steps">
         <li class="start-step">Open a book</li>
-        {/* With a mouse a click marks, and a right-click gives the definition (Ane, 2 Dec 2026): the steps say so, as
+        {/* Where the reader's clicks mark, a right-click gives the definition (level-ring.ts): the steps say so, as
             the drawing's definition (2) and mark (3) are then reached the other way round (walks of 21 Dec 2026). */}
         {pointsWithMouse() && clickChangesLevel.value ? (
           <>
@@ -364,7 +344,7 @@ function FreeBooks({ language: lang }: { language: string }) {
  * go on; the practice due and the saved words at each level; the other
  * recent books; and another book to start.
  */
-function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
+function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; hidden: boolean; onBrowse(): void }) {
   const [current] = books;
   if (!current) return null;
   useLanguageLoaded();
@@ -372,6 +352,8 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
   const removed = removedFromShelf.value;
   const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
   const rows: Array<ShelfBook | RemovedRow> = [...books];
+  // "Open a book" is offered once: in the band when the last book is finished, else in this list.
+  const inBand = nextBookIsDue(books, language.value, learningChosenAt.value);
   if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
@@ -382,12 +364,14 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
         </h2>
         <ul class="start-group-card start-recent-list">
           {rows.map((row) => ('removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />))}
-          <li>
-            <button type="button" class="start-row upload-browse" onClick={onBrowse}>
-              <Icon name="add-square" size={22} />
-              <span class="start-row-label">Open a book</span>
-            </button>
-          </li>
+          {!inBand && (
+            <li>
+              <button type="button" class="start-row upload-browse" onClick={onBrowse}>
+                <Icon name="add-square" size={22} />
+                <span class="start-row-label">Open a book</span>
+              </button>
+            </li>
+          )}
         </ul>
       </section>
       <nav class="start-group-card" aria-label="Your words">
@@ -401,7 +385,8 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
           <span class="start-row-label">Practice</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
-        <RoundRow />
+        {/* It goes through all the saved words: not while a book covers the page. */}
+        {!hidden && <RoundRow />}
       </nav>
       <CopiesLine />
       <AnotherBook books={books} />
@@ -415,7 +400,13 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
  * reading, never the size of the whole pile. It starts at once; once practised, the words are no longer offered.
  */
 function RoundRow() {
+  // Not read yet when a book was opened at the start (main.tsx).
+  useEffect(() => void loadPractice(), []);
   vocabularyVersion.value;
+  // Counted again when Practice closes: an answer changes a record in place, and the row went on offering "the 3 new
+  // words" just reviewed (interviews, 24 Dec 2026).
+  void panel.value;
+  void modal.value;
   const round = practiceRound(language.value);
   if (!round) return null;
   return (
@@ -430,30 +421,28 @@ function RoundRow() {
  * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
  * Recent books just above, so the band does not name it again (findings-practice-sort 2).
  */
-/** The book of the language opened last: the one Continue reading opens. */
-export function lastBookIn(books: readonly ShelfBook[], lang: string): ShelfBook | null {
-  return books.find((book) => appLanguage(book.language) === lang || book.language === lang) ?? null;
-}
-
-/**
- * The book Continue reading opens: the last one in the language the page is about; with none in it, the book read last,
- * unless the reader picked the language after opening that book (then there is nothing to go on with in it).
- */
-export function goOnWith(books: readonly ShelfBook[], lang: string, chosenAt: number): ShelfBook | null {
-  const inLanguage = lastBookIn(books, lang);
-  if (inLanguage) return inLanguage;
-  const [last] = books;
-  return last && last.openedAt > chosenAt ? last : null;
-}
-
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
     <div class="start-band">
       <section class="start-current" aria-label={`Continue reading ${book.title}`}>
-        <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
+        <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openShelfBook(book))}>
           Continue reading
         </button>
       </section>
+    </div>
+  );
+}
+
+/**
+ * In place of Continue reading once the last book is finished: "Choose your next book" at a book's end leads here, and
+ * the main button used to open the finished book again (first-hour readers, 25 Dec 2026).
+ */
+function OpenNextBook({ onBrowse }: { onBrowse(): void }) {
+  return (
+    <div class="start-band">
+      <button type="button" class="btn-primary start-wide" onClick={onBrowse}>
+        Open a book
+      </button>
     </div>
   );
 }
@@ -462,8 +451,13 @@ function placeKnown(book: ShelfBook): boolean {
   return shelfReadText(book) !== null;
 }
 
-/** "15% read", "Finished", or the book's language when how far is not known. */
+/**
+ * "15% read", "Finished", or the book's language when how far is not known. A free book of short stories says how many
+ * are read: its first stories are a few lines each, so after four of 29 it said "1% read" (interviews, 24 Dec 2026).
+ */
 function howFar(book: ShelfBook): string {
+  const stories = isStoryCollection(book) ? chaptersRead(book) : null;
+  if (stories && stories.read < stories.all) return `${formatCount(stories.read)} of ${formatCount(stories.all)} stories read`;
   return shelfReadText(book) ?? languageName(book.language);
 }
 
@@ -474,7 +468,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
   const { shown, handlers } = useHoldToShow();
   return (
     <li class="start-book start-recent-book">
-      <button type="button" class="start-recent-open" onClick={() => void openShelfBook(book)} {...(compared ? handlers : {})}>
+      <button type="button" class="start-recent-open" onClick={whileWorking(() => openShelfBook(book))} {...(compared ? handlers : {})}>
         <BookCover title={book.title} author="" language={book.language} size="small" />
         <span class="start-recent-text">
           <span class="start-book-name start-book-title" lang={book.language}>
@@ -537,7 +531,7 @@ function RemoveButton({ book }: { book: ShelfBook }) {
       class="icon-btn start-book-remove"
       title="Remove from recent books (your saved words stay)"
       aria-label={`Remove ${book.title} from recent books`}
-      onClick={() => void removeFromShelf(book.id)}
+      onClick={whileWorking(() => removeFromShelf(book.id))}
     >
       <Icon name="close" size={18} />
     </button>
@@ -565,11 +559,13 @@ function CopiesLine() {
   const saved = lastCopySaved();
   const changed = changesSinceBackup();
   const clues = riskClues();
+  const goInAWeek = deletesAfterSevenDays(clues);
+  const few = changed < MUCH_TO_LOSE ? fewWordsHere(clues, changed) : null;
   const text =
     saved === undefined
-      ? whereWordsAre(clues)
+      ? (few?.where ?? whereWordsAre(clues))
       : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
-  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
+  const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
       <h2 id="start-copies-title" class="start-copies-title">
@@ -577,10 +573,13 @@ function CopiesLine() {
       </h2>
       <p class="start-copies-text">{text}</p>
       {(saved === undefined || changed > 0) && (
-        <p class="start-copies-risk">
-          <Icon name="alert" size={20} />
-          <span>{riskToWords(clues)}</span>
-        </p>
+        <>
+          <p class={few ? 'start-copies-risk start-copies-risk-few' : 'start-copies-risk'}>
+            <Icon name="alert" size={20} />
+            <span>{few?.risk ?? riskToWords(clues)}</span>
+          </p>
+          <p class="start-copies-text">{goInAWeek ? BACKUP_BRINGS_BACK : BACKUP_BRINGS_BACK_ANYWAY}</p>
+        </>
       )}
       <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
         Back up now
@@ -609,10 +608,17 @@ function StarterCompared({ starter }: { starter: StarterBook }) {
           {starter.title}
         </p>
         <p class="start-book-meta">{starter.author} · free</p>
+        <StoriesLine starter={starter} />
         <ComparedLine compared={compared} />
       </div>
     </div>
   );
+}
+
+/** What a starter book holds, so that nobody takes it for a book for small children only (interviews, 24 Dec 2026). */
+export function StoriesLine({ starter }: { starter: StarterBook }) {
+  const stories = storyCount(starter);
+  return stories === null ? null : <p class="start-starter-stories">{stories} short stories that start easy and get harder</p>;
 }
 
 /**
@@ -634,7 +640,7 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
       {/* Continue reading is this screen's one main button (round B, S1; guideline 13): a new book is a row of its card,
           as Vocabulary and Practice are, never a second wide button that can sit right above the band. */}
       {showStarter && (
-        <button type="button" class="start-row start-another-row" onClick={() => void openStarterBook(starter)}>
+        <button type="button" class="start-row start-another-row" onClick={whileWorking(() => openStarterBook(starter))}>
           <Icon name="open-book" size={22} />
           <span class="start-row-label">Start with this book</span>
           <Icon name="chevron-right" class="row-go" />
@@ -663,6 +669,7 @@ function Inspiration() {
         </a>
         . It adds a few features I find helpful and looks a little different. It reads books you open as files (EPUB, PDF, Kindle, text and subtitles); Vocab Tracker works on almost any website.
       </p>
+      <p class="start-about">HiLight is free and has no account. Your words are kept on your own device, not online.</p>
       <p class="start-about">
         What HiLight can do, and how it compares with LingQ, Readlang and Vocab Tracker:
         <SiteLinks />

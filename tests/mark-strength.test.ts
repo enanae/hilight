@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { chosenStrongerMarks, marksAreStrong, startMarkStrength, STRONGER_MARKS_KEY, strongerMarks, writtenWithoutSpaces } from '../src/app/mark-strength';
+import { chosenStrongerMarks, marksAreStrong, startMarkStrength, STRONGER_MARKS_KEY, strongerMarks } from '../src/app/mark-strength';
+import { writtenWithoutSpaces } from '../src/text/script';
 import { language } from '../src/app/state';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
@@ -61,13 +62,13 @@ describe('stronger marks', () => {
     expect(html.dataset.marks).toBeUndefined();
   });
 
-  it('are on for Chinese and Japanese until the reader chooses, and off for languages written with spaces (round B, U2)', () => {
+  it('are on for Chinese, Japanese and Thai until the reader chooses, and off for languages written with spaces (round B, U2)', () => {
     fakeDevice(false);
     chosenStrongerMarks.value = null;
     localStorage.removeItem(STRONGER_MARKS_KEY);
     stop = startMarkStrength();
     expect(html.dataset.marks).toBeUndefined();
-    for (const lang of ['zh', 'zh-TW', 'ja']) {
+    for (const lang of ['zh', 'zh-TW', 'ja', 'th']) {
       language.value = lang;
       expect({ lang, strong: html.dataset.marks }).toEqual({ lang, strong: 'strong' });
     }
@@ -81,7 +82,7 @@ describe('stronger marks', () => {
   });
 
   it('know the languages written without spaces between words', () => {
-    expect(['zh', 'zh-Hant', 'ja', 'JA'].every(writtenWithoutSpaces)).toBe(true);
+    expect(['zh', 'zh-Hant', 'ja', 'JA', 'th'].every(writtenWithoutSpaces)).toBe(true);
     expect(['es', 'ko', 'ar', 'nb'].some(writtenWithoutSpaces)).toBe(false);
   });
 
@@ -102,7 +103,7 @@ describe('stronger marks', () => {
   });
 
   it('are drawn from tokens only: no mark rule depends on the media query itself', () => {
-    for (const file of ['src/styles/book-words.css', 'src/styles/style.css']) {
+    for (const file of ['src/styles/book-words.css', 'src/styles/base.css']) {
       expect(readFileSync(file, 'utf8')).not.toContain('prefers-contrast');
     }
     const tokens = readFileSync('src/styles/theme-tokens.css', 'utf8');

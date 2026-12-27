@@ -1,0 +1,12 @@
+# German: abbreviations Wiktionary has only with their full stop, which a word on the page is looked up without, in HiLight's own
+# words (24 Dec 2026).
+# word<TAB>Word class<TAB>definition
+bzw	Conjunction	or, respectively
+ca	Adverb	about, approximately
+usw	Adverb	and so on
+evtl	Adverb	perhaps, possibly
+ggf	Adverb	if necessary
+inkl	Preposition	including
+sog	Adjective	so-called
+honiganzeiger	Noun	honeyguide (a bird that leads people to honey)
+honiganzeigers	Noun	honeyguide (a bird that leads people to honey)

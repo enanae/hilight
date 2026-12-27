@@ -29,6 +29,8 @@ export interface OpenPanel {
   lowFits: boolean;
   /** The low sheet's one line shows. */
   lowShown: boolean;
+  /** A line of the panel may still be on its way: the definition, or what the language's form tables say. */
+  awaiting: boolean;
   memory: PanelMemory;
   /** Where the word or the phrase is on screen now, and the scroller that holds it. */
   liveRect(): DOMRect | null;
@@ -62,10 +64,17 @@ export function usePanelMemory() {
      * last one, which the card did not cover (see kept-card.ts). On a phone the sheet keeps its place by itself.
      */
     pressedControl: useRef<{ box: DOMRect; cramped: boolean; from: DOMRect; word: DOMRect; at: number } | null>(null),
-    /** `opened`: kept for a step opened in the card, which may grow it downwards (keptCardFit); after Next, never. */
-    keptCard: useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean; opened?: boolean } | null>(null),
+    /**
+     * `opened`: kept for a step opened in the card, which may grow it downwards (keptCardFit); after Next, never.
+     * `pageStays`: the card makes do with the room there is, and the book is not scrolled for it.
+     */
+    keptCard: useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean; opened?: boolean; pageStays?: boolean } | null>(null),
+    /** The card as last drawn at its word or its phrase, and their pieces on the page, for the same place opened anew. */
+    drawnCard: useRef<{ words: readonly HTMLElement[]; box: DOMRect; cramped: boolean } | null>(null),
     /** A word's card height once its entry has shown, kept from tab to tab while the same word is open. */
     heldHeight: useRef<{ anchor: DOMRect; height: number; fromWord: number } | null>(null),
+    /** The room a card keeps above it for lines still on their way (place-panel.ts), decided once for a word. */
+    lateRoom: useRef<{ anchor: DOMRect; px: number } | null>(null),
     /** The side of the word's sentence the card took, kept while the same word is open. */
     sideOf: useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null),
     /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */

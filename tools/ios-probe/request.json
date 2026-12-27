@@ -1,5 +1,9 @@
 {
-  "branch": "claude/project-thread-rtl2xp",
-  "why": "No runs asked: the realistic long-book measurements of 23 Dec are done (see project notes korean-crash-cost)",
-  "runs": []
+  "branch": "claude/project-thread-et4qiv",
+  "why": "Typing in every text field with a real finger and keyboard: dev before the correction of small text fields, and with it",
+  "runs": [
+    { "probe": "typing.js", "pack": "es" },
+    { "probe": "typing.js", "pack": "es", "app": "5c93ae59d7c69e938b109d8bf5c1fa2c10eec6bc" },
+    { "probe": "safari-walk.js", "pack": "es-reading" }
+  ]
 }

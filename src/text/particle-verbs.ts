@@ -57,6 +57,9 @@ const NEVER_JOINED: Record<string, ReadonlySet<string>> = {
   nl: new Set(['zijn']),
 };
 
+/** Adverbs that are spelled like a verb's form and never are the particle's verb: "Nehmen wir mal an" is annehmen, not anmalen. */
+const ADVERB_NOT_VERB: Record<string, ReadonlySet<string>> = { de: new Set(['mal']) };
+
 /** A gap that ends a clause: punctuation that closes a sentence or a clause, a dash, a bracket, a quotation mark. */
 const CLAUSE_BREAK = /[.,;:!?…–—()[\]{}"«»„“”‹›]/u;
 
@@ -155,7 +158,7 @@ function gapAfter(tokens: readonly Token[], index: number): string {
 export function clauseParticle(tokens: readonly Token[], index: number, language: string, normalize: (text: string) => string): FoundParticle | null {
   const code = primaryLanguage(language);
   const word = tokens[index];
-  if (!word?.isWord) return null;
+  if (!word?.isWord || ADVERB_NOT_VERB[code]?.has(normalize(word.text))) return null;
   const atEnd = CLAUSE_END[code];
   if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], code, normalize);
   const afterVerb = AFTER_VERB[code];
@@ -415,6 +418,7 @@ function joinedFromTable(table: FormTable, language: string, verbs: readonly str
 const NEVER_THE_VERB = ['prepositions', 'articles', 'conjunctions', 'degree', 'pronouns'] as const;
 
 function neverTheVerb(language: string, word: string): boolean {
+  if (ADVERB_NOT_VERB[primaryLanguage(language)]?.has(word)) return true;
   const lists = grammarLists(language);
   return NEVER_THE_VERB.some((list) => lists.has(list, word));
 }

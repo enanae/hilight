@@ -3,13 +3,15 @@
  * set them with the word from the first moment (Ane, 10 Dec: "for nouns there's a lag before the article is added",
  * which came from two Wiktionary requests made after the definition had arrived).
  */
-import { ARTICLE_LANGUAGES, articleFor, isProperNoun } from '../dictionary/head-facts';
+import { ARTICLE_LANGUAGES, articleFor, genderBehindArticle, isProperNoun } from '../dictionary/head-facts';
 import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
 import { primaryLanguage } from '../text/word-key';
 
 export interface TableNounFacts {
   article: string | null;
   plural: string | null;
+  /** The gender, where the article does not show it (genderBehindArticle). */
+  after: string | null;
 }
 
 /** The cells that hold a noun's singular: a noun with none of them is used in the plural only ("die Leute"). */
@@ -40,13 +42,14 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
   const noun = nouns[0]!;
   const gender = genders.size === 1 ? noun.gender : undefined;
   const pluralOnly = !SINGULAR_CELLS.some((cell) => noun.cells.has(cell));
-  const article = gender === 'm' || gender === 'f' || gender === 'n' || gender === 'c' ? articleFor(language, noun.word, [gender], pluralOnly) : null;
+  const one = gender === 'm' || gender === 'f' || gender === 'n' || gender === 'c' ? [gender] : [];
+  const article = articleFor(language, noun.word, one, pluralOnly);
   const plurals = new Set(nouns.map((p) => p.cells.get('nom.pl') ?? null));
   const plural = code === 'de' && plurals.size === 1 && !pluralOnly ? noun.cells.get('nom.pl') ?? null : null;
-  return { article, plural };
+  return { article, plural, after: genderBehindArticle(language, noun.word, one, pluralOnly) };
 }
 
 /** Fetch the language's form tables ahead, where its nouns show an article, so that the first word looked up has it. */
-export function loadNounTables(language: string): void {
-  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) void loadParadigms(language);
+export async function loadNounTables(language: string): Promise<void> {
+  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) await loadParadigms(language);
 }

@@ -115,10 +115,17 @@ export function CardSentence({ text, word, lang, level, blank, printed, hint }: 
   );
 }
 
+/** Letters of the scripts written without spaces between words. */
+const UNSPACED = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Thai}ー';
+const TOUCHING_BEFORE = new RegExp(`[^\\s${UNSPACED}]*$`, 'u');
+const TOUCHING_AFTER = new RegExp(`^[^\\s${UNSPACED}]*`, 'u');
+
 /**
  * The pieces of a sentence with each gap or marked word held on one line with the punctuation touching it (Ane, 10
  * Dec: a gap at a line's end left its full stop alone on the next line): "(", "¿" or a quote before it, and ".", ",",
- * "?" or a quote after it, up to the nearest space. A gap is an inline box, after which a line may break.
+ * "?" or a quote after it, up to the nearest space. A gap is an inline box, after which a line may break. In a script
+ * written without spaces the nearest letter ends it too: a Japanese sentence was held on one line as a whole and ran
+ * off the screen (a returning simulated reader, 25 Dec 2026).
  */
 export function withPunctuationKept(given: readonly ComponentChildren[]): ComponentChildren[] {
   // Text next to text is one run (the tokenizer gives "«" and "¿" apart).
@@ -136,9 +143,9 @@ export function withPunctuationKept(given: readonly ComponentChildren[]): Compon
     }
     // The text before it, up to its last space, stays where it is; what touches the gap goes with it.
     const before = typeof out.at(-1) === 'string' ? (out.pop() as string) : '';
-    const lead = /\S*$/u.exec(before)![0];
+    const lead = TOUCHING_BEFORE.exec(before)![0];
     const next = typeof pieces[i + 1] === 'string' ? (pieces[i + 1] as string) : '';
-    const trail = /^\S*/u.exec(next)![0];
+    const trail = TOUCHING_AFTER.exec(next)![0];
     if (before.length > lead.length) out.push(before.slice(0, before.length - lead.length));
     out.push(
       lead || trail ? (
@@ -214,7 +221,7 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   );
 }
 
-/** The room of a typical card's definitions, as grey bars (style.css, .hl-ph-line); a screen reader hears "Looking up". */
+/** The room of a typical card's definitions, as grey bars (definition-popup.css, .hl-ph-line); a screen reader hears "Looking up". */
 export function CardPlaceholder() {
   return (
     <div class="practice-defs hl-placeholder">
@@ -342,10 +349,10 @@ export function usePatternSentence(row: SavedPhrase | null): PatternPiece[] | nu
     return () => void (live = false);
   }, [pattern, row?.language]);
   if (!pattern || !row) return null;
-  const formOf = (word: string) => forms.formOf(row.language, word);
+  const piecesIn = (sentence: string) => patternPiecesIn(sentence, row.language, row, (word) => forms.formOf(row.language, word), (printed) => forms.candidates(row.language, printed));
   // Only from the chapters read, as a word's card sentence (card-sentence.ts): one further on may give the story away.
   const readUpTo = reader.sectionIndex.value;
   const fresh = (places ?? []).filter((place) => place.sectionIndex <= readUpTo && place.sentence !== row.sentence);
   const chosen = fresh.length > 0 ? fresh[Math.floor(pick * fresh.length)]!.sentence : null;
-  return (chosen ? patternPiecesIn(chosen, row.language, row, formOf) : null) ?? (row.sentence ? patternPiecesIn(row.sentence, row.language, row, formOf) : null);
+  return (chosen ? piecesIn(chosen) : null) ?? (row.sentence ? piecesIn(row.sentence) : null);
 }

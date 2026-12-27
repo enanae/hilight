@@ -80,7 +80,7 @@ avait + participle	had done (the plus-que-parfait)	avais|avait|avions|aviez|avai
 était + participle	had gone, had come	étais|était|étions|étiez|étaient …3? @ETRE
 aurait + participle	would have done	aurais|aurait|aurions|auriez|auraient …3? @PART
 aura + participle	will have done	aurai|auras|aura|aurons|aurez|auront …3? @PART
-être + participle + par	is done by, was done by (the passive)	=être …2? @PART par
+être + participle + par	is (done) by, was (done) by	=être …2? @PART par
 après avoir + participle	after (having) done	après avoir …2? @PART
 après être + participle	after (having) gone, after (having) come	après être …2? @ETRE
 en + -ant	while (doing), by (doing)	en -ant=er|-ant=ir|-ant=re|-ant=oir|-ant=ire

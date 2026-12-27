@@ -302,6 +302,13 @@ const FACTS: Readonly<Record<string, VerbFacts>> = {
     // "тем есть" is no то есть, "that is": only a verb's expression is found in another form (held-out Russian, 14 Dec).
     expressions: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true },
   },
+  // "брав участь" is брати участь, "звернула увагу" звернути увагу.
+  uk: {
+    infinitive: /(?:ти|тися|тись)$/u,
+    subjects: ['я', 'ти', 'він', 'вона', 'воно', 'ми', 'ви', 'вони'],
+    auxiliaries: [],
+    expressions: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true },
+  },
   // "boi się" is listed as "bać się", and so is "się bał" (9 Dec).
   pl: {
     infinitive: /(?:ć|c)$/u,
@@ -328,6 +335,9 @@ const MATCHING_ONLY: Readonly<Record<string, ExpressionMatching>> = {
   fi: { anyFormOfFirstWord: true },
   tr: { anyFormOfFirstWord: true },
   en: {
+    // "took place" is take place, "gave up" give up.
+    anyFormOfFirstWord: true,
+    onlyVerbsInAnyForm: true,
     noVerbAfter: [
       ...['the', 'a', 'an', 'my', 'your', 'his', 'its', 'our', 'their', 'this', 'these', 'those', 'every', 'each', 'another', 'some', 'any'],
       ...['of', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'about', 'into', 'over', 'under', 'through', 'without', 'upon'],

@@ -75,20 +75,52 @@ export function wordsMarkedSince(language: string, since: number): WordLevel[] {
   return vocabulary.saved(language).filter(({ word }) => (vocabulary.changedAt(language, word) ?? 0) >= since);
 }
 
-/** The dictionary form the book gives each of these printed words most often: what the reader marked, read in its sentence ("좋아해요" is 좋아하다, alone 좋다). */
+/** Kana only: what follows a verb's or an adjective's stem in Japanese (通っていた is 通 + っていた). */
+const KANA_ONLY = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
+
+/**
+ * The stem a word printed with endings starts with, as the browser cut it: 通 of 通っていた, 見え of 見えた, where the
+ * pack reads the whole as one word (通る, 見える) whose dictionary form starts with that stem too. Kana must follow,
+ * so that 日 is not taken for 日本.
+ */
+function stemOf(text: string, form: string, printed: ReadonlySet<string>): string | null {
+  for (let cut = text.length - 1; cut > 0; cut--) {
+    const stem = text.slice(0, cut);
+    if (!KANA_ONLY.test(text.slice(cut))) return null;
+    if (printed.has(stem) && form.startsWith(stem) && form !== stem) return stem;
+  }
+  return null;
+}
+
+/**
+ * The dictionary form the book gives each of these printed words most often: what the reader marked, read in its
+ * sentence ("좋아해요" is 좋아하다, alone 좋다). A word the pack never gives on its own may be the stem of one it does
+ * give (stemOf): the browser cut Japanese verbs from their endings, and the reader marked the stem (24 Dec 2026).
+ */
 async function formsInBook(printed: ReadonlySet<string>, language: string, blocks: readonly string[]): Promise<Map<string, string>> {
   const counts = new Map<string, Map<string, number>>();
+  const stems = new Map<string, Map<string, number>>();
+  const count = (into: Map<string, Map<string, number>>, word: string, form: string) => {
+    const forms = into.get(word) ?? new Map<string, number>();
+    into.set(word, forms.set(form, (forms.get(form) ?? 0) + 1));
+  };
   const pause = slicePauses();
   for (const block of blocks) {
     await pause();
     for (const token of tokenize(block, language)) {
-      const word = token.isWord ? normalizeWord(token.text, language) : '';
-      if (!printed.has(word)) continue;
-      const forms = counts.get(word) ?? new Map<string, number>();
+      if (!token.isWord) continue;
+      const word = normalizeWord(token.text, language);
+      if (printed.has(word)) {
+        count(counts, word, wordKey(token, language));
+        continue;
+      }
       const form = wordKey(token, language);
-      counts.set(word, forms.set(form, (forms.get(form) ?? 0) + 1));
+      const stem = stemOf(word, form, printed);
+      if (stem !== null) count(stems, stem, form);
     }
   }
+  // Only a word the pack never gives on its own goes by the words it starts.
+  for (const [stem, forms] of stems) if (!counts.has(stem)) counts.set(stem, forms);
   return new Map([...counts].map(([word, forms]) => [word, [...forms].reduce((most, form) => (form[1] > most[1] ? form : most))[0]]));
 }
 
@@ -98,6 +130,38 @@ export async function planMarkedWithoutPack(words: WordLevel[], language: string
   const read = words.flatMap((from) => (inBook.has(from.word) ? [{ from, to: inBook.get(from.word)! }] : []));
   const alone = planConversion(words.filter(({ word }) => !inBook.has(word)), language);
   return [...read.filter(({ from, to }) => to !== from.word), ...alone];
+}
+
+/** At most this many of the pack's words make one word marked without it (第一章 is 第一 + 章, 小明 is 小 + 明). */
+const MOST_PIECES = 4;
+
+/**
+ * Where the pack splits a word marked without it, the text it is printed as there: it stays one word, as the reader
+ * saw it and marked it. Chinese is split by the browser while the pack is on its way, and the pack splits otherwise:
+ * 第一章 is 第一 + 章 with it, and the mark was gone from the page. Only runs of whole words of the pack are named, with
+ * nothing between them, so that no word of the pack is cut.
+ */
+export async function splitByThePack(words: readonly WordLevel[], language: string, blocks: readonly string[]): Promise<string[]> {
+  const wanted = new Set(words.map(({ word }) => word).filter((word) => [...word].length > 1));
+  const printed = new Set<string>();
+  if (wanted.size === 0) return [];
+  const pause = slicePauses();
+  for (const block of blocks) {
+    await pause();
+    const tokens = tokenize(block, language);
+    for (let start = 0; start < tokens.length; start++) {
+      let key = '';
+      let text = '';
+      for (let end = start; end < Math.min(tokens.length, start + MOST_PIECES); end++) {
+        const token = tokens[end]!;
+        if (!token.isWord) break;
+        key += wordKey(token, language);
+        text += token.text;
+        if (end > start && wanted.has(key)) printed.add(text);
+      }
+    }
+  }
+  return [...printed];
 }
 
 /** The level changes that move the words: where several meet on one dictionary form, the level given last stays. */

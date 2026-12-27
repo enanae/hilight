@@ -275,7 +275,8 @@ describe('the use record', () => {
     });
 
     it('counts a book opened, and minutes only while a book is open and the page is visible', () => {
-      vi.useFakeTimers();
+      // At midday: three minutes pass here, and run just before midnight they went into two days' counts.
+      vi.useFakeTimers({ now: new Date(2026, 11, 24, 12) });
       stop();
       stop = startUseRecord({ book });
       vi.advanceTimersByTime(60_000);

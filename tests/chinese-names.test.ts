@@ -2,7 +2,7 @@
 import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { chineseAnalyser } from '../src/text/analysers/chinese';
-import { bookNames, commonCharacters } from '../src/text/analysers/chinese-names';
+import { bookNames, commonCharacters, nameGloss } from '../src/text/analysers/chinese-names';
 import { chineseWords, loadChineseWords, setBookNames, setChineseWords } from '../src/text/analysers/chinese-words';
 import type { LinderaTokenizer } from '../src/text/analysers/lindera';
 
@@ -60,5 +60,18 @@ describe('names found in the book (Chinese splitting, 8 Dec 2026)', () => {
     const common = commonCharacters(chineseWords()!);
     expect(common.has('的')).toBe(true);
     expect(common.has('薇')).toBe(false);
+  });
+
+  it('says that a word no dictionary has is a name, where its characters say so (25 Dec 2026)', () => {
+    expect(nameGloss('齐瑞凡')).toBe("probably a person's name");
+    expect(nameGloss('霍寒川')).toBe("probably a person's name");
+    expect(nameGloss('帕盧')).toBe('a foreign name, written as it sounds');
+    expect(nameGloss('指蜜鳥')).toBeUndefined();
+  });
+
+  it('gives a kept name that gloss', () => {
+    setBookNames(['齐瑞凡']);
+    expect(analyser.tokenize('齐瑞凡说').find((t) => t.text === '齐瑞凡')?.gloss).toBe("probably a person's name");
+    expect(analyser.tokenize('由普特南的').find((t) => t.text === '普特南')?.gloss).toBe('a foreign name, written as it sounds');
   });
 });

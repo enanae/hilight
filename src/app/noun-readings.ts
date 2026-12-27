@@ -9,7 +9,7 @@ import { formTable, tableForm } from '../forms/registry';
 import { cachedEntry, sourceOf } from '../dictionary/definition-memory';
 import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
-import { AFTER_ARTICLE, afterArticleOrPronoun, classFromWordBefore } from '../text/degree-words';
+import { AFTER_ARTICLE, NOUN_OR_NUMBER, afterArticleOrPronoun, classFromWordBefore } from '../text/degree-words';
 import { findByKey } from '../text/word-key';
 import type { DictionaryEntry } from '../types';
 import { undoSet, vocabulary, type DatedWordLevel } from '../vocab/vocabulary';
@@ -44,7 +44,7 @@ export function afterArticle(spelling: string, sentence: string, language: strin
   const at = findByKey(sentence, spelling, language);
   if (at === null) return false;
   const before = sentence.slice(0, at.start);
-  if (classFromWordBefore(before, language) === AFTER_ARTICLE) return true;
+  if ([AFTER_ARTICLE, NOUN_OR_NUMBER].includes(classFromWordBefore(before, language) ?? '')) return true;
   return afterArticleOrPronoun(before, language) && !entry.definitions.some((d) => /^verb\b/iu.test(d.partOfSpeech.trim()));
 }
 

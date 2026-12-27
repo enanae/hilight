@@ -9,32 +9,7 @@ import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
 // Its stand-in while it loads, with its line heights, so that nothing moves when it arrives.
 import './styles/literata-fallback.css';
-import './styles/style.css';
-import './styles/panel-tap-hint.css';
-import './styles/known-share.css';
-import './styles/reading-screen.css';
-import './styles/start-screen.css';
-import './styles/pinned-band.css';
-import './styles/vocab-panel.css';
-import './styles/practice.css';
-import './styles/sort.css';
-import './styles/settings-book.css';
-import './styles/sizes.css';
-import './styles/diary.css';
-import './styles/copies.css';
-import './styles/panel-frame.css';
-// After it: on a laptop, the book and the places as paper cards side by side on the desk.
-import './styles/laptop-layers.css';
-// Last: the iPhone-native controls (segmented rows, filled buttons, the one greyed-out look).
-import './styles/iphone-controls.css';
-// After it: one rounded mark for every row of a list, hovered, here or chosen.
-import './styles/row-mark.css';
-// After it: one hover look for every control, with a mouse.
-import './styles/hover.css';
-// The one motion rule: how places, sheets, pages and screens come and go.
-import './styles/motion.css';
-// Last: in a right-to-left book on a computer, the places open on the left.
-import './styles/rtl-columns.css';
+import './styles/app.css';
 import { render } from 'preact';
 import { App } from './app/App';
 import { readingPartWhenItComes } from './app/reading-part-loader';
@@ -42,6 +17,7 @@ import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
 import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
 import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
+import { settleLevelNames } from './app/level-names';
 import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
@@ -52,6 +28,7 @@ import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
+import { prepareAhead } from './app/prepare-ahead';
 import { registerServiceWorker, reportStarted } from './app/service-worker';
 import { keepShelfOffline } from './app/keep-offline';
 import { reportFailure } from './app/async-errors';
@@ -113,22 +90,28 @@ async function start(): Promise<void> {
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;
   });
-  void loadPractice();
+  // A book is on its way: no screen shows the records before it does.
+  if (returning) prepareAhead('practice records', loadPractice);
+  else void loadPractice();
   // A fetch that fails is tried again until the reader arrives (reading-part-loader.ts); the start page works meanwhile.
   const part = await (reading ?? afterFrame().then(readingPartWhenItComes));
   part.startReading();
-  // Levels are read from here on: the book is marked with the words the reader knows.
-  await vocabularyLoaded;
   await guarded;
+  // The book is read while the saved words are, and marked once both are there (showBook in open-book.ts).
   if (skipLastBook()) dropExpectedBook();
   else await part.restoreLastBook();
+  await vocabularyLoaded;
+  void settleLevelNames();
   tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
+  // Definitions the reader picked stay picked where HiLight has changed their text.
+  void import('./app/reworded-picks').then((m) => m.followRewordedPicks());
   // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.
   void import('./app/space').then((m) => {
     m.dropOldWordCopies();
     void m.dropUnusedFiles();
+    m.tellWhenNotKept();
     return m.warnIfNearlyFull();
   });
 }

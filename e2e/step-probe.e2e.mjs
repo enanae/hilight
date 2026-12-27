@@ -73,11 +73,8 @@ export async function stepThroughAChapter(ctx) {
   console.log(`tap: ${shown.ms} ms`);
   for (let i = 0; i < STEPS; i++) {
     await sleep(READ_MS);
-    const word = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent?.slice(0, 20));
     start = Date.now();
-    await page.clickButton('Next word', { partial: true });
-    // Wait for the panel to show another word than before, then for its definition.
-    await page.waitFor((before) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent?.slice(0, 20) !== before, { timeout: 10_000, message: 'the next word' }, word);
+    await page.nextWord({ timeout: 10_000 });
     shown = await untilDefinition(start);
     waits.push(shown.ms ?? 99999);
     console.log(`next ${i + 1}: ${shown.ms} ms  ${shown.text.slice(0, 40)}`);

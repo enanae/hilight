@@ -1,0 +1,3 @@
+# Usual senses of Portuguese words checked by hand (24 Dec 2026). tools/build-usual-senses.py adds them to pt.txt.
+ajoelhar	Verb	to kneel
+vestido	dress

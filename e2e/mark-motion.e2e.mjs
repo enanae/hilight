@@ -9,6 +9,8 @@
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
+/** Times how soon something shows: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
 
 /** How long each save is held back: longer than the whole motion. */
 const SLOW_SAVE_MS = 400;

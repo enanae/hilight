@@ -16,7 +16,7 @@ import { gunzipSync, strFromU8 } from 'fflate';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { setFormTable } from '../src/forms/registry';
 import { useGrammarLists } from '../src/text/grammar-lists';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { createFormStore, registryTables } from '../src/phrases/forms';
 import type { FormsManifest } from '../src/forms/download';
 
@@ -39,7 +39,7 @@ try {
   // No grammar lists for this language.
 }
 const files0 = manifest.languages[language!]?.files ?? [];
-setFormTable(language!, withUsualFirst(joinTables(files0.map((file) => parseFormTable(strFromU8(gunzipSync(read(`public/forms/${file.path}`)))))), usual));
+setFormTable(language!, tableInUse(joinTables(files0.map((file) => parseFormTable(strFromU8(gunzipSync(read(`public/forms/${file.path}`)))))), language!, usual));
 const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: registryTables, readings: { read: () => new Map(), write: () => {} } as never });
 await store.load(language!);
 

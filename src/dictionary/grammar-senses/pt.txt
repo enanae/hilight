@@ -253,3 +253,13 @@ vamos	Verb	go, are going
 ia	Verb	was going
 pode	Verb	can, may
 podem	Verb	can, may
+pelos	Preposition	by the, through the
+pelas	Preposition	by the, through the
+nesta	Preposition	in this
+naquele	Preposition	in that
+naquela	Preposition	in that
+daquele	Preposition	of that, from that
+daquela	Preposition	of that, from that
+desta	Preposition	of this, from this
+dessa	Preposition	of that, from that
+àquele	Preposition	to that

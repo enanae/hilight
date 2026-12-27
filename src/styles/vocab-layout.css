@@ -1,0 +1,427 @@
+/* === On a phone, Vocabulary is a full page (VT17) ===
+   It covers the whole screen, the book's name too; the desk tone runs up behind the status bar (the Home Screen
+   app's --top-blur band) with nothing in it. It opens pulled up, with the handle at its top (guidelines round GV1):
+   a swipe down from it closes Vocabulary, as from any place opened over the book. */
+@media (max-width: 600px), (max-height: 500px) {
+  .reader-area.open ~ .vocab-panel.frame,
+  .vocab-panel.frame {
+    top: 0;
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--desk);
+  }
+  /* The status bar shows the page's own background: the desk tone while Vocabulary is open. */
+  html:has(#vocab-panel.open),
+  html:has(#vocab-panel.open) body {
+    background: var(--desk);
+  }
+  .vocab-panel.open::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--top-blur);
+    background: var(--desk);
+  }
+  .vocab-panel > .vocab-header.frame-head {
+    padding-top: var(--space-1);
+  }
+  /* A full page like Settings, Help, Practice and the Reading log, so the title row is theirs: the same height, room
+     above and title size, and the title does not jump between places (design check F-10). */
+  .vocab-scroll {
+    --vt-title-h: calc(52px + var(--frame-handle-h));
+  }
+  .vocab-scroll > .vocab-header.frame-head {
+    padding-top: var(--frame-handle-h);
+  }
+  .vocab-scroll > .vocab-header .frame-title {
+    font: 600 20px / 1.2 var(--font-book);
+  }
+}
+
+/* === Wherever the bars sit above the list, phone or computer (VT17): the title row stays, the rest scrolls away ===
+   The title row (Vocabulary, Words / Phrases) is the list's first part and sticks at its top, on the desk tone with
+   the hard line under it; the search field, the share line and the order row scroll away under it. A Search button
+   fades in, in room kept for it, once the field has gone (use-fold.ts). Nothing changes height, nothing moves
+   sideways. The days of Recent stick under the title row. */
+.vocab-panel > .vocab-scroll {
+  position: relative;
+}
+.vocab-scroll > .vocab-header.frame-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+  box-sizing: border-box;
+  height: var(--vt-title-h, 64px);
+  margin: 0;
+  padding: 4px var(--space-6) 0;
+  border-bottom: 0;
+  background: var(--desk);
+}
+.vocab-scroll > .vocab-header .frame-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 var(--text-xl) / 1.25 var(--font-book);
+}
+.vocab-scroll > .vocab-header + .vt-top {
+  padding-top: 8px;
+  margin-top: -1px;
+}
+.vocab-scroll > .vocab-header .frame-title {
+  opacity: calc(1 - var(--vt-compact, 0));
+}
+/* Search and Choose, once the search field has scrolled away: over the title's place, as the title fades out. */
+.vt-shortcuts {
+  position: absolute;
+  inset-block: 4px 0;
+  inset-inline-start: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  will-change: opacity;
+}
+.vt-search-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+}
+
+/* Choosing several words (VT8): a tick box on each row, the count with All shown and Cancel above the list, and
+   "Give them a level…" where the level filter was. */
+.vt-choose-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+}
+.vt-chosen-count {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+/* While choosing, each row's tick box is the app's one tick box (dialogs.css .tick-box), drawn on a span. */
+.vt-tick {
+  align-self: center;
+  margin-inline-end: 4px;
+}
+.vt-give-level {
+  width: 100%;
+  margin-bottom: 8px;
+}
+/* Review before saving: a real sheet over the dimmed list, so it has a handle. */
+.vt-review-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 0.28);
+}
+.vt-review {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  max-height: 85%;
+  border-top: 1px solid var(--border-control);
+  border-radius: 20px 20px 0 0;
+  background: var(--paper);
+}
+.vt-review-handle {
+  width: 36px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 3px;
+  background: var(--border-control);
+}
+.vt-review-title {
+  margin: 0;
+  padding: 8px var(--space-6) 8px;
+  border-bottom: 1px solid var(--border);
+  font: 600 var(--text-xl) / 1.25 var(--font-book);
+}
+.vt-review-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px var(--space-6) 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vt-review-ask {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.vt-review-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px var(--gap-rows);
+  margin: 0 0 var(--gap-groups);
+  font: var(--text-xl) / 1.4 var(--font-book);
+}
+.vt-review .vt-word-levels {
+  margin-bottom: var(--gap-groups);
+}
+.vt-review-ignore {
+  margin-bottom: 8px;
+}
+.vt-review-last {
+  display: flex;
+  gap: var(--gap-buttons);
+  padding: var(--gap-to-edge) var(--space-6) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-control);
+  background: var(--desk);
+}
+.vt-review-save {
+  flex: 1;
+}
+.vt-share-item {
+  padding: var(--space-1) var(--space-6) 8px;
+}
+/* The day headings stick under the title row while it is in the list (not while choosing, when it is above it). */
+.vocab-scroll:has(> .vocab-header) .vt-day-head {
+  top: var(--vt-title-h, 64px);
+}
+
+/* === A wide computer (VT10): the list and the open word side by side ===
+   The panel widens to the width its edge was last dragged to with a word open (--hl-vocab-word-width, PanelResizer.tsx;
+   kept apart from the list's own width), 48rem at first, between 40rem and 60rem, and the book keeps 22.5rem at least
+   (panel-width.ts). The list takes about two fifths, a phone's width to 26.25rem; the word's page takes the rest, the list
+   stays in use beside it. No Back to list: the list is in view beside it. */
+@media (min-width: 1100px) and (min-height: 500.02px) {
+  .vocab-panel.side-by-side {
+    --vt-wide: clamp(42.1875rem, var(--hl-vocab-word-width, 48rem), max(42.1875rem, min(60rem, 100vw - 22.5rem)));
+    --vt-list: clamp(var(--phone-width), 0.42 * var(--vt-wide), 26.25rem);
+    box-sizing: border-box;
+    width: var(--vt-wide);
+    padding-right: calc(var(--vt-wide) - var(--vt-list));
+  }
+  .vocab-panel.side-by-side > .vt-word {
+    inset: 0 0 0 var(--vt-list);
+    border-left: 1px solid var(--border-control);
+    border-radius: 0;
+  }
+  .vocab-panel.side-by-side .vt-word-nav {
+    display: none;
+  }
+}
+/* Where the word's sentences are, chapter by chapter (WordSheet.tsx ChapterBars). */
+.vt-chapters {
+  margin: 0 0 var(--gap-groups);
+}
+.vt-chapters-line {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.vt-chapter-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-parts);
+  height: var(--target-min);
+  border-bottom: 1px solid var(--border-control);
+}
+.vt-chapter-bar {
+  flex: 1 1 0;
+  min-width: 3px;
+  height: calc(6px + 38px * var(--share, 0));
+  padding: 0;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--level-text, var(--text-muted));
+  cursor: pointer;
+}
+.vt-chapter-bar:hover {
+  opacity: 0.75;
+}
+.vt-chapter-bar.current {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.vt-chapter-bar.none {
+  height: 2px;
+  background: var(--border-control);
+  cursor: default;
+}
+.vt-chapter-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--gap-parts);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vt-chapter-here {
+  position: relative;
+  height: 18px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vt-chapter-here > span {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
+  white-space: nowrap;
+}
+/* In a right-to-left book the chapters run from the right: the mark stands at its chapter from that side. */
+.vt-chapter-here-rtl > span {
+  left: auto;
+  right: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
+}
+
+/* In the laptop column (about 340 px) "Vocabulary" and Words / Phrases share the title row: the switch's cells are
+   a little narrower there so the title is never covered (finished edges, iPhone-native round). */
+@media (min-width: 600.02px) {
+  .vocab-panel > .vocab-header .vt-kind > .place-tab,
+  .vocab-scroll > .vocab-header .vt-kind > .place-tab {
+    padding: 0 8px;
+  }
+  /* The title keeps its whole word; the switch takes the rest of the row, a smaller gap between them. */
+  .vocab-scroll > .vocab-header.frame-head {
+    gap: 4px;
+  }
+  .vocab-scroll > .vocab-header .frame-title {
+    flex: 1 0 auto;
+  }
+}
+
+/* === Large text on a phone (a11y): the title row in two lines ===
+   With the system text 125 % and up, "Vocabulary" (or Search and Choose, once the list has scrolled) and Words /
+   Phrases no longer fit in one row: Choose ran under Words at 150 %. When the list is narrower than 22 of the
+   reader's rems, the title (or the two buttons) has the first line and Words / Phrases the second, across the row.
+   The row keeps one height while the list scrolls; the day headings stick under it. */
+.vocab-panel > .vocab-scroll {
+  container: vt-list / inline-size;
+}
+/* Only on a phone: in the laptop column (a phone's width at the least, with narrower Words / Phrases cells) the title and
+   Words / Phrases share one row, as they did before the row joined the list there (Ane 8 Dec). */
+@media (max-width: 600px) {
+  @container vt-list (max-width: 22rem) {
+    /* Only while Words / Phrases is in the title row: on a phone held upright it is at the bottom (ergonomics round 3). */
+    .vocab-scroll > .vocab-header.frame-head:has(.vt-kind),
+    .vocab-scroll:has(> .vocab-header .vt-kind) .vt-day-head {
+      --vt-title-h: 108px;
+    }
+    .vocab-scroll > .vocab-header.frame-head:has(.vt-kind) {
+      flex-wrap: wrap;
+      align-content: center;
+      row-gap: 4px;
+      padding-bottom: var(--space-4);
+    }
+    .vocab-scroll > .vocab-header .frame-title {
+      flex: 1 0 100%;
+      display: flex;
+      align-items: center;
+      min-height: var(--target-min);
+    }
+    .vocab-scroll > .vocab-header .vt-kind {
+      flex: 1 1 100%;
+    }
+    .vocab-scroll > .vocab-header .vt-kind > button {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+    .vocab-scroll > .vocab-header .vt-shortcuts {
+      inset-block: 4px auto;
+      height: var(--target-min);
+    }
+  }
+}
+
+/* Under the band (story PG4): how often the reader looks words up, and what "% known" counts. A clear gap
+   from the level buttons and the list below. */
+.vt-known-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-rows);
+  margin: var(--gap-groups) 0 16px;
+}
+.vt-lookups {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* The word's last practice answers under its definition (R21 D, M3): a session's dots (PracticeDot), each in a slot
+   of its own size, on one line. */
+.vt-word-dots.practice-dots {
+  gap: var(--gap-rows);
+  margin: 0 0 8px;
+}
+.vt-word-dots.practice-dots > .practice-dot {
+  width: var(--dot-w);
+}
+.vt-word-dots-label {
+  flex: none;
+  margin-inline-end: var(--gap-parts);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+/* A word the app marked says so, once, as a plain line (story KW11). */
+.vt-word-marked-by {
+  margin: var(--gap-parts) 0 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Lists: rounded inset groups (iPhone round, contents.css). The list scrolls on the paper; each day is a card. */
+.vocab-panel > .vocab-scroll.vt-paper {
+  background: var(--paper);
+}
+.vocab-panel .vt-day-head {
+  padding: var(--space-7) calc(var(--space-6) * 2) var(--space-3);
+  background: var(--paper);
+}
+.vocab-panel .vb-list {
+  margin: 0 var(--gap-groups);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--layer-card);
+}
+.vocab-panel .vb-list > .vb-row {
+  position: relative;
+  border-bottom: none;
+}
+
+/* === Layer look A in Vocabulary (guidelines round GB2, Ane 8 Dec; sheet lines-compare-vocab.png, frame A) ===
+   Two tones and no rule, as every other page (panel-frame.css). The title row (Vocabulary, Words / Phrases) sits on
+   the desk tone with no line under it. Under it the list starts on one paper sheet with a rounded top: the search
+   field, the progress, the order row, the days and the bottom bar with the level row and Close are all on the paper,
+   with no line above the progress or above the level row. Each day's rows are a card in the card layer, one tone off
+   the paper, so they still show on it. A word's own page follows the same rule: its head on the desk, the page and
+   its bottom bar on the paper. */
+.vocab-panel {
+  --layer-radius: 20px;
+}
+/* The paper's rounded top: two desk-toned corners hung under the title row (and under a word's head), as
+   panel-frame.css draws them for the other pages. They stick with the title row while the list scrolls. */
+.vocab-scroll > .vocab-header.frame-head::before,
+.vocab-scroll > .vocab-header.frame-head::after,
+.vt-word-top::before,
+.vt-word-top::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: var(--layer-radius);
+  height: var(--layer-radius);
+  pointer-events: none;
+}
+.vocab-scroll > .vocab-header.frame-head::before,
+.vt-word-top::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.vocab-scroll > .vocab-header.frame-head::after,
+.vt-word-top::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}

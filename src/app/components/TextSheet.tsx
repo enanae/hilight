@@ -4,6 +4,7 @@ import { reader } from '../book-reader';
 import { leaveAfterRemoval, stopLeaving } from '../../motion';
 import { chooseDirection, directionOf, type Direction } from '../book-direction';
 import { keepInView } from '../fit-in-view';
+import { focusReturn } from '../focus';
 import { textSheetOpen } from '../light-surfaces';
 import { lastInput } from '../input-modality';
 import { openSettingsAt } from '../state';
@@ -20,7 +21,7 @@ import { COMPUTER_SCREEN } from '../../screen-size';
  * seen as it is made: on a phone a sheet of the one frame (round E), covering the footline and ending in its own Close
  * row where ⋯ was; a small card at the footline's end elsewhere, closed by the footline's Close (panel-frame.css).
  * "More for the page" opens Settings at Try on › Page for the rest. Escape, a tap on the page (which opens no word,
- * CF10) or Close closes it; focus inside it goes back to the footline.
+ * CF10) or Close closes it, and the keys go back to the page (focus.ts).
  */
 export function TextSheet() {
   useEffect(() => () => void (textSheetOpen.value = false), []);
@@ -38,12 +39,14 @@ function OpenTextSheet() {
   const sheet = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = sheet.current!;
+    const giveFocusBack = focusReturn(box);
     // Opened again while still leaving: only this one shows.
     stopLeaving(TEXT);
     // On screen whole, or scrolling inside it: never starting left of the window or above it.
     const stopKeeping = keepInView(box);
     return () => {
       stopKeeping();
+      giveFocusBack();
       // Goes back the way it came (motion.css): down on a phone, sinking into the footline as it fades on a computer.
       leaveAfterRemoval(box, window.matchMedia?.(CARD_QUERY).matches ? 'sink' : 'down', TEXT);
     };
@@ -100,9 +103,7 @@ function OpenTextSheet() {
   );
 }
 
-/** Close the sheet; focus inside it goes back to the footline, where it came from. */
 function closeTextSheet(): void {
-  if (document.getElementById('text-sheet')?.contains(document.activeElement)) document.querySelector<HTMLElement>('#footline .footline-row')?.focus();
   textSheetOpen.value = false;
 }
 

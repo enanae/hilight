@@ -81,7 +81,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   /** The press: where it came down, and once it goes down straight, the panel follows it. */
   let press: { x: number; y: number; following: boolean; down: number; speed: FingerSpeed } | null = null;
 
-  /** A dialog dims the page behind it (style.css, .modal::backdrop); a panel does not. */
+  /** A dialog dims the page behind it (dialogs.css, .modal::backdrop); a panel does not. */
   const dims = root instanceof HTMLDialogElement;
   /** The panel's height, measured once a drag starts: measured at each move, the browser laid the page out each time. */
   let height = 1;

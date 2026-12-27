@@ -1,5 +1,5 @@
 /**
- * The start page's bottom band (Continue reading, or Start with this book) meets the foot of the screen at the top of
+ * The start page's bottom band (Continue reading, or Start with a free book) meets the foot of the screen at the top of
  * the page and at its end. Its card is rounded at the top and square at the bottom, drawn to meet the screen's edge, so
  * a band left above the footer ended in a straight cut with About HiLight under it once the reader scrolled down
  * (Ane, 18 Dec). Phone and laptop, a new reader and a returning one, and a laptop screen taller than the page.
@@ -27,7 +27,7 @@ function bandGaps() {
 async function newReader(ctx, size) {
   const page = await ctx.newPage({ ...size, firstVisit: true });
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band'), { message: 'the band with Start with this book' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band'), { message: 'the band with Start with a free book' });
   await page.settled({ quietMs: 300 });
   return page;
 }

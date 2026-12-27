@@ -9,6 +9,8 @@
  * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { useStartAgain } from '../../use-start-again';
+import { usePressDrawn } from '../../use-press-drawn';
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
 import { hasMeanings } from '../../../dictionary/meanings';
@@ -18,11 +20,11 @@ import { markedLine } from '../../marked-line';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
-import { pickedSense, pickSense } from '../../sense-picks';
+import { definitionsPicked, pickDefinition } from '../../picked-definition';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
-import type { WordGroup } from '../../../vocab/groups';
+import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -31,15 +33,16 @@ import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../book-reader';
 import { showError, wordSplitting } from '../../state';
-import { readingOf } from '../../../text/word-reading';
 import { normalizeWord } from '../../../text/tokenizer';
 import { Reading } from '../Reading';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
-import { closestText, cutShort, partOfSpeech, shortGloss, useLookup } from './meaning';
-import { chosenSense, defineGroups, flatSenses, type ChosenSense } from './define-groups';
-import { typeRank, useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
+import { closestText } from '../../closest-text';
+import { definitionAmong, definitionOf, groupsOf, readingShown } from '../../shown-definition';
+import { cutShort, useLookup } from './meaning';
+import { flatSenses, type ChosenSense } from './define-groups';
+import { useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -54,7 +57,7 @@ import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { WordTables } from './WordTables';
 import { bookReadNow } from '../../../vocab/book-scan';
 import { useWordParts } from '../word-panel/use-word-parts';
-import { records } from '../../../practice/store';
+import { practiceLoaded, records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
 import type { TabName } from '../PlaceTabs';
@@ -102,7 +105,9 @@ export function WordSheet(props: Props): JSX.Element {
   const occurrences = found?.occurrences ?? null;
   // One lookup for the whole page: Try again under the word fetches it afresh for the line and for Define alike.
   const [attempt, setAttempt] = useState(0);
-  const lookup = useLookup(language, group.key, attempt);
+  // The dictionary is asked for the word as it writes it (German Arm, the noun, is not arm, poor); all that is the reader's goes by the key.
+  const written = writtenWord(group);
+  const lookup = useLookup(language, written, attempt);
   const entry = lookup?.ok ? lookup.entry : null;
   // The definitions, grouped, and the one the page shows: it sets the line under the word, Forms, Family and History.
   // The word type text uses most comes first (bajo: "under" before "low"), by the word alone, so that nothing moves on a choice.
@@ -110,32 +115,33 @@ export function WordSheet(props: Props): JSX.Element {
   const types = useWordTypes(language);
   const typesIn = !waitsForWordTypes(language);
   const groups = useMemo(
-    () => (typesIn ? defineGroups(entry, group.key, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, group.key, owner, kind)) : []),
+    () => (typesIn ? groupsOf(entry, { language, word: group.key }, types) : []),
     [entry, group.key, language, types, typesIn],
   );
   const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
-  useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
+  useStartAgain(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
   const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
-  const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
+  const linked = flatSenses(groups).find((one) => one.sense.text === shownHere);
+  const chosen = linked ?? definitionAmong(groups, entry, { language, word: group.key });
   // A choice that changes the definition shows where it reached: the line under the word and the tabs that follow it
   // take a soft fill that fades (the reader test of Define: nothing showed that the other tabs had changed).
   const [changed, setChanged] = useState(0);
-  useEffect(() => setChanged(0), [group.key]);
+  useStartAgain(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
-    pickSense(language, group.key, text);
+    pickDefinition(language, group.key, text, entry);
     setLinkedTo(null);
   };
   // The chosen definition's own word: the page's word, or the word it is a form of (vino "to come": venir).
   const chosenWord = chosen && !chosen.group.own ? chosen.group.word : null;
   const history = useWordHistory(
     language,
-    chosenWord ?? group.key,
-    chosen?.sense.partOfSpeech || (entry ? partOfSpeech(entry) || null : null),
-    chosenWord ? null : entry ? lemmaOf(entry, group.key) : null,
+    chosenWord ?? written,
+    (chosen ?? (entry && definitionOf(entry, { language, word: group.key }, types)))?.sense.partOfSpeech || null,
+    chosenWord ? null : entry ? lemmaOf(entry, written) : null,
   );
   // The way to the parts on the Family tab, at the top of Context (root cause 5); only where there is a Family tab.
-  const parts = useWordParts(language, family ? group.key : null);
+  const parts = useWordParts(language, family ? written : null);
   // Define first (Ane, 10 Dec); the Note tab is at the top of Define, so the page keeps five tabs at 320 px.
   const tabs: [WordTab, TabName][] = [
     ['define', 'Define'],
@@ -148,7 +154,7 @@ export function WordSheet(props: Props): JSX.Element {
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
-  useEffect(() => {
+  useStartAgain(() => {
     setTab(props.startTab ?? 'define');
     setOnlyForm(null);
     setAttempt(0);
@@ -156,7 +162,7 @@ export function WordSheet(props: Props): JSX.Element {
 
   return (
     <SheetFrame
-      label={group.key}
+      label={written}
       openKey={group.key}
       head={<WordHead group={group} language={language} chosen={chosen} changed={changed} result={typesIn ? lookup : null} onRetry={() => setAttempt((n) => n + 1)} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
@@ -171,8 +177,8 @@ export function WordSheet(props: Props): JSX.Element {
       backLabel={props.backLabel}
       onBack={props.onBack}
     >
-      {tab === 'define' && <DefineTab word={group.key} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
-      {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={group.key} onOpen={() => setTab('family')} />}
+      {tab === 'define' && <DefineTab word={written} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
+      {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={written} onOpen={() => setTab('family')} />}
       {tab === 'context' && (
         <ContextTab
           group={group}
@@ -190,7 +196,7 @@ export function WordSheet(props: Props): JSX.Element {
         <FormsTab
           group={group}
           language={language}
-          likely={chosenWord ?? (chosen ? group.key : entry ? lemmaOf(entry, group.key) : null)}
+          likely={chosenWord ?? (chosen ? written : entry ? lemmaOf(entry, written) : null)}
           chosenKind={chosen?.group.kind ?? null}
           seen={occurrences ? occurrences.map((o) => o.form) : null}
           onPickForm={(form) => {
@@ -199,7 +205,7 @@ export function WordSheet(props: Props): JSX.Element {
           }}
           tables={
             <WordTables
-              word={group.key}
+              word={written}
               language={language}
               definition={chosen?.sense.text ?? entry?.definitions[0]?.text ?? null}
               inBook={inBook(book, language, splitting)}
@@ -243,28 +249,25 @@ function WordHead(props: {
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [pickingLists, setPickingLists] = useState(false);
-  useEffect(() => setPickingLists(false), [group.key]);
+  useStartAgain(() => setPickingLists(false), [group.key]);
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
   const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
-  const definition = chosen
-    ? [cutShort(chosen.sense.text), [chosen.sense.partOfSpeech.toLowerCase(), chosen.group.own ? '' : chosen.group.word].filter(Boolean).join(' · ')]
-    : result?.ok && hasMeanings(result.entry)
-      ? [shortGloss(result.entry), partOfSpeech(result.entry)]
-      : null;
+  const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
+  const definition = shown && [cutShort(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
-  const reading = readingOf(group.key, language);
+  const reading = readingShown(language, group.key, shown?.sense.text);
   return (
     <div class="vt-word-head">
       <div class="vt-word-title">
         <div class="vt-word-title-row">
           <h3 class="vt-word-word book-lang" lang={language}>
             <PanelWord word={group.key} level={level}>
-              {shownForm(language, group.key)}
+              {group.asWritten ?? shownForm(language, group.key)}
             </PanelWord>
             {reading && (
               <span class="vt-word-reading">
@@ -280,7 +283,7 @@ function WordHead(props: {
             <span class="vb-quiet">Looking up the definition…</span>
           ) : definition ? (
             <>
-              <DefinitionText text={definition[0] ?? ''} word={group.key} lang={language} />
+              <DefinitionText text={definition[0] ?? ''} word={writtenWord(group)} lang={language} />
               {definition[1] && <span class="vt-word-pos"> · {definition[1]}</span>}
             </>
           ) : fromSentence ? (
@@ -332,6 +335,8 @@ function WordListsButton({ open, onPress }: { open: boolean; onPress: () => void
  * for right, an empty ink ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
  */
 export function PracticeDots({ word, language }: { word: string; language: string }): JSX.Element | null {
+  // Drawn again once the records are read, a moment after a book opens.
+  practiceLoaded.value;
   const record = records(language)[vocabulary.levelWord(language, word)];
   const answers = [...(record?.answers ?? '')].slice(-HISTORY_LENGTH);
   if (answers.length === 0) return null;
@@ -540,6 +545,8 @@ function ChapterBars(props: {
 
 /** How many sentences are listed at first, and how many more each press of "Show more" adds. */
 const SENTENCES_AT_ONCE = 40;
+/** How many of them are drawn in the press's own frame: more than a screen holds. The others follow in the next. */
+const SENTENCES_FIRST = 12;
 
 /** The sentences under their chapters' headings, in the book's order (see ContextTab). */
 function SentenceList(props: {
@@ -557,6 +564,7 @@ function SentenceList(props: {
   // A sentence far down a long list is listed, with those before it, when it is the one to show.
   const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
   const listed = Math.max(limit, inView === null ? 0 : Math.ceil((inView + 1) / SENTENCES_AT_ONCE) * SENTENCES_AT_ONCE);
+  const drawn = usePressDrawn() || (inView ?? 0) >= SENTENCES_FIRST ? listed : Math.min(listed, SENTENCES_FIRST);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (inView === null) return;
@@ -568,7 +576,7 @@ function SentenceList(props: {
     const heading = row.closest('.vt-chapter-group')?.querySelector<HTMLElement>('.vt-chapter-head');
     page.scrollTop += row.getBoundingClientRect().top - page.getBoundingClientRect().top - (heading?.offsetHeight ?? 0);
   }, [inView]);
-  const groups = chapterGroups(shown.slice(0, listed), props.chapterOf);
+  const groups = chapterGroups(shown.slice(0, drawn), props.chapterOf);
   return (
     <div ref={list} class="vt-sentences">
       {groups.map(({ chapter, first, rows }) => (
@@ -601,7 +609,7 @@ function SentenceList(props: {
           </ul>
         </section>
       ))}
-      {shown.length > listed && (
+      {shown.length > listed && drawn === listed && (
         <button type="button" class="btn btn-secondary vt-sentences-more" onClick={() => setLimit(listed + SENTENCES_AT_ONCE)}>
           Show more ({formatCount(shown.length - listed)} left)
         </button>
@@ -665,7 +673,7 @@ function formsWords(table: ParadigmTable | null, word: string): string[] {
 
 /** The one to show first: the word of the definition chosen on Define, else the dictionary word the reader's picked meaning names, else the first. */
 function likelyWord(words: readonly string[], language: string, key: string, likely: string | null): string | null {
-  const named = pickedSense(language, key)?.trim().match(/\bof\s+(\S+?)[.,;:)]*$/u)?.[1];
+  const named = definitionsPicked(language, key)[0]?.trim().match(/\bof\s+(\S+?)[.,;:)]*$/u)?.[1];
   return [likely, named].find((w): w is string => !!w && words.includes(w)) ?? words[0] ?? null;
 }
 
@@ -716,7 +724,7 @@ function FormsTab({
 }): JSX.Element {
   const paradigms = useParadigms(language);
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => setChosen(null), [group.key, language]);
+  useStartAgain(() => setChosen(null), [group.key, language]);
   const times = useMemo(() => {
     const count = new Map<string, number>();
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
@@ -728,7 +736,7 @@ function FormsTab({
   const keyOf = (form: string) => (times.has(form) ? form : normalizeWord(form, language));
   const timesOf = (form: string) => times.get(keyOf(form)) ?? 0;
   const pickForm = (form: string) => onPickForm(keyOf(form));
-  const words = formsWords(paradigms, group.key);
+  const words = formsWords(paradigms, writtenWord(group));
   const shownWord = chosen !== null && words.includes(chosen) ? chosen : likelyWord(words, language, group.key, likely);
   const choice =
     paradigms && words.length > 1 ? (
@@ -774,7 +782,7 @@ function FormsTab({
     );
   // A definition of a kind of word that does not change (bajo "under", a preposition) says so above the tables of the
   // kinds that do, so that the adjective's grid is not taken for the preposition's.
-  const unchanging = chosenKind && UNCHANGING_KINDS.has(chosenKind) && shownWord === group.key && paradigms && !kindsOf(paradigms, shownWord).includes(chosenKind);
+  const unchanging = chosenKind && UNCHANGING_KINDS.has(chosenKind) && shownWord === writtenWord(group) && paradigms && !kindsOf(paradigms, shownWord).includes(chosenKind);
   return (
     <FormsLevel.Provider value={vocabulary.level(language, shownWord ?? group.key)}>
     <div class="vt-forms">
@@ -782,7 +790,7 @@ function FormsTab({
         <p class="vt-forms-unchanging">
           As {/^[aeiou]/.test(chosenKind) ? 'an' : 'a'} {chosenKind},{' '}
           <span class="book-lang" lang={language}>
-            {group.key}
+            {writtenWord(group)}
           </span>{' '}
           doesn’t change form.
         </p>
@@ -1017,7 +1025,7 @@ function PlainForms(props: {
   const { group, language, times } = props;
   const met = [...times.keys()].sort((a, b) => times.get(b)! - times.get(a)! || a.localeCompare(b));
   const metSet = new Set(met);
-  const others = [group.key, ...group.words.map((w) => w.word), ...registryTables.formsOf(language, group.key)].filter(
+  const others = [writtenWord(group), ...group.words.map((w) => w.word), ...registryTables.formsOf(language, writtenWord(group))].filter(
     (form, i, all) => !metSet.has(form) && all.indexOf(form) === i,
   );
   // The key's sample tells a seen form from one not seen yet. With one form in the list it only repeats that form, and

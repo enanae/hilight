@@ -10,20 +10,23 @@ const FOLDER = new URL('../src/forms/usual/', import.meta.url);
 
 /** Per language, the number of its list and the fingerprint of its lines. */
 const LISTS = {
-  ar: '1 b66e0c79ea1e',
-  da: '0 3a0a62018313',
+  ar: '4 2e5660d197ee',
+  da: '1 1284670a43bb',
   de: '0 67fb813f9540',
   es: '0 5bf617fcb45d',
   fi: '0 dbd4daf986a4',
-  fr: '0 0cb9a72fe974',
-  it: '0 d12835afa374',
-  nb: '0 2495fb755da1',
-  nl: '0 cf3978a6b236',
+  fr: '1 b5ac6ce58216',
+  hi: '1 55b405c54391',
+  id: '0 937a9efdc25a',
+  uk: '0 73ec11ceaa1b',
+  it: '1 1ada3593bc21',
+  nb: '1 53358e84830c',
+  nl: '1 462ec3d5dc28',
   pl: '0 23d232e2ccd2',
-  pt: '0 799a824ae70a',
-  ru: '0 8344bc6842cd',
-  sv: '0 254ece6c7e5d',
-  tr: '0 7ff8e0a91ab3',
+  pt: '1 ac2d1de31a96',
+  ru: '1 f8ed16e15a87',
+  sv: '1 0fcc4027bb5a',
+  tr: '1 40004877f715',
 };
 
 it('every list of usual words is the one its number was given to', () => {

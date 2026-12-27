@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { asideFromTheBook } from '../src/text/analysers/aside';
 import { analyserBookText } from '../src/text/analysers/index';
-import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
+import { asRead, isKeptWhole, KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
 import { endTurn, holdBackPacks, onPackProgress, takeTurn, turnHolder } from '../src/big-workers';
 import { PreparedAnalyser, readyForBook, SleepingWorker, type StartedWorker } from '../src/text/analysers/prepared';
 import { tokensBetween } from '../src/text/analysers/tokens-between';
@@ -144,7 +144,7 @@ describe('PreparedAnalyser', () => {
     const worker = { running: false, analyse: vi.fn(splitLetters.analyse) };
     const analyser = letterWords((texts) => refined.push([...texts]), worker);
     const texts = Array.from({ length: 3000 }, (_, i) => `Absatz ${i} mit Wort${String.fromCharCode(97 + (i % 26))}`);
-    analyser.restore([{ texts, pieces: await splitLetters.analyse(texts) }]);
+    analyser.restore([asRead({ texts, pieces: await splitLetters.analyse(texts) })]);
     // A text found in no kept paragraph: the page gets an answer at once, before all 3,000 are made into words.
     const first = analyser.tokenize('Wortz mit Wortq');
     expect(first.map((t) => t.text).join('')).toBe('Wortz mit Wortq');
@@ -249,13 +249,16 @@ function memoryShelf(): SplitShelf & { stored: Map<string, string> } {
   };
 }
 
+/** How many parts of books are kept; the shelf also has a list of the books last opened, and their names. */
+const partsOn = (shelf: { stored: Map<string, string> }): number => [...shelf.stored.keys()].filter((key) => /\/\d+$/.test(key)).length;
+
 describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at every launch)', () => {
   const BOOK = ['Ein Satz. Noch einer hier.', 'Der zweite Absatz.'];
   const SHARES = { downloaded: 0.8, started: 0.9 };
 
   /** One launch of the app with the book shown: how often the worker started, and what it was asked to split. */
-  async function launch(shelf: SplitShelf, book: readonly string[] = BOOK, whenAsked: (texts: readonly string[]) => void = () => {}) {
-    analyserBookText.blocks = async () => [...book];
+  async function launch(shelf: SplitShelf, book: readonly string[] = BOOK, whenAsked: (texts: readonly string[]) => void = () => {}, blocks = async () => [...book]) {
+    analyserBookText.blocks = blocks;
     const asked: string[] = [];
     let starts = 0;
     const worker = new SleepingWorker<string>(async () => {
@@ -288,6 +291,113 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(again.starts()).toBe(0);
     again.loaded.release();
+  });
+
+  it('kept whole under its name, opens without its text being read (23 Dec 2026)', async () => {
+    const shelf = memoryShelf();
+    let shown: string | null = null;
+    analyserBookText.naming = () => () => shown;
+    try {
+      // On the shelf only once it is open, as a book just added is.
+      const first = await launch(shelf, BOOK, () => (shown = 'shelf-1'));
+      await vi.waitFor(async () => expect(await isKeptWhole('de', 'shelf-1', shelf)).toBe(true));
+      expect(first.loaded.holdsWhole!('shelf-1')).toBe(true);
+      first.loaded.release();
+
+      const blocks = vi.fn(async () => [...BOOK]);
+      const again = await launch(shelf, BOOK, undefined, blocks);
+      expect(blocks).not.toHaveBeenCalled();
+      expect(again.starts()).toBe(0);
+      expect(again.loaded.holdsWhole!('shelf-1')).toBe(true);
+      for (const text of BOOK) expect(again.analyser.tokenize(text)).toEqual(first.analyser.tokenize(text));
+      again.loaded.release();
+
+      // Another file, or a version that splits text otherwise, has another name: found by its text, and named then.
+      shown = 'shelf-1, longer';
+      const changed = await launch(shelf, BOOK, undefined, blocks);
+      expect(blocks).toHaveBeenCalled();
+      expect(changed.starts()).toBe(0);
+      await vi.waitFor(async () => expect(await isKeptWhole('de', 'shelf-1, longer', shelf)).toBe(true));
+      expect(await isKeptWhole('de', 'shelf-1', shelf)).toBe(false);
+      changed.loaded.release();
+    } finally {
+      analyserBookText.naming = () => () => null;
+    }
+  });
+
+  it('kept whole under its name, is taken up by a pack in use for another book, without its text (23 Dec 2026)', async () => {
+    const shelf = memoryShelf();
+    const other = ['Ein anderes Buch.', 'Es ist kurz.'];
+    analyserBookText.naming = () => () => 'other';
+    try {
+      const first = await launch(shelf, other);
+      await vi.waitFor(async () => expect(await isKeptWhole('de', 'other', shelf)).toBe(true));
+      first.loaded.release();
+
+      analyserBookText.naming = () => () => 'shelf-1';
+      const { loaded, analyser, asked } = await launch(shelf);
+      const askedForFirst = asked.length;
+      expect(await loaded.openNamed!('no such book')).toBe(false);
+      expect(loaded.holdsWhole!('shelf-1')).toBe(true);
+      expect(await loaded.openNamed!('other')).toBe(true);
+      expect(loaded.holdsWhole!('other')).toBe(true);
+      expect(analyser.tokenize(other[0]!)).toEqual(first.analyser.tokenize(other[0]!));
+      expect(asked).toHaveLength(askedForFirst);
+      // Gone back to, neither is read from the device again.
+      await loaded.openNamed!('shelf-1');
+      const read = vi.spyOn(shelf, 'read');
+      expect(await loaded.openNamed!('other')).toBe(true);
+      expect(await loaded.openNamed!('shelf-1')).toBe(true);
+      expect(read).not.toHaveBeenCalled();
+      loaded.release();
+    } finally {
+      analyserBookText.naming = () => () => null;
+    }
+  });
+
+  it('keeps a split with the book it was made for when another is shown before it ends', async () => {
+    let answer = () => {};
+    const analyser = letterWords(() => {}, {
+      analyse: async (texts) => {
+        await new Promise<void>((resolve) => (answer = resolve));
+        return splitLetters.analyse(texts);
+      },
+    });
+    const kept: Record<string, string[]> = { first: [], second: [] };
+    const bookOf = (name: string) => ({ parts: [], add: async (part: { texts: string[] }) => (kept[name]!.push(...part.texts), true), keptWholeAs: async () => {} });
+    analyser.keepIn(bookOf('first'));
+    const split = analyser.prepare(BOOK);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    analyser.keepIn(bookOf('second'));
+    answer();
+    await split;
+    expect(kept).toEqual({ first: BOOK, second: [] });
+  });
+
+  it('is found by its text when parts of it are gone from the device', async () => {
+    const shelf = memoryShelf();
+    analyserBookText.naming = () => () => 'shelf-1';
+    try {
+      (await launch(shelf)).loaded.release();
+      for (const key of await shelf.keys()) if (/\/\d+$/.test(key)) await shelf.remove(key);
+      expect(await new KeptSplits<string>('de', 'test-1', shelf).openNamed('shelf-1')).toBeNull();
+      const again = await launch(shelf);
+      expect(again.asked).toEqual(expect.arrayContaining(BOOK));
+      again.loaded.release();
+    } finally {
+      analyserBookText.naming = () => () => null;
+    }
+  });
+
+  it('is not called whole when there was no room for a part of it', async () => {
+    const shelf = memoryShelf();
+    const write = shelf.write.bind(shelf);
+    shelf.write = async (key, value) => (key.endsWith('/0') ? Promise.reject(new Error('no room')) : write(key, value));
+    const book = await new KeptSplits<string>('de', 'test-1', shelf).open(BOOK);
+    await book.add({ texts: BOOK, pieces: await splitLetters.analyse(BOOK) });
+    await book.add({ texts: [], pieces: [], forms: 'all' });
+    await book.keptWholeAs('shelf-1');
+    expect(await isKeptWhole('de', 'shelf-1', shelf)).toBe(false);
   });
 
   it('makes no words of it before the page asks, when its dictionary forms were kept too (22 Dec 2026)', async () => {
@@ -393,6 +503,27 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     again.loaded.release();
   });
 
+  it('splits the rest of a book opened again while the split of its first opening is still stopping (25 Dec 2026)', async () => {
+    const long = Array.from({ length: 200 }, (_, i) => `Kapitel ${i} geht weiter.`);
+    const closed = new AbortController();
+    const asked: string[] = [];
+    let answer = () => {};
+    const analyser = letterWords(() => {}, {
+      analyse: async (texts) => {
+        asked.push(...texts);
+        if (!closed.signal.aborted) await new Promise<void>((resolve) => (answer = resolve));
+        return splitLetters.analyse(texts);
+      },
+    });
+    const first = analyser.prepare(long, undefined, false, closed.signal);
+    closed.abort();
+    const again = analyser.prepare(long);
+    answer();
+    await Promise.all([first, again]);
+    expect(analyser.unsplit(long)).toEqual([]);
+    expect(asked).toEqual(long);
+  });
+
   it('carries on from the parts kept when the first split of a long book was cut short, with the same words (red team, 22 Dec 2026)', async () => {
     // 2,500 paragraphs; a word is a name of the book once two paragraphs use it, wherever they are in the book.
     const book = Array.from({ length: 2_500 }, (_, i) => (i === 10 || i === 2_400 ? `Para ${i} Anansi spoke.` : `Para ${i} said little.`));
@@ -430,14 +561,30 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
 
     const cut = await open(1_200);
     expect(cut.loaded).toBeInstanceOf(Error);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    // The first thousand paragraphs were kept before the page closed.
+    // The first thousand paragraphs were kept before the page closed: they are written a little at a time.
+    await vi.waitFor(() => expect(partsOn(shelf)).toBe(1));
     const again = await open();
     expect(again.loaded).not.toBeInstanceOf(Error);
     // Only the paragraphs not kept are split; the rest of what the worker is asked is the book's dictionary forms.
     expect(again.asked.filter((text) => book.includes(text))).toEqual(book.slice(1_000));
     // Anansi is a name of the book as when it is split in one go: its two paragraphs were split in different visits.
     expect(again.analyser.tokenize('Para 10 Anansi spoke.').find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
+  });
+
+  it('ends a pack that stopped answering as soon as its load is given up, so that the next one need not wait for it', async () => {
+    analyserBookText.blocks = async () => ['Para Hasen liefen.'];
+    const terminate = vi.fn();
+    const analyse = vi.fn(() => new Promise<string[][]>(() => {}));
+    const worker = new SleepingWorker<string>(async () => ({ worker: { terminate } as unknown as Worker, backend: { analyse } }));
+    const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens: () => [], segments: () => [] });
+    const givenUp = new AbortController();
+    void readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', memoryShelf()), { downloaded: 0.8, started: 0.9 }, () => {}, givenUp.signal).catch(() => {});
+    await vi.waitFor(() => expect(analyse).toHaveBeenCalled());
+    expect(turnHolder()).toBe(worker);
+
+    givenUp.abort();
+    expect(turnHolder()).toBeNull();
+    await vi.waitFor(() => expect(terminate).toHaveBeenCalled());
   });
 
   it('gives the words kept for a book without starting the pack while packs are held back, and carries on once they are not (red team, 22 Dec 2026)', async () => {
@@ -473,9 +620,9 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     try {
       const cut = await open(1_200);
       expect(cut.loaded).toBeInstanceOf(Error);
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      // Only the part written to the device counts as getting further.
-      expect(progress).toBe(1);
+      // Only the part written to the device, a little at a time, counts as getting further.
+      await vi.waitFor(() => expect(partsOn(shelf)).toBe(1));
+      await vi.waitFor(() => expect(progress).toBe(1));
 
       held = true;
       const light = await open();
@@ -515,7 +662,7 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
   it('keeps the last few books opened, and none split by another version of the language pack', async () => {
     const shelf = memoryShelf();
     for (let i = 0; i <= KEPT_BOOKS; i++) (await launch(shelf, [`Buch ${'a'.repeat(i + 1)}`])).loaded.release();
-    const books = (version: string) => new Set([...shelf.stored.keys()].filter((key) => key.startsWith(`de/${version}/`)).map((key) => key.split('/')[2]));
+    const books = (version: string) => new Set([...shelf.stored.keys()].filter((key) => key.replace("~2", "").startsWith(`de/${version}/`)).map((key) => key.split('/')[2]));
     expect(books('test-1').size).toBe(KEPT_BOOKS);
     await shelf.write('de/test-0/old/0', JSON.stringify({ texts: [], pieces: [] }));
     (await launch(shelf)).loaded.release();
@@ -526,11 +673,11 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     const shelf = memoryShelf();
     const small = () => new KeptSplits<string>('ja', 'small', shelf, { version: 'large', use: () => {} });
     await (await small().open(BOOK)).add({ texts: BOOK, pieces: [['ein'], ['der']] });
-    const given: unknown[] = [];
-    const large = new KeptSplits<string, string>('ja', 'large', shelf, { version: 'small', use: (parts) => void given.push(parts) });
+    const given: string[][][] = [];
+    const large = new KeptSplits<string, string>('ja', 'large', shelf, { version: 'small', use: (parts) => void given.push(parts.flatMap((part) => part.texts.map((_, i) => part.piecesOf(i)))) });
     await large.open(BOOK);
     await large.open(['Ein anderes Buch.']);
-    expect(given).toEqual([[{ texts: BOOK, pieces: [['ein'], ['der']] }], []]);
+    expect(given).toEqual([[['ein'], ['der']], []]);
     expect((await small().open(BOOK)).parts).toHaveLength(1);
     // Each pack holds no more books than before.
     for (let i = 0; i < KEPT_BOOKS; i++) await large.open([`Buch ${i}`]);

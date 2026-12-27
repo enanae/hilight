@@ -42,7 +42,7 @@ import { senseBeforeVerb } from './korean-collocations';
 import { KIWI_PIECES_VERSION, KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { KeptSplits } from './kept-splits';
 import list from './kiwi-files.json';
-import { endingMeaning, isEndingTag } from './korean-endings';
+import { endingMeaning, isEndingTag, isHelpedEnding } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -51,7 +51,8 @@ import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
 import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
-import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
+import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type PreparedOptions, type Segment, type StartedWorker } from './prepared';
+import type { BookSplitter } from './split-ahead';
 
 /** What the adapter reads of one of Kiwi's morphemes; positions are in UTF-16 code units, like JavaScript's. */
 export interface KiwiMorpheme {
@@ -201,13 +202,16 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
   if (endings.length > 0) token.endings = endings;
   // A particle cut off from its word by a quote mark ("…것"도) means what the particle means, not the noun spelled the
   // same: 도 showed "degree of temperature", 로 "rho" (root-cause check, 14 Dec).
-  const particle = onlyGrammar ? joined.map((morpheme) => endingMeaning(morpheme.surface, morpheme.tag)) : [];
+  // So does a suffix cut off by a sign (㎡당 "per square metre"), not 당 "justice".
+  const particle = onlyGrammar || joined.every((morpheme) => morpheme.tag === 'XSN') ? joined.map((morpheme) => endingMeaning(morpheme.surface, morpheme.tag)) : [];
   if (particle.length > 0 && particle.every((meaning) => meaning !== undefined)) {
     token.gloss = particle.join(' + ');
     return { token };
   }
-  // The usual-sense list files a proper noun Kiwi knows (한강, 태평양) with the nouns.
-  const usual = usualSense(token.lemma!, wordClass === 'Proper noun' ? 'Noun' : wordClass);
+  // The usual-sense list files a proper noun Kiwi knows (한강, 태평양) with the nouns. One of a single syllable is a
+  // family name (천 회장 "Chairman Cheon"), not the noun spelled like it (천 "cloth").
+  const familyName = wordClass === 'Proper noun' && token.lemma!.length === 1;
+  const usual = familyName ? undefined : usualSense(token.lemma!, wordClass === 'Proper noun' ? 'Noun' : wordClass);
   if (usual) {
     token.gloss = usual.english;
     if (usual.hanja) token.hanja = usual.hanja;
@@ -222,11 +226,15 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
 function boundNounGlosses(tokens: readonly Token[], bound: ReadonlyMap<Token, string>): void {
   let before: Token | undefined;
   for (const token of tokens) {
-    if (!token.isWord) continue;
+    if (!token.isWord) {
+      // A number between them: the noun counts it (어느 해 10 초 "10 seconds").
+      if (/\d/u.test(token.text)) before = undefined;
+      continue;
+    }
     const noun = bound.get(token);
     if (noun !== undefined) {
       const afterVerb = before?.endings?.at(-1)?.endsWith('/ETM') === true;
-      const gloss = boundNounGloss(noun, afterVerb);
+      const gloss = boundNounGloss(noun, afterVerb, /\d/u.test(token.text) ? undefined : before?.lemma);
       // A counter the hand-made list does not have: the learners' dictionary's bound noun (한 달 "one month", not "moon").
       const counter = gloss || afterVerb ? undefined : usualSense(noun, 'Bound');
       if (gloss) token.gloss = gloss;
@@ -321,6 +329,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   const morphemes = durationSuffix(text, names ? names.wholeNames(text, pieces) : pieces);
   const tokens: Token[] = [];
   const bound = new Map<Token, string>();
+  const helpers = new Map<Token, string>();
   let position = 0;
   let run: KiwiMorpheme[] = [];
   let runStart = 0;
@@ -333,6 +342,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
     const { token, bound: noun } = runToken(text.slice(from, to), morphemes);
     tokens.push(token);
     if (noun !== undefined) bound.set(token, noun);
+    if (plainTag(morphemes[0]!.tag) === 'VX') helpers.set(token, morphemes[0]!.str);
   };
   const flushRun = () => {
     if (run.length === 0) return;
@@ -368,9 +378,13 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   flushRun();
   gap(text.length);
   boundNounGlosses(tokens, bound);
+  helpersWrittenApart(tokens, helpers);
+  bitesNotAsks(tokens);
+  previousAndReach(tokens);
   rieulLookAlikes(tokens);
   nativeNumbers(tokens);
   countersAfterNumbers(tokens);
+  ordinalsBeforeNumbers(tokens);
   sensesBeforeVerbs(tokens);
   placeUnitLists(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
@@ -408,6 +422,8 @@ function placeUnitLists(tokens: Token[]): void {
 
 /** Word classes a verb's dictionary form has. */
 const VERB_CLASSES = new Set(['Verb', 'Adjective']);
+/** Those of a noun; a counter is one after a number (countersAfterNumbers). */
+const NOUN_CLASSES = new Set(['Noun', 'Proper noun', 'Counter']);
 
 /**
  * A noun's sense picked by the verb after it, where the dictionary's examples tie that verb to one of the nouns spelled
@@ -419,7 +435,7 @@ function sensesBeforeVerbs(tokens: readonly Token[]): void {
   words.forEach((noun, i) => {
     if (noun.wordClass !== 'Noun' || !noun.lemma) return;
     for (const verb of words.slice(i + 1, i + 3)) {
-      if (verb.wordClass === 'Noun' || verb.wordClass === 'Proper noun' || !verb.lemma) return;
+      if (NOUN_CLASSES.has(verb.wordClass ?? '') || !verb.lemma) return;
       const sense = VERB_CLASSES.has(verb.wordClass ?? '') ? senseBeforeVerb(noun.lemma, noun.wordClass, verb.lemma) : undefined;
       if (sense) {
         setSense(noun, sense);
@@ -433,6 +449,69 @@ function setSense(token: Token, sense: UsualSense): void {
   token.gloss = sense.english;
   if (sense.hanja) token.hanja = sense.hanja;
   else delete token.hanja;
+}
+
+/**
+ * The helping verb after a verb's ending belongs to the ending, written apart as well as together: 나오고 있어요 is
+ * "-고 있다, in progress", though its first word alone said "-고, and" (24 Dec 2026). `helpers`: the words that start
+ * with a helping verb, each with its stem.
+ */
+function helpersWrittenApart(tokens: readonly Token[], helpers: ReadonlyMap<Token, string>): void {
+  tokens.forEach((token, i) => {
+    const helper = helpers.get(token);
+    const before = tokens[i - 2];
+    const [ending, tag] = before?.endings?.at(-1)?.split('/') ?? [];
+    if (helper === undefined || tokens[i - 1]?.text.trim() !== '' || !before?.isWord || !before.endings || tag !== 'EC' || !isHelpedEnding(ending!, helper)) return;
+    before.endings = [...before.endings, `${helper}/VX`];
+  });
+}
+
+/** Animals that bite. */
+const BITERS = new Set(['악어', '개', '강아지', '사냥개', '들개', '뱀', '독사', '모기', '상어', '쥐', '호랑이', '사자', '늑대', '고양이', '곰', '거미', '개미', '벌레', '진드기', '빈대', '벼룩']);
+/** The endings before which 묻다 "to ask" and 물다 "to bite" are spelled alike: 물어, 물었다. */
+const SPELLED_ALIKE = /^(?:어|었)/u;
+const QUOTE = /["'“”‘’「」『』«»]/u;
+
+/**
+ * 물었어요 is "asked" or "bit". Kiwi reads "asked" by its frequency, also in 악어가 물었어요 "the crocodile bit" (24 Dec
+ * 2026). Straight after an animal that bites, with nothing said beside it, it is "bit": a character who asks does so
+ * next to the question ("왜?" 악어가 물었어요), or after a word that marks what is asked (이름을, 냐고) or whom (에게).
+ */
+function bitesNotAsks(tokens: readonly Token[]): void {
+  tokens.forEach((token, i) => {
+    if (token.lemma !== '묻다' || !SPELLED_ALIKE.test(token.endings?.[0] ?? '')) return;
+    const subject = tokens[i - 2];
+    if (!subject?.lemma || !BITERS.has(subject.lemma) || !subject.endings?.at(-1)?.endsWith('/JKS')) return;
+    const startsSentence = i === 2 || /[.!?…\n]/u.test(tokens[i - 3]!.text);
+    const saidBeside = QUOTE.test(tokens[i - 3]?.text ?? '') || QUOTE.test(tokens[i + 1]?.text ?? '');
+    if (!startsSentence || saidBeside) return;
+    token.lemma = '물다';
+    const sense = usualSense('물다', 'Verb');
+    if (sense) setSense(token, sense);
+  });
+}
+
+/**
+ * Two words Kiwi now and then reads as another spelled alike, told by what stands there (25 Dec 2026): 이전 "previous" as
+ * the family name 이 and 전 (이전 검찰에 "tooth"), and 이르다 "to reach" after 에 as the adjective "early" (수준에 이를까).
+ * Not after -기에, where it is "early" (결혼하기에 이르다 "too early to marry").
+ */
+function previousAndReach(tokens: readonly Token[]): void {
+  let before: Token | undefined;
+  for (const token of tokens) {
+    if (!token.isWord) continue;
+    if (token.text === '이전' && token.lemma === '이') reread(token, '이전', 'Noun');
+    const place = before?.endings?.length === 1 && before.endings[0] === '에/JKB';
+    if (token.lemma === '이르다' && token.wordClass === 'Adjective' && place) reread(token, '이르다', 'Verb');
+    before = token;
+  }
+}
+
+function reread(token: Token, lemma: string, wordClass: string): void {
+  token.lemma = lemma;
+  token.wordClass = wordClass;
+  const sense = usualSense(lemma, wordClass);
+  if (sense) setSense(token, sense);
 }
 
 /** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */
@@ -491,20 +570,36 @@ function nativeNumbers(tokens: readonly Token[]): void {
   }
 }
 
+/** A number in digits, with or without the words for its thousands and millions (11억5천 만원 "1.15 billion won"). */
+const NUMBER_IN_DIGITS = /^\p{N}[\p{N}.,십백천만억조]*$/u;
+
 /**
  * A noun after a number is the counter spelled like it, where the learners' dictionary has one: 두 달 "two months",
- * not "two moons"; 3초 "3 seconds", not "candle".
+ * not "two moons"; 3초 "3 seconds", not "candle". Its class says so too, so that the sentence's translation chooses
+ * among a counter's senses only.
  */
 function countersAfterNumbers(tokens: readonly Token[]): void {
   let before: Token | undefined;
   for (const token of tokens) {
     if (!token.isWord) continue;
-    const number = /^\p{N}/u.test(token.text) || (before !== undefined && (((NUMBER_WORDS.has(before.text) || nativeNumber(before.text) !== null) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || /^\p{N}+$/u.test(before.text)));
+    const number = /^제?\p{N}/u.test(token.text) || (before !== undefined && (((NUMBER_WORDS.has(before.text) || nativeNumber(before.text) !== null) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || NUMBER_IN_DIGITS.test(before.text)));
     const counter = number && token.wordClass === 'Noun' && token.lemma ? (boundNounGloss(token.lemma, false) ?? usualSense(token.lemma, 'Bound')) : undefined;
     if (typeof counter === 'string') token.gloss = counter;
     else if (counter) setSense(token, counter);
+    // A sentence about Japan made the 일 of 19일 "Japan", and "It was also 29 degrees" the 도 of 29도 "also".
+    if (counter) token.wordClass = 'Counter';
     before = token;
   }
+}
+
+/** 제 before a number makes it an ordinal (제 5 보병사단 "the 5th infantry division"); it is not 제 "my" or 諸 "all". */
+function ordinalsBeforeNumbers(tokens: readonly Token[]): void {
+  const words = tokens.filter((token) => token.text.trim() !== '');
+  words.forEach((token, i) => {
+    if (token.text !== '제' || !/^\p{N}/u.test(words[i + 1]?.text ?? '')) return;
+    setSense(token, { english: 'number ... (first, second ...)', hanja: '第' });
+    token.wordClass = 'Prefix';
+  });
 }
 
 /** Nouns for a span of time that -간 "for (a time)" follows: 한 달간 "for a month", 이틀간, 오랫동안 aside. */
@@ -573,11 +668,16 @@ function letterRuns(text: string): Segment[] {
 
 const VERSION = `kiwi-${list.version}-${KIWI_PIECES_VERSION}`;
 
+/** How Kiwi's morphemes become words, with the names of the book they come from. */
+function kiwiOptions(): PreparedOptions<KiwiMorpheme> {
+  const names = new KoreanNames();
+  return { name: 'Kiwi', version: VERSION, tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names };
+}
+
 /** Korean words from Kiwi running in a worker (kiwi.worker.ts); see PreparedAnalyser. */
 export class PreparedKiwi extends PreparedAnalyser<KiwiMorpheme> {
   constructor(backend: PiecesBackend<KiwiMorpheme>, refined: (texts: readonly string[]) => void) {
-    const names = new KoreanNames();
-    super(backend, refined, { name: 'Kiwi', version: VERSION, tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names });
+    super(backend, refined, kiwiOptions());
   }
 }
 
@@ -594,6 +694,24 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
   return { worker, backend: await startAnalyserWorker<KiwiMorpheme>(worker, { message, transfer: [wasmBuffer, ...Object.values(files)] }, 'Kiwi') };
 }
 
+/** Kiwi's worker, asleep until it is asked; built from its files, which are downloaded once. */
+function kiwiWorker(): SleepingWorker<KiwiMorpheme> {
+  const model = kiwiModelFiles();
+  const worker = new SleepingWorker(async (progress: (fraction: number) => void = () => {}) => {
+    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
+    return startWorker(wasm!, model, modelBytes);
+  });
+  worker.what = { kind: 'pack', language: 'ko' };
+  return worker;
+}
+
+const SHARES = { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE };
+
+/** Kiwi for a visit that only splits a long book (split-ahead.ts). */
+export function kiwiSplitter(): BookSplitter<KiwiMorpheme> {
+  return { worker: kiwiWorker(), kept: new KeptSplits<KiwiMorpheme>('ko', VERSION), options: kiwiOptions(), shares: SHARES };
+}
+
 /**
  * Download Kiwi and its model, build it in a worker, split the shown book
  * there, and return the analyser; progress covers all three steps. A book
@@ -601,15 +719,9 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
  * The worker ends when unused and is built again from the stored files when
  * needed (SleepingWorker).
  */
-export async function loadKiwi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
-  const model = kiwiModelFiles();
-  const start = async (progress: (fraction: number) => void = () => {}) => {
-    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
-    return startWorker(wasm!, model, modelBytes);
-  };
-  const worker = new SleepingWorker(start);
-  worker.what = { kind: 'pack', language: 'ko' };
+export async function loadKiwi(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
+  const worker = kiwiWorker();
   const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
   const kept = new KeptSplits<KiwiMorpheme>('ko', VERSION);
-  return readyForBook(analyser, worker, kept, { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE }, onProgress);
+  return readyForBook(analyser, worker, kept, SHARES, onProgress, givenUp);
 }

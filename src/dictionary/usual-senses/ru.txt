@@ -2,87 +2,192 @@
 Е	e
 СМС	sms
 авария	accident
+автомат	Noun	automatic rifle
+автомат	Noun	machine (for tickets, coffee, coins)
 агрегат	aggregate
+адекватный	Adjective	reasonable, sensible; adequate
 аккуратно	carefully
+аудитория	audience
+баба	Noun	woman (rude, or in country speech); old woman
 базовый	basic
 бак	tank
+безопасность	safety
 белок	protein
 белорусский	belarusian
 би	bi
+блестящий	brilliant
+боец	fighter
 бой	fight
+болеть	Verb	to be ill
+болеть	Verb	to hurt, to ache
 ботинок	shoe
 бум	boom
 бур	drill
 бурый	brown
+вариант	option
 введение	introduction
 ввод	input
+ведущий	Adjective	leading, main
+ведущий	Noun	presenter, host
 велик	bike
-видный	prominent
+великий	Adjective	great
+вероятно	Adverb	probably
+вестись	Verb	to be carried on, to be under way
+взгляд	Noun	look, glance
+взгляд	Noun	view, opinion
+взлёт	Noun	take-off; rise
+вид	Noun	kind, type; form
+вид	Noun	look, appearance; view
+видный	visible
+вклад	Noun	contribution
+вклад	Noun	deposit (in a bank)
+включать	Verb	to switch on
+включать	Verb	to include
+включить	Verb	to switch on
+включить	Verb	to include
 влиять	influence
 внедорожник	suv
+внести	Verb	to carry in; to make (a change, a contribution)
 водитель	driver
+водить	Verb	to drive (a car); to lead, to take
+вождь	leader
 возместить	compensate
 возмущение	indignation
+возрасти	to increase
+войско	Noun	army; (plural) troops
 волнение	excitement
 вон	off
+вооружение	Noun	weapons, arms
+восстанавливаться	to be restored
+восхищаться	Verb	to admire
 восход	sunrise
+восходить	Verb	to go back to (a time); to rise
+врач	doctor
+всемирный	Adjective	world, worldwide
 вскрытие	autopsy
-вступить	join
-вывести	withdraw
+встречаться	Verb	to meet; to see each other, to date
+встречаться	Verb	to be found, to occur
+вступить	Verb	to join, to enter
+входить	Verb	to go in, to enter
+входить	Verb	to be part of, to be included in
+вывести	Verb	to lead out, to bring out
 вывод	conclusion
 выводить	withdraw
 вывозить	export
 выгода	benefit
-выдавать	up
+выдавать	Verb	to give out, to issue
+выдавать	Verb	to give away (a secret, a person)
 выдать	up
+выдвинуть	to put forward
 выделение	secretion
+выделить	Verb	to single out, to highlight
+выделять	Verb	to single out, to highlight
 выдержка	excerpt
 вызвать	cause
 вызывать	cause
+выложить	Verb	to lay out; to post (online)
+выпускать	to produce
+выпускаться	to be produced
+выработать	Verb	to develop, to work out
 выработка	output
+выражение	Noun	expression (on a face, in a language)
 вырезать	cut
 выслать	expel
+высокий	Adjective	high; tall
+высоко	Adverb	high; highly
+выставить	Verb	to put out; to put on show
+выставка	Noun	exhibition, show
 выставлять	display
 выстроить	line
+выступать	Verb	to perform; to speak in public
+выступать	Verb	to stick out
+выступить	Verb	to perform; to speak in public
+выступление	performance
 выход	exit
+выходить	Verb	to go out, to come out, to leave
+выходить	Verb	to be published, to be released
 выходной	day
 выходные	weekend
 выявить	identify
+г	Noun	year (short for год); gram; city (short for город)
+гг	Noun	years (short for годы)
 гей	gay
+гнёт	Noun	oppression, yoke
+говорить	to say
 господин	mr
 гребень	ridge
+гриб	mushroom
 грозный	formidable
 грубость	rudeness
+грубый	rough
 грудь	breast
 груз	cargo
 густой	thick
-делиться	share
-должен	must
+дальше	Adverb	further, farther; then, next
+действовать	Verb	to act; to work, to have an effect
+делаться	Verb	to be done, to be made
+делаться	Verb	to become
+делиться	Verb	to share
+делиться	Verb	to be divided
+дело	Noun	matter, thing, business
+дело	Noun	case (in law)
+детёныш	Noun	cub, young animal
+деятель	Noun	figure (a person active in public life, art or science)
+дно	Noun	bottom (of the sea, of a cup)
+добыча	prey
+довольно	quite
+долг	Noun	debt
+долг	Noun	duty
+должен	Adjective	must, have to; to owe
 донести	inform
 допускать	allow
 допустить	allow
+дорогой	Adjective	expensive
+дорогой	Adjective	dear
+доставаться	Verb	to go to, to be left to (someone)
 достать	get
-достигнуть	achieve
+достаться	Verb	to go to, to be left to (someone)
+достигнуть	to reach
 достоинство	dignity
+достопримечательность	Noun	sight, landmark, attraction
+достояние	Noun	heritage, treasure
+доступный	available
 дочка	daughter
+др	Noun	others (и др.: and others)
+древнерусский	Adjective	Old Russian
 е	e
+единица	unit
 единый	single
+ездить	Verb	to go, to travel (by car, train, bus)
 жалкий	pathetic
 жалость	pity
 жарко	hot
+женский	women's
+жертва	Noun	victim
+жертва	Noun	sacrifice
+жестокость	cruelty
 жидкость	liquid
+забить	Verb	to hammer in; to score (a goal)
+заболеть	Verb	to fall ill; to start to hurt
 завет	covenant
 заготовка	workpiece
 загрузить	download
 задача	task
+заключаться	Verb	to consist in, to lie in
+заключение	Noun	conclusion
+заключение	Noun	imprisonment
+заключить	Verb	to conclude; to make (an agreement)
 закрепление	fixing
 закрывать	close
 закрыть	close
-залог	pledge
+залог	Noun	deposit; pledge
 заместитель	deputy
 занимать	occupy
+заниматься	Verb	to do, to be busy with (work, sport, a subject)
 занять	occupy
+заняться	Verb	to start doing, to take up
 заочно	absentia
+записать	Verb	to write down; to record
 запускать	start
 запустить	start
 засыпать	asleep
@@ -90,17 +195,42 @@
 заявлять	claim
 звонок	call
 земля	land
-зимний	wintry
+земной	earthly
+зимний	winter
 значимость	significance
+значительный	Adjective	considerable, significant
+зрелище	Noun	sight, spectacle
 из	out
+избыток	excess
+изобразительный	Adjective	visual, fine (of the arts)
+иметь	Verb	to have
 импульс	momentum
+иначе	Adverb	differently; otherwise, or else
 инновационный	innovative
+исполнение	Noun	performance (of a song, a role)
+исполнение	Noun	carrying out (of an order, a wish)
 исполнитель	performer
 исполнительный	executive
+исполнить	Verb	to perform (a song, a role)
+исполнить	Verb	to carry out (an order, a wish)
+исполнять	Verb	to perform (a song, a role)
+исполнять	Verb	to carry out (an order, a wish)
+испытывать	to experience
+исторический	historical
+источник	Noun	source
+источник	Noun	spring (of water)
 истребитель	fighter
 исходить	proceed
+итог	Noun	result, outcome
+итоговый	final
 капитальный	capital
 капот	hood
+карта	map
+картина	painting
+касаться	Verb	to touch
+касаться	Verb	to concern, to be about
+кататься	Verb	to ride, to go for a ride; to skate, to ski
+качественный	high-quality
 кино	cinema
 классный	cool
 кличка	nickname
@@ -109,43 +239,110 @@
 козлы	trestle
 кола	cola
 коллегия	board
+коллектив	Noun	team, group (of people who work together)
+команда	Noun	team; crew
+команда	Noun	order, command
+командный	team
 комиссия	commission
 комплексный	complex
+корпус	Noun	building (one of several)
+корпус	Noun	body, frame, case; hull
+корпус	Noun	corps (in the army)
+кот	Noun	cat, tomcat
 коттедж	cottage
+котёл	Noun	boiler; cauldron
 крайний	extreme
 кран	crane
+красавица	Noun	beautiful woman, beauty
+красный	Adjective	red
+красочный	colourful
 крепость	fortress
+крестьянин	peasant
+крестьянский	peasant
+крупный	Adjective	big, large; major
+кубок	cup
+лавочка	Noun	bench
+лавочка	Noun	small shop
 лак	lacquer
+лапка	Noun	small paw
+легко	easily
 ледяной	icy
+лезть	Verb	to climb; to get into
 леса	scaffolding
-лестница	ladder
+лестница	staircase
 ликвидация	liquidation
-лицо	person
+лист	Noun	leaf (of a plant)
+лист	Noun	sheet (of paper, metal)
+лицо	Noun	face
+лицо	Noun	person
+лучше	Adverb	better
 любимый	beloved
+лёгкость	Noun	lightness; ease
+м	Noun	metre (short for метр)
 магистраль	highway
-марка	mark
+марка	Noun	stamp
+марка	Noun	brand, make
+масштабный	large-scale
 мелкий	small
 мелочь	trifle
 менять	change
+мероприятие	Noun	event (organised)
+мечта	Noun	dream (something you wish for)
+мешать	Verb	to disturb, to get in the way
+мешать	Verb	to stir
 мир	world
+мирный	peaceful
 много	lot
+многогранный	multifaceted
+множество	Noun	a great many, lots of
 молодец	well
 мотив	motive
 мэрия	city
 набережная	quayside
 набирать	enlist
-набрать	enlist
+набрать	Verb	to gather, to collect; to score
+набрать	Verb	to dial (a number)
+награда	Noun	reward, award, prize
+назначение	Noun	purpose, use
+назначение	Noun	appointment (to a post)
+называть	Verb	to call, to name
 называться	called
-наоборот	vice
+нанесение	Noun	applying (of paint, cream)
+наносить	Verb	to apply (cream, paint); to cause (harm, a blow)
+наоборот	Adverb	on the contrary; the other way round
 напасть	attack
+напоминать	Verb	to remind
+напоминать	Verb	to resemble, to look like
+направить	Verb	to send; to direct
+напротив	Adverb	opposite
+напротив	Adverb	on the contrary
 напряжение	tension
 наращивать	increase
 наркотик	drug
+народный	Adjective	folk, traditional; of the people
+населённый	Adjective	inhabited (населённый пункт: town or village)
 настоящий	real
+наступать	to begin
+наступить	to begin
+находиться	Verb	to be, to be located (in a place)
+национальность	Noun	ethnic group, nationality
+наёмный	Adjective	hired
+недостаток	Noun	fault, shortcoming; lack
 недра	bowels
+независимо	regardless
 некогда	once
+необходимый	necessary
+неопределённость	Noun	uncertainty
 несколько	few
+нету	Verb	there is no, there isn't
+никак	Adverb	in no way, not at all
+новость	news
+ножка	leg
 носик	spout
+носить	Verb	to wear
+носить	Verb	to carry
+нрав	Noun	temper, character
+нравиться	Verb	to be liked (мне нравится: I like it)
 о	of
 обеспечение	provision
 обзор	review
@@ -153,189 +350,494 @@
 обновить	update
 обойтись	do
 образ	image
-обратить	convert
-обращаться	address
+образец	example
+образный	Adjective	figurative, vivid
+образование	education
+обратить	Verb	to turn, to direct (обратить внимание: to pay attention)
+обращать	Verb	to turn, to direct (обращать внимание: to pay attention)
+обращаться	Verb	to turn to, to speak to, to contact
+обращаться	Verb	to treat, to handle
 обращение	treatment
 обстановка	situation
+обучение	Noun	teaching, training
+общежитие	Noun	student residence, dormitory
+общественный	Adjective	public; social
+общий	general
+общность	community
 объявить	announce
 овладение	mastery
 огненный	fiery
+огонёк	Noun	small light, small flame
+ожесточённый	Adjective	fierce, bitter
 оживить	revive
+оживлённый	Adjective	lively, busy
+ожидать	Verb	to wait for; to expect
+оказать	Verb	to give, to provide (help, support)
+окончить	Verb	to finish; to graduate from
+окружать	to surround
 окружить	surround
 оперативный	operational
+опираться	to rely
+орган	Noun	organ (of the body)
+орган	Noun	body, authority (of the state)
+ориентироваться	Verb	to find your way
+орудие	Noun	tool, instrument
+орудие	Noun	gun, cannon
+основной	Adjective	main, basic
+особо	especially
+острота	sharpness
+осуществить	to carry out
+осуществлять	to carry out
+отечественный	Adjective	domestic, made in this country
 отказаться	refuse
+отказываться	Verb	to refuse; to give up
 откладывать	delay
 отклик	response
 откровенный	frank
+отличаться	Verb	to differ, to be different
+отличиться	to distinguish
+отличный	excellent
 отложить	postpone
-отменить	cancel
+отменить	Verb	to cancel, to abolish
 отменять	cancel
-отмечать	celebrate
+отмечать	Verb	to note, to point out; to mark
+отмечать	Verb	to celebrate
+отмечаться	Verb	to be noted; to be celebrated
+относиться	Verb	to treat, to feel about
+относиться	Verb	to belong to, to relate to
 отозвать	withdraw
+отправиться	Verb	to set off, to go
+отправляться	Verb	to set off, to go
 отпускать	release
 отпустить	release
+отражать	to reflect
+отразить	to reflect
+оформить	Verb	to decorate; to complete the papers for
+оформление	design
+оформлять	Verb	to decorate; to complete the papers for
+охватывать	Verb	to cover, to include
 охота	hunting
+охрана	Noun	protection; guards, security
 оценивать	evaluate
+оценить	Verb	to assess; to appreciate
+оценка	Noun	assessment, evaluation
+оценка	Noun	mark, grade (at school)
 очарование	charm
+очередной	Adjective	another, yet another; next
 очищение	cleansing
 ощущение	feeling
 палата	chamber
+палец	Noun	finger; toe
+палочка	Noun	small stick
+панно	panel
 панцирь	shell
 папка	folder
-партия	batch
+партия	Noun	party (in politics)
+пастух	shepherd
 пасть	mouth
 первенство	championship
-перевести	translate
+перевести	Verb	to translate
+перевести	Verb	to move, to transfer
+перевод	translation
 переводить	translate
 переворот	coup
+передавать	Verb	to pass, to hand over; to convey
+передаваться	Verb	to be passed on, to spread
+передать	Verb	to pass, to hand over; to convey
 передача	transfer
+передовой	Adjective	advanced, leading
+перейти	Verb	to cross; to move on to
+перекусить	Verb	to have a snack
+перелёт	Noun	flight; migration (of birds)
+пересекать	Verb	to cross
+пересечь	Verb	to cross
+переход	Noun	crossing, passage; transition
+переходить	Verb	to cross; to move on to
+перо	Noun	feather
+перо	Noun	pen
+перспективный	promising
+печать	Noun	seal, stamp
+печать	Noun	printing; the press
 печенье	biscuit
 пиздец	fucking
+планировка	layout
 платье	dress
+плита	slab
 поверить	believe
 повестка	agenda
+повод	occasion
+повышение	Noun	increase, rise
 погром	pogrom
+погружаться	Verb	to sink, to dive; to be absorbed in
 подавать	serve
+подать	Verb	to hand, to give; to serve (food)
 подводить	let
 поделиться	share
 подорвать	undermine
 подразделение	unit
+подходить	Verb	to come up to, to approach
+подходить	Verb	to suit, to fit
+подчеркнуть	Verb	to stress, to emphasise; to underline
 подчинение	subordination
+подчёркивать	Verb	to stress, to emphasise; to underline
+подъём	Noun	rise, climb
 познать	know
 пока	so
+показаться	Verb	to seem
+показаться	Verb	to appear, to come into view
+поклонник	fan
 покойный	deceased
 полагать	believe
+политика	Noun	politics; policy
 половой	sexual
+полотно	canvas
+получаться	Verb	to turn out, to work out
+получиться	Verb	to turn out, to work out
+помазать	Verb	to smear, to put (cream, lipstick) on
+помещение	Noun	room, premises
+понравиться	Verb	to be liked (мне понравилось: I liked it)
 поп	pop
+попадать	Verb	to get to, to end up in
+попадать	Verb	to hit (a target)
+попасть	Verb	to get to, to end up in
+попасть	Verb	to hit (a target)
 поправка	amendment
+породить	Verb	to give rise to, to cause
+порыв	Noun	gust (of wind)
+порыв	Noun	impulse, burst (of feeling)
+посадка	Noun	landing (of a plane); boarding
+посадка	Noun	planting
 последовательность	succession
 пост	post
+постройка	building
+поступать	Verb	to act, to behave
+поступать	Verb	to enter, to be admitted (to a school, a hospital)
+поступить	Verb	to act, to behave
+поступить	Verb	to enter, to be admitted (to a school, a hospital)
 посылка	parcel
 потерпеть	suffer
-поход	hike
+поход	Noun	hike, walking trip
+поход	Noun	campaign (of an army)
 почитать	esteem
+почётный	Adjective	honorary; of honour
 правление	board
 право	law
 праздничный	festive
 предание	tradition
 предложение	proposal
-предмет	subject
-представление	presentation
+предмет	Noun	object, thing
+предмет	Noun	subject (at school); topic
+предназначить	to design
+предоставить	Verb	to give, to provide
+предоставляться	to be provided
+представление	Noun	idea, notion
+представление	Noun	performance, show
+представлять	Verb	to represent; to present
+представлять	Verb	to imagine
+представляться	Verb	to introduce yourself; to seem
+прекрасно	Adverb	very well, beautifully
+премия	Noun	prize, award; bonus
+препарат	Noun	medicine, drug
 прибыль	profit
+привести	Verb	to bring (someone); to lead to
+приводить	Verb	to bring (someone); to lead to
 придерживаться	adhere
+приложение	Noun	app, application
+приложение	Noun	appendix, supplement
 приложить	attach
+применять	Verb	to use, to apply
+применяться	Verb	to be used, to be applied
+присвоить	Verb	to award, to give (a title, a name)
 присоединение	accession
 приспособление	device
+приступ	attack
 притворяться	pretend
+приток	tributary
+причина	reason
+причёска	Noun	hairstyle
+приём	Noun	reception; appointment (with a doctor)
+приём	Noun	method, technique
 провал	failure
+провести	Verb	to spend (time)
+провести	Verb	to hold, to carry out (a meeting, a test)
+проводить	Verb	to spend (time)
+проводить	Verb	to hold, to carry out (a meeting, a test)
+проводить	Verb	to see off, to walk someone home
+продвижение	Noun	progress, advance; promotion
+проезд	Noun	travel, fare (by bus, train)
+проезд	Noun	passage, way through
+произведение	Noun	work (of art, music or writing)
 произвести	produce
 производить	produce
 проклятие	curse
+простой	Adjective	simple; ordinary
+пространство	Noun	space
+проявляться	Verb	to show, to appear
 прояснить	clarify
 прут	rod
+прямой	direct
+пушистый	Adjective	fluffy
 разгон	acceleration
+разгромить	to defeat
+разместиться	Verb	to be placed, to settle in
 разорвать	break
 разумный	reasonable
 рак	cancer
+рамка	Noun	frame; (plural) framework, limits
 раскрывать	reveal
+раскрываться	Verb	to open; to be revealed
 раскрытие	disclosure
 раскрыть	reveal
+раскрыться	Verb	to open; to be revealed
+располагаться	Verb	to be located
+располагаться	Verb	to settle down, to make yourself comfortable
 расположение	location
+расположенный	Adjective	situated, located
+расположить	Verb	to place, to arrange
 распоряжение	order
-рассказывать	narrate
+рассказывать	to tell
+рассматривать	to regard
+рассмотреть	to regard
+расстройство	disorder
+рассчитать	Verb	to calculate
 расширить	expand
 расширять	expand
+реализация	implementation
+редакция	Noun	editorial office, editors
+редакция	Noun	version, edition
+режим	Noun	mode (of a device); routine
+режим	Noun	regime (in politics)
 реплика	replica
 решать	decide
 решить	decide
+решётка	Noun	bars, grating, grille
 ровно	exactly
+род	Noun	kind, sort
+род	Noun	family, clan
+ролик	video
+ружьё	Noun	gun, rifle
+руководство	Noun	leadership, management
+руководство	Noun	guide, manual
 рулевой	helmsman
+ряд	Noun	row, line
+ряд	Noun	a number of, several
 рядовой	private
+садик	Noun	small garden
+садик	Noun	nursery school
 самостоятельно	own
 сброс	reset
 свернуть	roll
+светский	secular
+свидетельство	Noun	evidence, testimony; certificate
+свойственный	Adjective	typical of, characteristic of
 сволочь	asshole
+свыше	Adverb	more than, over
+связать	connect
+связывать	Verb	to connect, to link; to tie
+связь	connection
 святилище	sanctuary
+сдавать	Verb	to take (an exam); to hand in
+сдавать	Verb	to rent out
+сдать	Verb	to hand in; to pass (an exam)
 сдача	surrender
 сельский	rural
 сердечный	cordial
 сетка	grid
+сеть	network
 сила	power
+сильно	Adverb	strongly; very much, badly
 сказочный	fabulous
 склад	warehouse
+складываться	Verb	to take shape, to develop, to turn out
 склонность	inclination
+скорый	Adjective	quick, fast; coming soon
 скучать	miss
 славный	glorious
 след	trace
+следующий	next
+сложить	to fold
+сложиться	Verb	to take shape, to develop, to turn out
 снести	demolish
+снимать	Verb	to take off, to remove
+снимать	Verb	to film, to take photos of
+снова	again
 сносить	demolish
 снятие	withdrawal
+снять	Verb	to take off, to remove
+снять	Verb	to film, to take a photo of
+собачка	Noun	little dog
+собираться	Verb	to gather, to meet
+собираться	Verb	to be going to, to intend to
+собрание	Noun	meeting
+собрание	Noun	collection
+совершаться	Verb	to happen, to be carried out
+совершенно	Adverb	completely, absolutely
 совет	council
+совокупность	Noun	whole set, total
+современный	modern
+совсем	Adverb	completely; (with "not") at all
 содействовать	promote
+содержание	content
 содружество	commonwealth
+соединение	connection
 соединить	connect
+соединиться	to connect
+соединять	Verb	to connect, to join
+соединяться	to connect
+сооружение	structure
+соотношение	ratio
+составить	Verb	to make up, to put together
+составить	Verb	to amount to
 сотовый	cellular
+сотрудник	Noun	employee, member of staff
+сохранить	Verb	to keep, to preserve; to save (a file)
+сохраниться	Verb	to survive, to be preserved
+сохранять	Verb	to keep, to preserve; to save (a file)
+сохраняться	Verb	to remain, to be preserved
 списать	write
+способствовать	Verb	to help, to contribute to
 спрос	demand
+спутник	Noun	companion (on a journey)
+спутник	Noun	satellite
+сравнительно	relatively
 сравниться	compare
+среда	Noun	environment, surroundings
+среда	Noun	Wednesday
 срок	term
+ссылка	Noun	link (on a web page); reference
+ссылка	Noun	exile
+ставка	Noun	rate (of interest, of pay)
+ставка	Noun	bet, stake
 сталкиваться	face
 становиться	become
 старец	elder
+старик	Noun	old man
+старина	Noun	old times, antiquity
 стать	become
 стенка	wall
-стих	verse
+стих	Noun	(plural) poem, poetry; line of verse
+стоить	Verb	to cost; to be worth
+стойка	Noun	stand, rack; counter
 сток	drain
 столичный	metropolitan
+столкновение	clash
+столкнуться	Verb	to run into, to face; to collide
 стоянка	parking
+стрелка	arrow
+стремительно	Adverb	swiftly, rapidly
+стремиться	Verb	to strive for, to try hard to
+строчка	Noun	line (of text)
+сущность	essence
+сценарий	script
+сцепление	Noun	grip; clutch (in a car)
 счастливо	happily
+считать	Verb	to think, to consider
+считать	Verb	to count
+счёт	Noun	bill; account (in a bank)
+счёт	Noun	score (in a game); count
 съезд	congress
+съёмка	Noun	filming, shooting (of a film)
 сырой	raw
 сюжет	plot
+тайна	secret
 такт	tact
+творчество	Noun	creative work, creativity
+твёрдость	Noun	hardness, firmness
 текущий	current
+телефон	Noun	phone, telephone
 тематический	thematic
+тень	shadow
+тепло	warmth
+техника	Noun	technology, equipment; technique
 технический	technical
+тираж	Noun	print run, number of copies
+товар	Noun	goods, product
+товарный	Adjective	goods, freight
 торжественный	solemn
 тоска	longing
+точка	point
 тракт	tract
 трахаться	bang
+требовать	Verb	to demand; to require
+тревога	Noun	anxiety, worry; alarm
 тур	tour
+тушь	Noun	mascara; ink
+тяжесть	Noun	weight, heaviness
 убедительно	convincingly
+уважать	to respect
 уверенность	confidence
 увлечение	hobby
+удаваться	Verb	to succeed, to manage
 удаление	removal
+удаться	Verb	to succeed, to manage
+уделять	Verb	to give (attention, time)
 удивительно	surprisingly
+удовольствие	pleasure
+узел	Noun	knot; bundle
+узел	Noun	junction, hub
 узнать	find
 укол	injection
 укрытие	shelter
 универсал	wagon
+употребляться	Verb	to be used
+управление	management
+управлять	to control
 упускать	miss
 упустить	miss
+успеть	Verb	to manage (to do in time), to be in time
+устанавливать	Verb	to install, to set up; to establish
 установка	installation
 устройство	device
-утверждение	approval
-участок	plot
+утвердить	to approve
+утверждать	Verb	to claim, to state
+утверждение	statement
+уход	Noun	leaving, departure
+уход	Noun	care (of the sick, of plants)
+участок	Noun	section, part; plot of land
+учение	Noun	teaching, doctrine; study
 учреждение	institution
+учёт	Noun	records, accounts; taking into account
+физический	physical
+философский	philosophical
 формулировка	statement
+характеристика	Noun	characteristic; description
 характерный	characteristic
+хватать	Verb	to grab, to seize
+хватать	Verb	to be enough
 хватить	enough
 хлам	cruft
-ход	move
+ход	Noun	course, progress (of events, of work)
+ход	Noun	move (in a game)
 ходатайство	application
+хранение	storage
+хребет	Noun	mountain range, ridge
+хребет	Noun	spine, backbone
+царский	Adjective	of the tsar, tsarist; royal
 часовой	watch
+частица	Noun	particle, tiny piece
+частый	frequent
 черта	trait
+чертёж	Noun	technical drawing, plan
+чисто	purely
 член	member
 что	what
 чтобы	so
 чужой	stranger
+чутьё	Noun	instinct, intuition; sense of smell
 чучело	effigy
 шасси	chassis
+шерсть	Noun	wool; fur, coat (of an animal)
 шить	sewing
-шишка	bump
+шишка	Noun	cone (of a pine or spruce); bump
 э	uh
+эксплуатация	operation
 эстафета	relay
+юноша	young man
 я	i
+явиться	Verb	to appear, to turn up
 явный	explicit
 ядро	core
+язык	Noun	language
+язык	Noun	tongue
 языковой	language
+ёжик	Noun	little hedgehog

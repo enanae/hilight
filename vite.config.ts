@@ -11,7 +11,8 @@ export default defineConfig({
   // Each changes the built page or lists the built files, so in this order: the build's name in the page
   // (build-name-plugin.ts), the hash of the code that splits text into words (splitting-code-plugin.ts), its Content Security Policy (csp-plugin.ts), then the service worker with the list of files (offline-plugin.ts).
   plugins: [preact(), buildNameInPage(), splittingCodeInPage(), csp(), offline()],
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // __DEV_COMMIT__: set only when the dev site is built (docs/dev-site.md).
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEV_COMMIT__: JSON.stringify(process.env.HILIGHT_DEV_COMMIT ?? '') },
   // A lazy chunk's own imports are fetched with it, not one after another (the reading app comes after the start
   // page, main.tsx). Every browser HiLight supports has modulepreload, so the 0.5 kB polyfill is left out.
   // chunkImportMap: scripts name each other by names that stay, and a map in the page says which file each is now. An

@@ -16,7 +16,7 @@ export async function aNewReaderStartsMarksAndComesBack(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the start page' });
   await page.choose('Language you are learning', 'es', { within: '.start-language' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
 
   const word = await page.evaluate(() => {

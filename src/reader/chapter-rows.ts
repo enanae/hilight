@@ -2,6 +2,7 @@
  * The rows around a chapter's text: Previous and Next above it, "Go on to …" below it, the chapter start's line
  * and the ends after each part (chapter-marks.ts). Shown when a section is shown, hidden while one loads.
  */
+import { afterFrame, canWaitForFrames } from '../browser-turns';
 import type { Book, TocItem } from '../types';
 import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
 import type { ChapterEnd, ChapterStart } from './reader';
@@ -175,7 +176,7 @@ interface RowParts {
   vertical: () => boolean;
   onPrevious: (pressed: RowPress) => void;
   onNext: (pressed: RowPress) => void;
-  onGoOn: () => void;
+  onGoOn: (pressed: RowPress) => void;
   chapterEnd?: ((doc: Document) => ChapterEnd) | undefined;
   chapterStart?: ((doc: Document) => ChapterStart) | undefined;
 }
@@ -196,10 +197,20 @@ export function buildChapterRows(host: HTMLElement, view: SectionView, { vertica
     button.hidden = true;
     // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
     button.tabIndex = -1;
+    let starting = false;
     button.addEventListener('click', () => {
+      if (starting) return;
       // Shown as pressed until the section it leads to is shown (ChapterRows.show hides it then).
       button.setAttribute('aria-busy', 'true');
-      onPress({ keep: button, line: linePosition(button.getBoundingClientRect(), vertical()).line });
+      const pressed = { keep: button, line: linePosition(button.getBoundingClientRect(), vertical()).line };
+      // The pressed look is drawn first: putting up a long chapter keeps the page busy, and nothing showed until it was up.
+      const start = () => {
+        starting = false;
+        onPress(pressed);
+      };
+      starting = canWaitForFrames();
+      if (starting) void afterFrame().then(start);
+      else start();
     });
     return button;
   }

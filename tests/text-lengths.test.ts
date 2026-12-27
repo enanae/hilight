@@ -36,6 +36,7 @@ const vocabulary = {
   set: async () => [],
   importRows: async () => 0,
   exportRows: () => [],
+  couldNotRead: () => false,
   inMemory: () => false,
   apart: () => [],
   matchForms: async () => {},

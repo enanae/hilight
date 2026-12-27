@@ -8,10 +8,14 @@ import { signal } from '@preact/signals';
 import { shownBook } from '../../state';
 import { COMPUTER_SCREEN } from '../../../screen-size';
 
-/** A computer's screen: wider than a phone held either way (the vocabulary panel's line, vocab-panel.css). */
+/** A computer's screen: wider than a phone held either way (the vocabulary panel's line, vocab-layout.css). */
 export const COLUMN_QUERY = COMPUTER_SCREEN;
 
-/** Whether the screen is a computer's now. */
+/**
+ * Whether the screen is a computer's now, so that a place stands beside the book instead of covering it. Every rule
+ * that depends on that asks here: Open in book and a jump from Contents once had a width each of their own, and on a
+ * phone held on its side the book moved behind a page that stayed open over it (25 Dec 2026).
+ */
 export function wideScreen(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(COLUMN_QUERY).matches;
 }

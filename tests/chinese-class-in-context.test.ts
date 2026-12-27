@@ -4,8 +4,8 @@
  * 吶喊 and 彷徨, never used for a check before.
  */
 import { describe, expect, it } from 'vitest';
-import { entryFittingSentence } from '../src/app/sentence-help';
-import { chineseClassInContext } from '../src/text/chinese-class-in-context';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
+import { chineseClassInContext, NO_MEASURE_WORD } from '../src/text/chinese-class-in-context';
 import type { DictionaryEntry } from '../src/types';
 
 const at = (sentence: string, word: string) => {
@@ -43,5 +43,52 @@ describe('a Chinese grammar character in its sentence', () => {
     const sense = (partOfSpeech: string, text: string) => ({ partOfSpeech, text, ownSense: true });
     const entry = { word: '得', definitions: [sense('Particle', '(links a verb to how it is done)'), sense('Verb', 'get, gain'), sense('Auxiliary', 'must, have to')] } as unknown as DictionaryEntry;
     expect(entryFittingSentence(entry, null, at('我們得趕緊想法子。', '得')).definitions[0]?.text).toBe('must, have to');
+  });
+
+  it('reads a character after a number, 這 or 整 as a measure word, and not elsewhere', () => {
+    expect(at('牆上掛著一張舊照片', '張')).toBe('classifier');
+    expect(at('一大張紙', '張')).toBe('classifier');
+    expect(at('這隻貓', '隻')).toBe('classifier');
+    expect(at('對他說', '對')).toBe(NO_MEASURE_WORD);
+    expect(at('這對我來說很難', '對')).toBe(NO_MEASURE_WORD);
+    expect(at('一對夫妻', '對')).toBe('classifier');
+  });
+
+  it('reads a character before 著 or 了, or after 想 or 會, as a verb', () => {
+    expect(at('他帶著孩子', '帶')).toBe('verb');
+    expect(at('我會帶孩子去', '帶')).toBe('verb');
+    expect(at('對了，我忘了', '對')).toBe(NO_MEASURE_WORD);
+    expect(at('我要了解他', '要')).toBe(NO_MEASURE_WORD);
+  });
+
+  it('does not take a word between the helper and its verb for the verb', () => {
+    expect(at('我想在家吃飯', '在')).toBe(NO_MEASURE_WORD);
+    expect(at('他會給我打電話', '給')).toBe(NO_MEASURE_WORD);
+    expect(at('音樂會上常見的曲目', '上')).toBe(NO_MEASURE_WORD);
+  });
+
+  it('reads 並 before "not" as "at all"', () => {
+    expect(at('那並不是真的', '並')).toBe('adverb');
+    expect(at('他來了並帶來了書', '並')).toBeUndefined();
+  });
+
+  it('reads 上 and 下 before a week or a month as "last" and "next"', () => {
+    expect(at('在上周六輸了', '上')).toBe('adjective');
+    expect(at('我們下個月去', '下')).toBe('adjective');
+    expect(at('在桌子上寫字', '上')).toBe(NO_MEASURE_WORD);
+  });
+
+  it('reads a character before what people are called by as a family name', () => {
+    expect(at('江少，你這新車', '江')).toBe('proper noun');
+    expect(at('李先生來了', '李')).toBe('proper noun');
+    expect(at('江少有船', '江')).toBe(NO_MEASURE_WORD);
+  });
+
+  it('keeps a measure word from being read where no number is before it, though the translation has no word for it', () => {
+    const sense = (partOfSpeech: string, text: string) => ({ partOfSpeech, text, ownSense: true });
+    const entry = { word: '行', definitions: [sense('Adjective', 'all right, OK'), sense('Classifier', 'line, row')] } as unknown as DictionaryEntry;
+    const translations = { whole: "It's true.", own: [], to: 'en' };
+    expect(entryFittingSentence(entry, translations, at('還真行啊', '行')).definitions[0]?.text).toBe('all right, OK');
+    expect(entryFittingSentence(entry, translations, at('寫了兩行', '行')).definitions[0]?.text).toBe('line, row');
   });
 });

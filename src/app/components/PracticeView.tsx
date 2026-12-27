@@ -143,6 +143,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         onSource={setSource}
         paused={round.paused}
         onResume={round.resume}
+        getReady={cards.getReady}
         onStart={(chosen, size) => round.start({ source: chosen, size, from: 'menu', items: items.itemsOf(chosen) })}
         onMake={() => setMaking(true)}
         onClose={close}

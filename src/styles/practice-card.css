@@ -1,0 +1,401 @@
+/* === The warm-up (stories P1 to P7), as the locked studies draw it (practice-r3, r4, r5) === */
+
+/* On a wider screen the dialog keeps one height, so that the answer buttons at its bottom stay where they are
+   from card to card (design rule 5); on a phone it fills the screen (above). */
+@media (min-width: 600.02px) {
+  .modal.practice-content {
+    height: min(680px, 92vh);
+  }
+}
+
+.practice-dots-area {
+  margin-bottom: calc(-1 * var(--gap-parts));
+}
+
+/* The dots: one per card, always on one line (story P3; R21 C). The cards answered close up into a run (in ink,
+   filled where right, an empty ring where missed: PracticeDot.tsx); the card shown now opens into its circle and its step's name;
+   the cards to come are filled in quarters for their step (CH5), an empty ink ring for a missed word coming back. Every dot is
+   drawn inside its own slot and shrinks with it, so no two dots ever overlap: with many cards the slots narrow and the
+   dots grow smaller rather than wrap, so the card under the row never moves. When even the smallest dots do not fit,
+   each run hides its far end: the oldest answers, and the last cards to come. */
+.practice-dots {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 24px;
+  overflow: hidden;
+}
+.practice-dot {
+  --dot-fill: var(--border-control);
+  --dot-line: var(--border-control);
+  --dot-w: 10px;
+  --dot-h: 10px;
+  position: relative;
+  display: inline-block;
+  flex: 0 1 calc(var(--dot-w) + 3px);
+  min-width: 2px;
+  height: var(--dot-h);
+}
+.practice-dot::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: var(--dot-w);
+  height: var(--dot-h);
+  border: 1.5px solid var(--dot-line);
+  border-radius: 50%;
+  background: conic-gradient(var(--dot-fill) 0 var(--dot-part), transparent 0);
+}
+.practice-dot[data-step='0'] { --dot-part: 25%; }
+.practice-dot[data-step='1'] { --dot-part: 50%; }
+.practice-dot[data-step='2'] { --dot-part: 75%; }
+.practice-dot[data-step='3'] { --dot-part: 100%; }
+/* A phrase: a short bar, filled in quarters from the left. */
+.practice-dot.phrase {
+  --dot-w: 17px;
+  --dot-h: 9px;
+}
+.practice-dot.phrase::before {
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--dot-fill) 0 var(--dot-part), transparent 0);
+}
+.practice-dots[dir='rtl'] .practice-dot.phrase::before {
+  background: linear-gradient(to left, var(--dot-fill) 0 var(--dot-part), transparent 0);
+}
+/* Answered: a narrow slot, so that the answered cards close into one run (the word page's last answers, WordSheet). */
+.practice-dot.done,
+.practice-dot.missed {
+  flex: none;
+  width: 4px;
+}
+/* Answered dots carry no colour, so that none is read as a level (Ane, 10 Dec: a yellow miss on a Known word's page
+   looked like Learning): in ink, filled where right, an empty ring where missed, and the same empty ring for a missed
+   word that comes back later in the session. The same ink as the card shown now. */
+.practice-dot.done {
+  --dot-part: 100%;
+  --dot-fill: var(--text);
+  --dot-line: var(--text);
+}
+/* The card shown now keeps its step's fill even when it is a missed word come back. */
+.practice-dot.missed,
+.practice-dot.again:not(.now) {
+  --dot-part: 0%;
+  --dot-fill: transparent;
+  --dot-line: var(--text);
+}
+
+/* A session's row: two runs either side of the card shown now. A run that is short of room shrinks its dots together,
+   down to a smallest dot, and past that hides its far end (the answered run keeps the latest answers, beside the step's
+   name). */
+.practice-run {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+/* The answers given come first: their run keeps its room, up to a third of the row, and the cards to come give way. */
+.practice-run.answered {
+  flex-shrink: 0;
+  justify-content: flex-end;
+  max-width: 33%;
+}
+/* A run with more cards than its room holds as dots becomes one bar, a segment per card in the dot's colour (SessionDots
+   marks it): ink, filled for a right answer and outlined for a missed one, and grey for the cards to come. Every card stays in the row, and
+   its ends are rounded like a dot's, never cut off or faded (Ane, 10 Dec: the fade looked unfinished). */
+.practice-run[data-bar] {
+  flex: 1 1 0;
+  height: 8px;
+  border-radius: var(--radius-pill);
+}
+.practice-run.answered[data-bar] {
+  flex: 0 0 33%;
+}
+.practice-run[data-bar] > .practice-dot {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+}
+.practice-run[data-bar] > .practice-dot::before {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  background: var(--dot-fill);
+}
+.practice-run[data-bar] > :is(.practice-dot.missed, .practice-dot.again)::before {
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+.practice-run.ahead[data-bar] > .practice-dot:not(.again)::before {
+  background: var(--border-control);
+}
+/* Each dot fills its slot less a gap: 1 px in the answered run, so it reads as one run of beads, 3 px between the
+   cards to come. The dot's width follows the slot, and its height follows its width, so a shrunk dot stays round. */
+.practice-run > .practice-dot {
+  --dot-gap: 3px;
+  --dot-ratio: 1;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  width: calc(var(--dot-w) + var(--dot-gap));
+  min-width: 6px;
+}
+.practice-run > .practice-dot.phrase {
+  --dot-ratio: 17 / 9;
+}
+.practice-run.answered > .practice-dot {
+  --dot-gap: 1px;
+}
+.practice-run > .practice-dot::before,
+.practice-now > .practice-dot::before {
+  position: static;
+  flex: none;
+  width: min(var(--dot-w), 100% - var(--dot-gap, 0px));
+  height: auto;
+  aspect-ratio: var(--dot-ratio, 1);
+}
+/* The card shown now: its circle, larger and in ink, and its step's name, in a pill outlined in ink. */
+.practice-now {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-parts);
+  /* The same room on both sides: the answered run's last dot and the first card to come (R23 youssef-15: the run
+     touched the step's name). */
+  margin-block: 0;
+  margin-inline: 4px;
+  padding-block: var(--space-1);
+  padding-inline: 4px 8px;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius-pill);
+  background: var(--control);
+}
+.practice-dots > .practice-now:first-child {
+  margin-inline-start: 0;
+}
+.practice-now > .practice-dot {
+  --dot-w: 15px;
+  --dot-h: 15px;
+  --dot-fill: var(--text);
+  --dot-line: var(--text);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: var(--dot-w);
+}
+.practice-now > .practice-dot.phrase {
+  --dot-w: 20px;
+  --dot-h: 10px;
+  --dot-ratio: 2;
+}
+.practice-step {
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  color: var(--text);
+  white-space: nowrap;
+}
+/* The three answers in the bottom band, a column above Previous and Next (SP5, drawing 13). */
+.practice-actions-choices {
+  align-items: stretch;
+}
+.practice-actions-choices > .practice-choices {
+  flex: 1 0 100%;
+  margin-bottom: 8px;
+}
+
+/* The card takes the room between the dots and the buttons, and scrolls inside when it needs more. */
+.practice-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  cursor: pointer;
+}
+
+/* The room the card keeps for its answer (design rule 7), empty until it shows; the button that shows it is the
+   band's one main button (GP4). */
+.practice-answer-room {
+  min-height: 7.5rem;
+  padding-top: var(--space-4);
+  font-size: var(--text-xl);
+}
+
+/* The answer, set like the word popup: the first definition at 18 px, the others smaller and muted under it. */
+.modal-body .practice-def-main {
+  margin: 0 0 var(--gap-parts);
+  font-size: var(--text-xl);
+  line-height: 1.4;
+  color: var(--text);
+}
+.practice-def-more {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+/* The reader's own note under the definitions (R23 nina-4): ink at body size, as text the reader wrote. */
+.modal-body .practice-own-note {
+  margin: var(--gap-rows) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.practice-own-note-label {
+  font-weight: 600;
+}
+.practice-word-class {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Say it: the meaning is the question, as large as a word. */
+.modal-body .practice-meaning {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+/* Recognise: three meanings, each a full-width button. */
+.practice-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}
+.practice-choice,
+.practice-choice-waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  min-height: var(--answer-h);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+.practice-choice:disabled {
+  cursor: default;
+}
+/* The three choices' places while their definitions are looked for (StepCard's RecogniseWaiting): the same rows, a grey
+   bar in each, so that nothing in the band moves when they come. */
+.practice-choice-waiting {
+  cursor: default;
+}
+/* Not known yet whether the card will have three answers or a button that shows its definition: the band keeps its room,
+   empty. The line for a screen reader stays. */
+.practice-actions-undecided > :not(.visually-hidden) {
+  visibility: hidden;
+}
+/* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so
+   the right one stands out at once with nothing moving. They stay readable (less faded than a greyed-out
+   button), so a reader can still compare all three; the wrong pick keeps full strength, struck through. */
+.practice-choice:disabled:not(.right, .wrong) {
+  opacity: 0.72;
+}
+/* After a pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. A wrong pick
+   is outlined in the missed colour, at full strength; the right answer beside it is filled in the right colour. A right
+   pick is both: filled, with the outline drawn just inside its edge. The colours are the session dots' own (green for
+   a right answer, the Learning yellow for a missed one: Ane, 10 Dec, a word got wrong is still being learned), so the
+   buttons and the dots say the same thing. They are fixed, whatever level colours the reader has picked. Colours and
+   shadows only, so nothing moves. See .practice-choice.right below. */
+.practice-choices {
+  --practice-missed: var(--missed);
+  --practice-right: var(--known);
+  --on-practice-right: var(--on-known);
+}
+.practice-choice.wrong.wrong {
+  border-color: var(--practice-missed);
+  box-shadow: inset 0 0 0 1px var(--practice-missed);
+  color: var(--text);
+}
+/* Recognise: a definition is shown whole (Ane, 10 Dec); only one longer than three lines is shortened, so the three
+   choices stay in the band. */
+.practice-choices:not(.practice-choice-words) .practice-choice-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+/* Choose: the three words in the language being learned, in the book's typeface (CH2). */
+.practice-choice.book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+}
+/* Choose: the three words always stacked, one full-width row each (Ane, 10 Dec: side by side, long words broke in the
+   middle, as in "cuchichean / do"; the band keeps one shape on every card). Centred, in the book's typeface, so a
+   Choose card still differs from Recognise's three definitions. A word never breaks inside itself: only a phrase
+   wraps, at its spaces. Still in the band, in the thumb's reach. */
+.practice-choice-words > .practice-choice {
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: normal;
+}
+/* Choose: the meaning, small, under the sentence with its gap (the sentence is the question). */
+.modal-body .practice-choose-meaning {
+  margin: var(--gap-parts) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.practice-choose-waiting .hl-ph-line {
+  height: 0.8em;
+}
+.practice-actions > .practice-next {
+  flex: 1 1 0;
+}
+@media (hover: none), (pointer: coarse) {
+  .practice-choice kbd {
+    display: none;
+  }
+}
+
+.modal-body .practice-kind {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.modal-body .practice-translation {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* A session left halfway (R16 P1): a wide button above the choices, its name in the choices' face. */
+.practice > .practice-resume {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-parts);
+  width: 100%;
+  height: auto;
+  padding: var(--space-4) var(--space-5);
+  /* The corners of the choices under it, not a capsule: it holds two lines. */
+  border-radius: var(--radius-track);
+  text-align: start;
+}
+.practice-resume-name {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.practice-resume-detail {
+  font-size: var(--text-base);
+  font-weight: 400;
+}

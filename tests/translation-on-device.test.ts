@@ -26,7 +26,7 @@ describe('the model table', () => {
   });
 
   it('has both directions for every language, each with a model and a vocabulary, sized and hashed', () => {
-    const languages = 'es fr de it pt ko ja zh ar ru hi th vi tr pl nl sv nb da fi'.split(' ');
+    const languages = 'es fr de it pt ko ja zh ar ru hi th vi tr pl nl sv nb da fi id uk'.split(' ');
     expect(allModelKeys().sort()).toEqual(languages.flatMap((l) => [`${l}en`, `en${l}`]).sort());
     for (const key of allModelKeys()) {
       const types = modelFiles(key).map((f) => f.type);

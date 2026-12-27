@@ -5,6 +5,7 @@
  * the word the reader had pressed showed no level, and one they never touched did (22 Dec 2026). So a level given
  * early stays on the word pressed, and goes to its dictionary form when that is known (settle).
  */
+import { capitalisesNouns, spellingKeyOf } from '../text/word-key';
 import type { Level, WordLevel } from '../types';
 import type { WordForms } from './vocabulary';
 
@@ -39,6 +40,16 @@ export interface SavedUnder {
    * and with its date. `apply` changes the words in memory and notes the change for the next write.
    */
   settle(language: string, saved: SavedWords, apply: (entries: WordLevel[]) => void): void;
+}
+
+/**
+ * The spelling a word is saved in, of a word given as the dictionary writes it: a German noun is saved in lower case
+ * (word-key.ts), and a table of forms, a family or a definition names it with its capital. Asked for and saved as
+ * Schwester, the word schwester showed no level and was saved a second time (25 Dec 2026). A word saved with its
+ * capital before that is still found under it. Other languages keep the capital of a name, and are left as they are.
+ */
+export function keptSpelling(saved: ReadonlyMap<string, Level> | undefined, language: string, word: string): string {
+  return !capitalisesNouns(language) || saved?.has(word) ? word : spellingKeyOf(word, language);
 }
 
 export function createSavedUnder(forms: WordForms | undefined): SavedUnder {

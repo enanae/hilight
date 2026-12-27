@@ -1,0 +1,525 @@
+/* === The low word sheet on a phone (stories LP1 to LP5, study A of "Stepping through words with less on screen") ===
+   The grab handle, one line about the word, a state line while there is something to undo, then the bottom band in
+   the same place as in the whole panel (the levels and ‹ Close ›), without the tabs. About 197 px with three levels. */
+/* The low panel's spacing (Ane, 10 Dec: "like 6 different spacings"), one rule, style guide 2.4 "Spacing": its edges
+   16 px (top, left and right; the bottom is every sheet's last row), 8 px between buttons and between rows. The top row
+   has no handle since 10 Dec: 16 px from the panel's top edge to the word's line. */
+.hl-popup-sheet.word-panel.word-panel-low-sheet {
+  --top-row: var(--space-6);
+}
+/* The same 16 px on the low panel as a card beside the text, on a laptop and on a phone on its side: messages sit in
+   the line above the panel, so its top row holds nothing, and the word's line starts 16 px under the card's edge (10 Dec).
+   Kept for phones on their side only, the laptop card had an empty 48 px band above the word (Ane, 13 Dec).
+   The card grows upwards for the Fix step's tools (fixGrowth), so they need no spare room left at the top. */
+.hl-popup.word-panel.word-panel-low-card:not(.hl-popup-sheet) {
+  --top-row: var(--space-6);
+}
+.word-panel-low-card > .hl-popup-body {
+  padding-top: 0;
+}
+/* 8 px above the tray's edge (the buttons row's own foot) and 8 px under it to the levels: the tray marks the group, so
+   the two 8s make the 16 between groups. */
+.hl-popup-sheet.word-panel.word-panel-low-sheet .word-panel-band:has(> .panel-nav) {
+  padding-top: var(--space-4);
+}
+.word-panel-low-sheet > .hl-popup-body {
+  gap: 0;
+  padding: 0 var(--panel-gutter);
+  overflow: hidden;
+}
+.word-panel-low {
+  display: flex;
+  align-items: center;
+  /* As tall as a button, so that Show definition or Name fits without the line growing (LP2), and no taller. */
+  box-sizing: border-box;
+  min-height: var(--target-min);
+  overflow: hidden;
+  cursor: pointer;
+  /* A drag on the line moves the sheet, as the handle does (LP3). */
+  touch-action: none;
+}
+/* The word and what follows it share a baseline, whatever their faces. */
+/* Its one child, the word's row, stands at the top of the line. The line is only as tall as what it holds: no room is
+   kept from a longer definition while stepping, so no empty band sits under a short one (Ane, 10 Dec, "fuera"). */
+.word-panel-low-line {
+  display: flex;
+  flex: 1 1 100%;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--gap-buttons, 8px);
+}
+.word-panel-low-line > .word-panel-low-row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The line's end (WP3): Open in Vocabulary, a round soft button with Vocabulary's icon, as Listen is. */
+.word-panel-low-open {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-open svg {
+  width: 18px;
+  height: 18px;
+}
+.word-panel-low-row {
+  /* The word's size and line, which Listen centres on (below). */
+  --low-word-size: calc(20px * var(--book-lang-scale, 1));
+  /* At least Listen's height, so that Listen and the word share one line, with the same middle. */
+  --low-word-line: max(var(--control-h-small), var(--low-word-size) * 1.2);
+  /* Listen, Show definition and the buttons under the line: one height. */
+  --low-control-h: var(--control-h-small);
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-rows);
+  min-width: 0;
+}
+.word-panel-low-word {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--low-word-size);
+  font-weight: 600;
+  line-height: var(--low-word-line);
+}
+/* The fact and the definition on one line, cut with an ellipsis: the line never grows (LP2). */
+.word-panel-low-gloss {
+  flex: 0 1000 auto;
+  min-width: 0;
+  font-size: var(--text-lg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.word-panel-low-fact {
+  color: var(--text-muted);
+}
+/* A phrase's download progress takes the room of the line it replaced ("Download needed (37 MB)"), so the line
+   neither moves from beside the phrase to under it nor back while the download runs (Ane, 18 Dec). */
+.phrase-low-progress {
+  display: inline-grid;
+}
+.phrase-low-progress::before {
+  content: attr(data-room);
+  visibility: hidden;
+  grid-area: 1 / 1;
+}
+.phrase-low-progress > span {
+  grid-area: 1 / 1;
+}
+/* The dictionary form after the word, as a dictionary prints it: in ink and in the book's face (WP4). */
+.word-panel-low-base {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(17px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+/* The reading over the word, as furigana or pinyin are printed: in ink and large enough to read (WP4). */
+.word-panel-low-word rt,
+.word-panel-low-base rt {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  ruby-position: over;
+}
+.word-panel-low:has(rt) {
+  padding-top: 8px;
+}
+/* The panel is as tall as what it holds (word panel focus group, 9 Dec): the 8 Dec fixed height kept an empty line under
+   most definitions, and readers ranked every version that took it out above it. The line is a button's height at least,
+   so a word with a one-line definition and one with two keep one top edge; only a long definition grows it. */
+.word-panel-low-sheet .word-panel-low:has(rt) {
+  padding-top: 0;
+}
+/* While Translate the sentence works, its progress is inside the button (LowLine.tsx): nothing is drawn above the row. */
+.word-panel-low-translation:not(:has(.phrase-translation > *)) {
+  display: none;
+}
+/* The definition takes up to four lines, then ends with three dots (WP5, the focus group of 9 Dec, and Ane, 10 Dec: a
+   definition is not cut while the screen has room for it): the sheet grows upwards for it. The same on the card beside
+   the text, on a laptop and on a phone on its side (Ane, 14 Dec: on the Mac, "aparecer to appea…" was all the card ever
+   showed of a long definition; the rule had been written for the phone's sheet alone). */
+.word-panel-low-sheet .word-panel-low-row,
+.word-panel-low-card .word-panel-low-row {
+  flex-wrap: wrap;
+  row-gap: var(--gap-parts);
+  /* As tall as Listen and the row's buttons, so that Show definition fits without the line growing (LP2), and the 16 px
+     above it and the 8 px under it are what the eye sees: a 44 px line left 4 px of air on each side (Ane, 10 Dec). */
+  min-height: var(--control-h-small);
+  align-content: center;
+}
+.word-panel-low-sheet .word-panel-low-gloss,
+.word-panel-low-card .word-panel-low-gloss {
+  /* Beside the word only when the whole definition fits there on one line; otherwise on a line of its own under the
+     word, at full width, never in a narrow column. The real widths decide (flex-basis auto: the definition's own
+     one-line width), so a long word, a phrase and a long definition all take the same rule (Ane, 10 Dec: "poniéndose"
+     with "poner", and "Sin embargo" with "however, notwithstanding, …", each wrapped four lines deep beside it). */
+  flex: 1 1 auto;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+/* The word and its definition follow the reader's text size, never smaller than the panel's own (focus group, 9 Dec:
+   at the largest sizes the book's words were bigger than the panel's). --panel-book-size is the book's size. */
+.word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss {
+  font-size: max(var(--text-lg), calc(var(--panel-book-size, 18px) - 2px));
+}
+/* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
+.word-panel-low-sheet .word-panel-low-row {
+  --low-word-size: calc(clamp(20px, var(--panel-book-size, 18px) + 2px, 28px) * var(--book-lang-scale, 1));
+  --low-word-line: max(var(--control-h-small), var(--low-word-size) * 1.45);
+}
+/* A right-to-left book's English definition under the word starts on the word's side (focus group, 9 Dec). */
+.word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss,
+.word-panel-low-card .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
+  text-align: right;
+}
+/* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. Its middle
+   is the middle of the word's line, whatever the definition beside it wraps to (Ane, 10 Dec: centred on the whole
+   row, it sat lower than the word once the definition took two lines). */
+.word-panel-low-row > .word-panel-low-listen {
+  flex: none;
+  align-self: flex-start;
+  margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
+  /* (0 at most sizes: the word's line is at least 36 px.) */
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  min-height: var(--control-h-small);
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-row > .word-panel-low-listen svg {
+  width: 16px;
+  height: 16px;
+}
+/* The word's parts (word parts round, WP1): one line of plain text between the line and the buttons, each part in the
+   book's face in ink, its meaning muted after it, "+" between parts. Not a button: readers took pills for the buttons
+   under them (combined check). A row too long for the line goes on to the next, between two parts. Nothing is cut off,
+   nor the marks that reach past the line box (Arabic ـي's dots, Thai and Hindi vowel signs; Ane, 18 Dec 2026). */
+.word-panel-low-parts {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--gap-rows);
+  cursor: auto;
+  font-size: var(--text-base);
+}
+.word-panel-low-part {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: var(--gap-parts);
+}
+.word-panel-low-parts .book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(17px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+.word-panel-low-part-meaning,
+.word-panel-low-part-join {
+  color: var(--text-muted);
+}
+.word-panel-low-part-join {
+  margin-inline-end: 1px;
+}
+/* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
+.word-panel-low:has(.word-panel-low-actions-wrap),
+.word-panel-low:has(.word-panel-low-parts) {
+  flex-wrap: wrap;
+  row-gap: var(--gap-buttons);
+}
+.word-panel-low-actions-wrap {
+  flex: 1 1 100%;
+  min-width: 0;
+  cursor: auto;
+}
+/* The row never reaches past the panel's edge (word panel check, 8 Dec: at 320 px with a larger text size it was 5 px
+   too wide and the panel cut it off). Listen and Fix keep their size; the widest button's words go on two lines
+   instead, inside the same 36 px. */
+.word-panel-low-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  padding: 0 0 var(--space-4);
+}
+/* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
+   leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
+.word-panel-low-actions > .panel-button,
+.word-panel-low-actions > .phrase-low-actions > .panel-button {
+  flex: 1 1 0;
+  min-width: min-content;
+  max-width: max-content;
+  min-height: var(--control-h-small);
+  padding: var(--space-1) 12px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Translate the sentence never breaks its words: where it does not fit beside the round buttons on one line (the
+   smallest phones, the phone's own larger text), the round buttons go on the next line at its end instead (coordinator's rule:
+   a label that wraps is a rough edge). */
+.word-panel-low-actions > .word-panel-low-translate {
+  /* Its one line is the size the row lays it out at, so the round buttons go on the next line rather than squeeze it.
+     Only a label longer than the whole row (the phone's text at 200 %) breaks, as nothing else could hold it. */
+  flex: 0 1 max-content;
+  min-width: min-content;
+  white-space: normal;
+}
+/* The round buttons under the line (Fix, Lists, Open in Vocabulary, and a phrase's count) stand together as one group at
+   the row's end (Ane, 10 Dec). Where Translate the sentence does not fit beside the group on one line, the whole group goes
+   on the next line, at its end, rather than one button at a time. Each is drawn 40 px wide, so that Translate the sentence
+   keeps one line beside three of them on a 375 px phone (343 px of row: 3 x 40 + 3 x 8 gaps leaves 199 px for its 194),
+   and still takes the finger over 44 x 44 px, reaching 2 px into the 8 px gaps on either side. */
+.word-panel-low-round {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+  margin-inline-start: auto;
+}
+.word-panel-low-round > .panel-button {
+  position: relative;
+  flex: none;
+  width: 40px;
+  min-height: var(--control-h-small);
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-round > .panel-button::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+.word-panel-low-round > :is(.word-panel-low-fix, .word-panel-low-lists) svg {
+  width: 20px;
+  height: 20px;
+}
+/* A phrase's count in the book: the book's icon and the number, in muted text, first in the group. */
+.word-panel-low-times {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.word-panel-low-times svg {
+  width: 18px;
+  height: 18px;
+}
+/* The low word panel names no level: the level row's chosen button already shows it (Ane, 10 Dec: "redundant"). In
+   every other phone sheet (a phrase's, and the page a panel grows into) the name has a line of its own above the
+   levels, so that the levels stand where a word's low panel has them and stay under the finger as a panel grows. */
+/* Nor does the low panel as a card beside the text (a phone on its side, a laptop): no level name on it anywhere. */
+.word-panel-low-sheet .level-band-chosen,
+.word-panel-low-card .level-band-chosen {
+  display: none;
+}
+.hl-popup-sheet .level-band-chosen {
+  order: -1;
+  margin: 0;
+}
+/* Translate the sentence, and Listen with HiLight's voice, while they work: a download fills the button from its start
+   (--done), and work with no measure is a soft band that moves across it. Nothing else in the panel moves. */
+.word-panel-low-actions > .word-panel-low-working,
+.word-panel-low-row > .word-panel-low-working {
+  background-image: linear-gradient(90deg, color-mix(in srgb, currentColor 18%, transparent) 0 var(--done, 0%), transparent var(--done, 0%));
+}
+.word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
+.word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+  background-image: linear-gradient(90deg, transparent 0, color-mix(in srgb, currentColor 18%, transparent) 50%, transparent 100%);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: translate-working 1.2s linear infinite;
+}
+@keyframes translate-working {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
+    .word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+    animation: none;
+    background-size: 100% 100%;
+  }
+}
+/* Its two labels, "Translate the sentence" and "Translating…", in one place: the button keeps the longer one's width. */
+.word-panel-low-translate-words {
+  display: inline-grid;
+}
+.word-panel-low-translate-words > span {
+  grid-area: 1 / 1;
+}
+.word-panel-low-translate-words > .word-panel-low-translate-off {
+  visibility: hidden;
+}
+@media (max-width: 340px) {
+  .word-panel-low-actions > .panel-button,
+  .word-panel-low-actions > .phrase-low-actions > .panel-button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+.word-panel-low-translation {
+  padding: 0 0 var(--space-4);
+}
+.word-panel-low-show {
+  flex: none;
+  padding: 0 12px;
+}
+/* Show definition, Name and the line's other buttons are as tall as the line's 36 px, as Listen and the buttons under
+   it are: the line keeps its height whether the definition shows or not (LP2). */
+.word-panel-low-sheet .word-panel-low-line .panel-button {
+  min-height: var(--control-h-small);
+  height: var(--control-h-small);
+}
+/* Show definition in the definition's place stands on the word's line as Listen does, not on the word's baseline,
+   which put it 4 px lower and made the line 4 px taller while the definition was covered. */
+.word-panel-low-row > .word-panel-low-show {
+  align-self: flex-start;
+  margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
+}
+/* Name, All of it is a name, or Not a name at the line's right end (NM2, NM3, NM5): the row before it gives way, its
+   definition cut shorter, and the line keeps its height. */
+.word-panel-low > .word-panel-low-row {
+  flex: 1 1 auto;
+}
+.word-panel-low-name-button {
+  flex: none;
+  margin-inline-start: var(--gap-rows);
+}
+/* A pattern's word rows, each on a line of its own (Ane, 17 Dec 2026: in Safari they ran into each other), and
+   scrolled in their own box once there are more than fit, so that the panel stays low enough for the whole phrase
+   to show above it and the buttons under the rows keep their place. */
+.word-panel-low-slots {
+  /* A line of its own in the low panel's wrapping row, its whole width: as items of that row with no width of their
+     own, the rows took their text's width and Safari put two on one line ("hippopotamus從 from"). */
+  flex: 0 0 100%;
+  min-width: 0;
+  max-height: calc(0.3 * var(--screen-h-small));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The grammar pattern a phrase picked by hand belongs to, one line under the phrase's (walks of 21 Dec 2026). */
+.word-panel-low-pattern {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.word-panel-low-pattern > .book-lang {
+  color: var(--text);
+  font-weight: 600;
+}
+.word-panel-low-slots > .word-panel-low-slot {
+  touch-action: pan-y;
+}
+/* The fixed expression's phrase, offered under the line at the row's start, as the buttons under it are. */
+.word-panel-low-phrase-button {
+  flex: none;
+  align-self: flex-start;
+}
+/* A word that is a name wears the dotted line it has on the page. */
+.word-panel-low-name {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--name);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  /* Room below for the dots, which the word's own clipping would cut off; the line keeps its height. */
+  padding-bottom: 8px;
+  margin-bottom: -8px;
+}
+/* A guessed name of several words is cut with an ellipsis rather than pushing Name out of the line, once what follows
+   it has given way. */
+.word-panel-low-row > .word-panel-low-word {
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Under a phrase's line, what follows it stands 8 px under it, as the word's button row does. */
+.word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .definition-box) {
+  margin-top: var(--gap-rows);
+}
+/* A phrase's low line is the word's (Ane, 10 Dec): a long phrase may take two lines of its own before Listen, rather
+   than push the definition off the panel. */
+.word-panel-low-phrase .word-panel-low-word {
+  flex: 0 1 auto;
+  min-width: 0;
+  /* Two lines, not the guessed name's one: the low panel is the only place the panel shows the phrase (10 Dec). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+/* A tip over the low sheet's levels (a phrase's "Drag either end…") keeps the sheet's gutter (walk of 6 Dec: its drawing
+   stood at the screen's edge). */
+.word-panel-controls-low > .word-panel-band {
+  border-top: none;
+}
+/* The bottom band stays on the sheet's bottom edge while the sheet is taller or shorter than what it holds (the line
+   giving way to the whole panel under the finger, LP3): what does not fit goes out at the top, hidden. */
+.hl-popup-sheet.word-panel:not(.hl-popup-cramped) {
+  justify-content: flex-end;
+}
+.hl-popup-sheet.word-panel:is(.hl-popup-dragged, [data-settling]) {
+  overflow: hidden; /* Safari before 16 */
+  overflow: clip;
+}
+/* Held in the left hand (LP7): ‹ at the right end, away from the left thumb; Next word stays in the middle. */
+.hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
+  grid-template-areas:
+    'ignore next prev'
+    'close close close';
+}
+/* A small phone on its side (568 × 232 px with Safari's bars) has room for the word and what it means only when the
+   buttons share one row: Close at the end where a thumb is, a group of its own as under the row (24 Dec 2026). */
+@media (min-width: 480px) and (max-width: 600px) and (max-height: 340px) {
+  .hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical) {
+    grid-template-columns: minmax(44px, 1fr) minmax(0, 3fr) minmax(0, 1.5fr) minmax(0, 2.5fr);
+    grid-template-areas: 'prev next ignore close';
+  }
+  .hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.5fr) minmax(0, 3fr) minmax(44px, 1fr);
+    grid-template-areas: 'close ignore next prev';
+  }
+  /* What is under the definition (Translate the sentence, Fix) is reached by scrolling: there is no room to grow. */
+  .word-panel-low-sheet > .hl-popup-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+/* Ignore beside Next word on a phone's sheet (Ane, 9 Dec): drawn as the buttons around it, its word in the muted ink it
+   has in the level row, since it is the rare one of the row. */
+.panel-nav-words > .panel-nav-ignore {
+  grid-area: ignore;
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text-muted);
+  font: inherit;
+  /* On a narrow phone with very large text the word would run over its button's edge. */
+  font-size: min(var(--text-base), 4.6vw);
+  cursor: pointer;
+}
+.panel-nav-words > .panel-nav-ignore:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -16,7 +16,7 @@ import type { WorkerReply, WorkerRequest } from './bergamot.worker';
 import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
 import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
-import { asModelReadsIt } from './model-text';
+import { asEngineReadsIt } from './model-text';
 
 const ENGINE_DIR = `${import.meta.env.BASE_URL}translation-engine/`;
 /** The engine's loader and its WASM, as shipped in public/translation-engine (see NOTICE there). */
@@ -190,7 +190,7 @@ export async function translateOnDevice(text: string, from: string, to: string, 
     if (engine !== current) throw new Error('The translation engine was stopped');
     const id = nextId++;
     const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
-    const request: WorkerRequest = { type: 'translate', id, text: asModelReadsIt(text, from), ...(html && { html }) };
+    const request: WorkerRequest = { type: 'translate', id, text: asEngineReadsIt(text, from), ...(html && { html }) };
     current.worker.postMessage(request);
     return await result;
   } finally {

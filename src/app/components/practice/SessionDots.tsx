@@ -20,7 +20,8 @@ import { STEP_NAMES, type Step } from '../../../practice/steps';
 import { PracticeDot } from './PracticeDot';
 
 export interface Dot {
-  step: Step;
+  /** Null for the card shown now until it is known which step it can be asked at. */
+  step: Step | null;
   phrase: boolean;
   /** Answered right (done) or wrong (missed), shown now, or still to come. */
   state: 'done' | 'missed' | 'now' | 'ahead';
@@ -45,19 +46,21 @@ export function SessionDots({ dots, rtl = false }: { dots: readonly Dot[]; rtl?:
     return () => watcher.disconnect();
   }, []);
   const dot = (d: Dot, i: number) => (
-    <PracticeDot key={i} state={d.state} step={d.step} phrase={d.phrase} again={d.again} />
+    <PracticeDot key={i} state={d.state} step={d.step ?? undefined} phrase={d.phrase} again={d.again} />
   );
   return (
     <div class="practice-dots-area">
-      <p class="visually-hidden">{now ? `Card ${at + 1} of ${dots.length}: ${STEP_NAMES[now.step]}` : `${dots.length} cards`}</p>
+      <p class="visually-hidden">{now ? `Card ${at + 1} of ${dots.length}${now.step === null ? '' : `: ${STEP_NAMES[now.step]}`}` : `${dots.length} cards`}</p>
       <div ref={row} class="practice-dots" aria-hidden="true" dir={rtl ? 'rtl' : undefined}>
         {answered.length > 0 && <span class="practice-run answered">{answered.map((d, i) => dot(d, i))}</span>}
         {now && (
           <span class="practice-now">
             {dot(now, at)}
-            <span class="practice-step" dir="ltr">
-              {STEP_NAMES[now.step]}
-            </span>
+            {now.step !== null && (
+              <span class="practice-step" dir="ltr">
+                {STEP_NAMES[now.step]}
+              </span>
+            )}
           </span>
         )}
         {ahead.length > 0 && <span class="practice-run ahead">{ahead.map((d, i) => dot(d, start + i))}</span>}
@@ -66,7 +69,7 @@ export function SessionDots({ dots, rtl = false }: { dots: readonly Dot[]; rtl?:
   );
 }
 
-/** The narrowest slot a dot shrinks to (practice.css, .practice-run > .practice-dot min-width). */
+/** The narrowest slot a dot shrinks to (practice-card.css, .practice-run > .practice-dot min-width). */
 const SMALLEST_DOT = 6;
 
 /**

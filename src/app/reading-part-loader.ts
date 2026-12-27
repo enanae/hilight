@@ -61,14 +61,24 @@ function tryAgainAsked(): void {
   tryAgain();
 }
 
-/** The reading app, however many tries it takes: resolves once it has arrived, never rejects. */
+/** The reading app, however many tries it takes: resolves once it has arrived, never rejects. Starts a try at once. */
 export function readingPartWhenItComes(): Promise<ReadingPart> {
+  const arrived = readingPartOnceHere();
+  tryAgain();
+  return arrived;
+}
+
+/**
+ * The reading app once it has arrived, without starting a try: for work that can wait. Each try that fails makes the
+ * wait before the next one longer, so a second one beside the book's own kept the book closed for half a minute after
+ * the connection was back (25 Dec 2026).
+ */
+export function readingPartOnceHere(): Promise<ReadingPart> {
   return new Promise((resolve) => {
     const stop = readingPart.subscribe((loaded) => {
       if (!loaded) return;
       resolve(loaded);
       queueMicrotask(() => stop());
     });
-    tryAgain();
   });
 }

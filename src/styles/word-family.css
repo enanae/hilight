@@ -1,0 +1,325 @@
+/* --- The word's family (FamilyTree.tsx, story V5) --- */
+/* The tree keeps one size whatever the family, scaled down as a whole where the panel is narrower. */
+.vb-tree-frame {
+  position: relative;
+  overflow: hidden;
+}
+.vb-tree {
+  position: relative;
+  margin: 0 auto;
+  transform-origin: top left;
+}
+.vb-tree-lines {
+  position: absolute;
+  inset: 0;
+}
+.vb-tree-lines line {
+  stroke: var(--border-control);
+  stroke-width: 1;
+}
+.vb-tree-relatives {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vb-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  border: 1.2px solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.vb-node-centre {
+  border-width: 2px;
+}
+/* A word not met yet, and "N more": a thin plain edge and lighter words. Not dashed: a dashed edge means only "greyed
+   out" (round B), and these are live. */
+.vb-node-unmet,
+.vb-node-more {
+  border-width: 1px;
+  border-color: var(--border-control);
+  color: var(--text-muted);
+}
+.vb-node[aria-pressed='true'] {
+  border: 2px solid var(--text);
+}
+.vb-node-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.vb-node-word.long {
+  font-size: calc(var(--text-sm) * var(--book-lang-scale, 1));
+}
+/* A word of twelve letters or more ("entristecedor") still fits its circle whole. */
+.vb-node-word.longer {
+  font-size: calc(11px * var(--book-lang-scale, 1));
+  letter-spacing: -0.01em;
+}
+.vb-node-centre .vb-node-word {
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
+}
+.vb-node-centre .vb-node-word.long {
+  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
+}
+.vb-node-more .vb-node-word {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+/* The part the family shares in bold; the rest of the word lighter. */
+.vb-family .vb-rest {
+  color: var(--text-muted);
+}
+.vb-family b {
+  font-weight: 700;
+}
+/* Under a circle's word: its definition, a Korean word's hanja, a Chinese or Japanese word's reading. */
+.vb-node-gloss,
+.vb-node-hanja,
+.vb-node-reading {
+  max-width: 66px;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* A definition takes two lines inside its circle before it is cut, so that "while colliding together" reads
+   "while colliding / together" and not "while col…" (Ane, 8 Dec). Within four fifths of the circle's width, where
+   the round edge still leaves room. */
+.vb-node-gloss {
+  display: -webkit-box;
+  max-width: 80%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* A reading takes most of the circle's width, and a long one (びじゅつかん, túshūguǎn) a smaller size, so that it is read
+   whole rather than cut short. */
+.vb-node-reading {
+  max-width: 88%;
+}
+.vb-node-reading.long {
+  font-size: calc(var(--text-sm) * 0.85);
+  letter-spacing: -0.02em;
+}
+.vb-node-hanja b {
+  color: var(--text);
+}
+/* A relative not met, with no level of its own: no mark until it gets one. */
+.panel-word.vb-unmarked {
+  text-decoration: none;
+  background: none;
+  color: inherit;
+}
+.vb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-parts);
+  margin: 0 0 var(--gap-parts);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Always there, at one height, so that nothing below it moves when a relative is tapped. */
+.vb-tpanel {
+  position: relative;
+  box-sizing: border-box;
+  height: 248px;
+  margin-top: var(--gap-parts);
+  padding: var(--space-4);
+  padding-bottom: calc(var(--target-min) + var(--space-6));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.vb-tp-label {
+  margin: 0 0 var(--gap-parts);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vb-tp-shared {
+  margin: 0 0 var(--gap-parts);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* The shared character's reading, after it, smaller and lighter. */
+.vb-tp-reading {
+  font-size: 0.6em;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.vb-tp-note {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.vb-tp-back {
+  display: block;
+  margin: 0 0 var(--gap-parts);
+}
+.vb-tp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap-rows);
+}
+.vb-tp-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
+}
+.vb-tp-gloss {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.vb-tp-how {
+  margin: var(--gap-parts) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.vb-tp-how b {
+  color: var(--text);
+}
+.vb-tp-syllable {
+  margin-right: var(--gap-rows);
+}
+.vb-tp-sentence {
+  margin: var(--gap-parts) 0 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
+  line-height: 1.45;
+}
+/* Pinned to the panel's foot, so that the arrows never move (design rule 2). */
+.vb-tp-foot {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  grid-template-columns: var(--target-min) 1fr var(--target-min) auto;
+  align-items: center;
+  gap: var(--gap-parts);
+}
+.vb-tp-foot .vb-step-btn {
+  width: var(--target-min);
+}
+.vb-tp-where {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+.vb-tp-open {
+  min-height: var(--target-min);
+}
+.vb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-parts);
+  margin: var(--gap-parts) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vb-chip {
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
+}
+/* A word not met yet: lighter words on no fill; its edge stays plain, as a dashed one means "greyed out" (round B). */
+.vb-chip-unmet {
+  background: none;
+  color: var(--text-muted);
+}
+/* The "N more" list grows the box, so the page's own scroll shows all of it: never a scrolling box inside the
+   scrolling page (Ane, 10 Dec, pasaría's family). A long list shows FIRST_CHIPS words and "Show N more" (FamilyTree). */
+.vb-tpanel:has(.vb-chips) {
+  height: auto;
+  min-height: 248px;
+  padding-bottom: var(--space-4);
+}
+.vb-tpanel .vb-show-chips {
+  margin-top: var(--gap-rows);
+}
+
+/* An entry hides the list but keeps it, scrolled where it was; a layout that gives the list a display of its own
+   (sizes.css, a phone on its side) must not show it then. */
+.vocab-panel .vocab-scroll[hidden] {
+  display: none;
+}
+
+/* Without a book (the start page has no footline), the panel's one Close sits at the bottom, in reach (rule A6). */
+.vocab-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* The panel's title is a book page's heading (rule B1). */
+.vocab-header .panel-title {
+  font-family: var(--font-book);
+}
+
+/* The words set aside with Not for me (story SP11), opened under their line, each with Give back. */
+.vocab-aside {
+  flex-direction: column;
+  align-items: stretch;
+}
+.vocab-aside > .vb-show-more {
+  align-self: center;
+}
+.vocab-aside-list {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.vocab-aside-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-buttons);
+  min-height: var(--row-h);
+  border-top: 1px solid var(--border);
+}
+.vocab-aside-list .book-lang {
+  font: var(--text-lg) / 1.3 var(--font-book);
+  color: var(--text-muted);
+}

@@ -1,5 +1,5 @@
 /* How the app answers a finger, as an installed app does (option A of the native-feel proposal, 4 Dec 2026).
-   Imported by style.css and by book-theme.css (the book's shadow root), so that the chapter's own buttons answer
+   Imported by app.css and by book-theme.css (the book's shadow root), so that the chapter's own buttons answer
    the same way. Guarded by tests/native-touch-css.test.ts and e2e/native-touch.e2e.mjs.
 
    1. A press shows at once in the app's own colours: no phone's grey flash, and a tint (or, for a control drawn as
@@ -28,7 +28,7 @@
   transition-duration: var(--dur-fast);
   transition-timing-function: ease-out;
 }
-:where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current])):active {
+:where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current])):is(:active, .under-finger) {
   --hover-wash: var(--surface-hover-strong);
 }
 /* A button whose press starts something slow keeps its pressed look until what it started shows (aria-busy), so the
@@ -39,34 +39,34 @@
 }
 /* The press itself never fades in, whatever a control's own transition says (a secondary button's tint took 0.15 s to
    show, so a quick tap showed nothing). At a class's weight and a little more, so that it wins over those. */
-:is(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label, .desk-place):active {
+:is(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label, .desk-place):is(:active, .under-finger) {
   transition-duration: 0s;
 }
 
-/* Boxes, rows, tabs and pills: the same tint as the buttons (style.css), over whatever fill they have. */
+/* Boxes, rows, tabs and pills: the same tint as the buttons (buttons.css), over whatever fill they have. */
 :is(
-    .desk-place, .word-panel-say, .gesture-square, .size-step, .sound-play, .vb-step-btn, .ink-pill,
-    .place-tab, .vb-row-btn, .toc-link, .vb-phrase-row, .level-card-open, .footline-row, .panel-nav-arrow,
-    .panel-nav-close, .vb-form, .contents-line, .level-add, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
-    .hl-end-cover, button.settings-row, .settings-play, .action-menu-button, .panel-button
-  ):active:not(:disabled) {
+    .desk-place, .word-panel-say, .size-step, .vb-step-btn, .ink-pill,
+    .place-tab, .vb-row-btn, .toc-link, .level-card-open, .footline-row, .panel-nav-arrow,
+    .panel-nav-close, .level-add, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
+    button.settings-row, .settings-play, .action-menu-button, .panel-button
+  ):is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
 /* The round Close of a message draws its fill with the background shorthand, which a tint image cannot reach. */
-:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close, .reading-order-close):active {
+:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close, .reading-order-close):is(:active, .under-finger) {
   background-color: var(--fill-strong);
 }
 
-/* The chapter end's main button: as the app's main button (style.css .btn-primary). */
-.hl-end-button.hl-end-primary:active:not(:disabled) {
+/* The chapter end's main button: as the app's main button (buttons.css .btn-primary). */
+.hl-end-button.hl-end-primary:is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
   border-color: var(--primary-fill-hover);
   background: var(--primary-fill-hover);
 }
 
 /* Controls drawn as text or an icon alone, with no box to tint: they dim while pressed, as an iPhone's text buttons do. */
 /* Links too, which the phone's grey flash marked until now. */
-:is(a[href], .upload-link, .running-head-title, .help-pin, .slip-close, .level-handle, .level-bin, .try-tab-button):active:not(:disabled) {
+:is(a[href], .upload-link, .running-head-title, .help-pin, .level-handle, .level-bin):is(:active, .under-finger):not(:disabled) {
   opacity: 0.55;
 }
 
@@ -99,19 +99,16 @@ textarea,
 
 /* === 3. Each scroller keeps its own bounce === */
 
-/* The page itself never stretches (style.css, html and body); these boxes scroll inside it. A box listed here, or a
+/* The page itself never stretches (base.css, html and body); these boxes scroll inside it. A box listed here, or a
    rule that sets overscroll-behavior itself, is how tests/native-touch-css.test.ts finds every scroller covered. */
 .last-time,
 .ink-menu,
 .practice-card,
 .practice-end,
-.modal.frame-column > .frame-body,
-.text-sheet.frame-sheet > .frame-body,
 .shelf,
 .shelf-row,
 .desk,
 .reader-area .text-sheet,
-.what-changed-rows,
 .word-list-question,
 .open-failure,
 .upload-area,

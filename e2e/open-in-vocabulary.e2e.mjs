@@ -27,6 +27,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
       window.__frames.push({
         vocab: vocab !== null,
         page: vocab?.querySelector('.vt-word-head') != null,
+        // On a slow phone Vocabulary's frame is there first, with grey lines, until its code has come.
+        waiting: vocab?.querySelector('.panel-waiting-body') != null,
         sinking: document.querySelector('.hl-popup.leaving') !== null,
       });
       if (window.__frames.length < 60) requestAnimationFrame(look);
@@ -37,8 +39,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
   await settle(page, 1200);
   const frames = await page.evaluate(() => window.__frames);
   const shown = frames.filter((f) => f.vocab);
-  assert.ok(shown.length > 0, 'Vocabulary opened');
-  assert.equal(shown.filter((f) => !f.page).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : 'list')).join(' ')}`);
+  assert.ok(shown.some((f) => f.page), 'Vocabulary opened on the word page');
+  assert.equal(shown.filter((f) => !f.page && !f.waiting).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : f.waiting ? 'waiting' : 'list')).join(' ')}`);
   assert.equal(frames.filter((f) => f.sinking).length, 0, 'the word panel does not sink away under Vocabulary');
   const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back')?.getAttribute('aria-label') ?? null);
   assert.equal(back, 'Back to La casa de los relojes');
@@ -63,13 +65,10 @@ export async function laptopOpenInVocabularyKeepsTheListBesideThePage(ctx) {
   await settle(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: "the book's marked words in the list beside the page" });
   await settle(page, 600);
-  const list = await page.evaluate(() => ({
-    rows: document.querySelectorAll('#vocab-panel .vb-row').length,
-    text: document.querySelector('#vocab-panel')?.textContent ?? '',
-  }));
-  assert.ok(!list.text.includes('No words match'), 'the list beside the page does not say no words match');
-  assert.ok(list.rows > 0, `the list beside the page has the book's marked words (${list.rows} rows)`);
+  const said = await page.evaluate(() => document.querySelector('#vocab-panel')?.textContent ?? '');
+  assert.ok(!said.includes('No words match'), 'the list beside the page does not say no words match');
 }
 
 /**
@@ -125,12 +124,13 @@ export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
   await settle(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the rows around the word' });
   await settle(page, 800);
   const list = await page.evaluate(() => ({
     rows: document.querySelectorAll('#vocab-panel .vb-row').length,
     earlier: document.querySelector('#vocab-panel .vb-show-earlier') !== null,
   }));
-  assert.ok(list.rows > 0 && list.rows <= 310, `only the rows around the word are drawn (${list.rows} rows)`);
+  assert.ok(list.rows <= 310, `only the rows around the word are drawn (${list.rows} rows)`);
   if (!list.earlier) return;
   // The rows above come once the reader moves the list towards them.
   const scroller = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-scroll')));
@@ -140,4 +140,27 @@ export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
     await settle(page, 300);
   }
   await page.waitFor((n) => document.querySelectorAll('#vocab-panel .vb-row').length > n, { message: 'the rows above drawn' }, list.rows);
+}
+
+/**
+ * Beside the page of a second word opened from the book, the list shows that word among its rows too. The book's words
+ * are known by then, and the list said that nothing was marked instead (25 Dec 2026).
+ */
+export async function laptopTheListShowsTheSecondWordOpenedToo(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const text of ['casa', 'ventana']) {
+    const word = await page.wordRect(text, 0, { scroll: true });
+    await page.rightClick(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word card of ${text}` });
+    await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+    await page.waitFor((w) => document.querySelector('#vocab-panel.open .vt-word-word')?.textContent.trim() === w, { message: `the page of ${text}` }, text);
+    await page.waitFor((w) => [...document.querySelectorAll('#vocab-panel .vb-row')].some((row) => row.dataset.key === w), { message: `${text} among the rows of the list` }, text);
+    await page.escapeOut();
+    for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null)); i++) {
+      await page.key('Escape');
+      await page.settled();
+    }
+  }
 }

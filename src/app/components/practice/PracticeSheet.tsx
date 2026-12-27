@@ -3,7 +3,9 @@
  * handle, the title row, a page that scrolls and the last row with Close. A press beside the sheet closes it.
  */
 import type { ComponentChildren, JSX, Ref } from 'preact';
+import { useRef } from 'preact/hooks';
 import { FrameHandle, FrameLastRow } from '../frame/FrameParts';
+import { usePartBehindKeyboard } from '../use-part-behind-keyboard';
 
 interface PracticeSheetProps {
   /** The title's id, which names the sheet. */
@@ -15,8 +17,10 @@ interface PracticeSheetProps {
 }
 
 export function PracticeSheet({ titleId, title, sheetRef, onClose, children }: PracticeSheetProps): JSX.Element {
+  const scrim = useRef<HTMLDivElement>(null);
+  const behindKeyboard = usePartBehindKeyboard(scrim, 'input, textarea', true);
   return (
-    <div class="practice-sheet-scrim" onClick={onClose}>
+    <div ref={scrim} class={behindKeyboard ? 'practice-sheet-scrim above-keyboard' : 'practice-sheet-scrim'} style={behindKeyboard ? { '--behind-keyboard': `${behindKeyboard}px` } : undefined} onClick={onClose}>
       <div
         ref={sheetRef}
         class="practice-definitions-sheet frame-sheet"

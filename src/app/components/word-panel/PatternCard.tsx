@@ -10,15 +10,19 @@
 import { ACTION_KEYS } from '../../action-keys';
 import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
-import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
+import { knownWordTranslation, translateWord, translationSupport } from '../../../translate/translator';
+import { withoutSimpleEnglish } from '../../../dictionary/simple-english';
+import { primaryLanguage } from '../../../text/word-key';
 import { lookupWord } from '../../../dictionary/lookup';
 import { peekDefinition } from '../../../dictionary/definition-memory';
-import { asFilling, isVerbDefinition, fillDefinition, inDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
+import { withoutLooseEnds } from '../../../phrases/gap-english';
+import { asFilling, isVerbDefinition, fillDefinition, inDefinition, unfilledDefinition, type FilledDefinition, type FilledPart, type FillingKind } from '../../../phrases/pattern-filling';
 import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
 import { LevelMark } from '../LevelMark';
 import { HanReading } from '../HanReading';
 import { Icon } from '../Icon';
 import { shortGloss } from '../vocab/meaning';
+import { useWordTypes } from '../../../dictionary/word-types';
 import { glossSenses, meaningParts } from './senses';
 
 export function PatternCard(props: {
@@ -44,7 +48,7 @@ export function PatternCard(props: {
   const named = sameWords(name, pieces) ? null : name;
   const gaps = pieces.filter(isGap);
   const fillings = useFillings(gaps, lang);
-  const filled = (fillings && fillDefinition(definition, fillings.words, fillings.dictionaryForms)) || unfilledDefinition(definition);
+  const filled = fillings.reduce<FilledDefinition | null>((found, { words, kinds }) => found ?? fillDefinition(definition, words, kinds), null) ?? unfilledDefinition(definition);
   const body = (
     <span class="pattern-card-body">
       <span id={named ? undefined : nameId} class="pattern-card-words book-lang" lang={lang} dir="auto">
@@ -128,35 +132,49 @@ function sameWords(name: string, pieces: readonly PatternPiece[]): boolean {
   return bare(name) === bare(pieces.filter((piece) => !isGap(piece)).map((piece) => ('own' in piece ? piece.own : '')).join(''));
 }
 
+/** The language the patterns' definitions are written in, whatever the reader's own. */
+const DEFINED_IN = 'en';
+
+/** Words for every gap of a pattern, and what kind each is. */
+interface Fillings {
+  words: string[];
+  kinds: FillingKind[];
+}
+
 /**
- * What fills each gap: its part of the sentence's translation, where this device translates without a download or a
- * question; else, for a gap of one word, that word's own short definition. Null while any gap has none.
+ * What may fill the gaps, the best first: their part of the sentence's translation, where this device translates
+ * without a download or a question and the words stand together in it; then, for a gap of one word, that word's own
+ * short definition. None while a gap has neither.
  */
-function useFillings(gaps: readonly GapPiece[], lang: string): { words: string[]; dictionaryForms: boolean[] } | null {
-  const to = targetLanguage(lang);
+function useFillings(gaps: readonly GapPiece[], lang: string): Fillings[] {
+  const inEnglish = primaryLanguage(lang) === DEFINED_IN;
   const key = gaps.map((gap) => `${gap.before}\u0000${gap.gap}\u0000${gap.after}`).join('\u0001');
   useEffect(() => {
+    if (inEnglish) return;
     let live = true;
-    void translationSupport(lang, to).then((support) => {
+    void translationSupport(lang, DEFINED_IN).then((support) => {
       if (!live || support !== 'ready') return;
-      for (const gap of gaps) void translateWord(gap.before, gap.gap, gap.after, lang, to).catch(() => {});
+      for (const gap of gaps) void translateWord(gap.before, gap.gap, gap.after, lang, DEFINED_IN).catch(() => {});
     });
     return () => void (live = false);
-  }, [key, lang, to]);
+  }, [key, lang, inEnglish]);
   const lone = gaps.length === 1 && gaps[0]!.slots.length === 1 ? gaps[0]!.slots[0]! : null;
   const loneDefinition = useSlotDefinition(lang, lone);
-  // A word's definition is in its dictionary form ("arrive"); the sentence's translation already has the form it needs.
-  const fillings = gaps.map((gap) => {
-    const known = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to);
-    const words = known?.words ?? [];
-    if (known && words.length > 0) return { text: inDefinition(words.join(' '), known.sentence), dictionary: false };
-    return { text: gap.slots.length === 1 && lone ? loneDefinition.text : '', dictionary: loneDefinition.verb };
+  // A book read in its own language: the gap's own words already are in it ("is … now", around trying: "trying").
+  if (inEnglish) return [{ words: gaps.map((gap) => gap.gap), kinds: gaps.map(() => 'page') }];
+  const translated = gaps.map((gap) => {
+    const known = knownWordTranslation(gap.before, gap.gap, gap.after, lang, DEFINED_IN);
+    return known?.run ? withoutLooseEnds(inDefinition(known.run, known.sentence)) : '';
   });
-  return fillings.every((filling) => filling.text) ? { words: fillings.map((filling) => filling.text), dictionaryForms: fillings.map((filling) => filling.dictionary) } : null;
+  return [
+    { words: translated, kinds: gaps.map(() => 'words') },
+    ...(lone ? [{ words: [loneDefinition.text], kinds: [loneDefinition.verb ? ('verb' as const) : ('words' as const)] }] : []),
+  ];
 }
 
 /**
  * A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found.
+ * Not one in simple words, often a whole sentence ("If you make something, you create it").
  * `verb` when it is a verb's ("to go"), which takes the form its place asks for ("is going").
  */
 function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string; verb: boolean } {
@@ -169,6 +187,7 @@ function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string;
     void lookupWord(lang, word, { signal: controller.signal }).then((found) => controller.signal.aborted || setEntry(found.ok ? found.entry : null));
     return () => controller.abort();
   }, [lang, word]);
-  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(entry) : '';
+  const types = useWordTypes(lang);
+  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(withoutSimpleEnglish(entry), { language: lang, word: slot!.word }, types) : '';
   return { text: asFilling(definition), verb: isVerbDefinition(definition) };
 }

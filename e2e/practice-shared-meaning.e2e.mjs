@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -47,7 +48,7 @@ async function deslizarCard(ctx) {
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   const offered = {};
   for (let n = 0; n < Object.keys(VERBS).length; n++) {

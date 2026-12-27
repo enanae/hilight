@@ -1,726 +1,99 @@
 /**
- * Your data (story S8). Data's tab: a drawn row that opens what leaves the device, your words, and Forget. What leaves
- * the device: where your data goes, drawn with each outside service and its control (WhereDataGoes, story GT7), "More
- * about each" in full; Comes in: a bar of what is stored on this device and one row per download with its size and
- * Remove (a download not on the device is a dashed row with Get); Stays here: the use record's switch.
+ * Data (story S8), as jobs rather than a list of what is stored (49 simulated readers, 25 Dec 2026: "it's not easy to
+ * understand the data section"): Backup, Storage and privacy, Undo or delete. Each row has a picture, a plain name and a
+ * line with what is so now, and opens a page of its own.
  */
-import { PlacedMessage } from '../PlacedMessage';
-import { percentText } from '../../../percent';
-import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { analyserFor } from '../../../text/analysers/index';
-import { modelBase } from '../../../translate/model-base';
-import { removeTranslationData, targetLanguage, translationDataOnDevice, translationSupport, type TranslationSupport } from '../../../translate/translator';
-import { FAMILY_LANGUAGES } from '../../../families/families';
-import languageFiles from '../../language-files.json';
-import { canSpeak, listenVoice } from '../../../sound/speech';
-import { removeVoices, storedVoiceData } from '../../../voice/built-in-voice';
-import { usesBuiltIn } from '../../listen';
-import { builtInVoice, ENGINE_NAMES } from '../../../voice/voice-table';
-import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
-import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
-import { dictionaryBytes, dictionaryLoads, dictionarySize, dropDictionary, getDictionary, refreshDictionary } from '../../offline-dictionaries';
-import { reader } from '../../book-reader';
-import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
-import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
-import { LiveRegion } from '../LiveRegion';
-import { openBookWords } from '../../book-words';
-import { levels, showUndo, vocabularyVersion } from '../../state';
-import { formatCount } from '../../format';
-import { undoSet, vocabulary } from '../../../vocab/vocabulary';
-import { changedWords, savedWordCount } from '../../../vocab/word-count';
-import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
-import { titleOf } from '../../book-titles';
-import { openCopies } from '../../copies';
-import { backupNotes, backupRemind, backupTimes } from '../../backup-settings';
-import { UNKNOWN, type Level } from '../../../types';
-import { looksUpOwnDictionary } from './DictionaryChoices';
-import { BookSection, TickRow, CardSection, SmallAction } from './parts';
+import { deviceNoun, sendsCopies } from '../../../device-kind';
+import { copySavedVersion, lastCopySaved } from '../../backup-reminder';
+import { backupNotes, backupRemind } from '../../backup-settings';
+import { backupHolds, lastBackupLine, sinceBackupLine, useNoteCount } from '../../backup-status';
 import type { SettingsPage } from '../../settings-book';
-import { wifiHint } from './DictionaryChoices';
-import { WhereDataGoes } from './WhereDataGoes';
-import { freePart, nearlyFull, otherPart, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
+import { sizeText } from '../../size-text';
+import { roomText, spaceUse, type SpaceUse } from '../../space';
+import { language, vocabularyVersion } from '../../state';
+import { totalWords, useWordsByLanguage } from '../../words-by-language';
+import { useLastChange } from '../copies/RecentChanges';
+import { Icon } from '../Icon';
+import { PlacedMessage } from '../PlacedMessage';
+import { backUp } from './BackupPages';
+import { looksUpOwnDictionary } from './DictionaryChoices';
+import { CardSection, FactRow, SmallAction } from './parts';
 
-export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Element {
-  // "your dictionary" only once a link is saved: until then words still go to Wiktionary (F-039).
-  const dictionary = looksUpOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
+interface GoesTo {
+  onGo(page: SettingsPage): void;
+}
+
+export function DataPage({ onGo }: GoesTo): JSX.Element {
   return (
     <div class="book-page-body settings-rows">
-      <div class="card-section-card">
-        <button type="button" class="settings-row settings-row-page data-goes-row" onClick={() => onGo('privacy')}>
-          <span class="data-goes-lines">
-            <span class="data-goes-line">
-              <span class="data-goes-pic" aria-hidden="true">
-                <DeviceSmall />
-                <ArrowSmall />
-                <GlobeSmall />
-              </span>
-              {`Words from your book go to ${dictionary}`}
-            </span>
-            <span class="data-goes-line data-goes-stays">
-              <span class="data-goes-pic" aria-hidden="true">
-                <DeviceSmall />
-              </span>
-              {`Your books, words and notes stay on this ${deviceNoun()}`}
-            </span>
-          </span>
-          <Icon name="chevron-right" class="row-go" />
-        </button>
-      </div>
-      <CardSection title="Your words">
-        <div class="settings-row-block">
-          <div class="settings-row-actions">
-            <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
-              <Icon name="share" size={18} />
-              Back up now
-            </SmallAction>
-            <SmallAction onClick={openCopies}>Backups</SmallAction>
-          </div>
-          <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
-        </div>
-        {/* What a backup holds and the reminder are chosen here; saving and opening are in Backups (story KW15). */}
-        <TickRow label="Remind me to back up" hint="Once a week, when many of your words have changed" checked={backupRemind.value} onChange={(on) => (backupRemind.value = on)} />
-        <TickRow label="Include my notes in backups" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
-        <TickRow label="Include my reading log in backups" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
+      <BackupCard onGo={onGo} />
+      <CardSection title="Storage and privacy">
+        <StorageRow onGo={onGo} />
+        <PrivacyRow onGo={onGo} />
       </CardSection>
-      <SpaceCard />
-      <ForgetCard />
-      <DeleteEverythingCard />
+      <CardSection title="Undo or delete">
+        <RecentChangesRow onGo={onGo} />
+        <FactRow icon="trash" label="Reset or delete" hint="Set words back to Unknown, or delete everything" onClick={() => onGo('reset')} />
+      </CardSection>
     </div>
   );
 }
 
-/**
- * Space on this device (R22 mats-2): how much HiLight keeps and how much more fits, a warning when it is nearly full,
- * and what takes the room, biggest first, with Remove on the parts that can go safely (a book's file, the older
- * entries of the reading diary, an older copy of the words). Removing one saves at once whatever waited for room.
- */
-function SpaceCard(): JSX.Element {
-  const [use, setUse] = useState<SpaceUse | null>(null);
-  const [kept, setKept] = useState<SpacePart[] | null>(null);
-  const [translation, setTranslation] = useState<number | null>(null);
-  const [voiceBytes, setVoiceBytes] = useState(0);
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const refresh = () => {
-    void spaceUse().then(setUse);
-    void spaceParts().then(setKept);
-    void translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
-    void storedVoiceData().then(({ bytes }) => setVoiceBytes(bytes), () => setVoiceBytes(0));
-    void refreshFormTables();
-    for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
-    for (const { code } of LANGUAGES) if (dictionarySize(code) > 0) void refreshDictionary(code);
-  };
-  useEffect(refresh, []);
-  // Every download on the device, in every language, beside what else is kept: the list adds up to the total (Ane,
-  // 18 Dec 2026: the language packs and voices were only listed under Privacy, so 669 MB showed as about 10 MB).
-  const downloads: SpacePart[] = [...storedRows(translation, refresh), ...voiceRows(voiceBytes, refresh)]
-    .filter((row) => row.bytes > 0 && row.remove)
-    .map((row) => ({ key: row.key, name: row.name, hint: 'If you remove it, you can download it again.', bytes: row.bytes, freeLabel: 'Remove', free: row.remove }));
-  const listed = kept === null ? null : [...kept, ...downloads].sort((a, b) => b.bytes - a.bytes);
-  const other = listed && use ? otherPart(use.usage, listed) : null;
-  const parts = listed && other ? [...listed, other] : listed;
-  const noun = deviceNoun();
-  const free = async (part: SpacePart) => {
-    setConfirming(null);
-    await freePart(part);
-    refresh();
-  };
+function BackupCard({ onGo }: GoesTo): JSX.Element {
+  // Read so that the lines follow a backup made and every change of level.
+  void copySavedVersion.value;
+  void vocabularyVersion.value;
+  const neverBackedUp = lastCopySaved() === undefined;
+  const languages = useWordsByLanguage(neverBackedUp);
+  const words = languages && totalWords(languages);
+  const notes = useNoteCount();
   return (
-    <CardSection title={`Space on this ${noun}`}>
-      <div class="settings-row-block space-card">
-        {use && <p class="settings-row-hint space-summary">{`HiLight uses ${sizeText(use.usage)} on this ${noun}. It has room for about ${sizeText(Math.max(0, use.quota - use.usage))} more.`}</p>}
-        {nearlyFull(use) && <p class="space-warning">{`The space HiLight can use on this ${noun} is nearly full. Remove something below to make room, or HiLight may soon be unable to save your changes.`}</p>}
-        {parts === null ? null : parts.length === 0 ? (
-          <p class="settings-row-hint">HiLight has no books, notes or reading log saved yet.</p>
-        ) : (
-          <ul class="space-parts">
-            {parts.map((part) => (
-              <li key={part.key} class="space-part">
-                <span class="space-part-text">
-                  <span class="space-part-name">{part.name}</span>
-                  <span class="settings-row-hint">{part.hint}</span>
-                </span>
-                <span class="space-part-size">{sizeText(part.bytes)}</span>
-                {part.free &&
-                  (confirming === part.key ? (
-                    <span class="space-part-confirm">
-                      <SmallAction danger label={`${part.freeLabel ?? 'Remove'}: ${part.name}`} onClick={() => void free(part)}>
-                        {part.freeLabel ?? 'Remove'}
-                      </SmallAction>
-                      <SmallAction onClick={() => setConfirming(null)}>Keep</SmallAction>
-                    </span>
-                  ) : (
-                    <SmallAction label={`${part.freeLabel ?? 'Remove'}: ${part.name}`} onClick={() => setConfirming(part.key)}>
-                      {part.freeLabel ?? 'Remove'}
-                    </SmallAction>
-                  ))}
-              </li>
-            ))}
-          </ul>
-        )}
+    <CardSection title="Backup">
+      <div class="settings-row-block">
+        <div>
+          <p class="block-text">{lastBackupLine()}</p>
+          <p class="settings-row-hint since-backup">{sinceBackupLine(words) ?? '\u00a0'}</p>
+        </div>
+        <div class="settings-row-actions">
+          <SmallAction disabled={neverBackedUp && words === 0} onClick={backUp('copy')}>
+            <Icon name={sendsCopies() ? 'share' : 'back-up'} size={18} />
+            Back up now
+          </SmallAction>
+        </div>
+        <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
       </div>
+      <FactRow icon="to-device" label="Move to another device" hint={`Send your ${backupHolds(notes)} to it`} onClick={() => onGo('move')} />
+      <FactRow icon="import" label="Restore from backup" hint="Choose a file that you saved earlier" onClick={() => onGo('restore')} />
+      <FactRow
+        icon="settings"
+        label="Backup options"
+        hint={`Reminder ${backupRemind.value ? 'on' : 'off'} · Notes ${backupNotes.value ? 'included' : 'not included'}`}
+        onClick={() => onGo('backup-options')}
+      />
     </CardSection>
   );
 }
 
-/**
- * Delete everything HiLight keeps on this device (R16 D3), after a question: it cannot be undone, so the question says
- * so, and the line under the button points to a backup first. HiLight then starts again as new.
- */
-function DeleteEverythingCard(): JSX.Element {
-  const [confirming, setConfirming] = useState(false);
-  return (
-    <div class="card-section-card forget-card delete-everything-card">
-      {confirming ? (
-        <>
-          <p class="settings-row-hint forget-question">Delete everything HiLight keeps on this device? This can’t be undone.</p>
-          <SmallAction danger class="forget-button" onClick={() => void import('../../../delete-everything').then((m) => m.askToDeleteEverything())}>
-            Yes, delete everything
-          </SmallAction>
-          <SmallAction class="forget-button" onClick={() => setConfirming(false)}>
-            Cancel
-          </SmallAction>
-        </>
-      ) : (
-        <>
-          <SmallAction danger class="forget-button" onClick={() => setConfirming(true)}>
-            Delete everything
-          </SmallAction>
-          <p class="settings-row-hint forget-hint">This deletes your words, phrases, notes, books, reading places and settings on this device. Back up first if you may want your words and settings again.</p>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** What leaves the device (one step in from Data): the drawing with what goes out, then what comes in and what stays. */
-export function PrivacyPage(): JSX.Element {
-  return (
-    <div class="book-page-body">
-      <WhereDataGoes controls />
-      <MoreAboutEach />
-      <BookSection title="Downloads">
-        <Downloads />
-      </BookSection>
-      <BookSection title="Usage statistics">
-        <UseRecord />
-      </BookSection>
-    </div>
-  );
-}
-
-/** Data's first row draws where words go with three small line drawings (shared parts icon family, 1.6 stroke). */
-const SMALL = { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
-
-function DeviceSmall(): JSX.Element {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...SMALL}>
-      <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
-      <path d="M10.5 18.5h3" />
-    </svg>
-  );
-}
-
-function ArrowSmall(): JSX.Element {
-  return (
-    <svg width="16" height="12" viewBox="0 0 16 12" {...SMALL}>
-      <path d="M1.5 6h12M10 2.5 13.5 6 10 9.5" />
-    </svg>
-  );
-}
-
-function GlobeSmall(): JSX.Element {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...SMALL}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z" />
-    </svg>
-  );
-}
-
-/**
- * The bar's colours: shades of the ink, from the darkest to the faintest. Violet, gold and teal were the levels' own
- * colours, so the bar read as words at levels (design check, 17 Dec; style guide 2.5, a colour means one thing).
- */
-const STORAGE_COLOURS: Record<Stored['colour'], string> = {
-  ink: 'color-mix(in srgb, var(--text) 88%, transparent)',
-  dark: 'color-mix(in srgb, var(--text) 66%, transparent)',
-  middle: 'color-mix(in srgb, var(--text) 46%, transparent)',
-  light: 'color-mix(in srgb, var(--text) 30%, transparent)',
-  faint: 'color-mix(in srgb, var(--text) 16%, transparent)',
-};
-
-/** What the reader holds: a phone (a small touch screen), a tablet (a large one) or a computer. */
-export function deviceNoun(): 'phone' | 'tablet' | 'computer' {
-  const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-  if (!touch) return 'computer';
-  return Math.min(window.screen.width, window.screen.height) < 600 ? 'phone' : 'tablet';
-}
-
-/** One kind of stored data: its row in the list and its share of the bar. */
-interface Stored {
-  key: string;
-  name: string;
-  bytes: number;
-  /** The bar's and the dot's colour (STORAGE_COLOURS). */
-  colour: 'ink' | 'dark' | 'middle' | 'light' | 'faint';
-  /** A note instead of the size, for a download in progress or that failed. */
-  note?: string;
-  remove?: () => Promise<void> | void;
-  /** For a download not on the device: get it (now, or with the next book in that language). */
-  get?: () => void;
-  /** The language whose data it is, for data of one language. */
-  language?: string;
-  /** Whether it works on this device or online: the row's phone or globe; null when it is not there at all. */
-  where: 'device' | 'online' | null;
-  /** Kept in the browser's cache, which the storage bar does not count: listed with its size, out of the bar. */
-  cached?: boolean;
-  /** Not a file (Listen, or translation that only links to Google): no size, never "Not on this device". */
-  service?: boolean;
-}
-
-const MB = 1e6;
-const GB = 1e9;
-
-/** A size as a reader reads it, never split over two lines (a no-break space): "7 KB", "6.3 MB", "240 MB", "11 GB" (not
- * "10737 MB": design check, 17 Dec). */
-export function sizeText(bytes: number): string {
-  if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))}\u00a0KB`;
-  if (bytes >= GB) return bytes >= 10 * GB ? `${Math.round(bytes / GB)}\u00a0GB` : `${(bytes / GB).toFixed(1)}\u00a0GB`;
-  return bytes >= 10 * MB ? `${Math.round(bytes / MB)}\u00a0MB` : `${(bytes / MB).toFixed(1)}\u00a0MB`;
-}
-
-/** The bar of what is stored, and a row per download; books and words are what the device's storage holds besides. */
-function Downloads(): JSX.Element {
-  const [translation, setTranslation] = useState<number | null>(null);
-  const [usage, setUsage] = useState<number | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const [support, setSupport] = useState<TranslationSupport | null>(null);
-  const [voices, setVoices] = useState<readonly SpeechSynthesisVoice[]>(() => (canSpeak() ? window.speechSynthesis.getVoices() : []));
-  const [voiceBytes, setVoiceBytes] = useState(0);
-  const refreshTranslation = () => translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
-  const refreshVoices = () => storedVoiceData().then(({ bytes }) => setVoiceBytes(bytes), () => setVoiceBytes(0));
+function StorageRow({ onGo }: GoesTo): JSX.Element {
+  const [use, setUse] = useState<SpaceUse | null>(null);
   useEffect(() => {
-    void refreshTranslation();
-    void refreshVoices();
-    void refreshFormTables();
-    for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
-    for (const { code } of LANGUAGES) if (dictionarySize(code) > 0) void refreshDictionary(code);
-    void navigator.storage?.estimate?.().then(({ usage: used }) => setUsage(used ?? null), () => setUsage(null));
-    if (!canSpeak()) return;
-    // Browsers list their voices late (Chrome after "voiceschanged").
-    const listVoices = () => setVoices(window.speechSynthesis.getVoices());
-    window.speechSynthesis.addEventListener?.('voiceschanged', listVoices);
-    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', listVoices);
+    void spaceUse().then(setUse);
   }, []);
-  useEffect(() => {
-    const from = language.value;
-    void translationSupport(from, targetLanguage(from)).then(setSupport, () => setSupport('none'));
-  }, [language.value]);
-
-  // A download not on the device is listed for the language being read only: the others would be a long list of languages.
-  const rows = [...storedRows(translation, () => void refreshTranslation()), ...voiceRows(voiceBytes, () => void refreshVoices()), ...languageRows(language.value, support, voices)].filter(
-    (row) => (row.bytes > 0 && !row.cached) || !row.language || row.language === language.value,
-  );
-  const stored = rows.filter((row) => !row.cached && !row.service);
-  const downloads = stored.reduce((sum, row) => sum + row.bytes, 0);
-  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - downloads), colour: 'faint', where: 'device' };
-  const inBar = usage === null ? stored : [...stored, books];
-  const all = usage === null ? rows : [...rows, books];
-  const total = inBar.reduce((sum, row) => sum + row.bytes, 0);
-  const manifest = formTablesManifest.value;
-
-  async function remove(row: Stored): Promise<void> {
-    setConfirming(null);
-    await row.remove?.();
-  }
-
-  return (
-    <>
-      {total > 0 && (
-        <>
-          <div class="storage-bar" aria-hidden="true">
-            {inBar
-              .filter((row) => row.bytes > 0)
-              .map((row) => (
-                <span key={row.key} style={{ width: `${(row.bytes / total) * 100}%`, background: STORAGE_COLOURS[row.colour] }} />
-              ))}
-          </div>
-          <p class="try-hint">{sizeText(total)} stored on this {deviceNoun()}</p>
-        </>
-      )}
-      <ul class="space-parts">
-        {all.map((row) => {
-          const missing = row.bytes === 0 && row.key !== 'books' && !row.service;
-          return (
-            <li key={row.key} class={'space-part' + (missing ? ' space-part-missing' : '')}>
-              {/* A row outside the bar (kept by the browser, or not a file) has an outlined dot. */}
-              <span
-                class={'storage-dot' + (row.cached || row.service ? ' storage-dot-out' : '')}
-                style={row.cached || row.service ? { borderColor: STORAGE_COLOURS[row.colour] } : { background: STORAGE_COLOURS[row.colour] }}
-                aria-hidden="true"
-              />
-              <span class="space-part-text">
-                <span class="space-part-name">{row.name}</span>
-                {(row.note || missing) && <span class="settings-row-hint">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
-              </span>
-              <WhereIcon where={row.where} />
-              {!(row.note || missing || row.service) && <span class="space-part-size">{sizeText(row.bytes)}</span>}
-              {confirming === row.key ? (
-                <span class="space-part-confirm">
-                  <SmallAction danger label={`Remove ${row.name} for now`} onClick={() => void remove(row)}>
-                    Remove
-                  </SmallAction>
-                  <SmallAction onClick={() => setConfirming(null)}>Keep</SmallAction>
-                </span>
-              ) : row.remove && !missing ? (
-                <SmallAction label={`Remove ${row.name}`} onClick={() => setConfirming(row.key)}>
-                  Remove
-                </SmallAction>
-              ) : row.get ? (
-                <SmallAction label={`Download ${row.name}`} onClick={row.get}>
-                  Download
-                </SmallAction>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      <LiveRegion text={confirming ? `Remove ${all.find((r) => r.key === confirming)?.name ?? ''}? ${confirming === 'translation' ? 'HiLight downloads it again the next time you translate a sentence.' : 'You can download it again here later.'}` : null} />
-      {manifest && <Sources />}
-    </>
-  );
+  // The line keeps its room while the browser is asked, and where it does not say.
+  const line = use ? `HiLight uses ${sizeText(use.usage)}. ${roomText(use)}` : `What HiLight keeps on this ${deviceNoun()}`;
+  return <FactRow icon="storage" label="Storage" hint={line} onClick={() => onGo('storage')} />;
 }
 
-/** The downloads this build knows: translation for sentences, each language's word data and word forms. */
-/** HiLight's own voices for reading aloud, once one is on the device: they are kept, and can be removed, together. */
-function voiceRows(bytes: number, afterRemoved: () => void): Stored[] {
-  if (bytes === 0) return [];
-  const remove = async () => {
-    await removeVoices();
-    afterRemoved();
-  };
-  return [{ key: 'voices', name: 'Voices for reading aloud', bytes, colour: 'light', where: 'device', remove }];
+function PrivacyRow({ onGo }: GoesTo): JSX.Element {
+  // "your dictionary" only once a link is saved: until then words still go to Wiktionary (F-039).
+  const dictionary = looksUpOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
+  return <FactRow icon="lock" label="Privacy" hint={`HiLight looks up words from your book in ${dictionary}. Your books and notes stay on this ${deviceNoun()}.`} onClick={() => onGo('privacy')} />;
 }
 
-function storedRows(translation: number | null, afterTranslationRemoved: () => void): Stored[] {
-  const rows: Stored[] = [];
-  if (translation !== null && (translation > 0 || modelBase())) {
-    rows.push({
-      key: 'translation',
-      name: 'Translation for sentences',
-      bytes: translation,
-      colour: 'ink',
-      where: 'device',
-      note: translation === 0 ? 'HiLight downloads it the first time you translate a sentence.' : undefined,
-      remove: async () => {
-        await removeTranslationData();
-        afterTranslationRemoved();
-      },
-    });
-  }
-  for (const { code } of LANGUAGES) {
-    const info = analyserFor(code);
-    if (!info) continue;
-    const state = analyserState(code);
-    const onDevice = analyserDownloaded.value[code] === true;
-    rows.push({
-      key: `analyser-${code}`,
-      language: code,
-      name: `${languageName(code)} language pack`,
-      bytes: onDevice ? info.sizeMb * MB : 0,
-      colour: 'dark',
-      where: 'device',
-      note: state.kind === 'loading' ? `Downloading ${percentText(state.progress)}` : state.kind === 'failed' ? 'Could not load it. Press Download to try again.' : undefined,
-      remove: () => removeAnalyserFile(code),
-      get: state.kind === 'loading' ? undefined : () => setAnalyserEnabled(code, true),
-    });
-  }
-  const manifest = formTablesManifest.value;
-  for (const [code, { files }] of Object.entries(manifest?.languages ?? {})) {
-    const bytes = formTableBytes.value[code] ?? 0;
-    const size = files.reduce((sum, file) => sum + file.bytes, 0);
-    const load = formTableLoads.value[code];
-    rows.push({
-      key: `forms-${code}`,
-      language: code,
-      name: `${languageName(code)} word forms`,
-      bytes,
-      colour: 'middle',
-      where: 'device',
-      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `HiLight downloads it when you open a book in ${languageName(code)}.` : undefined,
-      remove: async () => {
-        setFormTablesEnabled(code, false, reader.book.value ? language.value : undefined);
-        await removeFormTableData(code);
-      },
-      get: formTablesEnabled(code) ? undefined : () => setFormTablesEnabled(code, true, reader.book.value ? language.value : undefined),
-    });
-  }
-  for (const code of Object.keys(dictionaryBytes.value)) {
-    const row = dictionaryRow(code);
-    if (row) rows.push(row);
-  }
-  return rows;
-}
-
-/** Why a dictionary download stopped, said under its Download button. */
-function dictionaryFailed(reason: 'offline' | 'no-room' | 'failed', code: string): string {
-  if (reason === 'offline') return 'This device is offline. Connect to the internet and press Download again.';
-  if (reason === 'no-room') return 'There is not enough room on this device. Remove other downloads and press Download again.';
-  return `Could not download the ${languageName(code)} dictionary. Press Download to try again.`;
-}
-
-/** The language's dictionary for looking words up offline (offline-dictionaries.ts): downloaded only when asked. */
-function dictionaryRow(code: string): Stored | null {
-  const size = dictionarySize(code);
-  const bytes = dictionaryBytes.value[code] ?? 0;
-  if (size === 0 && bytes === 0) return null;
-  const load = dictionaryLoads.value[code];
-  return {
-    key: `dictionary-${code}`,
-    language: code,
-    name: `${languageName(code)} dictionary`,
-    bytes,
-    colour: 'light',
-    where: 'device',
-    note:
-      load?.kind === 'loading'
-        ? `Downloading: ${percentText(load.progress)}`
-        : load?.kind === 'failed'
-          ? dictionaryFailed(load.reason, code)
-          : bytes === 0
-            ? `For looking up words when you are offline (${sizeText(size)})`
-            : undefined,
-    remove: () => dropDictionary(code),
-    get: load?.kind === 'loading' ? undefined : () => void getDictionary(code),
-  };
-}
-
-/** The smaller word lists HiLight fetches for some languages, with what each is for (tools/language-files.mjs). */
-const WORD_LISTS: Record<string, string> = { zh: 'Chinese word list', th: 'Thai word list' };
-
-/**
- * The rest of what the language being read uses (Ane, 8 Dec 2026, option A): its smaller files, kept by the
- * browser, and the two things that may work online: translation, where this device has no translator for the
- * language and only a link to Google Translate is left, and Listen, where the browser's only voice is online.
- */
-function languageRows(code: string, support: TranslationSupport | null, voices: readonly SpeechSynthesisVoice[]): Stored[] {
-  const name = languageName(code);
-  const rows: Stored[] = [];
-  const families = (languageFiles.families as Record<string, number>)[code];
-  if (families && FAMILY_LANGUAGES.includes(code)) rows.push({ key: `families-${code}`, language: code, name: `${name} word families`, bytes: families, colour: 'middle', where: 'device', cached: true });
-  const words = (languageFiles.words as Record<string, number>)[code];
-  if (words && WORD_LISTS[code]) rows.push({ key: `words-${code}`, language: code, name: WORD_LISTS[code], bytes: words, colour: 'dark', where: 'device', cached: true });
-  if (support === 'none') {
-    rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'ink', where: 'online', service: true });
-  }
-  if (builtInVoice(code) && usesBuiltIn(code)) {
-    rows.push({ key: `listen-${code}`, language: code, name: 'Listen', note: `${ENGINE_NAMES[builtInVoice(code)!.engine]} ${name} voice`, bytes: 0, colour: 'faint', where: 'device', service: true });
-  } else if (canSpeak()) {
-    const voice = listenVoice(code, voices);
-    rows.push({
-      key: `listen-${code}`,
-      language: code,
-      name: 'Listen',
-      note: voice ? (voice.localService ? `${voice.name}, a voice on this ${deviceNoun()}` : `${voice.name}, an online voice`) : `No ${name} voice on this ${deviceNoun()}`,
-      bytes: 0,
-      colour: 'faint',
-      where: voice ? (voice.localService ? 'device' : 'online') : null,
-      service: true,
-    });
-  }
-  return rows;
-}
-
-/** A row's phone or globe: whether that part works on this device or online. */
-function WhereIcon({ where }: { where: Stored['where'] }): JSX.Element {
-  if (!where) return <span class="storage-where" />;
-  const label = where === 'device' ? `Works on this ${deviceNoun()}` : 'Works online';
-  return (
-    <span class="storage-where" role="img" aria-label={label} title={label}>
-      {where === 'device' ? <DeviceSmall /> : <GlobeSmall />}
-    </span>
-  );
-}
-
-/** Where the word forms come from and their licences, as the licences ask. */
-function Sources(): JSX.Element | null {
-  const manifest = formTablesManifest.value;
-  if (!manifest) return null;
-  const files = Object.values(manifest.languages).flatMap(({ files }) => files);
-  return (
-    <details class="data-sources">
-      <summary>
-        Sources and licences
-        <Icon name="chevron-down" class="fold-chevron" />
-      </summary>
-      {[...new Map(files.map((file) => [`${file.credit}\n${file.changes}`, file])).values()].map((file) => (
-        <p key={file.path} class="try-hint">
-          {file.credit} Licence:{' '}
-          <a href={file.licenceUrl} target="_blank" rel="noopener noreferrer">
-            {file.licence}
-          </a>
-          . Changes: {file.changes}
-        </p>
-      ))}
-      <p class="try-hint">
-        <a class="btn-secondary btn-small link-button" href={`${import.meta.env.BASE_URL}forms/${manifest.notice}`} target="_blank" rel="noopener noreferrer">
-          Full notice
-        </a>
-      </p>
-    </details>
-  );
-}
-
-/**
- * "More about each" (story GT7): the full wording about each outside service, opened on purpose, so in ink at body
- * size. It was the separate Privacy window, which this page replaces (story DD8). Keep it true with the cards above.
- */
-function MoreAboutEach(): JSX.Element {
-  return (
-    <details class="data-sources data-more">
-      <summary>
-        More about each service
-        <Icon name="chevron-down" class="fold-chevron" />
-      </summary>
-      <p>
-        Wiktionary is run by the Wikimedia Foundation. It sees the word and your internet address, as any website you visit would (
-        <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">
-          Wikimedia's privacy policy
-        </a>
-        ). With your own dictionary, the word goes to that address instead.
-      </p>
-      <p>{`Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</p>
-      <p>
-        When Share anonymous usage data is on, HiLight tells{' '}
-        <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
-          GoatCounter
-        </a>{' '}
-        once a day that it was opened, so that HiLight’s maker can see whether anyone uses it. That is all HiLight sends: not who you are,
-        what you read, your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing
-        is sent when your browser asks sites not to track you.
-      </p>
-      <p>
-        {`Listen uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word goes to the company that runs that voice. The Downloads list shows which voice is used.`}
-      </p>
-      <p>HiLight itself, its font and its language packs come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
-      <p>
-        {`HiLight translates sentences and phrases on this ${deviceNoun()} when it can. When it can’t, it shows a link to Google Translate, and nothing goes to Google unless you follow the link.`}
-      </p>
-    </details>
-  );
-}
-
-const FORGET_ROW = { place: 'data', key: 'forget' } as const;
-
-/**
- * Setting words back to Unknown (story VT11), moved here from Vocabulary's More menu: the open book's words, or every
- * saved word in the language after a question. Either can be undone in the message under the row.
- */
-function ForgetCard(): JSX.Element {
-  const [confirming, setConfirming] = useState(false);
-  const lang = language.value;
-  // Read so that the counts and buttons follow every change of level.
-  void vocabularyVersion.value;
-  const bookWords = openBookWords();
-  // Counted as Vocabulary counts them (src/vocab/word-count.ts).
-  const saved = savedWordCount(lang, levels.value).total;
-  // A level is kept under the word's dictionary form, so the book's forms are looked up through it (promise F-056).
-  const inThisBook = bookWords ? new Set([...bookWords.keys()].map((key) => vocabulary.levelWord(lang, key))) : null;
-  const bookHasLevels = inThisBook !== null && vocabulary.saved(lang).some((w) => w.level !== UNKNOWN && inThisBook.has(w.word));
-  const forget = async (inBook: ReadonlySet<string> | null) => {
-    setConfirming(false);
-    const entries = vocabulary
-      .saved(lang)
-      .filter((w) => !inBook || inBook.has(w.word))
-      .map((w) => ({ word: w.word, level: UNKNOWN as Level }));
-    const previous = await vocabulary.set(lang, entries);
-    if (previous.length === 0) return;
-    // Each word once, names left out, as the question counted them (rule 8), not every stored row that changed.
-    const n = changedWords(lang, previous).length;
-    // Kept in Changes too, where it can be undone for 30 days (story KW4).
-    const book = inBook ? reader.book.value : null;
-    const recorded = recordChange(lang, { kind: 'forget', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
-    const undo = undoSet(vocabulary, lang, previous);
-    showUndo(`${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} ${n === 1 ? 'was' : 'were'} set back to Unknown.`, async () => {
-      const back = await undo();
-      const id = await recorded;
-      if (id) await forgetChange(id);
-      return back;
-    }, FORGET_ROW);
-  };
-  return (
-    <div class="card-section-card forget-card">
-      {confirming ? (
-        <>
-          <p class="settings-row-hint forget-question">{`Set all ${formatCount(saved)} ${languageName(lang)} words back to Unknown?`}</p>
-          <SmallAction danger class="forget-button" onClick={() => void forget(null)}>
-            Yes, forget
-          </SmallAction>
-          <SmallAction class="forget-button" onClick={() => setConfirming(false)}>
-            Cancel
-          </SmallAction>
-        </>
-      ) : (
-        <>
-          {reader.book.value && (
-            <SmallAction danger class="forget-button" disabled={!bookHasLevels} onClick={() => inThisBook && void forget(inThisBook)}>
-              Forget the words from this book
-            </SmallAction>
-          )}
-          <SmallAction danger class="forget-button" disabled={saved === 0} onClick={() => setConfirming(true)}>
-            Forget all my words
-          </SmallAction>
-          <p class="settings-row-hint forget-hint">Sets them back to Unknown. Your books stay.</p>
-        </>
-      )}
-      <PlacedMessage place="data" itemKey={FORGET_ROW.key} class="data-row-message" />
-    </div>
-  );
-}
-
-function UseRecord(): JSX.Element {
-  const [confirming, setConfirming] = useState(false);
-  const [saved, setSaved] = useState<string | null>(null);
-  void useRecordVersion.value;
-  const kept = hasUseRecord();
-  return (
-    <>
-      <TickRow
-        label="Keep usage statistics"
-        hint="Counts how you use HiLight, on this device only. To see the counts, save them as a file."
-        checked={useRecordOn.value}
-        onChange={(on) => {
-          setUseRecord(on);
-          setConfirming(false);
-        }}
-      />
-      <p class="try-actions" role="status">
-        {confirming ? (
-          <>
-            Delete all your usage statistics? This can't be undone.{' '}
-            <SmallAction
-              danger
-              onClick={() => {
-                deleteUseRecord();
-                setConfirming(false);
-                setSaved(null);
-              }}
-            >
-              Delete
-            </SmallAction>{' '}
-            <SmallAction onClick={() => setConfirming(false)}>Keep it</SmallAction>
-          </>
-        ) : (
-          kept && (
-            <>
-              {saved !== null && `Your statistics are in the file ${saved}. `}
-              <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the statistics</SmallAction>
-            </>
-          )
-        )}
-      </p>
-    </>
-  );
+function RecentChangesRow({ onGo }: GoesTo): JSX.Element {
+  const last = useLastChange();
+  const line = last === undefined ? '\u00a0' : last === null ? 'Nothing to undo' : `Last change: ${last}`;
+  return <FactRow icon="undo" label="Undo recent changes" hint={line} onClick={() => onGo('changes')} />;
 }

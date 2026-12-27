@@ -1,0 +1,148 @@
+/* === Settings: the levels and their marks === */
+
+/* Marks: one card per level */
+.level-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.level-card {
+  background: var(--bg);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+}
+.level-card-dragging {
+  position: relative;
+  z-index: 3;
+  box-shadow: var(--shadow-popup);
+}
+.level-card-removing {
+  border-color: var(--danger);
+}
+.level-card-head {
+  display: grid;
+  /* The middle never wider than the card leaves it: what it holds wraps instead (.level-card-open). */
+  grid-template-columns: 2rem minmax(0, 1fr) var(--target-min);
+  align-items: center;
+  min-height: 3.5rem;
+}
+.level-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: var(--target-min);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+  letter-spacing: -0.2em;
+  cursor: grab;
+  /* Only the handle drags; anywhere else on a card a finger scrolls the page. */
+  touch-action: none;
+}
+.level-handle-fixed {
+  cursor: default;
+}
+/* The sample word, and the level's name at the far end. Where the two don't fit side by side (the phone's own larger
+   text), the name goes under the word rather than past the card's edge. */
+.level-card-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--gap-groups);
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.level-card-word {
+  min-width: 0;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+.level-card-name {
+  min-width: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.level-bin {
+  width: var(--target-min);
+  height: var(--target-min);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.level-remove,
+.level-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--border);
+}
+/* The name field is a target for a finger like every other control here. */
+.level-editor .level-name {
+  min-height: var(--target-min);
+}
+.level-remove > p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.level-remove-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-rows);
+}
+.level-remove-answers > button {
+  min-height: var(--target-min);
+}
+.level-style-sample {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  color: var(--text);
+}
+.level-style-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--swatch);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.level-style-highlight {
+  padding: 0 var(--space-1);
+  border-radius: 3px;
+  background: var(--swatch);
+}
+.level-style-text {
+  color: var(--swatch);
+}
+.level-style-none {
+  color: var(--text-muted);
+}
+/* Each colour fills its cell of the pick-one row up to the outline that shows the chosen one. */
+.level-swatches.joined-row {
+  grid-auto-columns: minmax(0, 1fr);
+}
+.level-swatches.joined-row > label {
+  align-items: stretch;
+  padding: var(--space-2);
+}
+.level-swatch {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background: var(--swatch);
+}

@@ -50,6 +50,7 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
+import { readableGloss } from '../cedict-wording';
 import { chinesePlaces } from './chinese-places';
 import { field, place, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
@@ -58,8 +59,9 @@ import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
 import { aroundEndings, aspectAt, chineseEndings, doubledWord, isVerbCharacter, SAID_TWICE } from './chinese-endings';
 import { joinSplitWords } from './chinese-split-words';
-import { chineseWords, keyOf } from './chinese-words';
+import { chineseWords, isKeptName, keyOf } from './chinese-words';
 import { doubledEnding } from '../doubled-words';
+import { nameGloss } from './chinese-names';
 import { noteVariantMet } from './chinese-variants';
 import { characterReadingHere } from './chinese-character-readings';
 
@@ -77,7 +79,8 @@ const MAX_GLOSS = 120;
  * most four senses or about 120 characters (the first sense is always kept).
  */
 export function glossOf(senseColumns: readonly string[]): string | undefined {
-  return glossOfSenses(senseColumns.join(',').split('/'), MAX_SENSES, MAX_GLOSS);
+  const gloss = glossOfSenses(senseColumns.join(',').split('/'), MAX_SENSES, MAX_GLOSS);
+  return gloss && readableGloss(gloss);
 }
 
 /**
@@ -86,7 +89,7 @@ export function glossOf(senseColumns: readonly string[]): string | undefined {
  * the classifier for livestock). Undefined when the gloss already holds them all.
  */
 export function allSensesOf(senseColumns: readonly string[]): string[] | undefined {
-  const senses = shownSenses(senseColumns.join(',').split('/'));
+  const senses = shownSenses(senseColumns.join(',').split('/')).map(readableGloss);
   const gloss = glossOf(senseColumns) ?? '';
   return senses.length > gloss.split('; ').length ? senses : undefined;
 }
@@ -97,8 +100,21 @@ const characterReading = (marked: string) => (chineseReading() === 'pinyin' ? ma
 /** The table's first (commonest) reading of a character, tone-marked. */
 const firstReading = (entry: HanziEntry) => readingsOf(entry)[0] ?? '';
 
-/** The table's entry for a character, its readings written as the reader chose. */
-function writtenEntry(entry: HanziEntry): HanziEntry {
+/** The table's entries worded for a reader, each made once: a page has the same characters many times. */
+const readableEntries = new WeakMap<HanziEntry, HanziEntry>();
+
+function readableEntry(entry: HanziEntry): HanziEntry {
+  let made = readableEntries.get(entry);
+  if (!made) {
+    made = { ...entry, gloss: readableGloss(entry.gloss) };
+    readableEntries.set(entry, made);
+  }
+  return made;
+}
+
+/** The table's entry for a character, worded for a reader, its readings written as the reader chose. */
+function writtenEntry(listed: HanziEntry): HanziEntry {
+  const entry = readableEntry(listed);
   if (chineseReading() === 'pinyin') return entry;
   const gloss = entry.gloss
     .split('\n')
@@ -168,7 +184,8 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if (piece.is_unknown) return token;
   const pinyin = numberedReading(piece);
   if (pinyin) token.reading = readingText(pinyin);
-  const { gloss, senses } = sensesOf(piece);
+  const { gloss: given, senses } = sensesOf(piece);
+  const gloss = given ?? (isKeptName(piece) ? nameGloss(text) : undefined);
   if (gloss) token.gloss = gloss;
   // What a verb's result or direction adds (看不懂: -不懂 "can't understand"), for the word panel's row.
   const doubled = doubledWord(text, gloss, isListed);
@@ -269,7 +286,9 @@ function readCharactersHere(tokens: Token[], table: HanziTable | undefined): voi
     // Said twice with 了 or 一 between (數了數, 看一看): the second as the first.
     const first = tokens[i - 2];
     const twice = first?.text === token.text && (tokens[i - 1]?.text === '了' || tokens[i - 1]?.text === '一') ? first.reading : undefined;
-    const reading = characterReadingHere(token.text, next, readingsOf(entry));
+    // A number in digits is no word of its own: 3只.
+    const before = tokens[i - 1]?.text ?? null;
+    const reading = characterReadingHere(token.text, before, next, readingsOf(entry));
     if (twice) token.reading = twice;
     else if (reading) token.reading = characterReading(reading);
   }

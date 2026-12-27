@@ -88,6 +88,8 @@ export interface NoteStore {
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): NoteRow[];
+  /** Whether the language's stored notes could not be read: what is in memory is then only this visit's changes. */
+  couldNotRead(language: string): boolean;
   subscribe(listener: (change: NoteChange) => void): () => void;
 }
 
@@ -208,8 +210,9 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     const map = await notesOf(language);
     apply(map, changes);
     remember(language, changes);
-    await flush(language);
+    // Told before it is stored, as words are (vocabulary.ts, set): what the reader wrote shows at once.
     notify({ language, words: changes.map(([word]) => word) });
+    await flush(language);
   }
 
   forms.subscribe?.((language, words, all) => {
@@ -293,6 +296,8 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     },
 
     exportRows: (language) => [...(loaded.get(language)?.values() ?? [])],
+
+    couldNotRead: (language) => unread.has(language),
 
     subscribe(listener) {
       listeners.add(listener);

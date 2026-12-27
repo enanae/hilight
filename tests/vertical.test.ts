@@ -96,11 +96,15 @@ describe('the word on the next line in vertical text', () => {
     const spans = wordSpans(root);
     for (const span of spans) vi.spyOn(span, 'getBoundingClientRect').mockReturnValue(BOXES[span.textContent ?? '']!);
     const word = (text: string) => spans.find((s) => s.textContent === text)!;
-    const all = () => true;
-    expect(wordOnAdjacentLine(spans, word('b'), 1, true, all)).toBe(word('d'));
-    expect(wordOnAdjacentLine(spans, word('d'), 1, true, all)).toBeNull();
-    expect(wordOnAdjacentLine(spans, word('d'), -1, true, all)).toBe(word('b'));
-    expect(wordOnAdjacentLine(spans, word('a'), 1, true, (s) => s !== word('c'))).toBe(word('d'));
+    const beside = (text: string, dir: 1 | -1, column = text) =>
+      wordOnAdjacentLine(spans, { at: spans.indexOf(word(text)), from: 0, to: spans.length }, dir, true, 'not-known', word(column))?.textContent ?? null;
+    expect(beside('b', 1)).toBe('d');
+    expect(beside('d', 1)).toBeNull();
+    expect(beside('d', -1)).toBe('b');
+    // The place aimed at is the word the steps began at, when that is another.
+    expect(beside('d', -1, 'a')).toBe('a');
+    word('c').dataset.level = '2';
+    expect(beside('a', 1)).toBe('d');
   });
 });
 
@@ -129,6 +133,7 @@ describe('the reader with vertical text', () => {
     set: async () => [],
     importRows: async () => 0,
     exportRows: () => [],
+    couldNotRead: () => false,
     inMemory: () => false,
     apart: () => [],
     matchForms: async () => {},

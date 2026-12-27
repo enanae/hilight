@@ -19,7 +19,7 @@
  * - Fetch: the page itself and the listed files come from the cache, falling
  *   back to the network. The language data files the page fetches by a fixed
  *   name (DATA_FILES: word families, grammar tables, compound lists, word
- *   lists) come from the network while there is one, and a copy is kept in
+ *   lists, counting words) come from the network while there is one, and a copy is kept in
  *   DATA_CACHE for when there is not (the Family tab and the grammar tables
  *   were missing offline once the browser's own short cache had let them go,
  *   17 Dec 2026). Everything else (the analyser files and the tables of word
@@ -43,6 +43,8 @@ const LATER = [/* __LATER__ */];
  * too, so that a word looked up for the first time offline still has what the app itself knows of it.
  */
 const LANGUAGE_FILES = {/* __LANGUAGE_FILES__ */};
+/** Of LATER, the files that cannot be loaded without others of LATER, and which those are. */
+const NEEDED_WITH = {/* __NEEDED_WITH__ */};
 
 /**
  * Where the language data files are kept for offline use. Not one version's cache: the files keep their names from
@@ -50,7 +52,7 @@ const LANGUAGE_FILES = {/* __LANGUAGE_FILES__ */};
  */
 const DATA_CACHE = 'hilight-data-files';
 /** The language data files, by path relative to this file. Each new version of one replaces the kept copy. */
-const DATA_FILES = /^(families\/[\w-]+\.json\.gz|forms\/(paradigms|compounds)\.[\w-]+\.txt\.gz|words\/[\w-]+\.txt\.gz)$/;
+const DATA_FILES = /^(counting\/[\w-]+\.txt\.gz|families\/[\w-]+\.json\.gz|forms\/(paradigms|compounds)\.[\w-]+\.txt\.gz|words\/[\w-]+\.txt\.gz)$/;
 
 /** Where the worker keeps which versions started well on this device, and the one to use instead of this one. */
 const STATE = 'hilight-versions';
@@ -81,7 +83,11 @@ async function storeFiles() {
   // lists are kept as any other file: those the last version had.
   const lists = new Set(languages ? Object.values(LANGUAGE_FILES).flat() : []);
   const read = new Set(listsOf(languages ?? []));
-  const wanted = (file) => !LATER.includes(file) || (lists.has(file) ? read.has(file) : used.has(baseName(file)));
+  const usedNow = LATER.filter((file) => used.has(baseName(file)));
+  // With what they need, which the last version may not have had: Korean and Japanese had a new file each in 2.5.0, and
+  // without it their packs did not work offline after the update (26 Dec 2026).
+  const needed = new Set(usedNow.flatMap((file) => [file, ...(NEEDED_WITH[file] ?? [])]));
+  const wanted = (file) => !LATER.includes(file) || (lists.has(file) ? read : needed).has(file);
   await Promise.all(FILES.filter(wanted).map((file) => storeFile(cache, earlier, file)));
   // Removed while the files were stored (a page of the running version cleaning up as it started): this version
   // would take over with none of them. Failing the install leaves the running version in place until the next try.

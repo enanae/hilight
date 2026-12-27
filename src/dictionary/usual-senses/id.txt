@@ -1,0 +1,1442 @@
+# Usual senses of id words where Wiktionary lists another first (tools/build-usual-senses.py).
+Sinterklas	santa
+abadi	Adjective	eternal
+acara	Noun	event, programme
+aceh	Noun	Aceh (a province on Sumatra)
+acuan	reference
+adakah	Verb	is there?, are there?
+adanya	Noun	there being, the existence (of)
+adas	fennel
+adegan	scene
+adik	Noun	younger brother or sister
+adonan	dough
+agen	Noun	agent
+agenda	Noun	agenda, diary
+agung	Adjective	great, supreme
+aja	Adverb	just, only (informal for saja)
+ajak	Verb	to invite, to ask along
+ajang	Noun	event, contest
+akar	Noun	root
+akrab	familiar
+aksen	Noun	accent
+aksi	Noun	action
+aktual	Adjective	current, topical
+akun	Noun	account
+akustik	Adjective	acoustic
+alam	nature
+alamat	address
+alasan	Noun	reason
+alih	Verb	to change, to transfer
+aliran	Noun	flow, stream	movement, school (of thought)
+alkohol	Noun	alcohol
+almarhum	Adjective	the late (of someone who has died)
+alternatif	Noun	alternative
+amal	charity
+ambar	Noun	amber
+ampas	dregs
+anak	Noun	child; young (of an animal)
+andai	Conjunction	if only, suppose
+anggota	Noun	member
+anggur	Noun	grape	wine
+angkat	Verb	to lift, to raise
+angkatan	Noun	force (angkatan darat: army)	year group, generation
+anime	Noun	anime
+antar	Preposition	between
+antar	Verb	to take (someone or something somewhere)
+antara	between
+anti	Prefix	anti-
+apa-apa	Pronoun	anything (tidak apa-apa: it's all right, never mind)
+api	Noun	fire
+area	Noun	area
+aroma	Noun	smell, scent
+arsip	archive
+arsitektur	Noun	architecture
+arti	Noun	meaning
+artikel	Noun	article
+arwah	Noun	soul (of a dead person)
+asal	Noun	origin
+asal	Conjunction	as long as, provided that
+asasi	Adjective	basic (hak asasi manusia: human rights)
+aset	Noun	asset
+asing	Adjective	foreign, unfamiliar
+aspek	Noun	aspect
+asuransi	Noun	insurance
+asyik	Adjective	fun, enjoyable; absorbed in
+atas	top
+atmosfer	Noun	atmosphere
+aula	hall
+awak	Noun	crew member (awak kapal: ship’s crew)
+awalan	Noun	prefix
+ayam	Noun	chicken
+ayat	Noun	verse
+babak	Noun	round, stage
+badan	Noun	body
+bagai	Preposition	like, as
+bahan	Noun	material, ingredient
+bahaya	Noun	danger
+bait	stanza
+baja	Noun	steel
+bajaj	Noun	three-wheeled taxi
+baju	Noun	clothes, shirt
+bak	Preposition	like, as
+bak	Noun	tub
+bakal	Adverb	will, going to
+baku	Adjective	standard
+balap	racing
+balas	Verb	to reply, to return
+balik	Noun	back, other side
+balik	Verb	to go back, to turn over
+banci	sissy
+bandung	Noun	pair
+bangkit	Verb	to rise, to get up
+bangsal	ward
+bangun	Verb	to wake up, to get up
+banjir	Noun	flood
+banteng	bull
+bapak	Noun	father; Mr, sir
+baptisan	Noun	baptism
+bara	Noun	embers
+basket	Noun	basketball
+batang	Noun	stick, stem, trunk
+batas	limit
+baterai	Noun	battery
+bawa	Verb	to bring, to carry
+beban	Noun	burden, load
+bebas	Adjective	free
+beda	Adjective	different
+beda	Noun	difference
+begadang	Verb	to stay up late, all night
+bek	Noun	defender (in football)
+bekal	Noun	packed food, supplies
+bekas	Adjective	former, used
+bekas	Noun	mark, trace
+bela	Verb	to defend
+belah	Verb	to split
+belakangan	Adverb	lately, later
+belakangan	Adjective	recent
+belang	striped
+belanja	Verb	to shop
+belanja	Noun	shopping, spending
+benang	Noun	thread
+benar	Adjective	true, right, correct
+benci	hate
+benda	Noun	object, thing
+benih	Noun	seed
+benteng	Noun	fort, fortress
+beralih	Verb	to change, to switch
+beras	Noun	rice (uncooked)
+berbahasa	Verb	to speak (a language)
+berbasis	Verb	to be based on
+bercinta	make
+berdebar-debar	Verb	to pound (of the heart)
+berdiri	Verb	to stand
+bergambar	Verb	to have pictures
+bergantung	Verb	to depend on	to hang
+berhadapan	Verb	to face each other
+berharga	Adjective	valuable, precious
+berhasil	Verb	to succeed
+berhenti	Verb	to stop
+berikut	Adjective	following, next
+beristirahat	Verb	to rest
+berjalan	Verb	to walk	to go, to run (work, happen)
+berkas	file
+berkat	Preposition	thanks to
+berkat	Noun	blessing
+berkata	Verb	to say, to speak
+berkembang	Verb	to develop, to grow
+berkilau	Verb	to shine, to sparkle
+berlaku	Verb	to be valid, to apply
+berlangsung	Verb	to take place, to go on
+berlari	Verb	to run
+berlari-lari	Verb	to run about
+berlumpur	muddy
+bermotor	Adjective	with a motor (sepeda motor: motorbike)
+bernilai	Verb	to be worth, to be valuable
+bernyanyi	Verb	to sing
+berpikir	Verb	to think
+berpulang	home
+berpura-pura	Verb	to pretend
+bersaing	Verb	to compete
+bersarang	Verb	to nest
+bersayap	Verb	to have wings
+bersedia	Verb	to be willing
+bersihkan	Verb	to clean
+bersorak	Verb	to cheer
+bertambah	Verb	to increase, to grow
+bertentangan	Verb	to conflict, to go against
+bertindak	Verb	to act
+beruang	Noun	bear
+beruntung	Adjective	lucky
+besar-besaran	Adjective	large-scale
+betah	Adjective	feeling at home
+betul	Adjective	right, true
+biar	Conjunction	so that, let
+biaya	Noun	cost, expense
+bicara	Verb	to speak, to talk
+bilangan	Noun	number
+bilik	room
+bintang	Noun	star
+bis	Noun	bus
+bisa	Verb	can, be able to
+bisa	Noun	venom, poison
+blok	Noun	block
+bola	Noun	ball
+bos	boss
+bu	Noun	Mrs, madam; mum
+buatan	Noun	product, make
+buatan	Adjective	artificial, made by
+bubuk	powder
+budaya	culture
+buka	Verb	to open
+bulan	Noun	month	moon
+bulu	Noun	feather, fur, hair
+bunga	Noun	flower	interest (on money)
+bupati	Noun	regent (head of a regency)
+bursa	Noun	stock exchange, market
+buru-buru	Adverb	in a hurry
+busana	Noun	clothing, fashion
+butuh	Verb	to need
+cabai	chili
+cabang	Noun	branch
+cabul	obscene
+cacat	Noun	defect, flaw	disability
+cahaya	light
+cair	Adjective	liquid
+cakap	Adjective	capable
+cakap	Verb	to talk
+campuran	Noun	mixture
+canda	Noun	joke, joking
+cari	Verb	to look for
+catatan	Noun	note, record
+catur	chess
+cedera	Noun	injury
+cedera	Adjective	injured
+celah	Noun	gap
+cemerlang	Adjective	brilliant, bright
+cenderung	Verb	to tend to
+cerita	Noun	story
+cincin	Noun	ring
+ciri	Noun	feature, characteristic
+cita	Noun	ideal (cita-cita: dream, ambition)
+cita-cita	Noun	dream, ambition
+citra	Noun	image
+cobaan	ordeal
+cokelat	Noun	chocolate
+cokelat	Adjective	brown
+coklat	Adjective	brown
+coklat	Noun	chocolate
+corak	Noun	pattern, style
+cumbuan	Noun	caress, flirting
+cupang	betta
+curah	Verb	to pour (curah hujan: rainfall)
+daftar	Noun	list
+daging	Noun	meat
+dahaga	Noun	thirst
+darat	Noun	land
+dasar	Noun	base, bottom; basis
+dasbor	Noun	dashboard
+daya	Noun	power, ability
+debu	dust
+definisi	Noun	definition
+defisit	Noun	deficit
+dekat	Adjective	near, close
+demam	Noun	fever
+dengar	Verb	to hear
+departemen	Noun	department
+derajat	Noun	degree
+desain	Noun	design
+diadakan	Verb	to be held (an event)
+diam	Adjective	silent, still
+dianggap	Verb	to be considered
+diartikan	Verb	to be interpreted
+dibaca	Verb	to be read
+dibangun	Verb	to be built
+diberhentikan	Verb	to be stopped, to be dismissed
+diberikan	Verb	to be given
+dibuat	Verb	to be made
+dicapai	Verb	to be reached, to be achieved
+didirikan	Verb	to be founded
+diduga	Verb	to be suspected
+digital	Adjective	digital
+digunakan	Verb	to be used
+dikarenakan	Verb	to be caused by, because of
+dikenal	Verb	to be known
+diketahui	Verb	to be known
+dilakukan	Verb	to be done
+dilanjutkan	Verb	to be continued
+diletakkan	Verb	to be put, to be placed
+dimanfaatkan	Verb	to be used, to be made use of
+dimengerti	Verb	to be understood
+dimulai	Verb	to be started, to begin
+dinamai	Verb	to be named
+dinamika	Noun	dynamics
+dini	Adjective	early
+dinyatakan	Verb	to be stated, to be declared
+dipasang	Verb	to be put up, to be installed
+dipengaruhi	Verb	to be influenced
+diperintah	Verb	to be ruled, to be ordered
+diperkirakan	Verb	to be estimated, to be expected
+dirayakan	Verb	to be celebrated
+direktur	Noun	director
+diri	Noun	self
+dirilis	Verb	to be released
+disampaikan	Verb	to be delivered, to be said
+disebut	Verb	to be called, to be mentioned
+disediakan	Verb	to be provided
+disiplin	Noun	discipline
+distribusi	Noun	distribution
+ditahan	Verb	to be held, to be detained
+ditangkap	Verb	to be caught, to be arrested
+diterima	Verb	to be received, to be accepted
+dividen	Noun	dividend
+dokumen	Noun	document
+domba	Noun	sheep
+dongeng	fairy
+dosen	Noun	university lecturer
+drum	Noun	drum
+duka	Noun	grief, sorrow
+dukungan	Noun	support
+duta	Noun	ambassador
+edisi	Noun	edition
+editor	Noun	editor
+efek	Noun	effect
+efektif	Adjective	effective
+eksekutif	Adjective	executive
+eksekutif	Noun	executive
+eksternal	Adjective	external
+elok	Adjective	beautiful, fine
+em	Noun	the letter M
+emosi	Noun	emotion
+en	Noun	the letter N
+evolusi	Noun	evolution
+faktor	Noun	factor
+farmasi	Noun	pharmacy
+fase	Noun	phase
+fauna	Noun	animals, fauna
+fenomena	Noun	phenomenon
+fiksi	Noun	fiction
+film	Noun	film, movie
+final	Noun	final
+fisika	Noun	physics
+flora	Noun	plants, flora
+fokus	Noun	focus
+formasi	Noun	formation
+fotografi	Noun	photography
+frekuensi	Noun	frequency
+fungsi	Noun	function
+gabungan	Noun	combination
+gambaran	Noun	picture, description
+ganti	Verb	to change, to replace
+gantung	Verb	to hang
+gara-gara	Preposition	because of
+gawang	goal
+gaya	style
+gelegar	Noun	boom, rumble
+gembong	kingpin
+gempa	Noun	earthquake
+generasi	Noun	generation
+gerbang	Noun	gate
+gerbong	Noun	railway carriage
+gigi	Noun	tooth, teeth
+global	Adjective	global
+gondok	goiter
+gubernur	Noun	governor
+gue	Pronoun	I, me, my (informal)
+gugur	Verb	to fall	to die in battle
+gula-gula	Noun	sweets
+guna	Preposition	for, in order to
+guna	Noun	use, benefit
+habis	Adjective	used up, finished
+hadapan	Noun	front (di hadapan: in front of)
+hakim	Noun	judge
+hal	Noun	thing, matter
+halaman	page
+hambatan	Noun	obstacle
+hamil	Adjective	pregnant
+hancur	Verb	to be destroyed, to break into pieces
+hancur	Adjective	destroyed, shattered
+haram	Adjective	forbidden (in Islam)
+harap	Verb	to hope, please
+hari	Noun	day
+hati	Noun	heart, feelings	liver
+hati-hati	Interjection	be careful!
+hati-hati	Adjective	careful
+hebat	Adjective	great, amazing
+hendak	Verb	to want to, to be about to
+hentikan	Verb	to stop (something)
+hidangan	Noun	dish, food served
+hilang	Verb	to be lost, to disappear
+hilang	Adjective	lost, missing
+himpunan	set
+hormon	Noun	hormone
+hukum	Noun	law
+hukuman	Noun	punishment, sentence
+ibu	Noun	mother; Mrs, madam
+ikat	tie
+ikatan	Noun	bond, tie
+ikon	Noun	icon
+ilmu	science
+imam	Noun	imam, prayer leader; priest
+iman	Noun	faith
+impor	Noun	import
+indeks	Noun	index
+independen	Adjective	independent
+induk	Noun	mother (of an animal), parent
+informasi	information
+infrastruktur	Noun	infrastructure
+inginkan	Verb	to want
+ini	Determiner	this, these
+inovasi	Noun	innovation
+insinyur	Noun	engineer
+institusi	Noun	institution
+instrumen	Noun	instrument
+integral	Adjective	integral
+inti	Noun	core, essence
+investasi	Noun	investment
+isi	Noun	content, contents
+jago	Noun	champion, expert
+jalan	Noun	road, street, way
+jalan	Verb	to walk, to go
+jalan-jalan	Verb	to go for a walk, to go out
+jalanan	Noun	street
+jaminan	Noun	guarantee
+jamur	Noun	mushroom, fungus
+jangka	Noun	period, term
+jarang	Adverb	seldom, rarely; few, scarce
+jari	Noun	finger
+jaring	Noun	net
+jaringan	Noun	network
+jatuh	Verb	to fall
+jawab	Verb	to answer
+jejak	Noun	track, trace, footprint
+jelas	Adjective	clear
+jenjang	Noun	level, stage
+juara	Noun	champion
+jurnal	Noun	journal
+juru	Noun	expert, skilled worker
+jurusan	Noun	subject of study	direction, route
+kabel	Noun	cable, wire
+kabur	Verb	to run away
+kabur	Adjective	blurred, unclear
+kadar	Noun	level, content (of something in a mixture)
+kader	Noun	party member, cadre
+kaisar	Noun	emperor
+kajian	Noun	study
+kakak	Noun	older brother or sister
+kaki	Noun	foot, leg
+kala	Noun	time, when
+kalah	Verb	to lose, to be defeated
+kalangan	Noun	circle, group (of people)
+kalender	Noun	calendar
+kali	Noun	time (dua kali: twice)
+kalo	Conjunction	if, when (informal for kalau)
+kandang	Noun	cage, pen (for animals)
+kandungan	Noun	content	womb
+kantor	Noun	office
+kap	hood
+kapal	Noun	ship, boat
+kapang	mildew
+kapasitas	Noun	capacity
+karakter	Noun	character
+karangan	Noun	essay, writing
+kartu	Noun	card
+kasih	Verb	to give (informal)
+kasih	Noun	love, affection
+kasta	Noun	caste
+kata	Noun	word
+kata	Verb	to say
+kawan	Noun	friend
+kawasan	area
+keadaan	condition
+keagamaan	Adjective	religious
+keamanan	Noun	safety, security
+keasyikan	Noun	enjoyment, being absorbed
+kebaikan	Noun	kindness, goodness
+kebakaran	Noun	fire
+kebanyakan	Noun	most (of)
+kebanyakan	Adjective	too much, too many
+keberadaan	existence
+keberatan	Verb	to object, to mind
+keberatan	Noun	objection
+keberuntungan	Noun	luck
+kebesaran	Noun	greatness
+kebesaran	Adjective	too big
+kebetulan	Adverb	by chance
+kebetulan	Noun	coincidence
+kebijakan	policy
+kecelakaan	Noun	accident
+kecepatan	Noun	speed
+kecil	Adjective	small, little
+kedengaran	Verb	to be heard, to sound
+kedokteran	Noun	medicine (the study of)
+kehilangan	Verb	to lose
+kehilangan	Noun	loss
+kejahatan	Noun	crime, evil
+kejar	Verb	to chase
+kejatuhan	Noun	fall
+kekayaan	Noun	wealth
+kekerasan	violence
+kelahiran	Noun	birth
+kelamin	Noun	sex (jenis kelamin: sex, gender)
+kelanjutan	Noun	continuation
+kelapa	Noun	coconut
+kelas	Noun	class
+kelebihan	Noun	strength, advantage	excess
+kelestarian	sustainability
+kelihatan	Verb	to be seen, to look, to seem
+keliling	Adverb	around
+keluar	Verb	to go out, to come out
+kemajuan	Noun	progress
+kemari	Adverb	here, over here
+kematian	Noun	death
+kembar	Adjective	twin
+kemegahan	Noun	splendour, grandeur
+kementerian	Noun	ministry
+kemunduran	decline
+kena	Verb	to be hit by, to get
+kenal	Verb	to know (a person)
+kencang	Adjective	fast, strong	tight
+kendali	Noun	control
+kepala	Noun	head
+kepentingan	Noun	interest, importance
+keputihan	Adjective	whitish
+kerabat	Noun	relative
+kerah	collar
+kerajinan	Noun	handicraft
+keramaian	Noun	crowd, bustle
+keran	faucet
+kerangka	skeleton
+keranjang	Noun	basket
+kerap	Adverb	often
+keras	Adjective	hard	loud
+kereta	Noun	train	carriage
+keributan	Noun	noise, commotion
+kerjakan	Verb	to do, to work on
+kerusuhan	Noun	riot
+kesal	Adjective	annoyed
+kesan	impression
+kesatuan	Noun	unity	unit
+kesepian	Adjective	lonely
+kesukaan	Noun	favourite
+kesuksesan	Noun	success
+ketentuan	Noun	rule, condition
+ketepatan	accuracy
+keterangan	Noun	information, explanation
+keterlibatan	engagement
+ketersediaan	availability
+ketiganya	Pronoun	all three of them
+ketinggian	Noun	height
+ketua	chairman
+keturunan	Noun	descendant, descent
+keuangan	Noun	finance
+keuntungan	Noun	profit, advantage
+kewajiban	Noun	duty, obligation
+khas	Adjective	typical (of a place or person), special
+khayal	imaginary
+kilang	factory
+kinerja	Noun	performance
+kini	now
+kira	Verb	to think, to guess
+kira-kira	Adverb	about, roughly
+kisaran	Noun	range
+kitab	Noun	book (often holy)
+klasik	Adjective	classic, classical
+km	Noun	kilometre
+kok	Interjection	how come? why? (informal)
+kolom	Noun	column
+kolong	Noun	space underneath
+komedi	Noun	comedy
+komersial	Adjective	commercial
+komik	Noun	comic
+komisi	Noun	commission
+komitmen	Noun	commitment
+kompetisi	Noun	competition
+kompi	Noun	company (of soldiers)
+kompleks	Adjective	complex
+kompleks	Noun	complex, group of buildings
+komposisi	Noun	composition
+komunikasi	Noun	communication
+komunitas	Noun	community
+kondisi	Noun	condition, state
+konsentrasi	Noun	concentration
+konsisten	Adjective	consistent
+konstitusi	Noun	constitution
+konsumsi	Noun	consumption
+kontraktor	Noun	contractor
+kontrol	Noun	control
+konversi	Noun	conversion
+koper	suitcase
+kopi	Noun	coffee
+korban	Noun	victim
+kosa	Noun	treasury (kosa kata: vocabulary)
+kota	Noun	city, town
+kotoran	Noun	dirt, droppings
+kredit	Noun	credit, loan
+krisis	Noun	crisis
+kritik	Noun	criticism
+kualifikasi	Noun	qualification
+kuasa	Noun	power
+kubu	Noun	camp, side
+kue	cake
+kuliah	Verb	to study at university
+kuliah	Noun	lecture, university course
+kultur	Noun	culture
+kunci	Noun	key	lock
+kupon	Noun	coupon
+kura-kura	Noun	tortoise, turtle
+kutukan	Noun	curse
+laga	Noun	match, fight
+lahir	born
+laksana	Preposition	like, as
+laku	Adjective	selling well, in demand
+lama	Adjective	long (in time); old, former
+lambai	Verb	to wave
+lambang	Noun	symbol, emblem
+lambung	Noun	stomach
+lancar	Adjective	smooth, fluent
+landasan	Noun	base, foundation	runway
+langit-langit	Noun	ceiling
+lanjut	Adjective	advanced, further
+lantaran	Conjunction	because
+lapangan	Noun	field
+lari	Verb	to run
+laris	Adjective	selling well
+larut	Adjective	late (at night)	dissolved
+latar	Noun	background, setting
+latihan	Noun	training, practice, exercise
+layang-layang	Noun	kite
+layar	Noun	screen	sail
+legenda	Noun	legend
+lemak	Noun	fat
+lembaran	Noun	sheet
+letak	Noun	location, position
+liat	Adjective	tough, chewy (tanah liat: clay)
+licin	slippery
+lift	Noun	lift, elevator
+lingkup	Noun	scope
+lintang	Noun	latitude
+lintas	Verb	to cross, to pass
+lisan	oral
+logika	Noun	logic
+lomba	Noun	competition, race
+lompatan	Noun	jump, leap
+lulus	Verb	to pass (an exam), to graduate
+luwak	Noun	civet
+macam	Noun	kind, sort
+macet	Adjective	jammed, stuck (of traffic)
+mahkota	Noun	crown
+majelis	Noun	council, assembly
+makna	Noun	meaning
+maksud	Noun	purpose, meaning
+manajemen	Noun	management
+mandiri	Adjective	independent
+manja	spoiled
+manual	Adjective	manual
+marga	Noun	clan, family name
+margin	Noun	margin
+markas	Noun	headquarters, base
+mas	Noun	older brother; sir (to a young man)
+masa	Noun	time, period
+masak	Verb	to cook
+masak	Adjective	cooked, ripe
+masam	Adjective	sour
+maskapai	Noun	company, airline
+massa	Noun	mass, crowd
+masuk	Verb	to enter, to go in
+masukan	Noun	input
+mata	Noun	eye
+mata-mata	Noun	spy
+matahari	Noun	sun
+matang	Adjective	ripe, cooked, mature
+materi	Noun	material, subject matter
+mayoritas	Noun	majority
+medan	Noun	field, terrain
+medis	Adjective	medical
+melahirkan	Verb	to give birth
+melalui	Preposition	through, via
+melambai	Verb	to wave
+melanggar	Verb	to break (a rule)
+melangkah	Verb	to step
+melangsungkan	Verb	to hold, to carry out
+melarikan	Verb	to run off with (melarikan diri: to run away)
+melayang	Verb	to float, to glide
+melepas	Verb	to let go, to take off
+melewatkan	Verb	to miss; to spend (time)
+melihat	Verb	to see, to look at
+melipat	Verb	to fold
+meliputi	Verb	to include, to cover
+melompat	Verb	to jump
+melukis	Verb	to paint
+melupakan	Verb	to forget
+memahami	Verb	to understand
+memainkan	Verb	to play (an instrument, a role)
+memakan	Verb	to eat
+memandang	Verb	to look at
+memanfaatkan	Verb	to make use of
+memanggil	Verb	to call
+memanggil-manggil	Verb	to call again and again
+memarahi	Verb	to scold
+memasang	Verb	to put up, to install
+mematikan	Verb	to turn off	to kill
+mematikan	Adjective	deadly
+membaca	Verb	to read
+membacakan	Verb	to read aloud (to someone)
+membagi	Verb	to divide
+membahas	Verb	to discuss
+membangun	Verb	to build
+membangunkan	Verb	to wake (someone) up
+membawa	Verb	to bring, to carry, to take
+membebankan	Verb	to charge (a cost to someone), to burden with
+membedakan	Verb	to tell apart, to distinguish
+membentuk	Verb	to form
+memberi	Verb	to give
+memberikan	Verb	to give
+memberitahu	Verb	to tell, to let know
+memberitahukan	Verb	to inform, to announce
+membersihkan	Verb	to clean
+membintangi	Verb	to star in
+membongkar	Verb	to take apart; to unpack; to expose
+membuang	Verb	to throw away
+membuat	Verb	to make
+membuatkan	Verb	to make (for someone)
+membujuk	Verb	to persuade
+membuka	Verb	to open
+membunuh	Verb	to kill
+memburu	Verb	to hunt, to chase
+memburuk	Verb	to get worse
+memecahkan	Verb	to break	to solve
+memelihara	Verb	to keep, to look after
+memeluk	Verb	to hug
+memenuhi	Verb	to fulfil, to fill
+memerah	Verb	to turn red
+memerintah	Verb	to rule, to govern
+memikirkan	Verb	to think about
+memimpin	Verb	to lead
+meminjam	Verb	to borrow
+meminta	Verb	to ask for
+meminum	Verb	to drink
+memori	Noun	memory
+memotong	Verb	to cut
+memperbaiki	Verb	to repair, to improve
+mempercepat	Verb	to speed up
+memperhatikan	Verb	to pay attention to, to watch
+memperkenalkan	Verb	to introduce
+memperlakukan	Verb	to treat
+memperlambat	Verb	to slow down
+memperlihatkan	Verb	to show
+mempermudah	Verb	to make easier
+memperoleh	Verb	to get, to obtain
+memproduksi	Verb	to produce
+mempunyai	Verb	to have
+memuntahkan	Verb	to vomit; to spew out
+menabrak	Verb	to crash into, to hit
+menambah	Verb	to add, to increase
+menampilkan	Verb	to show, to present
+menangani	Verb	to handle, to deal with
+menanggung	Verb	to bear, to be responsible for
+menantikan	Verb	to wait for, to look forward to
+menari	Verb	to dance
+menarik	Adjective	interesting, attractive
+menarik	Verb	to pull
+menata	Verb	to arrange
+menatap	Verb	to look closely at, to stare at
+mencabut	Verb	to pull out; to withdraw
+mencairkan	Verb	to melt	to cash
+mencakup	Verb	to include, to cover
+mencari	Verb	to look for
+mencatat	Verb	to note down, to record
+mencekik	Verb	to strangle, to choke
+mencetak	Verb	to print	to score (a goal)
+mencintai	Verb	to love
+mencium	Verb	to kiss	to smell
+mendadak	Adverb	suddenly
+mendaftar	Verb	to register, to sign up
+mendalam	Adjective	deep, thorough
+mendalami	Verb	to study deeply
+mendapat	Verb	to get, to receive
+mendapatkan	Verb	to get, to obtain
+mendarat	Verb	to land
+mendatang	Adjective	coming, next
+mendatangi	Verb	to go to, to come up to
+mendekati	Verb	to approach
+mendengar	Verb	to hear
+mendengarkan	Verb	to listen to
+menderu	Verb	to roar
+mendirikan	Verb	to set up, to found
+mendominasi	Verb	to dominate
+menduduki	Verb	to occupy
+menduga	Verb	to suspect, to guess
+mendukung	Verb	to support
+menekan	Verb	to press; to hold down, to suppress
+menelepon	Verb	to phone, to call
+meneliti	Verb	to examine, to do research on
+menengah	Adjective	middle, medium
+meneriakkan	Verb	to shout (something)
+menerima	Verb	to receive, to accept
+menetap	Verb	to settle, to stay
+menetapkan	Verb	to decide, to set
+mengabaikan	Verb	to ignore
+mengadakan	Verb	to hold, to organize
+mengajak	Verb	to invite, to ask along
+mengakibatkan	Verb	to cause, to result in
+mengaku	Verb	to admit, to claim
+mengalahkan	Verb	to defeat, to beat
+mengamankan	Verb	to secure
+mengambil	Verb	to take
+mengandalkan	Verb	to rely on
+mengandung	Verb	to contain
+menganggap	Verb	to consider, to regard as
+mengantar	Verb	to take, to bring (someone or something)
+mengantuk	sleepy
+mengarah	Verb	to lead to, to point towards
+mengarang	Verb	to write, to make up (a story)
+mengatakan	Verb	to say
+mengatur	Verb	to arrange, to regulate
+mengejar	Verb	to chase
+mengejek	Verb	to mock, to make fun of
+mengeluarkan	Verb	to take out, to issue
+mengeluh	Verb	to complain
+mengembalikan	Verb	to return, to give back
+mengemudi	Verb	to drive
+mengenai	about
+mengenakan	Verb	to wear, to put on
+mengenal	Verb	to know (a person), to be familiar with
+mengerjakan	Verb	to do, to work on
+mengerti	Verb	to understand
+mengetahui	Verb	to know, to find out
+menggambar	Verb	to draw
+mengganti	Verb	to change, to replace
+menggantikan	Verb	to replace
+menggelegar	Verb	to boom, to thunder
+menggelisahkan	Verb	to worry, to make nervous
+menggigit	Verb	to bite
+menghabiskan	Verb	to spend	to finish, to use up
+menghantarkan	Verb	to deliver, to take
+menghargai	Verb	to value, to appreciate
+menghasilkan	Verb	to produce
+menghentikan	Verb	to stop, to put an end to
+menghiasi	Verb	to decorate
+menghisap	Verb	to suck
+menghitung	Verb	to count
+menginginkan	Verb	to want
+mengintip	Verb	to peek
+mengirim	Verb	to send
+mengkhawatirkan	Verb	to worry about; worrying
+mengoperasikan	Verb	to operate
+menguasai	Verb	to control, to master
+menguat	Verb	to become stronger
+mengulang	Verb	to repeat
+mengunci	Verb	to lock
+mengundang	Verb	to invite
+mengusir	Verb	to drive away
+mengusung	Verb	to carry (on the shoulders)
+mengutip	Verb	to quote
+mengutuk	Verb	to curse, to condemn
+menikah	Verb	to marry, to get married
+menilai	Verb	to judge, to assess
+meninggal	Verb	to die
+menipu	Verb	to deceive, to cheat
+meniup	Verb	to blow
+menjadikan	Verb	to make into
+menjaga	Verb	to look after, to guard
+menjalani	Verb	to go through, to live (a life)
+menjalankan	Verb	to run, to carry out
+menjawab	Verb	to answer
+menjual	Verb	to sell
+menjuntai	Verb	to hang down, to dangle
+mentah	Adjective	raw, unripe
+menuju	Verb	to go towards
+menular	Verb	to spread, to be contagious
+menulis	Verb	to write
+menuliskan	Verb	to write down
+menunda	Verb	to postpone, to delay
+menunggu	Verb	to wait (for)
+menunjuk	Verb	to point to	to appoint
+menuntut	Verb	to demand
+menurun	Verb	to go down, to decrease
+menurut	Preposition	according to
+menutup	Verb	to close
+menutupi	Verb	to cover
+menuturkan	Verb	to say, to tell
+menyala	Verb	to be on, to burn, to glow
+menyambut	Verb	to welcome
+menyampaikan	Verb	to pass on, to deliver
+menyanyi	Verb	to sing
+menyatukan	Verb	to unite
+menyebar	Verb	to spread
+menyediakan	Verb	to provide
+menyekolahkan	Verb	to send to school
+menyelenggarakan	Verb	to hold, to organise
+menyelesaikan	Verb	to finish, to solve
+menyembah	Verb	to worship
+menyenangkan	Adjective	pleasant, fun
+menyentuh	Verb	to touch
+menyerap	Verb	to absorb
+menyesakkan	Verb	to make it hard to breathe
+menyiarkan	Verb	to broadcast
+menyimpan	Verb	to keep, to store
+menyinggung	Verb	to offend; to touch on
+menyita	Verb	to confiscate; to take up (time)
+menyukai	Verb	to like
+menyuruh	Verb	to tell (someone to do something), to order
+merawat	Verb	to take care of, to nurse
+merayakan	Verb	to celebrate
+merayap	Verb	to crawl
+mercu	Noun	peak, tower (mercusuar: lighthouse)
+merekam	Verb	to record
+merusak	Verb	to damage, to destroy
+mesti	Verb	must, have to
+meter	Noun	metre
+mil	Noun	mile
+milik	Noun	property (milik saya: mine)
+militer	military
+minimum	Noun	minimum
+misi	Noun	mission
+misteri	Noun	mystery
+moga-moga	Adverb	hopefully
+mogok	strike
+mohon	beg
+motor	Noun	motorbike	motor
+moyang	ancestors
+mudah	Adjective	easy
+mudah-mudahan	Adverb	hopefully
+muka	Noun	face; front
+mula	Noun	beginning
+mula-mula	Adverb	at first
+mulai	Verb	to start, to begin
+mundur	Verb	to move back	to step down
+murid	Noun	pupil, student
+musibah	disaster
+musim	Noun	season
+musisi	Noun	musician
+nafas	Noun	breath
+nafsu	lust
+naga	dragon
+nak	Noun	child, dear (speaking to a child)
+nampak	Verb	to be seen, to look
+namun	but
+napas	Noun	breath
+nasi	Noun	cooked rice
+naskah	Noun	manuscript, script
+natal	Noun	Christmas
+navigasi	Noun	navigation
+negatif	Adjective	negative
+net	Noun	net
+netral	Adjective	neutral
+ngeri	Adjective	horrified, terrified; horrible
+nirwana	nirvana
+no	Noun	no. (number)
+nuklir	Adjective	nuclear
+nyaman	Adjective	comfortable
+nyata	Adjective	real, clear
+objek	Noun	object
+oleh-oleh	Noun	souvenir, gift from a trip
+orang tua	Noun	parents, parent
+otonomi	Noun	autonomy
+pabrik	Noun	factory
+pacar	Noun	boyfriend, girlfriend
+padat	Adjective	dense, solid	crowded
+pagi-pagi	Adverb	early in the morning
+paham	Verb	to understand
+pahlawan	Noun	hero
+pak	Noun	Mr, sir
+pakai	Verb	to use, to wear
+paket	Noun	package, parcel
+paksa	Verb	to force
+pandai	Adjective	clever, good at
+pandangan	view
+pangan	Noun	food
+panggil	Verb	to call
+panggung	Noun	stage
+pangkalan	base
+panjang	Adjective	long
+papan	Noun	board
+paparan	exposure
+parasit	Noun	parasite
+paripurna	plenary
+partai	Noun	political party
+paru-paru	Noun	lungs
+pasal	Noun	article (of a law)
+pasang	Verb	to put up, to put on, to install
+pasang	Noun	pair
+pasar	Noun	market
+pasukan	Noun	troops
+paus	Noun	whale	pope
+payung	Noun	umbrella
+pedesaan	Noun	countryside
+pedoman	Noun	guideline
+pegangan	handle
+pekan	Noun	week
+pekerjaan	Noun	work, job
+pelacur	Noun	prostitute
+pelajaran	Noun	lesson
+pelaksana	Noun	person who carries something out
+pelaku	perpetrator
+pelan	slow
+pelanggaran	Noun	violation, offence
+pelat	Noun	plate
+pelayanan	Noun	service
+pelayaran	Noun	voyage, sailing
+peluang	Noun	chance, opportunity
+pemahaman	Noun	understanding
+pemain	Noun	player
+pemakaian	usage
+pemandangan	view
+pemarah	grumpy
+pemasok	Noun	supplier
+pembaca	Noun	reader
+pemberian	Noun	gift; giving
+pembukaan	Noun	opening
+pembukuan	bookkeeping
+pembunuhan	Noun	murder, killing
+pemegang	Noun	holder
+pemerintahan	Noun	government
+pemikiran	Noun	thinking, idea
+pemilu	Noun	election (pemilihan umum)
+pemuda	Noun	young man, youth
+pemukiman	Noun	settlement
+pemungutan	Noun	collection (pemungutan suara: voting)
+penampilan	appearance
+penanggalan	dating
+penataan	Noun	arrangement
+pendahuluan	preliminary
+pendek	Adjective	short
+pendekatan	Noun	approach
+penduduk	Noun	inhabitant, population
+penegakan	enforcement
+penemuan	Noun	discovery, invention
+penerangan	lighting
+penerapan	Noun	application, use
+penetapan	Noun	decision, setting
+pengacara	Noun	lawyer
+pengadilan	Noun	court
+pengamatan	observation
+pengambilan	Noun	taking
+pengantar	Noun	introduction
+pengantin	Noun	bride, groom
+pengaruh	Noun	influence
+pengasingan	exile
+pengebom	Noun	bomber
+pengecualian	Noun	exception
+pengelolaan	Noun	management
+pengembang	Noun	developer
+pengembangan	development
+pengertian	Noun	understanding, meaning
+penggemar	Noun	fan
+penggugat	plaintiff
+penghinaan	humiliation
+pengikatan	Noun	binding
+pengobatan	Noun	treatment
+pengolahan	Noun	processing
+penguasa	ruler
+penguatan	Noun	strengthening
+pengumuman	Noun	announcement
+penilaian	assessment
+peninggalan	Noun	legacy, what is left behind
+penipu	fraudster
+penipuan	fraud
+penjuru	Noun	corner, direction
+penolakan	rejection
+pensiun	Verb	to retire
+pensiun	Noun	retirement, pension
+penuh	Adjective	full
+penyelesaian	Noun	solution, completion
+penyelidik	Noun	investigator
+penyerahan	Noun	handing over
+penyertaan	Noun	participation
+penyimpanan	Noun	storage
+penyusutan	depreciation
+perairan	Noun	waters
+peran	role
+perbaiki	Verb	to repair, to improve
+perbatasan	Noun	border
+perdana	Adjective	first
+perekonomian	Noun	economy
+perempuan	Noun	woman, girl
+perfilman	Noun	film industry
+pergelangan	Noun	wrist, ankle (pergelangan tangan, pergelangan kaki)
+perguruan	Noun	school, institution
+peri	fairy
+perintis	Noun	pioneer
+perjuangan	Noun	struggle
+perkara	Noun	case, matter
+perkataan	Noun	words, what someone says
+perkumpulan	society
+permintaan	Noun	request, demand
+pernapasan	Noun	breathing
+pernyataan	statement
+perolehan	Noun	gain, result
+perpindahan	displacement
+perpustakaan	Noun	library
+persetujuan	Noun	agreement, approval
+persoalan	Noun	problem, issue
+perumpamaan	parable
+perwakilan	Noun	representative, representation
+pesan	Noun	message
+pesan	Verb	to order
+pesawat	Noun	plane, aircraft
+pesisir	Noun	coast
+pesona	Noun	charm
+petak	Noun	plot, square
+peternakan	Noun	farm (with animals)
+petunjuk	Noun	instruction, clue
+pihak	Noun	side, party
+pikir	Verb	to think
+piknik	Noun	picnic
+pilihan	Noun	choice
+pilot	Noun	pilot
+pinggir	Noun	edge, side
+pintar	Adjective	clever, smart
+pisang	Noun	banana
+piutang	Noun	money owed (to someone)
+plus	Adverb	plus
+pokok	Noun	main point, basis
+pokok	Adjective	main, basic
+pondok	Noun	hut
+poni	bangs
+portofolio	Noun	portfolio
+pos	Noun	post
+potensi	Noun	potential
+potret	Noun	photo, portrait
+prajurit	Noun	soldier
+praktik	Noun	practice
+prasasti	Noun	inscription
+premi	premium
+pribadi	Adjective	personal, private
+primer	Adjective	primary
+profil	Noun	profile
+protokol	Noun	protocol
+pt	Noun	company, limited company (perseroan terbatas)
+puas	Adjective	satisfied
+puasa	fasting
+publik	Noun	public
+publik	Adjective	public
+puding	pudding
+pulp	Noun	pulp
+puncak	Noun	peak, top
+pura	Noun	Hindu temple (in Bali)
+pura-pura	Verb	to pretend
+pusat	Noun	centre
+pusing	dizzy
+putaran	Noun	round, turn
+putra	Noun	son; boys' (of a school, a dormitory)
+rabi	rabbi
+radiasi	Noun	radiation
+radikal	Adjective	radical
+ragam	Noun	variety, kind
+rak	Noun	shelf, rack
+raksasa	Noun	giant
+ramah	friendly
+rambu	Noun	sign (rambu lalu lintas: traffic sign)
+rangka	Noun	frame, framework	skeleton
+rangkaian	Noun	series
+rangkap	Adjective	double, multiple
+rantai	Noun	chain
+rapat	Noun	meeting
+rapat	Adjective	close together, tight
+rasa	Noun	taste; feeling
+rasa	Verb	to feel, to think
+rasional	Adjective	rational
+rasul	apostle
+rata	Adjective	flat, even
+rata-rata	Noun	average
+rata-rata	Adverb	on average
+ratu	Noun	queen
+referensi	Noun	reference
+rendemen	Noun	yield
+rentan	vulnerable
+rentang	Noun	range, span
+revisi	Noun	revision
+ri	Noun	Republic of Indonesia
+riba	usury
+rilis	Noun	release
+rintangan	barrier
+risalah	treatise
+riwayat	history
+rohani	Adjective	spiritual
+rok	Noun	skirt
+romantis	Adjective	romantic
+ruang	Noun	room, space
+rumah	Noun	house, home
+rumit	complicated
+rusak	Adjective	broken, damaged
+rusak	Verb	to be broken
+rute	Noun	route
+sablon	screen
+sah	Adjective	valid, legal
+sahut	Verb	to answer, to reply
+sains	Noun	science
+saja	Adverb	just, only
+sajak	Noun	poem
+salah	Adjective	wrong, mistaken
+salah	Noun	mistake, fault (salah satu: one of)
+salib	Noun	cross
+salin	copy
+saluran	Noun	channel, pipe
+sama-sama	Adverb	together
+sama-sama	Interjection	you're welcome (said in reply to thanks)
+sambaran	Noun	swoop, strike
+sampah	Noun	rubbish
+sampai	Verb	to arrive, to reach
+sampai	Preposition	until, up to
+sampaikan	Verb	to pass on, to deliver
+sandiwara	Noun	play, drama
+sapi	cow
+sarana	Noun	facility, means
+sastra	Noun	literature
+satelit	Noun	satellite
+satu-satunya	Adjective	the only
+satuan	Noun	unit
+saudara	Noun	brother or sister; relative
+sayang	Noun	dear, darling
+sayang	Verb	to love, to be fond of
+sayang	Adverb	unfortunately, what a pity
+sayap	Noun	wing
+sebaik	Adverb	as good as, as well as
+sebaliknya	Adverb	on the contrary, the other way round
+sebanyak	Adverb	as many as, as much as
+sebelah	Noun	side, next to
+sebelumnya	Adverb	before, previously
+seberapa	Adverb	how (much, far)
+sebesar	Adverb	as big as; amounting to
+sebutan	Noun	name, term
+sedikitnya	Adverb	at least
+segala	Determiner	all, every
+segar	fresh
+segmen	Noun	segment
+sehari-hari	Adjective	daily, everyday
+sehat	Adjective	healthy
+seiring	Preposition	along with
+sejalan	Adjective	in line with, in agreement
+sejarah	Noun	history
+sekam	chaff
+seketika	instantly
+sekoci	lifeboat
+sekolah	Noun	school
+seks	Noun	sex
+seksual	Adjective	sexual
+sekutu	Noun	ally
+sel	Noun	cell
+selagi	Conjunction	while
+selama	Preposition	during, for (a length of time)
+selimut	Noun	blanket
+semacam	Noun	a kind of
+semalam	Noun	last night
+semangat	spirit
+semata	Adverb	only, merely
+sembuh	Verb	to recover, to get better
+semen	cement
+semesta	Noun	universe
+senang	Adjective	happy, glad
+senang	Verb	to like, to enjoy
+sengaja	Adverb	on purpose, deliberately
+sengaja	Adjective	deliberate
+sengat	Noun	sting
+sengketa	Noun	dispute
+senja	Noun	dusk
+senjata	Noun	weapon
+sensor	Noun	sensor	censorship
+seputar	Preposition	about, around
+serangga	Noun	insect
+serat	fiber
+seri	Noun	series
+seru	Verb	to call out, to shout
+seru	Adjective	exciting
+sesaat	Adverb	for a moment
+sesat	Adjective	lost, on the wrong path
+setan	devil
+setempat	Adjective	local
+setia	Adjective	loyal, faithful
+sewaktu	Conjunction	when, while
+sikap	Noun	attitude
+silam	Adjective	past, ago
+silang	Noun	cross
+silat	Noun	Indonesian martial art
+silih	Adverb	in turn, each other
+sinar	Noun	ray, light
+sinetron	Noun	TV soap opera
+singkat	Adjective	short, brief
+sintesis	Noun	synthesis
+sipil	Adjective	civil
+siram	Verb	to water, to pour over
+sirkuit	Noun	circuit
+sisi	Noun	side
+siswa	Noun	pupil, student
+situasi	Noun	situation
+situs	Noun	site
+skala	Noun	scale
+skema	Noun	scheme, plan
+skor	Noun	score
+sma	Noun	senior high school (sekolah menengah atas)
+smp	Noun	junior high school
+soal	Noun	question, problem
+soal	Preposition	about
+sore	Noun	late afternoon, evening
+sosialisasi	Noun	raising awareness, making known
+sosok	figure
+standar	Noun	standard
+stasiun	Noun	station
+station	Noun	station
+statistik	Noun	statistics
+status	Noun	status
+studi	Noun	study
+studio	Noun	studio
+suara	Noun	voice, sound; vote
+subuh	dawn
+sudut	angle
+suka	Verb	to like
+suku	Noun	tribe, ethnic group
+sultan	Noun	sultan
+sumber	Noun	source
+surat	Noun	letter
+surga	Noun	heaven
+suspensi	Noun	suspension
+syah	shah
+syair	Noun	poem
+syarat	Noun	condition, requirement
+syok	shock
+tabungan	savings
+tahan	Verb	to bear, to hold out
+tahun	Noun	year
+tajam	Adjective	sharp
+tajuk	Noun	title, heading
+takhayul	superstition
+tali	Noun	rope, string
+tambah	Verb	to add
+tampak	Verb	to be seen, to look, to seem
+tampaknya	Adverb	apparently, it seems
+tampil	Verb	to appear, to perform
+tanda-tanda	Noun	signs, indications
+tandang	Verb	to visit
+tangan	Noun	hand, arm
+tanggal	Noun	date (day of the month)
+tanggal	Verb	to fall out, to come off
+tangguh	Adjective	tough, strong
+tanggung	Verb	to bear, to be responsible for
+tanya	Verb	to ask
+tau	Verb	to know (informal for tahu)
+tawar	Adjective	without taste; fresh (of water)
+tawar	Verb	to bargain (menawar)
+tayang	Verb	to be shown (on television)
+te	Noun	the letter T
+teater	Noun	theatre
+tegas	Adjective	firm, clear
+teh	Noun	tea
+tekanan	Noun	pressure
+teks	Noun	text
+tembok	Noun	wall
+tempur	Noun	combat
+tenaga	Noun	energy, strength	worker
+tendang	Verb	to kick
+tengah	Noun	middle, centre
+tentu	course
+tepat	Adjective	right, exact
+tepi	Noun	edge, side
+tepuk	Noun	clap, pat
+terancam	Verb	to be threatened
+terangkat	Verb	to be lifted
+teratur	Adjective	regular, orderly
+terbagi	Verb	to be divided
+terbakar	Verb	to burn, to be on fire
+terbalik	Adjective	upside down, the wrong way round
+terbang	Verb	to fly
+terbangun	Verb	to wake up
+terbaring	Verb	to be lying down
+terbaru	Adjective	newest, latest
+terbatas	Adjective	limited
+terbentuk	Verb	to be formed
+terbit	Verb	to rise (of the sun)	to be published
+terbuka	Adjective	open
+terbunuh	Verb	to be killed
+tercapai	Verb	to be reached, to be achieved
+tercatat	Verb	to be recorded
+tercipta	Verb	to be created
+terdahulu	Adjective	previous, former
+terdengar	Verb	to be heard, to sound
+terdiri	Verb	to consist (of)
+terduga	Noun	suspect
+tergantung	Verb	to depend on	to hang
+terhubung	Verb	to be connected
+teriak	Verb	to shout
+teriakan	Noun	shout, scream
+terinspirasi	Verb	to be inspired
+terjaga	Verb	to stay awake; to be kept safe
+terjemahan	Noun	translation
+terkait	Verb	to be linked, to be related to
+terkena	Verb	to be hit, to be affected
+terkesan	Verb	to be impressed	to seem
+terlambat	Adjective	late
+terletak	Verb	to be located, to lie
+terlibat	Verb	to be involved
+terlihat	Verb	to be seen, to look, to seem
+termasuk	Verb	to include, to be part of; including
+terpasang	Verb	to be installed, to be put up
+terpengaruh	Verb	to be influenced
+terpilih	Verb	to be chosen, to be elected
+tersebar	Verb	to be spread, to be scattered
+tersedia	Verb	to be available
+tertarik	Verb	to be interested, to be attracted
+tertunda	Verb	to be delayed
+tidur	Verb	to sleep
+timbal	lead
+tinggal	Verb	to live, to stay	to be left
+tingkat	Noun	level
+titik	point
+tni	Noun	Indonesian armed forces
+to	Noun	short for target operasi
+tokoh	Noun	figure, character
+tol	Noun	toll (jalan tol: toll road)
+toleransi	Noun	tolerance
+tolong	please
+tombol	button
+top	Adjective	top, best
+torpedo	Noun	torpedo
+transmisi	Noun	transmission
+triliun	trillion
+truk	Noun	truck, lorry
+tuan	Noun	sir, master
+tuh	Interjection	there, that (informal)
+tulisan	Noun	writing
+udah	Adverb	already (informal for sudah)
+ujar	Verb	to say
+ujung	Noun	end, tip
+ukuran	Noun	size
+ulama	Noun	Muslim religious scholar
+ulasan	Noun	review
+undang-undang	Noun	law
+undangan	Noun	invitation
+unsur	Noun	element
+untai	Noun	string
+untung	Noun	profit, luck
+untung	Adjective	lucky
+up	Noun	short for uang pesangon (severance pay)
+urutan	Noun	order, place (in a list)
+usaha	Noun	effort; business
+usai	Adjective	over, finished
+usai	Conjunction	after
+usang	Adjective	worn out, old
+usul	proposal
+utama	Adjective	main, most important
+varian	Noun	variant
+variasi	Noun	variation
+vital	Adjective	vital
+wacana	discourse
+wajah	Noun	face
+wajar	Adjective	natural, reasonable
+wakaf	waqf
+wakil	Noun	deputy, representative
+walau	Conjunction	although, even though
+wali	Noun	guardian
+warga	Noun	citizen, resident
+warung	Noun	small shop, food stall
+wewenang	Noun	authority
+zina	adultery
+ambang	Noun	threshold
+bakat	Noun	talent
+dosis	Noun	dose
+inang	Noun	host (of a parasite)
+jenuh	Adjective	saturated; fed up
+lalu	Conjunction	then, after that
+lalu	Adjective	past, last (minggu lalu: last week)
+pagu	Noun	ceiling, upper limit
+pustaka	Noun	library; books

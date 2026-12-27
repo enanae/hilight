@@ -43,7 +43,7 @@ const READ_MS = Number(process.env.PROBE_READ_MS ?? 700);
 const LATENCY = Number(process.env.PROBE_LATENCY ?? 300);
 const ONLY = process.env.PROBE_ONLY ? new Set(process.env.PROBE_ONLY.split(',')) : null;
 const INPUTS = (process.env.PROBE_INPUTS ?? 'touch,mouse,keys').split(',');
-const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
+const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'uk', 'vi', 'zh'];
 /** Starters that open on a short title page: the steps start in the first story, past its few words. */
 const FIRST_STORY = { th: 'พบกันเป็นครั้งแรก' };
 const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;

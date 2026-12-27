@@ -1,0 +1,555 @@
+# Usual senses of Dutch words checked by hand (24 Dec 2026), where the built list was wrong. A line of three columns is
+# HiLight's own words. tools/build-usual-senses.py adds
+# them to nl.txt.
+# Usual senses of Dutch words, in HiLight's own words (24 Dec 2026): where Wiktionary lists an older or rarer sense first
+# ("bank" as "bench" only, "regering" as "governing"). Found by counting 5,300 translated sentences of UD Dutch Alpino
+# (CC BY-SA) and by reading the first sense of the 800 most used words; each line is read by hand.
+aanhanger	Noun	supporter, follower; trailer
+aanleg	Noun	construction; talent
+aanmerkelijk	Adjective	considerable; considerably
+aanmerking	Noun	remark, criticism (in aanmerking komen: to be eligible)
+aannemen	Verb	to accept, to take; to assume; to hire, to adopt
+aanval	Noun	attack
+aanvoerder	Noun	captain (of a team); leader
+aanzienlijk	Adjective	considerable; considerably
+aardig	Adjective	nice, kind; quite
+account	Noun	account (online)
+actie	Noun	action; campaign
+adviseren	Verb	to advise
+afdeling	Noun	department, ward
+afhankelijk	Adjective	dependent
+afloop	Noun	end, outcome (na afloop: afterwards)
+afsluiten	Verb	to close, to lock; to conclude; to cut off
+afsluiting	Noun	closing, closure; end, conclusion
+afspraak	Noun	appointment; agreement
+akkoord	Noun	agreement; chord (in music)
+akkoord	Adjective	agreed
+album	Noun	album
+aldus	Adverb	thus; according to
+allemaal	Adverb	all, all of them
+ambtenaar	Noun	civil servant, official
+amerikaans	Adjective	American
+anders	Adverb	differently; otherwise, else
+anders	Adjective	different
+app	Noun	app
+as	Noun	ash; axis, axle
+attent	Adjective	considerate; attentive
+baan	Noun	job; track, lane
+baat	Noun	benefit
+bal	Noun	ball
+band	Noun	band, group; tyre; tie, bond; tape
+bank	Noun	bank; sofa, bench
+bedriegen	Verb	to deceive, to cheat
+bedrijf	Noun	company, business; act (of a play)
+beeld	Noun	image, picture; statue
+been	Noun	leg; bone
+beetje	Noun	bit, little
+begeleider	Noun	companion, guide; supervisor
+begeven	Verb	(zich begeven) to go, to make your way; to give way, to break down
+begrip	Noun	understanding; concept
+behoorlijk	Adjective	quite, considerably; decent, proper
+bekend	Adjective	known, well-known; familiar
+bekken	Noun	basin; pelvis; cymbal
+bekleden	Verb	to cover, to upholster; to hold (a post)
+belang	Noun	importance; interest
+beleggen	Verb	to invest; to call (a meeting); to put a filling on (bread)
+bellen	Verb	to call, to phone; to ring
+benauwd	Adjective	stuffy; short of breath; anxious
+beneden	Adverb	downstairs, below
+benutten	Verb	to use, to make use of
+bepalen	Verb	to determine, to decide
+bereiken	Verb	to reach
+berusten	Verb	(berusten op) to be based on; to resign yourself
+beschikken	Verb	(beschikken over) to have at your disposal; to decide
+beschouwen	Verb	to consider, to regard
+best	Adjective	best; quite, rather
+besteden	Verb	to spend
+besturen	Verb	to drive, to steer; to govern, to run
+bestuur	Noun	board, management; government
+betekenis	Noun	meaning; importance
+betrekken	Verb	to involve; to move into (a house); to cloud over
+betrekking	Noun	relation (met betrekking tot: regarding); post, job
+beurt	Noun	turn
+bevinden	Verb	(zich bevinden) to be, to be located
+bevoegdheid	Noun	power, authority
+bevordering	Noun	promotion
+bevredigen	Verb	to satisfy
+bewust	Adjective	aware, conscious; deliberate
+bezig	Adjective	busy
+bijeen	Adverb	together
+bijzonder	Adjective	special; particularly
+binden	Verb	to tie, to bind
+blad	Noun	leaf; magazine; sheet (of paper)
+blazen	Verb	to blow
+blij	Adjective	happy, glad
+blijken	Verb	to turn out, to prove to be
+bod	Noun	offer, bid
+bodem	Noun	bottom; ground, soil
+boeien	Verb	to fascinate, to hold (somebody's attention); to chain
+bond	Noun	union, association
+boodschap	Noun	message; (in the plural) shopping
+boord	Noun	collar (of a shirt); board (aan boord: on board)
+bord	Noun	plate; sign; board
+bouw	Noun	construction, building
+branden	Verb	to burn
+brits	Adjective	British
+buigen	Verb	to bend; to bow
+bureau	Noun	desk; office, agency
+buurt	Noun	neighbourhood, area (in de buurt: nearby)
+cel	Noun	cell
+centrum	Noun	centre
+cijfer	Noun	figure, number, digit; mark (at school)
+circuit	Noun	circuit; racetrack
+code	Noun	code
+college	Noun	lecture; board, council
+combinatie	Noun	combination
+compleet	Adjective	complete; completely
+compositie	Noun	composition
+constateren	Verb	to notice, to establish
+contact	Noun	contact
+dalen	Verb	to fall, to go down
+dame	Noun	lady
+definitief	Adjective	final, definitive; for good
+delen	Verb	to share; to divide
+destijds	Adverb	at that time, then
+dicht	Adjective	closed, shut; dense; close
+dik	Adjective	thick; fat
+ding	Noun	thing
+direct	Adjective	direct; immediately
+divers	Adjective	various, several
+doek	Noun	cloth; canvas, painting; (het doek) curtain, screen
+doel	Noun	goal, aim, purpose; goal (in sport)
+doelman	Noun	goalkeeper
+doorgaan	Verb	to continue, to go on; to go ahead
+doorsnee	Noun	average; cross section
+draaien	Verb	to turn; to play (a record, a film)
+dragen	Verb	to carry; to wear
+dreigen	Verb	to threaten
+drijven	Verb	to float; to drive
+druk	Noun	pressure
+druk	Adjective	busy, crowded
+duidelijk	Adjective	clear; clearly
+duperen	Verb	to harm, to let down
+duur	Adjective	expensive
+duur	Noun	duration
+echt	Adjective	real, genuine; really
+economie	Noun	economy; economics
+eenheid	Noun	unit; unity
+eens	Adverb	once; (het eens zijn) to agree; for once, just
+eenvoudig	Adjective	simple, easy
+eerst	Adverb	first
+eigenlijk	Adjective	actually, really; actual
+eis	Noun	demand, requirement
+eiwit	Noun	protein; egg white
+elftal	Noun	team (of eleven, in football)
+engels	Adjective	English
+engels	Noun	English (language)
+enkel	Adjective	single; only; (in the plural) a few
+enkel	Noun	ankle
+enorm	Adjective	huge, enormous; hugely
+eventueel	Adjective	possible; possibly, if necessary
+excuus	Noun	apology; excuse
+extra	Adjective	extra
+fel	Adjective	fierce; bright
+fijn	Adjective	nice, pleasant; fine
+film	Noun	film
+flauw	Adjective	bland; silly, not funny; faint
+flink	Adjective	considerable, big; sturdy, brave
+forceren	Verb	to force
+fors	Adjective	substantial, considerable; sturdy
+fout	Noun	mistake, error
+fout	Adjective	wrong
+frank	Noun	franc
+fries	Adjective	Frisian
+fusie	Noun	merger; fusion
+fysiek	Adjective	physical; physically
+gaan	Verb	to go
+gang	Noun	corridor, hallway; course, progress
+gast	Noun	guest; guy
+gauw	Adjective	soon; quickly
+gedeeltelijk	Adjective	partly; partial
+geest	Noun	spirit, mind; ghost
+geestelijk	Adjective	mental; spiritual
+gelden	Verb	to apply, to be valid; to count
+gelijk	Adjective	equal, the same; at once
+gelijk	Noun	(gelijk hebben) to be right
+geloof	Noun	faith, religion; belief
+geluk	Noun	happiness; luck
+gelukkig	Adjective	happy; lucky; fortunately
+genezen	Verb	to cure, to heal; to recover
+genieten	Verb	to enjoy
+genoeg	Adverb	enough
+gerechtelijk	Adjective	judicial, legal
+gering	Adjective	small, slight
+geslacht	Noun	sex, gender; family, generation
+geweldig	Adjective	great, wonderful; enormous
+gewoon	Adjective	ordinary, usual; just, simply
+gezellig	Adjective	cosy, pleasant, sociable
+gezeur	Noun	nagging, whining
+gezin	Noun	family
+goed	Adjective	good
+goed	Adverb	well
+golf	Noun	wave; golf
+graag	Adverb	gladly; (graag doen) to like doing
+grens	Noun	border; limit
+grillig	Adjective	unpredictable, whimsical; irregular
+groeien	Verb	to grow
+grond	Noun	ground, soil, land
+handelen	Verb	to act; to trade
+hanteren	Verb	to handle, to use
+hard	Adjective	hard; loud; fast
+hardnekkig	Adjective	persistent, stubborn
+hart	Noun	heart
+hecht	Adjective	close, tight
+heer	Noun	gentleman; Mr; lord
+heerlijk	Adjective	delicious; wonderful
+heffing	Noun	levy, tax
+heil	Noun	good, benefit; salvation
+heten	Verb	to be called
+hevig	Adjective	violent, intense, heavy
+hof	Noun	court
+hoogte	Noun	height (op de hoogte: informed)
+hoop	Noun	hope; heap, pile
+houden	Verb	to keep, to hold (houden van: to love)
+incasseren	Verb	to collect (money); to take (a blow)
+ingang	Noun	entrance
+inkomst	Noun	(in the plural) income, revenue
+inmiddels	Adverb	meanwhile, by now
+intussen	Adverb	meanwhile
+inval	Noun	raid; invasion; idea
+inzet	Noun	effort, commitment; stake
+inzetten	Verb	to use, to deploy; to start; to bet
+jeugd	Noun	youth; young people
+juist	Adjective	right, correct; just, exactly
+kaart	Noun	card; map; ticket; menu
+kader	Noun	framework, context; managers
+kamer	Noun	room; chamber (of a parliament)
+kamp	Noun	camp
+kampen	Verb	to struggle, to suffer (kampen met: to struggle with)
+kant	Noun	side; edge; lace
+kantoor	Noun	office
+kaper	Noun	hijacker; privateer
+kapot	Adjective	broken
+karakter	Noun	character
+kennelijk	Adjective	apparently; obvious
+keren	Verb	to turn; to turn back
+klap	Noun	blow, slap; bang
+klasse	Noun	class
+klassiek	Adjective	classical, classic
+klinken	Verb	to sound
+kloppen	Verb	to knock; to beat; to be right, to add up
+koel	Adjective	cool
+koers	Noun	course, direction; price, rate (of shares, of a currency)
+koningin	Noun	queen
+kop	Noun	head; cup; headline
+koppelen	Verb	to link, to couple
+kost	Noun	food, board; (in the plural) costs
+kosten	Verb	to cost
+kosten	Noun	costs, expenses
+kostuum	Noun	suit; costume
+kritiek	Noun	criticism; review
+kritiek	Adjective	critical
+kruk	Noun	stool; crutch
+kwaad	Adjective	angry; bad, evil
+kwaad	Noun	evil, harm
+kwijt	Adjective	lost; (kwijt zijn) to have lost, to be rid of
+laag	Adjective	low
+laag	Noun	layer
+laat	Adjective	late
+laatst	Adjective	last; latest
+laatst	Adverb	recently
+landelijk	Adjective	national; rural
+langzaam	Adjective	slow; slowly
+last	Noun	burden, load; trouble
+laten	Verb	to let; to have (something done); to leave
+leer	Noun	leather; doctrine
+leggen	Verb	to lay, to put
+leiding	Noun	leadership, management; lead; pipe
+lekker	Adjective	tasty, delicious; nice
+leuk	Adjective	nice, fun
+leveren	Verb	to supply, to deliver
+licht	Noun	light
+licht	Adjective	light; slightly
+lief	Adjective	sweet, kind, dear
+link	Adjective	dangerous, risky (informal)
+link	Noun	link
+lopen	Verb	to walk; to run (of a machine, a road)
+maal	Noun	time (twee maal: twice); meal
+maat	Noun	size, measure; mate, friend
+maatschappelijk	Adjective	social
+maatschappij	Noun	society; company
+maatstaf	Noun	standard, criterion
+macht	Noun	power
+markt	Noun	market
+mede	Adverb	partly; also
+medium	Noun	medium (in the plural: media)
+meneer	Noun	Mr, sir; gentleman
+menen	Verb	to mean, to be serious about; to think
+mens	Noun	person, human; (in the plural) people
+merken	Verb	to notice; to mark
+merkwaardig	Adjective	remarkable, strange
+meter	Noun	metre; meter
+mevrouw	Noun	Mrs, Ms, madam; lady
+middag	Noun	afternoon; midday
+middelbaar	Adjective	secondary; middle
+min	Noun	minus
+min	Adjective	few, little; minus
+mis	Adjective	wrong; missed
+miss	Noun	Miss (beauty contest title)
+model	Noun	model
+moeien	Verb	(gemoeid met) involved in
+naakt	Adjective	naked
+natuurlijk	Adjective	of course; natural
+nauw	Adjective	narrow; close
+nuchter	Adjective	sober; down-to-earth
+nummer	Noun	number; song, track; issue (of a magazine)
+oefening	Noun	exercise, practice
+omhoog	Adverb	up, upwards
+omvatten	Verb	to include, to comprise
+onbenullig	Adjective	trivial; silly
+onderdeel	Noun	part, component
+ondergang	Noun	downfall, ruin; setting (of the sun)
+onderling	Adjective	mutual; among themselves
+onderneming	Noun	company, enterprise; venture
+onderzoek	Noun	research, study; investigation
+oneens	Adjective	(het oneens zijn) to disagree
+ongelijk	Adjective	unequal, uneven
+ongelijk	Noun	(ongelijk hebben) to be wrong
+onmiddellijk	Adjective	immediately; immediate
+ontslaan	Verb	to dismiss, to fire; to discharge
+ontslag	Noun	dismissal; resignation
+ontspanning	Noun	relaxation
+ontstaan	Verb	to arise, to come into being
+ontstaan	Noun	origin, beginning
+ontvangst	Noun	reception; receipt
+ontzettend	Adjective	terribly, extremely; terrible
+onvoldoende	Adjective	insufficient, not enough
+onzeker	Adjective	uncertain; insecure
+ooit	Adverb	ever; once; one day
+oordeel	Noun	judgement, opinion
+oplossen	Verb	to solve; to dissolve
+opnemen	Verb	to record; to pick up; to include; to take out (money)
+opperen	Verb	to suggest
+oprichten	Verb	to found, to set up
+oproep	Noun	call, appeal
+optreden	Noun	performance; action
+optreden	Verb	to perform; to take action; to occur
+opvatting	Noun	view, opinion
+opwinding	Noun	excitement
+oranje	Adjective	orange
+oranje	Noun	orange; the Dutch royal family; the Dutch national team
+orde	Noun	order
+orgaan	Noun	organ; body (organisation)
+ouder	Noun	parent
+oudheid	Noun	antiquity, ancient times
+overigens	Adverb	by the way, incidentally; for that matter
+overlijden	Verb	to die
+overtreding	Noun	offence, violation; foul (in sport)
+overtuiging	Noun	conviction, belief
+paar	Noun	a few (een paar); pair, couple
+pak	Noun	suit; package, carton
+pakken	Verb	to take, to grab; to pack
+pand	Noun	building, property
+part	Noun	part, share
+pas	Adverb	only, not until; just, recently
+pas	Noun	pass; step
+permanent	Adjective	permanent
+permitteren	Verb	to permit; (zich permitteren) to afford
+persoon	Noun	person
+plant	Noun	plant
+plegen	Verb	to commit (a crime)
+pleiten	Verb	to plead, to argue (for)
+plezier	Noun	pleasure, fun
+prachtig	Adjective	beautiful, splendid
+praktijk	Noun	practice
+praktisch	Adjective	practical; practically, almost
+precies	Adjective	exactly; exact, precise
+prestatie	Noun	achievement; performance
+prettig	Adjective	pleasant, nice
+prikken	Verb	to prick, to sting; to give an injection
+proces	Noun	process; trial, lawsuit
+prof	Noun	professional (in sport); professor (informal)
+profijt	Noun	benefit, profit
+publiek	Noun	audience, public
+publiek	Adjective	public
+punt	Noun	point; full stop; tip
+raadsel	Noun	riddle, mystery
+raken	Verb	to hit, to touch; to become, to get
+reactie	Noun	reaction, response
+recherche	Noun	criminal investigation department
+recht	Adjective	straight; right (angle)
+recht	Noun	right; law
+rechtstreeks	Adjective	direct; directly
+regel	Noun	rule; line (of writing)
+regelen	Verb	to arrange; to regulate
+regeling	Noun	arrangement, scheme
+regering	Noun	government
+reis	Noun	journey, trip
+rekenen	Verb	to count, to calculate (rekenen op: to count on)
+relatie	Noun	relationship; relation
+renner	Noun	racing cyclist, rider; runner
+richten	Verb	to aim, to direct; (zich richten op) to focus on
+rijden	Verb	to drive; to ride
+rijk	Noun	empire, kingdom; (het Rijk) the state
+rijk	Adjective	rich
+rijzen	Verb	to rise; to arise
+roepen	Verb	to call, to shout
+rol	Noun	role, part; roll
+rommel	Noun	mess; junk
+ruim	Adjective	spacious, roomy; more than, well over
+rust	Noun	rest, quiet; half-time
+ruzie	Noun	argument, quarrel
+sanering	Noun	clean-up; reorganisation
+schaal	Noun	scale; dish, bowl; shell
+schaduw	Noun	shadow, shade
+scherm	Noun	screen
+scheuren	Verb	to tear; to race (in a car)
+schijnen	Verb	to seem; to shine
+schijnwerper	Noun	spotlight, floodlight
+schokken	Verb	to shock; to shake
+schoon	Adjective	clean; beautiful (mainly in Belgium)
+schrappen	Verb	to delete, to cancel; to scrape
+schuiven	Verb	to push, to slide
+schuld	Noun	debt; fault, guilt
+sfeer	Noun	atmosphere, mood
+slag	Noun	blow; battle; stroke
+slot	Noun	lock; end; castle
+spannen	Verb	to stretch, to tighten
+spoor	Noun	trace, track; railway
+spraak	Noun	speech
+staat	Noun	state; condition
+staatssecretaris	Noun	junior minister, state secretary
+stand	Noun	position, state; score
+standaard	Noun	standard; stand
+stappen	Verb	to step; to go out (for drinks, to bars or clubs)
+steeds	Adverb	always, still; more and more (steeds beter: better and better)
+steken	Verb	to stab, to sting; to put
+stellen	Verb	to put, to state; to suppose
+stem	Noun	voice; vote
+stemming	Noun	mood; vote
+stichting	Noun	foundation
+stijging	Noun	rise, increase
+stil	Adjective	quiet, silent; still
+stof	Noun	dust; material, fabric; substance
+stok	Noun	stick, cane
+stoppen	Verb	to stop; to put (into)
+storing	Noun	disturbance, fault, breakdown
+streven	Verb	to strive, to aim (for)
+strijd	Noun	fight, battle, struggle
+stroom	Noun	current, stream; electricity
+studie	Noun	study, studies
+studio	Noun	studio
+stuiten	Verb	to bounce; (stuiten op) to run into, to come across; to stop
+stuur	Noun	steering wheel, handlebars
+succes	Noun	success; good luck!
+super	Adjective	super, great
+tegemoet	Adverb	towards (tegemoetkomen: to meet halfway)
+tegenstelling	Noun	contrast, opposition
+tegenwoordig	Adjective	nowadays; present
+tekenen	Verb	to draw; to sign
+telkens	Adverb	every time, again and again
+terecht	Adjective	rightly; right, justified
+terecht	Adverb	found, back again
+terug	Adverb	back
+tevens	Adverb	also, at the same time
+tevoren	Adverb	before, beforehand
+thema	Noun	theme
+tiental	Noun	about ten; ten
+tijdelijk	Adjective	temporary; temporarily
+toe	Adverb	to, towards; (tot nu toe) until now; closed
+toestel	Noun	device; aircraft
+toevallig	Adjective	by chance, accidental
+ton	Noun	barrel; tonne; hundred thousand (euros)
+totaal	Adjective	total; totally
+traag	Adjective	slow; slowly
+training	Noun	training
+trap	Noun	stairs, staircase; kick
+triest	Adjective	sad
+troep	Noun	mess; group; (in the plural) troops
+trots	Adjective	proud
+trots	Noun	pride
+uiterst	Adjective	extremely; extreme, utmost
+uitslag	Noun	result; rash (on the skin)
+uitspraak	Noun	pronunciation; statement; ruling (of a court)
+uitval	Noun	loss, failure; dropping out; outburst
+uitvoering	Noun	performance; carrying out; version, model
+uitwerking	Noun	effect; elaboration
+vandaar	Adverb	hence, that is why
+vanmorgen	Adverb	this morning
+vast	Adjective	fixed, firm, permanent; stuck; probably, certainly
+vegen	Verb	to sweep, to wipe
+verband	Noun	connection; context; bandage
+verbazen	Verb	to surprise, to amaze
+verbod	Noun	ban, prohibition
+vergaan	Verb	to perish, to decay; to be wrecked
+vergen	Verb	to require, to demand
+vergeten	Verb	to forget
+vergroten	Verb	to enlarge, to increase
+verhogen	Verb	to raise, to increase
+verhoging	Noun	increase, rise; slight fever; platform
+verklaring	Noun	explanation; statement
+verleden	Adjective	last; past
+verleden	Noun	past
+verlopen	Verb	to go, to pass; to expire
+vermoedelijk	Adjective	probably; probable
+vermoeden	Verb	to suspect
+vermoeden	Noun	suspicion
+verouderen	Verb	to age; to become outdated
+verrichting	Noun	action, performance
+verschaffen	Verb	to provide
+verschillend	Adjective	different; various
+versterking	Noun	strengthening; reinforcement
+verstrekken	Verb	to provide, to give out
+vertrek	Noun	departure; room
+vertrouwen	Noun	trust, confidence
+vertrouwen	Verb	to trust
+vervelen	Verb	to bore; (zich vervelen) to be bored; to annoy
+vervoer	Noun	transport
+vervolgen	Verb	to continue; to prosecute; to persecute
+vervolging	Noun	prosecution; persecution
+vervullen	Verb	to fulfil
+verzetten	Verb	to move, to shift; (zich verzetten) to resist
+vlak	Adjective	flat; just, right
+vliegtuig	Noun	plane, aircraft
+vliegveld	Noun	airport, airfield
+vlucht	Noun	flight; escape
+voeding	Noun	food, diet, nutrition
+voeren	Verb	to feed; to carry on, to conduct
+voldoen	Verb	to satisfy, to meet; to pay
+volledig	Adjective	full, complete; fully
+voltrekken	Verb	to carry out; (zich voltrekken) to take place
+vooral	Adverb	especially, mainly
+vooralsnog	Adverb	for the time being, for now
+voorlichting	Noun	information, advice
+voorlopig	Adjective	provisional; for the time being
+voort	Adverb	on, forward
+voorzien	Verb	to provide; to foresee
+vorig	Adjective	last, previous
+vreemd	Adjective	strange; foreign
+vriendin	Noun	girlfriend; friend (woman)
+vrij	Adjective	free; fairly, quite
+vroeg	Adjective	early
+vrouwelijk	Adjective	female; feminine
+waard	Adjective	worth
+wedstrijd	Noun	match, game; race, competition
+weefsel	Noun	tissue; fabric
+wekken	Verb	to wake; to arouse, to create
+werkzaam	Adjective	employed, working; effective
+werkzaamheid	Noun	(in the plural) work, activities
+wet	Noun	law
+wijken	Verb	to give way
+wijze	Noun	way, manner
+winnen	Verb	to win
+wisselen	Verb	to change, to exchange
+woning	Noun	house, home
+zaak	Noun	matter, business; case (in court); shop, firm
+zak	Noun	pocket; bag, sack
+zakelijk	Adjective	business; businesslike
+zakken	Verb	to fall, to drop, to sink; to fail (an exam)
+zin	Noun	sentence; sense, meaning; (zin hebben in) to feel like
+zoek	Adjective	lost, missing
+zoeken	Verb	to look for, to search
+zoet	Adjective	sweet
+zorg	Noun	care; worry, concern
+zorgen	Verb	to take care (of); to make sure
+zuid	Noun	south

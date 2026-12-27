@@ -16,7 +16,52 @@ describe('usual senses', () => {
   useUsualSenses('de', '# comment\naufhören\tstop\nAufnahme\trecording\nbleiben\tstay\n');
 
   it('reads the file', () => {
-    expect(parseUsualSenses('# c\nx\tto stop\n\nbad line\n').get('x')).toEqual(['to', 'stop']);
+    expect(parseUsualSenses('# c\nx\tto stop\n\nbad line\n').get('x')).toEqual({ said: ['to', 'stop'], written: [] });
+  });
+
+  it('puts them before a line that makes the dictionary form a form of a third word (şarkıyı: şarkı, also "of şark")', () => {
+    useUsualSenses('tr', 'şarkı\tNoun\tsong\n');
+    const pointer = { partOfSpeech: 'Noun', text: 'accusative singular of şark', formOf: true, lemma: 'şark' } as const;
+    const given: DictionaryEntry = { word: 'şarkıyı', phonetic: '', definitions: [], lemma: 'şarkı', lemmaDefinitions: [pointer, { partOfSpeech: 'Noun', text: 'song' }] };
+    expect(withUsualSenses('tr', 'şarkıyı', given).lemmaDefinitions?.map((d) => d.text)).toEqual(['song', pointer.text]);
+    expect(texts(withUsualSenses('tr', 'şarkı', { word: 'şarkı', phonetic: '', definitions: [pointer] }))).toEqual([pointer.text, 'song']);
+  });
+
+  it('names the dictionary form HiLight\'s own words belong to, where the word is a form of more than one (языке)', () => {
+    useUsualSenses('ru', 'язык\tNoun\tlanguage\n');
+    const entry: DictionaryEntry = {
+      word: 'языке',
+      phonetic: '',
+      definitions: [],
+      lemma: 'язык',
+      lemmaDefinitions: [
+        { partOfSpeech: 'Noun', text: 'prisoner for interrogation', of: 'язык' },
+        { partOfSpeech: 'Noun', text: 'a rarer word', of: 'языка' },
+      ],
+    };
+    expect(withUsualSenses('ru', 'языке', entry).lemmaDefinitions).toEqual([
+      { partOfSpeech: 'Noun', text: 'language', of: 'язык' },
+      ...entry.lemmaDefinitions!,
+    ]);
+  });
+
+  it('puts HiLight\'s own words for a sense before the dictionary\'s senses, after a form line, and only once', () => {
+    useUsualSenses('nl', 'beeld\tNoun\tpicture\nbeeld\tNoun\tstatue\n');
+    const given: DictionaryEntry = {
+      word: 'beelden',
+      phonetic: '',
+      definitions: [{ text: 'plural of beeld', partOfSpeech: 'Noun', formOf: true }],
+      lemma: 'beeld',
+      lemmaDefinitions: [{ text: 'digital photograph', partOfSpeech: 'Noun' }],
+    };
+    const shown = withUsualSenses('nl', 'beelden', given);
+    expect(texts(shown)).toEqual(['plural of beeld']);
+    expect(shown.lemmaDefinitions?.map((d) => d.text)).toEqual(['picture', 'statue', 'digital photograph']);
+    expect(shown.lemmaDefinitions?.some((d) => d.ownSense)).toBe(false);
+    expect(withUsualSenses('nl', 'beelden', shown)).toBe(shown);
+    // A sense the dictionary has in the same words further down is moved, not said twice.
+    const lower = { word: 'beeld', phonetic: '', definitions: ['digital photograph', 'picture'].map((text) => ({ text, partOfSpeech: 'Noun' })) };
+    expect(texts(withUsualSenses('nl', 'beeld', lower))).toEqual(['picture', 'statue', 'digital photograph']);
   });
 
   it('puts the usual sense first', () => {
@@ -75,8 +120,8 @@ describe('usual senses of Chinese characters', () => {
 
   it('ships a line for 河 and 江', () => {
     const file = parseUsualSenses(readFileSync('src/dictionary/usual-senses/zh-characters.txt', 'utf8'));
-    expect(file.get('河')).toEqual(['river']);
-    expect(file.get('江')).toEqual(['river']);
+    expect(file.get('河')?.said).toEqual(['river']);
+    expect(file.get('江')?.said).toEqual(['river']);
   });
 });
 
@@ -85,8 +130,8 @@ describe('usual senses of English words (18 Dec 2026)', () => {
 
   it('ships lines for words whose first sense is old or rare', () => {
     // Wiktionary's first sense of fix is "to pierce", of hard "solid and firm".
-    expect(file.get('fix')).toEqual(['to', 'mend']);
-    expect(file.get('watch')).toEqual(['to', 'look', 'at']);
+    expect(file.get('fix')?.said).toEqual(['to', 'mend']);
+    expect(file.get('watch')?.said).toEqual(['to', 'look', 'at']);
   });
 
   it('puts the usual sense first', () => {
@@ -100,9 +145,10 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
   const file = parseUsualSenses(text);
 
   it('keeps the earlier lines and adds the checked ones', () => {
-    expect(file.get('أصبح')).toEqual(['become']);
-    expect(file.get('شكل')).toEqual(['shape']);
-    expect(file.get('صفق')).toEqual(['clap']);
+    expect(file.get('أصبح')?.said).toEqual(['become']);
+    // In HiLight's own words since 24 Dec 2026.
+    expect(file.get('شكل')?.written[0]).toEqual({ partOfSpeech: 'Noun', text: 'shape, form; way' });
+    expect(file.get('صفق')?.said).toEqual(['clap']);
     for (const line of readFileSync('tools/usual-senses-checked-ar.txt', 'utf8').split('\n')) {
       if (line && !line.startsWith('#')) expect(text).toContain(line);
     }
@@ -111,8 +157,63 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
   it('puts the usual sense first', () => {
     useUsualSenses('ar', text);
     const shape = entry('شكل', ['to be ambiguous', 'to form, to shape', 'shape, form, figure']);
-    expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form, figure');
+    expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form; way');
     const clap = entry('صفق', ['to slap, to smack', 'to set into motion', 'to flap, to clap']);
     expect(texts(withUsualSenses('ar', 'صفق', clap))[0]).toBe('to flap, to clap');
+  });
+});
+
+describe('old and rare senses (24 Dec 2026)', () => {
+  const entry = (...definitions: DictionaryEntry['definitions']): DictionaryEntry => ({ word: 'luna', phonetic: '', definitions });
+  const first = (given: DictionaryEntry) => {
+    useUsualSenses('xx', '');
+    return withUsualSenses('xx', 'luna', given).definitions[0]!.text;
+  };
+  const old = { partOfSpeech: 'Noun', text: 'a month', labels: ['archaic, literary'] };
+
+  it('gives a sense still used first ("moon", not the archaic "month")', () => {
+    expect(first(entry(old, { partOfSpeech: 'Noun', text: 'moon' }))).toBe('moon');
+  });
+
+  it('keeps the old sense where the others are coarse, only point to another word, or are another word’s', () => {
+    expect(first(entry(old, { partOfSpeech: 'Noun', text: 'bum', labels: ['vulgar'] }))).toBe('a month');
+    expect(first(entry(old, { partOfSpeech: 'Noun', text: 'alternative spelling of lunna' }))).toBe('a month');
+    expect(first(entry(old, { partOfSpeech: 'Verb', text: 'to look', of: 'lunare' }))).toBe('a month');
+    expect(first(entry(old, { partOfSpeech: 'Proper noun', text: 'a female given name' }))).toBe('a month');
+  });
+
+  it('keeps a sense that lives on somewhere', () => {
+    expect(first(entry({ ...old, labels: ['dated outside Canada'] }, { partOfSpeech: 'Noun', text: 'moon' }))).toBe('a month');
+  });
+});
+
+describe('a spelling that is a word of its own and a form of another (25 Dec 2026)', () => {
+  it('has the other word’s usual sense first too (Hindi मिल: "mill", and the stem of मिलना)', () => {
+    useUsualSenses('xx', 'melna\tfound\nmal\tgrain');
+    const entry: DictionaryEntry = {
+      word: 'mal',
+      phonetic: '',
+      definitions: [{ partOfSpeech: 'Noun', text: 'mill' }],
+      lemmaDefinitions: [
+        { partOfSpeech: 'Verb', text: 'to meet', of: 'melna' },
+        { partOfSpeech: 'Verb', text: 'to be found', of: 'melna' },
+        { partOfSpeech: 'Noun', text: 'a thing', of: 'other' },
+      ],
+    };
+    expect(withUsualSenses('xx', 'mal', entry).lemmaDefinitions!.map((d) => d.text)).toEqual(['to be found', 'to meet', 'a thing']);
+  });
+
+  it('leaves the other word’s senses as they are when the usual one is of another class (Norwegian fløy: the verb fly, not "plane")', () => {
+    useUsualSenses('xx', 'fly\tNoun\tplane');
+    const entry: DictionaryEntry = {
+      word: 'floy',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'a wing' },
+        { partOfSpeech: 'Verb', text: 'past of fly', lemma: 'fly', formOf: true },
+      ],
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to fly', of: 'fly' }],
+    };
+    expect(withUsualSenses('xx', 'floy', entry).lemmaDefinitions!.map((d) => d.text)).toEqual(['to fly']);
   });
 });

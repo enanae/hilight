@@ -1,6 +1,6 @@
 /* === Ink pills and the menu card (consistency rules A4 and B6) ===
    A long or rare choice is an ordinary button with the app's down chevron (InkPill.tsx); inside a sentence ("I am
-   learning Spanish") it is a pill of the sentence's own size (.ink-sentence-text, settings-book.css). Its menu,
+   learning Spanish") it is a pill of the sentence's own size (.ink-sentence-text, settings-words-and-data.css). Its menu,
    and every other menu of the app (the word list's ⋯, the phrase sheet's ⋯), is the menu card: a question line,
    rows of 44 px, the chosen row tinted and ticked, red text only on rows that delete. The card is placed in the
    pill's nearest positioned box. */
@@ -8,7 +8,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   min-height: var(--control-h);
   padding: 0 var(--space-5) 0 var(--space-6);
   border: none;
@@ -70,7 +70,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   width: 100%;
   min-height: var(--target-min);
   padding: 0 var(--space-4);
@@ -101,7 +101,7 @@
    reader's own first. */
 .ink-menu-gap {
   height: 8px;
-  margin: var(--space-2) calc(-1 * var(--space-2));
+  margin: var(--gap-parts) calc(-1 * var(--gap-parts));
   background: var(--fill);
 }
 /* Only a row that deletes is red. */
@@ -156,7 +156,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--gap-groups);
   width: 100%;
   height: var(--row-h);
   padding: 0 16px;
@@ -178,7 +178,7 @@
 .action-menu-label {
   flex: 1;
 }
-.action-menu-item:active {
+.action-menu-item:is(:active, .under-finger) {
   background: var(--fill);
 }
 @media (hover: hover) {

@@ -122,7 +122,13 @@ export async function listen(text: string, lang: string): Promise<void> {
     return;
   }
   unlockAudio();
-  if (await voiceStored(lang)) await speakWithBuiltIn(text, lang);
+  // Listen shows that it was pressed before the device is asked whether it has the voice, which can take a moment.
+  const asking = { lang, fraction: null };
+  voiceWorking.value ??= asking;
+  const stored = await voiceStored(lang).finally(() => {
+    if (voiceWorking.peek() === asking) voiceWorking.value = null;
+  });
+  if (stored) await speakWithBuiltIn(text, lang);
   else offerDownload(text, lang, voiceDownloadMb(voice));
 }
 

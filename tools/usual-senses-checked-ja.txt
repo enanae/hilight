@@ -1,0 +1,107 @@
+# Usual senses of Japanese words checked by hand (24 Dec 2026): the sense most of 7,300 translated sentences give the
+# word (UD Japanese GSD, CC BY-SA), where Wiktionary lists another first. tools/build-usual-senses.py adds them to ja.txt.
+シート	sheet
+ブロック	block
+ライト	light
+レース	race
+一方	one hand
+一時	temporarily
+以下	the following
+仲間	member peer
+会	society association
+似る	similar
+作用	effect
+優れる	excellent
+円	yen
+分	part share
+分かれる	divided
+前線	frontline
+力	power
+十字	cross
+取り組む	work
+商法	commercial law
+営業	sales
+回る	go around
+回避	avoid
+団	group team
+土曜	saturday
+地元	local
+大会	tournament
+奥	back rear
+姿勢	attitude
+学科	department
+実	truth reality
+実際	indeed fact
+宿	lodging
+幸せ	happiness
+幼い	young
+府	urban prefecture
+張る	put up
+後	later time afterwards
+必ず	without fail
+戦	game match
+戦後	after war
+手頃	reasonable affordable
+投稿	post online
+押す	press
+掛かる	time money
+文	sentence
+新聞	newspaper
+昔	old times
+暮らす	live lead
+最中	middle midst
+最初	first beginning
+最近	recently
+末	end
+本来	originally
+本社	headquarters
+材料	materials building
+株	stock share
+案	plan proposal
+案内	guidance
+業者	contractor
+楽	easy
+氏	mr
+注意	attention
+海外	overseas foreign
+点	point
+物件	property
+独自	unique
+王者	champion
+男子	man male
+疑問	doubt
+癒す	heal
+種	species
+競技	competition match
+組む	put together
+結構	quite
+緊張	nervous
+編入	incorporation
+縮小	reduce
+羽	Noun	feather
+羽	Noun	wing
+考え	idea
+自体	itself
+自然	nature
+表示	display
+覚える	learn
+計	total
+許す	allow permit
+評価	evaluation
+誇る	proud
+認める	recognize
+課題	problem
+論	theory
+財	goods possessions
+起きる	occur happen
+運動	movement campaign
+邪魔	bother hindrance
+開幕	opening
+防ぐ	prevent occurring
+隊	group team
+集める	collect
+離れる	away
+電子	electronic
+電話	telephone call
+面	surface
+額	sum amount

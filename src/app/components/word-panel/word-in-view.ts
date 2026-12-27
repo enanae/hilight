@@ -1,9 +1,10 @@
 /** Keeps the word of the open panel in view: the book is scrolled, by the least that shows it. */
-import { scrollBySmoothly } from '../../../motion';
+import { makeRoomToScrollTo } from '../../keep-under-finger';
 import { pressedExpressionRect } from '../../pressed-word';
 import { cardBeside } from '../../side-panel';
 import { asSheet, END_DOT_ROOM_PX, GAP, placeSheet, revealScroll, roomBetweenBars, visibleArea } from '../popup-place';
 import type { OpenPanel } from './open-panel';
+import { scrollForPanel } from './panel-scroll';
 
 /**
  * On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. `placeAgain` places
@@ -38,27 +39,18 @@ export function revealWord(panel: OpenPanel, placeAgain: () => void): void {
   // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
   const wanted = revealScroll(popup ? wordOrExpression(word, room.top + END_DOT_ROOM_PX, sheetTop) : word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
   if (wanted === 0) return;
+  // Near the end of a short chapter the page ends before the word is clear of a tall sheet (a grammar pattern's card in
+  // Chinese, 25 Dec 2026): it gets the room it lacks, and gives it back as the reader scrolls up.
+  if (wanted > 0) makeRoomToScrollTo(scroller, scroller.scrollTop + wanted, chapterFoot(scroller));
   const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
   if (Math.abs(delta) < 1) return;
-  memory.ownScroll.current = scroller;
-  memory.stopScrolling.current();
-  let stop = () => {};
-  // The reader's own wheel or finger takes over from the scroll.
-  const cancel = () => {
-    stop();
-    for (const name of ['wheel', 'touchstart'] as const) scroller.removeEventListener(name, done);
-  };
-  const done = () => {
-    cancel();
-    if (memory.ownScroll.current !== scroller) return;
-    memory.ownScroll.current = null;
-    placeAgain();
-  };
-  for (const name of ['wheel', 'touchstart'] as const) scroller.addEventListener(name, done, { passive: true });
-  memory.stopScrolling.current = cancel;
-  // Smoothly, so that the reader sees the text move up out from under the panel, or on to the next word, and where
-  // it went (Ane, 10 Dec). It starts in the next frame and moves most at first, so stepping still answers at once.
-  stop = scrollBySmoothly(scroller, delta, done);
+  scrollForPanel(memory, scroller, delta, placeAgain);
+}
+
+/** What stands last on the page: the chapter's end, or the page itself where a chapter has none. */
+function chapterFoot(scroller: HTMLElement): HTMLElement {
+  const root = scroller.querySelector('.book-host')?.shadowRoot;
+  return [...(root?.querySelectorAll<HTMLElement>('.hl-chapter-end') ?? [])].at(-1) ?? scroller;
 }
 
 /** What the sheet keeps clear: the whole expression the word is read inside, when it fits between `top` and the sheet; else the word. */
@@ -79,10 +71,5 @@ function revealPinned({ memory, liveRect, liveScroller }: OpenPanel): void {
   if (!scroller || !word) return;
   const room = roomBetweenBars(visibleArea());
   if (word.top >= room.top + END_DOT_ROOM_PX && word.bottom <= room.bottom) return;
-  memory.ownScroll.current = scroller;
-  memory.stopScrolling.current();
-  // Smoothly, as the phone's book moves for its sheet (revealWord).
-  memory.stopScrolling.current = scrollBySmoothly(scroller, word.top + word.height / 2 - (room.top + room.bottom) / 2, () => {
-    if (memory.ownScroll.current === scroller) memory.ownScroll.current = null;
-  });
+  scrollForPanel(memory, scroller, word.top + word.height / 2 - (room.top + room.bottom) / 2);
 }

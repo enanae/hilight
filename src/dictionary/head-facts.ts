@@ -150,6 +150,33 @@ export function articleFor(language: string, word: string, genders: readonly Gen
   return plural ? pluralArticle(language, word, g) : singularArticle(language, word, g);
 }
 
+/** The parts a Spanish word is spoken in, by its vowels: a-gua, au-la, a-or-ta. */
+const SPANISH_VOWELS = /[iuü]?[aeo][iuy]?|[iuü]+/g;
+
+/** Feminine nouns with "la" before a stressed "a": two letters' names, women (la árbitra), and an English word said "eil". */
+const LA_BEFORE_STRESSED_A = new Set(['hache', 'alfa', 'árbitra', 'angla', 'ale']);
+
+/**
+ * Whether a Spanish feminine noun takes "el" in the singular, because it begins with a stressed "a", also after a
+ * silent h: "el agua, las aguas". Without an accent, a word that ends in a vowel, n or s is stressed on the part
+ * before its last. Of a noun of several words the first counts (el arma blanca), unless it is an adjective (la alta mar).
+ */
+function takesElThoughFeminine(noun: string): boolean {
+  const [first = '', ...rest] = noun.toLowerCase().split(' ');
+  if (LA_BEFORE_STRESSED_A.has(first) || (first === 'alta' && rest.length > 0) || noun === 'alma mater') return false;
+  if (/^h?á/.test(first)) return true;
+  return /^h?a.*[aeouins]$/.test(first) && !/[áéíóú]/.test(first) && first.match(SPANISH_VOWELS)?.length === 2;
+}
+
+/**
+ * The gender to say after a noun whose article does not show it: "el agua" alone would teach that agua is masculine.
+ * Null where the article shows it, or the noun has none.
+ */
+export function genderBehindArticle(language: string, word: string, genders: readonly Gender[], plural = false): 'feminine' | null {
+  const hidden = primaryLanguage(language) === 'es' && genders.length === 1 && genders[0] === 'f' && !plural && takesElThoughFeminine(word);
+  return hidden ? 'feminine' : null;
+}
+
 function pluralArticle(language: string, word: string, g: Gender): string | null {
   switch (primaryLanguage(language)) {
     case 'es':
@@ -174,7 +201,7 @@ function pluralArticle(language: string, word: string, g: Gender): string | null
 function singularArticle(language: string, word: string, g: Gender): string | null {
   switch (primaryLanguage(language)) {
     case 'es':
-      return g === 'm' ? 'el' : g === 'f' ? 'la' : null;
+      return g === 'm' || (g === 'f' && takesElThoughFeminine(word)) ? 'el' : g === 'f' ? 'la' : null;
     case 'pt':
       return g === 'm' ? 'o' : g === 'f' ? 'a' : null;
     case 'fr':

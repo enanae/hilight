@@ -238,6 +238,10 @@ function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece 
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
+/** Whether a piece is a name kept whole (namePiece): it has no senses column, which every dictionary entry has. */
+export const isKeptName = (piece: LinderaPiece): boolean => !piece.is_unknown && piece.details.length === NAME_FIELDS;
+const NAME_FIELDS = 7;
+
 /**
  * Whether a dictionary entry is a name: CC-CEDICT writes a name's pinyin with a capital (Shui3 li3). The book's 水裡
  * "in the water" is not the township 水里 "Shuili", though they share a Simplified spelling (Ane, 17 Dec 2026).

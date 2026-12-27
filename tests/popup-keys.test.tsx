@@ -52,6 +52,7 @@ vi.mock('../src/app/book-reader', async (importOriginal) => {
       crossFrom: vi.fn(async () => null),
       scrollToEndAfter: vi.fn(),
       firstStop: vi.fn(),
+      stepsStartAt: vi.fn(),
       finishMarking: vi.fn(),
     },
   };
@@ -298,9 +299,9 @@ describe('moving in the word-by-word mode', () => {
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, 'not-known', pressed);
     press({ key: 'ArrowUp', code: 'ArrowUp' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, 'not-known', pressed);
     expect(defineWord).toHaveBeenCalledTimes(6);
     expect(definition.value).not.toBeNull();
   });
@@ -340,6 +341,41 @@ describe('moving in the word-by-word mode', () => {
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(casa, -1, 'not-known');
   });
 
+  it.each(['ArrowDown', 'ArrowUp'])('goes to the word before the one reached with Previous after %s, not back to the line left (Ane, 25 Dec 2026)', (key) => {
+    const below = wordSpan('tarde');
+    open();
+    // A step along the text first: its way back is forgotten too.
+    press({ key: 'n', code: 'KeyN' });
+    pressed = next;
+    mocked.wordOnLine.mockReturnValue({ span: below, onScreen: true });
+    press({ key, code: key });
+    pressed = below;
+    mocked.wordBeside.mockClear();
+    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(below, -1, 'not-known');
+  });
+
+  it('aims at the word the steps from line to line began at, until a step along the text', () => {
+    const casa = pressed;
+    open();
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    pressed = next;
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(next, 1, 'not-known', casa);
+    press({ key: 'n', code: 'KeyN' });
+    press({ key: 'ArrowUp', code: 'ArrowUp' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(next, -1, 'not-known', next);
+  });
+
+  it('stays on the word with the up arrow on the first line while words stand before it, and does not offer the chapter before', () => {
+    open();
+    mocked.wordOnLine.mockReturnValue(null);
+    press({ key: 'ArrowUp', code: 'ArrowUp' });
+    press({ key: 'ArrowUp', code: 'ArrowUp' });
+    expect(mocked.crossFrom).not.toHaveBeenCalled();
+    expect(defineWord).not.toHaveBeenCalled();
+  });
+
   it('forgets the way back when a word is opened another way, as by a tap', () => {
     const elsewhere = wordSpan('luna');
     open();
@@ -358,7 +394,7 @@ describe('moving in the word-by-word mode', () => {
     press({ key: 'ArrowRight', code: 'ArrowRight' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, 'not-known');
     press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, 'not-known', pressed);
     mocked.rtl.value = false;
     mocked.vertical.value = true;
     press({ key: 'ArrowDown', code: 'ArrowDown' });
@@ -534,7 +570,7 @@ describe('the keys in help and in the popup', () => {
       ['W', 'Show the whole phrase, when the word is part of one'],
       ['+', 'Add to your lists'],
       ['V', 'Open the word in Vocabulary'],
-      ['Shift+T, S, L, W', 'Open Contents, Sort or Practice, or close the book, while a word is open'],
+      ['Shift+letter', 'Use a letter from the General list while a word is open, for example Shift+T to open Contents'],
       ['M', 'Switch Next and Previous between every word and only Unknown and highlighted words'],
       ['Esc', 'Close the definition'],
     ]);

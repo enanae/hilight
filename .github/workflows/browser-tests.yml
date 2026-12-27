@@ -2,7 +2,7 @@
 # hand, and a broken test could sit on dev until another thread happened to run it.
 #
 # Every merge into dev runs all of them, divided over six machines by how long each test file takes
-# (e2e/file-times.json), and "Report" gives one result for the whole set. A release branch gets the same run, which
+# (e2e/file-times.json), with three runs side by side on each, and "Report" gives one result for the whole set. A release branch gets the same run, which
 # docs/branches.md asks for before a release.
 #
 # A pull request runs a smaller set, the actions readers use most (e2e/lib/most-used.mjs). The full set would hold up
@@ -11,7 +11,7 @@
 # The long jobs of all runs together never take all 20 machines, so that a deploy or a short check gets one within
 # minutes (on 23 Dec a deploy waited behind the queue). Each long job belongs to a concurrency group, and only one job of
 # a group runs at a time; the others wait in line (`queue: max`). There are 15 such groups: 6 for the full set and 4
-# for the smaller set here, 5 in speed-budget.yml. docs/branches.md lists them.
+# for the smaller set here, 5 in speed-budget.yml. dev-gate.yml adds 2 while a test fails on dev. docs/branches.md lists them.
 name: Browser tests
 on:
   push:
@@ -33,29 +33,31 @@ concurrency:
   # Three rounds have a line of their own: they are neither stopped by a push nor replaced by the next merge.
   group: browser-tests-${{ inputs.rounds && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # Fetching the repository stood still for 11 and 14 minutes on one machine of two runs (25 Dec 2026), with the others
+  # done in 5 seconds. A fetch that gets nothing for 20 seconds is now given up, and the checkout step tries again.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 20
+
 jobs:
   most-used:
-    name: Most used actions (machine ${{ matrix.machine }} of 2)
+    name: Most used actions
     if: github.event_name == 'pull_request' && !inputs.rounds
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      # Two pull requests at a time: one with an even number, one with an odd number.
-      group: most-used-actions-machine-${{ matrix.machine }}-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
+      # Four pull requests at a time, by the last digit of their number: even or odd, and below or above five.
+      group: most-used-actions-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '1') || endsWith(github.event.number, '2') || endsWith(github.event.number, '3') || endsWith(github.event.number, '4') }}
       queue: max
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-test-machine
-      - run: node e2e/run.mjs --most-used --machine=${{ matrix.machine }}/2
+      - run: node e2e/run.mjs --most-used --jobs=3
       - name: Screenshots and logs of the failures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: failures-most-used-${{ matrix.machine }}
+          name: failures-most-used
           path: e2e/.artifacts/failures/
           include-hidden-files: true
           if-no-files-found: ignore
@@ -78,7 +80,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-test-machine
       - name: This machine's share of the browser tests
-        run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --results=results-${{ matrix.round }}-${{ matrix.machine }}.json
+        run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --jobs=3 --repeat-failures --results=results-${{ matrix.round }}-${{ matrix.machine }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -100,6 +102,10 @@ jobs:
     if: always() && (github.event_name != 'pull_request' || inputs.rounds)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -113,3 +119,10 @@ jobs:
         run: |
           set -o pipefail
           node e2e/summarise-results.mjs results --machines=6 --rounds=${{ inputs.rounds || 1 }} | tee "$GITHUB_STEP_SUMMARY"
+      # Whether a pull request may be merged into dev depends on this answer (dev-gate.yml).
+      - name: Tell the open pull requests
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/dev-gate.mjs record results --machines=6

@@ -54,51 +54,70 @@ export async function shelfSlidesThePageDown(ctx) {
   assert.ok(back.filter((y) => y > 2 && y < end - 2).length >= 3, `the page slid back up (${back.join(' ')})`);
 }
 
+/** The places that lie on the page's card on a laptop, by their name in the menu, with their card. */
+const PLACES_ON_THE_PAGE = [
+  ['Vocabulary', '#vocab-panel.open'],
+  ['Contents', '#toc-panel.open'],
+  ['Practice', '.modal.frame-column[open]'],
+  ['Sort words', '.modal.frame-column[open]'],
+  ['Reading log', '.modal.frame-column[open]'],
+  ['Settings', '.modal.frame-column[open]'],
+  ['Help', '.modal.frame-column[open]'],
+];
+
+/** How far the card's top is under the page's top, in each frame for 600 ms. */
+const gapsWhile = (page, card) =>
+  page.evaluate(
+    (selector) =>
+      new Promise((resolve) => {
+        const area = document.querySelector('.reader-content-area');
+        const place = document.querySelector(selector);
+        const gaps = [];
+        const start = performance.now();
+        const step = (now) => {
+          gaps.push(Math.round(place.getBoundingClientRect().top - area.getBoundingClientRect().top));
+          if (now - start < 600) requestAnimationFrame(step);
+          else resolve(gaps);
+        };
+        requestAnimationFrame(step);
+      }),
+    card,
+  );
+
 /**
- * On a laptop, Vocabulary lies on the page's card as a card of its own: when the shelf opens, it slides down with the
- * page, its top always the same 12 px under the page's top, instead of being cut off at that edge (Ane, 18 Dec).
+ * On a laptop, a place lies on the page's card as a card of its own: when the shelf opens, it slides down with the
+ * page, its top always the same 12 px under the page's top, instead of being cut off at that edge (Ane, 18 Dec). Every
+ * place, not only Vocabulary and Contents: Settings, Help, Practice, Sort words and the Reading log were still cut off
+ * (25 Dec).
  */
 export async function aPlaceOnThePageSlidesDownWithIt(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, motion: true });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.settled({ atLeast: 300 });
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open') || null, { message: 'Vocabulary open' });
-  await page.settled({ atLeast: 600 });
-  const gapsWhile = () => page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        const area = document.querySelector('.reader-content-area');
-        const card = document.querySelector('#vocab-panel');
-        const gaps = [];
-        const start = performance.now();
-        const step = (now) => {
-          gaps.push(Math.round(card.getBoundingClientRect().top - area.getBoundingClientRect().top));
-          if (now - start < 600) requestAnimationFrame(step);
-          else resolve({ gaps, moved: Math.round(area.getBoundingClientRect().top) });
-        };
-        requestAnimationFrame(step);
-      }),
-  );
-  const watching = gapsWhile();
-  const name = await page.evaluate(() => {
-    const r = document.querySelector('.running-head-title').getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  });
-  await page.click(name.x, name.y);
-  const { gaps } = await watching;
-  const spread = Math.max(...gaps) - Math.min(...gaps);
-  assert.ok(spread <= 2, `Vocabulary keeps its place on the page's card in every frame (top under the page's top: ${gaps.join(' ')})`);
-  const top = await page.evaluate(() => {
-    const card = document.querySelector('#vocab-panel').getBoundingClientRect();
-    const under = document.elementFromPoint(card.left + card.width / 2, card.top + 4);
-    return document.querySelector('#vocab-panel').contains(under);
-  });
-  assert.ok(top, 'the top of Vocabulary shows, not the shelf over it');
+  for (const [name, card] of PLACES_ON_THE_PAGE) {
+    await page.openPlace(name);
+    await page.waitFor((selector) => document.querySelector(selector), { message: `${name} open` }, card);
+    await page.settled({ atLeast: 600 });
+    const bookName = await page.evaluate(() => {
+      const r = document.querySelector('.running-head-title').getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    });
 
-  const closing = gapsWhile();
-  await page.click(name.x, name.y);
-  const back = (await closing).gaps;
-  assert.ok(Math.max(...back) - Math.min(...back) <= 2, `and slides back up with the page (${back.join(' ')})`);
+    const opening = gapsWhile(page, card);
+    await page.click(bookName.x, bookName.y);
+    const down = await opening;
+    assert.ok(Math.max(...down) - Math.min(...down) <= 2, `${name} keeps its place on the page's card in every frame (top under the page's top: ${down.join(' ')})`);
+    const topShows = await page.evaluate((selector) => {
+      const place = document.querySelector(selector);
+      const { left, top, width } = place.getBoundingClientRect();
+      return place.contains(document.elementFromPoint(left + width / 2, top + 4));
+    }, card);
+    assert.ok(topShows, `the top of ${name} shows, not the shelf over it`);
+
+    const closing = gapsWhile(page, card);
+    await page.click(bookName.x, bookName.y);
+    const back = await closing;
+    assert.ok(Math.max(...back) - Math.min(...back) <= 2, `${name} slides back up with the page (${back.join(' ')})`);
+  }
 }

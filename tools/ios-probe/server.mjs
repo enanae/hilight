@@ -8,26 +8,45 @@
  *   npx vite build && node tools/ios-probe/server.mjs [--port 4173] [--out ios-probe-out]
  *   xcrun simctl openurl booted http://localhost:4173/hilight/
  *
+ * With an earlier version's build in dist-before/, that version is served first and the probe asks for dist/ later
+ * (/probe/serve?version=now), as when a new version is put on the site (update-walk.js).
+ *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
 import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { loadavg, tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
+import { inputAndroid, shootAndroid, turnAndroid } from './android.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
+import { pageAnswer, wiktionaryAnswer } from '../../e2e/lib/network.mjs';
+import { storeSomethingToRename, TEXT_FIELDS } from '../../e2e/lib/text-fields.mjs';
+import { handIn } from './finger/order.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const port = Number(value('--port', '4173'));
+/** --device AndroidPhone or AndroidTablet: the emulator adb reaches, instead of the booted simulator. */
+const android = value('--device', 'iPhone').startsWith('Android');
 const out = resolve(value('--out', 'ios-probe-out'));
-const dist = resolve('dist');
+const VERSIONS = { now: resolve('dist'), before: resolve('dist-before') };
+let dist = existsSync(VERSIONS.before) ? VERSIONS.before : VERSIONS.now;
+/** The version a build names in its page (<meta name="build">). */
+const buildOf = (folder) => readFileSync(join(folder, 'index.html'), 'utf8').match(/<meta name="build" content="(\w+)"/)?.[1] ?? null;
+const SAFARI = 'com.apple.mobilesafari';
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.epub': 'application/epub+zip' };
+/** The scripts added to the app's page; the probe last, as it uses the others. */
+const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
+/** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
+const giveToTheHand = handIn(join(out, 'finger'));
+const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
 // Test files a probe can open (/probe/files/<name>): e2e/fixtures/files, and the e2e books made by books.mjs.
@@ -45,6 +64,35 @@ const memory = { now: 0, peak: 0 };
 const PROCESS_NAME = process.env.PROBE_PROCESS ?? 'WebKit.WebContent';
 /** Each WebContent process seen, by process id: when first and last seen, so that a page given a new process shows. */
 const processes = new Map();
+/**
+ * The footprint of the same processes, which is what iOS closes a page by (footprint.c), in MB: now, and the highest
+ * since the last report. Added to every report as footprintNowMb and footprintPeakMb. Null where it cannot be read.
+ */
+const footprint = { now: null, peak: null };
+const FOOTPRINT_TOOL = process.platform === 'darwin' ? buildFootprintTool() : null;
+function buildFootprintTool() {
+  const tool = join(tmpdir(), 'ios-probe-footprint');
+  try {
+    execFileSync('clang', ['-O2', '-o', tool, fileURLToPath(new URL('./footprint.c', import.meta.url))]);
+    return tool;
+  } catch (error) {
+    console.log(`NO FOOTPRINT: ${error.message}`);
+    return null;
+  }
+}
+const megabytes = (bytes) => Math.round(Number(bytes) / 1024 / 1024);
+function sampleFootprint(pids) {
+  if (!FOOTPRINT_TOOL || pids.length === 0) return;
+  execFile(FOOTPRINT_TOOL, pids, { encoding: 'utf8' }, (error, out) => {
+    if (error) return;
+    const found = out.trim().split('\n').filter(Boolean).map((line) => line.split(' '));
+    for (const [pid, now, highest] of found) processes.set(pid, { ...processes.get(pid), footprintMb: megabytes(now), highestFootprintMb: megabytes(highest) });
+    if (found.length === 0) return;
+    footprint.now = Math.max(...found.map(([, now]) => megabytes(now)));
+    footprint.peak = Math.max(footprint.peak ?? 0, footprint.now);
+  });
+}
+
 let sampling = false;
 function sampleMemory() {
   if (sampling) return;
@@ -60,6 +108,7 @@ function sampleMemory() {
       const seen = processes.get(pid) ?? { first: now };
       processes.set(pid, { ...seen, last: now, mb: Math.round(Number(line.trim().split(/\s+/)[0]) / 1024) });
     }
+    sampleFootprint(lines.map((line) => line.trim().split(/\s+/)[1]));
     memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
     memory.peak = Math.max(memory.peak, memory.now);
   });
@@ -67,7 +116,85 @@ function sampleMemory() {
 if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(sampleMemory, 250).unref();
   // A line a second in memory.log, so that a page closed by iOS shows what it held just before.
-  setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
+  setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now} ${footprint.now ?? '-'}\n`), 1000).unref();
+}
+
+/**
+ * Whether a page that stopped answering was at work or waiting for its turn on an overloaded Mac: a probe asks for
+ * /probe/beat a few times a second, and after a silence longer than SILENT_MS the server's log says how long it was and
+ * how much processor time the page's process got meanwhile. About as much as the silence: the page was busy. Far less:
+ * the Mac gave it no time. MAC PAUSED is a silence of the server itself.
+ */
+const SILENT_MS = 1200;
+let lastBeat = null;
+let lastTurn = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (now - lastTurn > SILENT_MS) console.log(`MAC PAUSED for ${now - lastTurn} ms until ${new Date(now).toISOString().slice(11, 19)}, load ${loadavg()[0].toFixed(1)}`);
+  lastTurn = now;
+}, 250).unref();
+
+/** The page process that holds the most memory: the reader's page, not the empty ones Safari keeps ready. */
+const readersProcess = () => [...processes].sort(([, a], [, b]) => b.mb - a.mb)[0]?.[0];
+
+/** The processor time a process has had, in ms, from ps's minutes:seconds.hundredths. */
+const processorTime = (pid) =>
+  new Promise((done) => {
+    execFile('ps', ['-o', 'time=', '-p', pid], { encoding: 'utf8' }, (error, text) => {
+      const [seconds, ...larger] = error ? [] : text.trim().split(':').reverse();
+      done(seconds === undefined ? null : Math.round((Number(seconds) + larger.reduce((sum, part, i) => sum + Number(part) * 60 ** (i + 1), 0)) * 1000));
+    });
+  });
+
+/** The page answers again: its silence is told, if it was a long one. */
+async function heard() {
+  const now = Date.now();
+  const before = lastBeat;
+  const pid = readersProcess();
+  lastBeat = { at: now, pid, used: null };
+  const beat = lastBeat;
+  if (pid) beat.used = await processorTime(pid);
+  if (!before || now - before.at < SILENT_MS || before.pid !== pid || before.used === null || beat.used === null) return;
+  console.log(`SILENT for ${now - before.at} ms until ${new Date(now).toISOString().slice(11, 19)}, processor time ${beat.used - before.used} ms, load ${loadavg()[0].toFixed(1)}`);
+}
+
+/** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
+function withFootprint(text) {
+  const report = JSON.parse(text);
+  const { now, peak } = footprint;
+  footprint.peak = now;
+  const ended = ['done', 'error', 'split-whole'].includes(report.step);
+  if (ended) appendFileSync(join(out, 'highest.log'), `${report.step}: ${JSON.stringify(Object.fromEntries(processes))}\n`);
+  return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, ...(ended && { processes: Object.fromEntries(processes) }) });
+}
+
+/** How many times a page has asked for the probe. */
+const pagesOpened = () => (existsSync(join(out, 'page-opened')) ? readFileSync(join(out, 'page-opened'), 'utf8').split('\n').length : 0);
+
+const simctl = (...command) =>
+  new Promise((done) => {
+    execFile('xcrun', ['simctl', ...command], (error) => {
+      if (error) console.log(`SIMCTL FAILED ${command[0]}: ${error.message}`);
+      done();
+    });
+  });
+
+/**
+ * Closes Safari and opens it again on the page it had, as a reader does; if no page comes in 40 s, opens the address.
+ * Another app is opened first: a reader leaves Safari before closing it, so the page is told that it is hidden.
+ */
+async function closeAndReopenSafari(address) {
+  const before = pagesOpened();
+  await simctl('launch', 'booted', 'com.apple.Preferences');
+  await new Promise((done) => setTimeout(done, 4000));
+  await simctl('terminate', 'booted', SAFARI);
+  await new Promise((done) => setTimeout(done, 4000));
+  await simctl('launch', 'booted', SAFARI);
+  setTimeout(() => {
+    if (pagesOpened() > before) return;
+    console.log('REOPEN: no page after 40 s');
+    void simctl('openurl', 'booted', address);
+  }, 40_000);
 }
 
 function body(request) {
@@ -81,14 +208,35 @@ function body(request) {
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://x');
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
+  if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./finger/${basename(url.pathname)}`, import.meta.url)));
+  }
+  if (url.pathname === '/probe/text-fields.js') {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(`window.__textFields = { fields: ${JSON.stringify(TEXT_FIELDS)}, storeSomethingToRename: ${storeSomethingToRename} };`);
+  }
+  if (url.pathname === '/probe/finger') {
+    const answer = await giveToTheHand(JSON.parse(await body(request)));
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
+  // One of the browser tests' books by its name there (e2e/fixtures/books.mjs).
+  if (url.pathname.startsWith('/probe/book/')) {
+    const path = books[basename(url.pathname)];
+    return path ? response.writeHead(200, { 'content-type': TYPES['.epub'] }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
+  // Wiktionary's answer in the browser tests, for a probe that must see the same definitions every time.
+  if (url.pathname === '/probe/wiktionary') {
+    const asked = new URL(url.searchParams.get('url'));
+    const [status, answer] = asked.pathname === '/w/api.php' ? pageAnswer(asked, wiktionary) : wiktionaryAnswer(asked, wiktionary);
+    return response.writeHead(status, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
   if (url.pathname.startsWith('/probe/files/')) {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
   // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
-  // For kiwi-parts.js: its worker, and the kiwi-nlp package it builds Kiwi from.
-  if (url.pathname === '/probe/kiwi-parts.worker.js') {
-    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL('./kiwi-parts.worker.js', import.meta.url)));
+  // The workers of kiwi-parts.js and eight-actions.js, and the kiwi-nlp package that kiwi-parts.js builds Kiwi from.
+  if (['/probe/kiwi-parts.worker.js', '/probe/clock.worker.js'].includes(url.pathname)) {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./${basename(url.pathname)}`, import.meta.url)));
   }
   if (url.pathname.startsWith('/probe/kiwi-nlp/')) {
     const file = normalize(join(resolve('node_modules/kiwi-nlp/dist'), url.pathname.slice('/probe/kiwi-nlp/'.length)));
@@ -109,8 +257,7 @@ createServer(async (request, response) => {
   if (url.pathname === '/probe/kill-page') {
     response.writeHead(204).end();
     const again = url.searchParams.get('reopen');
-    const opened = () => (existsSync(join(out, 'page-opened')) ? readFileSync(join(out, 'page-opened'), 'utf8').split('\n').length : 0);
-    const before = opened();
+    const before = pagesOpened();
     setTimeout(() => {
       const pids = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n').filter((line) => line.includes(PROCESS_NAME)).map((line) => line.trim().split(/\s+/)[0]);
       console.log(`KILL PAGE ${pids.join(' ')} at ${memory.now} MB`);
@@ -122,11 +269,23 @@ createServer(async (request, response) => {
         }
       }
       setTimeout(() => {
-        if (opened() > before || !again) return;
+        if (pagesOpened() > before || !again) return;
         console.log('REOPEN: no page after 15 s');
         execFile('xcrun', ['simctl', 'openurl', 'booted', again], () => {});
       }, 15_000);
     }, 500);
+    return;
+  }
+  // Put a version on the site (update-walk.js); answers with the build it names.
+  if (url.pathname === '/probe/serve') {
+    const folder = VERSIONS[url.searchParams.get('version')];
+    if (!folder || !existsSync(folder)) return response.writeHead(404).end();
+    dist = folder;
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ build: buildOf(folder) }));
+  }
+  if (url.pathname === '/probe/close-safari') {
+    response.writeHead(204).end();
+    void closeAndReopenSafari(url.searchParams.get('address') ?? `http://localhost:${port}/hilight/`);
     return;
   }
   if (url.pathname === '/probe/memory') {
@@ -145,7 +304,7 @@ createServer(async (request, response) => {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
   }
   if (url.pathname === '/probe/report') {
-    const text = await body(request);
+    const text = withFootprint(await body(request));
     console.log(`REPORT ${text}`);
     // A language pack that did not load leaves the memory low for the wrong reason: say so where it cannot be missed
     // (22 Dec 2026: runs that served Kiwi a file of another size were read as a memory saving).
@@ -153,10 +312,30 @@ createServer(async (request, response) => {
     appendFileSync(join(out, 'report.jsonl'), `${text}\n`);
     return response.writeHead(204).end();
   }
+  // Turn the simulator a quarter to the left (places-beside.js). simctl has no command for it: Simulator's own shortcut.
+  if (url.pathname === '/probe/turn') {
+    response.writeHead(204).end();
+    if (android) return void turnAndroid().catch((error) => console.log(`TURN FAILED: ${error.message}`));
+    const script = ['tell application "Simulator" to activate', 'delay 2', 'tell application "System Events" to key code 123 using command down'];
+    execFile('osascript', script.flatMap((line) => ['-e', line]), (error) => error && console.log(`TURN FAILED: ${error.message}`));
+    return;
+  }
+  // A finger, the keyboard or a key on an Android device (android-walk.js); answered once it is done.
+  if (url.pathname === '/probe/input') {
+    if (android) await inputAndroid(url.searchParams).catch((error) => console.log(`INPUT FAILED: ${error.message}`));
+    return response.writeHead(204).end();
+  }
+  // The page still answers (see heard); `last` when the probe is done.
+  if (url.pathname === '/probe/beat') {
+    if (url.searchParams.has('last')) lastBeat = null;
+    else void heard();
+    return response.writeHead(204).end();
+  }
   if (url.pathname === '/probe/shot') {
     const name = (url.searchParams.get('name') ?? 'shot').replace(/[^\w-]/g, '');
     try {
-      execFileSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', join(out, `${name}.png`)]);
+      if (android) shootAndroid(join(out, `${name}.png`));
+      else execFileSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', join(out, `${name}.png`)]);
     } catch (error) {
       console.log(`SHOT FAILED ${name}: ${error.message}`);
     }
@@ -165,10 +344,12 @@ createServer(async (request, response) => {
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
   let path = normalize(join(dist, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
   if (!path.startsWith(dist)) return response.writeHead(403).end();
+  // A built file of the other version is not on the site any more: missing, as there, never the page in its place.
+  if (url.pathname.startsWith('/hilight/assets/') && !existsSync(path)) return response.writeHead(404).end();
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
   let data = readFileSync(path);
-  if (path.endsWith('index.html')) {
-    data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
+  if (path.endsWith('.html')) {
+    data = data.toString().replace('</head>', `${SCRIPTS.map((src) => `<script src="/probe/${src}"></script>`).join('')}</head>`);
   }
   response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
 }).listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));

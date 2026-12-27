@@ -86,12 +86,12 @@ async function main() {
     // Past the browser's and the site's caches: this commit's page.
     await page.goto(new URL(`?live-check=${commit}`, url).href, { waitUntil: 'load', timeout: STEP_MS });
     // Whichever comes first: the start page, or the safe start screen of a version that could not start.
-    await page.locator('#upload-area button:has-text("Start with this book"), #safe-start-screen').first().waitFor({ timeout: STEP_MS });
+    await page.locator('#upload-area button:has-text("Start with a free book"), #safe-start-screen').first().waitFor({ timeout: STEP_MS });
     await noSafeStart('on the start page');
     await shot('start-page');
     console.log('The start page is drawn.');
 
-    await page.locator('#upload-area').getByRole('button', { name: 'Start with this book' }).click();
+    await page.locator('#upload-area').getByRole('button', { name: 'Start with a free book' }).click();
     await page.locator('.reader-area.open').waitFor({ timeout: STEP_MS });
     await page.waitForFunction(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-word'), null, { timeout: STEP_MS });
     await noSafeStart('with the book open');

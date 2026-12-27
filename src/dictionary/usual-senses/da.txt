@@ -56,6 +56,8 @@ jo	yes
 kalk	lime
 kammerat	comrade
 kaution	bail
+klap	Noun	pat, clap; flap
+km	Abbreviation	kilometre (kilometer)
 knold	tuber
 knække	crack
 kost	diet
@@ -95,12 +97,15 @@ patron	cartridge
 pille	pill
 pinlig	embarrassing
 plan	level
-pleje	care
+pleje	Verb	to usually do (jeg plejer at læse: I usually read)
+pleje	Verb	to look after, to nurse
+pleje	Noun	care, nursing
 punkt	point
 putte	putt
 rende	drain
 rette	aim
 rim	rhyme
+ros	Noun	praise
 rude	window
 rustning	armor
 saltvand	water
@@ -121,6 +126,7 @@ slut	end
 slutning	ending
 slå	beat
 smidig	flexible
+snak	Noun	talk, chat
 snurre	spinning
 spare	save
 spinkel	flimsy
@@ -128,6 +134,7 @@ spole	coil
 stabil	stable
 stadig	still
 stigning	increase
+stop	Noun	stop
 stræde	strait
 studie	study
 styre	rule
@@ -150,3 +157,4 @@ virksom	effective
 vældig	very
 ydre	external
 ytre	utter
+dages	dawn

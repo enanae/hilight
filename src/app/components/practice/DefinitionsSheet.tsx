@@ -1,10 +1,12 @@
 /**
  * Check or fix the definition a Practice card uses (stories PD1 to PD7, round "practice-definition-check"): a button
  * after the definition opens a low sheet over the card with every definition of the word, the one in use ticked, where
- * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), write your own in a note,
- * or report it. The card, its progress dots and its answer buttons stay where they are underneath.
+ * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), or report it. A note can
+ * be added too; its button says so, as a note never changes the card's definition or answers (it said "Write your own"
+ * until 25 Dec 2026, and three simulated readers looked for their own definition on the card afterwards). The card, its progress dots and its answer buttons stay where they are underneath.
  */
 import { ACTION_KEYS } from '../../action-keys';
+import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -14,6 +16,7 @@ import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
 import { lastInput } from '../../input-modality';
+import { simpleWordOf } from '../../../dictionary/simple-english';
 import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { Icon } from '../Icon';
@@ -107,8 +110,9 @@ export function DefinitionCheckButton({ onOpen, later = false }: { onOpen(): voi
 }
 
 /** Where the definitions come from, as the sheet names it (PD2). */
-function sourceName(lang: string): string {
-  return sourceOf(lang).template ? 'your dictionary' : 'Wiktionary';
+function sourceName(lang: string, entry: DictionaryEntry): string {
+  if (sourceOf(lang).template) return 'your dictionary';
+  return simpleWordOf(entry) === null ? 'Wiktionary' : 'Simple English Wiktionary and Wiktionary';
 }
 
 /** A new GitHub issue about the definition, filled in so that the reader only has to send it (PD7). */
@@ -117,7 +121,7 @@ export function reportUrl(check: Pick<DefinitionCheck, 'lang' | 'word' | 'entry'
     `Word: ${check.word}`,
     ...(check.sentence ? [`Sentence: ${check.sentence}`] : []),
     `Definition shown: ${sensesOf(check.entry)[0]?.text ?? ''}`,
-    `From: ${sourceName(check.lang)}`,
+    `From: ${sourceName(check.lang, check.entry)}`,
     '',
     'What it should be:',
   ]);
@@ -165,7 +169,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
       onClose={onClose}
     >
       <p class="practice-sheet-source">
-        <span>From {sourceName(lang)}</span>
+        <span>From {sourceName(lang, entry)}</span>
         {wiktionary && !wordHidden && (
           <a class="btn btn-secondary btn-small" href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
             Open the page
@@ -209,7 +213,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
           {!wordHidden && <OtherWords check={check} onDone={onClose} />}
           <div class="practice-sheet-actions">
             <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
-              Write your own
+              {notes.get(lang, word) ? 'Edit note' : 'Add a note'}
             </button>
             <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
               Report on GitHub
@@ -254,7 +258,7 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
       </p>
       <div class="practice-sheet-others-words">
         {others.map((other) => (
-          <button key={other} type="button" class="btn btn-secondary book-lang" lang={lang} onClick={() => void pick(other)}>
+          <button key={other} type="button" class="btn btn-secondary book-lang" lang={lang} onClick={whileWorking(() => pick(other))}>
             {other}
           </button>
         ))}

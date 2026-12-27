@@ -13,6 +13,9 @@ function Hello({ name }: { name: string }) {
   return <p>Hello {name}</p>;
 }
 
+/** Long enough for each part's turn: they are fetched one after another, those of the tests before included. */
+const EVERY_PART_MS = 120_000;
+
 describe('lazyComponent', () => {
   it('renders nothing and fetches nothing until it is wanted, then renders with its props and stays', async () => {
     const load = vi.fn(async () => Hello);
@@ -72,7 +75,7 @@ describe('lazyComponent', () => {
     lazyComponent(load);
     vi.useFakeTimers();
     preloadLazyParts();
-    await vi.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(EVERY_PART_MS);
     vi.useRealTimers();
     expect(load).toHaveBeenCalledTimes(1);
   });
@@ -82,7 +85,7 @@ describe('lazyComponent', () => {
     const load = vi.fn(() => new Promise<typeof Hello>((resolve) => (arrive = resolve)));
     const Lazy = lazyComponent(load, { frame: { title: 'Sort words', onClose: () => {} } });
     // The code is already on its way (as the idle preload starts it) when the part is first drawn.
-    lazyLoadersStart();
+    await lazyLoadersStart();
     const box = document.createElement('div');
     document.body.append(box);
     // Drawn outside act: its effects wait for the next frame, as in the browser.
@@ -96,10 +99,10 @@ describe('lazyComponent', () => {
   });
 });
 
-/** Starts every registered loader at once, as the idle preload does. */
-function lazyLoadersStart(): void {
+/** Starts every registered loader, as the idle preload does. */
+async function lazyLoadersStart(): Promise<void> {
   vi.useFakeTimers();
   preloadLazyParts();
-  vi.advanceTimersByTime(1500);
+  await vi.advanceTimersByTimeAsync(EVERY_PART_MS);
   vi.useRealTimers();
 }

@@ -1,52 +1,90 @@
 # Usual senses of de words where Wiktionary lists another first (tools/build-usual-senses.py).
 Abflug	departure
+Abgeordnete	Noun	member of parliament
+Abitur	Noun	final school exams (taken before university in Germany)
 Ablösung	replacement
 Absicherung	protection
 Abstieg	descent
 Andenken	memento
+Anerkennung	recognition
 Anfall	seizure
 Anforderung	requirement
+Angabe	information
+Angehörige	Noun	relative, member
+Angeklagte	Noun	defendant
+Angestellte	Noun	employee
+Anhang	attachment
 Anlage	plant
+Anliegen	concern
 Anmeldung	registration
-Ansatz	approach
+Anregung	suggestion
 Anschaffung	acquisition
 Anzeiger	journal
 Anziehungskraft	attractiveness
 Appartement	apartment
 Appell	appeal
+Arbeitslose	Noun	unemployed person
+Arbeitsplatz	job
+Aufgabe	assignment
 Auflage	edition
 Aufnahme	recording
+Auftrag	order
 Auftreten	occurrence
 Ausgangspunkt	starting
 Auskunft	information
 Auslieferung	extradition
 Ausnahmezustand	state
+Aussage	statement
 Aussichtspunkt	vantage
+Auszeichnung	award
 Auszug	excerpt
 Bahn	railway
+Bank	Noun	bank (for money)
+Bank	Noun	bench
 Baustein	building
+Beamte	Noun	official, civil servant
 Bedingung	condition
 Bedürfnis	need
 Beeinflussung	influence
 Beerdigung	funeral
 Befugnis	capacity
+Behinderte	Noun	disabled person
+Beilage	side dish
+Bekannte	Noun	acquaintance
 Bekanntmachung	announcement
+Belastung	burden
 Beobachtung	observation
+Beratung	advice
 Beschaffung	procurement
+Besitz	possession
+Besserung	improvement
+Bestandsaufnahme	inventory
+Besuch	Noun	visit
+Beteiligte	Noun	person involved
+Betroffene	Noun	person affected
 Betäubungsmittel	controlled
-Bewertung	assessment
+Bewegung	movement
+Bewertung	evaluation
+Bild	Noun	picture, image
 Blatt	sheet
+Blick	view
 Blickwinkel	angle
-Darstellung	presentation
-Dichtung	seal
+Darstellung	depiction
+Datum	Noun	date
+Delegierte	Noun	delegate
+Dichtung	poetry
 Direktor	director
 Domäne	domain
 Drang	urge
 Dressur	dressage
 Dynamik	dynamics
+Ebene	level
 Eigentum	property
-Einfall	invasion
+Eigentümer	Noun	owner
+Einfall	idea
 Einigkeit	consensus
+Einsatz	use
+Empfang	reception
 Endung	desinence
 Enkel	grandson
 Entbindung	childbirth
@@ -56,98 +94,163 @@ Entschuldigung	sorry
 Entwicklung	development
 Entzug	withdrawal
 Erklärung	statement
+Erkrankung	illness
 Erlösung	salvation
 Erpressung	extortion
 Erscheinung	apparition
+Erwachsene	Noun	adult
+Fabrik	Noun	factory
 Fach	subject
 Fahrbahn	roadway
+Fahrt	journey
 Fakultät	faculty
+Fall	case
+Fassung	version
 Feierabend	end
 Fledermaus	bat
+Fleisch	meat
+Folge	consequence
+Freiwillige	Noun	volunteer
+Fremde	Noun	stranger
+Fremdwort	Noun	foreign word, loanword
+Freundin	Noun	friend (a woman or girl), girlfriend
 Frisur	hairstyle
 Gang	gait
 Gastronomie	gastronomy
 Gattung	genus
+Gefangene	Noun	prisoner
 Gefecht	battle
+Gegensatz	opposite
 Gehalt	salary
+Geliebte	Noun	lover
 Genosse	comrade
+Geschehen	events
+Geschick	skill
+Geschäft	business
+Gesetz	Noun	law
 Gesuch	request
+Gewalt	violence
+Gewinnung	extraction
+Gipfel	summit
 Glut	embers
 Glücksspiel	gambling
+Gottesdienst	service
+Griff	handle
 Grund	reason
 Guss	casting
 Haltung	attitude
-Handlung	action
+Handel	trade
+Handlung	Noun	action, act
+Handlung	Noun	plot (of a story)
 Haustier	pet
+Heilige	Noun	saint
+Hemmung	Noun	inhibition
 Hingabe	dedication
+Hinweis	advice
 Hochburg	stronghold
+Hoheit	sovereignty
 Holländer	dutch
 Hort	hoard
 Hülle	case
-Instanz	instance
+Instanz	authority
+Jugendliche	Noun	young person, teenager
 Kasse	checkout
 Kasten	box
 Kern	core
 Klage	lawsuit
 Klatsch	gossip
+Klub	Noun	club
 Kolben	piston
 Kollaps	collapse
 Komfort	comfort
+Kommune	Noun	municipality, town or district
 Kontrolle	control
 Konzept	concept
+Kranke	Noun	sick person
+Krankheit	disease
 Krebs	cancer
 Kredit	credit
 Kreislauf	circulation
 Kreuzfahrt	cruise
 Kumpel	buddy
-Lager	warehouse
+Lager	camp
+Landkreis	district
+Landschaft	Noun	landscape, scenery
 Landsmann	compatriot
 Laube	bower
 Laufbahn	career
+Leben	Noun	life
 Lebensraum	habitat
+Leine	leash
 Leitbild	mission
+Leiter	leader
+Leitung	management
 Lexikon	lexicon
 List	ruse
 Luder	hussy
+Mannschaft	team
+Maschinenbau	engineering
+Maßstab	scale
 Mehr	more
 Meisterschaft	championship
 Menü	menu
-Messe	mass
+Messe	fair
 Methode	method
+Minderjährige	Noun	minor
 Mittel	means
 Moderator	host
+Motiv	motif
 Muster	pattern
+Nachfrage	demand
 Nachwuchs	offspring
 Nass	wet
+Netz	network
+Niederlassung	branch
 Note	grade
+Obdachlose	Noun	homeless person
 Oberteil	top
+Opfer	victim
 Ordnung	order
 Otter	viper
+Panzer	Noun	tank (armoured vehicle)
+Panzer	Noun	shell (of an animal), suit of armour
 Paprika	bell
 Plakette	plaque
 Platte	plate
+Platz	place
 Plädoyer	plea
+Pokal	cup
 Pony	bangs
 Prozess	process
 Punkt	point
+Quelle	source
 Querschnitt	cross
+Rahmen	Noun	frame
+Rahmen	Noun	framework, limits (im Rahmen von: as part of)
 Raum	room
+Rechtswissenschaft	Noun	law (as a subject)
+Redaktion	editorial staff
 Referent	speaker
+Reisende	Noun	traveller
 Reiz	appeal
 Replik	counterplea
 Riss	rift
+Rolle	role
 Rückblick	retrospect
 Sache	thing
 Sackgasse	dead
 Schatz	honey
 Scheidung	divorce
 Schlampe	slut
+Schloss	castle
 Schnitzel	cutlet
 Schranke	barrier
+Schritt	Noun	step
 Schwanz	cock
 Schwerpunkt	focus
 Schwindel	dizziness
 Sekretariat	secretariat
+Sender	broadcaster
 Sendung	broadcasting
 Sicherheit	safety
 Sockel	socket
@@ -156,13 +259,27 @@ Sparkasse	savings
 Specht	woodpecker
 Speicher	memory
 Speicherung	storage
+Speiseplan	menu
+Spitze	top
+Sprecher	spokesperson
+Spruch	saying
 Staffel	squadron
 Standpunkt	point
-Start	takeoff
+Start	start
 Stelle	place
 Stempel	stamp
+Steuern	Noun	taxes
 Stiel	stem
+Stift	Noun	pen, pencil
+Stock	floor
+Stoff	material
+Strecke	route
+Strom	electricity
+Studierende	Noun	student
+Stufe	stage
 Sturm	storm
+Störung	disorder
+Stützpunkt	base
 Systematik	systematics
 Sättigung	saturation
 Säure	acid
@@ -170,152 +287,289 @@ Tagebau	open-pit
 Tagesschau	daily
 Tarif	tariff
 Taucher	diver
+Termin	appointment
+Ton	Noun	sound, tone
+Ton	Noun	clay
 Tonne	tonne
+Tote	Noun	dead person
 Trieb	drive
+Truppe	Noun	troops
+Truppe	Noun	group, company (of actors)
+Träger	Noun	carrier, bearer
+Träger	Noun	organisation in charge (of a school, a hospital)
 Uhr	clock
 Umfang	scope
-Unglück	misfortune
+Umgebung	surroundings
+Unbekannte	Noun	unknown person
+Unglück	accident
 Unruhe	unrest
+Untergrund	underground
 Unterstellung	insinuation
 Urkunde	certificate
 Verabschiedung	adoption
 Veranlagung	disposition
 Verband	association
+Verbrechen	crime
+Verdächtige	Noun	suspect
 Verehrung	worship
 Verfügung	injunction
 Verhütung	contraception
+Verkehr	Noun	traffic, transport
 Verkleidung	fairing
-Verlauf	history
+Verlauf	course
+Verletzte	Noun	injured person
 Vermögen	wealth
 Vers	verse
 Verschmutzung	pollution
+Verwandte	Noun	relative
 Verzeichnis	directory
 Verzeihung	excuse
 Verzicht	renunciation
 Vielfalt	diversity
 Vierer	foursome
 Visite	ward
+Vorgehen	procedure
+Vorgesetzte	Noun	boss
 Vorlage	template
+Vorsitzende	Noun	chair, chairperson
+Vorsprung	lead
 Votum	vote
 Wache	guard
 Waffenstillstand	ceasefire
+Wahl	election
 Wanderung	hike
+Weg	way
 Wehr	weir
 Weinstein	cream
+Werbung	advertising
+Wiederherstellung	restoration
+Wohnung	apartment
 Wucht	force
+Zelle	cell
+Zentrum	Noun	centre
+Ziel	goal
 Zugabe	encore
 Zusammenhang	connection
+Zustimmung	approval
 Zwickmühle	catch-
 abgeschlossen	completed
+ablösen	replace
+abraten	discourage
 abschreiben	write
 absehen	disregard
 abtreten	cede
 anbringen	attach
-angeben	brag
+anfangen	start
+angeben	state
 angeblich	supposedly
-angesichts	face
+angesichts	Preposition	in view of, given
 animieren	animate
-anmelden	enroll
+anmelden	register
 anspruchsvoll	demanding
 anstellen	hire
 anstrengen	exert
+anstrengend	exhausting
+ansässig	Adjective	based, living (in a place)
 auf	up
 aufbauen	set
+aufbrechen	leave
 aufgehen	up
+aufgreifen	take up
+aufhalten	stay
 aufhören	stop
+aufklären	enlighten
+auflösen	dissolve
 aufsteigen	ascend
 aufstellen	set
 auftauchen	appear
+aufzeichnen	record
+ausbauen	extend
+ausdrücken	express
+ausführen	carry out
+ausgedehnt	Adjective	extensive, long
+ausgefallen	unusual
+ausgehen	Verb	to go out
+ausgehen	Verb	to assume, to start from (von etwas ausgehen)
+ausgeprägt	pronounced
 ausgestrahlt	broadcast
+ausscheiden	leave eliminated
+aussichtsreich	promising
+aussprechen	Verb	to pronounce, to express
+aussprechen	Verb	to speak out (sich für etwas aussprechen)
+ausstrahlen	broadcast
+auszeichnen	award
+außer	Preposition	except, besides
+bearbeiten	process
 bedienen	operate
+befindlich	located
+begreifen	understand
+beklagen	complain
 beladen	loaded
 belastend	incriminating
+berichten	report
+berufen	appoint
+beruhen	based
+beschließen	decide
+beschweren	complain
 beschwören	summon
 besorgen	get
+bestehen	consist
+beteiligen	participate
 betroffen	affected
 bewegen	move
 beweglich	mobile
 bewegt	moved
+bewältigen	handle
+bezwingen	defeat
 billig	cheap
 bleiben	stay
 braten	roast
 buchen	book
 bunt	colorful
+dabei	Adverb	with it, in doing so
+dabei	Adverb	at the same time, although
 daher	hence
 damit	so
+darum	therefore
+darunter	including
 davor	before
 dementsprechend	accordingly
+dennoch	Adverb	nevertheless, still
 der	who
 doch	but
 dulden	tolerate
+durchfallen	fail
+eben	just
 egal	no
 einbinden	involve
 einfach	simply
+einmalig	unique
 einrichten	set
 einschreiben	enroll
+einsetzen	use
+einstellen	adjust
 eintragen	enter
+einziehen	move in
 elementar	basic
 endlich	finally
+engagieren	involved
+entfallen	lapse cancelled
 entnehmen	draw
 entwerfen	design
 erfüllen	fulfill
 ergänzen	supplement
+erhöhen	increase
+erinnern	remember
+erledigen	finish
+erlöschen	die out
 erlösen	redeem
 erneut	again
 erraten	guess
+erst	only
 erteilen	grant
 erziehen	educate
 es	it
+eventuell	perhaps
+fahren	drive
+falsch	wrong
 feindlich	hostile
 fern	far
+fertig	finished
+freilich	of course
+fremd	foreign
+freuen	happy
 frieren	freezing
+ganz	quite
+gar	at all
+geboren	Adjective	born
 gelangen	arrive
 gelernt	learned
+gelten	regarded
+genau	exactly
+gerade	just
+geraten	get
 gewohnt	used
+gewöhnen	used
+gleich	immediately
+gleichmäßig	even
 grundlos	unfounded
+günstig	cheap
 haben	have
+haupt-	Prefix	main
 hauptsächlich	mainly
+heimisch	Adjective	native, local
+herausstellen	turn out
+hierbei	Adverb	in this, in doing this
+hierzu	Adverb	for this, about this
+hindeuten	indicate
 hinweisen	out
 innen	inside
 irren	err
 ja	yes
 jahrelang	yearslong
+kirchlich	Adjective	of the church, church
+klappen	succeed
+klingen	sound
+knapp	just
 komfortabel	comfortable
 komisch	weird
-kurzzeitig	short-term
+kurzzeitig	Adverb	briefly, for a short time
 köstlich	delicious
+leistungsfähig	powerful
+liegen	located
 los	come
 löschen	delete
+lösen	solve
+massiv	massive
+medizinisch	medical
+meistens	usually
+miteinander	with each other
 mitspielen	play
 nachher	afterwards
+nennen	call
 nervig	annoying
 nämlich	namely
 peinlich	embarrassing
 preiswert	cheap
+promovieren	doctorate
+prägen	shape
+psychisch	Adjective	mental, psychological
+rechnen	expect
+recht	quite
 rechtens	right
 rechtzeitig	time
 reichen	suffice
+sanieren	Verb	to renovate
 schaden	harm
 schauen	look
+scheinbar	apparent
+scheinen	seem
 scheren	shearing
 schier	sheer
 schlechthin	par
 schwanken	sway
 schwärmen	gush
 selig	blessed
+setzen	Verb	to put, to set
+setzen	Verb	to sit down (sich setzen)
 sicherstellen	ensure
 sichten	sift
 simulieren	simulate
 so	thus
-solange	long
+sorgen	ensure
 springen	jump
 stationär	stationary
 stechen	sting
-stimmen	vote
+steigend	increasing
+stimmen	correct
+stoßen	come across
 stürzen	overthrow
 träge	sluggish
+umfassen	comprise
+umgehend	immediately
 umkehren	reverse
 umständlich	cumbersome
+unbedingt	absolutely
 undenkbar	unthinkable
 unkompliziert	uncomplicated
 unruhig	restless
@@ -326,33 +580,76 @@ veraltet	outdated
 verborgen	hidden
 verbrechen	crime
 verderben	ruin
+verfallen	fall into
+vergeben	award
+verhaften	Verb	to arrest
 verkommen	debauched
 verlaufen	run
-verlegen	embarrassed
+verlegen	lay
 verleiten	seduce
 verlesen	read
+verlängern	extend
+vermitteln	convey
+verraten	reveal
+verschieben	postpone
 verschieden	different
 verschlagen	devious
-versehen	provided
+versehen	provide
+versorgen	supply
+verstehen	understand
+verstoßen	violate
+vertraut	familiar
+vertreten	represent
 verweilen	linger
 vielmals	many
+vollkommen	completely
+vorkommend	occurring
 vorläufig	provisional
+vornehmen	Verb	to carry out, to make (a change, a check)
+vornehmen	Verb	to plan to do, to resolve to do (sich etwas vornehmen)
+vorsehen	plan
 vorwerfen	accuse
 vorziehen	prefer
+völlig	completely
+wahrnehmen	perceive
+wechselnd	changing
 weh	woe
+weit	Adjective	far, wide
 weitergeben	pass
 weitgehend	largely
+werben	advertise
 werden	become
 widersetzen	resist
+widersprechen	contradict
+wirtschaftlich	Adjective	economic, financial
+wirtschaftlich	Adjective	economical
+wobei	Adverb	in which, in doing which
+wobei	Adverb	although, while
+zeigen	Verb	to show
+zeigen	Verb	to point (at something)
 zugreifen	access
+zuletzt	recently
+zuordnen	assign
 zurücktreten	resign
+zuständig	responsible
+Äußerung	statement
 Übergang	transition
 Übergriff	encroachment
+Überlebende	Noun	survivor
 Überlieferung	tradition
+Übernahme	takeover
+Übertragung	transfer
 Übung	exercise
 äh	uh
+überhaupt	at all
 übertreten	trespass
 überwiegend	mostly
 überziehen	overdraw
-übrig	left
+übrig	remaining
 übrigens	way
+Ansatz	Noun	approach, way of doing something
+solange	Conjunction	as long as
+gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
+vorlesen	Verb	to read aloud (to someone)
+gerne	gladly
+zuschlagen	Verb	to slam shut; to strike

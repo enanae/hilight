@@ -4,9 +4,9 @@
  * Counted by occurrence from the open book's tally (book-coverage.ts), with the words inside saved phrases at the
  * phrase's level where that is further along, so marking a common phrase grows it too. A mark grows its level's part
  * gently (motion rule: shows what changed); the first fill is at once, so opening a book does not look like progress.
- * It lies in the running head, under the name, which grows by the strip's room (reading-screen.css).
+ * It lies in the running head, under the name, which grows by the strip's room (running-head.css).
  */
-import type { JSX } from 'preact';
+import type { HTMLAttributes, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { UNKNOWN, type Level } from '../../types';
@@ -33,24 +33,34 @@ export function BookStrip(): JSX.Element | null {
   const parts = stripParts(coverage);
   // In vertical text and right-to-left books it fills from the right, the way the book goes (as the bottom bar's, story V2).
   const fromRight = reader.vertical?.value === true || reader.rtl.value;
-  // Unknown is the last piece, drawn by the strip itself (reading-screen.css); none when the whole book is further along.
-  const allKnown = parts.reduce((sum, part) => sum + part.share, 0) > 0.9995;
-  const classes = ['book-strip', 'known-share-bar', drawn && 'growing', allKnown && 'all-known'].filter(Boolean).join(' ');
-  const pieces = parts.map(({ level, share }) => <i key={level} data-level={level} style={{ width: `${share * 100}%` }} />);
+  const dir = fromRight ? 'rtl' : 'ltr';
   return (
     <>
       {/* A pointer that rests on it shows it larger, with each level's share (Ane, 15 Dec); a press opens the shelf,
           as the name over it does. */}
-      <span class={classes} role="img" aria-label={stripSaid(parts)} dir={fromRight ? 'rtl' : 'ltr'} onClick={() => (shelfOpen.value = !shelfOpen.value)}>
-        {pieces}
-      </span>
-      <StripDetail parts={parts} allKnown={allKnown} dir={fromRight ? 'rtl' : 'ltr'} pieces={pieces} />
+      <StripBar class={drawn ? 'book-strip growing' : 'book-strip'} parts={parts} role="img" aria-label={stripSaid(parts)} dir={dir} onClick={() => (shelfOpen.value = !shelfOpen.value)} />
+      <StripDetail parts={parts} dir={dir} />
     </>
   );
 }
 
+/**
+ * The bar itself: a piece for each level in `parts`. Unknown is the last piece, drawn by the bar (running-head.css);
+ * there is none when the whole book is further along. Settings draws its pictures of the strip with it.
+ */
+export function StripBar({ parts, class: className, ...rest }: { parts: readonly Part[]; class: string } & Omit<HTMLAttributes<HTMLSpanElement>, 'class'>): JSX.Element {
+  const allKnown = parts.reduce((sum, part) => sum + part.share, 0) > 0.9995;
+  return (
+    <span {...rest} class={`${className} known-share-bar${allKnown ? ' all-known' : ''}`}>
+      {parts.map(({ level, share }) => (
+        <i key={level} data-level={level} style={{ width: `${share * 100}%` }} />
+      ))}
+    </span>
+  );
+}
+
 /** The strip drawn large under it, with a line for each level: its colour, its name and its share of the book's text. */
-function StripDetail({ parts, allKnown, dir, pieces }: { parts: Part[]; allKnown: boolean; dir: 'rtl' | 'ltr'; pieces: JSX.Element[] }): JSX.Element {
+function StripDetail({ parts, dir }: { parts: Part[]; dir: 'rtl' | 'ltr' }): JSX.Element {
   const config = levels.value;
   const unknown = Math.max(0, 1 - parts.reduce((sum, part) => sum + part.share, 0));
   // Every level, at 0% too, so the card names them all.
@@ -58,9 +68,7 @@ function StripDetail({ parts, allKnown, dir, pieces }: { parts: Part[]; allKnown
   return (
     <span class="book-strip-detail" aria-hidden="true">
       <span class="book-strip-detail-title">Text in this book</span>
-      <span class={allKnown ? 'book-strip-big known-share-bar all-known' : 'book-strip-big known-share-bar'} dir={dir}>
-        {pieces}
-      </span>
+      <StripBar class="book-strip-big" parts={parts} dir={dir} />
       <span class="book-strip-key">
         {rows.map(({ level, share }) => (
           <span key={level} class="book-strip-key-row" data-level={level}>
@@ -74,7 +82,7 @@ function StripDetail({ parts, allKnown, dir, pieces }: { parts: Part[]; allKnown
   );
 }
 
-interface Part {
+export interface Part {
   level: Level;
   share: number;
 }

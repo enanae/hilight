@@ -51,7 +51,6 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-bottom: 0;
   }
   .vocab-panel.frame > .vt-bottom {
     grid-area: 3 / 1;
@@ -61,7 +60,7 @@
     grid-area: 4 / 1;
   }
   /* The list runs to the foot of the screen: scrolled to its end, its last row (Show more) keeps clear of the home bar,
-     as the sides keep clear of the notch (style.css). */
+     as the sides keep clear of the notch (base.css). */
   .vocab-panel.frame > .vocab-scroll {
     grid-area: 1 / 2 / -1 / 3;
     min-height: 0;
@@ -70,7 +69,7 @@
   }
 
   /* A word opened: its tabs, the level row and Back to the list stand in a column at the end of the line, as Practice's
-     answers do (practice.css), so the word's page has the screen's whole height. Under it they took more than half of
+     answers do (practice-band.css), so the word's page has the screen's whole height. Under it they took more than half of
      375 px and left two lines of the page (design check, 17 Dec). The column's controls sit at its foot, in thumb reach. */
   .vocab-panel .vt-word {
     display: grid;

@@ -3,7 +3,7 @@
  * that going through a phrase feels the same as going through a word:
  *
  * - `head`: the word or the phrase, with the "⋯" menu;
- * - `corner`: the sheet's handle and the close button, which style.css places
+ * - `corner`: the sheet's handle and the close button, which definition-popup.css places
  *   in the corner; in the accessibility tree they follow the header (or, with
  *   `cornerAfterBody`, the scrolling part, when that starts with the phrase);
  * - `lead`: what does not scroll away under the header (a phrase's translation);

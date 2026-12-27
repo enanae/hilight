@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { chunkBlock, chunkPatterns, chunkWordsAround, findChunks, findMarks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
 import { createFormStore } from '../src/phrases/forms';
+import { loadPatterns } from '../src/phrases/grammar-patterns';
 import { lineFragments, outlineShapes, roundedPath } from '../src/phrases/outline';
 import { createChunkSource } from '../src/phrases/recognise';
 import type { PhraseChange, PhraseStore, SavedPhrase } from '../src/phrases/store';
@@ -130,6 +131,31 @@ describe('chunks on the page', () => {
     expect(drawn(root)).toEqual(['irnos hay']);
   });
 
+  describe('a grammar pattern given a level (Ane, 25 Dec 2026: marked, and no longer highlighted)', () => {
+    const pattern = (text: string, words: string[], level: 1 | 2 | 3 = 1) => ({ ...row(words, level), text });
+    beforeAll(() => loadPatterns('es'));
+
+    it('is drawn where the word is another one by its usual form ("fue": ser, or ir)', () => {
+      const root = page('<p>Marta fue volando a su casa.</p>');
+      const forms = (word: string) => (word === 'fue' ? ['ser', 'ir'] : []);
+      chunkAll(root, chunkPatterns([pattern('ir + gerund', ['ir', '-ando'])], (word) => (word === 'fue' ? 'ser' : word), 'es', forms)!);
+      expect(drawn(root)).toEqual(['fue']);
+    });
+
+    it('is drawn around a phrase saved in its gap, which keeps its own mark', () => {
+      const root = page('<p>No come ni pan con queso ni fruta.</p>');
+      chunkAll(root, chunkPatterns([row(['pan', 'con', 'queso'], 3), pattern('ni … ni', ['ni', '…', 'ni'])], lemma, 'es')!);
+      expect(drawn(root).sort()).toEqual(['nini', 'pan con queso']);
+    });
+
+    it('is drawn on the words another saved phrase leaves it', () => {
+      const root = page('<p>Hoy volvió a abrir la carta.</p>');
+      const forms = (word: string) => (word === 'volvió' ? ['volver'] : []);
+      chunkAll(root, chunkPatterns([row(['a', 'abrir', 'la'], 3), pattern('volver a + infinitive', ['volver', 'a', '-ar'])], lemma, 'es', forms)!);
+      expect(drawn(root).sort()).toEqual(['a abrir la', 'volvió']);
+    });
+  });
+
   it('wraps the words and the spaces between them in one element with the phrase’s level; the words keep theirs', () => {
     const root = page('<p>Las paredes no mostraban señales de vida.</p>');
     chunkAll(root, chunkPatterns([row(['no', 'mostraba', 'señales'], 3)], lemma)!);
@@ -173,9 +199,10 @@ describe('the chunk source', () => {
       get: (_l: string, id: string) => list.find((r) => r.id === id),
       list: () => list,
       put: async () => null,
-      remove: async () => null,
+      remove: async () => null, restore: async () => {},
       importRows: async () => 0,
       exportRows: () => list,
+      couldNotRead: () => false,
       subscribe: (listener: (change: PhraseChange) => void) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
@@ -269,6 +296,7 @@ describe('the reader draws chunks', () => {
       set: async () => [],
       importRows: async () => 0,
       exportRows: () => [],
+      couldNotRead: () => false,
       inMemory: () => false,
       apart: () => [],
       matchForms: async () => {},
@@ -295,9 +323,10 @@ describe('the reader draws chunks', () => {
       get: () => undefined,
       list: () => rows,
       put: async () => null,
-      remove: async () => null,
+      remove: async () => null, restore: async () => {},
       importRows: async () => 0,
       exportRows: () => rows,
+      couldNotRead: () => false,
       subscribe: () => () => {},
     } satisfies PhraseStore;
     const reader = createReader({ vocabulary: fakeVocabulary(), onDefine: () => {}, chunks: createChunkSource(store, forms, 0), frame: async () => {} });

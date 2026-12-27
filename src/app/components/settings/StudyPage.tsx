@@ -21,11 +21,16 @@ import { reader } from '../../book-reader';
 import { wordPieces } from '../../pressed-word';
 import { levelSetBy } from '../../level-source';
 import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
+import { chooseLevelNames, levelNamesFit, levelNamesShown } from '../../level-names';
 import { marksMoveOn, moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
+import { FocusFill } from '../FocusFill';
+import { LevelSample } from '../LevelSample';
+import { ShowDefinitionPicture } from '../word-panel/ShowDefinition';
 import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
 import { PracticeStart, sampleLevel } from './PracticeStart';
+import { sampleWords } from '../../sample-sentences';
 import { StepSample } from './StepSample';
 import { isStep, startSteps } from '../../../practice/steps';
 import { BookChoice, BookSection, TickRow } from './parts';
@@ -60,8 +65,9 @@ export function StudyPage(): JSX.Element {
         <TracedSentence />
       </BookSection>
       <BookSection title="While you read">
+        <LevelButtonsChoice />
         <TickRow
-          label="When I turn the page, mark its underlined words Known"
+          label="When I turn the page, mark the underlined words on it Known"
           hint="You can undo each page."
           checked={readPastKnown.value}
           onChange={(on) => (readPastKnown.value = on)}
@@ -95,11 +101,56 @@ export function coverLabel(config: LevelConfig, off: ReadonlySet<Level>): string
   return `Cover the definition of ${list} words`;
 }
 
+/** Whether the level buttons show the levels' names, each choice with a drawing of its buttons (level-names.ts). */
+function LevelButtonsChoice(): JSX.Element {
+  const id = useId();
+  const shown = readerLevels(levels.value).filter((level) => !offPath.value.has(level.id));
+  const choices = [
+    { names: true, label: 'With names' },
+    { names: false, label: 'Without names' },
+  ];
+  return (
+    <div class="try-field" role="group" aria-labelledby={id}>
+      <p id={id} class="try-label">
+        Level buttons
+      </p>
+      <div class="joined-row icon-cells level-names-choice">
+        {choices.map(({ names, label }) => (
+          <button key={label} type="button" aria-pressed={levelNamesShown() === names} onClick={() => chooseLevelNames(names)}>
+            <span class="level-names-drawing" aria-hidden="true">
+              {shown.slice(0, 2).map((level) => (
+                names ? (
+                  <LevelMark key={level.id} level={level.id} class="book-lang">
+                    {level.name}
+                  </LevelMark>
+                ) : (
+                  <LevelSample key={level.id} level={level.id} />
+                )
+              ))}
+            </span>
+            <span class="cell-label">{label}</span>
+          </button>
+        ))}
+      </div>
+      {levelNamesShown() && !levelNamesFit(shown) && <p class="try-hint">There are too many level names, or they are too long, to fit on the buttons.</p>}
+    </div>
+  );
+}
+
+/** A word in a drawing, too small to read: only its level's mark. */
+function BlankWord({ level }: { level: Level }): JSX.Element {
+  return (
+    <LevelMark level={level} class="after-mark-word">
+      {'\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0'}
+    </LevelMark>
+  );
+}
+
 /**
  * What the word panel does after you pick a level (Ane, 9 Dec: "a setting with a nice illustration"): a pick-one row
  * of two small drawings. Each is a line of text with the word just marked in its Learning highlight, and the word
- * panel under it. Going on, the panel holds the next word and the marked word wears the ring of its pulse; staying,
- * the panel holds the marked word. A choice changes the setting at once and Settings stays as it is.
+ * panel under it. Going on, the panel holds the next word, which wears the fill of the word in focus, and the fill
+ * left on the marked word fades; staying, the panel holds the marked word and the fill stays on it. A choice changes the setting at once and Settings stays as it is.
  */
 function AfterMarkChoice(): JSX.Element {
   const id = useId();
@@ -117,26 +168,26 @@ function AfterMarkChoice(): JSX.Element {
         {choices.map(({ on, label }) => (
           <label key={label} class="after-mark-thumb">
             <input type="radio" name={id} checked={moveAfterMark.value === on} onChange={() => (moveAfterMark.value = on)} />
-            <span class={on ? 'after-mark-drawing after-mark-drawing-next' : 'after-mark-drawing'} aria-hidden="true">
+            <span class="after-mark-drawing" aria-hidden="true">
               <span class="after-mark-line">
                 <span class="after-mark-text after-mark-text-short" />
-                <LevelMark level={learning} class="after-mark-word after-mark-marked">
-                  {'  '}
-                </LevelMark>
-                <span class="after-mark-word after-mark-next">{'  '}</span>
+                <FocusFill fading={on}>
+                  <BlankWord level={learning} />
+                </FocusFill>
+                {on ? (
+                  <FocusFill>
+                    <BlankWord level={UNKNOWN} />
+                  </FocusFill>
+                ) : (
+                  <BlankWord level={UNKNOWN} />
+                )}
                 <span class="after-mark-text" />
               </span>
               <span class="after-mark-line">
                 <span class="after-mark-text" />
               </span>
               <span class="after-mark-panel">
-                {on ? (
-                  <span class="after-mark-word">{'  '}</span>
-                ) : (
-                  <LevelMark level={learning} class="after-mark-word">
-                    {'  '}
-                  </LevelMark>
-                )}
+                <BlankWord level={on ? UNKNOWN : learning} />
                 <span class="after-mark-text after-mark-text-gloss" />
               </span>
             </span>
@@ -148,19 +199,16 @@ function AfterMarkChoice(): JSX.Element {
   );
 }
 
-/** What a covered definition looks like, shown while the setting is on: a Learning word, a covered stripe, and Show definition. */
+/** What a covered definition looks like, shown while the setting is on: a Learning word, and the word panel's Show definition in its definition's place. */
 function CoveredSample(): JSX.Element {
   const first = readerLevels(levels.value)[0];
-  const learning = first?.id ?? 1;
+  const { words, lang, dir } = sampleWords(language.value);
   return (
-    <span class="covered-sample" aria-label={`For example: a ${first?.name ?? 'Learning'} word with its definition covered, and Show definition`}>
-      <LevelMark level={learning} class="covered-sample-word">
-        casa
+    <span class="covered-sample" role="img" aria-label={`For example: a ${first?.name ?? 'Learning'} word with its definition covered, and Show definition`}>
+      <LevelMark level={first?.id ?? 1} class="covered-sample-word book-lang" lang={lang}>
+        <bdi dir={dir}>{words[1]}</bdi>
       </LevelMark>
-      <span class="covered-sample-stripe" aria-hidden="true" />
-      <span class="covered-sample-button" aria-hidden="true">
-        Show definition
-      </span>
+      <ShowDefinitionPicture />
     </span>
   );
 }
@@ -254,16 +302,18 @@ function TracedSentence(): JSX.Element {
         {tokens.map((token, i) => {
           const stop = stops.indexOf(i);
           const level = vocabulary.level(lang, token.word);
+          const word =
+            token.vocab && token.word ? (
+              <PanelWord word={token.word} level={level} lang={lang}>
+                {token.printed}
+              </PanelWord>
+            ) : (
+              token.printed
+            );
           return (
             <span key={i}>
-              <span class={'trace-word' + (i === at ? ' trace-word-outlined' : '')}>
-                {token.vocab && token.word ? (
-                  <PanelWord word={token.word} level={level} lang={lang}>
-                    {token.printed}
-                  </PanelWord>
-                ) : (
-                  token.printed
-                )}
+              <span class="trace-word">
+                {i === at ? <FocusFill>{word}</FocusFill> : word}
                 {stop >= 0 && (
                   <span class={'trace-dot' + (level === KNOWN ? ' trace-dot-known' : '')} aria-hidden="true">
                     {stop + 1}
@@ -279,7 +329,7 @@ function TracedSentence(): JSX.Element {
       <div class="mark-bar">
         <LevelBand
           current={at === null ? null : vocabulary.level(lang, tokens[at]!.word)}
-          label={word ? `Mark ${word}` : 'Mark the outlined word'}
+          label={word ? `Mark ${word}` : 'Mark the selected word'}
           keys={false}
           disabled={at === null}
           onChoose={(level) => void mark(level)}
@@ -336,7 +386,7 @@ function MovesSample({ practisable }: { practisable: readonly { id: Level; name:
               <path d="M2 4h15m-3-3 3 3-3 3M18 8H3m3-3-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           )}
-          <LevelMark level={level.id}>Aa</LevelMark>
+          <LevelSample level={level.id} />
         </span>
       ))}
     </span>

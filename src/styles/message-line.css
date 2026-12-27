@@ -11,7 +11,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--target-min);
   padding: 6px 12px;
   /* Rounded like every other surface (--radius-lg), on every screen (Ane, 11 Dec: a square-cornered band looked
      unfinished). Where it would run edge to edge, its place keeps it a small margin in from the sides. */
@@ -82,7 +82,7 @@
 }
 .message-line-text-word > .message-line-sample {
   flex: none;
-  /* A sample standing alone, as on the level buttons (reading-screen.css .level-band .level-mark): the tint fills its
+  /* A sample standing alone, as on the level buttons (word-panel.css .level-band .level-mark): the tint fills its
      whole box, not the book's lower 60 %, which on a box trimmed to the capitals left the top of "Aa" bare. */
   background:
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
@@ -187,7 +187,7 @@
    room inside the Undo capsule. */
 @media (max-width: 359px) {
   .message-line {
-    gap: 6px;
+    gap: var(--gap-rows);
     padding-inline: 8px;
   }
   .message-line-text-word > .message-line-sample {
@@ -206,6 +206,7 @@
   justify-content: center;
   column-gap: 0.28em;
   height: 1lh;
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
 }
 .undo-label > span {
@@ -275,7 +276,7 @@
   display: inline-flex;
   flex: 1;
   align-items: center;
-  gap: 6px;
+  gap: var(--gap-parts);
 }
 .message-line-arrow {
   flex: none;
@@ -319,13 +320,13 @@
   /* Only where the list rises as a sheet: on a laptop it is a card, with no handle (style guide 2.10). */
   width: 36px;
   height: 5px;
-  margin: 8px auto 6px;
+  margin: 8px auto;
   border-radius: 3px;
   background: var(--border-control);
 }
 .changed-list-title {
   flex: none;
-  margin: 4px 0 12px;
+  margin: 4px 0 var(--gap-groups);
   font: 600 var(--text-xl) / 1.25 var(--font-book);
 }
 .changed-list-rows {
@@ -344,8 +345,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: 'word undo' 'levels undo';
   align-items: center;
-  column-gap: 12px;
-  row-gap: 2px;
+  column-gap: var(--gap-groups);
+  row-gap: var(--gap-parts);
   min-height: 50px;
   padding-block: 8px;
   border-bottom: 1px solid var(--separator);
@@ -366,7 +367,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  gap: 4px var(--gap-rows);
 }
 .changed-list-level {
   display: inline-flex;
@@ -379,7 +380,7 @@
 }
 .changed-list-sample {
   font: 600 var(--text-lg) / 1.4 var(--font-book);
-  padding: 0 2px;
+  padding: 0 var(--space-1);
 }
 .changed-list-arrow {
   color: var(--text-muted);
@@ -391,7 +392,7 @@
   display: flex;
   flex: none;
   gap: var(--gap-buttons);
-  margin-top: 12px;
+  margin-top: var(--gap-groups);
 }
 .changed-list-close {
   flex: 1;
@@ -405,14 +406,14 @@
   .changed-list-handle {
     visibility: hidden;
     height: 0;
-    margin-block: 6px 0;
+    margin-block: var(--gap-rows) 0;
   }
 }
 
 /* The phone's word panel: the line is one wide Undo in its middle naming what it takes back, × at the thumb's end
    (ergonomics round 3, 9 Dec: at the line's thumb end Undo sat where the thumb bends into the palm). */
 .message-line-undo-wide {
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .message-line-undo-wide > .message-line-undo {
   flex: 1 1 auto;
@@ -441,11 +442,11 @@
 /* A part of the screen that stopped working, drawn plain where the message line itself could not be (PartGuard.tsx). */
 .part-failed {
   max-width: 34rem;
-  margin: var(--space-6) auto;
+  margin: var(--gap-groups) auto;
   padding: 0 var(--space-4);
   font-size: var(--text-base);
 }
 
 .part-failed p {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }

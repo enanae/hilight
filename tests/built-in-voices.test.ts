@@ -80,7 +80,7 @@ describe('the table of built-in voices', () => {
     const voices = Object.values(table.voices) as { site: number; licence: string; files: { size: number; sha256: string }[] }[];
     const perSite = new Map<number, number>();
     for (const entry of voices) {
-      expect(entry.licence).toMatch(/CC0|CC-BY 4\.0|creativecommons\.org\/licenses\/by\/4\.0|OpenRAIL-M/);
+      expect(entry.licence).toMatch(/CC0|CC-BY 4\.0|Apache 2\.0|creativecommons\.org\/licenses\/by\/4\.0|OpenRAIL-M/);
       for (const file of entry.files) {
         expect(file.size).toBeGreaterThan(0);
         expect(file.size).toBeLessThan(100e6);

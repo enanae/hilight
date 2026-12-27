@@ -82,12 +82,13 @@ function lookUp(withFamilies) {
     <li>Tap a word for its definition.</li>
     <li>Long-press a word and slide up to pick its level.</li>
     <li>Long-press and slide along the line to select a phrase.</li>
-    <li>You can change this in Settings, so that a tap marks the word instead.</li>
+    <li>You can change this in Settings, so that tapping a word marks it instead.</li>
   </ul></div>
   <div class="card"><h3>On a laptop</h3><ul>
-    <li>Click a word to change its level.</li>
-    <li>Right-click a word for its definition.</li>
+    <li>Click a word for its definition.</li>
+    <li>Right-click a word to change the level.</li>
     <li>Drag across several words to select a phrase.</li>
+    <li>You can change this in Settings, so that clicking a word marks it instead.</li>
     <li>Or use the keyboard shortcuts below.</li>
   </ul></div>
 </div>

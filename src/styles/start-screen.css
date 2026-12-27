@@ -17,7 +17,7 @@
    an element that a :has() rule looks at, the book's chapter included, at each change there (21 Dec 2026). */
 .upload-content > :where(:not(:first-child)),
 .start-books > :where(:not(:first-child)) {
-  margin-top: var(--space-5);
+  margin-top: var(--gap-groups);
 }
 
 /* A tile's small heading: what the tile is about. */
@@ -52,7 +52,7 @@
 
 .start-book-meta {
   display: block;
-  margin-top: var(--space-1);
+  margin-top: var(--gap-parts);
   font-size: var(--text-base);
   color: var(--text-muted);
 }
@@ -124,7 +124,7 @@
    words under it. The drawing is a picture: its sizes are in px, so it keeps its size at every text size and only the
    captions grow. --- */
 .start-how {
-  margin-top: var(--space-5);
+  margin-top: var(--gap-groups);
 }
 
 .start-drawing {
@@ -173,7 +173,7 @@
   align-items: center;
   gap: 6px;
   padding: 1px 10px 1px 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--paper);
   box-shadow: 0 0 0 0.5px var(--separator), 0 1px 3px rgba(0, 0, 0, 0.1);
   font: 400 13px / 20px var(--font-ui);
@@ -253,8 +253,8 @@
 .start-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-6);
-  margin: var(--space-7) 0 0;
+  gap: var(--gap-rows) var(--gap-groups);
+  margin: var(--gap-sections) 0 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -263,7 +263,7 @@
 .start-step {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   font-size: var(--text-base);
   line-height: 1.35;
   color: var(--text);
@@ -278,7 +278,7 @@
 .start-first {
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+  gap: var(--gap-sections);
 }
 
 .start-language {
@@ -289,7 +289,7 @@
 .start-language-beta {
   /* Set close under the sentence, so the free book's title stays in sight above the band on a 375 x 812 phone. */
   /* The pill's line is taller than its text, so the line under it can start a little into that space. */
-  margin: calc(-1 * var(--space-1)) 0 0;
+  margin: calc(-1 * var(--gap-parts)) 0 0;
   font-size: var(--text-sm);
   line-height: 1.25;
   color: var(--text-muted);
@@ -298,15 +298,21 @@
 .start-starter {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--gap-groups);
 }
 
 .start-starter-text {
   min-width: 0;
 }
 
+.start-starter-stories {
+  margin-top: var(--gap-parts);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text);
+}
 .start-starter-text .start-label {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--gap-rows);
 }
 
 .start-tile .upload-gutenberg {
@@ -318,41 +324,25 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
 }
 
 .start-own .start-tile-text {
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
 }
 
 .start-tile .upload-browse {
   margin-top: 0;
 }
 
-/* A way back from an empty start (KW7): one compact row on the desk at the top of a new reader's page, the question
-   and its line at the start, Restore from backup at the end; on a narrow phone the button goes under them (R22 priya).
-   A bigger gap under it than inside it keeps it apart from the headline. */
-.start-back {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-}
-.start-welcome > .start-back + * {
-  margin-top: var(--space-8);
-}
-.start-back-text {
-  flex: 1 1 14rem;
-}
-.start-back-note {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
+/* Restore from backup, in the header of a new reader's page (KW7, R22 priya): on one line with the logo and Settings,
+   also on a narrow phone with very large text. */
+.header-right:has(> .start-back) {
+  flex-wrap: nowrap;
 }
 .start-back-button {
   flex: none;
+  font-size: min(var(--text-base), 4.2vw);
 }
 
 /* --- Returning reader --- */
@@ -378,12 +368,9 @@
   background: var(--text-muted);
 }
 
-/* Practice and words side by side; each tile is a button into its screen. */
-
-
 /* The other recent books: a row each, the whole row opens the book. */
 .start-recent-list {
-  margin: var(--space-3) 0 0;
+  margin: var(--gap-rows) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -401,7 +388,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--gap-groups);
   min-width: 0;
   min-height: var(--target-min);
   padding: var(--space-4) 0;
@@ -419,7 +406,9 @@
 }
 
 .start-recent-text .start-book-name {
-  overflow: hidden;
+  /* Cut at the side only: the tails of Arabic letters reach below the line, and were cut off (24 Dec). */
+  overflow-x: clip;
+  overflow-y: visible;
   font-size: var(--text-lg);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -434,7 +423,7 @@
 .start-another {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--gap-groups);
 }
 
 /* The free book's Start is a row of its card, as on the cards above: a hairline over it, the full width of the card. */
@@ -456,7 +445,7 @@
 
 /* --- Where the idea comes from, and the links: quiet, under the tiles. --- */
 .start-footer {
-  margin-top: var(--space-8);
+  margin-top: var(--gap-sections);
   padding-top: var(--space-6);
 }
 
@@ -466,7 +455,7 @@
 }
 
 .start-about {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
   font-size: var(--text-base);
   line-height: 1.5;
   color: var(--text-muted);
@@ -478,7 +467,7 @@
 }
 
 .start-links {
-  margin-top: var(--space-6);
+  margin-top: var(--gap-groups);
 }
 
 .start-links .upload-links:first-child {
@@ -491,7 +480,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 
 .home-screen-note .start-tile-title {
@@ -510,14 +499,14 @@
 }
 
 .home-screen-steps > li + li {
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
 }
 
 /* --- The Home Screen app's first open (story O6, mockup 3B), in the start page's place --- */
 .home-screen-welcome {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
   width: 100%;
   max-width: 30rem;
   margin-inline: auto;
@@ -537,7 +526,7 @@
   background: var(--surface);
 }
 .home-screen-welcome-card > p {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }
 .home-screen-welcome-card > .btn {
   width: 100%;
@@ -559,7 +548,7 @@
 /* A book not started yet, compared with the book being read now (story PG6), and what the comparison is by. */
 .start-compared {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--gap-parts);
   font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--text-muted);
@@ -629,7 +618,7 @@
    "I am learning …", Your books as rows with their covers and a thin line of how far, then Open a book; Vocabulary
    and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
 .start-group-title {
-  margin: 0 0 7px 16px;
+  margin: 0 0 var(--gap-rows) 16px;
   font: var(--heading);
   color: var(--text);
 }
@@ -669,7 +658,7 @@ nav.start-group-card {
 }
 .start-books .start-recent-text .start-progress-bar {
   height: 3px;
-  margin-top: 7px;
+  margin-top: var(--gap-rows);
   background: var(--fill-strong);
 }
 /* How far, as the book's chapters with those read filled (R21 B), where the bar was. */
@@ -677,7 +666,7 @@ nav.start-group-card {
   display: block;
 }
 .start-books .start-recent-text .start-strip .chapter-strip {
-  margin-top: 7px;
+  margin-top: var(--gap-rows);
 }
 .start-books .start-recent-text .start-progress-bar > span {
   background: var(--text);
@@ -685,7 +674,7 @@ nav.start-group-card {
 .start-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--gap-groups);
   width: 100%;
   min-height: 50px;
   margin: 0;
@@ -712,7 +701,7 @@ nav.start-group-card {
   margin-inline-end: -6px;
   color: var(--ink2);
 }
-.start-row:active {
+.start-row:is(:active, .under-finger, [aria-busy='true']) {
   background: var(--fill);
 }
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
@@ -725,12 +714,12 @@ nav.start-group-card {
    it, on the desk tone of the page, the whole width of the screen. Pinned as every band (pinned-band.css). */
 .start-band {
   --band-bg: var(--desk-deep);
-  margin-inline: calc(-1 * var(--space-8));
+  margin-inline: calc(-1 * var(--gap-sections));
   padding: var(--space-5) var(--space-8) max(var(--space-5), env(safe-area-inset-bottom));
 }
 @media (max-width: 600px) {
   .start-band {
-    margin-inline: calc(-1 * var(--space-6));
+    margin-inline: calc(-1 * var(--gap-groups));
     padding-inline: var(--space-6);
   }
 }
@@ -757,7 +746,7 @@ nav.start-group-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   width: 100%;
 }
 .start-copies-title {
@@ -770,17 +759,21 @@ nav.start-group-card {
   color: var(--text);
 }
 .start-copies-now {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 /* The risk to words in no backup (Ane, 15 Dec): a warning, so in the warning colour, with the alert icon. */
 .start-copies-risk {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   font-size: var(--text-base);
   line-height: 1.45;
   font-weight: 600;
   color: var(--danger);
+}
+/* A new reader's few words: the same sign, in ink, as the red one frightened them (interviews, 24 Dec 2026). */
+.start-copies-risk-few {
+  color: var(--text);
 }
 .start-copies-risk .icon {
   flex: none;
@@ -831,7 +824,7 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
   background: var(--paper);
 }
 .start-welcome > :where(:not(:first-child)) {
-  margin-top: var(--space-5);
+  margin-top: var(--gap-groups);
 }
 
 /* A copy of a book with the same title as another (R22, graham-2): its file's name, on its own line, cut if long. */
@@ -853,15 +846,15 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 .home-screen-welcome-steps {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-5);
+  gap: var(--gap-rows);
+  margin: 0 0 var(--gap-groups);
   padding: 0;
   list-style: none;
 }
 .home-screen-welcome-steps > li {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .home-screen-welcome-step-icon {
   flex: none;
@@ -870,8 +863,8 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 .home-screen-welcome-address {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  gap: var(--gap-parts);
+  margin-top: var(--gap-parts);
 }
 .home-screen-welcome-address-text {
   min-width: 0;

@@ -3,8 +3,8 @@
 .panel-tap-hint {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-3) 0;
+  gap: var(--gap-rows);
+  margin: var(--gap-rows) 0;
   color: var(--text-muted);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
@@ -22,7 +22,7 @@
   height: var(--target-min);
   /* Taller than the line without making it taller; never past the right edge, which in a list that scrolls made a
      scroll bar across (R20, the end of a practice session). */
-  margin: calc(var(--space-4) * -1) 0;
+  margin: calc(var(--gap-rows) * -1) 0;
   border: none;
   border-radius: var(--radius-pill);
   background: none;

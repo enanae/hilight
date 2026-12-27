@@ -1,0 +1,751 @@
+# Usual senses of tr words checked by hand, in HiLight's own words where three columns stand.
+aç	Adjective	hungry
+# HiLight's own short definitions of common words (25 Dec 2026), from reading what was shown first for the 3,472 commonest
+# words of translated news (NTREX-128).
+ay	Noun	month
+ay	Noun	moon
+takım	Noun	team
+takım	Noun	set (of things), suit
+yüksek	Adjective	high
+yüksek	Adjective	loud
+açık	Adjective	open
+açık	Adjective	clear
+açık	Adjective	light (of a colour)
+uzun	Adjective	long
+uzun	Adjective	tall
+eski	Adjective	old
+eski	Adjective	former
+etmek	Verb	to do, to make (used with a noun: yardım etmek, to help)
+olmak	Verb	to be; to become
+olmak	Verb	to happen
+yapmak	Verb	to do; to make
+demek	Verb	to say
+demek	Verb	to mean
+açıklamak	Verb	to announce, to state
+açıklamak	Verb	to explain
+açıklama	Noun	statement, explanation
+belirtmek	Verb	to state, to point out
+bulunmak	Verb	to be, to be found (in a place)
+bulunmak	Verb	to make, to give (açıklamada bulunmak: to make a statement)
+sürmek	Verb	to last, to continue
+sürmek	Verb	to drive
+çıkmak	Verb	to go out, to come out
+çıkmak	Verb	to appear, to turn out
+çalışmak	Verb	to work
+çalışmak	Verb	to try to; to study
+çalışma	Noun	work; study
+çıktı	Verb	went out, came out; appeared
+yaz	Noun	summer
+yaşında	Adjective	(so many) years old
+kabul	Noun	acceptance (kabul etmek: to accept)
+kalmak	Verb	to stay; to be left
+yabancı	Adjective	foreign
+yabancı	Noun	foreigner, stranger
+gerçekleştirmek	Verb	to carry out, to make happen
+aile	Noun	family
+anlamına	Noun	the meaning of (anlamına gelmek: to mean)
+oyuncu	Noun	player; actor
+seçim	Noun	election; choice
+zarar	Noun	harm, damage
+zorunda	Adjective	having to (gitmek zorunda: having to go)
+üye	Noun	member
+adlı	Adjective	named, called
+olmayan	Verb	that is not; without
+zorlu	Adjective	difficult, tough
+üst	Adjective	top, upper
+üst	Noun	top
+almak	Verb	to take; to get
+almak	Verb	to buy
+anlaşma	Noun	agreement, deal
+asker	Noun	soldier
+atmak	Verb	to throw
+adam	Noun	man
+basın	Noun	the press
+etme	Noun	doing, making
+gereken	Adjective	necessary; that has to be done
+saldırı	Noun	attack
+sayı	Noun	number
+sayısı	Noun	the number of
+serbest	Adjective	free
+serbest bırakmak	Verb	to set free
+umut	Noun	hope
+hak	Noun	right (something you are allowed to have or do)
+hizmet	Noun	service
+kamu	Noun	the public
+kurum	Noun	institution, organisation
+kaybetmek	Verb	to lose
+tahmin	Noun	guess, forecast
+tedavi	Noun	treatment
+uzak	Adjective	far, distant
+altın	Noun	gold
+ateş	Noun	fire
+ateş	Noun	fever
+duyurmak	Verb	to announce
+dörtlü	Noun	foursome, group of four
+geniş	Adjective	wide, large
+gerçek	Adjective	real, true
+gerçek	Noun	truth
+görmek	Verb	to see
+kaptan	Noun	captain
+merkez	Noun	centre; headquarters
+reklam	Noun	advertisement
+röportaj	Noun	interview
+savunma	Noun	defence
+siyahi	Adjective	Black (of a person)
+sunucu	Noun	presenter, host; server
+sınıf	Noun	class; classroom
+takip	Noun	following (takip etmek: to follow)
+yetkili	Noun	official, person in charge
+yetkili	Adjective	authorised
+çift	Noun	couple, pair
+çift	Adjective	double
+baskı	Noun	pressure
+baskı	Noun	printing, edition
+canlı	Adjective	alive; live (of a broadcast)
+dava	Noun	court case, lawsuit
+düşük	Adjective	low
+ek	Adjective	additional, extra
+ek	Noun	addition; ending (of a word)
+eş	Noun	husband, wife
+görev	Noun	duty, task; job
+kat	Noun	floor (of a building); times (iki kat: twice as much)
+kaynak	Noun	source
+kıyı	Noun	coast, shore
+mağlup	Adjective	beaten, defeated
+oğlu	Noun	his son, her son; the son of
+parçası	Noun	a part of
+söz	Noun	word; promise
+tahliye	Noun	evacuation; release (from prison)
+taraflı	Adjective	-sided (iki taraflı: two-sided); biased
+temel	Adjective	basic, main
+temel	Noun	foundation, basis
+yanlış	Adjective	wrong
+yayınlamak	Verb	to publish; to broadcast
+yıllık	Adjective	yearly; of (so many) years
+belirsiz	Adjective	uncertain, not clear
+bildirmek	Verb	to report, to tell
+dolu	Adjective	full
+emin	Adjective	sure
+gurur	Noun	pride
+güç	Noun	power, strength
+güç	Adjective	difficult
+halk	Noun	the people, the public
+hesap	Noun	account; bill; calculation
+ilişki	Noun	relationship
+inşa	Noun	building (inşa etmek: to build)
+karşılık	Noun	answer; return (karşılık vermek: to answer)
+komedi	Noun	comedy
+milletvekili	Noun	member of parliament
+sahne	Noun	stage; scene
+sağlama	Noun	providing
+suç	Noun	crime; guilt
+taşımak	Verb	to carry
+uygulama	Noun	use, practice; app
+şart	Noun	condition
+arkası	Noun	the back of
+ayrılıkçı	Adjective	separatist
+belirlemek	Verb	to decide, to set
+binmek	Verb	to get on (a bus, a bicycle), to ride
+doğrulamak	Verb	to confirm
+düzenlemek	Verb	to organise
+dış	Adjective	outer; foreign (dış politika: foreign policy)
+etkisi	Noun	the effect of
+geçirmek	Verb	to spend (time); to go through (something bad)
+göçmen	Noun	immigrant, migrant
+gümrük	Noun	customs (at a border)
+harap	Adjective	ruined
+hasar	Noun	damage
+hazırlanmak	Verb	to get ready
+izlemek	Verb	to watch; to follow
+kayıp	Adjective	lost, missing
+kayıp	Noun	loss
+kaçmak	Verb	to run away, to escape
+kupa	Noun	cup (a prize)
+kuvvet	Noun	force, strength
+müdür	Noun	manager, director; head teacher
+nihai	Adjective	final
+rahatsız	Adjective	uncomfortable; disturbed
+sağlamak	Verb	to provide, to make possible
+sert	Adjective	hard; harsh
+soğuk	Adjective	cold
+sunmak	Verb	to offer, to present
+sıcaklık	Noun	temperature; heat
+tecavüz	Noun	rape
+temsil	Noun	representation (temsil etmek: to represent)
+temsilci	Noun	representative
+terk	Noun	leaving (terk etmek: to leave)
+toplam	Adjective	total
+toplam	Noun	total, sum
+vurmak	Verb	to hit; to shoot
+vücut	Noun	body
+yalan	Noun	lie
+yapma	Noun	doing, making
+yaş	Noun	age
+yaş	Adjective	wet
+yaşanmak	Verb	to happen
+yasa	Noun	law
+yıldız	Noun	star
+acil	Adjective	urgent
+alacak	Verb	will take, will get
+alçak	Adjective	low
+ani	Adjective	sudden
+araç	Noun	vehicle; tool
+artış	Noun	increase, rise
+asılsız	Adjective	false, without any truth
+aşırı	Adjective	extreme, too much
+baskın	Noun	raid
+bildirilmek	Verb	to be reported
+bırakmak	Verb	to leave; to let go; to stop (doing something)
+devre	Noun	half (of a match); period; circuit
+değiştirmek	Verb	to change (something)
+diri	Adjective	alive
+durmak	Verb	to stop; to stand
+dönüm	Noun	turning (dönüm noktası: turning point)
+düzey	Noun	level
+gitmek	Verb	to go
+göç	Noun	migration
+hakem	Noun	referee
+hamle	Noun	move (in a game or a plan)
+hitap	Noun	speech, address
+ilan	Noun	announcement (ilan etmek: to declare); advertisement
+itiraz	Noun	objection
+kanun	Noun	law
+kapsamlı	Adjective	wide, covering many things
+kaydetmek	Verb	to record; to save; to say, to note
+kurmak	Verb	to set up, to found
+kurul	Noun	board, committee
+lüks	Adjective	luxurious, luxury
+maruz	Adjective	exposed to (maruz kalmak: to suffer, to be exposed to)
+memnun	Adjective	pleased
+oylama	Noun	vote, voting
+rahip	Noun	priest, monk
+satış	Noun	sale
+savunmak	Verb	to defend; to argue (that something is true)
+suçlama	Noun	accusation
+ten	Noun	skin
+teslim	Noun	delivery (teslim etmek: to hand over; teslim olmak: to surrender)
+tutmak	Verb	to hold, to keep
+uçuş	Noun	flight
+çekmek	Verb	to pull; to draw (attention); to film
+çete	Noun	gang
+çizgi	Noun	line
+aktarmak	Verb	to pass on, to tell; to transfer
+al	Adjective	red
+arka	Adjective	back, rear
+arka	Noun	back
+artmak	Verb	to increase
+aylık	Adjective	monthly; of (so many) months
+açılmak	Verb	to open, to be opened
+açılış	Noun	opening
+ağ	Noun	net; network
+bağlı	Adjective	connected, tied; depending on
+belli	Adjective	clear, known; certain
+beslenme	Noun	eating, nutrition
+bilim	Noun	science
+bilmek	Verb	to know
+boru	Noun	pipe
+bölüm	Noun	part, section; department
+büyüklük	Noun	size
+büyümek	Verb	to grow
+cemaat	Noun	community, congregation
+darbe	Noun	blow; coup (taking power by force)
+delik	Noun	hole
+deneme	Noun	attempt, test; essay
+dernek	Noun	association, society
+devlet	Noun	state, government
+değinmek	Verb	to mention, to touch on
+diz	Noun	knee
+duruşma	Noun	hearing, trial
+düşmek	Verb	to fall
+erteleme	Noun	putting off, delay
+etken	Noun	factor
+eylem	Noun	action; protest
+fırkateyn	Noun	frigate, a kind of warship
+galip	Adjective	winning, victorious
+garip	Adjective	strange
+geçit	Noun	passage; pass (in the mountains)
+görevli	Noun	official, person on duty
+görüşmek	Verb	to meet, to talk with
+hakim	Noun	judge
+hakim	Adjective	ruling, dominant
+halkının	Noun	of the people of
+hasta	Adjective	ill, sick
+hasta	Noun	patient, ill person
+isabet	Noun	hit (isabet etmek: to hit)
+istihbarat	Noun	intelligence (secret information)
+işaret	Noun	sign (işaret etmek: to point to)
+kalabalık	Noun	crowd
+kalabalık	Adjective	crowded
+karakter	Noun	character
+kart	Noun	card
+karşılamak	Verb	to meet, to welcome; to cover (a cost)
+kaza	Noun	accident
+kere	Noun	time (üç kere: three times)
+koca	Noun	husband
+koca	Adjective	huge
+koymak	Verb	to put
+koç	Noun	coach, trainer
+koç	Noun	ram (a male sheep)
+kıdemli	Adjective	senior
+kısım	Noun	part
+kız	Noun	girl; daughter
+mağdur	Noun	victim
+mizah	Noun	humour
+muhalif	Noun	opponent (of a government)
+muhalif	Adjective	opposing
+nokta	Noun	point; full stop
+ocak	Noun	January
+ocak	Noun	cooker, fireplace
+olağan	Adjective	usual, normal
+oluşturmak	Verb	to form, to make up
+ortalama	Adjective	average
+ortalama	Noun	average
+pas	Noun	pass (in a ball game)
+pas	Noun	rust
+plaj	Noun	beach
+rahat	Adjective	comfortable
+rahat	Noun	comfort, peace
+rapor	Noun	report
+saatlik	Adjective	of (so many) hours; hourly
+sanık	Noun	the accused, defendant
+seçmek	Verb	to choose; to elect
+süreç	Noun	process
+sürü	Noun	herd, flock; a lot (bir sürü: a lot of)
+sıkıntı	Noun	trouble, difficulty
+sızmak	Verb	to leak
+sığınmacı	Noun	asylum seeker, refugee
+taahhüt	Noun	promise, commitment
+tamamı	Noun	all of, the whole of
+taşınmak	Verb	to move (to another home); to be carried
+tespit	Noun	finding, establishing (tespit etmek: to find out)
+terör	Noun	terrorism, terror
+toprak	Noun	land, soil
+ufak	Adjective	small
+vade	Noun	term (uzun vadede: in the long term)
+vurulmak	Verb	to be shot, to be hit
+yanmak	Verb	to burn
+yansıma	Noun	reflection
+yapı	Noun	structure; building
+yaşlı	Adjective	old (of people)
+yemek	Verb	to eat
+yemek	Noun	food, meal
+yolla	Noun	by (a certain) way or means
+yıkılmak	Verb	to fall down, to be destroyed
+zorbalık	Noun	bullying
+zorlamak	Verb	to force
+çıkarmak	Verb	to take out, to remove
+çıkarılmak	Verb	to be taken out, to be removed
+çıkma	Noun	going out, coming out
+ölümcül	Adjective	deadly
+öğrenmek	Verb	to learn; to find out
+ücret	Noun	pay; charge, fee
+ücretsiz	Adjective	free (of charge)
+üzücü	Adjective	sad
+şerit	Noun	lane; strip, band
+şut	Noun	shot (at goal)
+şüpheli	Noun	suspect
+şüpheli	Adjective	suspicious, doubtful
+şüphe	Noun	doubt; suspicion
+anlaşmak	Verb	to agree; to get on well
+anlaşmazlık	Noun	disagreement, dispute
+avlanmak	Verb	to hunt
+aşama	Noun	stage, step
+aşık	Adjective	in love
+aşık	Noun	lover
+başarısızlık	Noun	failure
+başarısız	Adjective	unsuccessful
+bedel	Noun	price, cost
+bozmak	Verb	to spoil, to break
+can	Noun	life, soul
+canlandırmak	Verb	to bring to life; to play (a part)
+değişim	Noun	change
+din	Noun	religion
+doğan	Verb	born
+dönmek	Verb	to come back, to turn
+dönme	Noun	coming back, turning
+dönüş	Noun	return; turn
+düzen	Noun	order, system
+emekli	Adjective	retired
+enkaz	Noun	rubble, wreck
+etkilemek	Verb	to affect; to impress
+etkinlik	Noun	event, activity
+final	Noun	final (the last match); last exam of a course
+geçerli	Adjective	valid
+geçici	Adjective	temporary
+gemisi	Noun	the ship of, his or her ship
+girişim	Noun	attempt; enterprise
+görüntü	Noun	picture, image; view
+gündem	Noun	agenda, what people are talking about
+hal	Noun	state, condition
+hapis	Noun	prison
+haklı	Adjective	right (in what you say or do)
+havaalanı	Noun	airport
+heyecan	Noun	excitement
+iktidar	Noun	power, the government
+ihraç	Noun	throwing out, expulsion; export
+inmek	Verb	to go down; to get off; to land
+itham	Noun	accusation
+işlem	Noun	process, operation, transaction
+işletme	Noun	business
+kaldırmak	Verb	to lift; to remove, to end
+kale	Noun	castle; goal (in football)
+kanal	Noun	channel; canal
+karışmak	Verb	to get mixed up in; to interfere
+karışık	Adjective	mixed; confused
+kaçak	Adjective	illegal, smuggled
+kaçak	Noun	person on the run; leak
+kaçırmak	Verb	to miss; to kidnap
+kordon	Noun	cord; line of police
+körfez	Noun	gulf, bay
+kılık	Noun	clothes, disguise
+kırmak	Verb	to break
+kızgın	Adjective	angry; very hot
+madde	Noun	substance, material; article (of a law)
+mahsur	Adjective	trapped (mahsur kalmak: to be trapped)
+maktul	Noun	person who was killed
+memur	Noun	official; police officer (polis memuru)
+merak	Noun	curiosity, worry (merak etmek: to wonder)
+müebbet	Adjective	for life (müebbet hapis: life sentence)
+müzakere	Noun	negotiation
+not	Noun	note; mark (at school)
+nüfus	Noun	population
+olasılık	Noun	possibility
+ordu	Noun	army
+ortam	Noun	environment, surroundings
+oylamak	Verb	to vote on
+patlak	Adjective	burst (patlak vermek: to break out)
+pay	Noun	share
+piyasa	Noun	market
+saldırgan	Noun	attacker
+saldırgan	Adjective	aggressive
+savunucu	Noun	defender, supporter
+seri	Noun	series
+site	Noun	website; housing estate
+sipariş	Noun	order (for food or goods)
+sürdürmek	Verb	to continue, to keep up
+sürücü	Noun	driver
+takma	Adjective	false (takma ad: nickname)
+takılı	Adjective	fixed, attached
+takılmak	Verb	to get caught on; to spend time (with friends)
+tanımak	Verb	to know (a person); to recognise
+taraf	Noun	side
+tasarım	Noun	design
+tasarı	Noun	bill (a plan for a law)
+temin	Noun	getting, supplying (temin etmek: to get, to supply)
+tesis	Noun	building, centre (for sport, industry or another use)
+topluluk	Noun	community, group
+toplantısı	Noun	the meeting of
+toplanmak	Verb	to gather, to meet
+tutulmak	Verb	to be held, to be kept
+tür	Noun	kind; species
+tünek	Noun	perch, roost (where birds or bats sleep)
+türlü	Adjective	various; kind of
+uç	Noun	end, tip
+uygulamak	Verb	to apply, to put into practice
+uğramak	Verb	to meet with (something bad); to stop by
+vaka	Noun	case (of an illness); event
+vakit	Noun	time
+vazgeçmek	Verb	to give up
+yakınmak	Verb	to complain
+yalanlamak	Verb	to deny
+yangın	Noun	fire (that destroys)
+yapım	Noun	production, making
+yarı	Noun	half
+yazık	Noun	a pity, a shame
+yazılı	Adjective	written
+yenmek	Verb	to beat, to defeat
+yenmek	Verb	to be eaten
+yurt	Noun	homeland; student residence
+yönelim	Noun	tendency, orientation
+yöneltmek	Verb	to direct, to aim (at); to ask (a question)
+yükseltmek	Verb	to raise
+yürütmek	Verb	to carry out, to run
+yürüyüş	Noun	walk; march
+zirve	Noun	peak, top; summit (a meeting of leaders)
+zulüm	Noun	cruelty
+çaba	Noun	effort
+çalmak	Verb	to steal
+çalmak	Verb	to play (an instrument); to ring
+çaylak	Noun	beginner
+çekici	Adjective	attractive
+çevre	Noun	environment; surroundings
+çözmek	Verb	to solve; to untie
+öncülük	Noun	leading the way
+ün	Noun	fame
+ürün	Noun	product
+şarkı	Noun	song
+yıl	Noun	year
+devam	Noun	continuation (devam etmek: to continue)
+iddia	Noun	claim (iddia etmek: to claim)
+ifade	Noun	expression, statement (ifade etmek: to express, to say)
+yardım	Noun	help (yardım etmek: to help)
+yer	Noun	place; ground
+yer almak	Verb	to take part; to be in
+vergi	Noun	tax
+parti	Noun	party
+puan	Noun	point; score
+şiddet	Noun	violence; strength
+sorun	Noun	problem
+hukuk	Noun	law
+bakan	Noun	minister
+başkan	Noun	president, chairperson; mayor (belediye başkanı)
+bölge	Noun	region, area
+durum	Noun	situation, condition
+eyalet	Noun	state, province
+mahkeme	Noun	court (of law)
+ev	Noun	house, home
+insan	Noun	person, human
+şey	Noun	thing
+tek	Adjective	only, single
+söylemek	Verb	to say, to tell
+söylenmek	Verb	to be said
+zekâ	Noun	intelligence (yapay zekâ: artificial intelligence)
+hükûmet	Noun	government
+sterlin	Noun	pound (British money)
+imkân	Noun	possibility, chance
+mahkûm	Noun	prisoner
+mahkûm	Adjective	sentenced, convicted
+şikâyetçi	Adjective	complaining (şikâyetçi olmak: to complain)
+harekât	Noun	military operation
+# More, from the 1,617 words of essays, popular science and news (UD Turkish BOUN, CC BY-SA) not met before.
+malzeme	Noun	material; ingredient
+ince	Adjective	thin, slim; fine
+ayrı	Adjective	separate; different
+bey	Noun	gentleman; Mr (after a first name)
+hoca	Noun	teacher; hodja (Muslim teacher)
+tane	Noun	piece, item (iki tane: two of them)
+tane	Noun	grain, seed
+et	Noun	meat
+karıştırmak	Verb	to mix, to stir; to confuse
+basit	Adjective	simple, easy
+acı	Noun	pain
+acı	Adjective	bitter; hot, spicy; painful
+erkek	Noun	man; male
+teşekkür	Noun	thanks
+parça	Noun	piece, part
+ödül	Noun	prize, award
+sayın	Adjective	dear, esteemed (used before a name)
+aşağı	Adjective	down; lower
+siyah	Adjective	black
+sevgili	Adjective	dear, beloved
+sevgili	Noun	boyfriend or girlfriend; beloved
+gelin	Noun	bride; daughter-in-law
+özellik	Noun	feature, characteristic
+esas	Noun	basis, foundation
+esas	Adjective	main, essential
+nane	Noun	mint
+gerekçe	Noun	reason, grounds
+kurşun	Noun	bullet; lead
+demet	Noun	bunch
+bayram	Noun	public or religious holiday
+hafif	Adjective	light; slight
+düşman	Noun	enemy
+konuşmak	Verb	to speak, to talk
+tencere	Noun	cooking pot, saucepan
+maliye	Noun	finance
+yol	Noun	road, way
+çerçeve	Noun	frame; framework
+işkence	Noun	torture
+usul	Noun	method, procedure
+ters	Adjective	the wrong way round; opposite
+roman	Noun	novel
+ders	Noun	lesson, class
+müthiş	Adjective	great, terrific; terrible
+iyilik	Noun	kindness; favour
+tahta	Noun	wood; board
+tavuk	Noun	chicken, hen
+sabit	Adjective	fixed, constant
+elma	Noun	apple
+oluşmak	Verb	to form, to come into being; to consist of
+eksik	Adjective	missing; incomplete
+burç	Noun	sign of the zodiac; tower
+boyut	Noun	dimension; size
+doymak	Verb	to have had enough to eat, to be full
+alan	Noun	area, field
+şans	Noun	luck; chance
+yayımlanmak	Verb	to be published
+düzgün	Adjective	smooth; neat, proper
+sergi	Noun	exhibition
+misafir	Noun	guest
+ayırmak	Verb	to separate; to set aside
+çıkış	Noun	exit, way out; rise
+bozuk	Adjective	broken, out of order; gone bad
+kesilmek	Verb	to be cut; to stop
+arz	Noun	supply; the earth
+takdir	Noun	appreciation; judgement
+boy	Noun	height; length
+içmek	Verb	to drink; to smoke
+bağ	Noun	tie, bond; vineyard
+oran	Noun	rate, proportion
+sayılı	Adjective	limited in number, few; numbered
+vakıf	Noun	foundation, charity
+kap	Noun	container; cover
+saat	Noun	hour; time; clock, watch
+pazar	Noun	Sunday; market
+yanık	Adjective	burnt; tanned
+yanık	Noun	burn
+örgü	Noun	knitting; plait
+cilt	Noun	skin; volume (of a book)
+çekim	Noun	filming; attraction
+eser	Noun	work (of art), piece
+büyüme	Noun	growth
+sıkışmak	Verb	to get stuck, to be squeezed
+sıra	Noun	row; turn; order
+bez	Noun	cloth; nappy
+gezi	Noun	trip
+kesim	Noun	section, sector; cutting
+karın	Noun	stomach, belly
+bayan	Noun	lady; Ms
+yurtdışı	Noun	abroad, foreign countries
+ihtiyar	Adjective	old (of a person)
+ihtiyar	Noun	old person
+varlık	Noun	existence; being; wealth
+aralık	Noun	December; gap, interval
+ayrılmak	Verb	to leave; to separate
+tarif	Noun	description; recipe
+oğlak	Noun	young goat, kid; Capricorn
+saf	Adjective	pure; naive
+kasaba	Noun	small town
+gösteri	Noun	show; demonstration
+devir	Noun	era, period; turn
+bölük	Noun	company (of soldiers)
+dalga	Noun	wave
+utanç	Noun	shame
+kaya	Noun	rock
+sonuç	Noun	result, outcome; conclusion
+soymak	Verb	to peel; to rob
+eşya	Noun	things, belongings; furniture
+sıkı	Adjective	tight; strict
+kurtuluş	Noun	liberation; salvation
+girişimci	Noun	entrepreneur
+şirin	Adjective	cute, charming
+karma	Adjective	mixed
+serin	Adjective	cool
+daire	Noun	flat, apartment; circle
+kot	Noun	jeans, denim
+şık	Adjective	smart, elegant
+briç	Noun	bridge (the card game)
+tutum	Noun	attitude
+bağlamak	Verb	to tie; to connect
+lastik	Noun	rubber; tyre
+kalıp	Noun	mould; pattern
+yönelmek	Verb	to head for, to turn towards
+sağ	Adjective	right (side); alive
+kurban	Noun	victim; sacrifice
+büfe	Noun	snack kiosk; buffet
+adi	Adjective	ordinary; cheap, common
+zorluk	Noun	difficulty
+nöbetçi	Noun	person on duty, guard
+perişan	Adjective	miserable, in a terrible state
+yay	Noun	bow (for arrows); spring
+memleket	Noun	home town; country
+ilkel	Adjective	primitive
+korunma	Noun	protection
+ton	Noun	ton; tone
+dikmek	Verb	to sew; to plant; to put up
+bağlılık	Noun	loyalty, attachment
+dikilmek	Verb	to stand; to be planted; to be sewn
+usta	Noun	master, expert craftsman
+usta	Adjective	skilled
+acımak	Verb	to feel pity; to hurt
+yargı	Noun	judgement; the judiciary
+tutar	Noun	amount, total
+ermek	Verb	to reach, to attain
+dayanıklı	Adjective	strong, hard-wearing; resistant
+kuşak	Noun	generation; sash
+çözülmek	Verb	to be solved; to come undone
+imar	Noun	town planning, development
+emanet	Noun	something left in someone's care
+yürütme	Noun	carrying out; the executive (of a state)
+forma	Noun	sports shirt, uniform
+çıkartmak	Verb	to take out, to take off
+sıkılmak	Verb	to be bored; to feel embarrassed
+yıldırım	Noun	lightning
+memnuniyet	Noun	satisfaction, pleasure
+kızmak	Verb	to get angry
+şaşırmak	Verb	to be surprised; to be confused
+konmak	Verb	to be put; to land, to settle
+tanım	Noun	definition
+sandık	Noun	chest, box; ballot box
+ölçü	Noun	measure, measurement
+baskıcı	Adjective	oppressive
+görkemli	Adjective	magnificent, splendid
+herif	Noun	guy, fellow (impolite)
+av	Noun	hunting; prey
+yürürlük	Noun	force, effect (yürürlükte: in force)
+husus	Noun	matter, point
+sakınca	Noun	drawback, objection
+doğurmak	Verb	to give birth to
+alay	Noun	mockery; regiment
+atış	Noun	shot; throw
+üzülmek	Verb	to be sad, to be upset
+taban	Noun	base, bottom; sole (of a foot)
+gerilemek	Verb	to fall back, to decline
+stüdyo	Noun	studio
+gidiş	Noun	going, departure
+birlik	Noun	unity; union; unit
+sakin	Adjective	calm
+sakin	Noun	resident
+isyan	Noun	rebellion, revolt
+geliş	Noun	coming, arrival
+nazar	Noun	look; the evil eye
+özen	Noun	care, attention
+kuruluş	Noun	organisation, institution; foundation
+kapsam	Noun	scope, coverage
+rahatsızlık	Noun	discomfort; illness
+tavır	Noun	attitude, manner
+gelişme	Noun	development
+çarpmak	Verb	to hit, to crash into
+albüm	Noun	album
+ortalık	Noun	surroundings, the place around
+salon	Noun	living room; hall
+oynamak	Verb	to play
+dayanmak	Verb	to lean on, to be based on; to endure
+rehber	Noun	guide
+kabuk	Noun	shell, peel, skin, bark
+devamlı	Adjective	continuous, constant
+dağılmak	Verb	to scatter, to break up
+yedek	Adjective	spare, reserve
+tasarruf	Noun	saving, savings
+uğraşmak	Verb	to try hard, to work on; to deal with
+kopmak	Verb	to break off, to snap
+menfaat	Noun	interest, benefit
+hazret	Noun	holy person (hazreti: a title of respect)
+bakkal	Noun	grocer, corner shop
+çapkın	Adjective	womanising, flirtatious
+rakam	Noun	figure, number, digit
+kucak	Noun	lap; arms, embrace
+benzer	Adjective	similar
+işleme	Noun	processing; embroidery
+kısık	Adjective	hoarse; low (of a voice or a light)
+odak	Noun	focus
+AB	Noun	the EU, the European Union
+araşmak	Verb	to research, to investigate
+Çarşamba	Noun	Wednesday
+Perşembe	Noun	Thursday
+Kasım	Noun	November
+Nisan	Noun	April
+Eylül	Noun	September
+Ekim	Noun	October
+Kutsal	Adjective	holy, sacred
+anlamak	Verb	to understand
+istemek	Verb	to want; to ask for
+duymak	Verb	to hear; to feel
+sulanmak	Verb	to be watered; to become watery
+kakmak	Verb	to push in; to inlay
+tekin	Adjective	safe (tekin değil: not safe); uninhabited
+çizelge	Noun	chart, table; timetable
+çevirme	Noun	turning; meat roasted on a spit
+çıkarma	Noun	taking out, removing; subtraction
+günlük	Adjective	daily, everyday
+günlük	Noun	diary
+saz	Noun	stringed instrument of folk music; reed
+sunu	Noun	presentation; offering
+boyacılık	Noun	work of a painter or shoe shiner
+Arap	Noun	Arab
+kıvam	Noun	consistency, thickness
+kısmetli	Adjective	lucky
+kıymetli	Adjective	valuable, precious
+pişmanlık	Noun	regret, remorse
+kaynaşmak	Verb	to get on well, to become close; to merge
+hamallık	Noun	work of a porter

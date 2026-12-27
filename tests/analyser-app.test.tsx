@@ -9,7 +9,8 @@ import { dropWordListQuestion, reloadForAnalyser, setAnalyserEnabled } from '../
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { WordListQuestion } from '../src/app/components/WordListQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { PrivacyPage as DataPage } from '../src/app/components/settings/DataPage';
+import { pressesAreDeliberate } from './support/deliberate-press';
+import { StoragePage } from '../src/app/components/settings/StoragePage';
 import { Toasts } from '../src/app/components/Toasts';
 import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, chineseVariant, definition, language, modal, toasts } from '../src/app/state';
 import { chineseScript } from '../src/text/chinese-script';
@@ -32,6 +33,7 @@ vi.mock('../src/reader/reader', async () => {
   return {
     createReader: () => ({
       book: openBook,
+      stepsStartAt: vi.fn(),
       busy: signal(false),
       open: vi.fn(async (book: Book) => void (openBook.value = book)),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
@@ -64,6 +66,8 @@ vi.mock('../src/text/analysers/index', () => ({
   allAnalysers: vi.fn(() => []),
   analyserBookText: { blocks: () => Promise.resolve([]) },
   analyserRefined: { notify: () => {} },
+  analyserHoldsShownBook: vi.fn(() => false),
+  analyserOpensKeptBook: vi.fn(async () => {}),
   prepareAnalyser: vi.fn(() => Promise.resolve()),
   prepareAnalyserWords: vi.fn(() => Promise.resolve()),
 }));
@@ -290,9 +294,9 @@ describe('asking whether to download the word list (story O3)', () => {
   });
 });
 
-describe('word data on the Data page', () => {
+describe('word data on the Storage page', () => {
   /** The row of the language's word data. */
-  const row = () => screen.getByText('Japanese language pack').closest('li')!;
+  const row = () => screen.getByText('Japanese language pack').closest<HTMLElement>('.stored-row')!;
 
   it('lists the data on this device with its size, and Remove asks first, then turns the analyser off and deletes it', async () => {
     language.value = 'ja';
@@ -301,37 +305,44 @@ describe('word data on the Data page', () => {
     await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
     vi.mocked(reader.setLanguage).mockClear();
 
-    render(<DataPage />);
+    render(<StoragePage onGo={() => {}} />);
     await waitFor(() => expect(row().textContent).toContain('18\u00a0MB'));
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack' }));
     expect(removeAnalyserData).not.toHaveBeenCalled();
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack for now' }));
+    pressesAreDeliberate();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack' }));
     await waitFor(() => expect(removeAnalyserData).toHaveBeenCalledWith('ja'));
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
-    await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
-    expect(row().classList.contains('space-part-missing')).toBe(true);
+    await waitFor(() => expect(row().textContent).toContain('Removed. You can download it again.'));
+    expect(within(row()).getByRole('button', { name: 'Download Japanese language pack' })).toBeTruthy();
   });
 
   it('offers to get the data of the language being read when it is not on this device', async () => {
     language.value = 'ja';
-    render(<DataPage />);
-    await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
+    render(<StoragePage onGo={() => {}} />);
+    await waitFor(() => expect(row().textContent).toContain('For finding the words in Japanese text'));
+    expect(row().closest('.card-section')?.textContent).toMatch(/^Downloads that are not on this computer/);
     fireEvent.click(within(row()).getByRole('button', { name: 'Download Japanese language pack' }));
     expect(answers()).toEqual({ ja: 'yes' });
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
+    // Downloaded: the row stays where the button was pressed, and can be removed there.
+    act(() => void (analyserDownloaded.value = { ja: true }));
+    expect(row().textContent).toContain('Downloaded.');
+    expect(row().closest('.card-section')?.textContent).toMatch(/^Downloads that are not on this computer/);
+    expect(within(row()).getByRole('button', { name: 'Remove Japanese language pack' })).toBeTruthy();
   });
 
   it('leaves out the data of other languages that is not on this device', async () => {
     language.value = 'es';
-    render(<DataPage />);
+    render(<StoragePage onGo={() => {}} />);
     await waitFor(() => expect(screen.queryByText('Korean language pack')).toBeNull());
     expect(screen.queryByText('Japanese language pack')).toBeNull();
   });
 
   it('shows the download progress and a failure, which Get tries again', async () => {
     language.value = 'ja';
-    render(<DataPage />);
+    render(<StoragePage onGo={() => {}} />);
     act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0.42 } }));
     expect(row().textContent).toContain('Downloading 42%');
 

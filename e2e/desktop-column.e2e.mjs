@@ -3,6 +3,8 @@
  * page's right margin, opened from the desk.
  */
 import assert from 'node:assert/strict';
+import { openFullReader } from './lib/full-reader.mjs';
+import { SAFARI } from './lib/late-layout.mjs';
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 const WIDE = { width: 1440, height: 900, mobile: false };
@@ -12,11 +14,11 @@ export const knownDefects = {};
 /** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
 const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
-async function openBook(ctx, size) {
+async function openBook(ctx, size, book = ctx.books.spanish) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.spanish);
+  await page.openBook(book);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
   await settle(page);
   return page;
@@ -375,4 +377,121 @@ export async function vocabularyListIsOneTabStop(ctx) {
   await page.key('Enter');
   await settle(page, 250);
   assert.ok((await vocabState(page)).entry, 'Enter opens its word');
+}
+
+/**
+ * A very long word in the list leaves room for the › that opens it: beside a definition the word pushed both out of the
+ * row, where a pointer could not reach them (24 Dec 2026).
+ */
+export async function aVeryLongWordKeepsItsRowsArrow(ctx) {
+  const page = await openBook(ctx, WIDE, ctx.books.germanLongestWord);
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-row').length > 3, { message: 'the list' });
+  const rows = await page.evaluate(() =>
+    [...document.querySelectorAll('#vocab-panel .vb-row')].map((row) => ({
+      word: row.dataset.key,
+      over: Math.round(row.querySelector('.vb-row-open').getBoundingClientRect().right - row.getBoundingClientRect().right),
+    })),
+  );
+  assert.ok(rows.some(({ word }) => word.length > 50), `the long word is listed: ${rows.map((row) => row.word)}`);
+  assert.deepEqual(rows.filter(({ over }) => over > 0), [], 'every arrow is inside its row');
+}
+
+/** A tab with Vocabulary open beside the book. */
+async function besideVocabulary(ctx, width) {
+  const page = await openFullReader(ctx, { width, height: 800, mobile: false });
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
+  await page.settled({ atLeast: 800 });
+  return page;
+}
+
+/** Click the word at `index` among the chapter's words, wait for the text to get narrower, and say where its first line was and is. */
+async function clickWordAt(page, index) {
+  const before = await page.evaluate((i) => {
+    window.__clicked = window.__e2e.words()[i];
+    const box = window.__clicked.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, top: box.top, text: window.__clicked.textContent, column: window.__e2e.root().querySelector('.book-content').clientWidth };
+  }, index);
+  await page.click(before.x, before.y);
+  await page.waitFor((was) => window.__e2e.root().querySelector('.book-content').clientWidth < was, { message: "the text narrower beside the word's page" }, before.column);
+  await page.settled({ atLeast: 800 });
+  // By line, not by box: the hyphen of a broken word has a box of its own.
+  const lines = await page.evaluate(() => [...new Set([...window.__clicked.getClientRects()].map((r) => r.top))]);
+  return { text: before.text, lines: lines.length, moved: Math.round(lines[0] - before.top) };
+}
+
+/**
+ * Words are broken where the test says, at soft hyphens in the longer words. Where a browser breaks
+ * them by itself differs from one machine to the next: on GitHub no word on screen was broken at any width.
+ */
+async function breakWordsAnywhere(page) {
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = '.book-content * { hyphens: manual !important; }';
+    window.__e2e.root().append(style);
+    for (const word of window.__e2e.words()) {
+      const text = word.firstChild;
+      if (word.childNodes.length === 1 && text.nodeType === Node.TEXT_NODE && text.data.length > 5) text.data = text.data.replace(/(?<=..)(?=..)/g, '\u00AD');
+    }
+  });
+  await page.settled({ atLeast: 300 });
+}
+
+/** A word on screen, on one line, that the narrower text breaks over two. */
+async function aWordThatGetsBroken(ctx, width) {
+  const page = await besideVocabulary(ctx, width);
+  await breakWordsAnywhere(page);
+  const onOneLine = await page.evaluate(() =>
+    window.__e2e.words().flatMap((word, i) => (window.__e2e.inView(word) && word.getClientRects().length === 1 ? [i] : [])),
+  );
+  await clickWordAt(page, onOneLine[Math.floor(onOneLine.length / 3)]);
+  const broken = await page.evaluate((indexes) => indexes.find((i) => window.__e2e.words()[i].getClientRects().length > 1) ?? null, onOneLine);
+  await page.close();
+  assert.notEqual(broken, null, 'the narrower text breaks a word on screen over two lines');
+  return broken;
+}
+
+/**
+ * Vocabulary open beside the book, a click on a word that the narrower text breaks over two lines: its first line stays where the word was (24 Dec
+ * 2026: it went up by half a line, about 15 px).
+ */
+export async function aClickedWordThatGetsBrokenOverTwoLinesStaysWhereItIs(ctx) {
+  const width = 1280;
+  const broken = await aWordThatGetsBroken(ctx, width);
+  const page = await besideVocabulary(ctx, width);
+  await breakWordsAnywhere(page);
+  const { text, lines, moved } = await clickWordAt(page, broken);
+  assert.equal(lines, 2, `"${text}" is broken over two lines`);
+  assert.ok(Math.abs(moved) <= 2, `"${text}" moved ${moved} px as its page opened`);
+  await page.close();
+}
+
+/**
+ * Vocabulary open beside the book, a click on a word opens the word's page in a second column and the text gets
+ * narrower beside it: the clicked word stays where it is on screen (24 Dec 2026: the first word on screen was kept
+ * instead, and the clicked word went down by 101 px at 1440 px wide and 268 px at 1280). In Chrome, and without scroll
+ * anchoring, as in Safari.
+ */
+export async function aClickedWordStaysWhereItIsAsItsPageOpensBesideVocabulary(ctx) {
+  for (const [width, height, safari] of [[1280, 800, false], [1440, 900, false], [1440, 900, true]]) {
+    const page = await openFullReader(ctx, { width, height, mobile: false, ...(safari && { before: (p) => p.session.send('Page.addScriptToEvaluateOnNewDocument', { source: SAFARI }) }) });
+    await page.openPlace('Vocabulary');
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
+    await page.settled({ atLeast: 800 });
+    const word = await page.evaluate(() => {
+      const unknown = window.__e2e.words().filter((w) => window.__e2e.inView(w) && w.dataset.level === '0' && w.textContent.length > 3);
+      window.__clicked = unknown[Math.floor(unknown.length / 3)];
+      const box = window.__clicked.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, top: box.top, text: window.__clicked.textContent, column: window.__e2e.root().querySelector('.book-content').clientWidth };
+    });
+    await page.click(word.x, word.y);
+    await page.waitFor((before) => window.__e2e.root().querySelector('.book-content').clientWidth < before, { message: "the text narrower beside the word's page" }, word.column);
+    await page.settled({ atLeast: 800 });
+    const moved = (await page.evaluate(() => window.__clicked.getBoundingClientRect().top)) - word.top;
+    assert.ok(Math.abs(moved) <= 2, `at ${width} px wide${safari ? ', as in Safari' : ''}, "${word.text}" moved ${Math.round(moved)} px as its page opened`);
+    await page.close();
+  }
 }

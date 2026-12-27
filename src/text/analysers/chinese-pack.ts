@@ -51,12 +51,15 @@ export class PreparedChinese extends PreparedAnalyser<Placed> {
  * there, and return the analyser; progress covers all three steps. The
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
-export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadChinese(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const tablePromise = hanziTable();
-  let bookTexts: string[] = await analyserBookText.blocks().catch(() => []);
+  /** The book's texts, whose names the worker finds: read only when it starts, which a book kept whole does not need. */
+  let bookTexts: string[] | null = null;
   let running: Worker | null = null;
   const start = async (progress: (fraction: number) => void = () => {}): Promise<StartedWorker<Placed>> => {
-    const wasm = await download(wasmUrl, progress);
+    const [wasm, shown] = await Promise.all([download(wasmUrl, progress), bookTexts ?? analyserBookText.blocks().catch(() => [])]);
+    // Another book may have been shown meanwhile (prepare).
+    bookTexts ??= shown;
     const worker = new Worker(new URL('./cedict.worker.ts', import.meta.url), { type: 'module' });
     running = worker;
     const message: CedictBuildRequest = { type: 'build', wasm: ownBuffer(wasm), texts: bookTexts };
@@ -66,7 +69,7 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   worker.what = { kind: 'pack', language: 'zh' };
   const analyser = new PreparedChinese(worker, (texts) => analyserRefined.notify('zh', texts), await tablePromise);
   const kept = new KeptSplits<Placed>('zh', VERSION);
-  const loaded = await readyForBook(analyser, worker, kept, SHARES, onProgress);
+  const loaded = await readyForBook(analyser, worker, kept, SHARES, onProgress, givenUp);
   return {
     ...loaded,
     // The names of each book shown after the first (chinese-names.ts); a worker started later is given them at its start.
@@ -74,6 +77,15 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
       bookTexts = texts;
       running?.postMessage({ type: 'book', texts } satisfies CedictBookMessage);
       await loaded.prepare?.(texts, signal);
+    },
+    openNamed: async (name) => {
+      const opened = (await loaded.openNamed?.(name)) ?? false;
+      if (opened) {
+        // Its names are found when the worker next starts, which a book kept whole hardly ever needs.
+        bookTexts = null;
+        worker.sleepNow();
+      }
+      return opened;
     },
     remake: () => analyser.remake(),
   };

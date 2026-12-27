@@ -61,6 +61,11 @@ describe('Thai: golden splits', () => {
     ['วันนี้อากาศดีมาก เราไปเที่ยวทะเลกัน', 'วันนี้|อากาศ|ดี|มาก|เรา|ไป|เที่ยว|ทะเล|กัน'],
     // "I like eating fried rice with a fried egg."
     ['ฉันชอบกินข้าวผัดกับไข่ดาว', 'ฉัน|ชอบ|กิน|ข้าวผัด|กับ|ไข่ดาว'],
+    // "Obama appeared": โอบามา was โอ + บา + มา ("to come").
+    ['โอบามาปรากฏตัว', 'โอบามา|ปรากฏตัว'],
+    // "It may be today" and "he then tried": ก็ได้ is one word only at the end of its clause.
+    ['เป็นวันนี้ก็ได้', 'เป็น|วันนี้|ก็ได้'],
+    ['เขาก็ได้พยายาม', 'เขา|ก็|ได้|พยายาม'],
   ])('%s', (text, words) => {
     expect(split(text, 'th')).toBe(words);
   });

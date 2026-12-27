@@ -10,18 +10,20 @@ import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
 import { WIDER_THAN_PHONE } from '../screen-size';
 import type { PlaceOnScreen } from '../reader/reader';
 
-/** The reader's place, taken and held through a rewrap (the reader's placeOnScreen and holdPlace). */
+/** The reader's place, taken and held through a rewrap (the reader's placeOnScreen, holdPlace and holdWord). */
 export interface PlaceKeeper {
   onScreen(): PlaceOnScreen | null;
   hold(at?: PlaceOnScreen): void;
+  /** Hold the word the reader pressed where it is; false when none is on screen. */
+  holdPressed(): boolean;
 }
-const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {} };
+const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {}, holdPressed: () => false };
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
 const WIDE = WIDER_THAN_PHONE;
 /** The least the page keeps from the window's left edge when the room is too small for page and column both. */
 const MIN_LEFT_GAP = 16;
-/** The CSS property the host's transform reads (reading-screen.css). */
+/** The CSS property the host's transform reads (page-room.css). */
 export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
 /**
  * In vertical text the block of columns is the scroller itself (story V5), so the scroller moves, by this property.
@@ -31,11 +33,17 @@ export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
 /**
  * The width the text may take, set on the host while Vocabulary shows a word's page (VT10, WP13): that column is too
  * wide for the page to slide clear of it, so the text rewraps into the room left of it, as the locked
- * mockup drew it. The reader keeps its first word on screen through the rewrap.
+ * mockup drew it. Through the rewrap the word the reader pressed stays where it is, else the first word on screen.
  */
 export const ROOM_WIDTH_PROPERTY = '--hl-room-width';
 /** Narrower than this the text is not rewrapped: it slides, and the column covers line ends, as before. */
 const MIN_ROOM = 260;
+/**
+ * Justified text needs a column of about 520 px (sizes.css): in less, beside a place on a tablet or an open folding
+ * phone, a line of three words spread across the whole column. The text is then ragged, as on a phone (book-theme.css).
+ */
+const JUSTIFIED_FROM = 520;
+const NARROW_ROOM_ATTRIBUTE = 'data-narrow-room';
 
 export interface Room {
   /** The left edge of the reading area, in screen pixels. */
@@ -178,10 +186,12 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
   /** Rewrap the text to this many pixels (0: its own measure), keeping the reader's place. */
   const rewrap = (width: number) => {
     if (width === roomWidth) return;
-    if (roomWidth === 0) before = place.onScreen();
-    place.hold(before ?? undefined);
+    const opening = roomWidth === 0;
+    before ??= place.onScreen();
+    if (!(opening && place.holdPressed())) place.hold(before ?? undefined);
     if (width === 0) before = null;
     roomWidth = width;
+    host.toggleAttribute(NARROW_ROOM_ATTRIBUTE, width > 0 && width < JUSTIFIED_FROM);
     if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
     else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
   };

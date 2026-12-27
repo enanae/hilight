@@ -1,0 +1,28 @@
+/* === Large text: rows that stack and controls that wrap ===
+   The containers below measure their own width in rem, so these rules apply only when the text is large for the
+   width: from about 150 % of the browser's text size on a 375 px phone (under 17rem), never at the default size on a
+   phone of 320 px or more. Names go above their controls, the vocabulary panel's
+   header and filters onto more lines: nothing runs off the screen. */
+.modal-body,
+.text-sheet,
+.vocab-panel {
+  container-type: inline-size;
+}
+@container (max-width: 17rem) {
+  .vocab-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 3rem;
+  }
+}
+
+/* A strip a panel's word left open after the finger lifted (LevelRing.tsx): its cells are buttons that take taps. */
+.level-ring-pinned {
+  pointer-events: auto;
+}
+.level-ring-pinned button.level-ring-label {
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  cursor: pointer;
+}

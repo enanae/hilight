@@ -1,0 +1,277 @@
+# Indonesian: HiLight's own short definitions of the most used grammar words, written 24 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/id.txt, CC BY-SA) and in wordfreq's list. The definitions are HiLight's own, checked against
+# Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+yang	Pronoun	who, which, that
+yang	Pronoun	the one, the ones (that)
+dan	Conjunction	and
+di	Preposition	in, at, on
+ke	Preposition	to
+dari	Preposition	from
+dari	Preposition	of
+dari	Preposition	than (in comparisons)
+untuk	Preposition	for
+untuk	Preposition	to, in order to
+dengan	Preposition	with
+dengan	Preposition	by, by means of
+ini	Determiner	this, these
+ini	Pronoun	this
+itu	Determiner	that, those
+itu	Determiner	the (after a noun already mentioned)
+itu	Pronoun	that, it
+nya	Pronoun	his, her, its, their (written onto a word)
+nya	Pronoun	the (written onto a word)
+pada	Preposition	on, at, in (a time or place)
+pada	Preposition	to (someone)
+dalam	Preposition	in, inside, within
+dalam	Adjective	deep
+adalah	Verb	is, are, was, were
+ialah	Verb	is, are, was, were
+yaitu	Adverb	namely, that is
+yakni	Adverb	namely, that is
+merupakan	Verb	is, are, was, were
+tidak	Adverb	not, no
+tak	Adverb	not (short for tidak)
+bukan	Adverb	not (before a noun)
+bukan	Adverb	isn't it? (at the end of a question)
+belum	Adverb	not yet
+jangan	Adverb	don't
+tanpa	Preposition	without
+akan	Auxiliary	will, going to
+akan	Preposition	about, of
+sudah	Auxiliary	already, have (done)
+telah	Auxiliary	have (done), already
+sedang	Auxiliary	(is happening now: is doing)
+sedang	Adjective	medium
+masih	Adverb	still
+pernah	Auxiliary	ever, once (have done)
+baru	Adjective	new
+baru	Adverb	just, only just
+bisa	Auxiliary	can, be able to
+dapat	Auxiliary	can, be able to
+dapat	Verb	to get, to receive
+harus	Auxiliary	must, have to
+boleh	Auxiliary	may, be allowed to
+mau	Verb	to want
+mau	Auxiliary	going to, about to
+ingin	Verb	to want
+perlu	Verb	to need, to need to
+perlu	Adjective	necessary
+mungkin	Adverb	maybe, perhaps
+mampu	Verb	to be able to
+sempat	Auxiliary	have the time or chance to
+sempat	Auxiliary	(did, for a short while)
+saya	Pronoun	I, me, my
+aku	Pronoun	I, me, my (informal)
+ku	Pronoun	my, me; I (short for aku)
+kamu	Pronoun	you, your (informal)
+mu	Pronoun	your, you (short for kamu)
+kau	Pronoun	you (informal)
+engkau	Pronoun	you (informal, literary)
+anda	Pronoun	you, your (polite)
+kalian	Pronoun	you, your (several people)
+ia	Pronoun	he, she, it
+dia	Pronoun	he, she; him, her
+beliau	Pronoun	he, she (with respect)
+kita	Pronoun	we, us, our (including you)
+kami	Pronoun	we, us, our (not including you)
+mereka	Pronoun	they, them, their
+diri	Noun	self (myself, yourself)
+sendiri	Adjective	own; alone
+sendiri	Pronoun	yourself, myself, himself, herself
+sang	Article	the (before a person or animal in a story)
+si	Article	the (before a name or a nickname)
+para	Particle	(makes plural, for people: the)
+sebuah	Article	a, an, one (for things)
+seorang	Article	a, an, one (for people)
+seekor	Article	a, an, one (for animals)
+suatu	Article	a, a certain
+sesuatu	Pronoun	something
+seseorang	Pronoun	someone
+satu	Numeral	one
+buah	Classifier	(counts things)
+buah	Noun	fruit
+orang	Noun	person, people
+orang	Classifier	(counts people)
+ekor	Classifier	(counts animals)
+ekor	Noun	tail
+atau	Conjunction	or
+tetapi	Conjunction	but
+tapi	Conjunction	but
+namun	Conjunction	but, however
+karena	Conjunction	because
+sebab	Conjunction	because
+sebab	Noun	cause, reason
+jika	Conjunction	if
+kalau	Conjunction	if, when
+bila	Conjunction	if, when
+apabila	Conjunction	if, when
+ketika	Conjunction	when (in the past)
+saat	Conjunction	when, while
+saat	Noun	moment, time
+waktu	Noun	time
+waktu	Conjunction	when
+sebelum	Conjunction	before
+setelah	Conjunction	after
+sesudah	Conjunction	after
+sejak	Conjunction	since
+sambil	Conjunction	while (doing something else)
+selama	Conjunction	during, for (a time)
+selama	Conjunction	as long as, while
+sementara	Conjunction	while, whereas
+sementara	Adjective	temporary
+sampai	Preposition	until, up to
+sampai	Verb	to arrive, to reach
+hingga	Preposition	until, up to
+hingga	Conjunction	so that, until
+sehingga	Conjunction	so that, with the result that
+agar	Conjunction	so that, in order that
+supaya	Conjunction	so that, in order that
+bahwa	Conjunction	that (after say, know, think)
+meskipun	Conjunction	although, even though
+meski	Conjunction	although, even though
+walaupun	Conjunction	although, even though
+maka	Conjunction	so, then
+lalu	Conjunction	then, after that
+lalu	Adjective	past, last (minggu lalu: last week)
+kemudian	Adverb	then, after that
+serta	Conjunction	and, as well as
+maupun	Conjunction	and also, or (baik … maupun: both … and)
+melainkan	Conjunction	but, but rather (after bukan)
+sedangkan	Conjunction	while, whereas
+apalagi	Adverb	let alone, especially
+bahkan	Adverb	even, in fact
+apa	Pronoun	what
+apa	Particle	(asks a yes or no question)
+apakah	Particle	(asks a yes or no question)
+apakah	Particle	whether
+siapa	Pronoun	who
+mana	Pronoun	where, which
+dimana	Adverb	where
+kapan	Adverb	when
+mengapa	Adverb	why
+kenapa	Adverb	why
+bagaimana	Adverb	how
+berapa	Determiner	how many, how much
+oleh	Preposition	by
+sebagai	Preposition	as
+seperti	Preposition	like, as
+kepada	Preposition	to (a person)
+daripada	Preposition	than
+antara	Preposition	between, among
+tentang	Preposition	about
+mengenai	Preposition	about, concerning
+terhadap	Preposition	towards, to, about
+menurut	Preposition	according to
+bagi	Preposition	for
+bagi	Verb	to divide, to share
+demi	Preposition	for the sake of
+demi	Preposition	by (satu demi satu: one by one)
+per	Preposition	per, each
+melalui	Preposition	through, by way of
+lewat	Preposition	through, past, via
+lewat	Verb	to pass
+selain	Preposition	besides, apart from
+kecuali	Preposition	except
+atas	Preposition	on, for (atas bantuan: for the help)
+atas	Noun	top, above
+bawah	Noun	bottom, under
+depan	Noun	front
+depan	Noun	next (minggu depan: next week)
+belakang	Noun	back, behind
+samping	Noun	side, beside
+luar	Noun	outside
+sekitar	Preposition	around, about
+sini	Adverb	here
+situ	Adverb	there (near you)
+sana	Adverb	there, over there
+disini	Adverb	here
+disana	Adverb	there, over there
+sekarang	Adverb	now
+nanti	Adverb	later
+tadi	Adverb	just now, earlier today
+dulu	Adverb	in the past, before
+dulu	Adverb	first (before something else)
+dahulu	Adverb	in the past, before
+dahulu	Adverb	first
+lagi	Adverb	again
+lagi	Adverb	more, another
+lagi	Adverb	(is happening now, informal)
+juga	Adverb	also, too
+pula	Adverb	also, too
+pun	Particle	also, too
+pun	Particle	even
+lah	Particle	(stresses the word before it)
+kah	Particle	(asks a question)
+kan	Particle	isn't it? you know (informal)
+ya	Interjection	yes
+ya	Interjection	(softens a sentence: right? okay?)
+iya	Interjection	yes
+tentu	Adverb	of course, certainly
+hanya	Adverb	only, just
+cuma	Adverb	only, just
+saja	Adverb	only, just
+saja	Adverb	(any: siapa saja: anyone)
+sangat	Adverb	very
+sekali	Adverb	very (after the word)
+sekali	Adverb	once
+amat	Adverb	very
+terlalu	Adverb	too (too much)
+lebih	Adverb	more
+paling	Adverb	most
+kurang	Adverb	less, not enough
+cukup	Adverb	quite, enough
+hampir	Adverb	almost
+agak	Adverb	rather, a little
+makin	Adverb	more and more
+semakin	Adverb	more and more
+begitu	Adverb	so, like that
+begitu	Conjunction	as soon as
+demikian	Adverb	like that, so, thus
+selalu	Adverb	always
+sering	Adverb	often
+jarang	Adverb	seldom, rarely
+kadang	Adverb	sometimes
+biasanya	Adverb	usually
+segera	Adverb	soon, at once
+langsung	Adverb	directly, straight away
+tetap	Adverb	still, to keep on, to stay the same
+tetap	Adjective	fixed, permanent
+terus	Adverb	on and on, continuously
+terus	Conjunction	then, and then (informal)
+akhirnya	Adverb	finally, in the end
+memang	Adverb	indeed, it is true
+ternyata	Adverb	it turns out that
+sebenarnya	Adverb	actually, in fact
+sebaiknya	Adverb	had better, it is best to
+seharusnya	Adverb	should, ought to
+secara	Preposition	in a … way (secara langsung: directly)
+saling	Adverb	each other
+semua	Determiner	all
+seluruh	Determiner	all, the whole
+setiap	Determiner	every, each
+tiap	Determiner	every, each
+masing-masing	Adverb	each, respectively
+beberapa	Determiner	some, several
+banyak	Determiner	many, much, a lot of
+sedikit	Determiner	a little, a few
+lain	Adjective	other, another, different
+lainnya	Adjective	other, others
+sama	Adjective	same
+sama	Preposition	with, by (informal)
+bersama	Preposition	together with
+tersebut	Determiner	that, those (mentioned before)
+tertentu	Adjective	certain, particular
+ada	Verb	there is, there are
+ada	Verb	to be (somewhere)
+ada	Verb	to have
+jadi	Verb	to become
+jadi	Conjunction	so
+menjadi	Verb	to become, to be
+punya	Verb	to have, to own
+ayo	Interjection	come on, let's
+mari	Interjection	let's, come
+silakan	Interjection	please, go ahead
+tolong	Interjection	please (asking for help)
+tolong	Verb	to help

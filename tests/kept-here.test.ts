@@ -36,7 +36,7 @@ describe('where the words are kept, in a browser that deletes them after seven d
   const iPhoneSafari = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
   it('names the seven days in the first message', () => {
     const clues = { userAgent: iPhoneSafari, place: 'ios-browser' as const, device: 'iPhone' as const, standalone: false, kept: undefined };
-    expect(keptHereMessage('iPhone', false, clues)).toBe('Your words are saved in Safari on this iPhone, not online. Safari deletes them if you don’t open HiLight for seven days. Make a backup so that you don’t lose them.');
+    expect(keptHereMessage('iPhone', false, clues)).toBe('Your words are saved only in Safari on this iPhone. Open HiLight at least once a week, or Safari will delete them. With a backup, you can get them back even if you miss a week.');
   });
   it('says nothing of seven days in the Home Screen app', () => {
     const clues = { userAgent: iPhoneSafari, place: 'ios-home-screen' as const, device: 'iPhone' as const, standalone: true, kept: undefined };

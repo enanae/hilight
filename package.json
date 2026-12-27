@@ -1,6 +1,6 @@
 {
   "name": "hilight",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Open an epub, highlight unknown words, build your vocabulary per language, with dictionary lookups.",
   "type": "module",
   "scripts": {

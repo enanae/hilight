@@ -5,7 +5,7 @@
  * go off the row, or on a cell that has no level (Ignore), picks nothing.
  *
  * The cell under the finger wears `held`, and the row `sliding` once the finger has left the cell it came down on:
- * from then the browser's own :active look stays on the first cell, so the CSS hides it there (reading-screen.css).
+ * from then the browser's own :active look stays on the first cell, so the CSS hides it there (level-band.css).
  * A finger that starts up or down is the page's scroll, as before. Only a finger or a pen slides: a mouse points at
  * each cell, and its hover shows the name already.
  */
@@ -13,8 +13,8 @@ import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { keepSwipeFromScrolling, sidewaysOrScroll } from './sideways-swipe';
 
-/** The cells that slide: the level buttons, which name their level in data-name. */
-const CELL = ':scope > button[data-name]:not(:disabled)';
+/** The cells that slide: the level buttons, with names on them or without. Ignore is no level and is not marked. */
+const CELL = ':scope > button[data-slides]:not(:disabled)';
 /** How far above or below the row, as a share of its height, the finger still holds a cell. */
 const SLACK = 1;
 /** A click this soon after a slide ended is the browser's own for the first cell, not the reader's choice. */

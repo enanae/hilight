@@ -1,0 +1,424 @@
+/* === Vocab Browser Panel === */
+.vocab-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  /* Its own width, a phone's (--phone-width), or the width its edge was dragged to (--hl-vocab-width, set on the panel by PanelResizer.tsx), never
+     wider than 48rem, and leaving the book at least 22.5rem (panel-width.ts). Set on the panel and not above it, so that
+     a drag of the edge does not make the browser work out the book's style again. */
+  --hl-vocab-w: clamp(var(--phone-width), var(--hl-vocab-width, var(--phone-width)), max(var(--phone-width), min(48rem, 100vw - 22.5rem)));
+  width: var(--hl-vocab-w);
+  max-width: 100vw;
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-panel-right);
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--dur-leave) var(--ease-leave);
+  pointer-events: none;
+}
+
+/* A closed panel's shadow would show at the screen's edge on a light page. */
+
+.vocab-panel.open {
+  transform: translateX(0);
+  transition: transform var(--dur-panel) var(--ease-arrive);
+  pointer-events: auto;
+}
+
+/* The left edge, which a drag moves (PanelResizer.tsx): a strip 8 px wide over the border, a grey line while
+   the pointer is on it or it is dragged. Wider than a phone only (below). */
+.panel-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  z-index: 2;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.panel-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background-color var(--dur-panel) var(--ease-arrive);
+}
+.panel-resizer:hover::after,
+.vocab-panel.resizing .panel-resizer::after {
+  background: var(--text-muted);
+}
+/* From the keyboard: the usual ring, drawn inside the strip so the panel's edge does not cut it. */
+.panel-resizer:focus-visible {
+  outline-offset: -2px;
+}
+/* While the edge is dragged the panel follows the pointer at once, and nothing on the page is selected on the way. */
+.vocab-panel.resizing {
+  transition: none;
+}
+/* Nothing on the page is selected on the way. On the root alone, and no cursor here: a rule for every element, or a
+   cursor (inherited) set on the root, made Safari work out the style of every word of the book at the press and the
+   release, a frame of about 100 ms each (thread "Find why dragging feels laggy", 8 Dec 2026). */
+:root.resizing-panel {
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The edge's cursor wherever the pointer goes while it is dragged (PanelResizer.tsx, coverWithResizeCursor). */
+.resize-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  cursor: col-resize;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .panel-resizer {
+    display: none;
+  }
+}
+
+/* Everything between the header and the footer scrolls: the filters stay at the top, the "In this book" row goes with the list. */
+.vocab-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* The panel's scrollbars: thin, in the colour of its lines, so that a mouse user's scrollbar does not read as a grey bar
+   beside the words. */
+.vocab-scroll,
+.vb-tpanel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-control) transparent;
+}
+
+/* The search field with its magnifier inside, at the start (as in the locked mockup). */
+.vocab-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.vocab-search-field > svg {
+  position: absolute;
+  inset-inline-start: var(--space-5);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+/* The clear ×: the app's own, in place of the browser's (which only some devices draw). 44 px to press. */
+.vocab-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.vocab-search-clear {
+  position: absolute;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.vocab-search-clear:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}
+/* Also .input-full (dialogs.css, which loads first): these win by coming later. */
+.vocab-search {
+  min-height: var(--target-min);
+  padding: 0 44px 0 calc(var(--space-5) + 18px + var(--space-4));
+  margin-top: 0;
+  border-radius: var(--radius);
+  background: var(--control);
+}
+/* With a mouse the field is 40 px, like every field and control (rule C2), not a finger's 44 px. */
+@media (min-width: 600.02px) and (not (pointer: coarse)) {
+  .vocab-search {
+    min-height: var(--control-h);
+  }
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .vocab-search {
+    min-height: var(--target-min);
+  }
+}
+
+/* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
+.vocab-scan-status {
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+.vocab-list {
+  padding: 0 0 var(--space-2);
+}
+/* The "Click a word" tip lines up with the search field and the cards, not with the column's outer edge (design check, 17 Dec). */
+.vocab-list > .panel-tap-hint {
+  margin-inline: var(--gap-groups);
+}
+
+/* Empty state */
+.vb-empty {
+  padding: 2rem var(--space-7);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+.vb-empty .vb-search-all {
+  display: block;
+  margin: var(--gap-rows) auto 0;
+}
+
+.vb-list {
+  list-style: none;
+  padding: 0;
+}
+
+/* Centred under the list. */
+.vb-show-more {
+  display: flex;
+  width: fit-content;
+  margin: var(--gap-rows) auto;
+}
+
+@media (max-width: 600px) {
+  .vocab-panel {
+    width: 100%;
+  }
+}
+
+/* A word or phrase with a note (NoteField.tsx): a small icon on its row, the note in the word's detail and under a phrase's translation. */
+.vb-note-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: var(--gap-rows);
+  color: var(--text-muted);
+}
+.vb-phrase-head .vb-note-mark {
+  margin-inline-start: auto;
+}
+
+/* --- Rows --- */
+.vb-row {
+  border-bottom: 1px solid var(--border);
+}
+/* The saved phrase pointed at in the book while Vocabulary is open (story W5): the chosen row. */
+.vb-item.shown {
+  background: var(--selected);
+}
+/* The row the list's keys are on (story W2, frame 2A): the keyboard's ring, inside the row, clear of its edge as on
+   every row as wide as its list. A blue edge at the row's start alone was missed (R23 daniel-3). */
+.vb-row.kb > .vb-row-btn,
+.vb-row-btn:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
+  border-radius: var(--radius);
+}
+/* The row of the word whose page the reader just came back from (motion round 5, study 2B): a soft fill that stays
+   until the reader scrolls, presses or uses a key, as the bar beside a line does in the book. */
+.vb-row.came-back > .vb-row-btn {
+  background-color: var(--selected);
+}
+.vb-row-btn {
+  display: block;
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-5) var(--space-6);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .vb-row-btn:hover {
+    background: var(--surface-hover-faint);
+  }
+}
+/* The row's two halves (R21 design A, graham-2, daniel-2): the word changes its level as in the book; the rest, ending
+   in a ›, opens the word. With a mouse the pointer shows which half it is on: on the word, no row wash, only the word
+   wearing the level a click will give it (base.css, data-next); on the rest, the wash behind the rest alone and a
+   brighter ›. */
+.vb-row-rest {
+  display: flex;
+  flex: 1 1 auto;
+  /* Beside the word, whatever the rest holds (an empty definition leaves only the ›). */
+  align-self: center;
+  align-items: baseline;
+  gap: inherit;
+  min-width: 0;
+}
+.vb-row-open {
+  flex: none;
+  align-self: center;
+  margin-inline-end: -4px;
+  color: var(--text-muted);
+}
+@media (hover: hover) {
+  .vb-row-btn:has(.vb-row-rest):hover {
+    background: none;
+  }
+  .vb-row-btn:has(.vb-row-rest) .vb-row-rest {
+    margin: calc(-1 * var(--gap-rows));
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+  }
+  .vb-row-btn:hover:not(:has(.vb-row-word:hover)) .vb-row-rest {
+    background: var(--surface-hover);
+  }
+  .vb-row-btn:hover:not(:has(.vb-row-word:hover)) .vb-row-open {
+    color: var(--text);
+  }
+}
+/* The open word: the chosen tint and an ink edge (rule B10). */
+.vb-row.open {
+  background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--text);
+}
+.vb-row-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-rows);
+}
+.vb-row-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
+  line-height: 1.3;
+}
+.vb-row-gloss {
+  margin-inline-start: auto;
+  min-width: 0;
+  font-size: var(--text-base);
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vb-quiet {
+  color: var(--text-muted);
+}
+
+/* A highlighted word in the panel wears its tint over its whole box, as in the locked mockup, not the book's lower
+   60%: the panel's words are set apart one by one, not read in running text. Its ends are the book highlight's round
+   ends. */
+.vocab-panel .level-mark {
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
+  border-radius: var(--mark-ends);
+  padding: 0 var(--space-1);
+  margin: 0 calc(-1 * var(--gap-parts));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A word that answers as in the book (PanelWord.tsx): a hold is not a text selection or the phone's own menu. */
+.panel-word {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* --- The peek --- */
+/* In a panel dragged wide a sentence takes fewer lines: at most three there. */
+.vb-quiet {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+}
+.vb-met {
+  font-weight: 600;
+}
+.vb-link {
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: var(--text-base);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* Plain ink text (blue is the focus ring only, open points P5); the line comes with the pointer or the keyboard's focus. */
+.vb-link:hover,
+.vb-link:focus-visible {
+  text-decoration: underline;
+}
+.vb-step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--target-min);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+.vb-hint {
+  margin: var(--gap-rows) 0 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* The family tree's key (story GT6): a dark dot for a word met, a pale ring for one new to you, in ink. */
+.vb-circle-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-parts) var(--gap-groups);
+  margin: var(--gap-rows) 0 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.vb-circle-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+.vb-key-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.vb-key-ring {
+  box-sizing: border-box;
+  border: 1.75px solid var(--text);
+  background: none;
+  opacity: 0.45;
+}
+
+/* --- The entry --- */
+.vb-entry-meaning {
+  margin: var(--gap-parts) 0 var(--gap-groups);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* Under the line that says why there is no definition. */
+.vb-refetch {
+  margin: calc(-1 * var(--gap-rows)) 0 var(--gap-groups);
+}
+.vb-entry-section {
+  margin-top: var(--gap-sections);
+}

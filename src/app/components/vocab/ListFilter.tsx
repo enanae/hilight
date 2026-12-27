@@ -8,6 +8,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LIST_NAME_MAX, type WordList } from '../../../vocab/word-lists';
 import { ActionMenu } from '../ActionMenu';
+import { CannotUndo, DeleteButton } from '../DeleteButton';
 
 export function ListFilter({ lists, shown, onShow }: { lists: readonly WordList[]; shown: string | null; onShow(id: string | null): void }): JSX.Element | null {
   if (lists.length === 0) return null;
@@ -34,14 +35,14 @@ export function ListEditLine(props: { list: WordList; edit: 'rename' | 'delete';
     return (
       <div class="vt-showing vt-list-edit" role="group" aria-label="Delete this list">
         <span>
-          Delete the list <b>{list.name}</b>? Its words keep their levels.
+          Delete the list <b>{list.name}</b>? The words in it stay at the same levels. <CannotUndo />
         </span>
-        <button type="button" class="btn btn-danger btn-small" onClick={props.onDelete}>
-          Delete
-        </button>
         <button type="button" class="btn btn-secondary btn-small" onClick={props.onCancel}>
           Keep it
         </button>
+        <DeleteButton small onClick={props.onDelete}>
+          Delete
+        </DeleteButton>
       </div>
     );
   }

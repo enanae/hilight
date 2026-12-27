@@ -1,0 +1,152 @@
+// What the time between "Continue reading" and a page to read is made of, in the iPhone's own Safari, with the well-used
+// reader's book and words (thread "Make every button respond at once", 25 Dec 2026: 4 s on a calm Mac, with no long
+// frame in them). Three ways to open the book: the first time after the app is loaded, again after Home, and by loading
+// the app with the book open. For each, when these were first so, in ms from the press (or from the page's start):
+//   opening  the page that names the steps shows          words   a word of the text is on screen
+//   marked   a word on screen wears a level               done    the app says it is no longer marking words
+// and what was waited for meanwhile: files fetched, answers of the database, and gaps between frames.
+// Run with the iphone-probe workflow (probe open-book.js, pack es). Runs in the page.
+(() => {
+  const STEP_KEY = 'hilight-probe-open-book';
+  const OPENED_AGAIN = 4;
+  const LOADED_AGAIN = 3;
+  const LONG_WAIT_MS = 40;
+  const LONG_FRAME_MS = 60;
+  const LISTED = 25;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const post = (path, data) => fetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
+  const until = async (test, what, ms = 60000) => {
+    const start = Date.now();
+    for (;;) {
+      let value = null;
+      try {
+        value = test();
+      } catch {}
+      if (value) return value;
+      if (Date.now() - start > ms) throw new Error(`timed out waiting for ${what}`);
+      await sleep(100);
+    }
+  };
+  const e2e = () => window.__e2e;
+  const button = (name) => e2e().button(name);
+  const errors = [];
+  addEventListener('error', (event) => errors.push(String(event.message)));
+
+  /** Every answer of the database that took long, by its store and question. */
+  const answers = [];
+  for (const name of ['get', 'getAll', 'getAllKeys', 'count', 'put', 'openCursor']) {
+    const asked = IDBObjectStore.prototype[name];
+    IDBObjectStore.prototype[name] = function (...given) {
+      const from = performance.now();
+      const request = asked.apply(this, given);
+      const store = this.name;
+      request.addEventListener('success', () => answers.push({ from, ms: performance.now() - from, what: `${store}.${name}` }), { once: true });
+      return request;
+    };
+  }
+
+  const inViewWords = () => e2e()?.words().filter((word) => e2e().inView(word)) ?? [];
+  const MARKS = {
+    opening: () => document.querySelector('.hl-opening-steps') !== null,
+    words: () => inViewWords().length > 0,
+    marked: () => inViewWords().some((word) => (word.dataset.level ?? '0') !== '0'),
+    done: () => e2e()?.words().length > 0 && !e2e().busy(),
+  };
+
+  /** Notes when each mark is first so, looking once a frame, until the book is done. */
+  function watchOpening(from) {
+    const seen = {};
+    const frames = [];
+    let last = performance.now();
+    return new Promise((resolve) => {
+      const look = () => {
+        const now = performance.now();
+        if (now - last > LONG_FRAME_MS) frames.push({ at: Math.round(last - from), ms: Math.round(now - last) });
+        last = now;
+        for (const [name, isSo] of Object.entries(MARKS)) if (!(name in seen) && isSo()) seen[name] = Math.round(now - from);
+        if ('done' in seen || now - from > 40000) resolve({ seen, frames });
+        else requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+  }
+
+  const during = (list, from, to) =>
+    list
+      .filter((wait) => wait.from >= from - 1 && wait.from < to && wait.ms > LONG_WAIT_MS)
+      .sort((a, b) => a.from - b.from)
+      .slice(0, LISTED)
+      .map((wait) => `${wait.what} ${Math.round(wait.from - from)}+${Math.round(wait.ms)}`);
+
+  async function reportOpening(way, from, { seen, frames }) {
+    const to = from + (seen.done ?? 40000);
+    const files = performance.getEntriesByType('resource').map((file) => ({ from: file.startTime, ms: file.duration, what: file.name.split('/').pop().slice(0, 50) }));
+    await post('/probe/report', { step: 'opened', way, ...seen, frames, files: during(files, from, to), database: during(answers, from, to) });
+    performance.clearResourceTimings();
+    answers.length = 0;
+  }
+
+  async function pressContinue(way) {
+    const press = await until(() => button('Continue reading'), 'Continue reading', 20000);
+    const from = performance.now();
+    const watched = watchOpening(from);
+    press.click();
+    await reportOpening(way, from, await watched);
+    document.querySelector('dialog.before-page .frame-close')?.click();
+    await sleep(15000);
+  }
+
+  async function restoreReader() {
+    const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
+    const name = 'HiLight words, full reader.json';
+    const blob = await (await fetch(`/probe/files/${encodeURIComponent(name)}`)).blob();
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([blob], name, { type: 'application/json' }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    (await until(() => button('Add from this backup'), 'Add from this backup', 20000)).click();
+    await until(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), 'the backup added');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(5000);
+  }
+
+  const goHome = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+
+  async function loadAgain(visit) {
+    localStorage.setItem(STEP_KEY, String(visit));
+    await sleep(1500);
+    location.reload();
+  }
+
+  async function run() {
+    const step = localStorage.getItem(STEP_KEY);
+    if (step === 'done') return;
+    if (step === null) {
+      localStorage.clear();
+      localStorage.setItem('hilight-first-hint', 'seen');
+      return loadAgain(0);
+    }
+    const visit = Number(step);
+    if (visit === 0) {
+      setInterval(() => post('/probe/beat'), 300);
+      await restoreReader();
+      await pressContinue('first');
+      for (let time = 0; time < OPENED_AGAIN; time++) {
+        goHome();
+        await sleep(3000);
+        await pressContinue('again');
+      }
+      return loadAgain(1);
+    }
+    await reportOpening('loaded', 0, await watchOpening(0));
+    await sleep(12000);
+    if (visit < LOADED_AGAIN) return loadAgain(visit + 1);
+    localStorage.setItem(STEP_KEY, 'done');
+    await post('/probe/report', { step: 'done', errors });
+  }
+
+  run().catch((error) => {
+    localStorage.setItem(STEP_KEY, 'done');
+    void post('/probe/report', { step: 'error', error: String(error?.stack ?? error), errors });
+  });
+})();

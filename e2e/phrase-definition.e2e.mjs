@@ -6,6 +6,7 @@
  * Get it and "All | No translation"; Practice gives a phrase with none the sentence with a gap.
  */
 import assert from 'node:assert/strict';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -358,7 +359,7 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Phrases', { within: '.practice' });
   await page.clickButton('Start', { within: '.practice', partial: true });
   let gap = null;
@@ -397,7 +398,7 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Phrases', { within: '.practice' });
   await page.clickButton('Start', { within: '.practice', partial: true });
   // The missed phrase comes first.
@@ -455,7 +456,7 @@ export async function practiceLetsTheReaderWriteTheirOwnPhraseDefinition(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Phrases', { within: '.practice' });
   await page.clickButton('Start', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-card .practice-phrase')?.textContent.includes('a menudo'), { message: 'the phrase card' });

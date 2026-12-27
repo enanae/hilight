@@ -1,0 +1,305 @@
+/* === Definition Popup === */
+/* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by word-panel/place-panel.ts, which
+   sets its width and height. Three parts: the header (the word, the "⋯" menu; the close button in the corner), the
+   body, which scrolls (the definition), and the controls under it, which do not (the levels, Previous and Next, the
+   state line). The controls stay in the same place on a phone's sheet, whatever the definition's length. */
+.hl-popup {
+  position: fixed;
+  z-index: var(--z-popup);
+  width: min(22.5rem, calc(100vw - 1rem));
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+/* The sheet: the screen's full width (DefinitionPopup.tsx), on the bottom bar or the screen's bottom edge. */
+.hl-popup-sheet {
+  border-inline: none;
+  border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-top: var(--space-6);
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+.hl-popup-sheet .hl-popup-head {
+  touch-action: none;
+}
+/* The header: the word (with the way back to a phrase above it), then the menu; the close button sits in the
+   corner beside them. In "Fix this word": the way back and the title. */
+.hl-popup-head {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  min-height: var(--target-min);
+  margin-bottom: var(--gap-parts);
+  padding-right: 2.25rem;
+}
+.hl-popup-head-main {
+  flex: 1;
+  min-width: 0;
+}
+.hl-popup-head .hl-popup-word {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* The body scrolls. It reaches into the popup's side padding, which it keeps as its own, so that its scrollbar
+   runs along the popup's edge and covers nothing. */
+.hl-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-inline: calc(-1 * var(--gap-groups));
+  padding: 0 var(--space-6) var(--space-2);
+  /* The scrollbar's track takes the popup's surface: no line at the body's edge. */
+  scrollbar-color: var(--border-control) transparent;
+}
+.hl-popup-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* The part that does not scroll. */
+.hl-popup-controls {
+  flex: none;
+}
+/* More of the scrolling part below its lower edge: a hairline separates it from the controls, and its lines are cut
+   there cleanly, with no fade (Ane, 15 Dec). */
+.hl-popup-body-more + .hl-popup-controls {
+  box-shadow: 0 -1px 0 var(--border);
+}
+/* Too low for that part beside a little of the body (a wide window that is very low): the whole popup scrolls, as one. */
+.hl-popup-cramped {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hl-popup-cramped > .hl-popup-body {
+  flex: none;
+  overflow: visible;
+}
+/* The levels and Close stay at the card's foot while the rest scrolls behind them (story M3): a phone held sideways
+   can always mark the word and close the card. */
+.hl-popup-cramped > .hl-popup-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: inherit;
+}
+.hl-popup-controls:empty {
+  display: none;
+}
+/* A word or phrase from the book is set in the book's face for its language (.book-lang), as on a practice card and in
+   the word list; its reading, form and arrow stay in the interface's face. */
+.hl-popup-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-weight: 600;
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
+  line-height: 1.35;
+  margin-bottom: var(--gap-rows);
+  color: var(--text);
+}
+/* A headword inside the body: another word's entry (the dictionary form), a part of a compound. One style. */
+.hl-popup-phonetic,
+.hl-popup-lemma {
+  font-family: var(--font-ui);
+}
+.hl-popup-phonetic {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+/*
+ * Zhuyin in a reading (Reading.tsx): the interface font has none, and the
+ * fallback draws it small and thin beside pinyin. A Chinese face, a little
+ * larger and heavier, so it matches the pinyin and its tone marks stay legible.
+ */
+.hl-zhuyin {
+  font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', var(--font-ui);
+  font-size: 1.12em;
+  font-weight: 500;
+}
+/* The neutral-tone dot (˙ㄌㄜ): every font draws it tiny and high, easy to miss. */
+.hl-zhuyin-neutral {
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: -0.45em;
+}
+/* Where the definitions come from, under them: quiet, small, the link plain. */
+.hl-popup-lemma {
+  font-weight: 400;
+  color: var(--text);
+}
+.hl-popup-defs {
+  margin: 0;
+  padding-left: 1.125rem;
+}
+.hl-popup-defs li {
+  margin-bottom: var(--gap-parts);
+}
+.hl-popup-defs em {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.hl-popup-related {
+  margin-top: var(--gap-rows);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border);
+}
+/* Grey bars in the room an entry will take (the word page, the practice card, a place whose code is still on its
+   way). They appear only after --wait-shown, so an answer that comes sooner flashes nothing, and they stay still: a
+   pulse glared in dark rooms and was ranked last by every group (motion round 8, 2B). */
+.hl-ph-list {
+  list-style: none;
+}
+.hl-ph-line {
+  display: inline-block;
+  max-width: 100%;
+  height: 0.75em;
+  vertical-align: middle;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hover-strong);
+  opacity: 0;
+  animation: hl-ph-show 1ms linear var(--wait-shown) forwards;
+}
+@keyframes hl-ph-show {
+  to { opacity: 1; }
+}
+/* Words that stand for a wait ("Looking up…") also come only after --wait-shown. */
+.hl-wait-words {
+  opacity: 0;
+  animation: hl-ph-show 1ms linear var(--wait-shown) forwards;
+}
+/* Showing late is not motion: with reduced motion the wait still shows only after --wait-shown. */
+@media (prefers-reduced-motion: reduce) {
+  .hl-ph-line,
+  .hl-wait-words {
+    animation: hl-ph-show 1ms linear var(--wait-shown) forwards !important;
+  }
+}
+/* What a seen wait was for fades in, in its place (motion round 8, 3C; useArrivesAfterWait). */
+.hl-arrived {
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}
+/* A dialog's frame while its code is fetched (lazy.tsx): bars in the body, at the width of a small dialog. */
+.modal-frame .modal-body {
+  min-width: min(30rem, calc(100vw - 2 * var(--space-6)));
+}
+.modal-frame-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-groups);
+  min-height: 160px;
+}
+.modal-frame-body .hl-ph-line {
+  height: 1em;
+}
+/* In a low sheet (Contents, Sort on a phone), sized to what it holds: the frame is about as tall as the sheet usually
+   is once its content arrives, so that its top edge hardly moves then (launch checklist F6, 20 Dec 2026: it rose
+   68 px). */
+.frame-low .modal-frame-body {
+  min-height: 228px;
+}
+.toc-panel .panel-waiting-body {
+  min-height: 158px;
+  padding: 0 var(--space-6);
+}
+.vocab-panel .panel-waiting-body {
+  padding: var(--space-6);
+}
+/* "Try again": the popup's one secondary button (see Buttons). */
+.hl-popup-forms {
+  margin-top: var(--gap-rows);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+/* The reader's note on a word or a phrase (NoteField.tsx), under the definition or the translation: "Add a note",
+   the note with "Edit note", or the field with Save and Cancel, all small buttons. */
+.hl-note {
+  margin-top: var(--gap-rows);
+}
+.hl-note-label {
+  display: block;
+  margin-bottom: var(--gap-parts);
+  font-size: var(--text-sm);
+}
+.hl-note-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hl-note-add,
+.hl-note-edit {
+  margin-top: var(--gap-parts);
+}
+.hl-note-form .hl-note-label {
+  margin-top: var(--gap-parts);
+}
+.hl-note-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(2 * var(--target-min));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  --field-text: var(--text-lg);
+  line-height: 1.4;
+  resize: none;
+}
+.hl-note-input:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+}
+.hl-note-input:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+.hl-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-buttons);
+  margin-top: var(--gap-rows);
+}
+/* The one state line (StateLine.tsx), under the level row and the moves: a chapter's edge, an action with its
+   Undo, which word a status belongs to. It wraps; it is never cut. */
+.hl-popup-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--gap-rows);
+  /* Above the level row: the level row and Previous / Next stay last, at the same height whether this line is there or not. */
+  margin-bottom: var(--gap-rows);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text);
+}
+.hl-popup-state .btn-small {
+  flex: none;
+}
+/* The word-by-word mode's moves (word-mode.ts): Previous and Next side by side, each reaching to the middle, so that
+   either thumb finds one on a phone; the same under a word and under a phrase. */
+.hl-popup-moves {
+  display: flex;
+  gap: var(--gap-rows);
+  margin-top: var(--gap-rows);
+}
+.hl-popup-move {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+}

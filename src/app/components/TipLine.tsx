@@ -58,7 +58,7 @@ export function TipLine() {
 /**
  * A small looping drawing of the gesture: a line of three words, the middle
  * one the word acted on, and a fingertip (or a mouse pointer) doing it. The
- * motion is in style.css (.tip-demo-*); it stands still for readers who asked
+ * motion is in tips.css (.tip-demo-*); it stands still for readers who asked
  * for less motion. Hidden from screen readers: the text says it all.
  */
 export function TipDemoDrawing({ demo }: { demo: TipDemo }) {

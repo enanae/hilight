@@ -6,11 +6,15 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Level } from '../../../types';
-import type { WordGroup } from '../../../vocab/groups';
+import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { LevelMark } from '../LevelMark';
 import { LevelRow } from './SheetFrame';
 import { ReasonLine } from '../ReasonLine';
+import { usePressDrawn } from '../../use-press-drawn';
+
+/** How many of the words are drawn in the press's own frame: more than the sheet shows without scrolling. */
+const WORDS_FIRST = 80;
 
 export function ReviewSheet(props: {
   rows: readonly WordGroup[];
@@ -22,6 +26,7 @@ export function ReviewSheet(props: {
 }): JSX.Element {
   const { rows, language } = props;
   const [level, setLevel] = useState<Level | null>(null);
+  const drawn = usePressDrawn() ? rows : rows.slice(0, WORDS_FIRST);
   const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
   return (
     <>
@@ -34,9 +39,9 @@ export function ReviewSheet(props: {
         <div class="vt-review-body">
           <p class="vt-review-ask">Pick a level for {rows.length === 1 ? 'this word' : `these ${count}`}:</p>
           <p class="vt-review-words book-lang" lang={language}>
-            {rows.map((row) => (
+            {drawn.map((row) => (
               <LevelMark key={row.key} level={props.levelOf(row)}>
-                {row.key}
+                {writtenWord(row)}
               </LevelMark>
             ))}
           </p>

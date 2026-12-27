@@ -1,8 +1,8 @@
 /**
  * The vocabulary panel's left edge, which a drag moves to make the panel
- * wider or narrower, wider than a phone (vocab-panel.css hides it on one).
+ * wider or narrower, wider than a phone (vocab-list.css hides it on one).
  * The width is kept for next time (panel-width.ts) and set as --hl-vocab-width
- * on the panel itself, where vocab-panel.css reads it. Not on a parent: a
+ * on the panel itself, where vocab-list.css reads it. Not on a parent: a
  * custom property is inherited, and set above the book it made the browser
  * work out the style of every word of the chapter again at each move of the
  * pointer (thread "Find why dragging feels laggy", 8 Dec 2026). While the edge

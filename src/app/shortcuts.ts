@@ -6,10 +6,13 @@
  */
 import { ACTION_KEYS, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
+import { openCopies } from './copies';
+import { openDiary } from './diary';
 import { closeBook } from './open-book';
 import { markChapterKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { openText } from './focus';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
@@ -202,8 +205,8 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+T, S, L, W',
-    help: 'Open Contents, Sort or Practice, or close the book, while a word is open',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+letter',
+    help: 'Use a letter from the General list while a word is open, for example Shift+T to open Contents',
     run: () => {},
   },
   {
@@ -220,6 +223,14 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T',
     help: 'Open contents', letter: true, needsBook: true,
     run: () => togglePanel('toc'),
+  },
+  {
+    // A as in the menu row's Aa icon: T is Contents.
+    mode: 'reading', section: 'General', keys: ['a', 'A'], label: 'A',
+    help: 'Change the text size, colour scheme and line spacing', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => {
+      textSheetOpen.value = true;
+    },
   },
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
@@ -243,6 +254,17 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['l', 'L'], label: 'L',
     help: 'Practise your saved words', letter: true,
     run: () => openPractice(),
+  },
+  {
+    // G as in log: R is the second book, L Practice.
+    mode: 'reading', section: 'General', keys: ['g', 'G'], label: 'G',
+    help: 'Open the reading log', letter: true, needsBook: true,
+    run: () => openDiary(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['b', 'B'], label: 'B',
+    help: 'Open Backups', letter: true, needsBook: true,
+    run: () => openCopies(),
   },
   {
     mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',
@@ -448,6 +470,20 @@ function pressesBarButton(event: KeyboardEvent): boolean {
   return target !== null && isToolbarButton(target) && target.matches(':focus-visible');
 }
 
+/** Keys the browser scrolls with, in the element that has focus. */
+const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
+
+/**
+ * Page Down, the up and down arrows, Home and End scroll the book also while a button of its bars has focus, or
+ * nothing has: focus goes to the text before the browser scrolls. The menu and the list of books give focus back to
+ * their button as they close, and the keys then did nothing until the reader clicked the text (24 Dec 2026).
+ */
+function sendScrollKeyToText(event: KeyboardEvent): void {
+  if (!SCROLL_KEYS.has(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (panel.value !== null || deskOpen.value || shelfOpen.value || textSheetOpen.value) return;
+  if (event.target === document.body || isToolbarButton(event.target)) openText()?.focus({ preventScroll: true });
+}
+
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
   // With Caps Lock on, a letter arrives in upper case although Shift is not held.
   const key = shortcut.letter && !event.shiftKey ? keyOf(event).toLowerCase() : keyOf(event);
@@ -566,6 +602,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event) || isToolbarButton(event.target))) (deepTarget(event) as HTMLElement).blur();
   if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event)) return;
+  sendScrollKeyToText(event);
   if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';
   const panelOpen = panel.value !== null;

@@ -44,7 +44,7 @@
         "Practice for the words you are learning",
         "Sort a book's most used words before reading",
         "Works offline once opened; no account; your words stay on your device",
-        "Works in 21 languages: 19 are well tested, and Arabic and English are in beta"
+        "Works in 23 languages, all well tested"
       ],
       "sameAs": "https://github.com/enanae/hilight"
     }
@@ -163,7 +163,7 @@
 </head>
 <body>
   <div id="app"></div>
-  <!-- The page's frame until the app's script has run (style.css, "Frame before the script"): the start
+  <!-- The page's frame until the app's script has run (loading.css, "Frame before the script"): the start
        screen's header, or, when a book was open at the end of the last visit, the reading screen with
        that book's title. The script under it picks which; src/app/opening.ts keeps the title. -->
   <div id="boot-frame" aria-hidden="true">
@@ -178,7 +178,7 @@
     (function () {
       var title = null;
       try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
-      // The book's progress strip under its name makes the head taller (reading-screen.css, --hl-strip-room); on unless
+      // The book's progress strip under its name makes the head taller (running-head.css, --hl-strip-room); on unless
       // hidden. Also for a book opened before the reading screen's code has come (App.tsx, the same page).
       try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
       if (title === null) return;
@@ -196,7 +196,7 @@
       <h2>Read books in the language you are learning</h2>
       <p>Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your words across every book so you can practise them later.</p>
       <p>HiLight is my own little take on <a href="https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda">Vocab Tracker</a>, a free browser extension that is itself inspired by <a href="https://www.lingq.com/">LingQ</a>. It adds a few features I find helpful and looks a little different. HiLight opens the books you choose (EPUB, PDF, Kindle, text or subtitle files); Vocab Tracker works on almost any website.</p>
-      <p>Works in 21 languages: 19 are well tested, and Arabic and English are in beta.</p>
+      <p>Works in 23 languages, all well tested.</p>
       <p><a href="features/">Features</a> · <a href="languages/">Languages</a> · <a href="compare/">Compare</a> · <a href="help/">Help</a> · <a href="privacy/">Privacy</a></p>
       <p>HiLight needs JavaScript enabled in your browser to run.</p>
     </div>

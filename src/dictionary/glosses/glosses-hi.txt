@@ -1,0 +1,476 @@
+अंपायर	Noun	umpire
+अज्ञातवास	Noun	living in hiding
+अधिकाधिक	Adjective	more and more
+अध्यात्म	Noun	spirituality
+अध्यापन	Noun	teaching
+अनुप्रयोग	Noun	application, use
+अनेकों	Adjective	many, several
+अपलोड	Noun	upload
+अप्रेल	Noun	April
+अफ्रीका	Noun	Africa
+अबतक	Adverb	so far, until now
+अवतरित	Adjective	come down to earth, descended
+अवस्थित	Adjective	located
+अविश्वसनीय	Adjective	unbelievable, incredible
+आजकल	Adverb	nowadays, these days
+आनलाइन	Adjective	online
+आनुवंशिक	Adjective	genetic
+आपराधिक	Adjective	criminal
+आमतौर	Adverb	usually (आमतौर पर)
+आयताकार	Adjective	rectangular
+आयरन	Noun	iron
+आर्ट	Noun	art
+आसपास	Adverb	nearby, around
+इंगित	Adjective	pointed out, indicated
+इंजीनियरिंग	Noun	engineering
+इंटरनेशनल	Adjective	international
+इंडियन	Adjective	Indian
+इंस्टिट्यूट	Noun	institute
+इंस्टीट्यूट	Noun	institute
+इन्हे	Particle	him, her, them (nearby)
+इलेक्शन	Noun	election
+इवेंट	Noun	event
+इसमे	Particle	in this
+इस्लामिक	Adjective	Islamic
+ईश्वरीय	Adjective	divine
+ईसापूर्व	Adverb	BC, before Christ
+ईस्वी	Adverb	AD (of a year)
+उत्तरार्ध	Noun	second half
+उत्तीर्ण	Adjective	passed (an exam)
+उत्सर्जित	Adjective	emitted
+उद्धार	Noun	rescue, salvation
+उनपर	Particle	on him, on her, on them
+उन्हीं	Particle	those very (people)
+उन्हे	Particle	him, her, them
+उन्होने	Particle	he, she, they (before a past verb)
+उन्होनें	Particle	he, she, they (before a past verb)
+उपत्यका	Noun	valley
+उपनगरीय	Adjective	suburban
+उपनिषद	Noun	Upanishad (ancient Hindu text)
+उपनिषदों	Noun	the Upanishads (ancient Hindu texts)
+उपर	Postposition	above, on top
+उपरोक्त	Adjective	mentioned above
+उपाख्यानों	Noun	anecdotes, tales
+उर्जा	Noun	energy
+उसपर	Particle	on him, on her, on that
+एकदिवसीय	Adjective	one-day (cricket match)
+एक्ट	Noun	act (law)
+एक्स्चेंज	Noun	exchange
+एक्स्प्रेसवे	Noun	expressway, motorway
+एचआईवी	Noun	HIV
+एथलेटिक	Adjective	athletic
+एथलेटिक्स	Noun	athletics
+एपिसोड	Noun	episode
+एवम	Conjunction	and
+एवम्	Conjunction	and
+एस्टेट	Noun	estate
+ऑनलाइन	Adjective	online
+ऑस्कर	Noun	Oscar
+ओपन	Adjective	open
+ओवर	Noun	over (six balls in cricket)
+ओवरों	Noun	overs (in cricket)
+औपचारिकता	Noun	formality
+औऱ	Conjunction	and
+कत्थक	Noun	Kathak (a classical Indian dance)
+कनेक्शन	Noun	connection
+कप	Noun	cup
+कप्तानी	Noun	captaincy
+कमिटी	Noun	committee
+करियर	Noun	career
+कर्मकांड	Noun	religious ritual
+कलेक्शन	Noun	collection
+कांस्य	Noun	bronze
+काउंटर	Noun	counter
+काउंटी	Noun	county
+काउंसिल	Noun	council
+कारागृह	Noun	prison
+कार्यभारी	Adjective	in charge, acting
+कार्यरत	Adjective	working, employed
+काष्ठ	Noun	wood
+किक	Noun	kick
+किट	Noun	kit
+किलोवाट	Noun	kilowatt
+किस्मत	Noun	luck, fate
+कुली	Noun	porter
+कुलीन	Adjective	noble, from a high-born family
+कृषियोग्य	Adjective	suitable for farming
+केबल	Noun	cable
+कैदियों	Noun	prisoners
+कैप	Noun	cap
+कैबिनेट	Noun	cabinet (of ministers)
+कैरियर	Noun	career
+कैलेंडर	Noun	calendar
+कॉपी	Noun	copy, exercise book
+कॉल	Noun	call
+कॉलेज	Noun	college
+कोच	Noun	coach
+कोर्स	Noun	course
+क्रमश	Adverb	in order, gradually
+क्लिक	Noun	click
+क्षेत्ररक्षक	Noun	fielder (cricket)
+खड़ीबोली	Noun	Khari Boli (the dialect that standard Hindi is based on)
+खरीददारी	Noun	shopping
+खलीफाओं	Noun	caliphs
+खानपान	Noun	food and drink
+खिताब	Noun	title, award
+गद्यात्मक	Adjective	in prose
+गवर्नर	Noun	governor
+गारंटी	Noun	guarantee
+गुंबद	Noun	dome
+गुरूवार	Noun	Thursday
+गेंदबाजी	Noun	bowling (cricket)
+गेट	Noun	gate
+गेटवे	Noun	gateway
+गोल्फ	Noun	golf
+ग्रिड	Noun	grid
+ग्रीनहाउस	Noun	greenhouse
+ग्रुप	Noun	group
+ग्रेट	Adjective	great
+ग्रेड	Noun	grade
+ग्लेशियर	Noun	glacier
+ग्लोबल	Adjective	global
+घटक	Noun	component
+घटकों	Noun	components
+घोर	Adjective	extreme, terrible
+चालित	Adjective	powered, driven
+चिट्ठा	Noun	blog
+चिट्ठे	Noun	blogs
+चिट्ठों	Noun	blogs
+चेयरमैन	Noun	chairman
+चैंपियन	Noun	champion
+चैंपियनशिप	Noun	championship
+चैनल	Noun	channel
+चैनलों	Noun	channels
+जगत	Noun	world
+जताई	Verb	expressed, showed (past of जताना)
+जनसँख्या	Noun	population
+जबतक	Conjunction	until, as long as
+जबर्दस्त	Adjective	tremendous, forceful
+जरिए	Postposition	through, by means of
+जलोढ़	Adjective	alluvial, left by a river
+जालस्थल	Noun	website
+जिसपर	Particle	on which
+जिसमे	Particle	in which
+जैविक	Adjective	biological, organic
+जैसेकि	Conjunction	such as, as if
+जोकि	Particle	who, which
+ज्यामितीय	Adjective	geometric
+टच	Noun	touch
+टर्मिनस	Noun	terminus
+टाइप	Noun	type
+टाउन	Noun	town
+टूल	Noun	tool
+टेक्नोलॉजी	Noun	technology
+टेक्स्ट	Noun	text
+टेलीविजन	Noun	television
+टेस्ट	Noun	test
+ट्यूब	Noun	tube
+ट्यूमर	Noun	tumour
+ट्रैक	Noun	track
+ट्रॉफी	Noun	trophy
+डाइऑक्साइड	Noun	dioxide
+डायरेक्टर	Noun	director
+डालफिन	Noun	dolphin
+डिग्री	Noun	degree
+डिज़ाइन	Noun	design
+डिजाइन	Noun	design
+डिपार्टमेंट	Noun	department
+डिस्क	Noun	disc
+डीबेट	Noun	debate
+डेनिश	Adjective	Danish
+डेमोक्रेट	Noun	Democrat
+डेमोक्रेटिक	Adjective	Democratic
+डेस्कटॉप	Noun	desktop
+ड्यूटी	Noun	duty
+ड्राइव	Noun	drive
+ड्राइवर	Noun	driver
+तथाकथित	Adjective	so-called
+तपस्या	Noun	religious austerity, penance
+तबतक	Adverb	until then, by then
+तीव्र	Adjective	intense, fast
+तेज़ी	Noun	speed, quickness
+तेजी	Noun	speed, quickness
+थीम	Noun	theme
+दरबारी	Adjective	of the royal court
+दलदली	Adjective	marshy, swampy
+दुरूपयोग	Noun	misuse
+दुसरे	Adjective	other, second
+देखरेख	Noun	care, supervision
+देशभर	Adverb	all over the country
+द्वितीयक	Adjective	secondary
+धारण	Noun	holding, wearing (धारण करना: to wear, to take on)
+नकल	Noun	copy, imitation
+नवीनतम	Adjective	latest, newest
+नाटकीय	Adjective	dramatic
+नामित	Adjective	named, nominated
+निति	Noun	policy
+निधन	Noun	death (respectful)
+निभाई	Verb	carried out, played (a role); past of निभाना
+निभाने	Verb	to carry out, to play (a role)
+निभाया	Verb	carried out, played (a role); past of निभाना
+निर्देशिका	Noun	directory
+निर्देशित	Adjective	directed
+निषिद्ध	Adjective	forbidden
+नेट	Noun	net, the internet
+नेशनल	Adjective	national
+नोबेल	Noun	Nobel (prize)
+न्यायधीश	Noun	judge
+न्यायधीशों	Noun	judges
+पच्चीकारी	Noun	inlay work, mosaic
+पड़ाव	Noun	stop, stage of a journey
+पत्रकारिता	Noun	journalism
+पद्य	Noun	verse, poetry
+पनदुब्बी	Noun	submarine
+परिवेश	Noun	surroundings, environment
+परिषद्	Noun	council
+परिष्कृत	Adjective	refined, sophisticated
+पाएंगे	Verb	will find, will get, will be able to
+पाचक	Adjective	digestive
+पार्टनर	Noun	partner
+पावर	Noun	power
+पिच	Noun	pitch
+पुरातनतम	Adjective	oldest, most ancient
+पुरूष	Noun	man
+पुरूषों	Noun	men
+पूर्णत	Adverb	completely, fully
+पूर्णतया	Adverb	completely, fully
+पेनाल्टी	Noun	penalty
+पैटर्न	Noun	pattern
+पैनल	Noun	panel
+पैलेस	Noun	palace
+पॉइंट	Noun	point
+पॉवर	Noun	power
+पोजीशन	Noun	position
+पोर्टल	Noun	portal
+पोस्टर	Noun	poster
+पौत्र	Noun	grandson
+प्रजाति	Noun	species
+प्रजातियाँ	Noun	species (more than one)
+प्रजातियों	Noun	species (more than one)
+प्रतिरक्षा	Noun	immunity
+प्रतिष्ठित	Adjective	respected, prestigious
+प्रत्याशित	Adjective	expected
+प्रत्युत्तर	Noun	reply, response
+प्रदुषण	Noun	pollution
+प्रदूषक	Noun	pollutant
+प्रदूषकों	Noun	pollutants
+प्रदूषित	Adjective	polluted
+प्रयोक्ता	Noun	user
+प्रवाहित	Adjective	flowing
+प्रवेशद्वार	Noun	entrance
+प्रस्तावित	Adjective	proposed
+प्राचीनकाल	Noun	ancient times
+प्राचीनतम	Adjective	oldest, most ancient
+प्रारूप	Noun	format, draft
+प्रीमियर	Noun	premier (head of a government); premiere (first showing)
+प्रेसिडेंट	Noun	president
+प्रोफ़ेसर	Noun	professor
+प्रोफेसर	Noun	professor
+प्लांट	Noun	plant, factory
+प्लान	Noun	plan
+प्लास्टिक	Noun	plastic
+फंड	Noun	fund
+फ़ायदेमंद	Adjective	beneficial, useful
+फ़िर	Adverb	then, again
+फ़ेंकना	Verb	to throw
+फ़ेस्टिवल	Noun	festival
+फाइनल	Noun	final
+फाउंडेशन	Noun	foundation
+फीट	Noun	feet (measure of length)
+फीड	Noun	feed
+फुट	Noun	foot (measure of length)
+फुटेज	Noun	footage
+फॉंट	Noun	font
+फ्रेंच	Adjective	French
+बगल	Postposition	beside; side
+बडा़	Adjective	big
+बढ़त	Noun	lead, growth
+बल्लेबाजी	Noun	batting (cricket)
+बहुधा	Adverb	often
+बाँटा	Verb	divided, shared out (past of बाँटना)
+बागडोर	Noun	reins, control
+बाधित	Adjective	blocked, disrupted
+बिलियन	Noun	billion
+बेरोजगारी	Noun	unemployment
+बेसिन	Noun	basin
+बैंड	Noun	band
+बैट	Noun	bat
+बॉक्स	Noun	box
+बॉडी	Noun	body
+बॉल	Noun	ball
+बॉस	Noun	boss
+बौद्धिक	Adjective	intellectual
+ब्रांड	Noun	brand
+ब्राउसर	Noun	browser
+ब्रितानी	Adjective	British
+ब्लॉक	Noun	block
+ब्लॉग	Noun	blog
+ब्लॉग्स	Noun	blogs
+भव्य	Adjective	grand, magnificent
+भागीदारी	Noun	participation, partnership
+भाषी	Adjective	speaking (a language)
+मकबरा	Noun	tomb, mausoleum
+मकबरे	Noun	tomb, mausoleum
+मज़ाक	Noun	joke
+मजाक	Noun	joke
+मध्यकालीन	Adjective	medieval
+मध्ययुगीन	Adjective	medieval
+मनोरंजक	Adjective	entertaining
+मसौदा	Noun	draft (of a text)
+मसौदे	Noun	draft (of a text)
+महत्ता	Noun	importance
+महाकवि	Noun	great poet
+महाकाव्य	Noun	epic (long poem)
+महानगरीय	Adjective	metropolitan
+महापालिका	Noun	city council
+महापुरुषों	Noun	great men
+महोत्सव	Noun	festival
+माधुर्य	Noun	sweetness
+मानकीकृत	Adjective	standardised
+मान्य	Adjective	valid, accepted
+मिलियन	Noun	million
+मिशन	Noun	mission
+मिश्रित	Adjective	mixed
+मीटिंग	Noun	meeting
+मुगलों	Noun	the Mughals
+मुट्ठीभर	Adjective	a handful of
+मुद्रक	Noun	printer (person or company)
+मेगावाट	Noun	megawatt
+मेजबानी	Noun	hosting
+मेडिकल	Adjective	medical
+मैक्सिको	Noun	Mexico
+मैदानी	Adjective	relating to the plains
+मैन	Noun	man
+मैसेज	Noun	message
+मॉडल	Noun	model
+मॉडलिंग	Noun	modelling
+मोनोऑक्साइड	Noun	monoxide
+म्यूजियम	Noun	museum
+यानि	Conjunction	that is, in other words
+यापन	Noun	spending or passing (time or your life)
+यूनियन	Noun	union
+यूरोपियन	Adjective	European
+रचनाकार	Noun	author, creator of a work
+रहित	Adjective	without, free from
+राजसी	Adjective	royal, majestic
+राज्यसभा	Noun	the Rajya Sabha (upper house of India's parliament)
+रासायनिक	Adjective	chemical
+रिपब्लिकन	Adjective	Republican
+रिलीज	Noun	release
+रिसर्च	Noun	research
+रीडर	Noun	reader
+रुप	Noun	form, shape
+रेखाचित्र	Noun	sketch, drawing
+रेगिस्तानी	Adjective	desert, relating to deserts
+रेतीले	Adjective	sandy
+रेस	Noun	race
+रैपर	Noun	rapper
+रैली	Noun	rally
+रोमन	Adjective	Roman
+लक्षित	Adjective	targeted
+लगाव	Noun	attachment, fondness
+लाइट	Noun	light
+लाइव	Adjective	live (broadcast)
+लालकिले	Noun	the Red Fort (in Delhi)
+लिंक	Noun	link
+लेक	Noun	lake
+लैटिन	Noun	Latin
+वजन	Noun	weight
+वरन	Conjunction	but rather
+वर्गीकृत	Adjective	classified
+वर्ल्ड	Noun	world
+वर्षीय	Adjective	years old (after a number)
+वार्मिंग	Noun	warming
+वाले	Particle	the one who, the ones who (like -er in reader)
+वालों	Particle	the ones who (like -ers in readers)
+वाशिंगटन	Noun	Washington
+विकेट	Noun	wicket (cricket)
+विडियो	Noun	video
+विधायी	Adjective	legislative
+विरूद्ध	Postposition	against
+विश्वसनीय	Adjective	reliable, trustworthy
+वीं	Particle	-th (after a number)
+वृहत	Adjective	large, extensive
+वृहद	Adjective	large, extensive
+वें	Particle	-th (after a number)
+वेब	Noun	the web (internet)
+वैधानिक	Adjective	legal, constitutional
+वोट	Noun	vote
+वोटिंग	Noun	voting
+व्यापारिक	Adjective	commercial, relating to trade
+शटल	Noun	shuttle
+शहरीकरण	Noun	urbanisation
+शील्ड	Noun	shield
+शुभारंभ	Noun	beginning, launch
+शुरु	Noun	beginning (शुरु करना: to start)
+शुरूआत	Noun	beginning
+शुरूआती	Adjective	early, initial
+शॉट	Noun	shot
+श्रृंखला	Noun	series, chain
+श्रृंखलाओं	Noun	series, chains
+श्रृंगार	Noun	adornment, make-up
+संकलित	Adjective	compiled, collected
+संगीतमय	Adjective	musical
+संघटक	Noun	component, ingredient
+संघात्मक	Adjective	federal
+संचालन	Noun	operation, management
+संचालित	Adjective	operated, run
+संचिका	Noun	file
+संरक्षक	Noun	patron, protector
+संवत्	Noun	year (in the Hindu calendar)
+सफलतापूर्वक	Adverb	successfully
+सबकुछ	Particle	everything
+सबके	Particle	everyone's
+सममितीय	Adjective	symmetrical
+सर्च	Noun	search
+सर्जरी	Noun	surgery
+सर्वे	Noun	survey
+सवारी	Noun	ride, passenger
+सहिष्णुता	Noun	tolerance
+साइट	Noun	site, website
+साइड	Noun	side
+साक्षरता	Noun	literacy
+सामंत	Noun	feudal lord
+सामंतों	Noun	feudal lords
+सामान्यत	Adverb	usually, generally
+सामान्यतया	Adverb	generally, usually
+साहित्यकार	Noun	writer, literary author
+सिंगल	Adjective	single
+सिक्यूरिटी	Noun	security
+सिटी	Noun	city
+सिवाय	Postposition	except, apart from
+सिविल	Adjective	civil
+सीजन	Noun	season
+सीन	Noun	scene
+सीरीज	Noun	series
+सुप्रसिद्ध	Adjective	well-known, famous
+सुप्रीम	Adjective	supreme
+सुलेखन	Noun	calligraphy
+सुश्री	Particle	Ms
+सूक्ष्म	Adjective	tiny, subtle
+सेंटर	Noun	centre
+सेकंड	Noun	second (unit of time)
+सेक्रेटरी	Noun	secretary
+सेक्शन	Noun	section
+सेट	Noun	set
+सेनेट	Noun	senate
+सेनेटर	Noun	senator
+सेशन	Noun	session
+सोलर	Adjective	solar
+सोशल	Adjective	social
+स्कॉटिश	Adjective	Scottish
+स्कोर	Noun	score
+स्टाइल	Noun	style
+स्टूडियो	Noun	studio
+स्टेज	Noun	stage
+स्टेट	Noun	state
+स्टोर	Noun	store
+स्थानांतरित	Adjective	transferred, moved
+स्पीकर	Noun	speaker
+स्वरुप	Noun	form, nature
+हाफ	Adjective	half
+हार्डवेयर	Noun	hardware
+हिट	Noun	hit
+हिमनद	Noun	glacier
+हिमालयी	Adjective	Himalayan
+हॉल	Noun	hall

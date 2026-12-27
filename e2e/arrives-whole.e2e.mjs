@@ -5,7 +5,7 @@
  * - The footline's known share: its room is kept, hidden, from the frame the place beside it is written, so the place
  *   does not move when the share comes.
  * - A chapter's end: drawn whole once the next chapter is found and its words are counted. Before, its title and
- *   main button came first and its cards and "Show your words and what’s next" popped in under them.
+ *   main button came first and its cards and the button that shows the words popped in under them.
  *
  * Both are filmed frame by frame from the book's opening, with the phone's processor slowed four times, as in the
  * filmstrip check.

@@ -242,3 +242,150 @@ zelf	Pronoun	myself, himself, herself, themselves
 hebt	Verb	have
 wil	Auxiliary	wants to, want to
 wilde	Auxiliary	wanted to
+# Dutch words made of er, daar, hier or waar and a preposition (24 Dec 2026). Wiktionary says only what they are made of
+# ("daarmee": pronominal adverb form of met + dat), which tells a reader nothing of what the word means.
+daaraan	Adverb	on that, to that
+daarachter	Adverb	behind that
+daarachteraan	Adverb	after that
+daaraf	Adverb	off that, from that
+daarbij	Adverb	with that; in addition
+daarbinnen	Adverb	inside, in there
+daarboven	Adverb	above that; up there
+daarbuiten	Adverb	outside that, outside
+daardoor	Adverb	because of that; through that
+daardoorheen	Adverb	through that
+daarin	Adverb	in that
+daarlangs	Adverb	past that, along that
+daarmee	Adverb	with that
+daarna	Adverb	after that, afterwards
+daarnaar	Adverb	to that, at that
+daarnaartoe	Adverb	there, to that place
+daarnaast	Adverb	besides, in addition; next to that
+daaromheen	Adverb	around that
+daaromtrent	Adverb	about that
+daaronder	Adverb	under that; among them
+daarop	Adverb	then, after that; on it
+daarover	Adverb	about that, over that
+daaroverheen	Adverb	over that
+daarrond	Adverb	around that
+daartegen	Adverb	against that
+daartegenover	Adverb	on the other hand; opposite that
+daartoe	Adverb	for that purpose
+daartussen	Adverb	between those, between them
+daartussendoor	Adverb	in between, through the middle
+daaruit	Adverb	out of that, from that
+daarvan	Adverb	of that, from that
+daarvanaf	Adverb	from that
+daarvandaan	Adverb	from there
+daarvoor	Adverb	for that; before that
+daarvoorbij	Adverb	past that
+eraan	Adverb	on it, to it
+erachter	Adverb	behind it
+erachteraan	Adverb	after it
+eraf	Adverb	off it, off
+erbij	Adverb	with it; there, present
+erbinnen	Adverb	inside it
+erboven	Adverb	above it
+erbuiten	Adverb	outside it
+erdoor	Adverb	through it, by it
+erdoorheen	Adverb	through it
+erin	Adverb	in it, inside
+erlangs	Adverb	past it, along it
+ermee	Adverb	with it
+erna	Adverb	afterwards, after it
+ernaar	Adverb	to it, at it
+ernaartoe	Adverb	there, to it
+ernaast	Adverb	next to it
+erom	Adverb	around it; for it
+eromheen	Adverb	around it
+eromtrent	Adverb	about it
+eronder	Adverb	under it
+erop	Adverb	on it, on top
+erover	Adverb	about it; over it
+eroverheen	Adverb	over it
+errond	Adverb	around it
+ertegen	Adverb	against it
+ertegenover	Adverb	opposite it, towards it
+ertoe	Adverb	to it
+ertussen	Adverb	between them
+ertussendoor	Adverb	in between, through the middle
+eruit	Adverb	out of it, out
+ervan	Adverb	of it, from it
+ervanaf	Adverb	from it
+ervandaan	Adverb	from there
+ervoor	Adverb	for it; in front of it; before it
+ervoorbij	Adverb	past it
+hieraan	Adverb	on this, to this
+hierachter	Adverb	behind this
+hierachteraan	Adverb	after this
+hieraf	Adverb	off this, from this
+hierbij	Adverb	hereby; with this
+hierbinnen	Adverb	inside this
+hierboven	Adverb	above; above this
+hierbuiten	Adverb	outside this
+hierdoor	Adverb	because of this; through this
+hierdoorheen	Adverb	through this
+hierin	Adverb	in this
+hierlangs	Adverb	past this, along this
+hiermee	Adverb	with this
+hierna	Adverb	after this
+hiernaar	Adverb	to this, at this
+hiernaartoe	Adverb	here, to this place
+hiernaast	Adverb	next to this; next door
+hierom	Adverb	around this, for this
+hieromheen	Adverb	around this
+hieromtrent	Adverb	about this
+hieronder	Adverb	below; under this
+hierop	Adverb	on this; after this
+hierover	Adverb	about this, over this
+hieroverheen	Adverb	over this
+hierrond	Adverb	around this
+hiertegen	Adverb	against this
+hiertegenover	Adverb	opposite this, towards this
+hiertoe	Adverb	for this purpose; to this point
+hiertussen	Adverb	between these
+hiertussendoor	Adverb	in between, through the middle
+hieruit	Adverb	out of this, from this
+hiervan	Adverb	of this, from this
+hiervanaf	Adverb	from this
+hiervandaan	Adverb	from here
+hiervoor	Adverb	for this; before this
+hiervoorbij	Adverb	past this
+waaraan	Adverb	on which, to which; on what
+waarachter	Adverb	behind which; behind what
+waarachteraan	Adverb	after which; after what
+waaraf	Adverb	off which, from which; off what
+waarbij	Adverb	in which, at which; with which
+waarbinnen	Adverb	inside which; inside what
+waarboven	Adverb	above which; above what
+waarbuiten	Adverb	outside which; outside what
+waardoor	Adverb	because of which; through which, by which
+waardoorheen	Adverb	through which; through what
+waarin	Adverb	in which; in what
+waarlangs	Adverb	past which, along which; past what
+waarmee	Adverb	with which; with what
+waarna	Adverb	after which
+waarnaar	Adverb	to which, at which; to what
+waarnaartoe	Adverb	where, to which place
+waarnaast	Adverb	next to which; next to what
+waaromheen	Adverb	around which; around what
+waaromtrent	Adverb	about which; about what
+waaronder	Adverb	including, among which; under which
+waarop	Adverb	on which; on what
+waarover	Adverb	about which, over which; about what
+waaroverheen	Adverb	over which; over what
+waarrond	Adverb	around which; around what
+waartegen	Adverb	against which; against what
+waartegenover	Adverb	opposite which, towards which; opposite what
+waartijdens	Adverb	during which
+waartoe	Adverb	for what purpose; to which
+waartussen	Adverb	between which; between what
+waartussendoor	Adverb	between which; between what
+waaruit	Adverb	out of which, from which; out of what
+waarvan	Adverb	of which; whose; of what
+waarvanaf	Adverb	from which; from what
+waarvandaan	Adverb	from where
+waarvolgens	Adverb	according to which
+waarvoor	Adverb	for which, before which; for what
+waarvoorbij	Adverb	past which; past what
+waarzonder	Adverb	without which

@@ -22,7 +22,7 @@ import { findChunks, type ChunkPatterns } from '../phrases/chunks';
 import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
 import { stopsAfterWords } from '../text/sentence-stops';
 import { KNOWN, UNKNOWN, type Level } from '../types';
-import type { PracticeRecord } from './schedule';
+import { isEarly, type PracticeRecord } from './schedule';
 
 export const AHEAD_PAGES = 4;
 export const LONG_CHAPTER_PAGES = 10;
@@ -106,7 +106,7 @@ export function scanAhead(blocks: readonly string[], language: string, patterns:
 
 /** Whether a learning word or phrase counts as known on the pages ahead: known the last time, and not due yet. */
 export function knewLately(record: PracticeRecord | undefined, now: number): boolean {
-  return record !== undefined && !record.missed && record.due > now;
+  return isEarly(record, now);
 }
 
 /**

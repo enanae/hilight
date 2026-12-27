@@ -1,0 +1,313 @@
+# Turkish: HiLight's own short definitions of common words that are not grammar words, written 25 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts), like tr.txt. What the dictionary showed first for the 3,472 commonest words of
+# translated news (NTREX-128, CC BY-SA) was read by eye; these are the words whose first line was a rare sense, a note on
+# a grammatical form (tarafından, konusunda) or too long. The definitions are HiLight's own.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+tarafından	Postposition	by (used after the person or thing that does something)
+konusunda	Postposition	about, on the subject of
+yılında	Postposition	in the year (2019 yılında: in 2019)
+ayında	Postposition	in the month of (eylül ayında: in September)
+geri	Adverb	back
+gelecek	Adjective	next, future
+gelecek	Noun	future
+gelecekte	Adverb	in the future
+geçen	Adjective	last (geçen yıl: last year)
+geçtiğimiz	Adjective	last, past (geçtiğimiz hafta: last week)
+geçmiş	Noun	past
+geçmişte	Adverb	in the past
+ortaya	Adverb	into the open, out (ortaya çıkmak: to appear)
+meydana	Adverb	into being (meydana gelmek: to happen)
+şekilde	Adverb	in a (certain) way (bu şekilde: in this way)
+biçimde	Adverb	in a (certain) way
+halde	Adverb	although; in (a certain) state
+haline	Postposition	into (haline gelmek: to become)
+hale	Postposition	into a state (hale gelmek: to become)
+üzerine	Postposition	on, onto; about; after
+nedeniyle	Postposition	because of
+sebebiyle	Postposition	because of
+yaşındaki	Adjective	-year-old (25 yaşındaki: 25-year-old)
+dahil	Postposition	including
+dahil	Adjective	included
+ara	Noun	break, pause; space between
+ara	Adjective	middle, in between
+ana	Adjective	main
+ana	Noun	mother
+karşıya	Adverb	face to face (karşı karşıya: face to face); across
+karşısında	Postposition	against, in the face of; opposite
+başında	Postposition	at the beginning of; at the head of
+sonunda	Adverb	in the end; at the end of
+ortasında	Postposition	in the middle of
+amacıyla	Postposition	for the purpose of, in order to
+askeri	Adjective	military
+araştırma	Noun	research; study
+yüzden	Postposition	because of (bu yüzden: for this reason)
+yüzünden	Postposition	because of
+yüz	Noun	face
+yüz	Numeral	hundred
+tarihinde	Postposition	on (a date)
+tarihi	Adjective	historic, historical
+araya	Adverb	together (bir araya gelmek: to come together); in between
+açısından	Postposition	from the point of view of, as regards
+bilinen	Adjective	known, well known
+giderek	Adverb	more and more, gradually
+sonucunda	Postposition	as a result of
+sırada	Adverb	at the moment (o sırada: at that moment)
+sırasında	Postposition	during
+öğleden	Noun	noon (öğleden sonra: afternoon, in the afternoon)
+hızla	Adverb	quickly, fast
+kimse	Pronoun	nobody (in a sentence with "not"); anybody
+çapta	Noun	scale (geniş çapta: on a large scale)
+çapında	Postposition	on the scale of (dünya çapında: worldwide)
+asıl	Adjective	main, real
+asıl	Adverb	in fact, mainly
+birini	Pronoun	someone (as in "I saw someone"); one of
+yerinde	Postposition	in the place of; in its place
+yerinde	Adjective	right, fitting
+yönünde	Postposition	in the direction of; (saying) that
+ardı	Noun	the back of (ardı ardına: one after another)
+geç	Adverb	late
+içerisinde	Postposition	in, inside, within
+içeri	Adverb	inside
+sık	Adverb	often
+sık	Adjective	frequent; thick, close together
+yaşanan	Verb	that happened, that is happening
+çoğunun	Pronoun	of most of (them)
+şeyin	Noun	of the thing
+bazen	Adverb	sometimes
+dolar	Noun	dollar
+kıyısında	Postposition	on the coast of, at the edge of
+kıyısındaki	Adjective	on the coast of
+normalde	Adverb	normally, usually
+öncesi	Postposition	before
+anında	Adverb	at once, instantly
+azından	Adverb	at least (en azından: at least)
+aşağıdaki	Adjective	following, below
+aşı	Noun	vaccine
+birer	Determiner	one each, a ... each
+civarında	Postposition	around, about
+deki	Postposition	(that is) in, at (written after a name or number: Ankara'daki, in Ankara)
+görüşme	Noun	meeting, talk
+göçmenlik	Noun	immigration
+günde	Adverb	a day, per day; in (so many) days
+içine	Postposition	into
+kararlı	Adjective	determined, decided
+satın	Adverb	by buying (satın almak: to buy)
+sonradan	Adverb	later, afterwards
+tamam	Interjection	OK, all right
+tamamını	Noun	all of, the whole of
+yakında	Adverb	soon; near
+yanlıları	Noun	supporters of
+yetersiz	Adjective	not enough, insufficient
+yollarla	Noun	by (certain) ways or means
+yıllardır	Adverb	for years
+zamanında	Adverb	on time; at the time of
+ölçüde	Noun	extent (büyük ölçüde: to a large extent)
+aksine	Postposition	contrary to; on the contrary
+acilen	Adverb	urgently
+arkasında	Postposition	behind
+askıya	Noun	on hold (askıya almak: to suspend)
+avlanma	Noun	hunting
+bakılırsa	Postposition	judging by, according to
+başından	Postposition	from the start of; from the head of
+derken	Adverb	just then; while saying; when you say (bunu derken: when you say this)
+dolayısıyla	Adverb	so, therefore
+dolayısıyla	Postposition	because of
+dünyada	Adverb	in the world
+hala	Adverb	still, yet
+hala	Noun	aunt (a father's sister)
+itibariyle	Postposition	as of (a date)
+iyice	Adverb	well, thoroughly
+kapsayıcı	Adjective	including everyone or everything
+kenarında	Postposition	at the edge of, beside
+kıyasla	Postposition	compared with
+lehine	Postposition	in favour of
+lehinde	Postposition	in favour of
+onlarca	Determiner	dozens of
+pahasına	Postposition	at the cost of
+sürece	Postposition	as long as
+sırasıyla	Adverb	in order, respectively
+çarptırılmak	Verb	to be sentenced to (a punishment)
+çekişmeli	Adjective	hard-fought, close (of a match)
+çevresinde	Postposition	around
+çoğalma	Noun	increase, multiplying
+şüphesiz	Adverb	without doubt
+önde	Adverb	ahead, in front
+öne	Adverb	forward (öne sürmek: to claim)
+elde	Adverb	in hand (elde etmek: to get)
+ele	Adverb	in hand (ele almak: to deal with)
+ilgili	Postposition	about (ile ilgili: about); related to
+bağlantılı	Adjective	connected
+tam	Adverb	exactly, just
+tam	Adjective	full, complete
+doğru	Adjective	right, true, correct
+doğru	Postposition	towards
+tekrar	Adverb	again
+yaklaşık	Adverb	about, approximately
+yana	Postposition	in favour of; since (-den yana)
+anılmak	Verb	to be remembered; to be called
+anılmaya	Verb	to be remembered; to be called
+bağışçı	Noun	donor
+bağlayıcılık	Noun	being binding (of a law or agreement)
+beraberlik	Noun	draw (in a match); being together
+camia	Noun	community, circle
+cihatçı	Noun	jihadist
+cinsiyetçilik	Noun	sexism
+dedektör	Noun	detector
+derinleşmek	Verb	to get deeper
+direktörlük	Noun	directorship, management
+gösterge	Noun	sign, indicator
+hip-hop	Noun	hip hop
+ihracatçı	Noun	exporter
+inkar	Noun	denial (inkar etmek: to deny)
+kadro	Noun	team, squad; staff
+kamp	Noun	camp
+kanyon	Noun	canyon
+karayolu	Noun	road, motorway
+kesinleşmek	Verb	to become certain
+krater	Noun	crater
+kırıklık	Noun	hurt feelings; being broken (hayal kırıklığı: disappointment)
+kg	Noun	kilogram
+lojistik	Noun	logistics
+madencilik	Noun	mining
+maskülen	Adjective	masculine
+minnettarlık	Noun	gratitude
+naiplik	Noun	regency
+niyetli	Adjective	meaning to, intending to
+organizatör	Noun	organiser
+paraşütçü	Noun	parachutist
+parkur	Noun	course, track (for a race)
+podyum	Noun	podium; catwalk
+politikleştirmek	Verb	to make political
+reyting	Noun	rating (how many people watch a programme)
+savcılık	Noun	public prosecutor's office
+sakıncalı	Adjective	harmful, unwise
+silahsızlandırmak	Verb	to disarm
+skorbord	Noun	scoreboard
+soluklu	Adjective	(of) breath (uzun soluklu: long-lasting)
+sosyalleşmek	Verb	to be with other people, to socialise
+toslamak	Verb	to bump into
+türbin	Noun	turbine
+uygulayıcı	Noun	person who puts something into practice
+vergilendirmek	Verb	to tax
+yayıncı	Noun	publisher; broadcaster
+yoksunluk	Noun	lack, going without; withdrawal (from a drug)
+yuhalamak	Verb	to boo
+yuhalanmak	Verb	to be booed
+yıldönümü	Noun	anniversary
+zorlaştırmak	Verb	to make difficult
+çevrilmek	Verb	to be translated; to be turned
+çağrılmak	Verb	to be called, to be invited
+önerge	Noun	motion, proposal (in a parliament)
+önyargı	Noun	prejudice
+önyargılı	Adjective	prejudiced
+üstlenmek	Verb	to take on, to take responsibility for
+aktarım	Noun	transfer, passing on
+kademeli	Adjective	gradual, step by step
+gönüllülük	Noun	volunteering
+emeklilik	Noun	retirement
+yöneticilik	Noun	management
+piskoposluk	Noun	bishop's office, diocese
+büyükelçilik	Noun	embassy
+antrenörlük	Noun	coaching
+casusluk	Noun	spying
+şeffaflık	Noun	openness, transparency
+çeviklik	Noun	agility
+lobicilik	Noun	lobbying
+ağırlıklı	Adjective	mainly
+süreli	Adjective	of (a certain) length of time
+amaçlı	Adjective	for the purpose of
+numaralı	Adjective	number (5 numaralı: number 5)
+halihazırda	Adverb	at present
+ardına	Postposition	behind (ardı ardına: one after another)
+yarıda	Adverb	halfway, in the middle; in the (first or second) half
+bizimle	Pronoun	with us
+bununla	Pronoun	with this (bununla birlikte: however)
+onlarla	Pronoun	with them
+söylerken	Verb	while saying
+yoluyla	Postposition	by means of, through
+yönündeki	Adjective	in the direction of; (saying) that
+dışındaki	Adjective	outside; other than
+hakkındaki	Adjective	about
+adındaki	Adjective	named, called
+yanındaki	Adjective	beside, next to
+üzerlerine	Postposition	on them, onto them
+üzerlerindeki	Adjective	on them
+evdeki	Adjective	in the house, at home
+üzereyken	Postposition	while about to, just as
+etrafındaki	Adjective	around
+işte	Interjection	here it is, there you are; you see
+yalnız	Adverb	only; but
+yalnız	Adjective	alone, lonely
+tabii	Adverb	of course
+tabii	Adjective	natural
+öte	Adverb	beyond, farther
+acaba	Adverb	I wonder (in a question)
+hani	Adverb	you know, remember (used to remind someone of something); where
+aman	Interjection	oh dear!, for goodness' sake!
+falan	Adverb	and so on, or something like that
+filan	Adverb	and so on, or something like that
+tabi	Adjective	subject (to), dependent (on)
+tabi	Adverb	of course
+peşinde	Adverb	after, in pursuit of
+yıldır	Postposition	for (so many) years (iki yıldır: for two years)
+yukarı	Adverb	up
+hocam	Noun	sir or madam, my teacher (a polite way to speak to someone)
+ta	Adverb	all the way, as far as
+canım	Noun	my dear, darling
+canım	Adverb	come on!, oh please!
+tıpkı	Adverb	just, exactly (tıpkı onun gibi: just like him or her)
+sakın	Interjection	be careful not to, don't you dare
+neyse	Interjection	anyway, never mind
+evvel	Adverb	before, ago
+denli	Adverb	so, such (bu denli: so much)
+nihayet	Adverb	at last, finally
+takdirde	Postposition	if, in the case that
+bakımdan	Postposition	in (a certain) respect (bu bakımdan: in this respect)
+bunca	Determiner	so much, so many
+ilerde	Adverb	in the future; ahead
+nerdeyse	Adverb	almost, nearly
+nitekim	Adverb	as a matter of fact, indeed
+hafifçe	Adverb	slightly, gently
+büsbütün	Adverb	completely, altogether
+kısaca	Adverb	briefly, in short
+alabildiğine	Adverb	as much as possible, extremely
+aleyhine	Postposition	against
+itibarıyla	Postposition	as of; as regards
+meğer	Adverb	it turns out that
+suretiyle	Postposition	by, by means of
+valilik	Noun	governor's office
+konserve	Noun	tinned food
+yakından	Adverb	closely
+vardır	Verb	there is, there are
+umarım	Verb	I hope
+ezeli	Adverb	without beginning, eternal
+değerler	Noun	values
+kuruma	Noun	institution, organisation
+deniyor	Verb	is called, people say
+göze	Noun	eye
+kanı	Noun	blood; opinion
+yağı	Noun	oil, fat
+neyin	Pronoun	of what
+değişime	Noun	change
+gönder	Verb	send (said when telling someone to send something)
+sakinleri	Noun	residents
+sakinler	Noun	residents
+ayındaki	Adjective	in the month of (temmuz ayındaki: in July)
+oydu	Verb	it was him, her or it
+sonraki	Adjective	next, later
+sarılı	Adjective	wrapped, covered
+peşinden	Adverb	after, behind
+kurulalı	Adverb	since it was founded
+altındaki	Adjective	under, below
+üstündeki	Adjective	on, on top of
+üzerindeki	Adjective	on, on top of
+içindeki	Adjective	in, inside
+önündeki	Adjective	in front of
+arkasındaki	Adjective	behind
+içerisindeki	Adjective	in, inside
+kadındı	Verb	was a woman
+danışmadaki	Adjective	at the information desk
+ederek	Adverb	by doing, doing (yardım ederek: by helping)
+odunumsu	Adjective	woody, like wood
+müvezzilik	Noun	work of a postman or newspaper seller
+partili	Noun	member of a political party

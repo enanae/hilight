@@ -1,0 +1,75 @@
+/* === Help as grouped rows (shared parts SP2, SP3, drawing 17): Settings' title row, cards and tabs. === */
+.help-content .modal-body:has(> .book-page > .settings-rows) {
+  background: var(--paper);
+}
+.help-content .book-page-body.help-inner {
+  padding: var(--space-5);
+}
+/* The key: four sample words in their marks, the level's name under each. */
+.help-key {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 12px 6px;
+  list-style: none;
+}
+.help-key > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.help-key-word {
+  font: 400 var(--text-xl) / 26px var(--font-book);
+  white-space: nowrap;
+}
+.help-key-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--text-sm);
+  color: var(--ink2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.help-rows {
+  margin-top: 8px;
+}
+/* A tip: its looping drawing, then its sentence. */
+.settings-row.help-tip {
+  gap: var(--gap-groups);
+  padding-block: 8px;
+}
+.help-tip .slip-demo {
+  flex: none;
+}
+.help-tip-text {
+  flex: 1;
+  font-size: 15px;
+  line-height: 20px;
+}
+.help-card-text {
+  padding: 12px 16px;
+}
+p.help-card-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink2);
+}
+.help-data .data-map {
+  margin-bottom: var(--gap-rows);
+}
+.help-key .help-look-ignored {
+  text-decoration-thickness: 1.5px;
+}
+.help-content .card-section-card > .help-keys {
+  padding: 16px;
+}
+.help-content .help-keys dd {
+  color: var(--ink2);
+}
+.help-content .settings-rows > .help-home-screen {
+  margin-top: var(--gap-groups);
+  padding: 0 16px;
+}

@@ -50,11 +50,11 @@ function buttonsIn(page, within) {
   );
 }
 
-/** Where the pressed button (marked with data-sweep) is now; null when it is gone or off screen. */
+/** Where the pressed button (marked with data-sweep) is now; null when it is gone, off screen, or in a place that closed. */
 function findAgain(page) {
   return page.evaluate(() => {
     const e = document.querySelector('[data-sweep]');
-    if (!e) return null;
+    if (!e?.checkVisibility({ visibilityProperty: true })) return null;
     const r = e.getBoundingClientRect();
     if (r.width === 0 || r.height === 0 || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) return null;
     return { x: Math.round(r.left), y: Math.round(r.top) };

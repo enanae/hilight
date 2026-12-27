@@ -54,7 +54,7 @@ ter … anos	be … years old (tenho vinte anos: I am twenty)	=ter …2 anos
 estar morto por	be dying to (estou morta por vê-lo: I am dying to see him)	=estar morto|morta|mortos|mortas por|pela|pelo …? @V
 ter + participle	has been doing, keeps doing (tenho feito: I have been doing); with tinha: had done (tinha feito: I had done)	=ter|havia|haviam|havíamos|haveria|haveriam|houvesse|houvera|haver|havendo …2? @PART
 ser + participle	is done, was done (the passive: foi construído, was built)	=ser …2? @PART
-estar + participle	is (in a state): está fechado (is closed), estava cansado (was tired)	=estar …? @PART
+estar + participle	is, was (in a state: está fechado, is closed; estava cansado, was tired)	=estar|!tão|!tao …? @PART
 não … nada	not … anything, nothing	não …4 nada
 não … nunca	never, not … ever	não …4 nunca
 não … ninguém	not … anyone, no one	não …4 ninguém

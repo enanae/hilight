@@ -38,9 +38,9 @@ for (const [size, viewport, mobile] of [
   await page.setInputFiles('input[type="file"][accept*=".epub"]', book);
   await page.waitForFunction(() => window.__e2e && !window.__e2e.busy() && window.__e2e.words().length > 0, undefined, { timeout: 60_000 });
   await sleep(800);
-  // The book's first-opening page (before-page), when it shows.
-  const close = page.locator('dialog.before-page .frame-close');
-  if (await close.count()) await close.first().click();
+  // The book's title page, when it shows.
+  const start = page.getByRole('button', { name: 'Start reading' });
+  if (await start.count()) await start.first().click();
   await sleep(500);
   await page.locator('#footline').getByRole('button', { name: /^(Menu|Desk)$/ }).first().click();
   await page.locator('#desk').getByRole('button', { name: 'Contents', exact: true }).first().click();

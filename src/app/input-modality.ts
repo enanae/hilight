@@ -15,7 +15,7 @@ import { signal } from '@preact/signals';
  *
  * The same input is written on <html> as data-input ("keyboard" or "pointer"). The focus ring shows only after a key
  * press (round B, S3: a ring on Close after a tap read as "this is the main one"): while a pointer was last, the focused
- * element (inside the book's shadow root too) carries data-focus-quiet, which clears its outline (style.css). Only that
+ * element (inside the book's shadow root too) carries data-focus-quiet, which clears its outline (base.css). Only that
  * element is marked, and only its outline changes: a style changed on <html> restyled every word of the book.
  */
 let last: 'keyboard' | 'pointer' = 'pointer';

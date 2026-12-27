@@ -76,7 +76,7 @@ describe('the form tables give a name no article', () => {
   const es = parseParadigms(['@noun sg pl f.sg f.pl', 'rosa\tnoun\t= 4s - -\tf'].join('\n'));
   it('Rosa as a name is not "la Rosa", though rosa is a noun of the tables', () => {
     expect(nounFactsFromTable('es', es, 'Rosa', 'Proper noun')).toBeUndefined();
-    expect(nounFactsFromTable('es', es, 'Rosa', 'Noun')).toEqual({ article: 'la', plural: null });
+    expect(nounFactsFromTable('es', es, 'Rosa', 'Noun')).toEqual({ article: 'la', plural: null, after: null });
   });
   it('knows a name\'s class by either name', () => {
     expect(isProperNoun('Proper noun')).toBe(true);
@@ -94,6 +94,13 @@ describe('a note in brackets on where a name came from', () => {
     expect(withoutOriginNotes('a male given name [from Hebrew]')).toBe('a male given name');
     expect(withoutOriginNotes('a surname [of Basque origin].')).toBe('a surname.');
     expect(withoutOriginNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
+  });
+
+  it('leaves out when a word had the meaning, and the numbers of footnotes', () => {
+    expect(readableDefinition('to set on fire [from 720]')).toBe('to set on fire');
+    expect(readableDefinition('a work of art [since c. 2008]; a job [14th–19th c.]')).toBe('a work of art; a job');
+    expect(readableDefinition('a verb [note 1]')).toBe('a verb');
+    expect(readableDefinition('a bottle [2.5 liters]')).toBe('a bottle [2.5 liters]');
   });
 
   it('leaves other brackets alone', () => {

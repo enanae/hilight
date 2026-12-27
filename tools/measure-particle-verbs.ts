@@ -16,7 +16,7 @@ import { gunzipSync, strFromU8 } from 'fflate';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { setFormTable } from '../src/forms/registry';
 import { tokenize } from '../src/text/tokenizer';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { useGrammarLists } from '../src/text/grammar-lists';
 import type { FormsManifest } from '../src/forms/download';
 
@@ -36,7 +36,7 @@ try {
   // No usual-forms list for this language.
 }
 const parts = tableFiles.map((file) => parseFormTable(strFromU8(gunzipSync(read(`public/forms/${file.path}`)))));
-setFormTable(language, parts.length ? withUsualFirst(joinTables(parts), usual) : null);
+setFormTable(language, parts.length ? tableInUse(joinTables(parts), language, usual) : null);
 
 try {
   useGrammarLists(language, readFileSync(`src/text/grammar/${language}.txt`, 'utf8'));

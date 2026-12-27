@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WordCard } from '../src/app/components/practice/StepCard';
 import { DefinitionsSheet, reportUrl } from '../src/app/components/practice/DefinitionsSheet';
-import { entryWithPick } from '../src/app/sentence-help';
+import { forgetPick, pickSense } from '../src/app/sense-picks';
+import { entryShowing } from '../src/app/shown-definition';
 import { PRODUCE, REMEMBER, type Step } from '../src/practice/steps';
 import type { DictionaryEntry } from '../src/types';
 
@@ -102,10 +103,13 @@ describe('checking a definition while practising (PD1 to PD7)', () => {
   });
 
   it("asks the reader's own pick first", () => {
-    const picked = entryWithPick(DI, 'Particle indicating the preceding word is used as an adverb.');
-    expect(picked.definitions[0]?.readings).toEqual(['de', 'di']);
-    expect(entryWithPick(DI, null)).toBe(DI);
-    expect(entryWithPick(DI, 'no such sense')).toBe(DI);
+    const asked = { language: 'zh', word: '地' };
+    pickSense('zh', '地', 'Particle indicating the preceding word is used as an adverb.');
+    expect(entryShowing(DI, asked, null).definitions[0]?.readings).toEqual(['de', 'di']);
+    // One the dictionary no longer has is not used.
+    pickSense('zh', '地', 'no such sense');
+    expect(entryShowing(DI, asked, null).definitions[0]?.text).toBe('earth');
+    forgetPick('zh', '地');
   });
 
   it('fills in a report without a sentence when the card has none', () => {

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { openNote } from './lib/open-note.mjs';
 import { pointsAlong } from './lib/points.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -172,15 +173,17 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
  * The search field's place, brought into view first: on a phone Vocabulary opens on the word looked at last, with the
  * field scrolled away under the title row (VT17); a reader then presses the Search button that has faded in there.
  */
-/** A note typed a moment before the page reloads (or a tab closes, or a phone puts the app away) is kept, not lost with the wait for the keys to stop. */
+/** A note typed a moment before the page reloads (or a tab closes, or a phone puts the app away) is kept, not lost with the wait for the keys to stop: also on a slow phone. */
 export async function aNoteTypedJustBeforeAReloadIsKept(ctx) {
   const page = await openBook(ctx, { 'hilight-fetch-ahead': 'off' });
   await toMountain(page);
   await define(page, 'mostraba');
   await openNoteTab(page);
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   await page.session.send('Input.insertText', { text: 'typed at the last moment' });
   await page.reload();
-  await page.waitForBook();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await toMountain(page);
   await define(page, 'mostraba');
   assert.equal(await noteShown(page), 'typed at the last moment', 'the note is there after the reload');
@@ -299,7 +302,7 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   // Kim's path in the simulated round (task 7), now that Practice lives on the desk (DD5): Practice, then My phrases.
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Phrases', { within: '.practice' });
   await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'Phrases'), { message: 'My phrases chosen' });
   const chosen = await page.evaluate(() => [...document.querySelectorAll('.practice-type button')].find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent);

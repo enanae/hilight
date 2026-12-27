@@ -1,0 +1,101 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		F10000000000000000000001 /* Finger.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* Finger.swift */; };
+		F10000000000000000000002 /* Finger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Finger.swift; sourceTree = "<group>"; };
+		F10000000000000000000003 /* Finger.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Finger.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000002 /* Finger.swift */,
+				F10000000000000000000003 /* Finger.xctest */,
+			);
+			sourceTree = "<group>";
+		};
+		F10000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000000000000000000001 /* Finger.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F10000000000000000000006 /* Finger */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F10000000000000000000009 /* Finger */;
+			buildPhases = (
+				F10000000000000000000005 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Finger;
+			productName = Finger;
+			productReference = F10000000000000000000003 /* Finger.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F10000000000000000000007 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = F10000000000000000000008 /* Project */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+			);
+			mainGroup = F10000000000000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F10000000000000000000006 /* Finger */,
+			);
+		};
+		F10000000000000000000008 /* Project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1000000000000000000000A /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F10000000000000000000009 /* Finger */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1000000000000000000000B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F1000000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F1000000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.enanae.hilight.finger;
+				PRODUCT_NAME = Finger;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+	};
+	rootObject = F10000000000000000000007 /* Project object */;
+}

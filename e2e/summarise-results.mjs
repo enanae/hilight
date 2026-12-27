@@ -21,13 +21,17 @@ const FILE_TIMES = new URL('./file-times.json', import.meta.url);
 /** The first lines of a failure's message say what went wrong; the rest is in the machine's log. */
 const MESSAGE_LINES = 6;
 const FAILING = new Set(['FAIL', 'FIXED?']);
+export const isFailure = ({ status }) => FAILING.has(status);
 
 const minutes = (ms) => `${(ms / 60_000).toFixed(1)} min`;
 const totalMs = (rows) => rows.reduce((sum, row) => sum + row.ms, 0);
 
-function failureText({ id, status, message }) {
+const AGAIN = { true: 'Failed again when it was run once more.', false: 'Passed when it was run once more, so it gives different answers on the same code.' };
+
+function failureText({ id, status, message, failedAgain }) {
   const reason = status === 'FIXED?' ? 'Marked as a known defect, but it passed. Remove the mark.' : message;
-  return [`**${id}**`, '```', ...reason.split('\n').slice(0, MESSAGE_LINES), '```'].join('\n');
+  const again = failedAgain === undefined ? [] : ['', AGAIN[failedAgain]];
+  return [`**${id}**`, '```', ...reason.split('\n').slice(0, MESSAGE_LINES), '```', ...again].join('\n');
 }
 
 /** The tests that passed at one time and failed at another, each with how often it failed. */
@@ -36,7 +40,7 @@ export function changingTests(rows) {
   for (const { id, status } of rows) {
     const seen = times.get(id) ?? { id, failed: 0, ran: 0 };
     seen.ran++;
-    if (FAILING.has(status)) seen.failed++;
+    if (isFailure({ status })) seen.failed++;
     times.set(id, seen);
   }
   return [...times.values()].filter(({ failed, ran }) => failed > 0 && failed < ran);
@@ -45,7 +49,7 @@ export function changingTests(rows) {
 /** The report on `machines` (one list of result rows per machine that reported), and whether everything passed. */
 export function summarise(machines, expectedMachines) {
   const rows = machines.flat();
-  const failures = rows.filter((row) => FAILING.has(row.status));
+  const failures = rows.filter(isFailure);
   const missing = expectedMachines - machines.length;
   const ok = failures.length === 0 && missing === 0;
   const longest = Math.max(0, ...machines.map(totalMs));
@@ -66,14 +70,19 @@ export function secondsPerFile(rows) {
   return Object.fromEntries([...ms].sort(([a], [b]) => (a < b ? -1 : 1)).map(([file, total]) => [file, Math.round(total / 100) / 10]));
 }
 
+/** The results in `folder`: one list of rows per machine that reported. */
+export function readMachines(folder) {
+  const files = readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.json'));
+  return files.map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')));
+}
+
 function main() {
   const args = process.argv.slice(2);
   const folder = args.find((arg) => !arg.startsWith('--'));
   const count = (name, otherwise) => Number(args.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1] ?? otherwise);
   const expectedMachines = count('machines', 0) * count('rounds', 1);
   if (!folder || !expectedMachines) throw new Error('usage: summarise-results.mjs <folder> --machines=N [--rounds=N] [--update-times]');
-  const files = readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.json'));
-  const machines = files.map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')));
+  const machines = readMachines(folder);
   const { ok, markdown } = summarise(machines, expectedMachines);
   console.log(markdown);
   if (args.includes('--update-times')) writeFileSync(FILE_TIMES, `${JSON.stringify(secondsPerFile(machines.flat()), null, 1)}\n`);

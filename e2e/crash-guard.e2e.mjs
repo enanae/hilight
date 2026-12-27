@@ -5,12 +5,9 @@
  * Page.crash, which, like iOS, lets the page run no more script.
  */
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { epub, paragraphs } from './fixtures/books.mjs';
-import { longChapters } from './fixtures/long-books.mjs';
+import { LONG_KOREAN_TITLE, longKoreanBook } from './fixtures/long-korean-book.mjs';
+import { keptKorean, koreanReader, packRuns } from './lib/korean-pack.mjs';
 
 export const knownDefects = {};
 export const timeouts = {
@@ -69,35 +66,6 @@ export async function aSecondTabIsNoUnexpectedClose(ctx) {
 
 /** The big worker this page's tab holds, as crash-guard.ts keeps it. */
 const holders = () => Object.values(JSON.parse(localStorage.getItem('hilight-in-use') ?? '{"tabs":{}}').tabs).map((tab) => tab.holder?.kind ?? null);
-const packRuns = () => Object.values(JSON.parse(localStorage.getItem('hilight-in-use') ?? '{"tabs":{}}').tabs).some((tab) => tab.holder?.kind === 'pack') || null;
-
-/** The parts of Korean splits kept on the device (kept-splits.ts), and whether the book's dictionary forms are among them. */
-async function keptKorean() {
-  const cache = await caches.open('hilight-book-splits');
-  const parts = (await cache.keys()).filter((request) => /\/ko\/kiwi-[^/]+\/[^/]+\/\d+$/.test(request.url));
-  let complete = false;
-  for (const request of parts) if ((await (await cache.match(request)).json()).forms === 'all') complete = true;
-  return { parts: parts.length, complete };
-}
-
-async function koreanReader(ctx) {
-  const page = await ctx.newPage();
-  page.answerOutside((request) => {
-    const url = new URL(request.url);
-    if (!url.hostname.endsWith('wiktionary.org')) return null;
-    if (request.method === 'OPTIONS') return [204, ''];
-    const REST = '/api/rest_v1/page/definition/';
-    if (!url.pathname.startsWith(REST)) return [200, JSON.stringify({ error: { code: 'missingtitle' } })];
-    const word = decodeURIComponent(url.pathname.slice(REST.length));
-    return [200, JSON.stringify({ ko: [{ partOfSpeech: 'Noun', language: 'ko', definitions: [{ definition: `the word ${word}` }] }] })];
-  });
-  await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
-  await page.reload();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  return page;
-}
-
 const toasts = () => document.querySelector('.toast-area')?.textContent ?? '';
 
 export async function aCloseWhileTheKoreanPackRunsReopensWithoutIt(ctx) {
@@ -233,26 +201,12 @@ export async function marksStayAfterACloseWhileTheSmallerJapanesePackRan(ctx) {
 
 /**
  * A long Korean book whose first split is cut short by HiLight closing, again and again: each visit carries on from
- * the parts kept, gets further, and the book opens each time, until it is split whole.
+ * the parts kept under the loading page (split-first.ts), says so, and gets further, until the book is split whole and opens.
  */
 export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
-  // Every paragraph its own text, so that the split is kept in parts of 1,000 (prepared.ts PART_TEXTS).
-  const texts = longChapters('ko').flat().slice(0, 3_200).map((text, i) => `${i + 1}. ${text.replace(/[<>&]/g, ' ')}`);
-  const chapters = Array.from({ length: Math.ceil(texts.length / 400) }, (_, i) => texts.slice(i * 400, (i + 1) * 400));
-  const path = join(tmpdir(), 'hilight-long-korean-distinct.epub');
-  writeFileSync(
-    path,
-    epub({
-      id: 'e2e-long-korean-distinct',
-      title: '긴 책',
-      author: 'Crash check',
-      lang: 'ko',
-      toc: chapters.map((_, i) => ({ label: `${i + 1}`, href: `c${i}.xhtml` })),
-      sections: chapters.map((chapter, i) => ({ file: `c${i}.xhtml`, title: `${i + 1}`, body: `<h2>${i + 1}</h2>\n${paragraphs(chapter)}` })),
-    }),
-  );
+  const path = longKoreanBook();
   const page = await koreanReader(ctx);
-  await page.openBook(path);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
   let kept = 0;
   const seen = [];
   for (let visit = 1; visit <= 6; visit++) {
@@ -267,13 +221,13 @@ export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
     if (!(await page.evaluate(packRuns))) break;
     kept = now.parts;
     await crashAndReopen(page, ctx);
-    await page.waitForBook({ timeout: 30_000 });
     await page.waitFor(() => (document.querySelector('.toast-area')?.textContent ?? '').includes('carries on from where it stopped') || null, { timeout: 15_000, message: `visit ${visit + 1}: the message` }).catch(async () => {
       throw new Error(`visit ${visit + 1}: no message that HiLight carries on; toasts: ${await page.evaluate(toasts)}`);
     });
-    assert.notEqual(await page.evaluate(() => window.__e2e.words().length), 0, `visit ${visit + 1}: the book opens`);
+    assert.equal(await page.evaluate(() => document.querySelector('.hl-opening-title')?.textContent), LONG_KOREAN_TITLE, `visit ${visit + 1}: the loading page names the book`);
   }
   console.log(`kept parts after each visit: ${seen.join(', ')}`);
   await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: 'the book is split whole in the end', timeout: 180_000 });
+  await page.waitForBook({ timeout: 60_000 });
   assert.ok(seen.length >= 3, `the book was closed partway at least twice (${seen.join(', ')})`);
 }

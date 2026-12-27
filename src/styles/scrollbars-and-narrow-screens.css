@@ -1,0 +1,80 @@
+/* === Scrollbar === */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* === Responsive === */
+@media (max-width: 600px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: var(--gap-rows);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .header-right {
+    flex-wrap: wrap;
+    gap: var(--gap-rows);
+  }
+
+  .icon-btn {
+    font-size: var(--text-base);
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .toc-panel {
+    width: 100%;
+  }
+
+  .upload-content {
+    padding: var(--space-6);
+  }
+
+  /* The text sheet: the screen's width at its bottom, over the bottom bar, the page above it in view. */
+  .text-sheet {
+    position: fixed;
+    top: auto;
+    inset-inline: 0;
+    bottom: 0;
+    width: auto;
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Hide reference pane on mobile */
+  .ref-drag-handle, .ref-pane {
+    display: none !important;
+  }
+
+  .help-keys {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .help-keys dt:not(:first-child) {
+    margin-top: var(--gap-groups);
+  }
+
+}

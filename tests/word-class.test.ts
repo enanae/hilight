@@ -2,7 +2,7 @@
 import { TokenizerBuilder } from "lindera-wasm-ipadic-nodejs";
 import { describe, expect, it } from "vitest";
 import { fittingSense, type SenseLine } from "../src/dictionary/sense-fit";
-import { entryFittingSentence } from "../src/app/sentence-help";
+import { entryFittingSentence } from "./helpers/entry-fitting-sentence";
 import {
   japaneseAnalyser,
   type LinderaTokenizer,
@@ -139,6 +139,7 @@ describe("the sense of the class the analyser gave", () => {
     expect(
       entryFittingSentence(entry, null, "Determiner").definitions[0]!.text,
     ).toBe("this");
-    expect(entryFittingSentence(entry, null, null)).toBe(entry);
+    // Told nothing, the word is read as the grammar word it mostly is, here as in the word panel.
+    expect(entryFittingSentence(entry, null, null, "ko").definitions[0]!.text).toBe("this");
   });
 });

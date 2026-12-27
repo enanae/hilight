@@ -44,7 +44,7 @@ describe('What changed (story Q12)', () => {
     render(<WhatChanged />);
     const card = screen.getByRole('dialog', { name: 'What’s new' });
     expect([...card.querySelectorAll('.what-changed-row')].map((row) => row.textContent)).toEqual([
-      '2 pages left · ⋯The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.',
+      '2 pages left · The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     reloadWhatChanged();

@@ -1041,3 +1041,18 @@ zoome	Verb	to zoom (in or out)
 øko	Adjective	organic, eco (short for økologisk)
 øster	Adverb	east, eastern (mainly in place names)
 østpå	Adverb	eastwards, to the east
+afsted	Adverb	off, away
+bind	Noun	volume (of a book); bandage; sanitary towel
+design	Noun	design
+duet	Noun	duet
+fat	Noun	hold, grip (få fat i: to get hold of)
+flæng	Noun	i flæng: at random
+g	Abbreviation	gram (gram)
+interview	Noun	interview
+lufte	Verb	to air; to take for a walk (a dog)
+minus	Conjunction	minus
+plus	Conjunction	plus
+pres	Noun	pressure
+pust	Noun	breath, puff; breather
+snit	Noun	cut; style; average
+suk	Noun	sigh

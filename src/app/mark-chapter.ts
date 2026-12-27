@@ -10,31 +10,32 @@ import { levelLabel } from './level-source';
 import {
   language,
   levels,
-  dismissToast,
-  showNotice,
   showUndo,
   showWordsChanged,
-  toasts,
   type MessagePlace,
 } from './state';
 import { reader } from './book-reader';
-
-/** How long Mark known may take before a message says it is working. */
-const WORKING_NOTICE_MS = 60;
+import { withWorkingNotice } from './working-notice';
 
 /** Shown while Mark known works on a long chapter. */
 export const MARKING_KNOWN_NOTICE = 'Marking words Known…';
 
+/** What a Mark known marked: its words, and how many they are as the reader counts them (a word's forms are one word). */
+export interface MarkedKnown {
+  count: number;
+  words: readonly string[];
+}
+
 /** The Mark known in progress; a second press meanwhile does nothing. */
-let markingKnown: Promise<number> | null = null;
+let markingKnown: Promise<MarkedKnown> | null = null;
 
 /**
  * Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest"
  * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line);
  * with a number, that part (from a tale's end, in a file of several).
  */
-/** Marks the rest of the section known; resolves with how many words it marked. */
-export function markChapterKnown(atEnd: boolean | number = false, at?: { place: MessagePlace; key: string }): Promise<number> {
+/** Marks the rest of the section known; resolves with the words it marked. */
+export function markChapterKnown(atEnd: boolean | number = false, at?: { place: MessagePlace; key: string }): Promise<MarkedKnown> {
   if (markingKnown) return markingKnown;
   const run = markKnownNow(atEnd, at);
   markingKnown = run;
@@ -45,19 +46,11 @@ export function markChapterKnown(atEnd: boolean | number = false, at?: { place: 
   return run;
 }
 
-async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace; key: string }): Promise<number> {
+async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace; key: string }): Promise<MarkedKnown> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
-  const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
-  let result: Awaited<ReturnType<typeof reader.markSectionKnown>>;
-  try {
-    result = await reader.markSectionKnown(atEnd);
-  } finally {
-    clearTimeout(working);
-    for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
-  }
-  const { previous } = result;
-  if (previous.length === 0) return 0;
+  const { previous } = await withWorkingNotice(MARKING_KNOWN_NOTICE, () => reader.markSectionKnown(atEnd));
+  if (previous.length === 0) return { count: 0, words: [] };
   // The words as the card counted them ("Mark 27 words"), each once under its dictionary form, not every row that
   // changed (a word's other forms too): the count the K key's message, its list and Recent changes say (changedRows).
   const rows = changedRows(lang, previous, KNOWN);
@@ -83,9 +76,9 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
   };
   if (at) {
     showUndo(`Marked ${words} ${levels.value.at(-1)!.name}.`, takeBack, at, { from: UNKNOWN, to: KNOWN });
-    return count;
+    return { count, words: marked };
   }
   // From the keyboard's K, on the page: the first word and a count, and the list of them a press away (R21 design A).
   showWordsChanged({ language: lang, words: rows, undo: takeBack }, levelLabel);
-  return count;
+  return { count, words: marked };
 }

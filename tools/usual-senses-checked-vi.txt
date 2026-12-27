@@ -1,0 +1,317 @@
+# Usual senses of Vietnamese words checked by hand (24 Dec 2026): the sense most of 3,700 translated sentences give the
+# word (UD Vietnamese VTB, CC BY-SA, and XQuAD, CC BY-SA), read by hand so that a sense only news uses stays out, where
+# Wiktionary lists an older or rarer one first. Lines of three columns are HiLight's own words, where Wiktionary has no
+# short line for the usual sense. tools/build-usual-senses.py adds them to vi.txt.
+ba	three
+ban	Noun	committee, board, department
+ban đầu	initial
+biên bản	Noun	written record, minutes
+buôn	Verb	to trade, to deal in
+buổi	session
+buộc	force
+bài	Noun	lesson; article, text
+bài	Noun	playing card
+báo	newspaper
+bãi	Noun	open ground, field (bãi biển: beach)
+bản	Noun	copy, version
+bảo	Verb	to tell, to say to
+bấm	press
+bầu	Verb	to elect
+bậc	Noun	step; level
+bắt buộc	compulsory
+bỏ	Verb	to leave, to give up
+bộ	Noun	set, collection
+bộ	Noun	ministry (government)
+bộ đội	Noun	soldier, army
+cho rằng	Verb	to think, to believe (that)
+chui	Verb	to crawl (into, under, through)
+cháu	Noun	grandchild; nephew, niece
+cháy	Verb	to burn, to be on fire
+chú ý	Verb	to pay attention (to)
+chơi	Verb	to play
+chắc	probably
+chắc chắn	sure
+chặt	Adjective	tight, tightly
+chặt	Verb	to chop, to cut down
+chịu	Verb	to bear, to put up with
+chống	Verb	to fight against, to oppose
+chủ	owner
+chủ tịch	Noun	president, chairman
+chủ yếu	mainly
+chức	Noun	post, position
+coi	Verb	to look at, to watch
+coi	Verb	to regard as, to consider
+con gái	daughter
+con trai	son
+càng	Adverb	more, all the more (càng ... càng: the more ... the more)
+cây	Noun	tree, plant
+còn lại	Adjective	remaining, left over
+công	Noun	effort, work
+công	Adjective	public
+công an	Noun	police
+cú	blow
+căn	Classifier	(for houses, flats and rooms)
+căng	Adjective	tense, tight
+cơ quan	Noun	agency, office
+cơ quan	Noun	organ (of the body)
+cước	Noun	charge, fare
+cười	Verb	to laugh, to smile
+cạnh	beside
+cạp	Verb	to bite into, to gnaw
+cất	Verb	to put away, to store
+cậu	Pronoun	you (to a friend)
+cố	try
+cổ phần	Noun	share (in a company)
+cụ	Noun	elderly man or woman (polite)
+cứ	Adverb	just, keep (doing something)
+cử	Verb	to send, to appoint
+danh	Noun	name, fame
+diện	Noun	appearance; category
+dành	Verb	to set aside, to spend (time, money)
+dù	although
+dần	gradually
+dự kiến	Verb	to expect, to plan
+ghi	Verb	to write down, to record
+giao	Verb	to hand over, to assign
+giành	Verb	to win, to gain; to fight for
+giáo hội	church
+giải	Noun	prize; tournament
+giải	Verb	to solve
+giải quyết	Verb	to solve, to settle
+giảm	Verb	to reduce, to go down
+giống như	Verb	to be like, to look like
+gấp đôi	Adjective	double, twice as much
+gần đây	recently
+gắn	Verb	to attach, to fix
+ha	Noun	hectare
+hiện	presently
+hoà	Verb	to draw (a game); to mix
+hoà	Noun	peace, harmony
+hà	Noun	river (in names)
+hàng	goods
+hãy	Adverb	(asks somebody to do something) do, please
+hình như	Adverb	it seems, apparently
+hình ảnh	image
+hại	harm
+hạn	Noun	time limit, deadline
+hạn	Noun	drought
+hạng	Noun	class, rank
+hẳn	Adverb	certainly, surely, completely
+hội	Noun	association, society
+hội	Noun	festival
+hợp tác	cooperate
+khai	Verb	to declare, to state
+khoá	Noun	lock
+khoá	Verb	to lock
+khoá	Noun	course (of study)
+khoản	Noun	sum, amount (of money)
+khá	quite
+khách	Noun	guest, customer
+khán giả	Noun	audience, viewer
+khó	Adjective	difficult, hard
+không dám	Verb	to not dare (to)
+không ngờ	unexpectedly
+không thể	Adverb	cannot, to be unable to
+khúc	Noun	piece, stretch, section
+khả năng	ability
+kiếm	Verb	to look for; to earn
+kiếm	Noun	sword
+kiểu	Noun	kind, type, style
+kéo dài	Verb	to last, to go on for a long time
+kêu	Verb	to cry out, to call
+kì	Noun	period, term
+kĩ	Adverb	carefully, thoroughly
+kế	Noun	plan, scheme
+kỳ	Noun	period, term
+kỳ học	Noun	school term
+kỹ	Adverb	carefully, thoroughly
+lao	dash
+lau	clean
+liên bang	federal
+liên tục	Adverb	constantly, without stopping
+liền	Adverb	at once, immediately
+liệu	Conjunction	whether, (I wonder) if
+lo	Verb	to worry
+lo	Verb	to take care of
+long	Adjective	loose, coming off
+lá	Noun	leaf
+lót	Verb	to line, to put underneath
+lạc	lose
+lấy	Verb	to take, to get
+lấy	Verb	to marry
+lầu	Noun	floor, storey; building with several floors
+lọt	Verb	to get through, to slip into
+lớp	class
+lời	Noun	words (that somebody says)
+lứa	Noun	age group; litter (of animals)
+mang	Verb	to carry, to bring
+may	Adjective	lucky, luckily
+may	Verb	to sew
+mái	roof
+máy tính	computer
+mùa	Noun	season
+mấy	Determiner	a few, some
+mấy	Determiner	how many
+mắc	Verb	to get caught in, to fall into
+mối	Noun	tie, link (between people or things)
+mồi	bait
+nay	now
+ngoại	foreign
+nguyên	Adjective	whole, untouched
+ngọc	Noun	jade, gem
+nhiễm	Verb	to catch, to be infected with
+nhà nghỉ	Noun	guesthouse, small hotel
+nhà thờ	Noun	church
+nhánh	branch
+nhân vật	character
+nhận ra	Verb	to recognise, to realise
+nhập	Verb	to enter, to join; to import
+nhắc	Verb	to remind, to mention
+nhắm mắt	Verb	to close your eyes
+nông dân	Noun	farmer
+nút	Noun	button; knot
+năm	year
+nước	Noun	water; country
+nạn	Noun	disaster, trouble
+nền	Noun	foundation, base, background
+nổi	Auxiliary	can, be able to (after a verb)
+nổi	Verb	to float, to rise
+nữ	Noun	woman, female
+phim	Noun	film, movie
+phiên	Noun	session; turn
+phá	Verb	to break, to destroy
+phát	Verb	to hand out; to broadcast
+phát biểu	Verb	to speak, to give a speech
+phát động	Verb	to launch, to start (a campaign)
+phép	Noun	permission; rule
+phí	fee
+phía	Noun	side, direction
+phó	Noun	deputy
+phổ biến	popular
+phụ	Verb	to help, to assist
+phụ	Adjective	secondary, extra
+qua đời	Verb	to die, to pass away
+quang	Noun	light
+quanh	around
+quy định	Noun	rule, regulation
+quy định	Verb	to lay down (in a rule)
+quán	Noun	café, bar, small restaurant
+quận	Noun	district (of a city)
+riêng	Adjective	own, private, separate
+rõ	Adjective	clear, clearly
+rượu	Noun	alcohol, spirits, wine
+sang	Verb	to go over to, to come over
+sang	Adjective	luxurious, expensive
+sinh ra	Verb	to be born, to give birth to
+song	Conjunction	but, however
+sát	close
+sở	department
+sử dụng	Verb	to use
+tham nhũng	corruption
+thi	Verb	to take an exam, to compete
+thái	Verb	to slice, to cut up
+thôi	Particle	only, that is all
+thôi	Verb	to stop, to quit
+thú	animal
+thưa	Verb	(polite, said before speaking to somebody: sir, madam)
+thương	Verb	to love, to feel sorry for
+thảm	Noun	carpet, rug
+thảm	Adjective	tragic, miserable
+thấp	low
+thầy	Noun	male teacher
+thật sự	really
+thắng	win
+thằng	Classifier	(for a boy or a man, familiar or rude)
+thời	Noun	time, period
+thức	Verb	to stay awake, to wake up
+thực tế	Noun	reality, fact
+thực tế	Adjective	practical, realistic
+tiên	Noun	fairy, immortal
+tiêu thụ	Verb	to consume; to sell
+tiếng	Noun	sound, voice
+tiếng	Noun	hour
+tiếng	Noun	language
+tiếp	Adverb	next, further, on (continuing)
+tiếp	Verb	to receive (guests)
+toà	Noun	court (of law)
+toà	Classifier	(for large buildings)
+toàn	entire
+toán	Noun	mathematics, maths
+toán	Noun	group, gang
+triển lãm	exhibition
+trong suốt	Preposition	throughout, all through
+trong suốt	Adjective	transparent
+trung học	Noun	secondary school
+truyền	Verb	to pass on, to transmit
+trình	Verb	to present, to submit
+trò	game
+trường đại học	Noun	university
+trại	Noun	camp, farm
+trả	Verb	to pay; to give back
+trọng	Verb	to respect, to value
+trứng gà	Noun	hen's egg
+trừ	Preposition	except
+trừ	Verb	to subtract, to take away
+trực	Verb	to be on duty
+tuyến	route
+tàu	Noun	ship; train
+tách	separate
+tên	Noun	name
+tìm hiểu	Verb	to find out about, to look into
+tình	Noun	love, feeling
+tư	private
+tấm	Classifier	(for flat things: pictures, boards, cloth)
+tập hợp	Verb	to gather
+tập trung	concentrate
+tết	Noun	Tet, Lunar New Year
+tối	Noun	evening, night
+tổ	Noun	group, team
+tổ	Noun	nest
+tội	Noun	crime, guilt
+từng	Adverb	once, ever; each
+việc làm	Noun	job, work
+vui	Adjective	happy, fun
+vô	Verb	to go in, to come in
+vô	Prefix	without, -less
+vận động	Verb	to exercise; to campaign, to persuade
+vụ	Noun	case, incident
+xanh	Adjective	green or blue
+xe	Noun	vehicle (car, bus, motorbike, bicycle)
+xe máy	Noun	motorbike
+xong	finished
+xác định	Verb	to determine, to identify
+xã hội	Noun	society
+xấu	Adjective	bad; ugly
+xử	Verb	to judge (in court); to deal with
+yêu cầu	Verb	to ask for, to request
+yêu cầu	Noun	request, requirement
+áo	Noun	shirt, top, coat
+ý	Noun	idea, meaning, intention
+đa	Prefix	many, multi-
+đa	Noun	banyan tree
+đau	Verb	to hurt, to be painful
+đoạn	Noun	piece, stretch; passage (of a text)
+đài	Noun	radio or television station
+đánh	Verb	to hit, to beat
+đánh	Verb	to play (a sport, cards, an instrument)
+đánh giá	Verb	to assess, to judge
+đòn	Noun	blow, beating
+đóng	Verb	to close, to shut
+đóng	Verb	to play a role (in a film or play)
+đôi	Noun	pair, couple
+đông	east
+đưa ra	Verb	to put forward, to offer
+đất	land
+đến nơi	Verb	to arrive
+định	Verb	to intend to, to be going to
+đồng nghiệp	colleague
+đồng tiền	money
+động	Verb	to move, to touch
+động cơ	engine
+đời	Noun	life, lifetime
+đỡ	Verb	to help, to support
+đợt	Noun	wave, round, stage
+ước	Verb	to wish; to estimate
+ảnh	Noun	photo, picture
+ổn	Adjective	fine, all right
+ngươi	you

@@ -97,9 +97,9 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.title, 'End of La casa del río');
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
-  // Mark them Known or Sort them now, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
+  // Mark them Known or Check them one by one, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
   // press; the button under them closes them again (SP5).
-  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Sort them now']);
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Check them one by one']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
@@ -127,7 +127,7 @@ export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
 
 /**
  * Mark them Known asks in the same card (study C1): "Mark N Known" takes the pressed button's place and size, "Leave
- * them unknown" takes Sort them now's place under it, and a double tap does not answer the question.
+ * them unknown" takes Check them one by one's place under it, and a double tap does not answer the question.
  */
 export async function phoneMarkTheRestAsksInPlace(ctx) {
   const page = await openSpanish(ctx, PHONE);
@@ -147,7 +147,7 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const keep = await rectOf(page, '.hl-mark-rest-keep');
   assert.ok(Math.abs(yes.top - button.top) <= 1 && Math.abs(yes.width - button.width) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').textContent.trim()), `Mark ${count} Known`);
-  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unknown under the answer, where Sort them now was, 8 px or more away');
+  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unknown under the answer, where Check them one by one was, 8 px or more away');
   // Leave them unknown: the card as it was, Mark them Known where it was.
   await page.click(keep.x, keep.y);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known again' });
@@ -337,6 +337,12 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('#footline .footline-place')?.textContent ?? null), 'Finished');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-next-book').click());
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  // The start page then offers the next book, not the finished one again (25 Dec 2026).
+  await page.settled({ atLeast: 300 });
+  await shot(page, 'book-end-start-page');
+  const band = await page.evaluate(() => document.querySelector('.start-band').textContent.trim());
+  assert.equal(band, 'Open a book');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.start-recent-list .upload-browse').length), 0, 'Open a book is offered once');
   await page.close();
 }
 
@@ -365,7 +371,7 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
 }
 
 /**
- * SP5: the first chapter end opens with its words; later ones start calm, with "Show your words and what’s next" above Go on.
+ * SP5: the first chapter end opens with its words; later ones start calm, with a button that says what it opens above Go on.
  * Pressed, the words and offers open in place above it and the button goes, with no Hide (Ane, 17 Dec); Go on stays put.
  */
 export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
@@ -392,7 +398,7 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   assert.equal(calm.open, false, 'a later chapter end starts calm');
   assert.equal(calm.sub, `1 word marked ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
-  assert.deepEqual(calm.buttons, ['Show your words and what’s next']);
+  assert.deepEqual(calm.buttons, ['Show your words and mark the rest']);
   const before = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
@@ -545,7 +551,7 @@ export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle, .hl-chapter-end .hl-sitting-line'), { message: "El puente's end" });
   await page.evaluate(() => {
     const toggle = window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle');
-    if (toggle && toggle.textContent.trim() === 'Show your words and what’s next') toggle.click();
+    if (toggle && /^(Show|Mark or check) /.test(toggle.textContent.trim())) toggle.click();
   });
   const line = await page.waitFor(
     () => {
@@ -744,7 +750,7 @@ export async function phoneNotNowAtTheChapterEndKeepsTheCardsRoom(ctx) {
 }
 
 /**
- * lay-2 (17 Dec 2026): "Show your words and what’s next" goes once pressed and what it opens fills its spot; on a
+ * lay-2 (17 Dec 2026): the button that shows the reader's words goes once pressed and what it opens fills its spot; on a
  * 375 × 812 phone the backup reminder's "Not now" came to sit exactly where the finger was, so a double tap dismissed
  * the reminder that keeps the reader's words safe. A control that has just appeared under the last press takes no
  * press for a moment (src/app/press-guard.ts); after that moment it takes one as usual.

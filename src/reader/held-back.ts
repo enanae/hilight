@@ -10,7 +10,7 @@ const WRAPPERS = new Set(['DIV', 'SECTION', 'ARTICLE', 'MAIN', 'BODY']);
 const BLOCKS = ':scope > :is(p, div, section, article, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, table, figure, pre, hr)';
 
 /** A wrapper of the book's blocks (a chapter's div), which is held back block by block rather than whole. */
-function holdsBlocks(element: Element): boolean {
+export function holdsBlocks(element: Element): boolean {
   return WRAPPERS.has(element.tagName.toUpperCase()) && element.querySelector(BLOCKS) !== null;
 }
 

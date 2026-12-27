@@ -1,0 +1,93 @@
+/* === Targeted sessions (stories TP4 to TP6, mockups M3 and M4) === */
+/* The reader's own sessions and lists start under a thin line across the card, after a gap twice the row's own
+   (principle 12, group with space): the book's choices above, the reader's own below. */
+.practice-sources > .practice-source-own-first {
+  margin-top: calc(2 * var(--space-3) + 1px);
+  overflow: visible;
+}
+.practice-sources > .practice-source-own-first::before {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-3);
+  top: calc(-1 * var(--space-3) - 1px);
+  height: 1px;
+  background-color: var(--separator);
+  pointer-events: none;
+}
+/* No short divider over the first own row: the thin line already stands there. */
+.practice-sources > .practice-source-own-first {
+  background-image: none;
+}
+/* The level's name in its highlight inside a session's name: the mark's own look, at the name's size. */
+.practice-session-level {
+  font-weight: inherit;
+}
+/* The built-in session's first words, each in its highlight (TP5): what it will give, at a glance. */
+.practice-source-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gap-parts) var(--gap-rows);
+  margin-top: 4px;
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.practice-source-more {
+  color: var(--ink2, var(--text));
+}
+/* + Make a session and Remove this session: ordinary buttons under the card, at least 8 px apart. */
+.practice-own-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-rows);
+}
+.practice-own-actions > .btn-secondary {
+  flex: 0 0 auto;
+}
+
+/* Make a session (TP6): the session in one sentence at the top, in the book's face, framed as the thing being built. */
+.modal-body .practice-make-sentence {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-track);
+  background-color: var(--fill);
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  line-height: 1.45;
+  color: var(--text);
+}
+.practice-make-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.practice-make-which > .practice-make-level,
+.practice-make-which > .practice-make-list {
+  min-height: 50px;
+  padding-block: var(--space-3);
+}
+.practice-make-level-name {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  font-size: var(--text-lg);
+}
+.practice-make-sample {
+  font-family: var(--font-book);
+  padding: var(--space-1) 8px;
+  border-radius: 6px;
+}
+.practice-make-list .practice-source-detail {
+  margin-inline-start: var(--gap-parts);
+}
+/* "Your list" in the interface's own face beside the list's name, as on the start screen. */
+.practice-make-list .practice-source-detail {
+  font-family: var(--font-ui);
+}
+/* The three choices under Which words first? on one line on a 375 px phone, as M4 draws them; they wrap only where they must. */
+.practice-make-first > button {
+  padding-inline: var(--space-2);
+}

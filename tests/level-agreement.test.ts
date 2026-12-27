@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 import type { FormsManifest } from '../src/forms/download';
 import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable, type FormTable } from '../src/forms/table';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { createFormStore, type FormStore, type FormTables } from '../src/phrases/forms';
 import { lookupsForSavedWords, lookupsToTake } from '../src/phrases/looked-up';
 import { wordKeyOf } from '../src/text/word-key';
@@ -47,7 +47,7 @@ function usualOf(language: string): ReadonlyMap<string, string> {
 
 function realTable(language: string): FormTable {
   const files = MANIFEST.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(bytes(`public/forms/${file.path}`)))));
-  return withUsualFirst(joinTables(files), usualOf(language));
+  return tableInUse(joinTables(files), language, usualOf(language));
 }
 
 /** Different words of the language's starter book, by their keys. */

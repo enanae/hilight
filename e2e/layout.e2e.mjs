@@ -21,7 +21,11 @@ async function verticalBook(ctx, size = DESKTOP, book = ctx.books.japanese) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   // The bottom bar shows how much is known only when turned on (story PG1).
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
+  // The level buttons as "字" samples, as a reader who started before the names (level-names.ts) has them.
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-bottom-bar-known', 'show');
+    localStorage.setItem('hilight-level-names', 'samples');
+  });
   await page.reload();
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(book);
@@ -153,12 +157,13 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   assert.equal(open.scrollLeft, before.scrollLeft, 'no text moved');
   assert.deepEqual(open.steps, ['Previous word', 'Next word'], '˄ before, ˅ after');
   assert.ok(open.named.length >= 1 && open.named.every((w) => w.length > 0), `the step buttons name their words (${open.named.join(', ')})`);
-  assert.ok(open.samples.every((t) => t === '字'), `字 samples (${open.samples.join(' ')})`);
+  const kept = await page.evaluate(() => localStorage.getItem('hilight-level-names'));
+  assert.ok(open.samples.every((t) => t === '字'), `字 samples (${open.samples.join(' ')}; stored: ${kept})`);
   assert.equal(open.side, 'left', 'the Unknown sample wears its line on the left, as the page does');
   assert.equal(open.menu, 'Menu', 'the bottom line keeps its menu');
 }
 
-/** A definition the low panel cuts at three lines, its most (reading-screen.css). */
+/** A definition the low panel cuts at three lines, its most (word-panel-low.css). */
 const THREE_LINES = "to read, to peruse, to recite (a sutra), to chant; to read aloud from a text; to guess, to predict, to read someone's mind, to fathom";
 
 export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) {

@@ -55,7 +55,7 @@ The promise is iPhone and iPad in Safari, Android phones in Chrome, and Safari, 
 | # | Must | State | Proof |
 |---|---|---|---|
 | 3.1 (F5) | iPhone: one-thumb use, turning the phone, adding to the Home Screen and opening from there, right-to-left and vertical books | Built. Real phone left | Ane's iPhone sessions, weeks 2, 4 and 6, using `docs/phone-test-script.md` |
-| 3.2 (F9) | Two quick taps on a button do not zoom the page in Safari | Built | `launch-fixes:aQuickSecondTapOnTheSheetIsNotADoubleTapZoom`; Ane's iPhone, week 2 |
+| 3.2 (F9) | Two quick taps on a button do not zoom the page in Safari | Built | `next-and-previous:aQuickSecondTapOnTheSheetIsNotADoubleTapZoom`; Ane's iPhone, week 2 |
 | 3.3 (F10) | A phone on its side: the panel, Practice and Vocabulary fit, and turning back keeps the place | Done in the cloud | `landscape:*` (8 tests), `place-events:phoneKeepsThePlaceThroughEveryEvent`; Ane's iPhone for the feel |
 | 3.4 (E11) | Typing in a field with a hardware keyboard never marks words in the book | Built | `keyboard:keyboardReachesTheDeskAndTheNoteBox`; iPad simulator with a keyboard (step D3) |
 | 3.5 (F1) | Android Chrome: gestures, panels, the on-screen keyboard over fields, opening a file, installing, offline | Still to do: never tested. 14 Dec: the Mac has no Android emulator; it needs Android Studio installed there (Ane's yes) or a real Android phone | Android emulator on the Mac (step D3) |
@@ -276,4 +276,4 @@ If sprint 1 runs long, or the languages measure worse than on 14 December, the f
 | S13 | A filmstrip check of the app's main moments on a slowed phone: first visit, the free book, reopening, each place opened, Practice started. Every frame where something pops in, flashes, moves or shows half drawn is listed and fixed | Still to do. The probe used on 17 Dec (`/mnt/project-files/app-feel/fs-probe.mjs`) films one book's opening; it needs the other moments |
 | S14 | On a first visit the start page appears finished, not the header first and the page a moment later | Still to do (part 4a, F2) |
 | S15 | "You are offline" shows only when the device is offline, not when one site (such as Wiktionary) cannot be reached | Still to check. Seen in the cloud, where other sites are blocked |
-| S16 | After "Before you start", the title page comes with its Start reading button and the book's strip, not one after the other | Still to check (seen 17 Dec, frame by frame) |
+| S16 | When the reader's own book opens, the title page comes with its Start reading button and the book's strip, not one after the other | Still to check (seen 17 Dec, frame by frame) |

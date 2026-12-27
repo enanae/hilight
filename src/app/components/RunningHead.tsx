@@ -37,23 +37,26 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const stripRoom = topStrip.value === 'show';
 
   useEffect(() => () => void (shelfOpen.value = false), []);
-  // The page moves down by the shelf's height while it is open (reading-screen.css, --shelf-h), so the books never
+  // The page moves down by the shelf's height while it is open (running-head.css, --shelf-h), so the books never
   // cover the text.
   useLayoutEffect(() => {
     const area = root.current?.parentElement;
     const shelfRow = root.current?.querySelector<HTMLElement>('.shelf');
     if (!area || !shelfRow || !open || typeof ResizeObserver === 'undefined') return;
-    // Contents and Vocabulary lie on the page's card on a laptop, and move down with it (laptop-layers.css).
-    const moved = () => [area, ...(area.parentElement?.querySelectorAll<HTMLElement>(':scope > .toc-panel, :scope > .vocab-panel') ?? [])];
+    // Every place beside the book lies on the page's card on a laptop, and moves down with it (laptop-layers.css).
+    const places = () => document.querySelectorAll<HTMLElement>('.toc-panel, .vocab-panel, .modal.frame-column');
     const place = () => {
-      for (const part of moved()) part.style.setProperty('--shelf-h', `${shelfRow.offsetHeight}px`);
+      const height = `${shelfRow.offsetHeight}px`;
+      area.style.setProperty('--shelf-h', height);
+      for (const panel of places()) panel.style.setProperty('--shelf-shift', `0 ${height}`);
     };
     place();
     const watcher = new ResizeObserver(place);
     watcher.observe(shelfRow);
     return () => {
       watcher.disconnect();
-      for (const part of moved()) part.style.removeProperty('--shelf-h');
+      area.style.removeProperty('--shelf-h');
+      for (const panel of places()) panel.style.removeProperty('--shelf-shift');
     };
   }, [open]);
   useEffect(() => {

@@ -140,3 +140,22 @@ export async function answerRequest(session, event, { origin, fixtures, unexpect
   unexpected.push(`${request.method} ${request.url}`);
   return session.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
 }
+
+/** Fail requests for `part` with "the internet went away" while `cut.on` is true; let them through after. */
+export function cutRequests(page, part) {
+  const cut = { on: true, count: 0 };
+  // Held, so that the runner's own answer waits until this one has failed the request (or let it be).
+  const release = page.holdRequests(part);
+  page.session.on('Fetch.requestPaused', (event) => {
+    if (!event.request.url.includes(part)) return;
+    if (cut.on) {
+      cut.count += 1;
+      page.session.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'InternetDisconnected' }).catch(() => {});
+    }
+  });
+  cut.restore = () => {
+    cut.on = false;
+    release();
+  };
+  return cut;
+}

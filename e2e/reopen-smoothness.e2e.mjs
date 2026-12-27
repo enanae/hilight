@@ -39,22 +39,31 @@ const WATCH = `(() => {
   requestAnimationFrame(look);
 })();`;
 
+/** Reopen once and watch: when the book's words showed, and the scripts after that, longest first. */
+async function scriptsAfterReopening(page) {
+  await page.reload({ timeout: 60_000 });
+  await page.waitFor(() => window.__reopen?.wordsAt !== null && window.__reopen?.wordsAt !== undefined, { timeout: 60_000, message: 'the book’s words on screen after reopening' });
+  await sleep(WATCH_MS);
+  const { scripts, wordsAt } = await page.evaluate(() => window.__reopen);
+  return { wordsAt, after: scripts.filter((s) => s.start >= wordsAt).sort((a, b) => b.ms - a.ms) };
+}
+
 export async function reopeningWithALongBookNeverHoldsThePage(ctx) {
   const page = await openFullReader(ctx, { ...PHONE, formTables: 'real' });
   // Let the first opening store the tables and the book, as a reader's earlier visits did.
   await sleep(4000);
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  const isOver = ({ ms }) => ms > LIMIT_MS;
   try {
-    await page.reload({ timeout: 60_000 });
-    await page.waitFor(() => window.__reopen?.wordsAt !== null && window.__reopen?.wordsAt !== undefined, { timeout: 60_000, message: 'the book’s words on screen after reopening' });
-    await sleep(WATCH_MS);
-    const { scripts, wordsAt } = await page.evaluate(() => window.__reopen);
-    const after = scripts.filter((s) => s.start >= wordsAt).sort((a, b) => b.ms - a.ms);
+    let reopened = await scriptsAfterReopening(page);
+    // A busy machine can hold one script up (251 ms on GitHub, 25 Dec 2026, on code that passed before and after). Slow
+    // code is slow each time, so it must be over the limit twice.
+    if (reopened.after.some(isOver)) reopened = await scriptsAfterReopening(page);
+    const { wordsAt, after } = reopened;
     ctx.measure('reopen: longest script after the words showed', after[0]?.ms ?? 0, 'ms');
     ctx.measure('reopen: words on screen', wordsAt, 'ms');
-    const over = after.filter((s) => s.ms > LIMIT_MS);
-    assert.deepEqual(over, [], `after the book showed (${wordsAt} ms), these held the page for over ${LIMIT_MS} ms at ${SLOWER}x slower`);
+    assert.deepEqual(after.filter(isOver), [], `after the book showed (${wordsAt} ms), these held the page for over ${LIMIT_MS} ms at ${SLOWER}x slower, reopened twice`);
   } finally {
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   }
@@ -89,9 +98,7 @@ export async function steppingSoonAfterReopeningNeverFreezes(ctx) {
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-word'), { timeout: 60_000, message: 'the word panel' });
     for (let i = 0; i < STEPS; i++) {
       await sleep(600);
-      const before = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null);
-      await page.clickButton('Next word', { partial: true });
-      await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+      await page.nextWord();
     }
     const longest = await page.evaluate((t) => Math.max(0, ...window.__frames.filter((e) => e.t + e.d >= t).map((e) => e.d)), from);
     ctx.measure('reopen: longest frame while stepping', Math.round(longest), 'ms');

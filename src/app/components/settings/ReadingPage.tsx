@@ -5,6 +5,7 @@
  * with the app's one tick box (Sound, reading words aloud, Vibration, the last sentence); the voice that reads is a joined row. Language has one home, Edits (guidelines GB4).
  */
 import { Fragment, type JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { turnSoundsOn } from '../../sound-feedback';
 import { playClip } from '../../../sound/player';
@@ -19,7 +20,7 @@ import { firstLevelName, nextLevelOnPath } from '../../level-order';
 import type { SettingsPage } from '../../settings-book';
 import { fontSize, language, languageName, levels, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
-import { LevelMark } from '../LevelMark';
+import { LevelSample } from '../LevelSample';
 import { TickRow, CardSection, ChoiceRow, PageRow } from './parts';
 
 const THEME_WORDS = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' } as const;
@@ -78,9 +79,7 @@ function LevelSamples(): JSX.Element {
   return (
     <span class="settings-level-samples" aria-label={levels.value.map((level) => level.name).join(', ')}>
       {levels.value.map((level) => (
-        <LevelMark key={level.id} level={level.id}>
-          Aa
-        </LevelMark>
+        <LevelSample key={level.id} level={level.id} />
       ))}
     </span>
   );
@@ -104,7 +103,7 @@ function TapsRow(): JSX.Element {
   );
 }
 
-/** What a click on a word does: gives it a level (the default), or shows its definition; a right-click does the other. */
+/** What a click on a word does: shows its definition (the default, as for a tap), or gives it a level; a right-click does the other. */
 function ClicksRow(): JSX.Element {
   return (
     <ChoiceRow
@@ -112,8 +111,8 @@ function ClicksRow(): JSX.Element {
       // What Set level does with each click, shown the same whichever is chosen (promise F-007); a right-click does the other.
       hint={<SetLevelSample steps={[...clickSteps(), UNKNOWN]} said={`Set level moves a word up one level with each click, and ${knownName()} back to Unknown.`} />}
       options={[
-        { value: 'level', label: 'Set level' },
         { value: 'definition', label: 'Show definition' },
+        { value: 'level', label: 'Set level' },
       ]}
       value={clickChangesLevel.value ? 'level' : 'definition'}
       onChange={(value) => (clickChangesLevel.value = value === 'level')}
@@ -144,7 +143,7 @@ function SetLevelSample({ steps, said }: { steps: Level[]; said: string }): JSX.
       {steps.map((level, i) => (
         <Fragment key={i}>
           {i > 0 && <Icon name="arrow-right" size="1em" class="set-level-sample-arrow" />}
-          <LevelMark level={level}>Aa</LevelMark>
+          <LevelSample level={level} />
         </Fragment>
       ))}
     </span>
@@ -157,7 +156,7 @@ const knownName = (): string => levels.value.at(-1)?.name ?? 'Known';
 /** Sound's play button: hear the marker on paper a level makes. */
 function PlaySound(): JSX.Element {
   return (
-    <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={() => void playClip('stroke', { share: 0.6 })}>
+    <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={whileWorking(() => playClip('stroke', { share: 0.6 }))}>
       <Icon name="play" size={16} />
     </button>
   );

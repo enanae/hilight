@@ -210,6 +210,16 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(sectionsForPrint([past], 'أَقْرَأُ', { strictEnd: true })).toEqual([]);
   });
 
+  it('reads "verbal noun of (a verb)" by its own headword, not by the verb it names (24 Dec 2026)', () => {
+    const line = '<span class="form-of-definition">verbal noun of <span class="form-of-definition-link"><i class="mention"><a class="mw-selflink-fragment" href="#Arabic">جَدَّ</a></i></span></span>';
+    const earnestness: Section = { partOfSpeech: 'Noun', definitions: [line, 'seriousness'], headword: 'جِدّ' };
+    const grandfather: Section = { partOfSpeech: 'Noun', definitions: ['grandfather'], headword: 'جَدّ' };
+    expect(sectionsForPrint([earnestness, grandfather], 'جَدِّ', { noVerbs: true }).flatMap((s) => s.definitions)).toEqual(['grandfather']);
+    // تَجْر "trade" under تَجَرَ stays out too: with it, تَجْرِي "it runs" was read as "my trade".
+    const trade: Section = { partOfSpeech: 'Noun', definitions: ['<span class="form-of-definition">verbal noun of <span class="form-of-definition-link"><i class="mention"><a class="mw-selflink-fragment" href="#Arabic">تَجَرَ</a></i></span></span>'], headword: 'تَجْر' };
+    expect(sectionsForPrint([trade], 'تَجْرِ', { noVerbs: true })).toEqual([]);
+  });
+
   it('reads a verb after an, lan, lam or sawfa as a present, not the past written the same (Ane, 18 Dec 2026)', () => {
     expect(presentAfter('ar', 'أُحِبُّ أَنْ ')).toBe(true);
     expect(presentAfter('ar', 'لَمْ ')).toBe(true);

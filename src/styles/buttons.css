@@ -1,0 +1,217 @@
+/* === Buttons ===
+   Four kinds, each defined once. An existing class
+   takes a kind by being named in its selector list below; new code uses the
+   generic names:
+     .btn.btn-primary    ink fill (--primary-fill), page-coloured text: the one main action
+     .btn.btn-secondary  control fill, thin border
+     .btn.btn-quiet      no fill or border: toolbars, menus, close, text actions
+     .btn.btn-danger     secondary with danger-coloured text
+   A row of joined options for picking one is .joined-row (joined-row.css).
+   40 px high, 44 px on a touch screen and at phone width (--control-h); 8 px
+   corners, a capsule on a phone (--button-corners); 16 px text, 17 px on a
+   phone, 600 for primary and secondary, 400 for quiet. Hover and press
+   lay a tint over the button's own fill. Greyed out: iphone-controls.css, no hover.
+   A quiet toggle that is on (aria-pressed or aria-expanded) takes the
+   selected fill. Focus is the global ring (:focus-visible, above). */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.vb-show-more,
+.toolbar-btn,
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-parts);
+  min-height: var(--control-h);
+  padding: 0 var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--button-corners);
+  background-color: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), --hover-wash var(--dur-fast);
+  /* The press tint is the feedback; the phone's own flash would be a second colour. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Primary. */
+.btn-primary {
+  border-color: var(--primary-fill);
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+/* Hover only where there is a pointer that hovers: on a touch screen the last-tapped button would keep it. */
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--primary-fill-hover);
+    background-color: var(--primary-fill-hover);
+  }
+}
+
+.btn-primary:is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
+  border-color: var(--primary-fill-hover);
+  background-color: var(--primary-fill-hover);
+}
+
+/* Secondary, and danger, which is secondary with danger-coloured text. */
+
+.btn-danger {
+  color: var(--danger);
+}
+
+/* Quiet: no fill, no border, regular weight. */
+.toolbar-btn,
+.icon-btn {
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+
+/* Hover and press: a tint over the fill, whatever the fill is. */
+@media (hover: hover) {
+  :is(.btn, .btn-secondary, .vb-show-more, .toolbar-btn, .icon-btn):hover:not(:disabled, .btn-primary) {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+
+  :is(.btn-secondary, .vb-show-more):hover:not(:disabled) {
+    border-color: var(--border-control);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--danger);
+  }
+}
+
+:is(.btn, .btn-secondary, .vb-show-more, .toolbar-btn, .icon-btn):is(:active, .under-finger, [aria-busy='true']):not(:disabled, .btn-primary) {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+
+.btn-danger:is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
+  background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
+}
+
+/* On a raised surface (the popup, a toast) a secondary button keeps that
+   surface, lightened or darkened by the hover tint, with the control border:
+   a darker or a white fill would read as a hole or vanish. */
+.hl-popup .btn-secondary {
+  border: 1px solid var(--border-control);
+}
+
+/* A quiet toggle that is on: Contents or Vocab with its panel open, More with its menu, Focus, Reference. */
+:is(.toolbar-btn, .icon-btn):is([aria-pressed='true'], [aria-expanded='true']) {
+  background-color: var(--selected);
+  color: var(--text);
+}
+
+/* The six kinds of button (CS21): 1 act and move on, ink with ›; 2 only go, white with › or ‹; 3 leave the app,
+   white with the out-arrow; 4 act here, white; 5 small side action, white and lower (.btn-small); 6 delete, white
+   with red text after a question. The arrow is the icon set's own, at the text's size, after the words. */
+.btn-arrow {
+  width: 1.05em;
+  height: 1.05em;
+  margin-inline-end: calc(-1 * var(--gap-parts));
+}
+.btn-arrow.btn-arrow-back {
+  margin-inline: calc(-1 * var(--gap-parts)) 0;
+}
+
+/* An arrow in a line of text, in place of a typed one, which is thinner or bolder than the drawn icons. */
+.text-arrow {
+  vertical-align: -0.15em;
+}
+
+/* Kind 5, a small side action beside a line or in a row: 32 px tall with 14 px text, 36 px with 15 px text on a phone,
+   and still a finger's 44 px to tap. */
+:is(.btn, .btn-secondary, .btn-danger).btn-small {
+  position: relative;
+  min-height: var(--control-h-small);
+  padding: 0 var(--space-5);
+  font-size: var(--text-base);
+}
+.btn-small::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-h-small) - var(--target-min)) / 2) 0;
+}
+
+/* Buttons that hold only an icon are square. */
+.icon-btn,
+.modal-header .toolbar-btn,
+.toc-header .toolbar-btn,
+.btn-close-book {
+  min-width: 2.5rem;
+  padding: 0;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .icon-btn,
+  .modal-header .toolbar-btn,
+  .toc-header .toolbar-btn,
+  .btn-close-book {
+    min-width: var(--target-min);
+  }
+}
+
+/* An icon keeps its size beside text, and sits on the text's middle when inline in it. */
+.icon {
+  flex: none;
+  vertical-align: -0.2em;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-top: var(--gap-rows);
+}
+
+/* === Key chips ===
+   A key or a short piece of code, wherever it appears: the bottom bar's
+   hints, the popup's controls, Help's shortcuts, a settings hint. 12 px.
+   On a control (.key-chip: the popup's moves, menu rows and levels) the key
+   that works it, shown only where a keyboard is likely, as on the practice card. */
+kbd,
+.hint code {
+  display: inline-block;
+  min-width: 1.75em;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.key-chip {
+  flex: none;
+  background: var(--surface);
+  font-weight: 400;
+}
+@media (hover: none), (pointer: coarse) {
+  .key-chip {
+    display: none;
+  }
+}
+
+/* The word sheet's controls keep their width from the sheet, never from their contents (inline-size containment),
+   so a long level name wraps inside its cell instead of widening the sheet. */
+.hl-popup-controls {
+  container-type: inline-size;
+}

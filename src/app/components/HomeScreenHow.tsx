@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef } from 'preact/hooks';
 import { homeScreenHowOpen } from '../light-surfaces';
 import { Icon, type IconName } from './Icon';
-import { focusBackToFootline, useSheet } from './use-sheet';
+import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
+import { whileWorking } from '../while-working';
 
 /** WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
  * site's stored data after seven days of use without a visit; a Home Screen web app counts only the days it is used. */
@@ -18,12 +19,12 @@ const STEPS: { icon: IconName; text: string }[] = [
 export const MAKE_THE_FILE = 'Back up now';
 
 /** The backup code is fetched only when the button needs it; the file holds the books too, for the move. */
-const makeTheFile = () => void import('../backup').then((m) => m.downloadBackup({ withBooks: true }));
+const makeTheFile = whileWorking(() => import('../backup').then((m) => m.downloadBackup({ withBooks: true })));
 
 /**
  * The sheet "HiLight on your Home Screen" (story O5), opened from the invitation's How: why, the three steps drawn,
  * and the button that makes the file the Home Screen app opens. It lies over the page above the footline, as the Text
- * sheet does (reading-screen.css); Escape or a click outside it closes it.
+ * sheet does (footline.css); Escape or a click outside it closes it.
  */
 export function HomeScreenHow() {
   const open = homeScreenHowOpen.value;
@@ -35,7 +36,6 @@ export function HomeScreenHow() {
   useBackCloses(open, close);
 
   function close(): void {
-    focusBackToFootline(sheet.current);
     homeScreenHowOpen.value = false;
   }
 

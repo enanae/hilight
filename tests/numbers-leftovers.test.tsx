@@ -10,8 +10,7 @@ const { warmUpCount } = await import('../src/app/chapter-end');
 const { phraseItem, scopeOf } = await import('../src/app/warm-up');
 const { startLabel } = await import('../src/app/format');
 const { fewerThan } = await import('../src/app/components/practice/StartChoice');
-const { KEEP_DAYS } = await import('../src/app/components/CopiesPlace');
-const { KEEP_CHANGES_MS } = await import('../src/vocab/changes');
+const { KEEP_CHANGES_DAYS, KEEP_CHANGES_MS } = await import('../src/vocab/changes');
 
 describe('phrases are named as phrases', () => {
   it('in the chapter end warm-up count', () => {
@@ -41,6 +40,6 @@ describe('a long next chapter says which pages were counted', () => {
 
 describe('the days a change can be undone', () => {
   it('come from how long the changes are kept', () => {
-    expect(KEEP_DAYS * 24 * 60 * 60 * 1000).toBe(KEEP_CHANGES_MS);
+    expect(KEEP_CHANGES_DAYS * 24 * 60 * 60 * 1000).toBe(KEEP_CHANGES_MS);
   });
 });

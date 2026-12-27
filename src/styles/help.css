@@ -1,0 +1,220 @@
+/* === Help (story D3, mockup H1 with the colophon): a book page, a map of the screen, then a colophon === */
+.help-content {
+  max-width: 37.5rem;
+}
+/* On a computer Help opens as a page, the window's size, not a box over a darkened page (rule B7, CS12); its text keeps
+   the 37.5rem column, in the middle. */
+@media (min-width: 600.02px) {
+  .modal.help-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+  .modal.help-content::backdrop {
+    background: transparent;
+  }
+  .help-content :is(.modal-header, .modal-body) {
+    padding-inline: max(var(--space-8), calc((100% - 37.5rem) / 2));
+  }
+}
+
+.help-content .modal-header h2 {
+  font-family: var(--font-book);
+}
+
+.help-map {
+  margin: 0;
+}
+
+/* The drawn reading screen, in the reader's own colours, with its pins over it. */
+.help-map-frame {
+  position: relative;
+  width: 13.75rem;
+  margin: 0 auto var(--gap-groups);
+}
+
+/* A pin: a numbered dot, in a button the finger's size. The chosen one is filled with ink, the others softly
+   (open points P5: blue is the focus ring only). */
+.help-pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin: calc(var(--target-min) / -2) 0 0 calc(var(--target-min) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.help-pin > span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fill-strong);
+  color: var(--text);
+  font: 600 var(--text-sm) / 24px var(--font-ui);
+  text-align: center;
+}
+.help-pin[aria-pressed='true'] > span {
+  background: var(--text);
+  color: var(--bg);
+}
+/* Each pin sits just outside the drawn screen, level with what it names, so that it covers none of it. */
+.help-pin-1 { left: calc(100% + 1.25rem); top: 1rem; }
+.help-pin-2 { left: -1.25rem; top: 5.3rem; }
+.help-pin-3 { left: -1.25rem; top: 17.8rem; }
+.help-pin-4 { left: calc(100% + 1.25rem); top: 17.8rem; }
+
+/* What the chosen pin's part is: the tips' looping drawing, then a sentence. */
+.help-map-note {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.help-map-note p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+.help-map-text {
+  min-width: 0;
+}
+/* Every look a word can have (R19 Q7): the sample in the book face, then what it means. */
+.help-looks {
+  list-style: none;
+  margin: var(--gap-rows) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gap-parts);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text);
+}
+.help-looks > li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--gap-rows);
+  align-items: baseline;
+}
+.help-look-sample {
+  font: var(--text-base) / 1.6 var(--font-book);
+  overflow-wrap: anywhere;
+}
+/* As book-words.css draws an ignored word and part of a phrase met in another shape. */
+.help-look-ignored {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--name);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+/* Help's two rows of buttons (writing to the maker): paper buttons, 8 px apart. */
+.help-buttons .contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  margin: 0;
+}
+.help-buttons .btn {
+  text-decoration: none;
+}
+.help-buttons .help-card-note {
+  margin: var(--gap-rows) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.help-content h3:not(.card-section-title, .diary-day-head) {
+  margin: 0 0 var(--gap-groups);
+  font: var(--heading);
+  color: var(--text);
+}
+
+/* "Say hello" and "Report a problem" (ContactButtons.tsx): two buttons side by side. */
+.contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  margin-top: var(--gap-rows);
+}
+
+.contact-buttons .btn {
+  text-decoration: none;
+}
+
+/* One table for every key list: a key on the left in a column of one width, what it does on the right. On a phone the
+   key sits above. */
+.help-keys {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--gap-rows) var(--gap-groups);
+  align-items: baseline;
+  margin: 0;
+}
+
+.help-keys dt {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.help-keys dd {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.help-touch p,
+.modal-body .help-note {
+  margin: 0 0 var(--gap-groups);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.modal-body .help-note {
+  margin: var(--gap-groups) 0 0;
+}
+
+.help-credits {
+  margin: 0;
+  padding-inline-start: 1.125rem;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.help-credits li + li {
+  margin-top: var(--gap-parts);
+}
+
+.help-credits a {
+  color: inherit;
+}
+
+/* The word-data question: one short sentence, the figures on a muted line under it. */
+.modal-body .question-main {
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.modal-body .question-detail {
+  margin-top: var(--gap-rows);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}

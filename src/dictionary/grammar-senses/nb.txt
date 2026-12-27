@@ -233,3 +233,4 @@ slik	Determiner	such
 sånn	Adverb	like that, so
 sånn	Determiner	such
 sammen	Adverb	together
+seksten	Numeral	sixteen

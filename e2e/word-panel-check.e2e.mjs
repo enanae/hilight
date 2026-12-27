@@ -5,6 +5,9 @@
  * moving on or staying (Ane: "a setting with a nice illustration").
  */
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { epubBytes } from './edge-books.mjs';
 import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
 import { openSettingsAt } from './lib/settings.mjs';
 
@@ -14,10 +17,45 @@ const DICT = new URL('../tools/first-page-check/recorded/wiktionary.json.gz', im
 const GERMAN = new URL('../public/starters/de.epub', import.meta.url).pathname;
 const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 
-/** A 375 px phone with the German starter book, its definitions from the recorded dictionary. */
-async function germanPhone(ctx, size = { width: 375, height: 812 }) {
+/**
+ * Invented German words: with a definition that fits beside the word, with one that fills a line of its own under the
+ * word, and with one of two such lines. A real word may be given a shorter definition of HiLight's own at any time
+ * (gerne was, 25 Dec 2026, and the two tests that needed its long one failed on dev); an invented word never is.
+ */
+const SHORT = ['drulf', 'klompert'];
+const LONG = ['blimper', 'flanzig'];
+const LONGEST = 'zwolprig';
+const DEFINITIONS = {
+  ...Object.fromEntries(SHORT.map((word) => [word, 'gladly'])),
+  ...Object.fromEntries(LONG.map((word) => [word, 'willingly, with great pleasure'])),
+  [LONGEST]: 'gladly, willingly, readily, with great pleasure, without having to be asked twice',
+};
+/** Schwester is a real word: its article and plural stand beside it, and leave its short definition no room there. */
+const INVENTED_SENTENCE = 'Ich lese blimper drulf und klompert flanzig drulf Schwester klompert zwolprig.';
+
+/** The words of the book of invented words, answered as Wiktionary answers; the others from the recorded dictionary. */
+function inventedOrRecorded() {
+  const recorded = new RecordedDictionary(DICT).answerer();
+  return (request) => {
+    const url = new URL(request.url);
+    const word = decodeURIComponent(url.pathname.split('/').pop());
+    const definition = url.pathname.includes('/page/definition/') && request.method !== 'OPTIONS' ? DEFINITIONS[word] : undefined;
+    if (definition === undefined) return recorded(request);
+    return [200, JSON.stringify({ de: [{ partOfSpeech: 'Adverb', language: 'German', definitions: [{ definition, examples: [] }] }] })];
+  };
+}
+
+/** A phone with the book of invented words. */
+function phoneWithInventedWords(ctx, size) {
+  const path = join(ctx.tempDir(), 'invented.epub');
+  writeFileSync(path, epubBytes({ title: 'Erfundene Wörter', lang: 'de', sections: [{ body: `<p>${INVENTED_SENTENCE}</p>`.repeat(12) }] }));
+  return germanPhone(ctx, size, path);
+}
+
+/** A 375 px phone with the German starter book (or another), its definitions from the recorded dictionary. */
+async function germanPhone(ctx, size = { width: 375, height: 812 }, book = GERMAN) {
   const page = await ctx.newPage({ ...size, formTables: 'real' });
-  page.answerOutside(new RecordedDictionary(DICT).answerer());
+  page.answerOutside(inventedOrRecorded());
   await page.goto(ctx.appUrl);
   // Pictures for Ane are taken in dark mode (10 Dec).
   if (process.env.E2E_SHOTS) {
@@ -25,7 +63,7 @@ async function germanPhone(ctx, size = { width: 375, height: 812 }) {
     await page.reload();
   }
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(GERMAN, { timeout: 60_000 });
+  await page.openBook(book, { timeout: 60_000 });
   await settle(page, 800);
   return page;
 }
@@ -41,40 +79,47 @@ async function openWordAt(page, index) {
   return page.evaluate(() => ({ top: Math.round(window.__e2e.popup().getBoundingClientRect().top), word: window.__e2e.popup().querySelector('.word-panel-low-word')?.textContent }));
 }
 
+/** Tap the first `word` on the page, and wait for its low word panel. */
+async function openWord(page, word) {
+  const index = await page.evaluate((w) => window.__e2e.words().findIndex((el) => el.textContent === w), word);
+  assert.ok(index >= 0, `${word} is in the book`);
+  return openWordAt(page, index);
+}
+
 export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
-  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe and mir fit on one line and share
-  // one top edge; gerne's longer definition, and Schwester's, which carries its article and plural from the first
-  // frame (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most.
-  const page = await germanPhone(ctx);
+  // Word panel focus group (9 Dec): no empty line under a short definition. Two words with a definition of one line share
+  // one top edge; a longer definition, and Schwester's, which carries its article and plural from the first frame
+  // (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most.
+  const page = await phoneWithInventedWords(ctx);
   const tops = {};
-  for (const index of [3, 12, 40, 6]) {
-    const opened = await openWordAt(page, index);
-    tops[opened.word] = opened.top;
+  for (const word of [...SHORT, ...LONG, 'Schwester']) {
+    tops[word] = (await openWord(page, word)).top;
     await page.key('Escape');
     await settle(page);
   }
-  assert.equal(tops.Stufe, tops.mir, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
+  const [short, otherShort] = SHORT;
+  assert.equal(tops[short], tops[otherShort], `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
   // 60 px more since the ergonomics round (9 Dec): ‹ and Next word have a row of their own above Close.
-  assert.ok(812 - tops.mir <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - tops.mir}`);
-  for (const word of ['gerne', 'Schwester']) {
-    assert.ok(tops.mir - tops[word] > 0 && tops.mir - tops[word] <= 30, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
+  assert.ok(812 - tops[short] <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - tops[short]}`);
+  for (const word of [...LONG, 'Schwester']) {
+    assert.ok(tops[short] - tops[word] > 0 && tops[short] - tops[word] <= 30, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
   }
 }
 
 export async function steppingWordToWordKeepsTheButtonsAndHoldsNoEmptyBand(ctx) {
-  // Stepping with ›, the panel is as tall as each word's own content: no empty band is kept from gerne's longer
+  // Stepping with ›, the panel is as tall as each word's own content: no empty band is kept from a longer
   // definition (Ane, 10 Dec, a band above the level buttons after "fuera"). It stands on the screen's bottom, so
   // Next word stays under the finger.
   for (const size of [{ width: 375, height: 812 }, { width: 320, height: 568 }]) {
-    const page = await germanPhone(ctx, size);
-    await openWordAt(page, 6);
+    const page = await phoneWithInventedWords(ctx, size);
+    await openWord(page, LONG[0]);
     const read = () =>
       page.evaluate(() => {
         const p = window.__e2e.popup();
         const line = p.querySelector('.word-panel-low-line').getBoundingClientRect();
         const row = p.querySelector('.word-panel-low-row').getBoundingClientRect();
         const next = window.__e2e.rect(window.__e2e.button('Next word', '.hl-popup'));
-        return { band: Math.round(line.bottom - row.bottom), next: `${Math.round(next.x)},${Math.round(next.y)}` };
+        return { height: Math.round(p.getBoundingClientRect().height), band: Math.round(line.bottom - row.bottom), next: `${Math.round(next.x)},${Math.round(next.y)}` };
       });
     const seen = [await read()];
     for (let i = 0; i < 4; i++) {
@@ -83,12 +128,13 @@ export async function steppingWordToWordKeepsTheButtonsAndHoldsNoEmptyBand(ctx) 
       seen.push(await read());
       if (process.env.E2E_SHOTS && i === 0 && size.width === 375) await page.screenshot(`${process.env.E2E_SHOTS}/stepped-after-a-longer-definition.png`);
     }
-    // And back again with ‹, past gerne's longer definition (Ane, 10 Dec: "going back or next").
+    // And back again with ‹, past the longer definition (Ane, 10 Dec: "going back or next").
     for (let i = 0; i < 5; i++) {
       await page.clickButton('Previous word', { within: '.hl-popup' });
       await settle(page, 700);
       seen.push(await read());
     }
+    assert.ok(seen[1].height < seen[0].height, `the panel is lower for the shorter definition at ${size.width} px: ${JSON.stringify(seen)}`);
     assert.equal(new Set(seen.map((s) => s.next)).size, 1, `Next word stays put at ${size.width} px: ${JSON.stringify(seen)}`);
     assert.ok(seen.every((s) => s.band <= 2), `no empty band under the word's line at ${size.width} px: ${JSON.stringify(seen)}`);
   }
@@ -200,9 +246,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
   // edges 16 px (top, left, right), 8 px between buttons side by side and between rows, 16 px above Close (a group of
   // its own); Fix and Open in Vocabulary, the two small buttons, together at the row's end.
   for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
-    const page = await germanPhone(ctx, size);
-    for (const index of [6, 12]) {
-      await openWordAt(page, index);
+    const page = await phoneWithInventedWords(ctx, size);
+    for (const word of [LONG[0], 'Schwester']) {
+      await openWord(page, word);
       const m = await page.evaluate(() => {
         const p = window.__e2e.popup();
         const box = (s) => p.querySelector(s).getBoundingClientRect();
@@ -225,7 +271,7 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
           smallTogether: r(buttons.at(-1).left - buttons.at(-2).right),
         };
       });
-      const where = `${size.width} px, word ${index}`;
+      const where = `${size.width} px, ${word}`;
       assert.deepEqual(m.edges, [16, 16, 16, 16, 16], `${where}: every row starts 16 px in`);
       assert.deepEqual(m.ends, [16, 16, 16, 16, 16], `${where}: every row ends 16 px in`);
       assert.equal(m.top, 16, `${where}: 16 px above the word's line`);
@@ -242,10 +288,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
 
 export async function theWordsLineSharesOneMiddle(ctx) {
   for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
-    const page = await germanPhone(ctx, size);
-    // gerne: a definition of two lines; Schwester: one line.
-    for (const index of [6, 12]) {
-      await openWordAt(page, index);
+    const page = await phoneWithInventedWords(ctx, size);
+    for (const word of [LONGEST, 'Schwester']) {
+      await openWord(page, word);
       const line = await page.evaluate(() => {
         const p = window.__e2e.popup();
         // Where a text's first line sits: a mark of no size at its start lies on its baseline.
@@ -280,7 +325,7 @@ export async function theWordsLineSharesOneMiddle(ctx) {
       if (line.beside) assert.ok(line.baselineOff <= 1, `${at}: the definition's first line stands on the word's baseline (${line.baselineOff.toFixed(1)} px off)`);
       assert.ok(!line.openInLine && line.openInRow, `${at}: Open in Vocabulary ends the row of buttons, not the word's line`);
       assert.ok(line.fixDrawn, `${at}: Fix is drawn, its name kept for screen readers`);
-      if (index === 6) assert.ok(line.lines >= 2 || size.width > 380, `${at}: a long definition (${line.lines} lines)`);
+      if (word === LONGEST) assert.ok(line.lines >= 2, `${at}: a long definition (${line.lines} lines)`);
       await page.key('Escape');
       await settle(page);
     }

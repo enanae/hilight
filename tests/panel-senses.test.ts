@@ -40,3 +40,29 @@ it('passes over a definition that holds only inside a phrase the sentence does n
   };
   expect(shownFirst('da', bakket, { sentence: 'begge to er bakket ud igen', before: 'begge to er ', word: 'bakket', after: ' ud igen' })).toBe('to reverse');
 });
+
+it('an Arabic word written as a noun is not the verb it is made from, whatever word the translation has', () => {
+  const complexity: DictionaryEntry = {
+    word: 'تعقيد',
+    phonetic: '',
+    definitions: [{ partOfSpeech: 'Noun', text: 'complexity' }, { partOfSpeech: 'Noun', text: 'verbal noun of عَقَّدَ (form II)', formOf: true, lemma: 'عقد' }],
+    lemma: 'عقد',
+    lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'making of magic knots', of: 'عقد' }],
+  };
+  const around = (word: string): WordInSentence => ({ sentence: `أمر بالغ ${word}.`, before: 'أمر بالغ ', word, after: '.' });
+  for (const word of ['التعقيد', 'تعقيدٍ', 'تعقيدًا']) expect(shownFirst('ar', complexity, around(word)), word).toBe('complexity');
+});
+
+it('an Arabic plural is still read as the word it is a form of, as the translation says', async () => {
+  const { wordSenses } = await import('../src/app/components/word-panel/senses');
+  const seas: DictionaryEntry = {
+    word: 'بحار',
+    phonetic: '',
+    definitions: [{ partOfSpeech: 'Noun', text: 'plural of بَحْر', formOf: true, lemma: 'بحر' }, { partOfSpeech: 'Noun', text: 'sailor' }],
+    lemma: 'بحر',
+    lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'sea', of: 'بحر' }],
+  };
+  expect(wordSenses(seas).filter((sense) => sense.ofItsRoot)).toEqual([]);
+  const feeling: DictionaryEntry = { ...seas, word: 'شعور', definitions: [{ partOfSpeech: 'Noun', text: 'verbal noun of شَعَرَ' }, { partOfSpeech: 'Noun', text: 'feeling' }], lemma: 'شعر', lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to sense', of: 'شعر' }] };
+  expect(wordSenses(feeling).filter((sense) => sense.ofItsRoot).map((sense) => sense.text)).toEqual(['to sense']);
+});

@@ -1,0 +1,195 @@
+/* === Modal === */
+/* A <dialog> opened with showModal (Modal.tsx): the browser puts it above the page, centred. */
+.modal {
+  padding: 0;
+  margin: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 30rem;
+  /* A dialog taller than the screen keeps its title and close button in view and scrolls its body. */
+  max-height: calc(var(--screen-h) - 1.5rem);
+  overflow: hidden;
+  box-shadow: var(--shadow-dialog);
+}
+
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal::backdrop {
+  background: var(--overlay);
+  /* Lighter as a finger swipes the dialog down, and gone as it leaves (swipe-close.ts). */
+  opacity: calc(1 - var(--swipe-down, 0));
+}
+
+/* The page behind an open modal dialog is inert, so the dialog shows its own copy of the toasts (not a place in the column). */
+.app:has(> .modal:modal) > .toast-area {
+  display: none;
+}
+
+.modal-body {
+  /* The containing block of the live regions inside it (.visually-hidden is absolute): placed in the scroller, they
+     do not make the dialog itself scroll. */
+  position: relative;
+  padding: var(--space-8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* No blanket grey for a dialog's paragraphs (style guide 2.12): a paragraph is ink unless its own class makes it a
+   short grey second line. */
+
+/* Text longer than one short line that still has to be words: ink at body size, never small and grey (2.12). */
+.ink-note {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* The word card takes focus itself (opened from the keyboard, or when the control that had focus is replaced as the
+   card moves on); the card is a place to Tab from, not a control, so it wears no ring (Ane, 3 Dec). Its controls do. */
+.hl-popup:focus-visible {
+  outline: none;
+}
+
+/* The button focused on opening (Close in the last row, or the title), when the place was not opened from the keyboard (Modal.tsx). */
+[data-quiet-focus]:focus-visible {
+  outline: none;
+}
+
+/* Help takes the whole screen on a phone (as Settings does, in settings-book.css); the title bar stays put while the body scrolls. */
+@media (max-width: 600px) {
+  .modal.help-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .modal-body {
+    padding: var(--space-6);
+  }
+}
+
+.input-full {
+  display: block;
+  width: 100%;
+  margin-top: var(--gap-parts);
+  padding: var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  transition: border-color var(--dur-fast);
+}
+
+.input-full:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+}
+
+/* The hint in every field, a search field without a box of its own too. */
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* The one tick box (guidelines round GB1): every on/off and yes/no in the app, and every row ticked while choosing,
+   is a rounded square with a soft edge, and an ink tick when it is on. No switches, circles or bare ticks. */
+.tick-box {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: 7px;
+  background: var(--paper, var(--surface-raised));
+  box-shadow: inset 0 0 0 1.5px var(--border-control);
+  color: var(--text);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.tick-box::after {
+  content: '';
+  width: 13px;
+  height: 7px;
+  margin-top: -4px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+  opacity: 0;
+}
+.tick-box:checked::after,
+.tick-box.on::after {
+  opacity: 1;
+}
+.tick-box:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tick-box:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+/* Forced colours draw no shadows: give the box its edge back. */
+@media (forced-colors: active) {
+  .tick-box {
+    border: 1.5px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* "Saved", for a moment, beside the dictionary field that was changed. */
+.settings-saved {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--known);
+}
+
+.settings-book .field-error {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* A finger gets 44 px for the vocabulary panel's search field. */
+@media (pointer: coarse), (max-width: 600px) {
+  .vocab-panel .vocab-search {
+    min-height: var(--target-min);
+  }
+
+}
+
+/* The main answer last on the right, so it comes first in the markup and in Tab order. */
+.modal-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--gap-rows);
+  margin-top: var(--gap-sections);
+}
+
+/* On a phone the answers fill the width, one above the other, the main one on top. */
+@media (max-width: 600px) {
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions > button {
+    width: 100%;
+    min-height: var(--target-min);
+  }
+}

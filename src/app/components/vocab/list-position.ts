@@ -40,11 +40,13 @@ export function useListPosition() {
   const returningTo = useRef<number | null>(null);
   /** The word pointed at in the book that the list is going to, if that is why it goes. */
   const seeking = useRef<string | null>(null);
+  /** The word sought is being marked by the same click: its mark is still on its way. */
+  const seekMarks = useRef(false);
   /** The panel was open at the last render. */
   const wasOpen = useRef(false);
   /** The seek was acted on as the panel opened: the opening's own clearing leaves what it set. */
   const seekedOnOpening = useRef(false);
   /** The rows above a word gone to are held behind Show earlier until the reader moves the list. */
   const earlierHeld = useHeldRows();
-  return { limit, setLimit, from, setFrom, goingTo, setGoingTo, focused, setFocused, cameBackTo, setCameBackTo, listScroll, leftAt, returningTo, seekedOnOpening, seeking, wasOpen, earlierHeld };
+  return { limit, setLimit, from, setFrom, goingTo, setGoingTo, focused, setFocused, cameBackTo, setCameBackTo, listScroll, leftAt, returningTo, seekedOnOpening, seeking, seekMarks, wasOpen, earlierHeld };
 }

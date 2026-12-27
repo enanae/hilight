@@ -14,6 +14,8 @@ import { LevelMark } from '../LevelMark';
 import { NothingSaved } from './NothingSaved';
 import { SessionName } from './SessionName';
 import { StartChoice, type OwnRow, type Source } from './StartChoice';
+import { useFirstCardAhead } from './use-first-card-ahead';
+import type { SessionCards } from './use-session-cards';
 import type { PracticeItems } from './use-practice-items';
 
 interface Props {
@@ -28,6 +30,8 @@ interface Props {
   /** A session left halfway, to go on with (R16 P1). */
   paused: PausedRun | null;
   onResume(paused: PausedRun): void;
+  /** What the first card of the session chosen waits for is got ready before Start is pressed. */
+  getReady: SessionCards['getReady'];
   onStart(source: Source, size: PracticeSize): void;
   /** Open the page to make a session on. */
   onMake(): void;
@@ -35,16 +39,17 @@ interface Props {
 }
 
 /** What to practise: the start screen's rows with what each holds now, or, with nothing saved, how to begin. */
-export function ChooseSession({ lang, config, now, ahead, items, source, onSource, paused, onResume, onStart, onMake, onClose }: Props): JSX.Element {
+export function ChooseSession({ lang, config, now, ahead, items, source, onSource, paused, onResume, getReady, onStart, onMake, onClose }: Props): JSX.Element {
   const { saved, allPhrases, withPhrases, practisedPhrases, phraseRecords, practisedLevels, lists, sessionOf, itemsOf, missedItems, recordOf, dueCountOf } = items;
-  if (saved.length + allPhrases.length === 0) return <NothingSaved lang={lang} onClose={onClose} />;
-
   // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
   const warmUpOffered = ahead !== null && itemsOf('ahead').length > 0;
   const missedOffered = missedItems().length > 0;
   const ownGone = (source.startsWith('session:') && sessionOf(source.slice('session:'.length)) === null) || (source.startsWith('list:') && !lists.some((list) => `list:${list.id}` === source));
   const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) || ownGone ? 'any' : source;
   const shownItems = itemsOf(shownSource);
+  useFirstCardAhead(shownItems, shownSource === 'ahead' ? ahead?.sectionIndex : undefined, getReady);
+  if (saved.length + allPhrases.length === 0) return <NothingSaved lang={lang} onClose={onClose} />;
+
   const knewToday = practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length;
   const oldestDue = shownSource === 'any' ? oldestDueOf(shownItems) : null;
   // The size the start screen shows: a first round of 5 after time away, for Words due today (sizeAfterTimeAway).
@@ -73,6 +78,8 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
     onSource('any');
   }
 
+  // The first row is named for what it holds, whichever row is chosen.
+  const anyItems = shownSource === 'any' ? shownItems : items.itemsOf('any');
   // Enter on the start screen presses Start: StartChoice's useEnterStarts (fix story S13).
   return (
     <StartChoice
@@ -86,6 +93,7 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
       available={shownItems.length}
       // Of them, the ones due (the rest never practised): said before Start, and what "All due" takes (R22 lucia-1).
       due={shownSource === 'any' ? dueCountOf(shownItems) : shownItems.length}
+      onlyNew={anyItems.length > 0 && dueCountOf(anyItems) === 0}
       languageName={languageName(lang)}
       oldestDue={oldestDue}
       own={ownRows(lang, config, items)}

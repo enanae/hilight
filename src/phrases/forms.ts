@@ -44,7 +44,7 @@
  */
 import { foregroundLookups, onRemembered } from '../dictionary/definition-memory';
 import { whenReaderPauses } from '../reader-pause';
-import { formTable, formTableSettled, lookUpForms, onFormTable, type TableAnswer } from '../forms/registry';
+import { formTable, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/registry';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
@@ -67,6 +67,8 @@ export interface FormStore {
    * small storage.
    */
   keepReading(language: string, word: string, shown: string): void;
+  /** Work the language's words out afresh: its table's answers were put in place before any was shown (registry.ts useKeptAnswers). Listeners hear nothing. */
+  askAgain(language: string): void;
   /** Read the language's cached forms (once; a failed read counts as none). */
   load(language: string): Promise<void>;
   /** Record a word's dictionary form; `keep` also stores it in the lemma cache. Listeners hear of it when it is new. */
@@ -165,12 +167,31 @@ function formMemory(walk: (language: string, word: string) => string) {
   };
 }
 
+/** The table's answers for the words asked about so far, per language (null: not in the table); `joined` hears of each verb found under pronouns. */
+function tableMemory(tables: FormTables | null, joined: (language: string, word: string, verb: string) => void) {
+  const answered = new Map<string, Map<string, TableAnswer | null>>();
+  return {
+    forget(language: string): void {
+      answered.delete(language);
+    },
+    answer(language: string, word: string): TableAnswer | null {
+      if (!tables) return null;
+      const answers = made(answered, language, () => new Map<string, TableAnswer | null>());
+      let answer = answers.get(word);
+      if (answer === undefined) {
+        if (answers.size >= MEMO_LIMIT) answers.clear();
+        answer = tables.answer(language, word);
+        answers.set(word, answer);
+        if (answer?.pronouns) for (const verb of answer.candidates) joined(language, word, verb);
+      }
+      return answer;
+    },
+  };
+}
+
 /** The tables in use (src/forms/registry.ts). */
 export const registryTables: FormTables = {
-  answer: (language, word) => {
-    const table = formTable(language);
-    return table ? lookUpForms(table, language, word) : null;
-  },
+  answer: tableAnswer,
   formsOf: (language, lemma) => formTable(language)?.formsOf(lemma) ?? [],
   subscribe: onFormTable,
   settled: formTableSettled,
@@ -234,8 +255,6 @@ export function createFormStore({
   const forms = new Map<string, Map<string, string>>();
   /** Per language: words a lookup said are their own dictionary form. */
   const itself = new Map<string, Set<string>>();
-  /** Per language: the table's answers for the words asked about so far (null: not in the table). */
-  const memo = new Map<string, Map<string, TableAnswer | null>>();
   let saved: SavedLevels = { isSaved: () => false, showsLevelOf: () => undefined };
   const memory = formMemory((language, word) => walk(language, word));
   const { forget } = memory;
@@ -246,6 +265,10 @@ export function createFormStore({
   const readAsKept = keptReadings(readings, (language, word, form) => addReverse(language, word, form));
   const readAsOf = readAsKept.of;
   const addReverse = (language: string, word: string, form: string) => made(made(reverse, language, () => new Map()), form, () => new Set<string>()).add(word);
+  // The table lists no verb with two pronouns joined ("devolviéndosela"): the verb's forms do not name it, so it is
+  // linked here, to be painted again when the verb's level changes.
+  const asked = tableMemory(tables, (language, word, verb) => addReverse(language, word, verb));
+  const answerOf = asked.answer;
   /** Per language: the words whose form has been written to the lemma cache by keep() or learn(). */
   const kept = new Map<string, Set<string>>();
   const loading = new Map<string, Promise<void>>();
@@ -272,29 +295,13 @@ export function createFormStore({
   };
   const itselfOf = (language: string) => made(itself, language, () => new Set());
 
-  function tableAnswer(language: string, word: string): TableAnswer | null {
-    if (!tables) return null;
-    let answers = memo.get(language);
-    if (!answers) memo.set(language, (answers = new Map()));
-    let answer = answers.get(word);
-    if (answer === undefined) {
-      if (answers.size >= MEMO_LIMIT) answers.clear();
-      answer = tables.answer(language, word);
-      answers.set(word, answer);
-      // The table lists no verb with two pronouns joined ("devolviéndosela"): the verb's forms do not name it, so it is
-      // linked here, to be painted again when the verb's level changes.
-      if (answer?.pronouns) for (const verb of answer.candidates) addReverse(language, word, verb);
-    }
-    return answer;
-  }
-
   /** One step of the order (b) to (d); without a table, the lookup's answer or the word. */
   function choose(language: string, word: string, lookups = true): string {
     // How the reader reads this spelling comes first (readAs).
     const read = readAsOf(language).get(word);
     if (read !== undefined) return read;
     const looked = lookups ? forms.get(language)?.get(word) : undefined;
-    const answer = tableAnswer(language, word);
+    const answer = answerOf(language, word);
     if (!answer) return looked ?? word;
     // A headword of its own ("la", "una", "casa": the table lists the word's own entry first) is itself: no level
     // given to another candidate ("ella", "uno") and no lookup moves it. "Status follows" still offers the others.
@@ -334,7 +341,7 @@ export function createFormStore({
 
   /** Whether the table lists the word as a dictionary form of its own (whatever it puts first). */
   function isHeadword(language: string, word: string): boolean {
-    const answer = tableAnswer(language, word);
+    const answer = answerOf(language, word);
     return answer !== null && !answer.genitive && answer.candidates.includes(word);
   }
 
@@ -377,14 +384,20 @@ export function createFormStore({
     }),
   );
 
-  tables?.subscribe((language) => {
-    memo.delete(language);
+  const askAgain = (language: string) => {
+    asked.forget(language);
     forget(language);
+  };
+
+  tables?.subscribe((language) => {
+    askAgain(language);
     notify(language, [], true);
   });
 
   return {
     formOf,
+
+    askAgain,
 
     formsOf(language, form) {
       return relatedForms(language, form).filter((word) => formOf(language, word) === form);
@@ -393,11 +406,11 @@ export function createFormStore({
     relatedForms,
 
     known(language, word) {
-      return forms.get(language)?.has(word) === true || itself.get(language)?.has(word) === true || tableAnswer(language, word) !== null;
+      return forms.get(language)?.has(word) === true || itself.get(language)?.has(word) === true || answerOf(language, word) !== null;
     },
 
     candidates(language, word) {
-      const answer = tableAnswer(language, word);
+      const answer = answerOf(language, word);
       const result = answer ? [...answer.candidates] : [];
       if (answer?.genitive && !result.includes(answer.self)) result.unshift(answer.self);
       const looked = forms.get(language)?.get(word);
@@ -423,7 +436,7 @@ export function createFormStore({
     },
 
     keepReading(language, word, shown) {
-      if (tableAnswer(language, word) === null || readAsOf(language).has(word)) return;
+      if (answerOf(language, word) === null || readAsOf(language).has(word)) return;
       // The word shows the same as before: nobody needs to hear of it.
       readAsKept.set(language, word, shown);
     },

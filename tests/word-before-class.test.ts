@@ -8,9 +8,9 @@ import { fittingSense } from '../src/dictionary/sense-fit';
 
 describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
   it('after an article, or an article and a short adjective', () => {
-    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe('noun');
+    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe('noun or number');
     expect(classFromWordBefore('había una ', 'es')).toBe('noun');
-    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun');
+    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun or number');
     expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
     expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
     expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe('noun');

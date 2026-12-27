@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fittingSense, grammarWordSense, ownWords, type SenseLine } from '../src/dictionary/sense-fit';
-import { clauseAround, entryFittingSentence, splitAtWord, translationsFrom } from '../src/app/sentence-help';
+import { clauseAround, splitAtWord, translationsFrom } from '../src/app/sentence-help';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
 import { koreanForms } from '../src/dictionary/korean-particles';
@@ -119,7 +120,7 @@ describe('the entry shown with the fitting sense first', () => {
       before: 'Nadaban en el ',
       word: 'estanque',
       after: '.',
-      wordClass: 'noun',
+      wordClass: 'noun or number',
     });
   });
 });
@@ -182,6 +183,19 @@ describe('readings that guard against the translation engine slipping (10 Dec 20
     const read = translationsFrom({ whole, to: 'en', without: 'looking for tasty weeds to eat', word: { words: [], sentence: whole } });
     expect(read.own).toEqual(['delicious']);
     expect(fittingSense(de, read)).toBe(1);
+  });
+
+  it('lets added words that stand far apart choose a sense, but never be the definition (Danish "end", 23 Dec 2026)', () => {
+    const whole = 'Many run a greater financial risk than those who prostitute themselves';
+    const read = translationsFrom({ whole, to: 'en', without: 'Many run a greater economic risk than those who sell themselves', word: null });
+    expect(read.own).toEqual(['financial', 'prostitute']);
+    expect(ownWords(read)).toBeNull();
+    expect(fittingSense(senses(['Adjective', 'sharp'], ['Adjective', 'financial']), read)).toBe(1);
+  });
+
+  it('measures how far apart added words stand between those that say something (dykkerekspeditionen, 23 Dec 2026)', () => {
+    const whole = 'He posted pictures of the diving expedition, which was led by archaeologists';
+    expect(ownWords(translationsFrom({ whole, to: 'en', without: 'He posted pictures of, which were led by archaeologists', word: null }))).toBe('diving expedition');
   });
 
   it('takes the empty mark as it is when the translation without the word adds nothing', () => {

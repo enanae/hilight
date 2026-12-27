@@ -3,8 +3,7 @@
 غذائي	Adjective	food, of food, nutritional
 استبدادي	Adjective	authoritarian, despotic
 استعماري	Adjective	colonial
-تنظيمي	Adjective	organizational, regulatory
-تنفيذي	Adjective	executive
+تنظيمي	Adjective	organisational, regulatory
 إذاعي	Adjective	radio, of broadcasting
 حدودي	Adjective	border, of the border
 قتالي	Adjective	combat, fighting
@@ -27,7 +26,7 @@
 متبق	Adjective	remaining
 متبقية	Adjective	remaining
 مسبق	Adjective	prior, done in advance
-مرخص	Adjective	licensed, authorized
+مرخص	Adjective	licensed, authorised
 مشتبه	Adjective	suspected; مشتبه به: a suspect
 حوكمة	Noun	governance
 احتيال	Noun	fraud
@@ -79,7 +78,7 @@
 غوغل	Proper noun	Google (a search engine)
 لاتيني	Adjective	Latin
 اسطنبول	Proper noun	Istanbul (a city in Turkey)
-يونيسكو	Proper noun	UNESCO (a United Nations organization)
+يونيسكو	Proper noun	UNESCO (a United Nations organisation)
 كونغرس	Noun	congress
 هيمالايا	Proper noun	the Himalayas
 نيجيري	Adjective	Nigerian
@@ -93,3 +92,313 @@
 استباقي	Adjective	proactive, taken in advance
 مهيأ	Adjective	prepared, ready
 موثوقية	Noun	reliability
+ناشط	Noun	activist
+ناشطة	Noun	activist (woman)
+قسري	Adjective	forced, by force
+إنجابي	Adjective	reproductive, of having children
+إجرامي	Adjective	criminal
+سيبراني	Adjective	cyber, online
+مئوي	Adjective	of a hundred; (درجة مئوية) degree Celsius
+مئوية	Adjective	of a hundred; (درجة مئوية) degree Celsius
+صرامة	Noun	strictness
+ترخيص	Noun	licence, permit
+تراخيص	Noun	licences, permits
+بديل	Noun	alternative, substitute
+بدائل	Noun	alternatives
+ناهيك	Adverb	(ناهيك عن) let alone, not to mention
+مازال	Verb	still (is), he is still
+مازالت	Verb	still (is), she is still
+لايزال	Verb	still (is), he is still
+توجب	Verb	(يتوجب) to be necessary, must
+متحور	Noun	variant (of a virus)
+بروفيسور	Noun	professor
+جنساني	Adjective	gender, of gender
+جنسانية	Noun	sexuality
+أولمبياد	Noun	Olympics
+كاريبي	Adjective	Caribbean
+كيني	Adjective	Kenyan
+إثيوبي	Adjective	Ethiopian
+فيتنامي	Adjective	Vietnamese
+فيدرالي	Adjective	federal
+كوميدي	Adjective	comic, of comedy
+موريتاني	Adjective	Mauritanian
+بنغلاديشي	Adjective	Bangladeshi
+بنغلادشي	Adjective	Bangladeshi
+جامايكي	Adjective	Jamaican
+هوياتي	Adjective	of identity
+كانتوني	Adjective	Cantonese
+كازاخستاني	Adjective	Kazakhstani
+طلابي	Adjective	student, of students
+تنموي	Adjective	development, of development
+ضريبي	Adjective	tax, of taxes
+كلاسيكي	Adjective	classical, classic
+لوجستي	Adjective	logistical
+كاميروني	Adjective	Cameroonian
+بوليفي	Adjective	Bolivian
+أوغندي	Adjective	Ugandan
+وقائي	Adjective	preventive, protective
+ديناميكي	Adjective	dynamic
+ديكتاتور	Noun	dictator
+ديكتاتوري	Adjective	dictatorial
+ديكتاتورية	Noun	dictatorship
+ملغاشي	Adjective	Malagasy, of Madagascar
+شبابي	Adjective	youth, of young people
+منغولي	Adjective	Mongolian
+كمبودي	Adjective	Cambodian
+أيرلندي	Adjective	Irish
+سريلانكي	Adjective	Sri Lankan
+بوسني	Adjective	Bosnian
+سلفادوري	Adjective	Salvadoran
+قيرغيزي	Adjective	Kyrgyz
+غاني	Adjective	Ghanaian
+تايواني	Adjective	Taiwanese
+ذكوري	Adjective	male, of men
+كارثي	Adjective	disastrous
+لامركزي	Adjective	decentralised
+لامركزية	Noun	decentralisation
+خصيصا	Adverb	specially, especially
+حتف	Noun	death; (لقي حتفه) he met his death
+زخم	Noun	momentum
+احتياطيات	Noun	reserves
+بروتوكول	Noun	protocol
+تكتيك	Noun	tactic
+كريكت	Noun	cricket (the game)
+مانجروف	Noun	mangrove
+مانغروف	Noun	mangrove
+صويا	Noun	soya
+ماريجوانا	Noun	marijuana
+ماندرين	Noun	Mandarin (Chinese)
+إدماج	Noun	including, integration
+إدلاء	Noun	(الإدلاء بصوته) casting (a vote); (بتصريح) making (a statement)
+مشرد	Adjective	homeless
+موئل	Noun	habitat
+موائل	Noun	habitats
+عيب	Noun	fault, defect
+عيوب	Noun	faults, defects
+روتيني	Adjective	routine
+مخضرم	Adjective	veteran, experienced
+سلاسة	Noun	smoothness; (بسلاسة) smoothly
+تسارع	Noun	speeding up, acceleration
+طفرة	Noun	boom, leap; mutation
+سلوكيات	Noun	ways of behaving
+معونة	Noun	aid, help
+هاشتاغ	Noun	hashtag
+ديناميكية	Noun	dynamics, energy
+مستوحى	Adjective	(من) inspired by
+مستوحاة	Adjective	(من) inspired by
+بكالوريوس	Noun	bachelor's degree
+كاكاو	Noun	cocoa
+قانونا	Adverb	by law, legally
+أدلى	Verb	(أدلى بـ) to give, to make (a statement, testimony); to cast (a vote)
+تأسس	Verb	to be founded, to be established
+تشكل	Verb	to be formed, to take shape
+اشتبه	Verb	(اشتبه في) to suspect
+احتذى	Verb	(احتذى بـ) to follow the example of
+تلاءم	Verb	to suit, to match, to adapt
+توطد	Verb	to become stronger, to be consolidated
+مناعي	Adjective	immune, of the immune system
+وظيفي	Adjective	functional; job, of a job
+دفاعي	Adjective	defensive, defence
+هجومي	Adjective	offensive, attacking
+ديموقراطي	Adjective	democratic; Democrat
+حرة	Adjective	free
+عوز	Noun	need, poverty, lack
+ريادة	Noun	leadership; pioneering
+رائدة	Adjective	leading, pioneering
+فاحصة	Adjective	close, searching (of a look)
+سوبر	Adjective	super
+كابتن	Noun	captain
+سيناتور	Noun	senator
+رادار	Noun	radar
+ماكينة	Noun	machine
+إسترليني	Adjective	sterling (of the British pound)
+مظلي	Noun	paratrooper, parachutist
+آجل	Adjective	later, postponed
+حتمي	Adjective	inevitable
+كنسي	Adjective	church, of the church
+استكشافي	Adjective	exploratory
+روائي	Noun	novelist
+روائي	Adjective	novel, of a novel
+غنائي	Adjective	singing, lyrical
+غولف	Noun	golf
+جولف	Noun	golf
+احترافي	Adjective	professional
+احتيالي	Adjective	fraudulent
+استخباراتي	Adjective	intelligence, of the secret service
+استخباري	Adjective	intelligence, of the secret service
+استشاري	Adjective	advisory
+استشاري	Noun	consultant
+انتقامي	Adjective	vengeful, in revenge
+باليستي	Adjective	ballistic
+بدائي	Adjective	primitive
+برونزي	Adjective	bronze
+تحضيري	Adjective	preparatory
+ترويجي	Adjective	promotional
+تصويري	Adjective	pictorial, visual
+تمهيدي	Adjective	preliminary
+ديمغرافي	Adjective	demographic
+سرطاني	Adjective	cancerous
+صخري	Adjective	rocky
+عقلاني	Adjective	rational, sensible
+فندقي	Adjective	hotel, of hotels
+مبدئي	Adjective	initial, in principle
+مهاري	Adjective	skill, of skills
+موازي	Adjective	parallel
+مدخرات	Noun	savings
+متاعب	Noun	troubles, difficulties
+هرموني	Adjective	hormonal
+درامي	Adjective	dramatic
+جرماني	Adjective	Germanic
+أسكتلندا	Proper noun	Scotland
+اسكتلندا	Proper noun	Scotland
+أسكتلندي	Adjective	Scottish
+أيسلندا	Proper noun	Iceland
+أيسلندي	Adjective	Icelandic
+إيرلندي	Adjective	Irish
+كتالونيا	Proper noun	Catalonia
+سيبيريا	Proper noun	Siberia
+سومطرة	Proper noun	Sumatra
+سولاوسي	Proper noun	Sulawesi
+مالديف	Proper noun	Maldives
+أوزباكستان	Proper noun	Uzbekistan
+فرجينيا	Proper noun	Virginia
+كارولينا	Proper noun	Carolina
+هوليوود	Proper noun	Hollywood
+ليفربول	Proper noun	Liverpool
+مانشستر	Proper noun	Manchester
+بلفاست	Proper noun	Belfast
+إدنبره	Proper noun	Edinburgh
+نابولي	Proper noun	Naples
+بيونغيانغ	Proper noun	Pyongyang
+بريكزيت	Proper noun	Brexit
+رويترز	Proper noun	Reuters (a news agency)
+مايكروسوفت	Proper noun	Microsoft
+تويوتا	Proper noun	Toyota
+ديزني	Proper noun	Disney
+انستغرام	Proper noun	Instagram
+انستجرام	Proper noun	Instagram
+سبوتيفاي	Proper noun	Spotify
+أوسكار	Proper noun	Oscar
+يوفنتوس	Proper noun	Juventus (a football club)
+توماس	Proper noun	Thomas (a first name)
+توم	Proper noun	Tom (a first name)
+دونالد	Proper noun	Donald (a first name)
+كيم	Proper noun	Kim (a name)
+مارتن	Proper noun	Martin (a name)
+كريس	Proper noun	Chris (a first name)
+كريستين	Proper noun	Christine (a first name)
+كريستيان	Proper noun	Christian (a first name)
+تيريزا	Proper noun	Theresa (a first name)
+باتريك	Proper noun	Patrick (a first name)
+ديفيس	Proper noun	Davis (a family name)
+جونز	Proper noun	Jones (a family name)
+موريس	Proper noun	Morris (a name)
+جوزيف	Proper noun	Joseph (a first name)
+جيريمي	Proper noun	Jeremy (a first name)
+هيلاري	Proper noun	Hillary (a first name)
+بوش	Proper noun	Bush (a family name)
+كينيدي	Proper noun	Kennedy (a family name)
+جاك	Proper noun	Jack (a first name)
+جوردان	Proper noun	Jordan (a name)
+هاريس	Proper noun	Harris (a family name)
+ألكسندر	Proper noun	Alexander (a first name)
+دانييل	Proper noun	Daniel (a first name)
+روبنسون	Proper noun	Robinson (a family name)
+ويليام	Proper noun	William (a first name)
+نيكولاس	Proper noun	Nicholas (a first name)
+أنطونيو	Proper noun	Antonio (a first name)
+نابليون	Proper noun	Napoleon
+نيوتن	Proper noun	Newton (a family name)
+كولومبوس	Proper noun	Columbus
+أردوغان	Proper noun	Erdoğan (a family name)
+رونالدو	Proper noun	Ronaldo (a family name)
+ماركس	Proper noun	Marx (a family name)
+لوبيز	Proper noun	López (a family name)
+سايمون	Proper noun	Simon (a first name)
+مارغريت	Proper noun	Margaret (a first name)
+رمسيس	Proper noun	Ramesses (a name of Egyptian kings)
+ميلر	Proper noun	Miller (a family name)
+ويلسون	Proper noun	Wilson (a family name)
+أندرسون	Proper noun	Anderson (a family name)
+جاكسون	Proper noun	Jackson (a family name)
+كلارك	Proper noun	Clark (a family name)
+يونغ	Proper noun	Young (a family name)
+كينغ	Proper noun	King (a family name)
+ستيف	Proper noun	Steve (a first name)
+تشارلز	Proper noun	Charles (a first name)
+إيميلي	Proper noun	Emily (a first name)
+ليزا	Proper noun	Lisa (a first name)
+لوسي	Proper noun	Lucy (a first name)
+كارل	Proper noun	Karl, Carl (a first name)
+إريك	Proper noun	Eric (a first name)
+أندرو	Proper noun	Andrew (a first name)
+إيان	Proper noun	Ian (a first name)
+آلان	Proper noun	Alan (a first name)
+كين	Proper noun	Ken (a first name)
+ليو	Proper noun	Leo (a first name)
+انتخابي	Adjective	electoral, of an election
+بالو	Proper noun	Palu (a city in Indonesia)
+تايمز	Proper noun	Times (in names of newspapers)
+كيث	Proper noun	Keith (a first name)
+لامب	Proper noun	Lamb (a family name)
+بيتسبيرغ	Proper noun	Pittsburgh (a city in the United States)
+بيتسبرغ	Proper noun	Pittsburgh (a city in the United States)
+برمنغهام	Proper noun	Birmingham (a city in England)
+بروكلين	Proper noun	Brooklyn (a part of New York)
+أنجلوس	Proper noun	(لوس أنجلوس) Los Angeles
+لاس	Proper noun	(لاس فيغاس) Las Vegas
+فيغاس	Proper noun	(لاس فيغاس) Las Vegas
+فيجاس	Proper noun	(لاس فيجاس) Las Vegas
+إدوارد	Proper noun	Edward (a first name)
+إردوغان	Proper noun	Erdoğan (a family name)
+إيفانز	Proper noun	Evans (a family name)
+إيفانوف	Proper noun	Ivanov (a family name)
+آندي	Proper noun	Andy (a first name)
+ألان	Proper noun	Alan (a first name)
+بوريس	Proper noun	Boris (a first name)
+بيير	Proper noun	Pierre (a first name)
+تومسون	Proper noun	Thompson (a family name)
+طومسون	Proper noun	Thompson (a family name)
+جراهام	Proper noun	Graham (a name)
+غراهام	Proper noun	Graham (a name)
+جيسون	Proper noun	Jason (a first name)
+خوليو	Proper noun	Julio (a first name)
+جوليو	Proper noun	Julio, Giulio (a first name)
+جولدسميث	Proper noun	Goldsmith (a family name)
+جارسيا	Proper noun	García (a family name)
+غارسيا	Proper noun	García (a family name)
+دنفر	Proper noun	Denver (a city in the United States)
+روجرز	Proper noun	Rogers (a family name)
+ساوث	Proper noun	South (in names of places)
+ستيت	Proper noun	State (in names of universities)
+سكوبيه	Proper noun	Skopje (the capital of North Macedonia)
+سندرلاند	Proper noun	Sunderland (a city in England)
+سوليفان	Proper noun	Sullivan (a family name)
+فالنتينو	Proper noun	Valentino (a name)
+فرانشيسكو	Proper noun	Francesco (a first name)
+فولكسفاغن	Proper noun	Volkswagen (a car maker)
+كريج	Proper noun	Craig (a first name)
+كولونيا	Proper noun	Cologne (a city in Germany)
+كيبلينغ	Proper noun	Kipling (a family name)
+لاري	Proper noun	Larry (a first name)
+لوكاس	Proper noun	Lucas (a first name)
+ليام	Proper noun	Liam (a first name)
+مرسيدس	Proper noun	Mercedes (a car maker)
+ميرفي	Proper noun	Murphy (a family name)
+نايجل	Proper noun	Nigel (a first name)
+نوتنغهام	Proper noun	Nottingham (a city in England)
+نيكولاي	Proper noun	Nikolai (a first name)
+نيلسون	Proper noun	Nelson (a name)
+هاملتون	Proper noun	Hamilton (a name)
+هيتشكوك	Proper noun	Hitchcock (a family name)
+سيرخيو	Proper noun	Sergio (a first name)
+راميريز	Proper noun	Ramírez (a family name)
+كومباني	Proper noun	Kompany (a family name)
+غونزاليز	Proper noun	González (a family name)
+مينديز	Proper noun	Méndez (a family name)
+موراليس	Proper noun	Morales (a family name)
+أسوشيتيد	Proper noun	(أسوشيتد برس) Associated Press (a news agency)
+كابيتول	Proper noun	the Capitol (the seat of the United States Congress)
+مدقع	Adjective	(فقر مدقع) extreme poverty
+كواليس	Noun	(خلف الكواليس) behind the scenes
+إكسسوارات	Noun	accessories

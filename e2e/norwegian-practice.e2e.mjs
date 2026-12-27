@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -36,7 +37,7 @@ export async function norwegianWordsAtProduce(ctx) {
     await page.evaluate((r) => window.__e2e.givePractice({ nb: r }), records);
     await page.openPlace('Practice');
     await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-    await page.clickButton('Words due today', { within: '.practice', partial: true });
+    await chooseDueOrNew(page);
     if (dir) await page.screenshot(join(dir, '0-start.png'));
     console.log('start', await page.evaluate(() => document.querySelector('.practice').textContent.slice(0, 300)));
     await page.evaluate(() => document.querySelector('.practice-start').click());
@@ -122,7 +123,7 @@ export async function aSavedExpressionIsAskedByItsDefinition(ctx) {
   ).then((d) => console.log('filled in', d));
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Phrases', { within: '.practice' });
   await page.evaluate(() => document.querySelector('.practice-start').click());
   await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a phrase card' });

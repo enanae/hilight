@@ -16,6 +16,7 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     expect(hasWordGlosses('nb')).toBe(true);
     expect(hasWordGlosses('es')).toBe(false);
     expect((await glossEntry('nb', 'nødt'))?.definitions[0]?.text).toMatch(/oblig|forced/u);
+    expect((await glossEntry('nb', 'samvittighet'))?.definitions[0]?.text).toMatch(/conscience/u);
     expect((await glossEntry('nb', 'Dit'))?.word).toBe('Dit');
     const formOf = await glossEntry('nb', 'avgiftene', ['avgift']);
     expect(formOf?.word).toBe('avgift');

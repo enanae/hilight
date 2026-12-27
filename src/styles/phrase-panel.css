@@ -1,0 +1,31 @@
+/* === The translation of a phrase or a sentence (PhraseTranslation.tsx, in the phrase's sheet) === */
+.phrase-translation { margin-top: var(--gap-parts); }
+.phrase-translation .hint { margin: 0; }
+.phrase-translation .question-main { margin: 0 0 var(--gap-rows); }
+.phrase-translation .question-detail { margin: var(--gap-parts) 0 var(--gap-rows); font-size: var(--text-sm); color: var(--text-muted); }
+.phrase-translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap-rows); margin-left: calc(-1 * var(--gap-rows)); }
+.phrase-translation-actions > .btn-secondary { margin-left: var(--gap-rows); }
+.sentence-translation-text { margin: 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
+/* The translation leads the phrase's sheet (PopupLayout.tsx): under the phrase, at reading size, in the book's typeface,
+   and outside the part that scrolls. A long one (a whole sentence) scrolls within its own few lines; the download
+   question, with its buttons, is shown whole. */
+.hl-popup-lead {
+  flex: none;
+  margin-bottom: var(--gap-parts);
+}
+.hl-popup-lead .sentence-translation-text {
+  max-height: 6em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hl-popup-lead .phrase-translation { margin-top: 0; }
+.hl-popup-lead .sentence-translation-text { font-size: var(--text-xl); line-height: 1.45; }
+
+/* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
+.vb-phrase-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vb-phrase-translation {
+  color: var(--text);
+}

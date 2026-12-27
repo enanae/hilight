@@ -7,7 +7,7 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
 }
 /* It takes the focus when Sort opens, only so that keys reach it: no ring. */
 .sort:focus {
@@ -26,7 +26,7 @@
   flex-direction: column;
   gap: var(--gap-buttons);
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
-  padding: var(--space-4) var(--practice-pad) var(--space-5);
+  padding: var(--gap-to-edge) var(--practice-pad);
   /* A bar that stays put, on the same paper sheet with no line (layer look A, guidelines GB2); a long check scrolls
      under it and is cut at its hairline (pinned-band.css), and the band stays in the thumb's reach. */
   --band-bg: var(--desk);
@@ -49,48 +49,48 @@
 }
 .sort-box {
   padding: var(--space-5);
-  margin-bottom: 10px;
+  margin-bottom: var(--gap-rows);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   /* The dialog is the surface colour; a box stands on it in the page's. */
   background: var(--bg);
 }
 .modal-body .sort-box p {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
   font-size: var(--text-base);
   color: var(--text);
 }
 .sort-heading {
-  margin: 0 0 6px;
+  margin: 0 0 var(--gap-rows);
   font: 600 var(--text-xl) / 1.3 var(--font-book);
 }
 .modal-body .sort-label {
-  margin: 0 0 6px;
+  margin: 0 0 var(--gap-rows);
   font: var(--heading);
   color: var(--text);
 }
 .sort-sources {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--gap-rows);
 }
 .sort-sources button {
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--gap-parts);
   padding: var(--space-4) var(--space-5);
   text-align: start;
 }
 .sort-source-detail {
-  margin: 0 0 14px;
+  margin: 0 0 var(--gap-groups);
   padding-inline: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--text-muted);
 }
 .sort-sizes {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
 }
 .modal-body .sort-start .sort-hint {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }
 .sort-hint-room {
   height: var(--space-4);
@@ -100,9 +100,9 @@
 .sort-top {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   min-height: 32px;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
   font-size: 13px;
   color: var(--text-muted);
 }
@@ -125,14 +125,14 @@
    ellipsis) so that the dots stay whole and Undo stays on screen. */
 .sort-dots:has(> i:nth-child(13)) {
   flex: none;
-  gap: 2px;
+  gap: var(--gap-parts);
 }
 /* Beside the first card's label ("Swipe right: know it"), which is never cut, the dots may still take two rows. */
 .sort-top-label + .sort-dots:has(> i:nth-child(13)) {
   flex: 1;
   flex-wrap: wrap;
   min-width: 0;
-  gap: 3px 2px;
+  gap: var(--gap-parts) var(--gap-parts);
 }
 .sort-dots:has(> i:nth-child(13)) i:not(.now) {
   width: 6px;
@@ -150,7 +150,7 @@
 /* The last answer in words under the card (motion round 7, 2C): one line, always kept, so nothing below moves. */
 .sort-last {
   min-height: calc(var(--text-base) * 1.4);
-  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  margin: calc(-1 * var(--gap-parts)) 0 var(--gap-rows);
   overflow: hidden;
   text-align: center;
   text-overflow: ellipsis;
@@ -168,12 +168,12 @@
 
 /* --- A word on a card --- */
 .sort-word {
-  margin: 0 0 2px;
+  margin: 0 0 var(--gap-parts);
   font: 600 var(--text-2xl) / 1.15 var(--font-book);
   overflow-wrap: anywhere;
 }
 .modal-body .sort-sentence {
-  margin: 14px 0 6px;
+  margin: var(--gap-groups) 0 var(--gap-rows);
   font: var(--text-lg) / 1.55 var(--font-book);
   color: var(--text);
 }
@@ -199,7 +199,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 40px var(--space-6) var(--space-6);
+  padding: var(--space-6);
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -220,7 +220,7 @@
 .sort-swipe-label {
   position: absolute;
   top: 10px;
-  padding: 2px 8px;
+  padding: var(--space-1) 8px;
   border: 2px solid currentColor;
   border-radius: var(--radius);
   font: 600 var(--text-base) var(--font-ui);
@@ -246,10 +246,13 @@
 .sort-big {
   min-height: var(--answer-h);
 }
-/* A name and Not for me (and the row under the levels): 14 px under the answers above, so that a slip of the thumb
-   misses them. */
+/* A name and Not for me (and the row under the levels) are a group of their own under the answers above, so that a slip of
+   the thumb misses them. On a phone they stand beside Close (FrameSlot.tsx), and the row they leave takes no room. */
 .practice-content :is(.sort-pass, .sort-cards) + .sort-band {
-  gap: 14px;
+  gap: var(--gap-groups);
+}
+.practice-content:has(> .frame-last .sort-side) .sort-answers-side:not(.sort-lap *) {
+  display: none;
 }
 
 /* --- Check before they count (SP5) --- */
@@ -260,8 +263,8 @@
 .sort-check-word {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-bottom: 6px;
+  gap: var(--gap-parts);
+  margin-bottom: var(--gap-rows);
 }
 .sort-check-head {
   align-self: flex-start;
@@ -280,7 +283,7 @@
 }
 .joined-row.sort-check-answers button {
   min-height: var(--control-h);
-  padding: 0 2px;
+  padding: 0 var(--space-1);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
@@ -303,9 +306,9 @@
 .sort-definition {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   min-height: var(--target-min);
-  margin: 2px 0 var(--space-2);
+  margin: var(--gap-parts) 0 var(--gap-parts);
   font-size: var(--text-base);
 }
 .sort-definition > * {
@@ -326,7 +329,7 @@
 /* The sentence's translation, under the sentence: smaller and muted, as in the word panel, so it reads as the
    sentence's and not the word's. */
 .sort-translation {
-  margin: 0 0 10px;
+  margin: 0 0 var(--gap-rows);
 }
 .sort-translation .sentence-translation-text {
   margin: 0;
@@ -338,14 +341,14 @@
    Show the definition, uncovers both. */
 .sort-cover {
   height: 1.75rem;
-  margin: 4px 0 var(--space-3);
+  margin: 4px 0 var(--gap-rows);
   border-radius: var(--radius-lg);
   background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, var(--fill) 6px 12px);
 }
 /* The sentence's translation is longer than a definition: its cover is two lines high. */
 .sort-cover-translation {
   height: 3rem;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }
 /* Show the definition: at the top of the answer band, in the thumb's reach (SortCard.tsx). */
 .sort-show {
@@ -358,7 +361,7 @@
 .sort-bar {
   position: relative;
   height: 40px;
-  margin: 2px 0 4px;
+  margin: var(--gap-parts) 0 4px;
 }
 .sort-bar.follows {
   cursor: pointer;
@@ -415,7 +418,7 @@
 
 /* --- The end (SP7): the ornament, then every word and where it ended --- */
 .sort-ornament {
-  margin: 6px 0 2px;
+  margin: var(--gap-rows) 0 var(--gap-parts);
   text-align: center;
   font: var(--text-xl) var(--font-book);
   color: var(--text-muted);
@@ -428,23 +431,23 @@
 }
 /* "20 in this round", small under the total (RK6). */
 .modal-body .sort-end-round {
-  margin: 2px 0 0;
+  margin: var(--gap-parts) 0 0;
   text-align: center;
   font-size: 13px;
   color: var(--text-muted);
 }
 .sort-round-end .sort-end-round {
-  margin: -10px 0 14px;
+  margin: calc(-1 * var(--gap-rows)) 0 var(--gap-groups);
 }
 .modal-body .sort-end-hint {
-  margin: 6px 0 10px;
+  margin: var(--gap-rows) 0 var(--gap-rows);
   font-size: 13px;
   text-align: center;
 }
 .sort-end-rows {
   display: flex;
   flex-direction: column;
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--gap-groups);
   padding: 0;
   list-style: none;
 }
@@ -454,7 +457,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   width: 100%;
   min-height: var(--row-h);
   padding: 4px 6px;
@@ -483,7 +486,7 @@
   flex-direction: column;
   gap: var(--gap-buttons);
   margin: 0 calc(-1 * var(--practice-pad));
-  padding: var(--space-4) var(--practice-pad) 10px;
+  padding: var(--space-4) var(--practice-pad) 8px;
   border-top: 1px solid var(--border);
 }
 .sort-end-actions {
@@ -494,7 +497,7 @@
 .sort-undo-all {
   display: flex;
   justify-content: center;
-  margin-top: 28px;
+  margin-top: var(--gap-sections);
 }
 
 /* With a mouse the keys' chips stand where the arrows were (story SP12, as the laptop study draws it). */
@@ -504,10 +507,10 @@
   }
 }
 .sort .key-chip {
-  margin-inline-start: var(--space-3);
+  margin-inline-start: var(--gap-rows);
 }
 .sort .sort-answers > .sort-big:first-child .key-chip {
-  margin-inline: 0 var(--space-3);
+  margin-inline: 0 var(--gap-rows);
 }
 
 /* --- On a computer (SP12): a wider column, the batch listed beside the card --- */
@@ -525,7 +528,7 @@
 }
 .sort-list {
   margin: 0;
-  padding: 6px 10px;
+  padding: 6px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-right: 1px solid var(--border);
@@ -538,7 +541,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-4);
+  column-gap: var(--gap-rows);
   width: 100%;
   min-height: var(--control-h);
   padding: 4px 6px;
@@ -575,7 +578,7 @@ button.sort-list-row:focus-visible {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 14px 20px;
+  padding: 12px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -590,7 +593,7 @@ button.sort-list-row:focus-visible {
 .sort-lap .sort-band {
   flex-flow: row wrap;
   align-items: center;
-  margin: 12px 0 0;
+  margin: var(--gap-groups) 0 0;
   padding: 0;
   border: 0;
   background: none;
@@ -659,7 +662,7 @@ button.sort-list-row:focus-visible {
   flex: 1 1 100%;
 }
 .sort-check-compact .sort-summary {
-  margin: var(--space-4) 0;
+  margin: var(--gap-rows) 0;
   text-align: start;
 }
 
@@ -691,7 +694,7 @@ button.sort-list-row:focus-visible {
   margin: 0;
 }
 .modal-body .sort-not-a-word .sort-note {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--gap-groups);
   color: var(--text);
 }
 .sort-not-a-word-actions {
@@ -702,10 +705,10 @@ button.sort-list-row:focus-visible {
 
 /* --- A round of "Before you read" (stories SF2, SF3, B1 left phone) --- */
 .sort-round-end .sort-end-title {
-  margin-bottom: 14px;
+  margin-bottom: var(--gap-groups);
 }
 .modal-body .sort-next-label {
-  margin: 0 0 6px;
+  margin: 0 0 var(--gap-rows);
   font-size: var(--text-base);
   color: var(--text);
 }
@@ -714,7 +717,7 @@ button.sort-list-row:focus-visible {
   max-height: 230px;
   overflow: hidden;
   margin-bottom: 8px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
@@ -731,7 +734,7 @@ button.sort-list-row:focus-visible {
 }
 /* How many words of the page are still unmarked (study E1). */
 .modal-body .sort-next-left {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--gap-groups);
   font-size: var(--text-base);
   color: var(--text);
 }
@@ -747,12 +750,12 @@ button.sort-list-row:focus-visible {
 }
 /* "These are getting harder" (SF3): above the page, the buttons where they always are. */
 .sort-box.sort-harder {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--gap-groups);
   padding: var(--space-6);
   background: var(--surface);
 }
 .modal-body .sort-box .sort-harder-title {
-  margin: 0 0 6px;
+  margin: 0 0 var(--gap-rows);
   font: 600 var(--text-xl) / 1.3 var(--font-book);
 }
 .modal-body .sort-harder p:last-child {
@@ -794,7 +797,7 @@ button.sort-list-row:focus-visible {
 }
 /* Mark the rest at a chapter-end round's end (study R3): the chapter end's card; its answer under the finger (C1). */
 .sort-box.sort-round-rest {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--gap-groups);
   padding: var(--space-6);
   background: var(--surface);
 }
@@ -803,7 +806,7 @@ button.sort-list-row:focus-visible {
   gap: var(--gap-buttons);
 }
 .modal-body .sort-round-rest .sort-note {
-  margin: var(--space-4) 0 0;
+  margin: var(--gap-rows) 0 0;
 }
 
 /* --- Give levels (QM5, QM6, study 3A): one word a tap marked at a time --- */
@@ -815,14 +818,14 @@ button.sort-list-row:focus-visible {
 }
 .modal-body .give-card .sort-sentence,
 .give-card .sort-sentence {
-  margin: var(--space-8) 0 var(--space-4);
+  margin: var(--gap-sections) 0 var(--gap-rows);
   font: 1.1875rem / 1.7 var(--font-book);
 }
 .give-word {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   margin: 0;
   font-size: var(--text-lg);
 }
@@ -837,17 +840,16 @@ button.sort-list-row:focus-visible {
 .give-band {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   margin-top: auto;
   position: sticky;
   bottom: 0;
   padding-top: var(--space-4);
 }
-/* Next word under the level row: the word panel's row (.panel-nav-words), where it stands in the panel. */
 
 /* How much of the book's text is Known, before this round and now, above the next page (Ane, 8 Dec). */
 .sort-round-end .vt-share {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--gap-groups);
 }
 
 /* === Sort as a low sheet over the page (guidelines round GR2, GR3) ===
@@ -887,7 +889,7 @@ button.sort-list-row:focus-visible {
 .sort-pass .sort-stack {
   flex: none;
   min-height: 0;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
 }
 .sort-pass .sort-card {
   position: relative;
@@ -925,8 +927,8 @@ button.sort-list-row:focus-visible {
   top: 0;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px 10px 4px 12px;
+  gap: var(--gap-parts);
+  padding: 4px 8px 4px 12px;
   border: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(var(--fill-strong), var(--fill-strong)), var(--paper);
@@ -943,14 +945,23 @@ button.sort-list-row:focus-visible {
 .sort-pass .sort-swipe-no {
   right: auto;
   left: var(--space-5);
-  padding: 4px 12px 4px 10px;
+  padding: 4px 12px 4px 8px;
   color: var(--text);
 }
 .sort-pass .sort-word {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--gap-rows);
 }
 .sort-pass .sort-sentence {
   margin-bottom: 0;
+}
+/* Too little room for the card (very large text, use-crowded.ts): the sheet is a page, and a card
+   still too tall scrolls up and down under the finger. */
+.modal.frame-low:has(.sort-pass.crowded) {
+  --low-sheet-max: 100%;
+}
+.sort-pass.crowded .sort-card {
+  padding: var(--space-4);
+  touch-action: pan-y;
 }
 /* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
 .frame-low.pulled-up .sort-pass {

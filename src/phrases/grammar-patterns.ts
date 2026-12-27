@@ -353,8 +353,25 @@ export function patternEndAt(words: readonly PatternWord[], index: number, patte
   return best;
 }
 
+/**
+ * The dictionary forms a word of the text is read with for patterns: the one its key follows, and every other the word
+ * as printed may be ("fue": ser and ir). One reading for the word panel, the page, the book's count and Practice, so
+ * that a pattern the panel shows and the reader saves is also found by the page (25 Dec 2026: "ir + gerund", marked at
+ * "fue volando", was saved and left without its highlight, since the page read "fue" as ser alone).
+ */
+export function formsForPatterns(key: string, printed: string, language: string, formOf: (word: string) => string, candidates: (printed: string) => readonly string[]): string[] {
+  return [...new Set([...(key ? [key, formOf(key)] : []), ...candidates(printed.toLocaleLowerCase(language))])];
+}
+
 /** Every place in `words` where a pattern is found, none overlapping, the longest first where two would. */
 export function patternsIn(words: readonly PatternWord[], patterns: readonly GrammarPattern[]): PatternAt[] {
+  const kept: PatternAt[] = [];
+  for (const at of everyPatternIn(words, patterns)) if (!kept.some((other) => at.first <= other.last && other.first <= at.last)) kept.push(at);
+  return kept.sort((a, b) => a.first - b.first);
+}
+
+/** Every place in `words` where a pattern is found, also where they overlap: those with the most own words first, then the earliest. */
+export function everyPatternIn(words: readonly PatternWord[], patterns: readonly GrammarPattern[]): PatternAt[] {
   const found: PatternAt[] = [];
   for (let start = 0; start < words.length; start++) {
     for (const pattern of patterns) {
@@ -362,10 +379,7 @@ export function patternsIn(words: readonly PatternWord[], patterns: readonly Gra
       if (own) found.push({ pattern, first: start, last: own.end, own: own.taken, printed: printedRun(words, start, own.end) });
     }
   }
-  found.sort((a, b) => b.own.length - a.own.length || a.first - b.first);
-  const kept: PatternAt[] = [];
-  for (const at of found) if (!kept.some((other) => at.first <= other.last && other.first <= at.last)) kept.push(at);
-  return kept.sort((a, b) => a.first - b.first);
+  return found.sort((a, b) => b.own.length - a.own.length || a.first - b.first);
 }
 
 function printedRun(words: readonly PatternWord[], first: number, last: number): string {
@@ -387,7 +401,7 @@ interface Matched {
 function matchSteps(steps: readonly PatternStep[], i: number, words: readonly PatternWord[], at: number, taken: number[], end: number, ends: Matched['ends']): Matched | null {
   if (i === steps.length) return taken.length > 0 ? { taken, end, ends } : null;
   const step = steps[i]!;
-  // Neighbouring steps' words have only spaces (or a closing CJK quote, see acrossQuote) between them; nothing runs across the end of a sentence.
+  // Neighbouring steps' words have only spaces (or the marks around a name, see acrossQuote) between them; nothing runs across the end of a sentence.
   // After words that may run across a comma, so may the next step's word ("虽然很累，但是很高兴").
   const afterCommas = i > 0 && steps[i - 1]!.kind === 'gap' && (steps[i - 1] as { acrossCommas: boolean }).acrossCommas;
   // The first word found is not joined to anything before it, also after an optional first step left out: "Acababa de
@@ -405,7 +419,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   if (step.kind === 'gap') {
     for (let length = step.least; length <= step.most && at + length <= words.length; length++) {
       const run = words.slice(at, at + length);
-      const crossed = run.some((word, k) => (k > 0 || i > 0) && !gapMayFollow(word.before, step.acrossCommas));
+      const crossed = run.some((word, k) => (k > 0 || i > 0) && !gapMayFollow(intoName(word, word.before), step.acrossCommas));
       if (crossed) break;
       const found = matchSteps(steps, i + 1, words, at + length, taken, at + length - 1, ends);
       if (found) return found;
@@ -476,7 +490,21 @@ function looksRight(step: Extract<PatternStep, { kind: 'look' }>, words: readonl
  * という, which names what the quote holds (「厳しい審査」というのは).
  */
 function acrossQuote(word: PatternWord): string {
-  return /^(と|って)(?!いう|言う)/u.test(word.printed) ? word.before : word.before.replace(/[」』》〉）”’]/gu, '');
+  return /^(と|って)(?!いう|言う)/u.test(word.printed) ? word.before : intoName(word, word.before.replace(/[」』》〉）”’]/gu, ''));
+}
+
+/** Around a title or a quoted name in Chinese characters: 《人民日报》, “平衡膳食”. */
+const NAME_MARKS = /[《〈「『“‘》〉」』”’]/gu;
+
+/**
+ * The text before a word, less the marks around a name that is part of the sentence: 根据《人民日报》的说法, 把“问题”说清楚.
+ * A mark after a comma or colon opens what someone says (他说，“…”), and stays. Only before a Chinese character: no
+ * other language writes its names so (24 Dec 2026: no pattern before a title was found).
+ */
+function intoName(word: PatternWord, before: string): string {
+  if (!/^\p{Script=Han}/u.test(word.printed)) return before;
+  const bare = before.replace(NAME_MARKS, '');
+  return /\S/u.test(bare) ? before : bare;
 }
 
 /** Whether a gap's word may follow the text before it: spaces, or a comma where the gap may cross one; never a stop. */

@@ -1,0 +1,48 @@
+/* === Colours for browsers without color-mix (Safari before 16.2, Chrome before 111: iPhones that stopped at iOS 15,
+   Android tablets and e-ink readers whose browser is no longer updated) ===
+   There a colour mixed in the rule is no colour at all: the shares of a book marked at each level, the bars and the
+   covers' own colours were missing (24 Dec 2026, Chrome 106). Plain colours close to the mixed ones. Last of the
+   stylesheets, with the same selectors as the rules they stand in for. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --primary-fill-hover: var(--primary-fill);
+    --known-bar-rest: var(--border);
+  }
+  .known-share-bar i {
+    background-color: var(--level-band);
+  }
+  .book-strip.known-share-bar i,
+  .book-strip-big.known-share-bar i,
+  .book-strip-key-row > i {
+    background-color: var(--level-text);
+  }
+  /* The share still unknown, at the bar's end. */
+  .book-strip.known-share-bar::after,
+  .book-strip-big.known-share-bar::after,
+  .book-strip-key-row[data-level='0'] > i {
+    background: var(--unknown);
+  }
+  .joined-row > [aria-pressed='true'] .known-share-bar,
+  .chapter-strip-row > i,
+  .chapter-strip-lens,
+  .sort-bar-read {
+    background: var(--border);
+  }
+  .chapter-strip-row > i[data-read] {
+    background: var(--text-muted);
+  }
+  .sort-bar-ring {
+    border: 2px solid var(--level-text, var(--text));
+  }
+  .book-cover {
+    background: hsl(var(--cover-hue) 32% 82%);
+    color: var(--text);
+    box-shadow: inset 4px 0 0 var(--cover-ink), 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+  :root[data-theme='dark'] .book-cover {
+    background: hsl(var(--cover-hue) 20% 26%);
+  }
+  .start-compared-fill {
+    background: var(--known);
+  }
+}

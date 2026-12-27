@@ -2,7 +2,7 @@
    Style guide 6: the language being learned is drawn in the book's face, and each script has its own (design.md).
    Any element that says its language sets --font-book to that script's list, so every rule that draws text in
    var(--font-book) (a word, a sentence, a cover, a title page) gets the right face without a rule of its own, and
-   text in the app's language inside it goes back to Literata. Imported by style.css and book-theme.css (the book's
+   text in the app's language inside it goes back to Literata. Imported by app.css and book-theme.css (the book's
    shadow root, for its title page and chapter ends). The book's own text sets its face in book-theme.css. */
 [lang] {
   --font-book: var(--font-book-any);

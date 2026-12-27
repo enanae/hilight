@@ -11,9 +11,214 @@
  */
 type Usual = ReadonlyMap<string, string>;
 
+/** The Russian spellings the list named no word for, or another one, before 24 Dec 2026 (строгая "strict" was строгать "to plane"). */
+const RUSSIAN_SINCE_24_DEC = [
+  'бухая', 'вещая', 'витая', 'заезжая', 'какая', 'личной', 'некая', 'нищая', 'округ', 'округе', 'округу', 'порой',
+  'приезжая', 'проезжая', 'скупая', 'строгая', 'хворая', 'хромая',
+];
+
+/** The Swedish spellings the list named no word for before 24 Dec 2026 (skydd "protection" was a form of sky, son "son" of so "sow"). */
+const SWEDISH_SINCE_24_DEC = `
+  andas anförande antagande avlägsna avslöjande avundsjuka bakomliggande banan beaktande bemötande berättigande
+  beslutsfattande betydande betänkande blivande bot botten bredd brons brottas bubbla byggande böter dags dans data
+  dator designer dominans dricks eko erbjudande erfaren erkännande farao fasad fett flytt format framförande
+  framstående frihetsberövande fästa följd fördömande föreläggande företagande förfogande förhärligande förhör
+  förordnande förs förtydligande förverkande genomförande genomgående gifta gifter glädjas godkännande golf granne
+  grevinna grov grunda grävande gudinna gången gås het heta historiker införande ingripande kapten kassa katt klara
+  klargörande kläder knep koks konstaterande kors krama kunnande körs leende lopp lyckas lyfta lägg maskerad
+  matte meddelande medelålders medgivande misslyckande misstroende mogna mognad mos motsatt mottagande mätta månen
+  mått nedslående nämnd närmande ofredande omgifte omhändertagande omnämnande ordnar orättvisa parad parkering
+  pastor peppar planet politiker prinsessa påstående race radar rang raps redo rike ruttna rättfärdiga rättvisa
+  rådande rådde rån råna rök sax skeende skiljas skott skrapa skumma skydd skydda skära skärps sköterska slakt slips
+  snor son spana spetälska stackars strida strävan studerande stöds stötta svans svartsjuka svält synas syns sätts
+  sår sås sökande tekniker tillkännagivande trä trädde träna tvungen tyckas täcka täcke tänk tänkande tävlande
+  underhåll uppförande upphävande uppmärksamma upprätta upprättande upprätthållande uppträdande uteslutande
+  utförande utmärkt utnyttjande utseende uttalande uttrycks vakna vana verkningar verkningarna vrede väljare
+  välkomnande väninna värma växlar vållande yrkande yttrande ägande åtagande återinförande återseende överdriven
+  övervägande
+`.trim().split(/\s+/);
+
+/** The Italian spellings the list named no word for before 24 Dec 2026 (sole "sun" was a form of solo "alone", prodotto "product" of produrre). */
+const ITALIAN_SINCE_24_DEC = `
+  accetto accusa agente aggiunta alba allarmante allegato alternativa amante amare assistente attesa attestato
+  attore attrice avanzata bandito basato battuta bimbo botte brama brevemente brillante bucato caduta calma cantante
+  capita caratteristica cattura cavolo censura chimica classica clinica collega comandante compagna compagne
+  comparsa competente componente compromesso comunicato concordato condanna condotta conferma conquista consegna
+  conseguente conserva consolato conta conte contenuto contesa convincente coperta coperte copia corrente corretto
+  corsa corse corto crescente critica cuba cucina dai danno data date dati dea dee delitto denominato denuncia
+  desidero destra detenuto dettato dia dinamica dipendente dipinto direttiva dirigente disciplina disfatta diverse
+  divisa dominante dritto edilizia elettronica emigrato ero espresso etica fabbricato fame fatti ferita ferite
+  ferito fertilizzante fidanzata fidanzato figlia fila filmato firma fisica folle formula galla gatto giunta giurato
+  imboscata impegnato impiegato imposta imputato incredibilmente indagato indulto informatica informativa insegnante
+  intesa intitolato intuito legato letto leva logica manca mandato manifesta marchese marcia marino matematica
+  meccanica merita messa minimo modifica mole morso mosca mossa narrativa nato negoziato neo nomina nonna nonno nota
+  nove novella offesa operai ottica padrone partita partite passa peggio perdono perito pesca pianto poetica
+  polemica politica pontificato portata portiere porto posa posata posate posta poste potente pratica prima
+  principessa prodotto promessa pronuncia proposta protesta prova pulizia punta puntata puramente puro quadrato
+  raccolta raccomandata ragazza ragazzina ragazzino ragazzo rappresentante recita regia regina regola regolarmente
+  replica riassunto richiamo richiesta ricordo ricorso rimpianto rinuncia riso rotta rotte rovina sale san scelta
+  scomparsa sconfitta scoperta scossa seguente sete signora signore situato so soldi sole solitamente sopravvissuto
+  sorgente sorpresa sorriso sorte sparse spesa spia spinta sposa sposi statistica stia sveglia svizzera svolta
+  taglia tematica tenente tesi tessuto testa tinta tipico torre torta tortura traccia tratta trattato tutela udito
+  vale valuta vapore vedova velo venti verifica veste vestito viola visita vivente volante zia
+`.trim().split(/\s+/);
+/** The French spellings the list named no word for before 24 Dec 2026 (fumée "smoke" was a form of fumer, réfugié "refugee" of réfugier). */
+const FRENCH_SINCE_24_DEC = `
+  abonné allié anse aperçu assistant avancée avions balade bienvenue bis blindé bordée bouchée boxe censure challenge
+  chorale coiffeur coiffeuse collégiale composante comprimé compromis coordonnée cornée diesel directrice données
+  droite dupe déchet dédicace défilé délégué démenti dérivé déroute détenu employé expatrié explicite fabrique faits
+  fatigue fessée fiancé fiancée file fondue foulée frappé frite fumée gelée générique habitué homologue hôte immigré
+  insurgé jetée jetées jument juré limousine maîtresse menace module nièce note ottoman ovule parade parent partis
+  perse pique planche pompe portée portées poussée poussées produits préjugé prétendant quadruple raccourci rangée
+  recommandé renommée repère revenu ronde ruine réfugié résident résumé soupe teint teinte teintes tracé tranchée
+  triomphe variante vendeur vernis visa écrits émigré énoncé équipée équipées étendue
+`.trim().split(/\s+/);
+/** The Portuguese spellings the list named no word for before 24 Dec 2026 (imposto "tax" was a form of impor, ruído "noise" of ruir). */
+const PORTUGUESE_SINCE_24_DEC = `
+  achado achados aliado aposentado arguido atestado calçada certificado comprimido comunicado comunicados convidado
+  ditado empregada empregadas empregado enunciado ferida feridas ferido imposto jurado licenciado mandado mandados
+  meado meados namorada namorado penteado pressuposto refugiado reinado resfriado ruído traçado traçados vestido
+`.trim().split(/\s+/);
+/** The spellings of the Arabic list that the table of forms lacks: they followed themselves until 24 Dec 2026 (حياتها "her life" was not حياة). */
+const ARABIC_NOT_IN_TABLE = `
+  أسرهم أيديهم الإعاقة التغلب التكاليف القادة المتابعين المتبقية المتجددة المتطلبات المتنامية المستدامة
+  المضللة الناشط الناشطة الناشطين بأكمله بأكملها بالأمازيغية بالبنجابية بالفرنسية بتهم بشعبية بصور بطرق بطريقة
+  بعدة بعضنا بقانون بلغة بلغتهم تعنيه تمكنهم حياتك حياتنا حياته حياتها حياتهم خططه خلالها قادة قصصهم قوتها
+  لأسباب لأشهر لبضعة لتصبح لجزر لغزة لفهم لقوات لكيفية للأسر للأمم للتغلب للدول للسكان للعامة للغات للغة
+  للقراء للقصص للكتب للنساء لمثل لنساء ليصبح نشرته وأشعر واجتماعية والأخلاقية والأرز والإقليمية والاجتماعية
+  والتعرف والتقنية والخاصة والدتك والدته والدتها والدتهم والدول والسكان والشرق والفرص والقصص والكتب والمالية
+  والنساء وتحد وتصبح وتقول وصور وطنهم وفرص وقصص وكيفية ومؤخرا ومرافق
+`.trim().split(/\s+/);
+/** The Arabic spellings the list named no word for before its second round on 24 Dec 2026 (سكانها "its inhabitants" was a form of سكان "rudder"). */
+const ARABIC_SINCE_24_DEC = `
+  أجراه أجراها أدلت أمانا السنين بدت تأسست تتشكل تشكلت جرت سكانه سكانها سكانهم فرضته فرضتها فعلته فعله فعلينا
+  فعليهم قمنا قوتنا قوته قوتهم لحل للبرازيل للعب ليعيلها معالم معالمها نراه نشرتها نمت واجهته واجهتها والديني وجهه
+  وجهها وصفته وصفتها وصفه وصولها وضعتها يراه يعارضون
+`.trim().split(/\s+/);
+/** The Danish spellings the list named no word for before 24 Dec 2026 (mange "many" was a form of mangen, læge "doctor" of læg "calf"). */
+const DANISH_SINCE_24_DEC = `
+  afsted angreb arbejderne arbejdernes besat bind brød bundet båden danse danses deles design duet dårlig død ens fat
+  fedt flæng fordeles fremmede fx færdes g galt gifte hals handler havne henseende hobes holdes hule indgreb interview
+  klap klare km kontrollere kontrolleres kors koste kvarter kære lede lege lette levere luder lufte lykkes læge længes
+  lærerne lærernes løse mange mindes minus mødtes mørke narre net norden nød omgås optræden passer pisk piskes plus
+  pres producere pust ramme rette ringe ros ruderne råde råder samlever sang sejre selvom senest sigtet skilt skred
+  skriv skændes skære skønt slås snak snit starter stave stop suk svare såre tast timers træner tusinder tvang tyve
+  udstyret undskyld vend vinde voksen øv
+`.trim().split(/\s+/);
+/** The Norwegian spellings the list named no word for before 24 Dec 2026 (jobber "works" was a form of jobb "job", ender "ends" of and "duck"). */
+const NORWEGIAN_SINCE_24_DEC = `
+  anken bekjente besteforeldre blomstrer bommer bæsjer dekket design ender fangene fanger fans fengslet forbehold
+  funker fyrer gifter hakket hamrer jakter jobber kjefter klokker kopper krangler krøllene leier leker leter lista mas
+  minste mora ol opphør overfall paragrafer passer pensjoner pustet ringer skadd stolte styr tiltalte turt utspill
+  varer vasker virvler vist
+`.trim().split(/\s+/);
+/** The Dutch spellings the list named no word for before 24 Dec 2026 (kat "cat" was a form of katten "to scold", daarna "after that" of na "after"). */
+const DUTCH_SINCE_24_DEC = `
+  aanbidder aangezien aanhang aankoop aanmaak aanpak aanvraag aarden abt achteren achterhoekse achterneef acteur
+  actrice adriatische afdoende afghaanse afghanen afrikaanse afrikanen afval afzet afzetten agente albanese albanezen
+  algerijnse ambassadrice amerikaanse amerikanen amsterdammers amsterdamse anders angelsaksische antilliaanse
+  antwerpenaren arabieren arabische aramese aren argentijnen argentijnse arische armeense armenen armeniërs
+  atlantische australische australiërs aziaten aziatische azteken baanwielrenner baat babylonische bak bakken balinese
+  baltische barman baron barones barvrouw baskische bataven bazin bediende beeldhouwer beer beheren beierse bekken
+  belg belgen belgische bellen bengaalse beperkte beraden berbers beseffen bestellen beval bewindsman bezit bezoeken
+  bezorgde bibliothecaris bijbelse bijten binnenste bioloog birmese boer boerin boezemvriend boliviaanse boog boot
+  bosnische bot bovenste boycot brabanders brabantse braziliaanse brazilianen bretonse britse britten bronzen
+  brusselaars brusselse buitenste bulgaarse bulgaren burggraaf buurvrouw byzantijnse californische cambodjaanse
+  canadese canadezen caraïbische caribische catalaanse catalanen cellist celliste chat chef chileense chinees chinese
+  chinezen claim congolese cubaanse cubanen daaraan daarachter daaraf daarbij daarbinnen daarboven daarbuiten daardoor
+  daarin daarlangs daarmede daarmee daarna daarnaar daarnaast daaromtrent daaronder daarover daarrond daartegen
+  daartegenover daartussen daaruit daarvan daarvandaan daarvoorbij dalen dans danser danseres dar data debutant
+  deelneemster deense dekken delftse denen dichteres dieet dom draaien drentse drugs duiken duitse duitsers
+  duitstalige duwen echtgenote egeïsche egyptenaren egyptische eigenares einde engelse engelstalige enzovoorts eraan
+  erachter eraf erbij erbinnen erboven erbuiten erfgenaam erfgename erin eritrese erkende erlangs ermede ermee erna
+  ernaar ernaast erom eromtrent eronder erover errond ertegen ertegenover ertoe ertussen eruit ervan ervandaan ervoor
+  ervoorbij europarlementariërs europeanen europese feministe filipijnse filistijnen finaliste finnen finse flop
+  fokken frankische franse fransen franstalige friese fysiotherapeut galaten galliërs gastvrouw gedicht gelden
+  gelderse geliefd gentenaars georgische gerecht gereed gerst gewond ghanese gist gisteravond gistermiddag
+  gistermorgen gisterochtend godin gokken goudse graaf gravin grieken griekse groningers groningse grootmoeder groots
+  grootvader guatemalteekse haagse haan haarlemse haat hagenaars halfbroer halfzus haïtiaanse hebreeuwse hebreeën hel
+  heldin hertog hertogin hieraan hierachter hieraf hierbij hierbinnen hierboven hierbuiten hierdoor hierin hierlangs
+  hiermede hiermee hierna hiernaar hiernaast hierom hieromtrent hieronder hierover hierrond hiertegen hiertegenover
+  hiertoe hiertussen hieruit hiervan hiervandaan hiervoor hiervoorbij hindoestanen hockeyster hoef hogepriester
+  hollanders hollandse hongaarse hongaren hout houten huisman huisvrouw ieren ierse inbreng indiase indische indiërs
+  indonesische indonesiërs inlichtingen instructeur invoer inzetten ionische iraakse iraanse irakezen iraniërs
+  israëlieten israëlische italiaanse italianen japanners japanse javaanse javanen jeugdvriend joegoslavische jonkvrouw
+  jurist juriste kaapse kaapverdische kampioene kandidate kapper kapster kas kassier kassière kat kater kazachen
+  keizerin kelner kelten keltische keulse kies kiezer kirgizische klassen klassieker klassiekers klinken kloppen
+  knecht koe koerdische kokkin koptische koreaanse koreanen kraken kroatische kroonprins kroonprinses kunstenares
+  kussen laden laotiaanse lat latijnse leed leeuwin leg leidse lenen lerares letse libische libiërs lift lifter lijmen
+  limburgers limburgse litouwse lokken londense loon lui luis lust luxemburgse m macedonische maleisische maltese
+  marokkaanse marokkanen masseur masseuse mate medewerkster mee mensenrechtenactivist merken meten mexicaanse
+  mexicanen middels minnaar minnares mislukte molukkers molukse mongoolse moslima mout naaste nederlanders nederlandse
+  nederlandstalige neef negerin nepalese nicht nieuws nieuwslezer nigeriaanse nijmeegse noorse noren ober oeigoeren
+  oeigoerse oekraïense oekraïners oezbeekse omroeper omroepster omzetten ondergrondse onderste onderwijzer
+  onderwijzeres onderzoeken onderzoekster ontbijt oogst ooi oostenrijkers oostenrijkse opbouw operazangeres opgelucht
+  opstappen opvang opvangen opzetten ouders overgrootmoeder overgrootvader overijsselse overlopen oversteek oversteken
+  overvallen overwegen pacifische palestijnse panamese paren parijse patriarch peruaanse perzische peter pianist
+  pianiste pik plagen plant pleiten plots poes politica politicus pools poolse poppenspeler portugese portugezen pot
+  presentator presentatrice priesteres proeven pruisische psychologe psycholoog psychotherapeut put putten raadsman
+  raadsvrouw raden receptionist receptioniste rechters rechts regelen regentes remmen rennen reu rit roemeense
+  roemenen roepen roes rok rollen romeinse ronden rook roomse rot rotterdammers rotterdamse rus russische saksische
+  sallandse samenhang schaatser schapen schat schijnen schilderes schoonmaakster schoonmaken schoonmaker schreeuwen
+  schreven schrijfster schuiven secretaresse secretaris serveerster servische siamese siberische siciliaanse skiër
+  slaaf slagen slavin slavische slepen sloveense slowaakse socioloog soedanese somaliërs spaanse spaanstalige
+  spanjaarden spartaanse spartanen speelster spot spreekster staart stagiaire stalen stelen steward stewardess
+  stichten stichtse stoppen storten streek strijden strikt stromen stuiten surinaamse surinamers syriërs tadzjiekse
+  taiwanese tanzaniaanse teef teelt tehuis teken telefonist telefoniste tellen tennisser tennisster terugval test
+  testen teveel texaanse texanen tibetaanse tonen tovenaar tovenares tranen trappen trojaanse troost tropen trouwen
+  tsjechen tsjechische tsjetsjeense tukkers turken turkmeense turkse tweet twentse typen uitkijken uitroepen uitval
+  uitvallen uitvoer utrechters utrechtse vakman vals vat vaticaanse veerse veluwse venetiaanse venezolaanse
+  venezolanen verbaasde verboden verbond verdacht verenigd verenigde verkoopster verkoper verlengde vermoeide
+  vernietigde veroordeelde verouderde verpleger vers vertaalster vertaler vertoon vervallen verwijt verwijten
+  verzorgde victoriaanse vierde vieren vietnamese vietnamezen vikingen violist violiste vlaamse vlamingen vloeien
+  vlucht vluchten vocht voetbalster voltooide voorbehoud voornemens voorzitster voren vormen vorst vorstin vos vrezen
+  vrijer vrijgesteld vuist vuren waalse waaraan waarachter waaraf waarbij waarbinnen waarboven waarbuiten waardoor
+  waarin waarlangs waarmede waarmee waarna waarnaar waarnaast waaromtrent waaronder waarover waarrond waartegen
+  waartegenover waartoe waartussen waaruit waarvan waarvandaan waarvoorbij walen wassen weduwnaar weense weerman
+  weervrouw weleens wereldkampioene werf werker werkloos werkneemster werkster werper wielrenner wielrenster wijden
+  wijken winnares wolvin zaag zakenman zakenvrouw zeemeermin zeeuwen zeeuwse zeiler zetten zeug zeur ziener zijden
+  zoenen zondaar zonde zwakte zweedse zwemmer zwemster zwitsers zwitserse zwolse
+`.trim().split(/\s+/);
+
+/** The Turkish spellings the list named no word for before 25 Dec 2026 (şarkısı "his song" was a form of şark "east", saldırıyla of salmak "to let go"). */
+const TURKISH_SINCE_25_DEC = `
+  yarısı yarısında yarısından yarısına yarısının yarısını yarıda görevli hacminde aktarım kademeli yemin hacmi
+  yemini kararlı kararlılar saldırıyla doları dolarlık yarasalarla içerikli tanımayı şarkısı şarkıyı şarkıları
+  çizildi serisinin parlamenteri geleni bebekleri aşı aşısı aşıyı aşılar partidekilerin yetersiz kapsayıcı
+  bağlantılı bağlantı çarptırılabilir çekişmeli rafya yanlıları yakındı gemisi efsanesi annesi toplantısı parçası
+  etkisi kopan aşık alması pişirin kaynatın araştırmaya başarıyla yardımıyla üretiminin doğrultusunda dağılımı
+  acımasızlığı planlama karşılaşmanın annesiyle özelleştirme örgütlenme yetindi gelişi saran
+`.trim().split(/\s+/);
+
+/** Today's list without the spellings added since. */
+const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
+
+/** The Arabic list without the spellings added on 25 Dec 2026 (تشق "makes its way" was a form of أشقى "to make unhappy"). */
+const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل',
+  'ليكون', 'يمر', 'ويمر', 'تمر', 'يعيد', 'تعيد', 'أعيد', 'يدلي', 'تدلي', 'تحاول', 'تزيد', 'تساعد', 'أعاني', 'ألقي', 'توجد', 'تنشر', 'تقوله', 'يتهم', 'فوزه', 'وزنه', 'وكنت', 'ستصبح', 'سيموت', 'تطلق', 'تسود', 'عينيه', 'ميلا', 'البحار', 'الطويلة', 'الكتل', 'المحلات', 'محلات', 'والمحلات', 'خيارات', 'تحولات', 'سنا', 'تلق', 'وصوب', 'يحضر', 'يخفونها']);
+/** تغطي "she covers" was a form of تغطى "to cover oneself". */
+const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(arabicBefore25Dec(today))).set('تغطي', 'تغطى');
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
-  ar: [() => new Map()],
+  ar: [
+    () => new Map(),
+    (today) => arabicBefore24Dec(before(ARABIC_NOT_IN_TABLE)(today)),
+    (today) => arabicBefore24Dec(today),
+    arabicBefore25Dec,
+  ],
+  // чаще "more often" was a form of чаща "thicket".
+  ru: [(today) => new Map(before(RUSSIAN_SINCE_24_DEC)(today)).set('чаще', 'чаща')],
+  sv: [before(SWEDISH_SINCE_24_DEC)],
+  it: [before(ITALIAN_SINCE_24_DEC)],
+  fr: [before(FRENCH_SINCE_24_DEC)],
+  pt: [before(PORTUGUESE_SINCE_24_DEC)],
+  nl: [before(DUTCH_SINCE_24_DEC)],
+  da: [before(DANISH_SINCE_24_DEC)],
+  nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  tr: [before(TURKISH_SINCE_25_DEC)],
+  // There was no Hindi list before 25 Dec 2026.
+  hi: [() => new Map()],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */
@@ -21,3 +226,12 @@ export const usualListNumber = (language: string): number => EARLIER_LISTS[langu
 
 /** The language's list when it had this number. */
 export const usualListAt = (language: string, number: number, today: Usual): Usual => EARLIER_LISTS[language]?.[number]?.(today) ?? today;
+
+/**
+ * The number of the list from which on a participle's agreeing forms follow its verb (participle-rows.ts): with the
+ * earlier ones, Italian "considerata" followed considerato.
+ */
+const PARTICIPLES_UNDER_VERBS_SINCE: Readonly<Record<string, number>> = { it: 1, fr: 1, pt: 1, nl: 1 };
+
+/** Whether participles followed their verb when the language's list had this number. */
+export const participlesUnderVerbsAt = (language: string, number: number): boolean => number >= (PARTICIPLES_UNDER_VERBS_SINCE[language] ?? 0);

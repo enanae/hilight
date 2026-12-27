@@ -1,0 +1,228 @@
+/* === Settings: the contents page, where Learning words start in practice, the room used on the device === */
+
+/* Settings' contents page: each part is a card under its heading. */
+.book-page-body.contents {
+  background: var(--paper);
+}
+/* R19: the Settings contents page is on the desk tone all the way down and under the scrollbar's room, not a paper
+   band under its last card and a paper strip down its right edge. */
+.settings-book .modal-body:has(> .book-page[data-page='contents']) {
+  background: var(--paper);
+}
+
+/* "In practice, Learning words start at ◕ Choose" (R21 C): the five choices are their circles in one joined row of
+   equal cells (the steps' quarters as on the cards and the end's ladder, Left out an empty dashed circle), and the
+   sentence above ends with the chosen step's circle and name. */
+.level-practice > .book-switch-label {
+  margin: 0;
+}
+.level-practice-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+/* Each cell: its circle, and the step's name under it (F-035: readers could not name the circles alone). */
+.level-practice > .joined-row > button {
+  gap: var(--gap-parts);
+  padding: 6px var(--space-1);
+}
+.level-practice-step-name {
+  color: var(--text);
+  /* 13 px, a little smaller on the narrowest phones so the five names fit one line (320 px: 11.2 px). */
+  font-size: clamp(11px, 3.5vw, 13px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* The chosen cell's name is bold: each name keeps room for its bold width, so choosing a step moves no cell (the
+   pressed cell stays under the finger). */
+.level-practice-step-name {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.level-practice-step-name::after {
+  content: attr(data-name);
+  /* Empty alternative text: a screen reader says each name once. */
+  content: attr(data-name) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+/* The circles take their cell's colour: the page's on the chosen (ink) cell. */
+.level-practice .step-ladder-circle {
+  color: inherit;
+}
+
+/* What the chosen step asks, with one of the reader's own words (StepSample.tsx): a small practice card, the
+   question on the left and the three answers, when the step has them, on the right. */
+.step-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  margin-top: var(--gap-parts);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--text);
+}
+.step-sample-front {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.step-sample-sentence {
+  margin: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+.step-sample-meaning {
+  margin: var(--gap-parts) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.step-sample-asks {
+  margin: 0 0 var(--gap-parts);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+/* The practice card's own answers, gap and buttons (practice-card.css, practice-band.css, practice.css), smaller: only
+   sizes are set here, so that their colours and shapes follow the card. */
+.step-sample .practice-blank {
+  min-width: 2.6em;
+}
+.step-sample .practice-choices {
+  flex: none;
+  gap: var(--gap-parts);
+  max-width: 45%;
+}
+.step-sample .practice-choice {
+  min-height: 0;
+  padding: var(--space-1) 12px;
+  font-size: var(--text-sm);
+  cursor: inherit;
+}
+.step-sample .practice-choice .practice-choice-text {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.step-sample-show {
+  flex: none;
+  max-width: 45%;
+  padding: var(--space-2) 12px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Space on this device (R22 mats-2): what HiLight keeps, biggest first, each with its size and Remove where it can go. */
+.space-warning {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+.space-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-groups);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One thing HiLight keeps on the device, in Settings and in Privacy: its name and a note, its size, what can be done. */
+.space-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--gap-rows);
+  min-height: calc(var(--row-h) - 12px);
+}
+.space-part-text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+}
+.space-part-name {
+  overflow-wrap: anywhere;
+}
+/* On a line of their own, so that Remove stays under the finger when Keep comes beside it. */
+.space-part-actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--gap-buttons);
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.size-step,
+
+.data-sources > summary {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.level-card {
+  border-color: transparent;
+  background-color: var(--layer-card);
+}
+
+/* "Let Practice move words between levels": each practised level's "Aa" and Known's, two-way arrows between them. */
+.moves-sample {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-rows);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  margin-bottom: var(--gap-groups);
+}
+.moves-sample-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+.moves-sample-step > :last-child {
+  padding: var(--space-1) 4px;
+}
+.moves-sample-arrow {
+  color: var(--text-muted);
+}
+
+/* The title row keeps room for its grey second line on every tab (Data has none), so "Settings" stays put as the
+   reader turns between tabs (design check F4, 17 Dec 2026). */
+.settings-book .frame-titles {
+  justify-content: flex-start;
+  min-height: calc(20px * 1.2 + var(--text-sm) * 1.3);
+}
+
+/* After a correction of the book's language: whether the words marked in it go too (BookWordsQuestion.tsx). */
+.book-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: var(--gap-groups);
+}
+
+.book-words-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* On a phone the two buttons stand one under the other, full width, in reach of the thumb. */
+@media (max-width: 600px) {
+  .book-words-buttons {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .book-words-buttons button {
+    width: 100%;
+    min-height: var(--target-min);
+  }
+}

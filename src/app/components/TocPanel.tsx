@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { whileWorking } from '../while-working';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { useFocusReturn } from '../focus';
@@ -7,6 +8,7 @@ import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } 
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
 import { entryAtKey } from '../book-chapters';
+import { levelStartingAt } from '../starter-books';
 import { charsPerPage, measuredChapters, pagesLeftOnScreen, pagesLeftText, sectionPages, shownSpan } from '../chapter-place';
 import { entryFacts, pathTo, type EntryFacts } from '../contents';
 import { openStory } from '../story-range';
@@ -20,6 +22,8 @@ import { useBackCloses } from '../back-closes';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
 import { scrollWithin } from '../scroll-within';
+import { CHAPTER_WORDS } from '../../text/chapter-words';
+import { useKeptInView } from './use-kept-in-view';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
@@ -101,6 +105,7 @@ export function TocPanel() {
     scrollPending.current = false;
     scrollWithin(list.current, entry, { centre: true });
   });
+  useKeptInView(list, '[aria-current="true"]', open);
 
   const toggle = (key: string) => {
     const next = new Set(expanded);
@@ -174,7 +179,7 @@ export function TocPanel() {
       {beside && (
         <div class="toc-back">
           {/* In the same spot after every jump, so it can be clicked again without moving. */}
-          <button type="button" class="btn-secondary toc-back-btn" onClick={() => void goBack()}>
+          <button type="button" class="btn-secondary toc-back-btn" onClick={whileWorking(() => goBack())}>
             {/* One piece of text: the button lays out its children with a gap. */}
             <span>
               Back to my place: <bdi lang={language.value}>{placeName(kept)}</bdi>
@@ -182,7 +187,7 @@ export function TocPanel() {
           </button>
         </div>
       )}
-      {/* The entries are the book's text: lang sets their typeface (see .book-lang in style.css). */}
+      {/* The entries are the book's text: lang sets their typeface (see .book-lang in reader-area.css). */}
       <ul
         ref={list}
         class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'}
@@ -191,6 +196,7 @@ export function TocPanel() {
       >
         <TocEntries
           title={book?.title ?? ''}
+          levelAt={(story) => levelStartingAt(book, story)}
           items={toc}
           path=""
           depth={0}
@@ -273,6 +279,8 @@ function initiallyExpanded(toc: TocItem[]): Set<string> {
 interface EntriesProps {
   /** The book's title: an entry before the story with that name is its title page. */
   title: string;
+  /** The reading level that starts at the book's nth story, in a free book of stories. */
+  levelAt: (story: number) => number | null;
   items: TocItem[];
   /** The parent's key followed by "/", or "" at the top. */
   path: string;
@@ -342,7 +350,7 @@ function pagesReadUnder(items: readonly TocItem[], path: string, facts: Readonly
 }
 
 /** Names that start with their own number ("IX. El reloj", "3 The bridge", "Chapter 3"): the list adds none. */
-const NAME_NUMBERED = /^\s*(?:\d+|[IVXLC]+\b|(?:chapter|capítulo|kapitel|chapitre|capitolo|hoofdstuk|kapittel|rozdział|глава|第)\s*\S)/iu;
+const NAME_NUMBERED = new RegExp(`^\\s*(?:\\d+|[IVXLC]+\\b|(?:${CHAPTER_WORDS}|第)\\s*\\S)`, 'iu');
 
 /**
  * The chapters' numbers (GR1, style guide part 3): the story's chapters as bookChapters finds them (`chapters`, their
@@ -393,7 +401,7 @@ function moveThroughEntries(event: KeyboardEvent, list: HTMLElement | null): voi
   next.focus();
 }
 
-function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, numbers, expanded, toggle, choose }: EntriesProps) {
+function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, numbers, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -413,8 +421,15 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
         const id = `toc-${key.replaceAll('/', '-')}`;
         const hasChildren = item.children.length > 0;
         const isOpen = hasChildren && expanded.has(key);
+        const number = numbers.get(key);
+        const level = number === undefined ? null : levelAt(number - 1);
         return (
           <li key={i} class={`toc-entry ${state}${role === 'looking' ? ' now' : ''}`}>
+            {level !== null && (
+              <p class="toc-level" lang="en" dir="ltr">
+                {level === 1 ? 'Reading level 1 (easiest)' : `Reading level ${level}`}
+              </p>
+            )}
             <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--toc-row-pad) + ${depth * 16}px)` } : undefined}>
               {hasChildren ? (
                 <button
@@ -440,7 +455,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
               >
                 {/* The number and the name stay together; where the text is large, the pages and › go under them. */}
                 <span class="toc-head">
-                  <ChapterMark id={`${id}-read`} read={read} number={numbers.get(key)} />
+                  <ChapterMark id={`${id}-read`} read={read} number={number} />
                   {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
                   <span class="toc-text">
                     <bdi id={`${id}-name`} class="toc-name">
@@ -474,6 +489,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
               <ul>
                 <TocEntries
                   title={title}
+                  levelAt={levelAt}
                   items={item.children}
                   path={`${key}/`}
                   depth={depth + 1}

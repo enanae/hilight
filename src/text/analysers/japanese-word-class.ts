@@ -24,6 +24,7 @@ const NOUN_KINDS: Record<string, string> = {
   数: "Numeral",
   数詞: "Numeral",
   形容動詞語幹: "Adjective",
+  接尾: "Suffix",
 };
 
 /** `pos`: the part of speech, `kind`: its first subdivision (名詞, 代名詞); undefined when they name no class. */
@@ -31,6 +32,8 @@ export function japaneseWordClass(
   pos: string | undefined,
   kind: string | undefined,
 ): string | undefined {
+  // UniDic's の that stands for a thing (赤いの "the red one"), a dependent noun in IPADIC: not the の of 私の "my".
+  if (kind === "準体助詞") return "Noun";
   if (pos === "名詞") return NOUN_KINDS[kind ?? ""] ?? "Noun";
   return pos ? TOP[pos] : undefined;
 }

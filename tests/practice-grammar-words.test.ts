@@ -110,7 +110,7 @@ interface Counts {
 /** Words whose first sense the brief asks about: the one a card uses when its sentence's fit comes too late. */
 const BRIEF = new Set([...CHINESE.split(' '), ...KOREAN.split(' '), 'は', 'が', 'を', 'に', 'で', 'へ', 'も', 'の', 'die', 'como', 'que', 'se', 'lo', 'la', 'og', 'å', 'som', 'det', 'der', 'das']);
 
-const LANGUAGES = ['zh', 'ja', 'ko', 'es', 'de', 'nb', 'fr', 'it', 'pt', 'nl', 'sv', 'da', 'pl', 'ru', 'fi', 'tr', 'vi', 'th', 'hi', 'ar', 'en'];
+const LANGUAGES = ['zh', 'ja', 'ko', 'es', 'de', 'nb', 'fr', 'it', 'pt', 'nl', 'sv', 'da', 'pl', 'ru', 'fi', 'tr', 'vi', 'th', 'hi', 'ar', 'en', 'id', 'uk'];
 const found = new Map<string, Counts>();
 const problems: string[] = [];
 

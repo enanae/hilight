@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import type { JSX } from 'preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { changeLanguage } from '../book-language';
 import { reader } from '../book-reader';
 import { renameOpenBook } from '../open-book';
@@ -12,7 +13,7 @@ import { titleOf } from '../book-titles';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
 import { InkPill, openPill } from './InkPill';
-import { focusBackToFootline, useSheet } from './use-sheet';
+import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
@@ -42,10 +43,32 @@ export function languageHint(read: AsRead): string | null {
 }
 
 /**
+ * The book's title, kept as it is typed. The field shows what was typed, not the title kept: that one has no space at
+ * its end, so a second word could not be begun (iPhone simulator, 26 Dec), and an emptied field got the old title back.
+ */
+function TitleField({ book }: { book: Book }): JSX.Element {
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <input
+      class="as-read-field"
+      type="text"
+      dir="auto"
+      value={typed ?? titleOf(book)}
+      onInput={(event) => {
+        setTyped(event.currentTarget.value);
+        renameOpenBook(event.currentTarget.value);
+      }}
+      onBlur={() => setTyped(null)}
+      enterKeyHint="done"
+    />
+  );
+}
+
+/**
  * The sheet "This book, as HiLight read it" (story O2), opened from the slip's Change after a book's first opening:
  * its title, its language and where it starts, each as HiLight decided it and each one tap to correct. A change
  * applies at once and is remembered for this book; Close closes it. It lies over the page above the footline, as the
- * Text sheet does (reading-screen.css); Escape or a click outside it closes it too.
+ * Text sheet does (footline.css); Escape or a click outside it closes it too.
  */
 export function BookAsRead() {
   const open = bookAsReadOpen.value;
@@ -72,7 +95,6 @@ export function BookAsRead() {
   useBackCloses(Boolean(open && read && book), close);
 
   function close(): void {
-    focusBackToFootline(sheet.current);
     bookAsReadOpen.value = false;
   }
 
@@ -118,7 +140,7 @@ export function BookAsRead() {
           <div class="frame-body as-read-rows">
             <label class="as-read-row">
               <span class="as-read-label">Title</span>
-              <input class="as-read-field" type="text" dir="auto" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
+              <TitleField book={book} />
             </label>
             <div class="as-read-row" role="group" aria-label="Language">
               <span class="as-read-label" aria-hidden="true">

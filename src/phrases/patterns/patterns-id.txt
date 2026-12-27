@@ -1,0 +1,80 @@
+# Indonesian grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (24 Dec 2026):
+# HiLight's own, from the points every beginner's course covers, in plain English. Indonesian verbs have no tenses;
+# time, negation and questions are small words around the verb (sudah, sedang, akan, belum, tidak), and many points are
+# two-part frames.
+#
+# A1
+sudah + verb	already, has done (saya sudah makan: I have eaten)	sudah|udah !lah|!pasti|!tentu|!saatnya|!waktunya
+sedang + verb	is doing, are doing (saya sedang makan: I am eating)	!yang|!cukup|!ukuran|!tingkat|!kelas sedang me-|!mereka|!merah|!meja|!merek|!media|!mei|!mesin|!medan|!medis|!meter|!mewah|ber-|!beras|!beragam|!berapa|!berat|!berita|!bersih|!berani|makan|minum|tidur|duduk|pergi|mandi|main|di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam|apa
+akan + verb	will, is going to (saya akan pergi: I will go)	!tidak|!takkan|!karena|!sadar|!lupa|!percaya|!cinta|!-an akan !hal|!adanya
+belum + verb	not yet, has not done (saya belum makan: I have not eaten yet)	belum !lama|!tentu|!pernah|!lagi
+tidak + verb or adjective	not, does not (saya tidak tahu: I don't know)	tidak|tak|nggak|gak|enggak !hanya|!pernah|!lagi|!akan|!ada|!bisa|!dapat|!boleh|!usah|!perlu|!seperti|!hanyalah
+bukan + noun	is not, not (ini bukan buku saya: this is not my book)	bukan !hanya|!main|!saja|!berarti|!cuma|!sekadar
+ada + noun	there is, there are (ada kucing di sini: there is a cat here)	^ ada !apa|!yang|!di
+tidak ada	there is no, there is not (tidak ada air: there is no water)	tidak|tak|nggak|gak ada|adanya !yang|!hubungannya
+tidak bisa + verb	cannot (saya tidak bisa tidur: I cannot sleep)	tidak|tak|nggak|gak bisa|dapat …
+ingin + verb	want to (saya ingin pulang: I want to go home)	ingin|mau|pengen me-|!mereka|!merah|!meja|!merek|!media|!mei|!mesin|!medan|!medis|!meter|!mewah|ber-|!beras|!beragam|!berapa|!berat|!berita|!bersih|!berani|makan|minum|tidur|pergi|pulang|tahu|jadi|menjadi|punya|ikut|mandi|main|di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam|ke
+harus + verb	must, have to (kamu harus tidur: you must sleep)	!seharusnya harus !lah|!nya
+boleh + verb	may, be allowed to (kamu boleh masuk: you may come in)	!tidak|!tak|!nggak boleh !jadi
+#
+# A2
+lebih … daripada	more … than (lebih besar daripada rumah: bigger than a house)	lebih …4 daripada|dari|ketimbang
+lebih + adjective	more, -er (lebih besar: bigger)	!kurang|!tidak lebih !dari|!daripada|!lanjut|!baik|!suka|!memilih|!jauh
+paling + adjective	the most (paling besar: the biggest)	paling !tidak|!sedikit|!banter|!lambat
+ter- + adjective	the most (terbesar: the biggest)	terbesar|terkecil|terbaik|terburuk|tertinggi|terendah|terpanjang|terpendek|tercepat|terindah|tercantik|tertua|termuda|terbanyak|terkuat|terjauh|terdekat|terkaya|termurah|termahal|terpenting|terkenal
+se- + adjective	equally, just as (sebesar rumah: as big as a house)	sebesar|sekecil|setinggi|serendah|secepat|sekuat|sebaik|seburuk|secantik|seindah|semahal|semurah|sekeras|sebanyak|setua|semuda !mungkin|!mana|!ini|!itu|!yang|!apa
+sama + adjective + nya	just as … as (sama besarnya: just as big)	sama -nya|!halnya|!lainnya|!artinya
+jangan + verb	don't (jangan lari: don't run)	jangan !sampai|!lupa|!pernah|!-kan|!lagi|!lah
+jangan lupa	don't forget to	jangan lupa
+belum pernah	never yet, have never (saya belum pernah ke Bali: I have never been to Bali)	belum pernah
+tidak pernah	never (dia tidak pernah tidur: he never sleeps)	tidak|tak|nggak|gak pernah
+pernah + verb	have ever, have once (saya pernah ke sana: I have been there once)	!belum|!tidak|!tak|!nggak|!gak|!jangan pernah !lagi|!ada
+baru saja	have just done (dia baru saja pergi: he has just left)	baru saja|aja
+baru + verb	have just done, only then (dia baru datang: he has just come)	baru datang|tiba|pulang|sampai|selesai|mulai|me-|!mereka|!merah|!meja|!merek|!media|!mei|!mesin|!medan|!medis|!meter|!mewah|bangun
+sedang … ketika	was doing … when	sedang|tengah …,8 ketika|saat
+masih + verb	still (dia masih tidur: he is still asleep)	masih !ada|!juga|!saja
+tidak … lagi	no longer, not any more (dia tidak datang lagi: he does not come any more)	tidak|tak|nggak|gak|bukan …3? lagi !pula
+dari … sampai	from … to, from … until (dari pagi sampai malam: from morning to night)	dari|sejak …3 sampai|hingga|ke
+untuk + verb	to, in order to (untuk membeli roti: to buy bread)	untuk me-|!mereka|!merah|!meja|!merek|!media|!mei|!mesin|!medan|!medis|!meter|!mewah|ber-|!beras|!beragam|!berapa|!berat|!berita|!bersih|!berani|makan|minum|tidur|pergi|pulang|masuk|keluar|di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam
+siapa yang	who is it that (siapa yang datang?: who is coming?)	siapa|siapakah yang
+apa yang	what, what it is that (apa yang kamu lihat?: what do you see?)	apa|apakah yang
+karena itu	because of that, so	karena|oleh itu
+suka + verb	like to, often (dia suka membaca: he likes to read)	suka|senang me-|!mereka|!merah|!meja|!merek|!media|!mei|!mesin|!medan|!medis|!meter|!mewah|ber-|!beras|!beragam|!berapa|!berat|!berita|!bersih|!berani|makan|minum|tidur|main
+#
+# B1
+kalau … maka	if … then	kalau|jika|bila|apabila …,10 maka
+meskipun … tetapi	although …, still …	meskipun|walaupun|meski|walau|sekalipun …,10 tetapi|tapi|namun|tetap
+karena … maka	because …, so …	karena|sebab …,10 maka
+baik … maupun	both … and (baik saya maupun kamu: both you and I)	baik …6 maupun
+semakin … semakin	the more … the more (semakin lama semakin besar: bigger and bigger)	semakin|makin|kian …,6 semakin|makin|kian
+antara … dan	between … and	antara …5 dan
+begitu … langsung	as soon as … right away	begitu|setelah …,8 langsung|segera
+sambil + verb	while doing (makan sambil membaca: eating while reading)	sambil …
+di-verb + oleh	is (done) by (dibaca oleh ibu: read by mother)	di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam oleh
+terlalu + adjective	too, too much (terlalu besar: too big)	terlalu !banyak|!lama
+terlalu … untuk	too … to (terlalu kecil untuk pergi: too small to go)	terlalu …3 untuk
+cukup … untuk	enough … to, enough … for (cukup besar untuk kami: big enough for us)	cukup …3 untuk
+sangat … sehingga	so … that	sangat|begitu|sedemikian|terlalu …4 sehingga|hingga
+sering kali	often, many times	sering kali
+satu per satu	one by one	satu per|demi satu
+sejak … sudah	since … already	sejak …,6 sudah|telah
+sebelum + verb	before doing (sebelum tidur: before sleeping)	sebelum !ini|!itu|!masehi
+setelah + verb	after doing (setelah makan: after eating)	setelah|sesudah|sehabis !ini|!itu
+semoga	I hope that, may (semoga cepat sembuh: get well soon)	semoga|mudah-mudahan …
+silakan + verb	please, go ahead and (silakan duduk: please sit down)	silakan|silahkan …
+#
+# B2
+bukan … melainkan	not … but rather (bukan saya melainkan dia: not me but him)	bukan|bukanlah …,8 melainkan|tetapi|tapi
+tidak hanya … tetapi juga	not only … but also	tidak|bukan hanya|saja|cuma|sekadar …,10 tetapi|tapi|melainkan|namun juga
+tidak … melainkan	not … but	tidak …,8 melainkan
+jangankan … pun	let alone …, not even …	jangankan …,8 pun|saja|juga
+se-…-nya	as … as possible (secepat-cepatnya: as fast as possible)	secepat-cepatnya|sebaik-baiknya|sebanyak-banyaknya|sebesar-besarnya|setinggi-tingginya|selama-lamanya|sekuat-kuatnya|sekeras-kerasnya|sejauh-jauhnya
+entah … entah	whether … or …, who knows	entah …,6 entah|atau
+hanya … yang	only … is the one that (hanya dia yang tahu: only he knows)	hanya|cuma …2 yang
+satu-satunya … yang	the only … that	satu-satunya …3? yang
+apa pun … tetap	whatever …, still	apa|siapa pun …,8 tetap
+tidak … kecuali	not … except, nothing but	tidak …,8 kecuali|selain
+tidak lain adalah	is none other than	tidak lain|bukan adalah|ialah|dan
+sudah seharusnya	it is only right that	sudah|memang seharusnya|semestinya|sepatutnya
+mau tidak mau	whether you like it or not	mau tidak|tak|nggak mau
+seandainya … tentu	if … were so, … would surely	seandainya|andai|andaikan|andaikata|sekiranya …,10 tentu|pasti|mungkin|maka

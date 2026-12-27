@@ -53,7 +53,11 @@ function clean<T>(value: unknown, wanted: (code: string) => boolean, keep: (entr
 
 function keepLookup(entry: unknown): Encounter | undefined {
   if (!isObject(entry) || typeof entry.sentence !== 'string' || typeof entry.book !== 'string' || !Number.isFinite(entry.at)) return undefined;
-  return { sentence: entry.sentence.slice(0, SENTENCE_MAX_CHARS), book: entry.book, at: entry.at as number };
+  const shown = Object.fromEntries((['definition', 'earlierDefinition', 'reading'] as const).flatMap((field) => {
+    const text = entry[field];
+    return typeof text === 'string' && text !== '' ? [[field, text.slice(0, SENTENCE_MAX_CHARS)]] : [];
+  }));
+  return { sentence: entry.sentence.slice(0, SENTENCE_MAX_CHARS), book: entry.book, at: entry.at as number, ...shown, ...(entry.guessed === true && { guessed: true as const }) };
 }
 
 function keepRecord(entry: unknown): PracticeRecord | undefined {

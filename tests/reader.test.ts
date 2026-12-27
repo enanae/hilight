@@ -59,6 +59,7 @@ function fakeVocabulary(initial: Record<string, Level> = {}) {
     }),
     importRows: async () => 0,
     exportRows: () => [],
+    couldNotRead: () => false,
     inMemory: () => false,
     apart: () => [],
     matchForms: async () => {},
@@ -653,6 +654,32 @@ describe('a section that holds two chapters', () => {
     // Chapter 1 ends after beta.
     expect(reader.wordOnLine(span('beta'), 1)).toBeNull();
     expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('gamma'));
+    // Nearest to the word the steps began at, when it is given.
+    expect(reader.wordOnLine(span('Two'), 1, 'not-known', span('beta'))?.span).toBe(span('delta'));
+  });
+
+  it('takes a word broken over two lines as on the line where it begins, and passes over words that are not shown', async () => {
+    await open();
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 400));
+    const boxes: Record<string, DOMRect[]> = {
+      Two: [new DOMRect(0, 40, 30, 10)],
+      gamma: [new DOMRect(300, 40, 30, 10), new DOMRect(0, 60, 30, 10)],
+      delta: [new DOMRect(40, 60, 30, 10)],
+    };
+    for (const s of wordSpans(content())) vi.spyOn(s, 'getClientRects').mockReturnValue((boxes[s.textContent!] ?? []) as unknown as DOMRectList);
+    expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('delta'));
+    boxes.gamma = [];
+    vi.spyOn(span('gamma'), 'getClientRects').mockReturnValue([] as unknown as DOMRectList);
+    expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('delta'));
+  });
+
+  it('starts at the word the panel was closed on while it is on screen, or at the next one to stop at', async () => {
+    await open();
+    screenFrom('One');
+    reader.stepsStartAt(span('beta'));
+    expect(reader.firstStop()?.span).toBe(span('beta'));
+    await vocabulary.set('en', [{ word: 'beta', level: 2 }]);
+    expect(reader.firstStop()?.span).toBe(span('Two'));
   });
 });
 

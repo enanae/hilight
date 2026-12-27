@@ -1,0 +1,153 @@
+# Swedish: spoken forms (nån, dej), words written together (imorgon), abbreviations looked up without their full stops
+# (osv, milj) and other common words Wiktionary has no page for, in HiLight's own words (24 Dec 2026). Found among the
+# 22,000 most used Swedish words of wordfreq; no text or count of that list is kept here.
+# word<TAB>Word class<TAB>definition
+nån	Pronoun	some, any; someone, anyone (spoken form of någon)
+nånting	Pronoun	something, anything
+nånstans	Adverb	somewhere, anywhere
+nångång	Adverb	some time, ever
+sånna	Pronoun	such, like that (spoken form of sådana)
+mej	Pronoun	me (spoken form of mig)
+dej	Pronoun	you (spoken form of dig)
+asså	Adverb	I mean, well, so (spoken form of alltså)
+jasså	Interjection	oh, really?
+hörru	Interjection	hey, listen
+hejdå	Interjection	goodbye
+varsågoda	Interjection	here you are; you're welcome (to several people)
+imorgon	Adverb	tomorrow
+imorrn	Adverb	tomorrow (spoken form of imorgon)
+imorse	Adverb	this morning
+inatt	Adverb	tonight; last night
+igårkväll	Adverb	last night, yesterday evening
+iår	Adverb	this year
+iallafall	Adverb	anyway, in any case
+isåfall	Adverb	in that case
+ifråga	Adverb	in question
+påväg	Adverb	on the way
+ivägen	Adverb	in the way
+sålänge	Adverb	for now; as long as
+tillochmed	Adverb	even
+förövrigt	Adverb	by the way, besides
+framemot	Preposition	towards (se fram emot: to look forward to)
+brevid	Preposition	beside, next to (usually spelt bredvid)
+endel	Pronoun	some (usually spelt en del)
+motstå	Verb	to resist
+avundas	Verb	to envy
+uppringd	Adjective	called (by phone)
+hittils	Adverb	so far, until now (usually spelt hittills)
+oxå	Adverb	also, too (usually spelt också)
+förrut	Adverb	before (usually spelt förut)
+nolltid	Noun	no time (på nolltid: in no time)
+etc	Adverb	and so on
+osv	Adverb	and so on
+dvs	Adverb	that is, in other words
+mm	Adverb	and so on, among other things
+bla	Adverb	among other things
+enl	Preposition	according to
+inkl	Preposition	including
+ggr	Noun	times
+tkr	Noun	thousand kronor
+mkr	Noun	million kronor
+milj	Numeral	million
+md	Numeral	billion
+resp	Conjunction	and, respectively
+ev	Adverb	possibly, perhaps
+kl	Noun	o'clock, at (a time)
+km	Noun	kilometre
+kg	Noun	kilogram
+mkt	Adverb	very, much
+iaf	Adverb	anyway, in any case
+iofs	Adverb	admittedly, actually
+fö	Adverb	by the way, besides
+fom	Preposition	from (a date), starting with
+åriga	Adjective	-year-old; lasting a number of years
+årig	Adjective	-year-old; lasting a number of years
+årige	Adjective	-year-old
+panik	Noun	panic
+separat	Adjective	separate
+separat	Adverb	separately
+separata	Adjective	separate
+reportage	Noun	report, news story
+reportaget	Noun	the report, the news story
+magasin	Noun	magazine; warehouse
+rapportering	Noun	reporting
+merparten	Noun	most, the greater part
+insidan	Noun	the inside
+utsidan	Noun	the outside
+innerst	Adverb	innermost, deep down
+exklusiv	Adjective	exclusive
+exklusivt	Adverb	exclusively
+respons	Noun	response
+privatperson	Noun	private individual
+privatpersoner	Noun	private individuals
+skattepengar	Noun	taxpayers' money
+skattemedel	Noun	public funds, tax money
+prioritering	Noun	priority, choice of what matters most
+renovering	Noun	renovation
+inkommande	Adjective	incoming
+numer	Adverb	nowadays, now
+bebyggelse	Noun	buildings, housing
+skolgång	Noun	schooling
+läroplan	Noun	curriculum
+läroplanen	Noun	the curriculum
+observationer	Noun	observations
+partiklar	Noun	particles
+mobbing	Noun	bullying
+frekvent	Adjective	frequent
+komplement	Noun	complement, addition
+utbredd	Adjective	widespread
+isolering	Noun	isolation; insulation
+subventioner	Noun	subsidies
+symptomen	Noun	the symptoms
+förstnämnda	Adjective	first-mentioned, former
+överläkare	Noun	senior consultant (doctor)
+föräldraledighet	Noun	parental leave
+gångavstånd	Noun	walking distance
+kroppsspråk	Noun	body language
+rundtur	Noun	tour
+hyresgästföreningen	Noun	the tenants' association
+profilbild	Noun	profile picture
+skolarbete	Noun	schoolwork
+flagg	Noun	flag (under svensk flagg: under the Swedish flag)
+barnsben	Noun	childhood (från barnsben: since childhood)
+bilbränder	Noun	car fires
+klimatfrågan	Noun	the climate issue
+glasklart	Adjective	crystal clear
+ensamrätt	Noun	exclusive right
+fiktion	Noun	fiction
+humanism	Noun	humanism
+instabil	Adjective	unstable
+diplomatisk	Adjective	diplomatic
+strukturell	Adjective	structural
+representativ	Adjective	representative
+intakt	Adjective	intact
+lojal	Adjective	loyal
+diskret	Adjective	discreet
+diskret	Adverb	discreetly
+kvalitativ	Adjective	qualitative
+optimal	Adjective	optimal, best possible
+meningsfull	Adjective	meaningful
+meningsfullt	Adjective	meaningful
+meningsfullt	Adverb	in a meaningful way
+populism	Noun	populism
+vibrationer	Noun	vibrations
+proteiner	Noun	proteins
+scenariot	Noun	the scenario
+trilogin	Noun	the trilogy
+rabattkod	Noun	discount code
+vårdplatser	Noun	hospital beds
+utbrett	Adjective	widespread
+naturreservat	Noun	nature reserve
+hemtjänst	Noun	home care
+stressigt	Adjective	stressful
+himmelen	Noun	the sky; heaven
+kvällstid	Noun	the evening (på kvällstid: in the evening)
+dagtid	Noun	daytime
+skoltid	Noun	school hours
+jättemycket	Adverb	very much, a lot
+jättemånga	Adjective	a great many
+jättegärna	Adverb	gladly, I'd love to
+självinsikt	Noun	self-awareness
+språkbruk	Noun	usage, way of speaking
+hirs	Noun	millet (a grain)
+kassava	Noun	cassava (a plant with a root people eat)

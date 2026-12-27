@@ -72,6 +72,20 @@ export async function backClosesAPlaceAfterThePhoneIsTurned(ctx) {
   }
 }
 
+/** On a slow device Escape can be pressed before the place is drawn: it then lies over Menu, and is closed by pressing again. */
+async function closeThePlaceThatCameLate(page) {
+  const menuInReach = () => {
+    const menu = document.querySelector('#btn-desk');
+    const { left, top, width, height } = menu.getBoundingClientRect();
+    return menu.getAttribute('aria-label') === 'Menu' && menu.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  };
+  for (let press = 0; press < 3; press++) {
+    const free = await page.waitFor(menuInReach, { timeout: 1000 }).catch(() => false);
+    if (free) return;
+    await page.key('Escape');
+  }
+}
+
 export async function quickOpenAndCloseLeavesOneStepPerPlace(ctx) {
   const page = await openSpanish(ctx);
   // Places pressed and closed again without waiting, as a hurried reader does.
@@ -82,6 +96,7 @@ export async function quickOpenAndCloseLeavesOneStepPerPlace(ctx) {
       const at = await page.buttonCenter(name, { within: '#desk' });
       await page.click(at.x, at.y);
       await page.key('Escape');
+      await closeThePlaceThatCameLate(page);
     }
   }
   await closeAll(page);
@@ -106,11 +121,13 @@ export async function backStepsOutOfAWordPageInVocabulary(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await markPage(page);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
-  const row = await page.evaluate(() => {
-    const first = document.querySelector('#vocab-panel [role="row"], #vocab-panel .vb-row');
-    return first ? window.__e2e.rect(first) : null;
-  });
-  assert.ok(row, 'Vocabulary lists the words');
+  const row = await page.waitFor(
+    () => {
+      const first = document.querySelector('#vocab-panel [role="row"], #vocab-panel .vb-row');
+      return first ? window.__e2e.rect(first) : null;
+    },
+    { message: 'Vocabulary lists the words' },
+  );
   await page.click(row.x, row.y);
   await settle(page, 600);
   assert.equal((await where(page)).depth, 2, "a word's page is a step inside Vocabulary");

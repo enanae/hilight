@@ -1,6 +1,6 @@
 /** The sentence around a word: its text as printed, and its words. */
 import { blockMemo, blockRuns, runPlace } from '../text/block-model';
-import { isGoodExample, tidyExample } from '../text/examples';
+import { exampleQuality, isGoodExample, tidyExample } from '../text/examples';
 import { isListLike, sentenceBounds } from '../text/tokenizer';
 
 export interface Sentence {
@@ -50,26 +50,55 @@ function searchSentence(node: Text, language: string): Sentence | null {
   return { text, spans, ...(isListLike(run.text) && { inList: true as const }) };
 }
 
-/** Not running text: a heading, the book's own contents, a table. */
-const NOT_RUNNING_TEXT = 'h1, h2, h3, h4, h5, h6, nav, table, [epub|type~="toc"], [role="doc-toc"]';
+/** Not sentences: the book's own contents, a table. */
+const NOT_SENTENCES = 'nav, table, [role="doc-toc"]';
+/** The book's own contents as an EPUB marks them: apart from the rest, as a browser may not parse the namespace. */
+const EPUB_CONTENTS = '[epub|type~="toc"]';
+const HEADINGS = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
+/** Not running text: a heading, or what holds no sentences. */
+const NOT_RUNNING_TEXT = `${HEADINGS}, ${NOT_SENTENCES}`;
+
+/** The word itself, or for one in a heading its first place in the text of the chapter shown; null when it has none. */
+export function inRunningText(span: HTMLElement): HTMLElement | null {
+  if (!inHeading(span)) return span;
+  const root = span.getRootNode() as ParentNode;
+  return [...root.querySelectorAll<HTMLElement>('[data-word]')].find((other) => other.dataset.word === span.dataset.word && !inHeading(other)) ?? null;
+}
+
+/** Whether a word is part of a chapter's (or any) heading rather than its text. */
+function inHeading(span: HTMLElement): boolean {
+  return span.closest(HEADINGS) !== null;
+}
 
 /**
  * The sentence around the span's word as an example for a practice card (src/text/examples.ts), tidied;
  * null when it is not running text (a heading, a table, a glossary) or not a whole sentence.
  */
 export function exampleAround(span: HTMLElement, language: string): string | null {
-  if (closestOutside(span, NOT_RUNNING_TEXT)) return null;
+  if (isInside(span, NOT_RUNNING_TEXT)) return null;
   const sentence = sentenceAround(span, language);
   // Not an entry of the book's glossary or index (R22): a word's example is a sentence of the story.
   if (!sentence || sentence.inList) return null;
   return isGoodExample(sentence.text, language) ? tidyExample(sentence.text) : null;
 }
 
-/** span.closest(selector), with a selector the browser may not parse (a namespaced attribute) left out. */
-function closestOutside(span: HTMLElement, selector: string): boolean {
+/**
+ * The whole sentence the reader met the word in, tidied, when it makes no good example (exampleAround): one of only two
+ * words ("Estoy cantando.") or a title that is a sentence ("¿Qué estás haciendo?"). Null when there is none.
+ */
+export function lesserExampleAround(span: HTMLElement, language: string): string | null {
+  if (isInside(span, NOT_SENTENCES)) return null;
+  const sentence = sentenceAround(span, language);
+  if (!sentence || sentence.inList) return null;
+  return exampleQuality(sentence.text, language) === null ? null : tidyExample(sentence.text);
+}
+
+/** Whether the span is inside what the selector names, or inside the book's own contents. */
+function isInside(span: HTMLElement, selector: string): boolean {
+  if (span.closest(selector) !== null) return true;
   try {
-    return span.closest(selector) !== null;
+    return span.closest(EPUB_CONTENTS) !== null;
   } catch {
-    return span.closest(selector.split(', [')[0]!) !== null;
+    return false;
   }
 }

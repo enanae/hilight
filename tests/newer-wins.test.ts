@@ -47,6 +47,11 @@ describe('planImport (story KW1: the level that changed last is kept)', () => {
     expect(planImport('es', [row('perro', 5, NOW + 3 * DAY)], here({}), NOW).rows).toEqual([row('perro', 5)]);
   });
 
+  it('a date here from a wrong clock does not keep the level against every later copy', () => {
+    const plan = planImport('es', [row('casa', 5, NOW - DAY)], here({ casa: { level: 2, changed: NOW + 700 * DAY } }), NOW);
+    expect(plan.rows).toEqual([row('casa', 5, NOW - DAY)]);
+  });
+
   it('several forms of one word: the newest dated one speaks for it', () => {
     const plan = planImport('es', [row('corre', 2, NOW - 3 * DAY), row('corrió', 5, NOW - DAY), row('correr', 1)], here({}, { corre: 'correr', corrió: 'correr' }), NOW);
     expect(plan.rows).toEqual([row('correr', 5, NOW - DAY)]);

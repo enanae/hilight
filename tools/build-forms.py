@@ -31,7 +31,10 @@ SKIP = {'table-tags', 'inflection-template', 'class', 'romanization', 'obsolete'
 WORD = re.compile(r'^[^\W\d_]+$')
 # Hindi vowel signs and the nasal marks are combining marks, which [^\W\d_] leaves out: Devanagari letters and signs,
 # without the danda (।) and the digits.
-WORD_OF = {'hi': re.compile('^[\u0900-\u0963\u0971-\u097F]+$')}
+# Indonesian writes doubled words with a hyphen, many of them words of their own (tiba-tiba "suddenly", laba-laba "spider").
+WORD_OF = {'hi': re.compile('^[\u0900-\u0963\u0971-\u097F]+$'), 'id': re.compile(r'^[^\W\d_]+(?:-[^\W\d_]+)*$'),
+           # Ukrainian writes an apostrophe inside many words (здоров'я "health", м'яч "ball"), and joins others with a hyphen.
+           'uk': re.compile(r"^[^\W\d_]+(?:['-][^\W\d_]+)*$")}
 # Hindi books often print the nasal dot (ं) where Wiktionary writes the moon-dot (ँ): पहुंचेंगे is पहुँचना's.
 NASAL_DOT = {'hi': ('\u0901', '\u0902')}
 # Words some exports put in a form's place (a table's label).
@@ -40,8 +43,8 @@ NOT_FORMS = SKIP | {'archaic', 'regional', 'imperative', 'participle', 'gerund',
                     'feminine', 'personal', 'impersonal', 'auxiliary'}
 # Italian dictionaries mark the stress inside a word ("fàccio", "avére"); a book does only on its last letter (città).
 INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
-# Stress marks dictionaries write and books do not (Russian сто́л is стол, as the app keys it: src/text/word-key.ts).
-STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]')}
+# Stress marks dictionaries write and books do not (Russian сто́л is стол, Ukrainian кни́га is книга, as the app keys it: src/text/word-key.ts).
+STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]'), 'uk': re.compile('[\u0300\u0301]')}
 # Languages whose tables would be too big to download (Turkish nouns have a hundred forms each: 3.8 MB): only the
 # forms of words in the wordfreq list are kept, which still holds every word readers meet often.
 RANKED_WORDS_ONLY = {'tr'}
@@ -51,6 +54,20 @@ SEEN_FORMS_ONLY = {'fi'}
 CAPITAL_NOUNS = {'de'}
 # How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
 RARER = 5
+# Forms Wiktionary lists that are words of their own to a reader, or that the app reads by a rule, per language:
+# Indonesian "terbalik" (upside down) under balik, "pelajari" (to study) under ajar; a plural is the word written twice
+# (anak-anak: src/forms/indonesian-words.ts).
+SKIP_OF = {'id': {'causative', 'reflexive', 'plural', 'equative'}}
+# Tags of the related words a page's heading lists beside a word, when a form has no others: Ukrainian сказати (perfective)
+# beside казати, кішка (feminine) beside кіт, книжний (relational adjective) beside книга. Each is a word of its own.
+RELATED_WORD_TAGS = {'uk': {'perfective', 'imperfective', 'feminine', 'masculine', 'relational', 'adjective', 'noun-from-verb', 'abstract-noun'}}
+# Glosses that name the word another one was made from, though it has a table of its own and its own place in a dictionary:
+# Ukrainian затримання "verbal noun of затримати", хлопчик "diminutive of хлопець", лікарка "female equivalent of лікар".
+# Its forms are its own. Any other page that only names another word (a participle, a second spelling: вчитель for
+# учитель) gives its forms to that word, so that вчителя is found under учитель.
+MADE_FROM = {'uk': re.compile(r'^(?:verbal noun|female equivalent|(?:endearing )?(?:diminutive|form)|augmentative|ellipsis|masculine possessive)\b')}
+# The label Wiktionary's Ukrainian verb tables print before the form in -но ("impersonal: створено", was created).
+IMPERSONAL = 'impersonal: '
 KINDS = {'verb', 'noun', 'adj', 'pron', 'det', 'adv', 'num', 'article', 'prep', 'conj', 'particle'}
 
 
@@ -61,6 +78,32 @@ INFLECTION_GLOSS = re.compile(r'^(?:(?:first|second|third)-person|singular|plura
 # made the French "a" (has) a pronoun.
 ALT_SKIP = {'misspelling', 'error-unrecognized-form', 'nonstandard', 'dialectal', 'romanization', 'colloquial',
             'informal', 'slang', 'regional', 'rare', 'obsolete', 'eye-dialect', 'pronunciation-spelling'}
+
+
+# Languages whose own definitions (src/dictionary/glosses/) hold dictionary words Wiktionary has no page for, which the
+# table should know too: Indonesian menentukan "to decide", so that ditentukan and ditentukannya are read as its forms.
+OWN_WORDS = {'id': 'src/dictionary/glosses/glosses-id.txt'}
+
+# The same for a language whose own words change form: the word, then its forms (Ukrainian поєдинок: поєдинку, поєдинки).
+OWN_FORMS = {'uk': 'tools/own-forms-uk.txt'}
+
+
+# An Indonesian verb with a front written onto it, which may take the verb's first letter (membuat: buat, menulis: tulis).
+INDONESIAN_FRONT = re.compile(r'^(?:me(?:ng?|ny|m)?|di|be[rl]?|ter?|se)')
+
+
+def indonesian_built_on(form, lemma):
+    """Whether an Indonesian word is its lemma with a front or -nya written onto it."""
+    front = INDONESIAN_FRONT.match(form)
+    if form == f'{lemma}nya': return True
+    if not front or len(form) <= len(lemma): return False
+    return form.endswith(lemma) or (form.startswith('me') and form.endswith(lemma[1:]) and front.end() >= len(form) - len(lemma) + 1)
+
+
+# Languages where a dictionary word is another's form only when it is built on that word. Indonesian words have no
+# endings to share a spelling by, and Wiktionary's shortenings are not theirs: "kelas" (class) is no form of ruang
+# (short for ruang kelas), nor "rapat" (meeting) of kayu.
+BUILT_ON = {'id': indonesian_built_on}
 
 
 def form_of(sense):
@@ -88,6 +131,7 @@ def main():
     with open(ranks, encoding='utf-8') as fh:
         for i, line in enumerate(fh): rank.setdefault(line.strip(), i)
     far = len(rank) + 1
+    skip = SKIP | SKIP_OF.get(language, set())
     lemmas_of = defaultdict(list)
     lemmas = set()
     # Spellings that are a pronoun of their own: such a word keeps its own level ("je" is not a form of nous, "mon" not
@@ -107,6 +151,7 @@ def main():
 
     def add(form, lemma, tags=()):
         if not seldom(tags): common_reading.add((form, lemma))
+        if language == 'uk': form = form.removeprefix(IMPERSONAL).replace('’', "'").replace('ʼ', "'")
         word = WORD_OF.get(language, WORD)
         if form in NOT_FORMS or not word.match(form) or not word.match(lemma) or lemma in lemmas_of[form]: return
         if stress and (stress.search(form) or stress.search(lemma)): return
@@ -115,6 +160,13 @@ def main():
         if language == 'ru' and 'ё' in form: add(form.replace('ё', 'е'), lemma, tags)
         moon, dot = NASAL_DOT.get(language, ('', ''))
         if moon and moon in form: add(form.replace(moon, dot), lemma, tags)
+
+    def add_table_to(words, page):
+        """The page's own table, given to the words it is a form or a second spelling of."""
+        for listed in page.get('forms', []):
+            tags = set(listed.get('tags') or [])
+            if tags & skip or (tags and tags <= RELATED_WORD_TAGS[language]): continue
+            for word in words: add((listed.get('form') or '').lower(), word, tags)
 
     with open(path, encoding='utf-8') as fh:
         marks = STRESS_MARKS.get(language)
@@ -135,24 +187,41 @@ def main():
             # a regular one, which begins as its word does, stays a form ("größer": groß).
             def own_comparative(sense):
                 return bool({'comparative', 'superlative'} & set(sense.get('tags') or [])) and any(lemma[:3].lower() != key[:3] for lemma in form_of(sense))
-            only_form = senses and all(('form-of' in (s.get('tags') or []) or s.get('form_of') or s.get('alt_of')) and not own_comparative(s) for s in senses)
+            made_from = MADE_FROM.get(language)
+            own_word = made_from and any(made_from.match((s.get('glosses') or [''])[0]) for s in senses) and len(d.get('forms', [])) > 1
+            only_form = senses and not own_word and all(('form-of' in (s.get('tags') or []) or s.get('form_of') or s.get('alt_of')) and not own_comparative(s) for s in senses)
             for sense in senses:
-                if own_comparative(sense): continue
+                if own_comparative(sense) or own_word: continue
                 for lemma in form_of(sense):
                     if {'comparative', 'superlative'} & set(sense.get('tags') or []): compared[key].add(lemma)
                     add(key, lemma, set(sense.get('tags') or []))
-            if only_form: continue
+            if only_form:
+                if made_from: add_table_to(form_of(senses[0]), d)
+                continue
             lemmas.add(word)
             add(key, word)
             if d.get('pos') == 'pron':
                 closed.add(key)
                 continue
             for f in d.get('forms', []):
-                if set(f.get('tags') or []) & SKIP: continue
+                if set(f.get('tags') or []) & skip: continue
+                if f.get('tags') and set(f['tags']) <= RELATED_WORD_TAGS.get(language, set()): continue
                 # A table of the personal pronouns printed on a possessive's page (Swedish din lists jag, mig, min,
                 # sina...) holds other words, not its forms: "sina" was read as din.
                 if d.get('pos') != 'verb' and 'pronoun' in (f.get('tags') or []): continue
                 add((f.get('form') or '').lower(), word, set(f.get('tags') or []))
+
+    if language in OWN_WORDS:
+        with open(OWN_WORDS[language], encoding='utf-8') as fh:
+            for word in dict.fromkeys(line.split('\t')[0] for line in fh):
+                lemmas.add(word)
+                add(word, word)
+
+    if language in OWN_FORMS:
+        with open(OWN_FORMS[language], encoding='utf-8') as fh:
+            for word, *forms in (line.split() for line in fh if not line.startswith('#')):
+                lemmas.add(word)
+                for form in (word, *forms): add(form, word)
 
     # A form's dictionary forms, most used first; a dictionary form that is only some other word's form gets no line
     # of its own (its first word would become a dictionary form).
@@ -163,6 +232,8 @@ def main():
         found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
         if language in SEEN_FORMS_ONLY and form not in rank and form not in lemmas: continue
         if language in RANKED_WORDS_ONLY: found = [lemma for lemma in found if lemma.lower() == form or lemma.lower() in rank]
+        built_on = BUILT_ON.get(language)
+        if built_on and form in lemmas: found = [lemma for lemma in found if lemma == form or built_on(form, lemma)]
         if not found: continue
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank

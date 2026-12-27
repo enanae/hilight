@@ -4,11 +4,9 @@
  */
 import { KNOWN } from '../types';
 import { linePosition } from './axis';
+import { FAR } from './far-text';
 import { isVocabularySpan } from './highlighter';
 import { CHUNK_CLASS } from '../phrases/chunks';
-
-/** Word centres closer than this across the lines are on the same line. */
-const LINE_TOLERANCE_PX = 5;
 
 /**
  * Which words Next and Previous stop at (Ane, 18 Dec): every word, whatever its level, names and grammar words too
@@ -28,34 +26,60 @@ export function stopsAt(span: HTMLElement, rule: StopRule): boolean {
   return isVocabularySpan(span) && span.dataset.level !== String(KNOWN);
 }
 
+/** The part of the section's words that a step stays in: those from index `from` up to `to`; `at` is the word the step starts from. */
+interface Range {
+  at: number;
+  from: number;
+  to: number;
+}
+
+/** A word's place across the lines and along its own. A word broken over two lines is on the line where it begins. */
+function placeOnLine(span: HTMLElement, vertical: boolean): { line: number; along: number; thickness: number } | null {
+  const box = span.getClientRects()[0] ?? span.getBoundingClientRect();
+  if (box.width + box.height === 0) return null;
+  return { ...linePosition(box, vertical), thickness: vertical ? box.width : box.height };
+}
+
 /**
- * The word on the next (dir 1) or previous (dir -1) line that is nearest
- * along the line to `from`, among the spans `eligible` accepts. In vertical
- * text a line is a column, and the next one is to the left.
+ * The word on the next (dir 1) or previous (dir -1) line that has one to stop at, nearest along the line to `column`:
+ * the word the reader's moves from line to line began at, so that ↓ and then ↑ come back to it. In vertical text a
+ * line is a column, and the next one is to the left.
+ *
+ * The words are read outward from the one the step starts from, and only as far as the line after the one found. A
+ * word in a paragraph left out of the layout, far from the screen (far-text.ts), has no place on a line: it is taken
+ * when no line nearer has a word to stop at.
  */
 export function wordOnAdjacentLine(
-  spans: HTMLElement[],
-  from: HTMLElement,
+  spans: readonly HTMLElement[],
+  { at, from, to }: Range,
   dir: 1 | -1,
   vertical: boolean,
-  eligible: (span: HTMLElement) => boolean,
+  rule: StopRule,
+  column: HTMLElement,
 ): HTMLElement | null {
-  const start = linePosition(from.getBoundingClientRect(), vertical);
-  let best: { span: HTMLElement; line: number; distance: number } | null = null;
-  for (const span of spans) {
-    if (span === from || !eligible(span)) continue;
-    const { line, along } = linePosition(span.getBoundingClientRect(), vertical);
-    if ((line - start.line) * dir <= LINE_TOLERANCE_PX) continue;
-    const distance = Math.abs(along - start.along);
-    if (
-      !best ||
-      (best.line - line) * dir > LINE_TOLERANCE_PX ||
-      (Math.abs(best.line - line) <= LINE_TOLERANCE_PX && distance < best.distance)
-    ) {
-      best = { span, line, distance };
+  const start = placeOnLine(spans[at]!, vertical);
+  if (!start) return null;
+  const aim = (placeOnLine(column, vertical) ?? start).along;
+  let best: { span: HTMLElement; line: number; thickness: number; distance: number } | null = null;
+  for (let i = at + dir; i >= from && i < to; i += dir) {
+    const span = spans[i]!;
+    if (!stopsAt(span, rule)) continue;
+    const place = placeOnLine(span, vertical);
+    if (!place) {
+      if (span.closest(`[${FAR}]`)) return best?.span ?? span;
+      continue;
     }
+    if (!isBeyond(place, start, dir)) continue;
+    if (best && isBeyond(place, best, dir)) break;
+    const distance = Math.abs(place.along - aim);
+    if (!best || isBeyond(best, place, dir) || distance < best.distance) best = { span, ...place, distance };
   }
   return best?.span ?? null;
+}
+
+/** Whether a word is on a later line than another, in direction dir. Raised or smaller letters on the same line are not. */
+function isBeyond(place: { line: number; thickness: number }, other: { line: number; thickness: number }, dir: 1 | -1): boolean {
+  return (place.line - other.line) * dir > Math.max(place.thickness, other.thickness) / 2;
 }
 
 /**

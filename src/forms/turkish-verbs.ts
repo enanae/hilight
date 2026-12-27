@@ -5,6 +5,7 @@
  * spelling the table does not know is read as a verb where a verb's stem starts it and the rest is a verb's endings:
  * its dictionary form, the infinitive (-mak or -mek, by the stem's last vowel), is the one the table holds.
  */
+import { NOUN_ENDING_CHAIN } from './turkish-nouns';
 
 /** Voice (passive -il/-in, causative -dir/-t, reciprocal -iş), as Turkish harmony writes it. */
 const VOICE = '(?:[ıiuü]?l|[ıiuü]?n|[dt][ıiuü]r|t|[ıiuü]ş)*';
@@ -19,12 +20,42 @@ const ENDING =
   '(?:[dt][ıiuü]|m[ıiuü]ş|[ıiuü]?yor|y?[ae]c[ae][kğ]|[ae]r|[ıiuü]r|m[ae]z|m[ae]l[ıi]|s[ae]|m[ae]k|m[ae]|y?[ae]n|[dt][ıiuü][kğ]|y?[ae]r[ae]k|y?[ıiuü]p|y?[ıiuü]nc[ae]|m[ae]d[ae]n|y?[ae]b[ıi]l)';
 const VERB_ENDINGS = new RegExp(`^${VOICE}${NEGATION}${ENDING}`, 'u');
 
+/** Can: -ebil, before the ending (görebildi). */
+const CAN = '(?:y?[ae]b[ıi]l)?';
+/** The endings a sentence's verb has: past, evidential, present, future, aorist, necessity, conditional. */
+const SENTENCE_ENDING = '(?:[dt][ıiuü]|m[ıiuü]ş|[ıiuü]?yor|y?[ae]c[ae][kğ]|[ae]r|[ıiuü]r|m[ae]z|m[ae]l[ıi]|s[ae])';
+/** "Was, if, it seems, is, while" after such an ending (gidiyordu, giderse, giderken). */
+const WAS = '(?:y?[dt][ıiuü]r?|y?m[ıiuü]ş|y?s[ae]|y?ken)?';
+/** Who does it: "I, you, we, they" (gittim, gidiyorsunuz, gitmişler). */
+const PERSON = '(?:l[ae]r|y?[ıiuü]m|s[ıiuü]n(?:[ıiuü]z|l[ae]r)?|y?[ıiuü]z|n[ıiuü]z|m|n|k)?';
+/**
+ * The endings that make a noun or adjective of a verb, which then takes a noun's endings (gelenlerin, yaptığını,
+ * gelinceye). Not -iş: most such words have a meaning of their own in the dictionary (yürüyüş, a walk).
+ */
+const NOUN_OF_VERB = '(?:y?[ae]n|[dt][ıiuü][kğ]|y?[ae]c[ae][kğ]|m[ae][kğ]?|m[ıiuü]ş|y?[ıiuü]nc[ae])';
+/** Endings nothing follows: "by doing, and, without" (giderek, gidip, gitmeden). */
+const LAST_ENDING = '(?:y?[ae]r[ae]k|y?[ıiuü]p|m[ae]d[ae]n)';
+const VERB_ENDINGS_TO_THE_END = new RegExp(
+  `^${VOICE}${NEGATION}${CAN}(?:${SENTENCE_ENDING}(?:l[ae]r)?${WAS}${PERSON}${WAS}|${NOUN_OF_VERB}${NOUN_ENDING_CHAIN}|${LAST_ENDING})$`,
+  'u',
+);
+
 /** The fewest letters of a verb stem; shorter ones are only these common verbs (emsalsiz is no form of emmek). */
 const SHORTEST_STEM = 3;
 const SHORT_STEMS = new Set(['et', 'ed', 'ol', 'de', 'di', 'ye', 'yi', 'al', 'aç', 'at', 'ek', 'iç', 'öl', 'uy']);
 /** Postpositions and words of "not" that look like verb forms (kadar is no katmak, üzere no üzmek, değil no değmek). */
 const NOT_VERBS = /^(?:kadar|üzere|dair|göre|rağmen|karşın|değil)/u;
 const BACK_VOWELS = /[aıou](?=[^aıoueiöü]*$)/u;
+
+/**
+ * Whether the endings go with the stem as Turkish writes them: a, ı, o, u after a back vowel, e, i, ö, ü after a front
+ * one. Partideki "in the party" is no par + ti, Versailles no ver + sa. The o of -yor stands after either.
+ */
+function inHarmony(printed: string, endings: string): boolean {
+  const vowel = /^[^aıoueiöü]*([aıoueiöü])/u.exec(endings.replace(/yor.*$/u, ''))?.[1];
+  if (vowel === undefined || !/[aıoueiöü]/u.test(printed)) return true;
+  return BACK_VOWELS.test(printed) === BACK_VOWELS.test(vowel);
+}
 
 /** The infinitive of a stem: -mak after a back vowel (olmak), -mek after a front one (etmek). */
 const infinitive = (stem: string) => `${stem}${BACK_VOWELS.test(stem) ? 'mak' : 'mek'}`;
@@ -40,15 +71,19 @@ function stemsOf(printed: string, endings: string): string[] {
 
 /**
  * The infinitive of the verb a Turkish spelling is a form of, read from its endings, or null. `isVerb` says whether a
- * spelling is a verb's infinitive the language knows (the table of forms lists it as its own dictionary form).
+ * spelling is a verb's infinitive the language knows (the table of forms lists it as its own dictionary form). With
+ * 'to the end', only a word whose every ending is a verb's: dallarla "with branches" is no dal + ar + "la", and a noun's
+ * endings are tried before such a word is taken for a verb with an ending this list lacks.
  */
-export function turkishVerb(spelling: string, isVerb: (infinitive: string) => boolean): string | null {
+export function turkishVerb(spelling: string, isVerb: (infinitive: string) => boolean, read: 'to the end' | 'from the start' = 'from the start'): string | null {
+  const verbEndings = read === 'to the end' ? VERB_ENDINGS_TO_THE_END : VERB_ENDINGS;
   if (NOT_VERBS.test(spelling)) return null;
   for (let end = spelling.length - 1; end >= 2; end--) {
     const endings = spelling.slice(end);
-    if (!VERB_ENDINGS.test(endings)) continue;
+    if (!verbEndings.test(endings)) continue;
     const printed = spelling.slice(0, end);
     if (printed.length < SHORTEST_STEM && !SHORT_STEMS.has(printed)) continue;
+    if (!inHarmony(printed, endings)) continue;
     for (const stem of stemsOf(printed, endings)) {
       const verb = infinitive(stem);
       if (isVerb(verb)) return verb;

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const idb = vi.hoisted(() => ({ opens: 0, hang: true, stored: [] as unknown[] }));
 
 vi.mock('idb', () => ({
+  unwrap: (database: unknown) => ({ ...(database as object) }),
   openDB: vi.fn(() => {
     idb.opens++;
     if (idb.hang) return new Promise(() => {});

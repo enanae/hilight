@@ -27,6 +27,7 @@ vi.mock('../src/app/book-reader', async () => {
       partFragment: signal<string | null | undefined>(undefined),
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
     },
   };
 });
@@ -223,7 +224,7 @@ describe('App', () => {
     act(() => void (modal.value = 'settings'));
     const again = await findDialog('Settings');
     fireEvent.click(within(again).getByRole('tab', { name: 'Data' }));
-    fireEvent.click(within(again).getByRole('button', { name: /^Words from your book go to your dictionary/ }));
+    fireEvent.click(within(again).getByRole('button', { name: /HiLight looks up words from your book in your dictionary/ }));
     expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary service (one that returns JSON): Change dictionary' })).toBeTruthy();
     act(() => void (modal.value = null));
   });
@@ -239,7 +240,7 @@ describe('App', () => {
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary service (one that returns JSON)' }));
     expect(getDictionarySetting('en')).toBeNull();
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Data' }));
-    expect(within(dialog).getByRole('button', { name: /^Words from your book go to Wiktionary/ })).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: /HiLight looks up words from your book in Wiktionary/ })).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Language' }));
     fireEvent.click(within(dialog).getByRole('button', { name: /^Dictionary: your own dictionary service/ }));
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Wiktionary' }));

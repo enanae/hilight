@@ -6,16 +6,22 @@
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
 import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-spellings';
+import type { KeptAnswers } from './kept-answers';
 import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
+import { indonesianWord } from './indonesian-words';
+import { verbOfParticiple } from './participles';
 import { turkishNoun } from './turkish-nouns';
 import { turkishVerb } from './turkish-verbs';
+import { verbWithoutReflexive } from './ukrainian-verbs';
 import { grammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
 
 const tables = new Map<string, FormTable>();
 /** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
 const settled = new Set<string>();
+/** What a language's table said the last time it was in use (kept-answers.ts), until it is settled again. */
+const kept = new Map<string, KeptAnswers>();
 const listeners = new Set<(language: string) => void>();
 
 function tell(language: string): void {
@@ -33,14 +39,20 @@ export function formTableKey(language: string): string {
   return table ? JSON.stringify(table.size) : '';
 }
 
+/** The table's own answers, or none, take the place of those kept. */
+function settle(key: string): void {
+  settled.add(key);
+  kept.delete(key);
+  tell(key);
+}
+
 /** Use this table for a language from now on (null: none); listeners hear of it. */
 export function setFormTable(language: string, table: FormTable | null): void {
   const key = primaryLanguage(language);
   if ((tables.get(key) ?? null) === table) return;
   if (table) tables.set(key, table);
   else tables.delete(key);
-  settled.add(key);
-  tell(key);
+  settle(key);
 }
 
 /**
@@ -55,9 +67,21 @@ export function formTableSettled(language: string): boolean {
 /** The language's table will not come in this session (there is none, it is off, or it could not be loaded); listeners hear of it. */
 export function settleFormTable(language: string): void {
   const key = primaryLanguage(language);
-  if (settled.has(key)) return;
-  settled.add(key);
-  tell(key);
+  if (!settled.has(key)) settle(key);
+}
+
+/**
+ * Answer from these for the language until its table is settled. They are the table's own answers, but for a few words:
+ * the language's dictionary forms stay unsettled, so that no level is moved on them.
+ */
+export function useKeptAnswers(language: string, answers: KeptAnswers): void {
+  if (!formTableSettled(language)) kept.set(primaryLanguage(language), answers);
+}
+
+/** What the language's table says about a word (lookUpForms), or said the last time, while it is on its way; null when neither knows the word. */
+export function tableAnswer(language: string, word: string): TableAnswer | null {
+  const table = formTable(language);
+  return table ? lookUpForms(table, language, word) : (kept.get(primaryLanguage(language))?.get(word) ?? null);
 }
 
 /** Whether words of a language may be in an older spelling the tables can read (Norwegian before 1907-1938). */
@@ -172,10 +196,16 @@ function byCapital(candidates: string[], language: string, printed: string): str
   return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
 }
 
+/** The dictionary forms of a word the table has, the word itself where it is one. */
+function formsOf(table: FormTable, word: string): string[] {
+  const forms = table.candidates(word) ?? [];
+  return forms.length > 0 ? forms : [word];
+}
+
 /**
  * What the language's table says about a word: its dictionary forms, or for
  * a genitive -s of a word in the table, that word's, or for a verb with
- * pronouns joined to it, the verb's (enclitics.ts). Null when there is no
+ * pronouns joined to it, or a participle with an ending, the verb's (enclitics.ts, participles.ts). Null when there is no
  * table or the table does not have the word. `piece` is a part of a longer word (a compound's first part or head):
  * an older spelling is a way a whole word was printed, never a piece of one, so a piece is not read as one. Read as
  * one, every few letters were some modern word (utvikle was utv = ut + ikle, nettverk net = nett + tverka).
@@ -211,17 +241,30 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   }
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
+  // An Indonesian word with "his", "my" or a particle written onto it, a verb with di-, a word said twice ("bukunya" is buku).
+  if (primaryLanguage(language) === 'id') {
+    const found = piece ? null : indonesianWord(key, (word) => table.candidates(word) !== null);
+    return found ? { self: key, candidates: formsOf(table, found) } : null;
+  }
+  // A participle with an ending the table does not list ("построенные" is построить).
+  const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
+  if (participle) return { self: key, candidates: participle };
+  // A Ukrainian verb with -ся that has no page of its own ("планується" is планувати).
+  if (primaryLanguage(language) === 'uk') {
+    const verbs = verbWithoutReflexive(key, (form) => table.candidates(form));
+    return verbs ? { self: key, candidates: verbs } : null;
+  }
   // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
   if (primaryLanguage(language) !== 'tr') return null;
   const ownWord = (word: string) => table.candidates(word)?.length === 0;
   // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to; getirmek
   // "to bring", which Wiktionary also lists as gelmek's causative, so that getirip is getirmek).
   const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
-  const verb = turkishVerb(key, (word) => ownWord(word) || dictionaryWord(word));
-  if (verb) return { self: key, candidates: [verb] };
+  const isWord = (word: string) => ownWord(word) || dictionaryWord(word);
   // A Turkish noun, adjective or postposition with endings the table does not list ("karşısına" is karşı).
-  const noun = piece ? null : turkishNoun(key, (word) => ownWord(word) || dictionaryWord(word));
-  return noun ? { self: key, candidates: [noun] } : null;
+  const noun = () => (piece ? null : turkishNoun(key, isWord));
+  const dictionaryForm = turkishVerb(key, isWord, 'to the end') ?? noun() ?? turkishVerb(key, isWord);
+  return dictionaryForm ? { self: key, candidates: [dictionaryForm] } : null;
 }
 
 /**

@@ -1,0 +1,5 @@
+# Usual senses of da words checked by hand, in HiLight's own words where three columns stand.
+dages	dawn
+pleje	Verb	to usually do (jeg plejer at læse: I usually read)
+pleje	Verb	to look after, to nurse
+pleje	Noun	care, nursing

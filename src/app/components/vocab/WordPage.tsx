@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { hasFamilies } from '../../../families/families';
 import { wordKeyOf } from '../../../text/word-key';
 import type { Book } from '../../../types';
-import type { WordGroup } from '../../../vocab/groups';
+import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { FamilyTree } from './FamilyTree';
 import type { useWordPageStack } from './use-word-page-stack';
 import type { WordPageData } from './use-word-page';
@@ -38,7 +38,7 @@ export function WordPage({ group, lang, book, splitting, page, pages, backLabel,
           <FamilyTree
             definition={definition}
             data={page.families}
-            word={group.key}
+            word={writtenWord(group)}
             language={lang}
             book={book}
             splitting={splitting}

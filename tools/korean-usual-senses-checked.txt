@@ -1,0 +1,877 @@
+# Usual senses of Korean words written by hand (23 Dec 2026), as in src/text/analysers/korean-usual-senses.txt: word, class,
+# hanja, English. They replace the line tools/build-korean-usual-senses.mjs makes for the word and class, or add one.
+# Read from two lists: common words whose first sense in English Wiktionary is another than the Korean Learners'
+# Dictionary's (농가 was "agriculturalism", 성당 "Confucian temple"), and common words whose line named a rare sense or
+# gave no English (북한 "Bukhan", 국 "guk"). The English is the learners' dictionary's, shortened, or a plain word for it.
+가리다	Verb		to cover, to hide; to choose, to tell apart
+가시	Noun		thorn; fish bone
+가정하다	Verb		to assume; to suppose
+간직하다	Verb		to keep; to treasure
+갇히다	Verb		to be trapped; to be locked up
+강세	Noun	強勢	strong trend; stress, emphasis
+갖추다	Verb		to have, to be equipped with; to prepare
+개성	Noun	個性	individuality; personality
+거듭하다	Verb		to repeat; to do again and again
+거스르다	Verb		to go against; to go back
+건지다	Verb		to fish out; to save
+걸다	Verb		to hang; to put at stake; to start (a call, a conversation)
+걸리다	Verb		to take (time); to be caught; to hang
+걸맞다	Adjective		suitable; worthy of
+걸치다	Verb		to last, to extend over; to put on
+격렬하다	Adjective		fierce; intense
+결코	Adverb		never; by no means
+겹치다	Verb		to overlap
+고민하다	Verb		to think hard about; to worry
+고장	Noun	故障	breakdown; fault
+고전	Noun	古典	classic
+곱다	Adjective		beautiful; fine
+괜찮다	Adjective		all right, fine; quite good
+괜히	Adverb		for no reason; in vain
+교수	Noun	敎授	professor
+구분되다	Verb		to be divided; to be told apart
+구분하다	Verb		to divide; to tell apart
+구성되다	Verb		to be made up of; to consist of
+구축하다	Verb		to build; to establish
+구하다	Verb		to save; to look for, to get
+구현하다	Verb		to put into practice; to express in a real form
+국	Noun		soup
+굳다	Verb		to harden; to become firm
+굳히다	Verb		to make firm; to strengthen
+권하다	Verb		to recommend; to offer; to advise
+규정되다	Verb		to be defined; to be set by a rule
+규정하다	Verb		to define; to set a rule
+균	Noun	菌	germ; bacterium
+그립다	Adjective		to be missed; to long for
+그분	Pronoun		he; she (polite)
+금요	Noun	金曜	Friday
+급격하다	Adjective		sudden; rapid, sharp
+기구	Noun		organisation; device
+기도하다	Verb		to pray; to attempt
+기르다	Verb		to raise; to grow; to develop
+기운	Noun		strength; energy
+기울이다	Verb		to pay (attention), to put in (effort); to tilt
+김	Noun		dried seaweed; steam
+까먹다	Verb		to forget; to peel and eat
+깔끔하다	Adjective		neat; clean
+깔다	Verb		to spread; to lay
+깨다	Verb		to break; to wake up
+꼽히다	Verb		to be considered, to be counted among
+꽁꽁	Adverb		hard; solid (frozen); tightly
+꾸미다	Verb		to decorate; to make up, to invent
+끊임없다	Adjective		constant, without a break
+끌다	Verb		to pull; to drag; to attract
+끝장	Noun		the end; ruin
+끼다	Verb		to put on, to wear; to be stuck between
+나가다	Verb		to go out; to leave
+나다	Verb		to come out; to happen; to be born
+나아가다	Verb		to go forward; to move on to
+날리다	Verb		to fly; to blow away; to lose
+낭만	Noun	浪漫	romance
+낭패	Noun	狼狽	failure; big trouble
+낳다	Verb		to give birth to; to lead to
+내놓다	Verb		to put out, to offer; to take out
+내용	Noun	內容	content; details
+내일	Noun	來日	tomorrow
+넘다	Verb		to be more than; to go over, to cross
+넘어가다	Verb		to fall over; to go over; to pass
+넘어서다	Verb		to go beyond; to exceed
+넘치다	Verb		to be full of; to overflow
+노리다	Verb		to aim at; to glare at
+농가	Noun	農家	farming family; farmhouse
+높이다	Verb		to raise; to increase
+놓치다	Verb		to miss; to lose
+늘어나다	Verb		to increase; to grow
+다루다	Verb		to deal with; to handle
+다양하다	Adjective		various; diverse
+다투다	Verb		to argue; to compete
+다하다	Verb		to do your best, to fulfil; to run out
+닦다	Verb		to wipe; to clean; to polish
+달다	Verb		to hang, to attach; to ask for
+담그다	Verb		to soak; to pickle; to ferment
+담기다	Verb		to be contained; to be put in
+담백하다	Adjective		plain; light (in taste)
+당	Determiner	當	this; the ... in question
+당국	Noun	當局	the authorities
+당당하다	Adjective		confident; dignified
+당부하다	Verb		to ask earnestly
+당선	Noun	當選	being elected
+당황하다	Verb		to be flustered; to be taken aback
+대기만성	Noun	大器晩成	late bloomer
+대비하다	Verb		to prepare for; to compare
+대신하다	Verb		to replace; to do in place of someone else
+대응	Noun	對應	response; dealing with something
+대응하다	Verb		to respond; to correspond to
+대중	Noun	大衆	the public
+대책	Noun	對策	measure; countermeasure
+더불다	Verb		to be together with
+더하다	Verb		to add; to get worse; to be more
+덧붙이다	Verb		to add
+도	Noun	道	province
+돌다	Verb		to turn, to go round; to circulate
+돌이키다	Verb		to look back on; to turn back; to undo
+동의	Noun	同意	agreement; consent
+되돌리다	Verb		to turn back; to return, to restore
+되찾다	Verb		to get back, to regain
+두드러지다	Adjective		noticeable; prominent
+두드러지다	Verb		to stand out
+뒷바라지	Noun		care; support
+드러나다	Verb		to be revealed; to show
+드러내다	Verb		to reveal; to show
+드리다	Verb		to give, to offer (to a respected person)
+들다	Verb		to go in, to enter; to hold, to lift; to cost
+들뜨다	Verb		to be excited; to come loose
+들어가다	Verb		to go in, to enter; to begin
+들이다	Verb		to spend (money, effort); to let in
+들이켜다	Verb		to gulp down
+등장하다	Verb		to appear
+따다	Verb		to pick; to win, to get
+따지다	Verb		to question closely; to take into account
+떨치다	Verb		to shake off; to become well known
+떼다	Verb		to take off, to remove; to separate
+뛰어나다	Adjective		outstanding; excellent
+띄다	Verb		to be seen, to be noticed
+마땅하다	Adjective		right, proper; deserved
+마련되다	Verb		to be prepared; to be provided
+마련하다	Verb		to prepare; to provide
+막다	Verb		to stop, to prevent; to block
+만원	Bound	萬원	ten thousand won
+말다	Verb		not to do; to stop; to roll up
+말리다	Verb		to dry; to stop, to keep from doing
+망하다	Verb		to fail, to be ruined
+맞다	Verb		to be right; to be hit; to receive
+맞서다	Verb		to stand up to; to face
+맡기다	Verb		to leave with; to entrust
+맡다	Verb		to take on, to be in charge of; to smell
+매년	Noun	每年	every year
+매주	Noun	每週	every week
+맺다	Verb		to form, to sign (a relationship, an agreement); to bear (fruit)
+먹이다	Verb		to feed
+멀어지다	Verb		to move away; to grow apart
+멋지다	Adjective		wonderful; cool
+명소	Noun	名所	famous place; sight
+모시다	Verb		to look after, to be with (a respected person); to enshrine
+모처럼	Adverb		after a long time; with much trouble
+몰리다	Verb		to gather, to flock; to be driven into
+못지않다	Adjective		just as good as; no less than
+무섭다	Adjective		scary; afraid
+묶다	Verb		to tie; to bind
+문장	Noun	文章	sentence
+묻히다	Verb		to be buried; to be covered with
+물다	Verb		to bite; to pay (a fine)
+물리치다	Verb		to defeat; to drive back; to reject
+미치다	Verb		to reach, to have an effect on; to go mad
+바라보다	Verb		to look at; to look forward to
+바로	Adverb		right; exactly; right away
+바르다	Adjective		right, correct; straight
+박히다	Verb		to be stuck in; to be printed on
+반하다	Verb		to fall in love with; to go against
+발굴되다	Verb		to be dug up, to be excavated; to be discovered
+발열	Noun	發熱	fever; heat
+발표되다	Verb		to be announced; to be published
+발표하다	Verb		to announce; to publish; to present
+밝히다	Verb		to reveal, to make clear; to state; to light up
+배편	Noun		going by ship
+백조	Noun	白鳥	swan
+벌다	Verb		to earn
+벌어지다	Verb		to happen, to take place; to widen
+벌이다	Verb		to carry out, to hold; to start
+보급되다	Verb		to be spread; to be supplied
+보이다	Verb		to be seen; to look, to seem; to show
+부각	Noun	浮刻	making something stand out
+부담하다	Verb		to pay for; to bear (a cost, a responsibility)
+부딪치다	Verb		to hit, to bump into; to face
+부르다	Adjective		full (after eating)
+부르다	Verb		to call; to sing
+북한	Noun	北韓	North Korea
+불가사의	Noun	不可思議	mystery; wonder
+불러일으키다	Verb		to cause; to arouse
+불리다	Verb		to be called; to soak
+불안하다	Adjective		anxious; unsettled
+비롯되다	Verb		to begin, to come from
+비추다	Verb		to light, to shine on; to reflect
+빚다	Verb		to cause; to make, to shape (dough, clay)
+빠듯하다	Adjective		tight; barely enough
+빠뜨리다	Verb		to leave out; to drop
+빠지다	Verb		to fall into; to come out; to be left out
+뺑소니	Noun		hit-and-run
+뽑다	Verb		to choose, to elect; to pull out
+사뭇	Adverb		quite; very
+살펴보다	Verb		to look at closely
+상당하다	Adjective		considerable
+상정하다	Verb		to assume; to introduce (a bill)
+상하다	Verb		to go bad; to be hurt
+새기다	Verb		to carve, to engrave; to keep in mind
+생각되다	Verb		to be thought; to seem
+서운하다	Adjective		sad; disappointed
+설	Noun		Korean New Year
+설마	Adverb		surely not
+성당	Noun	聖堂	Catholic church
+세우다	Verb		to set up; to stand up; to stop
+소통	Noun	疏通	communication
+소품	Noun	小品	prop; small article; short piece
+손아귀	Noun		grip; clutches
+솔로	Noun		solo; single person
+수록	Noun	收錄	being included (in a book, on a record)
+수시로	Adverb		often; at any time
+수용하다	Verb		to accept; to accommodate
+수행하다	Verb		to carry out; to accompany
+슈퍼	Noun		super; supermarket
+슬쩍	Adverb		stealthily; lightly
+시원하다	Adjective		cool; refreshing
+시치미	Noun		feigned innocence
+시키다	Verb		to make someone do; to order (food)
+시티	Noun		CT scan; city
+시행되다	Verb		to be carried out; to come into force
+식구	Noun	食口	family member
+실리다	Verb		to be published in; to be loaded
+실시되다	Verb		to be carried out; to come into effect
+실적	Noun	實績	results; performance
+싫어하다	Verb		to dislike; to hate
+심각하다	Adjective		serious; grave
+심판	Noun	審判	referee; judgment
+쌓다	Verb		to build up; to pile up
+쏟다	Verb		to pour out; to put in (effort)
+쓰이다	Verb		to be used; to be written
+씌다	Verb		to be written; to be covered with; to be possessed (by a spirit)
+아깝다	Adjective		too good to waste; regrettable
+아끼다	Verb		to save; to use sparingly; to cherish
+아쉽다	Adjective		regrettable; sad, sorry
+안기다	Verb		to give, to cause; to be held in another person's arms
+안다	Verb		to hold, to hug; to take on
+안되다	Verb		must not; to fail, to go wrong
+알리다	Verb		to tell; to make known
+알아보다	Verb		to find out; to look into; to recognise
+알차다	Adjective		full; substantial
+앞서다	Verb		to be ahead; to come before
+야단	Noun		scolding; uproar
+약물	Noun	藥物	drug; medicine
+양해	Noun	諒解	understanding; consent
+어긋나다	Verb		to go against; to be out of line
+어떻게	Adverb		how
+어리석다	Adjective		foolish
+어울리다	Verb		to suit, to go well with; to spend time together
+얽히다	Verb		to be tangled up; to be involved in
+엄청나다	Adjective		huge; enormous
+연극	Noun	演劇	play; theatre
+연인	Noun	戀人	lover; couple
+연초	Noun	年初	beginning of the year
+연출	Noun	演出	directing; production
+연출하다	Verb		to direct (a film, a play); to create (a scene)
+영감	Noun		inspiration; old man
+오가다	Verb		to come and go; to go back and forth
+오르다	Verb		to go up, to rise; to climb
+올바르다	Adjective		right; correct
+외우다	Verb		to memorise; to recite
+외치다	Verb		to shout
+요즈음	Noun		these days
+우승하다	Verb		to win (a competition)
+원단	Noun	原緞	fabric; cloth
+위안	Noun	慰安	comfort; consolation
+유발하다	Verb		to cause; to bring about
+육상	Noun	陸上	track and field; land
+의아하다	Adjective		puzzled; doubtful
+의지하다	Verb		to rely on; to lean on
+의하다	Verb		to be based on; to be caused by
+이끌다	Verb		to lead; to draw, to attract
+이루다	Verb		to form, to make up; to achieve
+이루어지다	Verb		to be made, to be carried out; to come true; to be made up of
+이뤄지다	Verb		to be made, to be carried out; to come true
+이르다	Verb		to reach, to arrive at; to say, to tell
+이야기	Noun		story; talk
+이윽고	Adverb		after a while; at last
+이적하다	Verb		to move to another team
+이주	Noun	移住	migration; moving
+이하	Noun	以下	less than; below; the following
+이행하다	Verb		to carry out; to move on to
+익히다	Verb		to learn, to master; to cook
+인도하다	Verb		to lead, to guide; to hand over
+인정하다	Verb		to admit, to acknowledge; to recognise
+일구다	Verb		to build up; to farm (new land)
+일다	Verb		to rise, to arise
+일어나다	Verb		to happen; to get up; to wake up
+일으키다	Verb		to raise; to cause
+일정하다	Adjective		a certain (amount, level); fixed, constant
+일컫다	Verb		to call, to refer to
+잇다	Verb		to connect; to continue; to follow
+작성	Noun	作成	writing; drawing up; filling in
+잠기다	Verb		to be locked; to be under water; to be lost (in thought)
+장하다	Adjective		admirable; praiseworthy
+저녁	Noun		evening; dinner
+저자	Noun	著者	author
+저장	Noun	貯藏	storage; saving
+적다	Adjective		few; little; small
+전	Noun	前	before; ago
+전개되다	Verb		to develop, to unfold
+전하다	Verb		to tell, to pass on; to deliver
+전해지다	Verb		to be told; to be passed on
+접하다	Verb		to come into contact with; to border; to hear (news)
+정당하다	Adjective		fair; justified
+정리하다	Verb		to put in order, to tidy; to sum up
+정말	Noun		truth; really
+정비	Noun	整備	maintenance; repair
+정하다	Verb		to decide; to set
+제거하다	Verb		to remove
+조성하다	Verb		to build; to create
+조작	Noun	造作	manipulation; fabrication
+주목	Noun	注目	attention
+주어지다	Verb		to be given
+주의하다	Verb		to be careful; to pay attention
+죽	Noun	粥	porridge
+지나다	Verb		to pass; to go by
+지나치다	Adjective		excessive, too much
+지내다	Verb		to spend time; to live; to get along
+지르다	Verb		to shout; to set (a fire)
+지키다	Verb		to keep; to protect
+지향하다	Verb		to aim for
+진하다	Adjective		strong; thick; dark
+진행하다	Verb		to carry out; to go on, to proceed
+짓다	Verb		to build, to make; to write
+짜다	Verb		to weave; to put together (a plan, a team); to squeeze
+찍다	Verb		to take (a photo), to film; to stamp
+찜	Noun		steamed dish
+차	Bound	次	round; in order (first, second ...)
+차다	Verb		to be full; to kick; to wear
+차례	Bound		time (occurrence)
+차지하다	Verb		to take up; to win, to hold
+찾다	Verb		to look for; to find; to visit
+찾아보다	Verb		to look for; to look up; to visit
+채우다	Verb		to fill; to fasten, to lock
+챙기다	Verb		to take care of; to pack
+처방	Noun	處方	prescription
+청구	Noun	請求	claim; request
+최소한	Adverb	最小限	at least
+출범	Noun	出帆	launch; start
+출신	Noun	出身	background; the place or school someone comes from
+출연하다	Verb		to appear (in a film, on a show)
+출전	Noun	出戰	taking part in a competition
+취급	Noun	取扱	treatment; handling
+취하다	Verb		to take; to be drunk
+치다	Verb		to hit; to play (piano, tennis); to put up
+치닫다	Verb		to rush towards
+치루다	Verb		to hold (an event); to go through; to pay
+치르다	Verb		to hold (an event); to go through; to pay
+커다랗다	Adjective		very big
+켜다	Verb		to turn on; to light
+키우다	Verb		to raise; to grow; to develop
+타다	Verb		to ride, to get on; to burn; to mix
+터지다	Verb		to burst, to explode; to break out
+통풍	Noun		ventilation; gout
+트다	Verb		to open, to clear (a way); to sprout
+틀리다	Adjective		to be wrong; to be different
+틀리다	Verb		to be wrong; to be different
+틀림없다	Adjective		certain, without doubt
+펴다	Verb		to open, to unfold; to spread
+편식	Noun	偏食	being a picky eater
+펼치다	Verb		to spread out, to open; to put on, to carry out
+평가되다	Verb		to be judged; to be considered
+풀다	Verb		to untie; to solve; to relieve
+풀리다	Verb		to come untied; to be solved
+품다	Verb		to hold (a feeling, a thought); to hold in the arms
+풍기다	Verb		to give off (a smell)
+프로	Bound		percent
+학번	Noun	學番	student ID number; year of entrance
+한강	Noun	漢江	Han River
+함께하다	Verb		to share; to do together
+합	Noun	合	sum; total
+행사하다	Verb		to use, to exercise (power, a right)
+향하다	Verb		to go towards; to face
+헤아리다	Verb		to count; to guess, fathom
+회	Bound	回	time (occurrence); round
+훌륭하다	Adjective		excellent; great
+훑어보다	Verb		to skim through; to look over
+휴지	Noun	休紙	tissue; toilet paper
+흐르다	Verb		to flow; to pass (of time)
+흔하다	Adjective		common
+흘리다	Verb		to shed, to spill; to drop
+힘쓰다	Verb		to work hard at; to make an effort
+사람	Noun		person; people
+경우	Noun		case; situation
+말	Noun		word, speech; end (of a period); horse
+자신	Noun		yourself, himself, herself, themselves; confidence
+후	Noun	後	after; later
+정도	Noun	程度	extent, degree; about (after a number)
+이후	Noun		since, after; from then on
+동안	Noun		during, for (a length of time)
+앞	Noun		front; ahead; before
+사이	Noun		between; gap; relationship
+위	Noun		top; on, above; stomach
+마음	Noun		heart, mind; feelings
+당시	Noun	當時	at that time
+시대	Noun		era, period, age
+상황	Noun		situation
+길	Noun		road, way; path
+시	Noun		poem; city; time, hour
+뒤	Noun		back; behind; after
+가운데	Noun		middle; among
+예	Noun		example; old times; politeness
+동화	Noun		fairy tale, children's story; assimilation
+년대	Noun		the years, decade (90년대: the nineties)
+힘	Noun		power, strength
+상태	Noun		condition, state
+형태	Noun		form, shape
+사건	Noun		incident, event; case
+오늘날	Noun		today, these days
+작가	Noun		writer, author; artist
+생활	Noun		life, daily life
+우주	Noun		universe; space
+최고	Noun	最高	the best; the highest
+일부	Noun		some, part
+이전	Noun		before, previous; moving, transfer
+효과	Noun		effect
+대상	Noun	對象	object, target; subject
+입장	Noun		position, point of view; entry, admission
+최근	Noun		recently; recent
+신	Noun		god; shoes
+동시	Noun	同時	the same time
+관점	Noun		point of view
+사상	Noun		thought, ideas; ever, in history
+현재	Noun	現在	the present; now
+운동	Noun		exercise; movement; sport
+해	Noun		year; sun; harm
+주장	Noun		claim, argument; captain (of a team)
+정신	Noun		mind, spirit
+기원전	Noun		BC, before Christ
+여성	Noun		woman, women
+마지막	Noun		the last; the end
+반면	Noun	反面	the other hand (반면에: on the other hand)
+지방	Noun		region, province; fat
+양	Noun		amount, quantity; sheep
+초기	Noun		the early period; the beginning
+가족	Noun		family
+구조	Noun		structure; rescue
+내	Noun		within, inside; stream; smell
+자리	Noun		place; seat; position
+사회주의	Noun		socialism
+조건	Noun		condition
+자금	Noun	資金	funds, money
+인류	Noun		humanity, humankind
+측면	Noun		aspect; side
+주변	Noun	周邊	surroundings; around, nearby
+이때	Noun		at this time, at that moment
+배	Noun		ship, boat; belly, stomach; pear
+차	Noun		car; tea; difference
+기업	Noun		company, business
+결국	Noun	結局	in the end, eventually; the end
+후반	Noun	後半	the second half; the late part
+위치	Noun		position, location
+분야	Noun		field, area
+한편	Noun		on the other hand, meanwhile; the same side
+편	Noun		side; group
+쪽	Noun		side, direction; page
+주인공	Noun		main character, hero; central figure
+선수	Noun	選手	player, athlete
+비율	Noun		ratio, proportion
+관련	Noun		connection, relation
+생물	Noun		living thing, creature
+주식	Noun		stock, shares; staple food
+영역	Noun		area, territory; field
+줄	Noun		line, row; rope, string
+아래	Noun		under, below; the bottom
+사진	Noun		photo, picture
+조사	Noun		investigation, survey; particle (in grammar)
+능력	Noun		ability
+예정	Noun		plan, schedule (예정이다: to be planned)
+제도	Noun		system, institution; islands
+이외	Noun		other than, besides
+최대	Noun		the biggest; the maximum
+주택	Noun		house, housing
+전국	Noun	全國	the whole country
+대신	Noun		instead; minister (of a king)
+기본적	Noun	基本的	basic; basically
+옛날	Noun		the old days, long ago
+비중	Noun	比重	share, proportion; importance
+반대	Noun		opposition; the opposite
+주체	Noun	主體	subject, main agent
+인식	Noun		awareness; recognition; view
+성	Noun		castle, fortress; sex, gender; surname
+국내	Noun		domestic, within the country
+학문	Noun		study, learning, scholarship
+주요	Noun		main, major
+순간	Noun		moment
+금융	Noun		finance
+금	Noun		gold; Friday
+오후	Noun		afternoon, p.m.
+오전	Noun		morning, a.m.
+세력	Noun		power, force; influence
+기지	Noun		base (military, research); wit
+기본	Noun		basis, basics
+인기	Noun		popularity
+사례	Noun		example, case; thanks, reward
+부족	Noun		lack, shortage; tribe
+명	Noun		order, command
+계기	Noun		occasion, turning point; instrument, gauge
+견해	Noun		view, opinion
+정권	Noun		regime, government
+기관	Noun		institution, agency; organ (of the body); engine
+개인적	Noun	個人的	personal; personally
+증가	Noun		increase
+데이터	Noun		data
+농민	Noun		farmer, peasant
+근처	Noun		near, nearby area
+근거	Noun		basis, grounds, evidence
+백성	Noun		the people (of a kingdom)
+군	Noun		the army, the military; county
+성과	Noun		result, achievement
+본격적	Noun	本格的	full-scale, in earnest
+비행기	Noun		airplane, plane
+각종	Noun		various, all kinds
+증거	Noun		evidence, proof
+실제	Noun	實際	reality; actual
+갈등	Noun		conflict
+현대	Noun	現代	modern times, the present day
+전자	Noun		electron; electronic; the former
+일제	Noun		the Japanese colonial period (1910-45); made in Japan; all at once
+투쟁	Noun		struggle, fight
+선택	Noun		choice, selection
+보도	Noun		news report, coverage; pavement
+주위	Noun	周圍	surroundings; around
+감독	Noun		director; manager, coach; supervision
+요구	Noun		demand, request
+지적	Noun		intellectual; pointing out, criticism
+수입	Noun		income; import
+근로자	Noun		worker
+밑	Noun		under, below; bottom
+옆	Noun		side; next to, beside
+수도	Noun		capital city; tap water
+남성	Noun		man, men
+권위	Noun		authority
+현장	Noun		scene, site
+실천	Noun		putting into practice, action
+보통	Noun	普通	usually; ordinary; the average
+의문	Noun		doubt, question
+혐의	Noun		suspicion, charge (of a crime)
+비교적	Noun	比較的	relatively, comparatively
+관계자	Noun		person involved; official
+회담	Noun		talks, meeting (between leaders)
+한번	Noun		once; one time; to give it a try
+지위	Noun		position, status
+수익	Noun	收益	profit, earnings
+상대적	Noun	相對的	relative; relatively
+언론	Noun	言論	the press, the media
+충격	Noun		shock; impact
+대규모	Noun		large scale
+기사	Noun		article (in a newspaper); driver; knight
+이래	Noun		since
+식	Noun		ceremony; way, style; formula
+세계적	Noun	世界的	worldwide, global
+민중	Noun		the people, the public
+물건	Noun		thing, object; goods
+원래	Noun		originally; origin
+검사	Noun		test, inspection; prosecutor
+집안	Noun		family, household; inside the house
+예전	Noun		the past, the old days
+도구	Noun		tool, instrument
+성질	Noun		nature, property; temper
+기호	Noun		symbol, sign; taste, preference
+감각	Noun		sense, sensation
+회	Noun		raw fish slices; meeting; society
+출현	Noun		appearance, emergence
+전제	Noun		premise, condition; despotism
+상대	Noun	相對	the other person; opponent, partner
+문제점	Noun		problem
+무덤	Noun		grave, tomb
+나중	Noun		later
+위험	Noun		danger, risk
+외부	Noun		the outside
+시내	Noun		downtown, the city centre; stream
+별도	Noun		separate, extra
+동기	Noun		motive, motivation; someone who started at the same time (a classmate or colleague)
+독자적	Noun	獨自的	independent; your own
+핵심	Noun		core, key point
+진화	Noun		evolution; putting out a fire
+조화	Noun	調和	harmony
+구원	Noun		salvation; rescue
+공식	Noun		official; formula
+흙	Noun		soil, earth
+차례	Noun		turn; order; (after a number) time
+지점	Noun		point, spot; branch (of a bank or shop)
+정상	Noun		the normal state; summit, top
+부정	Noun		denial, negation; injustice, dishonesty
+가계	Noun		household (finances); family line
+표	Noun		ticket; table, chart; vote
+추리	Noun		reasoning, inference
+진보	Noun		progress; the progressive side (in politics)
+전체적	Noun	全體的	overall, as a whole
+실체	Noun		reality, substance
+발언	Noun		remark, statement
+가구	Noun		household; furniture
+최종	Noun		final, last
+의지	Noun		will, determination
+열	Noun		heat; fever; line, column
+업무	Noun		work, duties
+숫자	Noun		number, figure
+세월	Noun		time, years
+사실상	Noun	事實上	in fact, practically
+부문	Noun		sector, category
+본래	Noun	本來	originally; origin
+도덕적	Noun	道德的	moral
+논쟁	Noun		dispute, debate
+공동	Noun		joint, shared
+줄거리	Noun		plot, story outline
+전문	Noun		speciality, professional field; the full text
+성향	Noun		tendency, inclination
+사적	Noun		private, personal; historic site
+대비	Noun		preparation; contrast, comparison
+클럽	Noun		club
+연대	Noun		solidarity; period, date; regiment
+양자	Noun		both sides; quantum; adopted son
+순	Noun		order, sequence
+사항	Noun		item, matter
+기타	Noun		other things; guitar
+일정	Noun		schedule; a certain, fixed
+일시적	Noun	一時的	temporary; temporarily
+우승	Noun		victory, championship
+여유	Noun		room to spare (time, money); ease
+실정	Noun	實情	the actual situation
+상	Noun		prize, award; table; image
+구성	Noun	構成	make-up, composition, structure
+평소	Noun		usual times; usually
+추가	Noun		addition, extra
+전역	Noun		the whole area; discharge from the army
+전반	Noun		the first half; the whole
+의의	Noun		meaning, significance
+유적	Noun		ruins, historic site
+상당	Noun		a good deal, considerable
+복	Noun	福	good fortune, blessing
+반찬	Noun		side dish
+판	Noun		board; scene, game; edition
+통합	Noun		integration, unity
+청년	Noun		young person, young man
+지속적	Noun		continuous; continuously
+지면	Noun		the ground; page (of a newspaper)
+작용	Noun		action, effect
+연속	Noun		continuing without a break, in a row
+악	Noun		evil; a shout with all your might
+산소	Noun		oxygen; grave
+반증	Noun		disproof, evidence against
+회장	Noun		chairman, president; meeting place
+팽창	Noun		expansion
+조성	Noun		creation, development; composition
+장애	Noun	障礙	disability; obstacle; disorder
+요즘	Noun		these days, lately
+역설	Noun		paradox; emphasis
+실질적	Noun	實質的	actual, practical
+실재	Noun	實在	reality, real existence
+수치	Noun		figure, number; shame
+방문	Noun		visit; door (of a room)
+발표	Noun		announcement; presentation
+풀	Noun		grass; glue
+평	Noun		unit of floor area (3.3 square metres); review, comment
+탓	Noun		fault, blame; because of
+종래	Noun	從來	the past; until now
+제재	Noun	制裁	sanctions, punishment
+정상적	Noun	正常的	normal
+전후	Noun	前後	before and after; the time after a war
+전환	Noun		change, switch
+여지	Noun	餘地	room, possibility
+소유	Noun		ownership, possession
+비난	Noun		criticism, blame
+박사	Noun		doctor (holder of a doctorate), Dr
+대조적	Noun	對照的	contrasting
+대립	Noun	對立	conflict, confrontation
+곡	Noun	曲	song, piece of music
+화	Noun	火	anger
+특수성	Noun		special nature
+직전	Noun	直前	just before
+전선	Noun		front line; electric wire
+전반적	Noun	全般的	overall, general
+일상적	Noun	日常的	everyday, daily
+시위	Noun	示威	demonstration, protest
+부역	Noun		forced labour; helping the enemy
+물가	Noun		prices, the cost of living; the water's edge
+국면	Noun		phase, situation
+핵	Noun	核	nucleus; nuclear weapon; core
+표정	Noun		look, facial expression
+판결	Noun		ruling, judgement (of a court)
+지형	Noun		terrain, landform
+지배적	Noun	支配的	dominant
+정기	Noun	定期	regular, at fixed times
+적자	Noun		deficit, loss
+자국	Noun		mark, trace; your own country
+연기	Noun		smoke; acting; postponement
+성적	Noun		grades, results; sexual
+불법	Noun	不法	illegality; illegal
+부	Noun		wealth; department; father
+동서	Noun		east and west; brother-in-law, sister-in-law
+덕분	Noun		thanks to (덕분에)
+내각	Noun		cabinet (of a government)
+구실	Noun		excuse, pretext; role
+개입	Noun	介入	intervention, involvement
+향후	Noun	向後	from now on, in the future
+포괄적	Noun	包括的	comprehensive
+일차적	Noun	一次的	primary, first
+일방적	Noun	一方的	one-sided
+인력	Noun		workforce, manpower; gravity
+영상	Noun		video, image; above zero (temperature)
+신체	Noun		body
+소속	Noun		belonging to (a group)
+부류	Noun		kind, group, category
+보급	Noun	普及	spread; supply
+등급	Noun		grade, class
+대결	Noun	對決	confrontation, contest
+껍질	Noun		skin, peel, shell
+금액	Noun		amount of money
+공식적	Noun	公式的	official; officially
+곳곳	Noun		everywhere, here and there
+고문	Noun		torture; adviser
+풍속	Noun		customs; wind speed
+키	Noun		height; key
+충돌	Noun		clash, collision
+최후	Noun		the last, the end
+철	Noun		iron; season
+종목	Noun		event (in sports); item
+장기적	Noun	長期的	long-term
+신하	Noun		subject (of a king), courtier
+신경	Noun		attention, care; nerve
+성폭행	Noun		sexual assault, rape
+부대	Noun		military unit; sack
+담배	Noun		cigarette, tobacco
+기복	Noun		ups and downs
+규정	Noun		rule, regulation
+검찰	Noun	檢察	the prosecution, public prosecutors
+특유	Noun		characteristic, peculiar to
+지리적	Noun	地理的	geographical
+지경	Noun	地境	situation, point (죽을 지경: at the point of death)
+줄기	Noun		stem, trunk; stream
+전적	Noun	全的	entire; entirely
+인근	Noun		nearby area
+음	Noun		sound; note (in music); yin
+원칙적	Noun	原則的	in principle
+가장	Adverb		most, -est (가장 좋다: to be the best)
+또한	Adverb		also, in addition
+같이	Adverb		together; like, as
+거의	Adverb		almost; hardly (with a negative)
+즉	Adverb	卽	that is, in other words
+많이	Adverb		a lot, much
+이렇게	Adverb		like this, in this way; so
+그렇게	Adverb		like that, in that way; so
+먼저	Adverb		first; earlier
+직접	Adverb	直接	directly; in person, by yourself
+달리	Adverb		unlike, differently
+그대로	Adverb		just as it is, unchanged
+계속	Adverb	繼續	continuously; to keep doing
+결국	Adverb	結局	in the end, eventually
+상당히	Adverb		quite, considerably
+단지	Adverb	但只	only, just
+반드시	Adverb		without fail; necessarily
+마치	Adverb		as if, just like
+주로	Adverb		mainly, mostly
+스스로	Adverb		by yourself, on your own
+꼭	Adverb		without fail, surely; exactly
+분명히	Adverb		clearly, certainly
+별로	Adverb		not particularly, not very (with a negative)
+비로소	Adverb		only then, for the first time
+다만	Adverb		however; only
+사실	Adverb	事實	in fact, actually
+일단	Adverb	一旦	first, for now; once
+점점	Adverb	漸漸	more and more, gradually
+대체로	Adverb		generally, on the whole
+충분히	Adverb		enough, sufficiently
+앞서	Adverb		earlier, before; ahead
+아마도	Adverb		probably, perhaps
+아마	Adverb		probably, perhaps
+새로	Adverb		newly
+참	Adverb		really, very
+따로	Adverb		separately
+가끔	Adverb		sometimes, occasionally
+더욱이	Adverb		moreover, what is more
+소위	Adverb	所謂	so-called
+겨우	Adverb		only just, barely
+도대체	Adverb		on earth (in questions: 도대체 왜: why on earth)
+도저히	Adverb		cannot possibly (with a negative)
+게다가	Adverb		moreover, in addition
+종종	Adverb	種種	often, now and then
+열심히	Adverb		hard, with effort
+꽤	Adverb		quite, fairly
+확실히	Adverb		certainly, definitely
+때로	Adverb		sometimes
+그리	Adverb		not so, not very (with a negative); that way
+잘못	Adverb		wrongly, by mistake
+무려	Adverb	無慮	as many as, no less than
+분명	Adverb	分明	clearly, certainly
+절대로	Adverb		never, absolutely not (with a negative)
+절대	Adverb	絕對	never, absolutely not (with a negative)
+아예	Adverb		not at all, altogether; from the start
+가령	Adverb		for example; supposing
+처음	Adverb		for the first time
+지극히	Adverb		extremely, very
+틀림없이	Adverb		without a doubt, surely
+각기	Adverb	各其	each, respectively
+실제	Adverb	實際	in fact, really
+그만	Adverb		to stop doing (그만 먹다: to stop eating); enough; without meaning to
+그다지	Adverb		not very, not so (with a negative)
+몹시	Adverb		very, terribly
+언젠가	Adverb		some day; at some time in the past
+솔직히	Adverb		honestly, frankly
+마침	Adverb		just at the right time
+모든	Determiner		all, every
+다른	Determiner		other, another; different
+어느	Determiner		which; some, a certain
+어떤	Determiner		some, a certain; what kind of
+그런	Determiner		such, like that
+전	Determiner		former; whole; before
+무슨	Determiner		what, what kind of; some
+별	Determiner	別	special, particular
+온	Determiner		whole, all
+없다	Adjective		there is not; to not have; to be missing
+그러하다	Adjective		to be like that, to be so
+아니하다	Verb		to not do, to not be (formal form of 않다)
+아니하다	Adjective		to not be (formal form of 않다)
+어떠하다	Adjective		to be how, to be of what kind
+머물다	Verb		to stay, to remain
+싶다	Adjective		to want to
+제시되다	Verb		to be presented, to be proposed
+확산되다	Verb		to spread
+입각하다	Verb		to be based on; to join the cabinet
+위하다	Verb		for, in order to (위해, 위한); to do for the good of
+인하다	Verb		to be caused by, to be due to
+불구하다	Verb		despite, in spite of (에도 불구하고)
+비롯하다	Verb		including, starting with (을 비롯하여); to come from
+발견되다	Verb		to be found, to be discovered
+발견하다	Verb		to find, to discover
+오기	Noun	傲氣	stubborn pride, refusing to give in
+건재	Noun		building materials; being in good health
+평안	Noun		peace, being well; Pyeongan (a region)
+부유	Noun		wealth; floating
+부당	Noun	不當	injustice, unfairness; unfair
+유사	Noun	類似	similarity; similar
+철저	Noun	徹底	thoroughness; thorough
+어이	Noun		(in 어이가 없다) being lost for words
+원시	Noun		primitive; the beginning
+주종	Noun		main kind; master and servant
+별반	Noun	別般	not particularly (with a negative)
+정숙	Noun		quiet, silence; modesty
+무사	Noun		warrior; being safe
+멀리	Noun		far away
+혼자	Noun		alone, by yourself
+적극	Noun	積極	active, with energy
+특수	Noun	特殊	special
+유명	Noun	有名	famous
+전용	Noun		for the use of one group only
+전면	Noun		the whole; the front
+정식	Noun		official, proper; set meal
+재차	Noun	再次	again, once more
+점차	Noun	漸次	gradually
+가까이	Noun		near, close by
+수동	Noun		by hand, manual; passive
+월	Noun	月	month
+사	Noun		death; four; private
+먼저	Noun		first, before
+절대	Noun	絕對	absolute; never
+가다	Verb		to go
+나오다	Verb		to come out; to appear
+가지다	Verb		to have, to hold
+모르다	Verb		to not know
+돌아오다	Verb		to come back, to return
+이어지다	Verb		to continue; to be connected
+앉다	Verb		to sit, to sit down
+놀다	Verb		to play; to have fun
+붙다	Verb		to stick, to be attached
+내다	Verb		to give out, to put out; to pay
+굴리다	Verb		to roll; to drive, to run
+발돋움하다	Verb		to rise to a higher level; to stand on tiptoe
+특별	Noun		special
+평의원	Noun		ordinary member (of a council or party)
+협상안	Noun		proposal for an agreement
+자치적	Noun		self-governing
+그렇다고	Conjunction		but that does not mean, even so

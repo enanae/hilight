@@ -12,9 +12,9 @@
    2.29, a raised cell with a tick 1.96 but a raised white cell is "too iPhone gimmicky" (Ane, 6 Dec); the ink fill of
    6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it). The cell sits --track-inset inside the
    track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
-   neither of which is chosen. The level band (reading-screen.css, iphone-controls.css) wears the same look.
+   neither of which is chosen. The level band (level-band.css, iphone-controls.css) wears the same look.
 
-   Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
+   Loaded by the app (app.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
    same row. */
 .joined-row {
   display: grid;
@@ -49,7 +49,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
   min-height: calc(var(--control-h) - 2 * var(--track-inset));
   margin: 0;
@@ -126,7 +126,7 @@
 
 /* Press: the cell takes the same tint as every other control under the finger (native-touch.css). It was --fill, the
    row's own colour, so no press showed; and a cell with a divider drew the divider instead (press audit, 9 Dec). */
-.joined-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
+.joined-row > :is(button, label):is(:active, .under-finger):not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
   --hover-wash: var(--surface-hover-strong);
   background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   background-position: 0 0;

@@ -1,0 +1,171 @@
+/* === Practice: check or fix a definition === */
+
+/* Check or fix the definition (stories PD1 to PD8): a round button after the definition, and a low sheet over the card
+   listing every definition with where it comes from. Nothing else on the card moves. */
+.practice-meaning-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-rows);
+}
+.practice-meaning-row > :first-child {
+  min-width: 0;
+}
+/* Not offered yet, its room kept (DefinitionCheckButton's later). */
+.practice-check-button.practice-check-later {
+  visibility: hidden;
+}
+.practice-check-button {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  padding: 0;
+  border: 0;
+  border-radius: var(--button-corners);
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+}
+/* A finger can press 44 px. */
+.practice-check-button::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-h-small) - var(--target-min)) / 2);
+}
+.practice-answer .practice-check-button {
+  margin-top: var(--gap-rows);
+}
+.practice-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.5);
+}
+/* While the reader writes in the sheet with a phone's keyboard open (use-part-behind-keyboard.ts): it stands on the
+   keyboard, and the row with Close leaves its room to the field; Save and Cancel stay. */
+.practice-sheet-scrim.above-keyboard {
+  box-sizing: border-box;
+  padding-bottom: var(--behind-keyboard);
+}
+.above-keyboard > .practice-definitions-sheet {
+  max-height: 100%;
+}
+.above-keyboard > .practice-definitions-sheet > .frame-last {
+  display: none;
+}
+.practice-definitions-sheet {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 88%;
+  overflow: hidden;
+  border-top: 1px solid var(--border-control);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--shadow-popup);
+}
+/* Close lines up with what is above it, where a computer's last row is narrower. */
+.practice-definitions-sheet > .frame-last {
+  padding-inline: var(--space-6);
+}
+.practice-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-groups);
+  min-height: 0;
+  padding: var(--space-5) var(--space-6) var(--gap-to-edge);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.practice-sheet-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-rows);
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.practice-sheet-senses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-parts);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-sense {
+  justify-content: flex-start;
+  gap: var(--gap-rows);
+  font-size: var(--text-lg);
+  text-align: start;
+}
+.practice-sense-reading {
+  flex: none;
+  min-width: 2.5em;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.practice-sense-text {
+  flex: 1;
+  min-width: 0;
+}
+/* The word class and word a sense belongs to, as in the word panel's list (.meanings-pick em). */
+.practice-sense-label {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.practice-sense[aria-current='true'] {
+  background: var(--selected);
+}
+.practice-sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-rows);
+}
+.practice-sheet-actions > .btn {
+  justify-content: center;
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+/* Its links are buttons: never underlined (style guide 2.3). */
+.practice-definitions-sheet a.btn {
+  text-decoration: none;
+}
+/* On a phone Practice is a page of its own: the sheet covers it to the bottom, its Close in the place of the page's. */
+.frame-modal.practice-content .practice-sheet-scrim {
+  position: fixed;
+}
+/* A phrase's definition in its sheet (PhraseDefinitionSheet.tsx): the one in use, then Write your own. */
+.practice-phrase-definition {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.practice-sheet-box {
+  width: 100%;
+}
+/* Other words the printed form can be (DefinitionsSheet's OtherWords): a line, then the words as buttons. */
+.practice-sheet-others {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-parts);
+}
+.practice-sheet-others-title {
+  margin: 0;
+  color: var(--text-muted);
+}
+.practice-sheet-others-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-parts);
+}
+.practice-sheet-note textarea {
+  width: 100%;
+  box-sizing: border-box;
+}

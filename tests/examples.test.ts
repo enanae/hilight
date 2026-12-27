@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { isGoodExample, keysOfGoodExample, keysOfSentence, tidyExample } from '../src/text/examples';
+import { exampleQuality, isGoodExample, keysOfExample, keysOfSentence, tidyExample } from '../src/text/examples';
 import { splitSentences } from '../src/text/tokenizer';
 import { joinDropCaps } from '../src/epub/drop-caps';
 
 describe('example sentences for practice cards (fix story S7)', () => {
   it('gives the words of a good example in one go, the same as asked for apart, and none for a poor one', () => {
     for (const sentence of ['Marta vivía en una casa con Nick Casi Decapitado.', ' «Sucesores de Rivadeneyra». ', 'Buenas noches.', 'Capítulo uno: La casa del río', 'ntre la muerte del rey.']) {
-      expect(keysOfGoodExample(sentence, 'es')).toEqual(isGoodExample(sentence, 'es') ? keysOfSentence(sentence, 'es') : null);
+      const quality = exampleQuality(sentence, 'es');
+      expect(keysOfExample(sentence, 'es')).toEqual(quality && { keys: keysOfSentence(sentence, 'es'), quality });
     }
+  });
+
+  it('knows a whole sentence of two words as a short one, and a single word or a heading as none', () => {
+    expect(exampleQuality('Estoy cantando.', 'es')).toBe('short');
+    expect(exampleQuality('¿Qué estás haciendo?', 'es')).toBe('good');
+    expect(exampleQuality('¡Zas!', 'es')).toBe(null);
+    expect(exampleQuality('El fuego', 'es')).toBe(null);
   });
 
   it('takes whole sentences of running text', () => {
@@ -16,6 +24,14 @@ describe('example sentences for practice cards (fix story S7)', () => {
     expect(isGoodExample('El niño comenzó a rezar:', 'es')).toBe(true);
     expect(isGoodExample('«Sucesores de Rivadeneyra».', 'es')).toBe(true);
     expect(isGoodExample('一人の下人が、羅生門の下で雨やみを待っていた。', 'ja')).toBe(true);
+  });
+
+  it('knows the end of a sentence in every script, and a Thai one that no mark ends', () => {
+    expect(exampleQuality('सब जगह बड़े-बड़े खेत फैल चुके थे।', 'hi')).toBe('good');
+    expect(exampleQuality('هل سيتذكر اخي أن يسقي أشجاري؟', 'ar')).toBe('good');
+    expect(exampleQuality('มันบินได้เร็วกว่าความเร็วเสียง', 'th')).toBe('good');
+    expect(exampleQuality('เด็กคนหนึ่งคือลูก', 'th')).toBe('short');
+    for (const [heading, language] of [['स्तर 1', 'hi'], ['المستوى 1', 'ar'], ['ระดับ 1', 'th'], ['เช่นกัน', 'th']] as const) expect(exampleQuality(heading, language)).toBe(null);
   });
 
   it('leaves out contents lines, headings, page numbers and pieces cut short', () => {

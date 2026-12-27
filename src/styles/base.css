@@ -1,0 +1,324 @@
+/* === Reset & Base === */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* The screen's height as it stands now, with the browser's bars showing or not (dvh), and with them all showing (svh).
+   A browser from before 2022 has neither. Written here once, with a check, and never in a rule of its own: a rule that
+   also holds a var() is not skipped by a browser that does not know dvh, and the vh line before it does not count. The
+   whole app was then as tall as its text, with Continue reading far below the screen (24 Dec 2026, Chrome 106). */
+:root {
+  --screen-h: 100vh;
+  --screen-h-small: 100vh;
+}
+@supports (height: 100dvh) {
+  :root {
+    --screen-h: 100dvh;
+    --screen-h-small: 100svh;
+  }
+}
+
+html, body {
+  height: 100%;
+  /* The page itself never scrolls (#app holds it): no pull past its edges either, which on iOS dropped the book's
+     name and lifted the word's sheet off the bottom while a finger dragged on the sheet (Ane, 4 Dec). */
+  overscroll-behavior: none;
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+/* Under the reading screen's desk-toned top (theme.ts sets data-top): the band behind the status bar is the desk too.
+   Background is not inherited: setting it here restyles nothing inside the book (drag-lag rules). */
+html[data-top='desk'],
+html[data-top='desk'] > body {
+  background: var(--desk);
+}
+
+/* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
+/* In an app opened from the iPhone's Home Screen, iOS draws a blur of its own over the top of the page, under the
+   status bar, whatever the status bar style (iOS 26 and later; not in a Safari tab). It fades out about 30 px down (26 to 30 on every iPhone measured),
+   and it blurred the book's name in the running head and the start page's heading (Ane, 4 Dec, measured on the
+   simulator). The page starts below it there: the band above is the page's colour, with nothing in it. */
+:root {
+  --top-blur: 0px;
+}
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --top-blur: 24px;
+    }
+  }
+}
+
+body {
+  box-sizing: border-box;
+  padding-top: var(--top-blur);
+}
+/* Clear of a notch or a rounded corner at the sides (a phone on its side): the book's column, and each place that
+   covers the whole window, which the body's padding does not reach (it is drawn in the top layer). The word's card
+   keeps to the same room: popup-place.ts reads the body's padding. */
+body,
+.modal.frame-modal.frame-page {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* A quick second tap on a control, or between the controls of the toolbar and the sheet, is a second press,
+   never Safari's double-tap zoom, which pushed the sheet's buttons off screen (launch plan F9). Pinch zoom stays.
+   The sheet's handle and header take their drags themselves (touch-action: none, below). */
+button, a[href], summary, label, input, select, textarea, [role='button'],
+.hl-popup {
+  touch-action: manipulation;
+}
+
+/* Controls take the app's face and size; browsers otherwise give fields Arial and buttons 13.33 px. A class that sets
+   its own size still wins (this is an element selector). */
+button, input, select, textarea {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Titles and headlines balanced over their lines (Baseline 2024; ignored where unsupported). */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+/* The browser's own controls are ink; color-scheme (theme-tokens.css) does the rest. */
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--primary-fill);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--screen-h) - var(--top-blur));
+  /* clip, not hidden, as .main-area: the frame of the app is never scrolled, also not by the browser bringing
+     something into view (the start page's links scrolled the header away). */
+  overflow: hidden; /* Safari before 16 */
+  overflow: clip;
+}
+
+/* The app's root element; its children lay out as #app's own. */
+.app {
+  display: contents;
+}
+
+/* === Bars ===
+   The header, the reader's toolbar, the focus bar, the reference pane's
+   toolbar and the bottom bar: the page's own colour, a 1 px line on the side
+   that faces the text, no shadow. */
+.app-header,
+.ref-toolbar {
+  background: var(--bg);
+  box-shadow: none;
+}
+
+.app-header,
+.ref-toolbar {
+  border-bottom: 1px solid var(--border);
+}
+
+/* === Header === */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) var(--space-7);
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-groups);
+}
+
+/* The wordmark in the text's colour: the accent is kept for actions. */
+.logo {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.tagline {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+
+/* === Focus-visible for keyboard navigation ===
+   Every control, fields and range sliders included: a 2 px --accent ring,
+   at least 4:1 against each background. Rules that remove the outline on
+   :focus are outranked by the second selector list. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  /* Off the control, with the page between: never on its edge, where a chosen option draws its line (theme-tokens.css). */
+  outline-offset: var(--focus-gap);
+}
+
+.input-full:focus-visible,
+.word-fix-input:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+/* The ring shows only after a key press (round B, S3). When a tap or a click was last, focus that the app moves (to
+   Close at the end of a practice, to Next after a pick) wears none: input-modality.ts marks that one element, and its
+   outline goes clear. A field typed into is never marked, so the reader sees where the letters go. Only the outline's
+   own colour changes, never a value that is inherited: --focus-ring changed on <html>, or on a focused page that holds
+   the book, reached every word of it, and each switch between keys and taps restyled the whole chapter (up to 1.5 s
+   on a slowed phone in a long section). The book's shadow root has the same rule (book-theme.css). */
+[data-focus-quiet] {
+  outline-color: transparent !important;
+}
+
+/* For screen readers only: announced, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The side panels' titles: headings for screen readers, styled like the bold text they were. */
+.panel-title {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+/* In ink with the "!" circle, as every message about something gone wrong (style guide 9). */
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  margin-top: var(--gap-parts);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+.field-error > .icon {
+  flex: none;
+}
+
+/* No animated scrolling, sliding or fading when the system asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* === Word marks outside the book ===
+   The marks of book-words.css on interface text: the level buttons, the
+   counts, the vocabulary badges, Settings and the start screen's example.
+   A .level-mark with data-level wears that level's mark, from the same
+   generated rules as the book's words (src/levels/marks.ts); an element
+   with data-level has the level's colour as text in --level-text. */
+.level-mark {
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  /* The book's highlight: a band over the lower 60 % with round ends (book-words.css). */
+  background:
+    var(--mark-edge-image, none) left min(var(--mark-cap), 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width) no-repeat,
+    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-tint-image, none) left min(var(--mark-cap) - 1px, 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60% no-repeat;
+  color: var(--mark-text, inherit);
+}
+
+/* A word outside the book under a mouse pointer (PanelWord.tsx) wears the level a click will give it, faintly, as in the
+   book (book-words.css, R21 design A): the generated --next-* look of that level in place of its own mark. */
+@media (hover: hover) {
+  .level-mark[data-next]:hover {
+    color: var(--next-text) !important;
+    text-decoration-line: var(--next-decoration);
+    text-decoration-color: var(--next-line);
+    background: var(--next-tint-image, none) 0 100% / 100% 60% no-repeat;
+    outline: 1px solid var(--next-edge);
+    outline-offset: 0;
+    border-radius: var(--mark-ends);
+  }
+}
+
+/* A word outside the book whose level the reader just changed (PanelWord.tsx): its new mark draws itself on, as in
+   the book (book-words.css, .hl-word-drawn). */
+.level-mark.level-mark-drawn {
+  animation: level-mark-draw var(--dur-fast) var(--ease-arrive) 1;
+}
+@keyframes level-mark-draw {
+  from {
+    background-size: 0% var(--mark-edge-width), var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%, 0% 60%;
+    background-position: left min(var(--mark-cap), 55%) bottom 0, 0 100%, left min(var(--mark-cap), 55%) bottom 0,
+      left min(var(--mark-cap) - 1px, 55%) bottom 0;
+    text-decoration-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-mark.level-mark-drawn {
+    animation: none;
+  }
+}
+
+/* Forced colours: as in book-words.css. */
+@media (forced-colors: active) {
+  .level-mark {
+    text-decoration-line: var(--mark-forced-line, none);
+    text-decoration-style: var(--mark-forced-style, solid);
+    text-decoration-color: var(--mark-forced-colour, CanvasText);
+    text-decoration-thickness: var(--mark-forced-width, 1px);
+  }
+}
+
+/* The fill of the word in focus on a word outside the book (FocusFill.tsx), in the ink of the book's own
+   (book-words.css, .hl-word-fill): Settings' traced sentence and drawings. */
+.focus-fill {
+  position: relative;
+  display: inline-block;
+}
+.focus-fill::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--fill-pad));
+  border-radius: var(--fill-radius);
+  background: var(--text);
+  opacity: var(--selection-alpha);
+  mix-blend-mode: var(--selection-blend);
+  pointer-events: none;
+}
+.focus-fill-fading::after {
+  opacity: calc(var(--selection-alpha) / 3);
+}
+
+/* === Main Area === */
+.main-area {
+  flex: 1;
+  position: relative;
+  /* clip, not hidden: a box that hides can still be scrolled by the browser (a row scrolled into view in Vocabulary
+     moved the whole app up 106 px on a 320 px phone, leaving a band of desk under the page). A box that clips is not
+     a scroll box, so it no longer shrinks below its content by itself: min-height 0 says so. */
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden; /* Safari before 16 */
+  overflow: clip;
+}

@@ -11,10 +11,10 @@ import { onlyPointsToWords } from './meanings';
 import type { Definition, DictionaryEntry } from '../types';
 import { getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
-import { grammarSensesSettled, withGrammarSenses } from './grammar-senses';
-import { usualSensesSettled, withUsualSenses } from './usual-senses';
+import { layersSettled, loadLayers, loadLayersOfEntry, withLayers } from './definition-layers';
+import { rewordedOrLate, withRewordedTexts } from './reworded-definitions';
 import { withUsualLemma } from './usual-lemma';
-import { withLemmaDefinitionsOfItsKind, readableEntry } from './wiktionary';
+import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
 /**
  * The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, and when a change to how
@@ -22,7 +22,7 @@ import { withLemmaDefinitionsOfItsKind, readableEntry } from './wiktionary';
  * device keeps every word it looked up, and without a new key a fix never reaches the words it already has (Arabic
  * starter check, 18 Dec 2026: the key had stayed the same through a week of fixes to how pages are read).
  */
-export const WIKTIONARY_SOURCE = 'wiktionary:12';
+export const WIKTIONARY_SOURCE = 'wiktionary:13';
 
 /**
  * Earlier Wiktionary cache keys whose entries are still shown at once, with the fixes cachedEntry makes on reading,
@@ -31,7 +31,7 @@ export const WIKTIONARY_SOURCE = 'wiktionary:12';
  * older than these are deleted (lookup.ts OLD_WIKTIONARY_SOURCES). When WIKTIONARY_SOURCE goes up, the key it had
  * joins this list rather than the deleted ones.
  */
-export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9', 'wiktionary:10', 'wiktionary:11'];
+export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9', 'wiktionary:10', 'wiktionary:11', 'wiktionary:12'];
 
 /** Entries read from an earlier key (EARLIER_WIKTIONARY_SOURCES): shown, and looked up again in the background. */
 const earlierShape = new WeakSet<DictionaryEntry>();
@@ -58,8 +58,13 @@ async function storedEntry(language: string, word: string, source: string): Prom
 /** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */
 export function sourceOf(language: string): { source: string; template: string | null } {
   const custom = getDictionarySetting(language);
-  return { source: custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE, template: custom?.customUrl ?? null };
+  return { source: custom ? `${OWN_DICTIONARY}${custom.customUrl}` : WIKTIONARY_SOURCE, template: custom?.customUrl ?? null };
 }
+
+const OWN_DICTIONARY = 'custom:';
+
+/** Whether a source key is of a dictionary the reader set up instead of Wiktionary. */
+export const isOwnDictionary = (source: string): boolean => source.startsWith(OWN_DICTIONARY);
 
 /**
  * Whether an entry was cached with a word of an "only used in" phrase as its dictionary form: before 10 Dec 2026,
@@ -84,12 +89,13 @@ function withoutPointersToWords(entry: DictionaryEntry): DictionaryEntry {
 /** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
-    const stored = await storedEntry(language, word, source);
+    const [stored] = await Promise.all([storedEntry(language, word, source), rewordedOrLate(language)]);
     if (!stored || namesPhraseAsLemma(stored.entry)) return null;
     // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here, and
     // letter names go last and lines that only point to the words go, in entries kept before they did; the dictionary
-    // form the table of forms takes the word for is its lemma (usual-lemma.ts: rocas, kept as a form of roco).
-    const read = withUsualLemma(language, withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry))));
+    // form the table of forms takes the word for is its lemma (usual-lemma.ts: rocas, kept as a form of roco). HiLight's
+    // own definitions among them get the texts they have today.
+    const read = withUsualLemma(language, withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(withRewordedTexts(language, stored.entry)))));
     if (stored.earlier) earlierShape.add(read);
     return read;
   } catch {
@@ -103,9 +109,9 @@ const REMEMBERED_MAX = 1000;
 interface Remembered {
   /** The dictionary's answer, as given. */
   given: DictionaryEntry;
-  /** As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), then its usual sense (usual-senses.ts). */
+  /** As lookupWord gives it, with what HiLight puts on top (definition-layers.ts). */
   entry: DictionaryEntry;
-  /** Whether both files were read (or the language has none) when `entry` was made. */
+  /** Whether everything the layers need was read when `entry` was made. */
   whole: boolean;
 }
 
@@ -120,11 +126,11 @@ export const memoryKey = (source: string, language: string, word: string) => `${
  */
 function madeWhole(key: string, kept: Remembered): Remembered {
   if (kept.whole) return kept;
-  const [, language, word] = key.split('\n');
-  if (language === undefined || word === undefined) return kept;
-  const whole = grammarSensesSettled(language) && usualSensesSettled(language);
+  const [source, language, word] = key.split('\n');
+  if (source === undefined || language === undefined || word === undefined) return kept;
+  const whole = layersSettled(language, word, kept.given);
   if (!whole && kept.entry !== kept.given) return kept;
-  const made = { given: kept.given, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(kept.given))), whole };
+  const made = { given: kept.given, entry: withLayers(language, word, kept.given, isOwnDictionary(source)), whole };
   remembered.set(key, made);
   return made;
 }
@@ -171,8 +177,27 @@ export async function isDefinitionCached(language: string, word: string, source 
   const key = memoryKey(source, language, word);
   if (remembered.has(key)) return true;
   const hit = await cachedEntry(language, word, source);
-  if (hit) remember(key, hit);
-  return hit !== null;
+  if (!hit) return false;
+  await Promise.all([loadLayers(language, word), loadLayersOfEntry(language, word, hit)]);
+  remember(key, hit);
+  return true;
+}
+
+/**
+ * The word's definitions as a reader sees them, from this device alone: what peekDefinition gives, else the cached
+ * entry with HiLight's layers on top. The cached entry on its own (cachedEntry) lacks them: Vocabulary's list showed
+ * "wool" for German wollen, whose page said "want (to)" (three visits of a simulated reader, 25 Dec 2026).
+ */
+export async function keptDefinition(language: string, word: string): Promise<DictionaryEntry | null> {
+  // Before the layers are read, an entry this session remembers lacks them too.
+  await loadLayers(language, word);
+  const seen = peekDefinition(language, word);
+  if (seen) return seen;
+  const { source } = sourceOf(language);
+  const kept = await cachedEntry(language, word, source);
+  if (!kept) return null;
+  await loadLayersOfEntry(language, word, kept);
+  return withLayers(language, word, kept, isOwnDictionary(source));
 }
 
 /** Forget the memory of definitions, for tests. */

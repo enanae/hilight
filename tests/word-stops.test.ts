@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { stopsAt } from '../src/reader/word-stops';
+import { describe, expect, it, vi } from 'vitest';
+import { FAR } from '../src/reader/far-text';
+import { stopsAt, wordOnAdjacentLine } from '../src/reader/word-stops';
 import { CHUNK_CLASS } from '../src/phrases/chunks';
 import { KNOWN, UNKNOWN } from '../src/types';
 
@@ -53,5 +54,55 @@ describe('where Word by word stops', () => {
     chunk(KNOWN, a, de);
     expect(stopsAt(de, 'not-known')).toBe(true);
     expect(stopsAt(a, 'not-known')).toBe(false);
+  });
+});
+
+describe('stepping to the line below or above', () => {
+  /** Words at [text, left, top, height]; with no place, a word that the browser has not laid out. */
+  function lines(...words: [text: string, box?: [left: number, top: number, height?: number]][]): HTMLElement[] {
+    return words.map(([text, box]) => {
+      const span = word(text, UNKNOWN);
+      const rects = box ? [new DOMRect(box[0], box[1], 30, box[2] ?? 10)] : [];
+      vi.spyOn(span, 'getClientRects').mockReturnValue(rects as unknown as DOMRectList);
+      return span;
+    });
+  }
+  /** The word that a step from word `at` lands on, inside the words from `from` up to `to`. */
+  const step = (spans: HTMLElement[], at: number, dir: 1 | -1, { from = 0, to = spans.length } = {}) =>
+    wordOnAdjacentLine(spans, { at, from, to }, dir, false, 'not-known', spans[at]!)?.textContent ?? null;
+
+  const farParagraph = (...spans: HTMLElement[]) => {
+    const paragraph = document.createElement('p');
+    paragraph.setAttribute(FAR, '');
+    paragraph.append(...spans);
+  };
+
+  it('takes raised or smaller letters as on the same line', () => {
+    const spans = lines(['nota', [0, 0, 8]], ['uno', [40, 0, 20]], ['dos', [0, 30, 20]]);
+    expect(step(spans, 0, 1)).toBe('dos');
+    expect(step(spans, 2, -1)).toBe('nota');
+  });
+
+  it('stops at the nearest line that has a word to stop at, though a later one has a word right below', () => {
+    const spans = lines(['uno', [100, 0]], ['dos', [0, 20]], ['tres', [100, 40]]);
+    expect(step(spans, 0, 1)).toBe('dos');
+    expect(step(spans, 2, -1)).toBe('dos');
+  });
+
+  it('goes on into a paragraph that is not laid out yet only when no line nearer has a word to stop at', () => {
+    const near = lines(['uno', [0, 0]], ['dos', [0, 20]], ['lejos']);
+    farParagraph(near[2]!);
+    expect(step(near, 0, 1)).toBe('dos');
+    expect(step(near, 1, 1)).toBe('lejos');
+  });
+
+  it('stays inside the chapter that holds the word', () => {
+    const spans = lines(['uno', [0, 0]], ['dos', [0, 20]], ['tres', [0, 40]]);
+    expect(step(spans, 1, 1, { to: 2 })).toBeNull();
+    expect(step(spans, 1, -1, { from: 1 })).toBeNull();
+  });
+
+  it('goes nowhere from a word that has no place on the page', () => {
+    expect(step(lines(['uno'], ['dos', [0, 20]]), 0, 1)).toBeNull();
   });
 });

@@ -46,8 +46,7 @@ export async function pressesAfterReopening(ctx) {
     await sleep(READ_MS);
     const before = await shownWord();
     t = await now();
-    await page.clickButton('Next word', { partial: true });
-    await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+    await page.nextWord();
     const end = await now();
     const worst = await page.evaluate((from, to) => Math.max(0, ...window.__loaf.filter((e) => e.t + e.d >= from && e.t <= to).map((e) => e.d)), t, end);
     results.push({ what: `next ${i + 1} (${before?.slice(0, 14)})`, ms: Math.round(end - t), worst: Math.round(worst) });

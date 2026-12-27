@@ -253,7 +253,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th', 'vi']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th', 'vi', 'id', 'uk']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));
@@ -657,6 +657,30 @@ describe('Chinese frames and Korean gaps from the phrase and grammar check (15 D
     expect(patternAt(words(['因為', '因為'], ['神學', '神學'], ['有', '有'], ['而', '而', '，'], ['自發', '自發']), 0, zh)).toBeNull();
     expect(patternAt(words(['因為', '因為'], ['下雨', '下雨'], ['而', '而'], ['取消', '取消']), 0, zh)?.pattern.shown).toBe('因為……而……');
     expect(patternAt(spaced(['還是', '還是'], ['我們', '我們'], ['走', '走'], ['的', '的'], ['好', '好']), 0, zh)?.pattern.shown).toBe('還是……的好');
+  });
+
+  it('zh: a pattern goes on into a title or a quoted name, but not into what someone says (24 Dec 2026)', () => {
+    const zh = file('zh');
+    const named = (...given: [string, string][]) => patternAt(words(...given.map(([printed, before]): [string, string, string] => [printed, printed, before])), 0, zh)?.pattern.shown;
+    expect(named(['根据', ''], ['人民日报', '《'], ['报道', '》'])).toBe('根據……');
+    expect(named(['由', ''], ['人民日报', '《'], ['发表', '》'])).toBe('由……');
+    expect(named(['把', ''], ['问题', '“'], ['说', '”'])).toBe('把 + object + verb');
+    expect(named(['根据', ''], ['我', '：“'], ['知道', ''])).toBeUndefined();
+    expect(named(['根据', ''], ['我', '，“'], ['知道', ''])).toBeUndefined();
+  });
+
+  it('zh: small words before a verb, and pairs of words far apart (24 Dec 2026)', () => {
+    const zh = file('zh');
+    const first = (...given: string[]) => patternAt(spaced(...given.map((w): [string, string] => [w, w])), 0, zh)?.pattern.shown;
+    expect(first('给', '老板', '打工')).toBe('給……');
+    expect(first('往', '后', '靠')).toBe('往……');
+    expect(first('在', '猶豫', '要不要')).toBe('在 + verb');
+    expect(first('朝', '我', '走')).toBe('朝……');
+    // The dynasty: 嘉慶朝刑部 "the Ministry of Justice under Jiaqing".
+    expect(first('朝', '刑部', '員外郎')).toBeUndefined();
+    // 对得上 is "matches", not "to, about".
+    expect(first('对', '得', '上')).not.toBe('對……');
+    expect(first('从', '眼前', '的', '事', '问', '起')).toBe('從……起');
   });
 
   it('zh: ……過來 after a verb, not after a person or 不 (你過來, 我出去一下, 想不出來 are no direction ending)', () => {

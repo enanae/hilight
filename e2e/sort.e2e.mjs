@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { escapedCards } from './lib/escaped-cards.mjs';
 import { LAPTOP, openFullReader, openPlace } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -205,6 +206,12 @@ export async function tabletUprightSortCardHasTheColumnsWidth(ctx) {
     column: document.querySelector('#practice-column').getBoundingClientRect().width,
   }));
   assert.ok(sizes.card > sizes.column - 80, `the card takes the column's width (${Math.round(sizes.card)} of ${Math.round(sizes.column)} px)`);
+  // Ignore was cut in half at the column's foot: the band reached 16 px below the page (first-impression interviews, 24 Dec).
+  const foot = await page.evaluate(() => ({
+    ignore: [...document.querySelectorAll('.sort-band button')].find((b) => b.textContent.startsWith('Ignore')).getBoundingClientRect().bottom,
+    page: document.querySelector('#practice-column .modal-body').getBoundingClientRect().bottom,
+  }));
+  assert.ok(foot.ignore < foot.page, `Ignore is whole, above the column's foot (${Math.round(foot.ignore)} of ${Math.round(foot.page)} px)`);
   const where = await centre(page, 'Know it');
   for (let i = 0; i < 8; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -243,7 +250,7 @@ export async function desktopSortHasAModestWidthAndItsEdgeDrags(ctx) {
   await page.close();
 }
 
-/** Mark the rest known offers Sort them now beside it, then says where to find the words; Sort then offers "Marked known in one go" (SP9). */
+/** Mark the rest known offers Check them one by one beside it, then says that the words can still be checked, with a button for it; Sort then offers "Marked known in one go" (SP9). */
 export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   const page = await openSpanish(ctx);
   await page.evaluate(() => {
@@ -251,18 +258,56 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
     s.scrollTop = s.scrollHeight;
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
-  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort')?.textContent.trim() === 'Sort them now'), 'Sort them now beside Mark them Known');
+  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort')?.textContent.trim() === 'Check them one by one'), 'Check them one by one beside Mark them Known');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
   // What was done, with Undo, until the next step (round A, MA4); after it, the note of where to look.
   await page.waitFor(() => /^Marked [\d,]+ words? Known/.test(window.__e2e.root().querySelector('.hl-mark-rest-done')?.textContent ?? ''), { message: 'what was marked, in the card', timeout: 10_000 });
-  // Read first: a press within half a second of a message leaves it up (state.ts, READ_BEFORE_STEP_MS).
+  // Read first: a press within half a second of a message leaves it up (message-steps.ts, READ_BEFORE_STEP_MS).
   await page.settled({ atLeast: 600 });
   await openSort(page);
-  await page.waitFor(() => window.__e2e.root().textContent.includes('over in Sort, under “Marked Known all at once”'), { message: 'the note of where to look', timeout: 10_000 });
+  await page.waitFor(() => /You can still check these [\d,]+ words one by one\./.test(window.__e2e.root().textContent), { message: 'the words can still be checked', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
   await onScreen(page, ['Marked Known all at once'], 'the source of the marked words');
+  // "Check them" under that line opens Sort on those words only.
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Check them').click());
+  // Two steps, so that a failure says whether Sort never opened or opened on other words (it failed once on GitHub,
+  // 25 Dec 2026, and "false" told neither). Sort is drawn once its words are read, so what it first shows stays.
+  await page.waitFor(() => document.querySelector('.sort'), { message: 'Sort opened by "Check them"' });
+  const sources = await page.evaluate(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label')?.textContent ?? b.textContent.trim()));
+  assert.deepEqual(sources, ['Marked Known all at once'], 'Sort on the marked words only');
+  await page.close();
+}
+
+/**
+ * The same on a device whose next frame is late: the marks were then saved before the diary had noted them, which filed
+ * them as marked one by one, and "Check them" opened Sort with no words (once on GitHub, 25 Dec 2026).
+ */
+export async function phoneCheckThemHasTheWordsWhenFramesAreLate(ctx) {
+  const page = await openSpanish(ctx);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (draw) => setTimeout(() => frame(draw), 700);
+    window.__e2e.root().querySelector('.hl-mark-rest-yes').click();
+  });
+  await page.waitFor(() => /^Marked [\d,]+ words? Known/.test(window.__e2e.root().querySelector('.hl-mark-rest-done')?.textContent ?? ''), { message: 'what was marked', timeout: 10_000 });
+  await page.settled({ atLeast: 1500 });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest .hl-message-close').click());
+  await page.waitFor(() => [...window.__e2e.root().querySelectorAll('button')].some((b) => b.textContent.trim() === 'Check them'), { message: '"Check them"' });
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Check them').click());
+  await page.waitFor(() => document.querySelector('.sort'), { message: 'Sort open' });
+  const sources = await page.evaluate(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label')?.textContent ?? b.textContent.trim()));
+  assert.deepEqual(sources, ['Marked Known all at once'], 'Sort on the marked words only');
   await page.close();
 }
 
@@ -456,7 +501,7 @@ export async function phonePracticeCardSwipes(ctx) {
   await page.key('Escape').catch(() => {});
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   let swiped = 0;
@@ -596,11 +641,11 @@ export async function phoneSortStartShowsTheFirstCardSoonInALongBook(ctx) {
 
 export const timeouts = { phoneSortStartShowsTheFirstCardSoonInALongBook: 180_000 };
 
-/**
- * Vocabulary opened from the word panel takes Sort's place in the column. The words answered so far are saved, as Sort's
- * own Close saves them (first-impression interviews, 24 Dec: three words sorted, and a backup that held none).
- */
-export async function desktopSortLeftForVocabularyKeepsItsAnswers(ctx) {
+const markedKnown = (page, word) =>
+  page.waitFor((w) => window.__e2e.words().some((s) => s.textContent.toLowerCase() === w.toLowerCase() && s.dataset.level === '2'), { message: `${word} saved as Known` }, word);
+
+/** Sort opened in the Spanish book on a laptop, and its first word answered Know it. Gives the page and the word. */
+async function oneWordSortedOnALaptop(ctx) {
   const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -613,11 +658,49 @@ export async function desktopSortLeftForVocabularyKeepsItsAnswers(ctx) {
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Know it');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
+  return { page, word };
+}
+
+/**
+ * Vocabulary opened from the word panel takes Sort's place in the column. The words answered so far are saved, as Sort's
+ * own Close saves them (first-impression interviews, 24 Dec: three words sorted, and a backup that held none).
+ */
+export async function desktopSortLeftForVocabularyKeepsItsAnswers(ctx) {
+  const { page, word } = await oneWordSortedOnALaptop(ctx);
   const inText = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.level === '0' || !s.dataset.level)));
   await page.rightClick(inText.x, inText.y);
   await page.waitFor(() => document.querySelector('[aria-label="Open in Vocabulary"]'), { message: "the word's panel beside Sort" });
   await page.clickButton('Open in Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open') && !document.querySelector('.sort'), { message: 'Vocabulary in the place of Sort' });
-  await page.waitFor((w) => window.__e2e.words().some((s) => s.textContent.toLowerCase() === w.toLowerCase() && s.dataset.level === '2'), { message: `${word} saved as Known` }, word);
+  await markedKnown(page, word);
   await page.close();
+}
+
+/** HiLight reloaded in the middle of a sort: the words answered so far are saved at the next start, with Sort not opened again. */
+export async function desktopSortCutOffByAReloadKeepsItsAnswers(ctx) {
+  const { page, word } = await oneWordSortedOnALaptop(ctx);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
+  await markedKnown(page, word);
+  await page.close();
+}
+
+/** With very large text the card's sentence is in sight above the answers: Sort is a page then, not a low sheet (interviews, 24 Dec 2026). */
+export async function phoneVeryLargeTextShowsTheSentence(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 844 });
+  await page.session.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.evaluate(() => document.querySelector('.sort-begin').click());
+  await onScreen(page, ['Know it'], 'the first card');
+  await page.settled({ atLeast: 500 });
+  const at = await page.evaluate(() => ({
+    sentence: document.querySelector('.sort-card:not(.under) .sort-sentence').getBoundingClientRect().toJSON(),
+    answers: document.querySelector('.sort-band').getBoundingClientRect().top,
+    scrolls: getComputedStyle(document.querySelector('.sort-card:not(.under)')).touchAction,
+  }));
+  assert.ok(at.sentence.top + 48 < at.answers, `the sentence starts above the answers (${at.sentence.top}, answers from ${at.answers})`);
+  assert.ok(at.sentence.bottom <= at.answers || at.scrolls === 'pan-y', `a longer one can be scrolled to (${JSON.stringify(at)})`);
 }

@@ -63,6 +63,12 @@ describe('the meaning the translation fits (F1)', () => {
     expect(fittingSense(aller, { whole, own: null, to: 'en' })).toBe(0);
   });
 
+  it("keeps the analyser's sense when only a helper \"be\" is shared (갔었다 went, was: not to be knocked out)", () => {
+    const go = [{ partOfSpeech: '', text: 'to go', fromAnalyser: true as const }, { partOfSpeech: 'Verb', text: 'to be knocked out' }];
+    expect(fittingSense(go, { whole: 'It was ahead of other countries.', own: ['was', 'ahead'], to: 'en' }, 'Verb')).toBe(0);
+    expect(fittingSense(go, { whole: 'He was knocked out.', own: ['was', 'knocked', 'out'], to: 'en' }, 'Verb')).toBe(1);
+  });
+
   it('takes -ing off short verbs: doing, going, dying, lying', () => {
     expect(['doing', 'going', 'dying', 'lying'].map(englishBase)).toEqual(['do', 'go', 'die', 'lie']);
   });
@@ -118,6 +124,20 @@ describe('a translation that fits none of a word\'s rare meanings (través outsi
     expect(translationFitsNoSense(traves, { ...through, own: ['turn'] })).toBe(false);
     expect(translationFitsNoSense(traves, { ...through, own: ['the'] })).toBe(false);
     expect(translationFitsNoSense(traves, null)).toBe(false);
+    // Words from either end of the sentence do not overrule the dictionary.
+    expect(translationFitsNoSense(traves, { ...through, own: ['are', 'protesters'], places: [2, 14] })).toBe(false);
+  });
+});
+
+describe('a word the translation keeps', () => {
+  it('is kept with its capital and as a whole word, whichever words around it are the dictionary\'s', async () => {
+    const { translationKeepsWord } = await import('../src/dictionary/sense-fit');
+    const kept = { whole: 'After her release, Peniston took on the role of Glinda.', own: null, to: 'en' };
+    expect(translationKeepsWord('Peniston', kept)).toBe(true);
+    expect(translationKeepsWord('Glind', kept)).toBe(false);
+    expect(translationKeepsWord('release', kept)).toBe(false);
+    expect(translationKeepsWord('Entlassung', kept)).toBe(false);
+    expect(translationKeepsWord('Peniston', null)).toBe(false);
   });
 });
 
@@ -136,5 +156,59 @@ describe('ownWords', () => {
     const senses = [{ text: 'window', partOfSpeech: '', fromAnalyser: true as const }, { text: 'spear, lance, javelin', partOfSpeech: 'Noun' }];
     expect(fittingSense(senses, null, 'Noun')).toBe(0);
     expect(fittingSense(senses, { whole: 'He leaned on the window sill.', own: ['window'], to: 'en' }, 'Noun')).toBe(0);
+  });
+
+  it('chooses among a counter\'s senses only for a word after a number (Korean 19일 in a sentence on Japan)', () => {
+    const senses = [{ text: 'day', partOfSpeech: '', fromAnalyser: true as const }, { text: 'Japan', partOfSpeech: 'Proper noun' }];
+    const japan = { whole: 'He retired in Japan on October 19th.', own: ['Japan'], to: 'en' };
+    expect(fittingSense(senses, japan, 'Counter')).toBe(0);
+    const degrees = [{ text: 'degree', partOfSpeech: '', fromAnalyser: true as const }, { text: 'also, too', partOfSpeech: 'Particle', ownSense: true as const }];
+    expect(fittingSense(degrees, null, 'Counter')).toBe(0);
+    expect(fittingSense(degrees, null, 'Particle')).toBe(1);
+  });
+
+  it('takes the definition in simple words before a form\'s own rare verb (English spoke: speak, not "to furnish with spokes")', () => {
+    const senses = [
+      { text: 'To furnish (a wheel) with spokes.', partOfSpeech: 'Verb' },
+      { text: 'a bar of a wheel', partOfSpeech: 'Noun', simple: true as const },
+      { text: 'to say words', partOfSpeech: 'Verb', of: 'speak', simple: true as const },
+    ];
+    expect(fittingSense(senses, null, 'verb')).toBe(2);
+    expect(fittingSense(senses, null, 'noun')).toBe(1);
+  });
+
+  it('takes the definition in simple words over a class with none, but not for a name', () => {
+    const senses = [
+      { text: 'to make known', partOfSpeech: 'Verb', simple: true as const },
+      { text: 'The outer side of a window frame.', partOfSpeech: 'Noun' },
+      { text: 'A surname.', partOfSpeech: 'Proper noun' },
+    ];
+    expect(fittingSense(senses, null, 'noun')).toBe(0);
+    expect(fittingSense([senses[0]!, senses[2]!], null, 'proper noun')).toBe(1);
+  });
+});
+
+describe('an Arabic word written as no verb (24 Dec 2026)', () => {
+  const complexity = [
+    { text: 'complexity', partOfSpeech: 'Noun' },
+    { text: 'making of magic knots', partOfSpeech: 'Noun', of: 'عقد', ofItsRoot: true as const },
+  ];
+  const translation = { whole: 'making the simplest task very complicated', own: null, to: 'en' };
+
+  it('is not read as the word it is made from because the translation has one of that word\'s other meanings', () => {
+    for (const written of ['noun or adjective', 'noun, adjective or adverb']) expect(fittingSense(complexity, translation, written), written).toBe(0);
+    expect(fittingSense(complexity, translation)).toBe(1);
+  });
+
+  it('is still read by the word it is a form of', () => {
+    const japanese = [{ text: 'Japanese', partOfSpeech: 'Adjective', of: 'ياباني' }, { text: 'the Japanese language', partOfSpeech: 'Noun' }];
+    expect(fittingSense(japanese, { whole: 'It is rooted in Japanese', own: ['Japanese'], to: 'en' }, 'noun or adjective')).toBe(0);
+  });
+
+  it('is still read by the word it is made from where it has no meaning of its own', () => {
+    const only = [{ text: 'verbal noun of عَقَّدَ', partOfSpeech: 'Noun' }, { text: 'to complicate', partOfSpeech: 'Noun', of: 'عقد', ofItsRoot: true as const }];
+    expect(fittingSense(only, translation, 'noun or adjective')).toBe(1);
+    const making = [{ text: 'to make', partOfSpeech: 'Verb' }, { text: 'verbal noun of جَعَلَ', partOfSpeech: 'Noun' }];
+    expect(fittingSense(making, null, 'noun, adjective or adverb'), 'the verb says more than the note').toBe(-1);
   });
 });

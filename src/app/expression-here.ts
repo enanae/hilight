@@ -6,7 +6,7 @@
  * (虽然……，但是……).
  */
 import { expressionAt, inOneClause, knownExpressions, withElided, type ExpressionAt } from '../phrases/expressions';
-import { knownPatterns, patternAt, patternEndAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
+import { formsForPatterns, knownPatterns, patternAt, patternEndAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { holdsStop } from '../text/sentence-stops';
 import { blockMemo } from '../text/block-model';
 import { forms } from '../phrases/forms';
@@ -155,10 +155,13 @@ export function patternPicked(from: HTMLElement, to: HTMLElement, language: stri
   return null;
 }
 
-/** A word's dictionary forms: the one it is saved under, and those the language's tables give for it as printed. */
+/** A word's dictionary forms, as patterns read them everywhere (formsForPatterns). */
 function formsOf(word: BlockWord, language: string): string[] {
-  const key = word.spans[0]?.dataset.word;
-  return [...(key ? [key] : []), ...forms.candidates(language, word.printed.toLocaleLowerCase(language))];
+  return readForms(word.spans[0]?.dataset.word, word.printed, language);
+}
+
+function readForms(key: string | undefined, printed: string, language: string): string[] {
+  return formsForPatterns(key ?? '', printed, language, (word) => forms.formOf(language, word), (word) => forms.candidates(language, word));
 }
 
 /**
@@ -206,8 +209,7 @@ export function slotWordOf(span: HTMLElement): SlotWord {
 const hasOwnDefinition = (span: HTMLElement): boolean => !!span.dataset.word && span.dataset.name === undefined && span.dataset.grammar === undefined;
 
 function formsOfSpan(span: HTMLElement, language: string): string[] {
-  const key = span.dataset.word;
-  return [...(key ? [key] : []), ...forms.candidates(language, (span.textContent ?? '').toLocaleLowerCase(language))];
+  return readForms(span.dataset.word, span.textContent ?? '', language);
 }
 
 /** A piece of a grammar pattern as printed on the page: its own words, or the words it is built around (a gap). */

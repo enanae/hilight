@@ -1,0 +1,283 @@
+/* === Practice: the band of buttons at the bottom === */
+
+/* The buttons at the bottom sit in a band of their own under a line, across the dialog's width. */
+.practice-content .modal-body {
+  --practice-pad: var(--space-8);
+}
+/* The body's padding is the pad the bottom band reaches past, so the band meets the panel's edges also where the
+   frame sets a smaller pad (the laptop column, 16 px): no strips of paper beside or under it (R19). */
+.practice-content > .modal-body {
+  padding: var(--practice-pad);
+  /* A choice brought into view (a keyboard's focus, a tap on a part showing above the bar) comes clear of the bar
+     with Start that stays at the foot, not under it. */
+  scroll-padding-bottom: calc(2 * var(--gap-to-edge) + var(--control-h) + var(--gap-groups) + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 600px) {
+  .practice-content .modal-body {
+    --practice-pad: var(--space-6);
+  }
+}
+.practice-content .practice-actions {
+  margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
+  /* Clear of the phone's home bar, as the other bars at the screen's foot (Ane, 4 Dec: the buttons sat in the strip
+     where iOS takes a finger for its own swipe, so taps there were lost). */
+  padding: var(--gap-to-edge) var(--practice-pad) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
+  /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
+     GB2): it is the same paper sheet, with no line; what scrolls under it is cut at its hairline (pinned-band.css). */
+  --band-bg: var(--desk);
+  --band-bottom: calc(-1 * var(--practice-pad));
+}
+.practice-content .practice-actions > button {
+  position: relative;
+}
+/* The two answers each keep their words on one line (Did not know wrapped on an iPhone while Knew it did not, and
+   again in the laptop's side column, 8 Dec): 8 px sides at every width, and smaller words in the narrowest bands. They share the room beside
+   Previous equally, whatever their words. */
+.practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+  min-width: 0;
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+  /* At a very large text size the words shrink to the band's width instead of running over their buttons' edges. */
+  font-size: min(var(--text-lg), 5cqi);
+}
+/* In a narrow band (a phone of 375 px or less) the two answers leave out their ›, and on the narrowest their sides
+   are 4 px, so that "Did not know" fits beside Previous. */
+@container (max-width: 360px) {
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
+    display: none;
+  }
+}
+@container (max-width: 300px) {
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+    padding-inline: var(--space-2);
+    font-size: min(var(--text-base), 5.4cqi);
+  }
+}
+/* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
+   tight block"): no line between them, and the home bar's room left to Close's row. Next and Close are 16 px apart, as
+   the word panel's Next word and Close: a thumb that drops a little on a button pressed again and again must not
+   close the session (ergonomics round, 9 Dec: 3 readers slipped onto Close). The answers' hit areas reach down into
+   that gap, so it is theirs. The one line stays where the paper ends, over the bar (Ane, 7 Dec). */
+.practice-content:has(> .frame-last) {
+  --practice-bar-foot: var(--gap-to-edge);
+}
+.practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
+  padding-bottom: var(--practice-bar-foot);
+}
+/* The reason line (ReasonLine.tsx, shared-parts.css) at the foot of the card, on the line above the bar. */
+.practice-content .reason-line {
+  margin: auto 0 0;
+}
+/* 4 px over the bar's line, inside the column's 16 px gap. */
+.practice-content .reason-line + .practice-actions {
+  margin-top: calc(var(--gap-parts) - var(--gap-groups));
+}
+/* While the message line sits just above the band (Toasts.tsx, data-message-above), the page keeps the line's height
+   free at its end, so its last lines scroll clear of the line instead of lying under it (style guide part 9; R21
+   priya-6: the sentence's last line was hidden under "Knew it / Undo"). The band itself stays where it is. */
+.practice-content :has(+ [data-message-above]) {
+  margin-bottom: var(--message-room, 44px);
+}
+.practice-content .reason-line:has(+ [data-message-above]) {
+  margin-bottom: calc(var(--message-room, 44px) + var(--space-6) - var(--space-2));
+}
+/* Each answer takes the finger over the whole bar: up to its top line, down to its foot, and half the gap to the next
+   answer on either side, so that no press on the bar falls between buttons. The buttons look as before. */
+.practice-content .practice-actions > button::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-4) - 1px) calc(-0.5 * var(--space-4) - 1px)
+    calc(-1 * var(--practice-bar-foot, calc(var(--space-5) + env(safe-area-inset-bottom, 0px))));
+}
+
+.practice-answer-room .practice-defs {
+  font-size: var(--text-lg);
+}
+
+/* Help's drawing of the levels and the step each starts on (PracticeLevelsHelp.tsx, story P8, as in practice-r4). */
+.help-levels-drawing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  margin: var(--gap-rows) 0;
+}
+.help-levels-row {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--gap-parts);
+}
+.help-levels-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.help-levels-row:first-child .help-levels-cell {
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+}
+.help-levels-cell.step {
+  font-weight: 600;
+}
+.help-levels-cell.quiet {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* "Practice settings" folds out the Study page's practice choices under it (pattern B8): the chevron turns, the
+   button stays where it was pressed. */
+.practice-settings-link .icon {
+  margin-inline-start: var(--gap-parts);
+  transition: transform var(--dur-fast);
+}
+.practice-settings-link[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
+/* A short screen (a phone held sideways, story M3): Start and the answers' row stay at the dialog's foot while the
+   rest scrolls, and the three choices sit side by side, so that a card's answers are on screen without scrolling. */
+@media (max-height: 500px) {
+  /* Its negative margin reaches the dialog's edge; the same offset keeps it there while it sticks. */
+  .practice-content .practice-actions {
+    --band-bg: var(--desk);
+  }
+  .practice-choices {
+    flex-direction: row;
+  }
+  .practice-choices > :is(.practice-choice, .practice-choice-waiting) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* A phone on its side (short and wide): the answers and Close stand in a column beside the card, as Vocabulary's
+   controls do (sizes.css), so the card has the screen's whole height. Under the card, the answers, Close and the title
+   took 220 of 375 px and hid Sort's sentence, the word page's text and Practice's end (design check, 17 Dec). The
+   column is at the end of the line, where a right thumb holds a phone on its side; the answers sit at its foot. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .practice-content.frame {
+    --side-col: min(40%, 20rem);
+  }
+  .practice-content.frame > :is(.frame-head, .frame-body) {
+    margin-inline-end: var(--side-col);
+  }
+  .practice-content.frame.frame-page > .frame-handle {
+    display: none;
+  }
+  /* Sort, a low sheet elsewhere, is a whole page here: the book's title showed in a strip above it. */
+  .modal.frame-modal.frame-page.frame-low.practice-content {
+    inset: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .practice-content .frame-body :is(.practice-actions, .sort-band) {
+    position: fixed;
+    inset: 0 0 var(--frame-last-h) auto;
+    width: var(--side-col);
+    margin: 0;
+    padding: var(--space-5) var(--space-5) var(--space-3);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .practice-content .frame-body :is(.practice-actions, .sort-band)::before {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .practice-content .frame-body .practice-actions > * {
+    flex: none;
+  }
+  .practice-content .practice-choices {
+    flex-direction: column;
+  }
+  .practice-content .sort-band .sort-answers:not(.sort-answers-side) {
+    grid-template-columns: 1fr;
+  }
+  /* Each answer has the column's width to itself: its › comes back (left out only beside Previous in a narrow row). */
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
+    display: inline;
+  }
+  .practice-content.frame > .frame-last {
+    position: fixed;
+    inset: auto 0 0 auto;
+    width: var(--side-col);
+    background: var(--desk);
+  }
+}
+
+/* In the chosen (ink) cell: the track is the cell's own colour, faint; Known is the cell's text colour (known-share.css). */
+.joined-row > [aria-pressed='true'] .known-share-bar {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+/* The warm-up's book and pages, one line (GT1), and the choices' names and details in the book's sizes. */
+.practice-source-where {
+  display: flex;
+  max-width: 100%;
+  font-size: var(--text-base);
+  font-weight: 400;
+  white-space: pre;
+  opacity: 0.85;
+}
+
+.practice-source-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.practice-source-pages {
+  flex: none;
+}
+
+/* While a practice session runs, the book beside Practice on a laptop shows as plain paper, so that the word's highlight
+   on the page doesn't give the answer away (F1), and stays so from the first card to the end rather than flashing
+   between cards (Ane, 18 Dec). It was blurred until 15 Dec: edges and text are never blurred (Ane). */
+@media (min-width: 600.02px) {
+  .epub-viewer.answer-hidden > .epub-scroller {
+    visibility: hidden;
+  }
+}
+
+/* The word's parts with the answer (word parts round, WP5): the low word panel's line, set under the definition. */
+.practice-answer .practice-parts {
+  margin-top: var(--gap-rows);
+  padding-top: 0;
+  font-size: var(--text-base);
+}
+
+/* "Move all 3 up a level" (R21 D): a small soft button above the words offered a new level (Ane, 10 Dec), its arrow
+   before the words. */
+.practice-end > .practice-move-all {
+  align-self: flex-start;
+  gap: var(--gap-parts);
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.help-levels-cell {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.practice-choice.right.right {
+  border-color: transparent;
+  box-shadow: none;
+  background-color: var(--practice-right);
+  color: var(--on-practice-right);
+}
+.practice-choice.right.right[aria-pressed='true'] {
+  border-color: var(--practice-right);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--practice-right);
+}

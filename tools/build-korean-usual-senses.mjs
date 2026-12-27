@@ -31,6 +31,8 @@ import { writeFileSync } from 'node:fs';
 import { PART_OF_SPEECH, definitionOf, learnerEntries } from './build-korean-learner-glosses.mjs';
 
 const OUT = 'src/text/analysers/korean-usual-senses.txt';
+/** Lines checked and written by hand, which replace the ones made here. */
+const CHECKED = 'tools/korean-usual-senses-checked.txt';
 const COLLOCATIONS = 'src/text/analysers/korean-collocations.txt';
 /** The dictionary's levels, the one a learner meets first first. */
 const LEVELS = ['초급', '중급', '고급', '없음'];
@@ -72,7 +74,7 @@ for (const entry of learnerEntries(folder)) {
 
 const level = (entry) => LEVELS.indexOf(entry.level);
 /** A sense's first English equivalent only ("to write" of "to write; to compose; to put down"). */
-const firstEnglish = (entry) => definitionOf(entry.senses[0], entry.partOfSpeech).split('; ')[0];
+const firstEnglish = (entry) => definitionOf(entry.senses[0], entry.partOfSpeech, entry.word).split('; ')[0];
 const lines = [];
 for (const [word, all] of byWord) {
   for (const partOfSpeech of new Set(all.map((entry) => entry.partOfSpeech))) {
@@ -90,7 +92,7 @@ for (const [word, all] of byWord) {
     const first = entries.filter((entry) => level(entry) === earliest).sort((a, b) => a.homonym - b.homonym);
     if (first.length === 1) {
       // One word a learner meets before the others: its sense, and its hanja.
-      const english = definitionOf(first[0].senses[0], partOfSpeech);
+      const english = definitionOf(first[0].senses[0], partOfSpeech, word);
       const hanja = first[0].origin && HANJA.test(first[0].origin) ? first[0].origin : '';
       if (english && english.length <= 60) lines.push([word, partOfSpeech, hanja, english].join('\t'));
     } else {
@@ -140,6 +142,19 @@ for (const [word, all] of byWord) {
   const english = spelled ? undefined : lemma;
   if (english && english.length <= 60 && !/^A bound noun/u.test(english)) lines.push([word, 'Bound', bound.origin && HANJA.test(bound.origin) ? bound.origin : '', english].join('\t'));
 }
+/** The English the usual-sense list gives each word and class, which a verb need not pick again: as made here, before the lines written by hand. */
+const usual = new Map(lines.filter((line) => !line.includes('\tBound\t')).map((line) => line.split('\t')).map(([word, partOfSpeech, , english]) => [`${word}\t${partOfSpeech}`, english]));
+// Lines written by hand come in the place of those made here.
+const checked = readFileSync(CHECKED, 'utf8').split('\n').filter((line) => line && !line.startsWith('#'));
+const wordAndClass = (line) => line.split('\t', 2).join('\t');
+const byHand = new Set(checked.map(wordAndClass));
+// Nor is the word in Latin letters (국 "guk") English, unless it is a name (울산 "Ulsan"): Wiktionary's sense says more.
+const inLatinLetters = (line) => {
+  const [word, , , english] = line.split('\t');
+  return !/^\p{Lu}/u.test(english) && (english === romanize(word) || romanized.has(`${word}\t${english}`));
+};
+const made = lines.filter((line) => !byHand.has(wordAndClass(line)) && !inLatinLetters(line));
+lines.splice(0, lines.length, ...made, ...checked);
 lines.sort();
 
 /** A word in the Revised Romanization, letter by letter (no sound changes between syllables): 나위 → nawi. */
@@ -170,8 +185,6 @@ function verbAfter(phrase, word) {
 
 /** Verbs that go with almost any noun, so they tell no sense apart. */
 const ANY_NOUN = new Set(['하다', '되다', '있다', '없다', '같다', '이다', '아니다']);
-/** The English the usual-sense list gives each word and class, which a verb need not pick again. */
-const usual = new Map(lines.filter((line) => !line.includes('\tBound\t')).map((line) => line.split('\t')).map(([word, partOfSpeech, , english]) => [`${word}\t${partOfSpeech}`, english]));
 
 const collocations = [];
 for (const [word, all] of byWord) {
@@ -184,7 +197,7 @@ for (const [word, all] of byWord) {
       if (!english || english.length > 60) return;
       const hanja = entry.origin && HANJA.test(entry.origin) ? entry.origin : '';
       // Only a verb no other entry of the word goes with tells them apart.
-      if (usual.get(`${word}\t${partOfSpeech}`) === english) return;
+      if (usual.get(`${word}\t${partOfSpeech}`) === definitionOf(entry.senses[0], partOfSpeech, word)) return;
       // A sense met later than a beginner's word spelled the same way is seldom the one meant, verb or not (일 日
       // "Sunday" in 일을 쉬다 "take a rest from work").
       const earliest = Math.min(...entries.map(level));

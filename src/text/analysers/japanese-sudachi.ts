@@ -9,7 +9,7 @@ import { otherReadingOf } from './japanese-both-readings';
 import { readBesideOtherPack } from './japanese-marked-words';
 import { IPADIC_SPLITS, SUDACHI_SPLITS } from './japanese-split-versions';
 import { sudachiTokens, type SudachiPiece } from './japanese-sudachi-words';
-import { KeptSplits, type KeptPart } from './kept-splits';
+import { KeptSplits, type ReadPart } from './kept-splits';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 import type { Token } from '../tokenizer';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiFiles } from './sudachi-urls';
@@ -44,7 +44,7 @@ async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<St
  * book there, and return the analyser; progress covers all three steps. The
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
-export async function loadSudachi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadSudachi(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const start = async (progress: (fraction: number) => void = () => {}) => {
     const [wasm, dictionary] = await downloadAll(sudachiFiles(), progress);
     return startWorker(wasm!, dictionary!);
@@ -52,7 +52,7 @@ export async function loadSudachi(onProgress: (fraction: number) => void): Promi
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedSudachi(worker, (texts) => analyserRefined.notify('ja', texts));
-  const besideIpadic = (parts: KeptPart<Token>[]) => readBesideOtherPack(otherReadingOf(parts, (_text, words) => [...words]), IPADIC_SPLITS);
+  const besideIpadic = (parts: ReadPart<Token>[]) => readBesideOtherPack(otherReadingOf(parts, (_text, words) => [...words]), IPADIC_SPLITS);
   const kept = new KeptSplits<SudachiPiece, Token>('ja', SUDACHI_SPLITS, undefined, { version: IPADIC_SPLITS, use: besideIpadic });
-  return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress);
+  return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress, givenUp);
 }

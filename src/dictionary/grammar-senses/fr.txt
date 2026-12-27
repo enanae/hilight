@@ -265,3 +265,9 @@ peuvent	Verb	can, may
 faut	Verb	must, it is necessary (il faut)
 fait	Verb	does, makes
 fait	Noun	fact
+auquel	Pronoun	to which; to whom
+auxquels	Pronoun	to which; to whom
+auxquelles	Pronoun	to which; to whom
+duquel	Pronoun	of which, from which; of whom
+desquels	Pronoun	of which, from which; of whom
+desquelles	Pronoun	of which, from which; of whom

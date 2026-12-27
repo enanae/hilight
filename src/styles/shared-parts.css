@@ -1,0 +1,241 @@
+/* === Small parts that several screens use: the chevron, a message in its place, an empty page, a reason line === */
+
+/* Signs on controls are the app's icons (CS22): one down chevron for things that open or move downward. */
+.footline-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2em;
+}
+.footline-end-icon,
+.running-head-caret {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.running-head-caret {
+  margin-inline-start: 0.25em;
+  vertical-align: -0.15em;
+  transition: transform var(--dur-fast);
+}
+.running-head-caret.open {
+  transform: rotate(180deg);
+}
+
+/* A row that takes you somewhere ends in a muted › (rule 20): Contents' chapters, the Settings contents page. */
+.row-go {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--ink2);
+}
+.toc-link > .row-go {
+  align-self: center;
+}
+
+/* What an action just did, in the place it happened, with Undo (round A, MA4). */
+.placed-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-rows);
+  margin: var(--gap-parts) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+
+.placed-message-text {
+  min-width: 0;
+}
+
+/* The whole account behind Details, under the short message, only once asked for. */
+.placed-message-detail {
+  display: block;
+  margin-top: var(--gap-parts);
+}
+
+.placed-message-undo {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* An error is in ink behind the "!" circle, as on the message line (style guide 9): never red. */
+.placed-message-error {
+  color: var(--text);
+}
+
+.level-card-removed {
+  padding: var(--space-2) var(--space-3);
+}
+
+.level-card-removed .placed-message {
+  margin: 0;
+}
+
+.vb-row-message {
+  padding: 0 var(--space-3) var(--space-2);
+  margin: 0;
+}
+/* With the list of looks under it, the drawing of what to do stays by the card's first line. */
+.help-map-note:has(.help-looks) {
+  align-items: flex-start;
+}
+
+
+/* A page with nothing on it yet (EmptyPage.tsx, grey-text story GT6): a drawing, one line in ink at body size, one
+   button. */
+.empty-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* The app's own face, wherever it stands: inside Vocabulary's list it took the book's (design check, 17 Dec). */
+  font-family: var(--font-ui);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+.empty-page-drawing {
+  color: var(--ink2, var(--text));
+}
+.empty-page-learning {
+  fill: var(--learning-bg);
+  stroke: none;
+}
+.empty-page-unknown {
+  stroke: var(--unknown-line);
+}
+.modal-body .empty-page-line,
+.empty-page-line {
+  margin: var(--gap-groups) 0 var(--gap-groups);
+  font-size: var(--text-xl);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* Contents (GR1): before each chapter's name its number, in grey; a chapter read to its end shows an ink tick there. */
+.toc-number {
+  flex: none;
+  min-width: 1.25rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Names that carry their own number ("XI. Abajo") get none from the list: with no tick either, the empty column is left
+   out, not kept as 20 px of gap that made long names wrap (design check, 17 Dec, F-3). */
+.toc-list:not(:has(.toc-number-read, .toc-number:not(:empty))) .toc-number:empty {
+  display: none;
+}
+.toc-number-read {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+}
+
+/*
+ * A definition read off the sentence translation (FromSentence.tsx): ink at the size of the definition it stands in
+ * for, the icon in front of it in the muted colour, and one short muted label under it. In the low word panel's one
+ * line the icon alone says where it came from.
+ */
+.from-sentence {
+  display: block;
+}
+.from-sentence-short {
+  display: inline;
+}
+.from-sentence-text {
+  color: var(--text);
+}
+.from-sentence-icon {
+  color: var(--text-muted);
+  vertical-align: -0.15em;
+  margin-inline-end: 0.35em;
+}
+.from-sentence-label {
+  display: block;
+  margin-top: var(--gap-parts);
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Why a greyed-out main button waits (round B, S4; ReasonLine.tsx): one short line just above it, the same in every
+   place. The line keeps its room when there is nothing to say, so the button never moves. */
+/* Drawn above the page that scrolls under a pinned band (pinned-band.css), which it sits in: the hint belongs to the
+   band's buttons (Ane, 10 Dec: "Choose a word first" was dimmed by the band's old fade). */
+.reason-line {
+  position: relative;
+  z-index: 2;
+  min-height: calc(var(--text-sm) * 1.4);
+  margin: 0 0 var(--gap-parts);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+  /* Only words, never pressed: on a start screen long enough to scroll, the empty line passed over the pinned band and
+     took the press meant for Start (targeted Practice, 13 Dec). */
+  pointer-events: none;
+}
+
+/* Add to your lists (TP2, TP3): a heading, a row per list with the app's tick box at its end, and + New list. */
+.lists-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-parts);
+}
+.lists-picker-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.lists-picker-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background-color: var(--fill);
+}
+.lists-picker-rows > li + li {
+  box-shadow: inset 0 1px 0 var(--separator);
+}
+.lists-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-rows);
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.lists-picker-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lists-picker-new-button {
+  align-self: flex-start;
+}
+.lists-picker-new {
+  display: flex;
+  gap: var(--gap-rows);
+}
+.lists-picker-field {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--paper, var(--surface-raised));
+  color: var(--text);
+  font: inherit;
+}

@@ -1,0 +1,323 @@
+# Usual senses of German words checked by hand (24 Dec 2026): the sense most of 14,612 translated sentences give the word
+# (UD German GSD, CC BY-SA), read by hand so that a sense only encyclopedias and reviews use stays out, where Wiktionary
+# lists an older or rarer one first. Lines of three columns are HiLight's own words, where Wiktionary has no short line for
+# the usual sense. tools/build-usual-senses.py adds them to de.txt.
+Abgeordnete	Noun	member of parliament
+Abitur	Noun	final school exams (taken before university in Germany)
+Anerkennung	recognition
+Angabe	information
+Angehörige	Noun	relative, member
+Angeklagte	Noun	defendant
+Angestellte	Noun	employee
+Anhang	attachment
+Anliegen	concern
+Anregung	suggestion
+Arbeitslose	Noun	unemployed person
+Arbeitsplatz	job
+Aufgabe	assignment
+Auftrag	order
+Aussage	statement
+Auszeichnung	award
+Bank	Noun	bank (for money)
+Bank	Noun	bench
+Beamte	Noun	official, civil servant
+Behinderte	Noun	disabled person
+Beilage	side dish
+Bekannte	Noun	acquaintance
+Belastung	burden
+Beratung	advice
+Besitz	possession
+Besserung	improvement
+Bestandsaufnahme	inventory
+Besuch	Noun	visit
+Beteiligte	Noun	person involved
+Betroffene	Noun	person affected
+Bewegung	movement
+Bewertung	evaluation
+Bild	Noun	picture, image
+Blick	view
+Darstellung	depiction
+Datum	Noun	date
+Delegierte	Noun	delegate
+Dichtung	poetry
+Ebene	level
+Eigentümer	Noun	owner
+Einfall	idea
+Einsatz	use
+Empfang	reception
+Erkrankung	illness
+Erwachsene	Noun	adult
+Fabrik	Noun	factory
+Fahrt	journey
+Fall	case
+Fassung	version
+Fleisch	meat
+Folge	consequence
+Freiwillige	Noun	volunteer
+Fremde	Noun	stranger
+Fremdwort	Noun	foreign word, loanword
+Freundin	Noun	friend (a woman or girl), girlfriend
+Gefangene	Noun	prisoner
+Gegensatz	opposite
+Geliebte	Noun	lover
+Geschehen	events
+Geschick	skill
+Geschäft	business
+Gesetz	Noun	law
+Gewalt	violence
+Gewinnung	extraction
+Gipfel	summit
+Gottesdienst	service
+Griff	handle
+Handel	trade
+Handlung	Noun	action, act
+Handlung	Noun	plot (of a story)
+Heilige	Noun	saint
+Hemmung	Noun	inhibition
+Hinweis	advice
+Hoheit	sovereignty
+Instanz	authority
+Jugendliche	Noun	young person, teenager
+Klub	Noun	club
+Kommune	Noun	municipality, town or district
+Kranke	Noun	sick person
+Krankheit	disease
+Lager	camp
+Landkreis	district
+Landschaft	Noun	landscape, scenery
+Leben	Noun	life
+Leine	leash
+Leiter	leader
+Leitung	management
+Mannschaft	team
+Maschinenbau	engineering
+Maßstab	scale
+Messe	fair
+Minderjährige	Noun	minor
+Motiv	motif
+Nachfrage	demand
+Netz	network
+Niederlassung	branch
+Obdachlose	Noun	homeless person
+Opfer	victim
+Panzer	Noun	tank (armoured vehicle)
+Panzer	Noun	shell (of an animal), suit of armour
+Platz	place
+Pokal	cup
+Quelle	source
+Rahmen	Noun	frame
+Rahmen	Noun	framework, limits (im Rahmen von: as part of)
+Rechtswissenschaft	Noun	law (as a subject)
+Redaktion	editorial staff
+Reisende	Noun	traveller
+Rolle	role
+Schloss	castle
+Schritt	Noun	step
+Sender	broadcaster
+Speiseplan	menu
+Spitze	top
+Sprecher	spokesperson
+Spruch	saying
+Start	start
+Steuern	Noun	taxes
+Stift	Noun	pen, pencil
+Stock	floor
+Stoff	material
+Strecke	route
+Strom	electricity
+Studierende	Noun	student
+Stufe	stage
+Störung	disorder
+Stützpunkt	base
+Termin	appointment
+Ton	Noun	sound, tone
+Ton	Noun	clay
+Tote	Noun	dead person
+Truppe	Noun	troops
+Truppe	Noun	group, company (of actors)
+Träger	Noun	carrier, bearer
+Träger	Noun	organisation in charge (of a school, a hospital)
+Umgebung	surroundings
+Unbekannte	Noun	unknown person
+Unglück	accident
+Unruhe	unrest
+Untergrund	underground
+Verbrechen	crime
+Verdächtige	Noun	suspect
+Verkehr	Noun	traffic, transport
+Verlauf	course
+Verletzte	Noun	injured person
+Verwandte	Noun	relative
+Vorgehen	procedure
+Vorgesetzte	Noun	boss
+Vorsitzende	Noun	chair, chairperson
+Vorsprung	lead
+Wahl	election
+Weg	way
+Werbung	advertising
+Wiederherstellung	restoration
+Wohnung	apartment
+Zelle	cell
+Zentrum	Noun	centre
+Ziel	goal
+Zustimmung	approval
+ablösen	replace
+abraten	discourage
+anfangen	start
+angeben	state
+angesichts	Preposition	in view of, given
+anmelden	register
+anstrengend	exhausting
+ansässig	Adjective	based, living (in a place)
+aufbrechen	leave
+aufgreifen	take up
+aufhalten	stay
+aufklären	enlighten
+auflösen	dissolve
+aufzeichnen	record
+ausbauen	extend
+ausdrücken	express
+ausführen	carry out
+ausgedehnt	Adjective	extensive, long
+ausgefallen	unusual
+ausgehen	Verb	to go out
+ausgehen	Verb	to assume, to start from (von etwas ausgehen)
+ausgeprägt	pronounced
+ausscheiden	leave eliminated
+aussichtsreich	promising
+aussprechen	Verb	to pronounce, to express
+aussprechen	Verb	to speak out (sich für etwas aussprechen)
+ausstrahlen	broadcast
+auszeichnen	award
+außer	Preposition	except, besides
+bearbeiten	process
+befindlich	located
+begreifen	understand
+beklagen	complain
+berichten	report
+berufen	appoint
+beruhen	based
+beschließen	decide
+beschweren	complain
+bestehen	consist
+beteiligen	participate
+bewältigen	handle
+bezwingen	defeat
+dabei	Adverb	with it, in doing so
+dabei	Adverb	at the same time, although
+darum	therefore
+darunter	including
+dennoch	Adverb	nevertheless, still
+durchfallen	fail
+eben	just
+einmalig	unique
+einsetzen	use
+einstellen	adjust
+einziehen	move in
+engagieren	involved
+entfallen	lapse cancelled
+erhöhen	increase
+erinnern	remember
+erledigen	finish
+erlöschen	die out
+erst	only
+eventuell	perhaps
+fahren	drive
+falsch	wrong
+fertig	finished
+freilich	of course
+fremd	foreign
+freuen	happy
+ganz	quite
+gar	at all
+geboren	Adjective	born
+gelten	regarded
+genau	exactly
+gerade	just
+geraten	get
+gewöhnen	used
+gleich	immediately
+gleichmäßig	even
+günstig	cheap
+haupt-	Prefix	main
+heimisch	Adjective	native, local
+herausstellen	turn out
+hierbei	Adverb	in this, in doing this
+hierzu	Adverb	for this, about this
+hindeuten	indicate
+kirchlich	Adjective	of the church, church
+klappen	succeed
+klingen	sound
+knapp	just
+kurzzeitig	Adverb	briefly, for a short time
+leistungsfähig	powerful
+liegen	located
+lösen	solve
+massiv	massive
+medizinisch	medical
+meistens	usually
+miteinander	with each other
+nennen	call
+promovieren	doctorate
+prägen	shape
+psychisch	Adjective	mental, psychological
+rechnen	expect
+recht	quite
+sanieren	Verb	to renovate
+scheinbar	apparent
+scheinen	seem
+setzen	Verb	to put, to set
+setzen	Verb	to sit down (sich setzen)
+sorgen	ensure
+steigend	increasing
+stimmen	correct
+stoßen	come across
+umfassen	comprise
+umgehend	immediately
+unbedingt	absolutely
+verfallen	fall into
+vergeben	award
+verhaften	Verb	to arrest
+verlegen	lay
+verlängern	extend
+vermitteln	convey
+verraten	reveal
+verschieben	postpone
+versehen	provide
+versorgen	supply
+verstehen	understand
+verstoßen	violate
+vertraut	familiar
+vertreten	represent
+vollkommen	completely
+vorkommend	occurring
+vornehmen	Verb	to carry out, to make (a change, a check)
+vornehmen	Verb	to plan to do, to resolve to do (sich etwas vornehmen)
+vorsehen	plan
+völlig	completely
+wahrnehmen	perceive
+wechselnd	changing
+weit	Adjective	far, wide
+werben	advertise
+widersprechen	contradict
+wirtschaftlich	Adjective	economic, financial
+wirtschaftlich	Adjective	economical
+wobei	Adverb	in which, in doing which
+wobei	Adverb	although, while
+zeigen	Verb	to show
+zeigen	Verb	to point (at something)
+zuletzt	recently
+zuordnen	assign
+zuständig	responsible
+Äußerung	statement
+Überlebende	Noun	survivor
+Übernahme	takeover
+Übertragung	transfer
+überhaupt	at all
+übrig	remaining
+Ansatz	Noun	approach, way of doing something
+solange	Conjunction	as long as
+gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
+vorlesen	Verb	to read aloud (to someone)
+gerne	gladly
+zuschlagen	Verb	to slam shut; to strike

@@ -69,6 +69,14 @@ describe('last lookups in a backup', () => {
     expect(describeRestore(summary)).toBe('Added from the backup: 2 lookups.');
   });
 
+  it('keep the definition the word panel showed, and only that', async () => {
+    const met = { ...seen(100), definition: 'house', guessed: true, earlierDefinition: 'home' };
+    await restoreBackup(file({ es: { casa: met, luna: { ...seen(100), definition: 5, guessed: 'yes', earlierDefinition: '' } } }));
+    expect(read()).toEqual({ es: { casa: met, luna: seen(100) } });
+    const made = JSON.parse(JSON.stringify(await makeBackup())) as { lookups: { es: object } };
+    expect(made.lookups.es).toEqual({ casa: met, luna: seen(100) });
+  });
+
   it('merge word by word: the later lookup stays, other words are kept, other languages are left alone', async () => {
     localStorage.setItem(key, JSON.stringify({ es: { casa: seen(500, 'mine'), luna: seen(10) }, xx: { word: seen(1) } }));
     const summary = await restoreBackup(

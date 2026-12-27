@@ -1,0 +1,174 @@
+/* === Settings: how the page looks (colours, sizes, lines, marks) === */
+
+/* Page: colours as a joined row (CS1), a small "Aa" page in the scheme's colours over its name in each cell */
+.theme-thumbs > .theme-thumb {
+  padding: var(--space-4) var(--space-2) var(--space-3);
+}
+.theme-thumb-aa {
+  width: 40px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-book);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+}
+.theme-thumb-aa:has(> .theme-thumb-half) {
+  display: flex;
+}
+.theme-thumb-half {
+  flex: 1 1 0;
+  text-align: center;
+}
+.theme-thumb-name {
+  font-size: var(--text-sm);
+}
+/* With large text the four don't fit side by side (under 17rem, large-text.css): two by two, still one track. The divider
+   stands only between the two cells of a line, not at a line's start. */
+@container (max-width: 17rem) {
+  .joined-row.theme-thumbs {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Its colour, not its image: the image is also the press and hover wash (joined-row.css). */
+  .theme-thumbs > .theme-thumb:nth-child(odd) {
+    --separator: transparent;
+  }
+}
+
+/* Page: text size, a small A and a large A around a track with the size's place on it. A step's size is its least:
+   with larger text its A grows and the button with it, rather than run out of it. */
+.size-stepper {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+.size-step {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  line-height: 1.2;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--font-book);
+  cursor: pointer;
+}
+.size-smaller {
+  font-size: var(--text-base);
+}
+.size-larger {
+  font-size: var(--text-2xl);
+}
+.size-stops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+  /* A slider (PageTab.tsx): the whole row's height takes a tap or a slide, and a slide along it is not a scroll. */
+  align-self: stretch;
+  min-height: var(--target-min);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.size-stops:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.size-stop {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.size-stop-on {
+  width: 12px;
+  height: 12px;
+  background: var(--text);
+}
+
+/* Page: line spacing as a joined row (CS1), each cell drawn as lines */
+.spacing-choice > .spacing-option {
+  min-height: 3.25rem;
+}
+
+/* An on/off row */
+.book-switch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--gap-groups);
+  min-height: var(--target-min);
+}
+.book-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-parts);
+}
+.book-switch-label {
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+/* The name and, for Sound, its play button beside it. */
+.book-switch-name {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+/* One short line in ink under a tick box's name, never a grey paragraph (rule GT5). */
+.book-switch-hint {
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--ink2, var(--text));
+}
+/* What a setting does, drawn under its row: spans the row, under the name and the tick box. */
+.book-switch-sample {
+  grid-column: 1 / -1;
+}
+
+/* Thicker underlines: "Aa Aa → Aa Aa", the marks as they are, then as the setting draws them. */
+.stronger-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  margin-top: var(--gap-parts);
+}
+.stronger-sample-before,
+.stronger-sample-after {
+  display: inline-flex;
+  gap: var(--gap-parts);
+}
+.stronger-sample .level-mark {
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  color: var(--text);
+  padding-inline: var(--space-1);
+}
+/* The first pair is the page's own marks, and the second takes the strong marks' values (.marks-strong,
+   theme-tokens.css). Only with strong marks on does the first pair need drawing thin and pale. */
+:root[data-marks='strong'] .stronger-sample-before .level-mark {
+  --mark-edge-width: 0px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--level-text) 45%, transparent);
+}
+/* Cover the definition, while on: a Learning word and the word panel's own Show definition button, on the panel's
+   tone. */
+.covered-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  padding: 8px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.covered-sample-word {
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  padding: var(--space-1) 4px;
+}

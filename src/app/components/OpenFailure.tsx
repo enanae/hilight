@@ -1,4 +1,5 @@
 import { useSignal } from '@preact/signals';
+import { whileWorking } from '../while-working';
 import { shelfFinished } from '../shelf';
 import { useEffect, useId } from 'preact/hooks';
 import { removeShelfBook, shelfBookFile, shelfBooks } from '../../vocab/db';
@@ -63,6 +64,8 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
     else void listStored();
   }
   async function remove(id: string): Promise<void> {
+    // Off the list at once; its room is freed behind it.
+    stored.value = stored.value?.filter((b) => b.id !== id) ?? null;
     await removeShelfBook(id).catch(() => {});
     void listStored();
   }
@@ -79,7 +82,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
                 {b.title}
                 {b.finished ? ' · finished' : ''}
               </span>
-              <button type="button" class="btn btn-secondary" aria-label={`Remove ${b.title}, ${fileSize(b.size)}`} onClick={() => void remove(b.id)}>
+              <button type="button" class="btn btn-secondary" aria-label={`Remove ${b.title}, ${fileSize(b.size)}`} onClick={whileWorking(() => remove(b.id))}>
                 Remove · {fileSize(b.size)}
               </button>
             </li>
@@ -101,7 +104,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
         <button
           type="button"
           class="btn btn-primary"
-          onClick={full ? () => void tryAgain() : failure.cause === 'offline' && failure.retry ? () => void failure.retry!() : onChooseFile}
+          onClick={full ? whileWorking(tryAgain) : failure.cause === 'offline' && failure.retry ? whileWorking(() => failure.retry!()) : onChooseFile}
         >
           {full || (failure.cause === 'offline' && failure.retry) ? TRY_AGAIN : CHOOSE_ANOTHER}
         </button>

@@ -10,6 +10,7 @@ const EXTRAS = [
   { codes: ['ko'], items: ['Verb endings explained one by one'] },
   { codes: ['th'], items: ['Words split automatically', 'Classifiers with the nouns they count', 'Words doubled with ๆ explained'] },
   { codes: ['vi'], items: ['Classifiers with the nouns they count', 'Family words for “you” and “I”', 'Doubled words linked to the word inside'] },
+  { codes: ['id'], items: ['Words such as “bukunya” (his or her book) taken apart', 'Doubled words linked to the word inside'] },
   { codes: ['ar'], items: ['Right-to-left text', 'Words with the same spelling but different vowels told apart'] },
   { codes: ['de', 'nl', 'sv', 'nb', 'da'], items: ['Verbs in two parts, such as “aussehen” in “Sie sah müde aus”, recognised as one word'] },
   { codes: ['fi'], items: ['Long words split into parts'] },

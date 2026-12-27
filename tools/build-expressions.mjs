@@ -83,6 +83,12 @@ const LEFT_OUT = {
   // Read in the Norwegian starter book (11 Dec 2026): "Kaka var til bryllupet" (for the wedding), "Da Ørn kom igjen
   // dagen etter" (came again), not "to exist" and "come on!".
   nb: ['være til', 'kom igjen'],
+  // English (25 Dec 2026): "had a few great shots" is a few, and "the couple married in June" is no "join a family".
+  en: ['have a few', 'have a couple', 'marry in'],
+  // Ukrainian (24 Dec 2026): two greetings of a dialect, spelled so (добрий вечір and добрий день are the common ones).
+  uk: ['добри вечур', 'добри день'],
+  // Indonesian (24 Dec 2026): Balinese and Manado sayings, and "arah jam" for arah jarum jam (clockwise).
+  id: ['arah jam', 'agama rahmat', 'ala ayuning dewasa', 'menurut ngana', 'tegak senjata', 'depan senjata'],
 };
 const leftOut = new Set(LEFT_OUT[language] ?? []);
 
@@ -126,7 +132,7 @@ const REFLEXIVE_NAME = {
  * impossible!" alone, "as … as possible" in "как можно раньше". Read on held-out treebank text, 14 Dec 2026. The other languages count each expression's uses
  * instead (--usage) or were read through by hand.
  */
-const EXCLAMATIONS_ALONE = new Set(['sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr', 'hi', 'vi', 'ar', 'th', 'en']);
+const EXCLAMATIONS_ALONE = new Set(['id', 'uk', 'sv', 'da', 'nl', 'ru', 'pl', 'fi', 'tr', 'hi', 'vi', 'ar', 'th', 'en']);
 const PHRASE_CLASSES = new Set(['adv', 'prep', 'prep_phrase', 'conj', 'intj', 'phrase', 'particle', 'pron', 'det']);
 /** A line that only sends the reader to the expression's words ("Used other than figuratively or idiomatically: see otra, vez"). */
 const POINTER = /^used other than (?:figuratively or idiomatically|as an idiom)\b/i;

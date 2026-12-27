@@ -1,0 +1,13 @@
+diff --git a/src/reader/unasked.ts b/src/reader/unasked.ts
+index 155d2f6..11c5c64 100644
+--- a/src/reader/unasked.ts
++++ b/src/reader/unasked.ts
+@@ -60,7 +60,7 @@ export function unaskedContextFor(language: string, ordinary: UnaskedContext['or
+ export function markableUnasked(span: HTMLElement, context: UnaskedContext): boolean {
+   const word = span.dataset.word;
+   if (!word || !isVocabularySpan(span)) return false;
+-  if (gluedToPicture(span) || insidePhrase(span)) return false;
++  if (gluedToPicture(span)) return false;
+   return !looksLikeName(span, word, context);
+ }
+ 

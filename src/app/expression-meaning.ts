@@ -9,8 +9,11 @@
  *
  * Where it is an idiom whose words also make a plain phrase (a verb and a noun: "bajar la cabeza", to follow orders,
  * is also to lower one's head; "bussare alla porta", to come closer, also to knock at the door; 14 Dec comparison):
- * its words' own meanings come first and the idiom after them (`uncertain`), unless the sentence's translation has a
- * word of the idiom's definition ("vale la pena": "it's worth it"). A preposition and its noun ("dans un coin",
+ * where the sentence's translation has no word of the idiom's definition (as "vale la pena", "it's worth it", has), its
+ * words' own meanings come first and the idiom after them (`uncertain`). On a device that cannot translate the idiom
+ * comes first: in 15,000 sentences of older novels the definition fitted 115 of 128 such places (Spanish 44 of 50,
+ * French 67 of 72, Italian 4 of 6), and "haussé les épaules", to shrug, was only shown while it was looked up
+ * (25 Dec 2026). A preposition and its noun ("dans un coin",
  * somewhere) comes after the words' own meanings only where the translation has the noun as it stands ("in a corner of
  * the corridor"). An idiom is never left out: it is still offered.
  *
@@ -20,6 +23,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { ExpressionAt } from '../phrases/expressions';
 import { grammarWords } from '../phrases/grammar-words';
 import { grammarLists } from '../text/grammar-lists';
+import { primaryLanguage } from '../text/word-key';
 import { phraseInSentence } from '../phrases/translate-phrase';
 import { targetLanguage, translate, translationSupport } from '../translate/translator';
 
@@ -97,9 +101,17 @@ async function nounInTranslation(expression: ExpressionAt, whole: string, from: 
   return contentWords(own ?? '').some((word) => !defined.has(word) && standsIn(word, whole));
 }
 
-/** Whether the idiom may be meant word by word: then its words' own meanings come first until its sentence says. */
+/** Whether the idiom may be meant word by word: then its sentence's translation is asked. */
 export function mayBeLiteral(expression: ExpressionAt, from: string): boolean {
   return plainWords(expression, from).length > 0;
+}
+
+/** A Dutch verb after het is mostly the doing itself ("aan het doen", doing), not an idiom (het doen, to work). */
+const DUTCH_DOING = /^(?:het|'t)\s\p{L}+n$/iu;
+
+/** The idiom as it is shown where no translation tells: first, unless its words are nearly always meant as they stand. */
+export function expressionUntranslated<T extends ExpressionAt>(expression: T, from: string): T {
+  return primaryLanguage(from) === 'nl' && DUTCH_DOING.test(expression.printed) ? { ...expression, uncertain: true } : expression;
 }
 
 /**
@@ -135,12 +147,13 @@ function readInItsSentence(expression: ExpressionAt, from: string): boolean {
  */
 export async function expressionForSentence(expression: ExpressionAt, sentence: string | null, from: string): Promise<ExpressionAt> {
   const idiom = await idiomInSentence(expression, sentence, from).catch(() => null);
-  if (idiom !== true) return { ...expression, uncertain: true };
+  if (idiom === null) return expressionUntranslated(expression, from);
+  if (!idiom) return { ...expression, uncertain: true };
   const read = await expressionInItsSentence(expression, sentence, from);
   return read ? { ...expression, definition: read } : expression;
 }
 
-/** expressionForSentence for a screen: the expression as given at once (uncertain where it may be literal), then as its sentence reads it once known. */
+/** expressionForSentence for a screen: the expression as given at once (expressionUntranslated), then as its sentence reads it once known. */
 export function useExpressionForSentence<T extends ExpressionAt>(expression: T | null, sentence: string | null, from: string): T | null {
   const [read, setRead] = useState<{ key: string; expression: ExpressionAt } | null>(null);
   const key = expression ? `${from}\n${expression.printed}\n${expression.definition}\n${sentence ?? ''}` : '';
@@ -152,5 +165,5 @@ export function useExpressionForSentence<T extends ExpressionAt>(expression: T |
   }, [key]);
   if (!expression) return null;
   if (read && read.key === key) return { ...expression, ...read.expression } as T;
-  return mayBeLiteral(expression, from) ? { ...expression, uncertain: true } : expression;
+  return expressionUntranslated(expression, from);
 }

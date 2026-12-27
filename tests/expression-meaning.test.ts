@@ -43,12 +43,18 @@ describe('an idiom that may be meant word by word', () => {
     expect((await expressionForSentence(pena, 'Vale la pena.', 'es')).uncertain).toBeUndefined();
   });
 
-  it('comes after the word\'s own meanings where this device cannot translate, but is still offered', async () => {
+  it('comes first where this device cannot translate, as it mostly is the idiom, before the word\'s own meanings', async () => {
     engine.ready = false;
-    const read = await expressionForSentence(cabeza, 'Ella bajó la cabeza.', 'es');
-    expect(read.uncertain).toBe(true);
-    const entry: DictionaryEntry = { word: 'cabeza', definitions: [{ partOfSpeech: 'noun', text: 'head' }] } as DictionaryEntry;
-    expect(withExpressionFirst(entry, read).definitions.map((d) => d.text)).toEqual(['head', 'bajar la cabeza: to follow orders; to suck it up']);
+    const shrug = idiom('haussé les épaules', 'hausser les épaules', 'to shrug');
+    const read = await expressionForSentence(shrug, 'Il a haussé les épaules.', 'fr');
+    expect(read.uncertain).toBeUndefined();
+    const entry: DictionaryEntry = { word: 'épaule', definitions: [{ partOfSpeech: 'noun', text: 'shoulder' }] } as DictionaryEntry;
+    expect(withExpressionFirst(entry, read).definitions.map((d) => d.text)).toEqual(['hausser les épaules: to shrug', 'shoulder']);
+  });
+
+  it('comes after them for a Dutch verb after het, mostly "aan het doen", doing', async () => {
+    engine.ready = false;
+    expect((await expressionForSentence(idiom('het doen', 'het doen', 'to function, to work'), 'Wat ben jij aan het doen?', 'nl')).uncertain).toBe(true);
   });
 });
 

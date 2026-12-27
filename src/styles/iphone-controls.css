@@ -2,7 +2,7 @@
    Ane: square shading inside curved edges, very thin edges everywhere, not phone-native. The locked mix draws
    HiLight's controls the way an iPhone draws them, on the solid desk-tone bars of the surfaces round:
 
-   - A pick-one row is a segmented control: drawn in joined-row.css, and for the level band in reading-screen.css.
+   - A pick-one row is a segmented control: drawn in joined-row.css, and for the level band in level-band.css.
    - Ordinary buttons and fields are a soft fill (--fill) with no outline; on a phone a button is a capsule (IN5).
      The main button keeps round B's ink / light paper.
    - Greyed out keeps the button's shape and place, drops its fill and dims it; no dashed edge (IN7).
@@ -10,7 +10,7 @@
 
    Loaded late by the app (main.tsx) and by the book's shadow root (book-theme.css), so it
    wins over the rules it replaces without !important. Only looks shared by many screens live here: a rule for one
-   screen's own controls sits at the end of that screen's file (sort.css, practice.css, book-theme.css...). */
+   screen's own controls sits at the end of that screen's file (sort.css, practice-card.css, book-theme.css...). */
 
 /* --- Chosen menu options, ring labels and toggles: filled with ink, as a pick-one row's chosen cell (joined-row.css) --- */
 .ink-menu-option[aria-checked='true'],
@@ -46,8 +46,8 @@
     background-image: none;
   }
 }
-:is(.btn-secondary, .vb-show-more, .btn-danger):active:not(:disabled),
-.hl-popup .btn-secondary:active:not(:disabled) {
+:is(.btn-secondary, .vb-show-more, .btn-danger):is(:active, .under-finger, [aria-busy='true']):not(:disabled),
+.hl-popup .btn-secondary:is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
   border-color: transparent;
   background-color: var(--fill-strong);
   background-image: none;
@@ -104,9 +104,6 @@ textarea {
     .word-fix-input, .vocab-search):focus-within {
   box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
 }
-
-/* More buttons that were drawn with an outline. */
-/* Cards on the page (Settings' level cards, the start screen's tiles): a sheet of paper, no outline. */
 
 /* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
    shadow does not show on a dark page. --- */
@@ -167,13 +164,6 @@ textarea {
   font-weight: 600;
 }
 
-/* The main button of a last row (Practice's end: Close is the one thing left to do) is ink, as every main button. */
-
-/* The right answer in Practice: an ink edge and an ink tick on paper, no colour (GP3): colour only ever means a level. */
-
-/* --- Undo, one look: the chapter end's "Undo the marks from this session" joins the small capsule, and Practice's
-   and Sort's Undo keep its size and weight in every state. --- */
-
 /* --- Titles: one size (20 px in the book face), one hairline colour under them --- */
 .vt-review-title {
   font-size: 1.25rem;
@@ -193,7 +183,6 @@ textarea {
   border-color: transparent;
   background-color: var(--fill);
 }
-/* The current row in the laptop Sort list and the open row of Sort's end list: filled, not ringed. */
 /* Keys shown on a computer (1 2 3, Enter, Space, Z): a small fill, no box. */
 .key-chip {
   border-color: transparent;
@@ -211,7 +200,7 @@ textarea {
 a.link-button {
   display: flex;
   width: fit-content;
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
   color: var(--text);
   text-decoration: none;
 }

@@ -3,6 +3,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pressesAreDeliberate } from './support/deliberate-press';
 
 /** A stand-in for the Cache API: caches of files of the given sizes, each stored with its length. */
 function fakeCaches(contents: Record<string, number[]>) {
@@ -34,11 +35,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe('what else is kept', () => {
-  it('measures the app itself, the offline files and caches no longer used, and removes only the last', async () => {
+  it('measures the app itself, the offline files and at a start removes caches no longer used, and only those', async () => {
     const caches = fakeCaches({
       'hilight-app-aaaa': [2 * MB, 1 * MB],
       'hilight-app-bbbb': [3 * MB],
@@ -51,16 +53,15 @@ describe('what else is kept', () => {
       'other-app-files': [9 * MB],
     });
     vi.stubGlobal('caches', caches.api);
-    const { storedParts } = await import('../src/app/space');
+    const { dropUnusedFiles, storedParts } = await import('../src/app/space');
     const parts = await storedParts();
     const byKey = Object.fromEntries(parts.map((part) => [part.key, part]));
     expect(byKey.app?.bytes).toBe(6 * MB + 100);
     expect(byKey.offline?.bytes).toBe(2 * MB);
-    expect(byKey.leftovers?.bytes).toBe(40 * MB);
-    // The voices are a download, listed by the Data page with its own Remove: not counted here twice.
-    expect(parts.reduce((sum, part) => sum + part.bytes, 0)).toBe(48 * MB + 100);
+    // The voices are a download, listed by the Data page with its own Remove: not counted here.
+    expect(parts.reduce((sum, part) => sum + part.bytes, 0)).toBe(8 * MB + 100);
     expect(byKey.app?.free).toBeUndefined();
-    await byKey.leftovers!.free!();
+    await dropUnusedFiles();
     expect([...caches.stores.keys()].sort()).toEqual(['hilight-app-aaaa', 'hilight-app-bbbb', 'hilight-book-splits', 'hilight-data-files', 'hilight-versions', 'hilight-voice-data', 'other-app-files']);
   });
 
@@ -111,24 +112,83 @@ describe('voice files the device cannot use', () => {
   });
 });
 
-describe('Settings → Data, Space on this device', () => {
-  it('lists the downloads and the rest beside the books, adding up to the total', async () => {
-    Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate: async () => ({ usage: 120 * MB, quota: 40e9 }) } });
+describe('Settings → Storage', () => {
+  const reportsUsage = (usage: number) => Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate: async () => ({ usage, quota: 40e9 }) } });
+  const row = (name: string) => screen.queryByText(name)?.closest<HTMLElement>('.fact-row') ?? null;
+
+  it('lists the downloads, and one step in the rest, adding up to the total', async () => {
+    reportsUsage(120 * MB);
     vi.stubEnv('VITE_TRANSLATION_MODELS', 'https://models.example/');
-    vi.stubGlobal('caches', fakeCaches({ 'hilight-translation-data': [30 * MB, 28 * MB], 'hilight-app-aaaa': [5 * MB], 'hilight-old-models': [20 * MB] }).api);
-    const { DataPage } = await import('../src/app/components/settings/DataPage');
-    render(<DataPage onGo={() => {}} />);
-    const card = () => document.querySelector('.space-card') as HTMLElement;
-    await waitFor(() => expect(card().textContent).toContain('Translation for sentences'));
-    await waitFor(() => expect(card().textContent).toContain('Files from older versions of HiLight'));
-    const text = card().textContent ?? '';
-    expect(text).toContain('HiLight itself');
-    expect(text).toContain('58\u00a0MB');
-    // 120 MB reported, 83 MB measured: the 37 MB left is named, not hidden.
-    const other = screen.getByText('Other').closest('li')!;
-    expect(other.textContent).toContain('37\u00a0MB');
-    expect(within(other).queryByRole('button')).toBeNull();
-    fireEvent.click(within(screen.getByText('Files from older versions of HiLight').closest('li')!).getByRole('button', { name: /Remove/ }));
+    vi.stubGlobal('caches', fakeCaches({ 'hilight-translation-data': [30 * MB, 28 * MB], 'hilight-app-aaaa': [5 * MB] }).api);
+    const { StoragePage } = await import('../src/app/components/settings/StoragePage');
+    const storage = render(<StoragePage onGo={() => {}} />);
+    await waitFor(() => expect(row('Translation of sentences')?.textContent).toContain('58\u00a0MB'));
+    // 120 MB reported, of which 58 MB can be removed.
+    await waitFor(() => expect(row('HiLight and your words')?.textContent).toContain('62\u00a0MB'));
+    storage.unmount();
+    const { KeptFilesPage } = await import('../src/app/components/settings/KeptFilesPage');
+    render(<KeptFilesPage />);
+    expect(row('HiLight itself')?.textContent).toContain('5.0\u00a0MB');
+    // What was not measured is named, not hidden.
+    expect(row('Space the browser uses for HiLight')?.textContent).toContain('57\u00a0MB');
+    expect(screen.queryByRole('button')).toBeNull();
     vi.unstubAllEnvs();
+  });
+
+  /** The page with a download of 20 MB whose deleting ends when the test says so. */
+  async function pageWithDownload() {
+    reportsUsage(120 * MB);
+    const { api } = fakeCaches({ 'hilight-app-aaaa': [5 * MB], 'hilight-translation-data': [20 * MB] });
+    let finishDeleting!: () => void;
+    const deleting = new Promise<boolean>((resolve) => (finishDeleting = () => (void api.delete('hilight-translation-data'), resolve(true))));
+    const opened: string[] = [];
+    vi.stubGlobal('caches', { ...api, open: (name: string) => (opened.push(name), api.open(name)), delete: () => deleting });
+    const { StoragePage } = await import('../src/app/components/settings/StoragePage');
+    render(<StoragePage onGo={() => {}} />);
+    await waitFor(() => expect(row('Translation of sentences')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.space-summary')?.textContent).toContain('120\u00a0MB'));
+    return { opened, finishDeleting };
+  }
+
+  it('says a download is removed as soon as Remove is confirmed, and measures nothing else again', async () => {
+    const { opened, finishDeleting } = await pageWithDownload();
+    const button = within(row('Translation of sentences')!).getByRole('button', { name: /^Remove/ });
+    fireEvent.click(button);
+    // The same button asks, in its place, with Keep after it.
+    await waitFor(() => expect(within(row('Translation of sentences')!).getByRole('button', { name: 'Keep' })).toBeTruthy());
+    expect(within(row('Translation of sentences')!).getAllByRole('button')[0]).toBe(button);
+    // A double press does not remove it.
+    fireEvent.click(button);
+    expect(row('Translation of sentences')!.textContent).not.toContain('Removed.');
+    opened.length = 0;
+    pressesAreDeliberate();
+    fireEvent.click(button);
+    // Said while the deleting still goes on.
+    await waitFor(() => expect(row('Translation of sentences')!.textContent).toContain('Removed.'));
+    finishDeleting();
+    await waitFor(() => expect(document.querySelector('.space-summary')?.textContent).toContain('100\u00a0MB'));
+    expect(opened.filter((name) => name !== 'hilight-translation-data')).toEqual([]);
+    // What was not removed is as much as before.
+    expect(row('HiLight and your words')?.textContent).toContain('100\u00a0MB');
+  });
+});
+
+describe('a removal that fails', () => {
+  it('shows the row again', async () => {
+    const { useRemoval } = await import('../src/app/components/settings/use-removal');
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let fail!: () => void;
+    const work = () => new Promise<void>((_, reject) => (fail = () => reject(new Error('refused'))));
+    function Row() {
+      const removal = useRemoval();
+      return removal.isGoing('a') ? null : <button onClick={() => void removal.remove('a', work)}>Remove</button>;
+    }
+    render(<Row />);
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
+    fail();
+    await waitFor(() => expect(screen.getByRole('button')).toBeTruthy());
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 });

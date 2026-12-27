@@ -140,7 +140,7 @@ export async function topStripStaysAndMovesWhenAWordIsIgnored(ctx) {
 
 /**
  * In the Home Screen app iOS blurs the top of the page itself, so the app starts below a 24 px band (--top-blur,
- * style.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The blur fades
+ * base.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The blur fades
  * out about 30 px down, and the strip, 4 px under the band above the name, came out soft (Ane, 15 Dec). It sits under
  * the name now, well clear of it, and the name keeps the place measured sharp.
  */

@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable } from '../src/forms/table';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { parsePatterns, patternsIn, type PatternWord } from '../src/phrases/grammar-patterns';
 import { elidedParts, tokenize, wordKey, type Token } from '../src/text/tokenizer';
 import { loadThaiWords } from '../src/text/thai-words';
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
   } catch {
     // No usual words for the language.
   }
-  const table = tables.length ? withUsualFirst(joinTables(tables), usual) : null;
+  const table = tables.length ? tableInUse(joinTables(tables), language, usual) : null;
   // As the app reads a word (expression-here.ts): its dictionary forms, or the word itself when the tables have none.
   const formsOf = (word: string) => {
     const candidates = (table && lookUpForms(table, language, word)?.candidates) ?? [];

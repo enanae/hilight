@@ -1,0 +1,61 @@
+  <!-- The dev site only (tools/dev-site/mark.mjs): one page before the app on a device's first visit, so that nobody
+       ends up on the test version by mistake. Browser tests and simulated readers (navigator.webdriver) never see it. -->
+  <div id="dev-first-page" role="dialog" aria-modal="true" aria-labelledby="dev-first-page-title">
+    <style>
+      #dev-first-page { position: fixed; inset: 0; z-index: 2147483646; overflow: auto; background: #f4edde; color: #1f1d1a; font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+      #dev-first-page > div { max-width: 30em; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+      #dev-first-page img { align-self: flex-start; border-radius: 14px; }
+      #dev-first-page h1 { font-size: 28px; line-height: 1.2; font-weight: 650; margin: 40px 0 10px; }
+      #dev-first-page p { margin: 0 0 12px; color: #685b45; }
+      #dev-first-page .dev-choices { margin-top: auto; padding-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      #dev-first-page :is(a, button) { box-sizing: border-box; font: inherit; font-weight: 600; border: 0; border-radius: 999px; cursor: pointer; text-align: center; text-decoration: none; }
+      #dev-first-page a { width: 100%; min-height: 52px; padding: 14px 20px; background: #1f1d1a; color: #fbfaf7; }
+      #dev-first-page button { min-height: 44px; padding: 8px 20px; font-size: 15px; background: rgba(110, 85, 30, 0.12); color: #1f1d1a; }
+      #dev-first-page :is(a, button):focus-visible { outline: 3px solid #2f5bb7; outline-offset: 3px; }
+      :root[data-theme="sepia"] #dev-first-page { background: #e7dcc1; color: #3b3126; }
+      :root[data-theme="sepia"] #dev-first-page p { color: #62574a; }
+      :root[data-theme="dark"] #dev-first-page { background: #221e19; color: #e2dbcf; }
+      :root[data-theme="dark"] #dev-first-page p { color: #b9ab96; }
+      :root[data-theme="dark"] #dev-first-page a { background: #cfc8b8; color: #1f1d1a; }
+      :root[data-theme="dark"] #dev-first-page button { background: rgba(255, 226, 186, 0.17); color: #e2dbcf; }
+      @media (min-width: 600px) {
+        #dev-first-page > div { justify-content: center; }
+        #dev-first-page .dev-choices { margin-top: 0; }
+      }
+    </style>
+    <div>
+      <img src="/icon-192.png" width="64" height="64" alt="" />
+      <h1 id="dev-first-page-title">This is the test version of HiLight</h1>
+      <p>New changes are tried out here before they are released, so things can break.</p>
+      <p>To read your books, use the real HiLight.</p>
+      <div class="dev-choices">
+        <a href="https://enanae.github.io/hilight/">Go to the real HiLight</a>
+        <button type="button">Open the test version</button>
+      </div>
+    </div>
+  </div>
+  <script id="dev-first-page-script">
+    (function () {
+      // Not a "hilight" name: "Delete everything" removes those, and the page is shown once per device.
+      var KEY = 'dev-site-opened';
+      var page = document.getElementById('dev-first-page');
+      var app = document.getElementById('app');
+      var opened = navigator.webdriver === true;
+      try { opened = opened || localStorage.getItem(KEY) !== null; } catch (e) {}
+      if (opened) return page.remove();
+      // Nothing under the page can be reached with the keyboard or a screen reader until it is gone.
+      app.inert = true;
+      page.querySelector('button').addEventListener('click', function () {
+        try { localStorage.setItem(KEY, 'yes'); } catch (e) {}
+        app.inert = false;
+        page.remove();
+      });
+    })();
+  </script>
+  <!-- The commit and the link on the start page (src/app/components/DevMark.tsx), styled here so that the live site's styles stay as they are. -->
+  <style>
+    .dev-mark { display: flex; align-items: center; gap: var(--gap-rows); }
+    .dev-mark-commit { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; }
+    /* On a phone with no books yet, Restore from backup takes the room: the mark would push the page down. */
+    @media (max-width: 600px) { .app-header:has(.start-back) .dev-mark { display: none; } }
+  </style>

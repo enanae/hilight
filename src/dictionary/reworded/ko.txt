@@ -1,0 +1,832 @@
+가공적	being fictitious; being fictive	fictitious; fictive
+가변적	being variable	variable
+가부장적	patriarchy; being patriarchal	patriarchy; patriarchal
+가시적	being visible	visible
+가정적	being domestic	domestic
+가정적	family; being domestic	family; domestic
+가족적	being familial	familial
+가족적	being family-like	family-like
+가중	being additional; being aggravated	additional; being aggravated
+가탈	being picky; being difficult	picky; difficult
+간접적	being indirect	indirect
+간헐적	being recurrent; being intermittent; being on-and-off	recurrent; intermittent; on-and-off
+감격적	being touching; being touched	touching; touched
+감상적	being sentimental; being emotional	sentimental; emotional
+감성적	being sensitive	sensitive
+감성적	being sensitive; being sensible	sensitive; sensible
+감정적	being emotional	emotional
+강박적	being obsessive	obsessive
+강압적	being coercive; being oppressive	coercive; oppressive
+개가식	being open-access; open shelves system	open-access; open shelves system
+개념적	being conceptual	conceptual
+개방적	being open	open
+개별	being separate; being individual	separate; individual
+개별적	being individual	individual
+개성적	being characteristic	characteristic
+개연적	being probable	probable
+개연적	being probable; being likely	probable; likely
+개혁적	being reformative	reformative
+거국	being bipartisan	bipartisan
+거국	being nationwide	nationwide
+거국적	being nationwide	nationwide
+거시	being macroscopic; being comprehensive	macroscopic; comprehensive
+거시적	being macroscopic	macroscopic
+건설적	being constructive	constructive
+건재	being well; being in good health	well; being in good health
+건재하다	being in good health; being well	being in good health; well
+결론적	being conclusive	conclusive
+결사적	being desperate; not being afraid of death	desperate; not being afraid of death
+결정적	being crucial	crucial
+결정적	being decisive	decisive
+경이적	being wonderful; being marvelous; being amazing	wonderful; marvelous; amazing
+경쟁적	being competitive	competitive
+경험적	being empirical; being experiential	empirical; experiential
+계단식	being step-like; be terraced; being tiered	step-like; be terraced; being tiered
+계산적	being calculating	calculating
+계산적	being calculative; being computational	calculative; computational
+계층적	being hierarchical	hierarchical
+계통적	being genealogical	genealogical
+계통적	being systematic	systematic
+계획적	being planned	planned
+고강도	being high-strength; being high-intensity	high-strength; high-intensity
+고고학적	being archeological	archeological
+고답적	being transcendental	transcendental
+고립적	being isolated	isolated
+고무적	being encouraging	encouraging
+고식적	being makeshift; being stopgap; being temporary	makeshift; stopgap; temporary
+고압적	being high-handed; being oppressive; being domineering	high-handed; oppressive; domineering
+고의적	being intentional; being deliberate	intentional; deliberate
+고정적	being fixed	fixed
+고정적	being fixed; being regular	fixed; regular
+고질적	being chronic	chronic
+고질적	being deep-seated	deep-seated
+고차원적	being high-level; being high-dimensional	high-level; high-dimensional
+고혹적	being alluring; being fascinating	alluring; fascinating
+곱슬	being curly	curly
+공간적	being spatial	spatial
+공개적	being public	public
+공격적	attacking; being belligerent	attacking; belligerent
+공격적	being aggressive	aggressive
+공격적	being hostile	hostile
+공동적	being common	common
+공리적	being utilitarian	utilitarian
+공상적	being fantastic	fantastic
+공설	being public	public
+공업계	being industrial	industrial
+공제	being co-operative	co-operative
+과도기적	being transitional	transitional
+과장적	being exaggerative	exaggerative
+관념적	being conceptual	conceptual
+관료적	being bureaucratic	bureaucratic
+관습적	being traditional	traditional
+관조적	being contemplative	contemplative
+관통	being consistent	consistent
+광신적	being fanatical	fanatical
+교육용	being instructional; being educational	instructional; educational
+교육적	being educational	educational
+교조적	being doctrinaire	doctrinaire
+교활	being cunning	cunning
+교훈적	being instructive; being educative	instructive; educative
+구시대적	being outdated; being outmoded	outdated; outmoded
+구심적	being pivotal; being central	pivotal; central
+구심점	being pivotal; being central	pivotal; central
+구조적	being structural	structural
+국가적	being national; being state	national; state
+국가적	being nationwide	nationwide
+국지적	being regional	regional
+굴종적	being submissive	submissive
+궁극	being ultimate	ultimate
+궁상	being shabby	shabby
+권위적	being authoritative	authoritative
+권위주의적	being authoritarian	authoritarian
+규범적	being normative	normative
+균형적	being balanced	balanced
+극단적	being extreme	extreme
+극단적	being extreme; being ultimate	extreme; ultimate
+근대식	being modern	modern
+근시안적	being shortsighted; being nearsighted	shortsighted; nearsighted
+급진적	being radical	radical
+기계식	being mechanical	mechanical
+기계적	being machine-like; being robotic	machine-like; robotic
+기계적	being mechanical	mechanical
+기계적	being mechanical; being machine-like	mechanical; machine-like
+기능적	being functional	functional
+기술적	being skillful	skillful
+기술적	being technical	technical
+기형적	being deformed	deformed
+기형적	being deformed; being malformed	deformed; malformed
+꼬부랑	being crooked; being bent-over	being crooked; bent-over
+꾸밈	being flowery; being lavish	flowery; lavish
+낙관적	being optimistic	optimistic
+낙관적	being positive	positive
+낙선	being unsuccessful; being rejected	unsuccessful; being rejected
+낙천적	being optimistic	optimistic
+낭만적	being romantic	romantic
+내면적	being internal	internal
+내부적	being internal	internal
+내성적	being introverted	introverted
+내재적	being immanent; being inherent	immanent; inherent
+내적	being internal	internal
+내진	being earthquake-proof	earthquake-proof
+내향	being introrse	introrse
+내향적	being introvert	introvert
+내향적	being inward	inward
+노골적	being undisguised; being thinly veiled	undisguised; thinly veiled
+노후	being worn out; being time-worn	being worn out; time-worn
+농담조	being pranksome; being tongue-in-cheek	pranksome; tongue-in-cheek
+누런색	being yellowish; straw color	yellowish; straw color
+눌변	being not a good speaker; being not good with words; being uncommunicative	being not a good speaker; being not good with words; uncommunicative
+능동적	being proactive	proactive
+다면적	being multifaceted	multifaceted
+다민족	being multiracial; being multiethnic	multiracial; multiethnic
+다산형	being multiparous; being fertile	multiparous; fertile
+다원론적	being pluralistic	pluralistic
+다채널	being multichannel	multichannel
+단계적	being in stages	in stages
+단독	being independent; being singular	independent; singular
+단독	being separate	separate
+단말마적	being as if in death agony	as if in death agony
+단면적	being partial	partial
+단선적	being linear	linear
+단신	being alone; being solitary	alone; solitary
+단정적	being categorical; being definite	categorical; definite
+단초적	being the beginning; being the motive	the beginning; the motive
+달변	easy and fluent speaking; being glib	easy and fluent speaking; glib
+당해	being related; being competent; being relevant	being related; competent; relevant
+대내	being domestic; being internal	domestic; internal
+대내외적	being home and abroad; being internal and external	home and abroad; internal and external
+대등	being equal; being even	equal; even
+대외	being external; being foreign; exterior	external; foreign; exterior
+대외적	being international; being foreign; being external	international; foreign; external
+대조적	being contrastive	contrastive
+대중적	being popular; mass	popular; mass
+대체적	being general; being broad; rough overview	general; broad; rough overview
+대칭적	being symmetrical	symmetrical
+댓바람	being immediately; being quickly	immediately; quickly
+덩그맣다	being apart; standing alone	apart; standing alone
+도덕적	being ethical; being moral	ethical; moral
+도립	being provincial	provincial
+도발적	being provocative	provocative
+도시풍	being urban	urban
+도식적	being formulaic	formulaic
+도전적	being defiant	defiant
+독단적	being high-handed	high-handed
+독립적	being independent	independent
+독점적	being monopolistic	monopolistic
+독창적	being creative	creative
+동시대	being contemporary	contemporary
+동양식	being oriental	oriental
+동양적	being oriental	oriental
+동정적	being sympathetic	sympathetic
+동조적	being sympathetic	sympathetic
+딴전	indifference; being irrelevant	indifference; irrelevant
+딴판	being totally different; being opposite	being totally different; opposite
+땡땡이	loafing; being idle	loafing; idle
+막무가내	being stubborn	stubborn
+만고	being unsurpassed; being peerless	being unsurpassed; peerless
+만연	being epidemic	epidemic
+말초	being peripheral	peripheral
+말초적	being stimulating; being sensatioinal	stimulating; sensatioinal
+말초적	being trifling; being minor; being trivial	trifling; minor; trivial
+매운맛	being spicy; being hot	spicy; hot
+매치	being matching	matching
+매해	being annual	annual
+맹탕	being insipid; being dull	insipid; dull
+먼젓번	being prior	prior
+멋쟁이	being fashionable	fashionable
+명상적	being meditative	meditative
+명색	being something in name only; being nominal	being something in name only; nominal
+명시적	being stated clearly	stated clearly
+모계	mother's side; being matrilineal	mother's side; matrilineal
+모순적	being contradictory	contradictory
+모욕적	being insulting	insulting
+모험적	being adventurous	adventurous
+목가적	being pastoral	pastoral
+목제	being wooden	wooden
+몰개성적	conformism; being depersonalized	conformism; depersonalized
+몽환적	being dreamlike; being dreamy	dreamlike; dreamy
+무급	being unpaid	unpaid
+무기명	being anonymous	anonymous
+무기한	being indefinite	indefinite
+무보수	being unpaid	unpaid
+무비판	being uncritical	uncritical
+무비판적	being uncritical	uncritical
+무사고	being accident-free	accident-free
+무시험	being exam-free	exam-free
+무심결	being unintentional	unintentional
+무심중	being unintentional	unintentional
+무언	being silent	silent
+무위	being fruitless; being idle; doing nothing	fruitless; idle; doing nothing
+무의식적	being unconscious	unconscious
+무의식중	being unconscious	unconscious
+무조건적	being unconditional	unconditional
+무주택	being homeless	homeless
+무차별적	being indiscriminative	indiscriminative
+무패	being undefeated; being unbeaten	being undefeated; unbeaten
+무표정	being expressionless	expressionless
+무혈	being bloodless	bloodless
+무혐의	being innocent	innocent
+묵묵부답	being unresponsive	unresponsive
+묵시적	being implied	implied
+문법적	being grammatical	grammatical
+문학적	being literary	literary
+물리적	being physical	physical
+물리적	being physical; happening by force	physical; happening by force
+물밑	being behind-the-scenes	behind-the-scenes
+물적	being physical; being material	physical; material
+물질적	being material	material
+미개	being uncivilized; being savage; being barbarous	being uncivilized; savage; barbarous
+미래형	being futuristic; future	futuristic; future
+미문	being unprecedented; being unheard-of	being unprecedented; unheard-of
+미숙	being poor; being inexperienced; being unskilled	poor; being inexperienced; being unskilled
+미시적	being microscopic	microscopic
+미연	being beforehand	beforehand
+미온적	being lukewarm; being half-hearted	lukewarm; half-hearted
+미증유	being unheard-of; being unprecedented	unheard-of; being unprecedented
+미지	being unknown	unknown
+미학적	being aesthetic	aesthetic
+민무늬	being plain	plain
+민족적	being ethnic; being national	ethnic; national
+민중적	being popular	popular
+밀접	being close	close
+밉상	being detestable; being mischievous	detestable; mischievous
+밉상	being ugly-looking	ugly-looking
+박학다식	being erudite; being knowledgeable	erudite; knowledgeable
+반골	being uncompromising; being defiant	uncompromising; defiant
+반구형	being hemispherical	hemispherical
+반민족적	being against one's own people	against one's own people
+반민주적	being anti-democratic	anti-democratic
+반벙어리	being half-mute; stammerer	half-mute; stammerer
+반봉건	being anti-feudal	anti-feudal
+반사적	being reflexive	reflexive
+반성적	being reflective; being regretful; being repentant	reflective; regretful; repentant
+반영구적	being semi-permanent	semi-permanent
+반인륜	being anti-human; being against humanity	anti-human; being against humanity
+반일	being anti-Japan	anti-Japan
+반항적	being rebellious; being defiant	rebellious; defiant
+반핵	being anti-nuclear	anti-nuclear
+발군	being outstanding; being exceptional	outstanding; exceptional
+발전적	being expansive; being developmental	expansive; developmental
+방어적	being defensive	defensive
+방충	being insect-proof	insect-proof
+배타적	being exclusive; being closed	exclusive; closed
+백지상태	being blank	blank
+범세계적	being worldwide; being global	worldwide; global
+범시민적	being pan-national; involving all citizens	pan-national; involving all citizens
+법률적	being legal	legal
+변칙적	being irregular; being anomalous	irregular; anomalous
+변태적	being perverted	perverted
+변화무쌍	being ever-changing	ever-changing
+별개	being separate	separate
+병렬	being parallel; being in a row	parallel; being in a row
+병적	being abnormal; being pathological	abnormal; pathological
+병중	being sick	sick
+보조적	being supplementary	supplementary
+복고적	being retro	retro
+본능적	being instinctive	instinctive
+본원적	being original; being fundamental	original; fundamental
+본질적	being essential; being fundamental	essential; fundamental
+봉건적	being feudal	feudal
+부덕	being virtueless	virtueless
+부부간	being conjugal; being marital	conjugal; marital
+부수적	being additional; being ancillary	additional; ancillary
+부지중	being unknowing; being unwitting	unknowing; unwitting
+부차적	being secondary	secondary
+분산적	being dispersed	dispersed
+분석적	being analytic	analytic
+분절적	being segmental	segmental
+불가항력적	being unavoidable; being uncontrollable	unavoidable; uncontrollable
+불규칙적	being irregular	irregular
+불덩어리	high fever; being burning; being ho	high fever; burning; ho
+불덩이	high fever; being burning; being hot	high fever; burning; hot
+불법적	being illegal; being unlawful	illegal; unlawful
+불세출	being extraordinary; being unequaled	extraordinary; being unequaled
+불연속적	being discontinuous	discontinuous
+불온	being seditious; being subversive; being rebellious	seditious; subversive; rebellious
+불우	being underprivileged; being unfortunate; being disadvantaged	being underprivileged; unfortunate; being disadvantaged
+불쾌	being unpleasant; displeasure; discomfort	unpleasant; displeasure; discomfort
+불통	being cut-off; being out of service; being down	cut-off; being out of service; down
+불특정	being unspecific; not being particular	unspecific; not being particular
+불필요	being unnecessary	unnecessary
+불합리	being unreasonable; being illogical	unreasonable; illogical
+불혹	being temptation-proof	temptation-proof
+불후	being immortal; being everlasting	immortal; everlasting
+붙박이	fixture; being built-in	fixture; built-in
+비공개	being unpublished; being closed-door; non-disclosure	being unpublished; closed-door; non-disclosure
+비과세	being non-taxable; being tax-free; being tax-exempt	non-taxable; tax-free; tax-exempt
+비과학적	being unscientific	unscientific
+비극적	being tragic	tragic
+비도덕적	being immoral; being unethical	immoral; unethical
+비몽사몽	being half-asleep; being half-awake; being half-dreaming and half-awake	half-asleep; half-awake; being half-dreaming and half-awake
+비수기	off-season; being off-peak	off-season; off-peak
+비양심적	being unconscientious; being unscrupulous	unconscientious; unscrupulous
+비열	meanness; abjection; being nasty; being wicked	meanness; abjection; nasty; being wicked
+비위생적	being unhygienic; being unsanitary	unhygienic; unsanitary
+비윤리적	being unethical; being immoral	unethical; immoral
+비일비재	frequent occurrence; being commonplace	frequent occurrence; commonplace
+비장	being hidden; being kept as a secret	hidden; being kept as a secret
+비정	being heartless; being cold-hearted	heartless; being cold-hearted
+비정상	being abnormal; being unusual	abnormal; unusual
+비타협적	being uncompromising; being unyielding	uncompromising; unyielding
+비합리적	being irrational; being unreasonable; being illogical	irrational; unreasonable; illogical
+비현실적	being unrealistic; being unreal; being improbable	unrealistic; unreal; improbable
+비협조	being uncooperative; noncooperation	uncooperative; noncooperation
+비효율적	being inefficient	inefficient
+빈털터리	being penniless; being broke; person without money	penniless; broke; person without money
+사교적	being sociable; being outgoing	sociable; outgoing
+사면초가	enemies on all sides; being beleaguered; no way out; being stuck	enemies on all sides; being beleaguered; no way out; stuck
+사무적	being businesslike; being formal	businesslike; formal
+사무적	being official	official
+사변적	being speculative; being theoretical; being conjectural	speculative; theoretical; conjectural
+사색적	being contemplative; being meditative	contemplative; meditative
+사생결단	risking life; being desperate; being all or nothing	risking life; desperate; being all or nothing
+사실적	being realistic; being true to life	realistic; true to life
+사외	being outside the company; being outside	being outside the company; outside
+산간	being mountainous; being hilly; mountain	mountainous; hilly; mountain
+산술적	being arithmetical	arithmetical
+산업용	industrial use; being industrial	industrial use; industrial
+산재	being scattered; being dotted; being sparse	being scattered; being dotted; sparse
+산하	being under; being under control; being affiliated	under; being under control; being affiliated
+산후	being after childbirth; being postnatal	being after childbirth; postnatal
+살인적	being murderous; being draining; being backbreaking	murderous; draining; backbreaking
+삼단	three parts; three stages; triple; being threefold	three parts; three stages; triple; threefold
+삼류	being third-rate; being third-class; low grade	third-rate; third-class; low grade
+삼매경	being lost; being absorbed; being immersed	lost; being absorbed; being immersed
+삼중	being triple; three times	triple; three times
+상근	working full-time; being full-time	working full-time; full-time
+상보	being complementary; complementing	complementary; complementing
+상보적	being complementary	complementary
+상설	permanent establishment; being permanent; being standing	permanent establishment; permanent; standing
+상습	habit; routine; being habitual; being regular	habit; routine; habitual; regular
+상습적	being habitual; being accustomed	habitual; accustomed
+상식적	being commonsense; being sensible	commonsense; sensible
+상업적	being commercial	commercial
+상징적	being symbolic	symbolic
+상투적	being conventional	conventional
+상향	being upward	upward
+새침데기	being coy	coy
+색색	being colorful; being various	colorful; various
+생득적	being innate; being inherent	innate; inherent
+생리적	being of nature	of nature
+생리적	being physiological	physiological
+생산적	being producing	producing
+생산적	being productive	productive
+생색	being boastful; the act of showing off	boastful; the act of showing off
+생판	being uninformed; being ignorant	being uninformed; ignorant
+서구적	being western	western
+서구형	being western	western
+서사적	being descriptive	descriptive
+서양적	being Occidental	Occidental
+서정적	being lyrical	lyrical
+석회질	being calcareous	calcareous
+선다형	being multiple-choice	multiple-choice
+선동적	being agitative; being inflammatory	agitative; inflammatory
+선별적	being selective	selective
+선언적	being declaratory; being proclamatory	declaratory; proclamatory
+선정적	being sexual	sexual
+선진적	being advanced	advanced
+선천적	being innate; being inborn	innate; inborn
+선택적	being selective	selective
+선풍적	being sensational	sensational
+선행	going ahead; being ahead	going ahead; ahead
+세부적	being detailed; being thorough	detailed; thorough
+세습	being hereditary	hereditary
+세습적	being hereditary	hereditary
+세전	being pretax	pretax
+세후	being after-tax	after-tax
+소극적	being passive	passive
+소시민적	being petit bourgeois	petit bourgeois
+속도전	being speedy	speedy
+속물적	being snobbish; being materialistic	snobbish; materialistic
+손아래	being younger; being subordinate	younger; subordinate
+손아래뻘	being younger	younger
+수동	being manual	manual
+수동식	being manual	manual
+수동적	being passive	passive
+수량적	being quantitative; being numerical	quantitative; numerical
+수세적	being defensive	defensive
+수시	being at any time; being constant; being at one's convenience	being at any time; constant; being at one's convenience
+수용적	being receptive	receptive
+수작업	being manual; being handmade	manual; handmade
+수제	being handmade	handmade
+수중	being underwater	underwater
+수직	being vertical; being perpendicular	vertical; perpendicular
+수직	being vertical; being straight; being upright	vertical; straight; upright
+수출용	being export-bound	export-bound
+수하	being subordinate	subordinate
+수하	being younger	younger
+숙적	old foe; old foe	old foe
+순간적	being momentary	momentary
+순리적	being natural; being reasonable	natural; reasonable
+순차적	being sequential	sequential
+시각적	being visual; being optical	visual; optical
+시간적	being time-based	time-based
+시기상조	being premature	premature
+시기적	being timely	timely
+시대착오	anachronism; being anachronistic	anachronism; anachronistic
+시범적	being demonstrational	demonstrational
+시험적	being tentative	tentative
+신경질	being fretful; being bad-tempered	fretful; being bad-tempered
+신경질적	being temperamental; being sharp-tempered	temperamental; sharp-tempered
+신바람	being excited; being cheerful	being excited; cheerful
+신세대적	being of the new generation	of the new generation
+신진	being rising; being emerging; rising star	rising; emerging; rising star
+실무적	working-level; being operational	working-level; operational
+실용적	being practical; being pragmatic	practical; pragmatic
+실존적	being existent	existent
+실증적	being positive; being empirical	positive; empirical
+실천적	being practical	practical
+실험적	being experimental	experimental
+심적	being mental; being psychological	mental; psychological
+악마적	being devilish; being diabolic	devilish; diabolic
+안정적	being stable	stable
+안팎	being approximately	approximately
+안하무인	being audacious; being supercilious	audacious; supercilious
+앉은뱅이	being crippled; being legless	being crippled; legless
+암암리	being secretly; being covertly; being implicitly	secretly; covertly; implicitly
+압도적	being overwhelming; being sweeping; being overpowering	overwhelming; sweeping; overpowering
+얌전	being docile; being meek	docile; meek
+양심적	being conscientious	conscientious
+양적	being quantitative	quantitative
+어처구니	being unspeakable; being staggering; being absurd	unspeakable; staggering; absurd
+억압적	being suppressive; being oppressive; being repressive	suppressive; oppressive; repressive
+억척	being unyielding; being persistent; being relentless	unyielding; persistent; relentless
+언어적	being linguistic	linguistic
+얼음장	being ice-cold; being as cold as ice	ice-cold; being as cold as ice
+엉겁결	being unexpectedly; being unconsciously	unexpectedly; unconsciously
+여차하다	being like this; being such	being like this; such
+역방향	reverse direction; being backward	reverse direction; backward
+역설적	being paradoxical	paradoxical
+연속적	being continuous	continuous
+연쇄적	being serial; being successive	serial; successive
+연역적	being deductive	deductive
+연중	being all year around; being year-round	being all year around; year-round
+연중	time of one year; being annual	time of one year; annual
+연차	being annual; being yearly	annual; yearly
+연체	being overdue; arrearage	overdue; arrearage
+연하	being younger; younger person	younger; younger person
+열광적	being enthusiastic; being fanatical	enthusiastic; fanatical
+열성적	being enthusiastic; being zealous	enthusiastic; zealous
+열정적	being passionate	passionate
+염세적	being pessimistic; being world-weary	pessimistic; world-weary
+엽기적	being bizarre; being freakish	bizarre; freakish
+영구불변	being eternal	eternal
+영구적	being permanent	permanent
+영세	being petty; being small	petty; small
+영속적	being permanent; being perpetual	permanent; perpetual
+예술적	being artistic	artistic
+예외적	being exceptional	exceptional
+오기	being obstinate; being headstrong; being unyielding	obstinate; headstrong; unyielding
+온건	being moderate	moderate
+온난	being temperate; being mild	temperate; mild
+옷맵시	being stylish	stylish
+외곽	outskirts; being outer; outside border	outskirts; outer; outside border
+외교적	being diplomatic	diplomatic
+외면적	being external	external
+외부적	being external; being exterior	external; exterior
+외적	being external; being outer	external; outer
+외적	being external; being outside	external; outside
+외제	being foreign-made; foreign brand	foreign-made; foreign brand
+외항	being outward bound; being outbound	being outward bound; outbound
+외형적	being in appearance; being outside; being external	in appearance; outside; external
+요지부동	being firm; being adamant; being determined	firm; adamant; being determined
+요지부동	being unmovable; being unshakeable	unmovable; unshakeable
+요철	being bumpy; being uneven	bumpy; uneven
+우발적	being accidental; being incidental	accidental; incidental
+우연적	being accidental; being incidental	accidental; incidental
+우호적	being friendly; being amicable; being cordial	friendly; amicable; cordial
+우회적	being roundabout; being indirect	roundabout; indirect
+운명적	being predetermined; being destined	predetermined; destined
+운치	being picturesque; being graceful	picturesque; graceful
+원내	being internal; being within an organization	internal; being within an organization
+원론적	being theoretical	theoretical
+원뿔형	cone; being conical	cone; conical
+원색	being raw; being undisguised	raw; being undisguised
+원색적	being raw	raw
+원색적	being vivid	vivid
+원시적	being original; being pristine; being primeval	original; pristine; primeval
+원외	being outside; being external	outside; external
+원천적	being fundamental	fundamental
+원초적	being primitive; being original	primitive; original
+원통형	being cylindrical	cylindrical
+월중	being monthly	monthly
+위법적	being illegal; being unlawful	illegal; unlawful
+위생적	being sanitary; being hygienic	sanitary; hygienic
+위선적	being hypocritical	hypocritical
+위압적	being coercive; being overbearing; being high-handed	coercive; overbearing; high-handed
+위용	being imposing; being commanding	imposing; commanding
+위헌	violation of the constitution; being unconstitutional	violation of the constitution; unconstitutional
+위협적	being threatening; being menacing	threatening; menacing
+유급	being paid	paid
+유기적	being organic; being systematic	organic; systematic
+유동적	being fluid; being mobile; being flexible	fluid; mobile; flexible
+유력	being strong; being rich	strong; rich
+유명무실	being nominal; name only	nominal; name only
+유별	being different	different
+유별	being distinctive; being special	distinctive; special
+유식	being knowledgeable; being intelligent	knowledgeable; intelligent
+유의	being mindful	mindful
+유전적	being hereditary	hereditary
+유형적	being categorical	categorical
+유희적	being amusing	amusing
+유희적	being playful	playful
+육감적	being intuitional	intuitional
+육감적	being sensual	sensual
+윤리적	being ethical; being moral	ethical; moral
+율동적	being rhythmic	rhythmic
+으스름	being glooming; being misty	glooming; misty
+은유적	being metaphoric	metaphoric
+음악적	being musical	musical
+의도적	being intentional; being deliberate	intentional; deliberate
+의례적	being formal	formal
+의례적	being perfunctory	perfunctory
+의무적	being mandatory; being obligatory; being compulsory	mandatory; obligatory; compulsory
+의뭉	being double-faced; being sly; being double-hearted	being double-faced; sly; being double-hearted
+의식적	being conscious	conscious
+의욕적	being enthusiastic; being ambitious; being eager	enthusiastic; ambitious; eager
+의존적	being dependent; being reliant	dependent; reliant
+의학적	being medical	medical
+이국적	being exotic	exotic
+이념적	being ideological	ideological
+이단적	being heretical; being unorthodox	heretical; unorthodox
+이례적	being unprecedented; being rare	unprecedented; rare
+이론적	being ideological	ideological
+이론적	being theoretical	theoretical
+이만저만	being tolerable; being bearable; being fair	tolerable; bearable; fair
+이색적	being unique; being novel; being uncommon	unique; novel; uncommon
+이성적	being rational; being reasonable	rational; reasonable
+이음새	joint; joint; juncture	joint; juncture
+이지적	being intellectual	intellectual
+이질적	being heterogeneous	heterogeneous
+이차	being quadratic	quadratic
+이차	being second; being secondary	second; secondary
+이차적	being second; being secondary	second; secondary
+이타적	being altruistic; being selfless	altruistic; selfless
+인격적	being based on one's personality	based on one's personality
+인기리	being popular	popular
+인습적	being conventional	conventional
+인위적	being artificial	artificial
+인종적	being racial	racial
+일개	merely existing; being only	merely existing; only
+일괄적	being across-the-board; being comprehensive	across-the-board; comprehensive
+일률적	being uniform; being even	uniform; even
+일말	being slight; a little; minimum	slight; a little; minimum
+일면적	being one-sided; being one-dimensional	one-sided; one-dimensional
+일방적	being one-sided; being unilateral	one-sided; unilateral
+일사불란	being in perfect order; being well-ordered; being shipshape	being in perfect order; being well-ordered; shipshape
+일상적	being ordinary; being usual; being routine	ordinary; usual; routine
+일신상	being personal; being private	personal; private
+일언지하	being flatly; being point-blank; being forthright	flatly; point-blank; forthright
+일차	being the first; being primary	being the first; primary
+일차적	being primary	primary
+일차적	being the first; being primary	the first; primary
+일촉즉발	tinderbox; breaking point; being volatile	tinderbox; breaking point; volatile
+임박	approaching; impending; being imminent	approaching; impending; imminent
+임의	being optional	optional
+임의	being optional; being discretionary; being arbitrary	optional; discretionary; arbitrary
+임의적	being optional	optional
+임의적	being optional; being discretionary; being arbitrary	optional; discretionary; arbitrary
+입식	being stand-up	stand-up
+입신	being exquisite; being divine	exquisite; divine
+자가운전	being owner-driven	owner-driven
+자극적	being provocative	provocative
+자립적	being independent	independent
+자발적	being voluntary	voluntary
+자부	being self-confident	self-confident
+자생적	being spontaneous; being autogenous	spontaneous; autogenous
+자연산	being wild; being taken from nature	wild; being taken from nature
+자연적	being natural	natural
+자연적	being natural; being inartificial	natural; inartificial
+자연적	being natural; being spontaneous	natural; spontaneous
+자율적	being autonomous	autonomous
+자전적	being autobiographical	autobiographical
+자체적	being independent	independent
+잠재적	being potential; being latent	potential; latent
+잠정	being provisional; being temporary; being tentative	provisional; temporary; tentative
+잠정적	being temporary; being provisional; being tentative	temporary; provisional; tentative
+잡식	being omnivorous	omnivorous
+잡식	being omnivorous; mixed diet	omnivorous; mixed diet
+장난기	being mischievous	mischievous
+장외	being outside-the-park; being off-the-court	outside-the-park; off-the-court
+장외	being over-the-counter	over-the-counter
+재래식	being traditional	traditional
+재석	being present	present
+재적	being enrolled; being registered	enrolled; registered
+재차	being again	again
+저공	being low	low
+저돌적	being aggressive	aggressive
+저명	being well-known; being prominent	well-known; prominent
+저칼로리	being low-calorie	low-calorie
+적정	being appropriate	appropriate
+전격	being sudden	sudden
+전격적	being sudden	sudden
+전근대적	being outdated	outdated
+전략적	being strategic	strategic
+전면적	being complete; being all-out	complete; all-out
+전몰	being fallen; dying at war	fallen; dying at war
+전무	zero; being nothing	zero; nothing
+전소	being burned-out	burned-out
+전술적	being tactical	tactical
+전위적	being avant-garde	avant-garde
+전위적	being leader-like	leader-like
+전임	being full-time	full-time
+전임	predecessor; being former	predecessor; former
+전작	being full	full
+전적	being complete; being entire	complete; entire
+전전	being pre-war	pre-war
+전천후	being all-season	all-season
+전천후	being multi-purpose; being all-round	multi-purpose; all-round
+전투적	being aggressive	aggressive
+전폭	being complete; being full	complete; full
+전폭적	being complete; being full	complete; full
+절망적	being desperate	desperate
+절세	being incomparable	incomparable
+절호	being perfect	perfect
+점진적	being gradual	gradual
+정격	being authentic; being rated	authentic; being rated
+정규적	being regular	regular
+정규직	being regular; regular worker	regular; regular worker
+정기적	being periodic	periodic
+정략적	being political	political
+정력적	being energetic	energetic
+정복당하다	be conquered; be mastered; be conquered	be conquered; be mastered
+정복되다	be conquered; be mastered; be conquered	be conquered; be mastered
+정서적	being emotional	emotional
+정적	being poised; being calm	poised; calm
+정체불명	being mysterious; being unidentified	mysterious; being unidentified
+정통적	being conventional; being authentic	conventional; authentic
+제도권	formal sector; being formal	formal sector; formal
+제한적	being limited	limited
+젬병	being poor	poor
+조건부	condition; being conditional	condition; conditional
+조령모개	being capricious; caprice	capricious; caprice
+조막	being tiny	tiny
+조변석개	being capricious; caprice	capricious; caprice
+조직적	being systematic	systematic
+존귀	being valuable; being precious	valuable; precious
+졸속	being careless	careless
+종속적	being subordinate	subordinate
+종신	being lifelong	lifelong
+종전	being previous	previous
+종합적	being comprehensive	comprehensive
+종횡무진	being extensive; being brilliant	extensive; brilliant
+좌불안석	being nervous	nervous
+주관적	being subjective	subjective
+주기적	being periodic; being regular	periodic; regular
+주먹구구식	being clumsy	clumsy
+주무	being responsible; being competent	responsible; competent
+주술적	being shamanistic	shamanistic
+주임	being main; being chief	main; chief
+주전	being main	main
+주종	being main	main
+주종	being subservient	subservient
+주책	being stupid; being ridiculous	stupid; ridiculous
+주체적	being independent	independent
+중간적	being neutral; being moderate	neutral; moderate
+중과부적	being outnumbered	outnumbered
+중도적	being centrist	centrist
+중등	being intermediate	intermediate
+중등	being secondary	secondary
+중량급	being heavyweight	heavyweight
+중립적	being neutral	neutral
+중복	being duplicate	duplicate
+중성적	being neutral	neutral
+중성적	being unisex	unisex
+중소	being small; being small- and medium-sized	small; being small- and medium-sized
+중소형	being small; being small- and medium-sized	small; being small- and medium-sized
+중심적	being central; being main	central; main
+중언부언	being redundant	redundant
+중점적	being focused	focused
+중진	being prominent; being senior	prominent; senior
+중추적	being critical; being crucial	critical; crucial
+쥐꼬리	being meager	meager
+즉각적	being immediate	immediate
+집단적	being collective	collective
+집중적	being intensive	intensive
+천고	being eternal; being perpetual	eternal; perpetual
+천정부지	being skyrocketing; being soaring	skyrocketing; soaring
+천편일률적	being monotonous; being uniform	monotonous; uniform
+철학적	being philosophical	philosophical
+체계적	being systematic	systematic
+초인간적	being divine; divineness	divine; divineness
+초인적	being superhuman	superhuman
+초주검	being half-dead; being more dead than alive	half-dead; being more dead than alive
+초현대적	being ultra-modern	ultra-modern
+촉박	being tight; being imminent; being urgent	tight; imminent; urgent
+총괄적	being general; being summarized; being comprehensive	general; summarized; comprehensive
+최신식	the latest; being up-to-date	the latest; up-to-date
+최종적	being the last; being final	the last; final
+추상적	being abstract	abstract
+추상적	being general	general
+추악	being dirty; being evil	dirty; evil
+출세	success; being successful	success; successful
+충격적	being shocking	shocking
+충동적	being impulsive	impulsive
+충동적	being tempting; being inviting	tempting; inviting
+충일	overflow; being full	overflow; full
+취중	being drunk; being under the influence of alcohol	drunk; being under the influence of alcohol
+치욕적	being humiliated; being disgraceful	humiliated; disgraceful
+친일	being pro-Japanese	pro-Japanese
+타산적	being calculating; being selfish	calculating; selfish
+타성적	being habitual; being inert	habitual; inert
+타율적	heteronomy; being other-directed	heteronomy; other-directed
+탄력적	being flexible	flexible
+탄력적	being tensible	tensible
+탈색	being washed-out	washed-out
+탐욕적	being greedy; being covetous	greedy; covetous
+토속적	being folksy	folksy
+통계적	being statistical	statistical
+통속적	being conventional	conventional
+통속적	being general; being common	general; common
+통합적	being integrating; being consolidated	integrating; consolidated
+퇴폐적	being decadent; being declining	decadent; declining
+퉁명	being blunt; being curt	blunt; curt
+특단	being special	special
+특제	being specially-made	specially-made
+특징적	being distinct; being peculiar	distinct; peculiar
+파격	being shocking; being unconventional	shocking; unconventional
+파격적	being shocking; being unconventional	shocking; unconventional
+파괴적	being destructive; being devastating	destructive; devastating
+파괴적	being destructive; being subversive; being disruptive	destructive; subversive; disruptive
+파국적	being catastrophic	catastrophic
+파란만장	being turbulent; being full of ups and downs	turbulent; being full of ups and downs
+파상	being repetitive; being on and off	repetitive; being on and off
+파상	being wavy	wavy
+파상적	being wavy; being wavelike	wavy; wavelike
+파행적	being crippled	crippled
+편파적	being partial; being biased	partial; biased
+평강	being peaceful; not being ill	peaceful; not being ill
+평균적	being average	average
+평면적	being flat; being two-dimensional	flat; two-dimensional
+평면적	being superficial	superficial
+폐쇄적	being closed	closed
+포괄적	being inclusive; being comprehensive	inclusive; comprehensive
+폭력적	being violent	violent
+폭발적	being explosive	explosive
+표독	being fierce; being wicked; being harsh	fierce; being wicked; harsh
+표면적	being external	external
+풍자적	being satirical; being sarcastic	satirical; sarcastic
+피동적	being passive	passive
+피상적	being superficial; being shallow	superficial; shallow
+피지배	being subject; being subordinate; subjugation	subject; subordinate; subjugation
+필생	being lifelong; being for one's whole lifetime	lifelong; being for one's whole lifetime
+필연적	being inevitable; being unavoidable	inevitable; unavoidable
+핏발	being bloodshot; being congested	bloodshot; being congested
+하등	being low; being inferior; being poor	low; inferior; poor
+하행선	being southbound; being bound for south	southbound; being bound for south
+하향	being downward	downward
+하향	being downward; being on the decline	downward; being on the decline
+학구파	being scholarly; being academic; studying hard	scholarly; academic; studying hard
+학문적	being academic; being learned; being scholarly	academic; learned; scholarly
+학술적	being academic; being scientific; being scholarly	academic; scientific; scholarly
+학자적	being scholarly; being learned; being erudite	scholarly; learned; erudite
+한가락	being masterful; being great; being famous; being leading	masterful; great; famous; leading
+한국적	being Korean; Korean style	Korean; Korean style
+한시적	being temporary; being for the time being	temporary; for the time being
+한정적	being limited; being restrictive	limited; restrictive
+함축적	being implicative; being connotative; being suggestive	implicative; connotative; suggestive
+합법적	being legal; being legitimate; being lawful	legal; legitimate; lawful
+합일	unity; being one	unity; one
+합죽이	being toothless	toothless
+합헌	being constitutional	constitutional
+항구적	being permanent; being eternal; being everlasting	permanent; eternal; everlasting
+항균	being antibiotic; being antibacterial	antibiotic; antibacterial
+해거리	being biennial	biennial
+해학적	being humorous; being jesting; being witty	humorous; jesting; witty
+핵심적	being central; being key; core	central; key; core
+행방불명	being missing; being lost	missing; lost
+향락적	being entertaining; being pleasure-seeking; being hedonic	entertaining; pleasure-seeking; hedonic
+허구적	being fictional; being fabricated; being made-up	fictional; fabricated; made-up
+허무적	being futile	futile
+허탈	being spiritless; being dejected; being absent-minded; being dazed	spiritless; being dejected; being absent-minded; being dazed
+헌신적	being devoted; being dedicated; being committed	devoted; dedicated; committed
+험구	being foul-mouthed; being slanderous; curse	being foul-mouthed; slanderous; curse
+혁신적	being innovative; being progressive; being groundbreaking	innovative; progressive; groundbreaking
+현대식	being modern; modern style	modern; modern style
+현물	being in-kind	in-kind
+현존	being existing; being current	existing; current
+현학적	being pedantic; being inkhorn	pedantic; inkhorn
+협동적	being cooperative; being collaborative	cooperative; collaborative
+협조적	being cooperative; being collaborative	cooperative; collaborative
+형태적	being physical; being morphological	physical; morphological
+호의적	being favorable; being friendly; being amicable	favorable; friendly; amicable
+호의호식	being well-off; living in affluence; living high	well-off; living in affluence; living high
+호혜적	being reciprocal	reciprocal
+호화판	being luxurious; being sumptuous; being lavish	luxurious; sumptuous; lavish
+혼연일체	unison; working as one; being one	unison; working as one; one
+홀쭉이	being lanky; being bony; being skinny	lanky; bony; skinny
+확정적	being definitive; being conclusive; being decisive	definitive; conclusive; decisive
+황금색	gold color; being golden	gold color; golden
+회의적	being skeptical; being suspicious; being doubtful	skeptical; suspicious; doubtful
+획기적	being groundbreaking; being epoch-making; being revolutionary	groundbreaking; epoch-making; revolutionary
+획일적	being uniform; being monolithic; being standardized	uniform; monolithic; standardized
+횡대	being in line; being abreast	being in line; abreast
+효율적	being efficient; being effective	efficient; effective
+후진	being backward; being reverse	backward; reverse
+후천적	being acquired	acquired
+휴무	being off; being closed	off; being closed
+희극적	being comical	comical
+희극적	being farcical	farcical
+희망적	being hopeful; being optimistic	hopeful; optimistic
+희생적	being sacrificial	sacrificial
+희화적	being comical; being humorous; being witty	comical; humorous; witty

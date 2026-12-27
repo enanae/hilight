@@ -10,6 +10,7 @@ import { phraseStore } from '../src/phrases/store';
 import { clearDiary, currentSitting, noteBulkMark, noteReading, sittings, startDiary } from '../src/app/diary';
 import { language } from '../src/app/state';
 import {
+  sittingMarks,
   MAX_PASSED,
   bulkMarksOf,
   cleanSittings,
@@ -35,6 +36,7 @@ function fakeReader(onScreen: () => { span: HTMLElement; at: number }[]) {
   return {
     book: signal<Book | null>(BOOK),
     sectionIndex: signal(3),
+    busy: signal(false),
     partLabel: signal<string | null>('chapter II'),
     marking: signal(false),
     firstWordOnScreen: () => null,
@@ -137,6 +139,19 @@ describe('notes of Mark the rest known', () => {
     expect(current().bulk).toEqual([{ at: expect.any(Number), chapter: 'chapter II', level: 2, words: ['brinco', 'rozaba'] }]);
     noteBulkMark('es', ['rozaba', 'brinco'], 2, true);
     expect(current().bulk).toEqual([]);
+  });
+
+  it('keeps the words out of those marked one by one when the note comes before the next frame', async () => {
+    stop = startDiary(fakeReader(() => []));
+    noteReading();
+    await vocabulary.load('es');
+    // Called as soon as the marks are out, before their frame, as on a busy device.
+    const unsubscribe = vocabulary.subscribe(() => noteBulkMark('es', ['brinco', 'rozaba'], 2));
+    await vocabulary.set('es', [{ word: 'brinco', level: 2 }, { word: 'rozaba', level: 2 }]);
+    unsubscribe();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(sittingMarks(current())).toEqual({ oneByOne: [], allAtOnce: ['brinco', 'rozaba'] });
+    await vocabulary.set('es', [{ word: 'brinco', level: 0 }, { word: 'rozaba', level: 0 }]);
   });
 
   it('lists the notes newest first with their sittings', () => {

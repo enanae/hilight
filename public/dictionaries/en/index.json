@@ -3,7 +3,7 @@
 "language": "en",
 "source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
 "entries": 1490949,
-"bytes": 35859856,
+"bytes": 36764823,
 "parts": [
 {
 "first": "!'O!uŋ",
@@ -3244,6 +3244,289 @@
 "first": "Åndalsnes",
 "file": "efb615807200.txt.gz",
 "bytes": 30160
+}
+],
+"simpleSource": "Simple English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"simple": [
+{
+"first": "'d",
+"file": "simple-773872aa2c06.txt.gz",
+"bytes": 14769
+},
+{
+"first": "Goofy",
+"file": "simple-17ef5c97c618.txt.gz",
+"bytes": 14686
+},
+{
+"first": "Portuguese",
+"file": "simple-7014bafc76a3.txt.gz",
+"bytes": 15585
+},
+{
+"first": "abseil",
+"file": "simple-e96d698325ba.txt.gz",
+"bytes": 14524
+},
+{
+"first": "affect",
+"file": "simple-2ccf6351cd4a.txt.gz",
+"bytes": 16157
+},
+{
+"first": "annoyance",
+"file": "simple-aeddb3b9ba80.txt.gz",
+"bytes": 16602
+},
+{
+"first": "astonished",
+"file": "simple-612e78b96fc5.txt.gz",
+"bytes": 16944
+},
+{
+"first": "barring",
+"file": "simple-a33ab50fe776.txt.gz",
+"bytes": 16926
+},
+{
+"first": "bleach",
+"file": "simple-319b01a595cb.txt.gz",
+"bytes": 17083
+},
+{
+"first": "bristle",
+"file": "simple-c23a58d8ea62.txt.gz",
+"bytes": 17039
+},
+{
+"first": "caprice",
+"file": "simple-c32e41ec4617.txt.gz",
+"bytes": 16875
+},
+{
+"first": "cheesy",
+"file": "simple-cbab23a7ea3e.txt.gz",
+"bytes": 17066
+},
+{
+"first": "codex",
+"file": "simple-2b34923777b0.txt.gz",
+"bytes": 15347
+},
+{
+"first": "confirm",
+"file": "simple-845eae70ef28.txt.gz",
+"bytes": 16014
+},
+{
+"first": "counter-attack",
+"file": "simple-c5d1543809d5.txt.gz",
+"bytes": 16633
+},
+{
+"first": "cutting",
+"file": "simple-dba43608dc00.txt.gz",
+"bytes": 16064
+},
+{
+"first": "demonic",
+"file": "simple-9de3685d0e80.txt.gz",
+"bytes": 15765
+},
+{
+"first": "disbelieve",
+"file": "simple-c396df44701e.txt.gz",
+"bytes": 15848
+},
+{
+"first": "draught",
+"file": "simple-f737f5ed06d8.txt.gz",
+"bytes": 16637
+},
+{
+"first": "emergence",
+"file": "simple-07d124316666.txt.gz",
+"bytes": 16190
+},
+{
+"first": "excise",
+"file": "simple-409dfcba4e8c.txt.gz",
+"bytes": 16067
+},
+{
+"first": "female",
+"file": "simple-b7abe933cb73.txt.gz",
+"bytes": 16818
+},
+{
+"first": "followed by",
+"file": "simple-dc90cb55c641.txt.gz",
+"bytes": 16852
+},
+{
+"first": "gambit",
+"file": "simple-0f6506be74b9.txt.gz",
+"bytes": 17091
+},
+{
+"first": "graduate",
+"file": "simple-53b6fb5f6644.txt.gz",
+"bytes": 16874
+},
+{
+"first": "haunted",
+"file": "simple-6a60786aac48.txt.gz",
+"bytes": 16675
+},
+{
+"first": "hub",
+"file": "simple-8300d939f5ca.txt.gz",
+"bytes": 15563
+},
+{
+"first": "inadequate",
+"file": "simple-c6fbe6fe8e7d.txt.gz",
+"bytes": 14988
+},
+{
+"first": "interfere",
+"file": "simple-fdab400ea7f5.txt.gz",
+"bytes": 16148
+},
+{
+"first": "keystone",
+"file": "simple-0869cf34fd8e.txt.gz",
+"bytes": 17414
+},
+{
+"first": "liberality",
+"file": "simple-562db8fcd0b4.txt.gz",
+"bytes": 16958
+},
+{
+"first": "mainstream",
+"file": "simple-940c74a9eda4.txt.gz",
+"bytes": 16680
+},
+{
+"first": "micro",
+"file": "simple-9a95ab1e62a6.txt.gz",
+"bytes": 16053
+},
+{
+"first": "motor",
+"file": "simple-ef1e4822e746.txt.gz",
+"bytes": 16793
+},
+{
+"first": "nominal",
+"file": "simple-4745a2656eb9.txt.gz",
+"bytes": 16004
+},
+{
+"first": "online",
+"file": "simple-9f66253bdaef.txt.gz",
+"bytes": 15118
+},
+{
+"first": "oxidize",
+"file": "simple-0d5459a2a3b1.txt.gz",
+"bytes": 16989
+},
+{
+"first": "perfect",
+"file": "simple-13dcdbd9afa0.txt.gz",
+"bytes": 16927
+},
+{
+"first": "pod",
+"file": "simple-58bcf29aadbf.txt.gz",
+"bytes": 16176
+},
+{
+"first": "pretend",
+"file": "simple-ecb1e69b2375.txt.gz",
+"bytes": 16042
+},
+{
+"first": "purchase",
+"file": "simple-1999282ea82d.txt.gz",
+"bytes": 16540
+},
+{
+"first": "reblock",
+"file": "simple-c6f9d94a6522.txt.gz",
+"bytes": 14294
+},
+{
+"first": "reload",
+"file": "simple-e68706189337.txt.gz",
+"bytes": 14692
+},
+{
+"first": "rhinoceros",
+"file": "simple-3e11dcefd02f.txt.gz",
+"bytes": 16927
+},
+{
+"first": "scar",
+"file": "simple-2b7de00dcb20.txt.gz",
+"bytes": 16675
+},
+{
+"first": "shale",
+"file": "simple-58493d89368d.txt.gz",
+"bytes": 16831
+},
+{
+"first": "sleuth",
+"file": "simple-924b04a03a31.txt.gz",
+"bytes": 16600
+},
+{
+"first": "spicy",
+"file": "simple-06ba1a5f5ff5.txt.gz",
+"bytes": 16591
+},
+{
+"first": "strapping",
+"file": "simple-72e5d9f2d616.txt.gz",
+"bytes": 16520
+},
+{
+"first": "sweatshirt",
+"file": "simple-bcb861fb4b0f.txt.gz",
+"bytes": 16711
+},
+{
+"first": "that much",
+"file": "simple-d77d79344a77.txt.gz",
+"bytes": 16611
+},
+{
+"first": "trade secret",
+"file": "simple-f85ed50c934c.txt.gz",
+"bytes": 16383
+},
+{
+"first": "unarchive",
+"file": "simple-3ad9d292ed1a.txt.gz",
+"bytes": 13581
+},
+{
+"first": "up in arms",
+"file": "simple-7973a9cf13e4.txt.gz",
+"bytes": 16749
+},
+{
+"first": "wait",
+"file": "simple-06865e686815.txt.gz",
+"bytes": 16504
+},
+{
+"first": "wireless",
+"file": "simple-bc0ea720efa8.txt.gz",
+"bytes": 11774
 }
 ]
 }

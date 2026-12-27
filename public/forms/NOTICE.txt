@@ -8,9 +8,11 @@ else HiLight is built from are listed in ../licences/README.txt.
    The word-form pairs in forms.nb.wiktionary.txt.gz, forms.nb.nynorsk.txt.gz (Norwegian Nynorsk entries; only
    forms the Bokmål tables lack or know only as rare words), forms.es.txt.gz, forms.ar.txt.gz, forms.it.txt.gz,
    forms.pt.txt.gz, forms.fr.txt.gz, forms.de.txt.gz, forms.ru.txt.gz, forms.tr.txt.gz, forms.sv.txt.gz,
-   forms.da.txt.gz, forms.nl.txt.gz, forms.pl.txt.gz and forms.fi.txt.gz (the last eleven: export of 2026-12, tools/build-forms.py;
+   forms.da.txt.gz, forms.nl.txt.gz, forms.pl.txt.gz, forms.fi.txt.gz, forms.id.txt.gz and forms.uk.txt.gz (the last thirteen: export of 2026-12, tools/build-forms.py;
    Italian stress marks inside a word and Russian stress marks left out; Turkish: only the forms of words in the
-   wordfreq list; Finnish: only the spellings in the wordfreq list) are derived from
+   wordfreq list; Finnish: only the spellings in the wordfreq list;
+   Indonesian: with the words of src/dictionary/glosses/glosses-id.txt, written for HiLight;
+   Ukrainian: with the words of tools/own-forms-uk.txt, written for HiLight) are derived from
    English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
    Machine-Readable Structured Data", LREC 2022), export of 2026-10.
@@ -163,7 +165,7 @@ Grammar words of Chinese, Japanese and Korean (src/text/grammar/zh.txt, ja.txt, 
    (tools/build-grammar-words.ts). The lists are shared under CC BY-SA 4.0.
 
 Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt, de, nb, sv, da, nl, ru, pl,
-fi, tr, hi, vi, ar, th and en)
+fi, tr, hi, vi, ar, th, id, uk and en)
    Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
    taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
    through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
@@ -172,7 +174,7 @@ fi, tr, hi, vi, ar, th and en)
    own were kept, without those made of grammar words alone and compound nouns, verbs and adjectives without one; each
    is shortened to its first definition (tools/build-expressions.mjs). Thai expressions are written with spaces between
    their words, as HiLight parts a Thai page (tools/thai-expression-words.ts). About 35 Arabic connectives that
-   Wiktionary lacks (من خلال, في حين) were written for HiLight (tools/expressions-own-ar.txt). For English, about 540 expressions were
+   Wiktionary lacks (من خلال, في حين) were written for HiLight (tools/expressions-own-ar.txt), and about 270 Indonesian (tools/expressions-own-id.txt) and 300 Ukrainian expressions too (tools/expressions-own-uk.txt). For English, about 540 expressions were
    read in real text and some given a plainer first definition (tools/expression-usage-en.json), and those made only
    of very common words (the first 2,000 of the wordfreq list) are found only where they stand alone. For Norwegian Bokmål, short expressions given as
    a sense's example with their translation ("for å", in order to) are kept too, and three expressions Wiktionary has
@@ -203,11 +205,11 @@ fi, tr, hi, vi, ar, th and en)
    where two senses share a word (tools/build-danish-dannet.py, src/dictionary/glosses/glosses-da.txt). The file is
    shared under CC BY-SA 4.0.
 
-Grammar words of Danish, German, English, Finnish, French, Italian, Dutch, Polish, Portuguese, Russian, Swedish and
-Turkish (src/text/grammar/<lang>.txt)
+Grammar words of Danish, German, English, Finnish, French, Indonesian, Italian, Dutch, Polish, Portuguese, Russian,
+Swedish, Turkish and Ukrainian (src/text/grammar/<lang>.txt)
    Which words are grammar words, and the commonest words, were counted in the Universal Dependencies treebanks
    (https://github.com/UniversalDependencies) named in tools/ud-treebanks.json: UD_Danish-DDT, UD_German-GSD,
-   UD_English-EWT, UD_Finnish-TDT, UD_French-GSD, UD_Italian-ParlaMint, UD_Italian-PUD (CC BY-SA 3.0) and
+   UD_English-EWT, UD_Finnish-TDT, UD_French-GSD, UD_Indonesian-GSD, UD_Indonesian-CSUI, UD_Italian-ParlaMint, UD_Italian-PUD (CC BY-SA 3.0), UD_Ukrainian-ParlaMint and
    UD_Italian-MarkIT (CC BY 4.0), UD_Dutch-Alpino, UD_Polish-PDB, UD_Portuguese-Bosque, UD_Russian-GSD,
    UD_Russian-Taiga, UD_Swedish-Talbanken and UD_Turkish-BOUN; licence of the others: Creative Commons
    Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/. Changes: only the counts
@@ -219,6 +221,14 @@ Grammar words of Spanish (src/text/grammar/es.txt)
    UD_Spanish-AnCora (CC BY 4.0) and UD_Spanish-GSD (CC BY-SA 4.0), with the words of HiLight's own typed lists kept.
    Changes: only the counts of each spelling's word classes and dictionary forms were used
    (tools/build-grammar-words.ts). The list is shared under CC BY-SA 4.0.
+
+Word classes of English words (src/text/word-class/en.txt)
+   Counted and learned from the sentences of the Universal Dependencies English Web Treebank, UD_English-EWT
+   (https://github.com/UniversalDependencies/UD_English-EWT; Natalia Silveira, Timothy Dozat, Marie-Catherine de
+   Marneffe, Samuel Bowman, Miriam Connor, John Bauer, Christopher D. Manning and others, 2014). Licence: Creative
+   Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). Changes: only
+   the word classes of each spelling, and numbers that say how well a word beside it fits each class, were used
+   (tools/build-english-word-class.py); no sentence is included. The table is shared under CC BY-SA 4.0.
 
 Vietnamese words of more than one syllable (src/text/vietnamese-words-list.ts)
    The headwords of the Vietnamese entries of English Wiktionary (https://en.wiktionary.org; contributors are listed in

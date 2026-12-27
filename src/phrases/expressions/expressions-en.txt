@@ -17,7 +17,7 @@ a good deal	^ Very much; to a great extent; a lot; lots.
 a good few	^ A number of, more than a bare few.
 a good many	^ A substantial number of
 a great deal	Very much; to a great extent; a lot; lots.
-a great many	^ A substantial number of
+a great many	a large number of
 a jour	pierced, cut away, or made translucent in such a way as to form a design
 a la	^ In the style or manner of.
 a la minute	^ Prepared to order, not prepared in advance.
@@ -132,7 +132,7 @@ add insult to injury	To further a loss with mockery or indignity; to worsen an a
 add on	^ To incorporate into something else.; To put an expansion onto a building, usually a home.
 add salt to injury	Eggcorn of add insult to injury.
 add up	^ To take the sum of; to total.; To accumulate; to amount to.
-add up to	^ To have a particular effect in combination.
+add up to	to make, to come to (a total)
 advance the ball	To move the ball closer to the goal.
 advise against	To not recommend; to recommend against.
 after a fashion	^ In some way; somehow; to an extent.
@@ -162,7 +162,7 @@ ahead of schedule	Prior to a deadline.
 ahead of the curve	Changing before competitors.; Above average; generally performing well.
 ahead of the game	^ Having completed a task before it is due; ready, prepared, or anticipating.
 ahead of the pack	Performing better than others.
-ahead of time	^ Prior to an expected or scheduled time; early.
+ahead of time	early, before the planned time
 aid and abet	To assist (someone) in an illegal act as an accessory or accomplice.
 aim for the sky	Synonym of reach for the sky.
 aim for the stars	Synonym of reach for the sky.
@@ -374,7 +374,7 @@ as time goes by	^ As time passes or moves.
 as usual	As is usually the case.
 as we know it	^ In something's current form, which is familiar to the speaker and listener.
 as well as	and also, in addition to
-as you go	^ While one is doing (something); as one progresses.
+as you go	while you are doing it
 as you know	as it is already known.
 as you like	^ To any extent or degree.
 aside from	excluding; with the exception of; in addition to
@@ -416,11 +416,11 @@ at a run	^ running.
 at a stand	^ In a state of confusion or uncertainty; undecided what to do next.
 at a stretch	In one continuous period of time; at a time.
 at all	in any way (not at all: not in the least)
-at all costs	^ As an absolute imperative; sparing no effort or expense
+at all costs	whatever it takes, no matter what must be done or paid
 at all hours	^ At all times of the day; around the clock.
 at all points	^ Completely; thoroughly.
 at all risks	As an absolute imperative; sparing no effort or expense
-at all times	^ Always.
+at all times	always
 at an end	^ Finished, completed, over, terminated.
 at anchor	anchored
 at antipodes	In direct opposition.
@@ -559,7 +559,7 @@ at the wheel	Driving; in control of a vehicle.; In control of the situation; in 
 at third hand	^ Indirectly, through a series of two intermediaries.
 at this juncture	At the current time or the time that was just described.
 at this point	At the current time or the time that was just described.
-at this rate	^ If one continues at the current pace or with the current actions.
+at this rate	if things continue in this way
 at times	On occasion, sometimes.
 at turns	^ On occasion, sometimes.
 at variance	Not in accord; in a state of disagreement.
@@ -685,7 +685,7 @@ be at a loss	to not know what to do
 be awake	To not sleep, to stay awake. (This entry is a translation hub.)
 be based on	(This entry is a translation hub.) To be grounded on or derived from.
 be bored	To suffer from boredom. (This entry is a translation hub.)
-be born	^ To come into existence through birth.
+be born	to come into the world, to start life
 be born last week	^ Synonym of be born yesterday.
 be bothered	To have the enthusiasm (to do something).
 be bound to	to be certain to
@@ -731,7 +731,7 @@ be supposed to	to be expected to
 be taken bad	^ To become ill.
 be taken ill	^ To become ill.
 be taken sick	^ To become ill.
-be the case	^ To exist as an independent fact of (external) reality.
+be the case	to be true, to be so
 be up for	to be willing to do
 be up to something	to be secretly planning something
 be used to	to be accustomed to
@@ -822,7 +822,7 @@ behind the scenes	Being or working out in secret or out of public view.
 behind the times	^ Out of date; old-fashioned; obsolete; outmoded; outdated.
 behind the wheel	In control of a vehicle; driving.; In control of the situation; in charge.
 behind time	^ Late, arriving late.
-believe it or not	^ This may be surprising, but it's true.
+believe it or not	it may be surprising, but it is true
 bell out	To open out into a bell shape.
 bell the cat	To undertake a dangerous action in the service of a group.
 bell up	To form the shape of a bell.
@@ -867,7 +867,7 @@ bet the house	^ To be absolutely certain, to have no doubts.; To make a substant
 bet the ranch	To be absolutely certain, to have no doubts.; To make a substantial wager or risk.
 bet up	^ To make one's bet
 better and better	^ Increasingly good. (This entry is a translation hub.)
-better known as	^ Used to introduce a common (stage) name known to the public, as opposed to a legal name
+better known as	usually called (used before a more familiar name)
 better luck next time	^ Used to wish somebody hope in future success after a failure.
 better part of	^ almost all of; most of
 better than sex	^ Superlative; wonderful.
@@ -1099,7 +1099,7 @@ break off	^ To remove a piece from a whole by breaking or snapping.
 break on the wheel	To fasten (a criminal etc.) to a wheel and break his limbs or beat him to death.
 break out	^ To escape, especially forcefully or defiantly.
 break the back of	^ To complete the greater part of or solve the most critical part of.; To overburden.
-break the bank	^ At a casino etc., to win all the money that is available to be paid.
+break the bank	to cost too much
 break the buck	To fall below the value of one dollar per share.
 break the cycle	To act so as to end a repeating pattern of harmful or otherwise negative behavior.
 break the deadlock	To score the first goal or point in a competition.
@@ -1148,7 +1148,7 @@ brim over	To overflow over the brim (of a saucepan etc.)
 bring about	^ To cause to take place.; To accomplish, to achieve.
 bring along	^ To escort or carry an item or person to a destination.
 bring an end to	^ Cause to stop.
-bring back	^ To fetch something.; To cause someone to remember something from the past.
+bring back	to return with; to make you remember
 bring down a notch	To cause a person's or group's self-esteem or importance to be decreased.
 bring down a peg	To cause a person's or group's self-esteem or importance to be decreased.
 bring down the curtain	To bring something to an end.
@@ -1394,7 +1394,7 @@ by thunder	Used for emphasis, sometimes with a threatening implication.
 by trade	^ As a profession; professionally.
 by turns	^ One after the other; successively; alternating.
 by virtue of	By the authority or power of; because of; on the grounds of; by reason of.
-by way of	^ By the route of.
+by way of	passing through; as a kind of
 by way of example	^ As an example.; Illustrating a point with a specific instance.
 by wire	Sent by telegraph or telephone wires.; Carried out by subordinates.
 by your leave	^ With your permission.
@@ -1573,7 +1573,7 @@ check at the door	^ Synonym of leave at the door.
 check in	To announce or record one's own arrival at a hotel, airport etc.
 check in on	^ To pay a visit in order to monitor the health, security or safety of.
 check in with oneself	To analyze one's thoughts and emotions with a view to self-improvement.
-check on	^ To personally verify that is safe, copacetic
+check on	to see whether someone or something is all right
 check out	to look at; to examine
 check over	^ To read or inspect, looking for errors or problems.
 check through	^ To permit someone to continue onward, e.g. through a security checkpoint
@@ -1743,7 +1743,7 @@ comb over	To examine scrupulously.
 comb through	To examine scrupulously.
 come 'ead	Come on.
 come a cropper	To fall headlong from a horse.; To suffer some accident or misfortune; to fail.
-come a long way	^ To make significant progress.
+come a long way	to make a lot of progress
 come about	^ To come to pass; to develop; to occur; to take place; to happen; to exist.
 come across	to find by chance
 come after	^ To pursue or follow; to pursue with hostile intent.
@@ -1765,7 +1765,7 @@ come down on	^ To punish or criticize.; To pressure; to strictly enforce somethi
 come down the line	^ To emerge, come up; be about to happen; to approach or arrive on the scene; to present.
 come down the pike	To emerge, come up; be about to happen; to approach or arrive on the scene; to present.
 come down the road	^ To emerge, come up; be about to happen; to approach or arrive on the scene; to present.
-come down to	^ To reach by moving down or reducing.
+come down to	to depend mostly on; to go down to (a lower place)
 come down to earth	^ To be brought back to reality; to emerge from a daydream.
 come down to us	^ To survive to the present day; to be extant in some form.
 come down with	^ To develop symptoms or signs of (an illness).; To lay down (money) in payment; to pay.
@@ -1780,7 +1780,7 @@ come in useful	^ Synonym of come in handy.
 come into being	^ To form; to start to exist.
 come into effect	^ To become enforceable, or applicable.
 come into force	^ To become valid or active, to inure.
-come into play	^ To become involved, start to play a role.
+come into play	to begin to have an effect
 come into the world	^ To be born.; To come into being; to start to exist.
 come of	^ To result from.
 come of age	^ To reach a specific age where one is legally considered to be an adult.
@@ -1803,7 +1803,7 @@ come to a close	^ To draw toward a conclusion; to end.
 come to a head	^ To rapidly reach a turning point or climax.
 come to a stand	^ To stop moving or being active; to stop.
 come to a stop	^ To stop moving or being active; to stop.
-come to an end	^ To stop; to cease; to no longer continue.
+come to an end	to finish, to stop
 come to anchor	Synonym of drop anchor.
 come to bat	To have one's turn at bat.; To argue in defense of.
 come to be	^ To come about; to come into being
@@ -1927,7 +1927,7 @@ couldn't care less	^ To not care at all; to have no interest or concern; to be a
 count against	^ To be a black mark on; to be able to harm reputation; to be able to cause to be rejected.
 count in	^ To include (someone) in an activity, etc.
 count off	^ To count (a number of things), typically aloud.
-count on	^ To rely on, trust, or expect.
+count on	to rely on, to trust in
 count on one hand	^ Synonym of count on the fingers of one hand.
 count out	^ To exclude; to dismiss from participation or eligibility.
 count the hours	^ To await or look forward to something with great eagerness.
@@ -2095,8 +2095,8 @@ dash on	To hurriedly depart
 date out	^ To date a person of a different race from oneself.
 daughter out	^ To expire due to having only females surviving the death of the last male in a line.
 dawn on	To occur to somebody; to be realized by.
-day after day	^ For an indefinite number of days.
-day and night	^ All the time; round the clock; unceasingly.
+day after day	every day, for many days
+day and night	all the time, without stopping
 day for night	^ In the daytime, with a blue filter
 day one	^ At the very beginning; when something is entirely new.
 day or night	^ At any time; 24/7
@@ -2267,7 +2267,7 @@ do the laundry	To wash the laundry.
 do the mahi	To work towards a public good; to do the work.
 do the math	To perform a mathematical calculation.
 do the proper thing	^ To do what is ethical or just.
-do the right thing	^ To do what is ethical or just.
+do the right thing	to do what is fair or honest
 do the trick	to work well
 do the washing-up	To wash up dirty crockery (plates and dishes) and cutlery (knives, forks, and spoons).
 do the work	^ To take part in social justice activism; to fight against racism, oppression, etc.
@@ -2375,7 +2375,7 @@ dream up	^ To have an imaginative, unusual or foolish idea, to invent something 
 dress off	^ For an actor to position themselves relative to another person or object in a scene.
 dress the house	^ To position oneself, or others
 dress the part	^ To wear the clothing that is appropriate to a role.
-dress up	^ To put on special or fancy clothes.
+dress up	to put on smart clothes, or a costume
 dressed to kill	Dressed in a very fashionable style.
 dressed to the nines	Very fancily or formally dressed; wearing very showy or splendid clothing.
 dressed up	Wearing formal (dress) clothes.; Wearing a costume.
@@ -2408,7 +2408,7 @@ drop a hint	To reveal a clue or hint about something.
 drop away	^ To become less or fewer.
 drop by	^ To visit informally and spontaneously.
 drop into someone's lap	Of something desirable, to be received by someone with little or no effort or by chance.
-drop off	^ To fall asleep.; To deliver; to deposit or leave; to allow passengers to alight.
+drop off	to take someone or something to a place and leave them there; to fall asleep; to become less
 drop off the map	^ To vanish or fall into obscurity; to become forgotten or ignored.
 drop off the radar	To vanish or fall into obscurity; to become forgotten or ignored.
 drop someone a line	^ To write and send (someone) a note or telegram.
@@ -2470,7 +2470,7 @@ earlier on	^ At some time in the past; previously; earlier.
 early and late	^ At all times.
 early bells	Early in the day.
 early doors	Early; at a time before expected; sooner than usual.
-early on	^ Early in a process.
+early on	near the beginning
 earn a living	To earn enough income to support oneself and, if applicable, one's family.
 earn out	To qualify for a bonus or other amount of money that has been promised.
 ears are burning	Being the topic of discussion in another place; or sensing that this is happening.
@@ -2643,7 +2643,7 @@ eyes right	^ A command to a group of soldiers to turn their heads right towards 
 face off	^ To confront (each other).
 face out	^ To carry off by bold looks; to see something unpleasant through with courage and spirit.
 face the music	^ To accept or confront the unpleasant consequences of one's actions.
-face to face	^ In person; directly; in the physical presence of somebody.; Closely encountering.
+face to face	in person, in the same place; opposite each other
 face up	^ To confront an unpleasant situation
 face up to	^ To confront a condition or situation, typically one that is unpleasant or uncomfortable.
 fack off	Synonym of fuck off.
@@ -2686,11 +2686,11 @@ fall between the cracks	To wind up in an unexpected situation which is, inadvert
 fall between two stools	To fit into neither of two categories and, hence, be neglected or fail.
 fall by the wayside	To fail to be completed, particularly for lack of interest; to be left out
 fall down on	^ To fail at or leave incomplete.; To prostrate oneself in a position that rests on
-fall for	^ To be fooled by; to walk into or respond to.; To fall in love with.
+fall for	to be tricked by; to start to love
 fall from grace	To lose God's favour through sins or wrongdoings.
 fall in	^ To collapse inwards.; Of a soldier, to get into position in a rank.
 fall in line	^ To submit to the rules of a higher authority; obey; conform.
-fall in love	^ To come to have feelings of love, particularly romantic love.
+fall in love	to start to love someone
 fall in lust	To develop a purely sexual attraction towards someone.
 fall in with	^ To join (a group of people).; To meet with (something).
 fall into	To go into something by falling.; To visit (a place or a person).
@@ -2821,7 +2821,7 @@ find the gap	To play a shot or shots along the ground, in the spaces between fie
 find the net	^ to score a goal
 fine as frog hair	Extremely fine.
 fingers crossed	Hopefully.
-finish off	^ To finish completely.; To kill, to cause to die.
+finish off	to finish completely; to kill
 finish out	^ To finish up, to complete, something previously started, particularly a time frame.
 finish up	^ To complete the last details of a task.; To consume the last part of (something).
 finish with	^ To put aside, break all relations with, or reject finally.
@@ -2855,7 +2855,7 @@ fit in	To be physically capable of going into a space.; To find or make a place 
 fit into	^ To be of the right size and shape to be placed in a location.
 fit like a glove	To be a perfect fit, to be exactly the right size.
 fit out	^ To provide a thing, a group, a person or oneself with requisites; to kit out.
-fit the bill	^ To satisfy a need; to serve a purpose; to fulfill specified requirements.
+fit the bill	to be just what is needed
 fit up	^ To furnish with suitable things; to prepare; to fit out.
 fix on	^ To direct or focus one's attention on; to decide on; to fixate on.
 fix upon	^ To direct or focus one's attention on; to decide on; to fixate on.
@@ -2935,9 +2935,9 @@ follow the crowd	To conform to majority beliefs, opinions, or practices.
 follow the hounds	To go hunting with dogs.
 follow the money	^ To analyze money flows in order to uncover corruption or other criminal activities.
 follow the sun	^ To holiday or winter in a sunnier climate.
-follow through	^ To execute or complete a commitment.
+follow through	to finish what you started
 follow to the grave	To cease existence or importance with upon their passing or destruction.
-follow up	^ To take further actions remaining after an event; to continue, revisit
+follow up	to do something more about; to find out more about
 follow up on	To take further actions regarding (something).
 followed by	And then, and after that.
 following along	^ Keeping up with; understanding.
@@ -2946,7 +2946,7 @@ fool along	To proceed slowly and leisurely.
 fool away	to waste, squander
 fool with	To involve oneself with in a dangerous and reckless manner.
 foot it	^ To walk.; To dance.
-foot the bill	^ To pay for something.
+foot the bill	to pay for everything
 foot up	^ To add up; to calculate.
 footle about	To pass time doing unimportant things; to mess around.
 footle away	To waste (time).
@@ -2965,7 +2965,7 @@ for all practical purposes	effectively, virtually; practically
 for all the world	^ Entirely, to all appearances.
 for all time	^ Perpetually; eternally, forever.
 for another thing	^ Used to introduce an additional item in a possible sequence
-for better or worse	^ No matter what the future may hold (no matter whether it is good or bad).
+for better or worse	whether the result is good or bad
 for cause	^ For a legitimate, specific reason; with justification.
 for certain	^ definitely, positively, without doubt
 for choice	^ having a nondecisive advantage; slightly winning
@@ -2979,7 +2979,7 @@ for example	As an example.
 for fear of	^ In order to attempt to prevent the risk of (a particular incident or event occurring).
 for fear that	^ In order to attempt to prevent the risk that (a particular incident or event might occur).
 for free	Without paying; free.
-for fun	^ In order to obtain pleasure or excitement.
+for fun	because you enjoy it, not for a serious reason
 for good	^ In a way that is conclusive and final.
 for good and all	^ In a way that is conclusive and final.
 for good measure	In excess of the minimum required; added as an extra.
@@ -3014,7 +3014,7 @@ for openers	Synonym of for starters.
 for real	Genuinely, truly.
 for rent	Being offered for renting.
 for sake of	Because of, for the sake of.
-for sale	^ Being offered for purchase.
+for sale	that can be bought
 for shame	An expression of disapproval; you should be ashamed of yourself!
 for shame's sake	Owing to a sense of shame.; A mild oath
 for short	^ As an abbreviated form.
@@ -3045,7 +3045,7 @@ for the most part	In most aspects; mostly; generally.
 for the nonce	For the time being, for now, with the expectation that the situation may change.
 for the plot	Suggests doing something adventurous or risky just for the sake of it.
 for the present	^ For now.
-for the record	^ For the purpose of being recorded, especially when already known.
+for the record	so that it is known or written down
 for the rest	As far as the rest is concerned.
 for the sake of	Because of; out of consideration for; in the interest of.
 for the taking	^ Available; able to be taken without difficulty.
@@ -3056,7 +3056,7 @@ for toffee	At all, especially of a (completely lacking) skill or ability.
 for two pins	Readily, with only the slightest encouragement.
 for want of	^ Because of the absence of.
 for weal or woe	In both prosperity and adversity; in good times and bad.
-for what it's worth	^ Considering what limited worth this advice, opinion
+for what it's worth	I am not sure this will help, but (said before an opinion)
 for worlds	For any consideration; on any account.
 force in	^ To make something larger fit in a smaller or tight place with brute force
 force out	^ To cause something to be ejected
@@ -3237,10 +3237,10 @@ get after	^ To move into action in pursuit of something.
 get ahold of oneself	To calm down; to stop behaving in an erratic way.
 get along	To interact or coexist well, without argument or trouble.; To survive; to do well enough.
 get along with	to have a good relationship with
-get around to	^ To eventually begin or return to some task.
+get around to	to do something at last, after meaning to for some time
 get at	^ To manage to gain access to.; To understand or ascertain by investigation.
 get away	^ To move away (from).; To avoid capture; to escape; to flee (from).
-get away with	^ To get away, or escape, taking (something) with one.
+get away with	to do something wrong and not be punished for it
 get away with murder	^ To do something bad or illegal and escape the punishment that others would receive.
 get back	Return to where one came from.; Reply (to someone); follow up (with someone).
 get back at	^ To retaliate against; to take revenge on.
@@ -3254,7 +3254,7 @@ get down to bedrock	Synonym of get down to brass tacks.
 get down to cases	^ Synonym of get down to brass tacks.
 get eyes on	^ To see; to observe.
 get grey hair from	To acquire great frustration, confusion, or anxiousness from (something or someone).
-get hold of	^ To obtain.; To pick up or grab.
+get hold of	to find or get; to reach (someone, by phone for example)
 get in the way	^ To obstruct, hinder, or interfere.
 get in there	^ Exclamation of encouragement or approval.
 get in touch	To attempt to contact, reach out. (This entry is a translation hub.)
@@ -3336,7 +3336,7 @@ get to	to reach; to have the chance to
 get to first base	^ To get as far as the first phase or milestone of a goal.
 get to grass	To leave a mine and get to the surface, particularly to escape an underground disaster.
 get to grips with	To deal decisively, or to confront head on.; To battle.
-get to work	^ To start working; to apply oneself to a task.
+get to work	to start working; to arrive at work
 get together	to meet socially
 get under someone's goat	To irritate or annoy someone; to bother.
 get under someone's skin	To irritate someone.
@@ -3653,7 +3653,7 @@ grow into	^ To grow in size, so as to be able to fit.; To become accustomed to b
 grow like a weed	To grow rapidly.
 grow on	^ To become more likeable to someone.; To gradually become more evident to someone.
 grow out	^ To allow (something, often hair) to grow unimpeded.
-grow out of	^ To emerge from; to take a particular shape as a result of; to come to exist from.
+grow out of	to become too big or too old for; to develop from
 grow some skin	^ To cease being offended.
 grow up	To mature and become an adult.; To start to develop; to flourish.
 grub out	Synonym of grub up.
@@ -3774,12 +3774,10 @@ have * hands full	to be very busy
 have a ball	^ To enjoy oneself thoroughly; to have lots of fun or excitement.
 have a clue	To be knowledgeable about a topic or situation.
 have a cob on	To be in a bad mood; be grumpy.
-have a couple	^ To drink enough alcohol to be slightly or moderately drunk.
 have a crush on	to like secretly
 have a fable for	To have a weakness for.
 have a face on	^ To be in a bad mood.
 have a fall	^ To fall over.
-have a few	^ To drink enough alcohol to be slightly or moderately drunk.
 have a fit	^ To experience an epileptic seizure.; To become suddenly enraged.
 have a gas	^ Have a good time.
 have a good one	^ To enjoy an event or occasion, especially a holiday or one's birthday.
@@ -4036,7 +4034,7 @@ hold in contempt	To judge someone to have been in contempt of court.
 hold in hand	^ To restrain.
 hold it in	^ To withhold release of one's emotions, often for fear of some negative consequence
 hold it together	^ Synonym of cope: to remain calm in adversity, to successfully manage one's difficulties.
-hold off	^ To delay temporarily; to keep at bay.; To delay commencing.
+hold off	to wait before doing something; to keep away
 hold on	^ To grasp or grip firmly.; To keep; to store something for someone.
 hold one's nose up	To be disdainful or dismissive towards something.
 hold out	^ To hold out; to extend forward.; To offer, present
@@ -4286,7 +4284,7 @@ in calf	Pregnant with a calf.
 in camera	^ In secret or in private.; Without the presence of the public or the media
 in capital letters	Of someone or something, emphasizing notability, significance, or exemplary status.
 in case	To allow for the possibility that.; If.
-in case of	^ If there should be.
+in case of	if there is (in case of fire: if there is a fire)
 in character	^ Acting as the character, not as oneself.
 in charge	Having the responsibility of leading or overseeing.
 in check	^ Under restraint or control.
@@ -4483,7 +4481,7 @@ in need	needing help; poor
 in need of	needing (in need of repair: needs repair)
 in no small measure	To a very great extent.
 in no small part	^ To a very great extent.
-in no time	^ Very soon.; Very quickly.
+in no time	very soon, very quickly
 in no uncertain terms	Definitely, clearly; bluntly, forthrightly; explicitly, categorically, unequivocally.
 in no way	^ In no sense.; Never ever; not for any reason.
 in nothing flat	^ A very short (but unspecified) amount of time; no time at all.
@@ -4521,7 +4519,7 @@ in open store	^ In uncovered storage when out of use, and thus in a place open t
 in operation	^ Activated; functional; functioning; operating; working.
 in order	In a sequence.; Ready, prepared; orderly; tidy.
 in order for	To indicate a possible consequence of an event or action.
-in order that	^ So that; used to indicate purpose
+in order that	so that
 in order to	before an infinitive: As a means of achieving the specified end; to.
 in ordinary	In an official capacity.; Out of commission and laid up; said of a naval vessel.
 in other news	^ Used by newsreaders to introduce an unrelated piece of news.
@@ -4581,7 +4579,7 @@ in real life	^ In real life, as opposed to online, play, make believe, or theory
 in reality	^ In real life, as opposed to online, play, make believe, or theory.
 in reason	^ To an extent which is reasonable; not beyond what is reasonable.
 in recent memory	^ In living memory.
-in reference to	^ In relation to.
+in reference to	about, in connection with
 in regard of	in view of; considering
 in regard to	Concerning; about.
 in relation to	Concerning; in reference to.; In comparison with.
@@ -4640,7 +4638,7 @@ in statu quo	In the former or same state.
 in steam	Having steam in its boiler and ready for work.
 in step	^ Of a number of people walking, or especially marching
 in stitches	Laughing vigorously; very amused; aching due to convulsive laughter.
-in stock	^ Available for immediate sale or use.
+in stock	in the shop and ready to be sold
 in store	^ In waiting; in readiness.; In a retail outlet.
 in stride	Without disturbing one's course of activities.; Without emotional upset.
 in style	^ In fashion.; With flair.
@@ -4671,8 +4669,8 @@ in the driver's seat	Having the most important role in a storyline or recognitio
 in the ear	Describing a type of hearing aid that fits within the concha of the wearer's ear.
 in the end	Eventually, finally.; After a thorough examination of the situation.
 in the event	^ As things (have) turned out or are turning out; ultimately; in the end; eventually.
-in the event of	^ In case of.
-in the event that	^ If.
+in the event of	if (something) happens
+in the event that	if
 in the extreme	To a very great or excessive degree.
 in the eyes of	^ In the opinion of, from the perspective of, as far as concerns.
 in the face of	^ When confronted with.; Despite; against; contrary to.
@@ -4706,7 +4704,7 @@ in the long run	After a very long time; eventually; over a long period of time; 
 in the long term	^ After a very long time; eventually; over a long period of time; more generally.
 in the loop	Informed; up to date; having current knowledge; part of the discussion.
 in the main	^ Principally; on the whole; for the most part.
-in the making	^ In development; in the process of being made or evolving.
+in the making	being made, becoming
 in the meantime	Meanwhile.
 in the meanwhile	Temporarily, meanwhile.
 in the middle of nowhere	far from any town
@@ -4951,7 +4949,7 @@ keep it real	^ To perform an individual’s experience of being black in the Uni
 keep it up	^ To maintain or continue a positive streak.; To maintain one's erection.
 keep off	^ To stay or cause to stay at a distance (from).
 keep off the streets	To inspire or cause to avoid idleness, unemployment, poverty, or antisocial behavior.
-keep on	^ To persist or continue.
+keep on	to continue
 keep one's chin up	To remain positive and cheerful.
 keep one's end up	do one's part
 keep one's eye in	To keep in practice.
@@ -5203,7 +5201,7 @@ leave someone cold	^ To fail to impress or make an emotional connection with som
 leave someone hanging	To leave someone waiting in anticipation of one's response.
 leave someone no choice	^ Make it so that someone must do something.
 leave someone on seen	^ Synonym of leave someone on read.
-leave the door open	^ To maintain the possibility of something happening in the future.
+leave the door open	to let something still be possible
 leave to chance	^ Not to take care of something; not to plan for something.
 leave to the imagination	Not to reveal.
 leave well alone	^ To leave something alone; to avoid trying to correct, fix
@@ -5397,7 +5395,7 @@ live on	To endure.; To survive solely by consuming a certain thing.
 live on tape	Produced like a live broadcast, but recorded to be broadcast later.
 live out	^ To not reside on the premises of one's employer
 live over the brush	To cohabit without being married.
-live through	^ To survive a difficult period or event
+live through	to be alive during; to survive
 live to regret	to regret doing something.
 live up	^ To fulfil the expectations placed upon one.
 live with	^ To share an abode as an unmarried partner in a sexual relationship.
@@ -5440,7 +5438,7 @@ look at	To observe or watch.; To study visually.
 look before one leaps	To think before taking action.
 look beyond	^ Synonym of look past.
 look both ways	^ To check both directions of a crosswalk for any potential dangers before crossing.
-look down on	^ To regard or treat as inferior.; To view from a vantage point.
+look down on	to think that you are better than
 look for	To seek, to try to find.
 look forward to	To anticipate, expect
 look here	^ Listen to me!
@@ -5517,7 +5515,7 @@ make a case	^ To argue for a set of facts or arguments in support of one side in
 make a case for	^ To present an argument in favor of.
 make a cat laugh	To be extremely funny.
 make a clean breast	Often followed by of: to be honest about something; to confess.
-make a decision	^ To decide.
+make a decision	to decide
 make a difference	^ To carry out an action, the result of which is a significant change
 make a face	^ To make a facial expression, often for humor, as a taunt, or to indicate distaste.
 make a fool of	To cause (someone) to seem foolish.
@@ -5529,7 +5527,7 @@ make a hash of	to do badly, particularly to make a mess while doing.
 make a joke of	To regard without due seriousness; to joke about.
 make a leg	To make a deep bow with the right leg drawn back.
 make a light	^ When driving, to pass a traffic light before it changes to a color that prohibits passage.
-make a living	^ To earn enough income to support oneself and, if applicable, one's family.
+make a living	to earn enough money to live on
 make a long arm	^ To help oneself liberally to food at table.
 make a mistake	To err, to be wrong. (This entry is a translation hub.)
 make a mockery of	To mock; to ridicule or imitate, often to express contempt.
@@ -5652,7 +5650,6 @@ mark off	^ To separate by or as with a boundary line.; To indicate as dealt with
 mark out	^ To mark the boundaries of an area—used of land, wood, metal, etc.—before working upon it.
 mark to market	^ To value an asset at its current actual or estimated market price.
 mark up	^ To increase the price of something between its wholesale and retail phase.
-marry in	To join a family or group through marriage.
 marry into	To become a part of, by marrying a member of it.
 marry off	To successfully arrange the marriage of someone, especially a relative.
 marry out	To marry someone who is from another family; To avoid incest.
@@ -5673,7 +5670,7 @@ mean as a snake	Having a tough, malicious personality.
 mean everything to	^ To be loved or cared about a great deal by.; To be of great importance to someone.
 mean the world to	^ To be loved or cared about a great deal by.; To be of great importance to someone.
 mean to	^ To intend to.
-mean well	^ To have good intentions; to do with a noble or positive purpose in mind.
+mean well	to want to help, even if it does not work
 meant to	supposed to, obliged to, ought to
 meant to be	^ Destined to exist or occur.
 measure for measure	An act of responding with exactly what one receives.
@@ -5826,7 +5823,7 @@ my pleasure	you are welcome
 nail in one's coffin	Synonym of another nail in someone's coffin (“event leading to further failure”).
 nail to the counter	To expose publicly as false.
 naked as a jaybird	Stark naked; nude; especially, naked in a public setting and without embarrassment.
-name after	^ To give the name of another person, place, or thing; to name in honour of
+name after	to give the same name as (someone or something else)
 name and shame	To publish the name of so as to single them out for individual blame and censure.
 name for	^ To give the name of another person, place, or thing; to name in honour of
 name the day	^ To fix the date of an event, especially one's marriage.
@@ -5897,7 +5894,7 @@ nip in the bud	To remove a bud (from a plant) to prevent flower and fruit from f
 nip in the butt	Eggcorn of nip in the bud.
 no and low	^ Designating drinks that contain little or no alcohol.
 no ball	^ To bowl a no ball.; To call and signal a no ball.
-no big deal	^ Used to indicate that something is trivial or unimportant.
+no big deal	not important, not a problem
 no biggie	Synonym of no big deal: not important, not something to worry about.
 no cap	Used to emphasize that one is telling the truth.
 no chance	^ Absolutely not; under no circumstances.
@@ -6025,7 +6022,7 @@ not wrapped too tight	not mentally sound; unintelligent
 nota bene	Take special note; used to add an aside or warning to a text.
 notch up	To achieve; to gain by successful effort.
 nothing like	^ Not nearly.
-nothing more than	^ Merely.
+nothing more than	only
 nothing short of	^ Fully; completely.
 nothing to choose between	^ effectively no difference between
 now and then	sometimes
@@ -6057,7 +6054,7 @@ of age	^ Old enough to be considered an adult (in law, or by society generally).
 of all people	^ Especially; more than other people
 of all places	^ Surprisingly.
 of all things	^ Especially; more than other things.; Surprisingly.
-of all time	^ Ever.
+of all time	ever, that has ever been
 of blessed memory	Honorific epithet used parenthetically to mark a beloved person as being deceased.
 of choice	preferred above others.
 of color	Nonwhite; of a race other than white, for example black.
@@ -6255,7 +6252,7 @@ on eternal patrol	Lost at sea.
 on everybody's lips	Being the subject of general discussion or rumour.
 on everyone's lips	Being the subject of general discussion or rumour.
 on familiar ground	In a familiar situation
-on file	^ In a file, as a file folder; available for reference.
+on file	kept with other records
 on fire	^ Being burned by fire.; Overwhelmed with emotion; beside oneself.
 on firecall	On call, with regard to a firefighter or unit.
 on first-name basis	Synonym of on a first-name basis.
@@ -6267,7 +6264,7 @@ on guard	^ The starting position of a fencing bout.; Vigilant, alert.
 on hand	^ Available; ready; in stock.
 on high	^ To a high position; or up in, or to, the sky; above.; Up in, or to, Heaven.
 on hire	Available to be hired.
-on hold	^ Delayed; postponed; suspended.; Waiting on a telephone call.
+on hold	waiting, stopped for now
 on horseback	Synonym of horseback (“on the back of a horse”).
 on impulse	Without prior consideration; spontaneously, impulsively.
 on instruments	by reference to one's flight instruments, rather than by visual contact with the ground.
@@ -6323,12 +6320,12 @@ on pins and needles	Feeling sharp anticipation or anxiety; in a state of suspens
 on point	^ Excellent; bold; performing well.
 on principle	Because of one's values or beliefs.
 on pump	On credit; with payment delayed until later.
-on purpose	^ By design, as opposed to by accident; intentionally; deliberately.
+on purpose	deliberately, not by accident
 on record	^ Having one's statement published.; Being published.
 on reflection	After thinking about something
 on remand	In custody and pending trial.
 on report	^ Facing formal disciplinary action.
-on sale	^ Available for purchase.; Available for purchase at reduced prices.
+on sale	that can be bought; at a lower price than usual
 on schedule	On time; at the scheduled time.; As if on schedule, at the appropriate or expected time.
 on second thought	^ After reconsidering; on further consideration.
 on serve	^ With each player or pairing having won the same number of games as they have served.
@@ -6404,7 +6401,7 @@ on the fly	^ While in the air, without having touched the ground.
 on the fritz	Out of order; malfunctioning; broken.
 on the front burner	Currently receiving attention.
 on the front foot	^ Having the weight on the front foot in order to play an attacking stroke
-on the go	^ Actively traveling; busy; moving often.; In progress; having started.
+on the go	busy, moving around
 on the grid	In trouble; in strife or difficulties; at a disadvantage.
 on the gridiron	On the grid; in strife; at a disadvantage.
 on the half hour	^ Happening hourly, but at 30 minutes past each hour; ie, 08:30, 09:30 etc.
@@ -6512,8 +6509,8 @@ on time	Punctual or according to schedule; at the planned time.
 on tiptoe	Standing elevated on the tips of one's toes.
 on top	On the highest point or surface.; In a dominant position.
 on top of	Atop.; Very close to, in any orientation or in time.
-on top of that	^ Also, additionally, moreover.
-on track	^ Proceeding as planned, as expected, or in a manner consistent with an established pattern.
+on top of that	also, in addition
+on track	going as planned
 on trend	Having characteristics which conform to current fashion trends.
 on trial	Undergoing a trial in a court of law. (of a person)
 on twos	Involving a separate drawing for every two frames of film.
@@ -6526,7 +6523,7 @@ once and for all	finally
 once in a way	^ Once in a while; occasionally; every now and then.
 once in a while	sometimes, now and then
 once on a time	^ once upon a time
-once or twice	^ A small, indefinite number of times.
+once or twice	one or two times
 once removed	^ One generation apart.
 once upon a time	^ A long time ago; at some time in the past.; Formerly.
 one after another	^ In single file.; Individually, in a particular sequence or chronology.
@@ -6534,7 +6531,7 @@ one age with	^ The same age as.
 one and only	^ Unique, one of a kind.
 one and the same	^ The selfsame. Used to emphasize the identity or equivalence of two things.
 one another	each other
-one at a time	^ During sequentially discrete instances.
+one at a time	separately, not together
 one by one	Individually in succession.
 one hundred and one	A great many; numerous.
 one hundred percent	Totally, completely.
@@ -6548,7 +6545,7 @@ one second	^ Tells the listener to wait for a short period of time.
 one side	^ A direct, somewhat impolite demand to ask someone to move out of the way.
 one step ahead	^ Maintaining a slight advantage; continuing to lead.
 one up	^ To outdo, to perform something slightly better than a competitor's prior effort.
-one way or another	^ By any means possible.; In a way that is not stated or known; somehow.
+one way or another	in some way, though it is not certain how
 one with another	^ Taken all together; taken on the average.
 one's back is up	One is offended or angry.
 one's blood is up	One is very angry.
@@ -6621,10 +6618,10 @@ out of commission	^ Not operational; not functioning properly.
 out of conceit with	No longer fond of; having turned against (something).
 out of condition	^ Not fit. Not healthy enough to do any hard, physical work or sport.
 out of context	Without context that may be needed for understanding the original meaning.
-out of control	^ Not under control.; Not controllable.
+out of control	that nobody can control
 out of countenance	Disconcerted; uncomfortable; abashed.
 out of course	^ out of order; not in harmony or agreement
-out of date	^ Too old to be used; not current; invalid; having expired.
+out of date	old, no longer correct or useful
 out of drawing	Drawn incorrectly, violating the principles of drawing.
 out of fashion	^ Unfashionable, not in fashion.
 out of favour	No longer in favour, having lost approval, support or popularity.
@@ -6718,7 +6715,7 @@ out west	^ In the western part of a country or region.
 outside in	^ With the outside surface turned to be on the inside
 outside of	Outside.; Aside from; besides.
 outside the box	^ Beyond the bounds of convention or normal practice.
-over and above	^ Supplementarily.; More than is necessary or than expected.
+over and above	more than, in addition to
 over and done	^ Fully completed and put aside.
 over and done with	^ Fully completed and put aside.
 over easy	^ Of an egg prepared as food, fried on one side until most of the whites have cooked
@@ -6850,7 +6847,7 @@ pay for itself	^ To produce or result in revenue which will cover its costs.
 pay homage to	to show honor or respect to; to honor; to do, make or pay obeisance to
 pay it forward	^ Synonym of pay forward.
 pay no mind	^ To ignore someone or something.
-pay off	^ To become worthwhile; to produce a net benefit.; To pay back; to repay.
+pay off	to bring a good result; to finish paying (money you owe)
 pay out	^ To distribute money; to disburse.
 pay the bills	Of a job or profession, to provide enough income to sustain one's lifestyle.
 pay the fiddler	To face the consequences of one's actions.; To contribute in order to participate.
@@ -7192,7 +7189,7 @@ proper job	^ Good work; well done.
 pros ton kairon	As the occasion requires.
 proud as a peacock	Extremely proud.
 prove out	^ To turn out to be feasible, accurate, true, satisfactory, as expected, hoped, stated, etc.
-provided that	^ Synonym of provided.
+provided that	if, only if
 providing that	^ Synonym of provided.
 proviso quod	It being provided that.
 psych up	To motivate, encourage or mentally (emotionally) prepare.
@@ -7271,12 +7268,12 @@ put a foot wrong	^ To make a mistake.
 put a name to	^ To attribute a person's name to.; To name or identify.
 put a premium on	To value or appreciate greatly; to attribute great importance to.
 put a shift in	To work hard; to make an effort
-put a stop to	^ To terminate or abolish something.
+put a stop to	to make (something) stop
 put about	^ To change direction.; To circulate, spread or disseminate.
 put across	^ to explain or state something clearly and understandably.; to convey or communicate.
 put an end to	^ To terminate or abolish.
 put at ease	To evoke or cause someone to be relaxed or calm.
-put away	^ To put (something) in its usual storage place; to place out of the way, clean up.
+put away	to put something back in its usual place
 put back	^ To return something to its original place.; To turn back; to return.
 put before	^ To treat as more important than.; To display a proposal or idea to to be considered.
 put behind one	^ To try to forget (a past negative experience).
@@ -7723,7 +7720,7 @@ ruffle up	To disturb the smoothness of.; To destroy or ruin the arrangement or o
 rug up	To put a rug on a horse
 rule in	^ To consider (something) as a possible option among others.
 rule on	^ To make a decision in an official capacity regarding some matter.
-rule out	^ To cross an item out by drawing a straight line through it, as with a ruler.
+rule out	to decide that something is not possible
 rule the day	^ To set the standard which guides behavior; to control a situation, group, strategy, etc.
 rule the roost	To be the controlling member(s) of a family, organization, or other group.
 rule the school	^ To substantially control a school administratively, financially
@@ -7966,7 +7963,7 @@ send away for	^ To write to a business or other organisation, requesting a thing
 send back	^ To return (something) to its origin.; To remind (someone) of a previous time in the past.
 send below	^ To order someone to go below the top deck on a ship.
 send down for	^ To order (something) through room service in a hotel.
-send for	^ To order or summon to one's presence.; To send away for, to request a delivery of.
+send for	to ask someone to come; to ask for something to be sent
 send for a toss	To use or invest on the off chance.
 send in	^ To give (one's name), present (one's card) when making a social call.
 send off	^ To send; to dispatch.
@@ -8149,7 +8146,7 @@ shuck off	To remove one's clothes.
 shuffle off	To thrust aside; to put off.
 shut away	^ To isolate (someone) in a closed-off area or room.
 shut in	^ To confine.; To completely surround or enclose.
-shut off	^ To stop or turn off by closing something, such as a valve.; To switch off.
+shut off	to turn off, to stop
 shut out	^ To prevent from entering; to block or exclude.; To hide from sight.
 shut up	^ To close (a building) so that no one can enter.; To terminate (a business).
 shut up shop	^ To close up shop; to end a business activity.
@@ -8170,7 +8167,7 @@ side against	^ To take sides in opposition to; to favor or oppose a position in 
 side by each	^ side by side
 side by side	^ Beside or alongside one another; close to one another and abreast.; In peace.
 side on	^ With what is usually the side facing forward.
-side with	^ To choose to take the same point of view as (someone).
+side with	to support one person or group against another
 sides reversed is	Used to turn semordnilaps into palindromes.
 sieve out	Synonym of sift out.
 sift through	To carefully go through a set of objects, or a collection of information
@@ -8199,7 +8196,7 @@ sing the blues	Synonym of cry the blues (in all senses).
 sing the praises of	to commend (someone or something’s) attributes to others
 sing up	to sing louder.; to sing higher, to sing an ascending scale
 single file	^ In a line or queue one person wide.
-single out	^ To select from a group and highlight them or treat them differently.
+single out	to choose one from a group
 single up	^ To act alone.
 singly even	That leaves a remainder of 2 when divided by 4; divisible by 2 but not by 4.
 singuli in solidum	Individually liable for the full amount or obligation (in cases of group debt etc.).
@@ -8230,7 +8227,7 @@ sit over	^ To move along a seat or bench to make room.; To be on the left side o
 sit still	^ To remain motionless.; To accept, tolerate, or acquiesce.
 sit through	^ To unwillingly stay seated until the end of an event.
 sit under	^ To be in the habit of hearing the preaching or teaching of (someone).
-sit up	^ To assume a sitting position from a position lying down.; To sit erect.
+sit up	to move from lying to sitting; to sit with a straight back
 sit up with	^ To stay awake past one's usual time in order to care for or provide company to (someone).
 sit upon	^ Synonym of sit on (“block, suppress, hold back”).
 sit well	^ To agree or be pleased (with something).
@@ -8393,7 +8390,7 @@ so much for	An expression of dismissiveness, disappointment
 so much so	^ To such a great extent.
 so much win	^ Used to describe a position or situation involving many victories.
 so that	so that, in order that (she left early so that she could rest)
-so to speak	^ In a manner of speaking.
+so to speak	used after words that are not meant exactly as they are said
 so way	^ Contradicts a previously said "no way".
 so what if	why does it matter if
 soak away	To soak into the ground.
@@ -8445,7 +8442,7 @@ sop up	To absorb, to soak up.
 sorry for oneself	Self-pitying.
 sort of	a kind of; rather, somewhat
 sort oneself out	To organize or solve one's personal problems.; To calm down emotionally.
-sort out	^ To clarify by reviewing mentally.; To arrange.
+sort out	to put in order; to solve
 sort through	^ To look through to make sense of them or put them in order.
 sorta kinda	Kind of; somewhat.
 sortie out	To be deployed.
@@ -8476,15 +8473,15 @@ speak in circles	To argue a point by repetition of the same theme, sometimes by 
 speak in dollars	^ To speak English.
 speak like a book	^ Synonym of talk like a book.
 speak of	^ To bespeak; show; indicate; foretell; suggest; speak to.
-speak out	^ To assert or promote one's opinion; to make one's thoughts known.
+speak out	to say in public what you think
 speak to	To give evidence regarding something; to attest or provide evidence for; to bespeak.
 speak too soon	^ To say something that is then contradicted by events, normally in an unwelcome way.
 speak truth to power	^ To address facts to an authority or a superior, especially in the face of risk to oneself.
-speak up	^ To talk more loudly or clearly.
+speak up	to speak louder; to say what you think
 speak well of	^ To say good things about someone or something.
 speaking of	^ Speaking of which; relatedly, used to introduce a related topic.
 spec out	To create the list of specifications for; to specify all the attributes of.
-speed up	^ To accelerate; to increase speed.
+speed up	to go faster; to make faster
 spell it out	To provide a simple and understandable explanation.
 spell off	In a spelling bee, of two or more participants
 spell out	To form (a word) from letters; say the letters in a word.
@@ -8585,7 +8582,7 @@ stand in	^ To substitute for; to replace; To make one of a party in a bet or oth
 stand in for	^ To replace; to act as a double or substitute for.
 stand in good stead	To come in handy for someone in the future; to stand ready for future gainful use.
 stand in someone's shoes	To see from another's point of view; to feel what another feels.
-stand in the way	^ To impede the progress or achievement (of).
+stand in the way	to stop something from happening
 stand off	^ To stand some distance apart from something or someone.
 stand on	^ To continue following the same course.
 stand on business	^ To put oneself first and take care of one's own needs before worrying about others.
@@ -8595,7 +8592,7 @@ stand on its own	^ To be independent of others
 stand on one's head	Of a goalie: to make exceptional saves.
 stand on someone's shoulders	To build on the previous discoveries or creativity of someone.
 stand on velvet	To place one's bets in such a way as not to lose in any event.
-stand out	^ To jut out, protrude.; To persist in opposition or resistance; to refuse to comply.
+stand out	to be easy to notice; to be much better than others
 stand out a mile	Synonym of stick out a mile.
 stand over	^ To be very watchful of.
 stand still	^ To stop moving, to remain motionless.; to tolerate
@@ -8605,7 +8602,7 @@ stand to reason	^ To seem logical, rational, or reasonable; to make sense.
 stand up	^ To rise from a lying or sitting position.
 stand up against	^ To defy or challenge someone
 stand up for	^ To speak or act in support or defense of (a person, a cause, a belief, or the like).
-stand up to	^ To object to or interfere with the actions of.
+stand up to	to defend yourself against; to stay in good condition in spite of
 stand up with	^ To publicly support (someone).
 stand upon	^ To continue following the same course.
 stand upon one's terms	To insist upon certain conditions.
@@ -8622,12 +8619,12 @@ start back	^ To begin a return trip to a starting point.
 start back in	^ To resume insulting, confronting and/or shouting at someone.
 start into	^ To begin to eat.
 start off	^ To begin.; To set out on a trip.
-start out	^ To emerge suddenly; to jump out.; To be or become conspicuous; to stand out.
+start out	to begin; to set off on a journey
 start over	^ to begin again; to return to the beginning
 start the ball rolling	Synonym of get the ball rolling.
 start up	^ To rise suddenly.; To commence the operation of; to activate; to launch.
 starve the beast	To progressively weaken or destroy a dangerous or powerful entity through attrition.
-state of the art	^ At the highest level of development at a particular time; cutting-edge.
+state of the art	the newest and best of its kind
 stave in	To stave from the outside, to crush inward, to cause to collapse inward.
 stave off	To prevent something from happening; to obviate or avert.
 stay back	^ To remain (at work, school, organisation, country, etc.) after normal hours
@@ -8702,7 +8699,7 @@ stir up	To arouse or excite (passion or action, etc.).; To mix (ingredients) by 
 stir up the animals	To cause public discontent or controversy.
 stitch up	To join or close by sewing.; To fabricate (e.g. a legal case).
 stock out	^ Synonym of sell out (of an item).
-stock up	^ To acquire or increase stock or inventory.; To swell up.
+stock up	to buy a lot of something, to use later
 stoke up	To stoke, to kindle (a fire); To eat one's fill; to eat copious amounts
 stomp off	To depart in an angry mood.
 stomp on	to severely defeat.; to severely mistreat
@@ -8995,7 +8992,7 @@ take advantage of	To use or make use of.; To exploit.
 take after	^ To resemble (a parent or ancestor) in appearance or habit.; To follow someone's example.
 take against	^ To stop liking or supporting someone; to become unfriendly towards.
 take at advantage	^ To avail oneself of an (often unfair) opportunity against.
-take at face value	^ Accept as presented, without question or further investigation.
+take at face value	to believe something as it seems, without questioning it
 take away	^ To remove something and put it in a different place.
 take away from	^ To subtract a quality from; make something seem not so good or interesting.
 take back	^ To retract or withdraw.; To cause to remember some past event or time.
@@ -9090,7 +9087,7 @@ take the time	To volunteer to spend one's time (for a purpose or beneficiary).
 take the trouble	^ To make the effort (to do something); to bother.
 take the veil	To retire into a convent and live as a nun.
 take the wheel	To be in control of the steering wheel of a vehicle or a vessel.
-take time off	^ To take time off from employment; to cease working temporarily.
+take time off	to stop working for a while
 take time out	^ To temporarily suspend an activity in order to do something else.
 take to	^ To adapt to; to learn, grasp or master.; To enter; to go into or move towards.
 take to court	^ To sue; to begin a legal process against; to take legal action against.
@@ -9129,7 +9126,7 @@ talk a good game	^ To speak emphatically and at length about one's ability, inte
 talk against time	^ To keep on talking merely to fill up time, especially in parliament.
 talk at	^ To speak with without truly listening to their response or interacting meaningfully.
 talk back	^ To reply impertinently or rudely; to answer in a cheeky or rude manner.
-talk down to	^ To speak to another person in a demeaning or patronizing way.
+talk down to	to speak to someone as if they were less clever than you
 talk fast and loose	To speak with little regard to accuracy.
 talk in circles	To argue a point by repetition of the same theme, sometimes by using different words
 talk into	^ To convince (someone) by talking and suggesting.
@@ -9208,7 +9205,7 @@ that being said	^ without further ado; furthermore
 that cock won't fight	That idea will not work; that is an inadequate explanation or proposition.
 that dog don't run	^ An expression of disapproval or disbelief.
 that dog won't hunt	That idea will not work; that is an inadequate explanation or proposition.
-that is to say	^ In other words. Used to introduce a clarification, simplification, or explanation
+that is to say	in other words
 that much	the stated or indicated amount, degree or extent (of) (something).
 that one	^ A specified object, thing or person.; Refers to the listener; you.
 that said	^ Even so; nonetheless.
@@ -9238,7 +9235,7 @@ the night before last	^ During the night before last night; two nights ago.
 the one	The person or thing.
 the other day	Recently; lately; a few days ago.; The day before yesterday.
 the other way	^ To the opposite side of the plate relative to the batter.
-the other way around	^ The same but with the things or people mentioned in reverse order.
+the other way around	in the opposite order or direction
 the other way round	^ The same but with the mentioned things or people in reverse order or position.
 the same	identical; not different
 the thing is	the main problem is
@@ -9396,7 +9393,7 @@ tilt at windmills	To attack imaginary enemies.
 time about	^ In turn; by turns; alternately.
 time after time	^ Again and again; repeatedly; every time; always; time and again.
 time and again	^ Often; repeatedly.
-time and time again	^ Often; repeatedly.
+time and time again	many times, very often
 time flies	Time passes quickly.
 time forgot	Isolated from the outside world and far behind the times; extremely outdated or archaic.
 time hangs heavy	A moment when time seems to pass very slowly.
@@ -9494,7 +9491,7 @@ to someone's taste	In a pleasing state or form.
 to spare	Left over; available.; In abundance.
 to speak of	^ Sufficient; important or significant enough to be worth mentioning.
 to start off with	^ Initially, at first, at the very start.; In the first place.
-to start with	^ Initially, at first, at the very start.; In the first place.
+to start with	at first; as the first reason
 to sum up	in summary
 to taste	^ Up to an amount determined by personal taste, anywhere from zero to a bit to a lot.
 to tell the truth	^ An attestation to the truthfulness and frankness of an associated statement.
@@ -9678,7 +9675,7 @@ truth to tell	^ Actually; frankly; as a matter of fact.
 try as one may	^ However hard one tries; despite one's best efforts.
 try on	^ To test the look or fit of (a garment) by wearing it.
 try on for size	^ To test an item of clothing by wearing it, to determine if it is the correct size.
-try out	^ To test (something) to see how it works or whether it is suitable.
+try out	to test something, to see if it is good
 try over	^ To repeat or practise; to go through (a routine, performance, etc.) experimentally.
 tsk tsk	Used to indicate disapproval, disappointment, or discontent.
 tua culpa	Your (singular) fault, due to your error; you are to blame.
@@ -9815,7 +9812,7 @@ under the gavel	For sale by auction.
 under the gun	^ Under great pressure to perform.
 under the hammer	For sale by auction.
 under the impression	Believing or making assumptions, often incorrectly.
-under the influence	^ While intoxicated or inebriated, in any degree from mildly impaired to stupefied
+under the influence	affected by drink or drugs
 under the lee	^ To the leeward.
 under the loupe	Synonym of under the microscope.
 under the magnifying glass	Synonym of under the microscope.
@@ -9954,7 +9951,7 @@ waft off	To shoo by wafting with the hands.
 wag a finger	To express one's annoyance with, or disapproval of, someone's actions.
 wag the dog	To divert negative political attention by use of a military operation.
 wah lau	An exclamation of annoyance or exasperation.
-wait and see	^ To await the course of events before taking action.
+wait and see	to be patient until you know what happens
 wait for	To wait until the specified event occurs.; To await the arrival of.
 wait in the wings	To be about to become important or central.
 wait out	^ To wait through (something): wait (through) till the end; patiently endure.

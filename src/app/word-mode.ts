@@ -13,8 +13,9 @@
  * the next (`moveAfterMark`). The keys are in popup-keys.ts.
  *
  * Next passes over known words unless `stopAtKnown` is on; Previous always
- * goes back to the word just left, whatever its level, so that a word marked
- * Known by mistake can be put right where it happened (launch plan E10).
+ * goes back to the word just left by Next, whatever its level, so that a word marked
+ * Known by mistake can be put right where it happened (launch plan E10). After
+ * a step to another line both go on from the word reached (Ane, 25 Dec 2026).
  */
 import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
@@ -130,6 +131,7 @@ effect(() => {
   const shown = definition.value;
   if (!shown) {
     forgetNextWords();
+    if (lastFocused) reader.stepsStartAt(lastFocused);
     lastFocused = null;
     return;
   }
@@ -165,8 +167,8 @@ export function focusedWord(): HTMLElement | null {
 const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
 
 /**
- * Start the mode from the Word by word button, Tab or Enter: at the word last tapped
- * if it is on screen, else at the first word on screen it stops at. Returns
+ * Start the mode from the Word by word button, Tab, Enter or the forward arrow: at the word last tapped
+ * or last open in the panel if it is on screen, else at the first word on screen it stops at. Returns
  * false when the section has no such word from there on.
  */
 export function startWordMode(): boolean {
@@ -207,14 +209,26 @@ export const onPhraseSheet = (): boolean => {
 };
 
 /**
+ * The last step from line to line: the word it reached, and the word whose place along the line the steps aim at, which
+ * is the one they began at. While the reader goes on from line to line, ↓ and then ↑ come back to that word, as the
+ * cursor does in a text. A step along the text ends it, and so does a word opened another way: it is not the one reached.
+ */
+let lineStep: { reached: HTMLElement; column: HTMLElement } | null = null;
+
+/**
  * The next (1) or previous (-1) word along the text. Past the chapter's last word the panel closes and the chapter's
  * end comes into view (Ane, 10 Dec: Next went straight on into the next chapter, past its end). At the chapter's
  * start the popup says so, and a second Previous goes back into the previous chapter. Previous first walks back the
  * steps that led here.
  */
 export function stepWord(dir: 1 | -1): void {
+  lineStep = null;
   if (dir === -1 && goBackToWordJustLeft()) return;
-  step(dir, (from) => reader.wordBeside(from, dir, stepRule.value));
+  step(dir, (from) => {
+    const found = reader.wordBeside(from, dir, stepRule.value);
+    if (found && dir === 1) rememberStep(from, found.span);
+    return found;
+  });
 }
 
 /** A forward step: the stop it left and the stop it reached, each by its first word. */
@@ -299,9 +313,18 @@ function isOnScreen(span: HTMLElement): boolean {
   return !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
 }
 
-/** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
+/**
+ * The word on the next (1) or previous (-1) line nearest below or above; in vertical text the next column is to the
+ * left. Previous then goes to the word before the one reached, not back to the line the reader left (Ane, 25 Dec 2026).
+ */
 export function stepLine(dir: 1 | -1): void {
-  step(dir, (from) => reader.wordOnLine(from, dir, stepRule.value));
+  trail.length = 0;
+  step(dir, (from) => {
+    const column = lineStep?.reached === from && lineStep.column.isConnected ? lineStep.column : from;
+    const found = reader.wordOnLine(from, dir, stepRule.value, column);
+    if (found) lineStep = { reached: firstPiece(found.span), column };
+    return found;
+  });
 }
 
 /** Open the stop a step reached. */
@@ -322,14 +345,14 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   clearWordModeNote();
   const found = find(from);
   if (found) {
-    if (dir === 1) rememberStep(from, found.span);
     tipDone('word-by-word');
     stepTo(found.span, found.onScreen);
     return;
   }
+  // A step down from the last line, or up from the first, with words still after or before it on that line goes nowhere.
+  if (reader.wordBeside(from, dir, stepRule.value)) return;
   if (dir === 1) {
-    // A step down from the last line with words still after it on that line goes nowhere; past the last word, the end.
-    if (!reader.wordBeside(from, 1, stepRule.value)) finishChapter(from);
+    finishChapter(from);
     return;
   }
   crossing = true;
@@ -448,6 +471,7 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
   step(1, (from) => {
     let found = reader.wordBeside(from, 1, rule);
     while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, rule);
+    if (found) rememberStep(from, found.span);
     return found;
   });
 }
@@ -469,7 +493,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   const word = focusedWord();
   const place = word ? placeOf(word) : null;
   change();
-  if (place) reader.finishMarking();
+  if (place) reader.finishMarking(spanAt(place));
   const span = place ? spanAt(place) : null;
   if (!span) {
     definition.value = null;

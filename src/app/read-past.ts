@@ -108,6 +108,19 @@ const DRAG_PX = 10;
 /** Keys that scroll the page or turn it. */
 const MOVING_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
 
+/** Where a scroll or a gesture moves the book: its text, or for a key also nothing in particular and the page's bars. */
+const BOOK = '.epub-scroller';
+const SENDS_KEYS_TO_BOOK = '#footline, .running-head';
+
+/** Whether `event` moves the book, not a list or a page that lies over it (Settings, Vocabulary, the word panel). */
+function movesTheBook(event: Event): boolean {
+  // The book's words are in a shadow root: seen from the window, the target is the element that holds them.
+  const target = event.target;
+  if (!(target instanceof Element)) return false;
+  if (target.closest(BOOK)) return true;
+  return event.type === 'keydown' && (target === document.body || target.closest(SENDS_KEYS_TO_BOOK) !== null);
+}
+
 /** Look at the screen: note its words and gather those read past. */
 function look(): void {
   // While a long chapter is still being marked, the places of its words are not final.
@@ -179,7 +192,8 @@ export function watchReadPast(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Scroll events do not bubble; the reader's scroller is reached in the capture phase.
   // The screen is looked at as a move starts (the page as it was read) and once it rests.
-  const onScroll = () => {
+  const onScroll = (event: Event) => {
+    if (!movesTheBook(event)) return;
     movedSinceLook = true;
     if (timer === undefined) look();
     clearTimeout(timer);
@@ -199,7 +213,7 @@ export function watchReadPast(): () => void {
     if (event.type === 'keydown' && isTextField(event.target)) return;
     if (timer === undefined && movedSinceLook) look();
     // A wheel or a scrolling key moves the page on; a tap or a click on a word does not.
-    if (event.type === 'wheel' || (event.type === 'keydown' && MOVING_KEYS.has((event as KeyboardEvent).key))) turned = true;
+    if (event.type === 'wheel' || (event.type === 'keydown' && MOVING_KEYS.has((event as KeyboardEvent).key))) turned ||= movesTheBook(event);
   };
   const acts = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
   for (const type of acts) window.addEventListener(type, beforeMove, { capture: true, passive: true });
@@ -208,13 +222,14 @@ export function watchReadPast(): () => void {
   let down: { x: number; y: number } | null = null;
   const onTouchStart = (event: TouchEvent) => {
     const touch = event.touches[0];
-    down = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    down = touch && event.touches.length === 1 && movesTheBook(event) ? { x: touch.clientX, y: touch.clientY } : null;
   };
   const onTouchMove = (event: TouchEvent) => {
     const touch = event.touches[0];
     if (down && touch && Math.hypot(touch.clientX - down.x, touch.clientY - down.y) >= DRAG_PX) turned = true;
   };
   const onMouseDown = (event: PointerEvent) => {
+    if (!movesTheBook(event)) return;
     const on = event.composedPath()[0];
     // Past the element's inner box: on its scroll bar.
     if (event.pointerType === 'mouse' && on instanceof HTMLElement && on.clientWidth > 0 && (event.offsetX >= on.clientWidth || event.offsetY >= on.clientHeight)) turned = true;
