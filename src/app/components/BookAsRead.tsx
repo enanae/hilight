@@ -101,9 +101,7 @@ export function BookAsRead() {
     if (book) updateReading(book, ({ start: _was, ...entry }) => (place === 'story' ? entry : { ...entry, start: 'file' }));
     const at = place === 'story' && start ? { sectionIndex: start.sectionIndex, scrollFraction: 0, textOffset: start.textOffset } : { sectionIndex: 0, scrollFraction: 0 };
     // The place the reader left is kept, with Back to my place, as any other jump (promise C-099).
-    void import('../back-to-place').then(({ goKeepingPlace, FIRST_PAGE }) =>
-      goKeepingPlace(() => reader.returnTo(at).then(saveReadingPosition), place === 'first' ? FIRST_PAGE : null),
-    );
+    void import('../back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(at).then(saveReadingPosition)));
   }
 
   function chooseInContents(edge: 'start' | 'end'): void {

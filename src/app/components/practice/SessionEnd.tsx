@@ -46,6 +46,8 @@ export interface EndRow {
   correct: boolean;
   after: Step;
   passed: boolean;
+  /** How many times in a row it has been right at Produce when it was due, this session's answer included. */
+  passes: number;
   /** The level the end screen offers, or null. */
   offer: Level | null;
   /** The level the session's answer moved the item to, or null. */

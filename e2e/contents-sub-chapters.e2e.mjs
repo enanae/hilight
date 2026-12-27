@@ -44,7 +44,7 @@ export async function subChaptersWearTheCardLookOfChapters(ctx) {
       const style = getComputedStyle(row);
       return {
         name: row.querySelector('.toc-name')?.textContent.trim(),
-        here: row.parentElement.classList.contains('here'),
+        note: row.querySelector('.toc-note')?.textContent.trim(),
         border: style.borderTopStyle,
         margin: style.marginInlineStart,
         shadow: style.boxShadow,
@@ -63,8 +63,10 @@ export async function subChaptersWearTheCardLookOfChapters(ctx) {
     // A hairline above every row but the first, sub-chapters included.
     assert.equal(row.hairline, row !== rows[0], `hairline above ${row.name}`);
   }
-  const here = rows.find((row) => row.here);
-  assert.equal(here?.name, 'La casa', 'the sub-chapter read is "You are here"');
-  assert.notEqual(here.background, 'rgba(0, 0, 0, 0)', 'the place is shaded');
+  // After a jump the sub-chapter gone to is "Viewing"; the place left keeps the shading until the reader reads on.
+  assert.equal(rows.find((row) => row.note === 'Viewing')?.name, 'La casa', 'the sub-chapter gone to is "Viewing"');
+  const place = rows.find((row) => row.note === 'Your place');
+  assert.ok(place, `the place left is named (${JSON.stringify(rows)})`);
+  assert.notEqual(place.background, 'rgba(0, 0, 0, 0)', 'the place is shaded');
   await page.close();
 }

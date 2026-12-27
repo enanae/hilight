@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { useFocusReturn } from '../focus';
 import { useComesInFirstTime } from '../comes-in';
+import { placeProgress } from '../reader-place';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
@@ -114,19 +115,19 @@ export function TocPanel() {
     setTree({ toc, expanded: next });
   };
 
-  // Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry left keeps its mark as the reader's
-  // place, the one looked at gets a blue edge, and Back to my place sits at the top of the column.
+  // After a jump (W4, frame 3B) the entry left keeps its mark as the reader's place (reader-place.ts), the one looked at
+  // gets a blue edge, and Back to my place sits at the top: wider than a phone, where Contents stays open, and on a
+  // phone when it is opened again.
   const kept = keptPlace.value;
-  const beside = kept !== null && contentsStaysOpen();
-  const placeKey = beside ? (pathTo(toc, kept.place.sectionIndex, null)?.join('/') ?? null) : currentKey;
-  const lookingKey = beside && currentKey !== placeKey ? currentKey : null;
+  const placeKey = kept ? ((kept.path ?? pathTo(toc, kept.place.sectionIndex, null))?.join('/') ?? null) : currentKey;
+  const lookingKey = kept && currentKey !== placeKey ? currentKey : null;
   // Closed, Contents keeps the facts it last worked out, and does not read the reader's place: read, every frame of a
   // scroll drew the closed panel again and measured the whole chapter's text (thread "Find why dragging feels laggy").
   const lastFacts = useRef<Map<string, EntryFacts> | null>(null);
   const workOutFacts = () => {
     const worked = entryFacts(toc, reader.sectionLengths.value, {
       currentKey: placeKey,
-      progress: beside ? (kept.progress ?? null) : reader.progress.value,
+      progress: placeProgress.value,
       read: new Set(readingOf(book).read),
       story: openStory.value,
       // Chapters that share the file on screen are measured there, after a jump too: measured only before it, the
@@ -137,7 +138,7 @@ export function TocPanel() {
       pagesOf: sectionPages,
     });
     // The pages left in the chapter on screen, as the bottom bar counts them.
-    const placeFacts = !beside && placeKey ? worked.get(placeKey) : undefined;
+    const placeFacts = !kept && placeKey ? worked.get(placeKey) : undefined;
     if (placeKey && placeFacts?.state === 'here') worked.set(placeKey, { ...placeFacts, pagesLeft: pagesLeftOnScreen(placeFacts.pagesLeft) });
     return worked;
   };
@@ -177,7 +178,7 @@ export function TocPanel() {
           {choosingEdge.value === 'start' ? 'Pick the chapter the story starts with.' : 'Pick the first chapter after the story.'}
         </p>
       )}
-      {beside && (
+      {kept && (
         <div class="toc-back">
           {/* In the same spot after every jump, so it can be clicked again without moving. */}
           <button type="button" class="btn-secondary toc-back-btn" onClick={whileWorking(() => goBack())}>
@@ -209,11 +210,11 @@ export function TocPanel() {
           numbers={numbers}
           expanded={expanded}
           toggle={toggle}
-          choose={(key, location, label) => {
+          choose={(key, location) => {
             chooseEdge(book, location);
             chosenEntry.value = { toc, path: key.split('/').map(Number) };
             if (!contentsStaysOpen()) panel.value = null;
-            void jumpTo(location, label, here);
+            void jumpTo(location, here);
           }}
         />
       </ul>
@@ -289,9 +290,9 @@ interface EntriesProps {
   /** Whether any entry has children: then every row keeps room for a disclosure button. */
   nested: boolean;
   currentKey: string | null;
-  /** The entry the reader's place is in: the current one, or wider than a phone the one left by a jump (W4). */
+  /** The entry the reader's place is in: the current one, or the one left by a jump (W4). */
   placeKey: string | null;
-  /** Wider than a phone after a jump, the entry looked at, when it is not the place (W4): a blue edge, "Viewing". */
+  /** After a jump, the entry looked at, when it is not the place (W4): a blue edge, "Viewing". */
   lookingKey: string | null;
   /** Read, here or ahead, length and how much is behind the reader, by entry key (contents.ts). */
   facts: ReadonlyMap<string, EntryFacts>;
@@ -300,11 +301,11 @@ interface EntriesProps {
   expanded: ReadonlySet<string>;
   toggle: (key: string) => void;
   /** Called when the reader goes to an entry from the panel. */
-  choose: (key: string, location: BookLocation, label: string) => void;
+  choose: (key: string, location: BookLocation) => void;
 }
 
 /**
- * Under an entry's name, where the reader is (story RK1): "You are here", or after a jump wider than a phone (W4)
+ * Under an entry's name, where the reader is (story RK1): "You are here", or after a jump (W4)
  * "Your place" for the entry left and "Viewing" for the one looked at; for an entry that is not the story, what it is
  * ("Title page"). Null for any other entry.
  */
@@ -452,7 +453,7 @@ function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, pl
                 aria-labelledby={`${id}-name`}
                 aria-describedby={[read && `${id}-read`, place && `${id}-note`, pages && `${id}-pages`].filter(Boolean).join(' ') || undefined}
                 disabled={!location}
-                onClick={() => location && choose(key, location, label)}
+                onClick={() => location && choose(key, location)}
               >
                 {/* The number and the name stay together; where the text is large, the pages and › go under them. */}
                 <span class="toc-head">

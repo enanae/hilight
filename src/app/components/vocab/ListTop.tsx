@@ -46,7 +46,7 @@ interface Props {
 
 /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
 export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, menuActions, shortcuts, onGoToSearch, kindRow, searchRow, shareLine, reading, refilter }: Props): JSX.Element {
-  const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit } = choices;
+  const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
   const { view, groups, wordCount } = listed;
   const { chosen, setChosen, reviewing } = choosing;
   const chooseAll = () => setChosen(new Set(groups.map((group) => group.key)));
@@ -122,6 +122,8 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
           onShowAllNotes={() => refilter(() => setNotesOnly(false))}
           listName={showingPhrases ? null : (shownList?.name ?? null)}
           onShowAllList={() => refilter(() => (setListShown(null), setListEdit(null)))}
+          everyBook={everyBook}
+          onEveryBook={(every) => refilter(() => setEveryBook(every))}
           onShowAllLevels={() => refilter(() => setFilter('all'))}
           onShowPhrases={() => refilter(() => setKind('phrases'))}
         />

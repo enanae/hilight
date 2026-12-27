@@ -116,13 +116,18 @@ describe('going to the next word after marking', () => {
     return import('../src/app/word-mode');
   }
 
-  it('is on for a new reader (launch plan A5), and a stored choice is kept', async () => {
+  it('is off for a new reader (Ane, 27 Dec 2026), and a stored choice is kept', async () => {
     let mode = await freshWordMode();
-    expect(mode.moveAfterMark.value).toBe(true);
-    mode.moveAfterMark.value = false;
-    expect(localStorage.getItem(mode.MOVE_AFTER_MARK_KEY)).toBe('off');
-    mode = await freshWordMode();
     expect(mode.moveAfterMark.value).toBe(false);
+    mode.moveAfterMark.value = true;
+    expect(localStorage.getItem(mode.MOVE_AFTER_MARK_KEY)).toBe('on');
+    mode = await freshWordMode();
+    expect(mode.moveAfterMark.value).toBe(true);
+  });
+
+  it('stays on where HiLight was used before: every version stored it at its first start', async () => {
+    localStorage.setItem('hilight-word-mode-move-on', 'on');
+    expect((await freshWordMode()).moveAfterMark.value).toBe(true);
   });
 });
 

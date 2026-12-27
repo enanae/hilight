@@ -329,7 +329,7 @@ The placement register in the design synthesis has the full list, including what
   - Under the count in step 1 stand the words marked in this reading (6 at most, then "and 4 more"), and under them the small button "Practise 3 words" (27 Dec 2026, design rounds "Make Practice easy to find": of three drawings, five of nine simulated readers put this one first).
   - Step 2 opens in place: this sitting's words as Vocabulary rows (word and definition) with "Undo 3 words", then the offer ("20 words in this chapter are still unknown") with "Mark them Known" and "Check them one by one" stacked, with a clear gap before Go on. The button now reads "Hide what you marked" and has not moved.
   - The first time, step 2 shows without a press; after that it waits behind the button (part 9: the summary is shown in full once).
-  - Once step 2 is open there is no Hide: the button that opened it goes, and Go on stays where it was (Ane, 17 Dec: "i dunno if we need the hide option here and its instruction is a bit vague"). The button says what it opens, from what is there: "Show your words and mark the rest", "Show the words you marked", "Mark or check the 9 unknown words" or "Show more" (24 Dec 2026: "what's next" hid Mark them Known).
+  - Once step 2 is open there is no Hide: the button that opened it goes, and Go on stays where it was (Ane, 17 Dec: "i dunno if we need the hide option here and its instruction is a bit vague"). The button says what it opens, from what is there: "Show your words and mark the rest", "Show what you marked", "Mark or check the 9 unknown words" or "Show more" (24 Dec 2026: "what's next" hid Mark them Known).
   - "Marked 20 Known" takes the place of the pressed button, with its own Undo. Only one Undo shows at a time.
   - On laptop the two offers are stacked too, never side by side.
   - Step 2 (guidelines round, GC1): the heading "What you marked" with "Open in History" beside it; the words at other levels as rows (12 at most, then "and 8 more"); the words now Known as one line of plain words, as the page shows them, cut at two lines; "Undo all of these" alone under the list. A request (backup, storage) is one sentence.
@@ -657,6 +657,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 
   **From:** selection Study 3, locked 7 Dec.
 - **Practice progress dots** fill in quarters, one for each of the four steps (Recognise, Remember, Choose, Produce), and grow when a word is missed. A right answer is a green dot and a missed one a solid yellow dot (Learning), the same colours as Practice's answer buttons: after a pick, an outline shows what the reader picked and a solid fill shows the right answer (green fill, yellow outline on a wrong pick; Ane, 10 Dec). Ane agreed to four fills when Choose came (8 Dec); otherwise keep them as they are (Ane, 2, 3 and 7 Dec).
+- **The way to Known at the end of Practice** is three circles and "→ Known" beside the word: one is ticked, in ink, for each right answer at Produce, with days in between. It replaced "passed every step", which 13 of 17 simulated readers took to mean that the word was Known; with the circles all 17 answered correctly (25 Dec 2026).
 
 ---
 
