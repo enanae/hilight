@@ -1,14 +1,10 @@
 {
-  "branch": "claude/project-thread-c31hou",
-  "why": "launch readiness, 27 Dec: every page and field in the iPhone's Safari on dev, every file type, and Android",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "Vocabulary's search on a phone on its side: its top edge was cut off by 16 px",
   "runs": [
-    { "probe": "safari-walk.js", "pack": "es-reading" },
-    { "probe": "safari-walk.js", "pack": "es-places" },
-    { "probe": "safari-walk.js", "pack": "es-settings" },
-    { "probe": "safari-walk.js", "pack": "es-turned" },
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es-side" },
-    { "probe": "file-types.js", "pack": "es" },
-    { "probe": "android-walk.js", "pack": "es", "device": "AndroidPhone" }
+    {
+      "probe": "typing.js",
+      "pack": "es-side"
+    }
   ]
 }
