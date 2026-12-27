@@ -29,7 +29,6 @@ import type { StopRule } from './word-stops';
 import { createWordSteps } from './word-steps';
 import { createSectionSearch } from './section-search';
 import { createSectionMoves } from './section-moves';
-import { markPlace } from './place-mark';
 import { mountScreen } from './mount-screen';
 import { markFoundWord } from './found-word';
 import { saveLevelOf } from './save-level';
@@ -604,10 +603,9 @@ export function createReader(options: ReaderOptions): Reader {
     if (partly) paging.verticalPages()?.hold();
   }
 
-  /** Show a kept place, and mark its line in the margin when it is inside a section (motion round 3, place-mark.ts). */
+  /** Show a kept place. */
   async function showPlace(place: ReadingPlace): Promise<void> {
-    const shownHere = await show(place.sectionIndex, place.fragment ? { fragment: place.fragment } : { fraction: place.scrollFraction, textOffset: place.textOffset, lineShift: place.lineShift });
-    if (shownHere && open.screen && place.textOffset !== undefined && place.textOffset > 0) markPlace(open.screen.view.content, open.screen.scroller, place.textOffset);
+    await show(place.sectionIndex, place.fragment ? { fragment: place.fragment } : { fraction: place.scrollFraction, textOffset: place.textOffset, lineShift: place.lineShift });
   }
 
   const setLevel = (span: HTMLElement, level: Level): Promise<void> => saveLevelOf(span, level, open.language, vocabulary);

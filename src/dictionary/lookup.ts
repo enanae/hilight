@@ -1,6 +1,7 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { hasMeanings } from './meanings';
-import { cachedEntry, changeForeground, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
+import { changeForeground } from './lookup-events';
 import { englishOwner } from './fallback-forms';
 import { presentAfter, vowelledPrint, vowelSource } from './arabic-vowels';
 import { bothCasings, casingSource, lookupCasing, ordinaryOrName } from './casing';

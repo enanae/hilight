@@ -12,9 +12,9 @@ Every item was checked against the code and the tests, not against old notes. Th
 
 | | Done and proven | Built, real device check left | Still to do | Only Ane can do |
 |---|---|---|---|---|
-| Musts (57) | 38 | 14 | 4 | 1 |
+| Musts (57) | 39 | 14 | 4 | 0 |
 
-What is left falls into three groups: four things to do (4.1, 4.6, 4.7 and 4.8), fourteen things that are built and wait for a look on a real device, and one choice for Ane, the name. Must 1.13 is no longer counted, because it is only needed before a change of web address, and HiLight launches at the address it has. The table of 17 December counted the states wrongly; this one is counted from the rows below.
+What is left falls into two groups: four things to do (4.1, 4.6, 4.7 and 4.8), and fourteen things that are built and wait for a look on a real device. Must 1.13 is no longer counted, because it is only needed before a change of web address, and HiLight launches at the address it has. The table of 17 December counted the states wrongly; this one is counted from the rows below.
 
 ## 1. Words are never lost
 
@@ -109,7 +109,7 @@ The rule behind them: **a screen that takes time to get ready is shown once, fin
 | 5.3 (H3) | Fair use of Wiktionary: every request names the app, requests go one at a time, and the app pauses after a refusal | Done. On 27 December the definition address answered as usual, with no notice that it will be turned off. Since March 2026 Wikimedia limits how much each visitor may ask for. Its page gives 200 requests a minute for a visitor in a web browser, counted per internet address, so a class on one network shares it. HiLight names itself in each request and has a second way to get definitions | `lookups:*`; a look at Wikimedia's API notices in the week before launch |
 | 5.4 (H4) | Send feedback and Report a problem, from Help and the start page | Done | `tests/site-links.test.tsx` |
 | 5.5 (H5) | A version number and a short list of what the release contains | Done on 14 Dec: [`release-notes.md`](release-notes.md) for 2.0.0 in plain English, and Help, Your words, shows "Version 2.0.0" with a Release notes button. Since 18 Dec a new version comes out every Friday ([`releasing.md`](releasing.md)), and `.github/workflows/release.yml` publishes each one as a tagged GitHub release by itself | `tests/release-notes.test.ts` (the notes are headed by the version in `package.json`), `tests/app.test.tsx` (Help names the version and links the notes) |
-| 5.6 | The app's name | Only Ane can decide. HiLight stays unless Ane says otherwise: on 25 December Ane suggested the app under that name to All Language Resources and ECML, and it is listed on AlternativeTo | See part 6 |
+| 5.6 | The app's name | Done. Ane decided on 27 December to keep the name HiLight | Ane's message of 27 December |
 | 5.7 | The web address | Done. Ane decided on 15 December to launch at `enanae.github.io/hilight/`, and the site answers there | See part 6 |
 
 ## 6. What only Ane can decide or do
@@ -118,10 +118,9 @@ The rule behind them: **a screen that takes time to get ready is shown once, fin
 |---|---|---|---|
 | 6.1 | **One iPhone session of about 25 minutes**, with [`phone-test-script.md`](phone-test-script.md), which now describes the app as it is. It starts with reading a long Korean book for 10 minutes, since such a book has crashed there before. In the simulator, 2.5.0 needs less memory for it (381 MB at most) | None of the planned sessions has happened, and nine of the Musts above wait on it | This week, so that there is time to fix what it finds. A shorter one on the launch version, 18 to 21 January |
 | 6.2 | **Three checks in Safari on the Mac**, about 3 minutes (Must 3.6) | The cloud has no real Safari | By 8 January |
-| 6.3 | **The name.** Without another choice, it stays HiLight | A name is personal | By 8 January, so that a new name could still be put everywhere |
-| 6.4 | **An email address for messages from readers**, if there should be one besides GitHub | It is Ane's inbox | By 22 January |
-| 6.5 | **A rule on GitHub that protects `dev`**, so that nothing gets in without its tests | Only the owner can set it | Any time; the coordinator has the steps |
-| 6.6 | **Go or no-go** | It is Ane's launch | Friday 22 January |
+| 6.3 | **An email address for messages from readers**, if there should be one besides GitHub | It is Ane's inbox | By 22 January |
+| 6.4 | **A rule on GitHub that protects `dev`**, so that nothing gets in without its tests | Only the owner can set it | Any time; the coordinator has the steps |
+| 6.5 | **Go or no-go** | It is Ane's launch | Friday 22 January |
 
 Smaller things that do not hold up the launch: send the sitemap again in Google Search Console, say yes to deleting old branches (129 are left), and send the request to GitHub Support about old commits. The repository's About text and website link are in place.
 
@@ -149,7 +148,7 @@ The memory notes listed about twenty choices as "waiting on Ane". Checked one by
 | The Korean book's "Something went wrong" | 8 Dec | Closed until it happens again | It could not be made to happen in Chrome, WebKit or the simulator; since PR 457 the message says what failed |
 | Dependency updates (Dependabot PRs 665 and 666) | 10 Dec | Lane D merges them once the tests pass on them | Small version bumps; no checks have run on them yet |
 
-**Still open, not stale:** making Practice sessions easy to target (13 Dec; the product owner picked a design, stories come next); whether all 21 languages are listed alike or in two groups (moved on 15 Dec to week 2, Must 4.9); the app's name (part 6).
+**Still open, not stale:** making Practice sessions easy to target (13 Dec; the product owner picked a design, stories come next); whether all 21 languages are listed alike or in two groups (moved on 15 Dec to week 2, Must 4.9).
 
 ## 8. Readiness check, 27 December
 
@@ -194,7 +193,7 @@ Ane asked on 15 December to plan the six weeks as sprints. Each sprint is one we
 | 1.6 | Tests made out of date by new features: a `.txt` file now opens as a book; confirm a missed practice should no longer draw a larger ring; the Practice start message the touch test cannot find | `edge-files:*`, `word-page-dots-note:*` and `touch:*` pass |
 | 1.7 | The iPhone simulator run (`iphone-probe.yml`) checks Musts 1.2, 2.7, 3.2 and 3.3, and a Korean book's memory, before Ane's session | A short report of what passed, so Ane's session only covers touch and feel |
 | 1.8 | Running alongside sprint 1, in its own thread ("Test every supported file type"): every file type HiLight says it opens (epub, PDF, Kindle, text, subtitles) opens, or says plainly why not | A test per file type, and the Help list matches what opens |
-| 1.9 | **Ane: iPhone session 1 (15 minutes). The app's name, or keep HiLight. Yes or no to Android Studio on the Mac** | |
+| 1.9 | **Ane: iPhone session 1 (15 minutes). The app's name, or keep HiLight (decided 27 December: HiLight). Yes or no to Android Studio on the Mac** | |
 
 **Sprint 2, 21 to 23 December: languages measured and listed honestly; safety nets.** Done when every language has a fresh score and the start page says plainly how well each is supported.
 
@@ -230,7 +229,7 @@ Sprints 1 and 2 are done, apart from story 1.9, which is Ane's part (part 6).
 |---|---|---|
 | 4.1 | From Monday 4 January, only fixes are merged; new ideas go to the Coming later list | |
 | 4.2 | Installing and offline use on the Android emulator (3.5), a keyboard with the iPad simulator (3.4, 3.7) | Each is done or has a fix in progress |
-| 4.3 | **Ane: three checks in Safari on the Mac (3.6), and the name** | |
+| 4.3 | **Ane: three checks in Safari on the Mac (3.6)** | |
 | 4.4 | The promises about what is new since 18 December are walked (Must 4.1) | None is broken |
 | 4.5 | Search Console search words read together on 4 January, as planned | |
 

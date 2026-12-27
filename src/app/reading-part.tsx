@@ -26,6 +26,7 @@ import { watchReadingTime } from './requests';
 import { saveWhenLeaving } from './save-when-leaving';
 import { preloadLazyParts } from './lazy';
 import { prepareAhead } from './prepare-ahead';
+import { startSoundFeedback } from './sound-feedback';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
@@ -40,6 +41,7 @@ export { restoreLastBook };
 /** What watches the reader and the book open, started once when this module arrives (main.tsx). */
 export function startReading(): void {
   startTipEvents();
+  startSoundFeedback();
   watchForBeginners();
   watchForKnownWords();
   startEndHandles();
