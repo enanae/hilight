@@ -46,6 +46,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Where the reader's place in the open book is, and how much of the story is read, for the cover, Home, Contents and the place saved: after a jump it is the place left, until a page is read on from there | `src/app/reader-place.ts`; the bottom bar counts the page on screen, `storyProgress` in `src/app/story-range.ts` | `tests/guards/one-place.test.ts`, `tests/toc-panel.test.tsx`, `tests/open-book.test.ts` |
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
+| How many right answers are left until a word is Known | `src/practice/until-known.ts` | `tests/until-known.test.ts` |
 | How many new words Practice brings, for Review on Home and for “Words due today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |

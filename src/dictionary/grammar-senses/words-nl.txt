@@ -30,3 +30,12 @@ beroemdheid	Noun	celebrity; fame
 inkomende	Adjective	incoming
 erger	Adjective	worse
 druk	Noun	pressure; busy, crowded
+ouders	Noun	parents
+sterk	Adjective	strong; strongly, a lot
+laat	Verb	lets, leaves; also: late
+slopen	Verb	crept, sneaked; also: to demolish
+straf	Noun	punishment; also: strong, harsh
+klappen	Verb	to clap; also: blows, slaps
+toeslaan	Verb	to strike, to attack; to slam shut
+brand	Noun	fire
+morgenlicht	Noun	morning light

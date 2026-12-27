@@ -119,3 +119,9 @@
 суши	Noun	sushi; dry land
 размести	Verb	to place, to post
 чистый	Adjective	clean, pure
+почитать	Verb	to read for a while; to respect, to honour
+дедушка	Noun	grandfather, grandpa; also: old man
+может	Verb	he, she or it can, may; also: maybe
+смотри	Verb	look! (a command); see
+растопленный	Adjective	melted; lit (of a fire or stove)
+наступил	Verb	came, began; stepped on (наступил на)

@@ -102,3 +102,7 @@ baseada	Adjective	based
 baseados	Adjective	based
 baseadas	Adjective	based
 segundos	Noun	seconds
+bonito	Adjective	beautiful, pretty; also: well, nicely
+contando	Verb	counting; telling
+chamas	Noun	flames; also: you call
+cozinha	Noun	kitchen, cooking; also: he, she or it cooks

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
-import { ANSWER, FAILING_TEST, FIX_LABEL } from '../tools/dev-gate.mjs';
+import { ANSWER, FAILING_TEST, FIX_LABEL, SECOND_TIME } from '../tools/dev-gate.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { LINE_STATUS, MOST_TOGETHER, MergeLine, READY_LABEL, checksOf, joinHere, verdict } from '../tools/merge-line.mjs';
 
@@ -59,6 +59,8 @@ function fakeGitHub(pulls: Pull[]) {
     [/^GET pulls\/(\d+)\/files/, ([, number]) => byNumber(number!).files.map((filename) => ({ filename }))],
     [/^GET compare\/main\.\.\.(.+)$/, ([, sha]) => ({ merge_base_commit: { sha: pulls.find(({ head }) => head.sha === sha)!.bringsMain ? 'newer-main' : 'main-in-dev' } })],
     [/^GET compare\/dev\.\.\.(.+)$/, ([, sha]) => ({ ahead_by: sha === 'newer-main' ? 2 : 0 })],
+    [/^GET commits\/([^/]+)$/, ([, sha]) => ({ parents: [{ sha: dev[dev.indexOf(sha!) + 1] }] })],
+    [/^GET commits\/([^/]+)\/pulls$/, ([, sha]) => pulls.filter(({ number }) => sha === `merged-${number}`).map((one) => ({ ...one, merge_commit_sha: sha }))],
     [/^GET commits\?/, () => dev.map((sha) => ({ sha }))],
     [/^GET commits\/([^/]+)\/check-runs/, ([, sha]) => ({ check_runs: pulls.find(({ head }) => head.sha === sha)!.checks })],
     [/^GET commits\/([^/]+)\/status/, ([, sha]) => ({ statuses: [...of(sha!).values()] })],
@@ -102,8 +104,8 @@ describe('the checks of a pull request', () => {
 
 describe('choosing what to test together', () => {
   it('takes the oldest first, and no more than fit in one run', async () => {
-    const github = fakeGitHub([6, 5, 4, 3, 2, 1].map((number) => pull(number)));
-    expect(numbersOf(await github.line.take(always))).toEqual([1, 2, 3, 4].slice(0, MOST_TOGETHER));
+    const github = fakeGitHub([8, 7, 6, 5, 4, 3, 2, 1].map((number) => pull(number)));
+    expect(numbersOf(await github.line.take(always))).toEqual([1, 2, 3, 4, 5, 6, 7, 8].slice(0, MOST_TOGETHER));
   });
 
   it('leaves out what has no label or comes from another repository', async () => {
@@ -173,18 +175,48 @@ describe('after the run', () => {
     expect(dev[0]).toBe('merged-1');
   });
 
-  it('merges nothing when dev or a pull request changed meanwhile', async () => {
+  it('merges nothing when dev changed meanwhile', async () => {
     const moved = await tested([pull(1), pull(2)]);
     moved.dev.unshift('someone-elses');
     await moved.line.judge('dev-0', moved.taken, passed);
+    expect(moved.dev).toEqual(['someone-elses', 'dev-0']);
     expect([...moved.comments.keys()]).toEqual([2]);
+  });
 
-    const pulls = [pull(1), pull(2)];
-    const pushed = await tested(pulls);
-    pulls[0]!.head.sha = 'newer';
-    await pushed.line.judge('dev-0', pushed.taken, passed);
-    expect(pushed.dev).toEqual(['dev-0']);
-    expect([...pushed.comments.keys()]).toEqual([1]);
+  it('merges the others when one of them changed meanwhile, and keeps no answer for what was not tested', async () => {
+    const pulls = [pull(1), pull(2), pull(3)];
+    const { line, taken, dev, comments, statusOf } = await tested(pulls);
+    pulls[1]!.head.sha = 'newer';
+    await line.judge('dev-0', taken, passed);
+    expect(dev).toEqual(['merged-3', 'merged-1', 'dev-0']);
+    expect([...comments.keys()]).toEqual([2]);
+    expect(statusOf('merged-3', ANSWER)).toBeUndefined();
+  });
+
+  describe('and a merge by hand', () => {
+    const byHand = async () => {
+      const github = await tested([pull(1, { files: ['.github/workflows/checks.yml'] })]);
+      await github.line.judge('dev-0', github.taken, { ...passed, machines: [[row('a:x', 'FAIL', false)], []] });
+      return github;
+    };
+
+    it('needs no second run when dev holds just what was tested', async () => {
+      const { line, dev, statusOf } = await byHand();
+      dev.unshift('merged-1');
+      expect(await line.alreadyTested('merged-1')).toBe(true);
+      expect(statusOf('merged-1', ANSWER)).toBe('success');
+      expect(statusOf('merged-1', `${SECOND_TIME}a:x`)).toBe('success');
+    });
+
+    it('needs one when dev had changed, or the line never tested it', async () => {
+      const changed = await byHand();
+      changed.dev.unshift('merged-1', 'someone-elses');
+      expect(await changed.line.alreadyTested('merged-1')).toBe(false);
+      const untested = await tested([pull(1)]);
+      untested.dev.unshift('merged-1');
+      expect(await untested.line.alreadyTested('merged-1')).toBe(false);
+      expect(untested.statusOf('merged-1', ANSWER)).toBeUndefined();
+    });
   });
 
   it('asks for a merge by hand of a change of a workflow', async () => {

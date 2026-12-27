@@ -18,7 +18,7 @@ export type OpeningStep = 'unpack' | 'start' | 'mark';
 export const OPENING_STEP_ORDER: readonly OpeningStep[] = ['unpack', 'start', 'mark'];
 
 /** Where the file came from: chosen from the reader's files, kept on this device (the shelf), or HiLight's starter books. */
-export type OpeningFrom = 'files' | 'device' | 'starter';
+export type OpeningFrom = 'files' | 'device' | 'starter' | 'pasted';
 
 export interface Opening {
   title: string | null;

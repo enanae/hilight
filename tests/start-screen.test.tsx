@@ -188,6 +188,15 @@ describe('a returning reader', () => {
     chooseLearningLanguage(0);
   });
 
+  it('goes on with the book open before a pasted text that is read to its end', () => {
+    const novel = { ...book('n', 'Niebla'), openedAt: 1_000, story: 0.3 };
+    const text = { ...book('t', 'Hola Marta'), openedAt: 2_000, story: 0.3, pasted: true as const };
+    const read = { ...text, story: 1 };
+    expect(bookToContinue([text, novel], 'es', 0)).toBe(text);
+    expect(bookToContinue([read, novel], 'es', 0)).toBe(novel);
+    expect(bookToContinue([read], 'es', 0)).toBe(read);
+  });
+
   it('goes on with the book open last when it was closed at its first page, whatever language the page is about (Ane, 25 Dec 2026)', () => {
     const finnish = { ...book('f', 'Seitsemän veljestä'), language: 'fi', openedAt: 2_000, story: 0 };
     const chinese = { ...book('z', '默读'), language: 'zh', openedAt: 1_000, story: 0.3 };

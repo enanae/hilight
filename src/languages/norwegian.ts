@@ -26,6 +26,7 @@ export const NORWEGIAN = describe({
     titlesWithFullStop: ['Hr', 'Dr', 'Prof'],
   },
   dictionaryForm: {
+    askedForAForm: 'the table first',
     genitiveS: 'not in the table',
     olderSpellings: NORWEGIAN_OLDER_SPELLINGS,
     joinedWords: {

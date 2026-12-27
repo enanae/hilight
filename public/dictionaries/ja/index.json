@@ -2,193 +2,368 @@
 "format": 1,
 "language": "ja",
 "source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
-"entries": 113263,
-"bytes": 2607425,
+"entries": 197485,
+"bytes": 4647723,
 "parts": [
 {
-"first": "&",
-"file": "21798c4c9f4d.txt.gz",
-"bytes": 72287
+"first": "%",
+"file": "439c5b7a4331.txt.gz",
+"bytes": 61945
 },
 {
-"first": "おのこ",
-"file": "b06e8058499b.txt.gz",
-"bytes": 76973
+"first": "あすなろ",
+"file": "8993c3fa4cba.txt.gz",
+"bytes": 61606
 },
 {
-"first": "こじる",
-"file": "e2d85bbfb9fa.txt.gz",
-"bytes": 76745
+"first": "いくひさしく",
+"file": "751a343c42ab.txt.gz",
+"bytes": 61112
 },
 {
-"first": "そっちのけ",
-"file": "65be872d4147.txt.gz",
-"bytes": 73001
+"first": "うp",
+"file": "495c76c1981e.txt.gz",
+"bytes": 61284
 },
 {
-"first": "なげうつ",
-"file": "cd77ac563242.txt.gz",
-"bytes": 75226
+"first": "えんびこう",
+"file": "6fe3382cc703.txt.gz",
+"bytes": 54884
 },
 {
-"first": "ほっぺ",
-"file": "3b405847b809.txt.gz",
-"bytes": 72566
+"first": "おほじか",
+"file": "1aa92993459f.txt.gz",
+"bytes": 61122
 },
 {
-"first": "アクセント核",
-"file": "20c9e1f595a8.txt.gz",
-"bytes": 63605
+"first": "かかわり",
+"file": "75baacc71e81.txt.gz",
+"bytes": 61306
 },
 {
-"first": "カメオ",
-"file": "27395686cdc3.txt.gz",
-"bytes": 66040
+"first": "かほる",
+"file": "8cdb7f8ee1f4.txt.gz",
+"bytes": 60440
 },
 {
-"first": "シャボテン",
-"file": "594da4a2afeb.txt.gz",
-"bytes": 65235
+"first": "がくしごう",
+"file": "9bf82588b36d.txt.gz",
+"bytes": 64186
 },
 {
-"first": "デスクトップパソコン",
-"file": "0dd98d42ae35.txt.gz",
-"bytes": 67246
+"first": "きょうそうきょく",
+"file": "a659f0ecd3ca.txt.gz",
+"bytes": 64016
 },
 {
-"first": "ピリジン",
-"file": "385b4748461f.txt.gz",
-"bytes": 64967
+"first": "くれやみ",
+"file": "2a66e26bc4a1.txt.gz",
+"bytes": 64219
 },
 {
-"first": "マンデラ効果",
-"file": "4983a30fec66.txt.gz",
-"bytes": 65779
+"first": "げらげら",
+"file": "9c57570b29f4.txt.gz",
+"bytes": 62540
 },
 {
-"first": "一光",
-"file": "f3166b45240a.txt.gz",
-"bytes": 71045
+"first": "こころあたり",
+"file": "4aeca9584a37.txt.gz",
+"bytes": 64859
 },
 {
-"first": "乗合自動車",
-"file": "2e96b5d620a5.txt.gz",
-"bytes": 72566
+"first": "さうさつ",
+"file": "fac25073cf95.txt.gz",
+"bytes": 63189
 },
 {
-"first": "便通",
-"file": "115215448722.txt.gz",
-"bytes": 70285
+"first": "しごう",
+"file": "2155a082b146.txt.gz",
+"bytes": 64705
 },
 {
-"first": "処理水",
-"file": "93d8ca8cfbbf.txt.gz",
-"bytes": 71881
+"first": "しょうあん",
+"file": "4d5f27b0b5e1.txt.gz",
+"bytes": 63202
 },
 {
-"first": "単位系",
-"file": "82b168ef0505.txt.gz",
-"bytes": 71650
+"first": "じっきょうほうそう",
+"file": "4204bd72c6b3.txt.gz",
+"bytes": 62573
 },
 {
-"first": "啓視",
-"file": "53a64d9ce0cc.txt.gz",
-"bytes": 73123
+"first": "すてき",
+"file": "bdc8f4de8dbd.txt.gz",
+"bytes": 63300
 },
 {
-"first": "大和郡山",
-"file": "ca31646c0e5f.txt.gz",
-"bytes": 70835
+"first": "ぜんしょく",
+"file": "1b2ff727300e.txt.gz",
+"bytes": 63578
 },
 {
-"first": "定期市",
-"file": "54e9531816a0.txt.gz",
-"bytes": 70383
+"first": "ただしく",
+"file": "e9c3ba6b5378.txt.gz",
+"bytes": 61513
 },
 {
-"first": "市田",
-"file": "263a23a63e94.txt.gz",
-"bytes": 71765
+"first": "ちづ",
+"file": "e39ac41e76ee.txt.gz",
+"bytes": 63282
 },
 {
-"first": "心気",
-"file": "f1f1d7c341a4.txt.gz",
-"bytes": 71043
+"first": "つらい",
+"file": "6186cfb22494.txt.gz",
+"bytes": 63123
 },
 {
-"first": "拮抗筋",
-"file": "340013f10d10.txt.gz",
-"bytes": 72282
+"first": "とか",
+"file": "be15f98e9ea7.txt.gz",
+"bytes": 63774
 },
 {
-"first": "早寝",
-"file": "36e82b183ae5.txt.gz",
-"bytes": 69826
+"first": "なすりつける",
+"file": "2dc5573d6268.txt.gz",
+"bytes": 62567
 },
 {
-"first": "柳原",
-"file": "0b2050d75d9f.txt.gz",
-"bytes": 72548
+"first": "ねんいり",
+"file": "412db66bcd4b.txt.gz",
+"bytes": 65957
 },
 {
-"first": "水先案内人",
-"file": "ad4ee459be41.txt.gz",
-"bytes": 71993
+"first": "はるばしょ",
+"file": "3cd3e8cbaec1.txt.gz",
+"bytes": 61295
 },
 {
-"first": "漕",
-"file": "6242356554a2.txt.gz",
-"bytes": 75682
+"first": "ひやけ",
+"file": "0e2893e0f372.txt.gz",
+"bytes": 64905
 },
 {
-"first": "琉歌",
-"file": "ad67dd9e897a.txt.gz",
-"bytes": 72014
+"first": "ぶったくる",
+"file": "7429df2178df.txt.gz",
+"bytes": 66254
 },
 {
-"first": "眩耀",
-"file": "314e4fd3dd31.txt.gz",
-"bytes": 71747
+"first": "ぼんじり",
+"file": "56723af5affe.txt.gz",
+"bytes": 58047
 },
 {
-"first": "箒茸",
-"file": "8a974e6eccba.txt.gz",
-"bytes": 72625
+"first": "みつあき",
+"file": "f68435e5722d.txt.gz",
+"bytes": 62829
 },
 {
-"first": "考史",
-"file": "28c5a5363b12.txt.gz",
-"bytes": 72816
+"first": "もふく",
+"file": "73cfe550aae9.txt.gz",
+"bytes": 60668
 },
 {
-"first": "菠",
-"file": "8deae0695958.txt.gz",
-"bytes": 73848
+"first": "よきかな",
+"file": "dfc2ccfd6334.txt.gz",
+"bytes": 61418
 },
 {
-"first": "視姦",
-"file": "574145536323.txt.gz",
-"bytes": 72437
+"first": "ろんりそし",
+"file": "b904f16f7f3f.txt.gz",
+"bytes": 62292
 },
 {
-"first": "身分証明書",
-"file": "95cec7742868.txt.gz",
-"bytes": 72264
+"first": "アレキサンドライト",
+"file": "758378512c42.txt.gz",
+"bytes": 66029
 },
 {
-"first": "金ケ崎",
-"file": "6a39a26fc552.txt.gz",
-"bytes": 72881
+"first": "カナダドル",
+"file": "5be8a070648c.txt.gz",
+"bytes": 67745
 },
 {
-"first": "電ドリ",
-"file": "48d40e2b2918.txt.gz",
-"bytes": 73795
+"first": "コミッショナー",
+"file": "ff3bb2d85f3e.txt.gz",
+"bytes": 65336
 },
 {
-"first": "鰧",
-"file": "aa4cd4848ae5.txt.gz",
-"bytes": 36421
+"first": "スポーティー",
+"file": "331d38944bf1.txt.gz",
+"bytes": 66937
+},
+{
+"first": "トランプしゅぎ",
+"file": "d34d1e1d72aa.txt.gz",
+"bytes": 67380
+},
+{
+"first": "パームトップ",
+"file": "2dff5fd3fb85.txt.gz",
+"bytes": 64829
+},
+{
+"first": "ホシ",
+"file": "0e2b0da26199.txt.gz",
+"bytes": 66391
+},
+{
+"first": "ラグ",
+"file": "df8b069a9ace.txt.gz",
+"bytes": 64272
+},
+{
+"first": "七五三木",
+"file": "29301a2591dd.txt.gz",
+"bytes": 67463
+},
+{
+"first": "乳清",
+"file": "d5e2217cdd05.txt.gz",
+"bytes": 68044
+},
+{
+"first": "何しろ",
+"file": "16612daae4af.txt.gz",
+"bytes": 66801
+},
+{
+"first": "公寿",
+"file": "befbd7c484b0.txt.gz",
+"bytes": 67280
+},
+{
+"first": "劍",
+"file": "166f37b163fa.txt.gz",
+"bytes": 66656
+},
+{
+"first": "取り締まり",
+"file": "ba3a2e502396.txt.gz",
+"bytes": 67514
+},
+{
+"first": "嘉菫",
+"file": "99de14f6cb1a.txt.gz",
+"bytes": 67171
+},
+{
+"first": "多様性",
+"file": "6bd629dcc167.txt.gz",
+"bytes": 66702
+},
+{
+"first": "嫌",
+"file": "81b857772b86.txt.gz",
+"bytes": 67706
+},
+{
+"first": "少し",
+"file": "6ba826137519.txt.gz",
+"bytes": 67898
+},
+{
+"first": "庵点",
+"file": "e1284757894a.txt.gz",
+"bytes": 65861
+},
+{
+"first": "思い掛けない",
+"file": "2aeb16660b91.txt.gz",
+"bytes": 63654
+},
+{
+"first": "扱",
+"file": "31a20041d1c5.txt.gz",
+"bytes": 66247
+},
+{
+"first": "散らし",
+"file": "51a5bc8bcf23.txt.gz",
+"bytes": 66070
+},
+{
+"first": "書名",
+"file": "12720331a968.txt.gz",
+"bytes": 67456
+},
+{
+"first": "梨状筋",
+"file": "ec16db9c8c14.txt.gz",
+"bytes": 67497
+},
+{
+"first": "水圏",
+"file": "f74442cfe0e3.txt.gz",
+"bytes": 68640
+},
+{
+"first": "温室効果ガス",
+"file": "3f26fba03030.txt.gz",
+"bytes": 69418
+},
+{
+"first": "牙蟲",
+"file": "ddefa4e4c3e1.txt.gz",
+"bytes": 69799
+},
+{
+"first": "畺",
+"file": "239a7186ef7d.txt.gz",
+"bytes": 65037
+},
+{
+"first": "石持ち",
+"file": "26229becc823.txt.gz",
+"bytes": 66469
+},
+{
+"first": "筋を通す",
+"file": "e25c67ba2ef6.txt.gz",
+"bytes": 67912
+},
+{
+"first": "繊",
+"file": "df7564955961.txt.gz",
+"bytes": 69024
+},
+{
+"first": "舌を巻く",
+"file": "43d8de63b9ac.txt.gz",
+"bytes": 67785
+},
+{
+"first": "蘭世",
+"file": "e33e4dadaf00.txt.gz",
+"bytes": 67903
+},
+{
+"first": "計測",
+"file": "e287d21f05d9.txt.gz",
+"bytes": 66923
+},
+{
+"first": "跳び",
+"file": "dc1705acad20.txt.gz",
+"bytes": 68062
+},
+{
+"first": "遺留分",
+"file": "5a8cdcef5b28.txt.gz",
+"bytes": 69460
+},
+{
+"first": "阬",
+"file": "e58b0301c412.txt.gz",
+"bytes": 69002
+},
+{
+"first": "顔色を窺う",
+"file": "c5ce80fa42ca.txt.gz",
+"bytes": 67643
+},
+{
+"first": "鹿部",
+"file": "11980fd6f1d5.txt.gz",
+"bytes": 33717
 }
 ]
 }

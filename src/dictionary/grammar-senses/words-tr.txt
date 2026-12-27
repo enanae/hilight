@@ -247,13 +247,10 @@ hani	Adverb	you know, remember (used to remind someone of something); where
 aman	Interjection	oh dear!, for goodness' sake!
 falan	Adverb	and so on, or something like that
 filan	Adverb	and so on, or something like that
-tabi	Adjective	subject (to), dependent (on)
-tabi	Adverb	of course
 peşinde	Adverb	after, in pursuit of
 yıldır	Postposition	for (so many) years (iki yıldır: for two years)
 yukarı	Adverb	up
 hocam	Noun	sir or madam, my teacher (a polite way to speak to someone)
-ta	Adverb	all the way, as far as
 canım	Noun	my dear, darling
 canım	Adverb	come on!, oh please!
 tıpkı	Adverb	just, exactly (tıpkı onun gibi: just like him or her)
@@ -291,8 +288,6 @@ yağı	Noun	oil, fat
 neyin	Pronoun	of what
 değişime	Noun	change
 gönder	Verb	send (said when telling someone to send something)
-sakinleri	Noun	residents
-sakinler	Noun	residents
 ayındaki	Adjective	in the month of (temmuz ayındaki: in July)
 oydu	Verb	it was him, her or it
 sonraki	Adjective	next, later
@@ -424,3 +419,46 @@ sıradaki	Adjective	next, the next one in line
 yenecek	Adjective	to be eaten; will beat, will win
 dini	Adjective	religious; his religion, her religion
 uydu	Noun	satellite; fitted, suited, obeyed
+azı	Pronoun	few of them, little of it; molar (a tooth)
+çarpımı	Noun	the product (in maths)
+çarpım	Noun	product (in maths)
+dilinin	Noun	of his, her or its language; of your language
+ekler	Noun	additions, suffixes; he, she or it adds
+kötüye	Adjective	to the bad (kötüye kullanmak: to abuse)
+hakimdir	Verb	is dominant, prevails
+uyarınca	Postposition	in accordance with, under
+kombine	Adjective	combined
+forma	Noun	sports shirt; to the form
+yaya	Noun	pedestrian; on foot
+sakinler	Noun	residents
+sakinleri	Noun	the residents, the people living there
+sakinlerin	Noun	of the residents
+sakinlerinin	Noun	of the residents, of the people living there
+sakini	Noun	a resident, a person living there
+günümüz	Noun	the present day, our time
+günümüzde	Adverb	nowadays, today
+tabi	Adjective	subject to; of course (a common spelling of tabii)
+tabidir	Verb	is subject to
+in	Noun	of (after a name: İkbal'in: of Ikbal); den, lair
+as	Noun	ace; hang, hang up (said to one person)
+dahi	Adverb	even, also
+nedenin	Noun	of the reason, of the cause
+nedeni	Noun	the reason, the cause
+nedenleri	Noun	the reasons, the causes
+nedenlerle	Noun	for reasons
+işleyen	Verb	working, running (of a machine)
+lake	Adjective	lacquered
+akın	Noun	rush, influx (akın etmek: to rush, to flock)
+seçmenin	Noun	of the voter
+seçmenler	Noun	voters
+teki	Postposition	that is in, that is at (after a number or a name: Paris'teki: in Paris)
+ta	Postposition	in, at (written after a number or a name); all the way
+ayının	Noun	of the month; of the bear
+sözde	Adverb	supposedly, so-called
+varmış	Verb	there was, there were (in stories); arrived
+yandığı	Verb	that burned, that was burning
+ardından	Adverb	after that, afterwards; after
+bilerek	Adverb	on purpose, knowingly
+yak	Verb	burn! (a command); also: a yak (an animal)
+çırpıyorum	Verb	I am clapping, I am flapping (el çırpmak: to clap your hands)
+aygırı	Noun	stallion; su aygırı: hippopotamus

@@ -274,3 +274,4 @@ voksen voksen
 vokset vokse
 årligt årligt
 øv øv
+normalt normalt

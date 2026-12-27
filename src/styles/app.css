@@ -88,6 +88,7 @@
 @import './sizes.css';
 @import './diary.css';
 @import './copies.css';
+@import './paste-place.css';
 
 /* The one frame of every panel and page, then, on a laptop, the book and the places as paper cards on the desk. */
 @import './panel-frame.css';

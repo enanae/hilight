@@ -14,6 +14,10 @@ describe('the books in the house', () => {
     expect(houseHues([shelfBook('Rayuela', 2), shelfBook('Momo', 1)], 'Rayuela')).toEqual([coverHue('Momo'), coverHue('Rayuela')]);
   });
 
+  it('leave out the texts the reader pasted', () => {
+    expect(houseHues([{ ...shelfBook('A message', 2), pasted: true }, shelfBook('Momo', 1)], 'A message')).toEqual([coverHue('Momo')]);
+  });
+
   it('is the open book when the browser had no room to keep any', () => {
     expect(houseHues([], 'Momo')).toEqual([coverHue('Momo')]);
   });

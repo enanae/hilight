@@ -4,88 +4,40 @@
  * (createReader 1,568 -> 1,676 lines, PracticeView 869 -> 975 between 11 and 14 Dec), because nothing stopped them.
  * With a limit of 300 lines the longest one was then cut in half, while the functions over 100 went from 61 to 72.
  *
- * A function may have at most MAX_LINES lines. The ones longer than that on 26 Dec 2026 are listed in LONG_FUNCTIONS and
+ * Only lines with code count, and the limit is 150 (Ane, 27 Dec 2026). It was 100 lines with comments and empty lines
+ * counted: functions were then divided to get under the number, into files that are used in one place, and a comment
+ * could put a function over it.
+ *
+ * A function may have at most MAX_LINES lines. The ones longer than that on 27 Dec 2026 are listed in LONG_FUNCTIONS and
  * may not grow. The list only gets shorter: after dividing a function, lower its number there, or take it out once it
  * fits under MAX_LINES. Divide a function where it does several things, not only to get under the number.
  */
 import { parse } from '@babel/parser';
 import { describe, expect, it } from 'vitest';
 
-const MAX_LINES = 100;
+const MAX_LINES = 150;
 
-/** The functions longer than MAX_LINES on 26 Dec 2026, by "file name", with their length then. Add none. */
+/** The functions longer than MAX_LINES on 27 Dec 2026, by "file name", with their length then. Add none. */
 const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
-  'src/reader/reader.ts createReader': 438,
-  'src/app/components/VocabPanel.tsx VocabPanel': 301,
-  'src/app/components/use-sheet-drag.ts useSheetDrag': 296,
-  'src/epub/epub.ts openEpub': 293,
-  'src/phrases/forms.ts createFormStore': 293,
-  'src/downloads/file-store.ts createFileStore': 290,
-  'src/reader/gestures.ts listenForWordGestures': 281,
-  'src/reader/section-marking.ts createSectionMarking': 276,
-  'src/reader/vertical-pages.ts startVerticalPages': 262,
-  'src/app/components/PhraseTranslation.tsx PhraseTranslation': 254,
-  'src/notes/store.ts createNoteStore': 253,
-  'src/app/components/PhraseSheet.tsx PhraseSheet': 222,
-  'src/app/components/word-panel/LowLine.tsx PhraseLowLine': 201,
-  'src/phrases/store.ts createPhraseStore': 201,
-  'src/app/components/practice/SessionEnd.tsx SessionEnd': 192,
-  'src/dictionary/fetch-ahead.ts createFetchAhead': 191,
-  'src/app/components/TocPanel.tsx TocPanel': 186,
-  'src/app/components/practice/StepCard.tsx WordCard': 186,
-  'src/app/components/sort/SortView.tsx SortScreens': 182,
-  'src/app/components/DefinitionPopup.tsx DefinitionPopup': 181,
-  'src/app/components/vocab/PanelWord.tsx PanelWord': 178,
-  'src/app/components/vocab/use-list-scroll.ts useListScroll': 163,
-  'src/app/components/word-panel/LowLine.tsx LowLine': 161,
-  'src/reader/far-text.ts followFarText': 158,
-  'src/app/components/word-panel/WordPanelBody.tsx WordPanelBody': 157,
-  'src/app/components/practice/use-session-cards.ts useSessionCards': 150,
-  'src/app/components/Toasts.tsx Toasts': 148,
-  'src/app/components/practice/use-practice-run.ts usePracticeRun': 148,
-  'src/app/components/practice/use-practice-items.ts usePracticeItems': 145,
-  'src/reader/page-place.ts createPagePlace': 145,
-  'src/app/components/sort/SortEnd.tsx SortEnd': 144,
-  'src/dictionary/fetch-ahead-page.ts startFetchAhead': 142,
-  'src/phrases/expressions.ts expressionAt': 141,
-  'src/vocab/vocabulary.ts createVocabulary': 141,
-  'src/app/components/practice/StartChoice.tsx StartChoice': 139,
-  'src/app/components/practice/StepCard.tsx PhraseCard': 136,
-  'src/app/components/settings/BookCard.tsx useCardGestures': 136,
-  'src/app/components/settings/BookCard.tsx (anonymous)': 134,
-  'src/app/components/PracticeView.tsx PracticeView': 133,
-  'src/app/components/sort/RoundMarkRest.tsx RoundMarkRest': 129,
-  'src/app/components/BookAsRead.tsx BookAsRead': 128,
-  'src/app/components/vocab/WordSheet.tsx WordSheet': 128,
-  'src/app/App.tsx App': 127,
-  'src/app/components/Modal.tsx Modal': 126,
-  'src/app/components/vocab/use-lemmas.ts useLemmas': 126,
-  'src/app/components/word-panel/MarkedPhrase.tsx MarkedPhrasePanel': 126,
-  'src/app/open-book.ts openBookFile': 126,
-  'src/app/use-record.ts startUseRecord': 126,
-  'src/app/components/vocab/PhraseDefinitionLine.tsx PhraseDefinitionLine': 125,
-  'src/forms/table.ts tableFromIndex': 125,
-  'src/app/components/word-panel/use-sheet-spring.ts useSheetSpring': 122,
-  'src/app/components/Footline.tsx Footline': 101,
-  'src/app/components/vocab/use-sought-word.ts useSoughtWord': 116,
-  'src/reader/section-screens.ts createSectionScreens': 115,
-  'src/app/components/RunningHead.tsx RunningHead': 104,
-  'src/app/swipe-close.ts listenForSwipeDown': 112,
-  'src/app/page-room.ts makeRoomForColumn': 111,
-  'src/app/components/TocPanel.tsx TocEntries': 110,
-  'src/app/components/settings/StepSample.tsx StepSample': 110,
-  'src/reader/scroller-watch.ts watchScroller': 110,
-  'src/app/components/vocab/FamilyTree.tsx FamilyTree': 108,
-  'src/app/components/settings/MarksTab.tsx MarksTab': 107,
-  'src/forms/paradigms.ts readParadigms': 107,
-  'src/app/components/vocab/use-listed-rows.ts useListedRows': 106,
-  'src/app/components/NoteField.tsx NoteEditor': 105,
-  'src/app/components/PanelResizer.tsx PanelResizer': 104,
-  'src/app/components/TocPanel.tsx (anonymous)': 104,
-  'src/app/components/sort/SortStart.tsx SortStart': 104,
-  'src/app/components/vocab/WordSheet.tsx FormsTab': 103,
-  'src/reader/section-word-index.ts createSectionWordIndex': 103,
-  'src/text/analysers/prepared.ts readyForBook': 102,
+  'src/reader/reader.ts createReader': 366,
+  'src/app/components/VocabPanel.tsx VocabPanel': 258,
+  'src/phrases/forms.ts createFormStore': 226,
+  'src/reader/vertical-pages.ts startVerticalPages': 226,
+  'src/epub/epub.ts openEpub': 223,
+  'src/app/components/use-sheet-drag.ts useSheetDrag': 222,
+  'src/reader/section-marking.ts createSectionMarking': 221,
+  'src/app/components/PhraseTranslation.tsx PhraseTranslation': 218,
+  'src/reader/gestures.ts listenForWordGestures': 215,
+  'src/notes/store.ts createNoteStore': 213,
+  'src/downloads/file-store.ts createFileStore': 210,
+  'src/app/components/PhraseSheet.tsx PhraseSheet': 186,
+  'src/app/components/practice/SessionEnd.tsx SessionEnd': 182,
+  'src/app/components/word-panel/LowLine.tsx PhraseLowLine': 174,
+  'src/app/components/practice/StepCard.tsx WordCard': 169,
+  'src/phrases/store.ts createPhraseStore': 168,
+  'src/dictionary/fetch-ahead.ts createFetchAhead': 166,
+  'src/app/components/sort/SortView.tsx SortScreens': 165,
+  'src/app/components/TocPanel.tsx TocPanel': 154,
 };
 
 interface Measured {
@@ -117,15 +69,37 @@ function childrenOf(node: Node): Node[] {
     .filter((value): value is Node => typeof value === 'object' && value !== null && typeof (value as Node).type === 'string');
 }
 
-/** Every function in the file with its length in lines, named by its declaration or the variable it is assigned to. */
+/** Where a piece of the text starts and ends; a comment has a type that says so. */
+interface Token {
+  type: unknown;
+  loc: { start: { line: number }; end: { line: number } };
+}
+
+const isComment = ({ type }: Token): boolean => type === 'CommentLine' || type === 'CommentBlock';
+
+/** For each line of the file, how many lines with code there are up to and including it. */
+function codeLinesUpTo(tokens: readonly Token[], lineCount: number): number[] {
+  const withCode = new Set<number>();
+  for (const token of tokens) {
+    if (isComment(token)) continue;
+    for (let line = token.loc.start.line; line <= token.loc.end.line; line++) withCode.add(line);
+  }
+  const upTo = [0];
+  for (let line = 1; line <= lineCount; line++) upTo.push(upTo[line - 1]! + (withCode.has(line) ? 1 : 0));
+  return upTo;
+}
+
+/** Every function in the file with its length in lines of code, named by its declaration or the variable it is assigned to. */
 function functionsIn([file, text]: [string, string]): Measured[] {
-  const program = parse(text, { sourceType: 'module', plugins: ['typescript', 'jsx'] }).program as unknown as Node;
+  const parsed = parse(text, { sourceType: 'module', plugins: ['typescript', 'jsx'], tokens: true });
+  const program = parsed.program as unknown as Node;
+  const upTo = codeLinesUpTo(parsed.tokens as Token[], text.split('\n').length);
   const found: Measured[] = [];
   const visit = (node: Node, assignedTo: string | undefined): void => {
     let name = node.type === 'VariableDeclarator' ? ((node.id?.name as string | undefined) ?? assignedTo) : assignedTo;
     if (isFunction(node) && node.loc) {
       const own = node.id?.name ?? node.key?.name ?? name ?? '(anonymous)';
-      found.push({ key: `${file} ${own}`, lines: node.loc.end.line - node.loc.start.line + 1 });
+      found.push({ key: `${file} ${own}`, lines: upTo[node.loc.end.line]! - upTo[node.loc.start.line - 1]! });
       name = undefined;
     }
     for (const child of childrenOf(node)) visit(child, name);
@@ -140,13 +114,13 @@ describe('function length', () => {
   it('keeps every function in src within its line limit', () => {
     const tooLong = measured
       .filter(({ key, lines }) => lines > (LONG_FUNCTIONS[key] ?? MAX_LINES))
-      .map(({ key, lines }) => `${key}: ${lines} lines, limit ${LONG_FUNCTIONS[key] ?? MAX_LINES}`);
+      .map(({ key, lines }) => `${key}: ${lines} lines of code, limit ${LONG_FUNCTIONS[key] ?? MAX_LINES}`);
     expect(tooLong, 'Divide the function rather than raise its limit or add it to the list').toEqual([]);
   });
 
   it('lists only functions that are still long', () => {
     const long = new Set(measured.filter(({ lines }) => lines > MAX_LINES).map(({ key }) => key));
     const fitNow = Object.keys(LONG_FUNCTIONS).filter((key) => !long.has(key));
-    expect(fitNow, `These have ${MAX_LINES} lines or fewer now, or are gone: take them out of LONG_FUNCTIONS`).toEqual([]);
+    expect(fitNow, `These have ${MAX_LINES} lines of code or fewer now, or are gone: take them out of LONG_FUNCTIONS`).toEqual([]);
   });
 });

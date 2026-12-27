@@ -8,7 +8,7 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
 };
 /** How far the bar is along at each step. */
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
-const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'a free book from HiLight' };
+const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'a free book from HiLight', pasted: 'the text you pasted' };
 
 /**
  * Said under the steps once the page has been up a while (cover.ts, LONG_WAIT_MS): what makes opening slow. The packs

@@ -23,5 +23,8 @@ export const sentenceEndsWithSpace = (language: string): boolean => descriptionO
 /** The sign that print often leaves out, so that the dictionary has the word under another spelling: "without hamza". */
 export const otherSpellings = (language: string) => descriptionOf(language)?.dictionaryForm?.otherSpellings;
 
+/** Whether the table of word forms is asked before an ending is guessed, for a word with no page of its own. */
+export const tableBeforeEndings = (language: string): boolean => descriptionOf(language)?.dictionaryForm?.askedForAForm === 'the table first';
+
 /** Which words with something written onto them the language's table of forms does not list. */
 export const missingFromTable = (language: string) => descriptionOf(language)?.dictionaryForm?.missingFromTable;

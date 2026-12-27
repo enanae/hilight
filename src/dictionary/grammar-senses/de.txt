@@ -38,9 +38,9 @@ denn	Conjunction	because, for
 denn	Particle	(softens a question: then)
 dass	Conjunction	that
 daß	Conjunction	that
-als	Preposition	as (in the role of)
 als	Conjunction	when (in the past)
 als	Conjunction	than
+als	Preposition	as (in the role of)
 wie	Conjunction	as, like
 wie	Adverb	how
 wenn	Conjunction	if

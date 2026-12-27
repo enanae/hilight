@@ -137,7 +137,8 @@ const HOME_AND_BOOKS = 'Home and your books';
  * shelf, so the house of an empty shelf holds the book open now, or the one being opened.
  */
 export function houseHues(books: readonly ShelfBook[], openTitle: string | null): number[] {
-  if (books.length > 0) return inShelfOrder(books).map((book) => coverHue(book.title));
+  const covers = books.filter((book) => !book.pasted);
+  if (covers.length > 0) return inShelfOrder(covers).map((book) => coverHue(book.title));
   return openTitle ? [coverHue(openTitle)] : [];
 }
 

@@ -104,3 +104,8 @@ menyetir	Verb	to drive (a vehicle)
 kapankah	Adverb	when
 terigu	Noun	tepung terigu: wheat flour
 terakhir	Adjective	last; latest
+kata	Noun	word; also: said (kata Ibu: Mother said)
+rasa	Noun	taste, feeling; also: to feel, to think
+mendung	Adjective	cloudy, overcast; also: rain cloud
+alat	Noun	tool, instrument
+bersiap-siap	Verb	to get ready
