@@ -1,9 +1,9 @@
-// Two quick taps on the word panel's buttons, with a real finger: Safari enlarged the page 1.6 times at the second tap on
-// Listen (27 Dec 2026), though every button has `touch-action: manipulation` (base.css). Every case starts on a page of
-// normal size, since Safari keeps an enlarged page enlarged when it is loaded again. A report says how much the page was
-// enlarged (`scale`), how many presses the page got, and when each touch and press came (`events`). The bare page has a
-// button and nothing of HiLight's: it was enlarged too, so this is Safari's own doing, which src/app/quick-taps.ts stops.
-// Before that, 8 of 15 tries enlarged the page. Run with the iphone-probe workflow and `pack` es; ?case=3 starts at that case.
+// Two quick taps on the word panel's buttons, with a real finger and the pause a person leaves between them: does Safari
+// enlarge the page, and does the button get both presses? Every case starts on a page of normal size, since Safari keeps
+// an enlarged page enlarged when it is loaded again. A report says how much the page was enlarged (`scale`), how many
+// presses came, and when each touch and press did (`events`). `alone` leaves out what the app does about it
+// (src/app/quick-taps.ts); the bare page has a button and nothing of HiLight's. Run with the iphone-probe workflow and
+// `pack` es; ?case=3 starts at that case.
 (() => {
   const { sleep, post, until, openTheBook, emptyTheDevice, answerForWiktionary } = window.walk;
   const { hand } = window;
@@ -15,17 +15,16 @@
   const word = () => window.__e2e.words()[0];
   const bare = () => document.querySelector('#bare');
 
-  // Several tries each: Safari enlarged the page about every second time.
   const CASES = [
-    { name: 'a bare page', button: bare },
-    { name: 'Next word', button: next },
-    { name: 'a level', button: level },
-    { name: 'Listen', button: listen },
-    { name: 'Previous word', button: previous },
-    { name: 'a word of the book', button: word },
-    { name: 'Next word again', button: next },
-    { name: 'a level again', button: level },
-    { name: 'a bare page again', button: bare },
+    { name: 'a bare page', button: bare, pause: 0.15, alone: true },
+    ...[0.05, 0.1, 0.15, 0.25].flatMap((pause) => [
+      { name: `Next word, Safari alone, ${pause} s`, button: next, pause, alone: true },
+      { name: `Next word, ${pause} s`, button: next, pause },
+    ]),
+    { name: 'a level', button: level, pause: 0.15 },
+    { name: 'Listen', button: listen, pause: 0.15 },
+    { name: 'Previous word', button: previous, pause: 0.15 },
+    { name: 'a word of the book', button: word, pause: 0.15 },
   ];
 
   const addressOf = (number) => `${location.pathname}?pack=es&case=${number}`;
@@ -57,7 +56,7 @@
     await sleep(1500);
   }
 
-  async function tapTwice({ name, button }) {
+  async function tapTwice({ name, button, pause, alone }) {
     if (button === bare) {
       showABarePage();
       await sleep(1000);
@@ -69,11 +68,13 @@
     for (const kind of ['touchstart', 'touchend', 'pointerdown', 'click']) {
       addEventListener(kind, ({ timeStamp }) => events.push(`${kind} ${Math.round(timeStamp - begun)}`), { capture: true, passive: true });
     }
-    await hand.doubleTap(target);
+    // Heard before the app's own listener, which then never hears of it.
+    if (alone) addEventListener('touchend', (event) => event.stopPropagation(), { capture: true });
+    await hand.tapTwice(target, pause);
     await sleep(2000);
     const scale = Math.round(visualViewport.scale * 100) / 100;
     const presses = events.filter((event) => event.startsWith('click')).length;
-    const faults = button === bare ? [] : [...(scale === 1 ? [] : [`the page is enlarged ${scale} times`]), ...(presses === 2 ? [] : [`${presses} presses of 2`])];
+    const faults = alone ? [] : [...(scale === 1 ? [] : [`the page is enlarged ${scale} times`]), ...(presses === 2 ? [] : [`${presses} presses of 2`])];
     await post('/probe/report', { step: name, scale, presses, events, faults });
   }
 

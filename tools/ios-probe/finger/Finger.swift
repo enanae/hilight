@@ -1,5 +1,19 @@
 import XCTest
 
+// Parts of XCTest that Apple does not document, as Appium's WebDriverAgent uses them: its own doubleTap() lifts and
+// lands so fast that the page often never gets the second touch, and two calls of tap() come a second apart.
+@objc private protocol TouchPath {
+  @objc(initForTouchAtPoint:offset:) func begun(at point: CGPoint, offset: Double) -> AnyObject
+  @objc(liftUpAtOffset:) func liftUp(atOffset offset: Double)
+}
+@objc private protocol TouchRecord {
+  @objc(initWithName:interfaceOrientation:) func named(_ name: NSString, orientation: Int) -> AnyObject
+  @objc(addPointerEventPath:) func add(_ path: AnyObject)
+}
+@objc private protocol TouchMaker {
+  @objc(synthesizeEvent:completion:) func make(_ record: AnyObject, completion: @escaping (Bool, NSError?) -> Void)
+}
+
 /// The hand of a probe in the iPhone simulator: real taps, holds, swipes, typing and turns in Safari, which a script in
 /// the page cannot make. Safari enlarges the page, opens its keyboard and moves its bars only for these.
 ///
@@ -52,13 +66,40 @@ final class Finger: XCTestCase {
     }
   }
 
+  /// Two taps of 0.06 s with `pause` seconds between them, as a person taps twice.
+  private func tapTwice(at place: CGPoint, pause: Double) -> Answer {
+    let held = 0.06
+    guard let emptyRecord = allocated("XCSynthesizedEventRecord"),
+      let maker = XCUIDevice.shared.perform(NSSelectorFromString("eventSynthesizer"))?.takeUnretainedValue()
+    else { return Answer(ok: false, error: "XCTest has no way to make two taps") }
+    let record = unsafeBitCast(emptyRecord, to: TouchRecord.self).named("two taps", orientation: 1)
+    for landsAt in [0, held + pause] {
+      guard let emptyPath = allocated("XCPointerEventPath") else { return Answer(ok: false, error: "XCTest has no touch paths") }
+      let path = unsafeBitCast(emptyPath, to: TouchPath.self).begun(at: place, offset: landsAt)
+      unsafeBitCast(path, to: TouchPath.self).liftUp(atOffset: landsAt + held)
+      unsafeBitCast(record, to: TouchRecord.self).add(path)
+    }
+    var answer = Answer(ok: false, error: "the two taps were not made")
+    let made = expectation(description: "two taps")
+    unsafeBitCast(maker, to: TouchMaker.self).make(record) { ok, error in
+      answer = Answer(ok: ok, error: error?.localizedDescription)
+      made.fulfill()
+    }
+    wait(for: [made], timeout: 20)
+    return answer
+  }
+
+  private func allocated(_ name: String) -> AnyObject? {
+    (NSClassFromString(name) as AnyObject?)?.perform(NSSelectorFromString("alloc"))?.takeRetainedValue()
+  }
+
   private func follow(_ order: Order) -> Answer {
     var answer = Answer()
     switch order.action {
     case "tap":
       point(order.x, order.y).tap()
-    case "double-tap":
-      point(order.x, order.y).doubleTap()
+    case "two-taps":
+      answer = tapTwice(at: CGPoint(x: order.x ?? 0, y: order.y ?? 0), pause: order.seconds ?? 0.15)
     case "hold":
       point(order.x, order.y).press(forDuration: order.seconds ?? 0.8)
     case "drag":

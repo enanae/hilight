@@ -173,7 +173,8 @@
     seenFrom,
     onScreen,
     tap: (el) => onElement('tap', el),
-    doubleTap: (el) => onElement('double-tap', el),
+    /** Two taps with `pause` seconds between them, as a person's. */
+    tapTwice: (el, pause = 0.15) => onElement('two-taps', el, { seconds: pause }),
     hold: (el, seconds = 0.8) => onElement('hold', el, { seconds }),
     drag: (from, to, seconds) => order('drag', { ...onScreen(from.x, from.y), toX: onScreen(to.x, to.y).x, toY: onScreen(to.x, to.y).y, seconds }),
     type: (text) => order('type', { text }),

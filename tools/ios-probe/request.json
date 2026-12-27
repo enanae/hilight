@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "Two quick taps, with the app taking the second one itself (src/app/quick-taps.ts)",
+  "why": "Two taps with the pause a person leaves, by Safari alone and with the app's correction",
   "runs": [
     {
       "probe": "double-tap.js",
@@ -9,15 +9,6 @@
     {
       "probe": "double-tap.js",
       "pack": "es"
-    },
-    {
-      "probe": "double-tap.js",
-      "pack": "es",
-      "device": "iPhoneSmall"
-    },
-    {
-      "probe": "safari-walk.js",
-      "pack": "es-reading"
     }
   ]
 }
