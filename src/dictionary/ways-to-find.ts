@@ -7,7 +7,7 @@
 import { otherSpellings, tableBeforeEndings } from '../languages/words';
 import { shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
-import { arabicLemmaByVowels } from './arabic-lemma';
+import { arabicLemmaByOneMark, arabicLemmaByVowels, type PrintedLemma } from './arabic-lemma';
 import { sectionsForPrint } from './arabic-vowels';
 import type { Casing } from './casing';
 import { nameForms } from './compounds';
@@ -15,7 +15,7 @@ import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackL
 import { firstSettled, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
 import { nuktaSpelling } from './hindi-nukta';
 import { otherHindiSpellings } from './hindi-spelling';
-import { type EarlyAnswers, tableFormLookup } from './lemma-definitions';
+import { type EarlyAnswers, startLemmaEarly, tableFormLookup } from './lemma-definitions';
 import type { Limit } from '../limiter';
 import { hasNameCases } from './name-cases';
 import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './other-ways';
@@ -136,6 +136,18 @@ const shorterFormsWithTheirVowels: Way = {
     firstSettled(tried.map((form) => vowelledFormLookup(language, form, template, limit, vowelled!, present)), signal),
 };
 
+/** The word as a form of the dictionary word that its vowels told. */
+function entryOfPrintedLemma({ language, word, limit, signal, early }: Attempt, { lemma, headword }: PrintedLemma): Promise<LookupResult> {
+  // Only the lines of the word's own headword: مَكَّنَ "to enable", not مَكُنَ "to be strong" on the same page.
+  const answer = fetchWiktionary(language, lemma, { signal, limit, headwords: headword !== null }).then((page) => {
+    const own = page.kind === 'found' && headword ? sectionsForPrint(page.sections, headword, { strictEnd: true }) : [];
+    return own.length > 0 && page.kind === 'found' ? { ...page, sections: own } : page;
+  });
+  // Kept with the early answers, so that the dictionary form's definitions added at the end are its own lines too.
+  early.set(lemma, answer);
+  return tableFormLookup(language, word, limit, signal, new Map([[lemma, answer]]));
+}
+
 /**
  * No page line has the print's vowels (the downloaded dictionary knows أقرأ only as أَقْرَأَ "to make someone read"): the
  * tables of forms say whose form the print is, vowels and all (أَقْرَأُ is "I read", of قَرَأَ), so that every form of one
@@ -144,18 +156,11 @@ const shorterFormsWithTheirVowels: Way = {
 const arabicTableOfForms: Way = {
   notInOwnDictionary: true,
   when: (attempt, soFar) => missing(attempt, soFar) && attempt.vowelled !== null,
-  async find({ language, word, vowelled, present, limit, signal, early, tried }) {
+  async find(attempt) {
+    const { language, word, vowelled, present, tried } = attempt;
     const found = await arabicLemmaByVowels(language, [word, ...tried], vowelled!, present || tried.some((form) => arabicAfterFuture(vowelled!, form)));
     if (!found) return null;
-    // Only the lines of the word's own headword: مَكَّنَ "to enable", not مَكُنَ "to be strong" on the same page.
-    const { lemma, headword } = found;
-    const answer = fetchWiktionary(language, lemma, { signal, limit, headwords: headword !== null }).then((page) => {
-      const own = page.kind === 'found' && headword ? sectionsForPrint(page.sections, headword, { strictEnd: true }) : [];
-      return own.length > 0 && page.kind === 'found' ? { ...page, sections: own } : page;
-    });
-    // Kept with the early answers, so that the dictionary form's definitions added at the end are its own lines too.
-    early.set(lemma, answer);
-    return tableFormLookup(language, word, limit, signal, new Map([[lemma, answer]]));
+    return entryOfPrintedLemma(attempt, found);
   },
 };
 
@@ -250,6 +255,22 @@ const nameWithCases: Way = {
   find: findName,
 };
 
+/**
+ * News prints one vowel, to tell the passive (يُستخدم "is used", نُشرت "was published"): the page has no line with it, and
+ * one mark is too little for the table of forms. Read as if printed without it, the word has its definition: 237 of the
+ * 1,500 commonest words with a mark had none (27 Dec 2026). A mark that tells it from the usual word is heeded.
+ */
+const withoutItsVowels: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && attempt.vowelled !== null,
+  async find(attempt) {
+    const { language, word, first, names, exact, template, limit, signal, vowelled, tried } = attempt;
+    const told = template ? null : await arabicLemmaByOneMark(language, [word, ...tried], vowelled!);
+    const entry = told && (await entryOfPrintedLemma(attempt, told));
+    if (entry?.ok) return entry;
+    return findEntry({ language, word, first, names, exact, template, vowelled: null, present: false }, { limit, signal, early: startLemmaEarly(language, word, limit, signal) });
+  },
+};
+
 const wiktionarySearch: Way = {
   notInOwnDictionary: true,
   when: missing,
@@ -277,6 +298,7 @@ const WAYS: readonly Way[] = [
   verbWithPronouns,
   tableOfForms,
   nameWithCases,
+  withoutItsVowels,
   wiktionarySearch,
   wholePageOfAPresent,
   nameElsewhere,

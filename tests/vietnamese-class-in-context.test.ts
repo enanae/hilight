@@ -39,6 +39,15 @@ describe('Vietnamese words read two ways', () => {
     ['một ', 'cây', ' cầu', 'classifier', 'a bridge'],
     ['hai ', 'quả', ' trứng', 'classifier', 'two eggs'],
     ['một ', 'lá', ' thư', 'classifier', 'a letter'],
+    ['Lốp xe xì ', 'hơi', '', 'noun', 'the tyre lets out air'],
+    ['Tôi ', 'hơi', ' mệt', 'adverb', 'I am a little tired'],
+    ['hành động ', 'phi', ' đạo đức', 'prefix', 'an unethical act'],
+    ['Con ngựa ', 'phi', ' qua', undefined, 'the horse gallops by'],
+    ['Sáp ', 'nhỏ', ' giọt', 'verb', 'the wax drips'],
+    ['Nó ', 'nhỏ', '', 'adjective', 'it is small'],
+    ['một ', 'ngọn', ' nến', 'classifier', 'a candle'],
+    ['Các ', 'nhà', ' khoa học', 'prefix', 'the scientists'],
+    ['Tôi về ', 'nhà', '', 'noun', 'I go home'],
   ])('%s[%s]%s is %s (%s)', (before, word, after, wordClass, means) => {
     expect(vietnameseClassInContext(word, before, after), means).toBe(wordClass);
   });
