@@ -1,14 +1,38 @@
 {
   "branch": "claude/project-thread-hnr5mb",
-  "why": "Why a hidden tab with a finished Korean book grows while another tab loads the Japanese pack: each kind of run twice more",
+  "why": "Whether a hidden tab with a finished Korean book also grows when the probe itself does nothing in it",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nosw" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nosw" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nofetch" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nofetch" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nokeep" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nokeep" }
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later-still"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later-still"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later-still"
+    },
+    {
+      "probe": "two-tabs.js",
+      "pack": "ko-ja-idle-later-still"
+    }
   ]
 }
