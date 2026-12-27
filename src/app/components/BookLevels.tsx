@@ -91,7 +91,7 @@ export function BookLevelsPanel(): JSX.Element | null {
       <p id={`${PANEL_ID}-title`} class="book-levels-title">
         All the words in this book
       </p>
-      <p class="book-levels-note">A word that appears 10 times counts 10 times.</p>
+      <p class="book-levels-note">A word that is 10 times in the book is counted 10 times.</p>
       <LevelBar parts={parts} dir={bookDirection()} />
       <LevelRows parts={parts} />
     </div>
