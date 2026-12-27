@@ -8,3 +8,5 @@ satt	Verb	to sit; to put, to set
 dragen	Adjective	pulled, drawn
 dragen	Verb	to pull, to draw
 dragen	Noun	feature, trait
+slaget	Noun	blow, hit; battle
+utslaget	Noun	result, decision; rash

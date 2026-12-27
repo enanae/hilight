@@ -2906,6 +2906,8 @@ llovido del cielo	out of thin air
 llueva o truene	come rain or shine (regardless of the circumstances)
 lo antes posible	as soon as possible
 lo cual	which
+lo mismo	the same, the same thing
+lo mismo que	the same as
 lo más mínimo	(not) in the slightest, not in the least
 lo que sea	whatever
 lo quieras o no	whether you like it or not

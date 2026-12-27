@@ -2502,6 +2502,9 @@ vakna upp	to wake up
 var finns toaletten	where is the toilet?
 var och en	each one, everyone
 var och varannan	every other (a large proportion of)
+var sin	one each, each their own
+var sina	each their own
+var sitt	one each, each their own
 var som helst	anywhere, wherever (at or in any place)
 var är toaletten	where is the toilet?
 vara angelägen om	to be keen on

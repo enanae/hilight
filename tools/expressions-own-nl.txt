@@ -236,3 +236,5 @@ zonder dat	without
 ook al	even though, despite that
 steeds weer	over and over again, repeatedly
 tot nu toe	so far, up until now
+pas op voor	to watch out for, to beware of
+pas op	^ watch out, be careful

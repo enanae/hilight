@@ -247,6 +247,10 @@ można	Adverb	one can, it is possible
 trzeba	Adverb	one must, it is necessary
 musi	Verb	must, has to
 chce	Verb	wants
+bym	Conjunction	I would; so that I
+byś	Conjunction	you would; so that you
+byśmy	Conjunction	we would; so that we
+byście	Conjunction	you would (to more than one person); so that you
 żebym	Conjunction	so that I
 żebyś	Conjunction	so that you
 żebyśmy	Conjunction	so that we

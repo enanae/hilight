@@ -928,3 +928,6 @@ steg för steg	step by step
 sluta med	to stop doing something
 ta plats	to sit down; to take up room
 utan att	without doing something
+var sin	one each, each their own
+var sitt	one each, each their own
+var sina	each their own
