@@ -4,14 +4,14 @@
  * start page's books (shelf.ts) all come here, so that they say the same number and it never goes down while the
  * reader reads on.
  */
-import { textProgress } from '../reader/text-lengths';
+import { offsets, textProgress } from '../reader/text-lengths';
 import type { StoryEdge } from './book-reading';
-import { offsets, type StoryChars } from './contents';
+import type { StoryChars } from './contents';
 import type { StoryPlace } from '../reader/story-end';
 
 export type StoryEdges = { start: StoryEdge; end: StoryEdge };
 
-/** A place as characters from the book's start (contents.ts, offsets). */
+/** A place as characters from the book's start (text-lengths.ts, offsets). */
 export function charsAt(lengths: readonly number[], place: Pick<StoryPlace, 'sectionIndex' | 'share'>): number {
   const { before, total } = offsets(lengths);
   return Math.min(total, (before[place.sectionIndex] ?? total) + place.share * (lengths[place.sectionIndex] ?? 0));

@@ -14,7 +14,7 @@ import { render } from 'preact';
 import { App } from './app/App';
 import { readingPartWhenItComes } from './app/reading-part-loader';
 import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
-import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
+import { skipLastBook, startCrashGuard, unexpectedClose } from './app/crash-guard';
 import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
 import { settleLevelNames } from './app/level-names';
@@ -116,7 +116,10 @@ async function start(): Promise<void> {
   await vocabularyLoaded;
   void settleLevelNames();
   void storeNoteLeft();
-  tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
+  if (unexpectedClose.peek()) {
+    const actions = { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) };
+    void import('./app/crash-message').then((m) => m.tellUnexpectedClose(lastTitle(), actions));
+  }
   reportStarted();
   // The browser was closed before it wrote down that a backup was being added: only the database knows.
   if (!backupLeft && (await backupOnceKept())) void finishBackupLeftUnderWay();

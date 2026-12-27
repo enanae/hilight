@@ -98,8 +98,6 @@
 कदम	Noun	step
 कपूर	Proper noun	Kapoor (a surname)
 कपूर	Noun	camphor
-कभी	Adverb	ever
-कभी	Adverb	sometimes
 कम	little
 कमज़ोर	Adjective	weak
 कर	tax
@@ -260,7 +258,6 @@
 तहत	Postposition	under (a law, plan or name)
 तालिका	table
 तिलक	tilak
-तीखा	spicy
 तीर	arrow
 तुलना	comparison
 तेज	Adjective	fast
@@ -843,3 +840,12 @@
 खुशहाल	Adjective	happy, well off
 ओह	Interjection	oh
 दहाड़	Noun	roar; दहाड़ना: to roar
+तीखा	Adjective	sharp (of words, a taste or an edge); spicy
+उग्र	Adjective	fierce, violent, extreme
+न्यायतंत्र	Noun	the judicial system, the courts
+अवर्णनीय	Adjective	impossible to describe
+जॉब	Noun	job
+बिज़नेस	Noun	business
+बिजनेस	Noun	business
+टेक्सास	Proper noun	Texas (a state in the United States)
+कभी	Adverb	ever, at any time (कभी-कभी: sometimes)

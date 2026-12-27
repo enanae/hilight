@@ -387,7 +387,6 @@ vaihtokurssi	Noun	exchange rate
 vastaanottaa	Verb	to receive, to accept
 lontoo	Noun	London
 kiireinen	busy
-tilaisuus	Noun	opportunity, chance; event, occasion
 peruuttaa	Verb	to cancel; to back up, to reverse
 resepti	Noun	recipe; prescription
 lounas	Noun	lunch; southwest
@@ -418,3 +417,52 @@ hollanti	Noun	the Netherlands; Dutch (language)
 havaiji	Noun	Hawaii; Hawaiian (language)
 lahti	Noun	bay, gulf; Lahti (a city in Finland)
 vieriä	Verb	to roll
+oikeus	Noun	right; court (of law); justice
+liiga	Noun	league (in sport)
+kortti	Noun	card
+linjaus	Noun	policy, guideline
+tilaisuus	Noun	event, occasion; opportunity, chance
+valiokunta	Noun	committee (in a parliament)
+avauspuheenvuoro	Noun	opening speech, opening remarks
+todistajanlausunto	Noun	witness statement, testimony
+edustajainhuone	Noun	House of Representatives (in the United States)
+puhekumppani	Noun	the person you are talking to
+loistava	Adjective	excellent, brilliant; shining
+vamma	Noun	injury; disability
+syöttää	Verb	to feed; to pass (the ball); to enter (data)
+todistaa	Verb	to prove; to testify, to give evidence
+kykeneväinen	Adjective	able, capable
+pahalaatuinen	Adjective	malignant (of an illness); bad, serious
+sanaton	Adjective	speechless
+lehti	Noun	newspaper, magazine; leaf
+kuuluva	Adjective	belonging to, included in; able to be heard, loud
+huutava	Adjective	shouting, crying out; glaring (of a wrong or a lack)
+jyrkästi	Adverb	steeply; sharply, strongly
+seuraavasti	Adverb	as follows, in the following way
+kiina	Noun	China; Chinese (language)
+indonesia	Noun	Indonesia; Indonesian (language)
+makedonia	Noun	Macedonia; Macedonian (language)
+viro	Noun	Estonia; Estonian (language)
+islanti	Noun	Iceland; Icelandic (language)
+thai	Noun	Thai (language)
+web	Noun	the web (on the internet)
+nelipallo	Noun	four-ball (golf played by two pairs)
+pätevä	Adjective	qualified, competent; valid
+kieltää	Verb	to forbid; to deny
+vastainen	Adjective	against, opposed to
+hävitä	Verb	to lose (a game or money); to disappear
+toimeentulo	Noun	livelihood, income
+normaalitilanne	Noun	normal situation
+yksilökilpailu	Noun	individual event (in sport)
+vapaaehtoinen	Adjective	voluntary
+vapaaehtoinen	Noun	volunteer
+italia	Noun	Italy; Italian (language)
+liettua	Noun	Lithuania; Lithuanian (language)
+romania	Noun	Romania; Romanian (language)
+kroatia	Noun	Croatia; Croatian (language)
+serbia	Noun	Serbia; Serbian (language)
+slovenia	Noun	Slovenia; Slovenian (language)
+slovakia	Noun	Slovakia; Slovak (language)
+mongolia	Noun	Mongolia; Mongolian (language)
+irlanti	Noun	Ireland; Irish (language)
+hengitystieoire	Noun	a symptom in the airways, such as a cough
