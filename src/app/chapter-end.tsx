@@ -300,14 +300,18 @@ function noteSeenOpen(place: string): void {
 
 /**
  * The button says what opens there. "Show your words and what’s next" came up where no words were marked, and readers
- * looked for "Mark them Known" and did not find it behind "what’s next" (interviews, 24 Dec 2026).
+ * looked for "Mark them Known" and did not find it behind "what’s next" (interviews, 24 Dec 2026). "Mark the rest" left
+ * them asking "as what?", and most thought that the press marked the words (27 Dec 2026).
  */
 function moreLabel(section: number, unmarked: number): string {
-  const rest = unmarked > 0;
-  if (showsOwnWords(section)) return rest ? 'Show your words and mark the rest' : 'Show what you marked';
-  if (!rest) return 'Show more';
-  return unmarked === 1 ? 'Mark or check the unknown word' : `Mark or check the ${formatCount(unmarked)} unknown words`;
+  const own = showsOwnWords(section) ? sittingNow() : null;
+  if (unmarked === 0) return own ? 'Show what you marked' : 'Show more';
+  const rest = `the ${unmarked === 1 ? 'unknown word' : `${formatCount(unmarked)} unknown words`}`;
+  return own ? `See your ${countSaid(own)} and mark or check ${rest}` : `Mark or check ${rest}`;
 }
+
+/** "3 words", "2 phrases" or "3 words and 1 phrase": what the reader marked in the sitting. */
+const countSaid = (sitting: Sitting): string => markedCounts(sitting).map(({ n, noun }) => `${formatCount(n)} ${noun}`).join(' and ');
 
 /** Whether what opens there shows words or phrases the reader marked. */
 function showsOwnWords(section: number): boolean {
