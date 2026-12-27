@@ -498,3 +498,42 @@ chọc	Verb	to poke; to tease
 bận	Adjective	busy
 nhớ	Verb	to remember; to miss
 tất	Noun	sock; all
+thứ hai	Noun	Monday; second
+thứ ba	Noun	Tuesday; third
+thứ tư	Noun	Wednesday; fourth
+thứ năm	Noun	Thursday; fifth
+thứ sáu	Noun	Friday; sixth
+thứ bảy	Noun	Saturday; seventh
+xoá	Verb	to delete, to erase
+xóa	Verb	to delete, to erase
+kế tiếp	Adjective	next, following
+tiếp theo	Adjective	next, following
+lịch trình	Noun	schedule; route
+mai	Noun	tomorrow
+rạp	Noun	cinema, theatre; tent for a party
+chụp	Verb	to take a photo; to seize
+hủy	Verb	to cancel; to destroy
+huỷ	Verb	to cancel; to destroy
+vớ	Noun	sock
+vớ	Verb	to seize, to grab
+ủ	Verb	to brew; to keep warm
+giáng sinh	Noun	Christmas
+kính	Noun	glasses; glass
+châu lục	Noun	continent
+lục địa	Noun	continent, mainland
+bất kỳ	Adjective	any, whichever
+thập niên	Noun	decade
+tập đoàn	Noun	corporation, large company; group
+thời đại	Noun	era, age
+kết thúc	Verb	to end, to finish
+thanh niên	Noun	young person, young people
+thể dục	Noun	exercise, gymnastics
+sân bay	Noun	airport
+hàng đầu	Adjective	leading, top
+công thức	Noun	recipe; formula
+chứng khoán	Noun	stocks and shares
+nghệ sĩ	Noun	artist, performer
+nguyên liệu	Noun	ingredient; raw material
+thoại	Noun	dialogue, speech; điện thoại: phone
+mỹ	Proper noun	America; beauty (in longer words)
+nga	Proper noun	Russia

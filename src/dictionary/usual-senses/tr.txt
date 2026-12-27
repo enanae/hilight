@@ -58,7 +58,7 @@ eğitici	educational
 fakir	poor
 felaket	disaster
 ferah	spacious
-film	movie
+film	Noun	film, movie
 fıkra	joke
 gayrimenkul	real
 gelinlik	wedding
@@ -224,8 +224,8 @@ açıklama	Noun	statement, explanation
 belirtmek	Verb	to state, to point out
 bulunmak	Verb	to be, to be found (in a place)
 bulunmak	Verb	to make, to give (açıklamada bulunmak: to make a statement)
-sürmek	Verb	to last, to continue
-sürmek	Verb	to drive
+sürmek	Verb	to last; to drive; to put on, to spread; öne sürmek: to claim
+sürmek	Verb	to last; to drive; to put on, to spread; öne sürmek: to claim
 çıkmak	Verb	to go out, to come out
 çıkmak	Verb	to appear, to turn out
 çalışmak	Verb	to work
@@ -637,7 +637,7 @@ tünek	Noun	perch, roost (where birds or bats sleep)
 türlü	Adjective	various; kind of
 uç	Noun	end, tip
 uygulamak	Verb	to apply, to put into practice
-uğramak	Verb	to meet with (something bad); to stop by
+uğramak	Verb	to meet with (something bad); to drop by, to stop at
 vaka	Noun	case (of an illness); event
 vakit	Noun	time
 vazgeçmek	Verb	to give up
@@ -967,3 +967,38 @@ düşürmek	Verb	to drop; to lower
 araştırma	Noun	research; study
 burası	Noun	this place, here
 neresi	Pronoun	what place, where
+hatırlatıcı	Noun	reminder
+hatırlatma	Noun	reminder
+güncelleme	Noun	update
+anlama	Noun	understanding
+pişirme	Noun	cooking
+buluşma	Noun	meeting
+hazırlama	Noun	preparing
+kızartma	Noun	fried food; frying
+randevu	Noun	appointment; date
+kapatmak	Verb	to close; to turn off
+manşet	Noun	headline; cuff
+yüz	Noun	face; hundred
+uydu	Noun	satellite; moon
+dağınıklık	Noun	mess, untidiness
+paylaşım	Noun	sharing; post (on social media)
+gönderi	Noun	post (on social media); parcel
+senet	Noun	bill, note of a debt; hisse senedi: share (in a company)
+çökmek	Verb	to collapse; to kneel
+haftalık	Adjective	weekly
+kesinti	Noun	cut, interruption; deduction
+inceleme	Noun	review; examination
+kapanmak	Verb	to close, to be closed
+çalışan	Noun	employee, worker
+yaptırmak	Verb	to have something made or done
+tarama	Noun	scan; search; combing
+zar	Noun	dice; membrane
+süpürge	Noun	broom; elektrikli süpürge: vacuum cleaner
+tanışma	Noun	meeting for the first time
+şaşırtmak	Verb	to surprise, to confuse
+asistan	Noun	assistant
+kiralık	Adjective	for rent, for hire
+dilim	Noun	slice; saat dilimi: time zone
+hisse	Noun	share (in a company); share, part
+kutlama	Noun	celebration
+ışıklandırma	Noun	lighting
