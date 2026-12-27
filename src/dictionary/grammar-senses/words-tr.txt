@@ -398,3 +398,29 @@ ayırt	Noun	telling apart (ayırt etmek: to tell apart)
 ayırt	Verb	to book, to reserve
 dokun	Verb	to touch, to tap
 dokun	Noun	tissue (of the body)
+yüzde	Adverb	per cent (yüzde on: ten per cent)
+demle	Verb	to brew (tea, coffee)
+bitimi	Noun	the end of
+bitiminde	Noun	at the end of
+sıfırla	Verb	to reset
+yinelenen	Adjective	repeated, recurring
+çıkar	Verb	goes out, comes out; to take out, to remove
+boyunu	Noun	its length; his height, her height
+sonrakini	Pronoun	the next one
+şarkısı	Noun	song; his song, her song
+şarkıları	Noun	songs; his songs, her songs
+girdi	Verb	went in, came in
+radyomu	Noun	my radio
+neyim	Pronoun	what am I; neyim var: what is wrong with me
+neyle	Pronoun	with what
+dahakine	Pronoun	the next one; bir dahakine: next time
+arası	Noun	between, the space between
+kurulu	Noun	set up, installed; yönetim kurulu: board of directors
+yetiştiriciliği	Noun	growing, breeding
+bire	Numeral	to one
+birde	Numeral	at one, in one; also (often written for bir de)
+görüntüle	Verb	to display, to view
+sıradaki	Adjective	next, the next one in line
+yenecek	Adjective	to be eaten; will beat, will win
+dini	Adjective	religious; his religion, her religion
+uydu	Noun	satellite; fitted, suited, obeyed
