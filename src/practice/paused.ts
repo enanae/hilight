@@ -23,6 +23,8 @@ export interface PausedRun {
   levels: [string, number][];
   shownSteps: number[];
   firstSteps: [string, number][];
+  /** How often in a row each item had been right at Produce before its first answer; absent in runs kept before. */
+  firstPasses?: [string, number][];
   before: unknown;
   /** The items whose level an answer moved, and the level it moved them to; absent in runs kept before. */
   moved?: [string, number][];

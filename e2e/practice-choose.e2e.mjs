@@ -124,11 +124,8 @@ export async function chooseOnALaptop(ctx) {
   await shot(page, 'laptop-1a-picked');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end screen' });
-  const ladder = await page.evaluate(() =>
-    [...document.querySelectorAll('.step-ladder-steps > li')].map((li) => ({ name: li.querySelector('.step-ladder-name').textContent, chips: li.querySelector('.step-ladder-chip')?.textContent ?? '' })),
-  );
-  assert.deepEqual(ladder.map((column) => column.name), ['Recognise', 'Remember', 'Choose', 'Produce']);
-  assert.match(ladder[3].chips, /^hablar ↑/, `hablar moved up into Produce: ${JSON.stringify(ladder)}`);
+  const stairs = await page.evaluate(() => [...document.querySelectorAll('.word-stairs-word')].map((word) => [word.innerText.trim(), word.parentElement.getAttribute('aria-label')]));
+  assert.deepEqual(stairs, [['hablar↑', '3 more right answers until Known']], 'hablar went up to the third step of six');
   assert.equal(await bookShows(), 'hidden', 'the book stays hidden to the end of the session');
   await shot(page, 'laptop-end-row');
   // Out of the session, the book shows again.
@@ -144,18 +141,16 @@ export async function theEndRowFitsAPhone(ctx) {
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   await shot(page, 'phone-1a-picked');
   await page.clickButton('Next', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.step-ladder'), { message: 'the ladder' });
-  // CH6: four tiles in one row; no step name touches its tile's edges on a 375 px phone.
-  const tiles = await page.evaluate(() =>
-    [...document.querySelectorAll('.step-ladder-steps > li')].map((li) => {
-      const tile = li.getBoundingClientRect();
-      const name = li.querySelector('.step-ladder-name').getBoundingClientRect();
-      return { top: Math.round(tile.top), room: Math.min(name.left - tile.left, tile.right - name.right) };
+  await page.waitFor(() => document.querySelector('.word-stairs'), { message: 'the stairs' });
+  // Six steps up to Known on a phone, each higher than the one before and none past the screen's edge.
+  const steps = await page.evaluate(() =>
+    [...document.querySelectorAll('.word-stairs-step')].map((step) => {
+      const { top, right } = step.getBoundingClientRect();
+      return { top, inside: right <= innerWidth };
     }),
   );
-  assert.equal(tiles.length, 4);
-  assert.equal(new Set(tiles.map((t) => t.top)).size, 1, 'one row');
-  assert.ok(tiles.every((t) => t.room >= 2), `room inside each tile: ${JSON.stringify(tiles)}`);
+  assert.equal(steps.length, 6);
+  assert.ok(steps.every((step, i) => step.inside && (i === 0 || step.top > steps[i - 1].top)), JSON.stringify(steps));
   await shot(page, 'phone-end-row');
 }
 

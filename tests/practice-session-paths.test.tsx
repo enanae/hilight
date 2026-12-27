@@ -137,7 +137,7 @@ describe('a session left halfway', () => {
     expect(answered()).toBe(1);
     await knowIt();
     await knowIt();
-    expect([...document.querySelectorAll('.practice-end-row, .step-ladder-chip')].map((row) => row.textContent).join(' ')).toContain(first!);
+    expect([...document.querySelectorAll('.word-stairs-word')].map((row) => row.textContent).join(' ')).toContain(first!);
     expect(pausedRun('es', NOW)).toBeNull();
   });
 

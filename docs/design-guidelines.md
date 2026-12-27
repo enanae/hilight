@@ -152,7 +152,7 @@ Principles 12 to 15 are about **space, tidiness and mental effort**: how much a 
 
 **Do:**
 - Put often-used controls in the bottom thumb zone on a phone, and keep pointer travel short on a laptop (2.2).
-- Show steps as a path: the practice steps as a numbered 2×2 grid, the practice end as a ladder (grey-text round, 2B and GT4).
+- Show steps as a path: the practice steps as a numbered 2×2 grid, the practice end as stairs up to Known (grey-text round, 2B; five rounds, 27 Dec).
 - Keep related things close: a result appears where its button was pressed.
 - Let what is "inside" a place look inside it: sections grouped on one surface.
 

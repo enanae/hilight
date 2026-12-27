@@ -4,6 +4,8 @@ import { phraseStore } from '../../../phrases/store';
 import { answeredToday, dueParts, readyForKnown, type PracticeRecord } from '../../../practice/schedule';
 import { stepAfter, suggestion } from '../../../practice/steps';
 import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
+import { rightAnswersFromTheStart, rightAnswersUntilKnown } from '../../../practice/until-known';
+import { KNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
@@ -88,7 +90,7 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
   );
 }
 
-/** What the session did to each item answered: its step before and after, and the level it moved to or is offered. */
+/** What the session did to each item answered: how far it was from Known before and is now, and the level it moved to or is offered. */
 function endRows({ lang, config, starts, run, movesLevels, pathOf }: Pick<Props, 'lang' | 'config' | 'starts' | 'run' | 'movesLevels' | 'pathOf'>): EndRow[] {
   const apartForms = new Set(vocabulary.apart(lang).flatMap((group) => group.forms));
   return run.session.answered.flatMap((target): EndRow[] => {
@@ -97,7 +99,8 @@ function endRows({ lang, config, starts, run, movesLevels, pathOf }: Pick<Props,
     const correct = !run.session.missed.includes(target);
     const id = phraseIdOf(target);
     const level = run.levels.get(target) ?? levelOfItem(lang, config, target);
-    const { step, passed } = stepAfter(before, correct, pathOf(target));
+    const path = pathOf(target);
+    const { step, passed } = stepAfter(before, correct, path);
     // Known is offered once the word has passed Produce in a few sessions, so spaced repetition runs its course.
     const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, target)];
     // Moved by the answer (levelAfterAnswer), or else offered for the reader to take.
@@ -105,7 +108,9 @@ function endRows({ lang, config, starts, run, movesLevels, pathOf }: Pick<Props,
     const offer = correct && moved === null && !movesLevels ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
     // A form kept apart from its dictionary form is named as it is: its level is its own (R22 hana-5).
     const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : apartForms.has(target) ? target : vocabulary.levelWord(lang, target);
-    return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, passes: record?.passes ?? 0, correct, offer, moved }];
+    const leftBefore = level === KNOWN ? 0 : rightAnswersUntilKnown(before, run.firstPasses.get(target) ?? 0, path);
+    const left = rightAnswersUntilKnown(step, record?.passes ?? 0, path);
+    return [{ item: target, phrase: id !== null, text, lang, level, correct, leftBefore, left, steps: rightAnswersFromTheStart(path), offer, moved }];
   });
 }
 

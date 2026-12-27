@@ -61,7 +61,7 @@ async function practiseToTheEnd(page) {
     await pressFirst(page, ['.practice-show', '.practice-knew', '.practice-actions .btn-primary', '.practice-choice']);
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: 'the end of the session' });
-  return page.evaluate(() => [...document.querySelectorAll('.practice-end-item [data-level], .step-ladder-chip > [data-level]')].map((word) => [word.dataset.word ?? word.textContent.trim(), Number(word.dataset.level)]));
+  return page.evaluate(() => [...document.querySelectorAll('.word-stairs-word > [data-level]')].map((word) => [word.dataset.word ?? word.textContent.trim(), Number(word.dataset.level)]));
 }
 
 async function wrongInSortAndPractice(ctx, language) {
