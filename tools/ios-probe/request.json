@@ -1,18 +1,14 @@
 {
-  "branch": "claude/project-thread-ugoc2t",
-  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
+  "branch": "claude/project-thread-8ur7yf",
+  "why": "Practice, Vocabulary, Settings, Home and a book opened and closed: only the card moves (PR 1606), in Safari and from the Home Screen",
   "runs": [
     {
-      "probe": "listen.js",
+      "probe": "cards-move.js",
       "pack": "es"
     },
     {
-      "probe": "double-tap.js",
-      "pack": "es"
-    },
-    {
-      "probe": "double-tap.js",
-      "pack": "es"
+      "probe": "cards-move.js",
+      "pack": "es-home"
     }
   ]
 }

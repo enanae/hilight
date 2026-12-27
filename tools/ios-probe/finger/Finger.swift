@@ -73,6 +73,8 @@ final class Finger: XCTestCase {
       closeTips()
     case "close-tab":
       answer = order.text == "overview" ? closeTabInOverview() : closeTabFromMenu()
+    case "open-from-home-screen":
+      answer = openFromHomeScreen()
     case "turn":
       // Turned again to the way it is, the simulator sometimes never answered (26 Dec 2026).
       let wanted: UIDeviceOrientation = order.text == "side" ? .landscapeLeft : .portrait
@@ -147,6 +149,35 @@ final class Finger: XCTestCase {
     let left = crosses[0].frame
     point(left.midX - 40, left.midY + 100).tap()
     return Answer()
+  }
+
+  /// Share, Add to Home Screen, Add, and then the app's icon. Share is a button in Safari's bar or, in later versions, in
+  /// the menu beside the address.
+  private func openFromHomeScreen() -> Answer {
+    if !tapFirst(named: ["share", "sharebutton"], within: 5) {
+      guard tapFirst(named: ["more", "moremenubutton", "page menu"], within: 5), tapFirst(named: ["share", "sharebutton"], within: 5) else {
+        return Answer(ok: false, error: "no Share button", found: names())
+      }
+    }
+    let row = safari.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] 'add to home screen'")).firstMatch
+    for _ in 0..<6 where !(row.waitForExistence(timeout: 3) && row.isHittable) { safari.swipeUp() }
+    guard row.exists else { return Answer(ok: false, error: "no Add to Home Screen", found: names()) }
+    row.tap()
+    guard tapFirst(named: ["add"], within: 15) else { return Answer(ok: false, error: "no Add button", found: names()) }
+    Thread.sleep(forTimeInterval: 4)
+    XCUIDevice.shared.press(.home)
+    let icon = screen.icons["HiLight"].firstMatch
+    guard icon.waitForExistence(timeout: 20) else { return Answer(ok: false, error: "no icon on the Home Screen", found: names()) }
+    if !icon.isHittable { screen.swipeLeft() }
+    icon.tap()
+    return Answer()
+  }
+
+  private func tapFirst(named wanted: [String], within seconds: Double) -> Bool {
+    let button = safari.buttons.matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", wanted, wanted)).firstMatch
+    guard button.waitForExistence(timeout: seconds) else { return false }
+    button.tap()
+    return true
   }
 
   /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked

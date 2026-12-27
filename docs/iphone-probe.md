@@ -171,3 +171,10 @@ typing until the page is gone, so that no save ends before it.
 `leave-while-saving.js` (pack `es-turns`, with an earlier version in `from`) leaves HiLight 20 to 1,500 ms after a backup
 of 4,000 words is added, and counts the stored words when HiLight is opened anew or shown again by Back (`saved`: all of
 them or none, and after Back all). `held` means that the page left behind still holds a database.
+
+## Moves, held still and filmed, and HiLight on the Home Screen
+
+`cards-move.js` opens and closes places, Home and a book. It reports where the cards are in every frame, holds each move
+partway for a picture, and films Practice ten times slower (`/probe/record`). With pack `es-home` the hand first puts
+HiLight on the Home Screen and opens it from there (`hand.openFromHomeScreen()`). A film is in the log as `FILM` lines
+between `FILM-BEGIN` and `FILM-END`: put the lines together and decode them from base64.
