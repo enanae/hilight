@@ -113,7 +113,7 @@ describe('a voice', () => {
   it('counts the engine in how far the download has got', async () => {
     const voices = await import('../src/voice/built-in-voice');
     let furthest = 0;
-    await voices.soundOf('hola', 'es', (fraction) => (furthest = Math.max(furthest, fraction))).catch(() => undefined);
+    await voices.readyVoice('es', (fraction) => (furthest = Math.max(furthest, fraction))).catch(() => undefined);
     // Only the voice's two files arrived.
     expect(furthest).toBeLessThan(1);
   });

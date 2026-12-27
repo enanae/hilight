@@ -2,139 +2,181 @@
  * Listen: read a word or sentence aloud in the book's language, with the device's own voice or HiLight's built-in one
  * (built-in-voice.ts). HiLight's is used when the reader chose it in Settings, Reading, or when the device has no voice
  * of its own for the language (an online voice sends the text to its maker, so it does not count). The first time,
- * the built-in voice is a download the reader is asked about; said No to, Listen goes back to the device's voice, if
- * it has an online one.
+ * the built-in voice is a download the reader is asked about (voice-download.ts); said No to, Listen goes back to the
+ * device's voice, if it has an online one.
+ *
+ * One thing is read at a time, whichever voice reads it: each press stops what was being read, and only the newest
+ * press is read (Ane, 27 Dec 2026: two voices spoke over each other).
  */
-import { signal } from '@preact/signals';
-import { actionToast, languageName, showError, showNotice } from './state';
+import { computed, signal } from '@preact/signals';
+import { dismissToast, languageName, showAnswer, showError, toasts, type Toast } from './state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
 import { lightVisit } from './crash-guard';
-import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
-import { builtInVoice, voiceName } from '../voice/voice-table';
-import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
-import type { DownloadBytes } from '../downloads/file-store';
+import { canSpeak, listenVoice, speak as speakWithDevice, stopSpeaking, voicesListed, voicesToCome } from '../sound/speech';
+import { builtInVoice } from '../voice/voice-table';
+import { play, sayAhead, soundOf, stopPlaying, unlockAudio, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
+import { downloadVoice, offerVoice, showVoiceDownload, voiceDownload, voiceNameFirst, voiceNameOf, withdrawVoiceOffer } from './voice-download';
 
-/** The language whose voice is being downloaded or is speaking, and how far the download has got (0 to 1); null when idle. */
-export const voiceWorking = signal<{ lang: string; fraction: number | null } | null>(null);
+/** The language of the word a voice is being readied for; null when none is. */
+const readying = signal<{ lang: string; fraction: null } | null>(null);
+
+/** The language whose voice is being downloaded or readied, and how far the download has got (0 to 1); null when idle. */
+export const voiceWorking = computed<{ lang: string; fraction: number | null } | null>(() => voiceDownload.value ?? readying.value);
 
 /** Languages whose built-in voice the reader said No thanks to in this visit: the question is not asked again. */
 const declined = new Set<string>();
 
-/** Whether the device has a voice of its own (not an online one) for the language. */
-function deviceVoiceFor(lang: string): SpeechSynthesisVoice | null {
-  const voice = canSpeak() ? listenVoice(lang) : null;
-  return voice?.localService ? voice : null;
+/** What the reader last asked to hear: anything asked for before it is not read any more. */
+interface Asked {
+  text: string;
+  lang: string;
 }
+let newest: Asked | null = null;
+
+/** The message that the last word could not be read: it goes when the reader listens again. */
+let failure: Toast | undefined;
+
+/** Whether the device has a voice of its own (not an online one) for the language. */
+const deviceHasVoice = (lang: string): boolean => canSpeak() && listenVoice(lang)?.localService === true;
 
 /** Whether Listen can say anything in the language: with the device's voice, or a built-in one that can be downloaded. */
 export const canListen = (lang: string): boolean => canSpeak() || builtInVoice(lang) !== null;
 
-/** "The Supertonic Korean voice", to begin a sentence. */
-const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
-/** "the Supertonic Korean voice". */
-const voiceNameOf = (lang: string): string => voiceName(lang, languageName(lang)) ?? `the ${languageName(lang)} voice`;
-
-/** Percent in steps of five, so that the message changes every few seconds rather than many times a second. */
-const roughPercent = (bytes: DownloadBytes): number => Math.floor((bytes.received / Math.max(1, bytes.total)) * 20) * 5;
-
-/**
- * While the voice downloads, a message says how far it has got, and that this happens only once (Ane, 18 Dec 2026: a
- * long first wait is fine when the reader sees progress, why it takes long and that next time is quicker). Stop ends the
- * download; × only puts the message away, and the Listen button goes on filling.
- */
-function showDownload(lang: string, id: string, bytes: DownloadBytes, stopped: { now: boolean }): void {
-  const shown = actionToast.value;
-  if (shown !== null && shown.id !== id) return;
-  if (stopped.now || hiddenDownloads.has(id)) return;
-  // Downloaded: the message goes, and the Listen button shows the voice getting ready, as it does every time it starts.
-  if (bytes.received >= bytes.total) {
-    if (shown !== null) actionToast.value = null;
-    return;
-  }
-  // No colon: the message line reads "word: state" as a word and its level (message-words.ts).
-  const message = `Downloading ${voiceNameOf(lang)} (${roughPercent(bytes)}%)`;
-  if (shown?.message === message) return;
-  actionToast.value = {
-    id,
-    message,
-    detail: 'You download it only once, and it is kept on this device.',
-    label: 'Stop',
-    run: () => {
-      stopped.now = true;
-      stopVoiceDownload();
-    },
-    dismissed: () => hiddenDownloads.add(id),
-  };
+/** A new thing to read: what was being read stops. */
+function ask(text: string, lang: string): Asked {
+  stopSpeaking();
+  stopPlaying();
+  if (failure) dismissToast(failure);
+  failure = undefined;
+  newest = { text, lang };
+  return newest;
 }
 
-/** Downloads whose message the reader put away with ×. */
-const hiddenDownloads = new Set<string>();
-
-async function speakWithBuiltIn(text: string, lang: string): Promise<void> {
-  voiceWorking.value = { lang, fraction: null };
-  const id = `voice-download-${lang}-${Date.now()}`;
-  const stopped = { now: false };
+/** Wait for `work` with Listen showing that it was pressed. */
+async function whileReadying<T>(asked: Asked, work: Promise<T>): Promise<T> {
+  readying.value = { lang: asked.lang, fraction: null };
   try {
-    const sound = await soundOf(text, lang, (fraction, bytes) => {
-      voiceWorking.value = { lang, fraction };
-      if (bytes) showDownload(lang, id, bytes, stopped);
-    });
-    await play(sound);
-  } catch (error) {
-    if (stopped.now) return;
-    console.error('[hilight] the built-in voice could not speak:', error);
-    // The voice was ended mid-way (out of memory, in iPhone Safari): the device's voice reads the word instead.
-    if (error instanceof Error && error.name === 'VoiceStopped' && canSpeak()) {
-      speakWithDevice(text, lang);
-      showNotice(`${capitalised(voiceNameOf(lang))} stopped working, so the word was read with the voice on your device.`);
-      return;
-    }
-    showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, () => void listen(text, lang));
+    return await work;
   } finally {
-    voiceWorking.value = null;
-    if (actionToast.peek()?.id === id) actionToast.value = null;
-    hiddenDownloads.delete(id);
+    if (asked === newest) readying.value = null;
   }
 }
 
-/** Ask once before the first download of the language's voice. */
-function offerDownload(text: string, lang: string, mb: number): void {
-  const name = languageName(lang);
-  const hasDevice = deviceVoiceFor(lang) !== null;
-  actionToast.value = {
-    message: hasDevice ? `To use ${voiceNameOf(lang)}, download it once.` : `This device has no ${name} voice. You can download ${voiceNameOf(lang)}.`,
-    detail: `${mb} MB. It stays on this device and works offline.`,
-    label: 'Download',
-    run: () => void speakWithBuiltIn(text, lang),
-    dismissed: () => {
-      declined.add(lang);
-      speakWithDevice(text, lang);
-    },
-  };
+/** Say why the word was not read, with Try again. */
+function sayFailed(message: string, retry: () => void): void {
+  showError(message, retry);
+  failure = toasts.peek().find((toast) => toast.kind === 'error');
 }
 
-/** Read `text` aloud in `lang`. Called from the reader's press: the page's sound is readied at once (iOS needs that). */
-export async function listen(text: string, lang: string): Promise<void> {
-  const voice = builtInVoice(lang);
-  if (voice === null || !usesBuiltIn(lang)) {
+function readFailed(asked: Asked, error: unknown, retry: () => void): void {
+  const { text, lang } = asked;
+  console.error('[hilight] the built-in voice could not speak:', error);
+  if (asked !== newest) return;
+  const name = error instanceof Error ? error.name : '';
+  // The voice was ended mid-way (out of memory, in iPhone Safari): the device's voice reads the word instead.
+  if (name === 'VoiceStopped' && canSpeak()) {
     speakWithDevice(text, lang);
+    showAnswer(`${voiceNameFirst(lang)} stopped working, so the word was read with the voice on your device.`);
     return;
   }
-  unlockAudio();
-  // Listen shows that it was pressed before the device is asked whether it has the voice, which can take a moment.
-  const asking = { lang, fraction: null };
-  voiceWorking.value ??= asking;
-  const stored = await voiceStored(lang).finally(() => {
-    if (voiceWorking.peek() === asking) voiceWorking.value = null;
-  });
-  if (stored) await speakWithBuiltIn(text, lang);
-  else offerDownload(text, lang, voiceDownloadMb(voice));
+  sayFailed(error instanceof Error && name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, retry);
 }
+
+async function readWithBuiltIn(asked: Asked): Promise<void> {
+  try {
+    const sound = await whileReadying(asked, soundOf(asked.text, asked.lang));
+    if (asked === newest) await play(sound);
+  } catch (error) {
+    readFailed(asked, error, () => void listen(asked.text, asked.lang));
+  }
+}
+
+/** Read with the device's voice; where it has none for the language, a reader who pressed Listen is told. */
+function readWithDevice({ text, lang }: Asked, pressed: boolean): void {
+  if (voicesListed() && listenVoice(lang) === null) {
+    if (pressed) showAnswer(`This device has no ${languageName(lang)} voice, so the word can't be read aloud.`, 'On most phones and computers, you can add voices in the settings.');
+    return;
+  }
+  speakWithDevice(text, lang);
+}
+
+let heldBackSaid = false;
+
+/** Say once why the voice chosen in Settings does not read: after an unexpected close, a visit does without it (crash-guard.ts). */
+function sayHeldBack(): void {
+  if (!lightVisit.value || listenVoiceChoice.value !== 'hilight' || heldBackSaid) return;
+  heldBackSaid = true;
+  showAnswer('Words are read with the voice on your device until you open HiLight again.', 'HiLight closed unexpectedly last time, and this uses less memory.');
+}
+
+/** Download the voice, then read what the reader last asked to hear in its language. */
+async function downloadAndRead(asked: Asked): Promise<void> {
+  const { lang } = asked;
+  try {
+    if (!(await downloadVoice(lang))) return;
+  } catch (error) {
+    readFailed(newest?.lang === lang ? newest : asked, error, () => void downloadAndRead(ask(asked.text, lang)));
+    return;
+  }
+  // The browser named a voice of the device's only after the question: the reader said yes to this one, so it is the
+  // one used, and Settings shows it chosen.
+  if (deviceHasVoice(lang)) listenVoiceChoice.value = 'hilight';
+  if (newest?.lang === lang) await readWithBuiltIn(newest);
+}
+
+function offerDownload(asked: Asked, mb: number): void {
+  const { text, lang } = asked;
+  offerVoice({
+    lang,
+    mb,
+    deviceHasVoice: deviceHasVoice(lang),
+    accepted: () => {
+      unlockAudio();
+      void downloadAndRead(ask(text, lang));
+    },
+    declined: () => {
+      declined.add(lang);
+      readWithDevice(ask(text, lang), false);
+    },
+  });
+}
+
+/** Read `text` aloud in `lang`; `pressed` when the reader pressed Listen for it, not only opened the word. */
+async function read(text: string, lang: string, pressed: boolean): Promise<void> {
+  const asked = ask(text, lang);
+  const voice = builtInVoice(lang);
+  const toCome = voicesToCome();
+  if (toCome) {
+    if (voice) unlockAudio();
+    await whileReadying(asked, toCome);
+    if (asked !== newest) return;
+  }
+  // A new press asks again where No thanks left Listen silent, on a device with no voice at all, and where the reader
+  // has chosen the voice in Settings: the device's voice went on reading there, as if nothing had been chosen.
+  if (pressed && (listenVoiceChoice.value === 'hilight' || listenVoice(lang) === null)) declined.delete(lang);
+  if (voice === null || !usesBuiltIn(lang)) {
+    readying.value = null;
+    withdrawVoiceOffer();
+    readWithDevice(asked, pressed);
+    if (pressed && voice) sayHeldBack();
+    return;
+  }
+  // The page's sound is readied within the reader's press: iOS needs that.
+  unlockAudio();
+  if (showVoiceDownload(lang)) return;
+  const stored = await whileReadying(asked, voiceStored(lang));
+  if (asked !== newest) return;
+  if (!stored) return offerDownload(asked, voiceDownloadMb(voice));
+  withdrawVoiceOffer();
+  await readWithBuiltIn(asked);
+}
+
+/** Read `text` aloud in `lang`: the reader pressed Listen. */
+export const listen = (text: string, lang: string): Promise<void> => read(text, lang, true);
 
 /** Whether Listen reads the language with HiLight's voice, as things stand (the voice may still need its download). */
 export function usesBuiltIn(lang: string): boolean {
-  return builtInVoice(lang) !== null && !declined.has(lang) && !lightVisit.value && (listenVoiceChoice.value === 'hilight' || deviceVoiceFor(lang) === null);
+  return builtInVoice(lang) !== null && !declined.has(lang) && !lightVisit.value && (listenVoiceChoice.value === 'hilight' || !deviceHasVoice(lang));
 }
 
 /** Make ready the sound of the words the reader will likely open next, when HiLight's voice reads this language. */
@@ -147,5 +189,5 @@ export function readOpenedAloud(text: string, lang: string): void {
   if (!readsAloud.peek()) return;
   // Called inside the tap that opens the word, before the rest of its work (actions.ts, openedByTap): a browser whose
   // speech throws costs the reader the sound only.
-  listen(text, lang).catch((error: unknown) => console.warn('[hilight] could not read the word aloud:', error));
+  read(text, lang, false).catch((error: unknown) => console.warn('[hilight] could not read the word aloud:', error));
 }

@@ -33,6 +33,9 @@ export function useTapOutside(open: boolean, { element, scroller, close, ownScro
       // extends the word or phrase to it, and a drag selects a phrase (gestures.ts, actions.ts). A handle on the
       // text moves an end of the word or the phrase (end-handles.ts).
       if (target instanceof Element && target.closest('.hl-word')) return;
+      // A message's own button or × is about the message: Download in the offer of a voice closed the card with the
+      // Listen that had asked for it (27 Dec 2026).
+      if (target instanceof Element && target.closest('.toast-area')) return;
       // A press beside an end of the word's fill may be a drag of that end (end-handles.ts). Nothing is drawn there
       // since 7 Dec, so a press lifted where it came down is a tap beside the word, which closes the panel as any tap does.
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) {
