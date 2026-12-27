@@ -730,3 +730,4 @@ meinen	Verb	to think; to mean; to say
 Engpass	Noun	shortage; bottleneck
 einvernehmlich	Adjective	agreed by both sides
 Gut	Noun	property, possession
+auftreiben	Verb	to get hold of, to find (Geld auftreiben: to find money)

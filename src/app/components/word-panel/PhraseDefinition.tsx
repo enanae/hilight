@@ -12,6 +12,7 @@ import type { DefinitionSource } from '../../../phrases/definition';
 import { lookUpPhrase } from '../../../phrases/dictionary';
 import { translationState, type NoTranslation } from '../../../phrases/why-none';
 import { targetLanguage, translationSupport } from '../../../translate/translator';
+import { canPaste, copiedText } from '../../clipboard';
 import { OWN_WORDS } from '../../typing-help';
 import { deviceSaysOffline } from '../../../dictionary/network';
 
@@ -97,9 +98,6 @@ export function useNoTranslation(lang: string, wanted: boolean): NoTranslation |
   return wanted ? reason : null;
 }
 
-/** Whether this browser lets a page read the clipboard: Paste is offered only then. */
-const canPaste = () => typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function';
-
 /**
  * The one-line box for the reader's own definition (PD4): the text, Paste and Done. Done keeps what is written (an
  * empty box keeps nothing); on a laptop Enter is Done and Esc leaves the box.
@@ -125,12 +123,8 @@ export function DefinitionBox({
   const field = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
   const paste = async () => {
-    try {
-      const pasted = (await navigator.clipboard.readText()).trim();
-      if (pasted) setText(pasted);
-    } catch {
-      // Refused: the reader can still paste into the box the usual way.
-    }
+    const pasted = await copiedText();
+    if (pasted) setText(pasted);
     field.current?.focus({ preventScroll: true });
   };
   return (

@@ -15,22 +15,24 @@
  *   node tools/merge-line.mjs judge <results folder>       merge what was tested, or send it back; writes "failing" when it is not known whose fault it is
  *   node tools/merge-line.mjs blame <results folder>       send back the pull requests on which the failing tests fail alone
  *   node tools/merge-line.mjs next                         start the line again if any still wait
+ *   node tools/merge-line.mjs already                      after a merge by hand: writes "tested" when the line tested just what dev now holds
  *
  * They need GITHUB_TOKEN, GITHUB_REPOSITORY and RUN_URL. "judge" and "blame" also read PULLS and BASE (what "take" and
- * the join gave), and "judge" reads CHECKS (the result of the job with the other checks) and MACHINES.
+ * the join gave), and "judge" reads CHECKS (the result of the job with the other checks) and MACHINES. "already" needs
+ * GITHUB_SHA, the new commit of dev.
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync } from 'node:fs';
 import { join as joinPath } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { DevGate, FIX_LABEL, failedTwice, passedSecondTime, requestOf } from './dev-gate.mjs';
+import { DevGate, FIX_LABEL, SECOND_TIME, failedTwice, passedSecondTime, requestOf, testsNamed } from './dev-gate.mjs';
 import { readMachines } from '../e2e/summarise-results.mjs';
 
 export const READY_LABEL = 'ready to merge';
 export const LINE_STATUS = 'All browser tests with the newest dev';
 /** Tested together, so that the line keeps up with a busy hour: 9 pull requests were merged within 30 minutes on 25 Dec 2026. */
-export const MOST_TOGETHER = 4;
+export const MOST_TOGETHER = 6;
 /** Checks of a pull request that say nothing about its own change: the line's own jobs, and those about dev. */
 const NOT_ABOUT_THE_CHANGE = [/^Merge line/, /^Look up the tests that fail on dev$/, /^Run only the failing tests$/];
 const PASSED = new Set(['success', 'skipped', 'neutral']);
@@ -40,6 +42,10 @@ const AGAIN = `Put the label "${READY_LABEL}" on again when it is ready.`;
 /** GitHub works out anew whether a pull request can be merged each time dev changes, and refuses until it has. */
 const MERGE_TRIES = 6;
 const MERGE_WAIT_MS = 10_000;
+const NOT_FOUND = 404;
+
+/** Kept on what was tested, so that `alreadyTested` can tell which commit of dev it was tested with. */
+const allPassedOn = (base) => `All passed on dev ${base.slice(0, 7)}`;
 
 const listed = (ids) => ids.map((id) => `- ${id}`).join('\n');
 const numbers = (pulls) => pulls.map(({ number }) => `#${number}`).join(', ');
@@ -141,44 +147,63 @@ export class MergeLine {
     return (await this.request('GET', `compare/dev...${newestOfMain.sha}`)).ahead_by > 0;
   }
 
+  /** The author may have taken the label off already, which GitHub answers with 404 (#1587, 27 Dec 2026). */
+  async takeLabelOff(number) {
+    try {
+      await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
+    } catch (error) {
+      if (error.status !== NOT_FOUND) throw error;
+    }
+  }
+
   /** Takes a pull request out of the line and says why, where its thread hears it. */
   async sendBack({ number, sha, head }, reason) {
     this.log(`#${number} goes back: ${reason}`);
-    await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
+    await this.takeLabelOff(number);
     await this.gate.setStatus(sha ?? head.sha, LINE_STATUS, { state: 'failure', description: 'Not merged. The comment on the pull request says why.' });
     await this.request('POST', `issues/${number}/comments`, { body: `**Not merged.** ${reason}\n\n[The run](${this.runUrl})` });
   }
 
-  /** Why what was tested is no longer what would be merged: dev or a pull request changed meanwhile. */
-  async changedSince(base, pulls) {
-    if ((await this.devCommit()) !== base) return { pull: pulls.at(-1), reason: 'Dev changed while it was tested.' };
-    for (const pull of pulls) {
-      const now = await this.request('GET', `pulls/${pull.number}`);
-      if (now.state !== 'open' || !labelled(now, READY_LABEL) || now.head.sha !== pull.sha) return { pull, reason: 'It changed while it was tested.' };
-    }
-    return null;
+  /** Whether a pull request is no longer what was tested. */
+  async hasChanged({ number, sha }) {
+    const now = await this.request('GET', `pulls/${number}`);
+    return now.state !== 'open' || !labelled(now, READY_LABEL) || now.head.sha !== sha;
   }
 
-  /** Merges the tested pull requests in order. Answers whether dev now holds all of them. */
+  /** Sends back each pull request that changed while it was tested. Answers with the others. */
+  async withoutChanged(pulls) {
+    const same = [];
+    for (const pull of pulls) {
+      if (await this.hasChanged(pull)) await this.sendBack(pull, `It changed while it was tested. ${AGAIN}`);
+      else same.push(pull);
+    }
+    return same;
+  }
+
+  /**
+   * Merges the tested pull requests in order. Answers whether dev now holds all of them, which is what was tested. When
+   * one changed meanwhile, the others are merged all the same, and dev is tested as it then is with the next in the line
+   * (27 Dec 2026: a push to one of three held back the other two, and a run of 45 minutes was lost).
+   */
   async merge(base, pulls) {
-    const changed = await this.changedSince(base, pulls);
-    if (changed) {
-      await this.sendBack(changed.pull, `${changed.reason} ${AGAIN}`);
+    if ((await this.devCommit()) !== base) {
+      await this.sendBack(pulls.at(-1), `Dev changed while it was tested. ${AGAIN}`);
       return false;
     }
-    for (const pull of pulls) {
-      await this.gate.setStatus(pull.sha, LINE_STATUS, { state: 'success', description: `All passed on dev ${base.slice(0, 7)} with ${numbers(pulls)}.` });
+    const same = await this.withoutChanged(pulls);
+    for (const pull of same) {
+      await this.gate.setStatus(pull.sha, LINE_STATUS, { state: 'success', description: `${allPassedOn(base)} with ${numbers(pulls)}.` });
       if (pull.byHand) {
         await this.askToMerge(pull);
         return false;
       }
       await this.mergeOne(pull);
     }
-    return true;
+    return same.length === pulls.length;
   }
 
   async askToMerge({ number, sha, byHand }) {
-    await this.request('DELETE', `issues/${number}/labels/${encodeURIComponent(READY_LABEL)}`);
+    await this.takeLabelOff(number);
     await this.request('POST', `issues/${number}/comments`, { body: `**All tests passed with the newest dev.** ${byHand} now (${sha.slice(0, 7)}), before anything else is merged.\n\n[The run](${this.runUrl})` });
   }
 
@@ -202,11 +227,31 @@ export class MergeLine {
     await gate.recordFailing([]);
   }
 
+  /**
+   * Whether dev's new commit `sha` holds just what the line tested before it asked for a merge by hand. If so, the answer
+   * is kept on dev, and the same tests need not hold up the line once more (27 Dec 2026).
+   */
+  async alreadyTested(sha) {
+    const { parents } = await this.request('GET', `commits/${sha}`);
+    for (const { head, merge_commit_sha: merged } of await this.request('GET', `commits/${sha}/pulls`)) {
+      if (merged !== sha) continue;
+      const statuses = await this.gate.statuses(head.sha);
+      const tested = statuses.find(({ context }) => context === LINE_STATUS);
+      if (tested?.state !== 'success' || !tested.description.startsWith(`${allPassedOn(parents[0].sha)} `)) continue;
+      await this.recordAnswer(testsNamed(statuses, SECOND_TIME, 'success'));
+      return true;
+    }
+    return false;
+  }
+
   /** Acts on a full run. Answers with the tests to run on each pull request alone, when several were tested and it failed. */
   async judge(base, pulls, result) {
     const { passed, failing, reason } = verdict(result);
     if (passed) {
-      if (await this.merge(base, pulls)) await this.recordAnswer(passedSecondTime(result.machines.flat()));
+      const changing = passedSecondTime(result.machines.flat());
+      if (await this.merge(base, pulls)) await this.recordAnswer(changing);
+      // Not on dev yet: kept on what was tested until it is merged by hand.
+      else if (pulls[0].byHand) await new DevGate(this.request, { sha: pulls[0].sha, runUrl: this.runUrl }).recordChanging(changing);
       return [];
     }
     if (pulls.length > 1 && failing.length > 0) return failing;
@@ -273,6 +318,7 @@ async function main([command, ...args]) {
     return output('join', pulls.length > 0 ? [base, ...pulls.map(({ sha }) => sha)].join(' ') : '');
   }
   if (command === 'next') return line.callNext();
+  if (command === 'already') return output('tested', (await line.alreadyTested(process.env.GITHUB_SHA)) ? 'yes' : 'no');
   const pulls = JSON.parse(process.env.PULLS);
   if (command === 'judge') {
     const machines = existsSync(args[0]) ? readMachines(args[0]) : [];
@@ -286,7 +332,7 @@ async function main([command, ...args]) {
     };
     return line.blame(pulls, resultsOf);
   }
-  throw new Error('usage: merge-line.mjs take|join|judge|blame|next …');
+  throw new Error('usage: merge-line.mjs take|join|judge|blame|next|already …');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));

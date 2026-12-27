@@ -5,7 +5,9 @@ import table from '../src/voice/voices.json';
 
 const voice = vi.hoisted(() => ({
   stored: false,
-  soundOf: vi.fn(async (_text: string, _lang: string, _onProgress?: (fraction: number, bytes?: { received: number; total: number }) => void) => ({ samples: new Float32Array(4), sampleRate: 22050 })),
+  soundOf: vi.fn(async (_text: string, _lang: string) => ({ samples: new Float32Array(4), sampleRate: 22050 })),
+  readyVoice: vi.fn(async (_lang: string, _onProgress?: (fraction: number, bytes?: { received: number; total: number }) => void) => {}),
+  stopPlaying: vi.fn(),
   play: vi.fn(async () => {}),
   sayAhead: vi.fn(),
   unlockAudio: vi.fn(),
@@ -13,6 +15,8 @@ const voice = vi.hoisted(() => ({
 }));
 vi.mock('../src/voice/built-in-voice', () => ({
   soundOf: voice.soundOf,
+  readyVoice: voice.readyVoice,
+  stopPlaying: voice.stopPlaying,
   play: voice.play,
   sayAhead: voice.sayAhead,
   unlockAudio: voice.unlockAudio,
@@ -22,6 +26,7 @@ vi.mock('../src/voice/built-in-voice', () => ({
 }));
 
 const { listen, listenAhead, readOpenedAloud } = await import('../src/app/listen');
+const { lightVisit } = await import('../src/app/crash-guard');
 const { actionToast, toasts } = await import('../src/app/state');
 const { listenVoiceChoice, readsAloud } = await import('../src/sound/settings');
 
@@ -32,6 +37,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   actionToast.value = null;
+  toasts.value = [];
   listenVoiceChoice.value = 'device';
   readsAloud.value = false;
   voice.stored = false;
@@ -154,16 +160,17 @@ describe('Listen', () => {
     expect(actionToast.value?.detail).toMatch(/^\d+ MB\. It stays on this device and works offline\.$/);
     actionToast.value!.run();
     await vi.waitFor(() => expect(voice.play).toHaveBeenCalled());
-    expect(voice.soundOf).toHaveBeenCalledWith('reven', 'nb', expect.any(Function));
+    expect(voice.readyVoice).toHaveBeenCalledWith('nb', expect.any(Function));
+    expect(voice.soundOf).toHaveBeenCalledWith('reven', 'nb');
   });
 
   it('says how far the download has got and that it happens once; Stop ends it without an error', async () => {
     deviceWith([deviceVoice(false)]);
     let stop: (error: Error) => void = () => {};
-    voice.soundOf.mockImplementationOnce(async (_text: string, _lang: string, onProgress?: (fraction: number, bytes?: { received: number; total: number }) => void) => {
-      onProgress?.(0.42, { received: 61e6, total: 145e6 });
-      await new Promise((_resolve, reject) => (stop = reject));
-      return { samples: new Float32Array(4), sampleRate: 22050 };
+    let arrived: (bytes: number) => void = () => {};
+    voice.readyVoice.mockImplementationOnce(async (_lang, onProgress) => {
+      arrived = (received) => onProgress?.(received / 145e6, { received, total: 145e6 });
+      await new Promise<void>((_resolve, reject) => (stop = reject));
     });
     await listen('reven', 'nb');
     // As the message line does (offers.ts): the offer goes, then its action runs.
@@ -171,7 +178,10 @@ describe('Listen', () => {
     actionToast.value = null;
     offer.run();
     const shown = () => actionToast.value;
-    await vi.waitFor(() => expect(shown()?.message).toBe('Downloading the Piper Norwegian voice (40%)'));
+    // At once, before anything has arrived.
+    expect(shown()?.message).toBe('Downloading the Piper Norwegian voice (0%)');
+    arrived(61e6);
+    expect(shown()?.message).toBe('Downloading the Piper Norwegian voice (40%)');
     expect(shown()?.detail).toBe('You download it only once, and it is kept on this device.');
     expect(shown()?.label).toBe('Stop');
     shown()!.run();
@@ -179,6 +189,61 @@ describe('Listen', () => {
     stop(new Error('aborted'));
     await vi.waitFor(() => expect(actionToast.value).toBeNull());
     expect(voice.play).not.toHaveBeenCalled();
+    expect(toasts.value).toEqual([]);
+  });
+
+  it('says when the voice is ready, and reads the word asked for last', async () => {
+    deviceWith([deviceVoice(false)]);
+    let done: () => void = () => {};
+    voice.readyVoice.mockImplementationOnce(async (_lang, onProgress) => {
+      await new Promise<void>((resolve) => (done = resolve));
+      onProgress?.(1, { received: 145e6, total: 145e6 });
+    });
+    await listen('reven', 'nb');
+    actionToast.value!.run();
+    // Put away with ×, the message comes back when Listen is pressed, and no second download is offered.
+    const progress = actionToast.value!;
+    actionToast.value = null;
+    progress.dismissed!();
+    await listen('ulv', 'nb');
+    expect(actionToast.value).toMatchObject({ message: 'Downloading the Piper Norwegian voice (0%)' });
+    done();
+    await vi.waitFor(() => expect(voice.play).toHaveBeenCalledTimes(1));
+    expect(voice.soundOf.mock.calls).toEqual([['ulv', 'nb']]);
+    expect(actionToast.value).toBeNull();
+    expect(toasts.value.at(-1)).toMatchObject({ message: 'The Piper Norwegian voice is ready.', answers: true });
+  });
+
+  it("goes on with the downloaded voice when the browser named one of the device's only after the question", async () => {
+    const voices = [deviceVoice(false)];
+    deviceWith(voices);
+    await listen('reven', 'nb');
+    voices.push(deviceVoice(true));
+    actionToast.value!.run();
+    await vi.waitFor(() => expect(voice.play).toHaveBeenCalledTimes(1));
+    expect(listenVoiceChoice.value).toBe('hilight');
+    voice.stored = true;
+    await listen('ulv', 'nb');
+    expect(voice.play).toHaveBeenCalledTimes(2);
+    expect(spoken).toEqual([]);
+  });
+
+  it('reads only the newest of several quick presses', async () => {
+    deviceWith([deviceVoice(false)]);
+    voice.stored = true;
+    await Promise.all([listen('reven', 'nb'), listen('ulv', 'nb'), listen('hare', 'nb')]);
+    expect(voice.soundOf.mock.calls.map(([text]) => text)).toEqual(['hare']);
+    expect(voice.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when neither the device nor HiLight has a voice for the language, but not each time a word opens', async () => {
+    deviceWith([deviceVoice(true)]);
+    readsAloud.value = true;
+    readOpenedAloud('แมว', 'th');
+    expect(toasts.value).toEqual([]);
+    await listen('แมว', 'th');
+    expect(toasts.value.at(-1)?.message).toBe("This device has no Thai voice, so the word can't be read aloud.");
+    expect(spoken).toEqual([]);
   });
 
   it("reads with the device's voice, and says so, when the downloaded voice stopped working", async () => {
@@ -205,12 +270,35 @@ describe('Listen', () => {
     expect(spoken).toEqual(['reven', 'hare']);
   });
 
+  it('asks again when the voice is chosen in Settings, also after No thanks', async () => {
+    deviceWith([deviceVoice(true)]);
+    listenVoiceChoice.value = 'hilight';
+    await listen('reven', 'nb');
+    actionToast.value!.dismissed!();
+    actionToast.value = null;
+    expect(spoken).toEqual(['reven']);
+    await listen('hare', 'nb');
+    expect(actionToast.value).toMatchObject({ message: 'To use the Piper Norwegian voice, download it once.' });
+    expect(spoken).toEqual(['reven']);
+  });
+
+  it("says why the device's voice reads when HiLight closed unexpectedly before", async () => {
+    deviceWith([deviceVoice(true)]);
+    listenVoiceChoice.value = 'hilight';
+    voice.stored = true;
+    lightVisit.value = true;
+    await listen('reven', 'nb');
+    lightVisit.value = false;
+    expect(spoken).toEqual(['reven']);
+    expect(toasts.value.at(-1)?.message).toBe('HiLight closed unexpectedly last time.');
+  });
+
   it("speaks at once with HiLight's voice once it is on the device and chosen in Settings", async () => {
     deviceWith([deviceVoice(true)]);
     listenVoiceChoice.value = 'hilight';
     voice.stored = true;
     await listen('ulv', 'da');
-    expect(voice.soundOf).toHaveBeenCalledWith('ulv', 'da', expect.any(Function));
+    expect(voice.soundOf).toHaveBeenCalledWith('ulv', 'da');
     expect(voice.play).toHaveBeenCalled();
     expect(spoken).toEqual([]);
   });

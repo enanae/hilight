@@ -18,7 +18,7 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
   /** The pose a change of height starts from, animated to the new height once drawn. */
   const settleFrom = useRef<{ height: number; shift: number; speed: number } | null>(null);
   /**
-   * The sheet's height as drawn, low or the whole panel, measured for drags that start at another height and for
+   * The low sheet's height as drawn, measured for drags that start at another height and for
    * scrolling the next word clear of it. Not while it settles, when it is drawn at a height on the way: once it has.
    */
   const measureDrawn = () => {
@@ -30,15 +30,13 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
       page.revealed = true;
       reveal();
     }
-    if (sheetHeight === 'large' || pose || placement.overKeyboard) return;
+    if (!lowShown || pose || placement.overKeyboard) return;
     const height = el.getBoundingClientRect().height;
-    const changed = memory.drawnFor.current !== surface?.anchor || Math.abs(height - memory.shownHeight.current) > 0.5;
-    memory.shownHeight.current = height;
-    if (lowShown) memory.lowHeight.current = height;
-    else memory.restHeight.current = height;
+    const changed = memory.drawnFor.current !== surface?.anchor || Math.abs(height - memory.lowHeight.current) > 0.5;
+    memory.lowHeight.current = height;
     // The foot margin of a vertical page keeps room for the low panel without its state line, with a definition of
     // the most lines it shows (VR1): a longer definition than this word's then covers no text and moves none.
-    const growth = lowShown && surface?.vertical ? lowDefinitionGrowth(el) : null;
+    const growth = surface?.vertical ? lowDefinitionGrowth(el) : null;
     if (growth !== null) keepWordInColumns(liveRect, liveScroller, () => lowPanelDrawn({ height: height - stateHeight(el), growth: hasOnlyUsualParts(el) ? growth : null, shape: lowPanelShape(el) }));
     memory.drawnFor.current = surface?.anchor ?? null;
     // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the

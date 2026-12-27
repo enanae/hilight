@@ -126,6 +126,7 @@ export {
   toasts,
   dismissToast,
   showError,
+  showAnswer,
   showNotice,
   showWordsChanged,
   changedList,

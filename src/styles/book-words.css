@@ -432,52 +432,6 @@
     display: none;
   }
 }
-/* The place a reader comes back to (motion round 3 done wide, place-mark.ts): a short ribbon in --ribbon, like the
-   silk one in a hardback, under the start of its line, hanging into the margin. It is drawn out of the margin over
-   --dur-notice, then lies still until the reader scrolls on. With reduced motion it is simply there. */
-.hl-place-mark {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-.hl-place-mark > span {
-  position: absolute;
-  border-radius: 0 3px 3px 0;
-  /* Drawn as an inset shadow: the book's colour reset (book-theme.css) takes every background away. */
-  box-shadow: inset 0 0 0 6px var(--ribbon);
-}
-.hl-place-mark > span.hl-place-ribbon-in {
-  animation: hl-place-ribbon-in var(--dur-notice) var(--ease-arrive) 1;
-}
-@keyframes hl-place-ribbon-in {
-  from {
-    transform: scale(0, 1);
-  }
-}
-:host([data-writing='vertical-rl']) .hl-place-mark > span.hl-place-ribbon-in {
-  animation-name: hl-place-ribbon-down;
-}
-@keyframes hl-place-ribbon-down {
-  from {
-    transform: scale(1, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hl-place-mark > span.hl-place-ribbon-in {
-    animation: none;
-  }
-}
-@media (forced-colors: active) {
-  .hl-place-mark > span {
-    box-shadow: none;
-    outline: 2px solid CanvasText;
-    outline-offset: -2px;
-  }
-}
 
 /* The word under a laptop's pointer wears the level a click will give it, faintly (reader.ts, previewNextLevel; R21
    design A): the next level's generated --next-* look in place of its own mark, over the pointer's wash, so a click,

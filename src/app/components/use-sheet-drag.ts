@@ -10,7 +10,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { FingerSpeed } from '../drag-motion';
 import { onPhraseSheet, stepWord } from '../word-mode';
-import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, SHEET_SHARE, sheetRelease, sheetStyle, SWIPE_PX, type SheetHeight, type SheetPlacement } from './popup-place';
+import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, sheetRelease, sheetStyle, SWIPE_PX, type SheetHeight, type SheetPlacement } from './popup-place';
 import { visibleArea } from '../visible-area';
 
 /** A swipe that starts this close to the screen's side edge belongs to the phone (Android's Back), not to the panel. */
@@ -19,8 +19,8 @@ const SIDE_EDGE_PX = 24;
 /** How long after a drag of the sheet the word is checked to be clear of the book's bar, when no scroll ends before. */
 const REVEAL_AFTER_DRAG_MS = 700;
 
-/** The sheet under the finger: its height, and how far it is pushed down below the default height. */
-export type SheetPose = { height: number; shift: number; keepLow?: boolean };
+/** The sheet under the finger: its height, and how far it is pushed down below the low height. */
+export type SheetPose = { height: number; shift: number };
 
 /** What the drag reads of the popup, as it stands at this render. */
 export interface SheetDragContext {
@@ -32,10 +32,8 @@ export interface SheetDragContext {
   /** A word's popup is open (not a phrase's). */
   popup: boolean;
   sheetHeight: SheetHeight;
-  lowFits: boolean;
   lowShown: boolean;
   lowHeight: RefObject<number>;
-  restHeight: RefObject<number>;
   drawnPose: RefObject<SheetPose | null>;
   setPose(pose: SheetPose | null): void;
   settleSheet(asked: SheetHeight | 'closed', from?: { height: number; shift: number }, speed?: number): void;
@@ -52,7 +50,7 @@ function inScrollingRows(target: EventTarget | null): boolean {
 }
 
 export function useSheetDrag(ctx: SheetDragContext) {
-  const { element, body, placement, surface, popup, sheetHeight, lowFits, lowShown, lowHeight, restHeight, drawnPose, setPose, settleSheet, pressedControl, liveRect, liveScroller, reveal } = ctx;
+  const { element, body, placement, surface, popup, sheetHeight, lowShown, lowHeight, drawnPose, setPose, settleSheet, pressedControl, liveRect, liveScroller, reveal } = ctx;
   /** A drag of the handle or the heading, from pointerdown to its release. */
   const drag = useRef<{
     id: number;
@@ -61,19 +59,18 @@ export function useSheetDrag(ctx: SheetDragContext) {
     startY: number;
     /** Whether the press began on the sheet's top edge, where a sideways swipe steps to another word. */
     onHandle: boolean;
-    /** The sheet's height when the drag started, and the height below which it moves down instead of shrinking. */
+    /** The sheet's height when the drag started. */
     start: number;
-    rest: number;
-    /** A word's low height on a phone (LP3), when the sheet may be low; and whether the sheet was last drawn low. */
-    low?: number;
+    /** The low height (LP3), below which the sheet moves down instead of shrinking; and whether it was last drawn low. */
+    low: number;
     lowDrawn: boolean;
-    /** The press began on the low line: it stays drawn until the lift (see moveDrag). */
+    /** The press began on the low line, where a sideways swipe steps to another word too. */
     onLine: boolean;
     moved: boolean;
     /** The finger's speed, for the release. */
     speed: FingerSpeed;
     /** The pose last set (the state may not be drawn yet). */
-    pose: { height: number; shift: number; keepLow?: boolean } | null;
+    pose: SheetPose | null;
   } | null>(null);
 
   /**
@@ -100,12 +97,11 @@ export function useSheetDrag(ctx: SheetDragContext) {
     const el = element.current;
     if (!el || !placement?.sheet || placement.large === undefined) return false;
     const start = el.getBoundingClientRect().height;
-    // A word's sheet shrinks down to its low height, from the whole panel or the large height alike, and only then moves down.
-    const low = lowFits && lowHeight.current > 0 ? Math.min(lowHeight.current, start) : undefined;
-    const rest = low ?? (sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight));
+    // A word's sheet shrinks down to its low height, and only then moves down.
+    const low = Math.min(lowHeight.current || start, start);
     const speed = new FingerSpeed();
     speed.add(y, t);
-    drag.current = { id, from: sheetHeight, startX: x, startY: y, onHandle, start, rest, low, lowDrawn: lowShown, onLine: onLine && lowShown, moved: false, speed, pose: null };
+    drag.current = { id, from: sheetHeight, startX: x, startY: y, onHandle, start, low, lowDrawn: lowShown, onLine: onLine && lowShown, moved: false, speed, pose: null };
     return true;
   };
 
@@ -151,19 +147,18 @@ export function useSheetDrag(ctx: SheetDragContext) {
     d.moved = true;
     d.speed.add(y, t);
     // Up to its highest stop it grows, and there it stops, firm, with no give past it (motion round 2, 3B); below the
-    // default height it moves down, keeping its size. The low sheet's highest stop is its own height.
+    // low height it moves down, keeping its size. The low sheet's highest stop is its own height.
     const wanted = d.start - dy;
     const top = d.from === 'low' ? d.start : placement.large;
     const height = Math.min(wanted, top);
-    const placed = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
-    // Pulled from the low line, the line stays until the finger lifts. Safari on an iPhone sends the rest of a touch to
-    // the part it went down on, even once that part has left the page: the line taken away mid-drag lost the lift, and
-    // the sheet stayed stuck (Ane, 4 Dec: a short quick flick).
-    d.pose = d.onLine ? { ...placed, keepLow: true } : placed;
+    d.pose = height >= d.low ? { height, shift: 0 } : { height: d.low, shift: d.low - height };
     // Drawn once by Preact, which marks the sheet as under the finger; after that each move is written straight
     // to the sheet's style, so that a move costs a style change and not a render of the whole panel. Drawn again
     // when the pose crosses the low height, where the Fix step pulled down gives way to the low line.
-    const low = d.low !== undefined && (d.onLine || d.pose.height <= d.low + 0.5);
+    // A sheet that began low stays low until the finger lifts. Safari on an iPhone sends the rest of a touch to the part
+    // it went down on, even once that part has left the page: the line taken away mid-drag lost the lift, and the sheet
+    // stayed stuck (Ane, 4 Dec: a short quick flick).
+    const low = d.from === 'low' || d.pose.height <= d.low + 0.5;
     if (!drawnPose.current || low !== d.lowDrawn) {
       d.lowDrawn = low;
       setPose(d.pose);
@@ -203,9 +198,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
     if (cancelled || placement?.large === undefined) return settleSheet(d.from, shownPose);
     const velocity = d.speed.at(y, t);
-    // The default height as last placed, or measured; when neither is known yet, the share of the screen a sheet keeps to (placeSheet).
-    const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
-    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, began: d.start, velocity, low: d.low, rest, large: placement.large }), shownPose, velocity);
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, began: d.start, velocity, low: d.low, large: placement.large }), shownPose, velocity);
   };
 
   /**

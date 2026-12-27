@@ -11,6 +11,7 @@
  *   the Chinese text with front pages, so that both open at their chapter with the line "Opened at …".
  * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
  * - japaneseChapters.epub: the same in two short chapters, for the end of a vertical chapter.
+ * - japaneseShort.epub: two chapters of one paragraph, whose end begins on their first page.
  * - large.epub: a short first section, then one of about 30,000 words.
  * - chapters.epub: six chapters, long and shorter than a screen in turn,
  *   for pressing the chapter buttons again and again.
@@ -352,19 +353,19 @@ function japanese() {
   });
 }
 
-/** The Japanese book in two chapters: a vertical chapter end before the book's end. */
-function japaneseChapters() {
-  const chapter = (n, title) => `<h2>${title}</h2>\n${paragraphs(Array.from({ length: n }, () => JAPANESE).flat())}`;
+/** A vertical Japanese book in two chapters of `paragraphsEach` paragraphs: a chapter end before the book's end. */
+function japaneseInTwoChapters(id, paragraphsEach) {
+  const chapter = (title) => `<h2>${title}</h2>\n${paragraphs(paragraphsEach)}`;
   return epub({
-    id: 'e2e-ja-0002',
+    id,
     title: '駅の地図　二章',
     author: 'テスト',
     lang: 'ja',
     spineDir: 'rtl',
     css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }\nbody { margin: 0; }\n',
     sections: [
-      { file: 'c1.xhtml', title: '第一章', body: chapter(2, '第一章　朝の駅') },
-      { file: 'c2.xhtml', title: '第二章', body: chapter(2, '第二章　地図') },
+      { file: 'c1.xhtml', title: '第一章', body: chapter('第一章　朝の駅') },
+      { file: 'c2.xhtml', title: '第二章', body: chapter('第二章　地図') },
     ],
     toc: [
       { label: '第一章　朝の駅', href: 'c1.xhtml' },
@@ -626,7 +627,8 @@ export function writeBooks(dir) {
     arabicPlain: arabicPlain(),
     arabicVowelled: arabicVowelled(),
     japanese: japanese(),
-    japaneseChapters: japaneseChapters(),
+    japaneseChapters: japaneseInTwoChapters('e2e-ja-0002', [...JAPANESE, ...JAPANESE]),
+    japaneseShort: japaneseInTwoChapters('e2e-ja-0003', JAPANESE.slice(0, 1)),
     chinese: chinese(),
     chineseVertical: chineseVertical(),
     chineseFront: chineseFront(),
@@ -712,7 +714,7 @@ export function writeBooks(dir) {
     norwegianOlder: oneChapterBook('nb', 'Første Kapitel', 'Han gik efter hende ned ad Gaden. Hvad vilde hun? Hun kjøbte Brød og saa paa ham et Øieblik.'),
     // A Nynorsk passage (12 Dec): gjekk (gå), kjem (komme), ikkje, eg.
     norwegianNynorsk: oneChapterBook('nb', 'Kapittel ein', 'Eg gjekk heim i går. Ho kjem ikkje før i morgon, og eg veit ikkje korleis det gjekk med henne.'),
-    norwegianCompound: oneChapterBook('nb', 'Voksbarna', 'Det var en gang en lykkelig familie. Voksbarna hjalp foreldrene sine hjemme.'),
+    norwegianCompound: oneChapterBook('nb', 'Voksbarnet', 'Det var en gang en lykkelig familie. Voksbarnet hjalp foreldrene sine hjemme.'),
     // Compounds joined by a linking s whose head could also start with s (12 Dec): landsveien is land + vei, not land + svei.
     // Norwegian forms and an expression for Practice (12 Dec, story N6): a past tense, a definite plural, a comparative, a compound.
     norwegianPractice: oneChapterBook('nb', 'Kapittel 1', 'Han gikk hjem etter skolen. Husene i gata var gamle. Huset vårt var større enn de andre. Barna lekte ute hele dagen. Vi kjørte langs landsveien. De gikk seg vill i skogen.'),

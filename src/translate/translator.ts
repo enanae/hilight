@@ -175,7 +175,7 @@ async function translateNew(key: string, text: string, from: string, to: string,
     // A failed start is tried again on the next request.
     translator.catch(() => translators.delete(pair));
   }
-  const result = await (await translator).translate(asEngineReadsIt(text, from));
+  const result = await (await translator).translate(await asEngineReadsIt(text, from));
   keep(key, result);
   return result;
 }

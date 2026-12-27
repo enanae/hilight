@@ -40,7 +40,7 @@ describe('an unvowelled Arabic spelling that fits two dictionary words (23 Dec 2
   afterEach(() => vi.unstubAllGlobals());
 
   it('opens the word modern text means by it', async () => {
-    expect(await firstDefinition('كتبت')).toEqual(['كتب', 'to write']);
+    expect(await firstDefinition('كتبت')).toEqual(['كتب', 'I wrote, you wrote, she wrote']);
     expect(await firstDefinition('تصبح')).toEqual(['أصبح', 'to become']);
   });
 

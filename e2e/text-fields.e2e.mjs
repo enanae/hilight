@@ -109,6 +109,29 @@ export async function wordsWithSpacesCanBeTypedInEveryField(ctx) {
   assert.deepEqual(lost, [], 'every field holds what was typed');
 }
 
+/** Runs in the page: whether a finger at the middle of the element would touch it. */
+const touchable = (selector) => {
+  const element = document.querySelector(selector);
+  if (!element) return false;
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+};
+
+/**
+ * What the reader asked for is on the screen as it opens, also before a keyboard has. The name of a list and the
+ * question before it is deleted were drawn below the screen of a phone on its side, so that pressing Rename or Delete
+ * seemed to do nothing (iPhone simulator, 27 Dec 2026).
+ */
+export async function phoneOnItsSideWhatOpensInAListIsInSight(ctx) {
+  const rename = fieldNamed("a list's name");
+  const erase = { ...rename, name: 'the question before a list is deleted', field: '#vocab-panel .vt-list-edit .btn', way: [...rename.way.slice(0, -1), { press: 'Delete this list', within: '.action-menu', partial: true }] };
+  for (const entry of [rename, erase]) {
+    const page = await openField(ctx, { width: 750, height: 338, mobile: true }, entry);
+    assert.ok(await page.evaluate(touchable, entry.field), `${entry.name} is in sight`);
+    await page.close();
+  }
+}
+
 const fieldNamed = (wanted) => TEXT_FIELDS.find(({ name }) => name === wanted);
 
 /** What an open keyboard does to the page in Safari: only the part above it is seen, and the page is not told a new height. */

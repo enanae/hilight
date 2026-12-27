@@ -76,3 +76,15 @@ medier	Noun	media (newspapers, TV and the internet)
 kammertjener	Noun	valet (a man's personal servant)
 vagt	Noun	guard; shift (time on duty)
 middagstid	Noun	noon, midday
+varme	Noun	warmth, heat; also: warm, hot
+stille	Adverb	quietly; quiet, still; also: to put, to stand
+køerne	Noun	the cows; also: the queues
+kede	Adjective	sad, sorry (kede af det: sad)
+ad	Preposition	at, along, by (råbe ad: to shout at)
+længere	Adverb	longer; any more (ikke længere: no longer)
+voksbørnene	Noun	the wax children
+morgenlyset	Noun	the morning light
+bang	Interjection	bang, a sudden loud noise
+svisj	Interjection	whoosh, the sound of something moving fast
+impalaer	Noun	impalas, African antelopes
+ledte	Verb	looked, searched (ledte efter: looked for); led

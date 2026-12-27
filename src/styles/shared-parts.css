@@ -217,6 +217,42 @@
   text-align: start;
   cursor: pointer;
 }
+/* The list's name, and its words on a line under it. */
+.lists-picker-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The words on a list (ListWords.tsx), on the word's page and in Practice: one line, where an ellipsis stands
+   for the words that do not fit. A little room at both sides, so that no highlight is cut off at its edge. */
+.list-words {
+  display: block;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-words > .level-mark {
+  /* A word that does not fit is left out whole. */
+  display: inline-block;
+  line-height: 1.3;
+}
+.list-words > .level-mark + .level-mark {
+  margin-inline-start: var(--gap-rows);
+}
+.list-words-none {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  /* As tall as a line of words. */
+  line-height: calc(var(--text-lg) * 1.4);
+  color: var(--ink2, var(--text));
+}
 .lists-picker-name {
   min-width: 0;
   overflow-wrap: anywhere;

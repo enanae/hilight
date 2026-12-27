@@ -22,7 +22,7 @@ const faces = (page, within) =>
 
 export async function aCompoundsPartsAreInTheBooksFaceAndTheirMeaningsInTheAppsFace(ctx) {
   const definitions = ctx.fixtures.definitions;
-  const added = { voks: entry('wax'), barn: entry('child'), barna: entry('child') };
+  const added = { voks: entry('wax'), barn: entry('child'), barnet: entry('child') };
   Object.assign(definitions, added);
   try {
     const page = await ctx.newPage({ width: 320, height: 700, formTables: 'real' });
@@ -31,14 +31,14 @@ export async function aCompoundsPartsAreInTheBooksFaceAndTheirMeaningsInTheAppsF
     await page.reload();
     await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
     await page.openBook(ctx.books.norwegianCompound);
-    const rect = await page.wordRect('Voksbarna', 0, { scroll: true });
-    assert.ok(rect, 'Voksbarna is on the page');
+    const rect = await page.wordRect('Voksbarnet', 0, { scroll: true });
+    assert.ok(rect, 'Voksbarnet is on the page');
     await page.longPress(rect.x, rect.y);
     const line = '.hl-popup .word-panel-low-row > .word-panel-low-gloss';
     await page.waitFor((selector) => document.querySelector(selector)?.textContent.includes('+') || null, { timeout: 15_000, message: 'the parts on the line' }, line);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.settled();
-    await shot(page, 'voksbarna-low-320');
+    await shot(page, 'voksbarnet-low-320');
     const low = await faces(page, line);
     assert.equal(low.text, 'voks wax + barn child');
     assert.deepEqual(
@@ -57,7 +57,7 @@ export async function aCompoundsPartsAreInTheBooksFaceAndTheirMeaningsInTheAppsF
     await page.clickButton('Definition', { within: '.hl-popup', partial: true });
     await page.waitFor(() => document.querySelector('.hl-popup .meanings-list .meanings-pick') || null, { timeout: 10_000, message: 'the Define list' });
     await page.settled();
-    await shot(page, 'voksbarna-define-320');
+    await shot(page, 'voksbarnet-define-320');
     const list = await page.evaluate(() =>
       [...document.querySelectorAll('.hl-popup .meanings-pick')].map((pick) => ({
         text: [...pick.childNodes].filter((node) => !node.classList?.contains('visually-hidden')).map((node) => node.textContent).join('').trim(),
@@ -70,7 +70,7 @@ export async function aCompoundsPartsAreInTheBooksFaceAndTheirMeaningsInTheAppsF
       `each part's own definitions name the part in the book's face (${JSON.stringify(list)})`,
     );
     const note = await faces(page, '.hl-popup .meanings-view > .panel-small-line');
-    assert.deepEqual(note.book.map((piece) => piece.text), ['Voksbarna'], `the note names the word in the book's face (${note.text})`);
+    assert.deepEqual(note.book.map((piece) => piece.text), ['Voksbarnet'], `the note names the word in the book's face (${note.text})`);
     await page.close();
   } finally {
     for (const word of Object.keys(added)) delete definitions[word];

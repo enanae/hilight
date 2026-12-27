@@ -33,7 +33,6 @@ lisäsi	Verb	added
 korkein	Adjective	highest
 muutakin	Pronoun	something else too
 ai	Interjection	oh; ouch
-henkeä	Noun	people (sata henkeä: a hundred people); breath
 ehdi	Verb	have time (en ehdi: I do not have time)
 tein	Verb	I did, I made
 viittasi	Verb	referred; waved
@@ -242,3 +241,9 @@ turkkiin	Noun	to Turkey
 porissa	Noun	in Pori (a city in Finland)
 kotkassa	Noun	in Kotka (a city in Finland)
 vierailla	Verb	to visit
+vanhemmiltaan	Noun	from his, her or their parents
+yhtäkään	Pronoun	not a single one
+henkeä	Noun	breath (vetää henkeä: to take a breath); people (sata henkeä: a hundred people)
+kulmiaan	Noun	his, her or their eyebrows; corners
+loput	Noun	the rest, the others; ends
+vieri	Verb	he, she or it rolled; also: side, edge

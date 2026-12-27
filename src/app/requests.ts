@@ -22,6 +22,8 @@ export interface Request {
   label: string;
   /** What the button does; what came of it is said `at` the card, when given (a toast otherwise). */
   run(at?: RequestAnswerAt): void;
+  /** The button opens a sheet over the chapter's end: nothing there can slide under the finger, so the card keeps no room. */
+  opensSheet?: true;
   /** Runs when the reader puts it away (Not now or ×). */
   dismissed?(): void;
   /** About words that could be lost: it does not wait past READING_CAP_MS of reading for a chapter end. */

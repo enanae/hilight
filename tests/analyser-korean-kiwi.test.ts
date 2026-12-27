@@ -42,6 +42,24 @@ describe('kiwiTokens', () => {
     expect([particle.text, particle.gloss]).toEqual(['고', 'that, after a quote']);
   });
 
+  it('says what a helping verb written apart adds, not "to throw away" or "to see"', () => {
+    const last = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!.gloss;
+    expect(last('밟아 버려', [...word(0, ['밟', 'VV'], ['아', 'EC']), ...word(3, ['버리', 'VX'])])).toBe('to do completely, to end up doing (after another verb)');
+    expect(last('가고 보니', [...word(0, ['가', 'VV'], ['고', 'EC']), ...word(3, ['보', 'VX'], ['니', 'EC'])])).not.toMatch(/^to try/);
+  });
+
+  it('reads 하지만 after a closing quote mark as "but", not as 하다 "to do"', () => {
+    const text = '줘!” 하지만';
+    const morphemes = [...word(0, ['주', 'VV']), ...word(1, ['!', 'SF'], ['”', 'SSC']), ...word(4, ['하', 'VV'], ['지만', 'EC'])];
+    const but = kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!;
+    expect([but.lemma, but.wordClass, but.endings]).toEqual(['하지만', 'Conjunction', undefined]);
+  });
+
+  it('reads a word before a noun\'s particle as the noun (하마한테 "to the hippo", not 하마 "already")', () => {
+    const hippo = kiwiTokens('하마한테', word(0, ['하마', 'MAG'], ['한테', 'JKB'])).find((t) => t.isWord)!;
+    expect([hippo.wordClass, hippo.gloss]).toEqual(['Noun', 'hippopotamus; hippo']);
+  });
+
   it('reads kinds of place listed with middle dots as places (읍•면•동), not 면 "side" or 동 "the"', () => {
     const text = '읍•면•동 센터';
     const morphemes = [...word(0, ['읍', 'NNG']), ...word(1, ['•', 'SW']), ...word(2, ['면', 'NNG']), ...word(3, ['•', 'SW']), ...word(4, ['동', 'MM']), ...word(6, ['센터', 'NNG'])];

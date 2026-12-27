@@ -134,7 +134,6 @@
 إضراب	Noun	strike (refusing to work)
 إطفاء	Noun	putting out (a fire)
 إطلاق	Noun	launch, release; firing; (على الإطلاق) at all, ever
-إظهار	show
 إعلام	media
 إعلان	announcement
 إغراء	temptation
@@ -305,7 +304,6 @@
 المجالات	area
 المجتمع	society
 المحرر	editor
-المحيطة	surroundings
 المخرج	director
 المدنيين	civilian
 المرور	traffic
@@ -433,7 +431,6 @@
 تحرك	move
 تحقق	Noun	(التحقق من) checking, verifying
 تحقق	Verb	to come true; (من) to check, to verify
-تحقيق	investigation
 تحكم	control
 تحليل	analysis
 تحميل	uploading
@@ -528,7 +525,6 @@
 تقلب	Noun	change, fluctuation
 تقليد	tradition
 تقليدي	traditional
-تقنيات	technique
 تقوى	piety
 تكامل	integration
 تكشف	uncovered
@@ -1010,7 +1006,6 @@
 طرفة	anecdote
 طريقة	Noun	way, method
 طعم	taste
-طقوس	ritual
 طلب	request
 طلبت	ask
 طن	ton
@@ -1220,14 +1215,12 @@
 قطار	train
 قطر	qatar
 قفل	lock
-قلة	lack
 قلق	worried
 قمر	moon
 قمع	Noun	repression, suppression
 قمعي	Adjective	repressive
 قمعية	Adjective	repressive
 قوس	bow
-قوض	undermine
 قوم	people
 قومي	Adjective	national; nationalist
 قياس	measuring
@@ -1470,7 +1463,6 @@
 مفضل	Adjective	favourite, preferred
 مفقود	missing
 مقاطعة	province
-مقال	article
 مقام	maqam
 مقترح	proposition
 مقتل	Noun	killing, death
@@ -2409,3 +2401,74 @@
 مكنسة	Noun	broom; vacuum cleaner
 خلفية	Noun	background; back
 مدونة	Noun	blog
+تحقيق	investigation
+أخلاق	Noun	morals, ethics
+واردات	Noun	imports; income
+محجب	Adjective	wearing a headscarf, veiled
+مرافق	Noun	facilities; companion
+بكاء	Noun	crying, weeping
+سكان	Noun	inhabitants, population
+دول	Noun	states, countries
+معدلات	Noun	rates
+كتابات	Noun	writings
+شريك	Noun	partner
+دوي	Noun	loud noise, boom
+قوض	Verb	to undermine, to weaken
+أكمام	Noun	sleeves
+عبيد	Noun	slaves
+مشع	Adjective	radioactive; radiant
+نقابي	Adjective	of a trade union
+تسلل	Noun	infiltration, sneaking in; offside (in football)
+مستورد	Adjective	imported
+أولياء	Noun	guardians; (أولياء الأمور) parents
+نشط	Adjective	active
+مكبات	Noun	rubbish dumps
+سرقات	Noun	thefts
+منتدى	Noun	forum
+متكافئ	Adjective	equal, evenly matched
+ديمومة	Noun	permanence, lasting nature
+ممارسات	Noun	practices
+صبر	Noun	patience
+عواطف	Noun	emotions, feelings
+محرمات	Noun	taboos, forbidden things
+ذكوري	Adjective	male, of men; male-dominated
+صافرة	Noun	whistle; siren
+مغترب	Noun	expatriate, person living abroad
+مرير	Adjective	bitter
+ورود	Noun	roses, flowers; arrival
+مبني	Adjective	built; based (on)
+طقوس	Noun	rituals, ceremonies
+مساهم	Noun	contributor; shareholder
+متطور	Adjective	advanced, highly developed
+تحولات	Noun	changes, transformations
+أسر	Noun	families; captivity
+تفضيل	Noun	preference
+سوائل	Noun	liquids
+هروب	Noun	escape, flight
+تكبير	Noun	enlarging, making bigger
+ربو	Noun	asthma
+تقدير	Noun	appreciation, respect; estimate
+متابعة	Noun	following, keeping up with; follow-up
+إفصاح	Noun	disclosure, revealing
+إتقان	Noun	mastery, great skill
+روحاني	Adjective	spiritual
+بطء	Noun	slowness
+جاذبية	Noun	attractiveness, appeal; gravity
+تقنيات	Noun	technologies, techniques
+رسمة	Noun	drawing
+إيماءة	Noun	gesture
+بحث	Noun	research; search
+إظهار	Noun	showing, making visible
+قلة	Noun	small number, few; lack
+مهاجمة	Noun	attacking
+مدر	Adjective	producing, generating
+تدوينة	Noun	blog post
+نظم	Noun	systems; verse
+قادة	Noun	leaders
+مصاريف	Noun	expenses, costs
+توثيق	Noun	documenting, recording
+متابع	Noun	follower
+رصاص	Noun	bullets; lead (the metal)
+فاعل	Noun	doer, the one who did it; subject (in grammar)
+سلط	Verb	to shine, to direct (سلط الضوء على: to shed light on); to give power
+مقال	Noun	article, essay

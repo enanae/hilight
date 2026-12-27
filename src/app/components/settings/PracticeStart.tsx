@@ -3,7 +3,7 @@
  * page and in Practice settings only (story DD10: it was also on the level's card in Marks).
  *
  * R21 C, the pick: the steps are their circles in joined cells (a quarter, a half, three quarters, full, as on the
- * cards and the end's ladder; Left out an empty dashed circle), and the sentence above ends with the chosen step's
+ * cards; Left out an empty dashed circle), and the sentence above ends with the chosen step's
  * circle and name. Each cell shows its step's name under the circle (F-035: readers could not name the circles alone). A small card with one of the reader's own
  * words shows what the chosen step asks (StepSample, under the rows).
  */
@@ -16,7 +16,7 @@ import { STEP_NAMES, startSteps, type Step } from '../../../practice/steps';
 import type { Level } from '../../../types';
 import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
-import { StepCircle } from '../practice/StepLadder';
+import { StepCircle } from '../practice/StepCircle';
 
 export const LEFT_OUT = 'off';
 const START_OPTIONS: { value: string; label: string }[] = [
@@ -31,7 +31,7 @@ export const sampleLevel = signal<Level | null>(null);
 export function StartCircle({ value, size }: { value: string; size: number }): JSX.Element {
   if (value !== LEFT_OUT) return <StepCircle step={Number(value) as Step} size={size} />;
   return (
-    <svg class="step-ladder-circle" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg class="step-circle" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-dasharray="3 3" />
     </svg>
   );

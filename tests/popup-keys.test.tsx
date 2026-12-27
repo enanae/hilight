@@ -228,7 +228,7 @@ describe('a level digit in the word-by-word mode', () => {
     press({ key: '@', code: 'Digit2', shiftKey: true });
     expect(mocked.setLevel).toHaveBeenCalledWith(pressed, 1);
     // The step waits for the level to be stored.
-    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next, 'move-on'));
     expect(mocked.wordBeside).toHaveBeenCalledWith(pressed, 1, 'not-known');
     press({ key: '§', code: 'Digit3', shiftKey: true });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 2);
@@ -239,14 +239,14 @@ describe('a level digit in the word-by-word mode', () => {
     moveAfterMark.value = true;
     open();
     press({ key: '2', code: 'Digit2' });
-    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next, 'move-on'));
   });
 
   it('a mark shows no message, moving on or staying (Ane, 9 Dec: "please take them away")', async () => {
     moveAfterMark.value = true;
     open();
     press({ key: '2', code: 'Digit2' });
-    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next, 'move-on'));
     expect(headerNote.value).toBeNull();
     moveAfterMark.value = false;
     press({ key: '3', code: 'Digit3' });
@@ -260,7 +260,7 @@ describe('a level digit in the word-by-word mode', () => {
     press({ key: '1', code: 'Digit1' });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 0);
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(defineWord).not.toHaveBeenCalledWith(next);
+    expect(defineWord).not.toHaveBeenCalled();
   });
 
   it('Space gives the last level again and moves on', async () => {
@@ -269,7 +269,7 @@ describe('a level digit in the word-by-word mode', () => {
     press({ key: ' ', code: 'Space' });
     expect(mocked.setLevel).toHaveBeenCalledTimes(2);
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 1);
-    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next, 'move-on'));
     // Space on a button inside the popup presses the button instead.
     press({ key: ' ', code: 'Space' }, screen.getAllByRole('button')[0]!);
     expect(mocked.setLevel).toHaveBeenCalledTimes(2);
@@ -291,7 +291,7 @@ describe('moving in the word-by-word mode', () => {
     open();
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
-    expect(defineWord).toHaveBeenLastCalledWith(next);
+    expect(defineWord).toHaveBeenLastCalledWith(next, 'step');
     press({ key: 'ArrowRight', code: 'ArrowRight' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     press({ key: 'p', code: 'KeyP' });
@@ -313,11 +313,11 @@ describe('moving in the word-by-word mode', () => {
     // Next passes over a known word: the reader finds "tarde", beyond it.
     mocked.wordBeside.mockReturnValue({ span: after, onScreen: true });
     press({ key: 'n', code: 'KeyN' });
-    expect(defineWord).toHaveBeenLastCalledWith(after);
+    expect(defineWord).toHaveBeenLastCalledWith(after, 'step');
     pressed = after;
     mocked.wordBeside.mockClear();
     press({ key: 'p', code: 'KeyP' });
-    expect(defineWord).toHaveBeenLastCalledWith(casa);
+    expect(defineWord).toHaveBeenLastCalledWith(casa, 'step');
     expect(mocked.wordBeside).not.toHaveBeenCalled();
   });
 
@@ -331,10 +331,10 @@ describe('moving in the word-by-word mode', () => {
     press({ key: 'n', code: 'KeyN' });
     pressed = third;
     press({ key: 'p', code: 'KeyP' });
-    expect(defineWord).toHaveBeenLastCalledWith(next);
+    expect(defineWord).toHaveBeenLastCalledWith(next, 'step');
     pressed = next;
     press({ key: 'p', code: 'KeyP' });
-    expect(defineWord).toHaveBeenLastCalledWith(casa);
+    expect(defineWord).toHaveBeenLastCalledWith(casa, 'step');
     pressed = casa;
     mocked.wordBeside.mockClear();
     press({ key: 'p', code: 'KeyP' });
@@ -445,7 +445,7 @@ describe('moving in the word-by-word mode', () => {
     mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo uno' });
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
     expect(mocked.crossFrom).toHaveBeenCalledWith(pressed, -1, 'not-known');
-    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next, 'step'));
   });
 
   it('a click forgets the waiting crossing', () => {
@@ -473,7 +473,7 @@ describe('moving in the word-by-word mode', () => {
     open();
     press({ key: 'n', code: 'KeyN' });
     expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
-    expect(defineWord).toHaveBeenCalledWith(next);
+    expect(defineWord).toHaveBeenCalledWith(next, 'step');
     expect(definition.value).not.toBeNull();
   });
 });
@@ -492,7 +492,7 @@ describe('a name and a sentence in the word-by-word mode', () => {
     press({ key: 'i', code: 'KeyI' });
     expect(corrections.value.es?.names).toEqual(['casa']);
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
-    expect(defineWord).toHaveBeenCalledWith(next);
+    expect(defineWord).toHaveBeenCalledWith(next, 'move-on');
     act(() => void (corrections.value = {}));
   });
 

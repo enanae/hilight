@@ -5,7 +5,7 @@
  * { word, level }, and an older backup, or a word saved before this was kept, shows its key.
  */
 import { readStored, writeStored } from '../storage';
-import { onRemembered } from '../dictionary/definition-memory';
+import { onRemembered } from '../dictionary/lookup-events';
 import { entryForm, forms } from '../phrases/forms';
 import { wordKeyOf, wordKeyWithMarks } from '../text/word-key';
 import { capitalisesNouns } from '../languages/writing';
@@ -97,7 +97,9 @@ function noteCapital(language: string, spelling: string | undefined): void {
 }
 
 onRemembered((language, word, entry) => {
-  if (!capitalisesNouns(language)) return;
+  // A capitalised page asked for by itself (Trinken "drinking", beside trinken "to drink") does not say the saved word
+  // is the noun: the entry put together from both pages does (casing.ts, bothCasings).
+  if (!capitalisesNouns(language) || word !== word.toLocaleLowerCase(language)) return;
   noteCapital(language, entry.word);
   noteCapital(language, entryForm(word, entry));
 });

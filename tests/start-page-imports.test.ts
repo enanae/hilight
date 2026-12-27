@@ -50,6 +50,19 @@ function chainTo(seen: Map<string, string | null>, file: string): string {
   return chain.join(' -> ');
 }
 
+/**
+ * How much code the first download may hold, in characters of source without comments. Before you raise it, see whether
+ * what was added can be fetched later: 10,000 characters are about 2 kB for every reader to fetch before the start page.
+ */
+const MOST_CODE = 750_000;
+
+const COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
+
+/** The characters of code in a file: comments and indentation are not sent to the reader. */
+function codeIn(file: string): number {
+  return fs.readFileSync(file, 'utf8').replace(COMMENTS, '').replace(/^\s+/gm, '').length;
+}
+
 describe('the start page’s first download', () => {
   const seen = firstDownload();
 
@@ -61,7 +74,17 @@ describe('the start page’s first download', () => {
   // The word splitter too (20 Dec, 4.7): the reader's corrections, which the start page registers, reached it for two
   // small helpers (normalize-word.ts, skipped-words.ts), and brought 11 kB of splitting into the first download.
   // And the half of each language's description that is asked only once a book is open (26 Dec: 8 kB).
-  it.each(['src/app/actions.ts', 'src/app/book-reader.ts', 'src/app/open-book.ts', 'src/reader/reader.ts', 'src/app/chapter-end.tsx', 'src/dictionary/lookup.ts', 'src/text/tokenizer.ts', 'src/languages/reading/all.ts'])('leaves out %s', (file) => {
+  // And the stored definitions (27 Dec: 29 kB, reached from the saved words for one small notice) and the table of
+  // Chinese characters (17 kB), which is fetched when Chinese words are read.
+  it.each(['src/app/actions.ts', 'src/app/book-reader.ts', 'src/app/open-book.ts', 'src/reader/reader.ts', 'src/app/chapter-end.tsx', 'src/dictionary/lookup.ts', 'src/text/tokenizer.ts', 'src/languages/reading/all.ts', 'src/dictionary/definition-memory.ts', 'src/dictionary/definition-layers.ts', 'src/text/simplified-table.ts'])('leaves out %s', (file) => {
     expect(seen.has(file), seen.has(file) ? chainTo(seen, file) : '').toBe(false);
+  });
+
+  // One import at a time took it from 124 kB to 186 kB in a week, with every check above still passing (27 Dec 2026).
+  it('holds no more code than it may', () => {
+    const sizes = [...seen.keys()].map((file) => ({ file, size: codeIn(file) })).sort((a, b) => b.size - a.size);
+    const total = sizes.reduce((sum, { size }) => sum + size, 0);
+    const largest = sizes.slice(0, 10).map(({ file, size }) => `${size} ${chainTo(seen, file)}`).join('\n');
+    expect(total, `The largest files, and how each is reached:\n${largest}`).toBeLessThanOrEqual(MOST_CODE);
   });
 });

@@ -36,6 +36,8 @@ export interface Toast {
   undone?: string;
   /** An error's "Try again": do the failed action again (a download cut off). */
   retry?: () => void;
+  /** A notice that says what a press on a word's panel led to: on a phone it shows above the panel, not behind it. */
+  answers?: true;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
 }
@@ -65,6 +67,11 @@ export function showError(message: string, retry?: () => void): void {
 /** A level just set on one word, "casa: Learning", with its "Aa" and no Undo (Ane, 9 Dec): the word can be marked again. */
 export function showNotice(message: string, detail?: string): void {
   showToast({ kind: 'notice', message, ...(detail && { detail }) });
+}
+
+/** What the reader's press on a word's panel led to, such as a voice that is ready: shown above the panel on a phone. */
+export function showAnswer(message: string, detail?: string): void {
+  showToast({ kind: 'notice', message, answers: true, ...(detail && { detail }) });
 }
 
 /**

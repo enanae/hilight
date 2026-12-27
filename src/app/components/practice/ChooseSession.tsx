@@ -11,6 +11,7 @@ import { formatCount } from '../../format';
 import { languageName } from '../../state';
 import { phraseIdOf, readinessOf, scopeOf, type PagesAhead } from '../../warm-up';
 import { LevelMark } from '../LevelMark';
+import { ListWords } from '../ListWords';
 import { NothingSaved } from './NothingSaved';
 import { SessionName } from './SessionName';
 import { StartChoice, type OwnRow, type Source } from './StartChoice';
@@ -40,7 +41,7 @@ interface Props {
 
 /** What to practise: the start screen's rows with what each holds now, or, with nothing saved, how to begin. */
 export function ChooseSession({ lang, config, now, ahead, items, source, onSource, paused, onResume, getReady, onStart, onMake, onClose }: Props): JSX.Element {
-  const { saved, allPhrases, withPhrases, practisedPhrases, phraseRecords, practisedLevels, lists, sessionOf, itemsOf, missedItems, recordOf, dueCountOf } = items;
+  const { saved, allPhrases, withPhrases, practisedPhrases, phraseRecords, practisedLevels, lists, sessionOf, itemsOf, missedItems, recordOf, dueCountOf, levelOfWord } = items;
   // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
   const warmUpOffered = ahead !== null && itemsOf('ahead').length > 0;
   const missedOffered = missedItems().length > 0;
@@ -48,7 +49,7 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
   const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) || ownGone ? 'any' : source;
   const shownItems = itemsOf(shownSource);
   useFirstCardAhead(shownItems, shownSource === 'ahead' ? ahead?.sectionIndex : undefined, getReady);
-  if (saved.length + allPhrases.length === 0) return <NothingSaved lang={lang} onClose={onClose} />;
+  if (saved.length + allPhrases.length === 0 && lists.every((list) => list.items.length === 0)) return <NothingSaved lang={lang} onClose={onClose} />;
 
   const knewToday = practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length;
   const oldestDue = shownSource === 'any' ? oldestDueOf(shownItems) : null;
@@ -80,6 +81,8 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
 
   // The first row is named for what it holds, whichever row is chosen.
   const anyItems = shownSource === 'any' ? shownItems : items.itemsOf('any');
+  const onlyNew = anyItems.length > 0 && dueCountOf(anyItems) === 0;
+  const firstNew = onlyNew ? firstWords(anyItems) : [];
   // Enter on the start screen presses Start: StartChoice's useEnterStarts (fix story S13).
   return (
     <StartChoice
@@ -93,10 +96,11 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
       available={shownItems.length}
       // Of them, the ones due (the rest never practised): said before Start, and what "All due" takes (R22 lucia-1).
       due={shownSource === 'any' ? dueCountOf(shownItems) : shownItems.length}
-      onlyNew={anyItems.length > 0 && dueCountOf(anyItems) === 0}
+      onlyNew={onlyNew}
+      firstNew={firstNew.length > 0 ? <FirstWords words={firstNew} lang={lang} levelOfWord={levelOfWord} /> : undefined}
       languageName={languageName(lang)}
       oldestDue={oldestDue}
-      own={ownRows(lang, config, items)}
+      own={ownRows(lang, config, items, firstNew)}
       onMake={practisedLevels.length > 0 ? onMake : undefined}
       onRemove={shownSource.startsWith('session:') && shownSource !== `session:${BUILT_IN_ID}` ? () => removeKept(shownSource.slice('session:'.length)) : null}
       onStart={() => onStart(shownSource, startSize())}
@@ -106,30 +110,46 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
   );
 }
 
-/** The reader's own rows on the start screen (TP4): the built-in session with its first words, those they kept, then each list. */
-function ownRows(lang: string, config: LevelConfig, { builtIn, kept, lists, itemsOf, levelOfWord }: PracticeItems): OwnRow[] {
+/** A row's first words are shown up to this many. */
+const FIRST_SHOWN = 4;
+
+/** The words a row begins with, one more than are shown when there are more. */
+const firstWords = (items: readonly string[]): string[] => items.filter((item) => phraseIdOf(item) === null).slice(0, FIRST_SHOWN + 1);
+
+/** Whether two rows show the same first words, in any order. */
+const sameWords = (one: readonly string[], other: readonly string[]): boolean => [...one].slice(0, FIRST_SHOWN).sort().join('\n') === [...other].slice(0, FIRST_SHOWN).sort().join('\n');
+
+/** A row's first words in their highlight, so the reader sees what it will give (TP5). */
+function FirstWords({ words, lang, levelOfWord }: { words: readonly string[]; lang: string; levelOfWord: PracticeItems['levelOfWord'] }): JSX.Element {
+  return (
+    <span class="practice-source-samples book-lang" lang={lang} aria-hidden="true">
+      {words.slice(0, FIRST_SHOWN).map((word, i) => (
+        // The "…" stays beside the last word: alone on a line of its own it looked like a word left out.
+        <span key={word} class="practice-source-sample">
+          <LevelMark level={levelOfWord(word)}>{shownForm(lang, word)}</LevelMark>
+          {i === FIRST_SHOWN - 1 && words.length > FIRST_SHOWN && <span class="practice-source-more"> …</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The reader's own rows on the start screen (TP4): the built-in session with its first words, those they kept, then each
+ * list. `shownAbove`: the words the first row shows; the same ones twice looked like a mistake (simulated readers, 27 Dec 2026).
+ */
+function ownRows(lang: string, config: LevelConfig, { builtIn, kept, lists, itemsOf, levelOfWord }: PracticeItems, shownAbove: readonly string[]): OwnRow[] {
   const rows: OwnRow[] = [];
   if (builtIn) {
-    const first = itemsOf(`session:${BUILT_IN_ID}`).filter((item) => phraseIdOf(item) === null);
+    const first = firstWords(itemsOf(`session:${BUILT_IN_ID}`));
     rows.push({
       value: `session:${BUILT_IN_ID}`,
       label: <SessionName pieces={sessionName(builtIn.words, builtIn.first)} config={config} lang={lang} />,
-      // Its first four words in their highlight, so the reader sees what it will give (TP5).
-      detail:
-        first.length > 0 ? (
-          <span class="practice-source-samples book-lang" lang={lang} aria-hidden="true">
-            {first.slice(0, 4).map((word) => (
-              <LevelMark key={word} level={levelOfWord(word)}>
-                {shownForm(lang, word)}
-              </LevelMark>
-            ))}
-            {first.length > 4 && <span class="practice-source-more">…</span>}
-          </span>
-        ) : undefined,
+      detail: first.length === 0 || sameWords(first, shownAbove) ? undefined : <FirstWords words={first} lang={lang} levelOfWord={levelOfWord} />,
     });
   }
   for (const one of kept) rows.push({ value: `session:${one.id}`, label: <SessionName pieces={sessionName(one.words, one.first)} config={config} lang={lang} /> });
-  for (const list of lists) rows.push({ value: `list:${list.id}`, label: list.name, detail: <span class="practice-source-detail">Your list</span> });
+  for (const list of lists) rows.push({ value: `list:${list.id}`, label: list.name, detail: <ListWords lang={lang} list={list} /> });
   return rows;
 }
 

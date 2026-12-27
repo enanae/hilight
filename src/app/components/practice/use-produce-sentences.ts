@@ -13,6 +13,8 @@ export interface ProduceSentences {
   find: FindSentence;
   /** The form of the word its Produce card asks for, once its sentence is found. */
   askedForm(word: string): string | undefined;
+  /** The sentence found for the word's Produce card; undefined until it is. */
+  found(word: string): string | null | undefined;
   forget(): void;
 }
 
@@ -23,6 +25,7 @@ export interface ProduceSentences {
 export function useProduceSentences(findSentence: FindSentence, formsOf: (word: string, language: string) => Promise<readonly FormMet[]>): ProduceSentences {
   const sentences = useRef(new Map<string, Promise<string | null>>());
   const forms = useRef(new Map<string, string>());
+  const texts = useRef(new Map<string, string | null>());
 
   const find: FindSentence = (word, language) => {
     const kept = sentences.current.get(word);
@@ -37,6 +40,7 @@ export function useProduceSentences(findSentence: FindSentence, formsOf: (word: 
         const sentence = next ? next.sentence : await Promise.resolve(findSentence(word, language, signal)).catch(() => null);
         const form = next?.form ?? (sentence && formIn(sentence, word, language));
         if (form) forms.current.set(word, form);
+        texts.current.set(word, sentence);
         return sentence;
       });
     sentences.current.set(word, chosen);
@@ -46,9 +50,11 @@ export function useProduceSentences(findSentence: FindSentence, formsOf: (word: 
   return {
     find,
     askedForm: (word) => forms.current.get(word),
+    found: (word) => texts.current.get(word),
     forget: () => {
       sentences.current.clear();
       forms.current.clear();
+      texts.current.clear();
     },
   };
 }

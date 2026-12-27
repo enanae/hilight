@@ -12,9 +12,11 @@ import { listView, type ListView } from '../../../vocab/list-view';
 import { markedByVersion, wordsMarkedByHow } from '../../../vocab/marked-by';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { namesOf, savedWordCount } from '../../../vocab/word-count';
+import type { WordList } from '../../../vocab/word-lists';
 import { reader } from '../../book-reader';
 import { correctionsOf } from '../../corrections';
 import { bookIdOf } from '../../diary';
+import { phraseIdOf } from '../../warm-up';
 import { unknownMetIn } from './KnownNote';
 import type { ListPosition } from './list-position';
 import { MARKED_HOW, markedAs } from './marked-filter';
@@ -43,13 +45,26 @@ interface ListSource {
   pageOnly: boolean;
 }
 
+/**
+ * The words of the list shown, as one text, so that the rows are worked out again only when it changes. With no book open
+ * they are listed beside the saved words: an Unknown word stands on the list the reader put it on, as with a book open.
+ */
+const wordsAsText = (list: WordList | null): string => (list?.items ?? []).filter((item) => phraseIdOf(item) === null).join('\n');
+
+/** The saved words, and each of `more` that is not among them, at the level it has. */
+function withWords(lang: string, saved: readonly WordLevel[], more: readonly string[]): WordLevel[] {
+  const listed = new Set(saved.map((w) => w.word));
+  const added = [...new Set(more)].filter((word) => !listed.has(word));
+  return [...saved, ...added.map((word) => ({ word, level: vocabulary.level(lang, word) }))];
+}
+
 export type ListedRows = ReturnType<typeof useListedRows>;
 
 export function useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown, pinned, pageOnly }: ListSource, choices: ListChoices, { goingTo, seeking }: ListPosition) {
-  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList } = choices;
-  const bookMode = book !== null;
+  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList, bookMode } = choices;
   const bookWords = index?.words ?? null;
   const onShownList = shownList ? new Set(shownList.items) : null;
+  const listedWords = wordsAsText(shownList);
   // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
   const noteVer = notesVersion.value;
   useEffect(() => {
@@ -69,19 +84,12 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
     if (!bookMode) {
       // A pinned word set back to unknown is no longer saved, but stays listed.
       const saved = vocabulary.saved(lang);
-      const listed = new Set(saved.map((w) => w.word));
-      const extra = [...pinned, ...notes.list(lang).map((row) => row.word)];
-      const all = [...saved];
-      for (const word of extra) {
-        if (listed.has(word)) continue;
-        listed.add(word);
-        all.push({ word, level: vocabulary.level(lang, word) });
-      }
+      const all = withWords(lang, saved, [...pinned, ...notes.list(lang).map((row) => row.word), ...listedWords.split('\n').filter(Boolean)]);
       const nameSet = namesOf(lang);
       return nameSet ? all.filter((w) => !nameSet.has(vocabulary.levelWord(lang, w.word))) : all;
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, listVersion, bookMode ? null : pinned, bookMode ? null : names, bookMode ? null : noteVer]);
+  }, [bookMode, bookWords, lang, listVersion, bookMode ? null : pinned, bookMode ? null : names, bookMode ? null : noteVer, bookMode ? null : listedWords]);
   // The reader's words in the language, counted once for the search field and the level totals (rule 8).
   const wordCount = useMemo(() => savedWordCount(lang, config), [lang, listVersion, names, config]);
 

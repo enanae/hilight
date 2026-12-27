@@ -37,11 +37,6 @@ export const MAKE_WAY_MS = 250;
 /** The longest background work holds off at a time for a reader who keeps pressing, so that it is never starved. */
 export const MAX_MAKE_WAY_MS = 1000;
 
-/** When the reader last pressed a key, a finger or the mouse button (Date.now()); 0 before any press. */
-export function lastPressAt(): number {
-  return lastPress;
-}
-
 /**
  * For background work between two slices: resolves at once when no press came in the last MAKE_WAY_MS, else once
  * none has come for that long, or after MAX_MAKE_WAY_MS at most.

@@ -14,6 +14,7 @@ import { readStored } from '../storage';
 import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
+import type { StoriesRead } from './starter-books';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
@@ -211,7 +212,7 @@ export function readShareText(share: number): string {
 }
 
 /**
- * How far through a shelf book's story the reader is: `live`, the open book's place now (storyProgress), when the book
+ * How far through a shelf book's story the reader is: `live`, the open book's place now (readShare in reader-place.ts), when the book
  * is the one open, else the place kept (shelfShare). Both are counted by storyShare, so they agree.
  */
 export function shelfReadShare(book: ShelfBook, live: number | null = null): number | null {
@@ -239,7 +240,7 @@ export function shelfStrip(book: ShelfBook): Strip | null {
 }
 
 /** How many of a shelf book's chapters are read, one by one, whatever its place says; null before they are kept. */
-export function chaptersRead(book: ShelfBook): { read: number; all: number } | null {
+export function chaptersRead(book: ShelfBook): StoriesRead | null {
   const record = bookReading.value[book.id];
   const chapters = record?.chapters ?? [];
   const done = new Set(record?.read);

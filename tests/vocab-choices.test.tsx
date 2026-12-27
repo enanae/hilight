@@ -151,6 +151,16 @@ describe('the lists a reader made', () => {
     expect(listed()).toEqual(WORDS);
   });
 
+  it('shows an Unknown word on its list with no book open, as with one open', async () => {
+    createList('es', 'Animals', ['gato', 'oso']);
+    await openPanel();
+    expect(listed()).toEqual(WORDS);
+    await showList('Animals');
+    expect(listed()).toEqual(['gato', 'oso']);
+    await showList('All words');
+    expect(listed()).toEqual(WORDS);
+  });
+
   it('renames the list shown', async () => {
     createList('es', 'Animals', ['gato']);
     await openPanel();

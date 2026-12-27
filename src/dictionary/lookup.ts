@@ -1,6 +1,7 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { hasMeanings } from './meanings';
-import { cachedEntry, changeForeground, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
+import { changeForeground } from './lookup-events';
 import { englishOwner } from './fallback-forms';
 import { presentAfter, vowelledPrint, vowelSource } from './arabic-vowels';
 import { bothCasings, casingSource, lookupCasing, ordinaryOrName } from './casing';
@@ -97,8 +98,8 @@ async function find(
   const lowerAs = nounCapitals ? null : { first: word, source: 'inside' as const };
   const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, names }), capitalised(language, casing.capital, options)]);
   if (signal?.aborted) return CANCELLED;
-  const combine = nounCapitals ? bothCasings : ordinaryOrName;
-  const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
+  const entries = [lower.ok ? lower.entry : null, capital.ok ? capital.entry : null] as const;
+  const combined = nounCapitals ? bothCasings(...entries) : ordinaryOrName(language, ...entries);
   if (!combined) return lower.ok || !capital.ok ? lower : capital;
   const offline = (lower.ok && lower.entry.offline) || (capital.ok && capital.entry.offline);
   const entry: DictionaryEntry = offline && !combined.offline ? { ...combined, offline: true } : combined;
@@ -144,6 +145,9 @@ function findAs(language: string, word: string, first: FirstForm | null, options
 /** Lookups running now that callers share, for tests. */
 export const sharedLookupsRunning = (): number => sharing.running();
 
+/** Whether the word is looked up for a print with a capital that no other rule explains. */
+const printedAsName = (first: FirstForm | null) => first?.source === 'capital' || first?.source === 'inside';
+
 /**
  * The lookup of one form of the word, on its own. `first`: a form asked for before the word itself (a German word printed with a
  * capital inside a sentence, Haar for haar), whose answers are cached apart (see casing.ts). `exact`: the form only,
@@ -172,7 +176,7 @@ async function findAsAlone(
   // for when the page lists only the past written the same (أَقْرَأَ "he made someone read": قَرَأَ "to read").
   const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const result = await findEntry({ language, word, first, vowelled, present, names, exact, template }, { limit, signal, early });
-  if (isMissing(result, signal) && !exact && !(first?.source === 'capital' && isWholeName(language, word))) {
+  if (isMissing(result, signal) && !exact && !(printedAsName(first) && isWholeName(language, word))) {
     const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
     if (signal?.aborted) return CANCELLED;
     if (parts === undefined) return { ok: false, reason: 'timeout' };

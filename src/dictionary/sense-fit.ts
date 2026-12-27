@@ -212,6 +212,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
   conjunction: ['conjunction', 'adverb'],
   interjection: ['interjection'],
+  // Thai ให้ "to (somebody)" and ยัง "to, towards" (thai-class-in-context.ts), the only words given this class.
+  preposition: ['preposition'],
   // A Korean counter after a number (19일, 29도; korean-kiwi.ts).
   counter: ['counter', 'classifier'],
   // A Chinese measure word after a number (chinese-class-in-context.ts).

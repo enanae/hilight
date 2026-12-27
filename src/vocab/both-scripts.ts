@@ -11,7 +11,6 @@
  */
 import { primaryLanguage } from '../languages/primary-language';
 import { hasTwoSetsOfCharacters } from '../languages/writing';
-import { toSimplified, traditionalOf } from '../text/simplified';
 import type { Level, VocabChange } from '../types';
 
 /**
@@ -31,8 +30,26 @@ const MOST_SPELLINGS = 32;
 /** Whether the words saved under this language are compared through their Simplified form: under "zh", not "zh-TW". */
 export const sharesScripts = (language: string): boolean => language === primaryLanguage(language) && hasTwoSetsOfCharacters(language);
 
+type Characters = Pick<typeof import('../text/simplified'), 'toSimplified' | 'traditionalOf'>;
+
+/** The table of characters, once a language that needs it is read. It is 18 kB that every reader's start page would load. */
+let characters: Characters | null = null;
+
+/**
+ * Fetch the table of characters when the language needs it, before its saved words are taken in. Never rejects: without
+ * the table, each Chinese word shows only its own level.
+ */
+export async function loadScripts(language: string): Promise<void> {
+  if (characters || !sharesScripts(language)) return;
+  try {
+    characters = await import('../text/simplified');
+  } catch (error) {
+    console.error('[hilight] could not load the table of Chinese characters:', error);
+  }
+}
+
 /** The form a Chinese word is compared through, or null when it is kept apart from its spellings in the other script. */
-export function bothScriptsKey(word: string): string | null {
+export function bothScriptsKey(word: string, { toSimplified }: Characters): string | null {
   const key = toSimplified(word);
   const single = Array.from(word).length === 1;
   if (single ? APART_ALONE.has(key) : APART_WORDS.has(key)) return null;
@@ -46,13 +63,15 @@ const spellingsOf = new Map<string, readonly string[]>();
  * Kept once worked out: a page asks for the same words again and again.
  */
 export function otherSpellings(word: string): readonly string[] {
+  if (!characters) return [];
   let found = spellingsOf.get(word);
-  if (!found) spellingsOf.set(word, (found = spellingsWorkedOut(word)));
+  if (!found) spellingsOf.set(word, (found = spellingsWorkedOut(word, characters)));
   return found;
 }
 
-function spellingsWorkedOut(word: string): string[] {
-  const key = bothScriptsKey(word);
+function spellingsWorkedOut(word: string, table: Characters): string[] {
+  const { toSimplified, traditionalOf } = table;
+  const key = bothScriptsKey(word, table);
   if (key === null) return [];
   let spellings = [''];
   for (const character of key) {

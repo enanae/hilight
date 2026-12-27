@@ -11,17 +11,23 @@ import { createList, LIST_NAME_MAX, listsOf, listsVersion, setOnList, wordLists 
 import { useBackCloses } from '../back-closes';
 import { useEscapeCloses } from '../escape';
 import { OWN_WORDS } from '../typing-help';
+import { ListWords } from './ListWords';
 
 interface Props {
   lang: string;
   item: string;
+  /**
+   * On the word's page in Vocabulary: named as the button that opens it there, and each list shows its words. In the word
+   * panel the rows stay one line each, so that no more of the book is covered (Ane, 27 Dec).
+   */
+  onWordPage?: boolean;
   /** Called after the picker's height changed, for a sheet that sizes to what it holds. */
   onResize?: () => void;
   /** Escape and the phone's Back: close the picker (and only the picker). */
   onClose: () => void;
 }
 
-export function ListsPicker({ lang, item, onResize, onClose }: Props): JSX.Element {
+export function ListsPicker({ lang, item, onWordPage = false, onResize, onClose }: Props): JSX.Element {
   void listsVersion.value;
   const lists = wordLists(lang);
   const on = listsOf(lang, item);
@@ -49,14 +55,17 @@ export function ListsPicker({ lang, item, onResize, onClose }: Props): JSX.Eleme
       onClick={(event) => event.stopPropagation()}
     >
       <p class="lists-picker-title" id="lists-picker-title">
-        Add to your lists
+        {onWordPage ? 'Add to a list' : 'Add to your lists'}
       </p>
       {lists.length > 0 && (
         <ul class="lists-picker-rows">
           {lists.map((list) => (
             <li key={list.id}>
               <button type="button" class="lists-picker-row" role="checkbox" aria-checked={on.has(list.id)} onClick={() => setOnList(lang, list.id, item, !on.has(list.id))}>
-                <span class="lists-picker-name">{list.name}</span>
+                <span class="lists-picker-list">
+                  <span class="lists-picker-name">{list.name}</span>
+                  {onWordPage && <ListWords lang={lang} list={list} />}
+                </span>
                 <span class={on.has(list.id) ? 'tick-box on' : 'tick-box'} aria-hidden="true" />
               </button>
             </li>

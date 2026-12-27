@@ -25,6 +25,8 @@ export const INDONESIAN = describe({
     hyphenJoins: 'yes',
   },
   dictionaryForm: {
+    // The table took pemasok "supplier" for another word (27 Dec 2026).
+    askedForAForm: 'endings first',
     missingFromTable: 'words with -nya, di- or said twice',
   },
   definitions: {

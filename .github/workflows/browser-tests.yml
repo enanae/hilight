@@ -66,9 +66,34 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
+  already:
+    # A pull request that the line for merging tested, and asked to be merged by hand: dev holds just what was tested.
+    name: Tested in the line for merging already
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    outputs:
+      tested: ${{ steps.already.outputs.tested }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - id: already
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/merge-line.mjs already
+
   all:
     name: All tests (machine ${{ matrix.machine }} of 6${{ inputs.rounds == 3 && format(', round {0}', matrix.round) || '' }})
-    if: github.event_name != 'pull_request' || inputs.rounds
+    needs: already
+    # Also when "already" was skipped or failed: only a clear "yes" saves the tests.
+    if: ${{ !cancelled() && needs.already.outputs.tested != 'yes' && (github.event_name != 'pull_request' || inputs.rounds) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -109,8 +134,8 @@ jobs:
 
   report:
     name: Report
-    needs: all
-    if: always() && (github.event_name != 'pull_request' || inputs.rounds)
+    needs: [already, all]
+    if: always() && needs.already.outputs.tested != 'yes' && (github.event_name != 'pull_request' || inputs.rounds)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

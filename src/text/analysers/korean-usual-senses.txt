@@ -1942,6 +1942,7 @@
 떡	Adverb		broad
 떨다	Verb		to shake; to tremble
 떨리다	Verb		to tremble
+떨어지다	Verb		to fall, to drop; to be apart, to be away from
 떨치다	Verb		to shake off; to become well known
 떫다	Adjective		astringent; puckery
 떼	Noun		group; aggregation
@@ -1968,7 +1969,7 @@
 뜨끔뜨끔하다	Adjective		pricking; tingling
 뜨끔뜨끔하다	Verb		to tingle; to sting
 뜨다	Adjective		slow
-뜨다	Verb		to open
+뜨다	Verb		to rise (of the sun or moon); to float; to open (your eyes)
 뜯기다	Verb		to have money taken; be bitten
 띄다	Verb		to be seen, to be noticed
 띄우다	Verb		to fly; to let fly; to launch
@@ -2322,7 +2323,7 @@
 묻다	Verb		to ask; to inquire; to interrogate
 묻히다	Verb		to be buried; to be covered with
 물	Noun		water
-물가	Noun		prices, the cost of living; the water's edge
+물가	Noun		the edge of the water, the waterside; also: prices, the cost of living
 물갈이하다	Verb		to have a case of traveler's diarrhea; to change water
 물건	Noun		thing, object; goods
 물다	Verb		to bite; to pay (a fine)
@@ -4015,7 +4016,6 @@
 액	Noun	液	liquid
 액면	Noun	額面	face value
 액상	Noun	液狀	liquid; being liquefied
-야	Interjection		wow; yay
 야단	Noun		scolding; uproar
 야만	Noun	野蠻	barbarism
 야만적	Determiner	野蠻的	barbarous; uncivilized
@@ -4819,7 +4819,7 @@
 이브	Noun		eve
 이사	Noun	移徙	house-moving; removal
 이삭	Noun		ear; head
-이상	Noun		or more; abnormality
+이상	Noun		more than, or more (더 이상: no longer); something wrong
 이상적	Determiner	理想的	ideal
 이상적	Noun	理想的	ideal
 이색적	Determiner	異色的	unique; novel; uncommon
@@ -7003,3 +7003,6 @@
 힘쓰다	Verb		to work hard at; to make an effort
 힘줄	Noun		tendon; sinew
 힝	Adverb		honk
+야	Interjection		hey!; also: wow
+푸르다	Adjective		green (of grass, trees); blue (of the sky, the sea)
+머리	Noun		head; hair

@@ -43,6 +43,14 @@ const RULES: readonly Rule[] = [
     still: ['src/app/components/settings/parts.tsx'],
   },
   {
+    rule: 'how much of the story is read, up to the reader’s place',
+    home: 'src/app/reader-place.ts',
+    decides: /\bstoryProgress\b/,
+    still: [],
+    // The page on screen, which the bottom bar and the foot of a vertical page count, and whether it is the story's last.
+    notAbout: ['src/app/story-range.ts', 'src/app/chapter-place.ts', 'src/app/components/Footline.tsx', 'src/app/back-to-place.ts'],
+  },
+  {
     rule: 'what counts as the same day, today and yesterday',
     home: 'src/days.ts',
     decides: /Date\.UTC\(|\.toDateString\(|\.setDate\(|\bnow - (?:DAY_MS|24 \* 60 \* 60 \* 1000)\b/,

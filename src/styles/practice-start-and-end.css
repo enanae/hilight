@@ -91,70 +91,83 @@
   color: var(--text);
 }
 
-/* What the session did to the steps, as a ladder (StepLadder.tsx, GT2): three columns on soft fills, each under its
-   step circle, with the words that climbed into it; under it the words that passed all three. */
-.step-ladder {
+/* What the session did to each word, as stairs up to Known (WordStairs.tsx). One grid: a column for each step after some
+   ground in front of them, and a row for the words on each step, as high as they need, so the next step begins above
+   them. A word's box ends at its step's edge and reaches back over the lower steps. */
+.word-stairs {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(calc(var(--steps) - 1), minmax(0, 1fr)) minmax(min-content, 1fr);
+  grid-template-rows: repeat(calc(var(--steps) + 1), auto);
   margin-top: var(--gap-groups);
+  border-bottom: 2px solid var(--border-control);
 }
-.step-ladder-steps {
-  /* None narrower than its step's name ("Recognise", "Remember"), which ran together at 320 px; a column with longer
-     words takes more of the width, so a word breaks only where four columns cannot hold it whole (R21 priya-13:
-     "tranmarc / róleza" in a column a third empty beside an empty Recognise). With large text the four no longer fit
-     side by side (Produce ran off the screen: design check, 17 Dec): they go on as many rows as they need. */
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-parts);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (max-width: 359px) {
-  .step-ladder-steps {
-    gap: var(--gap-parts);
-  }
-  .step-ladder-name {
-    font-size: var(--text-sm);
-  }
-}
-.step-ladder-steps > li {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 8px var(--space-2);
-  border-radius: var(--radius);
+.word-stairs-step {
+  margin-inline-start: 1px;
+  border-start-start-radius: 8px;
   background: var(--fill);
-  font-size: var(--text-base);
+}
+.word-stairs-step.known {
+  padding: 6px 4px;
+  background: color-mix(in srgb, var(--known) 24%, transparent);
+  font-size: var(--text-sm);
   text-align: center;
 }
-.step-ladder-circle {
-  color: var(--text);
+/* The flag on the top step: its pole, and the cloth flying from it. */
+.word-stairs-flag {
+  grid-row: 1;
+  grid-column: -2;
+  justify-self: end;
+  width: 26px;
+  border-inline-start: 2.5px solid var(--text);
 }
-.step-ladder-name {
-  margin: 4px 0 var(--gap-parts);
+.word-stairs-flag::before {
+  content: '';
+  display: block;
+  height: 14px;
+  background: var(--known);
+  clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%);
 }
-.step-ladder-chip {
+.word-stairs-words {
+  /* The words take the steps' widths as they are, and never make a step wider. */
+  contain: inline-size;
+  min-height: 42px;
+  align-content: end;
+  padding: 6px 8px 4px 0;
+  /* Inline boxes: a word or phrase longer than its step's room goes on over the next steps, never off the screen's left edge. */
+  line-height: 0;
+  text-align: end;
+}
+/* Beside the flag's pole. */
+.word-stairs-words[data-left='0'] {
+  padding-inline-end: 32px;
+}
+/* On the ground, in front of the stairs. */
+.word-stairs-words:last-child {
+  text-align: start;
+}
+.word-stairs-word {
   display: inline-block;
-  max-width: 100%;
-  margin: var(--gap-parts) 0 0;
+  width: max-content;
+  max-width: calc(100cqi - 16px);
+  text-align: start;
+  margin: 4px 0 0 8px;
   padding: 0 4px;
   border-radius: var(--mark-ends);
-  /* The whole chip wears the word's highlight (data-level gives its tint), as a marked word in the book. */
+  /* The whole box wears the word's highlight (data-level gives its tint), as a marked word in the book. */
   background-image: var(--mark-tint-image, none);
-  font: 400 var(--text-base) / 1.4 var(--book-lang-family, var(--font-book));
-  overflow-wrap: anywhere;
+  font: 400 var(--text-lg) / 1.4 var(--book-lang-family, var(--font-book));
+  overflow-wrap: break-word;
 }
-.modal-body .step-ladder-passed {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gap-rows);
-  margin: var(--gap-rows) 0 0;
-  font-size: var(--text-base);
-  color: var(--text);
+.word-stairs-word:not(.phrase) {
+  word-break: keep-all;
 }
-.step-ladder-passed .step-ladder-chip {
-  margin: 0;
+.word-stairs-word.down {
+  rotate: -3deg;
+}
+.word-stairs-way {
+  margin-inline-start: 4px;
+  font: 600 15px var(--font-ui);
 }
 
 .practice-known {
@@ -228,7 +241,7 @@
   list-style: none;
   border-top: 1px solid var(--border);
 }
-/* Every word went up: the ladder shows them all, and an empty list draws no line (GP5). */
+/* No word has a new level: the stairs show them all, and an empty list draws no line (GP5). */
 .practice-end-rows:empty {
   border-top: none;
 }

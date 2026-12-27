@@ -319,8 +319,9 @@ async function main() {
       // "Go to the next word after marking" on (launch plan A5). The default; false gives the settings before them, with
       // 'ring' gestures (a tap changes the level, the default before the hold menu, 2026-12-01) and move-on off.
       // gestures: the touch gestures a page starts with, unless a test stores its own; null leaves the app's default.
-      // moveOn: "Go to the next word after marking", on with a new reader's settings; false for a test of the panel or
-      // word by word staying on a word after a level.
+      // moveOn: "Go to the next word" after a level, on as for readers from before 27 Dec 2026 (src/app/word-mode.ts), as
+      // the tests written until then assume; false for a test of staying on the word. A first visit has the app's own
+      // default, which stays.
       // sortFirst: a round of common words may be offered (src/app/common-words-offer.ts); otherwise it is taken as offered in
       // every language, as the tests written before it (2026-12-05) assume.
       // beginnerSlip: "Lots of underlined words?" after the first word looked up (src/app/beginner-slip.ts); it holds back the
@@ -331,7 +332,7 @@ async function main() {
       // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, clickMarks = !firstVisit, motion = false } = {}) {
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = firstVisit ? null : newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, clickMarks = !firstVisit, motion = false } = {}) {
         // A tab opened while another of the test's tabs is open shares its context (two tabs of one reader); once they
         // are all closed, the next tab starts a new one, as a test that opens tab after tab in a loop met the same
         // late write between its own tabs (word-panel-on-a-phone, full run of 16 Dec 2026, "What's new" over the bottom bar).
@@ -380,9 +381,9 @@ async function main() {
             source: `try { if (localStorage.getItem('hilight-title-page') === null) localStorage.setItem('hilight-title-page', 'off'); } catch {}`,
           });
         }
-        if (!moveOn) {
+        if (moveOn !== null) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
-            source: `try { for (const key of ['hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
+            source: `try { if (localStorage.getItem('hilight-word-mode-move-on') === null) localStorage.setItem('hilight-word-mode-move-on', '${moveOn ? 'on' : 'off'}'); } catch {}`,
           });
         }
         if (gestures) {

@@ -14,11 +14,11 @@ const NEGATION = '(?:y?[ae]m[ae]|m[ae]|m(?=[ıiuü]yor))?';
 /**
  * The ending that makes a verb a verb: past -di, evidential -miş, present -iyor, future -ecek, aorist -ir/-ar/-maz,
  * necessity -meli, conditional -se, infinitive and verbal noun -mek/-me, participles -en/-dik/-ecek, converbs
- * -erek/-ip/-ince/-meden, ability -ebil. Anything may follow it (person, case, -dir).
+ * -erek/-ip/-ince/-meden, ability -ebil. Version 2.5.0 let anything follow it (RARER_VERB_ENDINGS).
  */
 const ENDING =
   '(?:[dt][ıiuü]|m[ıiuü]ş|[ıiuü]?yor|y?[ae]c[ae][kğ]|[ae]r|[ıiuü]r|m[ae]z|m[ae]l[ıi]|s[ae]|m[ae]k|m[ae]|y?[ae]n|[dt][ıiuü][kğ]|y?[ae]r[ae]k|y?[ıiuü]p|y?[ıiuü]nc[ae]|m[ae]d[ae]n|y?[ae]b[ıi]l)';
-const VERB_ENDINGS = new RegExp(`^${VOICE}${NEGATION}${ENDING}`, 'u');
+const VERB_ENDINGS_THEN_ANYTHING = new RegExp(`^${VOICE}${NEGATION}${ENDING}`, 'u');
 
 /** Can: -ebil, before the ending (görebildi). */
 const CAN = '(?:y?[ae]b[ıi]l)?';
@@ -35,6 +35,26 @@ const PERSON = '(?:l[ae]r|y?[ıiuü]m|s[ıiuü]n(?:[ıiuü]z|l[ae]r)?|y?[ıiuü]
 const NOUN_OF_VERB = '(?:y?[ae]n|[dt][ıiuü][kğ]|y?[ae]c[ae][kğ]|m[ae][kğ]?|m[ıiuü]ş|y?[ıiuü]nc[ae])';
 /** Endings nothing follows: "by doing, and, without" (giderek, gidip, gitmeden). */
 const LAST_ENDING = '(?:y?[ae]r[ae]k|y?[ıiuü]p|m[ae]d[ae]n)';
+/** What Turkish makes another word with: "-ness", "with", "without", "who does it", "of" (gelişmişlik, tutarsız). */
+export const WORD_MAKING = '(?:l[ıiuü][kğg]?|s[ıiuü]z|c[ıiuü]|s[ae]l)';
+/** "Doing" as a noun, "who does it", "not doing", "since" (uyanış, hızlandırıcı, durmaksızın, görmeyeli). */
+const RARER_NOUN_OF_VERB = '(?:y?[ıiuü](?:ş|c[ıiuü])|m[ae]ks[ıi]z[ıi]n|m[ae]y[ae]l[ıi])';
+/** "As if doing" (görmüşçesine, durmamacasına). */
+const AS_IF = '(?:[ae]r|[ıiuü]r|m[ae]z|m[ıiuü]ş|yormuş|m[ae])[cç][ae]s[ıi]n[ae]';
+/** Cannot (değiştirilemez). */
+const CANNOT = 'y?[ae]m[ae]z';
+/** "Do it", "let us", "let me", "may they" (çalıştırın, bitirelim). */
+const COMMAND = '(?:y?[ıiuü]n(?:[ıiuü]z)?|y?[ae]l[ıi]m|y?[ae]y[ıi]m|s[ıiuü]n(?:l[ae]r)?)';
+/** The question word written onto the verb, as many do online (biliyormusun). */
+const QUESTION = '(?:m[ıiuü](?:y?[ıiuü][mz]|s[ıiuü]n(?:[ıiuü]z)?|d[ıiuü]r)?)?';
+/**
+ * The rarer ends of a verb form, and those written without ı and ğ (oldugunu). What is left of the word must be such an
+ * end, or the word is no verb form: Atlantik is no at + "lantik", vertigo no ver + "tigo".
+ */
+const RARER_VERB_ENDINGS = new RegExp(
+  `^${VOICE}${NEGATION}${CAN}(?:${COMMAND}|${AS_IF}|${LAST_ENDING}|(?:${SENTENCE_ENDING}|${CANNOT}|${NOUN_OF_VERB}|${RARER_NOUN_OF_VERB}|[dt][ıiuü]g|m[ae]k)${WORD_MAKING}*${NOUN_ENDING_CHAIN}${QUESTION})$`,
+  'u',
+);
 const VERB_ENDINGS_TO_THE_END = new RegExp(
   `^${VOICE}${NEGATION}${CAN}(?:${SENTENCE_ENDING}(?:l[ae]r)?${WAS}${PERSON}${WAS}|${NOUN_OF_VERB}${NOUN_ENDING_CHAIN}|${LAST_ENDING})$`,
   'u',
@@ -94,7 +114,8 @@ interface ReadVerb {
  * endings are tried before such a word is taken for a verb with an ending this list lacks.
  */
 export function turkishVerb(spelling: string, isVerb: (infinitive: string) => boolean, { toTheEnd = false, asIn2_5 = false }: ReadVerb = {}): string | null {
-  const verbEndings = toTheEnd ? VERB_ENDINGS_TO_THE_END : VERB_ENDINGS;
+  const rarerEndings = asIn2_5 ? VERB_ENDINGS_THEN_ANYTHING : RARER_VERB_ENDINGS;
+  const verbEndings = toTheEnd ? VERB_ENDINGS_TO_THE_END : rarerEndings;
   const readsShortStems = toTheEnd && !asIn2_5;
   if ((asIn2_5 ? NOT_VERBS_IN_2_5 : NOT_VERBS).test(spelling)) return null;
   for (let end = spelling.length - 1; end >= 2; end--) {
