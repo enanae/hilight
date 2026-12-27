@@ -42,7 +42,23 @@ export const DANISH = describeReading({
     `),
     notThisPhrase: {
       onlyAtEnd: new Set(['få på']),
-      notBefore: { 'tale ud': new Set(['fra', 'i', 'på', 'til']) },
+      notAfter: {
+        // "glad for at", "mulighed for at": the word before asks for its "for", and no purpose is meant.
+        'for at': wordSet(`
+          glad glade lykkelig lykkelige bange nervøs ked kendt ivrig ansvarlig stolt tak takke takker takkede
+          mulighed muligheden muligheder risiko risikoen fare faren frygt frygten skræk angst chance chancen
+          interesse ansvar ansvaret bevis garanti argument grundlag stedet sørge sørger sørgede sørget
+          beskyldes beskyldt anklaget dømt sigtet tiltalt mistænkt straffet kritiseret
+        `),
+      },
+      notBefore: {
+        'tale ud': new Set(['fra', 'i', 'på', 'til']),
+        // "i starten af juni" is no "at first"; "have ondt af" is to feel sorry for.
+        'i starten': new Set(['af']),
+        'have ondt': new Set(['af']),
+      },
+      // "helt i hegnet" is absurd; "et hul i hegnet" is a hole in the fence.
+      onlyWithEarlier: { 'i hegnet': wordSet('helt fuldstændig langt') },
       passive: { by: 'af', helpers: wordSet('er var blev bliver blive blevet være været'), participle: /(et|t|d)$/u },
       verbsWithOtherFirstLetter: new Set(['være']),
       politeYou: 'de',

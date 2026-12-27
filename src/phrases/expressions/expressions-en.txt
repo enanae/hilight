@@ -4195,7 +4195,7 @@ hold one's breath	to stop breathing for a short time
 hold one's nose up	to be disdainful or dismissive towards something
 hold one's tongue	not to say anything
 hold out	^ to hold out; to extend forward; to offer, present
-hold over	^ to keep for later, to delay
+hold over	to keep for later, to delay; to use as a threat against someone
 hold over someone's head	to harp on; to remind continuously (especially of a misstep or defeat)
 hold still	^ to not move; to remain stationary
 hold that thought	^ to pause in a conversation for an interruption
@@ -9749,7 +9749,7 @@ tio bo	right?, is that right? (checking agreement or seeking confirmation)
 tip back	to drink a beverage, especially alcoholic and in large amounts; to open such a beverage
 tip off	to alert or inform (someone), especially confidentially
 tip out	to extract (something) by tipping over the container that contains it
-tip over	to fall on its side; to make something fall on its side
+tip over	to fall over; to knock over
 tip the balance	to turn to one side of a balanced situation
 tip the gaff	to give away how a magic trick is accomplished; to reveal a disguise or something hidden
 tip the scale	to change the fortunes, either positively or negatively; to weigh

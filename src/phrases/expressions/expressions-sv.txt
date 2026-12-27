@@ -192,7 +192,7 @@ dela ut	to distribute, to hand out
 delta i	to take part in
 den där	that (one)
 den här	this (one)
-det beror på	it depends
+det beror på	it is because of; it depends on; it depends
 det där	that
 det finnas	there be (there is, there are, etc.)
 det gäller	it concerns, it is about (det gäller att: what matters is to)
@@ -266,7 +266,7 @@ dö knall och fall	to die suddenly and unexpectedly
 dö ut	to die out (go extinct, or figuratively)
 döden i grytan	certain death, sure ruin
 döma ut	sentence, issue verdict; deem unusable
-döpa till	to name, to give the name
+döpa till	to name, to call
 ebba ut	ebb, recede, abate
 efter ett tag	after a while
 efter hand	gradually, little by little
@@ -659,7 +659,7 @@ gå ur	to get out of, leave, exit (a car); to leave an association, like a churc
 gå ut	^ to expire; to go out, exit
 gå ut på	to be about, to aim at (det går ut på att: the idea is to)
 gå vilse	to get lost
-gå åt	to be used up or consumed; to be destroyed, especially in an accident or disaster
+gå åt	to be used up
 gå åt helvete	to go to hell, to go badly wrong (rude)
 gå åt pepparn	to fail miserably, to go to pot
 gå åt pipan	to fail miserably, to go to pot
@@ -1264,7 +1264,7 @@ köra om	overtake (pass by another car)
 köra på	^ to hit (with a vehicle); to keep going (not stop, with a vehicle)
 köra upp	to do a driving test
 köra ut	to drive out; to deliver
-köra över	"drive over" literally and not as a phrasal verb; see köra and över; to run over
+köra över	to run over; to drive across; to overrule someone
 lacka ur	to become very (possibly uncontrollably) angry
 ladda om	to reload
 ladda upp	to charge (a battery, etc.); to upload
@@ -1793,7 +1793,7 @@ se om	to look after; to see to
 se på	to look at, to watch
 se sig för	to watch where you are going
 se till	to ensure, to make sure (ensure and/or verify); to look after, to check on
-se till att	make sure that
+se till att	to make sure that
 se upp	to watch out; to look up
 se ut	to look, to appear; to pick out
 sedan barnsben	since childhood; from an early age
@@ -2345,7 +2345,7 @@ till leda	ad nauseam, to death, endlessly
 till minnes	to recall, to call up (a memory)
 till mods	as your state of mind
 till nöds	if need be
-till och från	now and then, sometimes
+till och från	to and from; now and then
 till och med	even
 till punkt och pricka	to the letter
 till rätta	to the right position or state

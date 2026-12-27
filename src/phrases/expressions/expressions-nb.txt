@@ -4239,8 +4239,8 @@ innta i *	to enter in; to include in
 inntatt i #	taken with; in love with
 insistere på #	to insist on
 insistere på *	to insist on
-interessere i #	to interest in
-interessere i *	to interest in
+interessere i #	to be interested in; to interest someone in
+interessere i *	to be interested in; to interest someone in
 interessere seg for	to be interested in
 interessere seg for #	to be interested in
 intersubjektiv enighet om #	shared agreement about
@@ -6171,7 +6171,7 @@ på tok	crazy; wrong; out of hand
 på tom mage	on an empty stomach
 på tomannshånd	in private; just the two of them
 på topp	at the top; at its best
-på toppen	on top of that; to top it all
+på toppen	at the top; on top of that, to make it even better or worse
 på trappene	imminent; just around the corner
 på trass	out of spite; just to be difficult
 på tro og love	in good faith

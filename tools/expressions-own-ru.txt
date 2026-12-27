@@ -280,10 +280,11 @@
 ни за что	never, not for any reason; for nothing
 относиться к	to belong to, to relate to; to treat, to regard
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
-в падлу	too much trouble, not worth the effort (rude)
 глаз замыливается	you have looked at it so long that you no longer notice mistakes
 дуб дубом	a very stupid person
 и то правда	and that is true
 как об стенку горох	like talking to a wall: nobody listens
 не суть	it does not matter, that is not the point
 с ног на голову	upside down, the wrong way round
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+в падлу	can't be bothered, too much trouble (rude)

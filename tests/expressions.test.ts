@@ -824,6 +824,13 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('en', 'in a way', 0)).toBe('in a way');
     expect(await at('en', 'he was not one of them', 2)).not.toBe('not one');
     expect(await at('en', 'most of its own residents', 1)).not.toBe('of its own');
+    expect(await at('nb', 'jeg er glad for at du kom', 3)).not.toBe('for at');
+    expect(await at('nb', 'han gikk for at du skulle komme', 2)).toBe('for at');
+    expect(await at('nb', 'av frykt for å bli stemplet', 2)).not.toBe('for å');
+    expect(await at('nb', 'noe annet land', 0)).not.toBe('noe annet');
+    expect(await at('da', 'katten bliver glad for at se dig', 3)).not.toBe('for at');
+    expect(await at('da', 'han rejste for at se dig', 2)).toBe('for at');
+    expect(await at('sv', 'risken för att falla', 1)).not.toBe('för att');
     expect(await at('hi', 'वे कहते हैं कि', 1)).not.toBe('कहते हैं');
   });
 

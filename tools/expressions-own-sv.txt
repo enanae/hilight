@@ -83,7 +83,6 @@ en till	another one, one more
 ut och in	inside out
 då så	alright, that's settled then
 utan vidare	just like that, without further ado
-till och från	now and then, sometimes
 säga emot	to contradict
 tycka om	to like
 komma ihåg	to remember
@@ -136,7 +135,6 @@ med tanke på	considering, given
 på så sätt	in that way, so
 på det sättet	in that way
 vad gäller	as regards, when it comes to
-se till att	make sure that
 ha rätt	to be right
 ha fel	to be wrong
 ta del av	to take part in; to read, to look through (ta del av rapporten)
@@ -552,7 +550,6 @@ det handlar om	it is about
 det spelar ingen roll	it doesn't matter
 det ligger något i det	there is something in that
 det gäller att	the thing is to
-det beror på	it depends
 det lönar sig	it pays off
 det räcker med	it is enough
 det är på tiden	it is about time
@@ -933,7 +930,6 @@ var sitt	one each, each their own
 var sina	each their own
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 disponera över	to have for your own use
-döpa till	to name, to give the name
 erinra om	to remind of; to look or sound like
 full i fan	cheeky, playfully naughty
 för fem lingon	with a "not": not at all, not for anything
@@ -952,3 +948,10 @@ sukta efter	to long for, to crave
 tufsa till	to ruffle, to make untidy
 vifta med	to wave, to wave about
 ägna åt	to spend on (time, attention)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+döpa till	to name, to call
+köra över	to run over; to drive across; to overrule someone
+till och från	to and from; now and then
+det beror på	it is because of; it depends on; it depends
+se till att	to make sure that
+gå åt	to be used up

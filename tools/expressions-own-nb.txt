@@ -378,9 +378,12 @@ hver sine	each their own
 hver sitt	one each, each their own
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 fallende stjerne	shooting star
-interessere i #	to interest in
-interessere i *	to interest in
 lytte opp	to raise your head and listen carefully
 ruse opp	to come up suddenly and violently (of bad weather)
 sette bu	to set up a home
 stange bu	to bump heads together and say "bu" (a children's game)
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+på toppen	at the top; on top of that, to make it even better or worse
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+interessere i #	to be interested in; to interest someone in
+interessere i *	to be interested in; to interest someone in

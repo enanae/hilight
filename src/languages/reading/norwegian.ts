@@ -50,6 +50,33 @@ export const NORWEGIAN = describeReading({
       ting gang tid dag år mann kvinne liv verden del godt bra stor liten ny første mye mange lite annen andre samme
     `),
     notThisPhrase: {
+      notAfter: {
+        // "glad for at du kom", "frykt for å bli stemplet": the word before asks for its "for", and no purpose is meant.
+        'for at': wordSet(`
+          glad glade redd redde åpen åpne lei stolt takknemlig engstelig engstelige bekymret takk takke takker takket
+          frykt frykten angst bekymring risiko risikoen fare faren trussel trusselen sjanse sjansen sannsynligheten
+          mulighet muligheten muligheter potensial grunnlag bevis beviset holdepunkter uttrykk forståelse argument
+          argumenter argumentere argumentert ansvar ansvaret skyld skylden vilkåret forutsetning garanti krav
+          sørge sørger sørget kritisert anklaget beskyldt
+        `),
+        'for å': wordSet(`
+          redd redde redsel frykt frykten angst kjent ansvarlig ansvar ansvaret terskel terskelen mulighet muligheten
+          muligheter risiko risikoen fare faren sjanse sjansen behov behovet takk takke takker unnskyldning stedet
+          dømt tiltalt siktet mistenkt anklaget beskyldt straffet bøtelagt arrestert pågrepet kritisert skryt
+        `),
+      },
+      notBefore: {
+        // "i vår tid" is in our time, not this spring.
+        'i vår': wordSet('tid verden familie kultur region by bygd kommune del egen historie klasse gruppe hverdag generasjon'),
+        // "på en måte som", "på toppen av moskeen", "ha rett til å gå".
+        'på en måte': wordSet('som at'),
+        'på toppen': wordSet('av'),
+        // "i starten av november", not "at first".
+        'i starten': wordSet('av'),
+        'ha rett': wordSet('til på'),
+      },
+      // "noe annet land" is any other country, "i det siste tilfellet" in the last case, "er for meg uforståelig" no pushy person.
+      onlyAtEnd: new Set(['noe annet', 'i det siste', 'i det samme', 'være for seg']),
       passive: { by: 'av', helpers: wordSet('er var ble blei blir bli blitt blev blevet vart være vært'), participle: /(et|t|d)$/u },
       verbsWithOtherFirstLetter: new Set(['være']),
     },
