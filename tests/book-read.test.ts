@@ -17,10 +17,10 @@ describe('where words stand in a read of the book', () => {
     const place = (nth: number, start: number) => ({ word: 'casa', nth, start, end: start + 4, isName: false });
     expect(read.sections.map((section) => section.blocksHolding(casa))).toEqual([
       [
-        { block: 0, places: [place(0, 3)] },
-        { block: 2, places: [place(1, 4), place(2, 16)] },
+        { block: 0, textStart: 0, places: [place(0, 3)] },
+        { block: 2, textStart: 13, places: [place(1, 4), place(2, 16)] },
       ],
-      [{ block: 0, places: [place(0, 0)] }],
+      [{ block: 0, textStart: 0, places: [place(0, 0)] }],
     ]);
   });
 

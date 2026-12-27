@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PhrasePlace } from '../src/phrases/also-seen';
 import { goodExamples, nearestFirst } from '../src/phrases/other-examples';
 
-const place = (sectionIndex: number, sentence: string): PhrasePlace => ({ sectionIndex, sentence, start: 0, end: 1, word: 'me', nth: 0 });
+const place = (sectionIndex: number, sentence: string): PhrasePlace => ({ sectionIndex, sentence, start: 0, end: 1, word: 'me', nth: 0, at: 0 });
 const sentences = (places: readonly PhrasePlace[] | null) => places?.map(({ sentence }) => sentence);
 
 describe('other sentences of the book with a marked phrase', () => {

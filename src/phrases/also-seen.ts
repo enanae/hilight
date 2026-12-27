@@ -126,6 +126,8 @@ export interface PhrasePlace {
   /** The phrase's first word's key there (wordKey), and how many words with that key come before it in its section: where Open in book goes, as for a word's sentence. */
   word: string;
   nth: number;
+  /** Where the phrase starts in the book's text, 0 (the start) to 1 (the end). */
+  at: number;
 }
 
 /** Places already found, per book: a phrase opened again shows its count and its sentences at once. */
@@ -176,16 +178,20 @@ export async function placesInBook(
     const pause = slicePauses();
     // A grammar pattern may start at any word: every paragraph is looked at.
     const chosen = await read.wordsWhere((word) => patterns.grammar !== undefined || mayStart(patterns, word), pause);
+    const length = Math.max(1, read.sections.reduce((sum, section) => sum + section.length, 0));
+    let sectionStart = 0;
     for (const [i, section] of read.sections.entries()) {
+      const textBefore = sectionStart;
+      sectionStart += section.length;
       if (signal?.aborted) return null;
       const holding = section.blocksHolding(chosen);
       if (holding.length === 0) continue;
       const blocks = await book.textBlocks(i).catch(() => [] as string[]);
       // A title page or a licence gives no sentence (story-blocks.ts).
       const story = storyBlocksOf(book, i, blocks);
-      for (const { block, places: starts } of holding) {
+      for (const { block, textStart, places: starts } of holding) {
         if (!story[block]) continue;
-        places.push(...placesInBlock(blocks[block]!, language, patterns, i, starts));
+        places.push(...placesInBlock(blocks[block]!, language, patterns, i, starts).map(({ from, ...place }) => ({ ...place, at: Math.min(1, (textBefore + textStart + from) / length) })));
         await pause();
         if (signal?.aborted) return null;
       }
@@ -213,7 +219,7 @@ function grammarPlaces(page: readonly PatternWord[], grammar: NonNullable<NonNul
 }
 
 /** The places the patterns' phrase is found whole in one block of text. `mayStartAt`: where in it the words stand that a phrase can start with. */
-function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, mayStartAt: readonly WordPlace[]): PhrasePlace[] {
+function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, mayStartAt: readonly WordPlace[]): (Omit<PhrasePlace, 'at'> & { from: number })[] {
   const tokens = tokenizeBlock(block, language);
   const wordAt: number[] = [];
   tokens.forEach((token, i) => {
@@ -248,7 +254,7 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
     const bound = sentences.find((b) => b.start <= from && to <= b.end) ?? { start: 0, end: block.length };
     const whole = block.slice(bound.start, bound.end);
     const lead = whole.length - whole.trimStart().length;
-    return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead, word: words[start]!, nth: mayStartAt.find((place) => place.start === from)?.nth ?? 0 };
+    return { from, sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead, word: words[start]!, nth: mayStartAt.find((place) => place.start === from)?.nth ?? 0 };
   });
 }
 

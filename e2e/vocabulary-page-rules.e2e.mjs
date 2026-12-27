@@ -5,11 +5,13 @@
  */
 import assert from 'node:assert/strict';
 import { CARD_KINDS, openCardKinds } from './lib/card-kinds.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const timeouts = {
   aDigitGivesTheLevelOnEveryPage: 240_000,
   everyWayBackFromAPageGoesToTheCardItWasOpenedFrom: 300_000,
   everyWayBackFromALinkedWordGoesToThePageItWasOpenedFrom: 240_000,
+  contextOpensTheSentenceNearestTheReader: 120_000,
 };
 
 /** A whole sentence has no page in Vocabulary. The other kinds are left out where their page is of a kind already listed. */
@@ -103,4 +105,33 @@ export async function openInBookLeavesTheCardClosed(ctx) {
     await page.settled({ atLeast: 1200 });
     assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), null, 'a card opened over the sentence');
   }, PAGE_KINDS.filter((kind) => ['word', 'phrase'].includes(kind.id)));
+}
+
+/** Until 27 Dec 2026 a phrase's page opened the first sentence of the book, wherever the reader was. */
+export async function contextOpensTheSentenceNearestTheReader(ctx) {
+  const opened = {};
+  for (const [name, last] of [['a word', 'lluvia'], ['a phrase', 'fina']]) {
+    const page = await openCardKinds(ctx, 'laptop');
+    // The sentence is in the book more than twenty times.
+    await page.evaluate(() => window.__e2e.scroller().scrollBy({ top: window.__e2e.words('lluvia')[14].getBoundingClientRect().top - 120, behavior: 'instant' }));
+    await page.settled({ atLeast: 400 });
+    const [from, to] = await page.evaluate((last) => [window.__e2e.words('lluvia')[14], window.__e2e.words(last)[14]].map((span) => window.__e2e.rect(span)), last);
+    if (name === 'a word') await page.longPress(from.x, from.y);
+    else await page.dragMouse(pointsAlong(from, to));
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: `the card of ${name}` });
+    await page.settled({ atLeast: 400 });
+    await openPageFromCard(page);
+    await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
+    await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence-row.open'), { message: 'an open sentence' });
+    await page.settled({ atLeast: 400 });
+    opened[name] = await page.evaluate(() => {
+      const row = document.querySelector('#vocab-panel .vt-sentence-row.open');
+      const [box, view] = [row, row.closest('.vt-word-page')].map((element) => element.getBoundingClientRect());
+      return { sentence: Number(row.dataset.index), inView: box.top >= view.top && box.top < view.bottom };
+    });
+    await page.close();
+  }
+  assert.ok(Math.abs(opened['a word'].sentence - 14) <= 2, `the reader is at sentence 14, and the page opened ${opened['a word'].sentence}`);
+  assert.deepEqual(opened['a phrase'], opened['a word'], "a phrase's page and a word's open the same sentence");
+  assert.ok(opened['a phrase'].inView, 'the open sentence is in view');
 }
