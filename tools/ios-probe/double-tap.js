@@ -2,8 +2,9 @@
 // Listen (27 Dec 2026), though every button has `touch-action: manipulation` (base.css). Every case starts on a page of
 // normal size, since Safari keeps an enlarged page enlarged when it is loaded again. A report says how much the page was
 // enlarged (`scale`), how many presses the button got, and how long after the first tap the second came (`gapMs`). The
-// bare page has a button and nothing of HiLight's: what happens there is Safari's own doing. Run with the iphone-probe
-// workflow and `pack` es; ?case=3 starts at that case.
+// bare page has a button and nothing of HiLight's: it was enlarged too, so this is Safari's own doing. Of 15 tries, 8 were
+// enlarged, and none of the 4 where the page took the second tap itself. Run with the iphone-probe workflow and `pack`
+// es; ?case=3 starts at that case.
 (() => {
   const { sleep, post, until, openTheBook, emptyTheDevice, answerForWiktionary } = window.walk;
   const { hand } = window;
@@ -91,7 +92,8 @@
     let presses = 0;
     const downs = [];
     document.addEventListener('click', () => presses++, { capture: true });
-    document.addEventListener('pointerdown', ({ timeStamp }) => downs.push(timeStamp), { capture: true });
+    // Not pointerdown: Safari sends the page none for the second of two quick taps.
+    document.addEventListener('touchstart', ({ timeStamp }) => downs.push(timeStamp), { capture: true, passive: true });
     const startedAt = visualViewport.scale;
     await hand.doubleTap(target);
     await sleep(2000);
