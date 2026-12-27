@@ -6,9 +6,9 @@ den där	that (one)
 den här	this (one)
 det där	that
 det här	this
-falla på knä	to fall to one's knees
+falla på knä	to fall to your knees
 få tag i	to get hold of
-ge sig till känna	to make oneself known
+ge sig till känna	to make yourself known
 stå på spel	to be at stake
 om än	albeit, even if
 när det gäller	when it comes to, as regards
@@ -21,8 +21,8 @@ därför att	because
 i och för sig	in itself, as such; admittedly
 i och med	with, because of, as a result of
 vare sig	either; whether
-besluta sig för	to decide on, to make up one's mind to
-bestämma sig för	to decide on, to make up one's mind to
+besluta sig för	to decide on, to make up your mind to
+bestämma sig för	to decide on, to make up your mind to
 för att inte tala om	not to mention
 ge sig ut	to set out, to head out; to claim to be (ge sig ut för)
 # Added 15 Dec 2026: longer phrases that keep a shorter one from being read wrongly in novels.
@@ -48,7 +48,7 @@ gå hädan	to pass away, depart this life
 som om	as if, as though
 förstå sig på	to understand, know about, be a judge of
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
-komma på benen	to get on one's feet
+komma på benen	to get on your feet
 # Added 15 Dec 2026: phrases missed in held-out text (fifth round).
 och dylikt	and the like
 rent ut sagt	frankly, to put it bluntly
@@ -61,7 +61,7 @@ föra ordet	to do the talking, be the spokesman
 för säkerhets skull	to be on the safe side
 ta slut	to run out, come to an end
 sida vid sida	side by side
-sätta sig in i	to familiarize oneself with, get into
+sätta sig in i	to familiarize yourself with, get into
 kasta ett öga på	to glance at
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
 för att	in order to; because
@@ -90,7 +90,7 @@ komma ihåg	to remember
 äga rum	to take place
 lära känna	to get to know
 ha råd	to afford
-hämta andan	to catch one's breath
+hämta andan	to catch your breath
 hur kommer det sig	how come
 gå an	to be acceptable
 finnas kvar	to remain, to still exist
@@ -98,7 +98,7 @@ eller hur	right? isn't it?
 vara med	to take part, to be included
 hur står det till	how are you?
 komma undan	to get away, escape
-få igen	to get one's own back
+få igen	to get your own back
 sitta inne	to be in prison
 somna in	to fall asleep; to die
 ha ont	to be in pain
@@ -157,7 +157,7 @@ beroende på	depending on; because of
 i fråga om	as regards, when it comes to
 om igen	again, over again
 i sista stund	at the last minute
-på egen hand	on one's own, by oneself
+på egen hand	on your own, by yourself
 i grund och botten	basically, at heart
 inom kort	shortly, soon
 i övrigt	otherwise, apart from that
@@ -386,7 +386,7 @@ stå på egna ben	to be independent
 stå inför	to face
 stå och falla med	to depend on completely
 tänka sig för	to think twice
-se sig för	to watch where one is going
+se sig för	to watch where you are going
 se bort från	to disregard
 se * i ögonen	to look someone in the eye
 vara tvungen att	to have to
@@ -931,3 +931,24 @@ utan att	without doing something
 var sin	one each, each their own
 var sitt	one each, each their own
 var sina	each their own
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+disponera över	to have for your own use
+döpa till	to name, to give the name
+erinra om	to remind of; to look or sound like
+full i fan	cheeky, playfully naughty
+för fem lingon	with a "not": not at all, not for anything
+för fem öre	with a "not": not at all
+het på gröten	too eager
+ironisera över	to speak of with irony, to make fun of
+leva på	to live on, to live off
+lita på	to trust
+lita till	to rely on
+mäkta med	to be able to manage
+puffa på	to push gently, to nudge; to encourage
+skumma av	to skim, to take the foam or cream off
+strida mot	to go against, to be contrary to
+stöka till	to make a mess
+sukta efter	to long for, to crave
+tufsa till	to ruffle, to make untidy
+vifta med	to wave, to wave about
+ägna åt	to spend on (time, attention)

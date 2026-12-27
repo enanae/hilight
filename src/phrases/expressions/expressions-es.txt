@@ -6,7 +6,7 @@ a boca de noche	at nightfall
 a bocajarro	at point-blank; in a direct manner, without hesitation; to say something straight out
 a borbotones	hurriedly; at a breakneck speed
 a bordo	aboard; on board; shipboard
-a bote pronto	off the top of one's head; on the fly
+a bote pronto	off the top of your head; on the fly
 a brazo partido	tooth and nail
 a buen paso	on the double (fast)
 a buen recaudo	safe and sound; in a safe place
@@ -31,7 +31,7 @@ a capela	a cappella
 a cara de perro	fiercely; giving no quarter
 a cara descubierta	totally upfront; from the heart
 a cara o cruz	toss a coin for, heads or tails
-a cargo	in charge; in one's care (dependent)
+a cargo	in charge; in your care (dependent)
 a cargo de	in charge of; carried out by, paid by; in the care of
 a carrera abierta	full pelt
 a carrera tendida	full pelt
@@ -65,14 +65,14 @@ a corazón abierto	open-heart
 a coro	in unison
 a corto plazo	short-term, in the short term, in the short run; on short notice
 a costa de	at the expense of
-a cotenas	on one's back; on piggyback
-a coxcojita	(hopping) on one leg; one-leggedly
+a cotenas	on your back; on piggyback
+a coxcojita	on one leg, hopping
 a crédito	on credit
 a cualquier precio	at all costs
 a cuatro patas	on all fours; doggy style
 a cuatro pies	on all fours
 a cubierto	under cover
-a cucucho	(on) piggyback
+a cucucho	on someone's back or shoulders
 a cuenta de	at the expense of; on account of; over, because of
 a cuentagotas	drop by drop; droppingly
 a cuento de qué	what for?
@@ -101,7 +101,7 @@ a distinción de	as opposed to; unlike
 a dolor	galore; a shedload
 a domicilio	to someone's home, home delivery; (sports) away from home
 a dos manos	with both hands
-a dos velas	broke, penniless; on one's tod; on one's own
+a dos velas	broke, penniless; on your tod; on your own
 a duras penas	barely, hardly; with great effort or difficulty; scraping by
 a día de hoy	in today's day and age, currently
 a días	every now and then; on some days.
@@ -122,7 +122,7 @@ a excepción de	with the exception of
 a expensas de	at the expense of
 a falta de	with ... to go, with ... left; for lack of
 a favor	in favour; for
-a favor de	in favor of; for
+a favor de	in favour of; for
 a favor del viento	downwind
 a fe	actually; truth be told
 a fin de	in order to, so as to
@@ -146,9 +146,9 @@ a golpe de	by dint of, through lots of
 a golpes	by hitting, banging, or striking.
 a grandes rasgos	broadly, in broad terms; basically, broadly speaking
 a granel	bulk (without packaging)
-a grito herido	at the top of one's voice
-a grito limpio	at the top of one's voice
-a grito pelado	at the top of one's voice
+a grito herido	at the top of your voice
+a grito limpio	at the top of your voice
+a grito pelado	at the top of your voice
 a gritos	shouting
 a grosso modo	grosso modo
 a guisa de	as; like (representing, acting as)
@@ -176,7 +176,7 @@ a la chamberga	carelessly, without care
 a la champa	in an unprolix and improvised manner, as if coasting by or by good luck
 a la chita callando	on the Q.T.; on the sly
 a la cola	in the queue; at the back of the queue
-a la coxcojita	(hopping) on one leg; one-leggedly
+a la coxcojita	on one leg, hopping
 a la cuarta pregunta	down and out; stone-broke
 a la cuenta	apparently; seemingly
 a la deriva	adrift
@@ -185,7 +185,7 @@ a la desesperada	as a last resort
 a la escucha	on alert
 a la expectativa	on tenterhooks
 a la final	^ in the end
-a la fuerza	^ against one's will; forcibly
+a la fuerza	^ against your will; forcibly
 a la garduña	at random; randomly or haphazardly
 a la greña	at loggerheads
 a la hora de	when it comes to; at the time of
@@ -205,13 +205,13 @@ a la moda	fashionable, a la mode, in
 a la moderna	in a modern way
 a la muda	in silence
 a la par	equally; as well; on par
-a la pata coja	(hopping) on one leg; one-leggedly
+a la pata coja	on one leg, hopping
 a la perfección	to perfection; perfectly
 a la plancha	grilled
 a la porra	to hell with; fuck
 a la postre	in the end; at the end of the day
 a la rasa	out in the wild; out in the open
-a la rastra	dragging one's feet; against one's will
+a la rastra	dragging your feet; against your will
 a la redonda	around
 a la remanguillé	haphazardly
 a la renta	rented; in a rental, for rent
@@ -236,7 +236,7 @@ a largo tiempo	in the long run
 a las apuradas	in a rush
 a las bravas	recklessly
 a las claras	clearly
-a las justas	barely, hardly, scarcely, by the skin of one's teeth
+a las justas	barely, hardly, scarcely, by the skin of your teeth
 a las maravillas	marvelously, swimmingly
 a las primeras	at the first opportunity
 a las quinientas	occasionally; every now and then; very late or tardily
@@ -266,7 +266,7 @@ a los tumbos	haphazardly
 a machamartillo	staunch; strict
 a malas	on bad terms
 a mandar	awaiting your orders; at your service
-a mandíbula batiente	one's head off
+a mandíbula batiente	your head off
 a manera de	by means of, by way of; in the same way that
 a mano	by hand; at hand, handy
 a mano alzada	freehand
@@ -283,7 +283,7 @@ a matar	^ at each other's throats
 a mayor abundamiento	furthermore, in addition
 a media asta	at half-mast
 a media ración	on limited rations
-a media voz	under one's breath, quietly
+a media voz	under your breath, quietly
 a mediación	halfway; at the midpoint
 a mediados	in the middle of, around the middle of (a period)
 a medias	halfway, partly, not fully; (go) halves
@@ -337,7 +337,7 @@ a pique	to the bottom (sinking); almost, about to
 a pique de	on the verge of
 a placer	with pleasure; willingly
 a plazo fijo	fixed-term
-a pleno pulmón	at the top of one's lungs, at the top of one's voice
+a pleno pulmón	at the top of your lungs, at the top of your voice
 a poco	shortly after (a poco de); really? (expressing surprise, Mexico)
 a poco que	as long as (used to suggest that minimum effort is required)
 a pocos pasos	a stone's throw away; round the corner
@@ -370,7 +370,7 @@ a prueba de fuego	fireproof
 a puerta cerrada	behind closed doors
 a puertas	at the door; around the corner; coming up; about to
 a puertas cerradas	behind closed doors
-a pulso	by oneself
+a pulso	by yourself
 a punta pala	in spades, in droves, loads, heaps, a shedload
 a punto	ready; about to (a punto de)
 a punto de	about to, on the verge of
@@ -412,10 +412,10 @@ a seguida	next
 a seguido	next
 a sentadillas	sidesaddle
 a simple vista	to the naked eye; at first glance
-a solas	on one's own, alone
+a solas	on your own, alone
 a solaz	willingly; happily
 a sorbos	by sipping; in bite-sized amounts
-a su aire	Doing one's one thing; doing things one's own way
+a su aire	Doing your one thing; doing things your own way
 a su debido tiempo	in due course; when the time is ripe
 a su hora	at the right time, on time
 a su salvo	swimmingly
@@ -453,7 +453,7 @@ a todo color	multicolored
 a todo dar	really great, the best
 a todo esto	by the way; anyhow
 a todo gas	at full throttle
-a todo gañote	at the top of one's voice
+a todo gañote	at the top of your voice
 a todo mecate	full pelt
 a todo meter	full pelt
 a todo pasto	all out
@@ -483,18 +483,18 @@ a un paso	a step away (from), very close (to)
 a un tiempo	at the same time
 a una voz	unanimously
 a unos pasos	around the corner
-a uña de caballo	riding (a horse) as fast as one can; like a bat out of hell
+a uña de caballo	riding (a horse) as fast as you can; like a bat out of hell
 a veces	sometimes; occasionally; at times
 a ver	^ show me!; let me see!; let's have a look!
 a ver si	let's see if; I hope; I wonder if
 a vida o muerte	life-or-death; to the death
-a vista de ojos	with one's own eyes
+a vista de ojos	with your own eyes
 a vista de pájaro	from a bird's-eye view; from a bird's-eye view; getting the general picture
-a voces	loudly; at the top of one's voice
+a voces	loudly; at the top of your voice
 a voleo	randomly
-a voluntad	freely; under one's own free will; willingly; when one wants
-a voz en cuello	at the top of one's voice
-a voz en grito	at the top of one's voice
+a voluntad	freely; under your own free will; willingly; when you want
+a voz en cuello	at the top of your voice
+a voz en grito	at the top of your voice
 a vuelapluma	speedily; really fast
 a vuelo de pájaro	as the crow flies
 a vuelta de rueda	very slowly
@@ -509,14 +509,14 @@ abiertos los brazos	with open arms
 abrir el apetito	to make [someone] hungry
 abrir el fuego	to open fire
 abrir el melón	to open a can of worms
-abrir el pico	to open one's mouth
+abrir el pico	to open your mouth
 abrir la cabeza	to smash someone's head in
 abrir la mano	to willingly accept gifts; to hand out freely
 abrir la puerta	to open the door
 abrir las zanjas	to break ground (to begin building a new construction project); to begin
-abrirse camino	to make way, to make one's way, to claw one's way, to work one's way
-abrirse de piernas	to open one's legs
-aburrirse como una ostra	to be bored stiff; be bored to death; to be bored out of one's mind
+abrirse camino	to make way, to make your way, to claw your way, to work your way
+abrirse de piernas	to open your legs
+aburrirse como una ostra	to be bored stiff; be bored to death; to be bored out of your mind
 abusar de	to abuse, overuse; to take advantage of
 acabar de	to have just (indicates recency)
 acabar por	to end up (doing)
@@ -535,7 +535,7 @@ ad libitum	ad lib, ad libitum
 ad lítteram	ad litteram
 ad náuseam	ad nauseam
 ad pédem lítterae	to the letter
-adelantado a su época	ahead of one's time
+adelantado a su época	ahead of your time
 además de	as well as; in addition to, besides, along with
 adentro de	within, inside
 adivina adivinico	riddle me this
@@ -552,9 +552,9 @@ agarrarse de las greñas	to fight by hitting and hair-pulling
 agua va	watch out!
 aguantar el chaparrón	to face the music
 aguar la fiesta	to be a spoilsport; to be a party pooper
-aguzar las orejas	to prick up one's ears
+aguzar las orejas	to prick up your ears
 agárrate que vienen curvas	hold onto your hat; brace yourself; hang on tight
-ahogar las penas	to drown one's sorrows
+ahogar las penas	to drown your sorrows
 ahogarse en poca agua	to make a mountain out of a molehill
 ahora bien	now then; however, nonetheless, nevertheless
 ahora es cuando	the time is now
@@ -563,13 +563,13 @@ ahora que	now that; albeit; though
 ahí es nada	no less
 ahí na' ma'	right on!
 ahí va	golly!; gosh!
-ajo y agua	what's done is done; make one's bed and lie in it
+ajo y agua	what's done is done; make your bed and lie in it
 al abrigo de	under the wing of; protected from; sheltered from
 al acecho	on the lookout; on the prowl
 al aguaite	waiting
 al aire	^ into the air; on the air (broadcast); exposed, uncovered
 al aire libre	outdoors (in the open air)
-al albedrío	voluntarily, of one's own free will
+al albedrío	voluntarily, of your own free will
 al alimón	jointly, together
 al apa	piggyback
 al azar	at random, randomly
@@ -620,7 +620,7 @@ al habla	in contact; in touch
 al haz	nearby, near, close, adjacent
 al hilo	with the grain; nonstop
 al hilo de	in connection with, following on from
-al hombro	over (one's) shoulder; on (one's) back
+al hombro	over (your) shoulder; on (your) back
 al igual	equally; in equal proportions
 al igual que	like; just like; in the same manner as
 al infinito	ad infinitum (endlessly)
@@ -728,33 +728,33 @@ antes de tiempo	prematurely
 antes del día	at sunrise
 antes hoy que mañana	no time like the present
 antes que nada	first of all, before anything else
-apagar el hambre	to satisfy or satiate one's hunger
+apagar el hambre	to satisfy or satiate your hunger
 aparte de	besides; as well as; except for
 aparte de esto	otherwise (in all other respects)
 apenas si	barely, hardly, scarcely
 aplanar la curva	to flatten the curve
 apretar el gatillo	to pull the trigger
 apretar el paso	to pick up the pace
-apretar los puños	to pull up one's socks
-apretarse el cinturón	to tighten one's belt
+apretar los puños	to pull up your socks
+apretarse el cinturón	to tighten your belt
 aprovechar el bug	to take advantage of an exploitable situation
 apuntarse a un bombardeo	to be up for anything
 aquí estamos	not much; you know; not a lot
 aquí hay tema	someone could well be in (with a chance of having sex)
 aquí y allí	here and there
-arar en el mar	to plow the sands
+arar en el mar	to plough the sands
 armar hasta los dientes	to arm to the teeth
 armar un lío	to cause trouble, to make a mess
 armarse la gorda	to raise Cain; to raise hell
-armarse la marimorena	to throw a tantrum, to blow one's top, to blow a fuse
+armarse la marimorena	to throw a tantrum, to blow your top, to blow a fuse
 armarse un lío	to get into a mess
-arquear las cejas	to knit one's brows
-arrimar el hombro	to do one's bit; pitch in
+arquear las cejas	to knit your brows
+arrimar el hombro	to do your bit; pitch in
 arrojar el guante	to throw down the gauntlet
 arrojarse a la mar	to jump in headfirst
-arrugar el ceño	to frown, to scowl, to furrow one's brow
+arrugar el ceño	to frown, to scowl, to furrow your brow
 asarse de calor	to be roasting; to be boiling hot
-asomar las narices	to stick one's nose in
+asomar las narices	to stick your nose in
 asunto de	^ about, concerning
 así así	so-so
 así como	as well as; just as
@@ -793,7 +793,7 @@ bailar en un tusero	to be in a pickle; to be in a jam
 bajar al pozo	to perform cunnilingus
 bajar el telón	to pull down the curtain
 bajar la cabeza	To follow orders; To suck it up; to make do
-bajar la guardia	to lower one's guard, to let down one's guard, to drop one's guard
+bajar la guardia	to lower your guard, to let down your guard, to drop your guard
 bajarle los humos	to take down a notch
 bajo cuerda	underhandedly, under the counter
 bajo llave	under lock and key
@@ -812,7 +812,7 @@ beber como un pez	drink like a fish
 beber los vientos	to be head over heels in love (with)
 bendecir la mesa	to say grace
 besar el suelo	to bite the dust
-besar la tierra	to fall flat on one's face
+besar la tierra	to fall flat on your face
 bicho malo nunca muere	a creaking door hangs longest; the devil looks after his own
 bien así como	as well as; just as
 bien como	^ as well as; just as
@@ -827,7 +827,7 @@ blanco como la pared	white as a sheet
 boca abajo	face-down/face down, upside down
 boca arriba	face-up
 borracho como una cuba	drunk as a skunk
-brillar por su ausencia	to be conspicuous by one's absence, to be conspicuously absent
+brillar por su ausencia	to be conspicuous by your absence, to be conspicuously absent
 buen apetito	enjoy your meal; bon appetit!
 buen día	^ good morning; a farewell, have a good day
 buen provecho	bon appétit, enjoy your meal
@@ -839,7 +839,7 @@ buenas noches	greeting used after sunset (roughly after 6 PM), good evening
 buenas tardes	good afternoon; good evening
 buenos días	good morning
 buscar las pulgas	to tease; to make fun of
-buscarse la vida	to fend for oneself, to get by on one’s own, to sort it out for yourself
+buscarse la vida	to fend for yourself, to get by on your own, to sort it out for yourself
 by the way	by the way
 caballero nomás	alas; expresses taking an L
 cabeza a cabeza	head-to-head
@@ -859,9 +859,9 @@ cada vez más	increasingly, more and more
 cada vez que	every time that
 caer a plomo	to plummet; fall quickly; to plummet
 caer chuzos de punta	to bucket down
-caer de bruces	to fall flat on one's face
+caer de bruces	to fall flat on your face
 caer de las nubes	to come down to earth with a bump, to go back to earth with a bump
-caer de pie	to land on one's feet
+caer de pie	to land on your feet
 caer el veinte	to dawn on (someone).
 caer en cama	To fall ill; to become bed-ridden
 caer en desgracia	to fall from grace
@@ -879,13 +879,13 @@ cagando hostias	extremely fast
 cagando leches	fucking fast
 calado hasta los huesos	soaked to the bone; absolutely drenched
 calentarse la cabeza	to overthink
-callar la boca	to shut one's mouth; to shut up
-callarse la boca	to shut one's mouth
+callar la boca	to shut your mouth; to shut up
+callarse la boca	to shut your mouth
 cambiar de aires	to have a change of scenery
-cambiar de chip	to change tack, change one's mindset
-cambiar de idea	to change one's mind
+cambiar de chip	to change tack, change your mindset
+cambiar de idea	to change your mind
 cambiar de manos	to change hands; to be bought or sold or to change ownership
-cambiar de opinión	to change one’s mind
+cambiar de opinión	to change your mind
 cambiar de tercio	to change topic
 cambio y corto	over and out
 cambio y fuera	over and out
@@ -893,7 +893,7 @@ camino de	^ towards; in the direction of; on the way to
 campar a sus anchas	to roam free; to run rife
 cantar de plano	to spill the beans
 cantar el gallo	to run out; to reach the deadline
-cantar la palinodia	to retract oneself publicly; to see the error of one's ways
+cantar la palinodia	to retract yourself publicly; to see the error of your ways
 cantar la victoria	to claim victory
 cantar las cuarenta	to read the riot act; tick off; scold; reprimand
 cantarse el playball	to start; get started; to play ball
@@ -916,7 +916,7 @@ casi casi	very close, almost
 caso de	^ in the event of
 caso que	^ in the event; in case
 castellano y leonés	of, from or relating to the autonomous community of Castile and León, Spain
-cavar su propia tumba	to dig one's own grave
+cavar su propia tumba	to dig your own grave
 cazar al vuelo	to snap up (take quickly)
 cazarlas al vuelo	to be quick on the uptake
 caérsele la casa encima	to be overwhelmed or oppressed
@@ -929,19 +929,19 @@ cerrar con llave	to lock
 cerrar el círculo	to come full circle
 cerrar el papoy	to shut up
 cerrar el paso	to get in the way
-cerrar la boca	to shut one's mouth; to shut up
+cerrar la boca	to shut your mouth; to shut up
 cerrar la marcha	to bring up the rear (be last in a line)
-cerrar los labios	to shut one's mouth
-cerrarse de campiña	to dig in one's heels
-cerrarse en banda	to dig in one's heels
+cerrar los labios	to shut your mouth
+cerrarse de campiña	to dig in your heels
+cerrarse en banda	to dig in your heels
 chapado a la antigua	old-fashioned
-chingar a su madre	to fuck oneself
+chingar a su madre	to fuck yourself
 chino de risa	elated
 chocar los cinco	to high five
 chupar del bote	to freeload
 chupar un huevo	fuck off, eat shit, go to hell
-chuparse el dedo	to suck one's thumb or other fingers
-chuparse los dedos	to suck or lick one's thumb or other fingers; to enjoy delicious food
+chuparse el dedo	to suck your thumb or other fingers
+chuparse los dedos	to suck or lick your thumb or other fingers; to enjoy delicious food
 chuparse un huevo	To not give a fuck
 chúpate esa	put that in your pipe and smoke it; so there; in your face
 cien por cien	one hundred percent
@@ -967,20 +967,20 @@ coger el teléfono	to pick up the phone
 coger la delantera	to take the lead; to overtake
 coger la palabra	to take someone's word for it
 coger por sorpresa	to take by surprise
-colgar los botines	to hang up one's boots
-colgar los guantes	To hang up one's gloves; to retire
+colgar los botines	to hang up your boots
+colgar los guantes	To hang up your gloves; to retire
 comenzar a	to start to
 comer a besos	to kiss to death; to smother with kisses
 comer a dos carrillos	to wolf down
-comer con los ojos	to have eyes bigger than one's stomach
-comer la sopa boba	to scrounge for one's meals
+comer con los ojos	to have eyes bigger than your stomach
+comer la sopa boba	to scrounge for your meals
 comerse con patatas	to find something to be very cute, "I could just eat you up"
 comerse el marrón	to own up, bite the bullet
 comerse el mundo	to reach the top, to be the champion
-comerse el tarro	to scratch one's head
+comerse el tarro	to scratch your head
 comerse la cabeza	to fret, worry
 comerse la luz	to run a red light
-comerse la olla	to scratch one's head
+comerse la olla	to scratch your head
 comerse las manos	to be starving
 como agua de mayo	in the nick of time
 como anillo al dedo	fit like a glove; perfectly
@@ -993,7 +993,7 @@ como el viento	like the wind
 como en misa	totally silent; quiet as a grave
 como es debido	properly; aptly; the right way; how it should be done; in check
 como está mandado	as it should be
-como guste	as much as one likes, as one feels fit
+como guste	as much as you like, as you feel fit
 como la mona	in the dumps; like shit
 como la seda	like clockwork; smoothly; swimmingly
 como la vista	quick as a flash
@@ -1007,7 +1007,7 @@ como mínimo	at least
 como no hay dos	like no other
 como nuevo	as good as new
 como oro en paño	treating something precious with extreme care
-como para	(enough, too ...) to; as if to
+como para	enough to, too much to; as if to
 como por un tubo	in waves (in a large quantity)
 como quien dice	as they say; as the saying goes
 como quiera	as you wish
@@ -1039,9 +1039,9 @@ como un tiro	horribly; in a flash
 como un trapo	knackered
 como una bala	quick as a flash
 como una bestia	like a Trojan
-como una cabra	mad, out of one's mind, nuts
+como una cabra	mad, out of your mind, nuts
 como una catedral	huge; massive
-como una chota	off one's rocker; mad as a March hare
+como una chota	off your rocker; mad as a March hare
 como una cuba	drunk as a skunk
 como una fiera	flaming mad
 como una flecha	in a flash
@@ -1078,14 +1078,14 @@ con la boca pequeña	half-heartedly
 con la escopeta cargada	guns blazing
 con la gorra	effortlessly
 con la vida	alive; living
-con las justas	barely, hardly, scarcely, by the skin of one's teeth
-con las manos cruzadas	idle; hanging around; doing nothing; sitting on one's hands
+con las justas	barely, hardly, scarcely, by the skin of your teeth
+con las manos cruzadas	idle; hanging around; doing nothing; sitting on your hands
 con las manos vacías	empty-handed
-con lo puesto	with nothing but the clothes on one's back; without a penny; down and out
+con lo puesto	with nothing but the clothes on your back; without a penny; down and out
 con locura	madly; crazily (a lot)
 con los brazos abiertos	with open arms; open-armed
 con los brazos cruzados	at a standstill; sitting idly by
-con los cinco sentidos	with all one's heart
+con los cinco sentidos	with all your heart
 con mal pie	unsuccessfully, badly, on the wrong foot
 con miras a	with a view to
 con mucho	^ by far
@@ -1105,7 +1105,7 @@ con segundas	with a double entendre; with a double meaning
 con tal de	just to, in order to; as long as, provided that
 con tal de que	as long as; so long as
 con tanto que	as long as; so long as
-con toda el alma	with all one's heart
+con toda el alma	with all your heart
 con todas las letras	in every sense of the word
 con todo	^ nevertheless, however, yet, nonetheless
 con todo respeto	with all due respect
@@ -1135,8 +1135,8 @@ corriente y moliente	run-of-the-mill, standard
 cortar de raíz	to nip in the bud
 cortar el bacalao	to run the show; call the shots
 cortar el rollo	to be a party pooper
-cortar por lo sano	to cut the Gordian knot; to make a clean break, to cut one's losses
-cortarse la coleta	to hang up one's spurs; to retire; to call it a day
+cortar por lo sano	to cut the Gordian knot; to make a clean break, to cut your losses
+cortarse la coleta	to hang up your spurs; to retire; to call it a day
 corto de luces	a few sandwiches short of a picnic
 corto de miras	short-sighted; narrow-minded
 cosa de	^ around; some; about (roughly)
@@ -1146,15 +1146,15 @@ cosas veredes	you'll see that it's a crazy world out there
 coser a balazos	to riddle with bullets
 coser a puñaladas	to stab repeatedly
 coser y cantar	a piece of cake, a breeze
-coserse la boca	To shut one's mouth
+coserse la boca	To shut your mouth
 cosido a sus faldas	dependent on someone, to be tied to their skirts
 costar un huevo	to cost a bomb; cost an arm and a leg
 costar un pico	to cost an arm and a leg
 crecer como la espuma	to shoot up
 crispar los nervios	to get on someone's nerves; to put on edge; [with le] to become on edge
 cruzar la cara	to slap (someone in the face)
-cruzar los dedos	to cross one's fingers.
-cruzársele los cables	to get one's wires crossed
+cruzar los dedos	to cross your fingers.
+cruzársele los cables	to get your wires crossed
 cual si	as if; as though
 cuando menos	at least; at the very least; to say the least
 cuando mucho	at most
@@ -1211,7 +1211,7 @@ dar de espuela	To spur; to gig
 dar de sí	to stretch; to contribute
 dar el alta	to discharge (from hospital)
 dar el alto	to make someone or something stop
-dar el callo	to work like a horse; to put one's nose to the grindstone
+dar el callo	to work like a horse; to put your nose to the grindstone
 dar el cese	to ask someone to leave; to show the door to
 dar el pecho	to breastfeed
 dar el pego	to fool
@@ -1236,13 +1236,13 @@ dar la brasa	to bug, annoy, keep on
 dar la cara	to face up to
 dar la casualidad	to be by chance
 dar la chapa	to bug, annoy, keep on
-dar la espalda	to turn one's back; to refuse to help or aid somebody
+dar la espalda	to turn your back; to refuse to help or aid somebody
 dar la gana	to feel like (doing something); to fancy (doing something)
 dar la hora	to strike (said of a bell)
 dar la lata	to annoy, bug
 dar la luz	to give birth
 dar la murga	to bug, annoy, keep on
-dar la nota	to attract attention, to make a spectacle of oneself
+dar la nota	to attract attention, to make a spectacle of yourself
 dar la palabra	to give the floor (allow to speak)
 dar la salsa	to beat up; to give a beating
 dar la tabarra	to piss someone off; get someone's goat
@@ -1291,23 +1291,23 @@ darle a la lengua	to jabber away; to prattle
 darle a la zambomba	to jerk off, spank the monkey (of males, masturbate)
 darle en la nariz	to tell (have a suspicion)
 darle para el pelo	to rip to shreds; to wipe the floor (with) (a person)
-darse a conocer	to make oneself known; to be made known, to be publicized
-darse a entender	to make oneself understood
+darse a conocer	to make yourself known; to be made known, to be publicized
+darse a entender	to make yourself understood
 darse cita	to join up; gather; meet up
 darse color	to notice, to realize, to figure out, to pick up on
 darse cuenta	to notice, to realize, to figure out, to pick up on
-darse de alta	to sign up (to add one's own name to a list of people who are participating in something)
+darse de alta	to sign up (to add your own name to a list of people who are participating in something)
 darse de baja	to cancel
 darse de bruces	to fall face down, to go head first; to run into, to come across
-darse de cabezadas	To bang one's head against a brick wall
-darse de calabazadas	To bang one's head against a brick wall; to go nowhere fast
+darse de cabezadas	To bang your head against a brick wall
+darse de calabazadas	To bang your head against a brick wall; to go nowhere fast
 darse de las astas	to lock horns
 darse de narices	to bump into (meet accidentally)
-darse el bote	to take to one's heels, clear off
+darse el bote	to take to your heels, clear off
 darse el filete	to touch up, fondle; to make out, snog
 darse el lote	to make out; do it
 darse importancia	to put on airs
-darse la gran vida	to have a whale of a time, have the time of one's life
+darse la gran vida	to have a whale of a time, have the time of your life
 darse la mano	to shake hands; to go hand in hand
 darse pisto	to show off
 darse por sentado	to take for granted, to assume
@@ -1399,7 +1399,7 @@ de calle	^ easily, hands down (win); casual (clothes)
 de camino	en route, heading to; on the way (to some location), on my way
 de campeonato	^ large, exceptional
 de canto	^ side on
-de cara	facing; face to face; in one's favour (tener de cara)
+de cara	facing; face to face; in your favour (tener de cara)
 de cara a	with a view to; regarding; facing
 de carne y hueso	flesh and blood
 de categoría	^ important; established; of note
@@ -1419,8 +1419,8 @@ de cierta edad	of a certain age
 de cierto	^ surely, for sure, certainly, for certain
 de circunstancias	circumstantial
 de civil	plain-clothed
-de codos	propped up with one's elbows
-de color	in colour (de color verde: green in colour); coloured
+de codos	propped up with your elbows
+de color	in colour (de colour verde: green in colour); coloured
 de comunidad	joint
 de concierto	hand in hand, together, in concert
 de confianza	^ close (friend); trustworthy
@@ -1430,7 +1430,7 @@ de consumo	^ consumer (as in consumer goods or consumer society)
 de consuno	together; in unison
 de contado	straightaway; right away
 de continuo	continuously; nonstop
-de corazón	from the bottom of one's heart; sincerely
+de corazón	from the bottom of your heart; sincerely
 de corrido	in a row; nonstop; in one go
 de corto	Wearing short clothing (a short dress, short-sleeved shirt, or shorts)
 de cosecha propia	homegrown
@@ -1465,7 +1465,7 @@ de entrada	^ from the outset, at the outset, from the start, first of all, first
 de entrecasa	indoor, indoors
 de esa manera	in that way; as such
 de espalda	from behind; backwards
-de espaldas	with one's back turned; on one's back; turning one's back on (de espaldas a)
+de espaldas	with your back turned; on your back; turning your back on (de espaldas a)
 de espanto	^ massive; awful; helluva
 de esperar	^ expected
 de esta hecha	from hereon out; hereafter; henceforth
@@ -1482,14 +1482,14 @@ de forma que	such that, so that
 de frente	from the front, head-on; face to face; straight ahead
 de fuera	outside; from the outside
 de fábula	really great; superb
-de gala	dressed to the nines; in one's Sunday best; black-tie; formal (event)
+de gala	dressed to the nines; in your Sunday best; black-tie; formal (event)
 de generación en generación	down the generations; over the generations
 de gente a gente	by word of mouth; down the generations
 de gente en gente	down the generations
 de golpe	suddenly; all of a sudden; at the same time
 de golpe y porrazo	all of a sudden; out of the blue
 de gorra	on someone's dime, at the expense of someone else
-de gracia	^ pro bono; out of the goodness of one's heart
+de gracia	^ pro bono; out of the goodness of your heart
 de grado en grado	step by step
 de gratis	for free, at no cost
 de guante blanco	white-collar
@@ -1507,7 +1507,7 @@ de huevos	^ very good
 de igual a igual	on level terms
 de igual modo	similarly; in the same way; likewise
 de improviso	out of the blue
-de incógnito	incognito (without revealing one's identity)
+de incógnito	incognito (without revealing your identity)
 de industria	^ deliberately; on purpose
 de inmediato	immediately
 de intento	on purpose
@@ -1520,7 +1520,7 @@ de la mano de	hand in hand with; with the help of
 de la misma manera	in the same way, likewise; by the same token
 de la nada	out of nowhere, out of the blue, out of thin air, from nowhere; out of the woodwork
 de la tierra	^ locally made
-de lado	aside (dejar de lado: leave aside); sideways; on one's side
+de lado	aside (dejar de lado: leave aside); sideways; on your side
 de larga data	long-standing
 de largo a largo	all the way along
 de las narices	bloody; damn; darned; godforsaken
@@ -1539,7 +1539,7 @@ de luto	in mourning
 de madre	^ lousy, trash, dogwater
 de madrugada	in the wee hours; very early in the morning
 de mal en peor	from bad to worse
-de mal grado	unwillingly; against one's will
+de mal grado	unwillingly; against your will
 de mal vivir	wicked; of ill repute; ill-reputed
 de mala fe	in bad faith
 de mala gana	reluctantly, grudgingly, begrudgingly
@@ -1605,7 +1605,7 @@ de pago	paid (not free)
 de paisano	plainclothes
 de pana	truly
 de paquete	pillion; brand new
-de par en par	(of doors, windows, etc) wide open; (of people in a line) two by two
+de par en par	wide open (doors, windows)
 de parte de	from, on behalf of
 de pasada	in passing
 de paso	in passing
@@ -1630,7 +1630,7 @@ de plano	outright; flatly
 de plantilla	^ on the staff, permanent (staff)
 de plantón	standing, afoot for a long time
 de pleno	^ fully; squarely, right on target
-de pleno derecho	full-fledged; in one's own right
+de pleno derecho	full-fledged; in your own right
 de poca monta	inconsequential; small-time; picayune
 de pocas palabras	untalkative; of few words
 de popa a proa	from stem to stern
@@ -1672,7 +1672,7 @@ de pura uva	top-class
 de puño y letra	written, penned (by)
 de público	^ publicly; to the public
 de quita y pon	detachable, clip-on; passing, fleeting
-de rama en rama	makig it up as one goes along; flittingly
+de rama en rama	makig it up as you go along; flittingly
 de raro en raro	rarely
 de rato en rato	from time to time; every now and again
 de raza	^ pedigree
@@ -1683,18 +1683,18 @@ de rebote	indirectly
 de recambio	spare
 de rechazo	^ indirectly
 de rechupete	gorgeous, splendid; (food) scrumptious, finger-licking good
-de refilón	out of the corner of one's eye
+de refilón	out of the corner of your eye
 de relleno	filler
 de remate	as they come
 de renombre	renowned
-de reojo	askance, out of the corner of one's eye
+de reojo	askance, out of the corner of your eye
 de reparto	bit-part
 de repente	suddenly, all of a sudden
 de repuesto	spare, backup
 de reserva	spare; in reserve
 de resultas de	as a result of
 de revés	the other way round; upside down, backwards, inside out
-de rodillas	kneeling, on one's knees
+de rodillas	kneeling, on your knees
 de rondón	intrepidly or suddenly, without hesitation, unexpectedly
 de rositas	scot-free
 de sangre caliente	warm-blooded
@@ -1712,9 +1712,9 @@ de sol a sol	from dusk to dawn, from dawn to dusk; all day
 de solo a solo	one on one; man to man
 de sopetón	suddenly, out of the blue
 de soslayo	askance, sideways
-de su peso	under one's own steam
+de su peso	under your own steam
 de suerte que	so as to, such that
-de suyo	on one's own
+de suyo	on your own
 de súbito	suddenly; out of nowhere
 de tal manera que	so that, in such a way that
 de tanto en tanto	occasionally; once in a while; now and then; from time to time
@@ -1730,7 +1730,7 @@ de toda la vida	lifelong, long-standing; traditional, the usual kind
 de todas formas	in any case; anyway
 de todas maneras	in any case, anyway, regardless
 de todo	^ all kinds of things, you name it
-de todo corazón	wholeheartedly; with all one's heart
+de todo corazón	wholeheartedly; with all your heart
 de todo punto	entirely; completely
 de todos modos	anyway, in any case
 de tomo y lomo	huge; humongous; ginormous
@@ -1785,17 +1785,17 @@ dejar correr la pluma	to write spontaneously; to let words pour out onto the pap
 dejar de	to stop doing something
 dejar de lado	to put aside, leave aside; to neglect
 dejar en el sitio	to kill; to knock dead
-dejar en flop	(of a video, post, song, etc.) to go bad
+dejar en flop	to fail, to get no attention (a video, a post)
 dejar en paz	to leave alone
 dejar en visto	to leave someone on read
 dejar la embarrada	to mess up
-dejar las armas	to lay down one's arms
+dejar las armas	to lay down your arms
 dejar sin efecto	to abolish; to nullify; to revoke
 dejarse caer	to drop by; drop in; drop round
 dejarse de cuentos	to get to the point
-dejarse de hostias	get a move on; pull one's finger out
-dejarse en el tintero	to forget about something; to have something slip one's mind
-dejarse llevar	to let oneself go; to go with the flow; to be enticed, to be misled
+dejarse de hostias	get a move on; pull your finger out
+dejarse en el tintero	to forget about something; to have something slip your mind
+dejarse llevar	to let yourself go; to go with the flow; to be enticed, to be misled
 dejarse querer	to enjoy receiving affection
 dejarse ver	to come to light; to show up
 del alma	^ dear; dearest
@@ -1826,7 +1826,7 @@ descubrirse el pastel	to be spilled, to be revealed; to come out (of a secret)
 desde cero	from scratch
 desde hace	for, since (desde hace un año: for a year)
 desde luego	of course
-desde niño	man and boy, since one's childhood
+desde niño	man and boy, since your childhood
 desde que	since
 desde un principio	all along; from the start
 despedirse a la francesa	leave without saying goodbye; take French leave; give an Irish goodbye
@@ -1835,7 +1835,7 @@ despertar a quien duerme	to rouse into action
 después de	after
 después de que	after
 detrás de	behind
-devanarse los sesos	to rack one's brains
+devanarse los sesos	to rack your brains
 dicho de otro modo	in other words
 dicho y hecho	said and done; no sooner said than done
 diez de diez	10/10 (ideal)
@@ -1856,7 +1856,7 @@ dormir como una marmota	to sleep like a log
 dormir como una piedra	to sleep like a log
 dormir en santa paz	to sleep in heavenly peace
 dormir la mona	to sleep off (a hangover)
-dormirse en los laureles	to rest on one's laurels
+dormirse en los laureles	to rest on your laurels
 dos a dos	mutually
 dos que tres	so-so; neither good nor bad
 dulces sueños	sweet dreams
@@ -1908,7 +1908,7 @@ echar la tijera	To make cuts
 echar las cartas	to read someone's fortune (using cards, for example tarot cards)
 echar las muelas	to be hopping mad; to be in a massive rage
 echar leña al fuego	to add fuel to the fire, to pour gasoline on the fire
-echar los dientes	to teethe; to cut one's teeth
+echar los dientes	to teethe; to cut your teeth
 echar los perros	to come down on
 echar mano de	to make use of, put to use
 echar pie a tierra	to dismount; to get off (a horse, vehicle etc.)
@@ -1937,7 +1937,7 @@ edificar sobre arena	to build on sand
 el cual	who, whom; which
 el día de hoy	today; (until) this day
 el día de mañana	down the line; in future
-el día menos pensado	when one least expects it
+el día menos pensado	when you least expect it
 el otro día	the other day
 el uno al otro	each other; one another
 elay puej	so be it
@@ -1978,11 +1978,11 @@ en bandeja	on a plate
 en barbecho	on the back burner
 en batería	^ at an angle, parallel to others
 en blanco	blank
-en blanco y negro	in black and white (with shades of gray rather than color)
+en blanco y negro	in black and white (with shades of grey rather than colour)
 en bloque	as a whole; as a unit
 en bolas	in the buff; in the nude
-en bragas	with one's pants down
-en brazos	in one's arms
+en bragas	with your pants down
+en brazos	in your arms
 en breve	shortly, soon
 en broma	as a joke
 en bruto	in the rough; raw
@@ -2007,7 +2007,7 @@ en cambio	instead, however
 en cambio de	in exchange for
 en camino	en route; on the way
 en cantidad	^ abundantly; galore; by the ton
-en carne y hueso	in the flesh (with one's own body and presence)
+en carne y hueso	in the flesh (with your own body and presence)
 en cartelera	on show; showing (in the theatre/cinema)
 en cartera	in the pipeline
 en casa	at home; home
@@ -2022,8 +2022,8 @@ en cierto modo	somewhat; in a way; to a certain extent
 en cierto sentido	to an extent, in a way, in a sense
 en circulación	in circulation; going round
 en clase	in class, at school
-en clave	in a ... key or tone (en clave de humor: humorously); in terms of
-en color	in color
+en clave	in a ... key or tone (en clave de humour: humorously); in terms of
+en color	in colour
 en común	in common
 en concepto de	as payment for; by way of; under the heading of
 en conciencia	conscientiously
@@ -2053,7 +2053,7 @@ en cuclillas	squatting
 en cueros	naked, buck naked
 en cueros vivos	naked, buck naked
 en cuerpo de camisa	in shirt sleeves
-en cuerpo y alma	with all one's heart
+en cuerpo y alma	with all your heart
 en cuestión	in question, in doubt
 en cuestión de	over the course of, in a matter of; as for, regarding
 en curso	ongoing, under way, underway, current, present
@@ -2107,7 +2107,7 @@ en fa	ready and optimal; nominal
 en fachas	badly dressed; underdressed
 en falso	falsely, false
 en familia	with the family; as a family; in private
-en favor	in favor
+en favor	in favour
 en fin	finally; lastly; in short
 en fin de cuentas	at the end of the day
 en flagrancia	red-handed
@@ -2187,7 +2187,7 @@ en partes	piecemeal; bit by bit
 en particular	in particular
 en paz	in peace
 en pañales	in the very early stages of something; still green; wet behind the ears
-en paños menores	in one's underwear; underweared
+en paños menores	in your underwear; underweared
 en pedo	drunk
 en peligro	endangered, imperilled, in danger, in peril
 en pequeño	small-scale; mini
@@ -2236,10 +2236,10 @@ en relación con	in relation to, regarding; compared with
 en renta	rented; in a rental
 en resumen	in summary, in sum; long story short
 en resumidas cuentas	to sum up, in sum
-en ridículo	(made to look) foolish, ridiculous
+en ridículo	looking foolish, made to look ridiculous
 en rigor	strictly speaking; in fact
 en ristre	at the ready
-en ropas menores	in one's underwear
+en ropas menores	in your underwear
 en salvo	freely
 en sazón	ripe
 en seco	dry, without water; abruptly, suddenly
@@ -2255,19 +2255,19 @@ en situación de calle	homeless (lacking a permanent residence)
 en solitario	solo; unaccompanied
 en sordina	hushedly, quietly
 en su defecto	in its abscence; if [something/someone] is missing; failing this
-en su fuero interno	deep down; in one's heart of hearts
+en su fuero interno	deep down; in your heart of hearts
 en su justa medida	for its true worth
 en su mayoría	mostly, for the most part
 en su momento	at the time; back then; in due course
 en su punto	just perfect; fine and dandy
-en su salsa	in one's element
-en su sano juicio	in one's right mind
+en su salsa	in your element
+en su sano juicio	in your right mind
 en su vida	^ never; ever; never ever
-en sueños	in one's dreams
+en sueños	in your dreams
 en suma	on the whole, all in all
 en sumo grado	to a great extent
-en sus cabales	in one's right mind
-en sus cinco sentidos	in one's right mind
+en sus cabales	in your right mind
+en sus cinco sentidos	in your right mind
 en sustancia	in a nutshell
 en síntesis	in sum, to sum up
 en tablas	in a tie (at the end of a game)
@@ -2315,7 +2315,7 @@ en verdad	actually, in truth, as a matter of fact
 en veremos	undecided, uncommitted
 en vertical	straight down
 en vez de	instead of, in place of, rather than
-en vida	during one's life (when (someone) was alive)
+en vida	during your life (when (someone) was alive)
 en vigor	in force, applicable
 en vilo	in suspense, on tenterhooks; lifted off the ground
 en virtud de	by virtue of
@@ -2324,7 +2324,7 @@ en vivo	live (in person, in front of an audience)
 en volandas	swiftly, in two shakes of a lamb's tail; flying
 en volá	maybe
 en voz alta	aloud, out loud
-en voz baja	quietly, under one's breath; secretly
+en voz baja	quietly, under your breath; secretly
 en vías de	on the road to; on the way to
 en vísperas de	on the eve of
 en zaga	lagging behind
@@ -2341,9 +2341,9 @@ encima de eso	on top of that
 encontrarse con	to meet, to run into
 enfrente de	opposite, across from; in front of
 enmendar la plana	to fix up; to correct; to shine up
-enseñar la pata	to tip one's hand
-enseñar las cartas	to show one's cards
-enseñar los colmillos	to bare one's teeth
+enseñar la pata	to tip your hand
+enseñar las cartas	to show your cards
+enseñar los colmillos	to bare your teeth
 entado en punta	enté en point
 enterrar en el olvido	to cast into oblivion
 entrado en años	elderly; getting on
@@ -2354,7 +2354,7 @@ entrar en caja	to be healthy
 entrar en materia	to get down to business
 entrar en quintas	to come of age for military service; to reach the age for call-up
 entrar en rigor	to take effect, come into force
-entrar en situación	to get into one's role; to get into character
+entrar en situación	to get into your role; to get into character
 entrar en suerte	to be in the mix; to be in the draw (among the candidates for a winner)
 entrar en vigencia	to take effect, come into force
 entrar en vigor	to come into force
@@ -2410,7 +2410,7 @@ estar de mala uva	to be in a bad mood
 estar de manga	to be in cahoots
 estar de más	to be unnecessary, useless
 estar de palique	to be at it, to talk nonstop
-estar de pie	to stand (to be upright, support oneself on the feet in an erect position)
+estar de pie	to stand (to be upright, support yourself on the feet in an erect position)
 estar de por medio	to act as the middleman
 estar de vacaciones	to be on holiday
 estar de vuelta	to be back
@@ -2422,11 +2422,11 @@ estar en el banco	to be on the bench (be a substitute); to wait in the wings
 estar en el caso	to be well informed
 estar en el cuento	to be in the loop; to be in the know
 estar en evidencia	to be ridiculized
-estar en la higuera	to have one's head in the clouds
-estar en la luna	to be in one's own little world
+estar en la higuera	to have your head in the clouds
+estar en la luna	to be in your own little world
 estar en la onda	to be in the loop
 estar en los huesos	to be skin and bones
-estar en sus días	to be in one's time of the month
+estar en sus días	to be in your time of the month
 estar entre dos aguas	to be in two minds; be on the fence
 estar fuera de cuentas	to already be due (of a woman, to be expected to give birth)
 estar harto de	to be fed up with
@@ -2486,8 +2486,8 @@ fregar la pita	to get someone's goat; to piss off; to irk
 frente a	against; facing, opposite; compared with
 frente a frente	face to face
 frente por frente	face to face
-frotarse las manos	to rub one's hands together
-fruncir el ceño	to frown, to scowl, to furrow one's brow
+frotarse las manos	to rub your hands together
+fruncir el ceño	to frown, to scowl, to furrow your brow
 fuego a discreción	fire at will!
 fuera de	outside (of); away from; apart from
 fuera de combate	knocked out; out of action
@@ -2497,17 +2497,17 @@ fuera de lugar	out of place; out of line, uncalled for, uncalled-for, out of tur
 fuera de línea	offline
 fuera de onda	out of the loop
 fuera de propósito	beside the point
-fuera de quicio	beside oneself
+fuera de quicio	beside yourself
 fuera de razón	for no reason
 fuera de serie	off the charts, out of this world, exceptional
 fuera de servicio	out of order, out of service, out of commission, down, decommissioned; off duty
 fuera de su acuerdo	insane
-fuera de sí	beside oneself (amazed); out of one's mind
+fuera de sí	beside yourself (amazed); out of your mind
 fuera de tema	off topic
 fuera de tono	uncalled for
 fumar como un carretero	to smoke like a chimney
 fumarse una clase	to play truant
-ganar con su cuerpo	to sell one's body (prostitute oneself)
+ganar con su cuerpo	to sell your body (prostitute yourself)
 ganar el viento	to gain the wind
 ganar la partida	to get one up (over someone); to get the better of
 ganarse la vida	to make a living
@@ -2528,7 +2528,7 @@ grosso modo	grosso modo
 guardar el bulto	to duck out
 guardar la casa	to hold the fort (at home)
 guardar las apariencias	to keep up appearances
-guardar las distancias	to keep one's distance
+guardar las distancias	to keep your distance
 guiño guiño	nudge nudge wink wink
 habida cuenta de	given, in view of, in light of, taking account of, in the face of
 habido y por haber	under the sun, imaginable
@@ -2537,7 +2537,7 @@ hablar a chorros	to talk a blue streak
 hablar como un libro	to be well-spoken
 hablar como un loro	to speak nineteen to the dozen
 hablar como un papagayo	to parrot (repeat what was said without thinking); to chatter
-hablar con los ojos	to express something with a look in one's eyes
+hablar con los ojos	to express something with a look in your eyes
 hablar de bueyes perdidos	to chew the fat
 hablar de la mar	to build castles in the air
 hablar en general	to generalize; to paint with a broad brush
@@ -2562,9 +2562,9 @@ hacer como si	to make as if, to make like, to pretend
 hacer daño	to hurt
 hacer de	to make (something) into; to act as, play the role of
 hacer de cuenta	to pretend
-hacer de cuerpo	to move one's bowels (defecate)
-hacer de las suyas	to have one's way, to get one's way
-hacer de tripas corazón	to pull oneself together
+hacer de cuerpo	to move your bowels (defecate)
+hacer de las suyas	to have your way, to get your way
+hacer de tripas corazón	to pull yourself together
 hacer eco de	to echo (something said by another)
 hacer el amor	to make love, have sex
 hacer el bajo	to play Cupid
@@ -2572,7 +2572,7 @@ hacer el caldo gordo	to play into someone's hands
 hacer el canelo	to play the fool
 hacer el cuchi cuchi	to have sex
 hacer el círculo	to go round in circles
-hacer el fuchi	to snub; turn up one's nose (at)
+hacer el fuchi	to snub; turn up your nose (at)
 hacer el ganso	to clown around; prat about
 hacer el mercado	to do the shopping
 hacer el muerto	to starfish; to do the dead man's float.
@@ -2602,7 +2602,7 @@ hacer la corte	to suck up (to)
 hacer la estrecha	to play hard to get
 hacer la finta	to pretend
 hacer la gamba	to play the fool; piss around
-hacer la maleta	to pack one's bags; to pack
+hacer la maleta	to pack your bags; to pack
 hacer la pata	to suck up (to someone)
 hacer la pelotilla	to suck up (to someone)
 hacer la pifia	to skip school
@@ -2613,9 +2613,9 @@ hacer la tijera	to jackknife (to accidentally turn the cab of an articulated tru
 hacer la tijereta	to scissor
 hacer la trece catorce	to trick, deceive, mislead; to perform a ruse
 hacer la vertical	To do a handstand.
-hacer la vida	to spend most of one's waking hours (at a place)
-hacer la vista gorda	to turn a blind eye, to shut one's eyes, to look the other way
-hacer las maletas	to pack one's bags; to pack
+hacer la vida	to spend most of your waking hours (at a place)
+hacer la vista gorda	to turn a blind eye, to shut your eyes, to look the other way
+hacer las maletas	to pack your bags; to pack
 hacer las paces	to make peace, to make amends, to make up
 hacer las veces	to double up, to stand in
 hacer las veces de	to double up as, to stand in for
@@ -2625,7 +2625,7 @@ hacer preguntas	to ask questions
 hacer ruido	to make noise
 hacer sol	to be sunny
 hacer su agosto	to make a killing
-hacer un calvo	to moon (show one's buttocks)
+hacer un calvo	to moon (show your buttocks)
 hacer un drama	to make a mountain out of a molehill, to make a big deal out of
 hacer un feo	to snub; turn down
 hacer un hueco	to fit in; to make space (for someone)
@@ -2650,15 +2650,15 @@ hacerse el duro	to act tough
 hacerse el leso	to play the fool
 hacerse el loco	to play the fool
 hacerse el longuis	to play dumb
-hacerse el moño	to comb one's hair
+hacerse el moño	to comb your hair
 hacerse el muerto	to play dead
 hacerse el musiú	to play deaf; to pretend not to hear
 hacerse el pato	to play the fool
 hacerse el sueco	to play the fool (act dumb or stupid)
 hacerse el tonto	to play the fool
-hacerse en los pantalones	to piss one's pants
+hacerse en los pantalones	to piss your pants
 hacerse humo	to vanish into thin air; to disappear
-hacerse ilusiones	to get one's hopes up
+hacerse ilusiones	to get your hopes up
 hacerse la chupina	to skip school, play truant
 hacerse la muerte	to play dead
 hacerse la pera	to shirk, to play truant
@@ -2668,12 +2668,12 @@ hacerse la víctima	to play the victim card
 hacerse la yuta	to skip school, to play truant
 hacerse lenguas de	to praise to the skies
 hacerse pajas	beat off, jerk off, wank
-hacerse pasar por	to pass oneself off as, to pretend to be, to impersonate, to masquerade as
+hacerse pasar por	to pass yourself off as, to pretend to be, to impersonate, to masquerade as
 hacerse pis	to be bursting for a piss
-hacerse querer	to endear oneself (to someone)
+hacerse querer	to endear yourself (to someone)
 hacerse tarde	to get late
 hacerse trizas	to go to pieces
-hacerse un ovillo	to curl up in a ball; to tie oneself up in knots
+hacerse un ovillo	to curl up in a ball; to tie yourself up in knots
 hacerse una idea	to get an idea
 hacia abajo	downwards, downward, down
 hacia arriba	upwards, upward, up
@@ -2684,7 +2684,7 @@ hasta cierto punto	up to a point, to some extent
 hasta decir basta	incredibly; to a fault
 hasta después	^ laters; see you; see you later
 hasta donde sé	as far as I know
-hasta el cuello	up to one's neck
+hasta el cuello	up to your neck
 hasta el momento	so far, up to now
 hasta el techo	full up; chockablock
 hasta el tope	to the max, flat out, to the full, on fire
@@ -2697,7 +2697,7 @@ hasta la médula	to the bone, to the core
 hasta la náusea	ad nauseam
 hasta la próxima	see you next time
 hasta la saciedad	ad nauseam
-hasta las cachas	up to one's neck
+hasta las cachas	up to your neck
 hasta las cejas	to the limit
 hasta las trancas	to the full; excessively
 hasta los huesos	to the bone
@@ -2728,7 +2728,7 @@ hecho una fiera	flaming mad
 hecho una pena	in a bad state
 hecho una sopa	soaked to the bone
 hecho y derecho	full-grown; fully fledged
-hincar los codos	to put one's nose to the grindstone
+hincar los codos	to put your nose to the grindstone
 hip hip hurra	hip hip hooray (an exclamation of congratulations)
 hipotecar el futuro	to jeopardise the future
 hombre al agua	man overboard!
@@ -2738,7 +2738,7 @@ hoy por hoy	for the time being; nowadays; these days; in the present time or era
 huelga decir	needless to say
 hundirse el mundo	to be the end of the world
 hurgar en la herida	to rub salt in the wound
-hurgarse la nariz	to pick one's nose
+hurgarse la nariz	to pick your nose
 igual a	equal to
 igual que	just like, the same as
 iluminársele la bombilla	to dawn, to have a light-bulb moment
@@ -2771,7 +2771,7 @@ ir a más	to go up; rise; to get out of control
 ir a parar	to end up (in/at...)
 ir a saco	to go all out
 ir al baño	to go to the bathroom, to use the restroom
-ir al bulto	(of the bull) to charge straight at the bullfighter
+ir al bulto	to charge straight at the bullfighter
 ir al grano	to cut to the chase, to get to the point
 ir al tajo	to get down to work
 ir de	to be about; to act like; to pretend to be; to play at
@@ -2779,7 +2779,7 @@ ir de bracero	to walk arm-in-arm
 ir de bracete	to walk arm-in-arm
 ir de compras	to shop, to go shopping
 ir de copas	to go out for drinks; to go out drinking
-ir de cuerpo	to move one's bowels
+ir de cuerpo	to move your bowels
 ir de estrella	to want to be the centre of attention; show off
 ir de la mano	to go hand in hand, to go hand-in-hand, to go together
 ir de primero	to lead climb
@@ -2820,13 +2820,13 @@ joder la pavana	to annoy, bug
 juepa je	woohoo; woop woop
 jugar a las cartas	to play cards
 jugar al abejón con	to hold someone in low esteem, to not think much of someone
-jugar bien sus bazas	to play one's cards right
-jugar bien sus cartas	to play one's cards well
+jugar bien sus bazas	to play your cards right
+jugar bien sus cartas	to play your cards well
 jugar con fuego	to play with fire
-jugar la última carta	to shoot one's load (expend one's resources)
-jugarse el pellejo	to risk one's life by doing something risky
-jugarse el tipo	to risk life and limb; to risk one's neck
-jugarse la cabeza	to risk one's neck
+jugar la última carta	to shoot your load (expend your resources)
+jugarse el pellejo	to risk your life by doing something risky
+jugarse el tipo	to risk life and limb; to risk your neck
+jugarse la cabeza	to risk your neck
 junto a	next to, beside; together with
 junto con	together with, along with
 jurar en falso	to lie under oath; to commit perjury
@@ -2844,7 +2844,7 @@ largo y tendido	long and hard; deliberately
 las mil	^ extremely late, ridiculously late
 las mil y quinientas	extremely late, ridiculously late
 lavar el cerebro	to brainwash
-lavarse las manos	to wash one's hands of
+lavarse las manos	to wash your hands of
 lavín compae	good lord, good grief, wow, mate
 leer en diagonal	to skim-read
 leer entre líneas	to read between the lines
@@ -2852,16 +2852,16 @@ leer la cartilla	to read the riot act; tick off; scold; reprimand
 leer la mente	To mindread
 leer los labios	to lipread
 lejos de	far from
-lenguarse la traba	to fumble with one's tongue, to stammer, to stutter
+lenguarse la traba	to fumble with your tongue, to stammer, to stutter
 levantar el campo	to decamp
 levantar el cerco	to break camp
-levantar el culo	to get off one's ass (implying standing up)
+levantar el culo	to get off your ass (implying standing up)
 levantar el dedo	to give the finger (make an obscene gesture)
-levantar el espíritu	to raise one's spirits
+levantar el espíritu	to raise your spirits
 levantar el sitio	to raise the seize; to let up
 levantar el vuelo	to take flight; to take off (start flying)
 levantar la mesa	to clear the table
-ligarse las trompas	to have one's tubes tied
+ligarse las trompas	to have your tubes tied
 ligero de cascos	reckless; foolhardy
 limosnero y con garrote	beggars can't be choosers
 lisa y llanamente	plainly and clearly
@@ -2877,11 +2877,11 @@ llegar tarde	to be late
 llenar un hueco	to fill in; to stand in
 llevar a cabo	to carry out, fulfill, accomplish
 llevar a efecto	to carry out
-llevar a gala	to pride oneself on
+llevar a gala	to pride yourself on
 llevar a la práctica	to put in practice
 llevar a término	to carry out, fulfill, go through
 llevar adelante	to carry out
-llevar al huerto	to twist someone's arm; to have one's way with, to get into someone's pants
+llevar al huerto	to twist someone's arm; to have your way with, to get into someone's pants
 llevar el compás	to lead an orchestra (as a conductor)
 llevar el paso	to keep time
 llevar en la balastra	to surpass someone at something; to involve someone in something
@@ -2897,7 +2897,7 @@ llevarse a la boca	to have (something) to eat
 llevarse bien	to get on; get along (well), hit it off
 llevarse la palma	to win, to bear the palm
 llevarse por delante	to mow down; to claim (e.g. a life)
-llorar a moco tendido	to cry one's eyes out
+llorar a moco tendido	to cry your eyes out
 llover a cántaros	to pour; to rain heavily; to rain cats and dogs
 llover a mares	to pour; to rain heavily; to rain cats and dogs
 llover con ganas	rain heavily
@@ -2908,12 +2908,12 @@ lo antes posible	as soon as possible
 lo cual	which
 lo mismo	the same, the same thing
 lo mismo que	the same as
-lo más mínimo	(not) in the slightest, not in the least
+lo más mínimo	in the slightest, at all
 lo que sea	whatever
 lo quieras o no	whether you like it or not
 loco de remate	stark raving mad
 los más	^ most; the majority
-luchar con la muerte	to fight for one's life
+luchar con la muerte	to fight for your life
 luego de	right after, following
 luego luego	at once, immediately
 luego que	after; as soon as
@@ -2922,14 +2922,14 @@ made in	made in; originating from
 madre mía	mamma mia!, blimey!, my goodness!, goodness me!, oh my God! (an expression of surprise)
 magia borrás	hocus pocus!, abracadabra!, presto chango!
 magia potagia	hocus pocus!, abracadabra!, presto chango!
-mal de la azotea	off one's rocker; round the twist
-mal del coco	off one's head, off one's rocker (crazy)
+mal de la azotea	off your rocker; round the twist
+mal del coco	off your head, off your rocker (crazy)
 mal que	^ although
 mal que bien	one way or another, somehow; more or less, just about
 mal que te pese	like it or not, like it or lump it
 mala mía	my bad
 mala suerte	bad luck; tough luck
-mamarse el dedo	to suck one's thumb or other fingers
+mamarse el dedo	to suck your thumb or other fingers
 mandar a freír chuchangas	tell someone to take a long walk on a short pier; go jump in the lake; get lost; fuck you
 mandar a freír espárragos	tell someone to take a long walk on a short pier; go jump in the lake; get lost; fuck you
 mandar a hacer puñetas	tell someone to take a long walk on a short pier; go jump in the lake
@@ -2940,11 +2940,11 @@ mandarse a cambiar	to up and leave; take off
 mandarse a mudar	to up and leave; take off
 manga por hombro	messy; in a right mess
 mano a mano	hand to hand, or sometimes hand in hand; on equal terms, close together
-mano sobre mano	idle; hanging around; doing nothing; sitting on one's hands
+mano sobre mano	idle; hanging around; doing nothing; sitting on your hands
 manos arriba	hands up!
-mantener el tipo	to keep one's cool
+mantener el tipo	to keep your cool
 mantener las apariencias	to keep up appearances
-mantenerse firme	to stand one's ground, to hold firm, to stand firm, to remain steadfast, to hold fast
+mantenerse firme	to stand your ground, to hold firm, to stand firm, to remain steadfast, to hold fast
 manu militari	manu militari
 mar adentro	offshore; out to sea
 marcar el paso	to keep time
@@ -2953,14 +2953,14 @@ marear la perdiz	to mess around, to dilly-dally
 matar al mensajero	to shoot the messenger
 matar de hambre	To starve (literal or figurative)
 matar el gusanillo	to keep hunger at bay, to keep someone going
-matar el hambre	to satisfy or satiate one's hunger
+matar el hambre	to satisfy or satiate your hunger
 matar el tiempo	kill time
 matar la sed	to quench someone's thirst
 matar moscas a cañonazos	to use a sledgehammer to crack a nut
 mayor de edad	adult, grown-up, of age
 mea culpa	mea culpa
-mear fuera del tiesto	to put one's foot in it; to say something that is neither here nor there
-mearse de risa	to piss oneself (laughing)
+mear fuera del tiesto	to put your foot in it; to say something that is neither here nor there
+mearse de risa	to piss yourself (laughing)
 media vez	as long as, so long as; once, when, after, as soon as
 medio medio	so-so
 mejor que mejor	much better; even better; better still
@@ -2971,25 +2971,25 @@ menos mal	just as well; thank God, luckily
 mentar la madre	to insult someone through the person's mother; to insult seriously; to tear into
 mentir como un bellaco	to lie like a dog
 mentir más que hablar	to lie like a cheap rug; lie like a dog
-mentir por la barba	to lie through one's teeth
+mentir por la barba	to lie through your teeth
 mentira cochina	a dirty lie
 merced a	thanks to
 meter con calzador	to shoehorn
 meter el dedo	to deceive
-meter el hombro	to put one's back into something
+meter el hombro	to put your back into something
 meter el pie	to slip up (make a mistake)
 meter en cintura	to restrict; to bring into line; to bring to heel
-meter la cuchara	to butt in; to stick one's oar in
-meter la gamba	to put one's foot in it
-meter la nariz	to meddle, interfere; to be nosy, to put one's nose in someone else's business
-meter la pata	to mess up; slip up; screw up, to put one's foot in one's mouth
+meter la cuchara	to butt in; to stick your oar in
+meter la gamba	to put your foot in it
+meter la nariz	to meddle, interfere; to be nosy, to put your nose in someone else's business
+meter la pata	to mess up; slip up; screw up, to put your foot in your mouth
 meter la riata	to affect negatively, fuck over, screw over
 meter la verga	to affect negatively, fuck over, screw over
 meter la yuca	to deceive
-meter las narices en	to stick one's nose in
+meter las narices en	to stick your nose in
 meter mano a	to touch up, grope; to deal with; tackle
 meterse de cabeza	to jump in head-first
-meterse en honduras	to be out of one's depth
+meterse en honduras	to be out of your depth
 mezclar churras y merinas	to mix apples and oranges
 mientras que	whereas, while, whilst (denoting contrast); while, whilst (denoting simultaneity)
 mientras tanto	in the meantime, meanwhile
@@ -2997,7 +2997,7 @@ mil gracias	thanks a million
 mil millones	one billion
 mira por dónde	whoa; what the dickens; no shit (expression of surprise)
 mira quién habla	look who's talking
-mirar de reojo	to peek; to look out of the corner of one's eye
+mirar de reojo	to peek; to look out of the corner of your eye
 mirar las musarañas	to be idle; to watch paint dry
 mirarse el ombligo	to navel-gaze
 mita y mita	half and half; in two equal parts
@@ -3021,10 +3021,10 @@ morder el polvo	to bite the dust
 morder la bala	to bite the bullet
 morir como un perro	to die alone and abandoned
 morir de hambre	to die of hunger, to starve to death; to starve, to be starving, to be famished
-morir de risa	to laugh one's head off
+morir de risa	to laugh your head off
 morir de sed	to die of thirst, to dehydrate to death; to be thirsty
-morirse de risa	to laugh one's head off
-mostrar la hilacha	To show one's true colors
+morirse de risa	to laugh your head off
+mostrar la hilacha	To show your true colours
 motu proprio	motu proprio
 mover cielo y tierra	to move heaven and earth; to go to extreme lengths or do whatever is necessary
 muchas gracias	Thank you very much, many thanks
@@ -3051,7 +3051,7 @@ nada de nada	nothing at all; absolutely nothing; jack
 nada del otro mundo	no big deal, nothing special, nothing to write home about
 nada menos	no less; none other than
 nada más	only, just
-nada que ver	(have) nothing to do with
+nada que ver	nothing to do with it; completely different
 nadar en la abundancia	to roll in dough; to be filthy rich
 nadar entre dos aguas	to be in two minds; be on the fence
 nadie es perfecto	nobody's perfect
@@ -3078,7 +3078,7 @@ ni de broma	no way, not a chance
 ni de coña	no way, not a chance
 ni de guasa	no way, not a chance
 ni de lejos	not by a long shot
-ni en sueños	over someone's dead body; in one's dreams
+ni en sueños	over someone's dead body; in your dreams
 ni fu ni fa	so-so, nothing special, nothing to write home about
 ni gaitas	no way, not a chance; no nothing
 ni hablar	not to mention; no way, don't go there
@@ -3096,14 +3096,14 @@ ni mu	mum's the word
 ni mucho menos	not even close; far from it; by a long shot
 ni muerto	no way, not a chance
 ni más ni menos	no more no less; exactly
-ni papa	(preceded by saber, entender, oír, etc.) nothing at all
+ni papa	nothing at all (no entiendo ni papa: I do not understand a thing)
 ni pensarlo	no way; over my dead body
 ni pinchar ni cortar	to have no clout, influence; To not give orders to, to not be in charge
 ni por asomo	by no means
 ni por el forro	by no means
 ni por esas	not for all the tea in China; no way José
-ni por imaginación	in one's dreams
-ni por soñación	over someone's dead body; in one's dreams
+ni por imaginación	in your dreams
+ni por soñación	over someone's dead body; in your dreams
 ni pío	mum's the word
 ni que decir tiene	needless to say
 ni qué hostias	my ass; bullshit
@@ -3117,8 +3117,8 @@ no atar ni desatar	to make no progress; to go nowhere fast
 no bien	no sooner; as soon as; barely
 no binarie	non-binary
 no binario	non-binary
-no caerá esa breva	one should be so lucky
-no casarse con nadie	to not take sides; to hold one's views independently
+no caerá esa breva	you should be so lucky
+no casarse con nadie	to not take sides; to hold your views independently
 no comerse un rosco	to have no luck flirting; to get nowhere; go home empty-handed
 no comprendo	I don't understand
 no creas	believe it or not
@@ -3148,7 +3148,7 @@ no hay tutía	there's nothing to do about that, you're stuck with it
 no haya más	and that's that
 no hueí	do not disturb or interrupt; no kidding, no shit!
 no importa	it doesn't matter; whatever
-no levantar cabeza	to put one's head down; to suffer many relapses after an illness
+no levantar cabeza	to put your head down; to suffer many relapses after an illness
 no manches	don't screw around, stop joking, stop being silly
 no me importa	I don't care
 no mover un dedo	To not lift a finger
@@ -3169,10 +3169,10 @@ no ser nada	to be no big deal
 no ser para tanto	to not be that great, that important
 no ser plan	to be not on; to be no fair
 no solo	not only
-no soltar prenda	to keep one's mouth shut, to keep one's lips sealed, to not utter a single word
+no soltar prenda	to keep your mouth shut, to keep your lips sealed, to not utter a single word
 no sé	I don't know
 no sólo	not only
-no tener abuela	to have a high opinion of oneself; to be full of oneself
+no tener abuela	to have a high opinion of yourself; to be full of yourself
 no tener corazón	to be heartless; to have no compassion or conscience
 no tener ni chapa	to be skint
 no tener ni idea	to have no idea
@@ -3256,29 +3256,29 @@ para más datos	as a matter of fact; by the way; to be precise; to boot.
 para más escarnio	to make matters worse
 para más inri	to add insult to injury, to make matters worse, on top of that
 para nada	not at all, absolutely not
-para parar un tren	in great quantity, coming out of one's ears
+para parar un tren	in great quantity, coming out of your ears
 para que	so that
 para qué	what for?
 para rato	for a while
 para servirte	at your service
 para siempre	forever
-para su coleto	inwardly; to oneself
-para sus adentros	inside, to oneself
+para su coleto	inwardly; to yourself
+para sus adentros	inside, to yourself
 para variar	for a change
-parar el carro	to rein in, to pull up, to put an end to something; to hold one's horses
+parar el carro	to rein in, to pull up, to put an end to something; to hold your horses
 parar en mal	to come to a sticky end
-parar la oreja	to perk up one's ears
+parar la oreja	to perk up your ears
 parar los pies	to stop (someone) in their tracks
 pararse de manos	To do a handstand.
 parece mentira	it's hard to believe, no way
 parir a medias	to go Dutch; go fifty-fifty; go halves
-partir el lomo	to bust one's chops (to work hard)
+partir el lomo	to bust your chops (to work hard)
 partir la diferencia	to split the difference
 partir la pana	to make it; to be successful
-partirse de risa	to laugh one's head off
-partirse el lomo	to bust one's chops (to work hard)
-partirse los codos	to slog one's guts out; to work one's ass off
-parársele los pelos	for one's hair to straighten up
+partirse de risa	to laugh your head off
+partirse el lomo	to bust your chops (to work hard)
+partirse los codos	to slog your guts out; to work your ass off
+parársele los pelos	for your hair to straighten up
 pasa palabra	pass, I don't know
 pasado de moda	old-fashioned
 pasado mañana	day after tomorrow
@@ -3296,15 +3296,15 @@ pasar la bola	to pass the buck
 pasar la gorra	to pass round the hat
 pasar por alto	to overlook; to skip, forgo
 pasar por el aro	to jump through hoops; to fall in line
-pasar por la piedra	to humiliate; to have one's wicked way (with)
+pasar por la piedra	to humiliate; to have your wicked way (with)
 pasarlo bien	to have a good time
 pasarlo en grande	to have a whale of a time
 pasarlo mal	to have a bad time
 pasarse de frenada	to brake a car or vehicle too late, and therefore go off the road
 pasarse de la raya	to cross the line, step out of line, go too far
-pasarse de listo	to get in out of one's depth; to bite off more than one can chew
+pasarse de listo	to get in out of your depth; to bite off more than you can chew
 pasarse de rosca	to wear down, wear out or wear off the thread of a nut and therefore does not grip the nut
-pasarse el arroz	to be over the hill, to be past one's prime
+pasarse el arroz	to be over the hill, to be past your prime
 pasarse la vida	to be forever doing (something)
 pasarse siete pueblos	to go too far, go past the limit
 pasarse tres pueblos	to go too far, go past the limit
@@ -3317,7 +3317,7 @@ pedir peras al olmo	to ask for the moon
 pegar la hebra	to shoot the breeze; to chitchat
 pegar un parche	to pull the wool over someone's eyes, to pull a fast one
 pegarse la quebrada	to behave in an arrogant or conceited way
-pegarse un tiro	to shoot oneself
+pegarse un tiro	to shoot yourself
 pegársele la cobija	to oversleep
 pegársele las sábanas	to oversleep
 pelar el ajo	to kick the bucket, die; to work hard
@@ -3326,7 +3326,7 @@ pelar la pava	to gossip; to chitchat
 pelos de punta	hairs of any kind standing on end for any reason
 pena de muerte	death penalty
 pender de un hilo	to hang by a thread; to hang in the balance
-pensar con la cabeza	To use one's head
+pensar con la cabeza	To use your head
 pensar en	to think about
 pensar en las avutardas	to be away with the fairies
 peor que peor	even worse!; worse still!
@@ -3334,22 +3334,22 @@ per se	per se
 perder de vista	to lose sight of
 perder el hilo	To lose the thread
 perder el norte	to lose the plot
-perder el oremus	to lose one's mind
+perder el oremus	to lose your mind
 perder el tiempo	to waste time; dilly-dally
 perder el último tren	to miss the boat
-perder la brújula	to lose one's way; to lose one's mojo
-perder la cabeza	to become crazy, to lose one's mind, to lose one's head
-perder la chaveta	to go nuts; to lose one's head
+perder la brújula	to lose your way; to lose your mojo
+perder la cabeza	to become crazy, to lose your mind, to lose your head
+perder la chaveta	to go nuts; to lose your head
 perder la cuenta	to lose count
-perder los estribos	to lose one's temper, to fly off the handle, lose one's head, blow one's top
-perder un tornillo	to lose one's mind
+perder los estribos	to lose your temper, to fly off the handle, lose your head, blow your top
+perder un tornillo	to lose your mind
 pescar una cogorza	to go on a bender; to go out boozing
 pese a	in spite of, notwithstanding, despite, although, even though
 pese a quien pese	by all means, by any reckoning; like it or not
 pichín pichán	so-so; not bad; okayish
 pillar el toro	to miss the boat; to run out of time
 pillar una cogorza	to go on a bender; to go out boozing
-pillarse los dedos	to get one's fingers burnt
+pillarse los dedos	to get your fingers burnt
 pim pam pum	bish bash bosh
 pinchar en hueso	to slip up (make a mistake)
 pintar la mona	to do bugger all; to do jack shit
@@ -3379,10 +3379,10 @@ poner de los nervios	to get on someone's nerves; to grate on; to put on edge; to
 poner de manifiesto	to put on record; to set out; to make clear; to explain
 poner de relieve	to highlight, to drive home; to put/throw something into (sharp/stark) relief
 poner el acento	to stress, highlight, underline
-poner el cuerpo	to thrust oneself in, body and soul
+poner el cuerpo	to thrust yourself in, body and soul
 poner el dedo	to tattle on; to betray (someone); to expose (someone) as a wrongdoer or culprit;
 poner el gorro	to commit adultery
-poner el hombro	to do one's bit; pitch in
+poner el hombro	to do your bit; pitch in
 poner en claro	make clear; clear up
 poner en contacto	to connect or link to something.
 poner en efecto	to put into effect
@@ -3399,26 +3399,26 @@ poner en ridículo	to ridiculize
 poner en solfa	to ridicule
 poner en valor	to highlight; to point out
 poner en órbita	to send/put into orbit; to thrust into the public eye; to make popular
-poner la mente	put one's mind to
+poner la mente	put your mind to
 poner la mesa	to set the table (arrange plates, etc. for a meal)
 poner la mira en	to focus on; to have in sight
-poner la proa	To aim for; to put in one's sights
+poner la proa	To aim for; to put in your sights
 poner los cachos	to cuckold; to cheat on
 poner mano en	to see to
-poner pies en polvorosa	to take to one's heels; flee
+poner pies en polvorosa	to take to your heels; flee
 poner por caso	to take for granted; to make a case in point
 poner por encima	to prefer; to put (something) before or above
 poner por las nubes	to praise to the skies, to sing the praises of (to speak highly of)
-poner tierra en medio	to scram; to get away; to take to one's heels
-poner tierra por medio	to scram; to get away; to take to one's heels
+poner tierra en medio	to scram; to get away; to take to your heels
+poner tierra por medio	to scram; to get away; to take to your heels
 ponerse a	to start doing something
 ponerse a disposición	to offer to help
 ponerse a la venta	to go on sale
-ponerse al corriente	to get in the loop; to clue oneself up; to find out
+ponerse al corriente	to get in the loop; to clue yourself up; to find out
 ponerse al día	to catch up
 ponerse al frente	to take charge; to take the reins
 ponerse de acuerdo	to come to an agreement
-ponerse de pie	to stand up, to stand, to get to one's feet, to get back on one's feet
+ponerse de pie	to stand up, to stand, to get to your feet, to get back on your feet
 ponerse en camino	to set off; to set out (on a journey)
 ponerse en contacto	To contact somebody, to be put in contact with somebody, to get in contact with somebody.
 ponerse en contacto con	to get in touch with
@@ -3426,11 +3426,11 @@ ponerse en cura	to start to heal; to begin the healing process
 ponerse en marcha	to set off, to start
 ponerse en onda	to get down with the kids
 ponerse las botas	to make a killing; to have a blow-out; have a real feast
-ponerse las pilas	to pull up one's socks; to pull one's socks up; to get one's act together
-ponerse los patines	to get one's skates on; get a move on
+ponerse las pilas	to pull up your socks; to pull your socks up; to get your act together
+ponerse los patines	to get your skates on; get a move on
 ponerse nervioso	to get nervous
 ponerse palote	to go hard (get an erection)
-ponerse verga	get one's act together, lock in
+ponerse verga	get your act together, lock in
 poquito a poquito	little by little, bit by bit, step by step, gradually
 por accidente	by accident, by chance
 por aclamación	unanimously
@@ -3460,8 +3460,8 @@ por consiguiente	consequently
 por cuanto	inasmuch as, in that
 por cuenta ajena	for someone else
 por cuenta de	in the name of; under the responsibility of
-por cuenta propia	freelance; working for oneself
-por cuentapropia	on one's own, being self-employed
+por cuenta propia	freelance; working for yourself
+por cuentapropia	on your own, being self-employed
 por cumplir	^ out of a sense of obligation
 por de contado	naturally; of course
 por de dentro	inwardly; inside; within
@@ -3544,11 +3544,11 @@ por lo que parece	by the looks of things; seemingly
 por lo que respecta a	as for, regarding
 por lo regular	commonly; normally; as a rule
 por lo tanto	therefore; so; consequently
-por lo visto	apparently, seemingly, from what one can see
+por lo visto	apparently, seemingly, from what you can see
 por los años de	about the year (of)
 por los cuatro costados	through and through
 por los mismos pasos	in someone's footsteps
-por los pelos	by the skin of one's teeth, by a hair
+por los pelos	by the skin of your teeth, by a hair
 por los suelos	at rock bottom
 por malas	perforce
 por maravilla	seldom
@@ -3591,27 +3591,27 @@ por si acaso	just in case; for good measure
 por si las moscas	just in case
 por siempre	for ever and ever
 por sistema	systematically
-por su cuenta	on one's own, by oneself
+por su cuenta	on your own, by yourself
 por su orden	in order
 por su parte	for his or her part, for their part
 por su persona	in person
 por suerte	luckily
 por supuesto	of course, for sure, certainly (affirmative answer)
-por sí mismo	on one's own, on its own, by oneself
-por sí solo	on one's own, on its own, by oneself
+por sí mismo	on your own, on its own, by yourself
+por sí solo	on your own, on its own, by yourself
 por tanto	therefore, so
 por ti mismo	tuteo second-person form of por sí mismo
 por ti solo	tuteo second-person form of por sí solo
 por todas partes	everywhere, all over the place, all around, throughout
 por todo	^ in total
-por todo lo alto	with pomp and circumstance; in all one's glory
+por todo lo alto	with pomp and circumstance; in all your glory
 por todos lados	everywhere, all over the place
 por todos los medios	by all means, by any means, by every means, in every way
 por término medio	on average
 por un casual	perchance; by chance
 por un igual	equally
 por un lado	on the one hand
-por un pelo	by the skin of one's teeth, by a hair
+por un pelo	by the skin of your teeth, by a hair
 por un quítame allá	for trifles; for practically nothing
 por un tubo	in waves (in a large quantity)
 por una vez	for once
@@ -3623,9 +3623,9 @@ por última vez	for the last time
 por último	finally, lastly, last, in conclusion, to conclude, in closing
 porque hoy es hoy	just because; for the hell of it
 porque sí	just because, for kicks, for the hell of it; because I said so
-portarse bien	to behave oneself
+portarse bien	to behave yourself
 postura de perrito	doggy style
-predicar con el ejemplo	to lead by example; to practice what one preaches
+predicar con el ejemplo	to lead by example; to practice what you preach
 predicar en el desierto	to preach in the wilderness
 prender la bombilla	to dawn, to have a light-bulb moment
 prenderse la chispa	to dawn, to have a light-bulb moment
@@ -3639,7 +3639,7 @@ presupuesto que	since, inasmuch as
 prima facie	prima facie
 primero que nada	first of all
 pro tempore	pro tem
-probar la mano	to try one's hand
+probar la mano	to try your hand
 probar las armas	to put someone through their paces
 prohibido fumar	no smoking
 próspero año nuevo	happy New Year
@@ -3665,7 +3665,7 @@ que en paz descanse	rest in peace
 que es para hoy	step on it!; get a move on!; no dilly-dallying!
 que ni pintado	down to a T; (suit) perfectly
 que se las pela	quick as a flash
-que sepa	^ as far as one knows
+que sepa	^ as far as you know
 que ya es decir	no less; that's saying something
 quebrar el hilo	to butt in
 quedar en el campo	to die on the battlefield
@@ -3681,15 +3681,15 @@ quedarse para vestir santos	to remain on the shelf (of a woman, remain unmarried
 quedarse tan ancho	to act as if nothing has happened
 quedarse tan fresco	to act as if nothing has happened
 quejarse de	to complain about
-quemar el último cartucho	to shoot one's load (use up resources)
-quemar las naves	to burn one's bridges
+quemar el último cartucho	to shoot your load (use up resources)
+quemar las naves	to burn your bridges
 quemarse las cejas	to burn the midnight oil
 quemarse las pestañas	to burn the midnight oil
 quiera que no	like it or lump it
 quieras que no	like it or lump it
 quiero decir	I mean
-quitarse el sombrero	to tip one's hat (in respect)
-quitarse la vida	to take one's own life, commit suicide
+quitarse el sombrero	to tip your hat (in respect)
+quitarse la vida	to take your own life, commit suicide
 quizá y sin quizá	without doubt
 quién quita	you never know, who knows
 quién sabe	who knows?
@@ -3719,26 +3719,26 @@ rallar la papa	To say or do silly things.; To insist on the same thing in an unh
 rara vez	rarely; seldom
 ras con ras	at the same time; on the same level
 rascarse el bolsillo	to cough up (money)
-rascarse la barriga	to sit on one's ass; to laze about
-rasgarse las vestiduras	to pull one's hair out; to make a big deal out of
+rascarse la barriga	to sit on your ass; to laze about
+rasgarse las vestiduras	to pull your hair out; to make a big deal out of
 rayos y centellas	good heavens!, blimey!, dang it!
 recién nacido	newborn
 recoger el guante	to take up the gauntlet
 reconocer el terreno	To do fieldwork; to put out feelers
-recorrer la memoria	to jog one's memory
+recorrer la memoria	to jog your memory
 redondear el presupuesto	To get by; to make ends meet
 reducir a la memoria	to call to mind, to remember
 referente a	referring to, regarding, concerning
 refrescar la memoria	to refresh someone's memory
 regulín regulán	so-so; not bad; okayish
-relamerse de gusto	to lick one's lips
+relamerse de gusto	to lick your lips
 remachar el clavo	to make matters worse; to rub it in
 renovar la herida	to reopen old wounds
 renovar la memoria	to jog someone's memory
 respecto a	regarding, with respect to
 respecto de	regarding, with respect to
 revolver la feria	to set the cat among the pigeons
-reír a boca llena	to laugh one's head off
+reír a boca llena	to laugh your head off
 reírse a carcajadas	to laugh out loud, to be in stitches
 reírse de	to laugh at
 right true	of course, for sure, certainly (affirmative answer)
@@ -3749,16 +3749,16 @@ rojo como un tomate	red as a beetroot
 romper a llorar	to burst into tears
 romper el fuego	to fire away
 romper el hielo	to break the ice
-romper el orto	to bust one's butt
-romper la baraja	to take one's ball and go home
+romper el orto	to bust your butt
+romper la baraja	to take your ball and go home
 romper la cuarta pared	break the fourth wall
 romper los quinotos	to bother someone
 romper una lanza	to stand up (for), to break a lance (for)
-romperse el orto	to bust one's butt`
-romperse la cabeza	to rack one's brain
-romperse los cascos	to bust one's balls; to bust one's butt
-romperse los codos	to slog one's guts out; to work one's ass off
-romperse los cuernos	to bust one's balls; to break one's back
+romperse el orto	to bust your butt`
+romperse la cabeza	to rack your brain
+romperse los cascos	to bust your balls; to bust your butt
+romperse los codos	to slog your guts out; to work your ass off
+romperse los cuernos	to bust your balls; to break your back
 río abajo	downstream
 río arriba	upstream
 sacar a colación	to bring up (a topic for discussion)
@@ -3773,17 +3773,17 @@ sacar de sus casillas	to drive up the wall, get a rise out of
 sacar del armario	to out
 sacar el quite	to avoid; to ignore
 sacar fuerzas de flaqueza	to go to great lengths; to bend over backwards (make great effort)
-sacar la cabeza	to rear one's head; to rear one's ugly head; to come out of one's shell
+sacar la cabeza	to rear your head; to rear your ugly head; to come out of your shell
 sacar la piedra	to tick off; get someone's goat
 sacar la vuelta	to cuckold; to slack off
 sacar lo mejor de	to make the best of; to bring out the best of / in
-sacarse de adentro	get off one's chest
+sacarse de adentro	get off your chest
 sacarse de encima	to shake loose, get rid of
 sacarse de la manga	to make up, to come up with
 sacarse el clavo	to scratch an itch
-sacarse el sombrero	to tip one's hat (in respect)
+sacarse el sombrero	to tip your hat (in respect)
 sacudir de encima	to shake off
-sacudir la pereza	to get off one's backside
+sacudir la pereza	to get off your backside
 sale y vale	OK!, roger that!, deal!
 salir a colación	to come up (be mentioned)
 salir a cuenta	to pay off; to be worthwhile
@@ -3797,12 +3797,12 @@ salir de cuentas	to be due (of a woman, to be expected to give birth)
 salir de dudas	to find out the answer
 salir de regla	to go overboard; to go too far
 salir del armario	to come out of the closet
-salir del cascarón	to hatch; come out of one's shell
+salir del cascarón	to hatch; come out of your shell
 salir del clóset	to come out of the closet
 salir mal	to go wrong
 salir por patas	to scram; to run off; to leg it
 salir por peteneras	to come up with something odd; to say something inappropriate
-salirse con la suya	to get one's way, to have one's way
+salirse con la suya	to get your way, to have your way
 salirse de madre	to spiral out of control
 salirse del tiesto	to cross the line
 saltar a la cara	to jump out (at you)
@@ -3823,11 +3823,11 @@ sea como fuere	whatever the case may be
 sea cual fuere	whatever it is
 seguir el juego	to play along
 seguir el rollo	to go along with, play along with (something)
-seguir la corriente	to go with the flow; to play along, to humor, to humour
+seguir la corriente	to go with the flow; to play along, to humour, to humour
 seguro de vida	life insurance
 según y como	exactly in that way; in the exact same way; it depends
 según y conforme	exactly in that way; in the exact same way; it depends
-sentar la cabeza	to get one's act together
+sentar la cabeza	to get your act together
 sentar las bases	to lay the groundwork
 ser canela en rama	to be the bee's knees; to be the cat's pyjamas
 ser como	be like
@@ -3916,7 +3916,7 @@ sin ton ni son	anyhow; haphazardly; without rhyme or reason
 sin trampa ni cartón	totally honestly; without any hidden catches
 sin un cinco	moneyless
 sin venir a cuento	for no reason whatever; for the sake of it
-sin ánimo de ofender	no offense
+sin ánimo de ofender	no offence
 sine die	sine die (indefinitely)
 sino que	but (rather), after a "not"
 sino también	but also
@@ -3927,7 +3927,7 @@ so pretexto de	under the pretext/guise of
 sobre el papel	^ on paper
 sobre el pucho	immediately; right away
 sobre el terreno	on the ground, on the spot, in situ
-sobre la marcha	on the fly, on the go, as one goes along
+sobre la marcha	on the fly, on the go, as you go along
 sobre ruedas	well, smoothly; swimmingly
 sobre seguro	safely; carefully
 sobre todo	especially, above all
@@ -3957,7 +3957,7 @@ sudar la gota gorda	to sweat buckets
 sumar peras con manzanas	to mix apples and oranges
 supuesto que	since, inasmuch as
 sálvese quien pueda	every man for himself
-sí mismo	oneself
+sí mismo	yourself
 sí soy	that's so me
 tal como	just as, exactly as; such as
 tal cual	as is, just like that
@@ -3973,13 +3973,13 @@ tan sólo	only, just
 tanto gusto	nice to meet you, pleased to meet you; my pleasure, you're welcome
 tanto mejor	so much the better
 tanto que mejor	so much the better
-taparse las orejas	to close one's ears
+taparse las orejas	to close your ears
 tarde o temprano	sooner or later
 tela de	^ really; awfully; real; well
 tender la cama	to make the bed
 tender un puente	to build bridges
 tener a bien	to see fit
-tener a gala	to pride oneself on
+tener a gala	to pride yourself on
 tener a mano	to keep at bay
 tener a menos	to see [something] as beneath one; to look down on.
 tener calor	to be hot (a person)
@@ -3988,7 +3988,7 @@ tener cuidado	to take care
 tener el mono	To have withdrawal symptoms
 tener el padre alcalde	to have friends in high places
 tener en cuenta	to take into account, to keep in mind, to bear in mind; to be reckoned with
-tener en el bote	to have someone eat out of one's hand
+tener en el bote	to have someone eat out of your hand
 tener en mente	to bear in mind
 tener en mucho	To hold in high regard; to think highly of; to have a lot of time for
 tener en palmitas	to spoil rotten
@@ -4001,8 +4001,8 @@ tener hambre	to be hungry
 tener la culpa	to be to blame
 tener las de ganar	to be highly likely to win; to be a dead cert
 tener las de perder	to be highly likely to lose; to be an underdog; be on (to) a loser
-tener los días contados	to have one's days numbered
-tener los labios sellados	to keep one's lips sealed; to keep a secret
+tener los días contados	to have your days numbered
+tener los labios sellados	to keep your lips sealed; to keep a secret
 tener lugar	to take place, to occur
 tener memoria de elefante	to have a brilliant memory
 tener miedo	to be afraid
@@ -4038,7 +4038,7 @@ tirar de la manta	to let the cat out of the bag; blow the lid off
 tirar de talonario	to shell out a lot of money; to pay big bucks
 tirar debajo del autobús	to throw under the bus
 tirar del carro	to do the donkey work
-tirar fruta	to pull out of one's ass; make it up as one goes along
+tirar fruta	to pull out of your ass; make it up as you go along
 tirar la caña	to flirt
 tirar la primera piedra	to cast the first stone
 tirar la toalla	to throw in the towel; to give up; to quit
@@ -4049,16 +4049,16 @@ tirar por la borda	to dump (someone or something); to throw overboard
 tirar por lo bajo	to underestimate; to lowball
 tirarse a la pileta	To jump in headfirst
 tirarse a la piscina	to dive
-tirarse de las barbas	to pull one's hair out
+tirarse de las barbas	to pull your hair out
 tirarse en plancha	to belly flop
 tirarse la pera	to shirk
 tirarse un pedo	to fart
 tocar a muerto	to toll (of a bell)
-tocar el violín	to twiddle one's thumbs
+tocar el violín	to twiddle your thumbs
 tocar las bolas	to piss off; to wind up
 tocar las pelotas	to bug, get on someone's nerves, be a pain in the ass
-tocarse la barriga	to sit on one's ass; to laze about
-toda la vida	all one's life; for life, forever
+tocarse la barriga	to sit on your ass; to laze about
+toda la vida	all your life; for life, forever
 todo avante	full steam ahead
 todo el día	all day, the whole day; all the time
 todo el mundo	everyone
@@ -4089,14 +4089,14 @@ tomar una siesta	to take a nap
 tonto de capirote	completely stupid, dimwitted
 toparse con	to stumble on
 torcer el gesto	to scowl
-torcer la boca	to screw up one's face (in disgust etc.)
+torcer la boca	to screw up your face (in disgust etc.)
 torcer la cabeza	to fall ill; to kick the bucket
 torcer las palabras	to twist (someone's) words
 torear de salón	to play bullfighting; to fight a pretend bull
 trabajar como un condenado	to work like a dog; to work like a horse
 trabarse la lengua	to become tongue-tied
 traer a colación	to bring up; mention
-traer a la memoria	to jog one's memory, to bring to mind
+traer a la memoria	to jog your memory, to bring to mind
 traer al fresco	to not mind, couldn't care less
 traer al pairo	to not mind, couldn't care less
 traer de cabeza	to make nervous
@@ -4137,12 +4137,12 @@ una vez	once, as soon as; one time; once (in the past)
 una vez más	once again
 una vez que	once, as soon as
 una y otra vez	over and over again
-uno mismo	oneself
+uno mismo	yourself
 uno que otro	one or two (a small number)
 unos cuantos	a few
 unos pocos	a few; some
 urbi et orbi	all over the world; worldwide
-usar la cabeza	To use one's head
+usar la cabeza	To use your head
 va de cuento	the story goes
 valer la pena	to be worth the effort, to pay off
 vamos a ver	let's see, we'll see
@@ -4164,7 +4164,7 @@ venirle al pelo	to suit down to the ground
 venirse abajo	to collapse; to come to nothing
 ver con buenos ojos	to look favourably on
 ver con malos ojos	To look down on; to be scornful of
-ver el cielo abierto	to see an opportunity; see one's chance
+ver el cielo abierto	to see an opportunity; see your chance
 ver la cara	to trick, to deceive, to hoodwink
 verdad es que	the truth is that, actually
 vestirse por los pies	to be a real man
@@ -4179,13 +4179,13 @@ vivir al día	to live from day to day; to scrape a living
 vivir con desahogo	to live comfortably; to be well-off
 vivir del cuento	to skimp off other people, go through life without working
 vivito y coleando	alive and kicking
-voltear los ojos	roll one's eyes
+voltear los ojos	roll your eyes
 volver a	to do again (volvió a llamar: she called again); to go back to
 volver a las andadas	to return to past bad habits; to slip back to old ways
-volver en sí	to regain consciouness; to come around; to come to; to come round; to come to one's senses
-volver la espalda	to turn one's back
-volver las espaldas	to turn one's back
-volver por sus fueros	to show one's worth, after losing reputation in the past
+volver en sí	to regain consciouness; to come around; to come to; to come round; to come to your senses
+volver la espalda	to turn your back
+volver las espaldas	to turn your back
+volver por sus fueros	to show your worth, after losing reputation in the past
 volverse atrás	to back out, to renege
 volverse contra	to turn against (“to oppose”)
 voy y vengo	I'll be right back
@@ -4209,14 +4209,14 @@ ya ni modo	That's too bad! Oh well! alas
 ya no	no longer
 ya no digamos	not to mention
 ya que	since, because, as
-ya que estoy	while one is at it
+ya que estoy	while you are at it
 ya veremos	we'll see; let's see
 ábrete sésamo	open sesame!
 águila o sol	heads or tails
 írsele el avión	to lose your train of thought
-írsele el baifo	to forget what one was going to say, to lose one's train of thought
+írsele el baifo	to forget what you were going to say, to lose your train of thought
 írsele el pájaro	to lose your train of thought
-írsele la olla	to lose one's marbles
+írsele la olla	to lose your marbles
 írsele la onda	to lose the plot; to lose sight of an important objective or principle; to forget
 ítem más	also, furthermore
 ñam ñam ñam	nom nom nom

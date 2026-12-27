@@ -1,7 +1,7 @@
 # ru: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs): common set phrases that
 # English Wiktionary lacks, missed in held-out text by the phrase and grammar check.
 хотя бы	at least; if only
-своими силами	on one's own, without outside help
+своими силами	on your own, without outside help
 так или иначе	one way or another
 во всяком случае	in any case, at any rate
 с другой стороны	on the other hand
@@ -76,7 +76,7 @@
 заключаться в	to consist in, to lie in
 опять же	then again, besides
 с лишним	odd, a little over (of a number)
-на смену	to replace, to take the place of; for (one's) shift
+на смену	to replace, to take the place of; for (your) shift
 хорошо бы	it would be good to, if only
 речь о том	the point is that, it is about
 речь идёт о	it is about, the matter in question is
@@ -279,3 +279,11 @@
 между тем	in the meantime, meanwhile
 ни за что	never, not for any reason; for nothing
 относиться к	to belong to, to relate to; to treat, to regard
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+в падлу	too much trouble, not worth the effort (rude)
+глаз замыливается	you have looked at it so long that you no longer notice mistakes
+дуб дубом	a very stupid person
+и то правда	and that is true
+как об стенку горох	like talking to a wall: nobody listens
+не суть	it does not matter, that is not the point
+с ног на голову	upside down, the wrong way round

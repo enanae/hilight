@@ -26,7 +26,7 @@ a tempo	in time
 não quer dizer	does not mean
 querer dizer	to mean
 # Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
-como se quer	as one likes, as one wishes
+como se quer	as you like, as you wish
 servir de nada	to be of no use
 # Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
 mandar chamar	to send for (someone)
@@ -55,7 +55,7 @@ e se	what if
 cada vez	each time; more and more (cada vez mais)
 um bocado	quite a bit
 meu deus	oh my God
-de cabeça	from memory; off the top of one's head
+de cabeça	from memory; off the top of your head
 de uma vez	once and for all
 no momento	at the moment
 entre outros	among others
@@ -117,7 +117,7 @@ como era de esperar	as was to be expected
 o mínimo possível	as little as possible
 o máximo possível	as much as possible
 pôr termo a	to put an end to
-sair de si	to lose one's self-control, to be beside oneself
+sair de si	to lose your self-control, to be beside yourself
 depender de	to depend on
 dar conta de	to notice, to realise; to cope with, to manage (dar conta do recado: to get the job done)
 dar-se conta de	to realise, to notice
@@ -368,3 +368,7 @@ horário nobre	prime time (on television)
 isto é	^ that is; in other words
 a saber	^ namely, i.e., to wit; that is to say
 elevado a	^ to the power of (indicates an exponent)
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+acontece que	it happens that, the thing is that
+por a mais bê	with clear evidence, point by point
+à vista	all at once (of a payment); in sight, in view

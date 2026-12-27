@@ -18,7 +18,7 @@
 คน ส่วนใหญ่	most people
 คน หนึ่ง	a person, one person
 คน อื่น	other people, someone else
-คน เดียว	alone; unaccompanied; by oneself
+คน เดียว	alone; unaccompanied; by yourself
 ครับ ผม	yes, sir (said by a man)
 ครั้ง ต่อไป	next time
 ครั้ง ที่ แล้ว	last time
@@ -53,7 +53,7 @@
 ด้วย การ	by (ด้วยการใช้: by using)
 ด้วย ความ	with (ด้วยความรัก: with love)
 ด้วย ความ ยินดี	my pleasure; you're welcome
-ด้วย ตัวเอง	by oneself
+ด้วย ตัวเอง	by yourself
 ด้วย เหตุ ที่	because of, as a result of, for
 ด้วย เหตุ นี้	for this reason, therefore
 ด้าน ล่าง	below; under; underneath
@@ -96,7 +96,7 @@
 ทุก คน	everyone, everybody
 ทุก ครั้ง	every time; always, at all times, all the time
 ทุก ที่	everywhere
-ทุก ท่าน	(all) of you, everybody
+ทุก ท่าน	all of you, everybody (polite)
 ทุก ปี	every year
 ทุก วัน	every day
 ทุก สัปดาห์	every week

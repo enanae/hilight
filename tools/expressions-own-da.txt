@@ -35,8 +35,8 @@ ende med at	to end up (doing)
 holde fast på	to hold on to, to insist on
 på højde med	on a level with
 ja vist	yes indeed, certainly
-beslutte sig for	to decide on, to make up one's mind to
-bestemme sig for	to decide on, to make up one's mind to
+beslutte sig for	to decide on, to make up your mind to
+bestemme sig for	to decide on, to make up your mind to
 for ikke at tale om	not to mention
 # Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
 komme i gang	to get started, get going
@@ -49,7 +49,7 @@ få lov at	to be allowed to
 få lov til	to be allowed to
 i hobetal	in great numbers
 stå over for	to face, be faced with
-mæske sig	to stuff oneself, gorge
+mæske sig	to stuff yourself, gorge
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
 få lov til at	to be allowed to
 # Added 15 Dec 2026: phrases missed in held-out text (fifth round).
@@ -765,3 +765,5 @@ hver sin	one each, each their own
 hvert sit	one each, each their own
 hver sit	one each, each their own
 hver sine	each their own
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+kronen på værket	the perfect finish to a piece of work

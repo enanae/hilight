@@ -342,3 +342,6 @@ ortaya çıkarmak	to reveal, to bring to light; to bring out
 yer almak	to be in, to appear in; to take part
 tahmin etmek	to estimate, to guess, to predict
 önüne geçmek	to prevent; to get ahead of
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+cayır cayır	fiercely (of burning); scorching hot
+kazık kadar	huge, too grown up for that (of a person)

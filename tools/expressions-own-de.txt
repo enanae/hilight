@@ -61,7 +61,7 @@ jahr und tag	a long time, ages
 oder so	or something like that
 es heißt	they say; it is said
 an und für sich	in itself; basically
-wort halten	to keep one's word
+wort halten	to keep your word
 mein gott	oh my God
 auf dass	so that
 rückgängig machen	to undo, to reverse
@@ -77,7 +77,7 @@ gott im himmel	good heavens
 es tut mir leid	I am sorry
 hand in hand	hand in hand
 tag und nacht	day and night, all the time
-an sich ziehen	to draw to oneself, to pull towards oneself; to attract
+an sich ziehen	to draw to yourself, to pull towards yourself; to attract
 # Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
 im schwange	in vogue, current, going on
 zu ohren kommen	to come to someone's ears, to reach someone
@@ -85,12 +85,12 @@ bis auf	except (for); (all) the way to, down to
 in vollem gange	in full swing
 hie und da	here and there; now and then
 gerade heraus	frankly, straight out
-das maul halten	to shut up, to keep one's trap shut
+das maul halten	to shut up, to keep your trap shut
 auf sich haben	to be behind something; to matter ("was hat es damit auf sich?": what is it all about?)
 # Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
 es kommt darauf an	it depends; what matters is
-dran sein	to be one's turn; to be in for it
-sich in staat werfen	to dress up in one's best
+dran sein	to be your turn; to be in for it
+sich in staat werfen	to dress up in your best
 zur Verfügung stehen	to be available
 zur Verfügung stellen	to make available, to provide
 in Frage kommen	to be possible, to be an option
@@ -547,3 +547,7 @@ seit kurzem	recently, for a short time now
 unter der bedingung	on condition that
 keine rolle spielen	to not matter, to not be important
 platz nehmen	to have a seat, to take a seat
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+auf lunge	into the lungs (of smoking)
+in den sand setzen	to make a mess of (a project); to waste (money)
+wie sand am meer	in very large numbers; extremely common

@@ -27,7 +27,7 @@ de trop près	too closely, from too close
 que trop bien	all too well
 # Added 15 Dec 2026 (third novel round): longer phrases whose sense differs from the shorter one inside them.
 tout le long de	all through, throughout (tout le long du jour: all day long)
-il faut bien que	(one) simply must, (one) really has to
+il faut bien que	it really is necessary that
 # Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
 il est vrai	it is true, admittedly
 c'est-à-dire	that is to say, in other words
@@ -58,7 +58,7 @@ du côté de	near, around
 ma foi	well, indeed
 s'en aller	to go away, to leave
 à la place	instead
-à bout	at the end of one's tether
+à bout	at the end of your tether
 histoire de	just to, in order to
 l'autre jour	the other day
 faire face	to face, to deal with
@@ -123,7 +123,7 @@ pour une fois	for once
 pas à pas	step by step
 pas question	no way
 pas de quoi	you're welcome
-ouvrir les yeux	to open one's eyes; to wake up (to)
+ouvrir les yeux	to open your eyes; to wake up (to)
 livrer bataille	to give battle
 je t'en prie	please; you're welcome
 hors d'haleine	out of breath
@@ -341,3 +341,7 @@ mise en garde	warning
 tenir le coup	to hold on, to cope
 en état d'ébriété	drunk
 sans pour autant	without actually, but without
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+chanter comme une seringue	to sing very badly
+donner le mot	to pass the word on, to tell others in secret
+prendre en filature	to follow someone in secret

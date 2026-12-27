@@ -4,7 +4,7 @@ tulkoon mitä tulee	come what may
 tuli mitä tuli	come what may
 paremman puutteessa	for lack of anything better
 puuttua peliin	to step in, to intervene
-sielunsa kyllyydestä	to one's heart's content
+sielunsa kyllyydestä	to your heart's content
 ennen kaikkea	above all
 sen sijaan	instead
 sen vuoksi	therefore, for that reason
@@ -380,3 +380,11 @@ siitä lähtien kuin	since
 kaikista huolimatta	in spite of everything
 antaa periksi	to give up, give in, give way, cave, surrender, succumb
 ennemmin kuin	rather than
+# Definitions that opened with a bracket, written plainly (27 Dec 2026).
+kuin sillit suolassa	packed like sardines
+kuin tyhjästä	as if out of nowhere
+nenän edestä	from under your nose
+pahemman kerran	badly, more than usual (of something bad)
+paikan päältä	from the place itself, on the spot
+siipiensä alle	under your wing, into your care
+siipiensä suojaan	under your wing, into your care
