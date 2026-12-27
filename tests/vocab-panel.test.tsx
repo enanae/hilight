@@ -159,8 +159,8 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
     // Unknown has no total in the language: the words never marked are the book's only.
-    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Unknown wordsShow all');
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Unknown wordsShow all levels');
+    fireEvent.click(within(document.querySelector<HTMLElement>('.vt-showing')!).getByRole('button', { name: 'Show all levels' }));
     await waitFor(() => expect(listedWords()).toHaveLength(2));
   });
 
@@ -406,6 +406,26 @@ describe('VocabPanel with a book open', () => {
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
     expect(rowWord('grande').dataset.level).toBe('0');
+  });
+
+  it('shows every Learning word on Show all, not every word of the book, and goes back to this book (simulated readers, 25 Dec 2026)', async () => {
+    await saveWords([{ word: 'barco', level: 1 }]);
+    await openPanel();
+    await scanned();
+    const showing = () => within(document.querySelector<HTMLElement>('.vt-showing')!);
+    fireEvent.click(filterButton('Learning'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    fireEvent.click(await waitFor(() => showing().getByRole('button', { name: 'Show all 2' })));
+    await waitFor(() => expect(listedWords().sort()).toEqual(['barco', 'casa']));
+    expect(filterButton('Learning').getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.vt-level-total-where')?.textContent).toBe('In all your Spanish books, not only this one');
+    fireEvent.click(showing().getByRole('button', { name: 'Only this book' }));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    // Another level is this book's again.
+    fireEvent.click(showing().getByRole('button', { name: 'Show all 2' }));
+    fireEvent.click(filterButton('Known'));
+    fireEvent.click(filterButton('Learning'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
   });
 
   it('says in the search what it looks through: every word of the book, not only the saved ones (R21)', async () => {

@@ -23,7 +23,7 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
   const { kind, showingPhrases, search, filter, setFilter, chosenOrder, jumping } = choices;
   const { limit, setLimit, from, setFrom, goingTo, setGoingTo, focused, setFocused, setCameBackTo, listScroll, leftAt, returningTo, seeking, seekMarks, wasOpen } = position;
   const { held: earlierHeld, moved: listMoved } = position.earlierHeld;
-  const narrowed = `${choices.markedFilter ?? ''}|${choices.notesOnly}|${choices.shownList?.id ?? ''}`;
+  const narrowed = `${choices.markedFilter ?? ''}|${choices.notesOnly}|${choices.everyBook}|${choices.shownList?.id ?? ''}`;
   // The panel stays mounted while closed, and Words and Phrases share one scroller: each opening, and each switch
   // between the two, starts the list at its top, title in view (R21: graham-19, stefan-12, rosa-15). The word looked
   // at last, or a phrase pointed at, then brings its row into view from there.

@@ -46,8 +46,7 @@ interface ListSource {
 export type ListedRows = ReturnType<typeof useListedRows>;
 
 export function useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown, pinned, pageOnly }: ListSource, choices: ListChoices, { goingTo, seeking }: ListPosition) {
-  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList } = choices;
-  const bookMode = book !== null;
+  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList, bookMode } = choices;
   const bookWords = index?.words ?? null;
   const onShownList = shownList ? new Set(shownList.items) : null;
   // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
