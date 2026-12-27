@@ -157,6 +157,14 @@ const SHAPES = {
   repeat: <path d="M17 3l3 3-3 3M4 12v-1a5 5 0 0 1 5-5h11M7 21l-3-3 3-3M20 12v1a5 5 0 0 1-5 5H4" />,
   // A card with a tick, and one behind it: practice with cards.
   practice: <path d="M5 7h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 5 7zM7.5 4H19a1.5 1.5 0 0 1 1.5 1.5V16M7 13.5l2 2 4-4" />,
+  // The same with the front card filled green, once nothing is left to practise today.
+  'practice-done': (
+    <g class="icon-practice-done">
+      <path d="M7.5 4H19a1.5 1.5 0 0 1 1.5 1.5V16" />
+      <rect x="3.5" y="7" width="13.5" height="13" rx="1.5" />
+      <path d="M7 13.5l2 2 4-4" />
+    </g>
+  ),
   // A calendar page: the reading diary, sittings by day.
   diary: (
     <>

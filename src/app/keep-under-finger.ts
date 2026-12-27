@@ -88,7 +88,15 @@ export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTML
     room.target = top;
     room.seen = scroller.scrollTop;
     setRoom(scroller, room.px + top - most);
+    fillEmptySpace(scroller, room, top);
   }
+}
+
+/** A panel that its content does not fill takes up new room without getting taller: more is given until it can scroll to `top`, and what is over is taken back. */
+function fillEmptySpace(scroller: HTMLElement, room: Room, top: number): void {
+  const missing = () => top - (scroller.scrollHeight - scroller.clientHeight);
+  for (let more = top; missing() > TOLERANCE_PX && room.px < scroller.clientHeight; more *= 2) setRoom(scroller, room.px + more);
+  if (missing() < -TOLERANCE_PX) setRoom(scroller, room.px + missing());
 }
 
 function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
@@ -201,6 +209,15 @@ function roomAbovePinnedBar(scroller: HTMLElement): HTMLElement | null {
     if (getComputedStyle(last).position === 'sticky') return last.previousElementSibling as HTMLElement | null;
   }
   return null;
+}
+
+/**
+ * Keep `held` where it is while a press inside it changes what stands above it, also in a panel that is not full: the
+ * rule for every panel, above, watches only those that scroll already. `scroller` is the panel's scrolling part.
+ */
+export function holdUnderFinger(held: HTMLElement, scroller: HTMLElement): void {
+  if (scrollerOf(held) !== null) return;
+  holdPlace({ scroller, top: held.getBoundingClientRect().top, find: () => (held.isConnected ? held : null), forMs: WATCH_MS, roomIn: () => roomAbovePinnedBar(scroller) });
 }
 
 /** Start keeping pressed buttons in place in every scrolling panel; called once when the app starts. */

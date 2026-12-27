@@ -14,7 +14,7 @@ import { warmUpRequest } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
-import { records, saveRecord } from '../src/practice/store';
+import { loadPractice, records, saveRecord } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { KNOWN, type Book, type LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -86,6 +86,7 @@ const THREE_LEVELS: LevelConfig = [
 beforeAll(() => Promise.all([loadReadingPart(), import('../src/app/components/settings/SettingsBook')]), 30_000);
 
 beforeEach(async () => {
+  await loadPractice();
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
   sessionSize.value = 5;
@@ -283,7 +284,7 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     localStorage.removeItem('hilight-practice-paused');
     await open();
     await act(() => void fireEvent.click(document.querySelector('.practice-sources .practice-source')!));
-    expect(screen.getByText('Nothing to practise right now.')).toBeTruthy();
+    expect(screen.getByText('Done for today')).toBeTruthy();
   });
 
   it('asks at the end whether an Unknown word from a list is Known, once it has the right answers that takes', async () => {
