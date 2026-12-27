@@ -29,16 +29,11 @@ export function useCoverageOf(words: ReadonlyMap<string, number> | null, lang: s
   return useMemo(() => (words ? bookCoverageNow(words, lang) : null), [words, config, lang, version, off]);
 }
 
-/** The open book's words in their levels; null until the book's words are counted, or with no book open. */
-export function useBookCoverage(): Coverage | null {
-  return openBookCoverage();
-}
-
 interface Live {
   language: string;
   /** Words only: "64% known" and the bottom bar's small bar, as every other figure counts (known-share.ts). */
   words: CoverageTally;
-  /** Words, and words inside saved phrases at the phrase's level where further along: the top strip (BookStrip.tsx). */
+  /** Words, and words inside saved phrases at the phrase's level where further along: the bar in the bottom bar (BookLevels.tsx). */
   strip: CoverageTally;
   /** What the tallies were made from, so that phrases found later change only the strip's words inside them. */
   counted: ReadonlyMap<string, number>;

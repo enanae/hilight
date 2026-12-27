@@ -1,0 +1,133 @@
+/* How much of the book the reader knows, while reading (BookLevels.tsx): a button beside ⋯ with the bar of levels
+   (level-bar.css) over "62% known", and the panel that a press shows over it. */
+
+/* The button is as tall as the bar, so that a press beside its face counts; the face alone is drawn as a button. */
+.footline-levels {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-1) env(safe-area-inset-bottom, 0px);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.footline-levels-face {
+  display: grid;
+  gap: var(--gap-parts);
+  justify-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+}
+.footline-levels:is(:active, .under-finger, [aria-expanded='true']) .footline-levels-face {
+  background: var(--fill-strong);
+}
+.footline-levels:focus-visible {
+  outline-offset: var(--focus-inset);
+  border-radius: var(--radius);
+}
+/* "74% known" (study D1-A). */
+.footline-known {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.footline-known > b {
+  font-weight: 600;
+}
+.book-strip.level-bar {
+  --piece-h: 6px;
+  width: 4.75rem;
+}
+
+/* A mark grows its level's piece (motion rule: it shows what changed), gently, once the bar has been drawn. */
+.book-strip.growing i {
+  transition: width var(--dur-trail) var(--ease-arrive);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-strip.growing i {
+    transition: none;
+  }
+}
+
+/* The levels by name, over the button: the place and the look of the menu that ⋯ opens (footline.css, .tools-menu). */
+.book-levels {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  inset-inline: auto 12px;
+  z-index: var(--z-menu);
+  display: grid;
+  gap: var(--gap-rows);
+  box-sizing: border-box;
+  width: min(17rem, 100% - 24px);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+  color: var(--text);
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  text-align: start;
+  visibility: hidden;
+}
+.book-levels.book-levels-left {
+  inset-inline: 12px auto;
+}
+.book-levels.open {
+  visibility: visible;
+}
+.book-levels > p {
+  margin: 0;
+}
+.book-levels-title {
+  font-weight: 600;
+}
+.book-levels > .book-levels-note {
+  margin-top: calc(-1 * var(--gap-parts));
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+/* A pointer that rests on the button shows them too (Ane, 15 Dec: "a bigger more informative version of it pop up that
+   lists the levels in percentages"). Not at once: a pointer on its way to ⋯ crosses the button. */
+@keyframes book-levels-wait {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .footline:not(.desk-open):has(.footline-levels:not(.put-away):hover) > .book-levels:not(.open) {
+    visibility: visible;
+    /* Not a transition: one that had begun would go on after a press, and the press would seem late. */
+    animation: book-levels-wait 400ms;
+  }
+  .footline-levels:hover .footline-levels-face {
+    background: var(--fill-strong);
+  }
+}
+
+/* On the smallest phones (320 px), and with large text on a narrow one, "2 pages left in this chapter" needs all the
+   room there is (RK2). The room is the bar's own (footline.css, .footline-row). */
+@container (max-width: 22rem) {
+  .footline-levels {
+    display: none;
+  }
+}
+/* The bar drawn small in Settings and Help (page-picture.css) is narrower than any phone, and shows all its parts. */
+.page-picture .footline-levels {
+  display: flex;
+}
+/* The card in Settings with the open book's own bar is a little narrower than the screen: it shows what the screen does. */
+@media (min-width: 22rem) {
+  .page-picture-edge .footline-levels {
+    display: flex;
+  }
+}
+.page-picture .footline-levels-face {
+  padding: var(--space-1) var(--space-3);
+}
+.page-picture .book-strip.level-bar {
+  width: 3rem;
+}

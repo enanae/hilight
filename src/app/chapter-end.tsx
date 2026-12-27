@@ -54,8 +54,10 @@ import { closeBook } from './open-book';
 import { markChapterKnown, type MarkedKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { Icon } from './components/Icon';
+import { LevelBar, LevelShares, levelParts } from './components/LevelBar';
 import { keptHere } from './kept-here';
 import { sortBeforeReading, sortedIn, openSort } from './sort';
+import { openBookCoverage } from './book-coverage';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
@@ -262,6 +264,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
             ) : undefined
           }
         >
+          <WordsInBook />
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
           <FormsApartCard section={sectionIndex} />
@@ -272,6 +275,23 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         </EndSteps>
       </section>
     </OpenQuestions.Provider>
+  );
+}
+
+/**
+ * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
+ * is counted, so that the cards under it do not move.
+ */
+function WordsInBook(): JSX.Element | null {
+  const coverage = openBookCoverage();
+  if (coverage?.total === 0) return null;
+  const parts = coverage ? levelParts(coverage) : [];
+  return (
+    <div class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
+      <p class="hl-end-head">Words in this book</p>
+      <LevelBar parts={parts} dir={runsLeft() ? 'rtl' : 'ltr'} />
+      <LevelShares parts={parts} />
+    </div>
   );
 }
 

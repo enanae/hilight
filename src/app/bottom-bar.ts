@@ -1,6 +1,7 @@
 /**
  * What the bottom bar says about how far the reader is (story RK2): a setting with a default, as readers differ.
- * Chosen in Settings, Page; "64% known" shows beside it only when the reader turns it on (story PG1).
+ * Chosen in Settings, Page. How much of the book is known, beside it, is
+ * a setting of its own (top-strip.ts).
  */
 import { keptSetting, onceChosen, oneOf } from '../kept-setting';
 
@@ -21,16 +22,3 @@ export const isBottomBarShows = (value: unknown): value is BottomBarShows => BOT
 
 /** Pages left in the chapter until the reader chooses: what most readers use while reading. */
 export const bottomBarShows = keptSetting(BOTTOM_BAR_KEY, onceChosen(oneOf(BOTTOM_BAR_CHOICES, 'pages-left')));
-
-/**
- * Whether the bottom bar shows how much of the book's text is known while reading (story PG1): hidden by default, so
- * that the page says how much of the chapter is left and nothing about the reader. The chapter end and Vocabulary
- * still show it. Readers who used the app before get the new default too.
- */
-export const BOTTOM_BAR_KNOWN_KEY = 'hilight-bottom-bar-known';
-export const BOTTOM_BAR_KNOWN_CHOICES = ['hide', 'show'] as const;
-export type BottomBarKnown = (typeof BOTTOM_BAR_KNOWN_CHOICES)[number];
-
-export const isBottomBarKnown = (value: unknown): value is BottomBarKnown => BOTTOM_BAR_KNOWN_CHOICES.includes(value as BottomBarKnown);
-
-export const bottomBarKnown = keptSetting(BOTTOM_BAR_KNOWN_KEY, onceChosen(oneOf(BOTTOM_BAR_KNOWN_CHOICES, 'hide')));

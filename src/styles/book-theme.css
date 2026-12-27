@@ -991,6 +991,11 @@
   font: var(--heading);
   color: var(--text);
 }
+/* How much of the whole book is known (LevelBar.tsx). */
+.hl-words-in-book > .level-bar {
+  --piece-h: 11px;
+  margin-bottom: var(--gap-rows);
+}
 /* "What you marked" with Open in History at its end (GC1). */
 .hl-end-head-row {
   display: flex;

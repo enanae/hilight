@@ -54,20 +54,12 @@ async function readContents(page) {
 }
 
 /** Bottom bar in one of its settings (Settings, Page), as the app keeps it; the page is reloaded to show it. */
-async function bottomBarShowing(page, shows, known = 'hide') {
-  await page.evaluate(
-    (s, k) => {
-      localStorage.setItem('hilight-bottom-bar', s);
-      localStorage.setItem('hilight-bottom-bar-known', k);
-    },
-    shows,
-    known,
-  );
+async function bottomBarShowing(page, shows) {
+  await page.evaluate((s) => localStorage.setItem('hilight-bottom-bar', s), shows);
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor(() => document.querySelector('#footline .footline-how') || null, { timeout: 15_000, message: `the bottom bar with ${shows}` });
-  // The known share keeps its room, hidden, with a stand-in "0% known" while the book is counted (PR 1172): read it once counted.
-  await page.waitFor(() => !document.querySelector('#footline .footline-words-waiting'), { timeout: 30_000, message: 'the known share counted' });
+  // How much is known comes once the book is counted; not at all while little of it is known.
   await settle(page, 1000);
   return bottomBar(page);
 }
@@ -216,7 +208,7 @@ async function screensAgree(ctx, size) {
   const chapterOf = of.how?.match(/Chapter ([\d,]+) of ([\d,]+)/);
   differ('the bottom bar\'s "Chapter N of M": N, and Contents\' "You are here"', number(chapterOf?.[1]), hereAt + 1);
   differ('the bottom bar\'s "Chapter N of M": M, and Contents\' chapters', number(chapterOf?.[2]), contents.length);
-  const book = await bottomBarShowing(page, 'book', 'show');
+  const book = await bottomBarShowing(page, 'book');
   const bookShare = number(book.all.match(/([\d,]+)% of the book/)?.[1]);
   const barKnown = number(book.all.match(/([\d,]+)% known/)?.[1]);
   if (barKnown !== null) differ('known share of the book: the bottom bar and Vocabulary', barKnown, number(vocabulary.known));
