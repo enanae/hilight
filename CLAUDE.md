@@ -10,6 +10,9 @@ A design for the phone that is pressed often (the word panel, Practice, Sort) is
 `node tools/thumb-simulation.mjs`: see [`docs/thumb-simulation.md`](docs/thumb-simulation.md) for what its numbers can and
 cannot tell.
 
+How far the eyes have to go, and past how much that looks alike, is compared by `node tools/eye-simulation.mjs`: see
+[`docs/eye-simulation.md`](docs/eye-simulation.md). It cannot tell how annoying a split text is.
+
 A key that is added or changed is tried in every country's layout first by `node tools/keyboard-simulation.mjs --layouts`,
 since some layouts lack letters and signs: see [`docs/keyboard-simulation.md`](docs/keyboard-simulation.md).
 
