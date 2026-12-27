@@ -10,3 +10,36 @@ dragen	Verb	to pull, to draw
 dragen	Noun	feature, trait
 slaget	Noun	blow, hit; battle
 utslaget	Noun	result, decision; rash
+bättre	Adjective	better
+bästa	Adjective	best
+bäst	Adjective	best
+största	Adjective	biggest, largest
+störst	Adjective	biggest, largest
+högsta	Adjective	highest
+högst	Adjective	highest; at most
+längsta	Adjective	longest
+längst	Adjective	longest; furthest
+nyaste	Adjective	newest, latest
+närmsta	Adjective	nearest, closest
+senaste	Adjective	latest, most recent
+senast	Adverb	most recently; at the latest
+senare	Adjective	later
+tidigare	Adjective	earlier; former
+mindre	Adjective	smaller; less
+värre	Adjective	worse
+ström	Noun	current, electricity; stream
+framtida	Adjective	future
+nära	Adverb	near, close
+väldigt	Adverb	very
+ljuset	Noun	the light; the candle
+media	Noun	media (newspapers, TV and the internet)
+irriterande	Adjective	annoying
+vägvisning	Noun	directions
+behåll	Verb	to keep
+inställningar	Noun	settings; attitudes
+döda	Adjective	dead; to kill
+två	Numeral	two
+toppen	Noun	the top; great
+specialerbjudande	Noun	special offer
+specialerbjudanden	Noun	special offers
+elva	Numeral	eleven

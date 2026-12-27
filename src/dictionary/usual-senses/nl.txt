@@ -826,3 +826,16 @@ vork	Noun	fork
 wortel	Noun	root; carrot
 muts	Noun	woolly hat
 missen	Verb	to miss; to do without
+aanmaken	Verb	to create, to make; to light (a fire)
+concept	Noun	concept; draft
+getal	Noun	number
+eikel	Noun	acorn; idiot (rude)
+kreng	Noun	bitch (rude); dead body of an animal
+schema	Noun	schedule; diagram
+gesprek	Noun	conversation; phone call
+misdaad	Noun	crime
+bewerken	Verb	to edit; to work on
+hip	Adjective	trendy, fashionable
+plan	Noun	plan
+bedienen	Verb	to serve; to operate (a machine)
+olie	Noun	oil

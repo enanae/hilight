@@ -26,3 +26,37 @@ accordé	Adjective	granted
 accordé	Verb	to grant, to give
 accordée	Adjective	granted
 accordée	Verb	to grant, to give
+mail	Noun	email
+mails	Noun	emails
+préféré	Adjective	favourite; preferred
+veuillez	Verb	please (in a polite request)
+feux	Noun	lights, traffic lights; fires
+mise	Noun	putting (mise à jour: update); bet
+permis	Noun	allowed; licence, permit
+demandes	Noun	requests
+tamisée	Adjective	soft, dim (said of light)
+suivant	Adjective	next, following
+centrale	Adjective	central; power station
+jouée	Adjective	played
+but	Noun	goal, aim
+italien	Adjective	Italian
+italiens	Adjective	Italian
+échecs	Noun	chess; failures
+suisse	Adjective	Swiss; Switzerland
+près	Adverb	near, close (près de: near)
+prête	Adjective	ready; lends
+prêtes	Adjective	ready
+japonais	Adjective	Japanese
+mobile	Adjective	moving; mobile phone
+mobiles	Noun	mobile phones; moving
+occupé	Adjective	busy; occupied
+occupée	Adjective	busy; occupied
+occupés	Adjective	busy; occupied
+occupées	Adjective	busy; occupied
+lunettes	Noun	glasses (that you wear)
+coordonnées	Noun	contact details; coordinates
+paramètres	Noun	settings; parameters
+amusant	Adjective	funny, amusing
+potins	Noun	gossip
+parti	Noun	party (in politics); left, gone
+boston	Proper noun	Boston (a city in the United States)

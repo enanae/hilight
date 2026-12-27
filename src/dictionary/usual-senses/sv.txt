@@ -147,7 +147,7 @@ förband	Noun	bandage, dressing
 fördjupning	immersion
 före	before
 föreslå	propose
-föreställning	Noun	idea, notion
+föreställning	Noun	performance, show; idea
 föreställning	Noun	performance, show
 förföljelse	persecution
 förhållande	relationship
@@ -295,7 +295,7 @@ matte	maths
 mecka	mecca
 meddela	Verb	to inform, to announce
 medföra	bring
-mening	Noun	meaning, sense
+mening	Noun	sentence; meaning; opinion
 mening	Noun	sentence
 mening	Noun	opinion
 mes	wimp
@@ -392,7 +392,7 @@ rosta	roast
 runka	off
 räcka	sufficient
 rät	right
-rätt	Noun	right
+rätt	Noun	right; dish (of food); court
 rätt	Noun	dish, course (food)
 rätt	Adverb	quite, rather
 rätt	Adverb	right, correctly
@@ -552,7 +552,7 @@ utlämning	extradition
 utlösning	ejaculation
 utnyttja	Verb	to use, to make use of
 utnyttja	Verb	to exploit
-uttag	withdrawal
+uttag	Noun	socket (for a plug); withdrawal (of money)
 uttala	Verb	to pronounce
 uttala	Verb	to comment, to state (uttala sig)
 va	Interjection	what? right? (spoken form of vad)
@@ -622,3 +622,17 @@ vind	Noun	wind
 ont	Noun	pain (ha ont: to be in pain)
 tak	Noun	roof; ceiling
 gå	Verb	to go; to walk; to leave
+god	Adjective	good; tasty
+volym	Noun	volume
+företag	Noun	company, business
+brand	Noun	fire (that burns something down)
+aktuell	Adjective	current; relevant
+dålig	Adjective	bad; ill
+affär	Noun	shop; business; affair
+släcka	Verb	to put out (a fire); to turn off (a light)
+filt	Noun	blanket; felt (cloth)
+tecken	Noun	sign; character
+program	Noun	programme; program (for a computer)
+skvallra	Verb	to gossip; to tell on someone
+lita	Verb	to trust (lita på någon: to trust someone)
+dämpa	Verb	to soften; to turn down (light or sound)

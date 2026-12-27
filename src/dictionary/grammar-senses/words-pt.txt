@@ -10,3 +10,95 @@ mando	Verb	to send; to order
 mando	Noun	command
 fomos	Auxiliary	we were
 fomos	Verb	we went
+costura	Noun	seam; sewing
+assado	Adjective	roasted, baked
+assada	Adjective	roasted, baked
+assados	Adjective	roasted, baked
+assadas	Adjective	roasted, baked
+fundos	Noun	funds, money; bottoms
+afazeres	Noun	tasks, things to do
+quinta	Noun	Thursday (quinta-feira); fifth; farm
+quintas	Noun	Thursdays; farms
+sexta	Noun	Friday (sexta-feira); sixth
+sextas	Noun	Fridays
+terça	Noun	Tuesday (terça-feira)
+terças	Noun	Tuesdays
+quarta	Noun	Wednesday (quarta-feira); fourth
+quartas	Noun	Wednesdays
+segundas	Noun	Mondays
+filmes	Noun	films
+gostaria	Verb	I would like, he would like, she would like
+redondezas	Noun	surroundings, the area nearby
+hey	Interjection	hey!
+meia	Adjective	half (meia hora: half an hour); sock
+peso	Noun	weight
+suposto	Adjective	supposed, alleged
+suposta	Adjective	supposed, alleged
+quanto	Pronoun	how much; as much as
+tens	Verb	you have
+pesado	Adjective	heavy
+pesada	Adjective	heavy
+pesados	Adjective	heavy
+pesadas	Adjective	heavy
+vendedor	Noun	seller, salesperson
+vendedora	Noun	seller, saleswoman
+vendedores	Noun	sellers, salespeople
+empreendedor	Noun	entrepreneur
+empreendedores	Noun	entrepreneurs
+acerca	Adverb	about (acerca de: about)
+inglês	Adjective	English; Englishman
+natal	Noun	Christmas
+fumado	Adjective	smoked
+fumada	Adjective	smoked
+fumados	Adjective	smoked
+fumadas	Adjective	smoked
+graças	Noun	thanks (graças a: thanks to)
+desapontado	Adjective	disappointed
+desapontada	Adjective	disappointed
+desapontados	Adjective	disappointed
+desapontadas	Adjective	disappointed
+tipo	Noun	type, kind; guy
+houver	Verb	there is, there are (se houver: if there is)
+houve	Verb	there was, there were
+fora	Adverb	outside, out; except
+povoado	Noun	village, settlement; populated
+coisas	Noun	things
+remetente	Noun	sender
+atrasado	Adjective	late, delayed
+atrasada	Adjective	late, delayed
+atrasados	Adjective	late, delayed
+atrasadas	Adjective	late, delayed
+livraria	Noun	bookshop
+livrarias	Noun	bookshops
+presentes	Noun	presents, gifts; present (here)
+ocupado	Adjective	busy; occupied
+ocupada	Adjective	busy; occupied
+ocupados	Adjective	busy; occupied
+ocupadas	Adjective	busy; occupied
+pára	Verb	stops
+contentor	Noun	container
+contentores	Noun	containers
+churrasqueira	Noun	barbecue; grill restaurant
+reprodutor	Noun	player (for music or films)
+usado	Adjective	used
+usada	Adjective	used
+usados	Adjective	used
+usadas	Adjective	used
+forte	Adjective	strong; loud
+fortes	Adjective	strong; loud
+maneiras	Noun	ways; manners
+mal	Adverb	badly, wrongly; hardly
+irmã	Noun	sister
+irmãs	Noun	sisters
+namorado	Noun	boyfriend
+namorados	Noun	boyfriends; couple (two people in love)
+móveis	Noun	furniture; mobile
+completo	Adjective	complete, full
+completa	Adjective	complete, full
+completos	Adjective	complete, full
+completas	Adjective	complete, full
+baseado	Adjective	based
+baseada	Adjective	based
+baseados	Adjective	based
+baseadas	Adjective	based
+segundos	Noun	seconds

@@ -638,7 +638,7 @@ utrolig	Adjective	incredible, unbelievable
 utrolig	Adverb	incredibly
 utsatt	Adjective	exposed, vulnerable; postponed
 utsette	postpone
-utvalg	Noun	committee
+utvalg	Noun	selection, choice; committee
 utvalg	Noun	selection
 utvidelse	expansion
 utvikling	development
@@ -701,3 +701,4 @@ tak	Noun	roof; ceiling
 gå	Verb	to go; to walk; to leave
 lue	Noun	hat, cap
 sjø	Noun	sea; lake
+spille	Verb	to play

@@ -75,7 +75,7 @@ atrás	Adverb	back, behind; ago
 auditorio	auditorium
 auricular	earphones
 austro	Adjective	Austro- (Austrian)
-avisar	warn
+avisar	Verb	to let someone know, to tell; to warn
 ayudante	helper
 azul	Adjective	blue
 añadir	add
@@ -844,3 +844,33 @@ café	Noun	coffee
 triste	Adjective	sad
 suelo	Noun	floor, ground
 piso	Noun	floor; flat, apartment
+reproducción	Noun	playback, playing; reproduction
+reproducir	Verb	to play (a song, a video); to reproduce
+revisar	Verb	to check, to look over
+revisión	Noun	check, review
+eliminar	Verb	to remove, to delete; to eliminate
+acción	Noun	action, act; share (in a company)
+historia	Noun	story; history
+receta	Noun	recipe; prescription (from a doctor)
+tocar	Verb	to touch; to play (an instrument)
+borrador	Noun	draft; eraser
+anotar	Verb	to note down, to write down
+aspirador	Noun	vacuum cleaner
+moneda	Noun	coin; currency (the money of a country)
+millonario	Adjective	very rich
+millonario	Noun	millionaire
+libra	Noun	pound (money or weight)
+milla	Noun	mile
+recordar	Verb	to remember; to remind
+zapatilla	Noun	slipper; trainer, sports shoe
+piña	Noun	pineapple; pine cone
+puntuación	Noun	score; punctuation
+granada	Noun	grenade (a small bomb); pomegranate
+trama	Noun	plot (of a story)
+asistente	Noun	assistant; person who attends
+enterar	Verb	to inform (enterarse: to find out)
+novia	Noun	girlfriend; bride
+cliente	Noun	customer, client
+púrpura	Adjective	purple
+púrpura	Noun	purple
+tarta	Noun	cake; tart
