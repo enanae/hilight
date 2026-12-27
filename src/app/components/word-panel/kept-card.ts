@@ -1,8 +1,7 @@
 /** A laptop's card that stays in the box it had, so that the button just pressed is still under the pointer. */
 import { asSheet, END_DOT_ROOM_PX, GAP, KEEP_CARD_MS, OUTLINE_REACH, roomBetweenBars } from '../popup-place';
 import { type Box, visibleArea } from '../../visible-area';
-import { pressedWordSpan } from '../../pressed-word';
-import type { OpenPanel } from './open-panel';
+import { wordsOf, type OpenPanel } from './open-panel';
 import { stopPanelScroll } from './panel-scroll';
 
 /**
@@ -62,12 +61,6 @@ function clearOf(box: DOMRect, text: DOMRect): DOMRect | null {
 
 /** Less of its height than this left on its side, and the card is placed anew: its buttons would not fit. */
 const LEAST_KEPT_SHARE = 0.8;
-
-/** The pieces on the page of what the panel is open for. */
-function wordsOf({ popup, phrase }: OpenPanel): readonly HTMLElement[] {
-  const word = popup ? pressedWordSpan() : null;
-  return word ? [word] : (phrase?.words ?? []);
-}
 
 /** Notes the card as it is drawn, once it stands where this word's or phrase's placement put it. */
 export function noteDrawnCard(panel: OpenPanel): void {

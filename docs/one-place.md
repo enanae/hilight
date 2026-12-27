@@ -26,6 +26,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which key does which action | `src/app/action-keys.ts` | `tests/action-keys.test.ts` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
+| That a card on a computer leaves the whole sentence in view, for a word and a phrase | `sentenceRect` in `src/app/pressed-word.ts`, asked in `src/app/components/word-panel/place-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
 | Whether a level goes on to the next word, for a word and a phrase | `marksMoveOn` in `src/app/word-mode.ts` | `e2e/card-rules.e2e.mjs` |
 | What Escape closes: the last thing opened, and nothing under it | `src/app/escape.ts`, and `src/app/shortcuts.ts` once only a whole place or the word card is open | `tests/sheets-close-alike.test.ts`, `e2e/sheets-close-alike.e2e.mjs` |

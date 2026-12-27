@@ -88,14 +88,18 @@ export function pressedExpressionRect(): DOMRect | null {
   return phraseRect([...pressedExpression]);
 }
 
-/** The sentence of the open popup's word, its spans found once per word: the card keeps clear of it. */
-let sentenceOf: { span: HTMLElement; spans: HTMLElement[] } | null = null;
+/** The words of the sentence, or the sentences, that the open card is about, found once: the card keeps clear of them. */
+let sentenceOf: { first: HTMLElement; last: HTMLElement; spans: HTMLElement[] } | null = null;
 
-/** The box around the lines of the open popup's sentence on screen, or null without one. */
-export function pressedSentenceRect(): { left: number; top: number; right: number; bottom: number } | null {
-  if (!pressed?.span.isConnected) return null;
-  const span = pressed.span;
-  if (sentenceOf?.span !== span) sentenceOf = { span, spans: sentenceAround(span, language.value)?.spans ?? [span] };
+/** The box on screen around the lines of the sentence that these words are in (more than one for a phrase that goes on into the next), or null when they are not on the page. */
+export function sentenceRect(words: readonly HTMLElement[]): { left: number; top: number; right: number; bottom: number } | null {
+  const first = words[0];
+  const last = words.at(-1);
+  if (!first?.isConnected || !last?.isConnected) return null;
+  if (sentenceOf?.first !== first || sentenceOf.last !== last) {
+    const around = (word: HTMLElement) => sentenceAround(word, language.value)?.spans ?? [word];
+    sentenceOf = { first, last, spans: first === last ? around(first) : [...new Set([...around(first), ...around(last)])] };
+  }
   let box: { left: number; top: number; right: number; bottom: number } | null = null;
   for (const piece of sentenceOf.spans) {
     if (!piece.isConnected) continue;

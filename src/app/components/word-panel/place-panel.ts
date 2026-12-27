@@ -4,14 +4,14 @@
  */
 import { cardBetweenColumns, columnGapsOnScreen } from '../../../reader/vertical-pages';
 import { reader } from '../../book-reader';
-import { pressedSentenceRect } from '../../pressed-word';
+import { sentenceRect } from '../../pressed-word';
 import { wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
 import { readingHand } from '../../word-sheet';
 import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, noteRoom, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, wholeHeight, type Placement, type SheetPlacement } from '../popup-place';
 import { type Box, visibleArea } from '../../visible-area';
 import { scrollRoom } from './kept-card';
-import type { OpenPanel, PanelSurface } from './open-panel';
+import { wordsOf, type OpenPanel, type PanelSurface } from './open-panel';
 import { scrollForPanel } from './panel-scroll';
 import { focusedElement } from './use-popup-focus';
 
@@ -185,14 +185,14 @@ function sheetHeights({ popup, memory }: OpenPanel, { el, inner, area, fixed, le
 }
 
 /**
- * A card at the word. It asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
- * a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
+ * A card at the word or the phrase. It asks for room for Here whole, and keeps clear of the whole sentence where it can
+ * (Ane, 3 Dec: a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
  */
 function cardPlace(panel: OpenPanel, { surface, inner, word, room, area, needed, fixed, least }: Measured): SheetPlacement {
-  const { popup, memory, liveScroller } = panel;
+  const { memory, liveScroller } = panel;
   const { anchor, vertical } = surface;
   const cardLeast = Math.max(least, wholeHeight(inner, fixed));
-  const sentence = popup && !vertical ? pressedSentenceRect() : null;
+  const sentence = vertical ? null : sentenceRect(wordsOf(panel));
   // Once a word's entry has shown, its card keeps that height whichever tab is open (press in place, Ane 3 Dec):
   // the tabs, the levels and ‹ Close › stay under the pointer, and a taller tab scrolls in the body.
   const held = memory.heldHeight.current?.anchor === anchor ? memory.heldHeight.current : null;
