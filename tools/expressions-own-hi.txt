@@ -24,3 +24,200 @@
 खरी खोटी सुनाना	to tell someone off, to give someone a piece of your mind
 कहते हैं	people say, it is said
 दफ़ा हो जा	^ get lost, go away (rude)
+# Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
+# real sentences alone; a phrase the two readings disagreed on is left out.
+अगली बार	next time
+अगले महीने	next month
+अगले सप्ताह	next week
+अगले साल	next year
+अगले हफ्ते	next week
+अच्छी तरह	well, properly
+अच्छी तरह से	well, properly
+अपने आप को	yourself, himself, herself
+अब भी	still, even now
+अब से	from now on; from now (अब से दो घंटे: two hours from now)
+अभी भी	still
+आखिरी बार	the last time
+आज तक	until today, so far
+आज रात	tonight
+आज शाम	this evening
+आज सुबह	this morning
+आप कैसे हैं	how are you
+आपके लिए	for you
+आमतौर पर	usually
+आस पास	nearby, around
+आस-पास	nearby, around
+इस तरह	like this, in this way
+इस तरह के	this kind of, such
+इस प्रकार	in this way, thus
+इस बार	this time
+इस बीच	meanwhile
+इस महीने	this month
+इस सप्ताह	this week
+इस समय	at the moment, now
+इस साल	this year
+इस हफ्ते	this week
+इसके अलावा	besides this, in addition
+इसके बाद	after this, then
+इसके साथ	with this, along with this
+इससे पहले	before this, before that
+इसी कारण	for this reason
+इसी तरह	in the same way, likewise
+उपयोग करना	to use
+उस तरह	that way (उस तरह से: in that way)
+उस वक्त	at that time
+उस समय	at that time
+उसके बाद	after that
+एक और	another, one more
+एक दिन	one day; a day (एक दिन का नोटिस: a day's notice)
+एक बार	once
+एक बार फिर	once again
+और अधिक	more, even more
+और भी	even more; and also
+कई बार	many times, often
+कब तक	until when, how long
+कभी-कभी	sometimes
+कल रात	last night; tomorrow night
+कल सुबह	tomorrow morning; yesterday morning
+काम करना	to work
+कितनी देर	how long
+कितनी बार	how many times, how often
+कितने बजे	what time, at what time
+किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
+किसी को	someone, anyone
+किसी तरह	somehow (किसी न किसी तरह: one way or another)
+किसी भी	any
+की आवश्यकता है	is needed (मुझे मदद की आवश्यकता है: I need help)
+की ओर से	from; on behalf of
+की जरूरत है	is needed (मुझे मदद की जरूरत है: I need help)
+की ज़रूरत है	is needed (मुझे मदद की ज़रूरत है: I need help)
+की तरफ	towards
+की बजाय	instead of
+की मदद से	with the help of
+की शुरुआत में	at the beginning of
+कुछ और	something else, some more
+कुछ दिन	a few days
+कुछ नहीं	nothing
+कुछ भी	anything; with a negative: nothing
+कुछ लोग	some people
+कुछ समय	some time, a while
+कुछ हद तक	to some extent
+के अंत में	at the end of
+के आधार पर	on the basis of, based on
+के आसपास	around, near
+के करीब	near, close to
+के खिलाफ	against
+के जरिए	through, by means of
+के तौर पर	as, in the role of
+के नाम पर	in the name of
+के नीचे	under, below
+के बदले	instead of, in exchange for
+के बराबर	equal to
+के माध्यम से	through, by
+के योग्य	worthy of, fit for
+के संबंध में	regarding, about
+के समय	at the time of
+के समान	like, similar to
+के हिसाब से	according to
+कैसा है	how is, what is it like
+कैसे हैं	how are, how are you
+कोई और	someone else, something else; another
+कोई नहीं	nobody, no one
+कोई भी	any, anyone; with a negative: nobody
+कोशिश की	tried
+कौन सा	which
+कौन सी	which
+कौन से	which
+क्या मतलब	what does it mean
+क्या हुआ	what happened
+क्या हो रहा है	what is happening, what is going on
+क्यों नहीं	why not
+खत्म करना	to end, to finish
+खाना बनाना	to cook
+खास तौर पर	especially
+खुद को	yourself, himself, herself
+छोड़ देना	to leave, to give up; to let go
+जवाब देना	to answer, to reply
+जैसे कि	such as, like
+जैसे ही	as soon as
+जो कि	which, who (जो कि चार बजे है: which is at four)
+जो कुछ	whatever, everything that
+जो भी	whatever, whichever
+जोर से	loudly, hard
+ठीक से	properly
+तब से	since then
+ताकि वे	so that they
+थोड़ी देर	a little while
+थोड़ी सी	a little, slightly
+दुनिया भर में	all over the world
+दो बार	twice
+दोपहर का खाना	lunch
+न केवल	not only
+न तो	neither (न तो … और न ही: neither … nor)
+नया साल	New Year
+नहीं तो	otherwise, if not
+निश्चित रूप से	certainly, definitely
+पता नहीं	do not know, who knows
+पता लगाना	to find out, to trace
+पता होना	to know (आपको पता होना चाहिए: you should know)
+पहली बार	for the first time, the first time
+पहले से ही	already
+पहले ही	already
+पिछली बार	last time
+पिछले महीने	last month
+पिछले सप्ताह	last week
+पिछले साल	last year
+पिछले हफ्ते	last week
+पूरी तरह	completely, fully
+पूरी तरह से	completely, fully
+प्रधान मंत्री	prime minister
+प्राप्त करना	to get, to receive; to gain
+फिर कभी	ever again, another time
+बंद करना	to close; to turn off; to stop
+बड़े पैमाने पर	on a large scale, widely
+बहुत कम	very little, very few
+बहुत कुछ	a lot, much
+बहुत ज्यादा	too much, very much
+बहुत सारी	a lot of, many
+बहुत सारे	a lot of, many
+बहुत से	many
+बात करना	to talk, to speak
+बातचीत करना	to talk, to negotiate
+बाद में	later
+बार-बार	again and again, repeatedly
+बाहर जाना	to go out
+माता-पिता	parents
+मुख्य रूप से	mainly
+मुश्किल से	hardly, barely; with difficulty
+मेरे पास है	I have
+मेरे लिए	for me
+मेरे साथ	with me
+मेरे हिसाब से	in my opinion
+यहाँ तक कि	even
+यहां तक कि	even
+या तो	either (या तो … या: either … or)
+या फिर	or else, or
+याद दिलाना	to remind
+याद रखना	to remember
+रात का खाना	dinner
+रेलवे स्टेशन	railway station
+विशेष रूप से	especially
+सच में	really, truly
+सबसे अच्छा	the best
+सबसे अधिक	the most
+सबसे ज़्यादा	the most
+सबसे ज्यादा	the most
+सबसे पहले	first of all, first
+सबसे बड़ा	the biggest
+साथ में	together
+साथ ही	also, as well as
+साफ करना	to clean
+सामना करना	to face
+सोशल मीडिया	social media
+स्पष्ट रूप से	clearly
+हर जगह	everywhere
+हर दिन	every day
+हर बार	every time
+हर साल	every year
+हाल ही के	recent (हाल ही के महीनों में: in recent months)
+हाल ही में	recently
