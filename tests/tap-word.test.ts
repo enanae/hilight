@@ -22,7 +22,8 @@ vi.mock('../src/reader/reader', () => ({
       marking: signal(false),
       sectionIndex: signal(0),
       partLabel: signal('Capítulo 1'),
-      wordBeside: () => null,
+      wordBeside: vi.fn(() => null),
+      stepsStartAt: () => {},
       close: vi.fn(),
       setLanguage: vi.fn(),
       cycle: async (span: HTMLElement) => void heard.cycled.push(span.dataset.word),
@@ -36,12 +37,12 @@ vi.mock('../src/reader/reader', () => ({
 
 const { RING_CANCELLED } = await import('../src/app/taps');
 const { defineWord, extendSelection } = await import('../src/app/open-word');
-const { forgetMoveOn, nextOpenMovesOn } = await import('../src/app/note-opening');
+const { markWith } = await import('../src/app/word-mode');
 const { openCardInVocabulary, openPhraseInVocabulary } = await import('../src/app/word-in-vocabulary');
 const { pressedWordSpan } = await import('../src/app/pressed-word');
 const { reader } = await import('../src/app/book-reader');
 await import('../src/app/actions');
-const { definition, language, panel, vocabularySeek, wordSplitting } = await import('../src/app/state');
+const { definition, language, lastLooked, panel, vocabularySeek, wordSplitting } = await import('../src/app/state');
 const { gestureScheme } = await import('../src/app/gesture-scheme');
 const { clickChangesLevel, levelRing } = await import('../src/app/level-ring');
 const { closePhrase, openPhrase, phrase, shownPhrase } = await import('../src/app/phrase-selection');
@@ -68,6 +69,12 @@ function showPage(): void {
 const spans = (key: string) => [...document.querySelectorAll<HTMLElement>(`[data-word="${key}"]`)];
 const inText = (key: string) => spans(key).at(-1)!;
 const opened = () => definition.value?.word ?? null;
+
+/** Mark the open word Learning with the panel going on, to the word `key`. */
+function markAndMoveOnTo(key: string): void {
+  vi.mocked(reader.wordBeside).mockReturnValueOnce({ span: inText(key), onScreen: true });
+  markWith(1, true, 'button');
+}
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
@@ -203,7 +210,7 @@ describe('a mouse', () => {
   it('the first click that marks a word opens its card too, once, with the tip on definitions', () => {
     window.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }));
     expect(page.onTapWord(inText('casa'), MOUSE)).toBe(false);
-    expect(definition.value).toMatchObject({ word: 'casa', unasked: true });
+    expect(definition.value).toMatchObject({ word: 'casa', openedBy: 'tip' });
     expect(shownTip.value).not.toBeNull();
     definition.value = null;
     expect(page.onTapWord(inText('grande'), MOUSE)).toBe(false);
@@ -292,6 +299,15 @@ describe('a word of a saved phrase drawn on the page', () => {
     expect(opened()).toBeNull();
   });
 
+  it('a word opened just after the panel moved on to the phrase is one the reader looked up', () => {
+    defineWord(inText('era'));
+    markAndMoveOnTo('muy');
+    expect(shownPhrase()?.text).toBe('muy grande');
+    page.onTapWord(inText('casa'), FINGER);
+    expect(definition.value).toMatchObject({ word: 'casa', openedBy: 'reader' });
+    expect(lastLooked.value?.word).toBe('casa');
+  });
+
   it('with Vocabulary beside the page, a right-click finds the phrase, all of it outlined', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     panel.value = 'vocab';
@@ -320,19 +336,13 @@ describe('the word opened', () => {
   });
 
   it('is not said to be looked up when the panel moved on to it by itself, but its sentence is kept', () => {
-    nextOpenMovesOn();
-    defineWord(inText('casa'));
-    expect(definition.value).toMatchObject({ word: 'casa', movedOn: true });
+    defineWord(inText('la'));
+    markAndMoveOnTo('casa');
+    expect(definition.value).toMatchObject({ word: 'casa', openedBy: 'move-on' });
     expect(lastEncounter('es', 'casa')?.sentence).toBe('La casa de Marta era muy grande.');
-    defineWord(inText('grande'));
-    expect(definition.value?.movedOn).toBeUndefined();
-  });
-
-  it('is asked for again after a move-on that opened something else', () => {
-    nextOpenMovesOn();
-    forgetMoveOn();
-    defineWord(inText('casa'));
-    expect(definition.value?.movedOn).toBeUndefined();
+    expect(lastLooked.value?.word).toBe('la');
+    page.onTapWord(inText('grande'), FINGER);
+    expect(definition.value?.openedBy).toBe('reader');
   });
 
   it('stays open, on its new piece of text, when the page is split into words again', () => {

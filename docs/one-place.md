@@ -42,6 +42,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
+| Which words “Practise 7 words” takes in Vocabulary and at a chapter’s end, and what the button says | `src/app/practice-offer.ts` | `tests/practice-offer.test.ts`, `e2e/practice-offer.e2e.mjs` |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
 | Where the reader's place in the open book is, and how much of the story is read, for the cover, Home, Contents and the place saved: after a jump it is the place left, until a page is read on from there | `src/app/reader-place.ts`; the bottom bar counts the page on screen, `storyProgress` in `src/app/story-range.ts` | `tests/guards/one-place.test.ts`, `tests/toc-panel.test.tsx`, `tests/open-book.test.ts` |
 | How a percentage is written | `src/percent.ts` | its unit tests |

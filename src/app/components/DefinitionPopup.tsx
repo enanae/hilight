@@ -52,7 +52,6 @@ export function DefinitionPopup() {
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const memory = usePanelMemory();
-  if (!surface) memory.restFloor.current = 0;
   const [placement, setPlacementState] = useState<SheetPlacement | null>(null);
   /** Placed again (place runs after every change of size): a placement like the one drawn draws nothing again. */
   const setPlacement = (next: SheetPlacement) => {
@@ -68,13 +67,13 @@ export function DefinitionPopup() {
   /** Fix, opened from the low panel's Fix button or the F key: a step of its own, the one view besides the low one. */
   const fixing = popup !== null && fixStep.value;
   // A word's sheet on a phone is low, or as tall as the Fix step it opened needs.
-  const sheetHeight: SheetHeight = !lowFits ? 'default' : fixing ? 'large' : 'low';
+  const sheetHeight: SheetHeight = fixing ? 'large' : 'low';
   const [pose, setPose] = useState<SheetPose | null>(null);
   /**
    * The low sheet's one line shows (LP1): at the low height, and under the finger at it or below it (the Fix step pulled
    * down on its way back to the word).
    */
-  const lowShown = lowFits && (pose ? pose.keepLow === true || (memory.lowHeight.current > 0 && pose.height <= memory.lowHeight.current + 0.5) : sheetHeight === 'low');
+  const lowShown = lowFits && (sheetHeight === 'low' || (pose !== null && memory.lowHeight.current > 0 && pose.height <= memory.lowHeight.current + 0.5));
   /** The low view, in a phone's sheet or a laptop's card: everything but the Fix step. */
   const lowView = lowFits ? lowShown : surface !== null && !fixing;
   /** The word whose definition the reader uncovered in the low line, with "Show the definition: When I tap" (LP6). */

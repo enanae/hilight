@@ -12,7 +12,8 @@ import type { DictionaryEntry } from '../types';
 import { characterParts } from '../text/character-parts';
 import { meaningOpened } from './sound-feedback';
 import { readOpenedAloud } from './listen';
-import { definition, language, type DefinitionPopup } from './state';
+import type { DefinitionPopup, OpenedBy } from './definition-card';
+import { definition, language } from './state';
 import { inVerticalText } from '../text/vertical-text';
 import { primaryLanguage } from '../text/word-key';
 import { markPressed, pressedWordSpan, wordPieces, pressedWord } from './pressed-word';
@@ -62,8 +63,8 @@ export function openChunk(span: HTMLElement, { fromItsCard = false } = {}): bool
   return opened !== null;
 }
 
-/** Show the definition popup for a word span and look the word up. */
-export function defineWord(span: HTMLElement): void {
+/** Show the definition popup for a word span and look the word up. `openedBy`: how the word came to be opened. */
+export function defineWord(span: HTMLElement, openedBy: OpenedBy = 'reader'): void {
   const word = span.dataset.word;
   if (!word) return;
   // Moving word to word in an open popup (Next, Previous) is no new opening.
@@ -81,7 +82,7 @@ export function defineWord(span: HTMLElement): void {
   const gloss = pieces.find((piece) => piece.dataset.gloss)?.dataset.gloss;
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
   const joined = pieces.find((piece) => piece.dataset.joined)?.dataset.joined;
-  const popup: Omit<DefinitionPopup, 'result'> = { word, anchor };
+  const popup: Omit<DefinitionPopup, 'result'> = { word, anchor, openedBy };
   if (inVerticalText(span)) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;

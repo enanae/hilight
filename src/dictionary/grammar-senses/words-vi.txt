@@ -76,10 +76,10 @@ mặt	Noun	face; side, surface
 phương	Noun	direction; method (in longer words)
 đặt	Verb	to put, to place; to order, to book
 chữ	Noun	letter, word, writing
-đứa	Classifier	(counts children and young people)
+đứa	Classifier	used to count children and young people
 liên	Prefix	joins things together: inter-, united
 cây	Noun	tree, plant
-cây	Classifier	(counts plants and long thin things)
+cây	Classifier	used to count plants and long thin things
 dòng	Noun	stream, current; line (of text)
 quán	Noun	café, small restaurant, shop
 điểm	Noun	point, mark, score
@@ -115,7 +115,7 @@ lớp	Noun	class; layer
 cơ sở	Noun	basis, foundation; site, branch
 cha	Noun	father
 đánh	Verb	to hit, to beat; to play (a game, an instrument)
-căn	Classifier	(counts houses, flats and rooms)
+căn	Classifier	used to count houses, flats and rooms
 khách	Noun	guest, visitor, customer
 bắc	Noun	north
 bắc	Adjective	northern
@@ -220,13 +220,13 @@ nhiệm vụ	Noun	task, duty
 thành công	Adjective	successful
 thành công	Verb	to succeed
 thành công	Noun	success
-cơn	Classifier	(counts storms, rains, pains and fits of anger)
+cơn	Classifier	used to count storms, rains, pains and fits of anger
 hồng	Adjective	pink
 kéo dài	Verb	to last, to go on, to make longer
 phổ biến	Adjective	common, widespread
 giáo hội	Noun	church
 phát	Verb	to hand out, to broadcast, to give off
-phát	Classifier	(counts shots and blows)
+phát	Classifier	used to count shots and blows
 giám	Prefix	overseeing (in longer words, as giám đốc: director)
 xử lý	Verb	to deal with, to handle, to process
 lo	Verb	to worry, to take care of
@@ -241,7 +241,7 @@ tận	Adverb	all the way to, right up to
 tổng	Noun	total, sum
 tổng	Adjective	general, total
 mối	Noun	link, tie; termite
-mối	Classifier	(counts ties, worries and dangers)
+mối	Classifier	used to count ties, worries and dangers
 gần đây	Adverb	recently; near here
 thú	Noun	animal, beast; pleasure
 trở lại	Verb	to come back, to return
@@ -259,7 +259,7 @@ phân	Noun	dung, fertiliser; centimetre
 đôi	Adjective	double
 giải	Noun	prize, award
 giải	Verb	to solve, to untie
-tấm	Classifier	(counts flat things: photos, boards, cloths, mirrors)
+tấm	Classifier	used to count flat things, such as photos, boards, cloths and mirrors
 tấm	Noun	broken rice
 nỗi	Noun	feeling (before a sad one: nỗi buồn sadness)
 niềm	Noun	feeling (before a happy one: niềm vui joy)
@@ -271,7 +271,7 @@ khả năng	Noun	ability; possibility
 xong	Verb	to finish, to be done
 ghi	Verb	to write down, to record
 trận	Noun	battle, match
-trận	Classifier	(counts battles, matches and storms)
+trận	Classifier	used to count battles, matches and storms
 lưới	Noun	net
 chiếm	Verb	to take, to occupy, to make up
 khí	Noun	air, gas
@@ -296,7 +296,7 @@ vàng	Adjective	yellow
 đánh giá	Verb	to judge, to assess
 khoản	Noun	sum of money, item
 bang	Noun	state (of a country)
-viên	Classifier	(counts small round things: pills, sweets, bricks)
+viên	Classifier	used to count small round things, such as pills, sweets and bricks
 viên	Suffix	member, person who does it (nhân viên: employee)
 sai	Adjective	wrong
 sai	Verb	to order about
@@ -322,12 +322,12 @@ nắm	Verb	to hold, to grasp
 hiệu quả	Noun	effect, result
 hiệu quả	Adjective	effective
 nền	Noun	floor, base, background
-nền	Classifier	(before a word such as economy or culture: nền kinh tế)
+nền	Classifier	used before a word such as economy or culture (nền kinh tế: the economy)
 môn	Noun	subject, sport
 trái	Adjective	left; wrong, against
 trái	Noun	fruit
 quả	Noun	fruit
-quả	Classifier	(counts fruit, balls, eggs and hills)
+quả	Classifier	used to count fruit, balls, eggs and hills
 án	Noun	court case, sentence
 tập thể	Noun	group, team
 cảnh sát	Noun	police
@@ -390,3 +390,19 @@ khoanh	Verb	to fold (your arms), to coil; also: a slice, a round piece
 điều hoà	Adjective	mild, temperate
 điều hòa	Noun	air conditioner
 điều hòa	Adjective	mild, temperate
+phi	Prefix	un-, non- (phi đạo đức: unethical)
+phi	Verb	to gallop; to throw (a spear, a knife)
+nhỏ	Adjective	small, little
+nhỏ	Verb	to drip, to let drops fall
+ngọn	Classifier	used to count candles, mountains, flames and lamps
+ngọn	Noun	top, tip
+nhà	Noun	house, home
+nhà	Prefix	a person in a field of work (nhà khoa học: scientist; nhà hoạt động: activist)
+xì	Verb	to leak, to let out (xì hơi: to go flat, to lose air)
+ấn	Verb	to press; also part of ấn phẩm: a publication
+phẩm	Noun	product, work (in words such as ấn phẩm, publication); dye
+chìa	Noun	key
+chìa	Verb	to hold out (a hand)
+phỏng	Verb	to be burnt, to be scalded; to imitate
+trông	Verb	to look (trông khác: to look different); to look at; to look after
+nước lạnh	Noun	cold water; a cold drink

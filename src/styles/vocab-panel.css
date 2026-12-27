@@ -205,6 +205,64 @@
 .vt-level-row > button[aria-pressed='true'] {
   font-weight: 600;
 }
+/* "Practise 7 words" over the list (PractiseRow.tsx): a button as wide as the list, on one line, so that a phone still
+   shows words under it. Where the screen is tall there is room for the words on a line of their own. */
+.vt-practise {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-h);
+  margin: var(--gap-rows) 0 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+.vt-practise > svg {
+  flex: none;
+}
+.vt-practise:is(:active, .under-finger) {
+  background: var(--fill);
+}
+.vt-practise-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0 var(--gap-groups);
+  min-width: 0;
+}
+.vt-practise-label {
+  flex: none;
+  font: 600 var(--text-base) / 1.4 var(--font-ui);
+}
+/* One line of whole words: one that does not fit goes to a second line, which is cut off. */
+.vt-practise-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-groups);
+  overflow: hidden;
+  min-width: 0;
+  /* Room for the highlight, which stands out beyond its word at both ends. */
+  margin-inline: calc(-1 * var(--gap-parts));
+  padding-inline: var(--gap-parts);
+  height: 1.5em;
+  font: 400 var(--text-base) / 1.5 var(--font-book);
+}
+@media (min-height: 760px) {
+  .vt-practise-text {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* With no word left to show, the label stands in the middle of the two lines, and the button keeps its height. */
+  .vt-practise:disabled .vt-practise-label:not(:last-child) {
+    transform: translateY(0.75em);
+  }
+}
 /* "Showing only Almost · 48 words" with Show all, while a level is picked (VT2). */
 .vt-showing {
   display: flex;

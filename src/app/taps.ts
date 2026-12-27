@@ -15,7 +15,7 @@ import { inRunningText, sentenceAround } from './sentence';
 import { say } from './announce';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
-import { levelSetBy, movedBy, setLevelBy } from './level-source';
+import { levelSetBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook } from './sound-feedback';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
@@ -28,7 +28,8 @@ import { answerReader, reader } from './book-reader';
 import { keepOpenWordThrough } from './keep-open-word';
 import { findInVocabulary } from './word-in-vocabulary';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
-import { nextOpenIsUnasked, noteFirstMet } from './note-opening';
+import type { OpenedBy } from './definition-card';
+import { noteFirstMet } from './note-opening';
 import { extendSelection, openChunk, defineWord } from './open-word';
 
 /** The word the ring of levels is open for. */
@@ -89,8 +90,7 @@ answerReader({
       return false;
     }
     if (meaningFirst) {
-      if (!finger && (definition.value || shownPhrase())) movedBy('tap');
-      showMeaning(span);
+      showMeaning(span, !finger && (definition.value || shownPhrase()) ? 'click' : 'reader');
       return true;
     }
     // The first click that marks a word opens its card too, once, with a tip on how to see a definition (tips.ts).
@@ -101,10 +101,9 @@ answerReader({
       return false;
     }
     // Opened only for the tip: the reader asked to mark the word, not to look it up.
-    if (firstClick && !definition.value && !shownPhrase()) nextOpenIsUnasked();
-    movedBy('tap');
+    const openedBy = firstClick && !definition.value && !shownPhrase() ? 'tip' : 'click';
     closePhrase();
-    defineWord(span);
+    defineWord(span, openedBy);
     openedByTap(span);
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (isVocabularySpan(span)) {
@@ -189,9 +188,9 @@ function noteTapped(span: HTMLElement, level: Level, sentence: string): void {
  * A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. Once the panel is open
  * on that phrase, or on a word of it, a word of it opens on its own (Ane, 26 Dec 2026).
  */
-function showMeaning(span: HTMLElement): void {
+function showMeaning(span: HTMLElement, openedBy: OpenedBy = 'reader'): void {
   if (!isInPhraseOpen(span) && openChunk(span)) return;
-  defineWord(span);
+  defineWord(span, openedBy);
   openedByTap(span);
 }
 

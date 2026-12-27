@@ -19,8 +19,6 @@ const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
 export const SHEET_SHARE = 0.5;
 const SHEET_LEAST_SHARE = 0.3;
-/** The sheet's large height, as a share of the visible height. */
-const SHEET_LARGE_SHARE = 0.9;
 /** A pull shorter than this, in px, goes back where it began when let go, even as a flick (motion round 2, 3B). */
 export const SHORT_PULL_PX = 40;
 /** A release faster than this, in px per ms, is a flick. */
@@ -64,13 +62,6 @@ export function growShare(): number {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   return root > 20 ? SHEET_GROW_SHARE_LARGE_TEXT : SHEET_GROW_SHARE;
 }
-/**
- * The room a word's sheet keeps for its body at the default height, whatever the body holds: the three lines
- * of the placeholder, which a short definition fills. The header and the level row then stay where they are
- * while the definition loads and from word to word; a longer entry scrolls inside.
- */
-export const SHEET_BODY = 184;
-
 /** Where the popup goes: its top edge, or its bottom edge when it grows upwards. */
 export type Placement = {
   left: number;
@@ -112,11 +103,6 @@ export function revealScroll(word: Box, room: Box, sheetTop: number): number {
   return Math.max(0, Math.min(word.bottom + GAP - sheetTop, word.top - room.top - GAP));
 }
 
-/** The sheet's large height: up to 90 % of the visible height, below the top bar, and never less than the default height `rest`. */
-export function largeSheetHeight(room: Box, area: Box, rest: number): number {
-  return Math.max(rest, Math.min(SHEET_LARGE_SHARE * (area.bottom - area.top), room.bottom - room.top - GAP));
-}
-
 /** The page a low word panel grows into never takes less than this share of the visible height (WP8). */
 export const PAGE_LEAST_SHARE = 0.6;
 
@@ -133,21 +119,21 @@ export function pageSheetHeight(room: Box, area: Box, word: Box | null): number 
 }
 
 /**
- * The sheet's heights: a word's or a phrase's low sheet on a phone (story LP1: its line, the levels and the moves); the
- * default, as tall as its content (the note view); large, the Fix step a word's low sheet opens.
+ * The sheet's heights: a word's or a phrase's low sheet on a phone (story LP1: its line, the levels and the moves), and
+ * large, the Fix step a word's low sheet opens.
  */
-export type SheetHeight = 'low' | 'default' | 'large';
+export type SheetHeight = 'low' | 'large';
 
 /**
  * Where the sheet goes when the finger dragging it lifts. `from`: the height the drag started at; `shown`: how much of
- * the sheet is on screen at the release; `velocity`: in px per ms, downwards positive; `low` (a sheet that may be low,
- * story LP3), `rest` and `large`: its heights. The low sheet has no height above it: pulled up, it stays; pulled down
+ * the sheet is on screen at the release; `velocity`: in px per ms, downwards positive; `low`
+ * (story LP3) and `large`: its heights. The low sheet has no height above it: pulled up, it stays; pulled down
  * or flicked down, it closes. The Fix step goes back to low or stays. Shown less than two thirds of the lowest height,
  * the sheet closes. Otherwise the nearest height wins, with the middle between two heights as the border.
  */
-export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; began?: number; low?: number; rest: number; large: number }): SheetHeight | 'closed' {
-  const { from, shown, velocity, began, low, rest, large } = drag;
-  const stops: [SheetHeight, number][] = low === undefined ? [['default', rest], ['large', large]] : from === 'low' ? [['low', low]] : [['low', low], ['large', large]];
+export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; began?: number; low: number; large: number }): SheetHeight | 'closed' {
+  const { from, shown, velocity, began, low, large } = drag;
+  const stops: [SheetHeight, number][] = from === 'low' ? [['low', low]] : [['low', low], ['large', large]];
   const at = Math.max(0, stops.findIndex(([name]) => name === from));
   // A short pull goes back where it began, flick or not: a slip of the thumb changes nothing (motion round 2, 3B).
   if (began !== undefined && Math.abs(shown - began) < SHORT_PULL_PX) return from;
@@ -486,27 +472,15 @@ export function leastBody(inner: HTMLElement): number {
   return Math.ceil(LEAST_BODY_LINES * line + (parseFloat(style.paddingBottom) || 0) + 2);
 }
 
-/** SHEET_BODY at the browser's text size: the room grows with the root font (16 px by default). */
-export function sheetBody(): number {
-  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  return Math.round((SHEET_BODY * root) / 16);
-}
-
-/** Marks a part of the sheet's body that is shown whole at the default height (see wholeHeight). */
+/** Marks a part of the panel's body that is shown whole where there is room (see wholeHeight). */
 const SHEET_WHOLE_ATTRIBUTE = 'data-sheet-whole';
-/**
- * The value of SHEET_WHOLE_ATTRIBUTE on a part that is shown whole up to the room there is, past SHEET_GROW_SHARE:
- * a question whose buttons must not be cut (the phrase sheet's download question).
- */
-export const SHEET_WHOLE_TO_ROOM = 'to-room';
-
 /**
  * The sheet's height that shows the body down to the lower edge of its part
  * marked SHEET_WHOLE_ATTRIBUTE, given the height of the parts that do not
  * scroll (`fixed`, the body's padding included); 0 when nothing is marked.
  */
-export function wholeHeight(inner: HTMLElement, fixed: number, value?: string): number {
-  const part = inner.querySelector<HTMLElement>(value === undefined ? `[${SHEET_WHOLE_ATTRIBUTE}]` : `[${SHEET_WHOLE_ATTRIBUTE}="${value}"]`);
+export function wholeHeight(inner: HTMLElement, fixed: number): number {
+  const part = inner.querySelector<HTMLElement>(`[${SHEET_WHOLE_ATTRIBUTE}]`);
   if (!part) return 0;
   const style = getComputedStyle(inner);
   const top = inner.getBoundingClientRect().top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
@@ -550,16 +524,14 @@ export { reducedMotion } from '../../motion';
  * Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. `madeFor` is the anchor of
  * the word or phrase it was made for: a word just opened is first drawn where the last one's panel stood.
  */
-export type SheetPlacement = Placement & { sheet: boolean; madeFor?: DOMRect; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
+export type SheetPlacement = Placement & { sheet: boolean; madeFor?: DOMRect; large?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
 
 /** The room above a word or phrase for its start dot (a 12 px knob above the outline, end-handles.ts). */
 export const END_DOT_ROOM_PX = 14;
 
 /**
- * The sheet's height: low, as tall as its content; at the default height a word's sheet's own height
- * (rest), and a phrase's as tall as its content (up to the placement's
- * maxHeight); at the large height that height; under the finger
- * the dragged height, pushed down by `shift` below the default height.
+ * The sheet's height: low, as tall as its content (LP1); large, that height; under the finger the dragged height,
+ * pushed down by `shift` below the low height.
  */
 export function sheetStyle(
   placement: SheetPlacement,
@@ -569,7 +541,5 @@ export function sheetStyle(
   if (!placement.sheet || placement.large === undefined) return {};
   if (pose) return { height: `${pose.height}px`, maxHeight: `${Math.max(placement.large, pose.height)}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
   if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
-  // The low sheet is as tall as what it holds (LP1).
-  if (height === 'low') return {};
-  return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
+  return {};
 }

@@ -29,7 +29,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { bookWords, cardSentence, formsMet } from '../card-sentence';
 import { firstChoice } from '../focus';
 import { lastInput } from '../input-modality';
-import { language, levels, modal, practiceRoundWords, practiceSource, vocabularyVersion } from '../state';
+import { closePractice, language, levels, practiceRoundFrom, practiceRoundWords, practiceSource, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, pagesAheadNow, phraseIdOf, practisedStarts, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { ChooseSession } from './practice/ChooseSession';
 import { DefinitionsSheet } from './practice/DefinitionsSheet';
@@ -108,7 +108,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // From the start page's round, or a chapter's end with the size chosen there: start at once.
   useEffect(() => {
     practiceRoundWords.value = null;
-    if (roundWords && roundWords.length > 0) round.start({ source: 'any', size: roundWords.length, from: 'menu', items: roundWords });
+    if (roundWords && roundWords.length > 0) round.start({ source: 'any', size: roundWords.length, from: practiceRoundFrom.peek() === 'home' ? 'menu' : 'book', items: roundWords });
     if (!request) return;
     warmUpRequest.value = null;
     round.start({ source: 'ahead', size: request.size, from: 'book', items: request.items ?? items.itemsOf('ahead') });
@@ -127,7 +127,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     round.start({ source: chosen, size: made.size, from: 'menu', items: items.sessionItems(session) });
   }
 
-  const close = () => (modal.value = null);
+  const close = closePractice;
   const item = run?.session.queue[0];
   let body: JSX.Element;
   if (making && !run) {
