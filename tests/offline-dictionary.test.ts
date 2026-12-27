@@ -346,7 +346,7 @@ describe('a name in another case than its page, offline', () => {
 describe('a line that only says which form of a word this is, offline', () => {
   it.each([
     ['uk', 'пліткуватиме', 'пліткувати', 'third-person singular synthetic future indicative of пліткува́ти impf (plitkuváty)'],
-    ['pl', 'serwisie', 'serwis', 'vocative/locative singular of serwis'],
+    ['pl', 'notesie', 'notes', 'vocative/locative singular of notes'],
     ['id', 'merenggang', 'renggang', 'active of renggang'],
     ['fi', 'puin', 'puida', 'first-person singular present/past indicative of puida'],
     ['tr', 'halatımıza', 'halat', 'first-person plural single-possession possessive dative of halat'],

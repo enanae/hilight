@@ -10,7 +10,7 @@ alus	ship
 ansio	merit
 asetelma	arrangement
 asettua	settle
-asetus	Noun	regulation, decree
+asetus	Noun	setting; regulation, decree
 aste	degree
 brittiläinen	Adjective	British
 edetä	progress
@@ -103,7 +103,7 @@ kokonaisuutena	whole
 konkari	veteran
 kontti	container
 koppi	booth
-korea	korean
+korea	Noun	Korea; Korean (language)
 korkki	cap
 korko	Noun	interest (on money); heel (of a shoe)
 koskea	Verb	to concern, to apply to; to touch
@@ -387,3 +387,33 @@ vaihtokurssi	Noun	exchange rate
 vastaanottaa	Verb	to receive, to accept
 lontoo	Noun	London
 kiireinen	busy
+tilaisuus	Noun	opportunity, chance; event, occasion
+peruuttaa	Verb	to cancel; to back up, to reverse
+resepti	Noun	recipe; prescription
+lounas	Noun	lunch; southwest
+tallentaa	Verb	to save, to record
+kanava	Noun	channel; canal
+kurssi	Noun	course; exchange rate, share price
+sovellus	Noun	app; application
+tunnustus	Noun	recognition; confession
+vieras	Noun	guest, stranger; strange, unfamiliar
+kestää	Verb	to last, to take (time); to withstand
+huopa	Noun	blanket; felt
+napa	Noun	pole (of the Earth); navel
+asema	Noun	station; position, situation
+esitys	Noun	performance, show; presentation, proposal
+arvostelu	Noun	review; criticism
+syöte	Noun	feed, input
+japani	Noun	Japan; Japanese (language)
+ranska	Noun	France; French (language)
+kreikka	Noun	Greece; Greek (language)
+puola	Noun	Poland; Polish (language)
+norja	Noun	Norway; Norwegian (language)
+tanska	Noun	Denmark; Danish (language)
+unkari	Noun	Hungary; Hungarian (language)
+portugali	Noun	Portugal; Portuguese (language)
+latvia	Noun	Latvia; Latvian (language)
+ukraina	Noun	Ukraine; Ukrainian (language)
+hollanti	Noun	the Netherlands; Dutch (language)
+havaiji	Noun	Hawaii; Hawaiian (language)
+lahti	Noun	bay, gulf; Lahti (a city in Finland)

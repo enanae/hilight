@@ -3,7 +3,7 @@ aktualny	current
 ambitny	ambitious
 angażować	engage
 apel	assembly
-aplikacja	application
+aplikacja	Noun	app; application
 badanie	study
 badać	research
 banda	band
@@ -317,3 +317,45 @@ uruchamiać	to activate start launch boot
 toczyć	Verb	to roll; with się: to go on, to take place
 marchewka	Noun	carrot
 dół	Noun	bottom, lower part; pit
+akcja	Noun	action, campaign; share (in a company)
+mail	Noun	email
+odcinek	Noun	episode; section, stretch
+odtworzyć	Verb	to play (a recording); to recreate
+odtwarzać	Verb	to play (a recording); to recreate
+ustawiony	Adjective	set, arranged
+kurczak	Noun	chicken
+kurs	Noun	course; exchange rate
+rosół	Noun	chicken soup, broth
+post	Noun	fast, time without eating; post (on the internet)
+ziomek	Noun	mate, buddy; fellow countryman
+pętla	Noun	loop; noose
+obwód	Noun	circuit; circumference
+lampka	Noun	small lamp; glass (of wine)
+funt	Noun	pound
+gwiazdka	Noun	small star; Christmas; asterisk
+termin	Noun	date, deadline; term
+ekspres	Noun	express train; coffee machine
+szmatka	Noun	cloth, rag
+kostka	Noun	cube, dice; ankle
+zniżka	Noun	discount, price cut
+kantor	Noun	currency exchange office; cantor
+serwis	Noun	service; website
+zespół	Noun	team, group; band
+kapela	Noun	band
+reprezentacja	Noun	national team; representation
+przedstawienie	Noun	show, performance; presentation
+pierwiastek	Noun	element; root (in mathematics)
+gra	Noun	game
+kolejny	Adjective	next, another
+krytyczny	Adjective	critical
+ściągnąć	Verb	to take off, to pull down; to download
+rozkład	Noun	timetable; distribution; decay
+strona	Noun	side; page
+konto	Noun	account
+sala	Noun	hall, room
+przewinąć	Verb	to scroll, to rewind; to change (a baby)
+mój	Pronoun	my
+twój	Pronoun	your (to one person)
+swój	Pronoun	own (my own, your own, his own, her own, their own)
+nasz	Pronoun	our
+łódź	Noun	boat; Łódź (a city in Poland)
