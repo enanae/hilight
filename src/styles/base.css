@@ -292,7 +292,7 @@ input[type='range'] {
 }
 
 /* The fill of the word in focus on a word outside the book (FocusFill.tsx), in the ink of the book's own
-   (book-words.css, .hl-word-fill): Settings' traced sentence and drawings. */
+   (book-words.css, .hl-word-fill): Settings' drawings. */
 .focus-fill {
   position: relative;
   display: inline-block;
