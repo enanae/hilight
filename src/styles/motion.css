@@ -140,6 +140,9 @@
   visibility: visible;
   /* Over each place's own tone, whichever file sets it. */
   background: transparent !important;
+  /* Safari scrolls to the button that takes focus a moment after the place opens, when that button is still below the
+     screen with its card: the whole place was scrolled up, title and all. A clipped box cannot be scrolled. */
+  overflow: clip;
 }
 .card-edge {
   position: absolute;

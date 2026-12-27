@@ -166,6 +166,32 @@ const cardFrames = (selector) => `() => {
   };
 }`;
 
+/**
+ * Safari scrolls to the button that has focus a moment after a place opens (seen on the iPhone simulator, 27 Dec 2026):
+ * Practice was scrolled up by most of the screen while its card was still below, title and all. Chrome does not, so
+ * the test does it for Safari in the first frame of the move.
+ */
+export async function phoneAPageIsNotScrolledWhileItsCardComes(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  for (const [name, selector] of [['Practice', '.practice-content'], ['Settings', '.settings-book']]) {
+    await page.evaluate((place) => {
+      window.__scrolledTo = false;
+      const tick = () => {
+        const moving = document.querySelector(`${place}.card-moving`);
+        if (!moving) return requestAnimationFrame(tick);
+        [...moving.querySelectorAll('button')].at(-1).scrollIntoView();
+        window.__scrolledTo = true;
+      };
+      requestAnimationFrame(tick);
+    }, selector);
+    const frames = (await everyFrame(page, cardFrames(selector), () => page.openPlace(name))).filter((f) => f.paper !== null);
+    assert.ok(await page.evaluate(() => window.__scrolledTo), `${name}: the button was scrolled to while the card moved`);
+    assert.equal(new Set(frames.map((f) => f.title)).size, 1, `${name}: its title stays on the table: ${JSON.stringify(frames)}`);
+    await page.key('Escape');
+    await settle(page);
+  }
+}
+
 /** Nothing drawn for a move is left once it is over. */
 const leftOver = () => [...document.querySelectorAll('.card-moving, .card-edge, .card-band, .leaving, [data-book-card]')].map((el) => el.className);
 

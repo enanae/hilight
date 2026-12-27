@@ -1,13 +1,15 @@
 // Cards that move over a background that stays still (style guide 2.13; Ane, 27 Dec 2026), in the iPhone's own Safari:
-// Practice, Vocabulary and Settings opened and closed, Home and a book opened. Each is done twice. First at its own
-// speed, with where the title, the page's paper and the book are in every frame drawn. Then held still partway, for a
-// picture: the simulator draws seconds behind the page. Last, Practice is recorded, ten times slower.
+// Practice, Vocabulary and Settings opened and closed, Home and a book opened. Each is done twice. First ten times
+// slower, as a hosted Mac draws only two or three frames of a move at its own speed, with where the title, the page's
+// paper and the book are in every frame that differs from the one before. Then held still partway, for a picture: the
+// simulator draws seconds behind the page. Practice is held at every FILM_STEP ms, which makes a film of it.
 // With pack es-home, HiLight is first put on the Home Screen and opened from there, as an app without Safari's bars.
 // Run with the iphone-probe workflow (docs/iphone-probe.md). Runs in the app's page.
 (() => {
   const STEP_KEY = 'hilight-probe-cards-move';
   const HELD_AT = 0.3;
   const SLOWER = 10;
+  const FILM_STEP = 25;
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
   const post = (path, data) => fetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
   const report = (step, extra = {}) => post('/probe/report', { step, ...extra });
@@ -23,15 +25,17 @@
   const pressKey = (key) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   const onHomeScreen = () => navigator.standalone === true;
 
-  /** What the app's moves are given as they start: held at a share of their way, or played slower. */
+  /** What the app's moves are given as they start: held still, or played slower. */
   let asked = null;
   const moves = [];
+  const lengthOf = (move) => Number(move.effect.getTiming().duration);
+  /** Every move held `ms` after its start, or at its end if it is shorter than that. */
+  const holdAt = (ms) => moves.forEach((move) => (move.currentTime = Math.min(ms, lengthOf(move))));
   const animate = Element.prototype.animate;
   Element.prototype.animate = function (...given) {
     const move = animate.apply(this, given);
-    if (asked?.heldAt !== undefined) {
+    if (asked?.held) {
       move.pause();
-      move.currentTime = asked.heldAt * Number(move.effect.getTiming().duration);
       moves.push(move);
     } else if (asked?.rate) move.playbackRate = asked.rate;
     return move;
@@ -52,14 +56,17 @@
     let going = true;
     const each = () => {
       if (!going) return;
-      frames.push({ title: place && (top(`${place} .card-band .frame-title`) ?? top(`${place} .frame-title`)), paper: place && top(`${place} .card-edge`), book: top(BOOK), start: top('#upload-area:not(.hidden) .start-back, [data-book-card] #upload-area') });
+      const frame = { title: place && (top(`${place} .card-band .frame-title`) ?? top(`${place} .frame-title`)), paper: place && top(`${place} .card-edge`), book: top(BOOK), start: top('#upload-area:not(.hidden) .start-back, [data-book-card] #upload-area') };
+      if (JSON.stringify(frame) !== JSON.stringify(frames.at(-1))) frames.push(frame);
       requestAnimationFrame(each);
     };
     requestAnimationFrame(each);
+    asked = { rate: 1 / SLOWER };
     act();
     await sleep(700);
-    going = false;
     await atRest();
+    going = false;
+    asked = null;
     return frames;
   }
 
@@ -74,12 +81,18 @@
     return found;
   }
 
-  async function shownHeld(name, act) {
-    asked = { heldAt: HELD_AT };
+  /** A picture of the move held at 0.3 of its way, or one at every FILM_STEP of it. */
+  async function shownHeld(name, act, filmed) {
+    asked = { held: true };
     act();
     await until(() => moves.length > 0, `${name} moving`, 10000);
-    await sleep(6000);
-    await post(`/probe/shot?name=${name}`);
+    const length = Math.max(...moves.map(lengthOf));
+    const times = filmed ? Array.from({ length: Math.ceil(length / FILM_STEP) }, (_, i) => i * FILM_STEP) : [HELD_AT * length];
+    for (const ms of times) {
+      holdAt(ms);
+      await sleep(filmed ? 4000 : 6000);
+      await post(`/probe/shot?name=${name}${filmed ? `-${String(ms).padStart(3, '0')}ms` : ''}`);
+    }
     asked = null;
     moves.splice(0).forEach((move) => move.play());
     await atRest();
@@ -141,18 +154,14 @@
     }
     for (const [name, , act] of MOVES) {
       await ready(name);
-      await shownHeld(name, act);
+      await shownHeld(name, act, name.startsWith('practice'));
     }
-    asked = { rate: 1 / SLOWER };
-    await post('/probe/record?name=practice');
-    await sleep(2000);
-    MOVES[0][2]();
-    await sleep(4500);
-    MOVES[1][2]();
-    await sleep(4500);
-    await post('/probe/record');
     await report('done');
   }
 
-  addEventListener('load', () => run().catch((error) => report('error', { error: String(error?.stack ?? error) })));
+  addEventListener('load', () => run().catch(async (error) => {
+    // Safari's stack leaves out what the error says.
+    await report('error', { error: `${error}\n${error?.stack ?? ''}` });
+    await post('/probe/shot?name=error');
+  }));
 })();

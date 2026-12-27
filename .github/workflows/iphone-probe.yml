@@ -193,18 +193,6 @@ jobs:
             echo
             echo "SHOT-END $f"
           done
-      # A film (cards-move.js), made small, in lines short and slow enough that the log keeps them all.
-      - name: Films into the log
-        if: always()
-        run: |
-          cd ios-probe-out
-          for f in *.mp4; do
-            [ -s "$f" ] || continue
-            avconvert --source "$f" --output "small-$f" --preset Preset640x480 --replace || cp "$f" "small-$f"
-            echo "FILM-BEGIN $f $(wc -c < "small-$f") $(shasum -a 256 < "small-$f" | cut -c1-64)"
-            base64 -i "small-$f" | fold -w 20000 | while read -r line; do echo "FILM $line"; sleep 0.1; done
-            echo "FILM-END $f"
-          done
       # A probe that looks for faults of the page (finger/page.js) says what it found in each report: the run fails for any,
       # and also when the probe did not get to its end. A reader's update is judged so too: on 26 Dec 2026 its script
       # stopped with an error at the first word, and the run was green.

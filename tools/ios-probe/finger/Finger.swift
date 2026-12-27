@@ -160,6 +160,8 @@ final class Finger: XCTestCase {
       }
     }
     let row = safari.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] 'add to home screen'")).firstMatch
+    // iOS 26 shows only a few rows at first, with the rest behind View More.
+    if !row.waitForExistence(timeout: 5) { _ = tapFirst(named: ["view more"], within: 5) }
     for _ in 0..<6 where !(row.waitForExistence(timeout: 3) && row.isHittable) { safari.swipeUp() }
     guard row.exists else { return Answer(ok: false, error: "no Add to Home Screen", found: names()) }
     row.tap()
@@ -174,7 +176,9 @@ final class Finger: XCTestCase {
   }
 
   private func tapFirst(named wanted: [String], within seconds: Double) -> Bool {
-    let button = safari.buttons.matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", wanted, wanted)).firstMatch
+    // One comparison for each name: IN[c] found no button at all (27 Dec 2026).
+    let anyOf = wanted.flatMap { [NSPredicate(format: "label ==[c] %@", $0), NSPredicate(format: "identifier ==[c] %@", $0)] }
+    let button = safari.buttons.matching(NSCompoundPredicate(orPredicateWithSubpredicates: anyOf)).firstMatch
     guard button.waitForExistence(timeout: seconds) else { return false }
     button.tap()
     return true
@@ -198,8 +202,10 @@ final class Finger: XCTestCase {
     [frame.minX, frame.minY, frame.width, frame.height].map { Double($0) }
   }
 
-  /// The names of the buttons outside the page, to find what this version of iOS calls them.
+  /// The names of all buttons and rows, to find what this version of iOS calls them. Read from one picture of all that
+  /// Safari shows: asked one by one, a button that had just gone ended the whole test (27 Dec 2026).
   private func names() -> [String] {
-    safari.buttons.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" }
+    guard let shown = try? safari.snapshot() else { return [] }
+    return everything(in: shown).filter { [.button, .cell, .switch].contains($0.elementType) }.prefix(60).map { "\($0.label)|\($0.identifier)" }
   }
 }

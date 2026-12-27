@@ -15,7 +15,7 @@
  *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
-import { execFile, execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { loadavg, tmpdir } from 'node:os';
@@ -225,23 +225,6 @@ function answerServiceWorker(response) {
   return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(script.replace(part, nothing));
 }
 
-/** The film being made of the simulator's screen (cards-move.js), and its end: simctl writes the file once it is interrupted. */
-let film = null;
-async function record(name) {
-  if (film) {
-    const ended = new Promise((done) => film.on('close', done));
-    film.kill('SIGINT');
-    film = null;
-    await ended;
-  }
-  if (!name) return;
-  film = spawn('xcrun', ['simctl', 'io', 'booted', 'recordVideo', '--codec=h264', '--force', join(out, `${name}.mp4`)], { stdio: 'inherit' });
-  film.on('error', (error) => {
-    console.log(`RECORD FAILED: ${error.message}`);
-    film = null;
-  });
-}
-
 const LARGE = 1_000_000;
 /** Two tabs: name in the log what the service worker asks for by itself, and every large file, with the time each was sent. */
 function noteFile(request, response, path) {
@@ -413,11 +396,6 @@ async function answer(request, response) {
     } catch (error) {
       console.log(`SHOT FAILED ${name}: ${error.message}`);
     }
-    return response.writeHead(204).end();
-  }
-  // Film the screen under `name`, or without one end the film.
-  if (url.pathname === '/probe/record') {
-    await record((url.searchParams.get('name') ?? '').replace(/[^\w-]/g, ''));
     return response.writeHead(204).end();
   }
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();

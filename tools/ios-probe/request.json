@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-8ur7yf",
-  "why": "Practice, Vocabulary, Settings, Home and a book opened and closed: only the card moves (PR 1606), in Safari and from the Home Screen",
+  "why": "Practice, Vocabulary, Settings, Home and a book opened and closed: only the card moves (PR 1606), in Safari and from the Home Screen, now that Safari no longer scrolls the page while its card comes",
   "runs": [
     {
       "probe": "cards-move.js",
