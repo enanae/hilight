@@ -40,8 +40,20 @@ export function openStarterDefinitions(language: string): void {
 export async function starterSections(language: string, word: string): Promise<Section[] | null> {
   const code = primaryLanguage(language);
   const pages = await opened.get(code);
-  const lines = pages?.lines.get(word);
+  const lines = pages && linesFor(pages, word, code);
   return pages && lines ? sectionsFromLines(lines, nameOnWiktionary(code) ?? '', code, pages.format) : null;
+}
+
+/** The word with its first letter the other way: Воск for воск, воск for Воск. */
+export function withOtherCapital(word: string, language: string): string {
+  const [first = '', ...rest] = word;
+  const lower = first.toLocaleLowerCase(language);
+  return (first === lower ? first.toLocaleUpperCase(language) : lower) + rest.join('');
+}
+
+/** The word's lines. The file has both spellings of a word, with a capital and without, wherever the dictionary does: one it lacks has no page. */
+function linesFor({ lines }: StarterPages, word: string, language: string): readonly string[] | undefined {
+  return lines.get(word) ?? (lines.has(withOtherCapital(word, language)) ? [] : undefined);
 }
 
 /** Use these pages for the language, for tests and tools; null for none. */

@@ -35,7 +35,10 @@ describe('the file of a starter book', () => {
 });
 
 describe('a word of the open starter book', () => {
-  afterEach(() => setStarterPages('uk', null));
+  afterEach(() => {
+    setStarterPages('uk', null);
+    setStarterPages('nl', null);
+  });
 
   it.each([
     ['дівчинка', 'girl'],
@@ -50,8 +53,14 @@ describe('a word of the open starter book', () => {
   });
 
   it('is known at once to have no definition, as a name in the story', async () => {
+    setStarterPages('nl', definitions('nl'));
+    expect(await lookupWord('nl', 'Bwire')).toEqual({ ok: false, reason: 'not-found' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('is known to have no page with a capital where the book has it without one', async () => {
     setStarterPages('uk', definitions('uk'));
-    expect(await lookupWord('uk', 'зімбегвіре')).toEqual({ ok: false, reason: 'not-found' });
+    await lookupWord('uk', 'Рахуємо', { printed: 'Рахуємо', opening: false });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

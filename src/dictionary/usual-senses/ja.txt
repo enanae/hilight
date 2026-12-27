@@ -5,7 +5,6 @@
 うるさい	shut
 うんざり	tired
 お嬢様	miss
-さて	now
 しつこい	persistent
 すぐ	soon
 ずっと	time
@@ -138,7 +137,6 @@
 差別	discrimination
 巻	volume
 巻き込む	involve
-市	city
 幸せ	happiness
 幸福	happiness
 幸運	luck
@@ -147,11 +145,9 @@
 式	formula
 張る	put up
 強気	bullish
-当てる	guess
 当然	course
 影	shadow
 彼氏	boyfriend
-後	later time afterwards
 必ず	without fail
 快速	rapid
 怖い	scared
@@ -359,15 +355,12 @@
 党	Noun	political party
 道	Noun	road, way
 ホーム	Noun	home; platform (at a station)
-もつ	Verb	to have, to hold
 報じる	to report
 初め	Noun	beginning, start
 約	about, approximately
-つく	Verb	to be attached; to arrive
 核	Noun	nucleus, core; nuclear weapons
 一日	Noun	one day; the first day of the month
 出馬	coming forward
-種	Noun	kind, type; seed
 出場	participation
 喫す	Verb	to suffer (a defeat); to eat, to drink, to smoke
 保守	Noun	conservatism; maintenance
@@ -375,7 +368,6 @@
 クリ	Noun	chestnut
 バリ	Bali
 投稿	Noun	post (on a website); contribution to a newspaper
-孫	grandchild
 半	Noun	half
 一緒	Noun	together; the same
 ハイ	Noun	high; whisky with soda
@@ -406,7 +398,6 @@
 覚える	Verb	to remember; to learn
 教える	Verb	to teach; to tell
 早い	Adjective	early; fast
-好き	Adjective	liked, favourite (猫が好き: I like cats)
 嫌い	Adjective	disliked (猫が嫌い: I don't like cats)
 静か	Adjective	quiet; calm
 元気	Adjective	well, healthy; lively
@@ -423,7 +414,6 @@
 親切	Noun	kindness
 上手	Adjective	good at, skilful
 消す	Verb	to turn off; to put out; to erase
-押す	Verb	to push, to press
 次	Noun	next, following
 四時	Noun	four o'clock
 大阪	Proper noun	Osaka, a city
@@ -466,7 +456,6 @@
 携帯	Noun	mobile phone; carrying with you
 セレブ	Noun	celebrity; rich person
 麺	Noun	noodles
-やる	Verb	to do; to give (to a child or an animal)
 聞く	Verb	to hear, to listen; to ask
 大きな	Adjective	big, large
 大きな	Determiner	big, large
@@ -474,9 +463,7 @@
 小さな	Determiner	small, little
 一番	Adverb	most, best; number one
 ソング	Noun	song
-かかる	Verb	to take (time or money); to hang
 感謝祭	Noun	Thanksgiving; event to thank customers
-通り	Noun	street; as, in the way that
 後で	Adverb	later
 腕	Noun	arm; also: skill
 外	Noun	outside
@@ -497,3 +484,152 @@
 間	Noun	the time while, during; space between
 パクッ	Adverb	with a snap, in one bite
 ビューン	Interjection	whoosh (the sound of something fast)
+街	Noun	town, city; a busy street
+枝	Noun	branch, twig
+背	Noun	back; a person's height
+おばあさん	Noun	grandmother; old woman
+おじいさん	Noun	grandfather; old man
+おじさん	Noun	uncle; a middle-aged man
+おばさん	Noun	aunt; a middle-aged woman
+一本	Noun	one (of something long and thin)
+あと	Noun	after, later; the rest
+後	Noun	after, later; behind
+じっと	Adverb	still, without moving; (to look) hard
+青い	Adjective	blue; green, unripe
+前	Noun	before, ago; the front
+いける	Verb	can go; to go well (してはいけない: must not do)
+生ける	Verb	to arrange (flowers)
+そば	Noun	near, beside; soba noodles
+側	Noun	near, beside; side
+布団	Noun	futon: Japanese bedding to sleep on
+あさい	Adjective	shallow
+腹	Noun	belly, stomach (腹を立てる: to get angry)
+違い	Noun	difference (に違いない: must be, surely)
+なれる	Verb	to get used to; can become
+時	Noun	time; when
+種	Noun	seed; kind, type
+席	Noun	seat
+決める	Verb	to decide; to score (a goal)
+かむ	Verb	to bite, to chew
+取り上げる	Verb	to pick up; to take away; to bring up (a topic)
+もと	Noun	under, beside (a person); origin, cause
+くわえる	Verb	to hold in the mouth; to add
+サバ	Noun	mackerel
+面倒	Noun	trouble, bother (面倒を見る: to look after)
+はねる	Verb	to jump, to bounce
+カバ	Noun	hippopotamus
+すむ	Verb	to end, to be over; to live
+決まる	Verb	to be decided, to be settled
+決まって	Adverb	always, without fail
+たてる	Verb	to stand up, to build; to make (a sound)
+立てる	Verb	to stand up, to set up; to make (a sound)
+はいる	Verb	to go in, to enter
+房	Noun	bunch (of bananas, of grapes)
+村中	Noun	the whole village
+水入れ	Noun	a container for water
+カラカラ	Adverb	bone dry, parched; with a rattle
+悪い	Adjective	bad; sorry
+多め	Noun	a little more than usual
+近づく	Verb	to come closer, to approach
+たまる	Verb	to build up, to pile up
+こしらえる	Verb	to make
+さて	Conjunction	well then, now
+乗せる	Verb	to put on, to load; to give a lift to
+ひと	Noun	person
+つける	Verb	to put on, to attach; to turn on (気をつける: to be careful)
+数人	Noun	several people
+当てる	Verb	to put against, to touch; to hit; to guess right
+せんたく	Noun	washing, laundry; choice
+病気	Noun	illness, disease
+かかる	Verb	to take (time or money); to hang; to fall ill with
+帰る	Verb	to go home, to come home, to return
+かえる	Verb	to go home, to come home, to return; to change
+付く	Verb	to be attached, to stick (付いていく: to go along with)
+つく	Verb	to be attached, to stick; to arrive (気がつく: to notice)
+さあ	Interjection	come on, now then; well, I'm not sure
+すます	Verb	to finish (耳をすます: to listen carefully)
+たつ	Verb	to stand, to stand up; to pass (time)
+出す	Verb	to take out, to put out; to give off; to serve (food)
+おこる	Verb	to get angry; to happen
+あわせる	Verb	to put together, to match
+合わせる	Verb	to put together, to match, to keep in time with
+一切れ	Noun	one slice, one piece
+フン	Interjection	hmph!
+はる	Verb	to stretch, to put up; to stick on
+とこ	Noun	place, short for ところ
+通る	Verb	to pass, to go through
+市	Noun	city; market
+つらい	Adjective	hard, painful (to bear)
+辛い	Adjective	spicy, hot; hard, painful (to bear)
+いつか	Adverb	some day, one day
+下ろす	Verb	to take down, to lower
+おろす	Verb	to take down, to lower
+おりる	Verb	to go down, to get off
+きつい	Adjective	hard, harsh; tight
+なす	Verb	to do, to accomplish
+ふるまう	Verb	to behave; to treat (someone to a meal)
+あいだ	Noun	while, during; between
+漁る	Verb	to rummage through, to hunt for
+ふける	Verb	to be absorbed in; to grow late; to grow old
+そろそろ	Adverb	soon, about time; slowly
+子	Noun	child; young (of an animal)
+おさめる	Verb	to achieve (good results); to pay; to govern
+すく	Verb	to become empty (お腹がすく: to get hungry)
+出来る	Verb	can, to be able to; to be made
+遠い	Adjective	far, distant
+とおい	Adjective	far, distant
+なくす	Verb	to lose; to get rid of
+バラバラ	Adverb	in pieces, scattered
+ばらばら	Adverb	in pieces, scattered
+実は	Adverb	in fact, actually
+毛	Noun	hair, fur, wool
+音	Noun	sound, noise
+ご飯	Noun	meal; cooked rice
+ごはん	Noun	meal; cooked rice
+御飯	Noun	meal; cooked rice
+気	Noun	mind, feeling (気がつく: to notice)
+孫	Noun	grandchild
+客引き	Noun	tout: a person who calls customers over
+何度	Noun	how many times; many times
+分かる	Verb	to understand, to know
+わかる	Verb	to understand, to know
+押す	Verb	to push, to press
+かける	Verb	to hang, to put over; to sit on; to make (a call)
+隣	Noun	next to, beside; next door
+思い	Noun	thought, feeling
+作戦	Noun	plan, strategy; military operation
+働く	Verb	to work
+ぞんざい	Adjective	careless, rough; rude
+集まり	Noun	gathering, meeting; group
+そろえる	Verb	to put in order, to get together; to make even
+何年	Noun	how many years; many years
+念	Noun	care; thought, feeling (念を押す: to make sure)
+留める	Verb	to fasten, to keep in place
+ピッタリ	Adverb	exactly, perfectly; tightly
+ぴったり	Adverb	exactly, perfectly; tightly
+もつ	Verb	to have, to hold, to carry
+持つ	Verb	to have, to hold, to carry
+好き	Adjective	liked, favourite (猫が好き: I like cats)
+仕方	Noun	way of doing (仕方がない: it can't be helped)
+至る	Verb	to lead to, to reach (至る所: everywhere)
+臭い	Adjective	smelly; a bad smell
+向かう	Verb	to face, to go towards
+棒	Noun	stick, pole
+快い	Adjective	pleasant (快く: gladly)
+不自由	Adjective	disabled, impaired; inconvenient
+変える	Verb	to change
+通り	Noun	street; as, in the way that
+つまる	Verb	to be packed full; to be blocked
+一杯	Noun	one cup, one glass; full
+日なた	Noun	a sunny place
+ひっくり返す	Verb	to turn over, to knock over
+楽しみ	Noun	pleasure, something to look forward to
+眠れる	Verb	can sleep
+迎える	Verb	to go to meet, to welcome
+空ける	Verb	to empty; to be away from (home)
+うたう	Verb	to sing
+歌う	Verb	to sing
+もん	Particle	because, you see (at the end of a sentence)
+何人	Noun	how many people; several people
+お昼	Noun	noon; lunch
+やる	Verb	to do; to give

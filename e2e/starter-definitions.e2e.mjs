@@ -7,6 +7,8 @@ import { UNREACHABLE } from './lib/network.mjs';
 
 export const knownDefects = {};
 
+/** The chapter that begins "Жила-була щаслива родина". */
+const CHAPTER = 'Воскові діти';
 const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
 
 export async function aStarterBooksWordsAreDefinedWithoutWiktionary(ctx) {
@@ -20,14 +22,18 @@ export async function aStarterBooksWordsAreDefinedWithoutWiktionary(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(STARTER('uk'), { timeout: 30_000 });
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+  await page.evaluate((name) => [...document.querySelectorAll('#toc-panel button, #toc-panel a')].find((e) => e.textContent.includes(name))?.scrollIntoView({ block: 'center' }), CHAPTER);
+  await page.goToChapter(CHAPTER);
 
   for (const [word, meaning] of [
     ['Жила-була', /once upon a time there lived/],
     ['родина', /family/],
-    ['ночі', /night/],
+    ['вогню', /fire/],
   ]) {
+    await page.waitFor((text) => window.__e2e.words(text).length > 0, { message: `"${word}" on the page`, timeout: 10_000 }, word);
     const rect = await page.wordRect(word, 0, { scroll: true });
-    assert.ok(rect, `"${word}" is in the book`);
     await page.longPress(rect.x, rect.y);
     await page.waitFor((pattern) => new RegExp(pattern).test(window.__e2e.popup()?.textContent ?? ''), { message: `the definition of ${word}`, timeout: 4000 }, meaning.source);
     await page.tapOutsidePopup();

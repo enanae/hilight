@@ -1,0 +1,50 @@
+/**
+ * Two misreadings of IPADIC's that show a reader the definition of another word (Japanese starter book, 27 Dec 2026):
+ *
+ * - a word in katakana it does not know, cut where a word it knows happens to stand in it: キャッサバ "cassava" was キャッ
+ *   "eek!" + サバ "mackerel", and アナンシ "Anansi" ended in シ, "the syllable shi". No word ends in a small ッ inside a run
+ *   of katakana, and a lone katakana is no word there, so such a run is one word;
+ * - かれ "he" in hiragana before a particle, read as a form of かれる "to dry up" (かれの戸口 "his door").
+ */
+import { field, type LinderaPiece } from './lindera';
+
+const KATAKANA_ONLY = /^[ァ-ヺー]+$/u;
+const HE = 'かれ';
+const HE_READ: readonly string[] = ['名詞', '代名詞', '一般', '*', '*', '*', HE, 'カレ', 'カレ'];
+
+const touches = (piece: LinderaPiece, next: LinderaPiece | undefined) => next?.byte_start === piece.byte_end;
+const isCutWrongly = (run: readonly LinderaPiece[]) =>
+  run.some(({ surface }, at) => [...surface].length === 1 || (at < run.length - 1 && surface.endsWith('ッ')));
+
+/** The pieces in katakana from `start` that stand right next to each other. */
+function katakanaRun(pieces: readonly LinderaPiece[], start: number): LinderaPiece[] {
+  let end = start;
+  while (end < pieces.length && KATAKANA_ONLY.test(pieces[end]!.surface) && (end === start || touches(pieces[end - 1]!, pieces[end]))) end++;
+  return pieces.slice(start, end);
+}
+
+/** The run as one word that IPADIC does not know. */
+const joined = (run: readonly LinderaPiece[]): LinderaPiece => ({
+  surface: run.map((piece) => piece.surface).join(''),
+  details: ['名詞', '一般', '*', '*', '*', '*', '*'],
+  byte_start: run[0]!.byte_start,
+  byte_end: run.at(-1)!.byte_end,
+  is_unknown: true,
+});
+
+const isHeBeforeParticle = (piece: LinderaPiece, next: LinderaPiece | undefined) =>
+  piece.surface === HE && field(piece, 0) === '動詞' && touches(piece, next) && field(next!, 0) === '助詞' && !['て', 'ば', 'つつ', 'ながら'].includes(next!.surface);
+
+/** lindera's pieces with these misreadings mended. */
+export function mendMisreadings(pieces: readonly LinderaPiece[]): LinderaPiece[] {
+  const mended: LinderaPiece[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i]!;
+    const run = katakanaRun(pieces, i);
+    if (run.length > 1) {
+      mended.push(...(isCutWrongly(run) ? [joined(run)] : run));
+      i += run.length - 1;
+    } else mended.push(isHeBeforeParticle(piece, pieces[i + 1]) ? { ...piece, details: [...HE_READ] } : piece);
+  }
+  return mended;
+}

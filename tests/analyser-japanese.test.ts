@@ -40,6 +40,19 @@ describe('japanese analyser', () => {
     expect(summary('問答、無用。')).toEqual([['問答', '問答'], ['無用', '無用']]);
   });
 
+  it('reads a katakana word IPADIC cut at a small ッ or down to one kana as one word', () => {
+    const cut = (text: string) => summary(text).map(([word]) => word);
+    expect(cut('キャッサバを食べた。')[0]).toBe('キャッサバ');
+    expect(cut('アナンシは笑った。')[0]).toBe('アナンシ');
+    // Two words IPADIC knows stay two.
+    expect(cut('ライバルグループと戦う。').slice(0, 2)).toEqual(['ライバル', 'グループ']);
+  });
+
+  it('reads かれ before a particle as "he", not a form of かれる "to dry up"', () => {
+    expect(summary('かれの戸口は低すぎた。')[0]).toEqual(['かれ', 'かれ']);
+    expect(summary('井戸がかれて困った。')).toContainEqual(['かれて', 'かれる']);
+  });
+
   it('joins a verb or adjective with what inflects it', () => {
     const cases: [string, string][] = [
       ['覚ました', '覚ます'],

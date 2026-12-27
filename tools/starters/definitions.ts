@@ -1,6 +1,7 @@
 /**
  * Writes public/starters/definitions-<language>.txt.gz: the dictionary's lines for every page the app asks for while a
- * reader looks up every word of the language's starter book (src/dictionary/starter-definitions.ts). The words are
+ * reader looks up every word of the language's starter book (src/dictionary/starter-definitions.ts), and for the same word
+ * with its first letter the other way (Воск, воск). The words are
  * looked up with the app's own code and its downloadable dictionary, with no connection, and each page asked for is
  * noted (recording-dictionary.ts). Run by build-definitions.mjs.
  *
@@ -11,8 +12,11 @@ import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { offerFormTable, useFormsStorage } from '../../src/app/form-tables';
 import { printedForLookup } from '../../src/dictionary/cached-lookup';
+import { forgetRemembered } from '../../src/dictionary/definition-memory';
 import { lookupWord } from '../../src/dictionary/lookup';
+import { forgetMisses } from '../../src/dictionary/wiktionary-lookup';
 import { dictionaryBuild, parsePart, partFor, useDictionaryStorage, type DictionaryIndex } from '../../src/dictionary/offline-dictionary';
+import { withOtherCapital } from '../../src/dictionary/starter-definitions';
 import { characterParts } from '../../src/text/character-parts';
 import { loadGrammarLists } from '../../src/text/grammar-lists';
 import { loadHyphenatedWords } from '../../src/text/hyphenated-words';
@@ -53,6 +57,8 @@ async function lookUpParagraph(tokens: readonly Token[]): Promise<void> {
     const before = text.slice(bounds.find((bound) => bound.start <= start && start < bound.end)?.start ?? 0, start);
     const lookup = token.lookup && token.lookup !== word ? { lookup: token.lookup } : {};
     await lookupWord(language, token.lookup ?? word, printedForLookup({ ...lookup, context: { printed: token.text, before } }));
+    // A heading's words are looked up ahead of the reader too, where nothing says yet whether one opens a sentence.
+    for (const opening of [true, false]) await lookupWord(language, word, { printed: token.text, opening });
     for (const asked of [word, ...(token.parts ?? characterParts(language, word) ?? [])]) await lookupWord(language, asked);
   }
 }
@@ -72,13 +78,19 @@ function linesOf(index: DictionaryIndex, word: string): readonly string[] {
 
 useFormsStorage({ base: `${SITE}forms/`, gunzip, fetch: answers.fetch, open: async () => everythingKept } as unknown as Parameters<typeof useFormsStorage>[0]);
 useDictionaryStorage({ base: `${SITE}dictionaries/`, gunzip, fetch: answers.fetch, open: async () => everythingKept });
-await offerFormTable(language);
 await Promise.all([loadGrammarLists(language), loadHyphenatedWords(language), ...(language === 'vi' ? [loadVietnameseWords()] : [])]);
+// Before the table of word forms is there, as in a book just opened, the app asks for other pages than after.
+for (const paragraph of await bookTokens(language)) await lookUpParagraph(paragraph);
+await offerFormTable(language);
+forgetRemembered();
+forgetMisses();
 for (const paragraph of await bookTokens(language)) await lookUpParagraph(paragraph);
 
 const index = JSON.parse(readFileSync(`public/dictionaries/${language}/index.json`, 'utf8')) as DictionaryIndex;
 const book = createHash('sha256').update(readFileSync(`public/starters/${language}.epub`)).digest('hex').slice(0, 12);
-const words = [...askedFor].filter((word) => !/[\t\n]/u.test(word)).sort();
+const hasPage = (word: string) => linesOf(index, word)[0] !== `${word}\t`;
+const otherSpellings = [...askedFor].map((word) => withOtherCapital(word, language)).filter(hasPage);
+const words = [...new Set([...askedFor, ...otherSpellings])].filter((word) => !/[\t\n]/u.test(word)).sort();
 const header = `# book ${book} dictionary ${dictionaryBuild(index)} format ${index.format}`;
 const file = gzipSync([header, ...words.flatMap((word) => linesOf(index, word))].join('\n') + '\n', { level: 9 });
 writeFileSync(`public/starters/definitions-${language}.txt.gz`, file);

@@ -32,6 +32,7 @@
 へ	Particle	to, toward
 や	Particle	and (among others)
 より	Particle	than
+より	Adverb	more, further
 より	Particle	from
 か	Particle	(makes a question)
 か	Particle	or
@@ -56,7 +57,7 @@
 ところが	Conjunction	however, but
 つまり	Conjunction	in other words, that is
 すなわち	Conjunction	that is, namely
-ただ	Adverb	only, just
+ただ	Adverb	only, just; free, for nothing
 ただ	Conjunction	but, however
 ただし	Conjunction	however, but
 なお	Conjunction	in addition, note that
@@ -109,7 +110,7 @@
 られる	Auxiliary	can
 せる	Auxiliary	make, let (someone do)
 させる	Auxiliary	make, let (someone do)
-よう	Noun	like, as, as if
+よう	Noun	like, as, as if (ようになる: to come to do)
 よう	Noun	so that, in order to
 よう	Noun	way, manner
 みたい	Adjective	like, seems
@@ -117,6 +118,7 @@
 らしい	Adjective	typical of, like a
 そう	Adverb	so, that way
 そう	Noun	looks like, seems
+そう	Suffix	looks, seems (忙しそう: looks busy)
 そう	Noun	I hear that
 べし	Auxiliary	should, ought to
 はず	Noun	should, is expected to
@@ -128,7 +130,7 @@
 ところ	Noun	place
 ところ	Noun	point, moment (just as)
 まま	Noun	as it is, still
-わけ	Noun	reason, meaning
+わけ	Noun	reason (わけがない: it is not possible that)
 する	Verb	do
 する	Verb	make into, choose
 いる	Verb	is, there is (a person or animal)
@@ -137,8 +139,7 @@
 ある	Verb	have
 ある	Determiner	a certain, one
 なる	Verb	become, get
-できる	Verb	can, be able to
-できる	Verb	be made, be finished
+できる	Verb	can, be able to; be made, be finished
 言う	Verb	say
 言う	Verb	call, be called
 いう	Verb	say
@@ -150,7 +151,7 @@
 行く	Verb	go
 いく	Verb	go
 いく	Auxiliary	(goes on, keeps)
-しまう	Auxiliary	(finishes, or does by mistake)
+しまう	Auxiliary	to finish, to do by mistake (after て); to put away
 みる	Verb	see, look at
 みる	Auxiliary	try (doing)
 くれる	Verb	give (to me)
@@ -159,7 +160,7 @@
 あげる	Auxiliary	(does for someone)
 もらう	Verb	receive, get
 もらう	Auxiliary	(has someone do)
-おく	Auxiliary	(does in advance)
+おく	Auxiliary	to do in advance (after て); to put, to leave
 くださる	Verb	please (do), kindly do
 くださる	Verb	give (to me, polite)
 下さる	Verb	please (do), kindly do
@@ -218,7 +219,7 @@
 まだ	Adverb	still
 まだ	Adverb	not yet (with a negative)
 とても	Adverb	very
-よく	Adverb	often
+よく	Adverb	often; well, carefully
 よく	Adverb	well
 すぐ	Adverb	at once, soon
 少し	Adverb	a little
@@ -290,7 +291,7 @@
 そうした	Determiner	such, that kind of
 あらゆる	Determiner	every, all kinds of
 とき	Noun	time; when (…とき)
-うち	Noun	inside; among; while (…うちに); home
+うち	Noun	home, house; my, our; inside, among (…うちに: while)
 ほう	Noun	side, direction; (…ほうが) more, rather
 よる	Verb	(…による, …によって) by, because of, according to
 しれる	Verb	(…かもしれない) may, might
