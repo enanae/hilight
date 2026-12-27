@@ -1,6 +1,6 @@
 /**
- * Whether the top of the reading screen shows the whole book's words in their levels (Ane, 14 Dec): a thin strip
- * above the book's name, so that marking a common word shows its level's part of the book grow. On until the reader
+ * Whether the reading screen shows the whole book's words in their levels (Ane, 14 Dec): a thin strip, at the top of
+ * the page until 27 Dec 2026 (hence the names here), now beside ⋯ in the bottom bar, so that marking a common word shows its level's part of the book grow. On until the reader
  * turns it off in Settings, Page: it has no numbers in it, and seeing a mark move the whole book is what it is for.
  */
 import { keptSetting, onceChosen, oneOf } from '../kept-setting';

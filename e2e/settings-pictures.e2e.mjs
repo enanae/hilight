@@ -26,13 +26,13 @@ const edgesOf = (page, scope) =>
     const style = (el, pseudo) => (el ? getComputedStyle(el, pseudo) : null);
     const pieces = (selector) => [...document.querySelectorAll(`${within} ${selector} > i`)].map((i) => ({ level: i.dataset.level, colour: style(i).backgroundColor, corners: style(i).borderRadius }));
     const strip = find('.book-strip');
-    const name = find('.running-head-name');
+    const name = find('.footline-name');
     const foot = find('.footline');
     return {
       headTone: style(find('.running-head-title')).backgroundColor,
       nameColour: style(name).color,
       nameWeight: style(name).fontWeight,
-      stripUnderName: strip.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 3,
+      house: [...find('.house-mark').querySelectorAll('path')].map((path) => [path.getAttribute('class'), style(path).fill]),
       stripHeight: style(strip).height,
       stripGap: style(strip).columnGap,
       stripPieces: pieces('.book-strip'),
@@ -41,7 +41,6 @@ const edgesOf = (page, scope) =>
       footShadow: style(foot, '::before').boxShadow,
       footText: style(find('.footline-row')).color,
       footStrong: style(find('.footline-how b'))?.color,
-      bar: pieces('.footline-bar'),
       dots: find('.footline-end svg').innerHTML,
     };
   }, scope);
@@ -71,14 +70,14 @@ async function openMarkedBook(ctx, size) {
   await page.reload();
   await page.openBook(ctx.books.spanish);
   for (const [word, level] of [['casa', 'Learning'], ['una', 'Known']]) await page.markWord(word, level);
-  await page.waitFor(() => document.querySelector('.reader-area .book-strip i[data-level="1"]') && document.querySelector('#footline .footline-bar i'), { timeout: 30_000, message: 'the book counted' });
+  await page.waitFor(() => document.querySelector('.reader-area .book-strip i[data-level="1"]') && document.querySelector('#footline .footline-known'), { timeout: 30_000, message: 'the book counted' });
   return page;
 }
 
 async function comparePagePictures(page, name) {
   const real = await edgesOf(page, '.reader-area');
   await openSettingsAt(page, 'text');
-  await page.waitFor(() => document.querySelector('.settings-book .book-card .footline-bar i'), { message: 'the book card' });
+  await page.waitFor(() => document.querySelector('.settings-book .book-card .book-strip i'), { message: 'the book card' });
   await page.settled({ atLeast: 300 });
   await shot(page, `${name}-text`);
   // The card at the top shows the open book's own page, so it says the same words too.
@@ -93,12 +92,11 @@ async function comparePagePictures(page, name) {
     return {
       footTone: getComputedStyle(foot, '::before').backgroundColor,
       dots: foot.querySelector('.footline-end svg').innerHTML,
-      bar: colours('.book-switch-sample .footline-bar > i'),
       strip: colours('.book-switch-sample .book-strip > i'),
     };
   });
   const inOrder = (pieces) => ['2', '1', '0'].flatMap((level) => pieces.filter((piece) => piece.level === level).map((piece) => piece.colour));
-  assert.deepEqual(drawn, { footTone: real.footTone, dots: real.dots, bar: inOrder(real.bar), strip: inOrder(real.stripPieces) }, 'the drawings look like the reading screen');
+  assert.deepEqual(drawn, { footTone: real.footTone, dots: real.dots, strip: inOrder(real.stripPieces) }, 'the drawings look like the reading screen');
 
   // Each choice's drawing says what the bar then says, and the card shows the choice at once.
   const choices = await page.evaluate(() => document.querySelectorAll('.bar-thumb').length);
@@ -169,7 +167,8 @@ export async function phoneHelpDrawingLooksLikeTheReadingScreen(ctx) {
   await shot(page, 'phone-help');
   const drawn = await edgesOf(page, '.help-map');
   const colours = (pieces) => Object.fromEntries(pieces.map((piece) => [piece.level, piece.colour]));
-  const compared = ({ stripPieces, bar, ...look }) => ({ ...look, strip: colours(stripPieces), bar: colours(bar) });
+  // Its house holds example books, so only the roof and the floor are compared.
+  const compared = ({ stripPieces, house, ...look }) => ({ ...look, strip: colours(stripPieces), house: house.filter(([part]) => /roof|floor/.test(part)) });
   assert.deepEqual(compared(drawn), compared(real), 'the drawing looks like the reading screen');
   await page.close();
 }

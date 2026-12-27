@@ -1,10 +1,9 @@
 /**
- * What the bottom bar is made of, without the open book: how far the reader is, in words, the bar of levels beside
- * "64% known", and ⋯. Footline.tsx fills them from the book, and Settings draws them with example numbers, so a change
+ * What the bottom bar is made of, without the open book: its name over how far the reader is, in words, "64% known",
+ * and ⋯. Footline.tsx fills them from the book, and Settings draws them with example numbers, so a change
  * to the bar changes its pictures in Settings too.
  */
-import type { JSX } from 'preact';
-import type { Level } from '../../types';
+import type { ComponentChildren, JSX } from 'preact';
 import { percentText } from '../../percent';
 import { pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
@@ -55,19 +54,23 @@ export function HowFar({ children }: { children: JSX.Element }): JSX.Element {
   );
 }
 
-/** One level's part of the small bar: `size` is its share or its count of words, whichever all the parts use. */
-export interface LevelPart {
-  level: Level;
-  size: number;
+/** The book's name, over how far the reader is in it: `children` is the second line. */
+export function NameAndPlace({ title, lang, id, children }: { title: string; lang?: string; id?: string; children?: ComponentChildren }): JSX.Element {
+  return (
+    <span class="footline-book">
+      {/* The book's own text, read in its language. */}
+      <span id={id} class="footline-name">
+        <bdi lang={lang}>{title}</bdi>
+      </span>
+      <span class="footline-under-name">{children}</span>
+    </span>
+  );
 }
 
-/** The small bar of levels, Known first, and "64% known" beside it. In vertical text the bar fills from the right. */
-export function KnownWords({ parts, known, fromRight = false, arrived = false }: { parts: readonly LevelPart[]; known: number; fromRight?: boolean; arrived?: boolean }): JSX.Element {
+/** "64% known". The bar of levels beside it is the book's strip (BookStrip.tsx). */
+export function KnownWords({ known, arrived = false }: { known: number; arrived?: boolean }): JSX.Element {
   return (
     <span class={arrived ? 'footline-words hl-arrived' : 'footline-words'}>
-      <span class="footline-bar" aria-hidden="true" dir={fromRight ? 'rtl' : undefined}>
-        {parts.map(({ level, size }) => (size > 0 ? <i key={level} data-level={level} style={{ flexGrow: size }} /> : null))}
-      </span>
       <span class="footline-known" dir="ltr">
         <bdi dir="ltr">{percentText(known)}</bdi> known
       </span>

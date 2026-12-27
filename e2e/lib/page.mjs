@@ -637,7 +637,7 @@ export class Page {
     const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
     const state = await this.evaluate(
       (sel) => ({
-        closes: document.querySelector('#footline .footline-row')?.getAttribute('aria-label') === 'Close',
+        closes: document.querySelector('#btn-desk')?.getAttribute('aria-label') === 'Close',
         desk: document.querySelector('#desk') !== null,
         same: sel ? document.querySelector(sel) !== null : false,
       }),

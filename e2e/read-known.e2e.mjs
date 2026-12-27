@@ -52,7 +52,7 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
-  await page.waitFor(() => document.querySelector('#footline .footline-bar') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book scanned' });
+  await page.waitFor(() => document.querySelector('#footline .footline-known:not(.footline-words-waiting *)') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book scanned' });
 
   // RK2: the bottom bar says the pages left in the chapter, by default, and how much of the book's text is known.
   let foot = await footline(page);

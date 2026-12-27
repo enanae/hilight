@@ -352,7 +352,7 @@ export const SETTINGS: Setting[] = [
     format: 'text',
     clean: (v) => (isBottomBarKnown(v) ? v : undefined),
   },
-  { name: 'topStrip', said: 'the strip at the top of the page', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
+  { name: 'topStrip', said: 'the small bar beside ⋯ with the words in the book at each of your levels', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
   { name: 'coverLearning', said: 'cover the definition of Learning words', key: COVER_LEARNING_KEY, format: 'text', clean: onOrOffIn },
   { name: 'strongerMarks', said: 'thicker underlines', key: STRONGER_MARKS_KEY, format: 'text', clean: onOrOffIn },
   { name: 'tapChangesLevel', said: 'when you click a word', key: TAP_CHANGES_LEVEL_KEY, format: 'text', clean: onOrOffIn },

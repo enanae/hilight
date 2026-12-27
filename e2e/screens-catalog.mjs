@@ -112,6 +112,19 @@ export const CATALOG = [
   ['full-history', 'full-history', BOTH, 'History with two months of reading.'],
   ['starter-sort', 'starter-sort', ['phone'], "Sort's first word card in the Spanish starter book, a real story (for the GitHub page)."],
   ['phrase-marked', 'phrase-marked', BOTH, 'A phrase the reader has marked, opened again from the page: the phrase in its level, its definition or a definition under each word, and its buttons.'],
+  // The ends of a chapter and a book, and the places one step inside (lib/steps-scenes.mjs).
+  ['title-page', 'title-page', ['phone'], 'The title page of a starter book, before its first paragraph.'],
+  ['chapter-end', 'chapter-end', ['phone'], 'The end of a chapter: the words still unknown, and the next chapter.'],
+  ['chapter-end-asking', 'chapter-end-asking', ['phone'], 'The same after Mark them Known: the question whether to do it.'],
+  ['book-end', 'book-end', ['phone'], 'The end of the book.'],
+  ['word-lists', 'word-lists', ['phone'], 'The word panel with Add to your lists open.'],
+  ['word-splits', 'word-splits', ['phone'], 'The word panel at Fix, Word splits: where the word starts and ends.'],
+  ['word-define', 'word-define', ['phone'], 'The page of a word opened from the book, at Define.'],
+  ['word-context', 'word-context', ['phone'], 'The page of a word at Context: its sentences in the book.'],
+  ['word-forms', 'word-forms', ['phone'], 'The page of a word at Forms.'],
+  ['word-family', 'word-family', ['phone'], 'The page of a word at Family.'],
+  ['vocab-select', 'vocab-select', ['phone'], 'Vocabulary while words are being selected.'],
+  ['vocab-select-level', 'vocab-select-level', ['phone'], 'The choice of a level for the selected words.'],
 ];
 
 /** The file a state is saved as: its place in the catalog, its stem, and the part for a state taken in several screenfuls. */
