@@ -15,7 +15,6 @@ const MAX_LINES = 100;
 
 /** The functions longer than MAX_LINES on 26 Dec 2026, by "file name", with their length then. Add none. */
 const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
-  'src/vocab/vocabulary.ts createVocabulary': 469,
   'src/reader/reader.ts createReader': 438,
   'src/app/components/VocabPanel.tsx VocabPanel': 301,
   'src/app/components/use-sheet-drag.ts useSheetDrag': 296,
@@ -49,6 +48,7 @@ const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
   'src/app/components/sort/SortEnd.tsx SortEnd': 144,
   'src/dictionary/fetch-ahead-page.ts startFetchAhead': 142,
   'src/phrases/expressions.ts expressionAt': 141,
+  'src/vocab/vocabulary.ts createVocabulary': 141,
   'src/app/components/practice/StartChoice.tsx StartChoice': 139,
   'src/app/components/practice/StepCard.tsx PhraseCard': 136,
   'src/app/components/settings/BookCard.tsx useCardGestures': 136,

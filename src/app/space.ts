@@ -16,7 +16,7 @@ import { TRANSLATION_CACHE } from '../translate/files';
 import { dropUnusableVoices, VOICE_CACHE } from '../voice/built-in-voice';
 import { storedNotes } from '../notes/store';
 import { readStored, removeStored, retrySaving } from '../storage';
-import { BEFORE_FORMS_KEY } from '../vocab/vocabulary';
+import { BEFORE_FORMS_KEY } from '../vocab/before-forms';
 import { removeShelfBook, shelfBookFile, shelfBookReadBytes, shelfBooks } from '../vocab/db';
 import { dropSittingsBefore, sittings } from './diary';
 import { GIVEN_BACK_KEY } from './give-back-levels';

@@ -7,7 +7,7 @@ import type { Sitting } from '../src/diary/sittings';
 import { parseFormTable } from '../src/forms/table';
 import { withUsualFirst } from '../src/forms/usual';
 import { closeDatabases } from '../src/vocab/db';
-import { BEFORE_FORMS_KEY } from '../src/vocab/vocabulary';
+import { BEFORE_FORMS_KEY } from '../src/vocab/before-forms';
 
 const DOORS = withUsualFirst(parseFormTable(['#hilight-forms 1 lemma-edits', 'dø 2r|0 2de', 'dør 3|1 3a 3er'].join('\n') + '\n'), new Map([['dør', 'dø']]));
 const HOUR = 3_600_000;

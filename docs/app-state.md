@@ -627,7 +627,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-names-given-back` on the device: named in `app/left-out-of-backup.ts`, `app/names-given-back.ts`
 - `hilight-phrases-in-patterns` on the device: named in `app/fold-patterns.ts`, `app/left-out-of-backup.ts`
 - `hilight-thai-words-apart` on the device: named in `app/left-out-of-backup.ts`, `app/thai-words-apart.ts`
-- `hilight-words-before-forms` on the device: named in `app/left-out-of-backup.ts`, `vocab/vocabulary.ts`
+- `hilight-words-before-forms` on the device: named in `app/left-out-of-backup.ts`, `vocab/before-forms.ts`
 - `hilight-words-joined` on the device: named in `app/join-words.ts`, `app/left-out-of-backup.ts`
 
 </details>
