@@ -587,7 +587,9 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed every step$/);
+    // Right at Produce, the last step: one of the three right answers it takes to be Known.
+    expect(document.querySelector('.way-to-known')!.textContent).toBe('casa✓→Known');
+    expect(screen.getByRole('img', { name: '1 of 3 right answers at Produce' })).toBeTruthy();
   });
 
   it('Previous goes back to the card before, shown as it was answered; its dot and record as they were until it is answered again (Ane, 10 Dec)', async () => {
@@ -746,8 +748,9 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    // The ladder shows it passed; with no new level to offer it has no row of its own (GP5).
-    expect(document.querySelector('.step-ladder-passed')?.textContent).toContain('casa');
+    // One circle of three is ticked; with no new level to offer it has no row of its own (GP5).
+    expect(document.querySelector('.way-to-known')?.textContent).toContain('casa');
+    expect(document.querySelectorAll('.way-to-known-circles > .given')).toHaveLength(1);
     expect(endRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
     expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 3, level: 1, passes: 1, answers: 'r' });
@@ -1365,6 +1368,7 @@ describe('practice: moving words between levels (Ane, 10 Dec)', () => {
     await answer(true);
     expect(vocabulary.level('es', 'casa')).toBe(2);
     expect(records('es').casa).toMatchObject({ level: 2 });
+    expect(screen.getByRole('img', { name: '3 of 3 right answers at Produce' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Known' }).getAttribute('aria-pressed')).toBe('true');
     cleanup();
     modal.value = null;

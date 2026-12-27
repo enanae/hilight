@@ -655,6 +655,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 
   **From:** selection Study 3, locked 7 Dec.
 - **Practice progress dots** fill in quarters, one for each of the four steps (Recognise, Remember, Choose, Produce), and grow when a word is missed. A right answer is a green dot and a missed one a solid yellow dot (Learning), the same colours as Practice's answer buttons: after a pick, an outline shows what the reader picked and a solid fill shows the right answer (green fill, yellow outline on a wrong pick; Ane, 10 Dec). Ane agreed to four fills when Choose came (8 Dec); otherwise keep them as they are (Ane, 2, 3 and 7 Dec).
+- **The way to Known at the end of Practice** is three circles and "→ Known" beside the word: one is ticked, in ink, for each right answer at Produce, with days in between. It replaced "passed every step", which 13 of 17 simulated readers took to mean that the word was Known; with the circles all 17 answered correctly (25 Dec 2026).
 
 ---
 
