@@ -1,0 +1,24 @@
+# Types in every text field and goes through every page and sheet in the iPhone's Safari, with a real finger and keyboard
+# (tools/ios-probe/typing.js and safari-walk.js), and fails when the page is enlarged, moved, cut off or wider than the
+# screen after any step. Ane, 25 Dec 2026, of a page that stayed enlarged after a level's name was typed: "bug that
+# should have been found. find all such bugs in the future". Every night on dev, and on each push to a release branch.
+# The runs are tools/ios-probe/standing-runs.json; docs/iphone-safari.md says what they look for.
+name: iPhone Safari check
+on:
+  schedule:
+    # 00:17 UTC: done before the red-team thread starts its night at 04:41 in Oslo.
+    - cron: '17 0 * * *'
+  push:
+    branches: ['release/**']
+permissions:
+  contents: read
+concurrency:
+  group: iphone-standing-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  safari:
+    uses: ./.github/workflows/iphone-probe.yml
+    with:
+      standing: true
+      # A scheduled run starts from main; what it looks at is dev.
+      ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
