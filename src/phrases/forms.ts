@@ -44,7 +44,7 @@
  */
 import { foregroundLookups, onRemembered } from '../dictionary/lookup-events';
 import { whenReaderPauses } from '../reader-pause';
-import { formTable, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/registry';
+import { formTable, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/tables-in-use';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
@@ -189,7 +189,7 @@ function tableMemory(tables: FormTables | null, joined: (language: string, word:
   };
 }
 
-/** The tables in use (src/forms/registry.ts). */
+/** The tables in use (src/forms/tables-in-use.ts). */
 export const registryTables: FormTables = {
   answer: tableAnswer,
   formsOf: (language, lemma) => formTable(language)?.formsOf(lemma) ?? [],

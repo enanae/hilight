@@ -37,6 +37,8 @@ interface Place {
   /** The word right after; undefined at the end of a clause. */
   next?: string;
   nextPrinted?: string;
+  /** Whether the clause ends after the word: a comma or a full stop follows, or nothing. */
+  endsClause: boolean;
   lists: GrammarLists;
 }
 
@@ -410,6 +412,8 @@ const HINDI: readonly Rule[] = [
   [({ word, next }) => word === 'छूट' && isIn(words('गई गयी गया गए जाती जाएगी जाता'), next), VERB],
   [({ word, next }) => word === 'सोने' && isIn(words('दो जा जाओ चला चली चलो'), next), VERB],
 ];
+/** What follows a verb and no noun: "is", "was", "went" and the end of a clause. */
+const HINDI_AFTER_A_VERB = words('गई गयी गईं गयीं है हैं थी थीं जा जाती जाएगी जाए जानी और कि');
 const HINDI_AFTER_BUS = words('से में पर का की के को आई आएगी आती जाती चल चली रुकी छूट स्टॉप अड्डा अड्डे चालक');
 const HINDI_BEFORE_BUS = words('मेरी हमारी अगली पहली आखिरी स्कूल यह वह');
 
@@ -528,6 +532,8 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     कर: [[({ next }) => ends(HINDI_AFTER_DO, next), VERB]],
     // "मैं [आम] खाता हूँ", I eat a mango; elsewhere it is "common".
     आम: [[({ last, next }) => isIn(words('खा खाता खाती खाते खाना खाओ खाया खाए मीठा मीठे पके'), next) || isIn(words('पका पके मीठा मीठे कच्चा कच्चे'), last), NOUN]],
+    // "टिप्पणी [की]।", made a remark; elsewhere "of". In UD Hindi PUD 54 of the 55 verbs stand so, and 4 of the 454 others.
+    की: [[({ next, endsClause }) => endsClause || isIn(HINDI_AFTER_A_VERB, next), VERB]],
     सो: [[({ next }) => isIn(HINDI_AFTER_SLEEP, next), VERB]],
     // "मुझे पानी [दो]", give me water; "दो" alone and "से दो" are "two".
     दो: [[({ last, next }) => next === undefined && last !== undefined && !isIn(words('सिर्फ़ सिर्फ केवल से बस और या'), last), VERB]],
@@ -620,6 +626,7 @@ const ASKS = /^[^.!?…]*\?/u;
 const JOINED_WORD = /^-(\p{L}+)/u;
 const NEXT_WORD = /^\s+(l['’]|\p{L}[\p{L}\p{M}-]*)/iu;
 
+const CLAUSE_END = /^\s*(?:$|[।,.!?;:])/u;
 function placeOf(before: string, lang: string, printed: string, after: string): Place {
   const plain = (word: string | undefined) => word?.toLowerCase().replace('’', "'");
   const [, earlier, last] = LAST_WORDS.exec(before) ?? [];
@@ -636,6 +643,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     joined: plain(JOINED_WORD.exec(after)?.[1]),
     next: plain(next),
     nextPrinted: next,
+    endsClause: CLAUSE_END.test(after),
     lists: grammarLists(lang),
   };
 }

@@ -694,6 +694,21 @@ nav.start-group-card {
   flex: 1;
   min-width: 0;
 }
+/* "Done for today" at the end of Practice's row, and its card filled green. */
+.start-row-note {
+  flex: none;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.start-row .icon-practice-done {
+  stroke: var(--known);
+}
+.start-row .icon-practice-done > rect {
+  fill: var(--known);
+}
+.start-row .icon-practice-done > path:last-child {
+  stroke: var(--paper);
+}
 .start-row .row-go {
   flex: none;
   margin-inline-end: -6px;

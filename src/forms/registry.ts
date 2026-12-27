@@ -1,13 +1,12 @@
 /**
- * The form tables in use, per language (primary subtag), and the lookups the
- * rest of the app makes in them: a word's dictionary forms as the table gives
+ * The lookups the app makes in the form tables in use (tables-in-use.ts): a word's dictionary forms as the table gives
  * them, with one rule for words the table lacks, the Norwegian genitive -s
  * ("verdens" is "verden" + s when "verden" is in the table).
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
 import { hasOlderSpellings, modernSpelling, olderFirst } from './older-spellings';
-import type { KeptAnswers } from './kept-answers';
 import { tableKey, type FormTable } from './table';
+import { formTable, putTableInUse, tellFormTable, type TableAnswer } from './tables-in-use';
 import { verbUnderPronouns } from './enclitics';
 import { indonesianWord } from './indonesian-words';
 import { verbOfParticiple } from './participles';
@@ -19,71 +18,11 @@ import { descriptionOf } from '../languages/all';
 import { joinedWordsOf } from '../languages/words';
 import { capitalisesNouns } from '../languages/writing';
 
-const tables = new Map<string, FormTable>();
-/** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
-const settled = new Set<string>();
-/** What a language's table said the last time it was in use (kept-answers.ts), until it is settled again. */
-const kept = new Map<string, KeptAnswers>();
-const listeners = new Set<(language: string) => void>();
-
-function tell(language: string): void {
-  for (const listener of [...listeners]) listener(language);
-}
-
-/** The table in use for a language, or null. */
-export function formTable(language: string): FormTable | null {
-  return tables.get(primaryLanguage(language)) ?? null;
-}
-
-/** Which of the language's tables is in use (for text/splitting-key.ts), by its size: a rebuilt table comes without a new version of the app. */
-export function formTableKey(language: string): string {
-  const table = formTable(language);
-  return table ? JSON.stringify(table.size) : '';
-}
-
-/** The table's own answers, or none, take the place of those kept. */
-function settle(key: string): void {
-  settled.add(key);
-  kept.delete(key);
-  tell(key);
-}
+export { formTable, formTableKey, formTableSettled, onFormTable, settleFormTable, tableAnswer, useKeptAnswers, type TableAnswer } from './tables-in-use';
 
 /** Use this table for a language from now on (null: none); listeners hear of it. */
 export function setFormTable(language: string, table: FormTable | null): void {
-  const key = primaryLanguage(language);
-  if ((tables.get(key) ?? null) === table) return;
-  if (table) tables.set(key, table);
-  else tables.delete(key);
-  settle(key);
-}
-
-/**
- * Whether the language's table is settled for this session: in use, or known not to come. Until then a word's
- * dictionary form is a guess from lookups alone, which the table may overrule ("los" is a dictionary form of its
- * own in the Spanish table, though a lookup gave "el"), so levels are not moved on it (see vocabulary.ts).
- */
-export function formTableSettled(language: string): boolean {
-  return settled.has(primaryLanguage(language));
-}
-
-/** The language's table will not come in this session (there is none, it is off, or it could not be loaded); listeners hear of it. */
-export function settleFormTable(language: string): void {
-  const key = primaryLanguage(language);
-  if (!settled.has(key)) settle(key);
-}
-
-/**
- * Answer from these for the language until its table is settled. They are the table's own answers, but for a few words:
- * the language's dictionary forms stay unsettled, so that no level is moved on them.
- */
-export function useKeptAnswers(language: string, answers: KeptAnswers): void {
-  if (!formTableSettled(language)) kept.set(primaryLanguage(language), answers);
-}
-
-/** What the language's table says about a word (lookUpForms), or said the last time, while it is on its way; null when neither knows the word. */
-export function tableAnswer(language: string, word: string): TableAnswer | null {
-  const table = formTable(language);
-  return table ? lookUpForms(table, language, word) : (kept.get(primaryLanguage(language))?.get(word) ?? null);
+  putTableInUse(language, table, lookUpForms);
 }
 
 /** Languages whose book shown is in an older spelling (older-spellings.ts inOlderSpelling): the reforms' changes are tried. */
@@ -98,7 +37,7 @@ export function setOlderSpelling(language: string, older: boolean): void {
   if (olderBooks.has(key) === older) return;
   if (older) olderBooks.add(key);
   else olderBooks.delete(key);
-  tell(key);
+  tellFormTable(key);
 }
 
 /**
@@ -109,34 +48,9 @@ export function setOlderSpelling(language: string, older: boolean): void {
 export function modernForm(language: string, word: string): string {
   const key = primaryLanguage(language);
   if (!olderBooks.has(key)) return word;
-  const table = tables.get(key);
+  const table = formTable(key);
   const known = (spelling: string) => olderFirst(key)[word] === spelling || (table?.candidates(spelling) ?? null) !== null;
   return modernSpelling(word, known, true, key) ?? word;
-}
-
-/** Hear when a language's table is added or removed. */
-export function onFormTable(listener: (language: string) => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export interface TableAnswer {
-  /** The word the answer is about: the word, or for a genitive its stem ("verden" for "verdens"). */
-  self: string;
-  /** The dictionary forms the table gives for it, in the table's order (may include `self`). */
-  candidates: string[];
-  /**
-   * Found as a genitive (`self` is the stem), or as an older spelling (`self` is the modern spelling: "gaa" is "gå"), or
-   * as Arabic written without its hamza (`self` is the spelling with it: "الى" is "إلى").
-   * Either way `self` is the word the answer is about, not the printed spelling.
-   */
-  genitive?: true;
-  /** Found as a verb with pronouns joined to it ("devolviéndosela"): the candidates are the verb's. */
-  pronouns?: true;
-  /** The first candidate is the word the spelling usually is, counted in real text (usual.ts), not only the table's order. */
-  counted?: true;
 }
 
 /** Whether a dictionary form is a single letter: the name of a letter of the alphabet ("e"). */
