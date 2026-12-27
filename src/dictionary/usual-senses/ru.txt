@@ -876,3 +876,4 @@
 весёлый	Adjective	cheerful, merry; funny
 веселый	Adjective	cheerful, merry; funny
 самый	Pronoun	the most; the very
+импала	Noun	impala, an African antelope
