@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 382 things: 222 values in memory that screens follow, and 160 names on the device. They answer 24 questions.
+HiLight keeps 384 things: 224 values in memory that screens follow, and 160 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -30,7 +30,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which panel, sheet or dialog is open?
 
 - **Kept in:** 28 values in memory and 1 name on the device.
-- **Changed in:** 45 files. **Read in:** 65 files.
+- **Changed in:** 45 files. **Read in:** 66 files.
 - **Can two places disagree?** Eight separate values say that something is open. src/app/what-is-open.ts keeps the panel and the dialog from being open together; the sheets are closed one by one by each place that opens something else.
 - **What a reader would notice:** No fault found so far. A new screen that forgets to close one of the others would lie over it.
 - **The home it is to have:** src/app/what-is-open.ts: one list of what is open, with one way to open and one way to close. The thread "Make the reading page’s code easier to change" makes this move.
@@ -56,8 +56,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/light-surfaces.ts#bookAsReadOpen`: changed in 3 files, read in 4 files
 - `app/light-surfaces.ts#homeScreenHowOpen`: changed in 3 files, read in 5 files
 - `app/toasts.ts#changedList`: changed in 2 files, read in 3 files
-- `app/what-is-open.ts#panel`: changed in 14 files, read in 22 files
-- `app/what-is-open.ts#modal`: changed in 18 files, read in 29 files
+- `app/what-is-open.ts#panel`: changed in 14 files, read in 23 files
+- `app/what-is-open.ts#modal`: changed in 17 files, read in 28 files
 - `app/what-is-open.ts#referenceOpen`: changed in 3 files, read in 6 files
 - `app/what-is-open.ts#practiceAnswerHidden`: changed in 1 file, read in 3 files
 - `app/what-is-open.ts#dialogStepBack`: changed in 1 file, read in 2 files
@@ -140,7 +140,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader chosen in Settings?
 
 - **Kept in:** 39 values in memory and 42 names on the device.
-- **Changed in:** 24 files. **Read in:** 116 files.
+- **Changed in:** 24 files. **Read in:** 117 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -160,7 +160,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/reading-settings.ts#fontSize`: changed in 1 file, read in 8 files
 - `app/reading-settings.ts#lineSpacing`: changed in 1 file, read in 6 files
 - `app/reading-settings.ts#justify`: changed in 1 file, read in 6 files
-- `app/reading-settings.ts#levels`: changed in 4 files, read in 59 files
+- `app/reading-settings.ts#levels`: changed in 4 files, read in 60 files
 - `app/reading-settings.ts#showLastSeen`: changed in 0 files, read in 1 file
 - `app/reading-settings.ts#coverLearning`: changed in 1 file, read in 4 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 1 file, read in 3 files
@@ -422,7 +422,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What is due for practice, and what is being practised or sorted?
 
 - **Kept in:** 16 values in memory and 4 names on the device.
-- **Changed in:** 10 files. **Read in:** 16 files.
+- **Changed in:** 10 files. **Read in:** 18 files.
 - **Can two places disagree?** The database holds each word’s record, and the tabs tell each other. What is chosen for one round lives in memory until the round is closed.
 - **Its one home:** src/practice/store.ts, src/app/warm-up.ts and src/app/sort.ts.
 
@@ -442,7 +442,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/sort.ts#readingStarted`: changed in 1 file, read in 2 files
 - `app/sort.ts#sortTitle`: changed in 1 file, read in 2 files
 - `app/warm-up.ts#warmUpRequest`: changed in 2 files, read in 3 files
-- `practice/store.ts#practiceLoaded`: changed in 1 file, read in 3 files
+- `practice/store.ts#practiceLoaded`: changed in 1 file, read in 5 files
 - `practice/store.ts#practiceVersion`: changed in 1 file, read in 1 file
 - `hilight-practice` on the device: named in `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `practice/db.ts`, `practice/store.ts`, `storage.ts`
 - `hilight-practice-copied` on the device: named in `app/left-out-of-backup.ts`, `practice/store.ts`

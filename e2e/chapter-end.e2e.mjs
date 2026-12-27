@@ -95,8 +95,9 @@ async function chapterEndInOrder(ctx, size) {
   await shot(page, `chapter-end-${size === PHONE ? 'phone' : 'desktop'}`);
   assert.equal(parts.ornament, '❦');
   assert.equal(parts.title, 'End of La casa del río');
-  assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
-  assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
+  assert.equal(parts.cards.length, 2, `how much is known and Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
+  assert.equal(parts.cards[0], 'Words in this book');
+  assert.match(parts.cards[1], /^\d+ words in this chapter are still unknown\.$/);
   // Mark them Known or Check them one by one, one under the other (Ane, 10 Dec). The first chapter end opens its words without a
   // press; the button under them closes them again (SP5).
   assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Mark them Known', 'Check them one by one']);
@@ -901,7 +902,8 @@ export async function phoneATapAtTheEdgeBesideTheEndTurnsThePage(ctx) {
   await page.click(at.width - 6, at.y);
   await page.settled({ atLeast: 800 });
   const after = await page.evaluate(() => ({ top: window.__e2e.scroller().scrollTop, chapterTwo: window.__e2e.root().querySelector('#cap2') !== null }));
-  assert.ok(after.top > at.top + 100 || after.chapterTwo, `the page turned from beside the end (${JSON.stringify({ at, after })})`);
+  // By a page, to the foot of the chapter where less than a page is left, or on to the next chapter.
+  assert.ok(after.top > Math.min(at.top + 100, at.max - 1) || after.chapterTwo, `the page turned from beside the end (${JSON.stringify({ at, after })})`);
 }
 
 /**
