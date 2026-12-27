@@ -193,7 +193,14 @@
       name: 'a phrase read aloud when the finger is lifted',
       settings: { 'hilight-read-aloud': 'on' },
       async walk() {
-        // The first sound of the page: Safari lets it be heard only when it comes from the reader's own touch.
+        // A press that opens no word: Safari lets a page speak only once the reader has pressed something.
+        const contents = () => document.querySelector('#toc-panel.open');
+        await hand.tap(document.querySelector('#btn-contents'));
+        await until(contents, 'Contents');
+        await sleep(1000);
+        await hand.tap(await button('Close contents', '#toc-panel'));
+        await until(() => !contents(), 'Contents closed');
+        await sleep(1000);
         await slideOverTwoWords();
         const phrase = window.__e2e.popupLabel();
         await say('a phrase picked', 'device', { phrase, faults: phrase?.startsWith('Phrase: ') ? [] : [`not a phrase: ${phrase}`] });
