@@ -15,7 +15,7 @@ import { PanelPicture } from './PanelPicture';
 type Choice = ReadyMadeName | 'now';
 
 const CHOICES: readonly { value: Choice; name: string }[] = [
-  { value: 'now', name: 'As now' },
+  { value: 'now', name: 'Standard' },
   { value: 'less', name: 'Less' },
   { value: 'usual', name: 'Usual' },
   { value: 'more', name: 'More' },
@@ -46,7 +46,7 @@ export function ChangePanel({ language, card = false }: { language: string; card
       />
       <div class="change-panel-sizes">
         <LetterSizes name="Size of the word" own={own} size={own?.wordSize} onChange={(wordSize) => own && choosePanel(language, { ...own, wordSize })} book />
-        <LetterSizes name="Size of the rest" own={own} size={own?.textSize} onChange={(textSize) => own && choosePanel(language, { ...own, textSize })} />
+        <LetterSizes name="Size of other text" own={own} size={own?.textSize} onChange={(textSize) => own && choosePanel(language, { ...own, textSize })} />
       </div>
       <PickOne
         label="Which books it is for"
