@@ -261,10 +261,11 @@ const nameWithCases: Way = {
  * 1,500 commonest words with a mark had none (27 Dec 2026). A mark that tells it from the usual word is heeded.
  */
 const withoutItsVowels: Way = {
+  notInOwnDictionary: true,
   when: (attempt, soFar) => missing(attempt, soFar) && attempt.vowelled !== null,
   async find(attempt) {
     const { language, word, first, names, exact, template, limit, signal, vowelled, tried } = attempt;
-    const told = template ? null : await arabicLemmaByOneMark(language, [word, ...tried], vowelled!);
+    const told = await arabicLemmaByOneMark(language, [word, ...tried], vowelled!);
     const entry = told && (await entryOfPrintedLemma(attempt, told));
     if (entry?.ok) return entry;
     return findEntry({ language, word, first, names, exact, template, vowelled: null, present: false }, { limit, signal, early: startLemmaEarly(language, word, limit, signal) });
