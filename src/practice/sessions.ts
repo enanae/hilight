@@ -108,7 +108,7 @@ export function builtInSession(lowestLevel: Level): KeptSession {
 }
 
 /**
- * Keep a session (Start and keep this session, TP6) and return the one that stands for it on the start screen: the
+ * Keep a session (Save and start, TP6) and return the one that stands for it on the start screen: the
  * session kept already, or the built-in one, when either takes the same words in the same order.
  */
 export function keepSession(language: string, made: Omit<KeptSession, 'id'>, builtIn: KeptSession | null, now = Date.now()): KeptSession {

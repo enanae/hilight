@@ -7,8 +7,8 @@
  * offered. Were they always added, a reader who marks 8 words a day would have 370 words overdue after 90 days
  * (calculated, 25 Dec 2026): so the pause.
  *
- * What the reader asks for by name is not held back: a session of a level or a list, a warm-up, and "New words to
- * practise", which Practice shows once nothing is due. Those words count toward the day's number too.
+ * What the reader asks for by name is not held back: a session of a level or a list, a warm-up, and "Words not
+ * practised yet", which Practice shows once nothing is due. Those words count toward the day's number too.
  */
 import { startOfDay } from '../days';
 import { keptSetting } from '../kept-setting';

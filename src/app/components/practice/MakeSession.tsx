@@ -1,8 +1,8 @@
 /**
- * Make a session (story TP6, mockup M4): a sentence at the top that says the session as it is chosen ("Practise 20
+ * Choose words to practise (story TP6, mockup M4): a sentence at the top that says the session as it is chosen ("Practise 20
  * most frequent Learning words"), then three pick-one choices: Which words (each practised level, its "Aa" sample and
  * name, then a thin line and each of the reader's lists), Which words first? (Most frequent, Longest waiting, Newest) and How
- * many words? (5, 12, 20, All). "Start and keep this session" starts the round and keeps the session on the start
+ * many words? (5, 12, 20, All). "Save and start" starts the round and keeps the session on the start
  * screen. With nothing to practise there is no Start: the line above it says why (as on the start screen).
  */
 import type { JSX } from 'preact';
@@ -111,7 +111,7 @@ export function MakeSession({ config, levels, lists, lang, available, onStart }:
       {count > 0 && (
         <div class="practice-actions">
           <button type="button" class="btn-primary practice-start practice-keep" onClick={() => onStart({ words, first, size: chosen })}>
-            Start and keep this session
+            Save and start
           </button>
         </div>
       )}

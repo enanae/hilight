@@ -295,7 +295,7 @@ describe('practice: the start', () => {
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
     // Nothing missed often yet: that source is not offered.
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /Words not practised yet/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
     // Three are waiting, never practised: none is due, so All takes all three, and 5, 12 and 20 would give no more,
     // so they are greyed out (GP2). All was greyed out here before, so a tap on it did nothing (walks of 21 Dec 2026).

@@ -26,6 +26,9 @@ import { KnownShareBar } from './KnownShareBar';
 import type { Strip } from '../../chapter-strip';
 import { PracticeDot } from './PracticeDot';
 
+/** The button to the page where the reader says which words, in which order and how many (TP6), and that page's name. */
+export const CHOOSE_WORDS = 'Choose words to practise';
+
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases' | `session:${string}` | `list:${string}`;
 
 /** One of the reader's own rows under the thin line (TP4): a session (built in or kept) or one of their lists. */
@@ -56,13 +59,15 @@ interface Props {
   due?: number;
   /** Whether none of the words are due and all were never practised: the first row then says so (a returning simulated reader, 25 Dec 2026). */
   onlyNew?: boolean;
+  /** With `onlyNew`: the first of those words, shown in place of a promise that none are due (simulated readers, 27 Dec 2026). */
+  firstNew?: ComponentChildren;
   /** The language's name, said in the due line, so a reader of two languages sees which one this is (R22 hana-4). */
   languageName?: string;
   /** When the longest-waiting due word fell due: said when that was weeks ago, after time away (R22 hana-4). */
   oldestDue?: number | null;
   /** The reader's own rows under the thin line: the sessions, the built-in one first, then each list (TP4). */
   own?: readonly OwnRow[];
-  /** Make a session (TP6): opens its page. */
+  /** Choose words to practise (TP6): opens its page. */
   onMake?(): void;
   /** Take the chosen session off the start screen; null when the chosen row is not a kept session. */
   onRemove?: (() => void) | null;
@@ -72,7 +77,7 @@ interface Props {
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, onlyNew = false, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, onlyNew = false, firstNew, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : source === 'any' && mixesPhrases ? 'words and phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
@@ -125,11 +130,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
             labelClass: 'practice-source-name',
             // With phrases practised, the phrases due come too (B2 leftover: phrases were counted as "words").
             label: anyName(onlyNew, mixesPhrases),
-            detail: (
-              <>
-                <span class="practice-source-detail">{onlyNew ? 'No words are due today.' : 'Most overdue first'}</span>
-              </>
-            ),
+            detail: onlyNew ? firstNew : <span class="practice-source-detail">Most overdue first</span>,
           },
           ...(missed
             ? [
@@ -165,7 +166,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         <div class="practice-own-actions">
           {onMake && (
             <button type="button" class="btn-secondary practice-make" onClick={onMake}>
-              + Make a session
+              {CHOOSE_WORDS}
             </button>
           )}
           {onRemove && (
@@ -217,7 +218,7 @@ type Unit = 'words' | 'phrases' | 'words and phrases';
 
 /** The first row's name: the words due today, or, with none due, the words never practised. */
 function anyName(onlyNew: boolean, withPhrases: boolean): string {
-  if (onlyNew) return withPhrases ? 'New words and phrases to practise' : 'New words to practise';
+  if (onlyNew) return withPhrases ? 'Words and phrases not practised yet' : 'Words not practised yet';
   return withPhrases ? 'Words due today, with phrases' : 'Words due today';
 }
 

@@ -171,14 +171,14 @@ export async function aListAndAKeptSessionArePractisedFromTheStartScreen(ctx) {
   await page.waitFor(() => document.querySelectorAll('.practice-dots .practice-dot').length === 2 || null, { message: 'a round of the list\'s two words' });
   await page.clickButton('Practice', { within: 'dialog.modal[open], .practice-column', partial: true });
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'back at the start screen' });
-  // Make a session, kept on the start screen.
-  await page.clickButton('+ Make a session', { within: '.practice' });
-  await page.waitFor(() => document.querySelector('.practice-make-sentence'), { message: 'Make a session' });
+  // Words chosen on their page, kept on the start screen.
+  await page.clickButton('Choose words to practise', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-make-sentence'), { message: 'the page for choosing words' });
   await page.clickButton('Newest', { within: '.practice-make-first' });
   const sentence = await page.evaluate(() => document.querySelector('.practice-make-sentence').textContent);
   assert.match(sentence, /^Practise (5|12|20|all) /);
   assert.match(sentence, /newest/);
-  await page.clickButton('Start and keep this session', { within: '.practice' });
+  await page.clickButton('Save and start', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots .practice-dot'), { message: 'the kept session runs' });
   await page.clickButton('Practice', { within: 'dialog.modal[open], .practice-column', partial: true });
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'back at the start screen' });
