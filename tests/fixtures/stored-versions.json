@@ -6,7 +6,7 @@
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:17",
+    "version": "wiktionary:18",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
@@ -21,9 +21,9 @@
       "ja": "208c84e9bed1",
       "ko": "d8596cd94ed9",
       "nb": "09dbff0225f2",
-      "nl": "3dba2502f19d",
+      "nl": "1e4e6c379ab8",
       "pl": "ed58cfa43229",
-      "pt": "d14e8bbb2675",
+      "pt": "e13abd1e97e3",
       "ru": "e43111ed5b10",
       "sv": "09b50549d231",
       "th": "18aaa75e97b7",

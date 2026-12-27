@@ -142,7 +142,13 @@ function oneAfterOther(first: DictionaryEntry, second: DictionaryEntry): Diction
  */
 const NAME_LINE = /\b(?:surname|given name|nickname|diminutive|place|city|town|village|hamlet|community|county|municipality|parish|borough|township|suburb|neighbou?rhood|district|region|province|commune|locality|island|lake|river|mountain)s?\b/iu;
 
-const nameLine = (d: Definition) => d.partOfSpeech.toLowerCase() === 'proper noun' && NAME_LINE.test(d.text);
+/** A line that gives the English name of what is meant: "Damascus (the capital city of Syria)", for Italian Damasco. */
+const ENGLISH_NAME = /^(?!(?:An?|The|One|Any) )\p{Lu}[^(]*\(/u;
+
+const nameLine = (d: Definition) => d.partOfSpeech.toLowerCase() === 'proper noun' && NAME_LINE.test(d.text) && !ENGLISH_NAME.test(d.text);
+
+/** A line for a given name; not one for a surname that comes from it (Italian Istituto, "a surname transferred from the given name"). */
+const isGivenName = (text: string) => /given name/iu.test(text) && !/^a surname\b/iu.test(text);
 
 /** The English words that are most often the ordinary word also with a capital: the Navy, Save the Children (see the file). */
 const EVERYDAY_WORDS: ReadonlySet<string> = new Set(listedEveryday.replace(/^#.*$/gmu, '').split(/\s+/u).filter(Boolean));
@@ -151,26 +157,28 @@ const EVERYDAY_WORDS: ReadonlySet<string> = new Set(listedEveryday.replace(/^#.*
 const explains = (entry: DictionaryEntry) => ownMeanings(entry) || (entry.lemmaDefinitions ?? []).length > 0;
 
 /**
- * The entry of an English word printed with a capital inside a sentence (English words review, 15 Dec 2026). English
+ * The entry of a word printed with a capital inside a sentence, in a language whose long names hold ordinary words
+ * (capitalsInLongNames: English, and since 27 Dec 2026 Italian, Spanish, Portuguese and Dutch: Chiesa showed "a
+ * surname" for a church, Guerra the same for a war). First for English (English words review, 15 Dec 2026), which
  * prints ordinary words with a capital inside names of several words, and their capitalised pages tell only of people
  * and places called so: Court showed "A surname" in "the Supreme Court", Council and Herald the same, President "A
  * surname" before a president's name. On text never used before, the ordinary word was the help needed about three
  * times in four where the capitalised page was only names (UD GUM, 1,100 words).
  *
- * - An everyday word (Navy, League, Children): the lower-case word first, whatever the capitalised page says, which was
+ * - An everyday English word (Navy, League, Children): the lower-case word first, whatever the capitalised page says, which was
  *   "A female given name" for "the Navy" and "A surname" for "the Premier League" (26 Dec 2026).
- * - The capitalised page has other lines too (May "the fifth month", Lord, God), or none of its own: it alone, as before.
+ * - The capitalised page has other lines too (May "the fifth month", Lord, God, Damasco "Damascus"), or none of its own: it alone, as before.
  * - Its first line is a given name (Bill, Jean, Nick): a person far more often than the word, so it alone, as before.
  * - Only names, and the lower-case page has definitions of its own: the lower-case word first (court "a tribunal"),
  *   the names after it, so that a surname is still there for a person called Court.
  *
  * One of the open book's names never comes here: it is looked up by its capitalised page alone (see lookupCasing).
  */
-export function ordinaryOrName(lower: DictionaryEntry | null, capital: DictionaryEntry | null): DictionaryEntry | null {
+export function ordinaryOrName(language: string, lower: DictionaryEntry | null, capital: DictionaryEntry | null): DictionaryEntry | null {
   if (!capital || !lower) return capital ?? lower;
-  if (EVERYDAY_WORDS.has(lower.word) && explains(lower)) return oneAfterOther(lower, capital);
+  if (primaryLanguage(language) === 'en' && EVERYDAY_WORDS.has(lower.word) && explains(lower)) return oneAfterOther(lower, capital);
   const own = capital.definitions.filter((d) => !d.formOf);
-  const onlyNames = own.length > 0 && own.every(nameLine) && !/given name/iu.test(own[0]!.text);
+  const onlyNames = own.length > 0 && own.every(nameLine) && !isGivenName(own[0]!.text);
   return onlyNames && ownMeanings(lower) ? oneAfterOther(lower, capital) : capital;
 }
 

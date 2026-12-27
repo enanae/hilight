@@ -17,6 +17,7 @@ export const SPANISH = describe({
   writing: {
     commonWords: 'el la los las de que y en un una por con para del se no su al lo como más pero sus le ya era muy',
     headingWords: { chapter: ['capítulo', 'capitulo'], part: ['parte', 'libro'] },
+    capitalsInLongNames: 'yes',
   },
   words: {
     joinedByApostrophe: 'no',

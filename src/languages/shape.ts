@@ -144,7 +144,12 @@ export interface Writing {
   rightToLeft: YesNo;
   /** Every noun has one, so a capital inside a sentence says nothing about a name. */
   nounsHaveCapitals: YesNo;
-  /** Ordinary words have one in names of several words: Supreme Court, City Council, the Herald. */
+  /**
+   * Ordinary words have one in names of several words (Supreme Court, City Council, the Herald), and are explained
+   * before a surname or a village spelled the same. Measured on 27 Dec 2026: better for French, Polish, Norwegian and
+   * Vietnamese words about as often as worse, and hardly any change in Danish, Swedish, Finnish, Turkish, Russian,
+   * Ukrainian and Indonesian, so those keep the name first.
+   */
   capitalsInLongNames: YesNo;
   /** The marks around a line of the book in History; «» where nobody has looked. */
   quotationMarks: Answer<readonly [opening: string, closing: string]>;

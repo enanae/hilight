@@ -49,7 +49,7 @@ export const AREAS = [
        
         places: ['dictionary/fallback-forms.ts#capitalised'],
       },
-      { ask: 'Do ordinary words have a capital inside names of several words (Supreme Court)?', goesIn: 'writing.capitalsInLongNames', answer: 'setting', places: ['dictionary/definition-layers.ts#isNameOfItsOwn'] },
+      { ask: 'Do ordinary words have a capital inside names of several words (Supreme Court)?', goesIn: 'writing.capitalsInLongNames', answer: 'setting', places: ['dictionary/definition-layers.ts#isNameOfItsOwn', 'dictionary/casing.ts#ordinaryOrName'] },
       { ask: 'Which words are always a name when they have a capital (John)?', goesIn: 'words.surelyNames', answer: 'words' },
       { ask: 'Which marks are left out when two spellings are compared?', goesIn: 'writing.savedSpelling', answer: 'words' },
       { ask: 'Which other rules does its spelling have when words are saved and compared?', goesIn: 'writing.savedSpelling', answer: 'setting' },

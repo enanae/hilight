@@ -76,3 +76,281 @@ dì	Verb	say, tell
 dì	Noun	day
 accese	Adjective	switched on; lit
 espresso	Noun	espresso (coffee)
+letta	Verb	read
+letti	Verb	read
+letti	Noun	beds
+digitale	Adjective	digital
+digitali	Adjective	digital
+posta	Noun	post, mail
+posta	Verb	placed, set
+quasi	Adverb	almost, nearly
+isolani	Noun	islanders
+isolano	Noun	islander
+stretti	Adjective	close, tight, narrow
+stretto	Adjective	close, tight, narrow
+strette	Adjective	close, tight, narrow
+medio	Adjective	average, middle
+medi	Adjective	average, middle
+media	Noun	average
+pesa	Verb	he, she or it weighs
+circa	Adverb	about, approximately
+oratori	Noun	speakers, orators
+oratore	Noun	speaker, orator
+governanti	Noun	rulers, leaders of a government
+ora	Adverb	now
+ora	Noun	hour
+locali	Adjective	local
+locali	Noun	rooms, bars and clubs
+lungo	Preposition	along
+lungo	Adjective	long
+loro	Pronoun	they, them; their
+personale	Noun	staff
+personale	Adjective	personal
+mediano	Adjective	median, middle
+mantenuta	Verb	kept, maintained
+venerata	Verb	venerated, revered
+venerato	Verb	venerated, revered
+minori	Adjective	smaller, lesser
+minori	Noun	children under 18
+minore	Adjective	smaller, lesser, younger
+spostata	Verb	moved, shifted
+spostato	Verb	moved, shifted
+spostati	Verb	moved, shifted
+spostate	Verb	moved, shifted
+stessi	Adjective	same; themselves, ourselves, yourselves
+rurali	Adjective	rural, of the countryside
+rurale	Adjective	rural, of the countryside
+orale	Adjective	oral
+orali	Adjective	oral
+separate	Adjective	separate, separated
+separati	Adjective	separate, separated
+separata	Adjective	separate, separated
+alimentati	Verb	powered, supplied; fed
+alimentata	Verb	powered, supplied; fed
+alimentato	Verb	powered, supplied; fed
+alimentate	Verb	powered, supplied; fed
+seconda	Adjective	second
+emanati	Verb	issued, made official
+emanato	Verb	issued, made official
+emanata	Verb	issued, made official
+emanate	Verb	issued, made official
+insieme	Adverb	together
+insieme	Noun	set, whole
+cosa	Noun	thing; what
+sporchi	Adjective	dirty
+nazionali	Adjective	national
+nazionale	Adjective	national
+nazionale	Noun	national team
+vuoto	Adjective	empty
+vuoto	Noun	vacuum, empty space
+medicinali	Adjective	medicinal
+medicinali	Noun	medicines
+lento	Adjective	slow
+differiscono	Verb	they differ, they are different
+differisce	Verb	he, she or it differs, is different
+illustri	Adjective	famous, distinguished
+dalmata	Adjective	Dalmatian, of Dalmatia
+dalmata	Noun	Dalmatian (dog)
+dalmati	Adjective	Dalmatian, of Dalmatia
+dalmate	Adjective	Dalmatian, of Dalmatia
+marchi	Noun	brands, trademarks
+estinti	Adjective	extinct; put out
+estinta	Adjective	extinct; put out
+estinto	Adjective	extinct; put out
+estinte	Adjective	extinct; put out
+puramente	Adverb	purely, only
+totale	Adjective	total
+totali	Adjective	total
+fisiche	Adjective	physical
+fisici	Adjective	physical
+fisici	Noun	physicists
+legate	Verb	tied, linked
+legato	Verb	tied, linked
+legati	Verb	tied, linked
+legata	Verb	tied, linked
+tue	Adjective	your, yours
+sperimentando	Verb	trying out, experiencing
+coloro	Pronoun	those, the people
+usati	Verb	used
+usate	Verb	used
+presenti	Adjective	present
+etere	Noun	ether; the air, radio waves
+varia	Verb	he, she or it varies
+varia	Adjective	varied
+combattuta	Verb	fought
+combattuto	Verb	fought
+combattute	Verb	fought
+invece	Adverb	instead, on the other hand
+riprese	Noun	filming, shots
+riprese	Verb	he or she started again; he or she took back
+ristoro	Noun	refreshment, food and drink; relief
+sale	Noun	salt; rooms, halls
+particolari	Adjective	particular, special
+particolari	Noun	details
+dormiente	Adjective	sleeping, dormant
+quanti	Adjective	how many
+stampe	Noun	prints
+danzante	Adjective	dancing
+piatta	Adjective	flat
+piatte	Adjective	flat
+piatti	Noun	dishes, plates
+piatti	Adjective	flat
+bande	Noun	gangs; bands
+seguita	Verb	followed
+seguito	Verb	followed; in seguito: later
+seguiti	Verb	followed
+seguite	Verb	followed
+fermo	Adjective	still, firm
+aderente	Noun	supporter, member
+aderente	Adjective	tight, close-fitting
+ceca	Adjective	Czech; blind
+cresciuta	Verb	grown, grown up
+file	Noun	file (on a computer); rows, queues
+comuni	Adjective	common
+comuni	Noun	towns, municipalities
+composti	Verb	made up, composed
+composti	Noun	compounds
+neri	Adjective	black
+nera	Adjective	black
+operai	Noun	workers, factory workers
+erbivori	Noun	plant-eating animals
+inclusa	Verb	included
+prossimo	Adjective	next
+coloniche	Adjective	farm (case coloniche: farmhouses)
+maschi	Noun	males, boys, men
+maschi	Adjective	male
+sorveglianti	Noun	guards, supervisors
+sovrapponevano	Verb	they overlapped, they put one on top of the other
+super	Adjective	super
+celebrata	Verb	celebrated
+celebrato	Verb	celebrated
+secolare	Adjective	secular; centuries old
+secolari	Adjective	secular; centuries old
+ridotta	Verb	reduced
+ridotta	Adjective	small, limited
+ridotto	Verb	reduced
+ridotto	Adjective	small, limited
+avvincente	Adjective	gripping, exciting
+codifica	Noun	encoding, code
+codifica	Verb	he, she or it codes, encodes
+assunta	Verb	taken on, hired; assumed
+apparente	Adjective	apparent
+tangenti	Noun	bribes; tangents
+regolati	Verb	regulated, adjusted
+regolate	Verb	regulated, adjusted
+affaccia	Verb	si affaccia: he, she or it looks out over, faces
+folle	Adjective	mad, insane
+folle	Noun	crowds
+marina	Adjective	marine, of the sea
+marina	Noun	navy
+affetti	Adjective	affected
+affetti	Noun	affection, love; loved ones
+sacro	Adjective	sacred, holy
+orizzontali	Adjective	horizontal
+orizzontale	Adjective	horizontal
+sezioni	Noun	sections
+fagotto	Noun	bassoon; bundle
+temporali	Adjective	of time
+temporali	Noun	thunderstorms
+salienti	Adjective	important, that stand out
+mar	Noun	sea
+ripartiti	Verb	divided, shared out; left again
+subito	Adverb	immediately, at once
+subito	Verb	suffered, undergone
+affermate	Verb	stated; established (si sono affermate: became established, became successful)
+affermate	Adjective	successful, well known
+accolta	Verb	welcomed, received
+accolto	Verb	welcomed, received
+accolti	Verb	welcomed, received
+accolte	Verb	welcomed, received
+quarta	Adjective	fourth
+tenute	Verb	held, kept
+tenute	Noun	country estates
+tenuta	Verb	held, kept
+tenuta	Noun	country estate
+tenuti	Verb	held, kept; essere tenuti a: to be obliged to
+tenuto	Verb	held, kept; essere tenuto a: to be obliged to
+devota	Adjective	devout, devoted
+devoti	Adjective	devout, devoted
+manco	Adverb	not even (informal)
+aggiunte	Verb	added
+aggiunte	Noun	additions
+aggiunta	Noun	addition
+aggiunta	Verb	added
+confina	Verb	he, she or it borders, has a border with
+vendute	Verb	sold
+venduto	Verb	sold
+venduti	Verb	sold
+venduta	Verb	sold
+svolta	Noun	turning point, turn
+svolta	Verb	carried out, held
+partigiani	Noun	partisans, resistance fighters
+clandestine	Adjective	secret, illegal
+rilanciata	Verb	launched again
+commessi	Verb	committed
+commessi	Noun	shop assistants
+datori	Noun	datori di lavoro: employers
+datore	Noun	datore di lavoro: employer
+secchi	Adjective	dry
+secchi	Noun	buckets
+ottimo	Adjective	excellent, very good
+esteri	Adjective	foreign (gli Esteri: foreign affairs)
+estero	Adjective	foreign; all'estero: abroad
+calorose	Adjective	warm, friendly
+caloroso	Adjective	warm, friendly
+permanenti	Adjective	permanent
+permanente	Adjective	permanent
+imposta	Noun	tax
+imposta	Verb	imposed, set
+trascurati	Verb	neglected, overlooked
+trascurato	Verb	neglected, overlooked
+trascurata	Verb	neglected, overlooked
+denominata	Verb	called, named
+bandite	Verb	banned, forbidden
+visti	Verb	seen
+visti	Noun	visas
+viste	Verb	seen
+viste	Noun	views
+dime	Noun	a coin of ten cents in the United States
+cm	Noun	centimetre, centimetres
+m	Noun	metre, metres
+anti	Preposition	against, anti-
+grandi	Adjective	big, large; great
+studiosi	Noun	scholars
+elettriche	Adjective	electric, electrical
+condannati	Verb	convicted, sentenced
+promossa	Verb	promoted
+ca	Adverb	about, approximately
+locale	Adjective	local; room, bar, club
+maggiori	Adjective	greater, larger; greatest, largest; older
+saldi	Noun	sales, reduced prices; balances of an account
+critiche	Adjective	critical
+critiche	Noun	criticism, reviews
+orientali	Adjective	eastern
+orientale	Adjective	eastern
+verificano	Verb	si verificano: they happen; verificano: they check
+verifica	Verb	si verifica: it happens; verifica: he, she or it checks
+verifica	Noun	check, test
+resa	Noun	result, yield; surrender
+sostenute	Verb	supported, held up
+sostenuta	Verb	supported, held up
+sostenuti	Verb	supported, held up
+anziani	Adjective	elderly, old
+anziani	Noun	elderly people
+colorante	Noun	dye, colouring
+coloranti	Noun	dyes, colourings
+causata	Verb	caused
+causate	Verb	caused
+opposti	Verb	opposed
+opposti	Adjective	opposite
+servita	Verb	served
+brevettata	Verb	patented
+grande	Adjective	big, large; great
+miglio	Noun	mile
+segretario	Noun	secretary
+stretta	Adjective	close, tight, narrow; grip
+resa	Verb	made, given
+sale	Verb	he, she or it goes up, rises
+stretto	Verb	held tight; stretto un accordo: made an agreement
+stretto	Noun	strait (lo Stretto di Messina: the Strait of Messina)
+manco	Noun	Manchu

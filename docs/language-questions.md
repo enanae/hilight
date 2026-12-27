@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 98 questions about a language, in 125 places in 69 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 98 questions about a language, in 126 places in 70 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -17,7 +17,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which little words show that a book is in it? | words | ● | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which words tell it apart from a close neighbour? | words |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |
 | Does it write every noun with a capital? | setting |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Do ordinary words have a capital inside names of several words (Supreme Court)? | setting | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+| Do ordinary words have a capital inside names of several words (Supreme Court)? | setting | ● | ● | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? |
 | Which words are always a name when they have a capital (John)? | words | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | Which marks are left out when two spellings are compared? | words |  |  |  |  |  |  |  |  |  | ● | ● | ● |  | ● |  | ● |  |  |  |  |  |  |  |
 | Which other rules does its spelling have when words are saved and compared? | setting |  |  |  |  |  |  |  |  |  | ● | ● | ● |  | ● |  | ● |  |  |  |  |  |  |  |
@@ -42,7 +42,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which little words show that a book is in it? Answered in `writing.commonWords`. Also asked in no other place
 - Which words tell it apart from a close neighbour? Answered in `writing.wordsUnlikeNeighbour`. Also asked in no other place
 - Does it write every noun with a capital? Answered in `writing.nounsHaveCapitals`. Also asked in `dictionary/fallback-forms.ts#capitalised`
-- Do ordinary words have a capital inside names of several words (Supreme Court)? Answered in `writing.capitalsInLongNames`. Also asked in `dictionary/definition-layers.ts#isNameOfItsOwn`
+- Do ordinary words have a capital inside names of several words (Supreme Court)? Answered in `writing.capitalsInLongNames`. Also asked in `dictionary/definition-layers.ts#isNameOfItsOwn`, `dictionary/casing.ts#ordinaryOrName`
 - Which words are always a name when they have a capital (John)? Answered in `words.surelyNames`. Also asked in no other place
 - Which marks are left out when two spellings are compared? Answered in `writing.savedSpelling`. Also asked in no other place
 - Which other rules does its spelling have when words are saved and compared? Answered in `writing.savedSpelling`. Also asked in no other place
