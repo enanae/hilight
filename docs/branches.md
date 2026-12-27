@@ -30,9 +30,9 @@ It is in use since version 2.5.0 came out (27 Dec 2026).
 
 - The line starts again by itself while any pull request waits in it. GitHub starts nothing for a label put on a pull request that conflicts with `dev`: merge `dev` into it first.
 - A new push while the pull request is being tested sends it back, because something else would be merged than was tested.
-- GitHub does not let a workflow merge a change of a workflow (`.github/workflows/`). Such a pull request is tested alone, and a comment then asks you to merge it by hand.
+- Two kinds are tested alone, and a comment then asks you to merge them by hand: a change of a workflow (`.github/workflows/`), which GitHub does not let a workflow merge, and `main` into `dev`, which needs a merge commit so that its history comes along.
 - A test that fails once and then passes does not stop a merge. It is kept in the list of tests that give different answers (`node tools/dev-gate.mjs changing`).
-- A merge by hand while others are being tested sends the last of them back. Keep it for urgent fixes and for `main` into `dev`.
+- A merge by hand while others are being tested sends the last of them back. Keep it for urgent fixes.
 
 ## When a browser test fails on `dev`
 

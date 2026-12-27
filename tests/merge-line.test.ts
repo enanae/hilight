@@ -12,7 +12,7 @@ import { LINE_STATUS, MOST_TOGETHER, MergeLine, READY_LABEL, checksOf, joinHere,
 type Check = { name: string; status: string; conclusion: string | null };
 type Status = { context: string; state: string; description: string };
 type Row = { id: string; status: string; failedAgain?: boolean };
-type Taken = { number: number; title: string; sha: string; byHand: boolean };
+type Taken = { number: number; title: string; sha: string; byHand: string | null };
 interface Pull {
   number: number;
   title: string;
@@ -21,6 +21,7 @@ interface Pull {
   head: { sha: string; repo: { full_name: string } };
   base: { repo: { full_name: string } };
   checks: Check[];
+  bringsMain?: boolean;
   files: string[];
 }
 
@@ -56,6 +57,8 @@ function fakeGitHub(pulls: Pull[]) {
     [/^GET pulls\?/, () => pulls.filter(({ state }) => state === 'open')],
     [/^GET pulls\/(\d+)$/, ([, number]) => byNumber(number!)],
     [/^GET pulls\/(\d+)\/files/, ([, number]) => byNumber(number!).files.map((filename) => ({ filename }))],
+    [/^GET compare\/main\.\.\.(.+)$/, ([, sha]) => ({ merge_base_commit: { sha: pulls.find(({ head }) => head.sha === sha)!.bringsMain ? 'newer-main' : 'main-in-dev' } })],
+    [/^GET compare\/dev\.\.\.(.+)$/, ([, sha]) => ({ ahead_by: sha === 'newer-main' ? 2 : 0 })],
     [/^GET commits\?/, () => dev.map((sha) => ({ sha }))],
     [/^GET commits\/([^/]+)\/check-runs/, ([, sha]) => ({ check_runs: pulls.find(({ head }) => head.sha === sha)!.checks })],
     [/^GET commits\/([^/]+)\/status/, ([, sha]) => ({ statuses: [...of(sha!).values()] })],
@@ -125,7 +128,7 @@ describe('choosing what to test together', () => {
   it('tests a change of a workflow alone', async () => {
     const workflow = { files: ['.github/workflows/checks.yml'] };
     expect(numbersOf(await fakeGitHub([pull(1), pull(2, workflow), pull(3)]).line.take(always))).toEqual([1, 3]);
-    expect(await fakeGitHub([pull(1, workflow), pull(2)]).line.take(always)).toMatchObject([{ number: 1, byHand: true }]);
+    expect(await fakeGitHub([pull(1, workflow), pull(2)]).line.take(always)).toMatchObject([{ number: 1, byHand: expect.stringContaining('workflow') }]);
   });
 
   it('takes only the correction while a test fails on dev', async () => {
@@ -190,6 +193,14 @@ describe('after the run', () => {
     expect(dev).toEqual(['dev-0']);
     expect(statusOf('head-1', LINE_STATUS)).toBe('success');
     expect(comments.get(1)).toContain('by hand');
+  });
+
+  it('asks for a merge commit by hand when it brings main into dev', async () => {
+    const { line, taken, dev, comments } = await tested([pull(1, { bringsMain: true }), pull(2)]);
+    expect(numbersOf(taken)).toEqual([1]);
+    await line.judge('dev-0', taken, passed);
+    expect(dev).toEqual(['dev-0']);
+    expect(comments.get(1)).toContain('merge commit');
   });
 
   it('sends back a single one with the tests that failed', async () => {
