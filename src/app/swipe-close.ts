@@ -163,16 +163,17 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     // Where its top is just below the screen; the spring is aimed a little further, so that it is off the screen,
     // and closed, at LEAVE_SHARE of its way rather than in its slow last stretch.
     const off = from + innerHeight - (card?.top() ?? root.getBoundingClientRect().top) + 8;
-    const { frames, duration } = springFrames(from, from + (off - from) / LEAVE_SHARE, speed, lowered, LEAVE_SHARE);
+    const spring = (frame: (px: number) => Keyframe) => springFrames(from, from + (off - from) / LEAVE_SHARE, speed, frame, LEAVE_SHARE);
     if (card) {
       const sent = card;
       card = null;
-      return sent.release(frames, duration, true, () => {
+      return sent.release(spring, true, () => {
         close();
         setTimeout(() => sent.rest(), OFF_SCREEN_MS);
       });
     }
     rest();
+    const { frames, duration } = spring(lowered);
     // The page behind a dialog shows undimmed as the dialog goes.
     if (dims) root.style.setProperty('--swipe-down', '1');
     const out = root.animate(frames, { duration, fill: 'forwards' });
@@ -188,14 +189,14 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   /** Back to where it was, from where the finger left it. */
   function springBack(from: number, speed: number): void {
     if (!canAnimate(root) || from <= 0) return rest();
+    const spring = (frame: (px: number) => Keyframe) => springFrames(from, 0, speed, frame);
     if (card) {
       const back = card;
       card = null;
-      const { frames, duration } = springFrames(from, 0, speed, lowered);
-      return back.release(frames, duration, false, () => back.rest());
+      return back.release(spring, false, () => back.rest());
     }
     rest();
-    const { frames, duration } = springFrames(from, 0, speed, lowered);
+    const { frames, duration } = spring(lowered);
     if (duration > 0) root.animate(frames, { duration });
   }
 

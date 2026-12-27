@@ -140,9 +140,9 @@
   visibility: visible;
   /* Over each place's own tone, whichever file sets it. */
   background: transparent !important;
-  /* Safari scrolls to the button that takes focus a moment after the place opens, when that button is still below the
-     screen with its card: the whole place was scrolled up, title and all. A clipped box cannot be scrolled. */
-  overflow: clip;
+  /* The band stands above the place while that is lower down. Nor can Safari then scroll the place up, title and all:
+     it scrolls to the button that takes focus a moment after the place opens, still below the screen with its card. */
+  overflow: visible !important;
 }
 .card-edge {
   position: absolute;
@@ -150,8 +150,18 @@
   z-index: -1;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--paper);
-  box-shadow: var(--shadow-up);
   pointer-events: none;
+}
+/* The shadow over a moving card's top edge, drawn by a strip there: round the whole card it took Safari longer to draw. */
+.card-edge::before,
+.reader-area.card-moving > .reader-content-area::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: calc(2 * var(--layer-radius));
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  box-shadow: var(--shadow-up);
 }
 /* The band of table a page's own list or word holds, copied to stay where it is while the list slides. */
 .card-band.card-band {
@@ -172,7 +182,6 @@
 .reader-area.card-moving > .reader-content-area {
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--bg);
-  box-shadow: var(--shadow-up);
 }
 .reader-area.card-moving > .reader-content-area > * {
   clip-path: inset(0 round var(--layer-radius) var(--layer-radius) 0 0);

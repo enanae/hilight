@@ -3,9 +3,12 @@
  * guide 2.13; Ane, 27 Dec 2026: "it should move as if the cards are moving around on a table (the background)").
  *
  * Such a page is drawn as a band of table with the place's title on it, and a paper card under the band. Moved in one
- * piece, it carried its own band of table up over the book. So the page itself stays where it is, and see-through,
- * while it comes or goes: its band is still and only its title fades, its paper and all that lies on it slide, and the
- * book's card under it is drawn down to where the place's card comes to rest, so that the table shows above both.
+ * piece, it carried its own band of table up over the book. So the page is see-through while it comes or goes, and its
+ * band is moved against it by as much, so that it stands still and only its title fades. The book's card under it is
+ * drawn down to where the place's card comes to rest, so that the table shows above both.
+ *
+ * The page slides whole, rather than each part of it but the band: Safari draws everything that slides as a picture of
+ * its own, and seven of them made Vocabulary's first frame 0.15 s longer (speed-budget-webkit.mjs, 27 Dec 2026).
  *
  * Places that lie on the page as cards of their own (a low sheet, a laptop's column) move whole: motion.ts.
  */
@@ -25,6 +28,10 @@ export function isWholePage(place: HTMLElement): boolean {
 }
 
 const down = (px: number): Keyframe => ({ translate: `0 ${px}px` });
+const up = (px: number): Keyframe => down(-px);
+
+/** A move's frames, each made from how far down the card is in it, and how long it takes (drag-motion.ts). */
+type Spring = (frame: (px: number) => Keyframe) => { frames: Keyframe[]; duration: number };
 
 /** A box drawn for the length of a move only: nothing presses or reads it. */
 function standIn(box: HTMLElement): HTMLElement {
@@ -82,10 +89,14 @@ class BookUnder {
 const offPlace = new WeakMap<HTMLElement, PageCard>();
 
 export class PageCard {
-  /** What slides: every part of the place but its band. */
+  /** The parts of the place that lie on its card: all but its band. */
   private readonly parts: HTMLElement[];
+  /** What stands still while the place slides: its band and its messages. */
+  private readonly still: HTMLElement[];
+  /** The place's top at rest, in px from the window's top. */
+  private readonly restTop: number;
   /** The band of table that stays: the place's own, or a copy where the band is inside a part that slides (Vocabulary's list). */
-  private readonly band: HTMLElement;
+  private readonly band: HTMLElement | null;
   /** Drawn for the move alone. */
   private readonly added: HTMLElement[] = [];
   /** The card's edge and shadow, under the parts: it is where the card is. */
@@ -117,6 +128,7 @@ export class PageCard {
     const band = place.querySelector<HTMLElement>('.vt-word-top') ?? place.querySelector<HTMLElement>('.frame-head');
     const box = place.getBoundingClientRect();
     const bandFoot = (band?.getBoundingClientRect().bottom ?? box.top) - box.top;
+    this.restTop = box.top;
     this.travel = box.height - bandFoot;
     this.parts = [...place.children].filter((part): part is HTMLElement => part instanceof HTMLElement && part !== band && !part.matches('.toast-area') && part.getClientRects().length > 0);
     // Measured before anything is changed, so that the place is laid out once.
@@ -131,7 +143,8 @@ export class PageCard {
     this.edge.style.top = `${bandFoot}px`;
     this.added.push(this.edge);
     const holder = this.parts.find((part) => band && part.contains(band));
-    this.band = holder && band ? this.bandCopy(holder, band, bandFoot) : (band ?? this.edge);
+    this.band = holder && band ? this.bandCopy(holder, band, bandFoot) : band;
+    this.still = [...(this.band ? [this.band] : []), ...place.querySelectorAll<HTMLElement>(':scope > .toast-area')];
     place.append(...this.added);
   }
 
@@ -148,7 +161,7 @@ export class PageCard {
 
   /** How far down the card is now, in px. */
   shift(): number {
-    return this.edge.getBoundingClientRect().top - this.place.getBoundingClientRect().top - parseFloat(this.edge.style.top);
+    return this.place.getBoundingClientRect().top - this.restTop;
   }
 
   /** The card's top now, in px from the window's top. */
@@ -158,52 +171,52 @@ export class PageCard {
 
   /** The card `px` below its resting place, following a finger; the book's card goes back up as it uncovers it. */
   moveTo(px: number): void {
-    for (const part of this.sliding()) part.style.translate = `0 ${px}px`;
+    this.place.style.translate = `0 ${px}px`;
+    for (const box of this.still) box.style.translate = `0 ${-px}px`;
     this.book?.moveTo(1 - Math.min(1, px / this.travel));
   }
 
   /** Slides from where it is off the screen (or partway) up to its resting place. */
   arrive(from = this.travel): void {
     const timing: KeyframeAnimationOptions = { duration: motionMs('--dur-panel'), easing: motionEase('--ease-arrive') };
-    this.band.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: motionMs('--dur-fast') });
+    this.band?.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: motionMs('--dur-fast') });
     this.book?.slide(0, 1, { ...timing, fill: 'forwards' });
-    this.slide([down(from), down(0)], timing, () => this.rest());
+    this.slide((frame) => [frame(from), frame(0)], timing, () => this.rest());
   }
 
   /** Slides from `from` px down off the foot of the screen, then `done`. */
   leave(from: number, done: () => void): void {
     const timing: KeyframeAnimationOptions = { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' };
     this.goWith(timing, 1 - from / this.travel);
-    this.slide([down(from), down(this.travel)], timing, () => {
+    this.slide((frame) => [frame(from), frame(this.travel)], timing, () => {
       this.rest();
       done();
     });
   }
 
-  /** Let go by a finger: slides by `frames` (drag-motion.ts), off the screen when it `leaves`, else back to rest. */
-  release(frames: Keyframe[], duration: number, leaves: boolean, done: () => void): void {
+  /** Let go by a finger: slides as `spring` says, off the screen when it `leaves`, else back to rest. */
+  release(spring: Spring, leaves: boolean, done: () => void): void {
     const from = this.shift();
+    const { duration } = spring(down);
     this.sentOff = leaves;
     if (leaves) this.goWith({ duration, fill: 'forwards' }, 1 - from / this.travel);
     else this.book?.slide(1 - from / this.travel, 1, { duration, fill: 'forwards' });
-    this.slide(frames, { duration, fill: 'forwards' }, done);
+    this.slide((frame) => spring(frame).frames, { duration, fill: 'forwards' }, done);
   }
 
   /** The title fades from the table and the book's card goes back up to its place, as this card goes. */
   private goWith(timing: KeyframeAnimationOptions, pushed: number): void {
     // Quicker than the card, so that two titles are hardly seen over each other.
-    this.band.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motionMs('--dur-fast'), fill: 'forwards' });
+    this.band?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motionMs('--dur-fast'), fill: 'forwards' });
     this.book?.slide(Math.max(0, pushed), 0, timing);
   }
 
-  private slide(frames: Keyframe[], timing: KeyframeAnimationOptions, done: () => void): void {
+  /** The place by `frames`, and what stands still by as much the other way. */
+  private slide(frames: (frame: (px: number) => Keyframe) => Keyframe[], timing: KeyframeAnimationOptions, done: () => void): void {
     this.slides.forEach((slide) => slide.cancel());
-    this.slides = this.sliding().map((part) => part.animate(frames, timing));
-    this.slides[0]!.onfinish = done;
-  }
-
-  private sliding(): HTMLElement[] {
-    return [this.edge, ...this.parts];
+    const moved = this.place.animate(frames(down), timing);
+    this.slides = [moved, ...this.still.map((box) => box.animate(frames(up), timing))];
+    moved.onfinish = done;
   }
 
   /** The place whole again, where it rests. */
@@ -211,12 +224,10 @@ export class PageCard {
     if (offPlace.get(this.place) !== this) return;
     offPlace.delete(this.place);
     this.slides.forEach((slide) => slide.cancel());
-    this.band.getAnimations().forEach((fade) => fade.cancel());
+    this.band?.getAnimations().forEach((fade) => fade.cancel());
     this.book?.rest();
-    for (const part of this.parts) {
-      part.style.removeProperty('clip-path');
-      part.style.removeProperty('translate');
-    }
+    for (const box of [this.place, ...this.still]) box.style.removeProperty('translate');
+    for (const part of this.parts) part.style.removeProperty('clip-path');
     this.added.forEach((box) => box.remove());
     this.place.classList.remove(OFF_PLACE);
     this.place.dispatchEvent(new Event(CARD_RESTS, { bubbles: true }));
