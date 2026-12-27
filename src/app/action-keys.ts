@@ -62,16 +62,28 @@ export function isComposing(event: { isComposing?: boolean; keyCode?: number }):
 }
 
 /**
- * The key pressed, as the shortcuts name it: a letter of another alphabet (Russian т, Greek, Turkish ı) stands for the
- * Latin letter on the same key, so that N, P, Z and the rest work on any keyboard (red team 21 Dec, L5). A Latin
- * letter is taken as typed, so that a French or Dvorak keyboard keeps its own layout. A key of an input method's
- * typing is "Process", as browsers name it, which no shortcut uses.
+ * The signs that a keyboard without Latin letters has where a US keyboard has a letter, by the place of the key. A Hebrew
+ * keyboard has ' on the key of W. Not every sign can be taken so: Dvorak has , there, and its W is on another key.
+ */
+const SIGN_FOR_LETTER: Readonly<Record<string, string>> = { KeyW: "'" };
+
+/** Whether a key types something of another alphabet: a letter, or a vowel sign of its own (Thai ื, Hindi ू). */
+function isOtherAlphabet(key: string, code: string): boolean {
+  if (/[a-z]/iu.test(key)) return false;
+  return /[\p{L}\p{M}]/u.test(key) || SIGN_FOR_LETTER[code] === key;
+}
+
+/**
+ * The key pressed, as the shortcuts name it: a letter or a vowel sign of another alphabet (Russian т, Greek, Turkish ı,
+ * Thai ื) stands for the Latin letter on the same key, so that N, P, Z and the rest work on any keyboard (red team 21
+ * Dec, L5; Thai, Hindi and Hebrew, 27 Dec). A Latin letter is taken as typed, so that a French or Dvorak keyboard keeps
+ * its own layout. A key of an input method's typing is "Process", as browsers name it, which no shortcut uses.
  */
 export function keyOf(event: Pick<KeyboardEvent, 'key'> & { code?: string; isComposing?: boolean; keyCode?: number }): string {
   if (isComposing(event)) return 'Process';
-  const { key, code } = event;
-  if (key.length !== 1 || /[a-z]/iu.test(key) || !/\p{L}/u.test(key)) return key;
-  const latin = /^Key([A-Z])$/u.exec(code ?? '')?.[1];
+  const { key, code = '' } = event;
+  if (key.length !== 1 || !isOtherAlphabet(key, code)) return key;
+  const latin = /^Key([A-Z])$/u.exec(code)?.[1];
   return latin ? (key === key.toLocaleUpperCase() && key !== key.toLocaleLowerCase() ? latin : latin.toLowerCase()) : key;
 }
 

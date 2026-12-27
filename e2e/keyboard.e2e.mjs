@@ -1,5 +1,6 @@
 /** The keyboard at desktop size: reaching the footline and the desk, the contents panel, and the word-by-word mode by keys. */
 import assert from 'node:assert/strict';
+import LAYOUTS from '../tools/keyboard/layouts.json' with { type: 'json' };
 import { raiseNotice } from './lib/toasts.mjs';
 
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName ?? null);
@@ -511,4 +512,56 @@ export async function shortcutsWorkWithTheKeyboardSetToAnotherAlphabet(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'a word open again' });
   await pressOnLayout(page, 'KeyV', 'м');
   await page.waitFor(() => document.querySelector('#vocab-panel'), { message: 'V on a Russian keyboard opened the word in Vocabulary' });
+}
+
+/** The key that types `character` in a country's layout, and whether it takes Shift. */
+function keyThatTypes(character, layout) {
+  const [code, typed] = Object.entries(LAYOUTS[layout].keys).find(([, both]) => both.includes(character));
+  return { code, shift: typed.indexOf(character) === 1 };
+}
+
+/**
+ * The word panel by the keys of different countries (27 Dec 2026): on a Thai keyboard N did nothing, on a Hindi one T,
+ * and the + of Switzerland, Turkey and Thailand gave the word a level. Norway, Germany, France and the US are here to
+ * see that they stay as they were.
+ */
+export async function wordPanelKeysWorkInEveryCountry(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.startStepping();
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the first word open' });
+  const openWord = () => page.evaluate(() => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')));
+  const levelOf = (index) => page.evaluate((i) => window.__e2e.words()[i].className, index);
+  const isPressed = (key, value, message) =>
+    page.waitFor((k, v) => window.__e2e.popup()?.querySelector(`button[aria-keyshortcuts="${k}"]`)?.getAttribute('aria-pressed') === v, { message }, key, value);
+
+  for (const layout of ['us', 'no', 'de', 'fr', 'ch', 'tr', 'th', 'il', 'in']) {
+    const { name, keys } = LAYOUTS[layout];
+    const letter = (latin) => {
+      const own = Object.entries(keys).find(([, [typed]]) => typed === latin);
+      return own ? { code: own[0], typed: latin } : { code: `Key${latin.toUpperCase()}`, typed: keys[`Key${latin.toUpperCase()}`][0] };
+    };
+    const before = await openWord();
+    const next = letter('n');
+    await pressOnLayout(page, next.code, next.typed);
+    await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) > i, { message: `N opened the next word (${name})` }, before);
+
+    const translate = letter('t');
+    await pressOnLayout(page, translate.code, translate.typed);
+    await isPressed('T', 'true', `T pressed Translate the sentence (${name})`);
+    await pressOnLayout(page, translate.code, translate.typed);
+    await isPressed('T', 'false', `T again closed the translation (${name})`);
+
+    if (layout === 'in') continue; // No key with + on it.
+    const word = await openWord();
+    const level = await levelOf(word);
+    const plus = keyThatTypes('+', layout);
+    await pressOnLayout(page, plus.code, '+', { shift: plus.shift });
+    await isPressed('+', 'true', `+ pressed Add to your lists (${name})`);
+    assert.equal(await levelOf(word), level, `+ left the level as it was (${name})`);
+    await pressOnLayout(page, plus.code, '+', { shift: plus.shift });
+    await isPressed('+', 'false', `+ again closed the lists (${name})`);
+  }
+  await page.close();
 }

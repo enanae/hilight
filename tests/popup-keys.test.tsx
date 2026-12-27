@@ -11,6 +11,8 @@ import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
 import { headerNote } from '../src/app/panel-state';
 import { openPhrase, shownPhrase } from '../src/app/phrase-selection';
 import { highlightWords } from '../src/reader/highlighter';
+// @ts-expect-error: a plain JavaScript tool, without types
+import { LAYOUTS } from '../tools/keyboard/strokes.mjs';
 
 /** The span of the word whose popup is open, and the word after it in the book. */
 let pressed: HTMLElement;
@@ -283,6 +285,56 @@ describe('a level digit in the word-by-word mode', () => {
     press({ key: 'Escape', code: 'Escape' });
     expect(definition.value).toBeNull();
     expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+});
+
+describe('+ in the layouts of different countries (27 Dec)', () => {
+  /** What the layout's key for `sign` does: opens Add to your lists, gives a level, or nothing. */
+  function pressing(layout: string, sign: string): string {
+    const found = Object.entries(LAYOUTS[layout].keys as Record<string, string[]>).find(([, typed]) => typed.includes(sign));
+    if (!found) return 'no such key';
+    const [code, typed] = found;
+    const lists = screen.getByRole('button', { name: /^Add to your lists/ });
+    const pressedLists = vi.fn();
+    lists.addEventListener('click', pressedLists);
+    press({ key: sign, code, shiftKey: typed.indexOf(sign) === 1 });
+    lists.removeEventListener('click', pressedLists);
+    const level = mocked.setLevel.mock.calls.at(-1)?.[1];
+    return pressedLists.mock.calls.length > 0 ? 'lists' : level === undefined ? 'nothing' : `level ${level}`;
+  }
+
+  it.each(['no', 'de', 'fr', 'us', 'gb', 'es', 'ru', 'ch', 'tr', 'th'])('opens Add to your lists with + on the %s layout', (layout) => {
+    open();
+    expect(pressing(layout, '+')).toBe('lists');
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+
+  it('keeps the level where + is on its key, and takes = there', () => {
+    open();
+    expect(pressing('hu', '=')).toBe('lists');
+    expect(pressing('cz', '=')).toBe('lists');
+    expect(pressing('hu', '+')).toBe('level 2');
+    expect(pressing('cz', '+')).toBe('level 0');
+  });
+
+  it('keeps every level key: with four levels, Shift+4 in Turkey gives the fourth', () => {
+    levels.value = parseLevels([
+      { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+      { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+      { id: 3, name: 'Nouns', color: 'teal', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ]);
+    open();
+    expect(pressing('tr', '+')).toBe('level 2');
+  });
+
+  it('leaves Ctrl and + to the browser, which enlarges the page', () => {
+    open();
+    const lists = screen.getByRole('button', { name: /^Add to your lists/ });
+    const pressedLists = vi.fn();
+    lists.addEventListener('click', pressedLists);
+    press({ key: '+', code: 'Equal', shiftKey: true, ctrlKey: true });
+    expect(pressedLists).not.toHaveBeenCalled();
   });
 });
 

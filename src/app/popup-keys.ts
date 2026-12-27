@@ -137,6 +137,24 @@ function pressPanelButton(key: string, event: KeyboardEvent): boolean {
   return true;
 }
 
+/** Whether a digit key gives the open word a level that no other key gives: Unknown is the same with Shift as without. */
+export function givesLevel(event: KeyboardEvent): boolean {
+  const digit = digitOf(event);
+  const level = digit === null ? undefined : shownLevels.value[digit - 1];
+  return level !== undefined && !(event.shiftKey && level.id === UNKNOWN);
+}
+
+/**
+ * + presses Add to your lists. It takes Shift on many keyboards, where = is the same key without it. In some countries +
+ * or = is on a digit key (Shift+1 in Switzerland, Shift+4 in Turkey): it is then the sign, unless the key gives a level
+ * (Shift+3 in Hungary). True when the button was pressed.
+ */
+function pressLists(event: KeyboardEvent): boolean {
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  if ((event.key !== ACTION_KEYS.lists && event.key !== '=') || givesLevel(event)) return false;
+  return pressPanelButton(ACTION_KEYS.lists, event);
+}
+
 /**
  * W on the sheet that Show the whole phrase opened: back to the word it was opened from, so that W goes to the phrase
  * and back again (Ane, 18 Dec). True when there was such a word.
@@ -178,6 +196,8 @@ function onControl(event: KeyboardEvent): boolean {
  * nothing else).
  */
 export function handlePopupKey(event: KeyboardEvent): boolean {
+  // Before the levels, since + is on a digit key in some countries.
+  if (pressLists(event)) return true;
   if (handlePhraseLevelKey(event)) return true;
   // A phrase's sheet takes the keys that move on; the others are a word's.
   if (!definition.value && !onPhraseSheet()) return false;
@@ -206,8 +226,6 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     else stepLine(arrow.line);
     return true;
   }
-  // + takes Shift on many keyboards; = is the same key without it.
-  if (event.key === ACTION_KEYS.lists || event.key === '=') return pressPanelButton(ACTION_KEYS.lists, event);
   if (event.shiftKey) return false;
   switch (keyOf(event).toLowerCase()) {
     case letter('next'):

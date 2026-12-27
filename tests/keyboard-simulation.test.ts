@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { digitOf } from '../src/app/popup-keys';
+import { givesLevel } from '../src/app/popup-keys';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { compare, forEachReader, pressesByLayout } from '../tools/keyboard/compare.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
@@ -39,7 +39,9 @@ describe('where a key is in a layout', () => {
     ['M', 'fr', ['Semicolon']],
     ['N', 'dvorak', ['KeyL']],
     ['N', 'ru', ['KeyN']],
-    ['N', 'th', []],
+    ['N', 'th', ['KeyN']],
+    ['W', 'il', ['KeyW']],
+    ['T', 'in', ['KeyT']],
   ])('%s on the %s layout', (key, layout, places) => {
     expect(pressed(key, layout)).toEqual(places);
   });
@@ -50,7 +52,7 @@ describe('where a key is in a layout', () => {
   });
 
   it('a sign on a key that is used for something else is not a way to press it', () => {
-    expect(strokes('+', 'ch', 'laptop', ['Digit1'])).toEqual({ strokes: [], taken: ['Digit1'] });
+    expect(strokes('+', 'ch', 'laptop', ['Shift+Digit1'])).toEqual({ strokes: [], taken: ['Digit1'] });
   });
 
   it('a digit is the same place in France, where it needs Shift to be typed', () => {
@@ -64,8 +66,10 @@ describe('where a key is in a layout', () => {
 });
 
 describe('the word panel as it is written down for the tool', () => {
-  it('claims the places that HiLight takes as levels, whatever sign they type', () => {
-    const taken = Object.keys(LAYOUTS.us.keys).filter((code) => digitOf({ code, key: '+', shiftKey: true } as KeyboardEvent) !== null);
+  it('claims the presses that HiLight takes as levels, whatever sign they type', () => {
+    const taken = Object.keys(LAYOUTS.us.keys).flatMap((code) =>
+      [false, true].filter((shiftKey) => givesLevel({ code, key: '+', shiftKey } as KeyboardEvent)).map((shiftKey) => (shiftKey ? `Shift+${code}` : code)),
+    );
     expect([...TODAY[0].claimed].sort()).toEqual(taken.sort());
   });
 
@@ -109,10 +113,10 @@ describe('the strain, for plain cases with a known answer', () => {
   });
 
   it('leaves out the jobs that a reader has no key for, and names them', () => {
-    const design = onePress({ keys: ['N'] });
+    const design = onePress({ keys: ['+'] });
     const withClose = { ...design, presses: [...design.presses, { move: 'close', keys: ['Escape'] }], steps: { ...design.steps, close: ['close'] } };
-    expect(outOfReach(withClose, { layout: 'th' })).toEqual(['press']);
-    expect(simulate(withClose, { layout: 'th' }).cannotDo).toEqual(['markAndGoOn', 'markKnownAndGoOn']);
+    expect(outOfReach(withClose, { layout: 'kana' })).toEqual(['press']);
+    expect(simulate(withClose, { layout: 'kana' }).cannotDo).toEqual(['markAndGoOn', 'markKnownAndGoOn']);
   });
 
   it('gives an answer for every reader, and the same one every time', () => {
@@ -145,11 +149,11 @@ describe('comparing', () => {
     for (const { cells } of ways) expect(cells[1]).toMatchObject({ strain: 100, sure: null });
   });
 
-  it('finds the keys that the Thai and Hindi layouts lack', () => {
+  it('finds that no key adds to lists on a Hindi keyboard, and that every other key works there and on a Thai one', () => {
     const missing = (id: string) => pressesByLayout(TODAY[0]).find((l: { layout: string }) => l.layout === id).presses.filter((p: { keys: number }) => p.keys === 0).map((p: { move: string }) => p.move);
     expect(missing('no')).toEqual([]);
-    expect(missing('th')).toEqual(['next (N)', 'add to lists']);
-    expect(missing('in')).toEqual(['translate', 'whole phrase', 'whole sentence', 'fix', 'undo', 'add to lists']);
+    expect(missing('th')).toEqual([]);
+    expect(missing('in')).toEqual(['add to lists']);
   });
 
   it('names what is wrong with a design', () => {
