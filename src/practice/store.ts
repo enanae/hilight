@@ -304,11 +304,16 @@ export async function practiceStored(): Promise<void> {
   await writeWaiting();
 }
 
-/** Everything is being deleted (or a test starts a new device): nothing is held, nothing waits, and the rows go. */
+/**
+ * Everything is being deleted (or a test starts a new device): nothing is held, nothing waits, and the rows go. So do
+ * those of the changes that waited: an answer just taken back is no longer held, but may still have its row.
+ */
 onForgetWrites(() => {
-  const gone = Object.entries(held ?? {}).flatMap(([store, languages]) =>
+  const waited = [...waiting.values()].map((one): RowChange => ({ ...one, record: undefined }));
+  const rowsHeld = Object.entries(held ?? {}).flatMap(([store, languages]) =>
     Object.entries(languages).flatMap(([language, words]) => Object.keys(words).map((word) => ({ store: store as RecordStore, language, word, record: undefined }))),
   );
+  const gone = [...waited, ...rowsHeld];
   held = null;
   waiting = new Map();
   loading = null;
