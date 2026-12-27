@@ -11,8 +11,8 @@
  *   node tools/thumb-simulation.mjs --check                     the simulation against published experiments
  */
 import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { designsIn, optionsFrom, stopAtFaults, withReferenceFirst } from './strain/command-line.mjs';
+import { printTable } from './strain/table.mjs';
 import { compare } from './thumb/compare.mjs';
 import { whatMattersMost } from './thumb/doubt.mjs';
 import { EXPERIMENTS, FITTED_TO, secondsUntilTired } from './thumb/laboratory.mjs';
@@ -22,40 +22,6 @@ import { USUAL_READER } from './thumb/simulate.mjs';
 import { DESIGNS as TODAY } from './thumb/word-panel.mjs';
 
 const USUAL_READER_IN_WORDS = 'right hand of usual size, holding an iPhone 15 alone, with HiLight opened from the Home Screen';
-
-function optionsFrom(words) {
-  const options = {};
-  const files = [];
-  for (const word of words) {
-    const [, name, value] = /^--([a-z]+)(?:=(.*))?$/.exec(word) ?? [];
-    if (name) options[name] = value ?? true;
-    else files.push(word);
-  }
-  return { options, files };
-}
-
-async function designsIn(files) {
-  const modules = await Promise.all(files.map((file) => import(pathToFileURL(resolve(file)).href)));
-  return modules.flatMap((m) => m.DESIGNS);
-}
-
-/** The one the others are compared with stands first. */
-function withReferenceFirst(designs, id) {
-  const reference = designs.find((d) => d.id === id);
-  if (!reference) throw new Error(`No design is called "${id}". There are: ${designs.map((d) => d.id).join(', ')}`);
-  return [reference, ...designs.filter((d) => d !== reference)];
-}
-
-function stopAtFaults(designs) {
-  const faults = designs.flatMap((d) => faultsInDesign(d).map((fault) => `${d.id}: ${fault}`));
-  if (faults.length) throw new Error(`The designs are not written down right:\n  ${faults.join('\n  ')}`);
-}
-
-function printTable(headings, rows) {
-  const widths = headings.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i]).length)));
-  const line = (cells) => cells.map((c, i) => (i < 2 ? String(c).padEnd(widths[i]) : String(c).padStart(widths[i]))).join('  ');
-  console.log([line(headings), line(widths.map((w) => '-'.repeat(w))), ...rows.map(line)].join('\n'));
-}
 
 function printCheck() {
   const rows = Object.entries(EXPERIMENTS).map(([name, e]) => [e.what, FITTED_TO.includes(name) ? 'fitted to it' : 'not used', Math.round(e.stoppedAfter), Math.round(e.spread), Math.round(secondsUntilTired(name))]);
@@ -82,7 +48,7 @@ async function main() {
   const { options, files } = optionsFrom(process.argv.slice(2));
   if (options.check) return printCheck();
   const all = [...TODAY, ...(await designsIn(files))];
-  stopAtFaults(all);
+  stopAtFaults(all, faultsInDesign);
   const designs = withReferenceFirst(all, options.against ?? TODAY[0].id);
   const results = compare(designs, { doubt: Boolean(options.doubt) });
   printComparison(results, designs[0]);
