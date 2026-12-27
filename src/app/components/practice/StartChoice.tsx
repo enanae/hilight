@@ -190,7 +190,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         />
       )}
       {source === 'phrases' && phrases.saved > 0 && available > 0 && <p class="practice-note">{phrasesText(phrases.saved, available, languageName, phrases.knewToday ?? 0)}</p>}
-      {available > 0 && <SizeRow unit={unit} available={available} due={due} size={size} />}
+      {available > 0 && <SizeRow unit={unit} available={available} due={due} size={size} today={source === 'any' && !onlyNew} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -222,7 +222,7 @@ function anyName(onlyNew: boolean, withPhrases: boolean): string {
 }
 
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
-function SizeRow({ unit, available, due, size }: { unit: Unit; available: number; due: number; size: PracticeSize }): JSX.Element {
+function SizeRow({ unit, available, due, size, today }: { unit: Unit; available: number; due: number; size: PracticeSize; today: boolean }): JSX.Element {
   const { cells, chosen } = sizeCells(available, size, due);
   return (
     <div class="practice-size">
@@ -237,15 +237,18 @@ function SizeRow({ unit, available, due, size }: { unit: Unit; available: number
       />
       {/* Why some numbers are greyed out (R23 margit-9: "5, 12, 20" were taken for missing, with no reason given). */}
       {/* For phrases, the line above the row already says how many can be practised, and why (nina-12). */}
-      {unit !== 'phrases' && cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit)}</p>}
+      {unit !== 'phrases' && cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit, today)}</p>}
     </div>
   );
 }
 
-/** Why the larger numbers are greyed out: "There are only 4 words to practise." */
-export function fewerThan(available: number, unit: Unit): string {
+/**
+ * Why the larger numbers are greyed out: "There are only 4 words to practise." `today`: those due, with the new words of
+ * the day (new-words.ts), when more new ones may come on another day.
+ */
+export function fewerThan(available: number, unit: Unit, today = false): string {
   const noun = available !== 1 ? unit : unit === 'words and phrases' ? 'word or phrase' : unit.slice(0, -1);
-  return `There ${available === 1 ? 'is' : 'are'} only ${formatCount(available)} ${noun} to practise.`;
+  return `There ${available === 1 ? 'is' : 'are'} only ${formatCount(available)} ${noun} to practise${today ? ' today' : ''}.`;
 }
 
 /**

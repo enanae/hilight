@@ -16,6 +16,7 @@ import { mergeCorrections, parseAllCorrections } from './corrections';
 import { RECORD_KEYS } from './backup-records';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
+import { NEW_A_DAY_KEY, newADay, PAUSE_ABOVE_KEY, pauseAbove, readNewADay, readPauseAbove } from '../practice/new-words';
 import { chosenStartSteps, cleanStartSteps, storedStartSteps, PRACTICE_MOVES_LEVELS_KEY, PRACTICE_PHRASES_KEY, practiceMovesLevels, practicePhrases, readPhraseOrder, readPracticeSize, readSessionSize, sessionSize, SESSION_SIZE_KEY, SESSION_SIZES, START_STEPS_KEY, type SessionSize } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
@@ -423,6 +424,27 @@ export const SETTINGS: Setting[] = [
     clean: (v) => readPhraseOrder(v),
     apply: (v) => {
       practicePhrases.value = readPhraseOrder(v) ?? 'mixed';
+    },
+  },
+  {
+    name: 'newWordsADay',
+    said: 'how many new words Practice adds a day',
+    key: NEW_A_DAY_KEY,
+    format: 'text',
+    // Kept as stored: "0" is None.
+    clean: (v) => (readNewADay(v) === undefined ? undefined : v),
+    apply: (v) => {
+      newADay.value = readNewADay(v) ?? newADay.value;
+    },
+  },
+  {
+    name: 'newWordsPauseAbove',
+    said: 'when new words pause in Practice',
+    key: PAUSE_ABOVE_KEY,
+    format: 'text',
+    clean: (v) => (readPauseAbove(v) === undefined ? undefined : v),
+    apply: (v) => {
+      pauseAbove.value = readPauseAbove(v) ?? pauseAbove.value;
     },
   },
   {
