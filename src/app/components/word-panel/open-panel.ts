@@ -82,8 +82,6 @@ export function usePanelMemory() {
     heldHeight: useRef<{ anchor: DOMRect; height: number; fromWord: number } | null>(null),
     /** The room a card keeps above it for lines still on their way (place-panel.ts), decided once for a word. */
     lateRoom: useRef<{ anchor: DOMRect; px: number } | null>(null),
-    /** The word opened before its language's table of forms was in use: its dictionary form may come beside it later. */
-    formsLateFor: useRef<DOMRect | null>(null),
     /** The side of the sentence the card took, kept while the same word or phrase is open. */
     sideOf: useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null),
     /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */

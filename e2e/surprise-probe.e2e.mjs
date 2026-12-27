@@ -80,13 +80,12 @@ export function tasks(phone) {
     await s.placeSince(before, 'closing the word panel');
   });
 
-  task('Open the definitions from the word panel and go back', [], async (s, page) => {
+  task('Open Fix from the word panel and go back', [], async (s, page) => {
     const w = await aWordOnScreen(page);
     await s.press(w, { how: phone ? 'tap' : 'right', label: 'the word' });
     await popupOpen(page);
-    const definition = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-definitions').textContent.trim());
-    await s.press({ name: definition, within: '.hl-popup' }, { label: 'the definition' });
-    await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-view'), { message: 'the definitions', timeout: 8000 });
+    await s.press({ name: 'Fix', within: '.hl-popup' }, { label: 'Fix' });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab'), { message: 'the Fix step', timeout: 8000 });
     await s.press({ name: 'Back to the word', within: '.hl-popup' }, { label: 'Back' });
   });
 

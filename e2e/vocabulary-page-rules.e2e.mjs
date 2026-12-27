@@ -38,7 +38,7 @@ async function onEveryPage(ctx, device, check, kinds = PAGE_KINDS) {
 }
 
 async function openPageFromCard(page) {
-  await page.clickButton('Details', { within: '.hl-popup' });
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the page in Vocabulary' });
   await page.settled({ atLeast: 400 });
 }

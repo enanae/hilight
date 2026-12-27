@@ -175,7 +175,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.fix,
-    help: 'Show other definitions, look the word up as another word, or change where the word starts and ends',
+    help: 'Fix the word: change where it starts and ends, or which word it is looked up as',
     run: () => {},
   },
   // The word panel's buttons (Ane, 15 Dec): each key presses the open panel's button that carries it (popup-keys.ts).
@@ -196,7 +196,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.lists,
-    help: 'Add the word to a list',
+    help: 'Add to your lists',
     run: () => {},
   },
   {

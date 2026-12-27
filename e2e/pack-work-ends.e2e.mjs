@@ -82,7 +82,7 @@ async function lookWordsUp(ctx, { language, file, wordData }) {
     await sleep(500);
   }
   await atRest(page, 'Next word');
-  await page.clickButton('Details', { within: '.hl-popup' });
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word'), { timeout: 30_000, message: 'the word’s page in Vocabulary' });
   const after = await atRest(page, 'the word’s page was opened');
 

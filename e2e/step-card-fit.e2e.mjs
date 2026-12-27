@@ -88,8 +88,8 @@ export async function aCardGivesBackTheRoomOfAStepThatCloses(ctx) {
     await page.clickButton('Add', { within: '.hl-popup .lists-picker' });
   };
   const steps = [
-    { name: 'Add to a list, with a list added', button: 'Add to a list', inside: addAList },
-    { name: 'the sentence translated', button: 'Translate sentence' },
+    { name: 'Add to your lists, with a list added', button: 'Add to your lists', inside: addAList },
+    { name: 'the sentence translated', button: 'Translate the sentence' },
   ];
   for (const step of steps) {
     await page.clickButton(step.button, { within: '.hl-popup' });
@@ -108,16 +108,16 @@ export async function aCardGivesBackTheRoomOfAStepThatCloses(ctx) {
     assert.ok(Math.abs(still.y - button.y) < 1 && Math.abs(still.x - button.x) < 1, `${step.name}: the button stays under the pointer (${button.y} → ${still.y})`);
     assert.ok(Math.abs(after.bottom - opened.bottom) <= 1, `${step.name}: the levels and Close stay where they were`);
   }
-  // A tool opens from under the definitions and goes back to them, which then are as tall as they were.
-  await page.openDefinitions();
+  // A Fix tool opens and goes back to the Fix list, which then is as tall as it was.
+  await page.clickButton('Fix', { within: '.hl-popup' });
   await wait(500);
   const list = await card();
   await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
   await wait(500);
   const tool = await card();
   assert.ok(tool.height > list.height, `the tool grows the card (${list.height} → ${tool.height} px)`);
-  await page.clickButton('Back to the definitions', { within: '.hl-popup' });
+  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
   await wait(600);
   const back = await card();
-  assert.ok(Math.abs(back.height - list.height) <= 1, `back on the definitions, the card is as tall as they are (${list.height} px, now ${back.height})`);
+  assert.ok(Math.abs(back.height - list.height) <= 1, `back on the Fix list, the card is as tall as the list (${list.height} px, now ${back.height})`);
 }

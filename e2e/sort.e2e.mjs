@@ -398,7 +398,7 @@ export async function desktopSortWithKeys(ctx) {
   if (await page.evaluate(() => document.querySelector('.sort-definition .practice-def-main'))) {
     assert.ok((await fontSize('.sort-definition .practice-def-main')) > (await fontSize('.sort-translation .sentence-translation-text, .sort-translation .hint')), 'the definition is larger than the translation');
   }
-  assert.ok(!(await page.evaluate(() => document.querySelector('.sort').innerText)).includes('Translate sentence'), 'no button of its own');
+  assert.ok(!(await page.evaluate(() => document.querySelector('.sort').innerText)).includes('Translate the sentence'), 'no button of its own');
   await shot(page, 'sort-desktop-keys-definition');
   await page.key('2');
   await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card after 2' });
@@ -669,8 +669,8 @@ export async function desktopSortLeftForVocabularyKeepsItsAnswers(ctx) {
   const { page, word } = await oneWordSortedOnALaptop(ctx);
   const inText = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.level === '0' || !s.dataset.level)));
   await page.rightClick(inText.x, inText.y);
-  await page.waitFor(() => document.querySelector('.word-panel-low-open'), { message: "the word's panel beside Sort" });
-  await page.clickButton('Details', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('[aria-label="Open in Vocabulary"]'), { message: "the word's panel beside Sort" });
+  await page.clickButton('Open in Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open') && !document.querySelector('.sort'), { message: 'Vocabulary in the place of Sort' });
   await markedKnown(page, word);
   await page.close();

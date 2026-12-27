@@ -112,7 +112,7 @@ describe("the sheet's handle", () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 
-  it("is not there: a word's sheet stays low, a tap on its line keeps it low, and the definitions are a step of their own (Ane, 10 Dec)", () => {
+  it("is not there: a word's sheet stays low, a tap on its line keeps it low, and Fix is a step of its own (Ane, 10 Dec)", () => {
     const popup = open();
     // A word's sheet on a phone opens low, as tall as its line and its band (story LP1), with no handle.
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
@@ -122,8 +122,8 @@ describe("the sheet's handle", () => {
     act(() => void fireEvent.click(popup.querySelector('.word-panel-low-word')!));
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
     expect(within(popup).queryByRole('tab')).toBeNull();
-    // The definition pressed opens its own step, with Back to the word and no levels.
-    act(() => void fireEvent.click(popup.querySelector('.word-panel-low-definitions')!));
+    // Fix opens its own step, with Back to the word and no levels.
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'Fix' })));
     expect(popup.querySelector('.word-panel-low')).toBeNull();
     expect(popup.classList.contains('word-panel-fix-step')).toBe(true);
     expect(popup.querySelector('.word-panel-levels')).toBeNull();
@@ -133,7 +133,7 @@ describe("the sheet's handle", () => {
     expect(definition.value).not.toBeNull();
     act(() => void fireEvent.keyDown(popup, { key: 'Escape' }));
     expect(definition.value).toBeNull();
-  });
+  });;
 
   it('is not on the card of a wider screen', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });

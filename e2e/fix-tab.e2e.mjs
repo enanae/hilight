@@ -1,7 +1,7 @@
 /**
- * Correcting a word (stories FX1 to FX6): the definition in the low panel is a button (buttons round, 27 Dec 2026) that
- * opens the word's other definitions, and under them the two tools: "If no definition fits, look it up as another word",
- * with This sentence or Every, and "Word splits" with its preview; and F on a computer. Phone size with touch unless a test
+ * The word panel's Fix (stories FX1 to FX6): the low panel's Fix button opens a step with what can look wrong in the
+ * reader's words, the outline tool with its preview, "Look it up as another word" (under Definition's list) with This
+ * sentence or Every (no longer on the low line, Ane 10 Dec), and F on a computer. Phone size with touch unless a test
  * says desktop.
  * FIX_SHOTS=<dir> writes screenshots for the design audit.
  */
@@ -39,47 +39,53 @@ async function openWord(page, text, nth = 0) {
 const tabs = (page) => page.evaluate(() => [...(window.__e2e.popup()?.querySelectorAll('[role="tab"]') ?? [])].map((t) => t.textContent.trim()));
 const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
 
-const lowDefinition = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('button.word-panel-low-definitions')?.textContent.trim() ?? null);
+async function openFix(page) {
+  // Fix is a button of the low word panel (WP2), which opens the Fix step.
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
+}
 
-export async function theDefinitionIsAButtonAndThereAreNoTabs(ctx) {
+export async function theLowPanelHasFixAndNoTabs(ctx) {
+  // Fix is a button of the low word panel (WP2), the only word panel since 10 Dec (Ane).
   const page = await openBook(ctx);
   await openWord(page, 'casa');
-  assert.match(await lowDefinition(page), /house/, 'the definition is the way in');
+  assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'Fix in the low word panel');
   assert.deepEqual(await tabs(page), []);
   await shot(page, 'phone-1-low');
 }
 
-export async function theToolsStandUnderTheDefinitions(ctx) {
+export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
-  await page.openDefinitions();
+  await openFix(page);
   const rows = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.fix-row-title')].map((r) => r.textContent.trim()));
-  assert.deepEqual(rows, ['If no definition fits, look it up as another word', 'Word splits']);
-  await shot(page, 'phone-2-definitions');
+  assert.deepEqual(rows, ['Definition', 'Word splits']);
+  await shot(page, 'phone-2-fix-list');
 }
 
-export async function theDefinitionsAreAStepOfTheirOwn(ctx) {
-  // Ane, 10 Dec: no tabs, no levels, "‹ Back" and Close; a tool opened under the definitions has "‹ Definitions".
+export async function fixFromTheLowPanelIsAStepOfItsOwn(ctx) {
+  // Ane, 10 Dec: Fix is a step of its own: no tabs, no levels, "‹ Back" and Close; the definitions its Definition row
+  // opens have "‹ Fix".
   const page = await openBook(ctx);
   await openWord(page, 'casa');
-  await page.openDefinitions();
+  await openFix(page);
   await page.settled({ atLeast: 300 });
   const bare = () => page.evaluate(() => ({ tabs: window.__e2e.popup().querySelectorAll('[role="tab"]').length, levels: window.__e2e.popup().querySelectorAll('.word-panel-levels').length }));
-  assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'the definitions have no tabs and no levels');
+  assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'the Fix step has no tabs and no levels');
   assert.ok(await page.buttonCenter('Back to the word', { within: '.hl-popup' }), '‹ Back to the word');
   assert.ok(await page.buttonCenter('Close', { within: '.hl-popup' }), 'Close');
-  await shot(page, 'phone-2b-definitions-step');
-  await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tool') !== null, { message: 'the tool' });
+  await shot(page, 'phone-2b-fix-step');
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') === null, { message: 'the definitions' });
   await page.settled({ atLeast: 300 });
-  assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'a tool has no tabs and no levels');
-  await shot(page, 'phone-2c-word-splits');
-  await page.clickButton('Back to the definitions', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-list') != null, { message: 'back on the definitions' });
+  assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'the definitions from Fix have no tabs and no levels');
+  await shot(page, 'phone-2c-fix-definitions');
+  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'back on the Fix list' });
   await page.clickButton('Back to the word', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), { message: 'the low word panel again' });
   await page.settled({ atLeast: 300 });
-  assert.match(await lowDefinition(page), /house/, 'the low panel with its definition');
+  assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'the low panel with its Fix button');
 }
 
 /** The boxes of the panel's way back and Close, and what stands under the middle of a box once the panel has moved on. */
@@ -101,18 +107,17 @@ const nameAt = (page, { x, y, w, h }) =>
 
 /**
  * Ane's rule (18 Dec): Back, pressed, must not leave Close under the finger. Close keeps its place on the word and on
- * the definitions, and where Back was the word's own moves stand (‹, Next word), never Close.
+ * the Fix step, and where Back was the word's own moves stand (‹, Next word), never Close.
  */
 async function backLeavesNoCloseUnderTheFinger(page) {
   await openWord(page, 'casa');
   const word = await navBoxes(page);
-  await page.openDefinitions();
+  await openFix(page);
   await page.settled({ atLeast: 300 });
   const step = await navBoxes(page);
-  // On a laptop the card may have to grow downwards for the list (a word near the top of the page), and Close with it.
-  if (page.mobile) assert.deepEqual(step.close, word.close, 'Close keeps its place on the definitions');
+  assert.deepEqual(step.close, word.close, 'Close keeps its place on the Fix step');
   await page.clickButton('Back to the word', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-view') === null, { message: 'the word again' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') === null, { message: 'the word again' });
   await page.settled({ atLeast: 300 });
   const under = await nameAt(page, step.back);
   assert.notEqual(under, 'Close', 'Close is not where Back was');
@@ -131,7 +136,7 @@ export async function backLeavesNoCloseUnderTheFingerOnAComputer(ctx) {
 export async function listenStaysInsideThePanelBesideALongHeading(ctx) {
   const page = await openBook(ctx, { width: 820, height: 1180, mobile: true });
   await openWord(page, 'casa');
-  await page.openDefinitions();
+  await openFix(page);
   const listenAndPanel = await page.evaluate(() => {
     const panel = window.__e2e.popup();
     // As long as "伸ばしている · のばしている → 伸ばす · のばす", which needs a download to come up here.
@@ -146,7 +151,7 @@ export async function listenStaysInsideThePanelBesideALongHeading(ctx) {
 export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
-  await page.openDefinitions();
+  await openFix(page);
   await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-gap') !== null, { message: 'the gaps between the letters' });
   assert.match(await panelText(page), /As it is now/);
@@ -168,7 +173,8 @@ export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
 export async function lookedUpAsCanHoldOnlyHere(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'era');
-  await page.openDefinitions();
+  await openFix(page);
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-where') !== null, { message: 'the Where row' });
   const pressed = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.joined-row button[aria-pressed="true"]')].map((b) => b.textContent.trim()));
@@ -182,12 +188,13 @@ export async function lookedUpAsCanHoldOnlyHere(ctx) {
 
 /**
  * Escape on "Look it up as another word", opened from the definitions, goes back one step, to the definitions, not two
- * steps to the word (red team 21 Dec, L9). Laptop, keyboard.
+ * steps to the Fix list (red team 21 Dec, L9). Laptop, keyboard.
  */
 export async function escapeOnAnotherWordGoesBackToTheDefinitions(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await openWord(page, 'era');
-  await page.openDefinitions();
+  await openFix(page);
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input') !== null, { message: 'the field' });
   await page.evaluate(() => window.__e2e.popup().querySelector('.word-fix-input').focus());
@@ -195,14 +202,14 @@ export async function escapeOnAnotherWordGoesBackToTheDefinitions(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input') === null, { message: 'the tool closed' });
   await page.settled({ atLeast: 200 });
   const where = await page.evaluate(() => ({
-    definitions: window.__e2e.popup()?.querySelector('.meanings-list') != null,
+    list: window.__e2e.popup()?.querySelector('.fix-tab') !== null,
     another: [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].some((b) => b.textContent.includes('look it up as another word')),
   }));
-  assert.deepEqual(where, { definitions: true, another: true }, 'back on the definitions, with the row that opened the tool');
+  assert.deepEqual(where, { list: false, another: true }, 'back on the definitions, with the row that opened the tool');
 }
 
-/** The low line offers no dictionary forms: another word to look up is one step in (Ane, 10 Dec). */
-export async function theLowLineOffersNoDictionaryForms(ctx) {
+/** The low line offers no dictionary forms: "Looked up as" is on the Fix screen only (Ane, 10 Dec). */
+export async function theLowLineLeavesTheDictionaryFormToFix(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'era');
   const said = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low')?.textContent ?? '');
@@ -210,19 +217,19 @@ export async function theLowLineOffersNoDictionaryForms(ctx) {
   assert.doesNotMatch(said, /Looked up as/, 'no Looked up as on the low line');
 }
 
-export async function fOpensTheDefinitionsOnAComputer(ctx) {
+export async function fOpensTheFixTabOnAComputer(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await openWord(page, 'casa');
   await page.key('f');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-view') != null, { message: 'the definitions after F' });
-  await shot(page, 'desktop-1-definitions');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab after F' });
+  await shot(page, 'desktop-1-fix');
 }
 
 /**
- * A word low on the page on a computer: the card grows upwards for the definitions, so the list shows whole, and its Close stays
+ * A word low on the page on a computer: the card grows upwards for Fix, so the list shows whole, and its Close stays
  * under the pointer.
  */
-export async function aComputerCardGrowsUpwardsForTheDefinitions(ctx) {
+export async function aComputerCardGrowsUpwardsForFix(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await openWord(page, 'era');
   const measure = () =>
@@ -236,18 +243,20 @@ export async function aComputerCardGrowsUpwardsForTheDefinitions(ctx) {
     });
   const here = await measure();
   assert.ok(here.cardBottom <= here.wordTop, `the card is above era (${JSON.stringify(here)})`);
-  await page.openDefinitions();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix step' });
   await page.settled({ atLeast: 300 });
-  const definitions = await measure();
-  assert.equal(definitions.closeTop, here.closeTop, 'Close stays under the pointer');
-  assert.equal(definitions.scrolls, false, `the list shows whole (${definitions.over} px over)`);
-  await shot(page, 'desktop-2-definitions-low-word');
+  const fix = await measure();
+  assert.equal(fix.closeTop, here.closeTop, 'Close stays under the pointer');
+  assert.equal(fix.scrolls, false, `the Fix list shows whole (${fix.over} px over)`);
+  await shot(page, 'desktop-2-fix-low-word');
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true });
   await page.settled({ atLeast: 300 });
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');
   assert.equal(tool.closeTop, here.closeTop, 'Close stays put with a tool open');
-  // On a short laptop screen the tool may scroll a little inside the card, as the list can (product owner, 7 Dec):
+  // On a short laptop screen the tool may scroll a little inside the card, as the Fix list can (product owner, 7 Dec):
   // its last row, the field and Save, is reached by scrolling the card's body.
   const reached = await page.evaluate(() => {
     const body = window.__e2e.popup().querySelector('.hl-popup-body');
@@ -261,11 +270,11 @@ export async function aComputerCardGrowsUpwardsForTheDefinitions(ctx) {
 
 
 /**
- * A word near the top of the page on a computer: its card has no room above to grow into, so the
- * definitions grow downwards instead, beside the word, and show whole (design check, 17 Dec: "household,
+ * A word near the top of the page on a computer: its card has no room above to grow into, so the Fix step and the
+ * definitions it opens grow downwards instead, beside the word, and show whole (design check, 17 Dec: "household,
  * family" was cut through its letters in a strip 70 px tall with its own scroll bar).
  */
-export async function aComputerCardNearTheTopGrowsDownForTheDefinitions(ctx) {
+export async function aComputerCardNearTheTopGrowsDownForFix(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await openWord(page, 'casa');
   const measure = () =>
@@ -278,25 +287,38 @@ export async function aComputerCardNearTheTopGrowsDownForTheDefinitions(ctx) {
       return { over: Math.round(body.scrollHeight - body.clientHeight), cardTop: Math.round(card.top), coversWord };
     });
   const here = await measure();
-  await page.openDefinitions();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix step' });
   await page.settled({ atLeast: 300 });
-  const definitions = await measure();
+  const fix = await measure();
+  assert.ok(fix.over <= 1, `the Fix list shows whole (${JSON.stringify({ here, fix })})`);
+  assert.equal(fix.coversWord, false, 'the card stays clear of the word');
+  await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+  await page.settled({ atLeast: 300 });
+  const defs = await measure();
   await shot(page, 'desktop-4-definitions-top-word');
-  assert.ok(definitions.over <= 1, `the definitions show whole (${JSON.stringify({ here, definitions })})`);
-  assert.equal(definitions.coversWord, false, 'the card stays clear of the word');
+  assert.ok(defs.over <= 1, `the definitions show whole (${JSON.stringify(defs)})`);
+  assert.equal(defs.coversWord, false, 'the card stays clear of the word');
 }
 
 /**
- * The definitions from the keyboard alone (Ane, 18 Dec: "pressing enter here to enter the definition menu does not work. i told you
- * all actions should be possible to navigate intuitively with the keyboard"): F opens them with focus on the
- * definition shown, ↓ and ↑ move between the rows, the tools included, and Enter picks.
+ * Fix from the keyboard alone (Ane, 18 Dec: "pressing enter here to enter the definition menu does not work. i told you
+ * all actions should be possible to navigate intuitively with the keyboard"): F starts on the first row, ↓ and ↑ move
+ * between the rows, Enter opens the row; in Definitions, focus starts on the definition shown, ↓ moves on, Enter picks.
  */
-export async function theKeyboardMovesThroughTheDefinitions(ctx) {
+export async function theKeyboardMovesThroughFixAndItsDefinitions(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await openWord(page, 'casa');
+  const focused = () => page.evaluate(() => { const f = document.activeElement; return f?.closest('.hl-popup') ? (f.querySelector('.fix-row-title') ?? f).textContent.trim() : null; });
   await page.key('f');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-view') != null, { message: 'the definitions after F' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.meanings-pick').length > 1, { message: 'the list of definitions' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab after F' });
+  assert.equal(await focused(), 'Definition', 'F starts on the first row');
+  await page.key('ArrowDown');
+  assert.equal(await focused(), 'Word splits', '↓ to the next row');
+  await page.key('ArrowUp');
+  assert.equal(await focused(), 'Definition', '↑ back');
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.meanings-pick').length > 1, { message: 'Enter opened the definitions' });
   const shown = await page.evaluate(() => document.activeElement?.classList.contains('meanings-pick') && document.activeElement.getAttribute('aria-pressed'));
   assert.equal(shown, 'true', 'focus starts on the definition shown');
   await page.key('ArrowDown');
@@ -304,7 +326,4 @@ export async function theKeyboardMovesThroughTheDefinitions(ctx) {
   assert.ok(next > 0, '↓ to another definition');
   await page.key('Enter');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-picked:not(.not-yet)'), { message: 'Enter picked it' });
-  for (let i = 0; i < 12 && !(await page.evaluate(() => /Word splits/.test(document.activeElement?.textContent ?? ''))); i++) await page.key('ArrowDown');
-  await page.key('Enter');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tool'), { message: 'Enter on Word splits opened it' });
 }

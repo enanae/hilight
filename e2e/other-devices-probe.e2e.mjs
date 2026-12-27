@@ -137,7 +137,7 @@ async function walk(ctx, name) {
     await closeAll(page);
     await openAWord();
     await look('word');
-    await page.openDefinitions().then(() => look('fix'), (error) => report(name, 'fix', `FAILED ${error.message}`));
+    await page.clickButton('Fix', { within: '.hl-popup' }).then(() => look('fix'), (error) => report(name, 'fix', `FAILED ${error.message}`));
     await closeAll(page);
   };
 

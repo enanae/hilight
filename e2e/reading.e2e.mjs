@@ -200,13 +200,13 @@ export async function popupOnDesktopKeepsClearAsItGrows(ctx) {
     await page.longPress(rect.x, rect.y);
     await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card with "house"' });
     await expectPopupClear(page, `the card for a word at ${fraction * 100} % of the height`);
-    await page.openDefinitions();
+    await page.clickButton('Fix', { within: '.hl-popup' });
     await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
     await page.waitFor(() => document.querySelector('.hl-popup .fix-tool'), { message: 'the outline tool open' });
-    await expectPopupClear(page, `the card with Word splits open, for a word at ${fraction * 100} % of the height`);
-    // Escape goes back from the tool to the definitions; a second one closes the card.
+    await expectPopupClear(page, `the card with the Fix tab's outline tool open, for a word at ${fraction * 100} % of the height`);
+    // Escape goes back from the tool to the Fix list; a second one closes the card.
     await page.key('Escape');
-    await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the definitions' });
+    await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the Fix list' });
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
   }

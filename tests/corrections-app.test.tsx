@@ -23,9 +23,9 @@ function page(html: string): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
-/** Press the definition in the low panel, which opens the definitions with the corrections under them; returns the panel. */
+/** Press the low panel's Fix button, which opens the Fix step where the corrections are; returns it. */
 function menu(popup: HTMLElement) {
-  fireEvent.click(popup.querySelector('.word-panel-low-definitions')!);
+  fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
   return within(popup);
 }
 
@@ -36,17 +36,18 @@ async function open(span: HTMLElement) {
   return screen.findByRole('dialog');
 }
 
-/** Define the word, turn to its definitions and open one of its tools: the outline (cut or join) or the word it is looked up as. */
+/** Define the word, turn to Fix and open one of its tools: the outline (cut or join) or the word it is looked up as. */
 async function fix(span: HTMLElement, tool: 'outline' | 'form' = 'outline') {
   const popup = await open(span);
   if (tool === 'outline') fireEvent.click(menu(popup).getByRole('button', { name: /^Word splits/ }));
   else {
-    fireEvent.click(await menu(popup).findByRole('button', { name: /^If no definition fits, look it up as another word/ }));
+    fireEvent.click(menu(popup).getByRole('button', { name: /^Definition/ }));
+    fireEvent.click(await within(popup).findByRole('button', { name: /^If no definition fits, look it up as another word/ }));
   }
   return within(popup);
 }
 
-/** Define the word and turn to its definitions. */
+/** Define the word and turn to its Fix tab's list. */
 async function fixList(span: HTMLElement) {
   return menu(await open(span));
 }
@@ -70,7 +71,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Correcting a word from its definitions', () => {
+describe('The Fix tab', () => {
   it('joins a word with the next one and keeps the definition open at the same place', async () => {
     language.value = 'zh';
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
@@ -200,7 +201,7 @@ describe('Correcting a word from its definitions', () => {
     clearPopupUndo();
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await open(again!);
-    // Stop ignoring stands beside the line that says the word is ignored, where the levels would be (the definitions do not offer it).
+    // Stop ignoring stands beside the line that says the word is ignored, where the levels would be (Fix lists it no more).
     expect(within(next).getByText(/You ignored this word/)).toBeTruthy();
     fireEvent.click(within(next).getByRole('button', { name: 'Stop ignoring' }));
     expect(corrections.value.en).toBeUndefined();
@@ -220,7 +221,7 @@ describe('Correcting a word from its definitions', () => {
     expect(corrections.value.en?.names).toEqual(['Albus']);
   });
 
-  it('offers Ignore beside the levels, and not under the definitions, when a definition was found', async () => {
+  it('offers Ignore beside the levels, and not on the Fix tab, when a definition was found', async () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope, said] = page('<p><span class="hl-word" data-word="hope">Hope</span> <span class="hl-word" data-word="said">said</span></p>');
@@ -231,7 +232,7 @@ describe('Correcting a word from its definitions', () => {
     const popup = within(dialog);
     await popup.findByText('a wish');
     expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
-    // Under the definitions stand the two corrections only: Ignore beside the levels is enough (Ane, 10 Dec).
+    // The Fix tab has Definition and Word splits only: Ignore beside the levels is enough (Ane, 10 Dec).
     const rows = menu(dialog);
     expect(rows.queryAllByRole('button', { name: /^Ignore/ })).toEqual([]);
     fireEvent.click(rows.getByRole('button', { name: /Back/ }));
@@ -275,7 +276,7 @@ describe('Word corrections in Settings', () => {
   it('says so when the language has no corrections', () => {
     language.value = 'zh';
     render(<FixPage />);
-    expect(screen.getByText('No corrections in this language yet. To correct a word, press the definition beside it in the word panel.')).toBeTruthy();
+    expect(screen.getByText('No corrections in this language yet. You can add them from a word’s Fix tab.')).toBeTruthy();
   });
 
   it("lists the current language's corrections in plain words, and Undo takes one back", () => {

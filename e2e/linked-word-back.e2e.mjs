@@ -79,7 +79,7 @@ export async function backGoesToTheWordStudiedOneLinkAtATime(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of casa' });
   await wait(page, 400);
-  await page.clickButton('Details', { within: '.hl-popup' });
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
   assert.equal((await shown(page)).back, 'Back to El reloj de la montaña');
 
@@ -118,7 +118,7 @@ export async function thePhonesBackStepsTheSameWay(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of casa' });
   await wait(page, 400);
-  await page.clickButton('Details', { within: '.hl-popup' });
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === 'casa', { message: "casa's page" });
   await page.clickButton('Family', { within: '.vocab-panel .vt-word-last' });
   await openRelative(page, 'casita');

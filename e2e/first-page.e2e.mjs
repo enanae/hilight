@@ -1,7 +1,7 @@
 /**
  * The first-page check (Ane, 8 Dec 2026): open a starter book, then open every different word from its first
  * page on, until at least 200 different words are covered, and record what the word panel shows for each:
- * the word as headed, Context, Define, Forms, the definitions and the two tools under them. Phrases listed in
+ * the word as headed, Context, Define, Forms, the Fix list and its two tools. Phrases listed in
  * FIRST_PAGE_PHRASES are chosen with the mouse and recorded too. The dictionary answers come from a file of
  * recorded Wiktionary answers (lib/recorded-dictionary.mjs), so a run can be repeated in the cloud after a fix.
  *
@@ -13,7 +13,7 @@
  * FIRST_PAGE_FETCH=1 sends answers not yet recorded to Wiktionary and records them (only where Wiktionary
  * answers, e.g. not from the cloud). FIRST_PAGE_FETCH=render reads them from Wiktionary's rendered pages instead,
  * which the cloud can reach (see RecordedDictionary). FIRST_PAGE_PHRASES is a JSON file { "<lang>": ["phrase as printed", ...] }.
- * FIRST_PAGE_TRANSLATE=1 also presses "Translate sentence" in each panel and records what Context shows after
+ * FIRST_PAGE_TRANSLATE=1 also presses "Translate the sentence" in each panel and records what Context shows after
  * (`translated`), with the translation models the app downloads; FIRST_PAGE_NO_TRANSLATIONS=1 turns off the stand-in.
  * FIRST_PAGE_BOOKS=<dir> opens <dir>/<lang>.epub in place of the starter, and FIRST_PAGE_TRANSLATIONS=<dir> reads the
  * stand-in translations from <dir>/<lang>.json, so that a check can run on new text never used before (held-out rule).
@@ -85,14 +85,6 @@ const clickFixRow = (page, start) =>
     return row !== undefined;
   }, start);
 
-/** The step with the definitions, opened from the low panel or open already. */
-const openDefinitions = (page) =>
-  page.evaluate(() => {
-    const popup = window.__e2e.popup();
-    popup?.querySelector('.word-panel-low-definitions')?.click();
-    return popup != null;
-  });
-
 async function closePanel(page) {
   for (let i = 0; i < 4; i++) {
     if (await page.evaluate(() => window.__e2e.popup() === null)) return;
@@ -103,20 +95,20 @@ async function closePanel(page) {
 
 /** Every tab of the panel open at a word, as text. */
 /**
- * With FIRST_PAGE_TRANSLATE: the panel's first tab after pressing "Translate sentence", with the device's own
+ * With FIRST_PAGE_TRANSLATE: the panel's first tab after pressing "Translate the sentence", with the device's own
  * translation models (on a computer that can download them), so that the check sees the definition the translation
  * picks. Null when the panel offers no translation; "(no translation after 3 min)" when none came.
  */
 async function translatedBody(page, dictionary) {
   const pressed = await page.evaluate(() => {
-    const button = [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].find((b) => b.getAttribute('aria-label') === 'Translate sentence');
+    const button = [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === 'Translate the sentence');
     button?.click();
     return button !== undefined;
   });
   if (!pressed) return null;
   for (let i = 0; i < 360; i++) {
     await sleep(500);
-    const waiting = await page.evaluate(() => /Translate sentence|Translating|Downloading/u.test(window.__e2e.popup()?.innerText ?? ''));
+    const waiting = await page.evaluate(() => /Translate the sentence|Translating|Downloading/u.test(window.__e2e.popup()?.innerText ?? ''));
     if (!waiting) return settledBody(page, dictionary);
   }
   return '(no translation after 3 min)';
@@ -134,6 +126,7 @@ async function readPanel(page, dictionary) {
   for (const [tab, key] of [
     ['Define', 'define'],
     ['Forms', 'forms'],
+    ['Fix', 'fix'],
   ].filter(([, key]) => TABS.has(key))) {
     if (!(await clickTab(page, tab))) {
       out[key] = '(no tab)';
@@ -141,12 +134,12 @@ async function readPanel(page, dictionary) {
     }
     out[key] = await settledBody(page, dictionary);
   }
-  if (TABS.has('fix') && (await openDefinitions(page)) && (await clickFixRow(page, 'If no definition fits'))) {
+  if (TABS.has('fix') && (await clickFixRow(page, 'Definition')) && (await clickFixRow(page, 'If no definition fits'))) {
     out.fixForm = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);
   }
-  if (TABS.has('fix') && (await openDefinitions(page)) && (await clickFixRow(page, 'Word splits'))) {
+  if (TABS.has('fix') && (await clickFixRow(page, 'Word splits'))) {
     out.fixEdge = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);

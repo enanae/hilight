@@ -46,7 +46,7 @@ export async function phoneTranslatingTheSentenceKeepsTheWordAboveThePanel(ctx) 
   const panelTop = () => page.evaluate(() => window.__e2e.popup().getBoundingClientRect().top);
   const before = { word: await wordBox(), top: await panelTop() };
   assert.ok(before.word.bottom < before.top, `the word starts above the panel: ${JSON.stringify(before)}`);
-  await page.clickButton('Translate sentence', { within: '.hl-popup', partial: true });
+  await page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true });
   await page.waitFor(() => /A translation long enough/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the translation' });
   await settle(page, 800);
   const after = { word: await wordBox(), top: await panelTop() };

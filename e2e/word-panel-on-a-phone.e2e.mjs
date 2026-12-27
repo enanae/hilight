@@ -292,7 +292,7 @@ export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ct
     const page = await openBook(ctx, { size });
     await define(page, 'vivía');
     await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel' });
-    await page.clickButton('Translate sentence', { within: '.hl-popup', partial: true });
+    await page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true });
     const button = () => page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-translate')));
     await page.waitFor(() => window.__e2e.popup().querySelector('.word-panel-low-translate')?.getAttribute('aria-pressed') === 'true', { message: 'Translate the sentence pressed' });
     await page.settled({ atLeast: 400 });

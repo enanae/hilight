@@ -4,7 +4,7 @@
  * and the measures it takes of the drawn popup.
  */
 import { pointsWithMouse } from '../input-modality';
-import { wordTab } from '../panel-state';
+import { definitionsFromFix, wordTab } from '../panel-state';
 import { PHONE_LAYOUT_WIDTH, PHONE_MAX_WIDTH } from '../../screen-size';
 import { widthAtMost } from '../window-width';
 import { type Box } from '../visible-area';
@@ -255,10 +255,11 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
 
-/** The views a word's card grows for: the definitions and the tools under them, and Forms (the tense that holds the form, 9 Dec). */
-const GROWING_TABS: readonly string[] = ['meanings', 'edge', 'form', 'forms'];
+/** The tabs a word's card grows for: Fix (its list and tools), and Forms (the tense that holds the form, 9 Dec). */
+const GROWING_TABS: readonly string[] = ['fix', 'forms'];
 
-const growsForTab = (): boolean => GROWING_TABS.includes(wordTab.value);
+/** Whether the card grows for what it shows: a growing tab, or the definitions Fix opened, which are one of its steps. */
+const growsForTab = (): boolean => GROWING_TABS.includes(wordTab.value ?? '') || (wordTab.value === 'meanings' && definitionsFromFix.value);
 
 /**
  * How much taller a word's card grows while its Fix or Forms tab is open, so that what the tab holds shows whole
@@ -385,7 +386,7 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
 
 /**
  * How much taller the low panel's line would be with a definition of the most lines it shows (word-panel-low.css clamps
- * it): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
+ * it at three): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
  * keeps room for the tallest, so that a word with a long definition covers no text and moves none (VR1). Null when the
  * line shows no definition (Show definition), which gives no line height to measure.
  */
@@ -394,10 +395,8 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   const gloss = row?.querySelector<HTMLElement>(':scope > .word-panel-low-gloss');
   if (!row || !gloss) return null;
   const most = parseInt(getComputedStyle(gloss).getPropertyValue('-webkit-line-clamp'), 10) || 3;
-  // The words alone: the button they are in has an arrow and a margin of its own around them.
-  const text = gloss.querySelector<HTMLElement>('.word-panel-low-gloss-text') ?? gloss;
   const range = document.createRange();
-  range.selectNodeContents(text);
+  range.selectNodeContents(gloss);
   const lines = Math.max(1, new Set([...range.getClientRects()].filter((r) => r.height > 0).map((r) => Math.round(r.top))).size);
   if (lines >= most) return 0;
   const glossBox = gloss.getBoundingClientRect();
@@ -409,7 +408,7 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   const before = parts.filter((r) => (r.right <= glossBox.left + 0.5 || r.left >= glossBox.right - 0.5) && r.bottom > glossBox.top + 0.5 && r.top < glossBox.bottom - 0.5);
   const rowGap = parseFloat(getComputedStyle(row).rowGap) || 0;
   const start = before.length > 0 ? Math.max(...before.map((r) => r.bottom)) + rowGap : glossBox.top;
-  const bottom = Math.max(...parts.map((r) => r.bottom), start + glossBox.height + ((most - lines) * text.getBoundingClientRect().height) / lines);
+  const bottom = Math.max(...parts.map((r) => r.bottom), start + (most * glossBox.height) / lines);
   const full = Math.max(rowHeight, bottom - top);
   return Math.max(0, full - rowHeight);
 }

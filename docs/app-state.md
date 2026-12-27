@@ -84,7 +84,10 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/foot-margin.ts#lowPanelHeight`: changed in 1 file, read in 1 file
 - `app/level-ring.ts#levelRing`: changed in 1 file, read in 4 files
 - `app/panel-state.ts#wordTab`: changed in 8 files, read in 12 files
+- `app/panel-state.ts#panelStepBack`: changed in 1 file, read in 3 files
 - `app/panel-state.ts#fixStep`: changed in 3 files, read in 4 files
+- `app/panel-state.ts#definitionsFromFix`: changed in 3 files, read in 5 files
+- `app/panel-state.ts#fixOpensOn`: changed in 2 files, read in 3 files
 - `app/panel-state.ts#headerNote`: changed in 1 file, read in 2 files
 - `app/panel-state.ts#recall`: changed in 1 file, read in 3 files
 - `app/phrase-selection.ts#phrase`: changed in 2 files, read in 10 files

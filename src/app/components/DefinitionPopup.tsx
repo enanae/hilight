@@ -11,11 +11,10 @@ import { PanelControls } from './word-panel/PanelControls';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
-import { fixStep, isWordTool, recall, showRecalled, wordTab } from '../panel-state';
+import { fixStep, recall, showRecalled, wordTab } from '../panel-state';
 import { closePopup, phraseRect, shownPhrase } from '../phrase-selection';
 import { definitionShown } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
-import { useEscapeCloses } from '../escape';
 import { loadedParadigms, paradigmLanguage } from '../../forms/paradigms';
 import { sheetOverSlip } from '../offers';
 import { useSheetDrag, type SheetPose } from './use-sheet-drag';
@@ -66,7 +65,7 @@ export function DefinitionPopup() {
    * in Vocabulary holds the rest, a press of the line's Vocabulary button away.
    */
   const lowFits = surface !== null && asSheet();
-  /** The definitions, opened by a press on the definition or the F key, and the tools under them: a step of its own, the one view besides the low one. */
+  /** Fix, opened from the low panel's Fix button or the F key: a step of its own, the one view besides the low one. */
   const fixing = popup !== null && fixStep.value;
   // A word's sheet on a phone is low, or as tall as the Fix step it opened needs.
   const sheetHeight: SheetHeight = !lowFits ? 'default' : fixing ? 'large' : 'low';
@@ -88,8 +87,6 @@ export function DefinitionPopup() {
 
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
-  const formsLate = popup !== null && paradigmLanguage(language.value) !== null && loadedParadigms(language.value) === null;
-  if (formsLate) memory.formsLateFor.current = popup.anchor;
   const panel: OpenPanel = {
     element,
     body,
@@ -102,7 +99,7 @@ export function DefinitionPopup() {
     sheetHeight,
     lowFits,
     lowShown,
-    awaiting: phrase !== null || (popup !== null && (result === null || formsLate)),
+    awaiting: phrase !== null || (popup !== null && (result === null || (paradigmLanguage(language.value) !== null && loadedParadigms(language.value) === null))),
     memory,
     liveRect: () => (popup ? pressedWordRect() : phrase ? phraseRect(phrase.words) : null),
     liveScroller: () => (popup ? pressedWordScroller() : phrase?.anchor.isConnected ? scrollerOf(phrase.anchor) : null),
@@ -125,20 +122,21 @@ export function DefinitionPopup() {
   const slow = useSlowLookup(popup, result);
   const keepFoot = useFootKept(panel, placed.placeLatest);
 
-  // The definition pressed (or the F key): the panel opens the definitions, on a phone as tall as they need.
-  const definitionsPicked = wordTab.value !== 'here';
+  // Fix picked (the F key, story FX1): the panel opens the Fix step, on a phone as tall as its rows need.
+  const fixPicked = wordTab.value === 'fix';
   useEffect(() => {
-    if (!definitionsPicked || !popup || fixStep.peek()) return;
+    if (!fixPicked || !popup || fixStep.peek()) return;
     settleSheet('large');
-  }, [definitionsPicked]);
-  // The definitions are a step of their own (Ane, 10 Dec): no levels, "‹ Back" to the word's low panel, and from a tool
-  // under them "‹ Definitions". Back, the back gesture or a pull down ends the step.
-  const inTool = fixing && isWordTool(wordTab.value);
-  const toDefinitions = () => (wordTab.value = 'meanings');
-  const panelStep = !fixing ? null : inTool ? { label: 'Definitions', name: 'Back to the definitions', onBack: toDefinitions } : { label: 'Back', name: 'Back to the word', onBack: () => settleSheet('low') };
-  // From a tool, the back gesture and Escape go back to the definitions first; on the definitions Escape closes the panel, as anywhere else.
-  useBackCloses(inTool, toDefinitions);
-  useEscapeCloses(inTool, toDefinitions);
+  }, [fixPicked]);
+  // Fix is a step of its own (Ane, 10 Dec): no levels, "‹ Back" to the word's low panel, and from the definitions its
+  // "does not fit" row opens, "‹ Fix" back to the list. Back, the back gesture or a pull down ends the step.
+  const panelStep = !fixing
+    ? null
+    : wordTab.value === 'fix'
+      ? { label: 'Back', name: 'Back to the word', onBack: () => settleSheet('low') }
+      : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
+  // From the definitions Fix opened, the back gesture goes back to the Fix list first.
+  useBackCloses(fixing && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
   usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear, keepFoot });
 
   useOfflineNotice();
@@ -161,7 +159,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', popup !== null && memory.formsLateFor.current === popup.anchor && 'word-panel-forms-late', fixing && 'word-panel-fixing', pose && 'hl-popup-dragged', 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
@@ -198,13 +196,13 @@ export function DefinitionPopup() {
                 setTappedFor(popup.anchor);
                 if (recall.value?.anchor === popup.anchor) showRecalled();
               },
-              // The effect on definitionsPicked opens the step.
-              onDefinitions: () => (wordTab.value = 'meanings'),
+              // Fix picked: the effect on fixPicked opens the Fix step.
+              onFix: () => (wordTab.value = 'fix'),
             }}
           />
         </PopupLayout>
       ) : (
-        // One step in: the word, its definitions or a tool that corrects it, the way back and Close.
+        // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
         <PopupLayout
           head={
             <PanelHead

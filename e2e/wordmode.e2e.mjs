@@ -75,9 +75,9 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   // Tomás may lie under the card: the mode is ended first, then started again on him.
   await page.key('Escape');
   const tomas = await define(page, 'Tomás');
-  // The name button is under "No definition found", else one step in.
+  // The name button is under "No definition found", else "It is a name" on the Fix tab.
   const direct = await page.buttonCenter('Ignore', { within: '.hl-popup' });
-  if (!direct) await page.openDefinitions();
+  if (!direct) await page.clickButton('Fix', { within: '.hl-popup' });
   const label = 'Ignore';
   // In a low window the card keeps clear of Tomás's sentence and its body scrolls: the button is scrolled to first.
   await page.evaluate((l) => [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.textContent.includes(l))?.scrollIntoView({ block: 'nearest' }), label);

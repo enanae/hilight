@@ -199,7 +199,7 @@ export async function aWordsPageSidewaysHasTwoWholeColumns(ctx) {
     const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words('casa').find(window.__e2e.inView)));
     await page.click(word.x, word.y);
     await page.waitFor(() => window.__e2e.popup() !== null, { message: "the word's card" });
-    await page.clickButton('Details', { within: '.hl-popup' });
+    await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
     await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-last'), { message: "the word's page" });
     await settle(page, 400);
     const { left, controls, close } = await page.evaluate(() => {

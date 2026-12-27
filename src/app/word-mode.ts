@@ -572,12 +572,12 @@ export function toggleName(): void {
 }
 
 /**
- * Ignore the word in focus with `change`, then open the next word on its first view: the definitions Ignore was
- * pressed in are not the next word's (R18). No message and no Undo (Ane, 10 Dec): the word's underline goes, the
+ * Ignore the word in focus with `change`, then open the next word on its first tab: the Fix tab Ignore was pressed
+ * in has nothing to fix on the next word (R18). No message and no Undo (Ane, 10 Dec): the word's underline goes, the
  * panel moves on, and Vocabulary's "Ignored words" (in ⋯) puts it back.
  */
 function ignoreAndGoOn(change: () => unknown): void {
-  if (wordTab.value !== 'here') wordTab.value = 'here';
+  if (wordTab.value === 'fix') wordTab.value = 'here';
   keepWordAfter(change, 'next');
 }
 

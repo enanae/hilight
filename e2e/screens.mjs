@@ -524,7 +524,7 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       // A few candidates each, tried in order; a candidate counts when, after its lookup and the steps `open` takes (the
-      // list of definitions), the panel shows what the state is about.
+      // Fix step's Definition list), the panel shows what the state is about.
       const tries = async (key, candidates, open, check) => {
         let tried = 0;
         for (const word of candidates) {
@@ -544,29 +544,32 @@ const SCENES = [
         ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a panel in this chapter`);
         return null;
       };
-      // The definitions to pick from are one step in, behind the definition (the low panel is the only panel, Ane, 10 Dec).
-      const definitions = () => page.openDefinitions();
+      // The definitions to pick from are one step in: Fix, then Definition (Ane, 10 Dec: the low panel is the only panel).
+      const definitions = async () => {
+        await page.clickButton('Fix', { within: '.hl-popup' });
+        await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+      };
       await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], definitions, () => window.__e2e.popup().querySelectorAll('.meanings-list .meanings-pick').length >= 2);
       await closePopup(page);
       // A form of another word: the low line says whose ("plural of casa").
       await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], null, () => window.__e2e.popup().querySelector('.word-panel-low-base') !== null);
       await closePopup(page);
-      // A word the dictionary does not have offers "This is a name" on Here; its corrections are one step in.
+      // A word the dictionary does not have offers "This is a name" on Here; its fixes are on the Fix tab.
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
-        // The corrections are a step of their own, opened by the line that stands in the definition's place. It must be on
-        // screen and pressable, as a reader would press it.
+        // The fixes are a step of their own, opened by the low panel's Fix button. The button must be on screen and
+        // pressable, as a reader would press it.
         await closePopup(page);
         await openPopup(page, name);
         const fix = await page.waitFor(() => {
-          const button = window.__e2e.popup()?.querySelector('.word-panel-low-definitions');
+          const button = window.__e2e.popup()?.querySelector('.word-panel-low-fix');
           if (!button) return null;
           const r = button.getBoundingClientRect();
           const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
           return r.width > 0 && r.bottom <= innerHeight && hit !== null && button.contains(hit) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-        }, { message: "the low panel's definition button, on screen and uncovered" });
+        }, { message: "the low panel's Fix button, on screen and uncovered" });
         await page.click(fix.x, fix.y);
-        await page.waitFor(() => window.__e2e.popup()?.querySelector('.meanings-view') != null, { message: 'the definitions' });
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix step' });
         await settle(page);
         const inside = await page.evaluate(() => {
           const r = window.__e2e.popup().getBoundingClientRect();
@@ -578,8 +581,8 @@ const SCENES = [
     },
   },
   {
-    // The word panel: the low panel, the only one since 10 Dec (Ane), on a phone and a laptop alike; marked; its
-    // definitions; and a Learning word met again (story R7).
+    // The word panel: the low panel, the only one since 10 Dec (Ane), on a phone and a laptop alike; marked; its Fix
+    // step's definitions; and a Learning word met again (story R7).
     name: 'word-panel',
     keys: ['panel-low', 'panel-low-marked', 'panel-meanings', 'panel-recall', 'panel-recall-shown'],
     async run(page, ctx) {
@@ -606,11 +609,12 @@ const SCENES = [
         await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '0'), { message: 'the word back to Unknown' }, word);
         await closePopup(page);
       }
-      // The definitions to pick from.
+      // The definitions to pick from: Fix, then Definition.
       await openPopup(page, word);
-      await page.openDefinitions();
+      await page.clickButton('Fix', { within: '.hl-popup' });
+      await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
       await settle(page);
-      await ctx.capture('panel-meanings', { note: `"${word}", its definitions` });
+      await ctx.capture('panel-meanings', { note: `"${word}", Fix › Definition` });
       await closePopup(page);
       await openPopup(page, word);
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());

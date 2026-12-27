@@ -146,11 +146,12 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
 }
 
 /**
- * Open the "look it up as another word" tool under the definitions (story FX4) and, with `every`, make the choice hold for every time the word
+ * Open the Fix tab's "looked up as" tool (story FX4) and, with `every`, make the choice hold for every time the word
  * is printed, as the Forms tab's old "Counts as" row did.
  */
 async function openFormTool(page, { every = true } = {}) {
-  await page.openDefinitions();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   if (every) await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
 }
@@ -158,7 +159,7 @@ async function openFormTool(page, { every = true } = {}) {
 export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(ctx) {
   const page = await openChapter(ctx, null, DESKTOP);
   await lookUp(page, 'era', { close: false });
-  // The choice is under the word's definitions, "If no definition fits, look it up as another word".
+  // The choice is on the panel's Fix tab, under Definition, "If no definition fits, look it up as another word".
   await openFormTool(page);
   // The noun comes first: the status follows "era" until the reader chooses "ser".
   const offered = await page.evaluate(() =>
@@ -212,17 +213,19 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
     assert.equal(await page.evaluate(() => window.__e2e.popupLabel() ?? null), 'Definition of era', why);
     assert.ok(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-moves') !== null), `${why}: Previous and Next are there`);
     assert.ok(await eraAboveTheSheet(), `${why}: era stays in view above the panel`);
-    // The panel stays on the tool: the word in the text is the same, only what it is looked up as changed.
-    assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.fix-tab') !== null), `${why}: still on the tool`);
+    // The panel stays on Fix: the word in the text is the same, only what it is looked up as changed.
+    assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.fix-tab') !== null), `${why}: still on Fix`);
   };
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
   await stays('the popup stays on era after following ser');
-  // The definitions are a step of their own, without the levels (Ane, 10 Dec): back on the word's low panel, ser becomes Known; Undo
+  // Fix is a step of its own, without the levels (Ane, 10 Dec): back on the word's low panel, ser becomes Known; Undo
   // on the top row takes back that last step (round A, MA1), and the popup stays on era.
   const backToTheWord = async () => {
-    // Opened from the definitions, the tool steps back to them, then to the word.
-    if (await page.evaluate(() => window.__e2e.button('Back to the definitions', '.hl-popup') !== null)) await page.clickButton('Back to the definitions', { within: '.hl-popup' });
+    // Opened from the definitions, the tool steps back to them, then to the Fix list, then to the word.
+    for (const step of ['Back to the definitions', 'Back to the Fix list']) {
+      if (await page.evaluate((name) => window.__e2e.button(name, '.hl-popup') !== null, step)) await page.clickButton(step, { within: '.hl-popup' });
+    }
     await page.clickButton('Back to the word', { within: '.hl-popup' });
     await page.waitFor(() => window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), { message: 'the low word panel' });
   };
@@ -241,13 +244,16 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   // Known again; then era is its own word again, and following ser, now Known, keeps the popup too.
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known again' });
-  await page.openDefinitions();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('era', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
   await stays('the popup stays on era as its own word');
-  // Making era its own word again leaves the tool open. Opened from the definitions, the tool steps back to them (red team 21 Dec, L9).
+  // A choice goes back to Fix's list, with its Undo row; the tool opens again from its row. Making era its own word
+  // again leaves the tool open: ‹ Fix goes back (the Fix tab did, before the page had none, WP7).
+  // Opened from the definitions, the tool steps back to them (red team 21 Dec, L9).
   await page.clickButton('Back to the definitions', { within: '.hl-popup' });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });

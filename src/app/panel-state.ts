@@ -14,23 +14,34 @@ import { phrase } from './phrase-selection';
 import { clearPopupUndo, popupUndo } from './popup-undo';
 
 /**
- * What the word panel shows: its low line ('here'), or one step in the definitions ('meanings') and, from under them, the
- * tools that correct the word: where it starts and ends ('edge') and what it is looked up as ('form'). The Vocabulary
- * word page names its own tabs with the rest.
+ * What the word panel shows: its low line ('here'), or in the Fix step the Fix list ('fix') and the definitions
+ * ('meanings') or the note ('note') it opens. The Vocabulary word page names its own tabs with the rest.
  */
-export type WordTab = 'here' | 'meanings' | 'edge' | 'form' | 'forms' | 'note' | 'family' | 'history';
+export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix' | 'family' | 'history';
 
 export const wordTab = signal<WordTab>('here');
 
-/** Whether the panel shows a tool that corrects the word in the text, opened from under the definitions. */
-export const isWordTool = (tab: WordTab | null): tab is 'edge' | 'form' => tab === 'edge' || tab === 'form';
+/**
+ * One step inside the word panel (a Fix tool open from the Fix list): while set, the panel's last row is "‹ Fix" and
+ * Close in place of ‹ Close › (round E, story CF3).
+ */
+export const panelStepBack = signal<{ label: string; name: string; onBack(): void } | null>(null);
 
 /**
- * The definition pressed in the low word panel, or the F key: the definitions are a step of their own, with "‹ Back" and
- * Close (Ane, 10 Dec), and so are the tools under them. Set while that step shows; cleared when the panel closes, a new
- * word opens or Back takes the panel back to the word.
+ * Fix pressed in the low word panel, or the F key (Ane, 10 Dec): Fix is a step of its own, with "‹ Back" and Close,
+ * and so are the definition list and the note it opens. Set while that step (or a view it opened) shows; cleared when
+ * the panel closes, a new word opens or Back takes the panel back to the word.
  */
 export const fixStep = signal(false);
+
+/**
+ * The definitions were opened from Fix's Definition row: under them, "If no definition fits, look it up as another word" opens
+ * Fix's dictionary form tool (Ane, 10 Dec: one way in to correct a definition, not two). Cleared with the tab.
+ */
+export const definitionsFromFix = signal(false);
+
+/** The Fix tool to open on next, rather than the Fix list: set by "Look it up as another word" under the definitions. */
+export const fixOpensOn = signal<'form' | null>(null);
 
 /**
  * The message on the panel's top row (round A, story MA1): what was just done, "pescado: Learning", and the way back
@@ -73,12 +84,13 @@ effect(() => {
   if (definition.value !== null || phrase.value !== null) return;
   wordTab.value = 'here';
   fixStep.value = false;
+  definitionsFromFix.value = false;
   clearHeaderNote();
 });
 
 // A new word opens on its first slot too (Ane, 6 Dec: swiping a new word's low panel up showed the Note tab picked
 // on the word before). The tab picked stays only while the panel shows the same word in the text: a fix that changes
-// what it is looked up as ("era" followed as "ser") keeps the reader where they are.
+// what it is looked up as ("era" followed as "ser") keeps the reader on Fix.
 let tabWord: string | null = null;
 effect(() => {
   const shown = definition.value;
@@ -86,6 +98,7 @@ effect(() => {
   if (word === null || word === tabWord) return;
   tabWord = word;
   fixStep.value = false;
+  definitionsFromFix.value = false;
   if (wordTab.peek() !== 'here') wordTab.value = 'here';
 });
 
@@ -124,3 +137,8 @@ export function showRecalled(): void {
   const open = recall.peek();
   if (open) recall.value = { ...open, shown: true };
 }
+
+// Another tab picked: the definitions are no longer the ones Fix opened.
+effect(() => {
+  if (wordTab.value !== 'meanings' && definitionsFromFix.peek()) definitionsFromFix.value = false;
+});

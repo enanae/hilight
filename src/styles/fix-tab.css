@@ -1,6 +1,6 @@
-/* === Correcting a word (stories FX1 to FX4, FixTab.tsx) ===
-   Rows under the word's definitions, each a full-width button: its title, a muted line on what it does, and a › for the
-   tool it opens. In a tool, the panel's last row leads back to the definitions. */
+/* === The Fix tab (stories FX1 to FX4, FixTab.tsx) ===
+   A list of what can look wrong, each row a full-width button: its title, a muted line on what it does, and a ›
+   when it opens a tool. A tool has "‹ Fix" above it to come back. */
 .fix-tab {
   display: flex;
   flex-direction: column;
@@ -84,10 +84,8 @@
 .fix-row-text {
   flex: 1;
 }
-/* The ways on under the definitions: "If no definition fits, look it up as another word", and Word splits. */
-.meanings-correct {
-  display: grid;
-  gap: var(--gap-rows);
+/* Fix's way on under the definitions it opened: "None fit? Look it up as another word". */
+.meanings-view > .fix-row {
   margin-top: var(--gap-rows);
 }
 .fix-row-chevron {

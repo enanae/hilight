@@ -1,19 +1,24 @@
 /**
- * The two tools that correct a word (stories FX3 and FX4), opened from rows under its definitions:
+ * The word panel's Fix tab (stories FX1 to FX4), two short rows with an icon each (Ane, 10 Dec: "fix - definition -
+ * word splits"; Ignore is on the panel already, and two rows that both read as "the definition is wrong" sent her to
+ * the wrong one):
  *
- * - "If no definition fits, look it up as another word": the forms the app knows as a pick-one row, a field for another,
- *   and whether that holds only here or for every time the word is printed.
+ * - Definition: the word's definitions, to pick the one that fits. Under them, "If no definition fits, look it up as another word"
+ *   opens the dictionary form tool: the forms the app knows as a pick-one row, a field for another, and whether that
+ *   holds only here or for every time the word is printed.
  * - Word splits: cut the word between its letters, or take in the word next to it, with the text around it shown as
  *   it will be.
  *
- * Until 27 Dec 2026 a list of its own (Definition, Word splits) stood before them, behind a button with a pencil that
- * readers took for "write my own note".
  */
 import { Fragment } from 'preact';
-import { useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useRowsFromKeys } from '../../focus';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
 import { correctionBehind, describeCorrection, joinWords, moveDictionaryForm, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
+import { definitionsFromFix, fixOpensOn, panelStepBack, wordTab } from '../../panel-state';
+import { useBackCloses } from '../../back-closes';
+import { useEscapeCloses } from '../../escape';
 import { ReasonLine } from '../ReasonLine';
 import { pressWord } from '../../input-modality';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
@@ -44,37 +49,82 @@ function undoesSplit(behind: Correction | null, joined: string, lang: string): b
 }
 
 
-/** Each tool's title, over it. */
+type View = 'list' | 'edge' | 'form';
+
+/** Each tool's title, beside the way back to the list (as the locked mockup draws it). */
 const TOOL_TITLES = { edge: 'Where the word starts and ends', form: 'Look it up as another word' } as const;
 
-/** The tool open from under the definitions; the panel's last row leads back to them (DefinitionPopup.tsx). */
-export function FixTool({ tool, popup, entry }: { tool: keyof typeof TOOL_TITLES; popup: DefinitionPopup; entry: DictionaryEntry | null }) {
-  if (!popup.context) return <p class="fix-tab-none">Could not find this word in the text, so it cannot be corrected here. Open the book at this word and press the definition there.</p>;
-  // Shown whole: a phone's sheet grows to the tool (up to its grow share), rather than to its large height (Ane, 6 Dec).
-  return (
-    <div class="fix-tab" role="group" aria-label={TOOL_TITLES[tool]} data-sheet-whole="">
-      <div class="fix-tool-head">
-        <b class="fix-tool-title">{TOOL_TITLES[tool]}</b>
+export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryEntry | null }) {
+  // Opened from "Look it up as another word" under the definitions: on that tool, with ‹ Fix back to the list.
+  const [view, setView] = useState<View>(() => {
+    const on = fixOpensOn.peek();
+    fixOpensOn.value = null;
+    return on ?? 'list';
+  });
+  // Opened from the definitions, the step back goes back to them, not on to the Fix list two steps back (red team
+  // 21 Dec, L9: Escape there skipped the definitions).
+  const [fromDefinitions] = useState(() => view === 'form');
+  const back = () => {
+    if (!fromDefinitions) return setView('list');
+    definitionsFromFix.value = true;
+    wordTab.value = 'meanings';
+  };
+  // A tool is one step in: the panel's last row says "‹ Fix" beside Close, and the phone's back goes there too (CF3, CF8).
+  useEffect(() => {
+    if (view === 'list') return;
+    const step = fromDefinitions ? { label: 'Definitions', name: 'Back to the definitions', onBack: back } : { label: 'Fix', name: 'Back to the Fix list', onBack: back };
+    const before = panelStepBack.peek();
+    panelStepBack.value = step;
+    return () => {
+      if (panelStepBack.value === step) panelStepBack.value = before;
+    };
+  }, [view]);
+  useBackCloses(view !== 'list', back);
+  // Escape inside a tool goes back a step (to the list, or to the definitions it was opened from); on the list it closes the panel, as anywhere else.
+  useEscapeCloses(view !== 'list', back);
+  const context = popup.context;
+  if (!context) return <p class="fix-tab-none">Could not find where this word stands in the text, so it cannot be fixed here.</p>;
+  // Shown whole: a phone's sheet grows to the rows (up to its grow share), rather than to its large height (Ane, 6 Dec).
+  if (view !== 'list') {
+    return (
+      <div class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
+        <div class="fix-tool-head">
+          <b class="fix-tool-title">{TOOL_TITLES[view]}</b>
+        </div>
+        {view === 'edge' ? <EdgeTool popup={popup} /> : <FormTool popup={popup} entry={entry} />}
       </div>
-      {tool === 'edge' ? <EdgeTool popup={popup} /> : <FormTool popup={popup} entry={entry} />}
+    );
+  }
+  return <FixList popup={popup} onOpen={setView} />;
+}
+
+function FixList({ popup, onOpen }: { popup: DefinitionPopup; onOpen(view: View): void }) {
+  const lang = language.value;
+  const behind = correctionBehind(lang, popup.context!);
+  const list = useRef<HTMLDivElement>(null);
+  useRowsFromKeys(list);
+  return (
+    <div ref={list} class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
+      {behind && (
+        <button type="button" class="fix-row fix-row-undo" data-panel-row="" onClick={() => act(() => removeCorrection(lang, behind))}>
+          {/* Worded as Settings lists the correction: "Undo: 骆闻舟 is treated as one word". */}
+          <span class="fix-row-title">Undo: {describeCorrection(behind)}</span>
+        </button>
+      )}
+      <Row
+        icon="tab-definitions"
+        title="Definition"
+        onClick={() => {
+          definitionsFromFix.value = true;
+          wordTab.value = 'meanings';
+        }}
+      />
+      <Row icon="fix-split" title="Word splits" onClick={() => onOpen('edge')} />
     </div>
   );
 }
 
-/** Undo the correction this word already has, over its definitions; nothing where it has none. */
-export function UndoCorrection({ popup }: { popup: DefinitionPopup }) {
-  const lang = language.value;
-  const behind = popup.context ? correctionBehind(lang, popup.context) : null;
-  if (!behind) return null;
-  return (
-    <button type="button" class="fix-row fix-row-undo" data-panel-row="" onClick={() => act(() => removeCorrection(lang, behind))}>
-      {/* Worded as Settings lists the correction: "Undo: 骆闻舟 is treated as one word". */}
-      <span class="fix-row-title">Undo: {describeCorrection(behind)}</span>
-    </button>
-  );
-}
-
-/** A row under the definitions: an icon, a few words, and › for the tool it opens. */
+/** One of Fix's rows: an icon, a few words, and › for the step it opens. */
 /** `lineWords`: the book's words the line names ("Now looked up as casa"), drawn in the book's face. */
 export function Row({ icon, title, line, lineWords = [], onClick }: { icon: IconName; title: string; line?: string; lineWords?: readonly string[]; onClick(): void }) {
   return (

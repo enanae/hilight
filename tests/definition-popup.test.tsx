@@ -114,7 +114,7 @@ describe('the sheet at its two heights', () => {
   });
 });
 
-describe("a word's sheet on a phone, low or one step in (stories LP3, Ane 10 Dec)", () => {
+describe("a word's sheet on a phone, low or its Fix step (stories LP3, Ane 10 Dec)", () => {
   const release = (from: 'low' | 'large', shown: number, velocity = 0, began?: number) => sheetRelease({ from, shown, velocity, began, low: 200, rest: 430, large: 700 });
 
   it('stays low when pulled up or flicked up: there is no taller panel', () => {
@@ -128,7 +128,7 @@ describe("a word's sheet on a phone, low or one step in (stories LP3, Ane 10 Dec
     expect(release('low', 190, 0.8)).toBe('closed');
   });
 
-  it('goes from the definitions back to low when pulled or flicked down, and never closes on the way', () => {
+  it('goes from the Fix step back to low when pulled or flicked down, and never closes on the way', () => {
     expect(release('large', 430)).toBe('low');
     expect(release('large', 580)).toBe('large');
     expect(release('large', 140)).toBe('low');
@@ -264,7 +264,8 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(popup.querySelector('.word-panel-low-definitions')!);
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
+    fireEvent.click(within(popup).getByRole('button', { name: /^Definition/ }));
     expect([...popup.querySelectorAll('.meanings-list > .meanings-pick')].map((li) => li.textContent)).toEqual(['this city; our city (on this page)', 'Noun the municipal government']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });
@@ -295,7 +296,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(popup.querySelector('.word-panel-low-definitions')!);
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
     fireEvent.click(within(popup).getByRole('button', { name: /^Word splits/ }));
     const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);
@@ -399,9 +400,9 @@ describe('DefinitionPopup focus and placement', () => {
         Object.assign(view, { offsetTop: 550, height: 300 });
         view.dispatchEvent(new Event('resize'));
       });
-      // Under it, 44 px lower than it needs to while its definition is on its way.
-      expect(popup.style.top).toBe('676px');
-      expect(popup.style.maxHeight).toBe('136px');
+      // Under it, 40 px lower than it needs to while its definition is on its way.
+      expect(popup.style.top).toBe('672px');
+      expect(popup.style.maxHeight).toBe('140px');
     } finally {
       Reflect.deleteProperty(window, 'visualViewport');
     }

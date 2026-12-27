@@ -1,6 +1,6 @@
 /**
- * A tap on a word in the text shows that word's card, even when its definitions are open (Ane, 14 Dec 2026: 고래고래 and
- * 시였다 opened on the list of corrections of that time, in place of the word's card). Phone size, a new reader's settings.
+ * A tap on a word in the text shows that word's card, even when its Fix list is open (Ane, 14 Dec 2026: 고래고래 and
+ * 시였다 opened on the Fix list, Definition and Word splits, in place of the word's card). Phone size, a new reader's settings.
  */
 import assert from 'node:assert/strict';
 
@@ -13,15 +13,16 @@ async function tapWord(page, text) {
   await page.settled({ atLeast: 400 });
 }
 
-const onDefinitions = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.meanings-view') !== null);
+const onFixList = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null);
 
-export async function aTapOnTheWordWhoseDefinitionsAreOpenShowsItsCard(ctx) {
+export async function aTapOnTheWordWhoseFixListIsOpenShowsItsCard(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await tapWord(page, 'casa');
-  await page.openDefinitions();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix list' });
   await tapWord(page, 'casa');
-  assert.equal(await onDefinitions(page), false, 'the word’s card, not its definitions');
-  assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-definitions') !== null), 'the low panel, with its definition');
+  assert.equal(await onFixList(page), false, 'the word’s card, not its Fix list');
+  assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'the low panel with its Fix button');
 }

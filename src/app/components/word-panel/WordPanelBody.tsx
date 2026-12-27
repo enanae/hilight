@@ -10,13 +10,13 @@ import { language, showsHanja, vocabularyVersion, type DefinitionPopup as Defini
 import { nameWholeRun, toggleName } from '../../word-mode';
 import { definitionFound, guessName } from '../../name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../../phrases/outline';
-import { FixTool, Row as FixRow, UndoCorrection } from './FixTab';
+import { FixTab, Row as FixRow } from './FixTab';
 import { BookWord } from '../BookPieces';
 import { MeaningsView } from './MeaningsView';
 import { entryOf, isOwnMeaning, shownLemma } from './senses';
 import { followHere } from '../../context-word';
 import { sentenceParts, sentenceWindow } from './sentence-window';
-import { isWordTool, wordTab } from '../../panel-state';
+import { definitionsFromFix, fixOpensOn, wordTab } from '../../panel-state';
 import { isPicked } from '../../picked-definition';
 import { onlyRareSenses, translationFitsNoSense, translationKeepsName, translationKeepsWord } from '../../../dictionary/sense-fit';
 import { expressionHere, expressionWords, patternEndHere, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../../expression-here';
@@ -44,7 +44,7 @@ import { wordLookedUp } from '../../translation-invite';
 import { looksLikeName, lowFacts, ownSenseHere, panelSenses, unusualReading } from './panel-senses';
 
 /**
- * The panel's body: the low line (LP2), or one step in the word's definitions or a tool that corrects it.
+ * The panel's body: the low line (LP2), or in the Fix step the Fix list and the definitions or the note it opened.
  */
 export function WordPanelBody(props: {
   popup: DefinitionPopupState;
@@ -52,8 +52,8 @@ export function WordPanelBody(props: {
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
   onHold?: () => void;
-  /** The low line: whether its definition is covered, and what its buttons do. Not given one step in. */
-  low?: { covered: boolean; onShow(): void; onDefinitions(): void };
+  /** The low line: whether its definition is covered, and what its buttons do. Not given in the Fix step. */
+  low?: { covered: boolean; onShow(): void; onFix(): void };
 }) {
   const { popup, result, onResize, onHold, low } = props;
   const lang = language.value;
@@ -156,7 +156,7 @@ export function WordPanelBody(props: {
     void phrasesVersion.value;
     const marked = savedPhraseAround(span, lang);
     const sense = marked && inExpression ? own.sense : keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
-    // A word's two dictionary forms are chosen under its definitions only, never on the line (Ane, 10 Dec).
+    // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
     return (
       <LowLine
@@ -173,33 +173,35 @@ export function WordPanelBody(props: {
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
         name={name}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onDefinitions: low.onDefinitions, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
         parts={parts}
         asksHanja={hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null}
       />
     );
   }
-  const tool = wordTab.value;
-  if (isWordTool(tool)) return <FixTool key={`${tool} ${popup.anchor.left},${popup.anchor.top}`} tool={tool} popup={popup} entry={entry} />;
-  return (
-    <MeaningsView
-      word={popup.word}
-      entry={entry}
-      result={result}
-      senses={senses}
-      here={here}
-      glossSource={popup.glossSource}
-      note={
-        !entry && popup.partEntries?.length ? (
-          <>
-            There is no dictionary entry for “<BookWord word={printed} lang={language.value} />” as a whole. Here are its parts:
-          </>
-        ) : undefined
-      }
-      before={<UndoCorrection popup={popup} />}
-      after={popup.context && <CorrectWord lemma={entry?.lemma ?? popup.word} />}
-    />
-  );
+  switch (wordTab.value) {
+    case 'meanings':
+      return (
+        <MeaningsView
+          word={popup.word}
+          entry={entry}
+          result={result}
+          senses={senses}
+          here={here}
+          glossSource={popup.glossSource}
+          note={
+            !entry && popup.partEntries?.length ? (
+              <>
+                There is no dictionary entry for “<BookWord word={printed} lang={language.value} />” as a whole. Here are its parts:
+              </>
+            ) : undefined
+          }
+          after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
+        />
+      );
+    default:
+      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />;
+  }
 }
 
 /**
@@ -232,15 +234,21 @@ function shownHanja(picked: string | undefined, page: string | null): string | n
 }
 
 /**
- * Under the definitions: when none fits, the word may be looked up as the wrong dictionary word (contaba as something
- * other than contar), or be split in the wrong place. One way in to correcting a word (Ane, 10 Dec).
+ * Under the definitions Fix opened: when none fits, the word may be looked up as the wrong dictionary word (contaba as
+ * something other than contar). One way in to correcting a definition (Ane, 10 Dec).
  */
-function CorrectWord({ lemma }: { lemma: string }) {
+function LookUpAnother({ lemma }: { lemma: string }) {
   return (
-    <div class="meanings-correct">
-      <FixRow icon="search" title="If no definition fits, look it up as another word" line={`Now looked up as ${lemma}`} lineWords={[lemma]} onClick={() => (wordTab.value = 'form')} />
-      <FixRow icon="fix-split" title="Word splits" onClick={() => (wordTab.value = 'edge')} />
-    </div>
+    <FixRow
+      icon="search"
+      title="If no definition fits, look it up as another word"
+      line={`Now looked up as ${lemma}`}
+      lineWords={[lemma]}
+      onClick={() => {
+        fixOpensOn.value = 'form';
+        wordTab.value = 'fix';
+      }}
+    />
   );
 }
 
