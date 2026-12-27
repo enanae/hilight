@@ -4,9 +4,9 @@ import { KEYBOARDS } from './keyboards.mjs';
 import { WAYS } from './readers.mjs';
 import { LAYOUTS, strokesFor } from './strokes.mjs';
 
-const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const STYLE = `
+export const STYLE = `
 :root{color-scheme:light dark;--page:light-dark(#fff,#0f1318);--key:light-dark(#fff,#1c232b);--case:light-dark(#dfe5ea,#29323c);--ink:light-dark(#16202a,#edf1f4);--soft:light-dark(#53616e,#a5b1bc);--rule:light-dark(#d5dce2,#333d48);--main:light-dark(#1757ac,#84b9f3);--easy:light-dark(#d3e6fb,#143a63);--hard:light-dark(#ffdccb,#66301a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0 auto;padding:28px 16px 56px;max-width:1080px;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
@@ -35,23 +35,22 @@ function shareOfKeys(design, result, reader) {
   return share;
 }
 
-/** The keyboard from above, with the used keys filled: the darker, the more of the work they are. */
-function keyboardPicture(design, result, reader) {
+/** The keyboard from above. `marked` says which keys are filled: by place, how strongly (0 to 1) and what to say about it. */
+export function keyboardPicture(marked, reader, label) {
   const { places, keyMm } = KEYBOARDS[reader.keyboard];
-  const share = shareOfKeys(design, result, reader);
   const all = [...places.values()];
   const [left, right] = [Math.min(...all.map((p) => p.x)) - keyMm, Math.max(...all.map((p) => p.x)) + keyMm];
   const [top, foot] = [Math.min(...all.map((p) => p.y)) - keyMm, Math.max(...all.map((p) => p.y)) + keyMm];
   const heights = (key) => (/^Arrow(Up|Down)$/.test(key) && places.get('ArrowDown').y - places.get('ArrowUp').y < keyMm ? 0.44 : 0.9);
   const caps = [...places].map(([key, { x, y }]) => {
     const [w, h] = [(CAP_WIDTHS[key] ?? 0.9) * keyMm, heights(key) * keyMm];
-    const label = CAP_NAMES[key] ?? (LAYOUTS[reader.layout].keys[key]?.[0] ?? '').toUpperCase();
-    const part = share.get(key);
+    const name = CAP_NAMES[key] ?? (LAYOUTS[reader.layout].keys[key]?.[0] ?? '').toUpperCase();
+    const mark = marked.get(key);
     const box = `x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5"`;
-    const fill = part ? `<rect class="used" ${box} opacity="${Math.min(1, 0.45 + 2 * part).toFixed(2)}"><title>${Math.round(part * 100)}% of the work</title></rect>` : '';
-    return `<rect class="cap" ${box}/>${fill}<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}"${part ? ' class="on"' : ''}>${escape(label)}</text>`;
+    const fill = mark ? `<rect class="used" ${box} opacity="${mark.strength.toFixed(2)}"><title>${escape(mark.says)}</title></rect>` : '';
+    return `<rect class="cap" ${box}/>${fill}<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}"${mark ? ' class="on"' : ''}>${escape(name)}</text>`;
   });
-  return `<svg class="board" viewBox="${left} ${top} ${right - left} ${foot - top}" role="img" aria-label="The keys used, on a keyboard"><rect class="case" x="${left}" y="${top}" width="${right - left}" height="${foot - top}" rx="8"/>${caps.join('')}</svg>`;
+  return `<svg class="board" viewBox="${left} ${top} ${right - left} ${foot - top}" role="img" aria-label="${escape(label)}"><rect class="case" x="${left}" y="${top}" width="${right - left}" height="${foot - top}" rx="8"/>${caps.join('')}</svg>`;
 }
 
 function readersTable(title, designs, rows) {
@@ -68,8 +67,12 @@ function layoutsTable(design, keyboard) {
   return `<div class="scroll"><table><thead><tr><th>Layout</th><th style="text-align:left">No key does this</th><th style="text-align:left">The key with this sign does something else</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${escape(r.name)}</td><td style="text-align:left">${escape(r.missing.join(', '))}</td><td style="text-align:left">${escape(r.other.join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+/** The darker a key, the more of the work it is. */
+const marksOfWork = (design, result, reader) =>
+  new Map([...shareOfKeys(design, result, reader)].map(([key, part]) => [key, { strength: Math.min(1, 0.45 + 2 * part), says: `${Math.round(part * 100)}% of the work` }]));
+
 const board = (design, result, reader) =>
-  `<section><h3>${escape(design.name)}</h3><p class="soft">${result.keysPerWord.toFixed(1)} keys and ${result.handMovesPerWord.toFixed(1)} hand moves for each word</p>${keyboardPicture(design, result, reader)}</section>`;
+  `<section><h3>${escape(design.name)}</h3><p class="soft">${result.keysPerWord.toFixed(1)} keys and ${result.handMovesPerWord.toFixed(1)} hand moves for each word</p>${keyboardPicture(marksOfWork(design, result, reader), reader, 'The keys used, on a keyboard')}</section>`;
 
 export function reportPage({ designs, results, readers, reader }) {
   const [first] = designs;
