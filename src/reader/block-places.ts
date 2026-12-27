@@ -22,7 +22,7 @@ export interface Measured {
 
 /** The chapter's paragraphs and where each lies, with the whole chapter laid out; null when it has none. */
 export function measure(content: HTMLElement, ruler: TextRuler): Measured | null {
-  // Only blocks in the text's flow: one placed on its own (the place mark, position: absolute) lies where it is put,
+  // Only blocks in the text's flow: one placed on its own (position: absolute or fixed) lies where it is put,
   // not after the block before it, and would size the empty block before it wrongly.
   const view = content.ownerDocument.defaultView;
   const blocks = leafBlocks(content).filter((block) => {

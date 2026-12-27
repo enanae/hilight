@@ -199,10 +199,10 @@ export async function textSizeKeepsTheFirstWordWithFarParagraphsLeftOutInSafari(
 }
 
 /**
- * A reopened book has the reader's place mark in its text, placed on its own (position: absolute). Taken for a block
- * of the text, it sized the empty block before it wrongly: the chapter shrank by 3,900 px, every paragraph was brought
- * back, measured again and left out again, over and over, each time costing a press its whole layout (speed budget,
- * 22 Dec 2026). Once left out, far paragraphs stay left out while the reader taps and reads.
+ * Something placed on its own (position: absolute) in a reopened book's text was once taken for a block of the text. It
+ * sized the empty block before it wrongly: the chapter shrank by 3,900 px, every paragraph was brought back, measured
+ * again and left out again, over and over, each time costing a press its whole layout (speed budget, 22 Dec 2026).
+ * Once left out, far paragraphs stay left out while the reader taps and reads.
  */
 export async function aReopenedBookKeepsItsFarParagraphsLeftOut(ctx) {
   const page = await openFullReader(ctx, PHONE);

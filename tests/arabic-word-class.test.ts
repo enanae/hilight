@@ -138,3 +138,30 @@ describe('a first و that is the word\'s own, before a joined pronoun (24 Dec 20
     expect(voice.indexOf('صوت')).toBeLessThan(voice.indexOf('صوة'));
   });
 });
+
+describe("HiLight's own definition of another form of an Arabic word (27 Dec 2026)", () => {
+  afterEach(() => useUsualSenses('ar', ''));
+
+  const formOf = (word: string, lemma: string, first: Definition): DictionaryEntry => ({
+    word,
+    phonetic: '',
+    lemma,
+    definitions: [{ partOfSpeech: '', text: `form of ${lemma}`, formOf: true, lemma }],
+    lemmaDefinitions: [first],
+  });
+  const firstOf = (word: string, entry: DictionaryEntry) => withUsualSenses('ar', word, entry).lemmaDefinitions?.[0]?.text;
+
+  it('reaches a feminine or plural with no page of its own', () => {
+    useUsualSenses('ar', 'مهمش\tAdjective\tmarginalised\nمدون\tNoun\tblogger');
+    expect(firstOf('المهمشة', formOf('المهمشة', 'همش', verb('to bite')))).toBe('marginalised');
+    expect(firstOf('للمدونين', formOf('للمدونين', 'دون', noun('low, base')))).toBe('blogger');
+    // Another word with the same beginning keeps its own.
+    expect(firstOf('المهمة', formOf('المهمة', 'هم', noun('concern')))).toBe('concern');
+  });
+
+  it('is that of the page the word was found on, before that of the verb the page names', () => {
+    useUsualSenses('ar', 'تابع\tAdjective\tbelonging to\nمتابعة\tNoun\tfollowing');
+    const entry: DictionaryEntry = { ...formOf('متابعة', 'تابع', verb('to follow')), definitions: [{ partOfSpeech: 'Noun', text: 'verbal noun of تَابَعَ (tābaʕa)', formOf: true, lemma: 'تابع' }] };
+    expect(firstOf('بمتابعة', entry)).toBe('following');
+  });
+});

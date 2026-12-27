@@ -1,6 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { bothScriptsKey, otherSpellings } from '../src/vocab/both-scripts';
+import * as characters from '../src/text/simplified';
+import { bothScriptsKey, loadScripts, otherSpellings } from '../src/vocab/both-scripts';
 import { closeDatabases } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { KNOWN, LEARNING, type VocabChange } from '../src/types';
@@ -84,8 +85,9 @@ describe('Traditional and Simplified share a level', () => {
     expect(vocab.level('ja', '书')).toBe(0);
   });
 
-  it('names spellings only within the guard', () => {
-    expect(bothScriptsKey('發')).toBeNull();
+  it('names spellings only within the guard', async () => {
+    await loadScripts('zh');
+    expect(bothScriptsKey('發', characters)).toBeNull();
     expect(otherSpellings('头发')).toEqual(expect.arrayContaining(['頭髮', '頭發']));
     expect(otherSpellings('发')).toEqual([]);
   });

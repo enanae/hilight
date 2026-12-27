@@ -18,7 +18,6 @@
 القوات	Noun	forces, troops
 قوات	Noun	forces, troops
 حققت	Verb	to achieve
-لتحقيق	Noun	to achieve
 يخطط	Verb	to plan
 المتطورة	Adjective	advanced, developed
 السيدة	Noun	Mrs; lady
@@ -336,3 +335,168 @@
 الأجل	Noun	term, length of time; the time set for something
 القوى	Noun	forces, powers
 المكالمات	Noun	phone calls
+كنت	Verb	I was, you were
+كتبت	Verb	I wrote, you wrote, she wrote
+أني	Conjunction	that I
+عشر	Numeral	ten
+يعتدون	Verb	they attack, they assault (يعتدون على: they attack someone)
+يعلمنا	Verb	he teaches us, it teaches us; he tells us
+وكون	Noun	and the fact that, and being
+يوفرون	Verb	they provide
+ويوفرون	Verb	and they provide
+ونوفر	Verb	and we provide
+تجبر	Verb	she forces, you force; is forced
+يجبر	Verb	he forces, it forces
+القربى	Noun	family relationship, kinship
+يحاضرون	Verb	they lecture, they give lectures
+كساحة	Noun	as a field, as an arena
+لهوية	Noun	for an identity
+بمفردهم	Adverb	by themselves, alone
+بمفرده	Adverb	by himself, by itself, alone
+بمفردها	Adverb	by herself, by itself, alone
+تملك	Verb	she owns, you own; she has, you have
+الطلق	Adjective	open (الهواء الطلق: the open air)
+السام	Adjective	poisonous, toxic
+تديرها	Verb	she runs it, you run it
+يديرها	Verb	he runs it
+تديره	Verb	she runs it, you run it
+يديره	Verb	he runs it
+مقعدي	Noun	my seat
+معرضة	Adjective	exposed, at risk
+المعرضة	Adjective	exposed, at risk
+للإمساك	Noun	to catch, to hold
+يناضل	Verb	he struggles, he fights
+اليسرى	Adjective	left (not right)
+ثمان	Numeral	eight
+العالي	Adjective	high (التعليم العالي: higher education)
+وستمئة	Numeral	and six hundred
+سيقول	Verb	he will say
+تؤهلك	Verb	it qualifies you, she qualifies you
+برمته	Adverb	entirely, as a whole
+برمتها	Adverb	entirely, as a whole
+وسياقات	Noun	and contexts
+وممولة	Adjective	and funded
+وموحدة	Adjective	and united
+فصلها	Noun	her class, her classroom; separating her, separating it
+يسهم	Verb	he contributes, it contributes
+تسهم	Verb	she contributes, it contributes, you contribute
+يبرر	Verb	he justifies, it justifies
+تبرر	Verb	she justifies, it justifies, you justify
+يكونوا	Verb	they are, they will be
+أجرت	Verb	she carried out, she conducted
+تقيهم	Verb	she protects them, it protects them
+توضح	Verb	she explains, it shows, you explain
+يوضح	Verb	he explains, it shows
+الحجاب	Noun	headscarf, hijab
+والحجاب	Noun	and the headscarf, and the hijab
+مكنهم	Verb	he enabled them, it enabled them
+تجاوزت	Verb	she exceeded, it went beyond
+المسلمين	Noun	Muslims
+مسلمين	Noun	Muslims
+للمسلمين	Noun	Muslims
+والمسلمين	Noun	and Muslims
+أثير	Verb	was raised (of a question or an issue); the airwaves
+الأثناء	Noun	meantime (في هذه الأثناء: meanwhile)
+فهمها	Noun	understanding (her, it)
+فهمه	Noun	understanding (him, it)
+خلالها	Preposition	during it, through it
+خلاله	Preposition	during it, through it
+خلالهما	Preposition	during them, through them
+يدونون	Verb	they write down; they blog
+لتدني	Noun	because of the low level of
+الخرطوم	Proper noun	Khartoum (the capital of Sudan); hose
+كالخرطوم	Proper noun	like Khartoum (the capital of Sudan)
+المدفوعة	Adjective	paid; driven (by)
+العاملين	Noun	workers, people working
+والعاملين	Noun	and workers, and people working
+شح	Noun	shortage, scarcity
+المميت	Adjective	deadly
+وأجرب	Verb	and I try, and I try out
+تشهده	Verb	she sees it, it sees
+يعانون	Verb	they suffer, they suffer from
+تعانون	Verb	you suffer (to more than one person)
+وبحكم	Preposition	and because of, and by virtue of
+بحكم	Preposition	because of, by virtue of
+أنصح	Verb	I advise
+أخذ	Verb	taking; he took
+الرامية	Adjective	aimed (الرامية إلى: aimed at)
+فرصها	Noun	her chances
+وقتك	Noun	your time
+سأكمل	Verb	I will finish, I will complete
+الحماس	Noun	enthusiasm
+بحماس	Noun	with enthusiasm
+بقوا	Verb	they stayed, they remained
+كردفان	Proper noun	Kordofan (a region in Sudan)
+بإحكام	Adverb	tightly, firmly
+انقر	Verb	click (on)
+مشروعة	Adjective	lawful, legitimate
+تلهم	Verb	she inspires, it inspires, you inspire
+يلهم	Verb	he inspires, it inspires
+أجلنا	Preposition	for our sake (من أجلنا: for us)
+وساعدونا	Verb	and they helped us; and help us (to more than one person)
+يدرب	Verb	he trains
+تدرب	Verb	she trains, you train
+بهن	Preposition	with them, of them (said of women)
+تحدده	Verb	she sets it, it decides it
+يحدده	Verb	he sets it, it decides it
+المحيطة	Adjective	surrounding
+بصوتين	Noun	with two votes; with two voices
+هرات	Proper noun	Herat (a city in Afghanistan)
+مكلف	Adjective	costly, expensive; in charge (of)
+عامي	Noun	colloquial, everyday (of language); years (بين عامي 2015 و2020: between 2015 and 2020)
+الخفاء	Noun	secrecy (في الخفاء: in secret)
+ومنفذة	Adjective	and carried out
+المنقبون	Noun	prospectors, people who search for minerals
+يطال	Verb	he reaches, it reaches, it affects
+ربة	Noun	lady, mistress (ربة منزل: housewife)
+وتطوير	Noun	and development
+بعينها	Adverb	in particular, specific
+بعينه	Adverb	in particular, specific
+بشأن	Preposition	about, concerning
+وبشأن	Preposition	and about, and concerning
+إسرائيل	Proper noun	Israel
+كرد	Noun	as a response; Kurds
+مرسلة	Adjective	sent
+إلحاق	Noun	causing (harm); joining, attaching
+وتنشر	Verb	and she publishes, and it is published
+وعدة	Determiner	and several
+بنصر	Noun	with a victory
+وصمت	Noun	and silence
+فما	Pronoun	so what, then what
+بالصين	Proper noun	in China, with China
+للصين	Proper noun	for China, to China
+ستكون	Verb	she will be, it will be, you will be
+وستكون	Verb	and she will be, and it will be
+للاعبي	Noun	for the players (of)
+بكرات	Noun	with balls
+بطريق	Noun	by way of (بطريق الخطأ: by mistake)
+حياتي	Noun	my life
+وحياتي	Noun	and my life
+بحياتي	Noun	in my life
+وهل	Particle	and (used to begin a yes or no question)
+وتقول	Verb	and she says, and you say
+للجنة	Noun	for the committee
+كنا	Verb	we were
+وكنا	Verb	and we were
+بسن	Noun	at the age of
+لتصل	Verb	to arrive, to reach
+بعام	Noun	in the year, by a year
+بليلة	Noun	in a night
+لزوجها	Noun	for her husband
+لترك	Noun	to leave, for leaving
+تنفسية	Adjective	of breathing, respiratory
+أواني	Noun	pots, dishes
+وصفوه	Verb	they described it, what they called
+حولهم	Preposition	around them
+حوله	Preposition	around him, around it; about it
+تحقيق	Noun	achieving, carrying out; investigation
+محامين	Noun	lawyers
+توك	Proper noun	TikTok (تيك توك)
+تيك	Proper noun	TikTok (تيك توك)
+وتيك	Proper noun	and TikTok (وتيك توك)
+تجميد	Noun	freezing
+لتحقيق	Noun	to achieve, for achieving
+وتحقيق	Noun	and achieving; and investigation
+قوض	Verb	he undermined, it undermined, it weakened
+بحث	Noun	research; search; he searched
+نظم	Verb	organised, arranged; systems; verse

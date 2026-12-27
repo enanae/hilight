@@ -12,7 +12,6 @@
  * Only what the engine reads changes: the reader sees the text as printed.
  */
 import { hasTwoSetsOfCharacters, shortVowelsLeftOut } from '../languages/writing';
-import { simplifiedForEngine } from './simplified-for-engine';
 
 /** Arabic vowel marks (fatḥa, ḍamma, kasra and their doubled forms, sukūn, shadda), the dagger alif and the stretching tatweel. */
 const ARABIC_VOWEL_MARKS = /[ً-ْٰـ]/gu;
@@ -38,10 +37,12 @@ export function withPlainDigits(text: string): string {
  * The text as every translation engine should read it, for a text in `from`. Chinese goes in Simplified characters: the
  * on-device models know no others, and a browser's translator asked for "zh" is the Simplified one too (Traditional has
  * a code of its own, zh-Hant). Given Traditional characters, Mozilla's model read 老師罵了 "the teacher scolded" as "a
- * stupered by the old man" (25 Dec 2026).
+ * stupered by the old man" (25 Dec 2026). The table of characters is fetched for Chinese only.
  */
-export function asEngineReadsIt(text: string, from: string): string {
+export async function asEngineReadsIt(text: string, from: string): Promise<string> {
   const plain = withPlainDigits(text.replace(INVISIBLE, '').replace(NO_BREAK_SPACE, ' '));
   if (shortVowelsLeftOut(from)) return plain.replace(ARABIC_VOWEL_MARKS, '');
-  return hasTwoSetsOfCharacters(from) ? simplifiedForEngine(plain) : plain;
+  if (!hasTwoSetsOfCharacters(from)) return plain;
+  const { simplifiedForEngine } = await import('./simplified-for-engine');
+  return simplifiedForEngine(plain);
 }

@@ -5,7 +5,7 @@
  * { word, level }, and an older backup, or a word saved before this was kept, shows its key.
  */
 import { readStored, writeStored } from '../storage';
-import { onRemembered } from '../dictionary/definition-memory';
+import { onRemembered } from '../dictionary/lookup-events';
 import { entryForm, forms } from '../phrases/forms';
 import { wordKeyOf, wordKeyWithMarks } from '../text/word-key';
 import { capitalisesNouns } from '../languages/writing';

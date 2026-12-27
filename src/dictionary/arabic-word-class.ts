@@ -68,6 +68,11 @@ const MADE_FROM = /^(?:verbal noun|instance noun|(?:active|passive) participle|e
 /** Whether the line only says what the word is made from. The dictionary form it names is then the verb itself, whose meanings stay in their order. */
 export const isMadeFrom = (definition: Pick<Definition, 'text'>): boolean => MADE_FROM.test(definition.text);
 
+const MADE_FROM_VERB = /^(?:verbal noun|instance noun|(?:active|passive) participle) of\b/iu;
+
+/** Whether the line says that the word is made from a verb. The line stands under the word's own kind, noun or adjective. */
+export const isMadeFromVerb = (definition: Pick<Definition, 'text'>): boolean => MADE_FROM_VERB.test(definition.text);
+
 /**
  * The definitions with those of the kind of word before the others, each group in the dictionary's order. HiLight's own
  * definitions and lines naming a form keep their places. The same list when there is nothing to move.
