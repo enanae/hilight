@@ -9,6 +9,11 @@ export function dayOf(at: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** When the local day of a time began, in milliseconds since 1970. */
+export function startOfDay(at: number): number {
+  return new Date(at).setHours(0, 0, 0, 0);
+}
+
 export function isSameDay(a: number, b: number): boolean {
   return dayOf(a) === dayOf(b);
 }

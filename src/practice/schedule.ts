@@ -44,6 +44,8 @@ export interface PracticeRecord {
    */
   forms?: Record<string, string>;
   lastForm?: string;
+  /** When the word was practised for the first time (new-words.ts counts those of today). Absent in records kept before. */
+  first?: number;
 }
 
 /** How many of a word's last answers its record keeps. */
@@ -73,7 +75,8 @@ export function isRecord(value: unknown): value is PracticeRecord {
     (r.answers === undefined || (typeof r.answers === 'string' && /^[rm]{1,8}$/u.test(r.answers))) &&
     (r.forms === undefined ||
       (typeof r.forms === 'object' && r.forms !== null && !Array.isArray(r.forms) && Object.values(r.forms).every((a) => typeof a === 'string' && /^[rm]{1,4}$/u.test(a)))) &&
-    (r.lastForm === undefined || typeof r.lastForm === 'string')
+    (r.lastForm === undefined || typeof r.lastForm === 'string') &&
+    (r.first === undefined || Number.isFinite(r.first))
   );
 }
 
@@ -116,7 +119,8 @@ export function answerAtStep(record: PracticeRecord | undefined, correct: boolea
   if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers };
   // Produce's forms (form-rotation.ts) outlast a miss, which starts the rest of the record afresh.
   const forms = record?.forms ? { forms: record.forms, ...(record.lastForm !== undefined && { lastForm: record.lastForm }) } : {};
-  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers, ...forms };
+  const first = record === undefined ? now : record.first;
+  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers, ...forms, ...(first !== undefined && { first }) };
   return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
 }
 

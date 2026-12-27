@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { bookOrder } from '../../../practice/ahead';
 import { dueParts, dueWords, knownToday, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
+import { newWordsLeft } from '../../../practice/new-words';
 import { practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { BUILT_IN_ID, builtInSession, keptSessions, sessionsVersion, type FirstOrder, type KeptSession } from '../../../practice/sessions';
 import { orderedFirst } from '../../../practice/session-words';
@@ -28,6 +29,11 @@ interface PracticeItemsOf {
   starts: ReturnType<typeof practisedStarts>;
   ahead: PagesAhead | null;
   now: () => number;
+}
+
+/** The due items, then today's new ones. With none due, every new one: the reader comes to Practice to ask for them. */
+function dueThenNew(lang: string, { due, fresh }: { due: string[]; fresh: string[] }, now: number): string[] {
+  return due.length === 0 ? fresh : [...due, ...fresh.slice(0, newWordsLeft(lang, due.length, now))];
 }
 
 export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeItemsOf) {
@@ -103,10 +109,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
     for (const [id, words] of shelfWords ?? []) if (!(bookWordsNow && id === openId)) add(words);
     return counts;
   };
-  const anyItems = (): string[] => {
-    const { due, fresh } = anyParts();
-    return [...due, ...fresh];
-  };
+  const anyItems = (): string[] => dueThenNew(lang, anyParts(), now());
 
   // My phrases: every practised saved phrase not known today, the due ones first, then the soonest due (FS4).
   const practisedPhrases = allPhrases.filter((p) => isPractised(starts, displayLevel(config, p.level)));

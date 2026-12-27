@@ -1,10 +1,11 @@
-/** Settings → Practice: whether saved phrases come up, whether answers move words, and where each level's words start (FS3). */
+/** Settings → Practice: how many new words come, whether saved phrases come up, whether answers move words, and where each level's words start (FS3). */
 import type { JSX } from 'preact';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { isStep, startSteps } from '../../../practice/steps';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { language, levels } from '../../state';
 import { LevelSample } from '../LevelSample';
+import { NewWordsChoice } from './NewWordsChoice';
 import { BookSection, TickRow } from './parts';
 import { PracticeStart, sampleLevel } from './PracticeStart';
 import { StepSample } from './StepSample';
@@ -21,7 +22,7 @@ export function PracticePage(): JSX.Element {
 }
 
 /**
- * Practice's choices here: whether saved phrases come up (a yes/no, so the one tick box), and where each level's words
+ * Practice's choices here: how many new words come (the first, as readers looked for it), whether saved phrases come up (a yes/no, so the one tick box), and where each level's words
  * start (only here, story DD10), so a level can be kept out of practice from here. How many words a session takes is
  * chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
  */
@@ -29,6 +30,7 @@ export function PracticeSentence(): JSX.Element {
   const practisable = levels.value.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN);
   return (
     <div class="practice-choices">
+      <NewWordsChoice />
       <TickRow label="Include saved phrases in practice" checked={practicePhrases.value === 'mixed'} onChange={(on) => (practicePhrases.value = on ? 'mixed' : 'off')} />
       <TickRow
         label="Let Practice move words between levels"

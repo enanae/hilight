@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 377 things: 218 values in memory that screens follow, and 159 names on the device. They answer 24 questions.
+HiLight keeps 381 things: 220 values in memory that screens follow, and 161 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -138,8 +138,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What has the reader chosen in Settings?
 
-- **Kept in:** 38 values in memory and 41 names on the device.
-- **Changed in:** 23 files. **Read in:** 111 files.
+- **Kept in:** 40 values in memory and 43 names on the device.
+- **Changed in:** 23 files. **Read in:** 115 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -165,16 +165,18 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/reading-settings.ts#coverLearning`: changed in 2 files, read in 5 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 2 files, read in 4 files
 - `app/reading-settings.ts#showsWordParts`: changed in 2 files, read in 4 files
-- `app/reading-settings.ts#showsHanja`: changed in 4 files, read in 11 files
+- `app/reading-settings.ts#showsHanja`: changed in 4 files, read in 12 files
 - `app/reading-settings.ts#theme`: changed in 2 files, read in 4 files
 - `app/sort.ts#sortSize`: changed in 2 files, read in 4 files
 - `app/tips.ts#state`: changed in 1 file, read in 1 file
 - `app/top-strip.ts#topStrip`: changed in 2 files, read in 5 files
 - `app/word-mode.ts#stopAtKnown`: changed in 3 files, read in 5 files
-- `app/word-mode.ts#moveAfterMark`: changed in 2 files, read in 4 files
+- `app/word-mode.ts#moveAfterMark`: changed in 2 files, read in 5 files
 - `app/word-sheet.ts#definitionShown`: changed in 2 files, read in 6 files
 - `app/word-sheet.ts#readingHand`: changed in 2 files, read in 7 files
 - `dictionary/settings.ts#fetchAheadSetting`: changed in 2 files, read in 4 files
+- `practice/new-words.ts#newADay`: changed in 1 file, read in 3 files
+- `practice/new-words.ts#pauseAbove`: changed in 1 file, read in 3 files
 - `practice/settings.ts#practicePhrases`: changed in 2 files, read in 6 files
 - `practice/settings.ts#sessionSize`: changed in 2 files, read in 6 files
 - `practice/settings.ts#sizePickedAt`: changed in 1 file, read in 2 files
@@ -201,6 +203,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-listen-voice` on the device: named in `sound/settings.ts`
 - `hilight-mark-unknown` on the device: named in `levels/config.ts`
 - `hilight-marks-choice` on the device: named in `app/mark-strength.ts`
+- `hilight-new-words-a-day` on the device: named in `practice/new-words.ts`
+- `hilight-new-words-pause-above` on the device: named in `practice/new-words.ts`
 - `hilight-practice-moves-levels` on the device: named in `practice/settings.ts`
 - `hilight-practice-phrases` on the device: named in `practice/settings.ts`
 - `hilight-practice-size` on the device: named in `practice/settings.ts`
