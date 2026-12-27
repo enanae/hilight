@@ -13,7 +13,7 @@
 /** Runs in the page. Returns [{ name, kind, box: {x,y,w,h}, hit: {x,y,w,h} }]. */
 export function controlsOnScreen() {
   // Inside the function: it runs in the page, where nothing of this module is in scope.
-  const CONTROLS = 'button, a[href], [role="button"], [role="tab"], [role="radio"], [role="menuitem"], input, select, textarea, summary, label[for]';
+  const CONTROLS = 'button, a[href], [role="button"], [role="tab"], [role="radio"], [role="menuitem"], input, select, textarea, summary, label[for], label:has(> input[type="radio"])';
   const vw = innerWidth;
   const vh = innerHeight;
   const out = [];
@@ -28,7 +28,9 @@ export function controlsOnScreen() {
     const px = (v) => (v.endsWith('px') ? parseFloat(v) : 0);
     return { top: -px(s.top), right: -px(s.right), bottom: -px(s.bottom), left: -px(s.left) };
   };
-  for (const el of document.querySelectorAll(CONTROLS)) {
+  // The book's own pages stand in a shadow root, which document.querySelectorAll does not look into.
+  const withShadows = (root) => [root, ...[...root.querySelectorAll('*')].flatMap((el) => (el.shadowRoot ? withShadows(el.shadowRoot) : []))];
+  for (const el of withShadows(document).flatMap((root) => [...root.querySelectorAll(CONTROLS)])) {
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
     if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
@@ -36,7 +38,7 @@ export function controlsOnScreen() {
     if (s.visibility === 'hidden' || Number(s.opacity) === 0 || s.pointerEvents === 'none') continue;
     const cx = Math.min(vw - 1, Math.max(0, r.left + r.width / 2));
     const cy = Math.min(vh - 1, Math.max(0, r.top + r.height / 2));
-    const atCentre = document.elementFromPoint(cx, cy);
+    const atCentre = el.getRootNode().elementFromPoint(cx, cy);
     if (!atCentre || !(atCentre === el || el.contains(atCentre) || atCentre.contains(el))) continue;
     let hit = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
     for (const which of ['::before', '::after']) {
