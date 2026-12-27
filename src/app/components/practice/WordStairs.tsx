@@ -68,7 +68,13 @@ export function WordStairs({ words, steps, knownName }: Props): JSX.Element | nu
 /** A step's name as heard: the drawing shows it by its height. */
 function placeName(left: number, knownName: string): string {
   if (left === 0) return knownName;
-  return `${formatCount(left)} more right ${left === 1 ? 'answer' : 'answers'} until ${knownName}`;
+  return `${knownName} after ${formatCount(left)} more right ${left === 1 ? 'answer' : 'answers'}`;
+}
+
+/** Which way a word went, as heard after it. */
+function wayName(leftBefore: number, left: number): string {
+  const steps = Math.abs(leftBefore - left);
+  return `went ${left < leftBefore ? 'up' : 'down'} ${steps === 1 ? 'a step' : `${formatCount(steps)} steps`}`;
 }
 
 /** A word on its step; it answers a tap as any marked word does. */
@@ -85,7 +91,7 @@ function StairChip({ word }: { word: StairWord }): JSX.Element {
         </PanelWord>
       )}
       {way && (
-        <span class="word-stairs-way" role="img" aria-label={way === 'up' ? 'went up' : 'went down'} lang="en">
+        <span class="word-stairs-way" role="img" aria-label={wayName(leftBefore, left)} lang="en">
           {way === 'up' ? '↑' : '↓'}
         </span>
       )}

@@ -125,7 +125,7 @@ export async function chooseOnALaptop(ctx) {
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end screen' });
   const stairs = await page.evaluate(() => [...document.querySelectorAll('.word-stairs-word')].map((word) => [word.innerText.trim(), word.parentElement.getAttribute('aria-label')]));
-  assert.deepEqual(stairs, [['hablar↑', '3 more right answers until Known']], 'hablar went up to the third step of six');
+  assert.deepEqual(stairs, [['hablar↑', 'Known after 3 more right answers']], 'hablar went up to the third step of six');
   assert.equal(await bookShows(), 'hidden', 'the book stays hidden to the end of the session');
   await shot(page, 'laptop-end-row');
   // Out of the session, the book shows again.

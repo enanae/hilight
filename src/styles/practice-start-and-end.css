@@ -133,7 +133,7 @@
   contain: inline-size;
   min-height: 42px;
   align-content: end;
-  padding: 10px 6px 3px 0;
+  padding: 6px 8px 4px 0;
   /* Inline boxes: a word or phrase longer than its step's room goes on over the next steps, never off the screen's left edge. */
   line-height: 0;
   text-align: end;
@@ -149,9 +149,9 @@
 .word-stairs-word {
   display: inline-block;
   width: max-content;
-  max-width: calc(100cqi - 12px);
+  max-width: calc(100cqi - 16px);
   text-align: start;
-  margin: 4px 0 0 6px;
+  margin: 4px 0 0 8px;
   padding: 0 4px;
   border-radius: var(--mark-ends);
   /* The whole box wears the word's highlight (data-level gives its tint), as a marked word in the book. */
@@ -166,7 +166,7 @@
   rotate: -3deg;
 }
 .word-stairs-way {
-  margin-inline-start: 3px;
+  margin-inline-start: 4px;
   font: 600 15px var(--font-ui);
 }
 

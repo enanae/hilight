@@ -6,7 +6,7 @@
 import { canAnimate, motionEase, motionMs } from '../../../motion';
 
 /** The room between two words on a step, as the stylesheet sets it (.word-stairs-words). */
-const GAP = 6;
+const GAP = 8;
 /** The room under each line of words, as the stylesheet sets it. */
 const LINE_FOOT = 4;
 
