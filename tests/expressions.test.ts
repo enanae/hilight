@@ -830,6 +830,9 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('nb', 'noe annet land', 0)).not.toBe('noe annet');
     expect(await at('da', 'katten bliver glad for at se dig', 3)).not.toBe('for at');
     expect(await at('da', 'han rejste for at se dig', 2)).toBe('for at');
+    expect(await at('es', 'hasta la próxima semana', 0)).not.toBe('hasta la próxima');
+    expect(await at('es', 'hasta la próxima', 0)).toBe('hasta la próxima');
+    expect(await at('es', 'algo que no es nada fácil', 2)).not.toBe('no es nada');
     expect(await at('sv', 'risken för att falla', 1)).not.toBe('för att');
     expect(await at('hi', 'वे कहते हैं कि', 1)).not.toBe('कहते हैं');
   });

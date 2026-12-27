@@ -83,10 +83,18 @@ export const SPANISH = describeReading({
       mismo misma bueno buena grande gran nuevo nueva primero primera mucho mucha muchos muchas poco poca
     `),
     notThisPhrase: {
-      onlyAtEnd: new Set(['de malas']),
+      // "hasta la próxima semana", "no es nada fácil", "como nuevo secretario", "y qué funciones", "en Punta del Este".
+      onlyAtEnd: new Set(['de malas', 'hasta la próxima', 'no es nada', 'como nuevo', 'y qué', 'en punta', 'al punto']),
+      notAfter: { 'a la renta': new Set(['impuesto', 'impuestos']) },
       notBefore: {
         'antes del día': new Set(['de', 'del']),
         'al fin': new Set(['de', 'del']),
+        'de cerca': new Set(['de']),
+        // "mano de obra" is workers, "tierra batida" clay, "el terreno de juego" the pitch.
+        'de la mano de': new Set(['obra']),
+        'de la mano': new Set(['de']),
+        'en tierra': new Set(['batida']),
+        'sobre el terreno': new Set(['de']),
         'de pena': new Set(['de']),
         'de seguro': new Set(['de']),
         'en parte': new Set(['de', 'del']),
