@@ -5,7 +5,8 @@ import type { Book } from '../types';
 import { saveBookPosition } from '../vocab/db';
 import { editionOfBook } from './edition-places';
 import { placeText } from './editions';
-import { openStory, storyProgress, storyShare } from './story-range';
+import { placeProgress, readShare } from './reader-place';
+import { openStory, storyShare } from './story-range';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
 import { onRetrySaving, saveFailed, storedOnce } from '../storage';
@@ -43,15 +44,16 @@ export function savePlaceOnLeaving(): void {
 
 /** Store a place in the open book. `shown`: it is the one on screen, so the text there is kept with it. */
 function storePlace(book: Book, at: ReadingPlace, shown: boolean): void {
-  // After a look the reader has not read on from (Open in book), the place left stays the saved one (R21, graham-7).
-  const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
-  const position = kept?.place ?? at;
+  // After a jump the reader has not read on from, how much is read stays as it was at the place left (reader-place.ts).
+  const kept = keptPlace.peek();
+  // The book opens again at the place left after a look (Open in book, R21, graham-7), else where the reader went.
+  const position = kept?.onlyLooking ? kept.place : at;
   // How far, counted by the text now (reader.ts, textFraction): the bar's figure may still be the one counted by the
   // scroll while the section's words were being found, when the reader has not scrolled since (R23 nina-10).
   const lengths = reader.sectionLengths?.peek() ?? null;
   const fresh = !kept && lengths && reader.placeInSection ? textProgress(lengths, position.sectionIndex, shown ? reader.placeInSection() : position.scrollFraction) : null;
-  const progress = kept ? (kept.progress ?? null) : (fresh ?? reader.progress.value);
-  const story = kept ? null : fresh !== null && openStory.peek() ? storyShare(fresh, lengths!, openStory.peek()!) : storyProgress.peek();
+  const progress = fresh ?? placeProgress.peek();
+  const story = fresh !== null && openStory.peek() ? storyShare(fresh, lengths!, openStory.peek()!) : readShare.peek();
   // On the shelf's copy of this very file: none yet while the book just opened is being kept (R22, graham-1).
   const shelfId = untracked(() => shelfIdOf(book));
   if (shelfId !== null) {
@@ -59,7 +61,7 @@ function storePlace(book: Book, at: ReadingPlace, shown: boolean): void {
     void writePlace();
   }
   const key = bookKey(book);
-  if (key) rememberPosition(key, position, { edition: editionOfBook(book), ...(kept || !shown ? {} : textOnScreen()) });
+  if (key) rememberPosition(key, kept && !kept.onlyLooking ? { ...position, left: kept } : position, { edition: editionOfBook(book), ...(kept?.onlyLooking || !shown ? {} : textOnScreen()) });
 }
 
 /** The text at the top of the screen and its chapter, kept with the place to find it in another edition (R22, graham-1). */

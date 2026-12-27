@@ -62,7 +62,7 @@ export function useWordPage({ open, book, lang, entry, allGroups, bookWords, lem
   const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, keptChapters) : null), [book, chapterOf, wordBook, keptChapters]);
   /** "Open in book" (vocab/open-in-book.ts). With no book open, the chapter is named from the book of the sentences. */
   function readThere(occurrence: Place): void {
-    openInBook(occurrence, book, shelfRead, book ? chapterOf : wordChapterOf);
+    openInBook(occurrence, book, shelfRead);
   }
 
   return { entryGroup, position, families, isMet, groupOf, chapterOf, wordBook, wordChapterOf, findingBook: !book && shelfRead?.reading === true, readThere };

@@ -1,5 +1,6 @@
 /** Where each book was left, kept in localStorage. */
 import { readStored, writeStored } from '../storage';
+import type { KeptPlace } from './kept-place';
 
 export const BOOK_POSITIONS_KEY = 'hilight-book-positions';
 export const BOOK_POSITIONS_MAX = 200;
@@ -13,6 +14,8 @@ export interface ReadingPosition {
   lineShift?: number;
   /** The mark in the section where the chapter chosen starts, when the reader left before it was shown (reader.ts headedFor). */
   fragment?: string;
+  /** The place left by a jump the reader has not read on from: still their place, with the way back (kept-place.ts). */
+  left?: KeptPlace;
 }
 
 export interface BookPosition extends ReadingPosition {
@@ -52,6 +55,25 @@ export function isBookPosition(value: unknown): value is BookPosition {
   );
 }
 
+/** The stored place left by a jump, or undefined when there is none or it is damaged: the book then opens without it. */
+function leftPlace(value: unknown): KeptPlace | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { place, label, path, done, progress } = value as Record<string, unknown>;
+  if (typeof place !== 'object' || place === null || !isBookPosition({ ...place, book: 'left' })) return undefined;
+  const { sectionIndex, scrollFraction, textOffset, lineShift } = place as ReadingPosition;
+  return {
+    place: { sectionIndex, scrollFraction, ...(textOffset !== undefined && { textOffset }), ...(lineShift !== undefined && { lineShift }) },
+    label: typeof label === 'string' ? label : null,
+    path: Array.isArray(path) && path.every((i) => Number.isSafeInteger(i) && i >= 0) ? path : null,
+    done: shareOrNull(done),
+    progress: shareOrNull(progress),
+  };
+}
+
+function shareOrNull(value: unknown): number | null {
+  return typeof value === 'number' && value >= 0 && value <= 1 ? value : null;
+}
+
 /** Most recently read first. */
 function storedBookPositions(): BookPosition[] {
   try {
@@ -70,9 +92,11 @@ export function rememberedPosition(key: string, edition?: string): ReadingPositi
   const entry = storedBookPositions().find((e) => e.book === key && e.edition === edition);
   if (!entry) return null;
   const { sectionIndex, scrollFraction, textOffset, lineShift, fragment } = entry;
-  if (fragment !== undefined) return { sectionIndex, scrollFraction, fragment };
-  if (textOffset === undefined) return { sectionIndex, scrollFraction };
-  return lineShift === undefined ? { sectionIndex, scrollFraction, textOffset } : { sectionIndex, scrollFraction, textOffset, lineShift };
+  const left = leftPlace(entry.left);
+  const place = { sectionIndex, scrollFraction, ...(left && { left }) };
+  if (fragment !== undefined) return { ...place, fragment };
+  if (textOffset === undefined) return place;
+  return lineShift === undefined ? { ...place, textOffset } : { ...place, textOffset, lineShift };
 }
 
 /** Every place kept for a book's key, in every edition, most recently read first. */
@@ -85,7 +109,7 @@ export function positionsOf(key: string): BookPosition[] {
  * read longest ago beyond 200 are dropped. A place given without its text keeps the text kept for it, when it is the
  * same place (a look that left the place as it was, R21 graham-7).
  */
-export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset, lineShift, fragment }: ReadingPosition, anchor: PlaceAnchor = {}): void {
+export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset, lineShift, fragment, left }: ReadingPosition, anchor: PlaceAnchor = {}): void {
   const stored = storedBookPositions();
   const edition = anchor.edition;
   const before = stored.find((e) => e.book === key && e.edition === edition);
@@ -95,6 +119,7 @@ export function rememberPosition(key: string, { sectionIndex, scrollFraction, te
   if (textOffset !== undefined) entry.textOffset = textOffset;
   if (textOffset !== undefined && lineShift !== undefined && lineShift !== 0) entry.lineShift = lineShift;
   if (fragment !== undefined) entry.fragment = fragment;
+  if (left !== undefined) entry.left = left;
   if (edition !== undefined) entry.edition = edition;
   const samePlace = before !== undefined && before.sectionIndex === sectionIndex && before.textOffset === textOffset && before.fragment === fragment;
   const sentence = anchor.sentence ?? (samePlace ? before.sentence : undefined);

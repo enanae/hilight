@@ -1353,7 +1353,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
 function readFirstPageAgain(edge: StoryEdge | null): Promise<void> {
   const place = !edge || edge === 'file' ? { sectionIndex: 0, scrollFraction: 0 } : { sectionIndex: edge.sectionIndex, scrollFraction: edge.share, textOffset: edge.textOffset };
   // Loaded when used: back-to-place.ts watches the reader from its first import, which this module comes before.
-  return import('./back-to-place').then(({ goKeepingPlace, FIRST_PAGE }) => goKeepingPlace(() => reader.returnTo(place), FIRST_PAGE));
+  return import('./back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(place)));
 }
 
 /**
