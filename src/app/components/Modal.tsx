@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hook
 import { useBackCloses } from '../back-closes';
 import { findControl, firstChoice, focusReturn, markControl, type ControlMark } from '../focus';
 import { focusedByKeyboard, lastInput } from '../input-modality';
+import { readingPart } from '../reading-part-loader';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../use-swipe-down';
 import { usePullUp } from '../pull-up';
@@ -10,7 +11,6 @@ import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './fram
 import { leaveAfterRemoval, stopLeaving } from '../../leaving';
 import { pageArrives } from '../../page-card';
 import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
-import { PanelResizer } from './PanelResizer';
 import { Toasts } from './Toasts';
 
 interface ModalProps {
@@ -75,6 +75,8 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const [column] = useState(opensInColumn);
+  // The column's edge comes with the reading screen, which is there before a column is: the start page has none.
+  const reading = readingPart.value;
   // Comes in as a place does (motion.css), unless it takes over from the frame that stood in while it loaded.
   const [arrives] = useState(() => moves && performance.now() - standInLeftAt > 100);
   // On a phone, swipe down closes all the way to the book, also from a step inside (CF7).
@@ -193,7 +195,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
       {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} withSlot={slots} backOnly={backOnly} />}
       {!column && <Toasts place="dialog" />}
       {/* Last, so that opening the place puts focus on its first control, not on the edge. */}
-      {column && place && <PanelResizer panel={dialog} place={place} />}
+      {column && place && reading && <reading.PanelResizer panel={dialog} place={place} />}
     </dialog>
   );
 }
