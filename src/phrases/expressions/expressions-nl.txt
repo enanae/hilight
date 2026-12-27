@@ -632,6 +632,7 @@ net zo goed	might as well
 net zoals	like, just like
 niet alleen	not only; not alone
 niet meer	no more (not anymore, no longer)
+niet meer dan	no more than, only
 niet van de lucht	persistent, not fleeting
 niet veel zaaks	unimpressive
 niet verwijtbaar werkloos	unemployed due to events not under one's control, such as downsizing
@@ -1002,6 +1003,7 @@ van jetje geven	to put all one's effort into, to do one's best for
 van jewelste	huge, a hell of a
 van kant maken	to kill
 van kleur	of colour, of color
+van kleur veranderen	to change colour
 van lieverlee	Little by little; gradually; slowly.
 van likmevestje	of low quality or competence; worthless, good-for-nothing
 van lotje getikt	off one's rocker
@@ -1158,7 +1160,7 @@ zich zorgen maken	to worry
 zich zorgen maken over	to worry about
 ziek als een hond	sick as a dog, sick as a parrot
 ziek worden	to fall ill
-zij het	albeit, although
+zij het	^ albeit, although
 zijn biezen pakken	to abscond, to pack one's bags and depart
 zijn duivels ontbinden	to do one's utmost
 zijn eigen boontjes doppen	to fend for oneself

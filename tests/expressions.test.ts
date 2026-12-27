@@ -811,6 +811,12 @@ describe('words that look like a phrase and are not, by the words around them (2
     expect(await at('pt', 'assim que chegou', 0)).toBe('assim que');
     expect(await at('fr', 'un plus grand nombre de pays', 3)).toBeNull();
     expect(await at('fr', 'nombre de pays', 0)).toBe('nombre de');
+    expect(await at('pl', 'w tym samym wieku', 1)).not.toBe('tym samym');
+    expect(await at('pl', 'W związku z tym zawetowała przyłącze', 0)).toBe('w związku z tym');
+    expect(await at('pl', 'broń w związku z tym incydentem', 1)).toBe('w związku z');
+    expect(await at('nl', 'na het bekijken van video', 2)).toBeNull();
+    expect(await at('tr', 'en az birinin daha iddiaları', 2)).not.toBe('bir daha');
+    expect(await at('tr', 'gazının yerini almak', 1)).toBe('yerini almak');
   });
 
   it('is "than" only with a comparison earlier in its clause: Portuguese "do que"', async () => {

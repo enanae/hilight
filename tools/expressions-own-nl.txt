@@ -65,7 +65,6 @@ in staat zijn	to be able to
 op de hoogte zijn	to know about, to be informed
 de voorkeur geven aan	to prefer
 ondanks het feit dat	despite the fact that
-zij het	albeit, although
 # Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
 # every phrase explained in modern text, or by reading the list.
 beneden de rivieren	in the south of the Netherlands
@@ -238,3 +237,7 @@ steeds weer	over and over again, repeatedly
 tot nu toe	so far, up until now
 pas op voor	to watch out for, to beware of
 pas op	^ watch out, be careful
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+niet meer dan	no more than, only
+van kleur veranderen	to change colour
+zij het	^ albeit, although

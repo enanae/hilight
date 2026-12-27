@@ -97,7 +97,7 @@ belki de	perhaps, maybe
 belli belirsiz	semi-clearly
 belli ki	clearly, it is clear that
 benim için	for me
-bir an	for a moment, momentarily
+bir an	a moment; for a moment
 bir an evvel	as soon as possible, immediately
 bir an önce	as soon as possible, immediately
 bir anda	suddenly, all at once; at a moment (beklenmedik bir anda: at an unexpected moment)
@@ -123,7 +123,7 @@ bir kez	once
 bir kez daha	once more
 bir miktar	some, a certain amount
 bir müddet	For a short time, briefly, for a little while.
-bir nebze	in a very small degree or amount, a little bit; for a very short time, for a moment
+bir nebze	a little, slightly
 bir nevi	some sort, some kind
 bir parça	a piece; a little
 bir solukta	very quickly, lightning fast
@@ -133,15 +133,15 @@ bir süre sonra	after a while
 bir süre önce	some time ago
 bir süredir	for some time
 bir sürü	many, a lot, heaps of
-bir takım	some, a number of
+bir takım	some, a number of; a team
 bir taraftan	on the one hand
 bir tek	only, a single
 bir türlü	just cannot, however hard you try; somehow
-bir yana	except for, excepting, not counting
+bir yana	aside, apart from
 bir yandan	on the one hand
 bir yerde	somewhere
 bir yere kadar	up to a point
-bir zaman	in the past, once, formerly; some indeterminate length of time
+bir zaman	a time, some time; once, in the past
 bir zamanlar	once, in the past
 bir çok	many
 bir çırpıda	in one fell swoop, in one stroke, at once, quickly
@@ -154,6 +154,7 @@ biraz daha	a little more
 biraz sonra	in a little while
 biraz önce	a moment ago
 birbirine girmek	To jumble up, to get mixed, tangled; To fight
+birden çok	more than one, several
 birer birer	one by one
 birer ikişer	by ones or twos, a few at a time
 bol bol	abundantly, generously, aplenty
@@ -566,6 +567,7 @@ sabah akşam	day and night, all the time, unceasingly
 sabah sabah	At an inconvenient or too early time of the morning.
 sabaha kadar	until morning
 sabaha karşı	towards morning
+sahibi olmak	to have, to own
 sahip olmak	to have, to own
 sallallahu aleyhi ve sellem	blessings of God be upon him and grant him peace
 samanlıkta iğne	needle in a haystack
@@ -680,6 +682,7 @@ yeni yılın kutlu olsun	^ happy New Year!
 yer almak	to take place; to take part, to be located
 yer yer	partly, from place to place, part by part
 yerine getirmek	to carry out, to fulfil
+yerini almak	to take the place of, to replace
 yerle bir etmek	to destroy, to ruin
 yerli yerinde	in its proper place; properly, appropriately
 yeter ki	as long as, if only
@@ -693,6 +696,7 @@ yok yere	in vain, to no purpose, unnecessarily
 yol açmak	to lead to, to cause
 yol boyunca	down the road
 yolun açık olsun	Godspeed
+yolunu açmak	to clear the way for, to pave the way for
 yorgan döşek yatmak	to be very ill
 yüz yüze	face to face
 yüzde yüz	absolutely, certainly.; completely, entirely
@@ -712,7 +716,7 @@ ziyaret etmek	to visit
 çok tanrıcı	polytheist
 çok teşekkür ederim	thank you so much
 çok uzun zaman önce	a very long time ago
-çok yaşa	long live; bless you; said to somebody who has sneezed. (singular, informal)
+çok yaşa	long live; bless you (said when someone sneezes)
 çok yaşayın	bless you; said to somebody who has sneezed (formal).
 çok yıllık	perennial
 çok şükür	^ thank God! thanks be
@@ -743,7 +747,7 @@ ziyaret etmek	to visit
 şaka gibi	unbelievable
 şaka maka	joking aside, believe it or not
 şaka mısın	^ are you kidding me? (said in disbelief at another's behavior)
-şaka yollu	Making something seem like a joke; jokingly.
+şaka yollu	jokingly, as a joke
 şehadet şerbetini içmek	to become a martyr, become martyrized.
 şerbet gibi	good, calm (weather)
 şimdiye kadar	until now, up to now

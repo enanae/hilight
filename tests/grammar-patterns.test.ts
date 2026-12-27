@@ -989,4 +989,13 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(patternAt(spaced(['Jos', 'jos'], ['kokee', 'kokea'], ['niin', 'niin'], ['monia', 'moni'], ['asioita', 'asia']), 0, fi)).toBeNull();
     expect(patternAt(words(['Jos', 'jos'], ['sataa', 'sataa', ' '], ['niin', 'niin', ', '], ['jään', 'jäädä', ' ']), 0, fi)?.pattern.shown).toBe('jos … niin');
   });
+
+  it('reads Polish by after a comma as "so that", and "będzie musiał" and "ma nadzieję" as no future and no "supposed to"', () => {
+    const pl = file('pl');
+    const named = (at: number, ...page: [string, string][]) => patternAt(spaced(...page), at, pl)?.pattern.shown;
+    expect(named(0, ['by', 'by'], ['konferencja', 'konferencja'], ['się', 'się'], ['odbyła', 'odbyć'])).toBe('żeby + past form');
+    expect(named(1, ['on', 'on'], ['by', 'by'], ['przyszedł', 'przyjść'])).toBe('by + past form');
+    expect(named(0, ['będzie', 'być'], ['musiał', 'musieć'], ['popracować', 'popracować'])).not.toBe('będzie + infinitive');
+    expect(named(0, ['ma', 'mieć'], ['nadzieję', 'nadzieja'], ['wystąpić', 'wystąpić'])).not.toBe('mieć + infinitive');
+  });
 });

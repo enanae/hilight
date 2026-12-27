@@ -143,7 +143,7 @@ da capo al fine	da capo al fine: repeat from the beginning up to the word fine (
 dalam arti	in the sense of
 dalam bahaya	in danger
 dalam bentuk	in the form of
-dalam hal	in the matter of, in the case of
+dalam hal	when it comes to, in terms of; in the case of
 dalam hal ini	in this case
 dalam hati	to oneself, silently
 dalam hidup	in life
@@ -316,7 +316,7 @@ kalau begitu	in that case, then
 kalau bisa	if possible
 kalau tidak	otherwise, if not
 kali ini	this time
-kali lipat	ratio of comparison; time
+kali lipat	times as much, times as many (dua kali lipat: twice as much)
 kali pertama	the first time
 kamar mandi	bathroom
 kamar tidur	bedroom

@@ -45,7 +45,6 @@ ne zaman	when
 hiç değilse	at least
 boylu boyunca	stretched out at full length
 uzun boylu	tall
-bir takım	some, a number of
 alt tarafı	only, just, after all it is only
 altı üstü	only, just, after all it is only
 bir zamanlar	once, in the past
@@ -328,3 +327,15 @@ ziyaret etmek	to visit
 şu an	now, at the moment
 şu ana kadar	until now
 şu sıralar	these days
+# Added 27 Dec 2026: missed or misread in 900 lines of news.
+birden çok	more than one, several
+yerini almak	to take the place of, to replace
+yolunu açmak	to clear the way for, to pave the way for
+sahibi olmak	to have, to own
+bir zaman	a time, some time; once, in the past
+bir an	a moment; for a moment
+bir yana	aside, apart from
+bir takım	some, a number of; a team
+bir nebze	a little, slightly
+şaka yollu	jokingly, as a joke
+çok yaşa	long live; bless you (said when someone sneezes)
