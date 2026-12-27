@@ -1,4 +1,4 @@
-/* A book's text in its levels, as one bar (LevelBar.tsx), in the app and in the book's shadow root (section-view.ts).
+/* A book's text in its levels, as one bar (LevelBar.tsx), in the app and in the book's shadow root (book-theme.css).
    Each level is a rounded piece with a small gap between pieces, as the Practice dots are, so a thin middle level never
    runs into the next one; a level with any text is at least a dot wide. The middle levels take a strong form of their
    colour, halfway between the highlight and the level's text colour, the same in every theme (Ane, 15 Dec: "the color
