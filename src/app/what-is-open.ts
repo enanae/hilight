@@ -60,14 +60,40 @@ export function openPractice(source: 'phrases' | null = null): void {
   modal.value = 'practice';
 }
 
-/** The round the start page offered (practice-round.ts), started as Practice opens: exactly these words. */
+/** The round offered on Home (practice-round.ts), in Vocabulary or at a chapter's end (practice-offer.ts), started as Practice opens: exactly these words. */
 export const practiceRoundWords = signal<readonly string[] | null>(null);
 
-export function openPracticeRound(words: readonly string[]): void {
+/** Whether closing Practice opens Vocabulary again, where its round was started. */
+const backToVocabulary = signal(false);
+
+/**
+ * Where the round was started: on Home, which offers Practice itself, so that a step back leads to Practice's start; or
+ * beside the words it asks for, in Vocabulary or at a chapter's end, where the reader goes back to those.
+ */
+export const practiceRoundFrom = signal<'home' | 'words'>('home');
+
+export function openPracticeRound(words: readonly string[], from: 'home' | 'words'): void {
+  practiceRoundFrom.value = from;
+  // Asked before Practice opens: Vocabulary closes as it does (one place at a time, below).
+  const fromVocabulary = panel.peek() === 'vocab';
   practiceSource.value = null;
   practiceRoundWords.value = words;
   modal.value = 'practice';
+  backToVocabulary.value = fromVocabulary;
 }
+
+/** Close Practice: back to Vocabulary's list when its round was started there, else to the page under it. */
+export function closePractice(): void {
+  if (modal.value !== 'practice') return;
+  const back = backToVocabulary.value;
+  modal.value = null;
+  if (back) panel.value = 'vocab';
+}
+
+// Practice closed some other way (another place opened over it): the next opening is an ordinary one.
+effect(() => {
+  if (modal.value !== 'practice') backToVocabulary.value = false;
+});
 
 /* One place at a time: a place opened while Contents or Vocabulary is open takes its place, rather than lying over it
    (Ane, 15 Dec: on a laptop, Practice opened from the start page lay over an open Vocabulary). Settings and Help are
@@ -130,6 +156,7 @@ export function escapeDialog(): void {
 /** Close the open dialog the way its own Close button does. */
 export function closeDialog(): void {
   if (modal.value === 'settings') closeSettings();
+  else if (modal.value === 'practice') closePractice();
   else modal.value = null;
 }
 

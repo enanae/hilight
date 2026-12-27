@@ -406,7 +406,7 @@ function RoundRow() {
   const round = practiceRound(language.value);
   if (!round) return null;
   return (
-    <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round.words)}>
+    <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round.words, 'home')}>
       <Icon name="play" size={22} />
       <span class="start-row-label">{roundLabel(round)}</span>
     </button>

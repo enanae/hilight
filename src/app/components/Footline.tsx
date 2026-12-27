@@ -57,7 +57,7 @@ interface Place {
  * grows up from ⋯, so the first place is at the bottom. Vocabulary, Practice and Sort, the three that work on your
  * words (Ane, 8 Dec); Text and Contents; then Reading log, Backups, Settings and Help, and at the far end Start page with
  * the Hi mark, the way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf
- * under the book's name (DD7). Practice is the reading screen's one door to practice (Q4, DD5).
+ * under the book's name (DD7). Practice opens its start page here; Vocabulary and a chapter's end start a round of the words they show (practice-offer.ts).
  */
 export const MENU_GROUPS: readonly Place[][] = [
   [

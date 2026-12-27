@@ -9,6 +9,7 @@ import { ListNotices } from './ListNotices';
 import { levelTotal } from './LevelTotal';
 import { MARKED_SAID } from './marked-filter';
 import { searchedOrFiltered } from './search-hint';
+import { PractiseRow } from './PractiseRow';
 import { ChooseBar } from './TopBars';
 import type { Choosing } from './use-choosing';
 import type { ListChoices } from './use-list-choices';
@@ -95,6 +96,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
             ))}
           </div>
         )}
+        <PractiseRow lang={lang} config={config} choices={choices} words={groups} phrases={phrases.visible} />
         <ListNotices
           config={config}
           lang={lang}

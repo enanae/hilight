@@ -65,7 +65,8 @@ import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
 import { levelSample } from '../levels/sample';
 import { shownForm } from '../vocab/shown-forms';
-import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
+import { practiseLabel, wordsNotPractisedToday } from './practice-offer';
+import { bookKey, language, levels, messageAt, modal, openPracticeRound, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { MIN_WARM_UP, nextChapter, phraseIdOf, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
@@ -239,6 +240,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
           lead={
             <>
               <SittingCount />
+              <MarkedHere />
               {sectionIndex > 0 && (
                 <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={whileWorking(() => reader.previousSection())}>
                   <Icon name={runsLeft() ? 'chevron-right' : 'chevron-left'} size={18} />
@@ -437,6 +439,51 @@ function SittingCount(): JSX.Element | null {
   );
 }
 
+/** At most this many of the marked words stand under the title: two short lines on a phone. */
+const WORDS_UNDER_TITLE = 6;
+
+/**
+ * The words marked in this reading that are not Known, the newest first, and a button that practises them (27 Dec 2026:
+ * of three drawings, five of nine simulated readers put the one with the words first).
+ */
+function MarkedHere(): JSX.Element | null {
+  const sitting = sittingNow();
+  if (!sitting) return null;
+  const words = splitKnown(sitting).rows.reverse();
+  if (words.length === 0) return null;
+  return (
+    <>
+      <p class="hl-end-words" {...bookText(sitting.language)}>
+        {words.slice(0, WORDS_UNDER_TITLE).map((word) => (
+          <PanelWord key={word} word={word} level={vocabulary.level(sitting.language, word)} lang={sitting.language} opens>
+            {shownForm(sitting.language, word)}
+          </PanelWord>
+        ))}
+        {words.length > WORDS_UNDER_TITLE && (
+          <span class="hl-end-words-more" dir="ltr">
+            and {formatCount(words.length - WORDS_UNDER_TITLE)} more
+          </span>
+        )}
+      </p>
+      <PractiseMarked language={sitting.language} words={words} />
+    </>
+  );
+}
+
+/** "Practise 7 words": the words marked in this reading. Fewer than MIN_WARM_UP are not worth a round, readers said. */
+function PractiseMarked({ language: lang, words }: { language: string; words: readonly string[] }): JSX.Element | null {
+  // Read again when Practice closes: words practised today are not offered again.
+  modal.value;
+  const items = wordsNotPractisedToday(lang, words);
+  if (items.length < MIN_WARM_UP) return null;
+  return (
+    <button type="button" class="hl-end-button hl-end-practise" tabIndex={-1} onClick={whileWorking(() => openPracticeRound(items, 'words'))}>
+      <Icon name="practice" size={18} />
+      {practiseLabel(items.length)}
+    </button>
+  );
+}
+
 /** The reading session under way, when it has words yet. */
 function sittingNow(): Sitting | null {
   const id = currentSitting.value;
@@ -545,6 +592,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           </p>
         )}
       </div>
+      <PractiseMarked language={sitting.language} words={rows} />
       {/* That what was marked is kept, and where (motion round 12, 2B): a tick and "Kept on this iPhone". */}
       <p class="hl-end-kept">
         <Icon name="check" size={18} />
