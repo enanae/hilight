@@ -6,7 +6,11 @@
  *
  * docs/one-place.md says where every rule lives, also the ones that no test can find.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { WAIT_SHOWN_MS } from '../../src/app/use-arrives-after-wait';
+
+// Typed by hand: the project has no @types/node.
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
 interface Rule {
   rule: string;
@@ -63,6 +67,12 @@ const RULES: readonly Rule[] = [
     ],
   },
   {
+    rule: 'what a place is called, on a button or over the place',
+    home: 'src/app/place-names.ts',
+    decides: /\b(?:name|label|title|settings|help): '(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)'|\b(?:title|aria-label)="(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)"|>(?:Vocabulary|Practice|Sort words|Text|Contents|Reading log|Backups|Settings|Help|Home)</,
+    still: [],
+  },
+  {
     rule: 'how a download arrives, is checked and is given up',
     home: 'src/downloads/fetch-checked.ts',
     decides: /\.getReader\(/,
@@ -92,6 +102,10 @@ function decidedElsewhere({ home, decides, notAbout = [] }: Rule): string[] {
 }
 
 describe('one rule, one place', () => {
+  it('a wait is shown after the same time in the code and in the CSS', () => {
+    expect(readFileSync('src/styles/theme-tokens.css', 'utf8')).toMatch(new RegExp(`--wait-shown: ${WAIT_SHOWN_MS / 1000}s;`));
+  });
+
   it.each(RULES)('$rule is decided in $home', (rule) => {
     const home = SOURCES.find(([file]) => file === rule.home)?.[1] ?? '';
     expect(home.split('\n').some((line) => rule.decides.test(line)), `${rule.home} no longer decides ${rule.rule}: name its new home here and in docs/one-place.md`).toBe(true);

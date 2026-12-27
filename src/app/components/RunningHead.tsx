@@ -24,6 +24,7 @@ import { pageCovered } from '../cover';
 import { HiMark } from './HiMark';
 import { titleOf } from '../book-titles';
 import { openStarterBook, starterBook, type StarterBook } from '../starter-books';
+import { PLACE_NAMES } from '../place-names';
 
 export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const open = shelfOpen.value;
@@ -113,7 +114,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
                 <span class="shelf-open-epub shelf-home-mark">
                   <HiMark />
                 </span>
-                <small class="shelf-tile-text">Home</small>
+                <small class="shelf-tile-text">{PLACE_NAMES.home}</small>
               </button>
             </li>
             {inShelfOrder(shelf.value).map((book) => (

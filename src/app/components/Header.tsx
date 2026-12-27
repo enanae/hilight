@@ -3,6 +3,7 @@ import { shelf } from '../shelf';
 import { DevMark } from './DevMark';
 import { Icon } from './Icon';
 import { RestoreButton } from './RestoreButton';
+import { PLACE_NAMES } from '../place-names';
 
 /**
  * Logo and the settings button. Shown on the start screen only (base.css
@@ -31,8 +32,8 @@ export function Header() {
           type="button"
           id="btn-settings"
           class="icon-btn"
-          title="Settings"
-          aria-label="Settings"
+          title={PLACE_NAMES.settings}
+          aria-label={PLACE_NAMES.settings}
           onClick={() => (modal.value = 'settings')}
         >
           <Icon name="settings" />

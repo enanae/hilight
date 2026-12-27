@@ -40,6 +40,7 @@ import { useMediaQuery } from '../use-media';
 import { useKeyDown } from '../use-key-down';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 import { useArrivesAfterWait } from '../use-arrives-after-wait';
+import { PLACE_NAMES } from '../place-names';
 
 interface Place {
   /** Its icon; the Start page row wears the Hi mark in its place (R21 D). */
@@ -58,26 +59,26 @@ interface Place {
  * the Hi mark, the way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf
  * under the book's name (DD7). Practice is the reading screen's one door to practice (Q4, DD5).
  */
-const GROUPS: Place[][] = [
+export const MENU_GROUPS: readonly Place[][] = [
   [
-    { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
-    { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
+    { icon: 'vocabulary', name: PLACE_NAMES.vocabulary, title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
+    { icon: 'practice', name: PLACE_NAMES.practice, title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
     // Sort (story SP2): no count, no dot, no badge, ever (D6).
-    { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
+    { icon: 'sort', name: PLACE_NAMES.sort, title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
   ],
   [
-    { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
-    { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
+    { icon: 'text', name: PLACE_NAMES.text, title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
+    { icon: 'contents', name: PLACE_NAMES.contents, title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'tab-history', name: 'Reading log', title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
+    { icon: 'tab-history', name: PLACE_NAMES.diary, title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
-    { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
-    { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
-    { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
+    { icon: 'copies', name: PLACE_NAMES.copies, title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
+    { icon: 'settings', name: PLACE_NAMES.settings, title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
+    { icon: 'help', name: PLACE_NAMES.help, title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
     // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
-    { icon: 'hi', name: 'Home', title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
+    { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
   ],
 ];
 
@@ -176,7 +177,7 @@ export function Footline() {
         // Grows up from ⋯, which has become Close in the same spot (SP4); with the left-handed setting, at the left; in a
         // right-to-left book at the left too, where the line puts ⋯ (R23 youssef-16: it opened at the far right).
         <nav id="desk" class={readingHand.value === 'left' || reader.rtl.value ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
-          {GROUPS.map((group, i) => (
+          {MENU_GROUPS.map((group, i) => (
             <Fragment key={group[0]!.name}>
               {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
               {group.map((place) => (

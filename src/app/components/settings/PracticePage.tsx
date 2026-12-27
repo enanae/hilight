@@ -8,11 +8,12 @@ import { LevelSample } from '../LevelSample';
 import { BookSection, TickRow } from './parts';
 import { PracticeStart, sampleLevel } from './PracticeStart';
 import { StepSample } from './StepSample';
+import { PLACE_NAMES } from '../../place-names';
 
 export function PracticePage(): JSX.Element {
   return (
     <div class="book-page-body">
-      <BookSection title="Practice">
+      <BookSection title={PLACE_NAMES.practice}>
         <PracticeSentence />
       </BookSection>
     </div>

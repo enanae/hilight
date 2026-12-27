@@ -15,7 +15,7 @@
  * double tap waits while the first one's answer is drawn, and would else seem to come after the moment is over.
  */
 
-/** How long a control that has just appeared under the last press waits before it takes a press, ms. */
+/** How long a control that has just appeared under the last press, or a button that deletes, waits before it takes a press, ms. */
 export const PRESS_GUARD_MS = 400;
 /** Around a press that was not on a control, the spot is this many px in each direction (a finger's wobble). */
 const POINT_SLACK_PX = 8;

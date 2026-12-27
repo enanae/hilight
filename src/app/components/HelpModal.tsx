@@ -26,6 +26,7 @@ import { clickChangesLevel } from '../level-ring';
 import { gestureTips, startTipsAgain, tipsOn, tipWay, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
 import { KNOWN, LEARNING, UNKNOWN } from '../../types';
+import { PLACE_NAMES } from '../place-names';
 
 /** Help's "See the tips again": each tip can come again, when the reader next does its gesture the long way (MA8). */
 function showTipsAgain(): void {
@@ -345,11 +346,11 @@ export function HelpModal() {
   const inner = isTab(page) ? null : INNER[page];
   return (
     <Modal
-      title={inner?.title ?? 'Help'}
+      title={inner?.title ?? PLACE_NAMES.help}
       class="help-content"
       place="help"
       bodyRef={body}
-      back={inner ? { label: 'Help', onBack: () => setPage(inner.tab) } : null}
+      back={inner ? { label: PLACE_NAMES.help, onBack: () => setPage(inner.tab) } : null}
       onClose={() => (modal.value = null)}
       footer={inner ? null : <PlaceTabs<HelpTab> tabs={TABS} chosen={page as HelpTab} onPick={(tab) => setPage(tab)} label="Help pages" />}
     >
@@ -457,7 +458,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>
-      <CardSection title="Practice">
+      <CardSection title={PLACE_NAMES.practice}>
         <PageRow label="Practice and your levels" value={null} onClick={() => onGo('practice')} />
       </CardSection>
       <CardSection title="Is something wrong or missing?">

@@ -34,6 +34,7 @@ import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
+import { PLACE_NAMES } from '../place-names';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -372,12 +373,12 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
       <nav class="start-group-card" aria-label="Your words">
         <button type="button" class="start-row" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
           <Icon name="vocabulary" size={22} />
-          <span class="start-row-label">Vocabulary</span>
+          <span class="start-row-label">{PLACE_NAMES.vocabulary}</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
         <button type="button" class="start-row" onClick={() => (modal.value = 'practice')}>
           <Icon name="practice" size={22} />
-          <span class="start-row-label">Practice</span>
+          <span class="start-row-label">{PLACE_NAMES.practice}</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
         {/* It goes through all the saved words: not while a book covers the page. */}

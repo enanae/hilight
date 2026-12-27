@@ -6,6 +6,7 @@
 import type { JSX } from 'preact';
 import { panel } from '../../state';
 import { FrameHandle, FrameLastRow } from './FrameParts';
+import { PLACE_NAMES } from '../../place-names';
 
 function Bars(): JSX.Element {
   return (
@@ -22,10 +23,10 @@ const close = () => (panel.value = null);
 
 export function ContentsWaiting(): JSX.Element {
   return (
-    <div id="toc-panel" class="toc-panel frame frame-page frame-low frame-footline-closes open" role="region" aria-label="Contents">
+    <div id="toc-panel" class="toc-panel frame frame-page frame-low frame-footline-closes open" role="region" aria-label={PLACE_NAMES.contents}>
       <FrameHandle />
       <div class="toc-header frame-head">
-        <h2 class="sheet-title frame-title">Contents</h2>
+        <h2 class="sheet-title frame-title">{PLACE_NAMES.contents}</h2>
       </div>
       <Bars />
       <FrameLastRow onClose={close} closeName="Close contents" />
@@ -35,11 +36,11 @@ export function ContentsWaiting(): JSX.Element {
 
 export function VocabularyWaiting(): JSX.Element {
   return (
-    <div id="vocab-panel" class="vocab-panel frame frame-page frame-footline-closes open" role="region" aria-label="Vocabulary">
+    <div id="vocab-panel" class="vocab-panel frame frame-page frame-footline-closes open" role="region" aria-label={PLACE_NAMES.vocabulary}>
       {/* The title scrolls with the list, as in the panel (except beside the list on a short, wide screen). */}
       <div class="vocab-scroll vt-paper">
         <div class="vocab-header frame-head vt-bar">
-          <h2 class="panel-title frame-title">Vocabulary</h2>
+          <h2 class="panel-title frame-title">{PLACE_NAMES.vocabulary}</h2>
         </div>
         <Bars />
       </div>

@@ -36,6 +36,7 @@ import { UndoMarks } from './UndoMarks';
 import { OverTime } from './OverTime';
 import { descriptionOf } from '../../../languages/all';
 import { SearchField } from '../SearchField';
+import { PLACE_NAMES } from '../../place-names';
 
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
@@ -44,13 +45,13 @@ export function DiaryBook(): JSX.Element {
   const open = id ? all.find((s) => s.id === id) : undefined;
   return (
     <Modal
-      title="Reading log"
+      title={PLACE_NAMES.diary}
       class="help-content diary-content"
       place="diary"
       onClose={close}
       footer={open ? <SittingNav sitting={open} /> : undefined}
       // A sitting's page is one step in: "‹ Reading log" goes back to the list (round E, CF3).
-      back={open ? { label: 'Reading log', onBack: () => (diarySitting.value = null) } : null}
+      back={open ? { label: PLACE_NAMES.diary, onBack: () => (diarySitting.value = null) } : null}
     >
       {open ? <SittingPage sitting={open} /> : <DiaryList />}
     </Modal>

@@ -26,6 +26,7 @@ import { namesOf } from '../../vocab/word-count';
 import { UpdateCopiesSection } from './copies/UpdateCopies';
 import { dayAndTime, shortDay } from '../day-text';
 import { BookSection } from './settings/parts';
+import { PLACE_NAMES } from '../place-names';
 
 export function CopiesPlace(): JSX.Element {
   const question = copyQuestion.value;
@@ -35,12 +36,12 @@ export function CopiesPlace(): JSX.Element {
   };
   return (
     <Modal
-      title={question ? `Restore this ${copyNoun(question.preview)}?` : 'Backups'}
+      title={question ? `Restore this ${copyNoun(question.preview)}?` : PLACE_NAMES.copies}
       class="copies-place"
       place="copies"
       onClose={close}
       // Looking at a copy is one step in: "‹ Backups" goes back and opens nothing.
-      back={question ? { label: 'Backups', onBack: () => question.answer(null) } : null}
+      back={question ? { label: PLACE_NAMES.copies, onBack: () => question.answer(null) } : null}
     >
       {question ? <CopyQuestion preview={question.preview} answer={question.answer} replaceFirst={question.replaceFirst} /> : <CopiesMain />}
     </Modal>
@@ -61,7 +62,7 @@ function CopiesMain(): JSX.Element {
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <div class="book-page-body copies">
-      <BookSection title="Backups">
+      <BookSection title={PLACE_NAMES.copies}>
         <p class="copies-last">{lastCopyLine()}</p>
         <p class="ink-note">{aboutBackups(riskClues(), lastCopySaved() !== undefined && changesSinceBackup() === 0)}</p>
         <div class="copies-actions">

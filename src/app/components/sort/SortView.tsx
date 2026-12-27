@@ -48,6 +48,7 @@ import { SortCheck } from './SortCheck';
 import { SortEnd } from './SortEnd';
 import { SortPass } from './SortPass';
 import { SortStart } from './SortStart';
+import { PLACE_NAMES } from '../../place-names';
 
 type Sources = { id: SourceId; words: Candidate[] }[];
 
@@ -118,9 +119,9 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   // "Set levels" while the cards of words a tap marked are shown (QM5, QM6).
   const giving = sorting && current?.source === 'tapped' && current.step !== 'end';
   useEffect(() => {
-    sortTitle.value = giving ? 'Set levels' : 'Sort words';
+    sortTitle.value = giving ? 'Set levels' : PLACE_NAMES.sort;
   });
-  useEffect(() => () => void (sortTitle.value = 'Sort words'), []);
+  useEffect(() => () => void (sortTitle.value = PLACE_NAMES.sort), []);
   // Opened straight into a round of "Before you read" (SF4, SF5): it starts as soon as the words are read.
   const [straight, setStraight] = useState(sortStraight.peek());
   useEffect(() => {

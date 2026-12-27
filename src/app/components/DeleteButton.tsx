@@ -4,13 +4,11 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-
-/** How long a button that deletes takes no press after it appears, or turns red, under a finger that may press twice. */
-export const DELETE_WAITS_MS = 400;
+import { PRESS_GUARD_MS } from '../press-guard';
 
 /**
- * `act`, for a button that deletes: a press less than DELETE_WAITS_MS after `shown` became true does nothing. `waiting`
- * is true until then, so that the button can look as if it takes no press.
+ * `act`, for a button that deletes: a press less than PRESS_GUARD_MS after `shown` became true does nothing, wherever
+ * the finger is (press-guard.ts minds only the place of the last press). `waiting` is true until then, so that the button can look as if it takes no press.
  */
 export function useDeliberatePress(shown: boolean, act: (event: MouseEvent) => void): { press(event: MouseEvent): void; waiting: boolean } {
   const since = useRef<number | null>(null);
@@ -19,14 +17,14 @@ export function useDeliberatePress(shown: boolean, act: (event: MouseEvent) => v
   const [waited, setWaited] = useState(false);
   useEffect(() => {
     if (!shown) return;
-    const timer = setTimeout(() => setWaited(true), DELETE_WAITS_MS);
+    const timer = setTimeout(() => setWaited(true), PRESS_GUARD_MS);
     return () => {
       clearTimeout(timer);
       setWaited(false);
     };
   }, [shown]);
   const press = (event: MouseEvent): void => {
-    if (since.current !== null && Date.now() - since.current >= DELETE_WAITS_MS) act(event);
+    if (since.current !== null && Date.now() - since.current >= PRESS_GUARD_MS) act(event);
   };
   return { press, waiting: shown && !waited };
 }
