@@ -84,3 +84,5 @@ nadando	Verb	swimming
 quema	Verb	he, she or it burns; also: burning
 cocina	Noun	kitchen, cooking; also: he, she or it cooks
 anda	Verb	he, she or it walks; also: come on!, go on!
+hijos	Noun	children, sons and daughters; sons
+zuum	Interjection	whoosh, the sound of something moving fast

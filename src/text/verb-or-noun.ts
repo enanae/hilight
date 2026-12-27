@@ -30,6 +30,8 @@ interface Place {
   startsSentence: boolean;
   /** Whether the sentence ends in a question mark. */
   asks: boolean;
+  /** Whether a hyphen joins the word to the one before it: "esticando-[se]". */
+  joinedToLast: boolean;
   /** The pronoun a hyphen joins to the word: moi in "Écoute-moi". */
   joined?: string;
   /** The word right after; undefined at the end of a clause. */
@@ -481,6 +483,38 @@ const SWEDISH_TO_OR_THAT = toBefore(
   words('andra alla våra dessa denna detta mina dina sina båda flera egna samma stora sådana några många hela vilka vissa inga enda olika nya små sista första svenska finska så på då deras unga gamla fria vanliga höga mamma pappa udda eventuella vilja'),
 );
 
+/** Before a word that starts so, the Italian article is lo ("[lo] zio", "[lo] studio"). */
+const ITALIAN_AFTER_ARTICLE_LO = /^(?:s[bcdfghklmnpqrtvz]|z|gn|p[sn]|x|y|i[aeiou])/u;
+const ITALIAN_VERBS_IN_ST = words('sto stai sta stanno stava stavano spero spera spinge spinse sposa sposò scrive scopre scoprì scoprono');
+/** "[Lo] hai fatto", you did it: right for 431 of 441 (UD treebanks, 27 Dec 2026); every one was "the" before, 213 of them right. */
+const ITALIAN_LO: readonly Rule[] = [[({ next }) => next !== undefined && (!ITALIAN_AFTER_ARTICLE_LO.test(next) || ITALIAN_VERBS_IN_ST.has(next)), 'pronoun']];
+/** "Tu [sei]", "non [sei]": you are. */
+const ITALIAN_BEFORE_ARE = words('tu ti non ci mi se che chi dove come perché ora quanto già');
+/** "E [sei] facoceri", six warthogs; "[sei] stanco", "[sei] arrivati" and "[sei] felice?" are the verb. */
+const ITALIAN_SIX: readonly Rule[] = [
+  [({ last, next, startsSentence }) => !startsSentence && !isIn(ITALIAN_BEFORE_ARE, last) && ends(/[ie]$/u, next) && !ends(/[aiu]t[ie]$|^(?:di|le|e|che|gentile|felice|grande|forte|dove|come|anche|sempre)$/u, next), 'numeral'],
+];
+
+/** After Portuguese se, these start a clause of their own: "[se] ele vier", "[se] houver". */
+const PORTUGUESE_AFTER_IF = words('o os as um uma você vocês ele ela eles elas eu nós isso isto este esta estes estas esse essa alguém algum alguma houver houvesse for fosse forem quiser quiserem puder pudesse tiver tivesse estiver estivesse der fizer não todos todas');
+/** "[Sabe] se": whether. */
+const PORTUGUESE_BEFORE_IF = words('saber sabe sei ver perguntou pergunta perguntar dúvida questão avaliar decidir verificar ignora sabem sabia sabemos perguntam como mesmo só exceto salvo mas');
+/**
+ * Portuguese se is a pronoun ("esticando-[se]", "que [se] chama"), or "if" where a clause starts. Every one was shown as
+ * "if", which is right for 238 of 1,217 in UD Bosque; with the rules 1,142 are right (27 Dec 2026).
+ */
+const PORTUGUESE_SE: readonly Rule[] = [
+  [({ joinedToLast }) => joinedToLast, 'pronoun'],
+  [({ last, next, startsSentence }) => startsSentence || isIn(PORTUGUESE_AFTER_IF, next) || isIn(PORTUGUESE_BEFORE_IF, last), 'conjunction'],
+  [({ last, next }) => (last === undefined || isIn(words('e ou'), last)) && ends(/(?:r|sse|ssem|rem|rmos)$|^(?:a|é|há|está|ainda)$/u, next), 'conjunction'],
+  [() => true, 'pronoun'],
+];
+
+/** "[Foi] procurar", went to look for. */
+const PORTUGUESE_INFINITIVE = /[aei]r$/u;
+/** Words after "was" that end as an infinitive does. */
+const NOUNS_IN_R = words('ser lugar qualquer melhor maior menor pior autor diretor professor particular popular militar titular sequer');
+
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 /** The past of "to go" and of "to be", which Spanish and Portuguese write alike: "[Fui] al mercado" (went), "[fui] feliz" (was). */
 const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, readonly Rule[]>> =>
@@ -544,6 +578,8 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     ],
   },
   fr: {
+    // "[Puis]-je", "je ne [puis]": can.
+    puis: [[({ joined, last }) => joined === 'je' || isIn(words("je ne n'"), last), VERB]],
     // "Un vélo [neuf]" is new, "[neuf] heures" and "dix-[neuf]" nine.
     neuf: [[({ last, next }) => next === undefined && last !== undefined && !isIn(words('cent mille vingt les à de et a le'), last), 'adjective'], [() => true, NOUN]],
     été: [[({ last }) => isIn(words("l' cet un en d' chaque"), last), NOUN]],
@@ -560,7 +596,8 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   // "Eu [como] pão", I eat bread; "Mostra-me [como]", show me how.
   pt: {
     // Not before às, which tells the hour ("foi às 12h10").
-    ...wentOrWas('fui foi fomos foram', ({ next }) => isIn(words('ao aos à até embora ter'), next)),
+    ...wentOrWas('fui foi fomos foram', ({ next }) => isIn(words('ao aos à até embora ter'), next) || (ends(PORTUGUESE_INFINITIVE, next) && !isIn(NOUNS_IN_R, next))),
+    se: PORTUGUESE_SE,
     // "Foi [embora]", went away; elsewhere "although".
     embora: [[({ last }) => isIn(words('foi fui fomos foram ir vai vou vamos vão ia indo ido vá'), last), 'adverb']],
     como: [[({ last }) => last === 'eu', VERB], [({ last }) => ends(/-(?:me|te|nos|lhes?)$/u, last), 'adverb']],
@@ -568,7 +605,12 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   es: {
     ...wentOrWas('fui fue fuimos fueron fuiste', ({ last, next }) => isIn(words('a al hacia'), next) || isIn(words('me te se nos os'), last)),
     como: [[({ last }) => last === 'yo', VERB]], solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
-  it: { dai: [[({ last }) => isIn(words('mi ti ci vi gli me te glielo'), last), VERB]], stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]] },
+  it: {
+    lo: ITALIAN_LO,
+    sei: ITALIAN_SIX,
+    dai: [[({ last }) => isIn(words('mi ti ci vi gli me te glielo'), last), VERB]],
+    stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]],
+  },
 };
 
 /** The last two words before, a number counted as one ("efter 5 [mål]"). */
@@ -590,6 +632,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     earlier: plain(earlier),
     startsSentence: SENTENCE_START.test(before),
     asks: ASKS.test(after),
+    joinedToLast: /\p{L}-$/u.test(before),
     joined: plain(JOINED_WORD.exec(after)?.[1]),
     next: plain(next),
     nextPrinted: next,

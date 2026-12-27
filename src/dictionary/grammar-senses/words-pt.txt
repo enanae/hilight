@@ -106,3 +106,5 @@ bonito	Adjective	beautiful, pretty; also: well, nicely
 contando	Verb	counting; telling
 chamas	Noun	flames; also: you call
 cozinha	Noun	kitchen, cooking; also: he, she or it cooks
+coelho	Noun	rabbit; also a surname
+palmas	Noun	palms (of the hands); bater palmas: to clap
