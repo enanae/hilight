@@ -3,6 +3,7 @@
  * characters of text come before a word, and the parts the words fall into (parts.ts).
  */
 import { wordSpans } from './highlighter';
+import type { OpenSection } from './open-section';
 import { partAt, type Part } from './parts';
 import { textOffsetOf, textOffsets, type TextOffsets } from './text-place';
 import { stopIn, type StopRule } from './word-stops';
@@ -14,8 +15,7 @@ export interface SectionWords {
 }
 
 interface Sources {
-  /** The shown section's text, or null when none is shown. */
-  content(): HTMLElement | null;
+  open: OpenSection;
   words(): SectionWords;
   /** Whether the words are being marked now, so that the spans held may not be the ones on the page. */
   marking(): boolean;
@@ -27,7 +27,7 @@ export function createSectionWordIndex(sources: Sources) {
    * them again reads every word of a long chapter: a tenth of a second on a phone, each time the reading is noted).
    */
   function shownSpans(): HTMLElement[] {
-    const content = sources.content();
+    const content = sources.open.screen?.view.content;
     if (!content) return [];
     const { spans } = sources.words();
     const found = !sources.marking() && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
@@ -37,7 +37,7 @@ export function createSectionWordIndex(sources: Sources) {
   /** The text offsets of the marked words, worked out once for each list of them (see offsetOf). */
   let offsetIndex: { spans: HTMLElement[]; index: TextOffsets } | null = null;
   function markedOffsets(): TextOffsets | null {
-    const content = sources.content();
+    const content = sources.open.screen?.view.content;
     const words = sources.words();
     if (!content || shownSpans() !== words.spans || words.spans.length === 0) return null;
     if (offsetIndex?.spans !== words.spans) offsetIndex = { spans: words.spans, index: textOffsets(content, words.spans) };
@@ -49,7 +49,7 @@ export function createSectionWordIndex(sources: Sources) {
    * is marked, read from the text otherwise. Asked at scroll frames, so not read from the whole text each time.
    */
   function offsetOf(span: Node): number {
-    return markedOffsets()?.of(span) ?? textOffsetOf(sources.content()!, span);
+    return markedOffsets()?.of(span) ?? textOffsetOf(sources.open.screen?.view.content!, span);
   }
 
   /** The words of a part; all of the section's when it has no such part. */

@@ -5,7 +5,8 @@
 import { signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { displayLevel, type LevelConfig } from '../levels/config';
 import { isVocabularySpan, wordSpans } from './highlighter';
-import { sectionParts } from './parts';
+import type { OpenSection } from './open-section';
+import { entriesIn, sectionParts } from './parts';
 import type { SectionWords } from './section-word-index';
 import type { Level } from '../types';
 import { createWordTally } from './word-tally';
@@ -13,13 +14,8 @@ import { createWordTally } from './word-tally';
 /** Different words by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
 export type WordCounts = Readonly<Partial<Record<Level, number>>>;
 
-type PartEntry = Parameters<typeof sectionParts>[2][number];
-
 interface Options {
-  /** The shown section's text, or null when none is shown. */
-  content: () => HTMLElement | null;
-  /** The entries of the book's contents that point into the shown section. */
-  entries: () => PartEntry[];
+  open: OpenSection;
   levels: () => LevelConfig;
   /** The first word on screen among the section's marked words. */
   firstVisibleWord: (spans: HTMLElement[]) => HTMLElement | null;
@@ -61,7 +57,7 @@ function noCounts(levels: LevelConfig): WordCounts {
   return Object.fromEntries(levels.map((level) => [level.id, 0]));
 }
 
-export function createShownPart({ content, entries, levels, firstVisibleWord, partOf, partSpans, countsAs, spansOf }: Options): ShownPart {
+export function createShownPart({ open, levels, firstVisibleWord, partOf, partSpans, countsAs, spansOf }: Options): ShownPart {
   const counts = signal<WordCounts>(noCounts(levels()));
   const label = signal<string | null>(null);
   const fragment = signal<string | null | undefined>(undefined);
@@ -71,9 +67,9 @@ export function createShownPart({ content, entries, levels, firstVisibleWord, pa
   const tally = createWordTally();
 
   function divide(): void {
-    const text = content();
+    const text = open.screen?.view.content;
     const spans = text ? wordSpans(text) : [];
-    words = { spans, parts: text ? sectionParts(text, spans, entries()) : [] };
+    words = { spans, parts: text ? sectionParts(text, spans, entriesIn(open.book.value?.toc ?? [], open.sectionIndex.value)) : [] };
     index = -1;
     update();
   }
@@ -102,14 +98,14 @@ export function createShownPart({ content, entries, levels, firstVisibleWord, pa
    */
   function countWords(): void {
     const config = untracked(levels);
-    if (!content()) return void (counts.value = noCounts(config));
+    if (!open.screen?.view.content) return void (counts.value = noCounts(config));
     const shownOf = (span: HTMLElement) => displayLevel(config, Number(span.dataset.level) || 0);
     counts.value = tally.all({ source: [words.spans, index], spans: partSpans(index), keyOf: countsAs, counts: isVocabularySpan, shownOf, empty: () => noCounts(config) });
   }
 
   /** Count again only the words a mark changed, once their spans show it; everything when that cannot be done. */
   function countChanged(changed: readonly string[]): void {
-    const again = content() ? tally.again([words.spans, index], changed, spansOf) : null;
+    const again = open.screen?.view.content ? tally.again([words.spans, index], changed, spansOf) : null;
     if (again) counts.value = again;
     else countWords();
   }

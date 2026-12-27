@@ -4,12 +4,12 @@
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
 import { glideThrough } from '../glide';
-import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
+import { batch, effect, untracked, type ReadonlySignal } from '@preact/signals-core';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, nextLevel, type LevelConfig } from '../levels/config';
 import type { Book, BookLocation, Level } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
-import { createOpenSection } from './open-section';
+import { createOpenSection, type ShownIn } from './open-section';
 import { createPaging } from './paging';
 import type { GestureScheme, WordGestureHandlers } from './gestures';
 import { wordSpans } from './highlighter';
@@ -18,7 +18,6 @@ import { createEndRows } from './end-rows';
 import { followWidth } from './scroller-watch';
 import { createChapterRows, sectionNoun } from './chapter-rows';
 import { createUnknownWords, type MarkedKnown } from './unknown-words';
-import { entriesIn } from './parts';
 import { createShownPart, type WordCounts } from './shown-part';
 import { createSectionWordIndex } from './section-word-index';
 import { afterFrame } from '../browser-turns';
@@ -80,7 +79,7 @@ export interface ReaderOptions {
    * before the reader's code has arrived);
    * else its own.
    */
-  shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean>; rtl?: Signal<boolean>; marking?: Signal<boolean> };
+  shownIn?: ShownIn;
   /** A tap or a click on a word. */
   onTapWord?(span: HTMLElement, finger: boolean): void;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
@@ -417,25 +416,16 @@ const savedWords = (open: { readonly language: string }, vocabulary: ReaderOptio
 export function createReader(options: ReaderOptions): Reader {
   const { vocabulary, verticalFor, shownIn, coveredAtEnd, inFocus, onSplitBehind = (commit) => commit(), textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, ordinaryWord = () => true } = options;
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
-  const book = shownIn?.book ?? signal<Book | null>(null);
-  const sectionIndex = signal(0);
-  const busy = signal(false);
-  const marking = shownIn?.marking ?? signal(false);
-  const pagesChanged = signal(0);
-  const markProgress = signal(1);
-  const progress = signal<number | null>(null);
-  const rtl = shownIn?.rtl ?? signal(false);
-  const vertical = shownIn?.vertical ?? signal(false);
-  /** The section shown, the screen it is shown in, its language, and the latest move (open-section.ts). */
-  const open = createOpenSection();
+  /** The open book and the section shown, which the parts below all ask (open-section.ts). */
+  const open = createOpenSection(shownIn);
+  const { book, sectionIndex, busy, marking, sectionLengths, vertical } = open;
   /** The reader's setting; the book decides whether it applies. */
   let verticalText = false;
   /** Finds the chapters to go to: those with words or pictures, those with a word to stop at. */
-  const search = createSectionSearch(() => book.value, () => open.language, vocabulary);
+  const search = createSectionSearch(open, vocabulary);
   /** Previous, Next and Go on around the text, the chapter start's line and the part ends. */
-  const chapterRows = createChapterRows({ frame: () => open.screen, book: () => book.value, sectionIndex: () => sectionIndex.value, vertical: () => vertical.value, rtl: () => rtl.value, search });
-  /** Characters of text per section of the open book, once measured, and their measuring (text-lengths.ts). */
-  const sectionLengths = signal<readonly number[] | null>(null);
+  const chapterRows = createChapterRows({ open, search });
+  /** Measures the characters of text in each section (text-lengths.ts). */
   const lengths = createTextLengths(textLengths, (measured, found) => {
     if (book.value !== measured) return false;
     sectionLengths.value = found;
@@ -444,10 +434,7 @@ export function createReader(options: ReaderOptions): Reader {
   });
   /** Where the reader is on the page, and keeping it there (page-place.ts). */
   const place = createPagePlace({
-    shown: () => open.screen,
-    arrival: () => open.shown?.arrival ?? null,
-    vertical: () => vertical.value,
-    busy: () => busy.value,
+    open,
     marking: () => marker.job() !== null,
     markedSpans: () => part.words().spans,
     shownSpans: () => shownSpans(),
@@ -457,47 +444,34 @@ export function createReader(options: ReaderOptions): Reader {
   const { holdPlace, holdFirstWord, scrollTo, scrollToStartOf, onScreen, firstVisibleWord, firstWordShift, firstWordOffset, scrollFraction, layOutBefore, layOutPassed, laidOut } = place;
   /** The box above the first paragraph on screen (lead-row.ts). */
   const lead = createLeadRow({
-    shown: () => open.screen,
+    open,
     firstVisibleWord: () => firstVisibleWord(),
-    vertical: () => vertical.value,
     release: () => place.release(),
     scrollToStartOf: (element) => scrollToStartOf(element),
     holdPlace: () => holdPlace(),
-    changed: () => void pagesChanged.value++,
   });
   /** How a long section comes into the layout (long-layout.ts). */
   const long = createLongLayout({
-    shown: () => open.screen,
-    navigation: open.latestMove,
-    vertical: () => vertical.value,
+    open,
     frame: () => drawFrame(),
     layOutPassed: () => layOutPassed(),
-    allLaidOut: () => void pagesChanged.value++,
     broughtBack: (all) => {
       paging.verticalPages()?.textMoved();
       if (!all) return;
       paging.verticalPages()?.settled();
-      pagesChanged.value++;
+      open.pagesChanged.value++;
     },
   });
   /** How much of the book fits on a screen at the reader's layout (section-screens.ts). */
   const screens = createSectionScreens({
-    book: () => book.value,
-    sectionIndex: () => sectionIndex.value,
-    shown: () => open.screen,
-    hasSection: () => open.shown !== null,
-    busy: () => busy.value,
-    marking: () => marking.value,
-    vertical: () => vertical.value,
+    open,
     pages: () => paging.verticalPages(),
-    sectionLength: () => sectionLengths.value?.[sectionIndex.value] ?? 0,
     markedTotal: () => markedOffsets()?.total ?? 0,
     nextPartStart: () => part.words().parts[part.onScreen() + 1]?.start ?? null,
   });
   /** Turning the pages of the shown section (paging.ts). */
   const paging = createPaging({
-    shown: () => open.screen,
-    vertical: () => vertical.value,
+    open,
     laidOut,
     words: () => part.words().spans,
     firstWord: () => firstVisibleWord(part.words().spans),
@@ -509,7 +483,7 @@ export function createReader(options: ReaderOptions): Reader {
   });
   /** What follows the marking of its words (marked-words.ts). */
   const { splitAgainWhere, stop: stopMarking, marked, settle, besideWhileMarking, whenMarked } = createMarkedWords({
-    open, marking, markProgress,
+    open,
     marker: () => marker,
     painter: () => painter,
     part: () => part,
@@ -519,31 +493,25 @@ export function createReader(options: ReaderOptions): Reader {
   });
   /** Wraps the shown section's words in spans and draws its saved phrases (section-marking.ts). */
   const marker = createSectionMarking({
-    shown: () => open.screen,
-    language: () => open.language,
+    open,
     vocabulary,
     ...(chunks && { chunks }),
-    vertical: () => vertical.value,
     laidOut,
-    long: () => open.shown?.long ?? false,
-    entries: () => (book.value ? entriesIn(book.value.toc, sectionIndex.value) : []),
     firstVisibleWord: () => firstVisibleWord(),
     ...(slices && { slices }),
     puttingBack: () => long.puttingBack(),
     started: (fraction, parts) =>
       batch(() => {
         marking.value = true;
-        markProgress.value = fraction;
+        open.markProgress.value = fraction;
         part.marking(parts);
       }),
-    progressed: (fraction) => (markProgress.value = fraction),
     marked,
     splitBehind: onSplitBehind,
   });
   /** The part of the section on screen, and its words counted by level (shown-part.ts). */
   const part = createShownPart({
-    content: () => open.screen?.view.content ?? null,
-    entries: () => (book.value ? entriesIn(book.value.toc, sectionIndex.value) : []),
+    open,
     levels,
     firstVisibleWord: (spans) => firstVisibleWord(spans),
     partOf: (span) => partOf(span),
@@ -552,7 +520,7 @@ export function createReader(options: ReaderOptions): Reader {
     spansOf: (word) => marker.spansByWord().get(word),
   });
   const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, ...stops } = createSectionWordIndex({
-    content: () => open.screen?.view.content ?? null,
+    open,
     words: part.words,
     marking: () => marker.job() !== null,
   });
@@ -562,11 +530,10 @@ export function createReader(options: ReaderOptions): Reader {
   const painter = createLevelPainter({ spansOf: () => marker.spansByWord(), levelOf: (word) => vocabulary.level(open.language, word), painted: part.countChanged, firstOnScreen: () => firstVisibleWord(part.words().spans), slices });
   /** Stepping from word to word with the arrows (word-steps.ts). */
   const steps = createWordSteps({
+    open,
     ...stops,
-    shown: () => open.screen !== null,
     words: () => part.words().spans,
     partCount: () => part.words().parts.length,
-    vertical: () => vertical.value,
     onScreen,
     firstVisibleWord: (spans) => firstVisibleWord(spans),
     settle,
@@ -575,26 +542,23 @@ export function createReader(options: ReaderOptions): Reader {
   });
   /** What of the section is on screen (on-screen.ts), and the buttons above and under its text (end-rows.ts). */
   const onScreenNow = createOnScreen({
-    shown: () => open.screen,
-    arrival: () => open.shown?.arrival ?? null,
-    sectionIndex: () => sectionIndex.value,
-    busy: () => busy.value,
+    open,
     parts: () => part.words().parts,
     index: { shownSpans, markedOffsets, offsetOf },
     place,
     leadShown: () => lead.shown() !== null,
   });
-  const endRows = createEndRows({ shown: () => open.screen, vertical: () => vertical.value, leadHost: () => lead.shown(), layOutBefore });
+  const endRows = createEndRows({ open, leadHost: () => lead.shown(), layOutBefore });
   /** How far through the book and the section the reader is (book-progress.ts). */
-  const { update: updateProgress, inSection: textFraction } = createBookProgress({ open, book, sectionIndex, busy, lengths: sectionLengths, progress, marker, part, place, markedOffsets });
+  const { update: updateProgress, inSection: textFraction } = createBookProgress({ open, marker, part, place, markedOffsets });
   /** Draws the open section on the page (draw-section.ts). */
   const { applyLayout, render, readAgain, showBanners, hideBanners } = createSectionDrawing({
-    open, book, vertical, rtl, paging, long, marker, place, lead, chapterRows, stopMarking, updateProgress,
+    open, paging, long, marker, place, lead, chapterRows, stopMarking, updateProgress,
     verticalWanted: () => verticalText,
   });
   /** Going from one section to another (section-moves.ts). */
   const { show, step, stepPart } = createSectionMoves({
-    open, book, sectionIndex, busy, vertical, search, part, place,
+    open, search, part, place,
     goingTo: (target, arrival) => onScreenNow.goingTo(target, arrival),
     drawFrame, render, whenMarked, updateProgress,
   });
@@ -631,19 +595,19 @@ export function createReader(options: ReaderOptions): Reader {
     sectionIndex,
     busy,
     marking,
-    pagesChanged,
-    markProgress,
+    pagesChanged: open.pagesChanged,
+    markProgress: open.markProgress,
     counts: part.counts,
     partLabel: part.label,
     partFragment: part.fragment,
-    progress,
+    progress: open.progress,
     sectionLengths,
-    rtl,
+    rtl: open.rtl,
     vertical,
     jumps: open.jumps,
 
     mount: (elements) => mountScreen({
-      options, reader, open, rtl, vertical, place, paging, part, long, marker, painter, steps, step, stepPart, levelAfter, followLink, updateProgress, render, stopMarking,
+      options, reader, open, place, paging, part, long, marker, painter, steps, step, stepPart, levelAfter, followLink, updateProgress, render, stopMarking,
     }, elements),
 
     async open(newBook, newLanguage, at) {
@@ -679,8 +643,8 @@ export function createReader(options: ReaderOptions): Reader {
         sectionIndex.value = 0;
         busy.value = false;
         part.clear();
-        progress.value = null;
-        rtl.value = false;
+        open.progress.value = null;
+        open.rtl.value = false;
         applyLayout();
       });
     },

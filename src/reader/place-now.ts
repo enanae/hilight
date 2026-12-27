@@ -13,11 +13,12 @@ export function lineHeightAt(node: Node | null, box: DOMRect, vertical: boolean)
 export type PlaceNow = ReturnType<typeof createPlaceNow>;
 
 export function createPlaceNow(host: PlaceHost) {
-  const axis = () => scrollAxis(host.vertical());
+  const { open } = host;
+  const axis = () => scrollAxis(open.vertical.value);
 
   /** Whether the page is laid out (it is not while hidden, nor in jsdom). */
   function laidOut(): boolean {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted) return false;
     const box = mounted.scroller.getBoundingClientRect();
     return box.width > 0 || box.height > 0;
@@ -25,21 +26,21 @@ export function createPlaceNow(host: PlaceHost) {
 
   /** Whether the page is scrolled to the start of the section, with the row of chapter buttons above the text on screen. */
   function atSectionStart(): boolean {
-    const mounted = host.shown();
+    const mounted = open.screen;
     return mounted !== null && axis().offset(mounted.scroller) < 1;
   }
 
   /** Whether the page is scrolled to the end of the section, with the row of chapter buttons on screen. */
   function atSectionEnd(): boolean {
-    const mounted = host.shown();
+    const mounted = open.screen;
     return mounted !== null && axis().range(mounted.scroller) - axis().offset(mounted.scroller) < 1;
   }
 
   /** Whether the reader sees the word: some of it is inside the scroller's box, and its line is not one that is hidden because the top edge cuts it. */
   function onScreen(span: HTMLElement): boolean {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted || !isOnScreen(mounted.scroller, span)) return false;
-    return host.vertical() || !isCutAtTop(span.getBoundingClientRect(), mounted.scroller.getBoundingClientRect().top);
+    return open.vertical.value || !isCutAtTop(span.getBoundingClientRect(), mounted.scroller.getBoundingClientRect().top);
   }
 
   /**
@@ -47,21 +48,21 @@ export function createPlaceNow(host: PlaceHost) {
    * marked: finding the words again reads every word of the chapter, which the place saved at each scroll did.
    */
   function firstVisibleWord(spans = host.shownSpans()): HTMLElement | null {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted) return null;
-    return firstWordOnScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: host.vertical(), busy: host.busy() }, spans);
+    return firstWordOnScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: open.vertical.value, busy: open.busy.value }, spans);
   }
 
   /** How far the first word on screen sits from the top of the page, in its lines (see ReadingPlace.lineShift). */
   function firstWordShift(): number | undefined {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted || atSectionStart() || atSectionEnd()) return undefined;
     const word = firstVisibleWord();
     if (!word) return undefined;
     const box = word.getBoundingClientRect();
     const screen = mounted.scroller.getBoundingClientRect();
-    const px = host.vertical() ? screen.right - box.right : box.top - screen.top;
-    return Math.round((px / lineHeightAt(word, box, host.vertical())) * 100) / 100;
+    const px = open.vertical.value ? screen.right - box.right : box.top - screen.top;
+    return Math.round((px / lineHeightAt(word, box, open.vertical.value)) * 100) / 100;
   }
 
   /**
@@ -70,16 +71,16 @@ export function createPlaceNow(host: PlaceHost) {
    * 0 or 1) and not as a word: a word put at the top would hide the row above the text.
    */
   function firstWordOffset(): number | undefined {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (atSectionStart() || atSectionEnd()) return undefined;
     const word = mounted ? firstVisibleWord() : null;
     return word && mounted ? host.offsetOf(word) : undefined;
   }
 
   function scrollFraction(): number {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted) {
-      const arrival = host.arrival();
+      const arrival = open.shown?.arrival ?? null;
       return arrival && typeof arrival === 'object' && 'fraction' in arrival ? arrival.fraction : 0;
     }
     const a = axis();

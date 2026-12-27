@@ -1,11 +1,11 @@
 /**
- * What the reading page's parts all need to know: the language read in, the section shown, the reading screen it is
- * shown in, and which move through the book is the latest. It is changed only through the functions here, so that
- * whoever asks "who closes this?" or "who takes the screen away?" finds every answer in one list (reader.ts calls them).
+ * What the reading page's parts all need to know: the book, the language read in, the section shown, the reading screen
+ * it is shown in, how its text runs, and which move through the book is the latest. Each part is given this whole, so
+ * that a part that needs one more of these facts asks here, and not for a function of its own.
  */
 import { stopGlide } from '../glide';
-import { signal, type ReadonlySignal } from '@preact/signals-core';
-import type { Section } from '../types';
+import { signal, type ReadonlySignal, type Signal } from '@preact/signals-core';
+import type { Book, Section } from '../types';
 import type { RowFrame } from './chapter-rows';
 import type { Arrival } from './place-host';
 
@@ -22,7 +22,34 @@ export interface ShownSection {
   readonly long: boolean;
 }
 
+/** What the app reads of the open book without the reader's code: signals of its own that the reader sets (what-is-open.ts). */
+export interface ShownIn {
+  book?: Signal<Book | null>;
+  vertical?: Signal<boolean>;
+  rtl?: Signal<boolean>;
+  marking?: Signal<boolean>;
+}
+
 export interface OpenSection {
+  /** The open book. Set by reader.ts. */
+  readonly book: Signal<Book | null>;
+  /** The number of the section shown. Set as a move ends (section-moves.ts). */
+  readonly sectionIndex: Signal<number>;
+  /** A section is being loaded. Set by section-moves.ts. */
+  readonly busy: Signal<boolean>;
+  /** The section's words are being marked. Set by marked-words.ts. */
+  readonly marking: Signal<boolean>;
+  /** How much of the section's words are marked, 0 to 1. */
+  readonly markProgress: Signal<number>;
+  /** Goes up when the page changes size: what counts pages works them out again. */
+  readonly pagesChanged: Signal<number>;
+  /** Characters of text in each section of the book, once measured (text-lengths.ts). */
+  readonly sectionLengths: Signal<readonly number[] | null>;
+  /** How far through the book the reader is, 0 to 1; null until the sections are measured. Set by book-progress.ts. */
+  readonly progress: Signal<number | null>;
+  /** Whether the text runs from top to bottom, and whether its lines run from right to left. Set by draw-section.ts. */
+  readonly vertical: Signal<boolean>;
+  readonly rtl: Signal<boolean>;
   readonly language: string;
   /** Null when no section has been shown since the book was opened. */
   readonly shown: ShownSection | null;
@@ -53,7 +80,7 @@ export interface OpenSection {
   readOn<T>(move: () => T): T;
 }
 
-export function createOpenSection(): OpenSection {
+export function createOpenSection({ book, vertical, rtl, marking }: ShownIn = {}): OpenSection {
   let language = '';
   let shown: ShownSection | null = null;
   let screen: ReadingScreen | null = null;
@@ -62,6 +89,16 @@ export function createOpenSection(): OpenSection {
   const jumps = signal(0);
 
   return {
+    book: book ?? signal<Book | null>(null),
+    sectionIndex: signal(0),
+    busy: signal(false),
+    marking: marking ?? signal(false),
+    markProgress: signal(1),
+    pagesChanged: signal(0),
+    sectionLengths: signal<readonly number[] | null>(null),
+    progress: signal<number | null>(null),
+    vertical: vertical ?? signal(false),
+    rtl: rtl ?? signal(false),
     get language() {
       return language;
     },

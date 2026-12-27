@@ -24,21 +24,22 @@ function scrollPageAlone(scroller: HTMLElement, element: Element): void {
 }
 
 export function createPageScrolls(host: PlaceHost) {
-  const axis = () => scrollAxis(host.vertical());
+  const { open } = host;
+  const axis = () => scrollAxis(open.vertical.value);
 
   /**
    * Before the page is taken to node (to the section's end with none), the paragraphs above it are laid out: see
    * late-layout.ts. Chrome's scroll anchoring missed too, once in twelve steps back up from a reopened place (115 px).
    */
   function layOutBefore(node: Node | null): void {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted || mounted.view.content.dataset.hlLong === undefined) return;
     host.farText()?.bringBackAround(node);
     layOutUpTo(mounted.view.content, node);
   }
 
   function scrollTo(arrival: Arrival): void {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted) return;
     const { scroller, view } = mounted;
     const a = axis();
@@ -63,7 +64,7 @@ export function createPageScrolls(host: PlaceHost) {
 
   /** Bring an element of the section to the start of the screen (scrollPageAlone), its text above laid out first. */
   function scrollToStartOf(element: Element): void {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!element.scrollIntoView || !mounted) return;
     layOutBefore(element);
     scrollPageAlone(mounted.scroller, element);
@@ -76,12 +77,12 @@ export function createPageScrolls(host: PlaceHost) {
    * was pressed there. A button's line falls by as much as the offset grows (see linePosition).
    */
   function keepOnScreen({ keep, line }: { keep: HTMLElement; line: number }): void {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted) return;
     const { scroller } = mounted;
     const a = axis();
     a.setOffset(scroller, 0);
-    const lineNow = linePosition(keep.getBoundingClientRect(), host.vertical()).line;
+    const lineNow = linePosition(keep.getBoundingClientRect(), open.vertical.value).line;
     a.setOffset(scroller, Math.min(a.range(scroller), Math.max(0, lineNow - line)));
   }
 
@@ -90,7 +91,7 @@ export function createPageScrolls(host: PlaceHost) {
    * or `lineShift` of its lines after it (before it, when negative). Does nothing when that text is not laid out.
    */
   function scrollToText(offset: number, lineShift = 0): void {
-    const mounted = host.shown();
+    const mounted = open.screen;
     if (!mounted) return;
     const { scroller, view } = mounted;
     const point = textPointAt(view.content, offset);
@@ -99,8 +100,8 @@ export function createPageScrolls(host: PlaceHost) {
     if (!box) return;
     const screen = scroller.getBoundingClientRect();
     const a = axis();
-    const shift = lineShift === 0 ? 0 : lineShift * lineHeightAt(point?.node ?? null, box, host.vertical());
-    a.setOffset(scroller, a.offset(scroller) + (host.vertical() ? screen.right - box.right : box.top - screen.top) - shift);
+    const shift = lineShift === 0 ? 0 : lineShift * lineHeightAt(point?.node ?? null, box, open.vertical.value);
+    a.setOffset(scroller, a.offset(scroller) + (open.vertical.value ? screen.right - box.right : box.top - screen.top) - shift);
   }
 
   return { layOutBefore, scrollTo, scrollToStartOf, keepOnScreen, scrollToText };

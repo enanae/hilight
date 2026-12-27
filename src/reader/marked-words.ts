@@ -2,7 +2,7 @@
  * What happens around the marking of the shown section's words (section-marking.ts): when it is done the words are
  * counted, a caller that needs every word has it finished at once, and one that can wait is told when it is done.
  */
-import { batch, type Signal } from '@preact/signals-core';
+import { batch } from '@preact/signals-core';
 import type { LevelPainter } from './level-paint';
 import { PUT_BACK_CHARS, type LongLayout } from './long-layout';
 import { stepWhileMarking } from './marking-left';
@@ -14,8 +14,6 @@ import type { StopRule } from './word-stops';
 /** The marking, the painting and the layout ask for one another, so each is given as a function, read once it is there. */
 interface Page {
   open: OpenSection;
-  marking: Signal<boolean>;
-  markProgress: Signal<number>;
   marker(): SectionMarking;
   painter(): LevelPainter;
   part(): ShownPart;
@@ -25,7 +23,7 @@ interface Page {
   stopBeside(from: HTMLElement, dir: 1 | -1, rule: StopRule): HTMLElement | null;
 }
 
-export function createMarkedWords({ open, marking, markProgress, marker, painter, part, long, forgetSteps, stopBeside }: Page) {
+export function createMarkedWords({ open, marker, painter, part, long, forgetSteps, stopBeside }: Page) {
   /** Split again only the blocks of the shown, marked section that hold one of `texts` (section-marking.ts). */
   function splitAgainWhere(texts: readonly string[]): void {
     if (!marker().splitAgainWhere(texts)) return;
@@ -40,16 +38,16 @@ export function createMarkedWords({ open, marking, markProgress, marker, painter
     painter().cancel();
     part().forget();
     batch(() => {
-      marking.value = false;
-      markProgress.value = 1;
+      open.marking.value = false;
+      open.markProgress.value = 1;
     });
   }
 
   /** Every word of the shown section is marked: find its words and parts, and count them. */
   function marked(): void {
     batch(() => {
-      marking.value = false;
-      markProgress.value = 1;
+      open.marking.value = false;
+      open.markProgress.value = 1;
       part().divide();
     });
     // Its words are wrapped now, so a paragraph laid out from here on is laid out once.

@@ -3,7 +3,7 @@
  * the reader does with a finger, a mouse or a scroll, and what makes the words be drawn again. Everything started here
  * is stopped by the function that mountScreen returns.
  */
-import { effect, type ReadonlySignal } from '@preact/signals-core';
+import { effect } from '@preact/signals-core';
 import type { Level } from '../types';
 import { forwardEdge } from './axis';
 import { buildChapterRows } from './chapter-rows';
@@ -28,10 +28,8 @@ import type { createWordSteps } from './word-steps';
 
 export interface ScreenHost extends Pick<ReturnType<typeof createSectionMoves>, 'step' | 'stepPart'> {
   options: ReaderOptions;
-  reader: Pick<Reader, 'marking' | 'nextSection' | 'pageForward' | 'pageBack'>;
+  reader: Pick<Reader, 'nextSection' | 'pageForward' | 'pageBack'>;
   open: OpenSection;
-  rtl: ReadonlySignal<boolean>;
-  vertical: ReadonlySignal<boolean>;
   place: PagePlace;
   paging: Paging;
   part: ShownPart;
@@ -51,7 +49,7 @@ export interface ScreenHost extends Pick<ReturnType<typeof createSectionMoves>, 
 type Stop = () => void;
 
 export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements): Stop {
-  const { open, vertical, place } = page;
+  const { open, place } = page;
   const view = createSectionView(host);
   const rows = chapterRowsAround(page, host, view);
   open.screenAdded({ scroller, host, view, ...rows });
@@ -63,7 +61,7 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
     ...followScreen(page, scroller, view),
     ...(rows.endOffer ? [watchWidth(rows.endOffer.row, () => page.paging.verticalPages()?.afterTextChanged())] : []),
     ...followWords(page),
-    keepScrollInRange(scroller, host, () => vertical.value),
+    keepScrollInRange(scroller, host, () => open.vertical.value),
   ];
   page.render();
 
@@ -93,9 +91,9 @@ export function mountScreen(page: ScreenHost, { scroller, host }: ReaderElements
  * read from there. Next goes to the next contents entry: the next part of this section when it has one, else the next
  * section.
  */
-function chapterRowsAround({ options, reader, open, vertical, step, stepPart }: ScreenHost, host: HTMLElement, view: SectionView) {
+function chapterRowsAround({ options, reader, open, step, stepPart }: ScreenHost, host: HTMLElement, view: SectionView) {
   return buildChapterRows(host, view, {
-    vertical: () => vertical.value,
+    vertical: () => open.vertical.value,
     onPrevious: (pressed) => void step(-1, pressed),
     onNext: (pressed) => {
       // Within the section no new section is shown to end the pressed look: it ends here.
@@ -108,7 +106,7 @@ function chapterRowsAround({ options, reader, open, vertical, step, stepPart }: 
   });
 }
 
-function listenForGestures({ options, reader, rtl, vertical, followLink }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop {
+function listenForGestures({ options, reader, open, followLink }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop {
   const { onTapWord, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, onRingStart, onRingMove, onRingEnd, gestureScheme } = options;
   return listenForPageGestures(view.content, {
     onTap: (span, finger) => onTapWord?.(shownAs(span), finger),
@@ -123,28 +121,28 @@ function listenForGestures({ options, reader, rtl, vertical, followLink }: Scree
     // The edge the text runs towards pages forward.
     onEdgeTap: (edge) => {
       if (options.onTapEdge?.()) return;
-      void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack());
+      void (edge === forwardEdge(open.rtl.value, open.vertical.value) ? reader.pageForward() : reader.pageBack());
     },
     onLink: followLink,
   }, () => scroller.getBoundingClientRect(), gestureScheme);
 }
 
 /** Follow the screen's shape and the reader's scrolling. */
-function followScreen({ options, reader, vertical, paging, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
+function followScreen({ options, open, paging, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
   const words = () => part.words().spans;
   const firstWord = () => place.firstVisibleWord(words());
-  const paleLines = createPaleLines({ scroller, content: view.content, vertical: () => vertical.peek(), words, firstWord });
+  const paleLines = createPaleLines({ scroller, content: view.content, vertical: () => open.vertical.peek(), words, firstWord });
   return [
     paleLines.stop,
     // A chapter's lines are found from its words, so they are looked for once all are marked.
     effect(() => {
-      if (!reader.marking.value) requestAnimationFrame(paleLines.wordsChanged);
+      if (!open.marking.value) requestAnimationFrame(paleLines.wordsChanged);
     }),
     // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
     // pages once the screen shows.
     watchScreenShape(scroller, () => paging.verticalPages()?.measure(), () => paging.start()),
     watchScroller(scroller, {
-      vertical: () => vertical.value,
+      vertical: () => open.vertical.value,
       firstWord,
       ...(options.inFocus && { inFocus: options.inFocus }),
       onScrolled: () => {

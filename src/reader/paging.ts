@@ -4,6 +4,7 @@
  */
 import { stopGlide } from '../glide';
 import { scrollAxis, smoothScroll } from './axis';
+import type { OpenSection } from './open-section';
 import { notePageTurn } from './page-turns';
 import { showsSpread } from './screen-shape';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
@@ -14,9 +15,7 @@ const SCREEN_OVERLAP_PX = 40;
 const END_SLACK_PX = 5;
 
 interface Options {
-  /** The reading screen while one is shown. */
-  shown: () => { scroller: HTMLElement; host: HTMLElement } | null;
-  vertical: () => boolean;
+  open: OpenSection;
   /** Whether the text is laid out: not while the page is hidden (or in jsdom). */
   laidOut: () => boolean;
   /** The words of the shown section, and the first of them on screen. */
@@ -45,7 +44,7 @@ export interface Paging {
   back(): Promise<void>;
 }
 
-export function createPaging({ shown, vertical, laidOut, words, firstWord, inFocus, coveredAtEnd, onPage, toNextSection, toPreviousSection }: Options): Paging {
+export function createPaging({ open, laidOut, words, firstWord, inFocus, coveredAtEnd, onPage, toNextSection, toPreviousSection }: Options): Paging {
   let pages: VerticalPages | null = null;
   const verticalPages = () => pages;
 
@@ -56,12 +55,12 @@ export function createPaging({ shown, vertical, laidOut, words, firstWord, inFoc
 
   /** Vertical text turns whole pages (story VR7): one on a phone, two side by side wider (VR11). */
   function apply(): void {
-    const screen = shown();
+    const screen = open.screen;
     // Pages are measured from the laid-out text: none while the page is hidden (or in jsdom); the next section's
     // layout starts them.
-    if (!screen || !vertical() || !laidOut()) return stop();
+    if (!screen || !open.vertical.value || !laidOut()) return stop();
     pages ??= startVerticalPages(screen.scroller, {
-      root: () => shown()?.host.shadowRoot ?? null,
+      root: () => open.screen?.host.shadowRoot ?? null,
       ...(inFocus && { inFocus }),
       words,
       firstWord,
@@ -75,7 +74,7 @@ export function createPaging({ shown, vertical, laidOut, words, firstWord, inFoc
     verticalPages,
     apply,
     start() {
-      if (pages || !vertical()) return;
+      if (pages || !open.vertical.value) return;
       apply();
       verticalPages()?.measure();
     },
@@ -88,8 +87,8 @@ export function createPaging({ shown, vertical, laidOut, words, firstWord, inFoc
         if (!pages.forward()) await toNextSection();
         return;
       }
-      const scroller = shown()?.scroller;
-      const axis = scrollAxis(vertical());
+      const scroller = open.screen?.scroller;
+      const axis = scrollAxis(open.vertical.value);
       if (scroller && axis.offset(scroller) < axis.range(scroller) - END_SLACK_PX) {
         axis.scrollBy(scroller, axis.screen(scroller) - SCREEN_OVERLAP_PX - (coveredAtEnd?.(scroller) ?? 0), smoothScroll());
       } else {
@@ -104,8 +103,8 @@ export function createPaging({ shown, vertical, laidOut, words, firstWord, inFoc
         if (!pages.back()) await toPreviousSection();
         return;
       }
-      const scroller = shown()?.scroller;
-      const axis = scrollAxis(vertical());
+      const scroller = open.screen?.scroller;
+      const axis = scrollAxis(open.vertical.value);
       if (scroller && axis.offset(scroller) > END_SLACK_PX) {
         axis.scrollBy(scroller, -(axis.screen(scroller) - SCREEN_OVERLAP_PX), smoothScroll());
       } else {

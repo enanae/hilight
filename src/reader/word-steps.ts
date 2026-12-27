@@ -2,6 +2,7 @@
  * Stepping from word to word in the shown section, and on into the section beside it: where the arrows start, and where
  * each step lands (which words are stopped at: word-stops.ts; the app's side of it: src/app/word-mode.ts).
  */
+import type { OpenSection } from './open-section';
 import type { createSectionWordIndex } from './section-word-index';
 import { wordOnAdjacentLine, type StopRule } from './word-stops';
 
@@ -14,13 +15,11 @@ interface Stop {
 }
 
 interface Options extends Pick<WordIndex, 'stopFrom' | 'partAround' | 'stopAround' | 'stopBeside' | 'stopFromWord'> {
-  /** Whether a section is shown. */
-  shown: () => boolean;
+  open: OpenSection;
   /** The shown section's marked words, in document order. */
   words: () => HTMLElement[];
   /** How many parts the shown section has (parts.ts). */
   partCount: () => number;
-  vertical: () => boolean;
   onScreen: (span: HTMLElement) => boolean;
   firstVisibleWord: (spans: HTMLElement[]) => HTMLElement | null;
   /** Finish the marking, so that every word of the section can be stopped at. */
@@ -35,7 +34,7 @@ interface Options extends Pick<WordIndex, 'stopFrom' | 'partAround' | 'stopAroun
 }
 
 export function createWordSteps(options: Options) {
-  const { shown, words, onScreen, settle, stopFrom, partAround, stopAround, stopBeside, stopFromWord } = options;
+  const { open, words, onScreen, settle, stopFrom, partAround, stopAround, stopBeside, stopFromWord } = options;
   /** The word last tapped, or last open in the word panel (startAt): where the word-by-word mode starts. */
   let lastUsed: HTMLElement | null = null;
 
@@ -49,7 +48,7 @@ export function createWordSteps(options: Options) {
     },
 
     first(rule: StopRule): Stop | null {
-      if (!shown()) return null;
+      if (!open.screen) return null;
       // The mode walks every word of the part: the marking is finished first.
       settle();
       const used = lastUsed?.isConnected && onScreen(lastUsed) ? stopFromWord(lastUsed, rule) : null;
@@ -67,7 +66,7 @@ export function createWordSteps(options: Options) {
     onLine(from: HTMLElement, dir: 1 | -1, rule: StopRule, column: HTMLElement): HTMLElement | null {
       settle();
       const around = stopAround(from);
-      return around && wordOnAdjacentLine(words(), around, dir, options.vertical(), rule, column);
+      return around && wordOnAdjacentLine(words(), around, dir, open.vertical.value, rule, column);
     },
 
     async cross(from: HTMLElement, dir: 1 | -1, rule: StopRule): Promise<{ span: HTMLElement; label: string | null } | null> {
@@ -77,7 +76,7 @@ export function createWordSteps(options: Options) {
       const inSection = stopFrom(around.part + dir, dir, rule);
       if (inSection) return inSection;
       // On to the next section that has a stop; none: nothing is shown, and the mode stays on its word.
-      if (!(await options.readOnToStop(dir, rule)) || !shown()) return null;
+      if (!(await options.readOnToStop(dir, rule)) || !open.screen) return null;
       settle();
       return stopFrom(dir === 1 ? 0 : options.partCount() - 1, dir, rule);
     },

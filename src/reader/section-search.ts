@@ -8,6 +8,7 @@ import type { Vocabulary } from '../vocab/vocabulary';
 
 type Levels = Pick<Vocabulary, 'level'>;
 import { markRun, wordRuns } from './highlighter';
+import type { OpenSection } from './open-section';
 import { stopsAt, type StopRule } from './word-stops';
 
 export interface SectionSearch {
@@ -19,13 +20,13 @@ export interface SectionSearch {
   forget(): void;
 }
 
-export function createSectionSearch(book: () => Book | null, language: () => string, vocabulary: Levels): SectionSearch {
+export function createSectionSearch(open: OpenSection, vocabulary: Levels): SectionSearch {
   let hasContentCache = new Map<number, Promise<boolean>>();
 
   function hasContent(b: Book, index: number): Promise<boolean> {
     let result = hasContentCache.get(index);
     if (!result) {
-      const locale = language();
+      const locale = open.language;
       result = b.textBlocks(index).then(async (blocks) => {
         if (blocks.some((block) => tokenizeBlock(block, locale).some((t) => t.isWord))) return true;
         // A page that is only a picture (a cover, a photo, a map) is worth stopping at.
@@ -37,7 +38,7 @@ export function createSectionSearch(book: () => Book | null, language: () => str
   }
 
   async function withWords(from: number, dir: 1 | -1): Promise<number | null> {
-    const b = book();
+    const b = open.book.value;
     if (!b) return null;
     for (let i = from; i >= 0 && i < b.sectionCount; i += dir) {
       if (await hasContent(b, i)) return i;
@@ -47,7 +48,7 @@ export function createSectionSearch(book: () => Book | null, language: () => str
 
   /** Whether a section has a word the word-by-word mode stops at; found on an inert copy, so that nothing on screen changes. */
   async function hasStop(b: Book, index: number, rule: StopRule): Promise<boolean> {
-    const lang = language();
+    const lang = open.language;
     const copy = document.implementation.createHTMLDocument('').createElement('div');
     copy.innerHTML = (await b.section(index)).html;
     let found = false;
@@ -61,7 +62,7 @@ export function createSectionSearch(book: () => Book | null, language: () => str
   }
 
   async function withStop(from: number, dir: 1 | -1, rule: StopRule): Promise<number | null> {
-    const b = book();
+    const b = open.book.value;
     let index = await withWords(from, dir);
     while (b && index !== null) {
       if (await hasStop(b, index, rule)) return index;

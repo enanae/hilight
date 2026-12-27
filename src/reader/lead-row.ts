@@ -4,7 +4,8 @@
  * createReader as it was (23 Dec 2026).
  */
 import { blockOf } from '../text/blocks';
-import { partEndBox, type SectionView } from './section-view';
+import type { OpenSection } from './open-section';
+import { partEndBox } from './section-view';
 
 /**
  * Where a title page block stands on screen as it is taken away. Measured before the block is emptied: empty, it has
@@ -25,22 +26,19 @@ function leadInView(host: HTMLElement, scroller: HTMLElement | null, vertical: b
 
 /** What the lead row needs from the reader around it. */
 export interface LeadRowHost {
-  /** The page of the section shown, while there is one. */
-  shown(): { scroller: HTMLElement; host: HTMLElement; view: SectionView } | null;
+  open: OpenSection;
   firstVisibleWord(): HTMLElement | null;
-  vertical(): boolean;
   /** Stop keeping a restored place. */
   release(): void;
   scrollToStartOf(element: Element): void;
   /** Keep the first word on screen where it is while the page settles. */
   holdPlace(): void;
-  /** The page changed size: what counts pages works them out again. */
-  changed(): void;
 }
 
 export type LeadRow = ReturnType<typeof createLeadRow>;
 
 export function createLeadRow(host: LeadRowHost) {
+  const { open } = host;
   /** The box above the first paragraph (show), while it is there. */
   let lead: { box: HTMLElement; remove: () => void } | null = null;
 
@@ -49,7 +47,7 @@ export function createLeadRow(host: LeadRowHost) {
   }
 
   function show(draw: (box: HTMLElement | null) => void): (() => void) | null {
-    const mounted = host.shown();
+    const mounted = open.screen;
     clear();
     const word = mounted ? host.firstVisibleWord() : null;
     if (!mounted || !word) return null;
@@ -64,7 +62,7 @@ export function createLeadRow(host: LeadRowHost) {
       lead = null;
       // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
       const under = box.nextElementSibling;
-      const { inView, scrolledInto } = leadInView(box, host.shown()?.scroller ?? null, host.vertical());
+      const { inView, scrolledInto } = leadInView(box, open.screen?.scroller ?? null, open.vertical.value);
       if (inView) host.release();
       draw(null);
       box.remove();
@@ -72,7 +70,7 @@ export function createLeadRow(host: LeadRowHost) {
         if (scrolledInto) host.scrollToStartOf(under);
         host.holdPlace();
       }
-      host.changed();
+      open.pagesChanged.value++;
     };
     lead = { box, remove };
     host.release();

@@ -2,10 +2,8 @@
  * Draws the open section on the page: its text at once and unmarked, in its language and direction, at the place it was
  * opened at, with the chapter buttons around it. The marking of its words follows (section-marking.ts).
  */
-import type { ReadonlySignal, Signal } from '@preact/signals-core';
 import { isRightToLeft } from '../languages/writing';
 import { shownLanguageTag } from '../text/chinese-script';
-import type { Book } from '../types';
 import type { ChapterRows } from './chapter-rows';
 import type { LeadRow } from './lead-row';
 import { laysOutLate, type LongLayout } from './long-layout';
@@ -16,10 +14,6 @@ import type { SectionMarking } from './section-marking';
 
 export interface DrawingHost {
   open: OpenSection;
-  book: ReadonlySignal<Book | null>;
-  /** Whether the text runs from top to bottom, and whether its lines run from right to left: both are set here. */
-  vertical: Signal<boolean>;
-  rtl: Signal<boolean>;
   /** The reader's setting for vertical text. The book decides whether it applies. */
   verticalWanted(): boolean;
   paging: Paging;
@@ -44,7 +38,7 @@ function setDefaultDirection(content: HTMLElement, language: string): void {
   else content.removeAttribute('dir');
 }
 
-export function createSectionDrawing({ open, book, vertical, rtl, verticalWanted, paging, long, marker, place, lead, chapterRows, stopMarking, updateProgress }: DrawingHost) {
+export function createSectionDrawing({ open, verticalWanted, paging, long, marker, place, lead, chapterRows, stopMarking, updateProgress }: DrawingHost) {
   /** The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. */
   function setLanguage(content: HTMLElement, html: string): void {
     // A Traditional Chinese book is tagged zh-Hant, so that it is drawn in the Traditional face (chinese-script.ts).
@@ -55,20 +49,20 @@ export function createSectionDrawing({ open, book, vertical, rtl, verticalWanted
   /** The direction of the lines, as the section's first element is drawn. */
   function followDirection(content: HTMLElement): void {
     const first = content.firstElementChild;
-    rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
+    open.rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
   }
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
   function applyLayout(): void {
-    vertical.value = verticalWanted() && book.value?.vertical === true;
+    open.vertical.value = verticalWanted() && open.book.value?.vertical === true;
     if (!open.screen) return;
     const { scroller, host } = open.screen;
     // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
-    scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
+    scroller.style.writingMode = open.vertical.value ? 'vertical-rl' : '';
     // The scroller's margins in vertical text are in reader-area.css (.epub-scroller[data-writing]): 32 px from the screen's
     // edges on a phone, a block of columns in the middle of the window on a computer (story V5).
     for (const element of [scroller, host]) {
-      if (vertical.value) element.dataset.writing = 'vertical-rl';
+      if (open.vertical.value) element.dataset.writing = 'vertical-rl';
       else delete element.dataset.writing;
     }
     paging.apply();

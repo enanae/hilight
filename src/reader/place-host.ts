@@ -1,6 +1,6 @@
 /** What the page's place (page-place.ts) needs to know from the reader, and where a section can be arrived at. */
 import type { FarText } from './far-text';
-import type { SectionView } from './section-view';
+import type { OpenSection } from './open-section';
 
 /**
  * Where to scroll once a section is shown. `keep`: the chapter button just pressed back where it
@@ -10,12 +10,7 @@ export type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: numb
 
 /** What the page place needs from the reader around it. */
 export interface PlaceHost {
-  /** The section shown now, or null. */
-  shown(): { scroller: HTMLElement; view: SectionView; endOffer: { row: HTMLElement } | null } | null;
-  /** Where the shown section was to be arrived at, while it is not on the page. */
-  arrival(): Arrival | null;
-  vertical(): boolean;
-  busy(): boolean;
+  open: OpenSection;
   /** The words away from the screen are still being marked: a line above it can still wrap otherwise, and move the text on screen. */
   marking(): boolean;
   /** The shown section's marked word spans, in order. */
