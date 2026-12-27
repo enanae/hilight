@@ -18,7 +18,7 @@ Go through it before you build anything a reader types in, drags, holds or turns
 | Pulls the whole page along past its end | `overscroll-behavior` on the page and on every box that scrolls (`src/styles/native-touch.css`) | `tests/native-touch-css.test.ts`, `safari-walk.js`: each place pulled up, down and sideways |
 | Enlarges the page at a quick second tap | `touch-action: manipulation` on what can be pressed (`src/styles/base.css`) | `safari-walk.js`: the page is not enlarged |
 | Selects text or opens a menu of its own when something is held | `-webkit-touch-callout` and `user-select` in `src/styles/native-touch.css` | `safari-walk.js`: a button held |
-| Lets a page make sound only from a press, and lists its voices in its own way | `unlockAudio` in `src/voice/built-in-voice.ts` starts the page's sound within the press, before the voice has the word ready; `src/sound/speech.ts` picks among the voices listed | `listen.js`, for `es` and `ar` |
+| Lets a page make sound only from a press, and lists its voices in its own way | `unlockAudio` in `src/voice/play-sound.ts` starts the page's sound within the press, before the voice has the word ready; `src/sound/speech.ts` picks among the voices listed | `listen.js`, for `es` and `ar` |
 | Has a notch and a line at the foot of the screen | `env(safe-area-inset-…)` | The pictures of `safari-walk.js`, upright and on its side |
 | Drops the page's database while another app is open | `src/storage.ts` and `src/vocab/db.ts` open it again | `safari-walk.js`, part `es-reading`: Safari left and opened again |
 | Blurs the top of an app opened from the Home Screen | `--top-blur` in `src/styles/base.css` | By hand: [`phone-test-script.md`](phone-test-script.md) |

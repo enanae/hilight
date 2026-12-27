@@ -12,6 +12,7 @@ import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } f
 import { DownloadError, downloadFailureMessages } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
 import { createFileStore, type DownloadProgress, type StoredData } from '../downloads/file-store';
+import type { Sound } from './play-sound';
 import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
 
@@ -49,11 +50,6 @@ export class VoiceStopped extends Error {
 }
 /** How many sounds made lately are kept. */
 const KEPT_SOUNDS = 40;
-
-export interface Sound {
-  samples: Float32Array;
-  sampleRate: number;
-}
 
 /** The whole first download for a language's voice, in MB: the voice and the engine files it needs. */
 export function voiceDownloadMb(voice: BuiltInVoice): number {
@@ -348,42 +344,4 @@ export function sayAhead(texts: readonly string[], lang: string): void {
   const voice = builtInVoice(lang);
   if (!voice || speaker?.voice.id !== voice.id || !speaker.running || someoneWaits()) return;
   for (const text of texts) soundOf(text, lang).catch(() => undefined);
-}
-
-let audio: AudioContext | null = null;
-let playing: AudioBufferSourceNode | null = null;
-/** Counts what was asked to play or to stop, so that a sound that waited for the page's sound to start is not played late. */
-let plays = 0;
-
-/**
- * Ready the page's sound while the reader's press is still going on: iOS lets a page play only after a press has
- * started its sound, and the voice's answer comes later, after the press.
- */
-export function unlockAudio(): void {
-  audio ??= new AudioContext();
-  if (audio.state === 'suspended') void audio.resume();
-}
-
-/** Stop the sound that plays, and any that waits to. */
-export function stopPlaying(): void {
-  plays++;
-  playing?.stop();
-  playing = null;
-}
-
-/** Play a sound, stopping the one before. */
-export async function play(sound: Sound): Promise<void> {
-  stopPlaying();
-  const mine = plays;
-  unlockAudio();
-  if (audio!.state === 'suspended') await audio!.resume();
-  if (mine !== plays) return;
-  const context = audio!;
-  const buffer = context.createBuffer(1, sound.samples.length, sound.sampleRate);
-  buffer.copyToChannel(sound.samples as Float32Array<ArrayBuffer>, 0);
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  source.connect(context.destination);
-  source.start();
-  playing = source;
 }

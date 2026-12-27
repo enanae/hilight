@@ -14,7 +14,8 @@ import { listenVoiceChoice, readsAloud } from '../sound/settings';
 import { lightVisit } from './crash-guard';
 import { canSpeak, listenVoice, speak as speakWithDevice, stopSpeaking, voicesListed, voicesToCome } from '../sound/speech';
 import { builtInVoice } from '../voice/voice-table';
-import { play, sayAhead, soundOf, stopPlaying, unlockAudio, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
+import { sayAhead, soundOf, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
+import { play, stopPlaying, unlockAudio } from '../voice/play-sound';
 import { downloadVoice, offerVoice, showVoiceDownload, voiceDownload, voiceNameFirst, voiceNameOf, withdrawVoiceOffer } from './voice-download';
 
 /** The language of the word a voice is being readied for; null when none is. */
