@@ -296,8 +296,8 @@
   cursor: default;
 }
 /* Not known yet whether the card will have three answers or a button that shows its definition: the band keeps its room,
-   empty. The line for a screen reader stays. */
-.practice-actions-undecided > :not(.visually-hidden) {
+   empty but for Previous, which every band has. The line for a screen reader stays. */
+.practice-actions-undecided > :not(.visually-hidden, .practice-prev) {
   visibility: hidden;
 }
 /* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so

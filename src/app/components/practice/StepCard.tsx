@@ -34,7 +34,7 @@ import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { SHOW_THE_DEFINITION, SHOW_THE_WORD } from '../../../practice/show-labels';
+import { SHOW_THE_DEFINITION, SHOW_THE_PHRASE, SHOW_THE_WORD } from '../../../practice/show-labels';
 import { wholeMeaning } from '../../../practice/choices';
 import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
@@ -58,7 +58,6 @@ import { useSwipe } from '../sort/use-swipe';
 import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
-import { pressWord } from '../../input-modality';
 import { useKeyDown } from '../../use-key-down';
 import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
@@ -123,6 +122,25 @@ export function useCardKeys(handle: (key: string) => boolean): void {
     const digit = digitOf(event);
     if (handle(digit === null ? keyOf(event) : String(digit))) event.preventDefault();
   });
+}
+
+/** F presses the card's Check or fix the definition button, where the card shows one (PD1). */
+function useFixKey(): void {
+  useCardKeys((key) => {
+    if (!isActionKey(key, 'fix')) return false;
+    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button:not(.practice-check-later)');
+    button?.click();
+    return button !== null;
+  });
+}
+
+/** The reader's own note, under the definition on a card that shows one. */
+function OwnNote({ note }: { note: string }): JSX.Element {
+  return (
+    <p class="practice-own-note">
+      <span class="practice-own-note-label">Your note:</span> {note}
+    </p>
+  );
 }
 
 /** The answer row: Did not know and Knew it, two equal ordinary buttons (round B, S1): neither is the main one. */
@@ -253,6 +271,15 @@ function RecogniseWaiting({ children, undecided }: { children: ComponentChildren
   return (
     <>
       <div class="practice-card">{children}</div>
+      <WaitingBand undecided={undecided} />
+    </>
+  );
+}
+
+/** The band of a card whose choices are looked for. `undecided`: it keeps its room, and only Previous is shown. */
+function WaitingBand({ undecided }: { undecided: boolean }): JSX.Element {
+  return (
+    <>
       <ReasonLine reason={null} />
       <div class={`practice-actions practice-actions-choices${undecided ? ' practice-actions-undecided' : ''}`}>
         <div class="practice-choices practice-choices-waiting" aria-hidden="true">
@@ -384,13 +411,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const note = useWordNote(lang, word);
   // At Produce the gap says which form it asks for, and the answer shows that form in its table (Ane, 10 Dec).
   const askedForm = useAskedForm(lang, word, step === PRODUCE ? sentence : null, result?.ok ? result.entry : null);
-  // F presses the card's Check or fix the definition button, where the card shows one (PD1).
-  useCardKeys((key) => {
-    if (!isActionKey(key, 'fix')) return false;
-    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button:not(.practice-check-later)');
-    button?.click();
-    return button !== null;
-  });
+  useFixKey();
   /** The button that opens the Definitions sheet for the card's definition, as the card shows it now (PD1, PD2). */
   const checkButton = (wordHidden: boolean, answersShown: boolean, later = false) =>
     result?.ok && (
@@ -423,11 +444,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     result === null ? <CardPlaceholder /> : meant ? (
       <>
         <CardDefinitions lang={lang} entry={result.entry} hide={[]} />
-        {note && (
-          <p class="practice-own-note">
-            <span class="practice-own-note-label">Your note:</span> {note}
-          </p>
-        )}
+        {note && <OwnNote note={note} />}
       </>
     ) : note ? (
       <p class="practice-def-main practice-own-note-main">{note}</p>
@@ -634,10 +651,6 @@ function useWordNote(lang: string, word: string): string | null {
   return text ? text : null;
 }
 
-/**
- * A Choose card while its sentence and words are looked for: a grey sentence with the gap already in it, and the
- * meaning under it once known; the book beside it already blurred.
- */
 /** A Produce card whose definition is on its way: nothing of the word it asks for shows, and Show the word waits. */
 function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; children: ComponentChildren }): JSX.Element {
   useHidesAnswer(true);
@@ -663,19 +676,24 @@ function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; c
   );
 }
 
+/**
+ * A Choose card while its sentence and words are looked for: a grey sentence with the gap already in it, and the
+ * meaning under it once known; the book beside it already blurred.
+ */
 function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; children: ComponentChildren }): JSX.Element {
   useHidesAnswer(true);
   return (
-    <div class="practice-card">
-      {children}
-      <p class="practice-sentence practice-choose-waiting hl-placeholder">
-        <span class="visually-hidden">Looking up…</span>
-        <span aria-hidden="true">
+    <>
+      <div class="practice-card">
+        {children}
+        <p class="practice-sentence practice-choose-waiting hl-placeholder" aria-hidden="true">
           <span class="hl-ph-line" style={{ width: '34%' }} /> <span class="practice-blank" /> <span class="hl-ph-line" style={{ width: '28%' }} />
-        </span>
-      </p>
-      {meaning}
-    </div>
+        </p>
+        {meaning}
+      </div>
+      {/* Without a fair choice of words the card becomes a Produce card, which has one button. */}
+      <WaitingBand undecided />
+    </>
   );
 }
 
@@ -705,7 +723,7 @@ export interface PhraseCardProps extends Answers {
   /** Its definition, whatever its source (PD1), or null. */
   translation: string | null;
   sentence: string | null;
-  /** What else was saved with it (its note), shown when it has no definition. */
+  /** The reader's own note on it. */
   note: string | null;
   /** Where the definition came from, labelled beside it (PD1). */
   source?: DefinitionSource | null;
@@ -727,6 +745,22 @@ function askedWords(lang: string, pieces: readonly SentencePiece[] | null, row: 
   return [...new Set([...pieces.filter((piece) => piece.own).map((piece) => piece.text.trim()), ...own])];
 }
 
+/** A phrase's definition as the answer: where it is from, the button to check it (`children`), and the reader's own note. */
+function PhraseAnswer({ translation, source, note, children }: Pick<PhraseCardProps, 'source' | 'note'> & { translation: string; children: ComponentChildren }): JSX.Element {
+  return (
+    <>
+      <div class="practice-meaning-row">
+        <p class="practice-translation">
+          {translation}
+          {source && <SourceLabel source={source} />}
+        </p>
+        {children}
+      </div>
+      {note && <OwnNote note={note} />}
+    </>
+  );
+}
+
 /** A saved phrase's card, labelled "Phrase", with one mark across its words; Produce blanks the whole phrase. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
@@ -738,6 +772,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const placed = !isPattern && sentence !== null && phrasePlacesIn(sentence, text).length > 0;
   const [gap] = useState(() => !translation && placed);
   const reading = readingOf(text, lang);
+  useFixKey();
   // A grammar pattern is practised in a sentence of the open book, its own words marked or blanked (17 Dec).
   const pieces = usePatternSentence(props.row ?? null);
   // At Produce the definition may not name the words asked for ("the word before 的 describes the word after it").
@@ -777,7 +812,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   if (step === PRODUCE && translation) {
     return (
       <Recall
-        hint="Show the phrase"
+        hint={SHOW_THE_PHRASE}
         asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
@@ -820,7 +855,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   if (gap) {
     return (
       <Recall
-        hint={`Think of the phrase, then ${pressWord().toLowerCase()} to show it`}
+        hint={SHOW_THE_PHRASE}
         asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
@@ -853,13 +888,9 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       )}
       answer={
         translation ? (
-          <div class="practice-meaning-row">
-            <p class="practice-translation">
-              {translation}
-              {props.source && <SourceLabel source={props.source} />}
-            </p>
+          <PhraseAnswer translation={translation} source={props.source} note={props.note}>
             {checkButton()}
-          </div>
+          </PhraseAnswer>
         ) : (
           missingBack
         )

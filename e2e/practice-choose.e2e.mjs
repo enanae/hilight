@@ -111,6 +111,8 @@ export async function chooseOnALaptop(ctx) {
   await page.waitFor(() => getComputedStyle(document.querySelector('.epub-scroller')).visibility === 'hidden', { message: 'the book hidden' });
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.epub-scroller')).filter), 'none', 'no blur');
   await shot(page, 'laptop-1a-front');
+  // The buttons' hit areas went 3 px below the panel, so a scrollbar was shown beside a card that fits (27 Dec 2026).
+  assert.equal(await page.evaluate(() => { const body = document.querySelector('.practice-content .frame-body'); return body.scrollHeight - body.clientHeight; }), 0, 'nothing to scroll beside a card that fits');
   // The card's keys are listened for once it is in place: under load it can come a moment after its words.
   await page.waitFor(() => document.querySelector('.practice-choice:not(:disabled)'), { message: 'the card in place' });
   await page.settled({ atLeast: 100 });

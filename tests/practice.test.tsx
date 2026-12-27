@@ -1102,7 +1102,7 @@ describe('phrases in practice (P9)', () => {
     expect(cardText()).toContain('Phrase: fill in the gap');
     expect(cardText()).not.toContain('de vez');
     expect(document.querySelector('.practice-sentence .practice-blank')?.getAttribute('aria-label')).toBe('hidden phrase');
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Think of the phrase, then tap to show it' })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the phrase' })));
     expect(cardText()).toContain('de vez en cuando');
     expect(cardText()).toContain('No definition yet');
     expect(cardText()).not.toContain('No definition was saved');
