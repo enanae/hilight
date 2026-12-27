@@ -1463,7 +1463,6 @@
 مفضل	Adjective	favourite, preferred
 مفقود	missing
 مقاطعة	province
-مقال	article
 مقام	maqam
 مقترح	proposition
 مقتل	Noun	killing, death
@@ -2469,3 +2468,7 @@
 مصاريف	Noun	expenses, costs
 توثيق	Noun	documenting, recording
 متابع	Noun	follower
+رصاص	Noun	bullets; lead (the metal)
+فاعل	Noun	doer, the one who did it; subject (in grammar)
+سلط	Verb	to shine, to direct (سلط الضوء على: to shed light on); to give power
+مقال	Noun	article, essay

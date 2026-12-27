@@ -1337,3 +1337,8 @@
 โอ้โฮ	Interjection	wow!, oh my!
 เย้	Interjection	yay!, hooray!
 ฮือ	Interjection	boo-hoo (the sound of crying)
+คืนเงิน	Verb	to give money back, to refund
+ลูกบอล	Noun	ball
+ขัดคอ	Verb	to contradict, to interrupt
+วาเลนไทน์	Noun	valentine, Valentine's Day
+บลอนด์	Adjective	blond

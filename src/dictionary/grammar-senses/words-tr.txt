@@ -312,7 +312,6 @@ partili	Noun	member of a political party
 onlarda	Pronoun	in them, on them; they have (onlarda var: they have it)
 içini	Noun	inside, interior part of something
 içinin	Noun	inside, interior part of something
-üstünü	Noun	the upper part of something
 fesi	Noun	fez, a felt headdress with a flat top and a tassel
 yediler	Verb	to eat
 bildiğini	Verb	to know, to be aware of
@@ -461,3 +460,4 @@ ardından	Adverb	after that, afterwards; after
 bilerek	Adverb	on purpose, knowingly
 yak	Verb	burn! (a command); also: a yak (an animal)
 çırpıyorum	Verb	I am clapping, I am flapping (el çırpmak: to clap your hands)
+üstünü	Noun	the top of it, the surface of it; para üstünü: the change (money given back)

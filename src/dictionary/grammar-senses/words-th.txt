@@ -57,8 +57,7 @@
 ผู้	Noun	person who, someone who (before a verb or adjective)
 แห่ง	Preposition	of
 แห่ง	Classifier	(counts places: สามแห่ง, three places)
-เสีย	Verb	to lose, to pay
-เสีย	Verb	to break down, to go bad
+เสีย	Verb	to lose, to pay; to break down, to go bad
 เสีย	Particle	(after a verb: completely, and be done with it)
 ทรง	Verb	(royal: before a verb, for what a king, queen or god does)
 ทรง	Noun	shape, style
@@ -675,3 +674,12 @@
 เจ้า	Pronoun	you (old-fashioned)
 ลักกี้	Proper noun	Lucky (a name)
 เปิดเทอม	Verb	to start a new school term
+ผม	Pronoun	I, me (said by a man)
+ผม	Noun	hair (on the head)
+กันเอง	Adjective	friendly, informal
+กันเอง	Adverb	among themselves
+ยัง	Adverb	still, yet
+ยัง	Preposition	to, towards (ไปยัง: go to)
+ไกล่เกลี่ย	Verb	to mediate, to settle a dispute
+ปฏิเสธ	Verb	to refuse, to deny
+ของ	Noun	thing, things

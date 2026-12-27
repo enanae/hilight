@@ -9,6 +9,13 @@
  * - tối beside a day or a time is "evening", not "dark".
  * - về before a home, a village or a time is "go back" (về nhà), and at the end of its clause; elsewhere "about".
  * - cho at the start of a sentence is "give, let" (Cho tôi xem); elsewhere "for".
+ * - mới at the end of its clause or before "of" is "new" (thị trấn mới); before anything else "just, only then".
+ * - nổi after a verb it bounds is "can" (không chịu nổi); before "up", "on" or a sound it is "to float, to rise".
+ * - bạn before "of", "my" or "of his", or after "a" or a number, is "friend" (bạn tôi, một người bạn); elsewhere "you".
+ * - bò before a direction is "to crawl" (bò vào); elsewhere "cow".
+ * - vàng after "colour", hair, a flower, a leaf... is "yellow"; elsewhere "gold".
+ * - điều hoà after "machine" or a verb of switching is "air conditioner".
+ * - cây before a tool or a bridge, quả before a ball, an egg or a hill, and lá before a letter or a flag only count them.
  * - Nào before a comma calls somebody to do something.
  *
  * Pure.
@@ -31,6 +38,48 @@ const PLACE_GONE_BACK_TO = /^\s(?:nhà|quê|nước|làng|phòng|đến|tới|đ
 /** Before these thêm is "to add" (hãy thêm sữa); after another verb it is "more" (ăn thêm). */
 const BEFORE_ADDING = ENDS_WITH('hãy|muốn|để|xin|vui lòng|và|có thể|cần|được|sẽ|đã|tôi|bạn');
 const AT_START = /(?:^|[.!?…]["”']?\s)\s*["“'–—-]*\s*$/u;
+
+/** After these mới is "new": the end of the clause, or whose, where and for whom the new thing is. */
+const AFTER_NEW = /^\s(?:đã|sẽ|đang|của|này|đó|ấy|kia|cho|và|hoặc|hay|nhất|toanh|tinh|mẻ|hơn|ở|tại|trong|với)(?![\p{L}\p{M}])/iu;
+const NOT_AFTER_JUST = ENDS_WITH('vừa|chỉ|thì|rồi|đã');
+const RISES = /^\s(?:lên|trên|bật|tiếng|dậy|giận|loạn|cơn|bong bóng)(?![\p{L}\p{M}])/iu;
+const WHOSE_FRIEND = /^\s(?:tôi|mình|của|bè|thân|anh|em|cô|cậu|chị|ông|bà|nó|họ|gái|trai|học|cũ|đời|đồng hành)(?![\p{L}\p{M}])/iu;
+const A_FRIEND = ENDS_WITH('một|người|hai|ba|bốn|những người|vài|mấy|nhiều|tình|làm|kết|đám|cô|cậu|anh');
+const CRAWLS = /^\s(?:vào|ra|lên|xuống|qua|đến|tới|trên|quanh|trong|về|dưới|đi|lại|từ)(?![\p{L}\p{M}])/iu;
+const THINGS_OF_COLOUR = ENDS_WITH('màu|tóc|hoa|lá|áo|da|sơn|đèn|ánh|nắng|sắc|thẻ|răng|mắt|bụi|cờ|đỏ|vỏ|bông|cúc');
+const COOLS = ENDS_WITH('máy|bật|tắt|cái|chiếc|sửa');
+const COUNTED_BY: Readonly<Record<string, RegExp>> = {
+  cây: /^\s(?:cầu|bút|gậy|kiếm|súng|đàn|nến|cột|kem|thước|kéo|vàng|số|chổi|dù)(?![\p{L}\p{M}])/iu,
+  quả: /^\s(?:trứng|bóng|bom|đồi|núi|tim|đấm|cầu|lựu đạn|mìn|tên lửa|chuông|đất|địa cầu|cam|táo|chuối|xoài|dưa|chanh|bí)(?![\p{L}\p{M}])/iu,
+  lá: /^\s(?:thư|cờ|phiếu|bài|đơn|bùa|chắn|phổi)(?![\p{L}\p{M}])/iu,
+};
+
+const isFriend = (before: string, after: string): boolean => WHOSE_FRIEND.test(after) || A_FRIEND.test(before);
+
+/** The class of a word that is mostly another thing (see the list at the top): undefined where nothing beside it tells. */
+function byNeighbours(word: string, before: string, after: string): string | undefined {
+  switch (word) {
+    case 'mới':
+      return (CLAUSE_END.test(after) || AFTER_NEW.test(after)) && !NOT_AFTER_JUST.test(before) ? 'adjective' : 'adverb';
+    case 'nổi':
+      return RISES.test(after) ? 'verb' : undefined;
+    case 'bạn':
+      return isFriend(before, after) ? 'noun' : 'pronoun';
+    case 'bò':
+      return CRAWLS.test(after) ? 'verb' : 'noun';
+    case 'vàng':
+      return THINGS_OF_COLOUR.test(before) ? 'adjective' : undefined;
+    case 'điều hòa':
+    case 'điều hoà':
+      return COOLS.test(before) ? 'noun' : undefined;
+    case 'cây':
+    case 'quả':
+    case 'lá':
+      return COUNTED_BY[word]!.test(after) ? 'classifier' : 'noun';
+    default:
+      return undefined;
+  }
+}
 
 /** The class (as sense-fit.ts names classes) of a Vietnamese `word`, in small letters, between `before` and `after`; undefined when they do not tell. */
 export function vietnameseClassInContext(word: string, before: string, after: string): string | undefined {
@@ -55,6 +104,6 @@ export function vietnameseClassInContext(word: string, before: string, after: st
     case 'nào':
       return /^\s*[,!]/u.test(after) && !/\p{L}\s*$/u.test(before) ? 'interjection' : 'determiner';
     default:
-      return undefined;
+      return byNeighbours(word, before, after);
   }
 }

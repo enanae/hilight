@@ -186,7 +186,6 @@ yoldaş	comrade
 yıkık	demolished
 zorba	bully
 çerez	cookie
-çevirmek	translate
 çoktan	already
 çöp	garbage
 öküz	ox
@@ -1216,3 +1215,12 @@ sefer	Noun	time, occasion; journey, campaign
 sokulmak	Verb	to be put in; to come close
 eğri	Noun	curve; crooked
 aygır	Noun	stallion; su aygırı: hippopotamus
+fiş	Noun	receipt, slip of paper; plug
+devrilmek	Verb	to fall over, to topple; to overturn
+tırmanmak	Verb	to climb
+mahal	Noun	place, scene
+çevirmek	Verb	to turn; to translate
+kasmak	Verb	to tense, to flex (a muscle)
+kitli	Adjective	locked
+kalifiye	Adjective	qualified, skilled
+dedektif	Noun	detective

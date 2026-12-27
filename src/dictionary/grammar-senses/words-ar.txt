@@ -520,3 +520,11 @@
 فرس	Noun	horse, mare (فرس النهر: hippopotamus)
 سامحني	Verb	forgive me
 احرقي	Verb	burn (said to a woman)
+العاملات	Noun	the women who work, the female workers
+المحرر	Noun	the editor; also: edited; freed
+مطلوبة	Adjective	wanted, in demand; required
+راديكالية	Adjective	radical
+متسارعا	Adjective	speeding up, getting faster
+راخين	Proper noun	Rakhine (a state in Myanmar)
+الفاعل	Noun	the one who did it, the doer; subject (in grammar)
+مطلقي	Noun	those who shoot (مطلقي النار: the gunmen); those who set free
