@@ -890,7 +890,7 @@
   -webkit-hyphens: manual !important;
   hyphens: manual !important;
 }
-.hl-first-page-text .level-mark {
+:is(.hl-first-page-text, .hl-end-words) .level-mark {
   cursor: pointer;
   text-decoration-line: var(--mark-decoration, none);
   text-decoration-style: solid;
@@ -937,6 +937,36 @@
 .hl-end-count {
   font-weight: 600;
   color: var(--learning);
+}
+/* The words marked in this reading, under their number, and "Practise 7 words" (chapter-end.tsx, MarkedHere). */
+.hl-end-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--gap-parts) var(--gap-rows);
+  margin: var(--gap-rows) 0 0 !important;
+  font: 400 var(--text-lg) / 1.5 var(--font-book);
+}
+/* In vertical text on a phone the strip is short: the button without the words, so that everything is seen at once. */
+@media (max-width: 600px) {
+  :host([data-writing='vertical-rl']) .hl-end-words {
+    display: none;
+  }
+}
+.hl-end-words-more {
+  color: var(--ink2, var(--text));
+  font: 400 var(--text-base) / 1.5 var(--font-ui);
+}
+.hl-end-button.hl-end-practise {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  width: auto;
+  min-height: var(--control-h-small);
+  margin-top: var(--gap-rows);
+  padding: 0 var(--space-5);
+  font-size: var(--text-base);
 }
 .hl-end-button.hl-end-previous {
   display: inline-flex;
