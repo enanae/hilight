@@ -2405,3 +2405,7 @@
 سحب	withdraw
 شعرها	hair
 وحيد	only
+وصفة	Noun	recipe; prescription
+مكنسة	Noun	broom; vacuum cleaner
+خلفية	Noun	background; back
+مدونة	Noun	blog

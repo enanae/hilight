@@ -119,6 +119,8 @@ describe('a word that can be a verb and something else, read by the words beside
     ['tr', 'Bir masa [ayırt].', 'verb'],
     ['tr', 'Ekrana [dokun].', 'verb'],
     ['fi', '[Varaa] pöytä kahdelle.', 'verb'],
+    ['ar', '[شغل] الموسيقى.', 'verb'],
+    ['ar', '[قول] نكتة.', 'verb'],
     ['fi', 'Tuolla on [tilaa].', undefined],
     ['pl', '[Bądź] cicho!', 'verb'],
     ['hi', 'आवाज़ [घटा] दो।', 'verb'],
