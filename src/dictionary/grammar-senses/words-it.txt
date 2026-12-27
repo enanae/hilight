@@ -47,3 +47,32 @@ dovute	Adjective	due, owing
 amica	Noun	friend
 sali	Verb	to go up, to get in
 sali	Noun	salts
+sposi	Noun	bride and groom, married couple
+principali	Adjective	main, most important
+tuoi	Determiner	your, yours
+inviata	Verb	sent
+cotto	Adjective	cooked
+aiutino	Noun	a little help
+scorsa	Adjective	last, previous
+vestiti	Noun	clothes
+compere	Noun	shopping
+animali	Noun	animals
+concerti	Noun	concerts
+impostami	Verb	set it for me, set it up for me
+barboni	Noun	homeless people; bushy beards
+rubata	Adjective	stolen
+brutta	Adjective	ugly, bad, nasty
+svegliati	Verb	wake up; woken up
+migliori	Adjective	better, best
+casse	Noun	speakers (for sound); crates; cash desks
+trucca	Verb	does make-up; rigs, fixes (truccare una partita: to fix a match)
+fiera	Noun	trade fair, fair
+fiera	Adjective	proud
+porto	Noun	port, harbour
+porto	Verb	I bring, I carry; I wear
+diretto	Adjective	direct; directed, run; heading for
+verde	Adjective	green
+dì	Verb	say, tell
+dì	Noun	day
+accese	Adjective	switched on; lit
+espresso	Noun	espresso (coffee)
