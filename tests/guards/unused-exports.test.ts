@@ -24,7 +24,6 @@ const ONLY_FOR_TESTS_AND_TOOLS: readonly string[] = [
   'forgetLookedVariants',
   'forgetMisses',
   'forgetMissesInMemory',
-  'forgetMoveOn',
   'forgetParticleVerbs',
   'forgetPhraseLookups',
   'forgetRemembered',

@@ -11,18 +11,20 @@ export interface CameFrom {
   tab: 'family' | 'history';
 }
 
+/**
+ * How a word came to be opened: by the reader (`reader`), or with a click on it while another word's card was open
+ * (`click`); with Next, Previous or a line up or down (`step`); by the panel, which goes on after a mark (`move-on`);
+ * or only to show the tip beside the first word a click marked (`tip`, tips.ts).
+ */
+export type OpenedBy = 'reader' | 'click' | 'step' | 'move-on' | 'tip';
+
 export interface DefinitionPopup {
   /** What is looked up: the word as saved, its dictionary form when the analyser knows it. */
   word: string;
   /** Where this word's definition was opened the time before, when that was another sentence. */
   lastSeen?: Encounter;
-  /** Opened by the panel moving on by itself after a mark, not asked for by the reader (nextOpenMovesOn). */
-  movedOn?: boolean;
-  /**
-   * Opened only to show the first-click tip beside a word the click marked (tips.ts): not asked for, so not a look-up
-   * and not the word Vocabulary opens on, until the reader uses the card (cardUsed).
-   */
-  unasked?: boolean;
+  /** How it came to be opened; absent: by the reader. */
+  openedBy?: OpenedBy;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -63,6 +65,9 @@ export interface DefinitionPopup {
   /** Null while the lookup is running. */
   result: LookupResult | null;
 }
+/** Whether the reader asked for the word: one the panel went on to, or opened for a tip, is not looked up. */
+export const isAskedFor = (openedBy: OpenedBy = 'reader'): boolean => openedBy !== 'move-on' && openedBy !== 'tip';
+
 export const definition = signal<DefinitionPopup | null>(null);
 
 /**
@@ -74,7 +79,7 @@ effect(() => {
   const shown = definition.value;
   // A word the panel moved on to by itself after a mark is not one the reader looked at: the word marked stays the
   // one Vocabulary opens on (R21: the list opened deep down, on an old word the reader had never chosen).
-  if (shown?.word && !shown.movedOn && !shown.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
+  if (shown?.word && isAskedFor(shown.openedBy)) lastLooked.value = { language: language.peek(), word: shown.word };
 });
 
 /**
@@ -84,7 +89,7 @@ effect(() => {
  */
 export function cardUsed(): void {
   const shown = definition.peek();
-  if (shown?.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
+  if (shown?.openedBy === 'tip') lastLooked.value = { language: language.peek(), word: shown.word };
 }
 
 /**

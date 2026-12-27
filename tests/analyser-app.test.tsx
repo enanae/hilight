@@ -434,7 +434,7 @@ describe('the definition popup with an analyser', () => {
     language.value = 'es';
     const host = page('<span class="hl-word" data-word="casa">Casa</span>');
     defineWord(host.querySelector<HTMLElement>('.hl-word')!);
-    expect(definition.value).toEqual({ word: 'casa', anchor: expect.anything(), context: expect.anything(), result: null });
+    expect(definition.value).toEqual({ word: 'casa', anchor: expect.anything(), openedBy: 'reader', context: expect.anything(), result: null });
     host.remove();
   });
 });

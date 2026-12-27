@@ -4,7 +4,7 @@ import useRecordSource from '../src/app/use-record.ts?raw';
 import { deskOpen, shelfOpen, textSheetOpen } from '../src/app/light-surfaces';
 import { offerUndo } from '../src/app/popup-undo';
 import { pageSaid, resetSaid } from '../src/app/announce';
-import { levelSetBy, movedBy, setLevelBy } from '../src/app/level-source';
+import { levelSetBy, setLevelBy } from '../src/app/level-source';
 import { definition, modal, panel, showError, showUndo, toasts, type DefinitionPopup } from '../src/app/state';
 import {
   count,
@@ -116,11 +116,9 @@ describe('the use record', () => {
       definition.value = first;
       definition.value = { ...first, result: { ok: false, reason: 'not-found' } as never };
       expect(todayCounts()).toEqual({ lookup: 1 });
-      movedBy('step');
-      definition.value = popup('perro');
+      definition.value = { ...popup('perro'), openedBy: 'step' };
       expect(todayCounts()).toEqual({ lookup: 1, stepped: 1 });
-      movedBy('tap');
-      definition.value = popup('gato');
+      definition.value = { ...popup('gato'), openedBy: 'click' };
       expect(todayCounts()).toEqual({ lookup: 1, stepped: 1, 'tapped-to': 1 });
       // Another word reached some other way (a word of the phrase sheet) is neither.
       definition.value = popup('mesa');

@@ -24,7 +24,7 @@ import { notes } from '../notes/notes';
 import { onRecordSaved } from '../practice/store';
 import { onStorageProblem } from '../storage';
 import { deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
-import { onLevelSet, takeMoveSource } from './level-source';
+import { onLevelSet } from './level-source';
 import { popupUndo } from './popup-undo';
 import { delayedSave } from './save-when-leaving';
 import { definition, LANGUAGES, modal, panel, toasts, type Toast } from './state';
@@ -320,15 +320,14 @@ export function startUseRecord({ book }: UseRecordDeps): () => void {
   );
 
   // Lookups and moves. A definition opened where none was is a lookup; one opened while another is open is a move:
-  // Previous, Next or a line up or down, or a tap on another word (level-source.ts tells which). Other ways to another
+  // Previous, Next or a line up or down, the panel going on after a mark, or a click on another word (its `openedBy`). Other ways to another
   // word with the popup open (a word of the phrase sheet, Back to the phrase) are not counted.
   // Loading the result replaces the object but keeps its anchor.
   watch(definition, (value, before) => {
     if (value === null || value.anchor === before?.anchor) return;
-    const move = takeMoveSource();
     if (before === null) count('lookup');
-    else if (move === 'step') count('stepped');
-    else if (move === 'tap') count('tapped-to');
+    else if (value.openedBy === 'step' || value.openedBy === 'move-on') count('stepped');
+    else if (value.openedBy === 'click') count('tapped-to');
   });
 
   // A phrase sheet opened on words of the page (not a saved phrase opened from the vocabulary panel).
