@@ -19,7 +19,7 @@ import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../
 import { betweenTabs } from '../other-tabs';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
-import { leaveNote, noteLeft, settleNoteLeft } from './note-left';
+import { isStillToStore, leaveNote, noteLeft, settleNoteLeft } from './note-left';
 import { spellingKeyOf } from '../text/word-key';
 
 export type { NoteRow } from './db';
@@ -180,7 +180,7 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     if (!left) return null;
     // Its dictionary form may have become known meanwhile.
     const word = keyOf(language, left.key);
-    if ((map.get(word)?.text ?? null) !== left.before) {
+    if (!isStillToStore(left, map.get(word)?.text)) {
       settleNoteLeft();
       return null;
     }

@@ -68,6 +68,20 @@ describe('a note typed as the page is left', () => {
     expect(await getAllNotes()).toEqual([]);
   });
 
+  it('is stored as typed last when the page was left twice', async () => {
+    const notes = createNoteStore();
+    await notes.load('es');
+    for (const text of ['house', 'house, home']) {
+      leavePage();
+      void notes.set('es', 'casa', text);
+      await pause();
+      // Back to the page the note was typed in: its first save was dropped.
+      openAnew();
+    }
+    await createNoteStore().load('es');
+    expect((await getAllNotes()).map(({ text }) => text)).toEqual(['house, home']);
+  });
+
   it('does not come back once it was removed, or over one written since', async () => {
     await typeAsLeft('house');
     const anew = createNoteStore();
@@ -129,6 +143,20 @@ describe('a note typed as the page is left', () => {
     await notes.set('es', 'casa', '');
     await createNoteStore().load('es');
     expect(await getAllNotes()).toEqual([]);
+  });
+
+  it('is stored with its phrase as typed last when the page was left twice', async () => {
+    const phrases = createPhraseStore();
+    await phrases.put(phrase);
+    for (const text of ['to miss', 'to miss someone']) {
+      leavePage();
+      void setPhraseNote(phrases, 'es', phrase.id, text);
+      await pause();
+      openAnew();
+    }
+    const anew = createPhraseStore();
+    await anew.load('es');
+    expect(anew.get('es', phrase.id)).toEqual({ ...phrase, note: 'to miss someone' });
   });
 
   it('is stored with its phrase, and only with a phrase still saved', async () => {
