@@ -7,7 +7,9 @@ import { stopGlide } from '../glide';
 import { signal, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import type { Book, Section } from '../types';
 import type { RowFrame } from './chapter-rows';
+import type { Part } from './parts';
 import type { Arrival } from './place-host';
+import type { SlicedJob } from './slices';
 
 /** The elements the text is read in: the section's view, the rows around it, and what scrolls them. */
 export interface ReadingScreen extends RowFrame {
@@ -20,6 +22,12 @@ export interface ShownSection {
   readonly arrival: Arrival;
   /** Shown a frame after it is read, laid out as it comes near the screen, and marked in slices (see LONG_SECTION_SIZE). */
   readonly long: boolean;
+}
+
+/** The shown section's word spans in text order, and the parts they fall into. */
+export interface SectionWords {
+  spans: HTMLElement[];
+  parts: Part[];
 }
 
 /** What the app reads of the open book without the reader's code: signals of its own that the reader sets (what-is-open.ts). */
@@ -57,6 +65,11 @@ export interface OpenSection {
   readonly screen: ReadingScreen | null;
   /** Counts the moves that are not reading on (see Reader.jumps). */
   readonly jumps: ReadonlySignal<number>;
+
+  /** The words found in the shown section once it is marked, a new object each time; none before (shown-part.ts sets it). */
+  words: SectionWords;
+  /** The words still being wrapped in spans, a slice at a time: until it ends, the page can hold others than `words` (section-marking.ts sets it). */
+  markJob: SlicedJob | null;
 
   readIn(language: string): void;
   show(section: ShownSection): void;
@@ -109,6 +122,8 @@ export function createOpenSection({ book, vertical, rtl, marking }: ShownIn = {}
       return screen;
     },
     jumps,
+    words: { spans: [], parts: [] },
+    markJob: null,
 
     readIn(next) {
       language = next;

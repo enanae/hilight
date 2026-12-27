@@ -51,7 +51,7 @@ function createPlaceHolder(host: PlaceHost) {
         halfScreen: () => (open.vertical.value ? scroller.clientWidth : scroller.clientHeight) / 2,
         length: () => (open.vertical.value ? scroller.scrollWidth : scroller.scrollHeight),
         ms: HOLD_PLACE_MS,
-        settling: () => host.marking(),
+        settling: () => open.markJob !== null,
         atRest,
         onReleased: () => {
           if (releasePlace === stop) releasePlace = null;
@@ -182,7 +182,7 @@ export function createPagePlace(host: PlaceHost) {
     const mounted = open.screen;
     if (!mounted || open.vertical.value || mounted.view.content.dataset.hlLong === undefined) return false;
     host.farText()?.follow();
-    const word = firstVisibleWord(host.markedSpans());
+    const word = firstVisibleWord(open.words.spans);
     if (!word) return false;
     const before = word.getBoundingClientRect().top;
     if (!layOutUpTo(mounted.view.content, word)) return false;
@@ -197,7 +197,7 @@ export function createPagePlace(host: PlaceHost) {
    * reader had scrolled to went down a line at a time meanwhile (25 Dec 2026).
    */
   function holdWhileMarking(): void {
-    if (host.marking() && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
+    if (open.markJob && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
   }
 
   /** A scroll has come to rest: what it passed is laid out, and the text now on screen stays where it is. */

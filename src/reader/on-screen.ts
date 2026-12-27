@@ -4,18 +4,17 @@ import type { PagePlace } from './page-place';
 import type { Arrival } from './place-host';
 import type { ReadingPlace, ScreenSpan } from './reader';
 import { insideBox } from './screen-words';
-import type { createSectionWordIndex, SectionWords } from './section-word-index';
+import type { SectionWordIndex } from './section-word-index';
 
 interface Options {
   open: OpenSection;
-  parts: () => SectionWords['parts'];
-  index: Pick<ReturnType<typeof createSectionWordIndex>, 'shownSpans' | 'markedOffsets' | 'offsetOf'>;
+  index: Pick<SectionWordIndex, 'shownSpans' | 'markedOffsets' | 'offsetOf'>;
   place: Pick<PagePlace, 'firstVisibleWord' | 'firstWordOffset' | 'firstWordShift' | 'scrollFraction' | 'atSectionStart' | 'atSectionEnd'>;
   /** Whether the box above the first paragraph (lead-row.ts) is shown. */
   leadShown: () => boolean;
 }
 
-export function createOnScreen({ open, parts, index, place, leadShown }: Options) {
+export function createOnScreen({ open, index, place, leadShown }: Options) {
   const { shownSpans, markedOffsets, offsetOf } = index;
 
   function words(): { span: HTMLElement; at: number }[] {
@@ -105,7 +104,7 @@ export function createOnScreen({ open, parts, index, place, leadShown }: Options
       if (!last && leadShown() && !place.atSectionEnd()) return null;
       const from = place.atSectionStart() || !first ? 0 : share(first);
       const to = place.atSectionEnd() || !last || endsWith(last) ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
-      const several = parts().length > 1 ? parts() : [];
+      const several = open.words.parts.length > 1 ? open.words.parts : [];
       return { sectionIndex: open.sectionIndex.value, from, to: Math.max(from, to), parts: several.map(({ fragment, start }) => ({ fragment: fragment ?? null, from: start ? share(start) : 0 })) };
     },
   };

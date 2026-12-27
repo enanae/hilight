@@ -1,6 +1,7 @@
 // The number of words at each level in the part shown, as a mark changes it.
 import { describe, expect, it } from 'vitest';
 import { createOpenSection, type ReadingScreen } from '../src/reader/open-section';
+import { createSectionWordIndex } from '../src/reader/section-word-index';
 import { createShownPart } from '../src/reader/shown-part';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 
@@ -14,9 +15,8 @@ function partOf(words: string[], countsAs: (word: string) => string) {
   const part = createShownPart({
     open,
     levels: () => DEFAULT_LEVELS,
-    firstVisibleWord: () => spans[0]!,
-    partOf: () => 0,
-    partSpans: () => spans,
+    index: createSectionWordIndex(open),
+    firstMarkedWord: () => spans[0]!,
     countsAs,
     spansOf: (word) => spans.filter((span) => span.dataset.word === word),
   });

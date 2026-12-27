@@ -129,9 +129,7 @@ function listenForGestures({ options, reader, open, followLink }: ScreenHost, sc
 
 /** Follow the screen's shape and the reader's scrolling. */
 function followScreen({ options, open, paging, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
-  const words = () => part.words().spans;
-  const firstWord = () => place.firstVisibleWord(words());
-  const paleLines = createPaleLines({ scroller, content: view.content, vertical: () => open.vertical.peek(), words, firstWord });
+  const paleLines = createPaleLines({ scroller, content: view.content, vertical: () => open.vertical.peek(), words: () => open.words.spans, firstWord: place.firstMarkedWord });
   return [
     paleLines.stop,
     // A chapter's lines are found from its words, so they are looked for once all are marked.
@@ -143,7 +141,7 @@ function followScreen({ options, open, paging, place, part, updateProgress }: Sc
     watchScreenShape(scroller, () => paging.verticalPages()?.measure(), () => paging.start()),
     watchScroller(scroller, {
       vertical: () => open.vertical.value,
-      firstWord,
+      firstWord: place.firstMarkedWord,
       ...(options.inFocus && { inFocus: options.inFocus }),
       onScrolled: () => {
         updateProgress();

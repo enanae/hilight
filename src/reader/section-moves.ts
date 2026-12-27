@@ -25,7 +25,7 @@ type Target = number | null | Promise<number | null>;
 interface Page {
   open: OpenSection;
   search: Pick<SectionSearch, 'withWords'>;
-  part: Pick<ShownPart, 'words' | 'onScreen' | 'update'>;
+  part: Pick<ShownPart, 'onScreen' | 'update'>;
   place: Pick<PagePlace, 'laidOut' | 'release' | 'scrollToStartOf' | 'holdPlace'>;
   /** Notes which section is asked for, until it is shown (on-screen.ts), and passes its number on. */
   goingTo(target: Target, arrival: Arrival): Target;
@@ -104,7 +104,7 @@ export function createSectionMoves({ open, search, part, place, goingTo, drawFra
   }
 
   function stepPart(dir: 1 | -1): boolean {
-    const { spans, parts } = part.words();
+    const { spans, parts } = open.words;
     if (!open.screen || open.busy.value || parts.length < 2) return false;
     const beside = parts[part.onScreen() + dir];
     if (!beside) return false;

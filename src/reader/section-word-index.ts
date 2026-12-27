@@ -4,41 +4,31 @@
  */
 import { wordSpans } from './highlighter';
 import type { OpenSection } from './open-section';
-import { partAt, type Part } from './parts';
+import { partAt } from './parts';
 import { textOffsetOf, textOffsets, type TextOffsets } from './text-place';
 import { stopIn, type StopRule } from './word-stops';
 
-/** The shown section's word spans in text order, and the parts they fall into. */
-export interface SectionWords {
-  spans: HTMLElement[];
-  parts: Part[];
-}
+/** The words of the shown section by their place among them (open.words). */
+export type SectionWordIndex = ReturnType<typeof createSectionWordIndex>;
 
-interface Sources {
-  open: OpenSection;
-  words(): SectionWords;
-  /** Whether the words are being marked now, so that the spans held may not be the ones on the page. */
-  marking(): boolean;
-}
-
-export function createSectionWordIndex(sources: Sources) {
+export function createSectionWordIndex(open: OpenSection) {
   /**
    * The word spans of the shown section, in reading order. Once it is marked they are the list found then (finding
    * them again reads every word of a long chapter: a tenth of a second on a phone, each time the reading is noted).
    */
   function shownSpans(): HTMLElement[] {
-    const content = sources.open.screen?.view.content;
+    const content = open.screen?.view.content;
     if (!content) return [];
-    const { spans } = sources.words();
-    const found = !sources.marking() && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
+    const { spans } = open.words;
+    const found = !open.markJob && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
     return found ? spans : wordSpans(content);
   }
 
   /** The text offsets of the marked words, worked out once for each list of them (see offsetOf). */
   let offsetIndex: { spans: HTMLElement[]; index: TextOffsets } | null = null;
   function markedOffsets(): TextOffsets | null {
-    const content = sources.open.screen?.view.content;
-    const words = sources.words();
+    const content = open.screen?.view.content;
+    const { words } = open;
     if (!content || shownSpans() !== words.spans || words.spans.length === 0) return null;
     if (offsetIndex?.spans !== words.spans) offsetIndex = { spans: words.spans, index: textOffsets(content, words.spans) };
     return offsetIndex.index;
@@ -49,12 +39,12 @@ export function createSectionWordIndex(sources: Sources) {
    * is marked, read from the text otherwise. Asked at scroll frames, so not read from the whole text each time.
    */
   function offsetOf(span: Node): number {
-    return markedOffsets()?.of(span) ?? textOffsetOf(sources.open.screen?.view.content!, span);
+    return markedOffsets()?.of(span) ?? textOffsetOf(open.screen?.view.content!, span);
   }
 
   /** The words of a part; all of the section's when it has no such part. */
   function partSpans(index: number): HTMLElement[] {
-    const words = sources.words();
+    const { words } = open;
     const part = words.parts[index];
     return part ? words.spans.slice(part.from, part.to) : words.spans;
   }
@@ -65,7 +55,7 @@ export function createSectionWordIndex(sources: Sources) {
    */
   let positions: { spans: HTMLElement[]; at: Map<HTMLElement, number> } | null = null;
   function positionOf(span: HTMLElement): number {
-    const { spans } = sources.words();
+    const { spans } = open.words;
     if (positions?.spans !== spans) {
       const at = new Map<HTMLElement, number>();
       spans.forEach((s, i) => at.set(s, i));
@@ -75,13 +65,13 @@ export function createSectionWordIndex(sources: Sources) {
   }
 
   function partOf(span: HTMLElement | null): number {
-    const words = sources.words();
+    const { words } = open;
     return span && words.parts.length > 1 ? partAt(words.parts, positionOf(span)) : 0;
   }
 
   /** The first (dir 1) or last (dir -1) word to stop at in the first part from index `first` on, in direction dir, that has one. */
   function stopFrom(first: number, dir: 1 | -1, rule: StopRule): { span: HTMLElement; label: string | null } | null {
-    const words = sources.words();
+    const { words } = open;
     for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
       const spans = partSpans(i);
       const span = stopIn(spans, dir === 1 ? 0 : spans.length - 1, dir, rule);
@@ -94,7 +84,7 @@ export function createSectionWordIndex(sources: Sources) {
   function partAround(from: HTMLElement): { spans: HTMLElement[]; at: number; part: number } | null {
     const span = stopAround(from);
     if (!span) return null;
-    const words = sources.words();
+    const { words } = open;
     return { spans: words.spans.slice(span.from, span.to), at: span.at - span.from, part: span.part };
   }
 
@@ -103,7 +93,7 @@ export function createSectionWordIndex(sources: Sources) {
    * of the shown section. Nothing is copied: a step reads the section's own list of words.
    */
   function stopAround(span: HTMLElement): { at: number; part: number; from: number; to: number } | null {
-    const words = sources.words();
+    const { words } = open;
     const at = positionOf(span);
     if (at < 0) return null;
     const part = words.parts.length > 1 ? partAt(words.parts, at) : 0;
@@ -114,12 +104,12 @@ export function createSectionWordIndex(sources: Sources) {
   /** The word after (dir 1) or before (dir -1) `from` to stop at, inside the part that holds it; null at the part's end. */
   function stopBeside(from: HTMLElement, dir: 1 | -1, rule: StopRule): HTMLElement | null {
     const around = stopAround(from);
-    return around ? stopIn(sources.words().spans, around.at + dir, dir, rule, around.from, around.to) : null;
+    return around ? stopIn(open.words.spans, around.at + dir, dir, rule, around.from, around.to) : null;
   }
 
   /** The first word to stop at from `span` on, itself included; from the section's start with none. */
   function stopFromWord(span: HTMLElement | null, rule: StopRule): HTMLElement | null {
-    return stopIn(sources.words().spans, span ? Math.max(0, positionOf(span)) : 0, 1, rule);
+    return stopIn(open.words.spans, span ? Math.max(0, positionOf(span)) : 0, 1, rule);
   }
 
   return { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopAround, stopBeside, stopFromWord };

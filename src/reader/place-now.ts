@@ -47,11 +47,14 @@ export function createPlaceNow(host: PlaceHost) {
    * The first word on screen, or null when there is none (screen-words.ts). Among the marked words once the section is
    * marked: finding the words again reads every word of the chapter, which the place saved at each scroll did.
    */
-  function firstVisibleWord(spans = host.shownSpans()): HTMLElement | null {
+  function firstVisibleWord(spans = host.index.shownSpans()): HTMLElement | null {
     const mounted = open.screen;
     if (!mounted) return null;
     return firstWordOnScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: open.vertical.value, busy: open.busy.value }, spans);
   }
+
+  /** The first word on screen among those found once the section was marked. */
+  const firstMarkedWord = () => firstVisibleWord(open.words.spans);
 
   /** How far the first word on screen sits from the top of the page, in its lines (see ReadingPlace.lineShift). */
   function firstWordShift(): number | undefined {
@@ -74,7 +77,7 @@ export function createPlaceNow(host: PlaceHost) {
     const mounted = open.screen;
     if (atSectionStart() || atSectionEnd()) return undefined;
     const word = mounted ? firstVisibleWord() : null;
-    return word && mounted ? host.offsetOf(word) : undefined;
+    return word && mounted ? host.index.offsetOf(word) : undefined;
   }
 
   function scrollFraction(): number {
@@ -88,5 +91,5 @@ export function createPlaceNow(host: PlaceHost) {
     return range > 0 ? Math.min(1, a.offset(mounted.scroller) / range) : 0;
   }
 
-  return { laidOut, atSectionStart, atSectionEnd, onScreen, firstVisibleWord, firstWordShift, firstWordOffset, scrollFraction };
+  return { laidOut, atSectionStart, atSectionEnd, onScreen, firstVisibleWord, firstMarkedWord, firstWordShift, firstWordOffset, scrollFraction };
 }

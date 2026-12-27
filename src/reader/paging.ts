@@ -18,8 +18,6 @@ interface Options {
   open: OpenSection;
   /** Whether the text is laid out: not while the page is hidden (or in jsdom). */
   laidOut: () => boolean;
-  /** The words of the shown section, and the first of them on screen. */
-  words: () => readonly HTMLElement[];
   firstWord: () => HTMLElement | null;
   /** The word in focus (an open word's panel). */
   inFocus?: () => HTMLElement | null;
@@ -44,7 +42,7 @@ export interface Paging {
   back(): Promise<void>;
 }
 
-export function createPaging({ open, laidOut, words, firstWord, inFocus, coveredAtEnd, onPage, toNextSection, toPreviousSection }: Options): Paging {
+export function createPaging({ open, laidOut, firstWord, inFocus, coveredAtEnd, onPage, toNextSection, toPreviousSection }: Options): Paging {
   let pages: VerticalPages | null = null;
   const verticalPages = () => pages;
 
@@ -62,7 +60,7 @@ export function createPaging({ open, laidOut, words, firstWord, inFocus, covered
     pages ??= startVerticalPages(screen.scroller, {
       root: () => open.screen?.host.shadowRoot ?? null,
       ...(inFocus && { inFocus }),
-      words,
+      words: () => open.words.spans,
       firstWord,
       onPage,
       // Wider than a phone, two pages side by side (story VR11).

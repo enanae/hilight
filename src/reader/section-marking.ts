@@ -72,8 +72,6 @@ export interface SectionMarking {
   behindJob(): SlicedJob | null;
   /** Put the blocks still to be split again on the page now; whether there were any. */
   finishBehind(): boolean;
-  /** The marking running now, or null. */
-  job(): SlicedJob | null;
   /** What the running marking has left, while it runs (marking-left.ts). */
   left(): Marking | null;
   /** The shown section's word spans (every piece) by word, filled as they are made. */
@@ -83,8 +81,6 @@ export interface SectionMarking {
 export function createSectionMarking(host: MarkingHost): SectionMarking {
   const { open } = host;
   const { vocabulary, chunks, slices } = host;
-  /** The marking of the shown section's words that is still running. */
-  let markJob: SlicedJob | null = null;
   /** What the marking job running now has left to mark (marking-left.ts). */
   let leftToMark: { job: SlicedJob; left: Marking } | null = null;
   /** The saved phrases being drawn again, block by block (rechunk). */
@@ -165,8 +161,8 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
   function stop(): void {
     behind.drop();
     splitAfterMarking = [];
-    markJob?.cancel();
-    markJob = null;
+    open.markJob?.cancel();
+    open.markJob = null;
     chunkJob?.cancel();
     chunkJob = null;
     spansByWord = new Map();
@@ -234,26 +230,26 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     const { job, left } = markInSlices(rest, { afterScreen: runs.length - to, again, onePart: parts.length <= 1 }, mark, {
       ...slices,
       onProgress: (done) => {
-        if (markJob === job) open.markProgress.value = (to - from + done) / total;
+        if (open.markJob === job) open.markProgress.value = (to - from + done) / total;
       },
     });
-    markJob = job;
+    open.markJob = job;
     leftToMark = { job, left };
     void job.done.then(async (completed) => {
       // Counted once the whole section is laid out: the pages left are measured on it.
       await host.puttingBack();
-      if (markJob !== job) return;
-      markJob = null;
+      if (open.markJob !== job) return;
+      open.markJob = null;
       if (completed) host.marked();
     });
   }
 
   function finish(): boolean {
-    const job = markJob;
+    const job = open.markJob;
     if (!job) return false;
     const view = open.screen?.view;
     while (view?.putBack(Infinity));
-    markJob = null;
+    open.markJob = null;
     job.finish();
     return true;
   }
@@ -352,8 +348,7 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     finish,
     finishChunks: () => chunkJob?.finish(),
     marksAtOnce,
-    job: () => markJob,
-    left: () => (leftToMark?.job === markJob && markJob?.running ? leftToMark.left : null),
+    left: () => (leftToMark?.job === open.markJob && open.markJob?.running ? leftToMark.left : null),
     spansByWord: () => spansByWord,
   };
 }

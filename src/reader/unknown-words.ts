@@ -33,7 +33,7 @@ export interface UnknownWords {
 
 interface Page {
   open: OpenSection;
-  part: Pick<ShownPart, 'words' | 'index' | 'update'>;
+  part: Pick<ShownPart, 'index' | 'update'>;
   partSpans(index: number): HTMLElement[];
   spansByWord(): ReadonlyMap<string, HTMLElement[]>;
   whenMarked(): Promise<void>;
@@ -46,7 +46,7 @@ export function createUnknownWords({ open, part, partSpans, spansByWord, whenMar
   const context = () => unaskedContextFor(open.language, ordinaryWord, spansByWord());
 
   function spansOf(which: WhichPart): HTMLElement[] {
-    const { parts } = part.words();
+    const { parts } = open.words;
     if (typeof which === 'number') return partSpans(which);
     return partSpans(which ? Math.max(0, parts.length - 1) : part.index());
   }

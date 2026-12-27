@@ -5,6 +5,7 @@
  */
 import { blockOf } from '../text/blocks';
 import type { OpenSection } from './open-section';
+import type { PagePlace } from './page-place';
 import { partEndBox } from './section-view';
 
 /**
@@ -27,18 +28,12 @@ function leadInView(host: HTMLElement, scroller: HTMLElement | null, vertical: b
 /** What the lead row needs from the reader around it. */
 export interface LeadRowHost {
   open: OpenSection;
-  firstVisibleWord(): HTMLElement | null;
-  /** Stop keeping a restored place. */
-  release(): void;
-  scrollToStartOf(element: Element): void;
-  /** Keep the first word on screen where it is while the page settles. */
-  holdPlace(): void;
+  place: Pick<PagePlace, 'firstVisibleWord' | 'release' | 'scrollToStartOf' | 'holdPlace'>;
 }
 
 export type LeadRow = ReturnType<typeof createLeadRow>;
 
-export function createLeadRow(host: LeadRowHost) {
-  const { open } = host;
+export function createLeadRow({ open, place }: LeadRowHost) {
   /** The box above the first paragraph (show), while it is there. */
   let lead: { box: HTMLElement; remove: () => void } | null = null;
 
@@ -49,7 +44,7 @@ export function createLeadRow(host: LeadRowHost) {
   function show(draw: (box: HTMLElement | null) => void): (() => void) | null {
     const mounted = open.screen;
     clear();
-    const word = mounted ? host.firstVisibleWord() : null;
+    const word = mounted ? place.firstVisibleWord() : null;
     if (!mounted || !word) return null;
     const { content } = mounted.view;
     const { host: box, body } = partEndBox(content.ownerDocument);
@@ -63,19 +58,19 @@ export function createLeadRow(host: LeadRowHost) {
       // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
       const under = box.nextElementSibling;
       const { inView, scrolledInto } = leadInView(box, open.screen?.scroller ?? null, open.vertical.value);
-      if (inView) host.release();
+      if (inView) place.release();
       draw(null);
       box.remove();
       if (inView && under) {
-        if (scrolledInto) host.scrollToStartOf(under);
-        host.holdPlace();
+        if (scrolledInto) place.scrollToStartOf(under);
+        place.holdPlace();
       }
       open.pagesChanged.value++;
     };
     lead = { box, remove };
-    host.release();
-    host.scrollToStartOf(box);
-    host.holdPlace();
+    place.release();
+    place.scrollToStartOf(box);
+    place.holdPlace();
     return remove;
   }
 
