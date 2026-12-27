@@ -225,8 +225,19 @@ function answerServiceWorker(response) {
   return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(script.replace(part, nothing));
 }
 
+const LARGE = 1_000_000;
+/** Two tabs: name in the log what the service worker asks for by itself, and every large file, with the time each was sent. */
+function noteFile(request, response, path) {
+  const byWorker = /\/sw\.js$/.test(request.headers.referer ?? '');
+  response.on('finish', () => {
+    const size = Number(response.getHeader('content-length')) || statSync(join(dist, path), { throwIfNoEntry: false })?.size || 0;
+    if (byWorker || size > LARGE) console.log(`FILE ${new Date().toISOString().slice(11, 19)} ${byWorker ? 'worker' : 'page'} ${path} ${size}`);
+  });
+}
+
 async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
+  if (value('--probe') === 'two-tabs.js') noteFile(request, response, url.pathname.replace(/^\/hilight\//, ''));
   // What to leave out of the app's service worker is the end of the pack's name (two-tabs.js).
   leftOut = /-(nosw|nofetch|nokeep)\b/.exec(url.searchParams.get('pack') ?? '')?.[1] ?? leftOut;
   if (leftOut && url.pathname.endsWith('/sw.js')) return answerServiceWorker(response);
