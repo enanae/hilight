@@ -1,5 +1,6 @@
 /** What of the shown section is on screen: its words, the share of its text, and the place to keep for coming back. */
-import type { Arrival, PagePlace } from './page-place';
+import type { PagePlace } from './page-place';
+import type { Arrival } from './place-host';
 import type { ReadingPlace, ScreenSpan } from './reader';
 import { insideBox } from './screen-words';
 import type { createSectionWordIndex, SectionWords } from './section-word-index';

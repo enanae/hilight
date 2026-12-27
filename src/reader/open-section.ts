@@ -6,7 +6,7 @@
 import { signal, type ReadonlySignal } from '@preact/signals-core';
 import type { Section } from '../types';
 import type { RowFrame } from './chapter-rows';
-import type { Arrival } from './page-place';
+import type { Arrival } from './place-host';
 
 /** The elements the text is read in: the section's view, the rows around it, and what scrolls them. */
 export interface ReadingScreen extends RowFrame {
