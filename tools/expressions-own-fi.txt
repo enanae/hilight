@@ -373,10 +373,10 @@ vasta nyt	only now
 vähän ajan päästä	after a little while
 yhä uudestaan	again and again
 yksi toisensa jälkeen	one after another
-ennemmin kuin	rather than; sooner than
 siihen asti	until then
 siihen asti kun	until
 siitä lähtien kun	since
 siitä lähtien kuin	since
 kaikista huolimatta	in spite of everything
 antaa periksi	to give up, give in, give way, cave, surrender, succumb
+ennemmin kuin	rather than

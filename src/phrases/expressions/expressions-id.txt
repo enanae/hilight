@@ -5,33 +5,49 @@ ab initio	ab initio
 acuh tak acuh	indifferent
 ad hominem	ad hominem
 ada apa	what's the matter?
+ada yang	there are some who; is there anyone who
 adik laki-laki	younger brother
 adik perempuan	younger sister
 adu lengan	arm wrestling; strength competition
 adu mulut	bickering; quarrelling
 agen pengelat	chelating agent: any compound that reacts with a metal ion to produce a chelate
+air laut	sea water
 air mata	tears
 air tawar	fresh water
+air terjun	waterfall
+akan tetapi	but, however
 akhir pekan	weekend
+akibat dari	as a result of, the result of
 akses terbatas	limited-access
 alfa dan omega	alpha and omega
 ambil bagian	to take part
 amerika serikat	United States
+anak kecil	small child
 anak laki-laki	boy, son
 anak perempuan	girl, daughter
+anak tunggal	only child
 angkat bicara	to speak up
 angkat kaki	to leave, to clear off
 angkat meja	clearing table
 angkat tangan	to raise one's hand; to give up
 antara lain	among others, for example
 ante bellum	antebellum
+apa adanya	as it is, as you are
+apa artinya	what does it mean
 apa kabar	how are you?
 apa lagi	what else
 apa masalahnya	what's the matter?
 apa pun	whatever, anything
+apa saja	what things; anything
+apa yang terjadi	what happened
+asal usul	origin
 atas nama	on behalf of; in the name of
 ayo pergi	let's go
 bagai melulusi baju sempit	to be free from trouble, to be in the clear
+bagaimana bisa	how can it be
+bagaimana caranya	how, in what way
+bagaimana dengan	what about
+bagaimana kalau	how about, what if
 bagaimana pun	however, no matter how
 bagaimanapun juga	no matter what
 bagi pakai	to share
@@ -39,15 +55,32 @@ bagi tahu	to inform; to tell; to notify
 bahasa ibu	mother tongue
 baik hati	kind, kind-hearted
 balik kanan	about turn, to the rear, march
+bangga dengan	proud of
 barang siapa	whoever; whosoever, whomsoever
+baru pertama kali	for the first time
+baru saja	just, just now
 baru-baru ini	recently
 batal demi hukum	null and void
+beberapa hari	a few days
+beberapa kali	several times
+beberapa saat	a moment, a while
 beberapa saat kemudian	a little later
+begitu banyak	so much, so many
 begitu juga	likewise, so too
+begitu pula	also, in the same way
 begitu saja	just like that
+bekerja keras	to work hard
 bekerja sama	to work together
+belakangan ini	recently, lately
+belum lama ini	recently
+belum pernah	never, have never
+belum tentu	not certain, not necessarily
+berasal dari	to come from
 berbeda dengan	different from
+berbicara dengan	to talk to
+berbicara tentang	to talk about
 bergantung pada	to depend on
+berhubungan dengan	connected with, to do with
 beri tahu	to tell, to inform
 beristirahat dalam damai	to rest in peace
 berjalan di atas rel	to act according to applicable rules; to act in the right way
@@ -55,13 +88,20 @@ berjalan kaki	to walk, to go on foot
 berkah dalem	^ may God bless you
 berkaitan dengan	to be connected with
 berkekuatan hukum tetap	in force, final and binding, with prejudice
+berlawanan dengan	the opposite of, against
 berpacu dengan waktu	race against time
 bersama dengan	together with
+bersamaan dengan	at the same time as
+bertahan hidup	to survive
 bertanggung jawab	to be responsible
+berteman dengan	to be friends with
+bertemu dengan	to meet
 bertepuk tangan	to clap one's hands
 besar hati	proud, glad
 besar kepala	conceited
 besar pasak daripada tiang	spending more than he/she/it earns
+besok malam	tomorrow night
+besok pagi	tomorrow morning
 biarkan saja	^ nevermind
 bina diri	to build and develop oneself
 bon voyage	^ bon voyage, have a good journey, have a good trip
@@ -74,7 +114,9 @@ buang air kecil	to urinate
 buang tulang	debone
 budi pekerti	morals, ethics; character
 buka kemas	unboxing, unpacking
+bukan hanya	not only
 bulan depan	next month
+bulan ini	this month
 bulan lalu	last month
 bulan madu	honeymoon
 bunga berbunga	compound interest
@@ -98,48 +140,102 @@ cukup jelas	self-explanatory
 da camera	for chamber
 da capo	from scratch; from the beginning; from the top
 da capo al fine	da capo al fine: repeat from the beginning up to the word fine ("end")
+dalam arti	in the sense of
+dalam bahaya	in danger
+dalam bentuk	in the form of
 dalam hal	in the matter of, in the case of
+dalam hal ini	in this case
 dalam hati	to oneself, silently
+dalam hidup	in life
+dalam jangka panjang	in the long term
+dalam keadaan	in a state of
 dalam negeri	domestic, within the country
+dalam perjalanan	on the way
+dalam rangka	as part of; for the purpose of
+dalam waktu dekat	soon
+dalam waktu singkat	in a short time
+dan lain sebagainya	and so on
 dan lain-lain	and so on
 dan sebagainya	and so on
 dan seterusnya	and so on
 dari atas	from above
+dari awal	from the beginning
+dari belakang	from behind
 dari dalam	from inside
+dari hari ke hari	day by day
+dari luar	from outside
 dari mana	from where
+dari pada	than
 dari sana	there; over there
+dari segi	in terms of, from the point of view of
 dari sini	from here
 dari situ	there; over there
 de facto	de facto
 de jure	de jure
+dekat dengan	near, close to
+demikian juga	also, in the same way
+demikian pula	also, in the same way
+dengan adanya	with, because there is
+dengan baik	well
+dengan bantuan	with the help of
 dengan begitu	in that way, so
+dengan cara	by, by means of
+dengan cara ini	in this way
+dengan cepat	quickly
 dengan demikian	thus, so
+dengan jelas	clearly
 dengan kata lain	in other words
+dengan mudah	easily
+dengan sangat	very, very much
+dengan segera	at once
+dengan sengaja	on purpose
+dengan tenang	calmly
+dengan tujuan	with the aim of
 deret waktu	time series
 di antara	between, among
+di antaranya	among them
 di atas	on, on top of, above
+di balik	behind
 di bawah	under, below
 di bawah tangan	unofficial; private
 di belakang	behind
 di dalam	in, inside
+di dekat	near
 di depan	in front of
+di hadapan	in front of
+di kemudian hari	later, in the future
+di lain pihak	on the other hand
 di luar	outside
+di luar negeri	abroad
 di mana	where
 di mana pun	anywhere, wherever
 di mana-mana	everywhere
+di masa depan	in the future
+di masa lalu	in the past
+di rumah	at home
 di salto	leaping
 di samping	beside, next to; besides
 di samping itu	besides that, in addition
 di sana	over there
+di satu sisi	on the one hand
 di sebelah	beside, next to
 di seberang	across from, on the other side of
+di sekeliling	around
 di sekitar	around
+di seluruh	all over
+di seluruh dunia	all over the world
+di sepanjang	along
 di sini	here
+di sisi	beside; on the side
 di sisi lain	on the other hand
 di situ	there
 di tengah	in the middle of
 di tepi	at the edge of
+di ujung	at the end of, at the edge of
+dibanding dengan	compared with
+dibandingkan dengan	compared with
 diberi tahu	to be told
+didasarkan pada	to be based on
 dies natalis	anniversary
 dilarang masuk	do not enter
 dilarang merokok	no smoking
@@ -155,18 +251,30 @@ geleng kepala	to shake one's head
 gosok gigi	to brush one's teeth
 hak asasi manusia	human rights
 hak cipta dilindungi undang-undang	all rights reserved
+hal ini	this, this matter
+hal itu	that, that matter
+hal lain	something else, other things
+hal tersebut	this matter, that matter
+hal yang sama	the same thing
 hampa udara	vacuum: a region of space that contains no matter
 hantam kromo	strike out blindly; do as one pleases
 harga diri	self-respect
+hari berikutnya	the next day
 hari ini	today
+hari jadi	anniversary
+hari kerja	working day
+hari libur	day off, holiday
 hari raya	religious holiday
 hasil guna	effective
 hilang dalam tugas	missing in action
 hingga kini	until now
+hingga saat ini	until now
 hujan deras	heavy rain
 ibu kota	capital city
 idem ditto	same as above; same as before
+ikut campur	to interfere
 ikut serta	to take part
+ikut serta dalam	to take part in
 in absentia	absent
 in casu	in this case
 in de mode	popular
@@ -174,35 +282,52 @@ in situ	in situ, in its original position or place.
 ingat akan	to remember
 isi hati	inmost feelings
 istirahat di tempat	parade rest; at ease
+itulah mengapa	that is why
+itulah sebabnya	that is why
 iya dong	of course
 iya lah	of course
 izin mendirikan bangunan	building permit, construction permit, planning permission
 jadi orang	^ as a functional person
 jalan di tempat	mark time; standstill, deadlock, stalemate, impasse
 jalan kaki	to walk, to go on foot
+jalan keluar	way out; solution
+jalan pulang	the way home
 jalan raya	main road
 jalesu bhumyamca jayamahe	both on sea and on land we are victorious
 jalesveva jayamahe	on the sea, we are victorious
 jangan khawatir	don't worry
 jati diri	identity
 jatuh cinta	to fall in love
+jatuh cinta pada	to fall in love with
 jatuh hati	to fall in love
 jatuh sakit	to fall ill
 jatuh tempo	to be due (of a payment)
+jauh dari	far from
+jauh lebih	much more
+jauh sebelum	long before
+jika tidak	otherwise, if not
 juru bicara	spokesperson
 kakak beradik	brothers and sisters
 kakak laki-laki	older brother
 kakak perempuan	older sister
 kaki tangan	henchman
 kalah suara	to lose a vote
+kalau begitu	in that case, then
+kalau bisa	if possible
+kalau tidak	otherwise, if not
 kali ini	this time
 kali lipat	ratio of comparison; time
+kali pertama	the first time
 kamar mandi	bathroom
 kamar tidur	bedroom
 kambing hitam	scapegoat
 kandang dan tandang	home-and-away
+kantor polisi	police station
+kantor pos	post office
 kapan pun	whenever, any time
+kapan saja	at any time; at what times
 karena itu	therefore, because of that
+ke arah	towards
 ke atas	up, upwards
 ke bawah	down, downwards
 ke belakang	back, to the back
@@ -210,14 +335,19 @@ ke dalam	into
 ke depan	forward, to the front
 ke luar	out, to the outside
 ke mana	where, to where
+ke rumah	home, to the house
 ke sana	there, to there
 ke sini	here, to here
 kebun binatang	zoo
 kecil hati	discouraged
+keesokan harinya	the next day
 kekuatan lunak	soft power: political influence that is extended by means of diplomacy, media
+keluar dari	to come out of, to leave
+kemarin malam	last night
 kenapa tidak	why not
 kepala dingin	a cool head
 kepala negara	head of state
+kepala sekolah	head teacher
 kepastian hukum	legal certainty
 kerah biru	blue-collar
 kerah putih	white-collar
@@ -230,15 +360,23 @@ kurang lebih	more or less, about
 kurang piknik	need to get out more; need a vacation, need a getaway
 lagi pula	besides, what is more
 lagu lama	same old story
+lain kali	another time, next time
 laissez passer	Let it pass
 lalu lintas	traffic
 lama kelamaan	in the course of time, gradually
 lama tidak berjumpa	long time no see
 lambat laun	gradually, slowly
 larikan diri	to escape
+lebih awal	earlier
 lebih baik	better; had better
+lebih banyak	more
 lebih dari	more than
+lebih dulu	first, earlier
+lebih jauh	further
+lebih jauh lagi	further still, moreover
+lebih kurang	about, more or less
 lebih lanjut	further, in more detail
+lebih sedikit	less, fewer
 lebih suka	to prefer
 lencang kanan	right dress
 lintas negara	transnational; cross-border
@@ -252,44 +390,64 @@ makan pagi	breakfast; to have breakfast
 makan sepuasnya	all-you-can-eat
 makan siang	lunch; to have lunch
 makan waktu	to take time
+malam hari	night, at night
 malam ini	tonight
 masa depan	future
 masa kecil	childhood
 masa lalu	past
 masuk akal	to make sense
+masuk ke dalam	to go into
 mata air	spring (of water)
 matahari terbenam	sunset
 matahari terbit	sunrise
 mau tidak mau	like it or not, having no choice
 media sosial	social media
 meja makan	dining table
+melakukan perjalanan	to travel
 melarikan diri	to run away, to escape
 melawan hukum	illegal
+memainkan peran	to play a part
 memakan waktu	to take time
 membela diri	to defend oneself
 membeli kucing dalam karung	to buy a lemon, to buy a pig in a poke
+memberi makan	to feed
 memberi tahu	to tell, to inform
 membuat keputusan	to make a decision
+memegang peranan	to play a part
+meminta bantuan	to ask for help
 meminta maaf	to apologize
 memperkenalkan diri	to introduce oneself
 mempersiapkan diri	to get ready
+memutuskan untuk	to decide to
 menahan diri	to restrain/hold oneself [with untuk tidak ‘to not’]; to refrain
+menarik diri	to withdraw
 menarik napas	to take a breath
+menarik perhatian	to attract attention
+mencari tahu	to find out, to try to find out
+mengajukan pertanyaan	to ask a question
+mengambil alih	to take over
 mengambil bagian	to take part
 mengambil keputusan	to make a decision
+mengambil langkah	to take steps
 menganggukkan kepala	to nod
 menggelengkan kepala	to shake one's head
 menggosok gigi	to brush one's teeth
+menghabiskan waktu	to spend time
 mengundurkan diri	to resign, to withdraw
+menikah dengan	to marry
 menurut hemat saya	in my humble opinion
+menurut saya	in my opinion
+menyadari bahwa	to realise that
 menyerahkan diri	to give oneself up
 menyesuaikan diri	to adapt
 mereka ulang	active of reka ulang
+meski demikian	even so
 meskipun begitu	even so, nevertheless
 meskipun demikian	even so, nevertheless
 mezzo piano	mezzo piano (moderately soft)
 minal aidin wal faizin	a greeting at Eid, when people ask each other for forgiveness
 minggu depan	next week
+minggu ini	this week
 minggu lalu	last week
 minta maaf	to apologize
 minta tolong	to ask for help
@@ -304,22 +462,45 @@ negara bagian	state (within a country)
 negeri beruang merah	Soviet Union; Russia
 olahan gula	confection: A food item prepared very sweet, frequently decorated in fine detail
 oleh karena itu	therefore, because of that
+oleh karenanya	because of that
 oleh sebab itu	therefore, because of that
 omong doang	all talk and no action
 onslag van recht vervolging	dismissal (from all legal prosecution)
+orang asing	foreigner; stranger
+orang dewasa	adult
+orang kaya	rich person
 orang ketiga	third person; the other man; the other woman
 orang lain	someone else, other people
+orang mati	dead person, the dead
 orang tua	parents; old person
 pada akhirnya	in the end
+pada awalnya	at first
 pada dasarnya	basically
+pada hari	on (pada hari Jumat: on Friday)
+pada hari itu	on that day
+pada malam hari	at night
+pada masa itu	at that time
+pada mulanya	at first
+pada pagi hari	in the morning
 pada pandangan pertama	at first glance, at first sight
+pada pukul	at (pada pukul enam: at six o'clock)
+pada saat	when, at the time of
+pada saat ini	at this moment, now
 pada saat itu	at that time
+pada saat yang sama	at the same time
 pada suatu hari	one day, once upon a time
+pada tahun	in the year
 pada umumnya	in general
+pada waktu	when, at the time of
 pada waktu itu	at that time
 padat karya	labor-intensive, work-intensive: requiring a great deal of work
+pagi hari	morning, in the morning
+pagi ini	this morning
 pahlawan kesiangan	someone takes credit for no action during critical period
+paling awal	the earliest
+paling banyak	the most; at most
 paling lambat	at the latest
+paling penting	the most important
 paling sedikit	at least
 paling tidak	at least
 panggil ambulans	call an ambulance
@@ -328,22 +509,29 @@ panjang tangan	thieving
 panjang umur	to live long; may you live long
 patah hati	heartbroken
 pembelaan terpaksa	self-defence right
+penuh dengan	full of
 percaya diri	confident
 percaya pada	to believe in
 perdana menteri	prime minister
+pergi berbelanja	to go shopping
+pergi kerja	to go to work
 peringatan dini	early-warning
 persetujuan bangunan gedung	planning permission
 pesawat terbang	aeroplane
 pidana mati	capital punishment, death penalty
+pintu masuk	entrance
 pour féliciter	^ congratulations
 pour remercier	^ thanks
 praduga tidak bersalah	presumption of innocence
 primus inter pares	first among equals
 pro bono publico	for the public good
+pulang ke rumah	to go home
 putus asa	to lose hope; desperate
 putusan bebas	acquittal, release
+rasa hormat	respect
 rendah hati	humble
 ringan tangan	ready to help; quick to hit
+ruang tamu	living room
 rumah makan	restaurant
 rumah sakit	hospital
 rumah tangga	household
@@ -354,35 +542,63 @@ sakit hati	hurt, offended
 salah kaprah	to misconceptualize
 salah paham	to misconstrue, to misunderstand
 salah satu	one of
+salah satu dari	one of
+salah satunya	one of them
 salah seorang	one of (people)
 salah tafsir	to misinterpret
 salinan sesuai aslinya	for true copy
 saling bertindak	to act with each other, to interact
+sama dengan	the same as, equal to
+sama halnya dengan	just as, the same as
 sama naskah	instructions for typing the manuscript in the correct font as written
 sama sekali	at all, completely
+sama seperti	the same as, like
 sambil menyelam minum air	to do two things in one single action; at one blast; in one fell swoop
+sampai di	to arrive at; up to
 sampai jumpa	see you later, goodbye
+sampai kapan	until when
+sampai saat ini	until now
 sampai sekarang	until now
 sampai titik darah penghabisan	to the limit, to the last drop of blood
 sans rancune	^ no hard feelings
+satu hal	one thing
 satu kali	once
 satu lagi	one more
 satu per satu	one by one
 satu sama lain	each other
 sayang sekali	what a pity
+sebagai akibat dari	as a result of
+sebagai bagian dari	as part of
+sebagai balasan	in reply, in return
 sebagai contoh	for example (as an example)
+sebagai hasil	as a result
+sebagai pengganti	in place of
+sebagai tambahan	in addition
+sebagian besar	most
+sebagian dari	a part of
+sebagian kecil	a small part
 sebelas dua belas	roughly the same, very similar; six of one, half a dozen of the other
 sebelum itu	before that
 sedikit demi sedikit	little by little
+sedikit lagi	a little more, nearly
 sedikit pun	(not) even a little
+segera setelah	soon after, as soon as
 sehubungan dengan	in connection with
+seiring dengan	along with, as
+seiring waktu	over time, as time goes by
+sejak awal	from the beginning
 sejak itu	since then
+sejak kecil	since childhood
+sejak lama	for a long time
+sejak saat itu	since then
+sejalan dengan	in line with
 sejauh ini	so far
 sekali lagi	once more, again
 sekali pakai	disposable, single-use, throwaway
 sekitar pukul	at about (a time)
 sekolah negeri	public school, state school: a publicly funded and administered school
 sekolah swasta	private school: a fee-charging private or independent school
+selain dari	apart from
 selain itu	besides that, in addition
 selamat datang	welcome
 selamat jalan	goodbye (to someone who leaves)
@@ -393,69 +609,134 @@ selamat siang	good day (around noon)
 selamat sore	good afternoon, good evening
 selamat tinggal	goodbye (to someone who stays)
 selamat ulang tahun	happy birthday
+semakin banyak	more and more
 sementara itu	meanwhile
 semua orang	everyone
 senggol bacok	violently reactive, sensitive
 seorang diri	alone, by oneself
+sepanjang hari	all day
+sepanjang waktu	all the time
 sepeda motor	motorbike
 sepemakan sirih	in the same duration as a people person eating a betel
+seperti apa	what kind of; what it is like
 seperti biasa	as usual
+seperti halnya	just as, like
 seperti ini	like this
 seperti itu	like that
+seperti yang	as, like
 sering kali	often, frequently
 sesuai dengan	in accordance with, matching
 sesudah itu	after that
 setelah itu	after that
+setiap bulan	every month
 setiap hari	every day
 setiap kali	every time
+setiap malam	every night
+setiap minggu	every week
 setiap orang	everyone, each person
+setiap pagi	every morning
+setiap tahun	every year
 setor muka	to show up as a sign of presence
+seumur hidup	all your life, for life
+siang dan malam	day and night
+siang hari	daytime, in the daytime
+siang ini	this afternoon
 siapa lagi	who else
 siapa pun	whoever, anyone
+siapa saja	who; anyone
 sidang terbuka untuk umum	in open court
+sinar matahari	sunlight
 singkat cerita	long story short
+sore hari	late afternoon, in the afternoon
+sore ini	this afternoon
 sotto voce	sotto voce
 suatu hari	one day
 suatu ketika	once, at one time
+suatu saat	some day, at some time
+suatu waktu	at some time
+sudah lama	for a long time; a long time ago
+sudah pernah	have already, have ever
 suku cadang	spare part
 sumber daya	resources
 sumber daya alam	natural resources
 sumber daya manusia	human resources
 sumpah serapah	curse
+surat kabar	newspaper
 syarat dan ketentuan	terms and conditions
+tadi malam	last night
 tahu diri	to know one's place
 tahun baru	New Year
 tahun cahaya	lightyear (astronomical distance)
 tahun depan	next year
+tahun ini	this year
 tahun lalu	last year
+tak ada	there is no, there are no
+tak hanya	not only
+tak lagi	no longer, not any more
+tak lama kemudian	not long after that
+tak seorang pun	nobody
+takut akan	afraid of
 tanda tangan	signature
 tanda tanya	question mark
 tanggal merah	holiday (a day declared free from work by the state or government)
 tanggung jawab	responsibility
+tapi juga	but also
 tatap muka	face to face (in person; directly; in the physical presence of somebody)
 teman sekelas	classmate
 tembak di tempat	to shoot on sight (to immediately fire upon a designated target as soon as it appear)
+tempat kerja	workplace
+tempat sampah	rubbish bin
+tempat tidur	bed
+tempat tinggal	home, place to live
 tempo dulu	the (relative) past, referring to former times; back in the day
 temu balik	retrieval
+tengah hari	midday
+tengah malam	midnight, in the middle of the night
 tentu saja	of course
 tepuk tangan	applause
+terbuat dari	to be made of
 terdiri atas	to consist of
 terdiri dari	to consist of
 tergantung pada	to depend on
 terima kasih	thank you
 terima pesanan	available for catering; available to order
+terjadi pada	to happen in, to happen on; to happen to
+terkait dengan	connected with
+termasuk di dalamnya	including
+tertarik dengan	to be interested in
 tertarik pada	interested in
+terus menerus	without stopping, all the time
 terus terang	frankly, honestly, straightforward, bluntly
+tetapi juga	but also
+tidak ada	there is no, there are no
+tidak ada seorang pun	nobody
 tidak apa-apa	it's all right, never mind
 tidak begitu	not very, not so
+tidak bisa	cannot
 tidak boleh	must not, may not
+tidak dapat	cannot
 tidak dapat diterima	unacceptable; inadmissible (unable to be accepted in a law court)
+tidak hanya	not only
+tidak jauh dari	not far from
+tidak juga	not really, not either
+tidak lagi	no longer, not any more
+tidak lain	nothing other than, none other than
+tidak lama	not long; soon
 tidak lama kemudian	not long after
+tidak lama setelah	not long after, soon after
+tidak masalah	no problem
 tidak masuk akal	to make no sense
+tidak mau	do not want to
+tidak mengherankan	it is no surprise
 tidak mungkin	impossible
+tidak peduli	do not care; no matter
+tidak percaya	do not believe
 tidak perlu	no need to
+tidak pernah	never
 tidak sengaja	by accident, not on purpose
+tidak seorang pun	nobody
 tidak seperti	unlike
+tidak tahu	do not know
 tidak tahu malu	thick-skinned, insensitive to criticism, shameless
 tidak terlalu	not very, not too
 tidak usah	no need to, don't have to
@@ -468,13 +749,19 @@ tout le monde	everyone, everybody
 turut serta	to take part
 tutup usia	to die, to pass away
 ulang tahun	birthday, anniversary
+umat manusia	humankind
 undang-undang dasar	constitution
+untuk itu	for that
+untuk pertama kali	for the first time
+untuk pertama kalinya	for the first time
+untuk sementara	for now, for a time
 uskup agung	archbishop
 walau bagaimanapun	however, in any case
 walaupun begitu	even so, nevertheless
 walaupun demikian	even so, nevertheless
 warga negara	citizen
 ya ampun	oh my goodness
+yakin bahwa	to be sure that
 yang akan datang	coming, next
 yang ditangguhkan	deferred
 yang lalu	ago; last

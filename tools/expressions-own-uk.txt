@@ -405,7 +405,6 @@
 у зв’язку з	because of, in connection with
 скоріше за все	most likely
 так само як	just as
-тим самим	and so, by this
 через деякий час	after some time
 ледь не	almost
 все більше	more and more
@@ -431,3 +430,4 @@
 з тим самим	with the same
 з метою	in order to, for the purpose of
 із тим самим	with the same
+тим самим	thereby, in this way; that same (з тим самим чоловіком: with that same man)

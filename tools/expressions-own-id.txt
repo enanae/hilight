@@ -303,3 +303,292 @@ kakak laki-laki	older brother
 minal aidin wal faizin	a greeting at Eid, when people ask each other for forgiveness
 sampai jumpa	see you later, goodbye
 kalah suara	to lose a vote
+# Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
+# real sentences alone; a phrase the two readings disagreed on is left out.
+ada yang	there are some who; is there anyone who
+air laut	sea water
+air terjun	waterfall
+akan tetapi	but, however
+akibat dari	as a result of, the result of
+anak kecil	small child
+anak tunggal	only child
+apa adanya	as it is, as you are
+apa artinya	what does it mean
+apa saja	what things; anything
+apa yang terjadi	what happened
+asal usul	origin
+bagaimana bisa	how can it be
+bagaimana caranya	how, in what way
+bagaimana dengan	what about
+bagaimana kalau	how about, what if
+bangga dengan	proud of
+baru pertama kali	for the first time
+baru saja	just, just now
+beberapa hari	a few days
+beberapa kali	several times
+beberapa saat	a moment, a while
+begitu banyak	so much, so many
+begitu pula	also, in the same way
+bekerja keras	to work hard
+belakangan ini	recently, lately
+belum lama ini	recently
+belum pernah	never, have never
+belum tentu	not certain, not necessarily
+berasal dari	to come from
+berbicara dengan	to talk to
+berbicara tentang	to talk about
+berhubungan dengan	connected with, to do with
+berlawanan dengan	the opposite of, against
+bersamaan dengan	at the same time as
+bertahan hidup	to survive
+berteman dengan	to be friends with
+bertemu dengan	to meet
+besok malam	tomorrow night
+besok pagi	tomorrow morning
+bukan hanya	not only
+bulan ini	this month
+dalam arti	in the sense of
+dalam bahaya	in danger
+dalam bentuk	in the form of
+dalam hal ini	in this case
+dalam hidup	in life
+dalam jangka panjang	in the long term
+dalam keadaan	in a state of
+dalam perjalanan	on the way
+dalam rangka	as part of; for the purpose of
+dalam waktu dekat	soon
+dalam waktu singkat	in a short time
+dan lain sebagainya	and so on
+dari awal	from the beginning
+dari belakang	from behind
+dari hari ke hari	day by day
+dari luar	from outside
+dari pada	than
+dari segi	in terms of, from the point of view of
+dekat dengan	near, close to
+demikian juga	also, in the same way
+demikian pula	also, in the same way
+dengan adanya	with, because there is
+dengan baik	well
+dengan bantuan	with the help of
+dengan cara	by, by means of
+dengan cara ini	in this way
+dengan cepat	quickly
+dengan jelas	clearly
+dengan mudah	easily
+dengan sangat	very, very much
+dengan segera	at once
+dengan sengaja	on purpose
+dengan tenang	calmly
+dengan tujuan	with the aim of
+di antaranya	among them
+di balik	behind
+di dekat	near
+di hadapan	in front of
+di kemudian hari	later, in the future
+di lain pihak	on the other hand
+di luar negeri	abroad
+di masa depan	in the future
+di masa lalu	in the past
+di rumah	at home
+di satu sisi	on the one hand
+di sekeliling	around
+di seluruh	all over
+di seluruh dunia	all over the world
+di sepanjang	along
+di sisi	beside; on the side
+di ujung	at the end of, at the edge of
+dibanding dengan	compared with
+dibandingkan dengan	compared with
+didasarkan pada	to be based on
+hal ini	this, this matter
+hal itu	that, that matter
+hal lain	something else, other things
+hal tersebut	this matter, that matter
+hal yang sama	the same thing
+hari berikutnya	the next day
+hari jadi	anniversary
+hari kerja	working day
+hari libur	day off, holiday
+hingga saat ini	until now
+ikut campur	to interfere
+ikut serta dalam	to take part in
+itulah mengapa	that is why
+itulah sebabnya	that is why
+jalan keluar	way out; solution
+jalan pulang	the way home
+jatuh cinta pada	to fall in love with
+jauh dari	far from
+jauh lebih	much more
+jauh sebelum	long before
+jika tidak	otherwise, if not
+kalau begitu	in that case, then
+kalau bisa	if possible
+kalau tidak	otherwise, if not
+kali pertama	the first time
+kantor polisi	police station
+kantor pos	post office
+kapan saja	at any time; at what times
+ke arah	towards
+ke rumah	home, to the house
+keesokan harinya	the next day
+keluar dari	to come out of, to leave
+kemarin malam	last night
+kepala sekolah	head teacher
+lain kali	another time, next time
+lebih awal	earlier
+lebih banyak	more
+lebih dulu	first, earlier
+lebih jauh	further
+lebih jauh lagi	further still, moreover
+lebih kurang	about, more or less
+lebih sedikit	less, fewer
+malam hari	night, at night
+masuk ke dalam	to go into
+melakukan perjalanan	to travel
+memainkan peran	to play a part
+memberi makan	to feed
+memegang peranan	to play a part
+meminta bantuan	to ask for help
+memutuskan untuk	to decide to
+menarik diri	to withdraw
+menarik perhatian	to attract attention
+mencari tahu	to find out, to try to find out
+mengajukan pertanyaan	to ask a question
+mengambil alih	to take over
+mengambil langkah	to take steps
+menghabiskan waktu	to spend time
+menikah dengan	to marry
+menurut saya	in my opinion
+menyadari bahwa	to realise that
+meski demikian	even so
+minggu ini	this week
+oleh karenanya	because of that
+orang asing	foreigner; stranger
+orang dewasa	adult
+orang kaya	rich person
+orang mati	dead person, the dead
+pada awalnya	at first
+pada hari	on (pada hari Jumat: on Friday)
+pada hari itu	on that day
+pada malam hari	at night
+pada masa itu	at that time
+pada mulanya	at first
+pada pagi hari	in the morning
+pada pukul	at (pada pukul enam: at six o'clock)
+pada saat	when, at the time of
+pada saat ini	at this moment, now
+pada saat yang sama	at the same time
+pada tahun	in the year
+pada waktu	when, at the time of
+pagi hari	morning, in the morning
+pagi ini	this morning
+paling awal	the earliest
+paling banyak	the most; at most
+paling penting	the most important
+penuh dengan	full of
+pergi berbelanja	to go shopping
+pergi kerja	to go to work
+pintu masuk	entrance
+pulang ke rumah	to go home
+rasa hormat	respect
+ruang tamu	living room
+salah satu dari	one of
+salah satunya	one of them
+sama dengan	the same as, equal to
+sama halnya dengan	just as, the same as
+sama seperti	the same as, like
+sampai di	to arrive at; up to
+sampai kapan	until when
+sampai saat ini	until now
+satu hal	one thing
+sebagai akibat dari	as a result of
+sebagai bagian dari	as part of
+sebagai balasan	in reply, in return
+sebagai hasil	as a result
+sebagai pengganti	in place of
+sebagai tambahan	in addition
+sebagian besar	most
+sebagian dari	a part of
+sebagian kecil	a small part
+sedikit lagi	a little more, nearly
+segera setelah	soon after, as soon as
+seiring dengan	along with, as
+seiring waktu	over time, as time goes by
+sejak awal	from the beginning
+sejak kecil	since childhood
+sejak lama	for a long time
+sejak saat itu	since then
+sejalan dengan	in line with
+selain dari	apart from
+semakin banyak	more and more
+sepanjang hari	all day
+sepanjang waktu	all the time
+seperti apa	what kind of; what it is like
+seperti halnya	just as, like
+seperti yang	as, like
+setiap bulan	every month
+setiap malam	every night
+setiap minggu	every week
+setiap pagi	every morning
+setiap tahun	every year
+seumur hidup	all your life, for life
+siang dan malam	day and night
+siang hari	daytime, in the daytime
+siang ini	this afternoon
+siapa saja	who; anyone
+sinar matahari	sunlight
+sore hari	late afternoon, in the afternoon
+sore ini	this afternoon
+suatu saat	some day, at some time
+suatu waktu	at some time
+sudah lama	for a long time; a long time ago
+sudah pernah	have already, have ever
+surat kabar	newspaper
+tadi malam	last night
+tahun ini	this year
+tak ada	there is no, there are no
+tak hanya	not only
+tak lagi	no longer, not any more
+tak lama kemudian	not long after that
+tak seorang pun	nobody
+takut akan	afraid of
+tapi juga	but also
+tempat kerja	workplace
+tempat sampah	rubbish bin
+tempat tidur	bed
+tempat tinggal	home, place to live
+tengah hari	midday
+tengah malam	midnight, in the middle of the night
+terbuat dari	to be made of
+terjadi pada	to happen in, to happen on; to happen to
+terkait dengan	connected with
+termasuk di dalamnya	including
+tertarik dengan	to be interested in
+terus menerus	without stopping, all the time
+tetapi juga	but also
+tidak ada	there is no, there are no
+tidak ada seorang pun	nobody
+tidak bisa	cannot
+tidak dapat	cannot
+tidak hanya	not only
+tidak jauh dari	not far from
+tidak juga	not really, not either
+tidak lagi	no longer, not any more
+tidak lain	nothing other than, none other than
+tidak lama	not long; soon
+tidak lama setelah	not long after, soon after
+tidak masalah	no problem
+tidak mau	do not want to
+tidak mengherankan	it is no surprise
+tidak peduli	do not care; no matter
+tidak percaya	do not believe
+tidak pernah	never
+tidak seorang pun	nobody
+tidak tahu	do not know
+umat manusia	humankind
+untuk itu	for that
+untuk pertama kali	for the first time
+untuk pertama kalinya	for the first time
+untuk sementara	for now, for a time
+yakin bahwa	to be sure that
