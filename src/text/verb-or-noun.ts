@@ -335,6 +335,7 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   fr: words('recherche commande programme réserve liste note marque montre mets'),
   it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia taglia'),
   pl: words('ustaw'),
+  ar: words('شغل قول قولي'),
   pt: words('volta liga procura reserva marca conta toca toque compra lista'),
 };
 /** What a noun or an adjective has after it, where a command would have its object: "Spil er sjove", "Svar og spørgsmål". */

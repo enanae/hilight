@@ -121,3 +121,218 @@
 سأخرج	Verb	I will go out, I will leave
 أقلق	Verb	to worry
 تقلق	Verb	to worry
+و	Conjunction	and
+جدة	Noun	grandmother; Jeddah (a city in Saudi Arabia)
+طفي	Verb	to turn off, to put out (in spoken Arabic)
+مره	Adverb	once, one time; very (in spoken Arabic)
+أبي	Noun	my father; I want (in spoken Arabic)
+أبيك	Noun	your father; I want you (in spoken Arabic)
+المسا	Noun	the evening (in spoken Arabic)
+ودي	Adjective	friendly; I would like (in spoken Arabic)
+توقعات	Noun	forecast, expectations
+وريني	Verb	show me (in spoken Arabic)
+أسوي	Verb	I do, I make (in spoken Arabic)
+اسويه	Verb	I do it, I make it (in spoken Arabic)
+تسوي	Verb	you do, you make; she does, she makes (in spoken Arabic)
+تسويه	Verb	you do it, you make it (in spoken Arabic)
+تسويها	Verb	you do it, you make it (in spoken Arabic)
+يسوي	Verb	he does, he makes (in spoken Arabic)
+لتسوي	Verb	to do, to make (in spoken Arabic)
+شيل	Verb	to remove, to take away; to carry (in spoken Arabic)
+خلي	Verb	to let, to make; to leave, to keep (in spoken Arabic)
+خليني	Verb	let me (in spoken Arabic)
+خل	Noun	vinegar; let (in spoken Arabic)
+بيكون	Verb	will be (in spoken Arabic)
+شوية	Adverb	a little, a bit (in spoken Arabic)
+شويه	Adverb	a little, a bit (in spoken Arabic)
+الليلة	Adverb	tonight; the night
+حبيت	Verb	I liked, I loved (in spoken Arabic)
+الي	Pronoun	who, which, that (in spoken Arabic)
+لبكره	Adverb	for tomorrow, until tomorrow (in spoken Arabic)
+بكرا	Adverb	tomorrow (in spoken Arabic)
+بعدين	Adverb	later, then (in spoken Arabic)
+لبعدين	Adverb	for later (in spoken Arabic)
+ثمنية	Numeral	eight (in spoken Arabic)
+باراك	Proper noun	Barack (a first name)
+أمازون	Proper noun	Amazon (a company; a river in South America)
+ونص	Noun	and a half (in spoken Arabic); and a text
+أجدد	Adjective	newest, latest
+الغدا	Noun	lunch (in spoken Arabic)
+العشا	Noun	dinner (in spoken Arabic)
+يوجد	Verb	there is, there are
+توجد	Verb	there is, there are
+أحسن	Adjective	better; best
+صفر	Numeral	zero
+العب	Verb	to play
+الإثنين	Noun	Monday
+تهتم	Verb	to be interested, to care about
+المنزل	Noun	house, home
+الصباح	Noun	the morning
+لزوجتي	Noun	for my wife, to my wife
+فاضي	Adjective	empty; free, not busy (in spoken Arabic)
+فاضية	Adjective	empty; free, not busy (in spoken Arabic)
+الحر	Noun	the heat
+الحر	Adjective	free
+أجازة	Noun	holiday, leave
+التراكم	Noun	accumulation, piling up
+إغلاق	Noun	closing, shutting
+إثارة	Noun	excitement; stirring up
+التخرج	Noun	graduation
+النقر	Noun	clicking, tapping
+الشي	Noun	the thing (in spoken Arabic)
+الدوام	Noun	working hours; على الدوام: always
+تقلي	Verb	to fry
+خافتة	Adjective	dim, faint
+رياضية	Adjective	sports, of sport
+رياضية	Noun	athlete (a woman)
+المواصلات	Noun	transport
+الغسيل	Noun	laundry, washing
+للغسيل	Noun	for the laundry, for washing
+بكم	Adverb	how much (asking the price); with you, to you
+معاي	Adverb	with me (in spoken Arabic)
+اضغطي	Verb	press (said to a woman)
+اطبخي	Verb	cook (said to a woman)
+زر	Noun	button
+يكلف	Verb	to cost; to give a task to
+يعجبني	Verb	I like it, it pleases me
+علميني	Verb	teach me (said to a woman)
+كبسة	Noun	kabsa (a dish of rice and meat); press
+منسف	Noun	mansaf (a dish of lamb and rice)
+واش	Pronoun	what (in spoken Arabic)
+أدري	Verb	I know (ما أدري: I don't know)
+ادري	Verb	I know (ما ادري: I don't know)
+تدري	Verb	you know; she knows
+يدري	Verb	he knows; to know
+أدور	Verb	I look for (in spoken Arabic); to turn, to go round
+أهواك	Verb	I love you
+لوحده	Adverb	alone, by himself, by itself
+لوحدي	Adverb	alone, by myself
+لوحدها	Adverb	alone, by herself, by itself
+انك	Conjunction	that you
+ايه	Adverb	yes; what (in spoken Arabic)
+الين	Preposition	until (in spoken Arabic); yen (the currency of Japan)
+الفين	Numeral	two thousand
+ألفين	Numeral	two thousand
+دافي	Adjective	warm (in spoken Arabic)
+هادي	Adjective	calm, quiet (in spoken Arabic); المحيط الهادي: the Pacific Ocean
+هاد	Determiner	this (in spoken Arabic)
+هاي	Determiner	this (in spoken Arabic); hi
+وطي	Verb	to turn down, to lower (in spoken Arabic)
+حيل	Adverb	very, a lot (in spoken Arabic); tricks
+الرملية	Adjective	sandy, of sand
+بستناك	Verb	I am waiting for you (in spoken Arabic)
+جيزان	Proper noun	Jazan (a city in Saudi Arabia)
+ترا	Adverb	you know, by the way (in spoken Arabic)
+ترى	Adverb	you see; she sees; يا ترى: I wonder
+غيري	Pronoun	other than me, someone else
+ريم	Proper noun	Reem (a first name)
+نانسي	Proper noun	Nancy (a first name)
+كريم	Adjective	generous, kind
+كريم	Noun	cream
+بتبدا	Verb	will begin (in spoken Arabic)
+تبدا	Verb	you begin, she begins; to begin
+بعطيها	Verb	I will give her (in spoken Arabic)
+صحاب	Noun	friends (in spoken Arabic)
+صحيني	Verb	wake me up (in spoken Arabic)
+عندك	Preposition	you have; with you, at your place
+عنده	Preposition	he has; with him, at his place
+عندنا	Preposition	we have; with us, at our place
+عندهم	Preposition	they have; with them, at their place
+قول	Noun	saying, statement
+قول	Verb	to say, to tell
+قولي	Verb	say, tell (said to a woman)
+قولي	Noun	my words, what I say
+سلق	Noun	boiling (of food)
+سلق	Verb	to boil (food)
+منى	Proper noun	Mona (a first name)
+العربية	Adjective	Arab, Arabic; the Arabic language
+بتشجيع	Noun	with the encouragement of
+باسمه	Noun	in his name, in its name
+التفخيم	Noun	praise that makes something sound grand
+المتقنة	Adjective	skilful, well made
+الأخضر	Adjective	green
+التواجد	Noun	being present, being there
+سألتني	Verb	she asked me, you asked me
+الهزة	Noun	tremor, shake
+الهزات	Noun	tremors, shakes
+والهزات	Noun	and tremors, and shakes
+أقاربها	Noun	her relatives
+أقاربه	Noun	his relatives
+لمطوري	Noun	for the developers of
+مطوري	Noun	developers
+لمطالب	Noun	to the demands of
+مطالب	Noun	demands
+واعدة	Adjective	promising
+للقاء	Noun	to meet; for a meeting
+لعقود	Noun	for decades; for contracts
+تعلن	Verb	to announce, to declare
+يعلن	Verb	to announce, to declare
+لتعلن	Verb	to announce, to declare
+ويعلن	Verb	and announces, and declares
+أربعين	Numeral	forty
+للقطع	Noun	for cutting; for the pieces
+سارع	Verb	to hurry, to be quick to do
+ليحرز	Verb	to score, to achieve
+يحرز	Verb	to score, to achieve
+المطلوب	Adjective	required, wanted
+المطلوبة	Adjective	required, wanted
+نبوءة	Noun	prophecy
+التعذيب	Noun	torture
+الرشاقة	Noun	agility, being light and quick
+تحويها	Verb	contains them, contains it
+الهبوط	Noun	landing; going down, decline
+حيال	Preposition	about, towards
+سحب	Verb	to pull; to withdraw
+المبنية	Adjective	built; based
+الأكفاء	Adjective	capable, good at their work
+الشمل	Noun	togetherness (لمّ الشمل: bringing a family back together)
+المنزلية	Adjective	household, home
+المنزلي	Adjective	household, home
+التسلط	Noun	domination, bossing others about
+للتأجير	Noun	for rent, for hire
+تحدد	Verb	to determine, to decide; to set
+يحدد	Verb	to determine, to decide; to set
+التراشق	Noun	throwing things or insults at each other
+النوعية	Noun	quality; kind
+النوعية	Adjective	specific; of high quality
+البالغين	Noun	adults
+البالغون	Noun	adults
+يسير	Verb	to go, to walk, to move
+هائلة	Adjective	huge, enormous
+جارفة	Adjective	sweeping, very strong
+المراكب	Noun	boats
+التحكم	Noun	control, controlling
+الفيدرالية	Adjective	federal
+وسكانها	Noun	and its inhabitants, and its people
+سكانها	Noun	its inhabitants, its people
+مطرب	Noun	singer
+المستورد	Adjective	imported; the importer
+لتكون	Verb	to be, so as to be
+ليكون	Verb	to be, so as to be
+حلفاء	Noun	allies
+معتقدات	Noun	beliefs
+راسخة	Adjective	firm, deeply rooted
+راسخ	Adjective	firm, deeply rooted
+النصية	Adjective	text, written
+المدونين	Noun	bloggers
+لهواة	Noun	for lovers of, for people who enjoy
+المجازر	Noun	massacres; slaughterhouses
+تلتها	Verb	followed it, came after it
+استحواذ	Noun	takeover, taking control; possession of the ball
+تدفقات	Noun	flows
+الاصطدام	Noun	collision, crash
+يقام	Verb	to be held, to take place
+تقام	Verb	to be held, to take place
+الوافدين	Noun	newcomers, people arriving from abroad
+إبقاء	Noun	keeping
+التصورات	Noun	ideas, ways of imagining something
+مدنية	Adjective	civil, civilian
+مفاجئة	Adjective	sudden, surprising
+مفاجئ	Adjective	sudden, surprising
+لكأس	Noun	for the cup, to the cup
+دفعة	Noun	payment; batch, group; push
+وحقنة	Noun	and an injection
+حقنة	Noun	injection
+الأجل	Noun	term, length of time; the time set for something
+القوى	Noun	forces, powers
+المكالمات	Noun	phone calls
