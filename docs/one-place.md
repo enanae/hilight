@@ -42,6 +42,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
+| Which words “Practise 7 words” takes in Vocabulary and at a chapter’s end, and what the button says | `src/app/practice-offer.ts` | `tests/practice-offer.test.ts`, `e2e/practice-offer.e2e.mjs` |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |

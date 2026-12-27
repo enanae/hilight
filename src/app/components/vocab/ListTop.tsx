@@ -51,6 +51,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
   const { chosen, setChosen, reviewing } = choosing;
   const chooseAll = () => setChosen(new Set(groups.map((group) => group.key)));
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
+  const practiseRow = <PractiseRow lang={lang} config={config} choices={choices} words={groups} phrases={phrases.visible} />;
   return (
     <>
       <div class="vocab-header frame-head vt-bar">
@@ -85,6 +86,8 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
       )}
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         {searchRow}
+        {/* On a phone held sideways the share stands here, and under it the button would be out of sight. */}
+        {shareLine && practiseRow}
         {shareLine}
         {/* While A to Z goes where the search says, the order stays in sight, so the list reads as whole, not filtered. */}
         {(!search || jumping) && (
@@ -96,7 +99,7 @@ export function ListTop({ lang, config, bookMode, choices, listed, phrases, choo
             ))}
           </div>
         )}
-        <PractiseRow lang={lang} config={config} choices={choices} words={groups} phrases={phrases.visible} />
+        {!shareLine && practiseRow}
         <ListNotices
           config={config}
           lang={lang}

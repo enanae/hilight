@@ -443,14 +443,16 @@ function SittingCount(): JSX.Element | null {
 const WORDS_UNDER_TITLE = 6;
 
 /**
- * The words marked in this reading that are not Known, the newest first, and a button that practises them (27 Dec 2026:
- * of three drawings, five of nine simulated readers put the one with the words first).
+ * The words marked in this reading, the newest first and those now Known last, and a button that practises the others
+ * (27 Dec 2026: of three drawings, five of nine simulated readers put the one with the words first).
  */
 function MarkedHere(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
-  const words = splitKnown(sitting).rows.reverse();
-  if (words.length === 0) return null;
+  const { rows, known } = splitKnown(sitting);
+  // Nothing but Known words (a chapter's rest marked at once) is no list of words to learn.
+  if (rows.length === 0) return null;
+  const words = [...rows.reverse(), ...known.reverse()];
   return (
     <>
       <p class="hl-end-words" {...bookText(sitting.language)}>
@@ -465,7 +467,7 @@ function MarkedHere(): JSX.Element | null {
           </span>
         )}
       </p>
-      <PractiseMarked language={sitting.language} words={words} />
+      <PractiseMarked language={sitting.language} words={rows} />
     </>
   );
 }
@@ -474,12 +476,12 @@ function MarkedHere(): JSX.Element | null {
 function PractiseMarked({ language: lang, words }: { language: string; words: readonly string[] }): JSX.Element | null {
   // Read again when Practice closes: words practised today are not offered again.
   modal.value;
-  const items = wordsNotPractisedToday(lang, words);
-  if (items.length < MIN_WARM_UP) return null;
+  const offer = wordsNotPractisedToday(lang, words);
+  if (offer.items.length === 0 || (offer.items.length < MIN_WARM_UP && !offer.leftOver)) return null;
   return (
-    <button type="button" class="hl-end-button hl-end-practise" tabIndex={-1} onClick={whileWorking(() => openPracticeRound(items, 'words'))}>
+    <button type="button" class="hl-end-button hl-end-practise" tabIndex={-1} onClick={whileWorking(() => openPracticeRound(offer.items, 'words'))}>
       <Icon name="practice" size={18} />
-      {practiseLabel(items.length)}
+      {practiseLabel(offer)}
     </button>
   );
 }
@@ -528,9 +530,9 @@ function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | nu
  * "This reading session" (stories RD5 and MA10), on top of the chapter end, at the first chapter end of a reading
  * session: where it began, when, and the words marked in it, each answering as in the book; Open in the
  * diary, and Undo the marks from this reading session. Left out when the reading session has no marked words yet, and at its
- * later chapter ends, which show ThisSittingLine.
+ * later chapter ends, which show ThisSittingLine. `practise`: whether its words can be practised from here.
  */
-function ThisSitting({ section }: { section: number }): JSX.Element | null {
+function ThisSitting({ section, practise = true }: { section: number; practise?: boolean }): JSX.Element | null {
   // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
   // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
   const drawn = useRef<Sitting | null>(null);
@@ -592,7 +594,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           </p>
         )}
       </div>
-      <PractiseMarked language={sitting.language} words={rows} />
+      {practise && <PractiseMarked language={sitting.language} words={rows} />}
       {/* That what was marked is kept, and where (motion round 12, 2B): a tick and "Kept on this iPhone". */}
       <p class="hl-end-kept">
         <Icon name="check" size={18} />
@@ -1178,6 +1180,8 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
   const learning = words ? learningWords(words, lang) : [];
   // "Practise them" practises exactly the words counted, as many as the size chosen takes (sizeCount).
   const practising = sizeCount(sessionSize.value, learning.length);
+  // The book's words are offered below, and this reading's are among them: one button (a reader met two, 27 Dec 2026).
+  const practisesBook = learning.length > 0 && items.length >= MIN_WARM_UP;
   const from = entry?.start?.known ?? null;
   const area = useEndInView();
   return (
@@ -1209,9 +1213,9 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
             Read its first page again
           </button>
           {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
-          <ThisSitting section={sectionIndex} />
+          <ThisSitting section={sectionIndex} practise={!practisesBook} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
-          {learning.length > 0 && items.length >= MIN_WARM_UP && ahead ? (
+          {practisesBook && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>
                 {wordsAtMiddleLevels(learning.length, middleLevels(levels.value, offPath.value).map((level) => level.name))}

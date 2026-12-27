@@ -233,7 +233,7 @@
   display: flex;
   flex: 1;
   align-items: baseline;
-  gap: 2px 12px;
+  gap: 0 var(--gap-groups);
   min-width: 0;
 }
 .vt-practise-label {
@@ -244,9 +244,12 @@
 .vt-practise-samples {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--gap-groups);
   overflow: hidden;
   min-width: 0;
+  /* Room for the highlight, which stands out beyond its word at both ends. */
+  margin-inline: calc(-1 * var(--gap-parts));
+  padding-inline: var(--gap-parts);
   height: 1.5em;
   font: 400 var(--text-base) / 1.5 var(--font-book);
 }

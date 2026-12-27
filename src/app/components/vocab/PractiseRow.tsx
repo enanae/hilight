@@ -36,17 +36,18 @@ export function PractiseRow({ lang, config, choices, words, phrases }: Props): J
   // Not while searching: the button would come and go with each letter typed.
   const offered = panel.value === 'vocab' && !search;
   const loaded = practiceLoaded.value;
-  const items = useMemo(() => {
-    if (!offered) return [];
+  const offer = useMemo(() => {
+    if (!offered) return null;
     if (showingPhrases) return phrasesToPractise(lang, phrases.map((row) => row.id));
     return wordsToPractise(lang, words.flatMap((group) => [group.key, ...group.words.map((w) => w.word)]));
   }, [offered, loaded, showingPhrases, lang, config, words, phrases]);
-  if (items.length === 0) return null;
+  if (offer === null || offer.items.length === 0) return null;
+  const { items } = offer;
   return (
     <button type="button" class="vt-practise" onClick={() => openPracticeRound(items, 'words')}>
       <Icon name="practice" size={20} />
       <span class="vt-practise-text">
-        <span class="vt-practise-label">{practiseLabel(items.length, showingPhrases ? 'phrases' : 'words')}</span>
+        <span class="vt-practise-label">{practiseLabel(offer, showingPhrases ? 'phrases' : 'words')}</span>
         {/* With one level chosen, the list under it begins with these very words. */}
         {filter === 'all' && (
           <span class="vt-practise-samples book-lang" lang={lang} aria-hidden="true">
