@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadWordPairs } from '../src/forms/word-pairs';
 
 // Levels: van and iba follow ir; vino is its own word, not marked yet, and venir a word of its own. mata follows matar,
 // its usual word. fuera is its own word too, marked (3), and ser is Known.
 const levels: Record<string, number> = { ir: 3, venir: 2, matar: 3, fuera: 3, ser: 2 };
-const levelWords: Record<string, string> = { van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar', fuera: 'fuera', ser: 'ser' };
+const levelWords: Record<string, string> = { niña: 'niño', niñas: 'niño', van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar', fuera: 'fuera', ser: 'ser' };
 vi.mock('../src/vocab/vocabulary', () => ({
   vocabulary: {
     levelWord: (_: string, word: string) => levelWords[word] ?? word,
@@ -50,6 +51,16 @@ describe('the word in focus follows the definition the panel shows for it here',
     expect(van.dataset.follows).toBeUndefined();
     expect(levelWordOf(van)).toBe('van');
     expect(followedHere.value).toBeNull();
+  });
+
+  it('has the level of niño where the panel shows niña, "girl": the two have one level', async () => {
+    await loadWordPairs('es');
+    for (const word of ['niña', 'niñas']) {
+      const girl = span(word);
+      followHere('es', girl, 'niña');
+      expect(levelWordOf(girl)).toBe(word);
+      expect(followedHere.value).toBeNull();
+    }
   });
 
   it('follows only a dictionary form of its own: a spelling that follows another word cannot hold a level', () => {

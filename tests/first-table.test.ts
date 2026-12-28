@@ -5,19 +5,25 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { beforeFirstTable } from '../src/app/first-table';
 import { keepShownLevels } from '../src/app/keep-shown-levels';
 import { setFormTable } from '../src/forms/registry';
+import { withUsualFirst } from '../src/forms/usual';
+import { loadWordPairs } from '../src/forms/word-pairs';
 import { parseFormTable } from '../src/forms/table';
 import { forms } from '../src/phrases/forms';
 import { closeDatabases, getWords, putLemmas, putWords } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
 import type { Level } from '../src/types';
 
-const TABLE = parseFormTable(
-  ['#hilight-forms 1 lemma-edits', 'be 0are|0 0is|0 2|0', 'go 0went|0 2es|0 2|0', 'hidden 6|0', 'hide 3den|1 4|0', 'mother 6|0 6s|0'].join('\n') + '\n',
+const TABLE = withUsualFirst(
+  parseFormTable(
+    ['#hilight-forms 1 lemma-edits', 'be 0are|0 0is|0 2|0', 'go 0went|0 2es|0 2|0', 'hidden 6|0', 'hide 3den|1 4|0', 'mother 6|0 6s|0'].join('\n') + '\n',
+  ),
+  new Map([['hidden', 'hidden']]),
 );
 
 /** The table as the app puts it to use the first time a book in English is opened with it. */
 async function openWithTable(): Promise<void> {
   await beforeFirstTable('en', TABLE);
+  await loadWordPairs('en');
   setFormTable('en', TABLE);
   await keepShownLevels('en');
 }

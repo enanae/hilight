@@ -77,3 +77,12 @@ export async function phoneAMarkedVerbListedUnderItsPartnerKeepsItsLevel(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   await staysLearningWhenSelected(page, 'śpiewać', 1, 'to sing');
 }
+
+/** Words for a man and a woman that differ only in the ending have one level (src/forms/word-pairs.ts), also when it is set where the panel shows "girl". */
+export async function phoneALevelGivenToGirlIsBoysToo(ctx) {
+  const page = await openBook(ctx, ctx.books.spanishGoes, 'es');
+  await page.markWord('niña');
+  const levels = () => ['niña', 'niños'].map((word) => window.__e2e.levelsOf(word)[0]).join();
+  await page.waitFor(levels, { message: 'the page has both words' });
+  assert.equal(await page.evaluate(levels), `${LEARNING},${LEARNING}`, 'niña and niños are Learning');
+}

@@ -9,6 +9,7 @@
  */
 import { signal } from '@preact/signals';
 import { spellingKeyOf } from '../text/word-key';
+import { hasLevelOf } from '../forms/word-pairs';
 import { vocabulary } from '../vocab/vocabulary';
 import { forms } from '../phrases/forms';
 import type { Level } from '../types';
@@ -54,7 +55,10 @@ export function followHere(language: string, span: HTMLElement | null, chosen: s
   const earlier = followedHere.peek();
   const spelling = span?.dataset.word;
   const usual = spelling ? vocabulary.levelWord(language, spelling) : undefined;
-  const key = chosen === null ? undefined : spellingKeyOf(chosen, language);
+  const lemma = chosen === null ? undefined : spellingKeyOf(chosen, language);
+  // "niñas" shows the definition of niña and has the level of niño (forms/word-pairs.ts): a level set here is for both.
+  const paired = lemma !== undefined && usual !== undefined && hasLevelOf(language, lemma, usual);
+  const key = paired ? undefined : lemma;
   const word = key === undefined ? undefined : vocabulary.levelWord(language, key);
   // A dictionary form the spelling may be a form of can be followed too, though that form alone is usually another
   // word: the reading keeps it as itself (forms.formOf). "los pedidos", the noun pedido, "order", whose spelling alone
