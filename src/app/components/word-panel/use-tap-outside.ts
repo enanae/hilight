@@ -1,6 +1,7 @@
 import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { endHandleAt } from '../../../phrases/end-handles';
+import { notePressClosedPanel } from '../../press-closed-panel';
 import { TAP_SLOP } from '../../../reader/long-press';
 
 export interface TapOutside {
@@ -19,12 +20,16 @@ export interface TapOutside {
  * While the panel is open, a tap outside it closes it, and a scroll of the page outside it calls onPageScroll.
  * A press on a word leaves it open (the word-by-word mode moves on), and a finger that may be starting a scroll
  * or a drag of a word's end closes it only if it lifts where it came down. The handlers are the ones given when
- * the panel opened.
+ * the panel opened. The tap that closes it does not turn the page as well (press-closed-panel.ts).
  */
 export function useTapOutside(open: boolean, { element, scroller, close, ownScroll, onPageScroll }: TapOutside): void {
   useEffect(() => {
     if (!open) return;
     const inside = (event: Event) => element.current !== null && event.composedPath().includes(element.current);
+    const closeByPress = () => {
+      notePressClosedPanel();
+      close();
+    };
     let pendingTap: { id: number; x: number; y: number } | null = null;
     const onPointerDown = (event: PointerEvent) => {
       if (inside(event)) return;
@@ -50,12 +55,12 @@ export function useTapOutside(open: boolean, { element, scroller, close, ownScro
         pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
         return;
       }
-      close();
+      closeByPress();
     };
     const onPointerUp = (event: PointerEvent) => {
       const tap = pendingTap;
       pendingTap = null;
-      if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP) close();
+      if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP) closeByPress();
     };
     const onPointerCancel = () => void (pendingTap = null);
     let frame = 0;

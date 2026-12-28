@@ -26,6 +26,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which places a click on the page closes, and that the click does nothing else | `src/app/page-click-closes.ts` | `e2e/page-click-closes.e2e.mjs` |
 | Which key does which action, in the keyboard layout of any country | `src/app/action-keys.ts`, and `src/app/popup-keys.ts` for a + on a digit key | `tests/action-keys.test.ts`, `tests/popup-keys.test.tsx`, `wordPanelKeysWorkInEveryCountry` in `e2e/keyboard.e2e.mjs` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
+| That a press beside the open card only closes it, and does not turn the page too | `src/app/press-closed-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | That a card on a computer leaves the whole sentence in view, for a word and a phrase | `sentenceRect` in `src/app/pressed-word.ts`, asked in `src/app/components/word-panel/place-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
@@ -56,6 +57,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Continue reading opens from a place over the page | `src/app/continue-reading.ts` | `e2e/practice-today.e2e.mjs` |
 | How many new words Practice brings, for Review on Home and for “Words due today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |
+| How an icon is drawn, and which icon a tab has | `src/app/components/Icon.tsx`; the tabs: `TAB_ICONS` in `PlaceTabs.tsx`; "Back up now": `back-up-icon.ts` | |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |

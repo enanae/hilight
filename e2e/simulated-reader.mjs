@@ -36,6 +36,7 @@ import { ReaderDictionary } from './simulated-reader/dictionary.mjs';
 import { openExperimenterDoor, openReaderDoor } from './simulated-reader/doors.mjs';
 import { InventedWords } from './simulated-reader/invented-words.mjs';
 import { Session } from './simulated-reader/session.mjs';
+import { printStrain } from './simulated-reader/strain-report.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const text = { type: 'string' };
@@ -136,6 +137,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, async () => {
     for (const door of doors) door.close();
     await session.close();
+    printStrain(record);
     process.exit(0);
   });
 }

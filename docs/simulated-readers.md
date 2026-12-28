@@ -19,7 +19,7 @@ A simulated reader is a Claude agent that uses HiLight as one particular person 
    ```
    It prints two addresses: the reader's, and one for you. The top of `e2e/simulated-reader.mjs` lists the choices, such as other devices, a date, or a reader with months of saved words.
 4. **Start the reader** as a new agent. Give it who it is, what it wants to do, and the reader's address. Opening that address shows it everything it can do.
-5. **Stop the device** with Ctrl-C (or `kill` with the number of its process) when the reader is done. New dictionary answers are saved then.
+5. **Stop the device** with Ctrl-C (or `kill` with the number of its process) when the reader is done. New dictionary answers are saved then, and the tool prints what the walk asked of the reader's thumb, fingers and eyes (see below).
 
 ## What the reader may be given
 
@@ -42,6 +42,24 @@ After every press the reader gets a sentence about the wait, such as "The screen
 `dictionaryPagesFetched` names the words whose definitions were not in the recorded dictionary at that press, so that they had to be fetched. A wait for the definition of one of them says nothing about HiLight, so leave it out when you judge. HiLight also looks up the next words ahead, so the fetched word is often not the one that was pressed. The reader is not told: readers who were told excused every slow definition. When it happens often, record the dictionary first (step 2).
 
 At your address, `/state` and `/eval?js=` look inside the app. They are closed from the reader's first `/task` until `/done`. `/later?days=3`, `/network?on=0`, `/wipe` and `/savestate?path=` set the scene, and `/info` says where everything is.
+
+## What a walk asks of thumb, fingers and eyes
+
+Every walk is measured with [the thumb simulation](thumb-simulation.md), [the keyboard simulation](keyboard-simulation.md) and [the eye simulation](eye-simulation.md). Nothing has to be turned on. The result is printed when the device is stopped, for each task and with the hardest single presses. To see it again, or to put two walks through the same tasks side by side:
+
+```bash
+node e2e/simulated-reader/strain-report.mjs /tmp/record-1
+node e2e/simulated-reader/strain-report.mjs /tmp/record-before /tmp/record-after
+```
+
+- **Thumb** counts what every press, hold, slide and scroll costs, in easy presses: 3 is as much work as three presses on a large button where the thumb rests. **Out of reach** is how many of them make the reader move the phone in the hand.
+- **Fingers on the keys** is the same for the keys a laptop reader pressed, with the left hand on the keys and the right on the mouse. Clicks are not measured.
+- **Eyes** is how many seconds the reader spends looking for the buttons they pressed. A button pressed for the first time is looked for on the whole screen. After that the reader knows where it is. Reading, and looks that end without a press, are not in it.
+- With two walks, the second is shown with the first as 100, and it is called easier or harder only when that is so in 95 of 100 tries.
+
+The presses are the ones the reader made, wrong ones too. So two readers differ also where the design is the same: read what each did before you put a difference down to the design. All three are estimates that have not been checked against real people. Thumb and eyes are measured on `iphone-15` and `iphone-home-screen`, because the simulations know the size of those screens. On other devices the column shows "-".
+
+What stood on the screen at each press is kept in `scenes.jsonl.gz`, in the folder of the record.
 
 ## Comparing two versions
 

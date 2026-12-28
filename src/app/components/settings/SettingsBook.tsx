@@ -33,7 +33,7 @@ const TABS: readonly PlaceTab<SettingsTab>[] = [
   { id: 'reading', label: 'Reading', icon: 'tab-reading' },
   { id: 'practice', label: PLACE_NAMES.practice, icon: 'practice' },
   { id: 'edits', label: 'Language', icon: 'language' },
-  { id: 'data', label: 'Data', icon: 'copies' },
+  { id: 'data', label: 'Data', icon: 'storage' },
 ];
 
 /** The title of each inner page; the tabs' pages are all "Settings". */

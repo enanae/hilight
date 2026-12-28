@@ -36,6 +36,27 @@ export function measure(content: HTMLElement, ruler: TextRuler): Measured | null
   return { blocks, starts, indexOf: new Map(blocks.map((block, i) => [block, i])), out: blocks.map(() => false), spaces: [], height: ruler.height(), shape: ruler.shape() };
 }
 
+/** The block of content that holds node, as an index, or -1. */
+export function blockAt(m: Measured, content: HTMLElement, node: Node | null): number {
+  for (let at: Node | null = node; at && at !== content; at = at.parentNode) {
+    const index = m.indexOf.get(at as Element);
+    if (index !== undefined) return index;
+  }
+  return -1;
+}
+
+/** The first block that node holds or that comes after it, as an index; the number of blocks when none does. */
+export function firstBlockFrom(m: Measured, node: Node): number {
+  let low = 0;
+  let high = m.blocks.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (node.compareDocumentPosition(m.blocks[middle]!) & Node.DOCUMENT_POSITION_FOLLOWING) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
 /**
  * What changed since the text was measured: nothing; 'blocks', when a block laid out changed size (the chapter's end
  * drawn below the text, a picture that came, a block put in by the app), which moves the blocks after it and changes
