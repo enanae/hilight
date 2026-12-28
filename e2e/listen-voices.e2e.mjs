@@ -70,12 +70,12 @@ async function theDownloadAnswersEachPress(ctx, size) {
 
   await page.clickButton('Download', { within: '.action-toast' });
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the word, with its Listen, stays open');
-  await page.waitFor(() => /Downloading the Piper Spanish voice \(0%\)/.test(document.querySelector('.action-toast')?.textContent ?? ''), { timeout: 800, message: 'the download shown at once' });
+  await page.waitFor(() => /Downloading the Supertonic Spanish voice \(0%\)/.test(document.querySelector('.action-toast')?.textContent ?? ''), { timeout: 800, message: 'the download shown at once' });
 
   // Listen pressed again meanwhile: the download goes on, and is not offered a second time.
   await page.clickButton('Listen', { within: '.hl-popup' });
   await page.settled({ atLeast: 300 });
-  assert.match(await message(page), /Downloading the Piper Spanish voice/);
+  assert.match(await message(page), /Downloading the Supertonic Spanish voice/);
 
   await page.clickButton('Stop', { within: '.action-toast' });
   await page.waitFor(() => document.querySelector('.action-toast') === null, { message: 'the download stopped' });

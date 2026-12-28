@@ -74,6 +74,14 @@ describe('the table of built-in voices', () => {
     expect(voiceLeftOut('nb')).toBeNull();
   });
 
+  it('reads Spanish with Supertonic, and with the smaller Piper voice on an iPhone', () => {
+    vi.stubEnv('VITE_VOICES', SITES);
+    expect(builtInVoice('es')?.engine).toBe('supertonic');
+    vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
+    expect(builtInVoice('es')?.id).toBe('es_ES-davefx-medium');
+    expect(voiceLeftOut('es')).toBeNull();
+  });
+
   it('has no voice for a site that is not listed', () => {
     vi.stubEnv('VITE_VOICES', 'https://voices.example/one/');
     expect(builtInVoice('nb')).not.toBeNull();

@@ -94,10 +94,10 @@ describe('voice files the device cannot use', () => {
     vi.stubGlobal('caches', caches.api);
     vi.stubEnv('VITE_VOICES', 'https://voices.example/one/,https://voices.example/two/');
     const table = await import('../src/voice/voice-table');
-    const es = table.builtInVoice('es')!;
-    expect(es).not.toBeNull();
+    const piper = table.builtInVoice('nb')!;
+    expect(piper).not.toBeNull();
     const voice = await caches.api.open('hilight-voice-data');
-    for (const file of es.files) await voice.put(file.url, new Response('x'));
+    for (const file of piper.files) await voice.put(file.url, new Response('x'));
     await voice.put(new URL('supertonic-3/vocoder.onnx', table.voiceSites()[1]).href, new Response('x'));
     await voice.put('https://site.example/assets/ort-wasm-simd-threaded-OLD12345.wasm', new Response('x'));
     // On an iPhone, where Supertonic is left out.
@@ -106,7 +106,7 @@ describe('voice files the device cannot use', () => {
     const onPhone = await import('../src/voice/built-in-voice');
     await onPhone.dropUnusableVoices();
     const left = (await voice.keys()).map((request) => request.url);
-    expect(left.sort()).toEqual(es.files.map((file) => file.url).sort());
+    expect(left.sort()).toEqual(piper.files.map((file) => file.url).sort());
     vi.doUnmock('../src/home-screen');
     vi.unstubAllEnvs();
   });

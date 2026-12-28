@@ -58,12 +58,14 @@ function downloadMb(pair) {
 
 /**
  * HiLight's own voice for a language, from the table the app reads (src/voice/voice-table.ts). The larger Supertonic
- * voices are not used on an iPhone or iPad, where they ran out of memory (fitsThisDevice there).
+ * voices are not used on an iPhone or iPad, where they ran out of memory (fitsThisDevice there); some languages have a
+ * Piper voice there instead.
  */
 function voiceOf(voices, code) {
   const id = voices.languages[code];
   if (!id) return 'browser';
-  return voices.voices[id].engine === 'supertonic' ? 'hilight-not-ios' : 'hilight';
+  if (voices.voices[id].engine !== 'supertonic') return 'hilight';
+  return voices.onIPhone[code] ? 'hilight-smaller-on-ios' : 'hilight-not-ios';
 }
 
 /** The page says every language has a free starter book and an offline dictionary; stop the build if one does not. */
