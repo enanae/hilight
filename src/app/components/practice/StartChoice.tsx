@@ -183,7 +183,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         />
       )}
       {source === 'phrases' && phrases.saved > 0 && available > 0 && <p class="practice-note">{phrasesText(phrases.saved, available, languageName, phrases.knewToday ?? 0)}</p>}
-      {available > 0 && <SizeRow unit={unit} available={available} due={due} size={size} today={source === 'any' && !onlyNew} />}
+      {available > 0 && <SizeRow unit={unit} available={available} due={due} size={size} which={source !== 'any' ? 'chosen' : onlyNew ? 'new' : 'today'} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -214,7 +214,7 @@ function anyName(onlyNew: boolean, withPhrases: boolean): string {
 }
 
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
-function SizeRow({ unit, available, due, size, today }: { unit: Unit; available: number; due: number; size: PracticeSize; today: boolean }): JSX.Element {
+function SizeRow({ unit, available, due, size, which }: { unit: Unit; available: number; due: number; size: PracticeSize; which: Waiting }): JSX.Element {
   const { cells, chosen } = sizeCells(available, size, due);
   const row = useRef<HTMLDivElement>(null);
   /** More of the warm-up's words, or fewer, above this row: it stays under the finger. */
@@ -236,18 +236,26 @@ function SizeRow({ unit, available, due, size, today }: { unit: Unit; available:
       />
       {/* Why some numbers are greyed out (R23 margit-9: "5, 12, 20" were taken for missing, with no reason given). */}
       {/* For phrases, the line above the row already says how many can be practised, and why (nina-12). */}
-      {unit !== 'phrases' && cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit, today)}</p>}
+      {unit !== 'phrases' && cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit, which)}</p>}
     </div>
   );
 }
 
 /**
- * Why the larger numbers are greyed out: "There are only 4 words to practise." `today`: those due, with the new words of
- * the day (new-words.ts), when more new ones may come on another day.
+ * Which words the sizes count, for the line under them: those due with the day's new ones (new-words.ts), when more may
+ * come on another day; those never practised, with none due; or all of a row the reader chose.
  */
-export function fewerThan(available: number, unit: Unit, today = false): string {
+type Waiting = 'today' | 'new' | 'chosen';
+const WAITING: Readonly<Record<Waiting, string>> = { today: 'to practise today', new: 'that you have not practised yet', chosen: 'to practise' };
+
+/**
+ * Why the larger numbers are greyed out: "There are only 4 words to practise today." With none due it says that the words
+ * are those not practised yet: "There are only 2 words to practise" was untrue while Vocabulary offered to practise nine
+ * (heuristic walkthrough, 28 Dec 2026).
+ */
+export function fewerThan(available: number, unit: Unit, which: Waiting = 'chosen'): string {
   const noun = available !== 1 ? unit : unit === 'words and phrases' ? 'word or phrase' : unit.slice(0, -1);
-  return `There ${available === 1 ? 'is' : 'are'} only ${formatCount(available)} ${noun} to practise${today ? ' today' : ''}.`;
+  return `There ${available === 1 ? 'is' : 'are'} only ${formatCount(available)} ${noun} ${WAITING[which]}.`;
 }
 
 /**

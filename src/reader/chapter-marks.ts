@@ -6,7 +6,7 @@ import type { ChapterEnd } from './reader';
 
 /**
  * The chapter start's line goes under the chapter's heading (round A, MA5): after the first heading when no text comes
- * before it, else above the text. Placed at once, before the place is set, as the part ends are.
+ * before it, else above the text, in its column. Placed at once, before the place is set, as the part ends are.
  */
 export function placeStartNote(content: HTMLElement, row: HTMLElement): void {
   const heading = content.querySelector('h1, h2, h3, h4, h5, h6');
@@ -15,7 +15,7 @@ export function placeStartNote(content: HTMLElement, row: HTMLElement): void {
     let at: Element = heading;
     while (at.parentElement && at.parentElement !== content && at.parentElement.children.length === 1) at = at.parentElement;
     at.after(row);
-  } else content.before(row);
+  } else content.prepend(row);
 }
 
 /**

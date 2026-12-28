@@ -5,7 +5,8 @@ import { OpeningPage } from '../src/app/components/settings/OpeningPage';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { requestSettingsPlace, takeSettingsPlace, turnedTab } from '../src/app/settings-book';
-import { chooseBookLanguage, defaultBookLanguage, language } from '../src/app/state';
+import { chooseBookLanguage } from '../src/app/choose-book-language';
+import { defaultBookLanguage, language } from '../src/app/state';
 import { USE_RECORD_KEY, useRecordVersion } from '../src/app/use-record';
 
 afterEach(() => {

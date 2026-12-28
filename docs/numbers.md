@@ -60,8 +60,9 @@ changes meaning.
    start screen shows no count of the words due: the reader picks a session and a size, and the Start button says how
    many it gives. Each saved word is one item, under the word its level belongs to.
 10. **A page** is one of the reader's screens at their text size, everywhere a reader sees "page" or "pages" (product
-   owner, 10 Dec). Where the screen is not measured yet, a page is about 1,500 characters (`CHARS_PER_PAGE`, defined
-   once in `src/app/contents.ts`). A count of pages is rounded one way, up, by `roundPagesUp` in `src/app/contents.ts`
+   owner, 10 Dec). While only short texts were shown, a page is counted from the size of the letters
+   (`shortTextMeasure` in `src/reader/section-screens.ts`); before any was, it is about 1,500 characters (`CHARS_PER_PAGE`,
+   defined once in `src/app/contents.ts`). A count of pages is rounded one way, up, by `roundPagesUp` in `src/app/contents.ts`
    (the last 2% of a page is the browser's rounding, not a page).
 11. **One source each.** A chapter's pages and the pages left: `entryFacts` and `pagesLeftOnScreen`
    (`src/app/contents.ts`, `src/app/chapter-place.ts`); the story's pages: `chapterPages`; the chapters and their

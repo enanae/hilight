@@ -15,7 +15,7 @@ describe('a list with no rows', () => {
   it('of phrases says why it is empty', () => {
     expect(said(phraseEmpty(0, 'all', '', false))).toContain('No phrases yet.');
     expect(said(phraseEmpty(3, 'all', 'xyz', false))).toBe('No phrases match “xyz” with these filters.');
-    expect(said(phraseEmpty(3, 0, '', false))).toBe('A phrase is saved only once you give it a level, so no phrase is Unknown.');
+    expect(said(phraseEmpty(3, 0, '', false))).toBe('You have not given any phrase the level Unknown.');
     expect(said(phraseEmpty(3, 1, '', false))).toBe('No phrases match the current filters.');
   });
 

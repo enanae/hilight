@@ -19,7 +19,7 @@ export async function practiceSaysWhyNumbersAreGreyedOut(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the practice start' });
   await chooseDueOrNew(page);
   const note = await page.waitFor(() => document.querySelector('.practice-size-note')?.textContent || null, { message: 'the line under How many' });
-  assert.equal(note, 'There are only 2 words to practise.');
+  assert.equal(note, 'There are only 2 words that you have not practised yet.');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.practice-size button:disabled').length), 3, '5, 12 and 20 greyed out');
   await page.close();
 }

@@ -14,7 +14,7 @@ vi.mock('../src/translate/translator', async (original) => ({
 }));
 vi.mock('../src/phrases/fill-in', () => ({ fillInAfterDownload: async () => 0 }));
 
-const { wordLookedUp } = await import('../src/app/translation-invite');
+const { downloadAccepted, wordLookedUp } = await import('../src/app/translation-invite');
 const { answer, putAway, waitingRequests } = await import('../src/app/requests');
 const { placedMessage, retryInPlace } = await import('../src/app/state');
 const { TranslationDownloadError } = await import('../src/translate/files');
@@ -54,6 +54,14 @@ describe('the offer of the translation for better definitions', () => {
   it('takes the ask back when the translation arrived another way before the chapter end', async () => {
     await wordLookedUp('nb');
     support.value = 'ready';
+    await wordLookedUp('nb');
+    expect(shown()).toBeNull();
+  });
+
+  it('is taken back, and not made again, once the reader downloads the translation under a sentence', async () => {
+    await wordLookedUp('nb');
+    downloadAccepted('nb');
+    expect(shown()).toBeNull();
     await wordLookedUp('nb');
     expect(shown()).toBeNull();
   });
