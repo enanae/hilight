@@ -229,14 +229,18 @@ function romanceRules(of: Romance): readonly Rule[] {
   ];
 }
 
-const SPANISH = romanceRules({
-  articles: words('el los un una las'),
-  verbAfterPreposition: /[aeií]r(?:se|l[aeo]s?|me|te|nos)?$|^hace$/u,
-  notPrepositions: words('como'),
-  notBeforeArticle: /s$|[aií]d[oa]$|^(?:resultado|falta|falso|duro|tope|sentencia|detalle|reciente|completo|así|salvo|tarde|justo|parte|además|junto)$/u,
-  insideClause: true,
-  beforeNoun: words('mi mis tu tus su sus este esta ese esa aquel aquella primer primera cualquier'),
-});
+const SPANISH: readonly Rule[] = [
+  // "[Vino] a la banda en 2010", he came to the band; "ofrece [vino] a los invitados" is wine.
+  [({ startsSentence, word, next }) => startsSentence && word === 'vino' && isIn(words('a al'), next), VERB],
+  ...romanceRules({
+    articles: words('el los un una las'),
+    verbAfterPreposition: /[aeií]r(?:se|l[aeo]s?|me|te|nos)?$|^hace$/u,
+    notPrepositions: words('como'),
+    notBeforeArticle: /s$|[aií]d[oa]$|^(?:resultado|falta|falso|duro|tope|sentencia|detalle|reciente|completo|así|salvo|tarde|justo|parte|además|junto)$/u,
+    insideClause: true,
+    beforeNoun: words('mi mis tu tus su sus este esta ese esa aquel aquella primer primera cualquier'),
+  }),
+];
 const FRENCH = romanceRules({
   articles: words("le la les un une l'"),
   verbAfterPreposition: /(?:er|ir|re|oir|ant)$/u,
@@ -316,7 +320,7 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk hoor bel bouw drink koop vang klink lach stap loop rij luister ren'),
   de: words('spiel spiele buche starte schreibe stelle stell schalte sage warte lauf reich twittere lösche füge plane suche zeige frage antworte'),
   fi: words('lisää lue luo peru toista varaa tilaa mykistä'),
-  es: words('tira haz borra cuenta llama toca marca busca programa contesta pregunta'),
+  es: words('tira haz borra cuenta llama toca marca busca programa contesta pregunta reserva'),
   fr: words('recherche commande programme réserve liste note marque montre mets'),
   it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia taglia'),
   pl: words('ustaw'),

@@ -917,4 +917,13 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
     expect((await at('de', 'das ist zur Zeit nicht möglich', 3))?.definition).toBe('at the moment, at present');
     expect((await at('tr', 'her an gelebilir', 1))?.definition).toMatch(/^at any moment/u);
   });
+
+  it("finds a French phrase before a shortened de or que, and leaves the word after it alone", async () => {
+    expect((await at('fr', "en train d'écrire", 1))?.text).toBe('en train');
+    expect(await at('fr', "en train d'écrire", 2)).toBeNull();
+    expect((await at('fr', "à cause d'une erreur", 1))?.definition).toMatch(/^because of/u);
+    expect((await at('fr', 'à cause de moi', 1))?.text).toBe('à cause de');
+    expect(await at('fr', 'malgré le long travail', 2)).toBeNull();
+    expect(await at('fr', 'au lieu dit Le Temple', 1)).toBeNull();
+  });
 });

@@ -69,6 +69,13 @@ export const FRENCH = describeReading({
       // "On sort, histoire de prendre l'air" is just to; "la deuxième histoire de la série" the second story.
       onlyAtStart: new Set(['dans un sens', 'histoire de']),
       notBefore: {
+        // "au lieu dit Le Temple" is at the place called so, "malgré le long travail" despite the long work, "en matière
+        // plastique" of plastic, "sur le plan d'eau" on the lake, "de la part la plus animée" of the liveliest part.
+        'au lieu': wordSet('dit dénommé'),
+        'le long': wordSet('travail voyage chemin terme processus combat silence couloir'),
+        'en matière': wordSet('plastique grasse première'),
+        'sur le plan': new Set(["d'eau"]),
+        'de la part': wordSet('la'),
         // "au passage de la frontière", "à la limite du village", "en prise de vue réelle", "sur le fil du rasoir".
         'au passage': wordSet('de du des'),
         'à la limite': wordSet('de du des entre'),
