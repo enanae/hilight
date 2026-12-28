@@ -26,7 +26,7 @@ const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
   'src/epub/epub.ts openEpub': 223,
   'src/app/components/use-sheet-drag.ts useSheetDrag': 222,
   'src/reader/section-marking.ts createSectionMarking': 221,
-  'src/app/components/PhraseTranslation.tsx PhraseTranslation': 218,
+  'src/app/components/PhraseTranslation.tsx PhraseTranslation': 204,
   'src/reader/gestures.ts listenForWordGestures': 215,
   'src/notes/store.ts createNoteStore': 213,
   'src/downloads/file-store.ts createFileStore': 210,
