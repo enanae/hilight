@@ -48,6 +48,17 @@ describe('kiwiTokens', () => {
     expect(last('가고 보니', [...word(0, ['가', 'VV'], ['고', 'EC']), ...word(3, ['보', 'VX'], ['니', 'EC'])])).not.toMatch(/^to try/);
   });
 
+  it('reads a word by the one before it: 수 있다 "can", 쉬워 지다 "to become", and 그들 as "they"', () => {
+    const last = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!.gloss;
+    expect(last('수 있어', [...word(0, ['수', 'NNB']), ...word(2, ['있', 'VV'], ['어', 'EF'])])).toBe('can (after 수)');
+    expect(last('수 없어', [...word(0, ['수', 'NNB']), ...word(2, ['없', 'VA'], ['어', 'EF'])])).toBe('cannot (after 수)');
+    expect(last('수밖에 없어', [...word(0, ['수', 'NNB'], ['밖에', 'JX']), ...word(4, ['없', 'VA'], ['어', 'EF'])])).toBe('to have no choice but to (after 수밖에)');
+    expect(last('집 있어', [...word(0, ['집', 'NNG']), ...word(2, ['있', 'VV'], ['어', 'EF'])])).not.toMatch(/can/u);
+    expect(last('느슨해 지다', [...contracted('느슨해', ['느슨하', 'VA'], ['어', 'EC']), ...word(4, ['지', 'VV'], ['다', 'EF'])])).toMatch(/^to become/u);
+    expect(last('그들은', word(0, ['그', 'NP'], ['들', 'XSN'], ['은', 'JX']))).toBe('they, them');
+    expect(last('그는', word(0, ['그', 'NP'], ['는', 'JX']))).not.toBe('they, them');
+  });
+
   it('reads 하지만 after a closing quote mark as "but", not as 하다 "to do"', () => {
     const text = '줘!” 하지만';
     const morphemes = [...word(0, ['주', 'VV']), ...word(1, ['!', 'SF'], ['”', 'SSC']), ...word(4, ['하', 'VV'], ['지만', 'EC'])];
@@ -234,7 +245,7 @@ describe('kiwiTokens', () => {
     expect(token).toMatchObject({ gloss: 'side; face', hanja: '面' });
     // Several met as early: side by side, no hanja claimed.
     const verb = kiwiTokens('써야', contracted('써야', ['쓰', 'VV'], ['어야', 'EC'])).find((t) => t.isWord)!;
-    expect(verb.gloss).toBe('to write; to wear; to use');
+    expect(verb.gloss).toBe('to write; to use; to wear');
     expect(verb.hanja).toBeUndefined();
   });
 

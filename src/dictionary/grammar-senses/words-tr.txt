@@ -8,12 +8,8 @@ konusunda	Postposition	about, on the subject of
 yılında	Postposition	in the year (2019 yılında: in 2019)
 ayında	Postposition	in the month of (eylül ayında: in September)
 geri	Adverb	back
-gelecek	Adjective	next, future
-gelecek	Noun	future
 gelecekte	Adverb	in the future
-geçen	Adjective	last (geçen yıl: last year)
 geçtiğimiz	Adjective	last, past (geçtiğimiz hafta: last week)
-geçmiş	Noun	past
 geçmişte	Adverb	in the past
 ortaya	Adverb	into the open, out (ortaya çıkmak: to appear)
 meydana	Adverb	into being (meydana gelmek: to happen)
@@ -523,3 +519,54 @@ akşam	Noun	evening; in the evening
 rahim	Noun	Rahim (a first name); womb, uterus
 rahim'e	Proper noun	to Rahim (a first name)
 rahim'in	Proper noun	of Rahim (a first name)
+tüyleri	Noun	his, her or its hair, fur or feathers; hairs, feathers
+tüylerini	Noun	his, her or its hair, fur or feathers
+tüylerimin	Noun	of my hair, of my fur, of my feathers
+oturduğu	Verb	where he, she or it lives or sits; that he or she sat on
+dalarken	Verb	while falling (asleep); while diving
+sokup	Verb	putting in; stinging
+yakmışlar	Verb	they burned, they lit; they hurt (canını yakmak: to hurt someone)
+fark	Noun	difference (fark etmek: to notice)
+yüzüyorlar	Verb	they are swimming
+gelecek	Noun	future
+gelecek	Adjective	next, future
+gelecek	Verb	he, she or it will come
+geçmiş	Noun	past
+geçmiş	Verb	he, she or it passed; it was late
+şeker	Noun	sugar; sweet, candy
+dolu	Adjective	full (bir dolu: a lot of)
+uzundu	Adjective	he, she or it was long or tall
+kovanın	Noun	of the beehive
+koyulmuş	Verb	he, she or it set about, began (doing something)
+küldür	Adverb	with a crash (paldır küldür: head over heels)
+peşine	Noun	after him, her or it (peşine düşmek: to chase)
+içindi	Postposition	it was for, it was in order to
+bak	Verb	look! (said to one person)
+vericiymiş	Adjective	it was giving (heyecan verici: exciting)
+yetişeceği	Verb	that he, she or it will grow; that he, she or it will be in time for
+okudu	Verb	he, she or it read; he or she studied (at a university)
+açtı	Verb	he, she or it opened; he, she or it was hungry
+dökülen	Verb	that falls out, that is shed, that is spilled
+kalkma	Noun	departure; getting up
+üstü	Noun	the top of it, the top (para üstü: change, money given back)
+bozulmaya	Verb	to be upset, to be offended; to break down
+çekti	Verb	he, she or it pulled; he or she took (a photo, a shot)
+çalımladı	Verb	he or she dribbled past, tricked (a player)
+kırmıyor	Verb	he, she or it does not break; he or she does not hurt or refuse (someone)
+yetiştirdim	Verb	I raised, I grew; I got (something) there in time
+geçen	Adjective	last (geçen yıl: last year)
+geçen	Verb	that passes, that went by
+cevizli	Adjective	with walnuts (hindistan cevizli: with coconut)
+direk	Adverb	directly, straight
+direk	Noun	pole, post
+oymuş	Pronoun	it was him, it was her, it was that one
+yada	Conjunction	or (more often written ya da)
+geçinmek	Verb	to get by, to make a living; to get along
+ha	Interjection	eh?, right?
+ker	Proper noun	Ker (a surname)
+asara	Proper noun	Asara (a surname)
+nantale	Proper noun	Nantale (a surname)
+bakmış	Verb	he, she or it looked
+karşılığında	Postposition	in return for, in exchange for
+örneğin	Adverb	for example
+olgun	Adjective	ripe; mature

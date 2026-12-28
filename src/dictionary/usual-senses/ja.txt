@@ -494,7 +494,7 @@
 一本	Noun	one (of something long and thin)
 あと	Noun	after, later; the rest
 後	Noun	after, later; behind
-じっと	Adverb	still, without moving; (to look) hard
+じっと	Adverb	still, without moving; hard, closely (じっと見る: to stare)
 青い	Adjective	blue; green, unripe
 前	Noun	before, ago; the front
 いける	Verb	can go; to go well (してはいけない: must not do)
@@ -505,9 +505,7 @@
 あさい	Adjective	shallow
 腹	Noun	belly, stomach (腹を立てる: to get angry)
 違い	Noun	difference (に違いない: must be, surely)
-なれる	Verb	to get used to; can become
-時	Noun	time; when
-種	Noun	seed; kind, type
+なれる	Verb	to get used to; to be able to become
 席	Noun	seat
 決める	Verb	to decide; to score (a goal)
 かむ	Verb	to bite, to chew
@@ -515,9 +513,7 @@
 もと	Noun	under, beside (a person); origin, cause
 くわえる	Verb	to hold in the mouth; to add
 サバ	Noun	mackerel
-面倒	Noun	trouble, bother (面倒を見る: to look after)
 はねる	Verb	to jump, to bounce
-カバ	Noun	hippopotamus
 すむ	Verb	to end, to be over; to live
 決まる	Verb	to be decided, to be settled
 決まって	Adverb	always, without fail
@@ -532,7 +528,6 @@
 多め	Noun	a little more than usual
 近づく	Verb	to come closer, to approach
 たまる	Verb	to build up, to pile up
-こしらえる	Verb	to make
 さて	Conjunction	well then, now
 乗せる	Verb	to put on, to load; to give a lift to
 ひと	Noun	person
@@ -540,28 +535,23 @@
 数人	Noun	several people
 当てる	Verb	to put against, to touch; to hit; to guess right
 せんたく	Noun	washing, laundry; choice
-病気	Noun	illness, disease
 かかる	Verb	to take (time or money); to hang; to fall ill with
 帰る	Verb	to go home, to come home, to return
-かえる	Verb	to go home, to come home, to return; to change
 付く	Verb	to be attached, to stick (付いていく: to go along with)
 つく	Verb	to be attached, to stick; to arrive (気がつく: to notice)
 さあ	Interjection	come on, now then; well, I'm not sure
 すます	Verb	to finish (耳をすます: to listen carefully)
 たつ	Verb	to stand, to stand up; to pass (time)
-出す	Verb	to take out, to put out; to give off; to serve (food)
 おこる	Verb	to get angry; to happen
 あわせる	Verb	to put together, to match
 合わせる	Verb	to put together, to match, to keep in time with
 一切れ	Noun	one slice, one piece
-フン	Interjection	hmph!
 はる	Verb	to stretch, to put up; to stick on
 とこ	Noun	place, short for ところ
 通る	Verb	to pass, to go through
 市	Noun	city; market
 つらい	Adjective	hard, painful (to bear)
 辛い	Adjective	spicy, hot; hard, painful (to bear)
-いつか	Adverb	some day, one day
 下ろす	Verb	to take down, to lower
 おろす	Verb	to take down, to lower
 おりる	Verb	to go down, to get off
@@ -569,13 +559,10 @@
 なす	Verb	to do, to accomplish
 ふるまう	Verb	to behave; to treat (someone to a meal)
 あいだ	Noun	while, during; between
-漁る	Verb	to rummage through, to hunt for
-ふける	Verb	to be absorbed in; to grow late; to grow old
 そろそろ	Adverb	soon, about time; slowly
-子	Noun	child; young (of an animal)
 おさめる	Verb	to achieve (good results); to pay; to govern
 すく	Verb	to become empty (お腹がすく: to get hungry)
-出来る	Verb	can, to be able to; to be made
+出来る	Verb	to be able to, can; to be made
 遠い	Adjective	far, distant
 とおい	Adjective	far, distant
 なくす	Verb	to lose; to get rid of
@@ -624,7 +611,7 @@
 日なた	Noun	a sunny place
 ひっくり返す	Verb	to turn over, to knock over
 楽しみ	Noun	pleasure, something to look forward to
-眠れる	Verb	can sleep
+眠れる	Verb	to be able to sleep
 迎える	Verb	to go to meet, to welcome
 空ける	Verb	to empty; to be away from (home)
 うたう	Verb	to sing

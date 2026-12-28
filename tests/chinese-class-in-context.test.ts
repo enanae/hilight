@@ -32,6 +32,15 @@ describe('a Chinese grammar character in its sentence', () => {
     expect(at('他慢慢地、悄悄地去找東西吃', '地')).toBe('particle');
   });
 
+  it('reads 過 before what is spent as the verb, 到 after seeing or finding as "it worked", 那 before a day as "that"', () => {
+    expect(at('和奶奶一起過暑假', '過')).toBe('verb');
+    expect(at('他去過日本', '過')).toBe('particle');
+    expect(at('兔子沒看到你踩到我的腳了嗎？', '到')).toBe('particle');
+    expect(at('他跑到河邊', '到')).toBe(NO_MEASURE_WORD);
+    expect(at('離家進城的那一天', '那')).toBe('pronoun');
+    expect(at('那我們走吧', '那')).toBe(NO_MEASURE_WORD);
+  });
+
   it('reads 過 as "has done before" after a verb, and as the verb "pass" at a clause start or before its direction', () => {
     expect(at('沒有吃過人的孩子', '過')).toBe('particle');
     expect(at('過了那林，船便', '過')).toBe('verb');
@@ -85,6 +94,16 @@ describe('a Chinese grammar character in its sentence', () => {
   it('reads 並 before "not" as "at all"', () => {
     expect(at('那並不是真的', '並')).toBe('adverb');
     expect(at('他來了並帶來了書', '並')).toBeUndefined();
+  });
+
+  it('reads 該 as "should" after a subject, and as "this" before a noun', () => {
+    for (const text of ['她該回家了', '我該怎麼辦', '也不知道自己該怎麼辦']) expect(at(text, '該')).toBe('auxiliary');
+    for (const text of ['警察正在核實該名男子的身份', '該聲明說', '歡迎訪問該國']) expect(at(text, '該')).toBe('determiner');
+  });
+
+  it('reads 總 as "always" before a verb, and as "total" before a noun', () => {
+    expect(at('總有一天你會受到懲罰', '總')).toBe('adverb');
+    expect(at('總降雨量為三英寸', '總')).toBe('adjective');
   });
 
   it('reads 上 and 下 before a week or a month as "last" and "next"', () => {

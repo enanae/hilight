@@ -139,7 +139,7 @@
 ある	Verb	have
 ある	Determiner	a certain, one
 なる	Verb	become, get
-できる	Verb	can, be able to; be made, be finished
+できる	Verb	to be able to, can; to be made, to be finished
 言う	Verb	say
 言う	Verb	call, be called
 いう	Verb	say
@@ -291,7 +291,7 @@
 そうした	Determiner	such, that kind of
 あらゆる	Determiner	every, all kinds of
 とき	Noun	time; when (…とき)
-うち	Noun	home, house; my, our; inside, among (…うちに: while)
+うち	Noun	home, house; my, our; inside, among (暗いうちに: while it is dark)
 ほう	Noun	side, direction; (…ほうが) more, rather
 よる	Verb	(…による, …によって) by, because of, according to
 しれる	Verb	(…かもしれない) may, might
@@ -338,3 +338,16 @@
 いけない	Adjective	must not, not allowed; no good
 すまない	Interjection	sorry, I'm sorry
 ろ	Auxiliary	right?, I suppose (after だ: だろ)
+時	Noun	time; when
+種	Noun	seed; kind, type
+面倒	Noun	trouble, bother (面倒を見る: to look after)
+カバ	Noun	hippopotamus
+こしらえる	Verb	to make
+病気	Noun	illness, disease
+かえる	Verb	to go home, to come home, to return; to change
+出す	Verb	to take out, to put out; to give off; to serve (food)
+フン	Interjection	hmph!
+いつか	Adverb	some day, one day
+漁る	Verb	to rummage through, to hunt for
+ふける	Verb	to be absorbed in; to grow late; to grow old
+子	Noun	child; young (of an animal)
