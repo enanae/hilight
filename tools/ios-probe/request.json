@@ -1,9 +1,8 @@
 {
   "branch": "claude/project-thread-0nyy1g",
-  "why": "How far up the header can go in the Home Screen app: the hand no longer asks Safari once it is out of sight",
+  "why": "How far up the header can go in the Home Screen app: more time for Safari's menus",
   "runs": [
     { "probe": "home-screen-top.js", "pack": "es-dark" },
-    { "probe": "home-screen-top.js", "pack": "es-light" },
-    { "probe": "home-screen-top.js", "pack": "es-dark", "device": "iPhoneSmall" }
+    { "probe": "home-screen-top.js", "pack": "es-light" }
   ]
 }

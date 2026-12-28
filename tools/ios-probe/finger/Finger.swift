@@ -171,7 +171,9 @@ final class Finger: XCTestCase {
     // "Add" is grey until the name and the picture have come, some seconds after the sheet.
     let add = safari.buttons["Add"].firstMatch
     guard add.waitForExistence(timeout: 15) else { return missing("Add") }
-    for _ in 0..<30 where !add.isEnabled { Thread.sleep(forTimeInterval: 1) }
+    // Each question takes up to two seconds, so the first yes ends them.
+    let latest = Date().addingTimeInterval(45)
+    while !add.isEnabled && Date() < latest { Thread.sleep(forTimeInterval: 1) }
     picture("add-sheet")
     // Asked of the Home Screen, not of Safari: once Safari is out of sight, each question to it takes half a minute.
     for _ in 0..<3 {
