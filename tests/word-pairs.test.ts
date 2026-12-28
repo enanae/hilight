@@ -9,6 +9,7 @@ import { lookUpForms } from '../src/forms/registry';
 import { followedByLevels, joinTables, parseFormTable, type FormTable } from '../src/forms/table';
 import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { NO_PAIRS, parseWordPairs, withWordPairs } from '../src/forms/word-pairs';
+import { createFormStore } from '../src/phrases/forms';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 
 const ROOT = new URL('../', import.meta.url);
@@ -106,6 +107,18 @@ describe('words for a man and a woman', () => {
     expect(table.candidates('niña')).toEqual(['niño', 'niña']);
     expect(table.candidates('garotinha')).toEqual(['garotinho', 'garotinha']);
     expect(table.formsOf('niño')).toEqual(['niños', 'niña', 'niñas']);
+  });
+
+  it('looking a word up changes nothing: "mich" keeps the level of ich, unless it has been given one of its own', async () => {
+    const table = followedByLevels(tableInUse(parseFormTable('#hilight-forms 1 lemma-edits\nich 3mich|0 3mir|0\n'), 'de', new Map(), parseWordPairs('mich ich\nmir ich\nbesser gut')));
+    const tables = { answer: (language: string, word: string) => lookUpForms(table, language, word), formsOf: (_language: string, form: string) => table.formsOf(form), subscribe: () => () => {} };
+    // "mir" was looked up on an earlier day, found to be its own word, and given a level.
+    const store = createFormStore({ read: async () => new Map([['mir', 'mir']]), write: async () => {}, tables, readings: { read: () => new Map(), add: () => {} } });
+    store.useSaved({ isSaved: (_language, word) => word === 'mir', showsLevelOf: () => undefined });
+    await store.load('de');
+    store.learn('de', 'mich', 'mich');
+    store.learn('de', 'besser', 'bessern');
+    expect(['mich', 'besser', 'mir'].map((word) => store.formOf('de', word))).toEqual(['ich', 'gut', 'mir']);
   });
 
   it('only levels follow the partner: "niñas" is still looked up as niña', () => {

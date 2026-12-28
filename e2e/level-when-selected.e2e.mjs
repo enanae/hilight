@@ -96,3 +96,16 @@ export async function phoneFormsOfAPronounHaveOneLevel(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   await staysLearningWhenSelected(page, 'меня', 1, 'me');
 }
+
+/** The same after the definition of "mich" is shown, which calls it a word of its own: it still has the level of "ich", also when "mich" itself is given one. */
+export async function phoneAPronounLookedUpKeepsTheLevelOfItsWord(ctx) {
+  const page = await openBook(ctx, ctx.books.germanMe, 'de');
+  const rect = await page.wordRect('mich', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => (window.__e2e.popup()?.textContent ?? '').includes('Definition loaded'), { message: 'the definition of mich', timeout: 10_000 });
+  await page.settled({ atLeast: 300 });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.markWord('mich');
+  await page.waitFor((level) => ['ich', 'mich'].every((word) => window.__e2e.levelsOf(word)[0] === level), { message: 'ich is Learning, as mich is' }, LEARNING);
+}
