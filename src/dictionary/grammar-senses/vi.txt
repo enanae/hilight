@@ -63,7 +63,7 @@ ra	Particle	(direction: out)
 vào	Preposition	into, in, at (a time)
 vào	Verb	go in, enter
 lại	Adverb	again
-lại	Particle	back, again (trả lại: to give back)
+lại	Particle	back, again (trả lại: to give back); to come (lại gần: to come near)
 lại	Verb	come over, come back
 nên	Conjunction	so, therefore
 nên	Auxiliary	should

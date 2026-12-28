@@ -53,6 +53,12 @@ describe('japanese analyser', () => {
     expect(summary('井戸がかれて困った。')).toContainEqual(['かれて', 'かれる']);
   });
 
+  it('reads 降り after rain or snow as "to fall", and after a train as "to get off"', () => {
+    expect(summary('雨が降りそうな日。').map(([, lemma]) => lemma)).toContain('降る');
+    expect(summary('雪も降りました。').map(([, lemma]) => lemma)).toContain('降る');
+    expect(summary('電車を降りました。').map(([, lemma]) => lemma)).toContain('降りる');
+  });
+
   it('joins a verb or adjective with what inflects it', () => {
     const cases: [string, string][] = [
       ['覚ました', '覚ます'],

@@ -25,6 +25,16 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(['one', 'the same', 'a, an'], 'An elephant wants to drink water.', 'en')).toBe(2);
   });
 
+  it('reads square brackets as notes: Italian mangiare is "to eat", not "to gnaw … eat away at"', () => {
+    expect(senseFittingTranslation(['to eat [auxiliary avere]', 'to gnaw, to nibble, to eat away at (of insects)'], 'eating', 'en')).toBe(0);
+  });
+
+  it('reads "used" as "use", and "leaves" and "lives" as nouns too', () => {
+    expect(senseFittingTranslation(['to use; to employ', 'to be used to (to have the habit of)'], 'used', 'en')).toBe(0);
+    expect(senseFittingTranslation(['leaf; sheet (of paper)', 'to cover with leaves'], 'leaves', 'en')).toBe(0);
+    expect(senseFittingTranslation(['life', 'cost of living'], 'lives', 'en')).toBe(0);
+  });
+
   it('counts a word that a meaning has twice once: "Feuer!" is "fire", not "fire; the act of firing"', () => {
     expect(senseFittingTranslation(['fire (chemical process)', 'fire; the act of firing'], 'Look, fire!', 'en')).toBe(0);
   });
@@ -245,6 +255,20 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
   });
 });
 
+describe('a word whose class the translation speaks against (28 Dec 2026)', () => {
+  const senses = (...lines: [string, string][]) => lines.map(([partOfSpeech, text]) => ({ partOfSpeech, text }));
+  const said = (word: string) => ({ whole: `It is ${word}.`, own: [word], to: 'en' });
+
+  it('is read by an earlier sense that the translation names: Italian presto is "soon", not "to lend"', () => {
+    expect(fittingSense(senses(['Adverb', 'soon'], ['Verb', 'to lend']), said('soon'), 'verb')).toBe(0);
+  });
+
+  it('keeps its class where a sense of it fits, or where only a later sense of another class does', () => {
+    expect(fittingSense(senses(['Adverb', 'soon'], ['Verb', 'to lend']), said('lend'), 'verb')).toBe(1);
+    expect(fittingSense(senses(['Noun', 'change (coins)'], ['Verb', 'to make money']), said('money'), 'noun')).toBe(0);
+  });
+});
+
 describe('a word that turned into nothing but helping words', () => {
   const line = (partOfSpeech: string, text: string, fromAnalyser?: true) => ({ partOfSpeech, text, ...(fromAnalyser && { fromAnalyser }) });
 
@@ -253,6 +277,13 @@ describe('a word that turned into nothing but helping words', () => {
     const said = (own: string[]) => fittingSense(senses, { whole: 'They had to do everything at night.', own, to: 'en' }, 'Verb');
     expect(said(['had'])).toBe(2);
     expect(fittingSense(senses.slice(0, 2), { whole: 'They had to do everything at night.', own: ['had'], to: 'en' }, 'Verb')).toBe(0);
+  });
+
+  it('takes a verb that says that helping word itself: "did" is machen, "had" is haber', () => {
+    const verbs = (...texts: string[]) => texts.map((text) => ({ partOfSpeech: 'Verb', text }));
+    const said = (...own: string[]) => ({ whole: `You ${own.join(' ')} that.`, own, to: 'en' });
+    expect(fittingSense(verbs('to make, to produce', 'to do, perform'), said('did'))).toBe(1);
+    expect(fittingSense(verbs('to have; forms the perfect tenses', 'to have to'), said('had'))).toBe(0);
   });
 
   it('keeps the sense its analyser read in the sentence: 한 is "one" where the translation has "An"', () => {

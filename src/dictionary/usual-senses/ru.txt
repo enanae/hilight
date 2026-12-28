@@ -883,3 +883,4 @@
 должен	Adjective	must, has to; owes (money)
 умница	Noun	clever girl, clever boy, good child
 зрелый	Adjective	ripe; mature
+чирик	Interjection	chirp, tweet (the sound of a small bird)

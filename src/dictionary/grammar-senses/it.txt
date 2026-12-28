@@ -20,10 +20,8 @@ per	Preposition	for
 per	Preposition	to, in order to
 per	Preposition	through
 con	Preposition	with
-tra	Preposition	between, among
-tra	Preposition	in (time: tra due giorni)
-fra	Preposition	between, among
-fra	Preposition	in (time: fra due giorni)
+tra	Preposition	between, among; in (tra due giorni: in two days)
+fra	Preposition	between, among; in (fra due giorni: in two days)
 senza	Preposition	without
 dopo	Preposition	after
 dopo	Adverb	afterwards, later
@@ -56,9 +54,7 @@ agli	Preposition	to the, at the
 allo	Preposition	to the, at the
 dal	Preposition	from the, by the
 dalla	Preposition	from the, by the
-dai	Preposition	from the, by the
-dai	Verb	to give
-dai	Interjection	come on
+dai	Preposition	from the, by the; also: come on!
 dalle	Preposition	from the, by the
 nel	Preposition	in the
 nella	Preposition	in the
@@ -120,8 +116,7 @@ cosa	Noun	thing
 io	Pronoun	I
 tu	Pronoun	you
 lui	Pronoun	he, him
-lei	Pronoun	she, her
-lei	Pronoun	you (polite)
+lei	Pronoun	she, her; you (polite)
 noi	Pronoun	we, us
 voi	Pronoun	you
 loro	Pronoun	they, them
@@ -137,8 +132,7 @@ ti	Pronoun	yourself
 ci	Pronoun	us, to us
 ci	Adverb	there
 ci	Pronoun	ourselves
-vi	Pronoun	you, to you
-vi	Adverb	there
+vi	Pronoun	you, to you; there
 si	Pronoun	himself, herself, itself, themselves
 si	Pronoun	one, people (si dice, people say)
 ne	Pronoun	of it, of them, some
@@ -151,18 +145,15 @@ mia	Determiner	my, mine
 miei	Determiner	my, mine
 tuo	Determiner	your, yours
 tua	Determiner	your, yours
-suo	Determiner	his, her, its
-suo	Determiner	your (polite)
-sua	Determiner	his, her, its
-sua	Determiner	your (polite)
+suo	Determiner	his, her, its; your (polite)
+sua	Determiner	his, her, its; your (polite)
 suoi	Determiner	his, her, its
 sue	Determiner	his, her, its
 nostro	Determiner	our, ours
 nostra	Determiner	our, ours
 nostri	Determiner	our, ours
 nostre	Determiner	our, ours
-proprio	Adverb	really, exactly, just
-proprio	Determiner	own
+proprio	Adverb	really, exactly, just; own
 propria	Determiner	own
 questo	Determiner	this
 questo	Pronoun	this

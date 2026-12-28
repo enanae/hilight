@@ -74,8 +74,7 @@ noe	Pronoun	something, anything
 noe	Determiner	some, any
 alle	Pronoun	everyone, all
 når	Conjunction	when
-mot	Preposition	against
-mot	Preposition	toward, towards
+mot	Preposition	against; towards
 ved	Preposition	at, by, near
 over	Preposition	over, above
 over	Preposition	across
@@ -168,7 +167,7 @@ forbi	Preposition	past, by
 hverken	Conjunction	neither (hverken ... eller: neither ... nor)
 verken	Conjunction	neither (verken ... eller: neither ... nor)
 langs	Preposition	along
-ditt	Pronoun	your, yours (one person)
+ditt	Pronoun	your, yours (ditt og datt: this and that)
 dine	Pronoun	your, yours (one person)
 omkring	Preposition	around, about
 så	Adverb	then, so
@@ -205,8 +204,7 @@ blitt	Verb	become, been
 ha	Verb	have
 får	Verb	gets, receives
 får	Auxiliary	may, is allowed to
-fikk	Verb	got, received
-fikk	Auxiliary	was allowed to
+fikk	Verb	got, received; was allowed to
 gjør	Verb	does, do, makes
 gjorde	Verb	did, made
 mye	Determiner	much, a lot

@@ -291,7 +291,8 @@ function infinitiveOf(language: string): ((word: string) => boolean) | null {
  * of its clause, the nearest word before it in the clause that is a form of a verb whose joined verb (particle and
  * infinitive written as one word) the table lists as a dictionary form with forms of its own: "fängt … an" is
  * anfangen. The nearest, because a clause holds one verb that the particle belongs to ("nahm das Buch und legte es
- * weg" is weglegen, not wegnehmen). Null when the language has no table or nothing is joined.
+ * weg" is weglegen, not wegnehmen). A German word right before a noun may be its adjective, though, so an earlier verb
+ * goes before it. Null when the language has no table or nothing is joined.
  */
 function tableJoins(tokens: readonly Token[], language: string, normalize: (text: string) => string): Map<number, TableJoin> | null {
   const code = primaryLanguage(language);
@@ -315,10 +316,13 @@ function tableJoins(tokens: readonly Token[], language: string, normalize: (text
     // The second of two particles joined is no verb's either: "hin und her", "auf und ab".
     if (joinsClauses(code, before) && words[2] !== undefined && particles.has(normalize(tokens[words[2]]!.text))) return;
     let verbPassed = false;
+    // The verb right before a noun, taken only when no verb before it in the clause makes one with the particle.
+    let beforeNoun: [number, TableJoin] | null = null;
     for (let k = 1; k < words.length; k++) {
       const i = words[k]!;
       const verb = tokens[i]!;
       const text = normalize(verb.text);
+      if (beforeNoun && joinsClauses(code, text)) break;
       // A verb between them has the clause to itself: "ließ ihn stehen und schritt zum Zimmer zurück" is not zurücklassen.
       if (verbPassed && joinsClauses(code, text)) return;
       if (verb.lemma !== undefined || verb.isName || (capitalised(verb.text) && !startsSentence(tokens, i)) || neverTheVerb(language, text)) continue;
@@ -331,9 +335,15 @@ function tableJoins(tokens: readonly Token[], language: string, normalize: (text
         verbPassed ||= verbs.length > 0 && !infinitive(text);
         continue;
       }
+      if (beforeNoun === null && descriptionOf(code)?.writing?.nounsHaveCapitals === 'yes' && capitalised(tokens[words[k - 1]!]!.text)) {
+        // "Sie blickten einander lange Zeit an": the adjective is spelled like a form of langen.
+        beforeNoun = [i, { found, joined }];
+        continue;
+      }
       (joins ??= new Map()).set(i, { found, joined });
       return;
     }
+    if (beforeNoun) (joins ??= new Map()).set(...beforeNoun);
   });
   return joins;
 }

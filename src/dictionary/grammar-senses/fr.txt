@@ -237,8 +237,7 @@ furent	Verb	were
 été	Verb	been
 été	Noun	summer
 être	Verb	to be
-soit	Verb	is, be
-soit	Conjunction	either, or, that is
+soit	Verb	that he, she or it is; also: either, or; that is to say
 soient	Verb	are, be
 sera	Verb	will be
 seront	Verb	will be

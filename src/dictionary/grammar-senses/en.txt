@@ -22,7 +22,7 @@ on	Preposition	about, concerning
 on	Adverb	onward, continuing
 at	Preposition	(a place or point, as in at home)
 at	Preposition	(a time, as in at noon)
-for	Preposition	meant for, on behalf of
+for	Preposition	meant for, on behalf of; in order to go to or to get
 for	Preposition	during (a stretch of time)
 with	Preposition	together with, using
 from	Preposition	starting at, out of
@@ -37,7 +37,7 @@ as	Conjunction	while, at the time when
 as	Adverb	equally (as in as big as)
 as	Conjunction	because, since
 into	Preposition	to the inside of
-over	Preposition	above, across
+over	Preposition	above, across; during (as in over the months)
 over	Adverb	finished, ended
 over	Preposition	more than
 out	Adverb	away from the inside, outside
@@ -66,7 +66,7 @@ along	Preposition	following the length of
 among	Preposition	in the middle of (many)
 across	Preposition	from one side to the other
 around	Preposition	surrounding, near
-around	Adverb	about, roughly
+around	Adverb	about, roughly; in all directions, on every side
 near	Preposition	close to
 behind	Preposition	at the back of
 toward	Preposition	in the direction of
@@ -100,7 +100,7 @@ unless	Conjunction	except if
 so	Adverb	very, to such a degree
 so	Conjunction	therefore, for that reason
 nor	Conjunction	and not
-either	Conjunction	(one or the other, as in either ... or)
+either	Conjunction	one or the other (as in either this or that); also (after not, as in not happy either)
 either	Determiner	one or the other of two
 neither	Determiner	not one and not the other
 neither	Conjunction	(as in neither ... nor: not either)
@@ -117,7 +117,7 @@ no	Interjection	(the opposite of yes)
 never	Adverb	not ever, at no time
 always	Adverb	at all times, every time
 again	Adverb	once more
-just	Adverb	only, simply
+just	Adverb	only, simply; exactly
 just	Adverb	a moment ago
 also	Adverb	too, as well
 too	Adverb	also, as well
@@ -225,12 +225,12 @@ be	Verb	exist, happen
 been	Verb	form of be after have (it has been long; we have been friends)
 been	Verb	existed, been there
 being	Verb	existing (as in is being)
-have	Verb	own, hold, possess
+have	Verb	to own, to hold; must (as in have to go)
 have	Auxiliary	(helps form the past, as in have gone)
-has	Verb	owns, holds (for he, she, it)
+has	Verb	he, she or it owns, holds; must (as in has to go)
 has	Auxiliary	(helps form the past, as in has gone)
 had	Auxiliary	(helps form the past, as in had gone)
-had	Verb	owned, held
+had	Verb	owned, held; had to (as in had to go)
 do	Auxiliary	(helps make questions and negatives)
 do	Verb	make, carry out, perform
 does	Auxiliary	(helps make questions and negatives)
@@ -333,3 +333,7 @@ would've	Contraction	would have
 might've	Contraction	might have
 must've	Contraction	must have
 y'all	Contraction	you, all of you (to more than one person, mostly in the southern United States)
+tingi	Proper noun	Tingi (a first name)
+zama	Proper noun	Zama (a first name)
+winny	Proper noun	Winny (a first name)
+rukia	Proper noun	Rukia (a first name)

@@ -450,7 +450,6 @@ habitacle	passenger
 haricot	bean
 haut	Adjective	high, tall
 haut	Noun	top, upper part
-histoire	Noun	history; story
 hollandais	Adjective	Dutch
 hommage	Noun	tribute
 honteux	shameful
@@ -1075,3 +1074,4 @@ gâteau	Noun	cake
 ordinateur	Noun	computer
 signaler	Verb	to report, to point out; to signal
 ignorer	Verb	to be unaware of, to have no idea about; to ignore
+histoire	Noun	story; history

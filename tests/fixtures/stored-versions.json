@@ -6,7 +6,7 @@
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:22",
+    "version": "wiktionary:23",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
@@ -34,7 +34,7 @@
     }
   },
   "IPADIC_SPLITS_VERSION": {
-    "version": 3,
+    "version": 4,
     "digests": {
       "ja": "e35e6b053797"
     }
