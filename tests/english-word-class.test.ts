@@ -20,6 +20,8 @@ describe('the class of an English word in its sentence', () => {
     ['Police are «catching» more thieves this year.', 'verb'],
     ['The «state» will pay for the road.', 'noun'],
     ['He «states» that the river is clean.', 'verb'],
+    ['This «dress» is long.', 'noun'],
+    ['He called when my brother was busy «playing» football.', 'verb'],
     ['It is a «hard» question.', 'adjective'],
     ['We worked «hard» all day.', 'adverb'],
   ])('%s: %s', (sentence, wordClass) => expect(classOf(sentence)).toBe(wordClass));

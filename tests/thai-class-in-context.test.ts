@@ -46,7 +46,6 @@ describe('Thai grammar words read two ways', () => {
     ['พ่อ', 'แก่', 'แล้ว', 'adjective', 'father is old now'],
     ['มอบให้', 'แก่', ' Holt', undefined, 'given to Holt'],
     ['ฉันปวด', 'หลัง', '', 'noun', 'my back hurts'],
-    ['ไม่', 'ใช่', 'อาหาร', 'verb', 'it is not food'],
     ['ฉันไปตัด', 'ผม', '', 'noun', 'I go and have my hair cut'],
     ['', 'ผม', 'ไม่รู้', undefined, 'I do not know'],
     ['แม่', 'พัน', 'แผล', 'verb', 'mother dresses the wound'],

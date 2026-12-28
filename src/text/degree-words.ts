@@ -196,19 +196,3 @@ function isAdjectiveForm(word: string, lang: string): boolean {
   const kinds = [...new Set([word, ...tables.lemmasOf(word)])].flatMap((lemma) => tables.of(lemma).filter((table) => everyForm(table).has(word) || table.word === word).map((table) => table.kind));
   return kinds.length > 0 && kinds.every((kind) => kind === 'adj');
 }
-
-/** The class each mostly-<class> list names a word by, in the names of SECTIONS_OF_CLASS in sense-fit.ts. */
-const MOSTLY: readonly [list: 'mostly-noun' | 'mostly-verb' | 'mostly-adjective', wordClass: string][] = [
-  ['mostly-noun', 'noun'],
-  ['mostly-verb', 'verb'],
-  ['mostly-adjective', 'adjective'],
-];
-
-/**
- * The class the word is used as nearly always, in counted text (the mostly-<class> lists of tools/build-grammar-words.ts:
- * English dress a noun, playing a verb); undefined when it is used as several, or the language has no such lists.
- */
-export function usualClass(word: string, lang: string): string | undefined {
-  const lists = grammarLists(lang);
-  return MOSTLY.find(([list]) => lists.has(list, word))?.[1];
-}
