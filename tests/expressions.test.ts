@@ -882,6 +882,8 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
     ['de', 'Apple steht zur Zeit unter Druck', 3, 'zur zeit'],
     ['de', 'der zur Zeit des Krieges', 2, 'zur zeit des'],
     ['nb', 'med spor av kanel', 1, 'spor av'],
+    ['id', 'dalam mata uang rupiah', 1, 'mata uang'],
+    ['id', 'di rumah sakit jiwa', 1, 'rumah sakit jiwa'],
     ['nb', 'gjør alt for å vinne', 2, 'alt for å'],
     ['da', 'gøre alt for at vinde', 2, 'alt for at'],
     ['ru', 'знал его в лицо', 3, 'в лицо'],
@@ -916,5 +918,14 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
   it('gives the commonest meaning first', async () => {
     expect((await at('de', 'das ist zur Zeit nicht möglich', 3))?.definition).toBe('at the moment, at present');
     expect((await at('tr', 'her an gelebilir', 1))?.definition).toMatch(/^at any moment/u);
+  });
+
+  it("finds a French phrase before a shortened de or que, and leaves the word after it alone", async () => {
+    expect((await at('fr', "en train d'écrire", 1))?.text).toBe('en train');
+    expect(await at('fr', "en train d'écrire", 2)).toBeNull();
+    expect((await at('fr', "à cause d'une erreur", 1))?.definition).toMatch(/^because of/u);
+    expect((await at('fr', 'à cause de moi', 1))?.text).toBe('à cause de');
+    expect(await at('fr', 'malgré le long travail', 2)).toBeNull();
+    expect(await at('fr', 'au lieu dit Le Temple', 1)).toBeNull();
   });
 });

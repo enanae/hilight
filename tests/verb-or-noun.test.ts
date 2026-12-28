@@ -17,7 +17,7 @@ const VERBS: Readonly<Record<string, readonly string[]>> = {
   nb: ['Han [vender] seg mot døra.', 'Familien [kontakter] legen.', 'Hun [åpner] en dør.'],
   sv: ['[Ligg] inte kvar där.', 'Resultatet [visar] att det går.', 'Priset har [ökat] sedan dess.'],
   nl: ['Dan [loop] je naar huis.', 'We [zijn] blij.', 'De mensen [zijn] moe.'],
-  es: ['[Contesta] a tu madre.', 'Él [cuenta] los días.', '[Cierro] mi libro.'],
+  es: ['[Contesta] a tu madre.', 'Él [cuenta] los días.', '[Cierro] mi libro.', '[Vino] a la banda en 2010.', '[Reserva] un boleto.'],
   fr: ['Cet article [présente] le parcours.'],
   it: ['[Leggi] il libro.', 'Mi siedo e [guardo] il mare.'],
   pt: ['Ela [conta] os dias.'],
@@ -307,4 +307,8 @@ describe('small words of two uses in the starter books (28 Dec 2026)', () => {
     expect(fittingSense(lo, translation, OBJECT_PRONOUN)).toBe(1);
     expect(fittingSense(lo, translation, 'pronoun')).toBe(0);
   });
+});
+
+it.each(['Ofrece [vino] a los invitados.', '[Vino] tinto de la casa.'])('leaves Spanish wine to its usual definition: "%s"', (sentence) => {
+  expect(read('es', sentence)).toBeUndefined();
 });
