@@ -72,18 +72,23 @@ describe('the word behind a definition', () => {
   const entry = (more: Partial<DictionaryEntry>): DictionaryEntry => ({ word: 'vivía', phonetic: '', definitions: [], ...more });
 
   it('is the word itself, or the dictionary form the definition is found under', () => {
-    expect(wordOption('es', 'bolsillo', entry({ definitions: [{ partOfSpeech: 'Noun', text: 'pocket, pouch' }] }))?.behind).toEqual({ word: 'bolsillo', definition: 'pocket' });
+    expect(wordOption('es', 'bolsillo', entry({ definitions: [{ partOfSpeech: 'Noun', text: 'pocket, pouch' }] }))[0]?.behind).toEqual({ word: 'bolsillo', definition: 'pocket' });
     const form = entry({ definitions: [{ partOfSpeech: 'Verb', text: 'imperfect of vivir', formOf: true }], lemma: 'vivir', lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to live' }] });
-    expect(wordOption('es', 'vivía', form)?.behind).toEqual({ word: 'vivir', definition: 'to live' });
+    expect(wordOption('es', 'vivía', form)[0]?.behind).toEqual({ word: 'vivir', definition: 'to live' });
     // baja is a form of bajo and of bajar: the definition says which.
     const two = entry({ lemma: 'bajar', lemmaDefinitions: [{ partOfSpeech: 'Adjective', text: 'low', of: 'bajo' }] });
-    expect(wordOption('es', 'baja', two)?.behind.word).toBe('bajo');
-    expect(wordOption('es', 'nada', null)).toBeNull();
+    expect(wordOption('es', 'baja', two)[0]?.behind.word).toBe('bajo');
+    expect(wordOption('es', 'nada', null)).toEqual([]);
+    // A fixed expression the word was met in, and a form with a definition of its own.
+    const luck = entry({ definitions: [{ partOfSpeech: '', text: 'mala suerte: bad luck', expression: 'mala suerte' }] });
+    expect(wordOption('es', 'suerte', luck)[0]?.behind).toEqual({ word: 'mala suerte', definition: 'bad luck' });
+    const purpose = entry({ definitions: [{ partOfSpeech: 'Adverb', text: 'on purpose', printed: 'apposta' }] });
+    expect(wordOption('it', 'apporre', purpose)[0]?.behind.word).toBe('apposta');
   });
 
   it('is the phrase, for a phrase', () => {
     const row = { language: 'es', id: 'por cierto', text: 'por cierto', words: ['por', 'cierto'], translation: 'by the way', sentence: null, book: null, level: 1, saved: '' } as unknown as SavedPhrase;
-    expect(phraseOption(row, (word) => word)?.behind).toEqual({ word: 'por cierto', definition: 'by the way' });
+    expect(phraseOption(row, (word) => word)[0]?.behind).toEqual({ word: 'por cierto', definition: 'by the way' });
   });
 });
 

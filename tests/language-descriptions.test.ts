@@ -48,6 +48,7 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'practice.wordsNeverChange': 'ar da de en es fi fr hi it ja ko nb nl pl pt ru sv tr uk',
   'practice.infinitiveAsNoun': 'ar da de en fi hi id ja ko nb nl pl ru sv th tr uk vi zh',
   'practice.nounsHaveGender': 'ar da de es fr hi it nb nl pl pt ru sv uk',
+  'practice.startsThatChangeWordBefore': 'ar da de es fi hi id ja ko nb nl pl pt ru sv th tr uk vi zh',
   'offered.fewBooksOnGutenberg': 'da de en es fi fr it ja nb nl pl pt ru sv zh',
   'writing.rightToLeft': 'da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
   'definitions.searchFindsForm': 'da en es fr id it ja ko nl pt sv th uk vi zh',

@@ -38,6 +38,18 @@ export function choosesIn(language: string): boolean {
   return choosesFromTables(language) || wordsNeverChange(language);
 }
 
+/**
+ * The candidates that start as `answer` does first, where a word's start changes the word before it: "le ___" rules
+ * out "âne" and "appel" without a thought for what they mean.
+ */
+function alikeStartsFirst(language: string, answer: string, candidates: readonly Candidate[]): Candidate[] {
+  const starts = practiceOf(language)?.startsThatChangeWordBefore;
+  if (!Array.isArray(starts)) return [...candidates];
+  const startOf = (word: string) => starts.findIndex((start: RegExp) => start.test(word));
+  const alike = ({ word }: Candidate) => startOf(word) === startOf(answer);
+  return [...candidates.filter(alike), ...candidates.filter((c) => !alike(c))];
+}
+
 /** What is known of the words that can be options. */
 export interface ChooseSources {
   /** The reader's own saved words, as saved (dictionary forms where levels follow them). */
@@ -70,6 +82,8 @@ export function kindOfClass(label: string | null | undefined): ParadigmKind | 'o
 export interface FormTables {
   of(word: string): readonly Paradigm[];
   formOf(printed: string): string;
+  /** The language they are of: how a word's start changes the word before it. */
+  language: string;
   /** Whether the language's nouns have a gender that the sentence can give away (not English or Finnish). */
   gendered: boolean;
   /** Whether an infinitive is also listed as a noun ("el andar", "le pouvoir"): a verb's noun table is then not a noun. */
@@ -112,7 +126,7 @@ export function formOptions(answer: string, word: string, tables: FormTables, so
     const lemma = tables.formOf(option);
     return !lemmas.includes(lemma) && sameKind(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [candidate(option, lemma, sources)] : [];
   });
-  const others = pickFair(printed, askedMeanings(word, sources), [...own, ...book]);
+  const others = pickFair(printed, askedMeanings(word, sources), alikeStartsFirst(tables.language, printed, [...own, ...book]));
   return others && others.map((option) => ({ ...option, word: matchCase(option.word, answer) }));
 }
 

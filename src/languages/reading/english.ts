@@ -61,5 +61,6 @@ export const ENGLISH = describeReading({
   },
   practice: {
     nounsHaveGender: 'no',
+    startsThatChangeWordBefore: [/^[aeio]/iu, /^[hu]/iu],
   },
 });

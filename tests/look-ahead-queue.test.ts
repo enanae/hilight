@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createLookAhead } from '../src/dictionary/look-ahead-queue';
 import type { LookupOutcome } from '../src/dictionary/fetch-ahead';
-import { CARDS_AHEAD, sentencesAhead, wordsAhead } from '../src/app/sort-ahead';
+import { CARDS_AHEAD, lookupsAhead, sentencesAhead } from '../src/app/sort-ahead';
 import { startLevelCards, startSort, stretchCounts, type Answer, type Sort, type SortItem } from '../src/pile/pile';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -119,6 +119,8 @@ function passed(words: string[], answers: Answer[], step: Sort['step'] = 'pass')
 }
 
 describe('the words of a sort looked up ahead', () => {
+  const wordsAhead = (sort: Sort | null) => lookupsAhead(sort).map(({ word }) => word);
+
   it('during the pass: the words answered Not sure so far', () => {
     expect(wordsAhead(passed(['casa', 'río', 'sol'], ['unsure', 'know']))).toEqual(['casa']);
   });

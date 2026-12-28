@@ -146,9 +146,12 @@ const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practic
 /** Answer the card shown: at Recognise pick the right meaning (or a wrong one) and press Next; else Knew it or Did not know. */
 async function answer(knew: boolean): Promise<void> {
   const word = currentWord()!;
+  // A phrase's definitions to choose from can still be read when its card is shown.
+  await waitFor(() => expect(document.querySelector('.practice-actions')?.textContent).not.toContain('Looking up'));
   if (document.querySelector('.practice-choice')) {
-    const pick = choices().find((c) => (c === `${word}-meaning`) === knew)!;
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: new RegExp(pick) })));
+    // A word's meaning here is its name and "-meaning"; the phrase with a definition says its own.
+    const isRight = (c: string) => c === `${word}-meaning` || c === 'showed no signs';
+    await act(() => void fireEvent.click([...document.querySelectorAll('.practice-choice')][choices().findIndex((c) => isRight(c) === knew)]!));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
   } else {
     // The answer shows first; only then do Did not know and Knew it take the band (GP4).

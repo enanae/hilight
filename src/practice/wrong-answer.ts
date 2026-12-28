@@ -5,7 +5,7 @@
  * Pure.
  */
 import type { DictionaryEntry } from '../types';
-import { shownSense } from './word-class';
+import { PATTERN_CLASS, shownSense, type ClassedOption, type WordClass } from './word-class';
 
 /** A word or phrase and its definition: what stands behind an answer to pick from. */
 export interface WordBehind {
@@ -19,12 +19,22 @@ export interface WordBehind {
   definition: string | null;
 }
 
+/** A definition to pick, and what stands behind it. */
+export interface DefinitionOption extends ClassedOption {
+  behind: WordBehind;
+}
+
 /** What stands behind each choice, by the choice as shown. */
 export type BehindChoices = ReadonlyMap<string, WordBehind>;
 
-/** The word that the definition a card shows from `entry` belongs to: `asked` itself, or the dictionary form it was found under. */
+/**
+ * The word that the definition a card shows from `entry` belongs to: `asked` itself, the fixed expression or the printed
+ * form the definition is for, or the dictionary form it was found under.
+ */
 export function wordDefined(entry: DictionaryEntry, asked: string): string {
   const sense = shownSense(entry);
+  const named = sense?.expression ?? sense?.printed;
+  if (named) return named;
   if (!sense || entry.definitions.includes(sense)) return asked;
   return sense.of ?? entry.lemma ?? entry.seeAlso ?? asked;
 }
@@ -55,4 +65,9 @@ export function shortened(definition: string, most: number): string {
   const bare = definition.replace(/(?<=\S)\s*\([^()]*\)$/u, '');
   if (bare.length <= most) return bare;
   return `${bare.slice(0, most + 1).replace(/[\s,;(]+\S*$/u, '')}…`;
+}
+
+/** What stands behind a phrase's or a grammar pattern's definition: its name, and the definition as the line quotes it. */
+export function phraseBehind(name: string, definition: string | null, wordClass: WordClass): WordBehind {
+  return { word: name, definition: definition && phraseQuoted(definition), ...(wordClass === PATTERN_CLASS && { pattern: true }) };
 }

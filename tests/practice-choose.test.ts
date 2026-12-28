@@ -19,7 +19,7 @@ beforeAll(async () => {
 
 /** The tables of the sample; a printed form's dictionary form from a small list, as the app's form store gives it. */
 const LEMMAS: Record<string, string> = { hablaba: 'hablar', vivía: 'vivir', miraba: 'mirar', comía: 'comer', era: 'ser', hallaba: 'hallar', llegaba: 'llegar', casas: 'casa', ventanas: 'ventana', cartas: 'carta', libros: 'libro' };
-const tables: FormTables = { of: (w) => table.of(w), formOf: (printed) => LEMMAS[printed] ?? printed, gendered: true };
+const tables: FormTables = { language: 'es', of: (w) => table.of(w), formOf: (printed) => LEMMAS[printed] ?? printed, gendered: true };
 
 function sources(own: string[], book: string[] = [], definitions: Record<string, string> = {}): ChooseSources {
   return { own, book, definitionOf: (w) => definitions[w] ?? null };
@@ -107,6 +107,7 @@ describe('Choose options from the form tables of story CH8', { timeout: 20_000 }
   });
   /** Tables whose printed words follow the one dictionary word that has them, as the app does where no lemma is known. */
   const tablesOf = (table: ParadigmTable, gendered: boolean): FormTables => ({
+    language: '',
     of: (w) => table.of(w),
     formOf: (printed) => {
       const lemmas = table.lemmasOf(printed);
@@ -171,6 +172,13 @@ describe('Choose options from the form tables of story CH8', { timeout: 20_000 }
     const german = tablesOf(read('de'), true);
     // Haus is neuter: Kind and Buch fit, Frau does not.
     expect(formOptions('Häuser', 'Haus', german, sources(['Frau', 'Kind', 'Buch']), 'x', 'noun')?.sort()).toEqual(['Bücher', 'Kinder']);
+  });
+
+  it('takes first the words that start as the answer does, where the start changes the word before the gap (l’âne, le chat)', () => {
+    const french = { ...tablesOf(read('fr'), true), language: 'fr' };
+    const own = ['chat', 'livre', 'mur', 'arbre', 'oiseau', 'jardin'];
+    expect(formOptions('ami', 'ami', french, sources(own), 'x', 'noun')?.sort()).toEqual(['arbre', 'oiseau']);
+    expect(formOptions('chien', 'chien', french, sources(own), 'x', 'noun')?.some((word) => /^[ao]/u.test(word))).toBe(false);
   });
 
   it('takes any English noun, as English nouns have no gender', () => {

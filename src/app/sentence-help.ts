@@ -30,6 +30,7 @@ import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phr
 import { ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
 import { entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { standsFor } from '../vocab/stands-for';
+import { senseClass, shownSense } from '../practice/word-class';
 import { entryShowing, isDefinitionKnown } from './shown-definition';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from '../dictionary/word-by-translation';
 import { expressionForSentence, expressionUntranslated } from './expression-meaning';
@@ -120,18 +121,38 @@ export async function entryForSentence(entry: DictionaryEntry, word: string, sen
   const shown = { language: lang, word, around };
   if (!around) return entryShowing(entry, shown, types);
   // Inside a fixed expression the word means the expression's meaning ("a través del vidrio": a través de, across).
-  // Found before the translation is waited for: a card waits only so long for that (Practice's FIT_WAIT_MS), and the
+  // Found before the translation is waited for: a card waits only so long for that (FIT_WAIT_MS in entry-for-card.ts), and the
   // expression was lost whenever the translation came later (Ane, 11 Dec: "lette etter" asked "after").
   await loadExpressions(lang);
   const expression = expressionInSentence(sentence!, around.word, lang, matches);
   // An idiom that may be meant word by word ("bajó la cabeza": lowered her head) comes after the word's own meanings where the translation says so.
   const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expressionUntranslated(expression, lang)));
   if (read) return withExpressionFirst(read.uncertain ? entryShowing(entry, shown, types) : entry, read);
-  const [translations, pronominal] = await Promise.all([
-    isDefinitionKnown(entry, shown) ? null : translateAround(around, lang).catch(() => null),
-    printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed)),
-  ]);
-  return entryShowing(entryWithPronominal(entry, pronominal, translations), { ...shown, translations }, types);
+  const known = isDefinitionKnown(entry, shown);
+  const [translations, printed] = await Promise.all([known ? null : translateAround(around, lang).catch(() => null), printedEntry(around, lang, entry)]);
+  const pronominal = await pronominalFor(around, lang, printed);
+  const fitted = entryShowing(entryWithPronominal(entry, pronominal, translations), { ...shown, translations }, types);
+  // A language pack finds a printed form's dictionary form from the sentence; the form alone can be another word (Korean 다가가 "multivalent").
+  if (known || pronominal || printed === entry || descriptionOf(lang)?.words?.needsLanguagePack === 'yes') return fitted;
+  return withPrintedSense(fitted, entryShowing(printed, { language: lang, word: printed.word, around, translations }, types), normalizeWord(around.word, lang));
+}
+
+/**
+ * The entry with the own sense of the printed `form` (`printed`: its entry) first, as the word panel shows it, where the dictionary form's says
+ * something else: Italian "apposta" is "on purpose" and not "to affix" (apporre), Portuguese "mágica" is "magic" and
+ * not "a magician". That is where it is another kind of word, or HiLight has a definition for that very spelling; a
+ * form of a verb keeps its verb's definition where HiLight has written that too ("to be" for era, not "was"). The
+ * sense says which form it is of, and the card names the word by it.
+ */
+export function withPrintedSense(entry: DictionaryEntry, printed: DictionaryEntry, form: string): DictionaryEntry {
+  const here = shownSense(printed);
+  const asked = shownSense(entry);
+  if (!here || !asked) return entry;
+  const isSaidHere = here.ownSense && !(senseClass(here) === 'verb' && asked.ownSense);
+  if (!isSaidHere && senseClass(here) === senseClass(asked)) return entry;
+  // A definition of the form itself is named by it; one of its dictionary form is the entry's own.
+  const first = printed.definitions.includes(here) ? { ...here, printed: form } : here;
+  return { ...entry, definitions: [first, ...entry.definitions.filter((sense) => sense.text !== here.text)] };
 }
 
 /**

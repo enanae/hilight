@@ -274,7 +274,9 @@ export async function phoneRecognisePickIsMarkedAfterPrevious(ctx) {
     }));
     assert.deepEqual(back.classes, answered, 'the pick and the right answer are marked as they were');
     assert.equal(back.pressed[0], 'true', 'the first choice shows as picked');
-    assert.equal(back.reason, '', 'no "Pick a definition first"');
+    const words = Object.keys(MORE_NOUNS).concat('casa', 'perro', 'ventana').join('|');
+    const line = back.classes[0] === 'right' ? /^$/ : new RegExp(`^“${texts[0]}” is (${words})\\.$`, 'u');
+    assert.match(back.reason, line, 'the line it had, not "Pick a definition first"');
     assert.equal(back.next, false, 'Next can go on');
   } finally {
     Object.keys(MORE_NOUNS).forEach((w, i) => {

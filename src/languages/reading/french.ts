@@ -85,5 +85,6 @@ export const FRENCH = describeReading({
   },
   practice: {
     infinitiveAsNoun: 'yes',
+    startsThatChangeWordBefore: [/^[aàâæeéèêëiîïoôœuùûü]/iu, /^[hy]/iu],
   },
 });

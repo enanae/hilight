@@ -3,29 +3,22 @@ import { isSavedPattern } from '../../../phrases/chunks';
 import type { SavedPhrase } from '../../../phrases/store';
 import { shortMeaning } from '../../../practice/choices';
 import { practiceGloss } from '../../../practice/phrase-definition';
-import { entryClass, PHRASE_CLASS, type ClassedOption } from '../../../practice/word-class';
-import { firstListed, phraseQuoted, wordDefined, type WordBehind } from '../../../practice/wrong-answer';
+import { entryClass, PATTERN_CLASS, PHRASE_CLASS, type WordClass } from '../../../practice/word-class';
+import { firstListed, phraseBehind, wordDefined, type DefinitionOption } from '../../../practice/wrong-answer';
 import type { DictionaryEntry } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 
-/** A definition to pick, and what stands behind it. */
-export interface DefinitionOption extends ClassedOption {
-  behind: WordBehind;
-}
-
-/** The definition a card shows for `word`, as an option; null when its entry has none. */
-export function wordOption(lang: string, word: string, entry: DictionaryEntry | null): DefinitionOption | null {
+/** The definition a card shows for `word`, as an option; none when its entry has none. */
+export function wordOption(lang: string, word: string, entry: DictionaryEntry | null): DefinitionOption[] {
   const text = entry && shortMeaning(entry, lang);
-  if (!text) return null;
-  return { text, wordClass: entryClass(entry), behind: { word: shownForm(lang, wordDefined(entry, word)), definition: firstListed(text) } };
+  return text ? [{ text, wordClass: entryClass(entry), behind: { word: shownForm(lang, wordDefined(entry, word)), definition: firstListed(text) } }] : [];
 }
 
-/** A saved phrase's definition as an option; null when it has none. */
-export function phraseOption(row: SavedPhrase | null | undefined, formOf: (word: string) => string): DefinitionOption | null {
+export const phraseClass = (row: SavedPhrase): WordClass => (isSavedPattern(row) ? PATTERN_CLASS : PHRASE_CLASS);
+
+/** A saved phrase's definition as an option beside others of its kind; none while it has no definition. */
+export function phraseOption(row: SavedPhrase, formOf: (word: string) => string): DefinitionOption[] {
   const text = practiceGloss(row, formOf);
-  return row && text ? { text, wordClass: PHRASE_CLASS, behind: phraseBehind(row, text) } : null;
-}
-
-export function phraseBehind(row: SavedPhrase, gloss: string | null): WordBehind {
-  return { word: row.text, definition: gloss && phraseQuoted(gloss), ...(isSavedPattern(row) && { pattern: true }) };
+  const wordClass = phraseClass(row);
+  return text ? [{ text, wordClass, behind: phraseBehind(row.text, text, wordClass) }] : [];
 }

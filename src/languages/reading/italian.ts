@@ -101,5 +101,6 @@ export const ITALIAN = describeReading({
   },
   practice: {
     infinitiveAsNoun: 'yes',
+    startsThatChangeWordBefore: [/^[aàeèéiìoòuù]/iu, /^(?:s[^aàeèéiìoòuù]|z|gn|ps|pn|x|y)/iu],
   },
 });
