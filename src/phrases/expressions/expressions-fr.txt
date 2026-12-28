@@ -155,7 +155,7 @@ au lendemain de	after, (soon) following
 au lieu	instead of
 au lieu de	instead of
 au long de	during; throughout
-au maximum	at most, a maximum; to the maximum, maximally (as much as possible)
+au maximum	at most; as much as possible
 au meurtre	murder! murderer!
 au mieux	at best; best-case scenario
 au milieu	in the middle, in the midst
@@ -197,7 +197,7 @@ au premier chef	primarily, most of all, first and foremost, chiefly
 au prix de	at the cost of, at the expense of (something)
 au prix fort	over the odds, too much
 au profit	for the benefit of, in favour of
-au profit de	to the benefit of, for the benefit of, in favour of; in aid of
+au profit de	for the benefit of, in favour of
 au propre	in neat
 au préalable	beforehand, first
 au préjudice de	to the detriment of, at the expense of (someone), at the cost of (something)
@@ -224,14 +224,14 @@ au travers de	by way of, by means of, with, using, through
 au vol	while an object is still moving through the air, in flight; on the fly
 au volant	behind the wheel, at the wheel (driving a car); drive-in
 au voleur	stop thief!
-au vu de	in view of, in light of, considering that, seeing that; in full view of (someone)
+au vu de	in view of, considering
 au-delà	beyond
 au-dessous de	below, under
 au-dessus de	above
 au-dessus de la mêlée	above the fray
 au-dessus de tout soupçon	above suspicion, beyond suspicion
 au-dessus du lot	superior to the others
-auprès de	near to, by, close to; compared to, in comparison to
+auprès de	near, close to; with, among
 auquel cas	in which case; then
 aussi bien	as well, just as well
 aussi sec	at once, right away
@@ -696,13 +696,13 @@ d'abord que	as long as, since
 d'accord	OK, agreed; in agreement
 d'ailleurs	besides, moreover; incidentally
 d'année en année	from year to year
-d'après	according to; after, following (la semaine d'après)
+d'après	according to; after, following (la semaine d'après: the week after)
 d'autant moins	even less; all the less
 d'autant moins que	all the less ... that, even less so because
 d'autant plus	even more; all the more
 d'autant plus que	all the more reason that, even more so because, especially given that, forasmuch
 d'autant que	because of the fact that, since, as
-d'autre part	besides, additionally, furthermore, what's more; for another thing
+d'autre part	besides, on the other hand
 d'autre que	else, besides, other than
 d'avance	in advance, beforehand
 d'emblée	straight away, from the outset
@@ -756,7 +756,7 @@ dans le cadre	as part of, within
 dans le cadre de	within the scope of, within the framework of, as part of
 dans le cas	in the case of; in the event that
 dans le cas contraire	otherwise, if not
-dans le cas de	in the case of, when it comes to, as for, regarding, concerning
+dans le cas de	in the case of
 dans le courant de	in the course of
 dans le dos de	behind someone's back
 dans le doute	in doubt; if in doubt; when in doubt
@@ -807,7 +807,7 @@ de bon ton	polite, tasteful, civil
 de bonne famille	coming from a family that is considered to be respectable and with traditions
 de bonne grâce	with good grace, willingly, cheerfully
 de bonne guerre	fair and square, only fair, deserved, understandable
-de bonne heure	in advance; ahead of time; early in the morning
+de bonne heure	early
 de bouche	catering; food; suitable for direct consumption, without conditioning or preparation
 de bout en bout	from start to finish, from one end to the other
 de but en blanc	very bluntly, point-blank, directly, all of a sudden, suddenly
@@ -831,7 +831,7 @@ de dernière minute	last-minute
 de droit	^ de jure; by right, by rights; ex officio
 de face	from the front; head-on
 de facto	de facto
-de fait	de facto (according to actual practice)
+de fait	in fact, actual
 de façon que	in order to, so that
 de façon à	in order to
 de fer	^ strong, resilient, iron
@@ -894,7 +894,7 @@ de mère en fille	from mother to daughter
 de mémoire	from memory; if memory serves
 de mémoire d'homme	in living memory, within living memory
 de même	likewise; thus, that way
-de même que	just like, in the same way as, so too does; as well as, as does
+de même que	just as, as well as
 de naissance	^ by birth, by nature, natural-born
 de nos jours	currently; nowadays
 de nouveau	again; once again
@@ -919,7 +919,7 @@ de poids	^ weighty, that carries weight
 de pointe	cutting-edge, state-of-the-art
 de premier choix	top-class, first-class, first-rate, of prime quality, of finest quality, of choice, choice
 de premier ordre	top, top-notch, first-rate, first-class
-de premier plan	major, leading, high-profile, top, first-rate
+de premier plan	leading, major
 de première main	straight from the horse's mouth, firsthand, directly from the source
 de première nécessité	essential
 de prime abord	at first sight, at first glance, at first
@@ -1056,7 +1056,7 @@ du bout des lèvres	grudgingly, reluctantly
 du calme	quiet! calm down!
 du coin	local, from the neighbourhood, just down the street, just around the corner
 du coin de l'œil	out of the corner of your eye
-du coup	as a result; filler word
+du coup	so, as a result
 du côté de	near, around
 du côté du manche	on the winning side
 du dernier bateau	up-to-date, aware of the latest developments
@@ -1180,7 +1180,7 @@ en compagnie de	in the company of, accompanied by, with
 en compote	pureed
 en conclusion	in conclusion; in summary
 en connaissance de cause	knowingly, knowing all the facts, with full knowledge of the facts, with your eyes open
-en conséquence	consequently, as a result, hence, therefore, thus; accordingly
+en conséquence	as a result, therefore
 en conséquence de	as a consequence of, due to
 en continu	nonstop
 en contrepartie	in return, in exchange
@@ -1228,7 +1228,7 @@ en faveur	in favour of
 en faveur de	in favour of
 en feu	blazing, burning, alight, on fire
 en filigrane	between the lines, indirectly, subtly
-en fin de compte	ultimately, at the end of the day, when all is said and done
+en fin de compte	in the end
 en finir	to put an end to something, usually something unpleasant; to commit suicide
 en flèche	sweptwing
 en foi de quoi	in witness of which
@@ -1258,7 +1258,7 @@ en l'espèce	in this instance, in the present case, in the case at hand
 en l'hommage de	in tribute to, in homage to, in honour of
 en l'honneur	in honour of
 en l'honneur de	in honour of; on the occasion of
-en l'occurrence	as a matter of fact, as it happens, in this case, in the present case
+en l'occurrence	in this case, as it happens
 en l'état	as is, as it is
 en la matière	in this matter, in this field, in this area
 en la personne de	in the person of
@@ -1276,7 +1276,7 @@ en marche	up, functional, in operation, operational, up and running; underway
 en marge de	on the fringes of, outside the jurisdiction of
 en masse	en masse; in large amounts, massively
 en matière	when it comes to, as regards
-en matière de	with respect to, in regard to, in respect of, as regards, regarding, when it comes to
+en matière de	when it comes to, in the matter of
 en mauvaise part	unfavorably
 en mesure	able to, in a position to
 en mesure de	capable of, ready to, in the way of, in a position to do (something)
@@ -1356,7 +1356,7 @@ en rupture de ban	at odds with society; separated from society
 en rut	rutting
 en règle	valid, in order (in compliance with the law or the rules)
 en règle générale	as a rule, in general
-en réalité	in reality, in practice, in truth, actually, as a matter of fact
+en réalité	in reality, actually
 en réserve	in reserve, in store
 en résumé	in a nutshell
 en sautoir	saltirewise
@@ -1369,7 +1369,7 @@ en situation de handicap	disabled; handicapped
 en soi	per se, in and of itself, as such
 en somme	in summary; after all
 en son temps	in your own time; in good time
-en souffrance	pending, outstanding, held up; undelivered; unclaimed
+en souffrance	waiting, held up
 en sous-main	in a hole-and-corner manner, on the sly
 en stand-by	on stand-by
 en substance	in substance, in essence, essentially, basically
@@ -1429,7 +1429,7 @@ en vertu	by virtue of, under
 en vertu de	by virtue of, by right of, due to
 en veux-tu en voilà	in plenty, aplenty, galore, abundantly, in abundance
 en vie	living, alive
-en vigueur	in force (of law, rule); current (regime, conditions, etc.)
+en vigueur	in force (of a law)
 en ville	downtown; in town
 en vogue	in fashion, fashionable
 en voie de	in the process of
@@ -1624,7 +1624,7 @@ faire les courses	to do the shopping, to do the shopping errands
 faire les délices	to delight
 faire les foins	to make hay
 faire les frais	to bear the brunt
-faire les gros titres	to hit the headlines (to appear on the front page of a publication)
+faire les gros titres	to hit the headlines
 faire les gros yeux	to look disapprovingly at someone, to give someone a stern look
 faire les poussières	to do the dusting
 faire les yeux doux	to make eyes, to make cow eyes, to look with doe eyes
@@ -1808,7 +1808,7 @@ haut sur cravate	prim, prim and proper, snooty, stuffy and haughty
 heure de pointe	rush hour
 heures de pointe	rush hour, the busiest hours
 hisser les voiles	to set sail, to depart, to sail away, to sail off into the sunset
-histoire de	just to, in order to
+histoire de	story of, history of; just to (histoire de rire: just for fun)
 homme d'affaires	businessman
 hommes d'affaires	business people
 horribile auditu	horribile auditu (horrible to hear)
@@ -1824,7 +1824,7 @@ hors de combat	hors de combat
 hors de contrôle	out of hand, out of control
 hors de danger	out of danger, in the clear, safe, out of harm's way
 hors de portée	out of reach
-hors de prix	outrageously expensive, prohibitively expensive, unaffordable
+hors de prix	far too expensive
 hors de proportion	out of proportion, disproportionate
 hors de propos	beside the point, irrelevant, out of place
 hors de question	out of the question!
@@ -1853,6 +1853,7 @@ il s'agit	it is about, it is a matter of; this is
 il s'agit de	it is a matter of, it is about
 il vaut mieux	it is better to
 il y a	there is, there are; ago (il y a deux ans: two years ago)
+il était une fois	once upon a time there was
 illico presto	pronto, right away
 in fine	ultimately, in the end
 in memoriam	in memoriam
@@ -1914,7 +1915,7 @@ jusqu'à la moelle	to the bone, to the core
 jusqu'à nouvel ordre	until further notice
 jusqu'à plus soif	until you have quenched your thirst, until you are not thirsty anymore
 jusqu'à preuve du contraire	until proven otherwise; unless I'm much mistaken
-jusqu'à présent	up to now, so far, thus far, to date, as yet
+jusqu'à présent	so far, until now
 juste ciel	good heavens!
 l'appétit vient en mangeant	appetite comes with eating
 l'arme au pied	at the ready; at rest
@@ -2072,7 +2073,7 @@ mettre au parfum	to put in the know, to clue in, to put in the picture
 mettre au pas	to bring to heel, to bring into line, to rein in, to make (someone) conform
 mettre au pilori	to pillory (to blame and criticize harshly, to condemn)
 mettre au placard	to shelve, to kick into the long grass, to postpone indefinitely
-mettre au point	to develop, to work out, to set up, to establish, to set on foot; to focus (a camera)
+mettre au point	to develop, to perfect; to focus (a camera)
 mettre au pot	to chip in, to contribute financially
 mettre au rancart	to scrap (an object, project, etc.)
 mettre au secret	to hold incommunicado, to put in incommunicado detention, to put in solitary confinement
@@ -2155,7 +2156,7 @@ mettre à nu	to strip naked; to lay bare
 mettre à pied	to lay off, to fire, to dismiss
 mettre à plat	to expose in order to examine
 mettre à prix	to put a price on; to put a bounty on
-mettre à profit	to put to use, to take advantage of, to make the most out of
+mettre à profit	to make good use of
 mettre à rude épreuve	to test severely, to put through the mill, to put a great strain on
 mettre à sac	to ransack (to loot or pillage)
 mettre à terre	to put down, to beat down, to beat to the ground, to quell, to stomp out, (to defeat)
@@ -2224,7 +2225,7 @@ n'importe où	anywhere, wherever
 n'importe quand	anytime, whenever
 n'importe quel	any, whichever
 n'importe qui	anybody, anyone; whoever
-n'importe quoi	anything (without discrimination); whatever
+n'importe quoi	anything; nonsense
 n'y être pour rien	to have no responsibility; to have no part, to have nothing to do
 n'écouter que d'une oreille	to listen with half an ear (to listen distractedly, without paying attention)
 ne douter de rien	to be overly confident (in your worth)
@@ -2312,7 +2313,7 @@ par bonté de cœur	out of the goodness of your heart
 par chance	luckily, fortunately
 par conséquent	consequently, as a result, thus
 par contenance	for the sake of appearances, to keep your countenance, for composure
-par contre	on the other hand, on the contrary (from another point of view); however
+par contre	on the other hand, however
 par contumace	in absentia (while not present)
 par cœur	by heart, by rote
 par défaut	by default
@@ -2328,7 +2329,7 @@ par la force	by the strong hand, by force, forcibly, using force, using violence
 par la présente	hereby
 par la suite	subsequently, thereafter, afterwards, later
 par le biais	by means of, through
-par le biais de	by way of, by means of, with; through, with the help of, thanks to
+par le biais de	through, by means of
 par le passé	in the past
 par là	over there; by that, that way
 par malheur	by mischance, unluckily, unfortunately
@@ -2613,7 +2614,7 @@ prendre la liberté	to take the liberty
 prendre la main	to take the helm; to take control, to take over
 prendre la mer	to go to sea, to take to sea, to put to sea, to put out to sea, to set sail
 prendre la mesure	To be aware; to realise
-prendre la parole	to speak, to give a speech before a group, to take the floor
+prendre la parole	to speak, to take the floor
 prendre la peine	to go to the trouble (of), to take the trouble, to bother, to take the time
 prendre la pose	to pose, to strike a pose, to strike an attitude
 prendre la poussière	to gather dust
@@ -2625,7 +2626,7 @@ prendre le chemin	to head towards, take the road for
 prendre le dessus	to get the upper hand, to gain the upper hand
 prendre le large	to slip away, to do a bunk, to take flight
 prendre le maquis	to go underground
-prendre le pas	to move in front (of), to precede; to take precedence (over), to trump in significance
+prendre le pas	to take over from, to become more important than
 prendre le petit déjeuner	to have breakfast
 prendre le pli	to get into the groove; to get used to, to get into the habit of
 prendre le pouls	to take someone's pulse, to measure the pulse of someone; to sound out, to gauge
@@ -2719,7 +2720,7 @@ qu'est-ce qui	what (qu'est-ce qui se passe ?: what is happening?)
 qu'importe	what does it matter
 qu'à cela ne tienne	no matter! no big deal! so be it! fair enough! never mind that!
 quand bien même	even if, even though
-quand même	anyway, anyhow, just the same, all the same, regardless
+quand même	all the same, anyway
 quant à	as for; according to
 quarante et un	forty-one
 quarante et unième	forty-first
@@ -2739,7 +2740,7 @@ quel temps fait-il	how's the weather?
 quelle heure est-il	what time is it?
 quelle horreur	that's terrible, how horrible, isn't that awful
 quelqu'un d'autre	someone else
-quelque chose	something (an indefinite or indeterminate object)
+quelque chose	something
 quelque part	somewhere
 quelque part que	wherever
 quelque peu	somewhat
@@ -2791,7 +2792,7 @@ relever de	to be a matter for, be the concern of
 relever le gant	to take up the gauntlet
 remettre en cause	to challenge, to call into question, to question
 remettre en place	to put back into place, to set up again
-remettre en question	to question, to call into question, to cast doubt upon, to doubt, to challenge
+remettre en question	to question, to cast doubt on
 remettre sur le tapis	to put on the table again, to bring up again, to broach a second time
 remettre sur les rails	to put back on the right track, to put back on track, to sort out
 remettre sur pied	to cure someone, to heal someone; to set someone back on their feet
@@ -2819,7 +2820,7 @@ repartir à zéro	to start over
 repose en paix	may he/she rest in peace
 reposez en paix	rest in peace (said about someone deceased)
 reprendre en main	to regain control of
-reprendre le flambeau	to take over (from someone), to pick up the slack, to take up the slack
+reprendre le flambeau	to take over, to carry on the work
 reprendre ses droits	to reassert yourself, to take over again
 reprendre ses esprits	to come round, to come to, to regain consciousness
 reprendre son cours	to resume your course, to return to normal
@@ -3058,7 +3059,7 @@ se mettre en frais	to spare no expense, to go to great expense; to spare no effo
 se mettre en route	to set off, to set out
 se mettre en train	to get started
 se mettre en tête	to get something into your head
-se mettre à	to start (doing); to take up a place at (se mettre à la fenêtre)
+se mettre à	to start (se mettre à rire: to start laughing)
 se mettre à dos	to antagonise someone, to get on someone's bad side
 se mettre à l'ouvrage	to get down to work, to get to work
 se mettre à l'œuvre	to get down to work, to get to work
@@ -3228,7 +3229,7 @@ sur la touche	on the sidelines, by the wayside
 sur le carreau	by the wayside, stranded; penniless, broke
 sur le compte de	on, up to, down to (someone or something); about
 sur le coup	instantly, right then and there, on the spot
-sur le dos de	at the expense of
+sur le dos de	on the back of; at the expense of
 sur le fil	just in time, in the nick of time; by a narrow margin
 sur le fond	in substance, on the main point; on the facts (in a court)
 sur le moment	at the time
@@ -3265,7 +3266,7 @@ tant bien que mal	as best you can, somehow
 tant et plus	many, much
 tant mieux	so much the better, that's good
 tant pis	too bad, never mind
-tant que	as long as, for as long as; as long as; provided (that); assuming
+tant que	as long as
 tant s'en faut	far from it, not by a long shot, not by a long chalk, not by any means
 tant soit peu	so little, to a very low degree or extent; very little
 taper la manche	to beg, to panhandle
@@ -3352,7 +3353,7 @@ tomber en discrédit	to fall out of favour, to fall into disrepute
 tomber en disgrâce	to fall from grace, to fall out of favour
 tomber en panne	to break down (to fail)
 tomber en quenouille	to fall into the hands of women; to fall into disarray; to fall into disuse
-tomber en ruine	to fall into ruin, to go to ruin, to fall into disrepair, to be tumbling down
+tomber en ruine	to fall into ruin
 tomber malade	to fall ill, to take sick
 tomber sous le sens	to stand to reason
 tomber sur	to come across, to find by chance
@@ -3400,7 +3401,7 @@ tout craché	all over; typical
 tout d'abord	first of all
 tout d'un coup	all of a sudden, all at once; suddenly; abruptly
 tout de go	straight out, bluntly
-tout de même	all the same, anyway, nevertheless; finally; about time
+tout de même	all the same, still
 tout de suite	immediately, right away
 tout droit	to the front; straight ahead
 tout est dit	everything has been said, there's nothing left to say
@@ -3463,7 +3464,7 @@ tâter le terrain	to test the waters, to put out feelers
 tête baissée	headlong (with the head first or down); recklessly, rashly, impetuously
 têtu comme une mule	stubborn as a mule
 tôt ou tard	sooner or later
-un autre	another, a different; another one, a different one
+un autre	another
 un bout de causette	a little chat
 un certain nombre	a number of, several
 un certain nombre de	a number of, several
@@ -3471,10 +3472,10 @@ un coup	^ once, one time; just, quickly
 un de ces jours	one of these days
 un grand nombre	a large number of, many
 un grand nombre de	a large number of, many
-un jour	one day, someday (at unspecified time in the past or future)
+un jour	one day, some day
 un jour ou l'autre	one day, one of these days
 un max	loads, a lot
-un peu	a little, a bit; Used to soften an order or casualize a statement.
+un peu	a little, a bit
 un peu de	a little
 un peu partout	almost everywhere, all over the place
 un tant soit peu	a tiny bit, the least bit, the slightest bit, even remotely
@@ -3542,7 +3543,7 @@ voyons voir	let's see, let me see
 vu que	given that, seeing that, since
 y a-t-il	subject-inverted form of il y a; is there? are there?, there is, there are
 y avoir	^ there be
-y compris	including (being part of the group or topic just mentioned)
+y compris	including
 y laisser des plumes	not to come out of it unscathed, to come out of it battered and bruised
 zut alors	oh no, how annoying
 à armes égales	on equal terms, on level terms, on an equal footing
@@ -3597,7 +3598,7 @@ zut alors	oh no, how annoying
 à chaud	when the material is hot
 à cheval	^ by horse; on horseback; riding; with a fried egg on top
 à cheval sur	straddling, on both sides of, overlapping; exigent, demanding about
-à ciel ouvert	open-air, alfresco; transparent, unhidden, open
+à ciel ouvert	in the open air
 à cloche-pied	while hopping on one leg
 à compte d'auteur	at the author's expense
 à compter de	starting from, from, as of
@@ -3734,7 +3735,7 @@ zut alors	oh no, how annoying
 à l'extérieur	outdoors, outside; Sports game: away
 à l'extérieur de	outside
 à l'heure	^ on time
-à l'heure actuelle	at this moment in time, at the moment, currently, presently
+à l'heure actuelle	at the moment, currently
 à l'heure du laitier	early in the morning, at the crack of dawn
 à l'heure qu'il est	by now; at this moment in time, at this very moment
 à l'honneur	in the limelight
@@ -3764,7 +3765,7 @@ zut alors	oh no, how annoying
 à l'unanimité	unanimously
 à l'unisson	in unison; in unison, in chorus, unanimously
 à l'écart	apart, away, at a distance
-à l'écoute	listening to; attentive to, in tune with, in touch with, sympathetic towards
+à l'écoute	listening to, attentive to
 à l'égal de	as much as
 à l'égard de	towards (someone); with regard to, with respect to
 à l'époque	at the time, back then
@@ -3801,7 +3802,7 @@ zut alors	oh no, how annoying
 à la faveur	thanks to, helped by
 à la faveur de	thanks to, by means of; on the occasion of
 à la file	in a row
-à la fin	in the end, at the end; for goodness' sake
+à la fin	in the end, at the end
 à la fois	at a time, at the same time, at once; both
 à la folie	passionately, madly
 à la franche marguerite	frankly, honestly, in good faith
@@ -3885,7 +3886,7 @@ zut alors	oh no, how annoying
 à n'en pas douter	no doubt, doubtlessly, undoubtedly
 à n'en plus finir	to no end, with no end in sight; endless, lasting forever, everlasting
 à niveau	up to par, up to scratch
-à nouveau	once more, once again, in a different manner, on a new basis
+à nouveau	again, once more
 à nouveaux frais	anew, from scratch, all over again
 à outrance	unremittingly, unflaggingly; to the utmost, to the death
 à parler franc	frankly speaking, to speak frankly
@@ -3894,7 +3895,7 @@ zut alors	oh no, how annoying
 à part soi	privately, to yourself
 à particule	having a nobiliary particle
 à partir	from, starting from; based on
-à partir de	from […] onward; starting from; beginning with; from that; based on that; assuming that
+à partir de	from, starting from
 à partir de dorénavant	from now on, from this day forward
 à partir du moment où	from the moment when
 à parts égales	in equal parts
@@ -3910,7 +3911,7 @@ zut alors	oh no, how annoying
 à petit feu	over a gentle heat, over a slow heat, on a low heat; slowly, little by little
 à petites journées	making many stops along the way, covering small distances between two stops; slowly
 à petits pas	in small steps, slowly, little by little
-à peu près	more or less; about, just about; almost, just about
+à peu près	more or less, about
 à pic	at just the right moment, just at the right time, just when needed, in a timely fashion
 à pied	on foot
 à pied d'œuvre	ready to start work, ready to get down to business
@@ -4023,15 +4024,15 @@ zut alors	oh no, how annoying
 à toute épreuve	bulletproof; rock solid (extremely resistant)
 à toutes fins utiles	for your information, for your convenience
 à toutes jambes	as fast as your legs could carry one, at full speed, as quick as you can
-à travers	through; across (from one side to the other)
+à travers	through, across
 à travers champs	cross lots, across country, across the fields
 à tue-tête	at the top of your voice, at the top of your lungs
 à tâtons	hesitantly, feelingly, cautiously
 à tête reposée	in the cold light of day, with a clear head
-à un moment donné	at some point, at a certain point, at a given time; at one time or another
+à un moment donné	at some point
 à vau-l'eau	down the stream; down the drain, adrift
 à vendre	^ for sale
-à venir	to come, coming, upcoming, future, ahead
+à venir	to come, coming
 à vie	for life; perpetual
 à vif	skinless, skinned, raw, bared; open
 à vil prix	at a very low price, cheaply, for next to nothing
@@ -4059,7 +4060,7 @@ zut alors	oh no, how annoying
 ça ne saurait tarder	it can't be far off; it won't be long; it will happen soon
 ça suffit	that does it, that's torn it, that's enough
 ça tourne	Rolling! (a verbal confirmation from the cameraman that they are recording)
-ça va	how are you? how's it going? how are things?; things are going fine
+ça va	how are you?; I'm fine, it's all right
 ça va bien	I'm fine, I'm alright
 ça y est	there we go, there you go, there you have it, that's it, etc.; there you have it
 çà et là	here and there, hither and thither

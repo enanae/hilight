@@ -170,7 +170,6 @@ wieś tańczy i śpiewa	^ how tasteless, how embarrassing
 żyć nie umierać	^ life is good, what more could you want
 w tej chwili	at the moment, right now; at that moment; at once
 w czasie	during
-na miejscu	on the spot, there; in place; proper, fitting
 w ogóle	at all; in general
 to znaczy	that is, that means, in other words
 od dawna	for a long time, long since
@@ -178,7 +177,6 @@ na początku	at the beginning, at first
 na koniec	finally, at the end
 na dole	downstairs, at the bottom, below
 może nie	perhaps not, maybe not
-z domu	from home, out of the house; née (a woman's name before she married)
 do rzeczy	to the point, relevant, sensible
 co chwila	every moment, again and again
 na temat	about, on the subject of
@@ -572,3 +570,39 @@ wychodzić w praniu	to become clear later
 wyjść w praniu	to become clear later
 zamknij dziób	^ shut your mouth (rude)
 śmiem twierdzić	I dare say
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+w celu	in order to, for the purpose of
+w ciągu	during, within
+w przeciągu	during, within
+na rzecz	for, in favour of
+do przodu	forward
+na przykład	for example
+w razie	in case of
+ze względu na	because of, considering
+z uwagi na	because of, considering
+jeszcze raz	once more, again
+od razu	at once, straight away
+do tyłu	backwards
+na szczęście	fortunately, luckily
+między innymi	among other things
+po pierwsze	first of all, firstly
+od tyłu	from behind; backwards
+w całości	completely, as a whole
+z domu	from home; born (of a married woman's earlier surname)
+dojść do siebie	to recover, to come round
+na miejscu	on the spot, there; proper
+u boku	by somebody's side, beside
+co gorsza	to make matters worse
+na rękę	in hand, after tax (of pay)
+na wstępie	first of all, to begin with
+twarzą w twarz	face to face
+rozumie się	of course, it goes without saying
+nie z tego świata	out of this world
+w świetle	in the light of
+raz na jakiś czas	from time to time
+rzecz jasna	^ of course
+w części	partly
+z marszu	straight away, without preparing
+z ukosa	at a slant; sideways (of a look)
+pod ścianą	by the wall; with no way out
+do żywego	to the quick, deeply

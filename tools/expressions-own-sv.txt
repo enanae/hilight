@@ -2,8 +2,6 @@
 # entries for the pointing pairs a reader meets on every page (den här "this"), so their words were read one by one.
 de där	those
 de här	these
-den där	that (one)
-den här	this (one)
 det där	that
 det här	this
 falla på knä	to fall to your knees
@@ -112,7 +110,6 @@ så mycket mer som	all the more since
 hålla före	to maintain, to hold the opinion
 om ock	even if
 må du tro	believe me, I can tell you
-få se	to catch sight of, to see
 i ett tag	in one go
 lika litet som	no more than, just as little as
 i samband med	in connection with, at the time of
@@ -201,7 +198,6 @@ veta om	to know about
 sköta om	to take care of, to look after
 gå igenom	to go through
 komma överens	to agree; to get on with someone
-se om	to look after; to see to
 slå ihop	to put together, to merge
 komma ifrån	to get away from, to escape
 sitta kvar	to stay seated, to remain
@@ -772,7 +768,6 @@ sluta sig	to close; to withdraw into yourself
 sluta sig till	to join; to work out, to conclude
 sträcka sig	to stretch, to reach; to extend
 sätta sig	to sit down; to settle
-ta sig	to make your way, to get (somewhere); to have (a cup of coffee)
 ta sig för	to do, to get up to
 te sig	to seem, to appear
 tåra sig	to fill with tears, to water
@@ -788,7 +783,6 @@ sälla sig	to join
 ägna sig	to devote yourself (ägna sig åt: to spend your time on)
 hämna sig	to take revenge; to come back to haunt you (det hämnar sig)
 tycka sig	to think you see, hear or feel something
-komma på	to think of, to come up with; to remember; to catch someone out
 ha tid	to have time
 ha lust	to feel like, to want to
 ha kul	to have fun
@@ -958,7 +952,6 @@ gå åt	to be used up
 sluta upp	to stop; to join up (with others); to support (as a group)
 sluta upp att	to stop doing something
 ha rätt till	to have the right to
-gå över	to go across, to cross; to pass, to stop (pain, a feeling)
 göra sig kvitt	to get rid of
 dras till	to be drawn to, to be attracted to
 skjuta på	to push; to postpone
@@ -993,3 +986,40 @@ till spillo	to waste (gå till spillo: to be wasted)
 till väga	about it (gå till väga: to go about something)
 trassla in sig	to get tangled up
 vart någonstans	^ where to?
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+det var en gång	once upon a time there was
+den här	this
+den där	that
+sätta på	to turn on; to put on
+lägga upp	to put up; to put online
+svara på	to answer
+gå på	to go to; to go on, to walk on
+säga till	to tell, to let somebody know
+i stället för	instead of
+befinna sig	to be, to be located
+följa med	to come along, to come with
+komma på	to think of, to come up with; to remember
+ta sig	to make your way, to get (somewhere); to have (a drink)
+slå på	to turn on; to hit
+i tid	in time; on time
+klockan tolv	at twelve o'clock
+sätta in	to put in; to deposit (money)
+på gång	on the way, going on
+till sist	in the end, finally
+hela tiden	all the time
+i själva verket	in fact, actually
+gå upp	to rise, to go up
+slå av	to turn off; to knock off
+komma fram till	to arrive at, to reach; to conclude
+bygga upp	to build up
+få syn på	to catch sight of
+hoppa över	to jump over; to skip
+slå sig ner	to sit down; to settle
+spela in	to record; to matter, to play a part
+hitta på	to make up, to invent; to find something to do
+tack vare	thanks to
+gå över	to cross; to pass, to stop (of pain or a feeling)
+mitt på dagen	in the middle of the day
+följa efter	to follow
+se om	to look after; to see whether; to watch again
+få se	to get to see, to catch sight of
