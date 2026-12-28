@@ -1,41 +1,72 @@
 // @vitest-environment node
-import { afterAll, describe, expect, it } from 'vitest';
-import { parseWordCounts } from '../src/text/best-split';
-import { setChineseWords } from '../src/text/analysers/chinese-words';
-import { joinSplitWords } from '../src/text/analysers/chinese-split-words';
+import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { placedTokens } from '../src/text/analysers/chinese';
+import { chinesePlaces } from '../src/text/analysers/chinese-places';
+import { SharedPieces } from '../src/text/analysers/chinese-shared-pieces';
+import { loadChineseWords, setChineseWords } from '../src/text/analysers/chinese-words';
+import { readPart, writtenPart } from '../src/text/analysers/kept-format';
+import type { LinderaTokenizer, Placed } from '../src/text/analysers/lindera';
 import type { Token } from '../src/text/tokenizer';
 
-const VERBS = new Set(['道', '开', '拍', '看', '有', '睡', '别']);
-const isVerb = (character: string) => VERBS.has(character);
-const words = (...texts: string[]): Token[] => texts.map((text) => ({ text, isWord: !/^[，。 ]$/u.test(text) }));
-const joined = (...texts: string[]) => joinSplitWords(words(...texts), isVerb).map((token) => token.text);
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+const builder = new TokenizerBuilder();
+builder.setDictionary('embedded://cc-cedict');
+builder.setMode('normal');
+const tokenizer = builder.build() as unknown as LinderaTokenizer;
 
-describe('two-part verbs printed apart are read as one word (17 Dec 2026)', () => {
-  setChineseWords(parseWordCounts(['#total\t87000000', '道谢\t500', '开口\t2900', '拍马屁\t500', '看起来\t9000', '有人\t15000', '睡觉\t3500', '着急\t3000', '别急\t300'].join('\n')));
+/** Where the words are, as the worker finds them, which has the word counts and the dictionary. */
+const inTheWorker = async (text: string): Promise<Placed[]> => {
+  await loadChineseWords(async (url: string) => new Response(new Blob([readFileSync(`public/words/${url.split('/').pop()}`) as Uint8Array<ArrayBuffer>])));
+  const placed = chinesePlaces(tokenizer, text);
+  // The page never loads the counts: asked there, the rule joined nothing from 17 to 28 Dec 2026.
+  setChineseWords(null);
+  return placed;
+};
+const onThePage = (text: string, placed: Placed[]): Token[] => placedTokens(text, new SharedPieces().share(placed));
+const wordsOf = async (text: string): Promise<string[]> => onThePage(text, await inTheWorker(text)).filter((token) => token.isWord).map((token) => token.text);
+
+/**
+ * 28 Dec 2026, read by one reader: in 265,000 words of encyclopedia, film dialogue, news and sentences for reading aloud
+ * (UD GSDSimp and HK, NTREX, Common Voice) 28 verbs are joined, all of them right; and 18 in 46,000 words not looked at
+ * while the rule was made (UD PUD, CFL and Beginner), all right too.
+ */
+describe('two-part verbs printed apart are read as one word', () => {
+  beforeAll(() => setChineseWords(null));
   afterAll(() => setChineseWords(null));
 
-  it('joins a verb and its object with 了, 着, 过 or a measure word between', () => {
-    expect(joined('他', '道', '了', '谢')).toEqual(['他', '道了谢']);
-    expect(joined('开', '了', '口')).toEqual(['开了口']);
-    expect(joined('拍', '了', '个', '马屁')).toEqual(['拍了个马屁']);
-    expect(joined('睡', '了', '一', '觉')).toEqual(['睡了一觉']);
+  it.each([
+    ['我们昨天见了面。', '见了面', 'met'],
+    ['我們見過面。', '見過面', 'have met'],
+    ['我们聊个天吧。', '聊个天', 'let us have a chat'],
+    ['他帮了忙。', '帮了忙', 'helped'],
+    ['他们结了婚。', '结了婚', 'got married'],
+    ['他打了個噴嚏。', '打了個噴嚏', 'sneezed'],
+    ['睡了一觉', '睡了一觉', 'had a sleep'],
+  ])('%s', async (sentence, joined) => {
+    expect(await wordsOf(sentence)).toContain(joined);
   });
 
-  it('reads the joined word as the whole word', () => {
-    const [word] = joinSplitWords(words('道', '了', '谢'), isVerb);
-    expect(word).toMatchObject({ isWord: true, lemma: '道谢', lookup: '道谢' });
+  it.each([
+    ['开一场演唱会。', '开一场', 'hold a concert'],
+    ['上一位客人', '上一位', 'the previous guest'],
+    ['他有了人。', '有了人', 'he has someone'],
+    ['我见了，面很好吃。', '见了，面', 'a comma between'],
+  ])('%s keeps its words', async (sentence, apart) => {
+    expect(await wordsOf(sentence)).not.toContain(apart);
   });
 
-  it('keeps apart what is no split verb', () => {
-    // A direction after the verb: 看了起来 "began to read" is not 看起来 "seems".
-    expect(joined('看', '了', '起来')).toEqual(['看', '了', '起来']);
-    // 有 makes its own sense with 了 after it.
-    expect(joined('有', '了', '人')).toEqual(['有', '了', '人']);
-    // Nothing between: the analyser already joins what is one word.
-    expect(joined('道', '谢')).toEqual(['道', '谢']);
-    // Punctuation between.
-    expect(joined('道', '了', '，', '谢')).toEqual(['道', '了', '，', '谢']);
-    // 着急 is a word of its own after 别.
-    expect(joined('别', '着', '急')).toEqual(['别', '着', '急']);
+  it('are the whole word, with its definition, its reading and what 了 adds', async () => {
+    const text = '我们见了面';
+    const word = onThePage(text, await inTheWorker(text)).at(-1);
+    expect(word).toMatchObject({ text: '见了面', lemma: '見面', lookup: '見面', reading: 'jiànmiàn', endings: ['了/ZH'] });
+    expect(word?.gloss).toContain('to meet');
+  });
+
+  it('are kept with the book on the device', async () => {
+    const text = '我们见了面';
+    const placed = await inTheWorker(text);
+    const kept = readPart<Placed>(await writtenPart<Placed>({ texts: [text], pieces: [placed] }));
+    expect(kept.piecesOf(0)).toEqual(placed);
   });
 });

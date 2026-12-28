@@ -104,7 +104,7 @@ export const AREAS = [
       { ask: 'Which older spellings should be read as today’s?', goesIn: 'dictionaryForm.olderSpellings', answer: 'words' },
       { ask: 'How do names change their ending?', goesIn: 'dictionaryForm.nameEndings', answer: 'words' },
       { ask: 'Which pronouns are written onto the end of a verb (dámelo)?', goesIn: 'dictionaryForm.joinedPronouns', answer: 'words' },
-      { ask: 'Is a printed word shown with the pieces written onto it?', staysOut: 'The answer is a program for each language, and one function chooses it.', answer: 'code', lists: ['app/components/word-panel/joined-row.ts#joinedSplit'], own: { ko: ['text/analysers/korean-endings.ts'], ja: ['text/analysers/japanese-endings.ts'], zh: ['text/analysers/chinese-endings.ts'] } },
+      { ask: 'Is a printed word shown with the pieces written onto it?', staysOut: 'The answer is a program for each language, and one function chooses it.', answer: 'code', lists: ['app/components/word-panel/joined-row.ts#joinedSplit'], places: ['text/portuguese-pronouns.ts#pronounsAfterVerb'], own: { ko: ['text/analysers/korean-endings.ts'], ja: ['text/analysers/japanese-endings.ts'], zh: ['text/analysers/chinese-endings.ts'] } },
       { ask: 'Are long words made by joining two (Haustür)?', goesIn: 'dictionaryForm.joinedWords', answer: 'words' },
       { ask: 'Which particle belongs to a verb that stands apart from it (fängt … an)?', goesIn: 'dictionaryForm.separateParticles', answer: 'words' },
       { ask: 'Can the last verb of a joined verb be looked up instead?', goesIn: 'dictionaryForm.lastVerb', answer: 'code' },

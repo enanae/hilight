@@ -57,8 +57,7 @@ import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
-import { aroundEndings, aspectAt, chineseEndings, doubledWord, isVerbCharacter, SAID_TWICE } from './chinese-endings';
-import { joinSplitWords } from './chinese-split-words';
+import { aroundEndings, aspectAt, chineseEndings, doubledWord, SAID_TWICE } from './chinese-endings';
 import { chineseWords, isKeptName, keyOf } from './chinese-words';
 import { doubledEnding } from '../doubled-words';
 import { nameGloss } from './chinese-names';
@@ -215,7 +214,35 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
   const joined = withoutThrice(withFourCharacterDoubles(tokens));
   splitEndings(joined, table);
   readCharactersHere(joined, table);
-  return joinSplitWords(joined, (character) => table !== undefined && isVerbCharacter(table.get(character)));
+  return withSplitWordsWhole(joined, placed, table);
+}
+
+/**
+ * The words with the two halves of each verb printed apart, and what stands between them, made one word, read as the
+ * whole word: 见了面 is 见面 "to meet" (chinese-split-words.ts). 了, 着 or 过 between them stays in its row of endings.
+ */
+function withSplitWordsWhole(tokens: Token[], placed: readonly Placed[], table: HanziTable | undefined): Token[] {
+  const wholes = new Map(placed.flatMap(({ start, whole, wholeEnd }) => (whole && wholeEnd ? [[start, { whole, end: wholeEnd }] as const] : [])));
+  if (wholes.size === 0) return tokens;
+  const out: Token[] = [];
+  let position = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const found = wholes.get(position);
+    if (!found) {
+      out.push(tokens[i]!);
+      position += tokens[i]!.text.length;
+      continue;
+    }
+    let text = '';
+    let last = i;
+    for (; position + text.length < found.end; last++) text += tokens[last]!.text;
+    const { endings: _, ...whole } = wordToken(found.whole.surface, found.whole, table);
+    const aspect = aspectAt([tokens[i + 1]!.text], 0);
+    out.push({ lookup: found.whole.surface, ...whole, text, ...(aspect && { endings: [`${tokens[i + 1]!.text}/ZH`] }) });
+    position += text.length;
+    i = last - 1;
+  }
+  return out;
 }
 
 /**

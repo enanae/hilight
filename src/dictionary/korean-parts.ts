@@ -205,10 +205,10 @@ export async function withPartSenses(language: string, parts: DictionaryEntry[])
   return withPartSensesRead(language, parts);
 }
 
-/** A Japanese compound's last part with the sense it has at the end of a word: 速度法 is "speed" + "method". */
+/** A Japanese compound's last part with the sense it has at the end of a word: 速度法 is "speed" + "method", 二軒 "two" + "(counts houses)". */
 function withJapaneseEnding(parts: DictionaryEntry[]): DictionaryEntry[] {
   const last = parts.at(-1)!;
-  const english = japaneseSuffixes?.japaneseSuffixSense(last.word);
+  const english = japaneseSuffixes?.japaneseSuffixSense(last.word, parts.at(-2)!.word);
   return english ? [...parts.slice(0, -1), withFirst(last, english)] : parts;
 }
 

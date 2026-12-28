@@ -26,6 +26,8 @@ export const PORTUGUESE = describe({
   },
   dictionaryForm: {
     joinedPronouns: {
+      // Without -se: it is as often "is done" (vendem-se casas, "houses are sold") or a part of the verb's own meaning
+      // (trata-se de, "it is about") as "himself, herself".
       pronouns: [
         ['lhes', 'to them'],
         ['lhe', 'to him, to her, to you'],
@@ -36,7 +38,6 @@ export const PORTUGUESE = describe({
         ['nas', 'them'],
         ['me', 'me, to me'],
         ['te', 'you, to you'],
-        ['se', 'himself, herself, themselves'],
         ['lo', 'it, him'],
         ['la', 'it, her'],
         ['no', 'it, him'],
