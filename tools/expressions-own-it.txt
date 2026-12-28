@@ -284,3 +284,22 @@ in viaggio	on a journey, travelling
 restare al palo	to be left behind, to miss your chance
 spaccare le pietre	to be burning hot (of the sun)
 valere la pena	to be worth it
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+di forza	^ forcefully
+punto di forza	strong point, strength
+punti di forza	strong points, strengths
+rapporti di forza	balance of power
+da poco	recently, not long ago; trifling, insignificant
+di grazia	^ pray tell
+a mezzo di	by means of, through
+tutti e	^ all (of them)
+tutti e tre	all three
+tutte e tre	all three
+e allora	so, and then; so what
+in materia di	on the subject of, concerning
+di seguito	in a row, one after the other; below (in a text)
+per niente	not at all; for nothing
+a parte	apart from; separate, separately
+in disaccordo	in disagreement, at odds
+rapporto di forza	balance of power
+stato di grazia	state of grace; top form

@@ -867,3 +867,41 @@ describe('phrases of a language whose verb stands last, with their verb in any f
     expect(await at('hi', 'इस काम की देखरेख', 1)).toBeNull();
   });
 });
+
+describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)', () => {
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => [printed]);
+  };
+
+  it.each([
+    ['es', 'un golpe de estado', 1, 'golpe de estado'],
+    ['fr', 'aux heures de pointe', 1, 'heures de pointe'],
+    ['fr', 'un dîner en tête à tête', 2, 'en tête à tête'],
+    ['it', 'un punto di forza', 1, 'punto di forza'],
+    ['de', 'Apple steht zur Zeit unter Druck', 3, 'zur zeit'],
+    ['de', 'der zur Zeit des Krieges', 2, 'zur zeit des'],
+  ])('finds the longer phrase in %s: "%s"', async (language, clause, word, phrase) => expect((await at(language, clause, word))?.text).toBe(phrase));
+
+  it.each([
+    ['es', 'las mesitas de noche', 3],
+    ['es', 'inferiores al punto de congelación', 2],
+    ['fr', 'la deuxième histoire de la série', 2],
+    ['fr', 'la ligne de front', 3],
+    ['fr', 'au plus haut niveau', 1],
+    ['it', 'problemi di cuore', 2],
+    ['it', 'un ribasso di mezzo punto', 3],
+    ['pt', 'de princípio a fim', 3],
+    ['nl', 'in het vervolg hiervan', 2],
+    ['sv', 'skåpet stod till vänster', 2],
+    ['pl', 'doszło do rzeczy niesłychanej', 2],
+  ])('leaves the words alone in %s: "%s"', async (language, clause, word) => {
+    const found = await at(language, clause, word);
+    expect(['till vänster', undefined]).toContain(found?.text);
+  });
+
+  it('gives the commonest meaning first', async () => {
+    expect((await at('de', 'das ist zur Zeit nicht möglich', 3))?.definition).toBe('at the moment, at present');
+    expect((await at('tr', 'her an gelebilir', 1))?.definition).toMatch(/^at any moment/u);
+  });
+});

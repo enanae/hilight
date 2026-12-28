@@ -53,6 +53,9 @@ export const GERMAN = describeReading({
         participle: /^(ge|be|er|ver|zer|ent|emp|miss).*(t|en)$/u,
       },
       notWithCapital: { 'ein paar': 'Paar' },
+      // "ob im guten oder schlechten Sinne": in a good or a bad sense; "auf Seiten mit Werbung": on pages with adverts.
+      onlyAtEnd: new Set(['im guten']),
+      notBefore: { 'auf seiten': wordSet('mit im in und zu') },
       politeYou: 'sie',
       particleEndsClause: true,
     },

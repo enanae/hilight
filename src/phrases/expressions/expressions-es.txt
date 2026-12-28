@@ -178,7 +178,7 @@ a la chita callando	on the Q.T.; on the sly
 a la cola	in the queue; at the back of the queue
 a la coxcojita	on one leg, hopping
 a la cuarta pregunta	down and out; stone-broke
-a la cuenta	apparently; seemingly
+a la cuenta	^ apparently; seemingly
 a la deriva	adrift
 a la descubierta	in the open
 a la desesperada	as a last resort
@@ -226,7 +226,7 @@ a la vez	at the same time; at once
 a la vez que	while, at the same time as
 a la vieja usanza	old school
 a la vista	in sight; in mind
-a la vista de	in light of
+a la vista de	in view of, in light of; in sight of
 a la zaga	lagging behind
 a la zumba marumba	without thinking or planning; in a hurry; haphazardly
 a la última	^ following the latest trend; up to date (with fashion)
@@ -265,7 +265,7 @@ a los postres	in the end; at the end of the day
 a los tumbos	haphazardly
 a machamartillo	staunch; strict
 a malas	on bad terms
-a mandar	awaiting your orders; at your service
+a mandar	^ awaiting your orders; at your service
 a mandíbula batiente	your head off
 a manera de	by means of, by way of; in the same way that
 a mano	by hand; at hand, handy
@@ -2087,6 +2087,7 @@ en el armario	in the closet
 en el bote	in the bag (virtually guaranteed)
 en el candelero	in the limelight
 en el día	during the day, as opposed to at night; on this/that very day
+en el día de hoy	today
 en el fondo	^ deep down; in the background
 en el momento en que	at the moment when, when
 en el nombre de	in the name of
@@ -2259,7 +2260,7 @@ en su fuero interno	deep down; in your heart of hearts
 en su justa medida	for its true worth
 en su mayoría	mostly, for the most part
 en su momento	at the time; back then; in due course
-en su punto	just perfect; fine and dandy
+en su punto	just right; at its best
 en su salsa	in your element
 en su sano juicio	in your right mind
 en su vida	^ never; ever; never ever
@@ -2351,6 +2352,7 @@ entrar a degüello	to raid with no quarter; to take no prisoners
 entrar al trapo	to take the bait
 entrar en barrena	to spiral out of control; to go into freefall
 entrar en caja	to be healthy
+entrar en funciones	to take office, to start work
 entrar en materia	to get down to business
 entrar en quintas	to come of age for military service; to reach the age for call-up
 entrar en rigor	to take effect, come into force
@@ -2517,6 +2519,7 @@ ganarse los frijoles	to make a living
 ganarse los garbanzos	to make a living
 ganarse los porotos	to bring home the bacon
 gastar pólvora en gallinazos	to waste time
+golpe de estado	coup (the army or another group taking over a country by force)
 gota a gota	bit by bit
 grabar a fuego	to brand (with a branding iron); to hard-wire
 gracias a	thanks to, due to
@@ -2555,6 +2558,8 @@ hacer buen tiempo	to be nice weather
 hacer calor	to be hot (the weather)
 hacer caso	to pay attention, to do what someone says
 hacer caso de	to pay attention to
+hacer caso omiso	to take no notice
+hacer caso omiso de	to ignore, to take no notice of
 hacer clic	to click
 hacer cola	to line up, queue up
 hacer como que	to make as if, to make like, to pretend
@@ -2715,7 +2720,7 @@ hasta tanto	until; up until; in the mean time
 hay que	it is necessary to, you have to
 hay que amolarse	cor blimey; goddammit; crikey
 hay que fastidiarse	cor blimey; goddammit; crikey
-hay que ver	well, just look at that!
+hay que ver	you should see; well, just look at that!
 hay ropa tendida	someone is within earshot; someone might be listening in to the conversation
 haya paz	cut it out! chill!
 he aquí	here is, here are; behold
@@ -2774,7 +2779,7 @@ ir al baño	to go to the bathroom, to use the restroom
 ir al bulto	to charge straight at the bullfighter
 ir al grano	to cut to the chase, to get to the point
 ir al tajo	to get down to work
-ir de	to be about; to act like; to pretend to be; to play at
+ir de	to go (ir de compras: to go shopping); to be about; to act like (ir de listo: to act clever)
 ir de bracero	to walk arm-in-arm
 ir de bracete	to walk arm-in-arm
 ir de compras	to shop, to go shopping
@@ -3380,7 +3385,7 @@ poner de manifiesto	to put on record; to set out; to make clear; to explain
 poner de relieve	to highlight, to drive home; to put/throw something into (sharp/stark) relief
 poner el acento	to stress, highlight, underline
 poner el cuerpo	to thrust yourself in, body and soul
-poner el dedo	to tattle on; to betray (someone); to expose (someone) as a wrongdoer or culprit;
+poner el dedo	^ to tattle on; to betray (someone); to expose (someone) as a wrongdoer or culprit;
 poner el gorro	to commit adultery
 poner el hombro	to do your bit; pitch in
 poner en claro	make clear; clear up
@@ -3515,7 +3520,7 @@ por igual	equally
 por instantes	continuously
 por instinto	instinctively
 por intermedio de	by means of; via
-por la cara	boldly or blatantly but unmeritedly; without paying or doing any effort
+por la cara	for free, without paying; without any effort
 por la carísima	boldly or blatantly but unmeritedly; without paying or doing any effort
 por la cuenta	apparently; seemingly
 por la mala	perforce
@@ -3588,6 +3593,7 @@ por regla general	as a rule; generally speaking
 por separado	separately, individually, independently, singly, severally
 por si	in case
 por si acaso	just in case; for good measure
+por si fuera poco	on top of all that, as if that were not enough
 por si las moscas	just in case
 por siempre	for ever and ever
 por sistema	systematically
@@ -3635,7 +3641,7 @@ prendérsele la ampolleta	to dawn, to have a light-bulb moment
 prendérsele la bombilla	to dawn, to have a light-bulb moment
 prendérsele la lamparita	to dawn, to have a light-bulb moment
 prestar atención	to pay attention, take notice
-presupuesto que	since, inasmuch as
+presupuesto que	^ since, inasmuch as
 prima facie	prima facie
 primero que nada	first of all
 pro tempore	pro tem
@@ -3957,7 +3963,7 @@ sudar la gota gorda	to sweat buckets
 sumar peras con manzanas	to mix apples and oranges
 supuesto que	since, inasmuch as
 sálvese quien pueda	every man for himself
-sí mismo	yourself
+sí mismo	himself, itself, yourself
 sí soy	that's so me
 tal como	just as, exactly as; such as
 tal cual	as is, just like that
@@ -4131,7 +4137,7 @@ un tanto	somewhat, to a certain extent
 un tanto cuanto	a bit; ever so slightly
 una barbaridad	a lot, very much
 una jartá	a lot
-una pasada	loads; big time
+una pasada	amazing, brilliant; a lot
 una que otra vez	now and again; every now and then
 una vez	once, as soon as; one time; once (in the past)
 una vez más	once again

@@ -390,3 +390,8 @@ siipiensä alle	under your wing, into your care
 siipiensä suojaan	under your wing, into your care
 # Added 28 Dec 2026: the commonest one, which was "well!" and "yes, right" word by word.
 no niin	all right then; well, well
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+olla sanomista	to have something to say against it, to find fault
+sivu suun	missed, out of reach (a chance); without thinking
+sillä lailla	like that, in that way; that's it, well done
+kerta kaikkiaan	simply, absolutely

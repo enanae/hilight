@@ -94,7 +94,6 @@ hur kommer det sig	how come
 gå an	to be acceptable
 finnas kvar	to remain, to still exist
 eller hur	right? isn't it?
-vara med	to take part, to be included
 hur står det till	how are you?
 komma undan	to get away, escape
 få igen	to get your own back
@@ -955,3 +954,15 @@ till och från	to and from; now and then
 det beror på	it is because of; it depends on; it depends
 se till att	to make sure that
 gå åt	to be used up
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+sluta upp	to stop; to join up (with others); to support (as a group)
+sluta upp att	to stop doing something
+ha rätt till	to have the right to
+gå över	to go across, to cross; to pass, to stop (pain, a feeling)
+göra sig kvitt	to get rid of
+dras till	to be drawn to, to be attracted to
+skjuta på	to push; to postpone
+stå till förfogande	to be available, to be at your disposal
+slå till reträtt	to retreat
+ge ut	to publish; to spend
+vara med	to be there, to take part; to be with

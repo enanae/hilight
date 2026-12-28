@@ -85,11 +85,20 @@ export const SPANISH = describeReading({
     notThisPhrase: {
       // "hasta la próxima semana", "no es nada fácil", "como nuevo secretario", "y qué funciones", "en Punta del Este".
       onlyAtEnd: new Set(['de malas', 'hasta la próxima', 'no es nada', 'como nuevo', 'y qué', 'en punta', 'al punto']),
-      notAfter: { 'a la renta': new Set(['impuesto', 'impuestos']) },
+      notAfter: {
+        'a la renta': new Set(['impuesto', 'impuestos']),
+        // "la mesita de noche" is the bedside table.
+        'de noche': new Set(['mesa', 'mesas', 'mesita', 'mesitas', 'mesilla', 'mesillas']),
+      },
       notBefore: {
         'antes del día': new Set(['de', 'del']),
         'al fin': new Set(['de', 'del']),
         'de cerca': new Set(['de']),
+        // "al punto de congelación": to freezing point; "al momento de pagar": when paying; "de golpe de Estado": of a coup.
+        'al punto': new Set(['de', 'del']),
+        'al momento': new Set(['de', 'del']),
+        'de golpe': new Set(['de']),
+        'en su punto': new Set(['más', 'de']),
         // "mano de obra" is workers, "tierra batida" clay, "el terreno de juego" the pitch.
         'de la mano de': new Set(['obra']),
         'de la mano': new Set(['de']),

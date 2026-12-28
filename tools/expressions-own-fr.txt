@@ -122,7 +122,6 @@ prendre parti	to take sides
 pour une fois	for once
 pas à pas	step by step
 pas question	no way
-pas de quoi	you're welcome
 ouvrir les yeux	to open your eyes; to wake up (to)
 livrer bataille	to give battle
 je t'en prie	please; you're welcome
@@ -345,3 +344,22 @@ sans pour autant	without actually, but without
 chanter comme une seringue	to sing very badly
 donner le mot	to pass the word on, to tell others in secret
 prendre en filature	to follow someone in secret
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+heure de pointe	rush hour
+heures de pointe	rush hour, the busiest hours
+sur le fond	in substance, on the main point; on the facts (in a court)
+pas de quoi	^ you're welcome
+au pied	^ to heel!
+pour de bon	for good; really
+en travers	across; in the way
+à la base de	at the root of; at the bottom of
+en béton	made of concrete; watertight, rock solid
+de face	from the front; head-on
+pas mal	not bad, quite well; quite a lot
+pas mal de	quite a lot of
+on ne peut plus	^ very, extremely, most
+en tête à tête	alone together, one to one
+trop de	too much, too many
+de quoi	reason to, enough to (il y a de quoi rire: there is good reason to laugh); of what, about what
+à hauteur de	level with; up to (a sum)
+en garde	^ of a ready defensive position; of a state of heightened attention

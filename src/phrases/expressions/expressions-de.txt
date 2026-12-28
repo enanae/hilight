@@ -460,7 +460,7 @@ cum laude	cum laude
 da nicht für	you're welcome: a response to an expression of thanks; it's a pleasure
 da sei gott vor	God forbid; said when mentioning a possible and undesirable future event
 da wie dort	in both places; in all places, everywhere
-dafür nicht	don't mention it, you're welcome
+dafür nicht	^ don't mention it, you're welcome
 danke für nichts	thanks for nothing
 danke schön	thank you very much
 dann und wann	now and then
@@ -540,7 +540,7 @@ die bank sprengen	to break the bank
 die beherrschung verlieren	to lose your temper
 die brust geben	to nurse, to breastfeed
 die bürgersteige hochklappen	to roll up the sidewalks
-die ecke	thereabout, approximately, roughly
+die ecke	^ thereabout, approximately, roughly
 die erste geige spielen	to play first fiddle
 die faxen dicke haben	to have had enough
 die finger kreuzen	to put the middle finger across the index finger, a gesture made when taking a false oath
@@ -1293,7 +1293,7 @@ ohne mampf kein kampf	an army marches on its stomach
 ohne punkt und komma	lengthy and rapid, without pause, possibly also somewhat incoherent
 ohne trauschein	unmarried, without being married (of a couple, especially in the context of cohabitation)
 ohne unterlass	without intermission
-ohne weiteres	without further ado
+ohne weiteres	easily, just like that, without any trouble
 ohne wenn und aber	with no ifs, ands, or buts
 ohne zahl	countless, innumerable
 ohne zweifel	without doubt
@@ -1937,7 +1937,7 @@ sich schneiden	to cut (yourself)
 sich schnäuzen	to blow your nose (to expel mucus from nose)
 sich schonen	to rest, to avoid overexertion
 sich schrauben	to design or move in a helical movement
-sich schreiben	to be spelled/spelt (of a word or a person's name)
+sich schreiben	^ to be spelled/spelt (of a word or a person's name)
 sich schuppen	to peel
 sich schwerfallen	to be difficult
 sich schwingen	to arc
@@ -2257,13 +2257,14 @@ so gedacht	meant to be like this
 so gut sein	to be so kind (as to), to be good enough (to)
 so gut wie	almost, as good as; pretty much
 so lala	so-so
+so oder so	one way or another, either way
 so schnell wie möglich	as quickly as possible
 so weit	^ thus far; ready
 sonst was	something else, anything else
 sorgen für	to look after, to provide for; to bring about, to cause
 sorgen machen	to worry
 spaß machen	to be fun
-stehen zu	to support, to stand by
+stehen zu	^ to support, to stand by
 stehenden fußes	on the spot
 steif wie ein stock	stiff as a poker / stiff as a board
 stinken wie ein iltis	to stink like a polecat (have a bad smell, mostly of human body odor)
@@ -2285,6 +2286,7 @@ um anhalten	to ask for
 um buhlen	to court, to woo
 um deinetwillen	for your sake (sg.)
 um den dreh	about, roughly
+um die ecke	round the corner
 um die ecke denken	to think outside the box, to think laterally
 um ein haar	by a hair's breadth
 um euretwillen	for your sake, for the sake of you-all
@@ -2549,6 +2551,7 @@ zum ausdruck bringen	to express
 zum ausdruck kommen	to be expressed.
 zum beispiel	for example, for instance
 zum besten geben	to perform, to regale, to offer (a song, story etc.)
+zum download stehen	to be available to download
 zum ersten mal	for the first time
 zum fick	the fuck
 zum geier	the hell
@@ -2597,8 +2600,10 @@ zur strecke bringen	to hunt down
 zur verfügung	available, ready to be used
 zur verfügung stehen	to be available
 zur verfügung stellen	to supply; to provide; to allocate; to make available (for use)
+zur wahl stehen	to be on offer, to be up for election
 zur welt kommen	to come into the world (be born)
-zur zeit	at the time
+zur zeit	at the moment, at present
+zur zeit des	at the time of
 zustimmen zu	to agree
 zwingen zu	to force; to compel; to make (someone do something)
 zwischen baum und borke	between a rock and a hard place

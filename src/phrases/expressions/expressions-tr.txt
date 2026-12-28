@@ -275,7 +275,7 @@ emin olmak	to be sure; to make sure
 en az	at least; least
 en azından	at least, at the very least
 en fazla	at most
-en iyisi	it would be best if..., it makes the most sense that..., had better
+en iyisi	the best one; it would be best to
 en son	last, most recently
 en sonunda	in the end, at last
 en ufak bir	the slightest
@@ -362,7 +362,7 @@ hayırlı sabahlar	^ good morning
 haşır neşir	intimately, in an intimately familiar way
 hep beraber	all together
 hep birlikte	all together
-her an	always
+her an	at any moment; every moment
 her ay	every month
 her biri	each one
 her defasında	every time
@@ -539,7 +539,7 @@ o zamana kadar	until then
 o zamandan beri	since then
 olan biten	what is happening, what has happened
 oldum olası	For as long as I can remember, from my earliest recollection; always.
-olmak üzere	about to be; including
+olmak üzere	including; about to be
 olsa olsa	at best
 olur olmaz	as soon as, just after, right after (something happens)
 omuz omuza	Standing very tightly next to each other.; In solidarity, unity.
