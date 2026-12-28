@@ -30,7 +30,7 @@ You are the one who runs it. You know the project, so you must not inspect, repe
    ```bash
    node tools/heuristic-walkthrough.mjs group --record /tmp/walk-1
    ```
-   Findings belong together when they are about the same place and one change would settle them all. If you doubt it, leave them apart. Put the one with the clearest steps first. Write in `decided` when Ane has already chosen it that way, and in `leftOut` why something is not taken further. Never change what an evaluator wrote.
+   Findings belong together when they are about the same place and one change would settle them all. If you doubt it, leave them apart. Put the one with the clearest steps first. Write in `decided` when Ane has already chosen it that way, and in `leftOut` why something is not taken further. Never change what an evaluator wrote. On a drawing, look first whether a finding is about the design or about a mistake in the drawing, such as an empty box. Leave the second kind out, with that as the reason, and correct the drawing.
 5. **Others repeat them**, on new devices. **Others again rate them.** Use new agents both times:
    ```bash
    node tools/heuristic-walkthrough.mjs check --record /tmp/walk-1
@@ -61,7 +61,7 @@ You are the one who runs it. You know the project, so you must not inspect, repe
 - **Users** are described the same way for all evaluators. They judge for these users, and do not play them.
 - **`device`** takes the options of `e2e/simulated-reader.mjs`, such as `storage` for a reader with months of words. For a drawing, write `"command": ["node", "device.mjs", "{port}", "{record}"]` and, in `guide`, which commands it takes. The command must print a line with "ready".
 - **`heuristics`** can be given to use other principles than the ten in `questions.mjs`.
-- **How many:** three evaluators at least. For a set that represents the app, run it once for each kind of device or reader that matters, with the same tasks inside each run. More runs are better than more evaluators in one.
+- **How many:** three evaluators at least. For a set that represents the app, run it once for each kind of device or reader that matters, with the same tasks inside each run. More runs are better than more evaluators in one. The tool does not put findings from several runs together. Take each one further in one run, write "repeated in run 1" in `leftOut` in the others, and count by hand how many found it.
 
 ## What the method is
 
@@ -107,7 +107,9 @@ We tried it once, on 28 December 2026, on a phone-sized copy of HiLight with six
 - **One evaluator stopped at card 15 of 19** when the device froze. Since then an agent can ask for a new device.
 - Asked whether a principle holds, they said "no" all 26 times, because one bad place was enough. The answers now say how far it holds. That has not been tried yet.
 
-To try it again, build a version with [known faults](../e2e/known-faults/README.md), and put one or two invented findings into the list before `check`, to see whether the checkers turn them down. Never let an agent see which these are.
+The second time was on the same day, on a pressable drawing of the word panel's settings: three runs with nine evaluators, about 13 minutes each. Two invented findings were turned down again. Most of the evaluators had some project messages beforehand, and some said "Nothing" on the first card and corrected it on the last.
+
+To try it again, build a version with [known faults](../e2e/known-faults/README.md), and put one or two invented findings into the list before `group`, to see whether the checkers turn them down. Write them in `evaluator-9/answers.jsonl` in the record, in the same form as the others. The report does not count that folder as an evaluator. Never let an agent see which these are.
 
 ## Where this comes from
 

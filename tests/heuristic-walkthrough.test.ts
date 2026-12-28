@@ -153,18 +153,24 @@ describe('the report', () => {
 
   it('tells a problem from what was not seen again and what the raters did not agree with', () => {
     const written = ['Empty page', 'Slow page', 'Small text', 'Known choice'].map((where, i) => ({ kind: 'finding', card: 'task-1', number: i + 1, ...finding, where }));
-    handIn('evaluator-1', written);
-    writeFileSync(join(folder, 'groups.json'), JSON.stringify(written.map(({ where }, i) => ({ title: where, findings: [`evaluator-1/${i + 1}`], leftOut: i === 3 ? 'it was chosen' : '' }))));
+    const heuristic = plan.heuristics[0];
+    handIn('evaluator-1', [...written, { kind: 'answer', card: `heuristic-${heuristic.id}`, holds: 'mostly' }]);
+    handIn('evaluator-9', [{ kind: 'finding', card: 'task-1', number: 1, ...finding, where: 'Invented' }]);
+    writeFileSync(join(folder, 'groups.json'), JSON.stringify([
+      ...written.map(({ where }, i) => ({ title: where, findings: [`evaluator-1/${i + 1}`], leftOut: i === 3 ? 'it was chosen' : '' })),
+      { title: 'Invented', findings: ['evaluator-9/1'], leftOut: '' },
+    ]));
     handIn('checker-1', ['yes', 'no', 'yes'].flatMap((same, i) => [
       { kind: 'answer', card: `repeat-evaluator-1-${i + 1}`, saw: 'white', pictures: '/2.png' },
       { kind: 'answer', card: `compare-evaluator-1-${i + 1}`, same, why: 'I looked' },
     ]));
     handIn('rater-1', [3, 0].map((severity, i) => ({ kind: 'answer', card: `rate-evaluator-1-${i * 2 + 1}`, severity: String(severity), why: 'because' })));
     const [problems, others] = report(folder, plan).split('## Written down, but not counted as problems');
-    expect(problems).toContain('### Empty page\nSeverity 3 of 4');
+    expect(problems).toContain('### Empty page\nSeverity 3 of 4 (given: 3). Found by 1 of 1.');
     expect(problems).not.toContain('### Slow page');
     expect(others).toContain('| Slow page | not seen again: I looked | 1 |');
     expect(others).toContain('| Small text | the raters did not think it a problem for these users | 1 |');
+    expect(others).toContain(`| ${heuristic.name} | 0 | 1 | 0 | 0 |`);
     expect(others).toContain('| Known choice | left out: it was chosen | 1 |');
   });
 

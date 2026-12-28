@@ -23,6 +23,8 @@ export function agreement(finders, evaluators) {
   return shares.length ? shares.reduce((sum, share) => sum + share, 0) / shares.length : null;
 }
 
+/** A folder that holds only findings we invented has no answers, and is not counted as an evaluator. */
+const hasAnswered = ({ entries }) => entries.some(({ kind }) => kind === 'answer');
 const finderOf = (key) => key.split('/')[0];
 const inTable = (text) => String(text).replaceAll('|', '\\|').replaceAll('\n', ' ');
 const row = (...cells) => `| ${cells.map(inTable).join(' | ')} |`;
@@ -79,8 +81,9 @@ function howTheyWorked(record, evaluators) {
 }
 
 export function report(record, plan) {
-  const evaluators = agentsOf(record, 'evaluator');
-  const findings = findingsOf(evaluators);
+  const writers = agentsOf(record, 'evaluator');
+  const findings = findingsOf(writers);
+  const evaluators = writers.filter(hasAnswered);
   const groups = rated(record, readGroups(record, findings));
   const seenAgain = groups.filter(({ check, severity }) => wasSeenAgain(check) && severity !== null);
   const problems = seenAgain.filter(({ severity }) => severity > 0).toSorted((one, other) => other.severity - one.severity || other.finders.size - one.finders.size);
