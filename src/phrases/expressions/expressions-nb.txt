@@ -56,6 +56,8 @@ alt eller ingenting	all or nothing
 alt etter #	according to; depending on
 alt etter som	depending on whether; according as
 alt for	far too
+alt for ikke å	everything not to (gjøre alt for ikke å falle: to do everything not to fall)
+alt for å	everything to (gjøre alt for å hjelpe: to do everything to help)
 alt går i grisen	anything goes; not being fussy
 alt i alt	overall; all in all; generally, with everything considered
 alt i ett	constantly; all-in-one
@@ -1117,6 +1119,7 @@ en fjær i hatten	a feather in your cap
 en framstrakt hånd	an outstretched hand; a gesture of reconciliation
 en fryd for øyet	a feast for the eyes
 en gang	once, one day, at one time; sometime, some day, one day
+en gang i blant	now and then
 en gang iblant	now and then
 en gang imellom	once in a while; now and then
 en gang til	once more
@@ -1218,7 +1221,7 @@ engste seg	to worry; to be anxious
 enhver fugl synger med sitt nebb	everyone does it in their own way
 enig i #	in agreement with
 enig i *	in agreement with
-enn så lenge	so far
+enn så lenge	for now, so far
 ennå er ikke alle jomsvikinger døde	there is still hope
 ensbetydende med #	tantamount to; equivalent to
 ensbetydende med *	tantamount to; equivalent to
@@ -2132,8 +2135,8 @@ føre seg	to behave; to carry yourself
 føre seg med anstand	to conduct yourself with dignity
 føre statistikk over #	to keep statistics on
 føre statistikk over *	to keep statistics on
-føre til #	to lead to, conduct, guide, drive (a car), command (e.g. a regiment)
-føre til *	to lead to, conduct, guide, drive (a car), command (e.g. a regiment)
+føre til #	to lead to, to cause
+føre til *	to lead to, to cause
 føre til inntekt	to enter as income
 føre til torgs	to make public
 føre tilsyn med #	to supervise; to oversee
@@ -2266,6 +2269,7 @@ gjennom marg og bein	to the marrow; to the bone
 gjenta seg selv	to repeat yourself
 gjete på #	to watch over; to keep an eye on
 gjete på *	to watch over; to keep an eye on
+gjette på	to guess, to guess at
 gjort i en snarvending	done in a flash
 gjø seg	to feast; to revel
 gjøle for #	to coax; to sweet-talk
@@ -2396,8 +2400,8 @@ gjøre regning med #	to count on; to expect
 gjøre rett og skjell	to pull your weight; to do your job
 gjøre reverens for #	to bow to; to pay homage to
 gjøre reverens for *	to bow to; to pay homage to
-gjøre seg	to make yourself (liked, understood etc.); to look good
-gjøre seg *	to make yourself (liked, understood etc.); to look good
+gjøre seg	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
+gjøre seg *	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
 gjøre seg bort	to make a fool of yourself; to do badly
 gjøre seg flid med #	to take great pains with
 gjøre seg fore med #	to take pains with
@@ -2833,7 +2837,7 @@ gå tom for #	to run out of
 gå tretten på dusinet av #	to be quite ordinary; to be run of the mill
 gå trill rundt for #	to be completely confused; to lose your head
 gå troll i ord	to come true
-gå under	to be destroyed; to sink
+gå under	to be destroyed, to sink; to go by (gå under navnet: to go by the name)
 gå under navn av #	to go by the name of
 gå ut	to go out; to go public (with); to expire
 gå ut av sitt gode skinn	to lose your temper; to fly off the handle
@@ -3198,7 +3202,7 @@ henge i klokkestrengen	to be in a rush; to watch the clock
 henge i løse lufta	to be up in the air; to lack a footing
 henge i stroppen	to work hard; to be very busy
 henge klesvasken til tørk	to hang the washing out to dry
-henge med #	to keep up with
+henge med #	to keep up; to hang out with
 henge med geipen	to sulk; to be close to tears
 henge med hodet	to hang your head; to be downcast
 henge med i svingene	to keep up
@@ -3218,6 +3222,7 @@ henge seg	to hang yourself
 henge seg fast i #	to get stuck in
 henge seg opp	to freeze; to hang
 henge seg opp i #	to get hung up on
+henge seg på	to join in with, to follow
 henge seg på #	to latch on to; to tag along with
 henge ut *	to expose someone publicly; to pillory
 hengi seg til #	to give yourself up to; to indulge in
@@ -3579,7 +3584,7 @@ i det ytre	outwardly; on the surface
 i disfavør av #	to the detriment of
 i disse dager	these days; any day now
 i dobbelt forstand	in both senses
-i drift	adrift; gone astray
+i drift	in operation, running; adrift
 i dråpeform	in the form of drops
 i drømme	in a dream
 i dyre dommer	at great cost
@@ -4019,6 +4024,7 @@ ikke en cent	not a cent; nothing at all
 ikke en dritt	not a damn thing; not at all
 ikke en dråpe	not a drop; nothing
 ikke en døyt	not a jot; not in the least
+ikke en gang	not even
 ikke en kart	none at all; not a single one
 ikke en kjeft	not a soul; nobody
 ikke en levende sjel	not a living soul
@@ -4549,6 +4555,7 @@ knytte * bemerkninger til #	to comment on; to add remarks to
 knytte opp	to untie; to undo
 knytte opp mot #	to link to; to tie in with
 knytte seg	to clench; to tighten; to set fruit
+knytte seg til	to be connected with; to become attached to
 knytte til #	to link to
 knytte til *	to link to
 koble av #	to unwind; to relax
@@ -4654,7 +4661,7 @@ komme opp til doms	to come before the court
 komme over #	to come across; to get over
 komme over kneika	to get over the hump; to get through the worst
 komme over terskelen	to overcome your reluctance; to take the plunge
-komme på	to think of, to remember; to arrive on
+komme på	to think of, to remember; to come on
 komme på #	to think of; to remember
 komme på besøk	to come to visit
 komme på bygda	to go on parish relief; to become the talk of the village
@@ -4755,7 +4762,7 @@ korse seg	to cross yourself
 korset og halvmånen	Christianity and Islam; the cross and the crescent
 kort og godt	in short; simply
 korte av på #	to cut down on; to reduce
-kose seg	to have a nice time
+kose seg	to enjoy yourself, to have a nice time
 kost og losji	board and lodging
 kost og mask	dress rehearsal
 koste hva det koste vil	at all costs; whatever it costs
@@ -5116,8 +5123,8 @@ ligge for #	to come naturally to; to suit
 ligge for anker	to lie at anchor
 ligge for døden	to be dying; to be on your deathbed
 ligge for fefot	to lie fallow; to be neglected
-ligge i #	to lie in; to consist in; to be implied in
-ligge i *	to lie in; to consist in; to be implied in
+ligge i #	to be in, to lie in; to consist in
+ligge i *	to be in, to lie in; to consist in
 ligge i kortene	to be on the cards; to be expected
 ligge i lufta	to be in the air
 ligge i ryggmargen	to be second nature
@@ -5600,6 +5607,7 @@ nytt og bedre menneske	a new and better person
 nytte seg av #	to make use of; to use
 nyttiggjøre seg	to make use of; to take advantage of
 nå * over telefon	to reach someone by phone
+nå en gang	simply, just
 nå for tiden	nowadays
 nå og da	now and then
 nå om dagen	nowadays; these days
@@ -6660,6 +6668,7 @@ ser man det	well, well; fancy that
 servere * på sølvfat	to hand on a silver platter
 servere sodd og skjenning	to serve sodd and skjenning
 sesongens andre abonnementskonsert	the second subscription concert of the season
+sett i forhold til	seen in relation to, compared with
 sette * i anførselstegn	to put in quotation marks
 sette * i beit	to put in a tight spot
 sette * i fokus	to put in focus
@@ -7542,6 +7551,7 @@ spjåke seg til #	to doll yourself up
 spjåke seg ut	to doll yourself up
 splint i øyet	a distorted view of things
 splitt og hersk	divide and rule
+spor av	traces of, signs of
 spore av	to derail
 spore av #	to go off track; to sidetrack
 spore opp	to track down
@@ -7852,8 +7862,8 @@ stå om livet	to be a matter of life and death
 stå opp	to get up (out of bed); to rise; to stand up for (with for)
 stå over #	to sit out; to skip
 stå overfor	to face
-stå på	to be on (written or listed); to keep at it; to go on
-stå på #	to be on (written or listed); to keep at it; to go on
+stå på	to stand on; to be on, to be written on; to keep at it
+stå på #	to stand on; to be on, to be written on; to keep at it
 stå på bar bakke	to be left penniless
 stå på barrikadene	to man the barricades; to fight for
 stå på dagsordenen	to be on the agenda
@@ -8047,7 +8057,7 @@ søke seg til #	to apply to; to gravitate towards
 søkke * på dypet	to sink to the bottom
 sømme seg	to be fitting; to be proper
 sønder og sammen	smashed to pieces
-sørge for	to make sure, to take care of
+sørge for	to make sure, to take care of; to provide
 sørge for #	to make sure; to see to it; to provide; to take care of
 sørge for *	to make sure; to see to it; to provide; to take care of
 sørge over #	to grieve over; to mourn
@@ -8162,14 +8172,14 @@ ta muter av #	to show who is boss
 ta muter av *	to show who is boss
 ta mål av #	to size up
 ta mål av *	to size up
-ta mål av seg	to set your mind on
+ta mål av seg	to aim to, to set your mind on
 ta noen på ordet	To take someone at their word
 ta notis av #	to take notice of
 ta nuven av #	to put someone in their place
 ta oksen ved hornene	to take the bull by the horns
 ta omkring #	to put your arms around
 ta omkring *	to put your arms around
-ta opp	to open, to bring up (a topic); to take up
+ta opp	to bring up (a topic); to take up; to record
 ta opp hansken	to take up the gauntlet
 ta opp kampen	to take up the fight
 ta opp til revisjon	to reconsider; to review
@@ -8821,6 +8831,7 @@ utrope * til konge	to proclaim someone king
 utse seg	to choose; to pick out
 utsette for #	to expose to
 utsette for *	to expose to
+utsette seg for	to expose yourself to
 utskille seg	to separate out; to be released
 utspille seg	to take place; to unfold
 utspinne seg	to take place; to unfold
@@ -9446,8 +9457,8 @@ være ute av soga	to be out of the picture; to be over
 være ute av stand til #	to be unable to
 være ute etter	to seek
 være ute etter #	to be out to get; to be after
-være ute med #	to be done for; to be lost
-være ute med *	to be done for; to be lost
+være ute med #	to have something new out (a book, a record); to be done for, to be lost
+være ute med *	to have something new out (a book, a record); to be done for, to be lost
 være ute og sykle	to be on the wrong track; to be in a muddle
 være ute på livet	to be out on the town
 være ute på vift	to be out on the town

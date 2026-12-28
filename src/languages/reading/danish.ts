@@ -41,7 +41,8 @@ export const DANISH = describeReading({
       er var været har havde haft bliver blev blevet kan kunne skal skulle vil ville må måtte ikke ved hos under over efter før uden mod
     `),
     notThisPhrase: {
-      onlyAtEnd: new Set(['få på']),
+      // "blev ved ulykken kvæstet" was hurt in the accident; "han blev ved" he kept on.
+      onlyAtEnd: new Set(['få på', 'blive ved']),
       notAfter: {
         // "glad for at", "mulighed for at": the word before asks for its "for", and no purpose is meant.
         'for at': wordSet(`
@@ -50,12 +51,19 @@ export const DANISH = describeReading({
           interesse ansvar ansvaret bevis garanti argument grundlag stedet sørge sørger sørgede sørget
           beskyldes beskyldt anklaget dømt sigtet tiltalt mistænkt straffet kritiseret
         `),
+        // "et hold af efterforskere" is a team, "et tag på Violvej" a roof, "blev fundet på en skråning" was found on.
+        'holde af': new Set(['et']),
+        'tage på': new Set(['et']),
+        'finde på': wordSet('blev bliver blevet er var'),
       },
       notBefore: {
         'tale ud': new Set(['fra', 'i', 'på', 'til']),
         // "i starten af juni" is no "at first"; "have ondt af" is to feel sorry for.
         'i starten': new Set(['af']),
         'have ondt': new Set(['af']),
+        // "med mindre end en meter" is with less than a metre; "for resten af sæsonen" for the rest of it.
+        'med mindre': new Set(['end']),
+        'for resten': new Set(['af']),
       },
       // "helt i hegnet" is absurd; "et hul i hegnet" is a hole in the fence.
       onlyWithEarlier: { 'i hegnet': wordSet('helt fuldstændig langt') },

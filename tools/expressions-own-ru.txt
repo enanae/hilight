@@ -17,8 +17,6 @@
 всё же	still, all the same, nevertheless
 так что	so, so that
 в ходе	during, in the course of
-за счет	at the expense of; thanks to, by means of
-за счёт	at the expense of; thanks to, by means of
 все равно	all the same, anyway; it makes no difference
 как бы	as if, as though; sort of
 не только	not only
@@ -44,11 +42,9 @@
 а именно	namely
 будто бы	as if; supposedly
 в особенности	especially, in particular
-само собой	of course, it goes without saying
 пока что	for now, for the time being
 менее чем	less than
 в общей сложности	in total, all told
-или же	or (else)
 лишь бы	if only; as long as
 не столько	not so much
 мало того	what's more, moreover
@@ -207,7 +203,6 @@
 на ходу	while walking, on the move
 на всю жизнь	for your whole life
 наряду с	along with
-не за что	you're welcome
 не менее	at least, no less than
 не более	at most, no more than
 не так давно	not long ago
@@ -256,7 +251,6 @@
 в таком случае	in that case
 в области	in the field of
 в присутствии	in the presence of
-в ответ	in reply
 в ответ на	in reply to
 во многом	in many ways, to a large degree
 во главе	at the head of, leading
@@ -271,7 +265,6 @@
 ввиду того что	because
 дело в том что	the thing is that
 именно поэтому	that is exactly why
-с целью	in order to, for the purpose of
 в пользу	in favour of; for the good of
 при условии	on condition that
 всё ещё	still, yet, as yet
@@ -288,3 +281,22 @@
 с ног на голову	upside down, the wrong way round
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 в падлу	can't be bothered, too much trouble (rude)
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+с трудом	with difficulty
+или же	or, or else
+в лицо	in the face; by sight
+знать в лицо	to know by sight
+в ответ	in reply, in return
+само собой	by itself; of course
+за счет	by means of, thanks to; at the expense of
+за счёт	by means of, thanks to; at the expense of
+то и дело	every now and then, again and again
+мало ли	who knows, you never know; there is no lack of
+под стать	like, a match for
+не за что	^ you're welcome
+в смысле	in the sense of, as regards; what do you mean?
+на память	as a keepsake; by heart
+нашей эры	AD, of our era
+по сути	in essence, essentially
+без оглядки	headlong, without looking back
+с целью	with the aim of, in order to

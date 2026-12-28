@@ -391,7 +391,7 @@ không sao	^ no problem
 không thể	cannot; impossible
 không thể nào	cannot possibly, impossible
 không ít lần	many times, more than once
-không được	must not, not allowed to; not (không được mời: not invited)
+không được	must not, not allowed to; cannot, not possible
 không đời nào	no way, never
 khăng khăng	insistently; persistently; pertinaciously
 khư khư	tightly; stubbornly
@@ -658,7 +658,7 @@ nội tỉnh	within the borders of a Vietnamese province
 nứt đố đổ vách	to be loaded; to be filthy rich
 nửa chừng	half-done; unfinished; halfway (through)
 nửa vời	half-assedly
-nữa là	even
+nữa là	let alone
 oan gia ngõ hẹp	foes in a narrow alleyway.; much as you want to, you cannot avoid your foe.
 oàm oạp	imitative of the sound of waves breaking on a hard object
 phi công trẻ	Young pilot; Bachelor
@@ -914,7 +914,7 @@ tối qua	last night
 tốt khoe xấu che	people tend to show what's good about themselves and hide what's bad
 tột độ	extremely
 tới bến	till we arrive at the final wharf; to your heart's content
-tới nơi tới chốn	all the way
+tới nơi tới chốn	thoroughly, properly
 tới tấp	continuously
 tụi nó	they/them
 tụi tui	we/us (exclusive)
@@ -1044,7 +1044,7 @@ yêu nhau	to love each other, to be in love
 đi học	to go to school
 đi mua sắm	to go shopping
 đi ngủ	to go to bed
-đi qua	to go past, to go through
+đi qua	to pass, to go past; to go through
 đi theo	to follow
 điều gì	what, what thing
 điều gì đó	something
