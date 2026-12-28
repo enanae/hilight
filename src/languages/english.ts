@@ -29,6 +29,9 @@ export const ENGLISH = describe({
       jean jeff jim jimmy joan john johnny johnson kit mac mike mr mrs ms nancy nick pat paul peter rob ron sue ted thomas tim tom tommy tony wade warren
     `),
   },
+  dictionaryForm: {
+    genitiveS: 'after an apostrophe',
+  },
   definitions: {
     nameOnWiktionary: 'English',
     adjectives: 'before the noun',

@@ -78,6 +78,7 @@ const LANGUAGES = {
     ['forms.da.cor.txt.gz', 'cor'],
   ],
   nl: [['forms.nl.txt.gz', 'wiktionary']],
+  en: [['forms.en.txt.gz', 'wiktionary']],
   pl: [['forms.pl.txt.gz', 'wiktionary']],
   fi: [['forms.fi.txt.gz', 'wiktionary']],
   // Hindi noun, adjective and verb forms (sprint 2, 15 Dec 2026: तैयारियां, पहुंचेंगे and माताएं had no definition).

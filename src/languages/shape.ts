@@ -382,9 +382,10 @@ export interface DictionaryForm {
   lastVerb: Answer<RegExp>;
   /**
    * Whether a noun takes an -s that means "of": bestemors, Norwegian for "grandmother's". The table of word forms lists
-   * these forms in some languages and leaves them out in others, where the -s is taken off before the table is asked.
+   * these forms in some languages and leaves them out in others, where the -s is taken off before the table is asked;
+   * English writes it with an apostrophe ("grandmother's"), and its table has none of those either.
    */
-  genitiveS: Answer<'in the table' | 'not in the table'>;
+  genitiveS: Answer<'in the table' | 'not in the table' | 'after an apostrophe'>;
   /** How names change in their cases; longer endings go first. */
   nameEndings: Answer<readonly NameEnding[]>;
 }
@@ -537,7 +538,7 @@ export interface ExpressionMatching {
   twoWordsAsPrinted?: true;
   /** Only an expression that starts with a verb is found in another form of its first word ("melhor dia" is not bom dia). */
   onlyVerbsInAnyForm?: true;
-  /** It has no table of forms, so a verb's forms are read off its spelling too (phrases/english-verb-forms.ts). */
+  /** A verb's forms are read off its spelling too, also without its table of forms (phrases/english-verb-forms.ts). */
   verbFormsFromSpelling?: true;
   /**
    * Reflexive verbs written with their pronoun (joined, "darse cuenta", or apart, "se rendre compte") are found with
