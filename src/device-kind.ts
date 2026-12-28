@@ -25,6 +25,9 @@ export function deviceKindOf(userAgent: string, maxTouchPoints = 0, shortSide?: 
   return 'computer';
 }
 
+/** Browsers made on Safari's engine: every browser on an iPhone, and Safari on a Mac. */
+export const isSafarisEngine = (): boolean => /AppleWebKit\//.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent);
+
 /** This device's kind. */
 export function thisDevice(): DeviceKind {
   try {

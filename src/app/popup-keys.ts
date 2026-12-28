@@ -18,7 +18,7 @@ import { PANEL_ROW } from './focus';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from './phrase-selection';
 import { blockOf } from '../text/blocks';
-import { defineWord, extendSelection } from './open-word';
+import { defineWord, extendSelectionByKey } from './open-word';
 import { reader } from './book-reader';
 import { definition } from './state';
 import { phraseCard } from './phrase-card';
@@ -105,7 +105,7 @@ export function handlePhraseKey(event: KeyboardEvent): boolean {
     if (shown) phrase.value = { ...shown, limit: 'block' };
     return true;
   }
-  extendSelection(next, shown?.anchor ?? word);
+  extendSelectionByKey(next, shown?.anchor ?? end);
   return true;
 }
 

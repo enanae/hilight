@@ -84,6 +84,13 @@ export function stopSpeaking(): void {
   if (canSpeak()) window.speechSynthesis.cancel();
 }
 
+/** Say nothing, within a press: from then on, Safari on an iPhone lets the page speak outside of one too. */
+export function letPageSpeak(): void {
+  if (!canSpeak()) return;
+  const { speechSynthesis } = window;
+  if (!speechSynthesis.speaking && !speechSynthesis.pending) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+}
+
 /** Read the word aloud in its language, stopping anything read before. */
 export function speak(text: string, lang: string): void {
   if (!canSpeak()) return;

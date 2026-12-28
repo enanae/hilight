@@ -15,8 +15,7 @@
  * Other browsers drop a page that holds up another one, so nothing is ended there.
  */
 
-/** Browsers made on Safari's engine: every browser on an iPhone, and Safari on a Mac. */
-const isSafarisEngine = (): boolean => /AppleWebKit\//.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent);
+import { isSafarisEngine } from './device-kind';
 
 /** The transactions of this page that have not ended. */
 const unfinished = new Set<IDBTransaction>();

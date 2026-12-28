@@ -4,7 +4,7 @@ import { lookupWord } from '../dictionary/lookup';
 import { peekLookup, printedForLookup } from '../dictionary/cached-lookup';
 import { learnParticleVerb } from './particle-verbs';
 import { hasParticleVerbs } from '../text/particle-verbs';
-import { closePhrase, firstPiece, openPhrase, phrase, shownPhrase } from './phrase-selection';
+import { closePhrase, firstPiece, openPhrase, phrase, shownPhrase, type Phrase } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { normalizeWord, tokenize } from '../text/tokenizer';
 import { readingOf } from '../text/word-reading';
@@ -37,14 +37,45 @@ effect(() => {
 });
 
 /**
- * Shift+click, or Shift with an arrow, on `span`: `from` (the open phrase's
- * first word, else the open word) becomes a phrase ending at `span`; back to
+ * Open the sheet of the phrase the reader has finished picking, and read it aloud, as a word is when it is opened
+ * (Ane, 27 Dec 2026). While words are still being picked, nothing is read. Null when only one word is left.
+ */
+export function openFinishedPhrase(...picked: Parameters<typeof openPhrase>): Phrase | null {
+  const opened = openPhrase(...picked);
+  if (opened) readOpenedAloud(opened.text, language.value);
+  return opened;
+}
+
+/**
+ * Shift+click on `span`: the open phrase's first word, else the open word, becomes a phrase ending at `span`; back to
  * that word's definition when only it is left. False when neither is open.
  */
-export function extendSelection(span: HTMLElement, from: HTMLElement | null = shownPhrase()?.anchor ?? pressedWordSpan()): boolean {
+export function extendSelection(span: HTMLElement): boolean {
+  const from = shownPhrase()?.anchor ?? pressedWordSpan();
   if (!from) return false;
-  if (!openPhrase(from, span)) defineWord(from);
+  if (!openFinishedPhrase(from, span)) defineWord(from);
   return true;
+}
+
+/** Shift with an arrow: the same from `from` to `span`, read aloud only once Shift is let go, as more words may be picked until then. */
+export function extendSelectionByKey(span: HTMLElement, from: HTMLElement): void {
+  if (openPhrase(from, span)) readOnceShiftIsLetGo();
+  else defineWord(from);
+}
+
+let waitingForShift = false;
+
+function readOnceShiftIsLetGo(): void {
+  if (waitingForShift) return;
+  waitingForShift = true;
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (event.key !== 'Shift') return;
+    window.removeEventListener('keyup', onKeyUp, true);
+    waitingForShift = false;
+    const picked = shownPhrase();
+    if (picked) readOpenedAloud(picked.text, language.value);
+  };
+  window.addEventListener('keyup', onKeyUp, true);
 }
 
 /**
@@ -58,8 +89,7 @@ export function openChunk(span: HTMLElement, { fromItsCard = false } = {}): bool
   const pressed = firstPiece(span);
   // A pattern marked on one word (싶었어요 of 나가고 싶었어요) is opened with the words it is built around, as when it was offered.
   const whole = chunk.words.length > 1 ? null : expressionHere(chunk.words[0]!, language.value);
-  const opened = openPhrase(whole?.firstSpan ?? chunk.words[0]!, whole?.lastSpan ?? chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(fromItsCard && { shownFrom: pressed }) });
-  if (opened) readOpenedAloud(opened.text, language.value);
+  const opened = openFinishedPhrase(whole?.firstSpan ?? chunk.words[0]!, whole?.lastSpan ?? chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(fromItsCard && { shownFrom: pressed }) });
   return opened !== null;
 }
 
