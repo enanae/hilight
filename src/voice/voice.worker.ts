@@ -4,12 +4,15 @@
  *
  * Messages in: { type: 'load', engine, cache, files, engineFiles } once: the voice's files, which the worker reads from
  * the cache one at a time (or their bytes, transferred, for any the device could not store); then
- * { type: 'say', id, text, lang }.
+ * { type: 'say', id, text, lang, ahead } for a word asked for or made ahead, { type: 'first', text, lang } when the reader
+ * asks for a word that is being made ahead, and { type: 'drop', text, lang } when one made ahead is no longer needed.
  * Messages out: { type: 'loaded' } or { type: 'failed', message }; { type: 'said', id, samples, sampleRate } (the
  * samples transferred) or { type: 'failed', id, message }.
  */
 import * as ort from 'onnxruntime-web/wasm';
 import { Phonemizer, PiperVoice, type PiperConfig } from './piper';
+import { withoutQuietStart } from './quiet-start';
+import { SpeechTurns } from './speech-turns';
 import { readStressList } from './stress';
 import { SupertonicVoice, type SupertonicConfig } from './supertonic';
 import type { VoiceEngine } from './voice-table';
@@ -37,16 +40,22 @@ export interface VoiceSayRequest {
   id: number;
   text: string;
   lang: string;
+  /** Made ahead: the reader has not asked for it yet. */
+  ahead: boolean;
 }
+
+/** The reader asked for something that is being made ahead ('first'), or is not likely to ask for it any more ('drop'). */
+export type VoiceAheadRequest = { type: 'first'; text: string; lang: string } | { type: 'drop'; text: string; lang: string };
 
 export type VoiceReply = { type: 'loaded' } | { type: 'loading'; step: string } | { type: 'said'; id: number; samples: Float32Array; sampleRate: number } | { type: 'failed'; id?: number; message: string };
 
 interface Speaker {
   sampleRate: number;
-  say(text: string, lang: string, onStep?: (step: string) => void): Promise<Float32Array>;
+  say(text: string, lang: string, onStep?: (step: string) => Promise<void>): Promise<Float32Array>;
 }
 
 let speaker: Speaker | null = null;
+const turns = new SpeechTurns();
 
 const reply = (message: VoiceReply, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(message, transfer);
 
@@ -129,7 +138,7 @@ async function load({ engine, cache, files: list, engineFiles }: VoiceLoadReques
   return { sampleRate: voice.sampleRate, say: (text, lang, onStep) => voice.say(text, lang, onStep) };
 }
 
-self.onmessage = async (event: MessageEvent<VoiceLoadRequest | VoiceSayRequest>) => {
+self.onmessage = async (event: MessageEvent<VoiceLoadRequest | VoiceSayRequest | VoiceAheadRequest>) => {
   const request = event.data;
   if (request.type === 'load') {
     try {
@@ -140,11 +149,21 @@ self.onmessage = async (event: MessageEvent<VoiceLoadRequest | VoiceSayRequest>)
     }
     return;
   }
+  if (request.type === 'first') return turns.askFor(request);
+  if (request.type === 'drop') return turns.drop(request);
+  turns.begin(request, request.ahead);
   try {
+    await turns.turnOf(request);
     if (!speaker) throw new Error('The voice is not loaded');
-    const samples = await speaker.say(request.text, request.lang, (step) => reply({ type: 'loading', step }));
+    const speech = await speaker.say(request.text, request.lang, (step) => {
+      reply({ type: 'loading', step });
+      return turns.turnOf(request);
+    });
+    const samples = withoutQuietStart(speech, speaker.sampleRate);
     reply({ type: 'said', id: request.id, samples, sampleRate: speaker.sampleRate }, [samples.buffer]);
   } catch (error) {
     reply({ type: 'failed', id: request.id, message: error instanceof Error ? error.message : String(error) });
+  } finally {
+    turns.end(request);
   }
 };

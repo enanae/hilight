@@ -170,7 +170,6 @@ wieś tańczy i śpiewa	^ how tasteless, how embarrassing
 żyć nie umierać	^ life is good, what more could you want
 w tej chwili	at the moment, right now; at that moment; at once
 w czasie	during
-na miejscu	on the spot, there; in place; proper, fitting
 w ogóle	at all; in general
 to znaczy	that is, that means, in other words
 od dawna	for a long time, long since
@@ -178,7 +177,6 @@ na początku	at the beginning, at first
 na koniec	finally, at the end
 na dole	downstairs, at the bottom, below
 może nie	perhaps not, maybe not
-z domu	from home, out of the house; née (a woman's name before she married)
 do rzeczy	to the point, relevant, sensible
 co chwila	every moment, again and again
 na temat	about, on the subject of
@@ -504,3 +502,107 @@ na ręce	on the hand; into the hands of
 z pozoru	seemingly, on the surface
 zrobić dobrze	to do good; to give sexual pleasure
 z głowy	over with, done (mam to z głowy: I have got it over with); from memory
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+nie ma	there is no, there are no; he, she or it does not have
+po co	what for, why
+jakiś czas	some time, a while
+a więc	so, and so
+przy tym	at the same time, besides
+mimo wszystko	in spite of everything, after all
+poza tym	besides, apart from that
+dlaczego nie	^ why not
+chyba nie	probably not
+z góry	in advance; from above
+coś takiego	something like that
+nic takiego	nothing special
+co to jest	what is it
+w tym	in this; including (w tym dzieci: including children)
+aż do	until, as far as
+gdyby nie	if it were not for
+piłka nożna	football
+telefon komórkowy	mobile phone
+straż pożarna	fire brigade
+straż miejska	city police
+dowód osobisty	identity card
+zdrowy rozsądek	common sense
+związek zawodowy	trade union
+służba zdrowia	health service
+wojna domowa	civil war
+sklep spożywczy	food shop
+płatki owsiane	oat flakes
+kocham cię	I love you
+pod prąd	against the current
+napisy końcowe	closing credits (of a film)
+papier toaletowy	toilet paper
+cały i zdrowy	safe and sound
+świeżo upieczony	freshly baked; newly qualified
+pluton egzekucyjny	firing squad
+bańka mydlana	soap bubble
+siły zbrojne	armed forces
+urlop macierzyński	maternity leave
+dalszy ciąg	continuation, the rest of a story
+mniejsze zło	lesser evil
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+a psik	^ said to chase off a cat; the sound of a sneeze
+a pójdziesz	^ go away! (to an animal)
+aj waj	^ oh dear
+czemu nie	why not
+do siela	until now, until then
+do tego czasu	by then, until then
+idź do chorobnika	^ go to hell (rude)
+jak bonie dydy	^ I swear, honestly
+koniec świata	^ the end of the world; good heavens
+kto by pomyślał	who would have thought it
+na dobre	for good, permanently
+nawiasem mówiąc	by the way
+nie lada	no ordinary, quite a
+niech skonam	^ I swear, may I die
+po mężu	by marriage (of a surname)
+rzecz w tym	the thing is
+spokojna głowa	^ don't worry
+sęk w tym	the problem is
+tak czy owak	anyway, in any case
+tak czy siak	anyway, in any case
+tak i siak	this way and that
+w każdym razie	in any case, anyway
+w kilku słowach	in a few words, in short
+wychodzić w praniu	to become clear later
+wyjść w praniu	to become clear later
+zamknij dziób	^ shut your mouth (rude)
+śmiem twierdzić	I dare say
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+w celu	in order to, for the purpose of
+w ciągu	during, within
+w przeciągu	during, within
+na rzecz	for, in favour of
+do przodu	forward
+na przykład	for example
+w razie	in case of
+ze względu na	because of, considering
+z uwagi na	because of, considering
+jeszcze raz	once more, again
+od razu	at once, straight away
+do tyłu	backwards
+na szczęście	fortunately, luckily
+między innymi	among other things
+po pierwsze	first of all, firstly
+od tyłu	from behind; backwards
+w całości	completely, as a whole
+z domu	from home; born (of a married woman's earlier surname)
+dojść do siebie	to recover, to come round
+na miejscu	on the spot, there; proper
+u boku	by somebody's side, beside
+co gorsza	to make matters worse
+na rękę	in hand, after tax (of pay)
+na wstępie	first of all, to begin with
+twarzą w twarz	face to face
+rozumie się	of course, it goes without saying
+nie z tego świata	out of this world
+w świetle	in the light of
+raz na jakiś czas	from time to time
+rzecz jasna	^ of course
+w części	partly
+z marszu	straight away, without preparing
+z ukosa	at a slant; sideways (of a look)
+pod ścianą	by the wall; with no way out
+do żywego	to the quick, deeply

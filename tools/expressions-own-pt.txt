@@ -7,7 +7,6 @@ presidente da câmara	mayor
 cada vez mais	more and more
 # Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
 # readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
-do que	than (after more, less, better...)
 tal como	just as, like
 por outro lado	on the other hand
 um pouco	a little
@@ -52,7 +51,6 @@ não deixava de	did not fail to
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
 para que	so that; in order to
 e se	what if
-cada vez	each time; more and more (cada vez mais)
 um bocado	quite a bit
 meu deus	oh my God
 de cabeça	from memory; off the top of your head
@@ -65,7 +63,6 @@ graças a deus	thank God
 quem sabe	who knows; maybe
 de fato	in fact, indeed
 a par	informed, up to date
-será que	I wonder if (introduces a doubtful question)
 não importa	no matter, regardless
 fazer mal	to harm; to be bad for you
 em dia	up to date
@@ -380,3 +377,212 @@ por aí	that way, there; around; out there
 assistir a	to watch (a film, a match); to attend
 chamar a atenção	to draw attention, to attract attention; to tell off
 às avessas	inside out, the wrong way round; at odds
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fim de semana	weekend
+fins de semana	weekends
+ponto de vista	point of view
+pontos de vista	points of view
+dívida pública	national debt
+segurança social	social security
+bom senso	common sense
+junta de freguesia	parish council
+câmara municipal	town council, town hall
+câmaras municipais	town councils
+óculos escuros	sunglasses
+óculos de sol	sunglasses
+meio ambiente	environment, nature
+cesta básica	basic food basket
+ar livre	open air
+ar condicionado	air conditioning
+golpe de estado	coup, overthrow of a government
+sala de aula	classroom
+salas de aula	classrooms
+centro comercial	shopping centre
+centros comerciais	shopping centres
+palavras cruzadas	crossword
+força aérea	air force
+forças armadas	armed forces
+pano de fundo	background, backdrop
+imposto de renda	income tax
+direitos autorais	copyright, royalties
+direitos humanos	human rights
+casa de banho	bathroom, toilet
+casas de banho	bathrooms, toilets
+bode expiatório	scapegoat
+secretária eletrônica	answering machine
+boa vontade	goodwill, willingness
+poder de compra	purchasing power
+grande penalidade	penalty (in football)
+área de serviço	service area (on a motorway); laundry room
+cartão de crédito	credit card
+cartões de crédito	credit cards
+capa de chuva	raincoat
+conta bancária	bank account
+contas bancárias	bank accounts
+papel higiênico	toilet paper
+altos e baixos	ups and downs
+reta final	final stretch
+máquina de escrever	typewriter
+língua gestual	sign language
+ataque de nervos	nervous breakdown
+salário mínimo	minimum wage
+banda desenhada	comic book, comics
+banda sonora	soundtrack
+trilha sonora	soundtrack
+caminho de ferro	railway
+caminhos de ferro	railways
+estrada de ferro	railway
+conselho de administração	board of directors
+conferência de imprensa	press conference
+arma de fogo	firearm
+armas de fogo	firearms
+fogo de artifício	fireworks
+fogos de artifício	fireworks
+lua de mel	honeymoon
+guarda costeira	coastguard
+hora de ponta	rush hour
+mão de obra	workers, labour
+montanha russa	roller coaster
+obra de arte	work of art
+obras de arte	works of art
+ordem do dia	agenda
+pé de meia	savings, nest egg
+primeiros socorros	first aid
+quarto de banho	bathroom
+sala de estar	living room
+sala de jantar	dining room
+pequeno almoço	breakfast
+tempo livre	free time
+usina hidrelétrica	hydroelectric power station
+via férrea	railway line
+terceira idade	old age, older people
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+acabar de	to have just (acabei de comer: I have just eaten)
+afinal de contas	after all
+ai de mim	poor me
+ainda bem	thank goodness, just as well
+antes fosse	I wish it were
+ao pé da letra	word for word, exactly as written
+apertar as mãos	to shake hands
+bem que	might well, could well
+bom apetite	enjoy your meal
+como vai	how are you?
+cruz credo	good heavens, how awful
+de qualquer modo	anyway
+de quebra	as well, on top of that
+descansar em paz	to rest in peace
+e assim por diante	and so on
+em especial	especially
+está bem	^ all right
+está bom	all right; it is good
+falou e disse	well said, I agree
+faça favor	please
+isso aí	that's it, that's right
+já volto	I'll be right back
+nem sonhando	no way
+não brinca	no kidding, really?
+não deu outra	and that is just what happened
+ou seja	that is, in other words
+pela madrugada	at dawn, in the small hours; good heavens
+pelo amor de deus	for God's sake
+pode apostar	you can be sure of it
+pois não	^ can I help you?; certainly
+pois é	^ yes, that's right
+por assim dizer	so to speak
+por um acaso	by chance
+quanto baste	as much as needed (in recipes)
+que nada	not at all
+que tal	^ how about; how is it?
+rumo ao hexa	on the way to a sixth World Cup (said of Brazil)
+ter de	to have to
+tomar chá de banco	to be left waiting
+tsc tsc	tut tut
+vamos lá	let's go, come on
+verdade seja dita	to tell the truth
+vida que segue	life goes on
+viu só	you see?
+você vem sempre aqui	do you come here often?
+ô louco	wow
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+além de	besides, in addition to; beyond
+para além de	besides, apart from; beyond
+depois de	after
+do que	than
+dentro de	inside, within; in (dentro de uma hora: in an hour)
+através de	through
+fora de	outside, out of
+acima de	above; over, more than
+além disso	besides, moreover
+ao longo de	along; throughout
+diante de	in front of, facing; faced with
+por volta de	around, about
+desde que	since; as long as, provided that
+sendo que	with (of a detail that is added); since
+abaixo de	below, under
+por conta de	because of
+em torno de	around; about
+que vem	next (semana que vem: next week)
+de qualidade	good, of high quality
+cada um	each one, everyone
+ao todo	altogether, in all
+o qual	which, whom
+ao vivo	live (of a concert or a broadcast)
+em geral	generally, in general
+ano que vem	next year
+ao redor de	around; about
+em meio a	in the middle of, amid
+em vez de	instead of
+por sua vez	in turn
+sem dúvida	without doubt, certainly
+de olho	keeping an eye on
+o tempo todo	all the time
+o tempo inteiro	all the time
+na prática	in practice
+em cima de	on, on top of
+por trás	from behind; behind
+nas mãos de	in the hands of
+será que	I wonder if
+o quê	what
+dado que	given that, since
+em nome de	in the name of, on behalf of
+desde então	since then
+para casa	home (ir para casa: to go home)
+por acaso	by chance
+sem precedentes	never seen before
+de cor	by heart
+como se	as if, as though
+em andamento	under way, in progress
+tomar conta de	to take care of; to take over
+em vão	in vain, for nothing
+prestes a	about to
+cada vez	each time (cada vez mais: more and more)
+em comum	in common
+a não ser	except, unless
+em curso	in progress, current
+à medida que	as (à medida que cresce: as it grows)
+algum dia	some day
+pelo contrário	on the contrary
+aí está	there it is, there you have it
+em questão	in question
+por favor	please
+dar a entender	to hint, to imply
+a pé	on foot
+à primeira vista	at first sight
+em última análise	in the end, ultimately
+à vontade	at ease, comfortable; as much as you like
+tão logo	as soon as
+cair por terra	to fail, to come to nothing
+já chega	that's enough
+quem quer que	whoever
+quer dizer	that is, I mean; it means
+já era	was already (já era tarde: it was already late); it's over
+o quanto	how much
+de novo	again
+às vezes	sometimes
+por causa de	because of
+apesar de	in spite of, despite
+pelo menos	at least
+de repente	suddenly
+de vez em quando	now and then
+de esquerda	left-wing
+de direita	right-wing

@@ -3,6 +3,7 @@
  * up in this book, now and when they began it, and a button to sort the book's unknown words. What the number counts
  * is said by its label and key, not by a box of grey text (GT3).
  */
+import { titleOf } from '../../book-titles';
 import type { JSX } from 'preact';
 import { bookRates, rateSaid, type ReadCount } from '../../../diary/look-ups';
 import { displayLevel } from '../../../levels/config';
@@ -28,7 +29,7 @@ export function KnownNote({ book }: { book: Book }): JSX.Element | null {
 
 /** "Sort this book's unknown words", from Vocabulary's ⋯: Sort with the words met in this book that are still unknown. */
 export function sortUnknown(book: Book, words: Set<string>): void {
-  openSort(words, null, `This sort has only the unknown words you have seen in ${book.title}.`);
+  openSort(words, null, `This sort has only the unknown words you have seen in ${titleOf(book)}.`);
 }
 
 /** The words passed on screen in this book's sittings that are still unknown. */

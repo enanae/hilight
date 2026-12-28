@@ -367,7 +367,6 @@ være på besøk	to be visiting
 legge vekt på	to think something important, to stress
 uten at	without
 komme på vippen	to hold the balance of power
-hver sin	one each, each their own
 hvert sitt	one each, each their own
 hver si	one each, each their own
 hver sine	each their own
@@ -379,7 +378,6 @@ ruse opp	to come up suddenly and violently (of bad weather)
 sette bu	to set up a home
 stange bu	to bump heads together and say "bu" (a children's game)
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
-på toppen	at the top; on top of that, to make it even better or worse
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 interessere i #	to be interested in; to interest someone in
 interessere i *	to be interested in; to interest someone in
@@ -404,7 +402,6 @@ alt for ikke å	everything not to (gjøre alt for ikke å falle: to do everythin
 enn så lenge	for now, so far
 knytte seg til	to be connected with; to become attached to
 ta opp	to bring up (a topic); to take up; to record
-gjøre seg	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
 gjøre seg *	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
 ikke en gang	not even
 en gang i blant	now and then
@@ -414,3 +411,56 @@ ligge i *	to be in, to lie in; to consist in
 føre til #	to lead to, to cause
 føre til *	to lead to, to cause
 sørge for	to make sure, to take care of; to provide
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ad undas	to ruin (gå ad undas: to go completely wrong)
+bløt til skinnet	soaking wet
+du søte grøt	oh my goodness
+faen i helvete	damn it to hell (rude)
+faen spare	damn it (rude)
+fy for all landsens	how disgusting, how horrible
+god aften	good evening
+god bedring	get well soon
+god dag	hello, good day
+god ettermiddag	good afternoon
+god formiddag	good morning
+god kveld	good evening
+god morgen	good morning
+gratulerer med dagen	happy birthday
+i ilden	under fire; into the fire
+på huset	free, paid by the bar or restaurant; on the house
+ti kniver i hjertet	cross my heart, I promise
+uff a meg	oh dear
+uff da	oh dear
+uff ja	oh dear, yes
+vær så god	here you are; you're welcome
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+det var en gang	once upon a time there was; it was once
+det var engang	once upon a time there was
+i kveld	this evening, tonight
+legge ut	to post (online); to pay in advance; to put out
+kommer til å	will, is going to (det kommer til å regne: it is going to rain)
+det finnes	there is, there are
+komme seg	to get (somewhere); to recover
+i stedet for	instead of
+på grunn av	because of
+til stede	present, there
+en gang	once; one day, some time
+slå opp	to open; to look up; to break up
+så langt	so far; as far as
+for øvrig	by the way; otherwise
+det vil si	that is, that is to say
+på rad	in a row
+ha det	goodbye; to be doing (ha det bra: to be well)
+forholde seg	to relate to, to deal with; to be the case
+gjøre seg	to look good, to work well
+meg selv	myself
+blant andre	among others
+stå opp	to get up; to rise
+til tross	in spite of, despite
+hver sin	one each, their own
+kaste seg	to throw yourself
+leve opp	to live up to (leve opp til: to live up to)
+pådra seg	to catch (an illness), to bring on yourself
+et og annet	a thing or two
+god natt	good night
+på toppen	at the top; on top of that

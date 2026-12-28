@@ -13,8 +13,11 @@ buttons, and Contents staying on top of the book on a phone held sideways.
 1. Look for it in the list below, and search the code for the words a reader would use for it.
 2. If it has a file, ask that file. If the file cannot answer your case, change the file, and not the place that asks.
 3. If it is decided in several files, move it to one before you add another case.
-4. If it is new and more than one screen will need it, give it a file of its own and add it to the list.
-5. If a second copy can be found by a search, add the rule to `tests/guards/one-place.test.ts`.
+4. A fact about something the reader has (what a book is called, whether a word is ignored, whether a chapter has been
+   read) is a rule too, not only what happens after a press. Add a test to `e2e/screens-agree-on-saved.e2e.mjs`: it makes
+   the change as a reader does, and reads every screen that tells of it.
+5. If it is new and more than one screen will need it, give it a file of its own and add it to the list.
+6. If a second copy can be found by a search, add the rule to `tests/guards/one-place.test.ts`.
 
 A difference between two screens can be meant. Then the one file says so, with the reason.
 
@@ -24,6 +27,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 |---|---|---|
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
+| Which downloaded voice reads each language | `CHOICES` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |
+| Which words a downloaded voice makes ready before Listen is pressed, and which word it makes first | `sayAhead` in `src/voice/built-in-voice.ts`, `src/voice/speech-turns.ts` | `tests/voice-ahead.test.ts` |
 | How a downloaded voice is played, and that Safari, and every browser on an iPhone or iPad, plays it as a sound file | `src/voice/play-sound.ts` | `tests/play-sound.test.ts` |
 | When a word or a phrase is read aloud as it is opened: once, and a phrase only when the reader has finished picking it | `readOpenedAloud` in `src/app/listen.ts`, asked in `src/app/open-word.ts` | `e2e/read-aloud.e2e.mjs` |
 | Which places a click on the page closes, and that the click does nothing else | `src/app/page-click-closes.ts` | `e2e/page-click-closes.e2e.mjs` |
@@ -83,6 +88,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | When the book takes no press, as its card slides | `src/app/press-guard.ts` | `tests/press-guard.test.ts`, `e2e/motion-on.e2e.mjs` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |
+| What a book is called, on every screen: the name the reader gave it, or the title found inside it, or its own | `src/app/book-titles.ts`; a book on the shelf is renamed with it | `tests/guards/one-place.test.ts`, `e2e/screens-agree-on-saved.e2e.mjs` |
+| Which phrases were saved in a reading session, for the Reading log and the chapter's end | `phrasesOf` in `src/app/diary.ts` | `e2e/screens-agree-on-saved.e2e.mjs` |
 | What changed since the last backup (words, phrases and notes), for Home, Backups, Settings and the reminder | counted in `src/app/saved-changes.ts`, kept and said by `src/app/backup-tally.ts` | `tests/saved-changes.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |

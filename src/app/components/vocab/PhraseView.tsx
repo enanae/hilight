@@ -6,6 +6,7 @@
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
  * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
+import { titleNow } from '../../book-titles';
 import { useStartAgain } from '../../use-start-again';
 import { isPatternWord } from '../../../phrases/grammar-patterns';
 import { findByKey } from '../../../text/word-key';
@@ -270,7 +271,7 @@ function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
       )}
       {row.book && (
         <p class="vt-phrase-book">
-          From <i>{row.book}</i>
+          From <i>{titleNow(row.book)}</i>
         </p>
       )}
       {variants.length > 0 && (

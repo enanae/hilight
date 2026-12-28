@@ -52,7 +52,7 @@
 إلى حد كبير	to a great extent, largely
 إلى حد ما	to some extent
 إن شاء الرب وعشنا	^ God willing
-إن شاء الله	^ God willing; inshallah, if it is God’s will (literally, “if God has willed [it]”)
+إن شاء الله	^ God willing
 إن لم	if not, unless
 ابغ حجك وخف عقيمه	A mnemonic phrase to help remember the moon letters: ء, ب
 اتساع النطاق	widening
@@ -66,13 +66,13 @@
 الاتحاد الأوروبي	the European Union
 الاعتماد على	relying on, depending on
 البحث عن	looking for, searching for
-البحر يحب الزيادة	the more you have, the more you want (literally, the sea likes to increase)
+البحر يحب الزيادة	the more, the better
 البريد الإلكتروني	email
 البنية التحتية	infrastructure
 التخلي عن	giving up, abandoning
 التركيز على	focusing on
 التعامل مع	dealing with, handling
-التعبير عن	expressing
+التعبير عن	expressing, showing (a feeling or an opinion)
 التعرف على	recognising, identifying; getting to know
 التفكير في	thinking about
 التواصل الاجتماعي	social networking, social media
@@ -102,7 +102,7 @@
 القبض على	arrest (أُلقي القبض على: was arrested)
 الكثير من	a lot of, many
 اللف والدوران	beating around the bush
-الله أبهى	^ God is most glorious; used by Baháʼís as a greeting crosslinguistically
+الله أبهى	^ God is most glorious (a Baha'i greeting)
 الله أعلم	God knows
 الله أكبر	God is greater; oh my God
 اللهم إلا	except perhaps, unless
@@ -196,7 +196,7 @@
 حتى بعد	even after
 حتى لو	even if
 حتى وإن	even if
-حرفا بحرف	word for word; literally
+حرفا بحرف	word for word
 حرية التعبير	freedom of speech
 حضورا وغيابا	in presence and absence
 حقا وصدقا	truly and honestly
@@ -219,16 +219,16 @@
 ذات يوم	one day, once (in the past)
 ذهابا وإيابا	back and forth
 رئيس الوزراء	prime minister
-رحمة الله عليه	A honorific used to honour the deceased.
-رحمه الله	A honorific used to honour walis, prominent ulama and other pious deceased.
+رحمة الله عليه	may God have mercy on him (said after the name of a dead person)
+رحمه الله	may God have mercy on him (said after the name of a dead person)
 رد فعل	reaction
 ردود الفعل	reactions
 رش السكر على الموت	to gild the pill
 رش الملح على الجرح	to rub salt in the wound
-رضي الله عنه	A honorific used to honour companions of Muhammad.
+رضي الله عنه	may God be pleased with him (said after the name of a companion of the Prophet)
 رغم أن	although
 رغم ذلك	even so, nevertheless
-سبحان الله	^ glory be to God; Lord be praised; an expression of surprise, wow!
+سبحان الله	^ glory be to God; how wonderful
 سبيل المثال	example (على سبيل المثال: for example)
 سرا وجهارا	secretly and openly
 سرا وعلنا	secretly and openly
@@ -336,7 +336,7 @@
 عيد ميلاد	birthday
 عيد ميلاد سعيد	^ happy birthday!
 عيد ميلاد مجيد	Merry Christmas
-عيدكم مبارك	Eid Mubarak; happy Eid (literally, "your Eid is blessed" or "may your Eid be blessed")
+عيدكم مبارك	happy Eid
 غرفة النوم	bedroom
 غسل يديه من الأمر	to wash your hands of
 غير أن	but, however
@@ -491,7 +491,7 @@
 لله في خلقه شؤون	God works in mysterious ways
 لم تعد	no longer (لم تعد تهديدًا: is no longer a threat)
 لم يعد	no longer
-له كل المجد	all glory be to him; an expression of praise commonly used after mentioning Christ
+له كل المجد	all glory be to him (said after the name of Christ)
 لو سمحت	please
 ليت شعري	I wish I knew
 ليس بالضرورة	not necessarily
@@ -561,7 +561,7 @@
 من الممكن أن	it is possible that, may
 من المهد إلى اللحد	from the cradle to the grave
 من المهم	it is important
-من النهر إلى البحر	A phrase expressing support for a Palestinian one-state solution.
+من النهر إلى البحر	from the river to the sea (a slogan about Palestine)
 من الواضح أن	it is clear that, clearly
 من باب أولى	a fortiori, with greater reason, all the more reason
 من بعد	from a distance

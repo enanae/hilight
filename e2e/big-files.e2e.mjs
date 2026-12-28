@@ -10,6 +10,9 @@ import { join } from 'node:path';
 
 export const timeouts = { aLongTextFileOpensWithoutLongFreezes: 180_000, aTextFileOnOneLineOpensWithoutLongFreezes: 180_000, aWholeSeriesOfSubtitlesOpensWithoutLongFreezes: 180_000 };
 
+/** It measures how long the page stands still: beside two other files a freeze of 970 ms became 3,072 (28 Dec 2026). */
+export const runsAlone = true;
+
 const LONGEST_FREEZE_MS = 3_000;
 const WORDS = 'marta vivía en una casa junto al río cada mañana abría la ventana y miraba el agua que corría tranquila entre las piedras su hermano pablo se levantaba tarde'.split(' ');
 

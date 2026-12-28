@@ -232,6 +232,8 @@ export function withPassed(sitting: Sitting, words: readonly string[]): Sitting 
 
 /** The sitting with a phrase noted as made in it, or, with `made` false, as forgotten again. */
 export function withPhrase(sitting: Sitting, id: string, made = true): Sitting {
+  // One changed later keeps its place in the order.
+  if (made && sitting.phrases?.includes(id)) return sitting;
   const phrases = (sitting.phrases ?? []).filter((p) => p !== id);
   if (made && phrases.length < MAX_PHRASES) phrases.push(id);
   return { ...sitting, phrases };

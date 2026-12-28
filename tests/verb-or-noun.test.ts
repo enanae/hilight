@@ -17,7 +17,7 @@ const VERBS: Readonly<Record<string, readonly string[]>> = {
   nb: ['Han [vender] seg mot døra.', 'Familien [kontakter] legen.', 'Hun [åpner] en dør.'],
   sv: ['[Ligg] inte kvar där.', 'Resultatet [visar] att det går.', 'Priset har [ökat] sedan dess.'],
   nl: ['Dan [loop] je naar huis.', 'We [zijn] blij.', 'De mensen [zijn] moe.'],
-  es: ['[Contesta] a tu madre.', 'Él [cuenta] los días.', '[Cierro] mi libro.'],
+  es: ['[Contesta] a tu madre.', 'Él [cuenta] los días.', '[Cierro] mi libro.', '[Vino] a la banda en 2010.', '[Reserva] un boleto.'],
   fr: ['Cet article [présente] le parcours.'],
   it: ['[Leggi] il libro.', 'Mi siedo e [guardo] il mare.'],
   pt: ['Ela [conta] os dias.'],
@@ -242,12 +242,19 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read('sv', 'Hon arbetar [som] lärare.')).toBe('conjunction');
     expect(read('nb', 'Jeg vet ikke [om] han kommer.')).toBe('conjunction');
     expect(read('nb', 'Vi snakker [om] været.')).toBeUndefined();
+    expect(read('da', '[Om] baggrunden sagde han intet.')).toBeUndefined();
+    expect(read('sv', '[Om] klockan är fem går vi.')).toBe('conjunction');
+    expect(read('sv', 'Fråga [var] och hur.')).not.toBe('determiner');
     expect(read('nb', '[Selv] om det regner, går han.')).toBe('adverb');
     expect(read('da', 'Han gjorde det [selv].')).not.toBe('adverb');
   });
 
   it('tells Dutch "than" from "then", and "at" from "to"', () => {
     expect(read('nl', 'Hij is groter [dan] ik.')).toBe('conjunction');
+    expect(read('nl', 'Wat is [dan] de prijs?')).toBe('adverb');
+    expect(read('nl', 'Dat zijn belangrijker zaken op aarde [dan] geld.')).toBe('conjunction');
+    expect(read('nl', 'Er zijn meer mensen, [dan] gaan we weg.')).toBe('adverb');
+    expect(read('nl', 'Zij gaan [om] het huis te herstellen.')).toBeUndefined();
     expect(read('nl', '[Dan] gaan we naar huis.')).toBe('adverb');
     expect(read('nl', 'Wij komen [om] drie uur.')).toBe('preposition');
     expect(read('nl', 'Wij komen [om] 8 uur.')).toBe('preposition');
@@ -281,6 +288,11 @@ describe('small words of two uses in the starter books (28 Dec 2026)', () => {
     ['en', 'She wondered what to [do] with this child.', 'verb'],
     ['sv', 'De [var] tvungna att göra det.', 'verb'],
     ['sv', 'De fick [var] sin bok.', 'determiner'],
+    ['sv', 'Jag vet inte [var] han är.', 'adverb'],
+    ['sv', 'Fråga honom [var] och hur.', 'adverb'],
+    ['sv', 'Vad det än [var] hade han glömt det.', 'verb'],
+    ['sv', 'Då [var] han glad.', 'verb'],
+    ['sv', 'Ungefär [var] tionde bil är röd.', 'determiner'],
     ['sv', 'Fem impalor och [sex] vårtsvin.', 'numeral'],
     ['it', 'Dobbiamo cambiare [le] nostre vite.', 'article'],
     ['it', 'Asino [lo] guardò negli occhi.', OBJECT_PRONOUN],
@@ -302,4 +314,8 @@ describe('small words of two uses in the starter books (28 Dec 2026)', () => {
     expect(fittingSense(lo, translation, OBJECT_PRONOUN)).toBe(1);
     expect(fittingSense(lo, translation, 'pronoun')).toBe(0);
   });
+});
+
+it.each(['Ofrece [vino] a los invitados.', '[Vino] tinto de la casa.'])('leaves Spanish wine to its usual definition: "%s"', (sentence) => {
+  expect(read('es', sentence)).toBeUndefined();
 });

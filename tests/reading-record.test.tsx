@@ -124,9 +124,9 @@ describe('phrases made in a sitting', () => {
     expect(current().phrases).toEqual([]);
   });
 
-  it('leaves out a phrase saved before the sitting that was only changed', () => {
+  it('keeps the phrases in the order they were saved when one is changed later', () => {
     const s = withPhrase(withPhrase(sitting(), 'a'), 'b');
-    expect(withPhrase(s, 'a').phrases).toEqual(['b', 'a']);
+    expect(withPhrase(s, 'a').phrases).toEqual(['a', 'b']);
     expect(withPhrase(s, 'a', false).phrases).toEqual(['b']);
   });
 });

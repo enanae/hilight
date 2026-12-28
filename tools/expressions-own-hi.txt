@@ -254,3 +254,69 @@
 की तरफ से	from, on behalf of
 साथ में	with it, along with; together
 के पार	across; beyond, over
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+में से	from among, out of
+आम आदमी	ordinary person, the common man
+गृह मंत्री	home minister, interior minister
+गृह मंत्रालय	home ministry, interior ministry
+विदेश मंत्री	foreign minister
+विदेश मंत्रालय	foreign ministry
+राज्य मंत्री	junior minister
+मुख्य मंत्री	chief minister, head of a state government
+मुख्य न्यायाधीश	chief justice
+प्रबंध निदेशक	managing director
+हवाई अड्डा	airport
+हवाई अड्डे	airports; airport (हवाई अड्डे पर: at the airport)
+हवाई जहाज	aeroplane
+हवाई जहाज़	aeroplane
+अंतरिक्ष यान	spacecraft
+अंतरिक्ष यात्री	astronaut
+दस लाख	one million
+वित्त वर्ष	financial year
+दंड संहिता	penal code
+आचार संहिता	code of conduct
+सूचना प्रौद्योगिकी	information technology
+स्वर्ण जयंती	golden jubilee, fiftieth anniversary
+रजत जयंती	silver jubilee, twenty-fifth anniversary
+शपथ ग्रहण	taking an oath of office
+पूर्ण बहुमत	absolute majority
+आधी रात	midnight, the middle of the night
+थल सेना	army
+वायु सेना	air force
+समुद्र तल	sea level; seabed
+चुनाव क्षेत्र	constituency, voting district
+निर्वाचन क्षेत्र	constituency, voting district
+प्रति व्यक्ति	per person
+सीमा शुल्क	customs duty
+चश्मदीद गवाह	eyewitness
+जन्म स्थान	birthplace
+शेयर बाज़ार	stock market
+शेयर बाजार	stock market
+नुक्कड़ नाटक	street theatre
+आजीवन कारावास	life imprisonment
+संयुक्त राष्ट्र	United Nations
+रेल गाड़ी	train
+सड़क दुर्घटना	road accident
+बनाए रखना	to maintain, to keep up
+हासिल करना	to get, to achieve
+पूरा करना	to complete, to finish
+स्पष्ट करना	to make clear, to explain
+तैयार करना	to prepare
+स्वीकार करना	to accept, to admit
+विचार करना	to think over, to consider
+विश्वास करना	to believe, to trust
+चर्चा करना	to discuss
+यात्रा करना	to travel
+लागू करना	to put into effect, to apply
+प्रदान करना	to give, to provide
+प्रवेश करना	to enter
+नष्ट करना	to destroy
+समाप्त करना	to end, to finish
+रक्षा करना	to protect, to defend
+साफ़ करना	to clean
+विकसित करना	to develop
+धन्यवाद देना	to thank
+ध्यान देना	to pay attention
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+आपस में	with one another, among themselves
+वास्तव में	really, in fact

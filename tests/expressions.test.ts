@@ -370,6 +370,8 @@ describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
       expect(expressionAt(['vi', 'må', 'gå', 'før', 'dere', 'kommer'], 3, 'nb', nb, formOf)).toBeNull();
       expect(expressionAt(['Jeg', 'har', 'sett', 'deg'], 2, 'nb', nb, formOf)).toBeNull();
       expect(expressionAt(['Sett', 'deg'], 0, 'nb', nb, formOf)?.text).toBe('sette seg');
+      // In a command, "me" and "us" are never the reflexive: only the person spoken to is (28 Dec 2026).
+      expect(expressionAt(['Sett', 'meg'], 0, 'nb', nb, formOf)).toBeNull();
     } finally {
       setWordTypes('nb', new Map());
     }
@@ -876,12 +878,27 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
 
   it.each([
     ['es', 'un golpe de estado', 1, 'golpe de estado'],
+    ['es', 'había una vez un cocodrilo', 1, 'había una vez'],
     ['fr', 'aux heures de pointe', 1, 'heures de pointe'],
     ['fr', 'un dîner en tête à tête', 2, 'en tête à tête'],
     ['it', 'un punto di forza', 1, 'punto di forza'],
     ['de', 'Apple steht zur Zeit unter Druck', 3, 'zur zeit'],
     ['de', 'der zur Zeit des Krieges', 2, 'zur zeit des'],
     ['nb', 'med spor av kanel', 1, 'spor av'],
+    ['id', 'dalam mata uang rupiah', 1, 'mata uang'],
+    ['es', 'en una rueda de prensa', 2, 'rueda de prensa'],
+    ['fr', 'dans une bande dessinée', 2, 'bande dessinée'],
+    ['it', 'interessi di primo piano', 1, 'di primo piano'],
+    ['pt', 'os fins de semana', 1, 'fins de semana'],
+    ['tr', 'bir ev kadını', 1, 'ev kadını'],
+    ['pl', 'mimo wszystko uważam', 1, 'mimo wszystko'],
+    ['ru', 'и тут же вышел', 1, 'тут же'],
+    ['uk', 'цього не можна робити', 1, 'не можна'],
+    ['hi', 'दिल्ली हवाई अड्डे पर', 1, 'हवाई अड्डे'],
+    ['nl', 'hij wist niet eens waar', 2, 'niet eens'],
+    ['da', 'svært at trække vejret', 2, 'trække vejret'],
+    ['sv', 'det före detta klostret', 1, 'före detta'],
+    ['id', 'di rumah sakit jiwa', 1, 'rumah sakit jiwa'],
     ['nb', 'gjør alt for å vinne', 2, 'alt for å'],
     ['da', 'gøre alt for at vinde', 2, 'alt for at'],
     ['ru', 'знал его в лицо', 3, 'в лицо'],
@@ -916,5 +933,14 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
   it('gives the commonest meaning first', async () => {
     expect((await at('de', 'das ist zur Zeit nicht möglich', 3))?.definition).toBe('at the moment, at present');
     expect((await at('tr', 'her an gelebilir', 1))?.definition).toMatch(/^at any moment/u);
+  });
+
+  it("finds a French phrase before a shortened de or que, and leaves the word after it alone", async () => {
+    expect((await at('fr', "en train d'écrire", 1))?.text).toBe('en train');
+    expect(await at('fr', "en train d'écrire", 2)).toBeNull();
+    expect((await at('fr', "à cause d'une erreur", 1))?.definition).toMatch(/^because of/u);
+    expect((await at('fr', 'à cause de moi', 1))?.text).toBe('à cause de');
+    expect(await at('fr', 'malgré le long travail', 2)).toBeNull();
+    expect(await at('fr', 'au lieu dit Le Temple', 1)).toBeNull();
   });
 });

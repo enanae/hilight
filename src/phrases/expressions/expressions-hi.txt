@@ -1,4 +1,6 @@
 अंगारा हो जाना	for your face to redden from anger; to become upset, angry
+अंतरिक्ष यात्री	astronaut
+अंतरिक्ष यान	spacecraft
 अंधेर नगरी चौपट राजा	a kangaroo court
 अक़्ल बड़ी या भैंस	brains matter more than strength
 अगली बार	next time
@@ -21,17 +23,21 @@
 अहल ईमान	people of faith, O ye who believe (a Quranic instruction towards the Muslim believers)
 आखिरी बार	the last time
 आगे कुआँ पीछे खाई	between the devil and the deep blue sea (Literally, "A well ahead, a chasm behind")
+आचार संहिता	code of conduct
 आज कल	nowadays
 आज तक	until today, so far
 आज रात	tonight
 आज शाम	this evening
 आज सुबह	this morning
+आजीवन कारावास	life imprisonment
 आठों पहर	all day, for twenty-four hours
 आदमी हो या चूहा	are you a man or a mouse
+आधी रात	midnight, the middle of the night
 आप कैसे हैं	how are you
 आपका नाम क्या है	what is your name (formal)
 आपके लिए	for you
-आपस में	with one another, as one
+आपस में	with one another, among themselves
+आम आदमी	ordinary person, the common man
 आम तौर पर	usually; generally
 आम तौर से	usually; generally
 आमतौर पर	usually
@@ -236,9 +242,15 @@
 गागर में सागर भरना	to express much in a few words
 गुड मॉर्निंग	^ good morning
 गूँगे का गुड़ खाना	to experience feelings inexpressible in words
+गृह मंत्रालय	home ministry, interior ministry
+गृह मंत्री	home minister, interior minister
 घी के दिए जलाना	extravagant celebrations; to express great joy or success
+चर्चा करना	to discuss
 चश्म-ए-बद दूर	^ Chashme Baddoor; "far be the evil eye"; knock on wood, touch wood
+चश्मदीद गवाह	eyewitness
+चुनाव क्षेत्र	constituency, voting district
 छोड़ देना	to leave, to give up; to let go
+जन्म स्थान	birthplace
 जन्मदिन की बधाई	^ happy birthday!
 जन्मदिन की शुभकामनाएँ	^ happy birthday!
 जन्मदिन मुबारक हो	^ happy birthday!
@@ -277,10 +289,13 @@
 तब से	since then
 तरह-तरह का	versatile, various, diverse, multifarious
 ताकि वे	so that they
+तैयार करना	to prepare
 तो क्या हुआ	so what, what does it matter
+थल सेना	army
 थाली का बैगन होना	to be fickle or easily influenced; to keep switching sides
 थोड़ी देर	a little while
 थोड़ी सी	a little, slightly
+दंड संहिता	penal code
 दफ़ा हो जा	^ get lost, go away (rude)
 दम के दम	for a moment
 दम के दम का	momentary; fleeting
@@ -289,6 +304,7 @@
 दम बना रहे	^ may you live long (like as to give blessings to one below)
 दम भर	for a moment
 दम भर में	in the (space of) a moment
+दस लाख	one million
 दिन भर	all day, the whole day
 दिन में तारे देखना	to see stars; to be dazed after an unfortunate event
 दिल्ली चलो	^ "Go to Delhi", a slogan raised on occasion of a procession to Delhi.
@@ -301,8 +317,10 @@
 दो नावों की सवारी	to try to pursue two conflicting paths at once; to be indecisive or duplicitous
 दो बार	twice
 दोपहर का खाना	lunch
+धन्यवाद देना	to thank
 धीरे धीरे	gradually; bit by bit
 धूम्रपान निषेध	no smoking
+ध्यान देना	to pay attention
 ध्यान में रखना	to keep in mind
 न के बराबर	next to nothing, hardly any
 न केवल	not only
@@ -312,8 +330,11 @@
 नजर रखना	to keep an eye on
 नया साल	New Year
 नया साल मुबारक	Happy New Year
+नष्ट करना	to destroy
 नहीं तो	otherwise, if not
+निर्वाचन क्षेत्र	constituency, voting district
 निश्चित रूप से	certainly, definitely
+नुक्कड़ नाटक	street theatre
 नौ दो ग्यारह होना	colloq. to slip quietly away; to take to your heels
 पचड़े में पड़ना	to get embroiled in a muddle, to get involved in a mess
 पता चलना	to find out, to come to know (मुझे पता चला: I found out)
@@ -331,13 +352,19 @@
 पिछले साल	last year
 पिछले हफ्ते	last week
 पीठ पीछे	behind someone's back
+पूरा करना	to complete, to finish
 पूरा का पूरा	complete, entire, whole
 पूरी तरह	completely, fully
 पूरी तरह से	completely, fully
+पूर्ण बहुमत	absolute majority
 प्यार में पड़ना	to fall in love
 प्यार हो जाना	to fall in love; to become besotted in love
+प्रति व्यक्ति	per person
 प्रथम दृष्ट्या	at first sight, prima facie
+प्रदान करना	to give, to provide
 प्रधान मंत्री	prime minister
+प्रबंध निदेशक	managing director
+प्रवेश करना	to enter
 प्रवेश निषेध	no entry, do not enter
 प्रवेश वर्जित	no entry, do not enter
 प्राप्त करना	to get, to receive; to gain
@@ -347,6 +374,7 @@
 बंद करना	to close; to turn off; to stop
 बड़े पैमाने पर	on a large scale, widely
 बधाई हो	^ congratulations!
+बनाए रखना	to maintain, to keep up
 बहुत कम	very little, very few
 बहुत कुछ	a lot, much
 बहुत ज्यादा	too much, very much
@@ -373,6 +401,8 @@
 माता-पिता	parents
 माफ़ कीजिए	^ excuse me; (I am) sorry; forgive me (apology)
 मिच्छामि दुक्कड़म	Micchami Dukkadam; may all the evil that has been done by me be in vain
+मुख्य न्यायाधीश	chief justice
+मुख्य मंत्री	chief minister, head of a state government
 मुख्य रूप से	mainly
 मुझे पता नहीं	I don't know
 मुझे प्यास लगी है	I am thirsty
@@ -380,6 +410,7 @@
 मुझे माफ़ करो	I'm sorry (informal)
 मुझे माफ़ कीजिए	I'm sorry (formal)
 मुश्किल से	hardly, barely; with difficulty
+में से	from among, out of
 मेरे पास है	I have
 मेरे लिए	for me
 मेरे साथ	with me
@@ -388,35 +419,53 @@
 यहां तक कि	even
 या तो	either (या तो … या: either … or)
 या फिर	or else, or
+यात्रा करना	to travel
 याद दिलाना	to remind
 याद रखना	to remember
 यूँ ही	simply; by chance
 यों ही	simply; by chance
+रक्षा करना	to protect, to defend
 रक्षाबंधन की शुभकामनाएँ	^ Happy Raksha Bandhan!
+रजत जयंती	silver jubilee, twenty-fifth anniversary
 राई का पहाड़ बनाना	to make a mountain out of a molehill
 राखी की शुभकामनाएँ	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
 राखी मुबारक	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
+राज्य मंत्री	junior minister
 रात का खाना	dinner
 रात भर	all night
 रान में ज़ोर होना	to be masculine, to have an abundance of virility
 राम जाने	I don't know; God knows
+रेल गाड़ी	train
 रेलवे स्टेशन	railway station
 रोटी-दाल से ख़ुश	having enough to live on
+लागू करना	to put into effect, to apply
 लाल सलाम	^ hello! greetings!
 वन्दे मातरम्	Vande Mataram; the motto of India, meaning "I praise thee
 वसुधैव कुटुम्बकम्	Vasudhaiva Kutumbakam (a phrase from the Maha Upanishad, meaning "the world is a family")
 वस्तु रूप में	in-kind
+वायु सेना	air force
 वालेकुम अस्सलाम	^ "And upon you be peace"; reply to सलाम अलैकुम (salām alaikum, “salaam alaikum”)
-वास्तव में	really, in reality; actually, in actuality; in fact
+वास्तव में	really, in fact
+विकसित करना	to develop
+विचार करना	to think over, to consider
+वित्त वर्ष	financial year
+विदेश मंत्रालय	foreign ministry
+विदेश मंत्री	foreign minister
 विशेष रूप से	especially
+विश्वास करना	to believe, to trust
 वैसे भी	anyway, nevertheless
+शपथ ग्रहण	taking an oath of office
 शब बख़ैर	good night
 शुभ क्रिस्मस	merry Christmas
 शुभ रात्रि	^ good night
 शुभ संध्या	^ good evening
 शुरू करना	to start, to begin
 शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
+शेयर बाज़ार	stock market
+शेयर बाजार	stock market
+संयुक्त राष्ट्र	United Nations
 सच में	really, truly
+सड़क दुर्घटना	road accident
 सत श्री अकाल	^ hello; goodbye, farewell
 सत्यमेव जयते	Satyameva Jayate; national motto of India, meaning "truth alone triumphs"
 सब कुछ	everything
@@ -427,6 +476,8 @@
 सबसे पहले	first of all, first
 सबसे बड़ा	the biggest
 समय क्या है	what time is it (what is the time of day?)
+समाप्त करना	to end, to finish
+समुद्र तल	sea level; seabed
 सलाम अलैकुम	^ salaam alaikum (Muslim greeting)
 सहीफ़ा ख़्वाँ	Reader of Quran; A man of Qirat
 साँच को आँच नहीं	truth fears no trial
@@ -434,14 +485,20 @@
 साथ में	with it, along with; together
 साथ ही	also, as well as
 साफ करना	to clean
+साफ़ करना	to clean
 साम दाम दंड़ भेद	Negotiation, bribery, threats, and division—the four classical techniques for manipulation
 सामना करना	to face
+सीमा शुल्क	customs duty
 सुमड़ी में लेना	to steal
+सूचना प्रौद्योगिकी	information technology
 से परे	beyond
 से पहले	before
 सोलह आने सच	absolutely; completely correct
 सोशल मीडिया	social media
+स्पष्ट करना	to make clear, to explain
 स्पष्ट रूप से	clearly
+स्वर्ण जयंती	golden jubilee, fiftieth anniversary
+स्वीकार करना	to accept, to admit
 हम असर	contemporary, concurrent
 हमेशा के लिए	forever
 हर कहीं	everywhere
@@ -455,12 +512,17 @@
 हरि बोल	^ interjection usually used during prayers, time of distress
 हरि ॐ	^ Hari Om; Hindu mantra; phrase used as a greeting
 हल्के से लेना	to take sneakily; to steal
+हवाई अड्डा	airport
+हवाई अड्डे	airports; airport (हवाई अड्डे पर: at the airport)
+हवाई जहाज	aeroplane
+हवाई जहाज़	aeroplane
 हाँ में हाँ मिलाना	to feign agreement or concurrence with someone
 हाथ में होना	in the control of
 हाथों हाथ	from hand to hand; in no time
 हाय रब्बा	^ oh my Lord!
 हाल ही के	recent (हाल ही के महीनों में: in recent months)
 हाल ही में	recently
+हासिल करना	to get, to achieve
 हिंदी की चिंदी करना	to find fault with every little thing
 हिंदी की चिंदी निकालना	To explain a very obvious fact; to nitpick.
 हिस्सा लेना	to take part

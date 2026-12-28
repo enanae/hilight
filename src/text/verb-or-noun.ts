@@ -29,6 +29,8 @@ interface Place {
   lastPrinted?: string;
   /** The word before that one; undefined where a clause starts between them. */
   earlier?: string;
+  /** The sentence before it, as printed. */
+  before: string;
   startsSentence: boolean;
   /** Whether the sentence ends in a question mark. */
   asks: boolean;
@@ -48,6 +50,8 @@ interface Place {
 
 type Rule = readonly [holds: (place: Place) => boolean, wordClass: string];
 
+/** The part of the text before a word that is in its own clause. */
+const clauseOf = (before: string): string => before.split(/[,.!?;:]/u).at(-1) ?? '';
 const words = (text: string): ReadonlySet<string> => new Set(text.split(' '));
 const NO_WORDS: ReadonlySet<string> = new Set();
 const isIn = (set: ReadonlySet<string>, word: string | undefined): boolean => word !== undefined && set.has(word);
@@ -229,14 +233,18 @@ function romanceRules(of: Romance): readonly Rule[] {
   ];
 }
 
-const SPANISH = romanceRules({
-  articles: words('el los un una las'),
-  verbAfterPreposition: /[aeií]r(?:se|l[aeo]s?|me|te|nos)?$|^hace$/u,
-  notPrepositions: words('como'),
-  notBeforeArticle: /s$|[aií]d[oa]$|^(?:resultado|falta|falso|duro|tope|sentencia|detalle|reciente|completo|así|salvo|tarde|justo|parte|además|junto)$/u,
-  insideClause: true,
-  beforeNoun: words('mi mis tu tus su sus este esta ese esa aquel aquella primer primera cualquier'),
-});
+const SPANISH: readonly Rule[] = [
+  // "[Vino] a la banda en 2010", he came to the band; "ofrece [vino] a los invitados" is wine.
+  [({ startsSentence, word, next }) => startsSentence && word === 'vino' && isIn(words('a al'), next), VERB],
+  ...romanceRules({
+    articles: words('el los un una las'),
+    verbAfterPreposition: /[aeií]r(?:se|l[aeo]s?|me|te|nos)?$|^hace$/u,
+    notPrepositions: words('como'),
+    notBeforeArticle: /s$|[aií]d[oa]$|^(?:resultado|falta|falso|duro|tope|sentencia|detalle|reciente|completo|así|salvo|tarde|justo|parte|además|junto)$/u,
+    insideClause: true,
+    beforeNoun: words('mi mis tu tus su sus este esta ese esa aquel aquella primer primera cualquier'),
+  }),
+];
 const FRENCH = romanceRules({
   articles: words("le la les un une l'"),
   verbAfterPreposition: /(?:er|ir|re|oir|ant)$/u,
@@ -316,7 +324,7 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk hoor bel bouw drink koop vang klink lach stap loop rij luister ren'),
   de: words('spiel spiele buche starte schreibe stelle stell schalte sage warte lauf reich twittere lösche füge plane suche zeige frage antworte'),
   fi: words('lisää lue luo peru toista varaa tilaa mykistä'),
-  es: words('tira haz borra cuenta llama toca marca busca programa contesta pregunta'),
+  es: words('tira haz borra cuenta llama toca marca busca programa contesta pregunta reserva'),
   fr: words('recherche commande programme réserve liste note marque montre mets'),
   it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia taglia'),
   pl: words('ustaw'),
@@ -498,8 +506,9 @@ const ABOUT_OR_IF: readonly Rule[] = [
   [({ last }) => isIn(words('selv även'), last), 'conjunction'],
   [({ next }) => isIn(SUBJECT_AFTER_IF, next), 'conjunction'],
   [({ last, next }) => (last === undefined || BEFORE_WHETHER.has(last)) && isIn(SUBJECT_OR_OBJECT, next), 'conjunction'],
-  [({ startsSentence }) => startsSentence, 'conjunction'],
 ];
+/** Swedish starts a sentence with om "if" ("[Om] klockan är fem"); Danish and Norwegian have hvis for that, and om is "about". */
+const SWEDISH_ABOUT_OR_IF: readonly Rule[] = [...ABOUT_OR_IF, [({ startsSentence }) => startsSentence, 'conjunction']];
 
 /** Words that follow "who, which, that" and not "as": helping verbs, subjects, prepositions and adverbs of its clause. */
 const AFTER_WHO = words(
@@ -532,9 +541,14 @@ const EVEN_OR_SELF: readonly Rule[] = [
 ];
 /** Before Dutch "than": "groter [dan]", "meer [dan]", "anders [dan]"; elsewhere dan is "then". */
 const DUTCH_COMPARISON = /.{2}er$|^(?:meer|minder|anders|andere|liever|eerder)$/u;
+/** Further back in the clause only words that are sure to compare: "[meer] stemmen krijgen dan", "een [betere] keuze is dan". */
+const DUTCH_COMPARES = /(?<!\p{L})(?:meer|minder|liever|vaker|anders|betere?|hogere?|lagere?|grotere?|kleinere?|jongere?|oudere?|snellere?|sterkere?|zwaardere?|belangrijkere?)(?!\p{L})/iu;
+const DUTCH_NO_COMPARISON = words('er hier daar maar weer onder over zeker');
+const DUTCH_NOT_AFTER_THAN = words('ook wel niet toch maar');
+const isAfterComparison = ({ before, last, earlier }: Place): boolean =>
+  DUTCH_COMPARES.test(clauseOf(before)) || (last !== undefined && [last, earlier].some((word) => ends(DUTCH_COMPARISON, word) && !DUTCH_NO_COMPARISON.has(word!)));
 const DUTCH_THEN_OR_THAN: readonly Rule[] = [
-  [({ last, earlier, next }) => !isIn(words('ook wel niet toch maar'), next) && last !== undefined && [last, earlier].some((word) => ends(DUTCH_COMPARISON, word) && !isIn(words('er hier daar maar weer onder over zeker'), word)), 'conjunction'],
-  [({ last, next }) => last !== undefined && isIn(words('de het een ik jij jullie voorheen normaal vorig'), next), 'conjunction'],
+  [(place) => isAfterComparison(place) && !place.endsClause && !isIn(DUTCH_NOT_AFTER_THAN, place.next), 'conjunction'],
   [() => true, 'adverb'],
 ];
 
@@ -542,7 +556,7 @@ const DUTCH_HOURS = words('één twee drie vier vijf zes zeven acht negen tien e
 /** Dutch om is "to" before an infinitive further on ("[om] te eten"), but "at" in "[om] acht uur" and "about" in "het gaat [om] geld". */
 const DUTCH_AT_OR_TO: readonly Rule[] = [
   [({ next, endsClause }) => (next === undefined && !endsClause) || isIn(DUTCH_HOURS, next), 'preposition'],
-  [({ last }) => isIn(words('gaat gaan ging gingen draait draaide vraagt vragen vroeg vroegen strijd geeft'), last), 'preposition'],
+  [({ last }) => isIn(words('gaat ging gingen draait draaide vraagt vragen vroeg vroegen strijd geeft'), last), 'preposition'],
 ];
 
 /** What follows German "when" where a clause starts: its subject, a day or a place ("[als] er kam", "[als] nach drei Tagen"). */
@@ -579,12 +593,22 @@ const GERMAN_IN_ORDER_TO: readonly Rule[] = [
 ];
 
 /** "[Var] och en", "[var] tredje": each. */
-const SWEDISH_AFTER_EACH = words('och sida dag sin sitt andra tredje fjärde femte');
+const SWEDISH_AFTER_EACH = words('sida dag sin sitt andra tredje fjärde femte sjätte sjunde åttonde nionde tionde fjortonde');
+/** "Och [var] är han nu", "vet inte [var] hon bor", "[var] och hur": where. "Was" has no other verb right after it or its subject. */
+const SWEDISH_AFTER_WHERE = new RegExp(
+  `^\\s+(?:${[
+    '(?:är|finns|ligger|bor|ska|skall|kommer)',
+    '(?:jag|du|han|hon|den|det|vi|ni|de|man)\\s+(?:är|var|har|hade|finns|fanns|ligger|låg|bor|bodde|befinner|befann|står|stod|ska|skall|skulle|kan|kunde|kommer|håller)',
+    'och\\s+(?:hur|när|varför)',
+  ].join('|')})(?!\\p{L})`,
+  'u',
+);
 /** Inside a clause Swedish var is "was, were": "hon [var] tvungen" showed "each". Right for 150 of 156 (UD Talbanken and PUD). */
 const SWEDISH_WAS: readonly Rule[] = [
   // "[Var] bor du?" (where); "[Var] du där?" (were).
   [({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb'],
   [({ next }) => isIn(SWEDISH_AFTER_EACH, next), 'determiner'],
+  [({ restOfClause }) => SWEDISH_AFTER_WHERE.test(restOfClause), 'adverb'],
   [({ last, next }) => last !== undefined && next !== 'som', VERB],
 ];
 
@@ -689,7 +713,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   nb: { om: ABOUT_OR_IF, som: WHO_OR_AS, selv: EVEN_OR_SELF, få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
   sv: {
     att: SWEDISH_TO_OR_THAT,
-    om: ABOUT_OR_IF,
+    om: SWEDISH_ABOUT_OR_IF,
     som: WHO_OR_AS,
     få: FEW_OR_GET,
     var: SWEDISH_WAS,
@@ -775,6 +799,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     last: plain(last),
     lastPrinted: last,
     earlier: plain(earlier),
+    before,
     startsSentence: SENTENCE_START.test(before),
     asks: ASKS.test(after),
     joinedToLast: /\p{L}-$/u.test(before),
