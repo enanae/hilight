@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "Typing with the phone on its side again, now that the tap that finds the page is waited for as long as a slow Mac takes",
+  "why": "Typing on an iPhone again: the hand no longer waits a minute for each touch when Safari has not said that its animations have ended",
   "runs": [
+    { "probe": "typing.js", "pack": "es" },
     { "probe": "typing.js", "pack": "es-side" }
   ]
 }
