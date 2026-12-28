@@ -383,7 +383,7 @@
   grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
   align-items: baseline;
   align-content: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
   width: 100%;
   min-height: var(--row-h);
   padding: 4px 6px;

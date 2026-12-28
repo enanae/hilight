@@ -65,6 +65,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   // Undo goes back to the first word.
   await page.clickButton('Undo', { partial: true });
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
+  await page.waitFor(() => !document.querySelector('.sort-card:not(.under) :is(.sort-bar-ring, .sort-sentence *)[data-level="2"]'), { message: 'the word without the level that was taken back' });
 
   // "Show the definition" stands above the levels: it goes when it is pressed, and the levels stay where they were.
   await page.clickButton('Show the definition');

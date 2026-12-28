@@ -12,6 +12,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { BAR_STRETCHES, stretchOf, type SortItem } from '../../../pile/pile';
 import { vocabulary } from '../../../vocab/vocabulary';
+import { vocabularyVersion } from '../../state';
 
 /** A tick is this many px high for one place, and grows this much for each more, up to the most. */
 const TICK_BASE_PX = 8;
@@ -50,6 +51,7 @@ export function nearestSample(samples: readonly { at: number }[], x: number): nu
 }
 
 export function SortBar({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
+  void vocabularyVersion.value;
   const shownAt = pickedSample(item)?.at ?? item.at;
   const kept = useRef<number | null>(null);
   const dragging = useRef<number | null>(null);
