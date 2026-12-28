@@ -34,7 +34,7 @@ async function saveTheWords(ctx) {
   return page;
 }
 
-/** Start Words due today from Practice's start screen, answer each card, and return the words in the order they came. */
+/** Start the words to practise today from Practice's start screen, answer each card, and return the words in the order they came. */
 async function practiseInOrder(page) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await chooseDueOrNew(page);

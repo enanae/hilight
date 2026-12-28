@@ -264,12 +264,6 @@ export function counts(session: Session): boolean {
   return word !== undefined && !session.answered.includes(word);
 }
 
-/** Whether a card comes again later in the session (it was missed before, and is queued again). */
-export function isReturn(session: Session, index: number): boolean {
-  const item = session.queue[index];
-  return item !== undefined && (session.log.some((entry) => entry.item === item) || session.queue.slice(0, index).includes(item));
-}
-
 /**
  * The session after an answer to the current card: a missed card comes again RETURN_AFTER cards later, or
  * last, at most MAX_RETURNS times.

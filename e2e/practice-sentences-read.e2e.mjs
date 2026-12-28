@@ -29,7 +29,7 @@ export async function practiceSentencesComeFromThePagesRead(ctx) {
   await chooseDueOrNew(page);
   await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
+  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-dot.now'), { message: 'a practice session' });
   const seen = [];
   const whys = [];
   let laterShown = null;

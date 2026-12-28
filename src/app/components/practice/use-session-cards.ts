@@ -11,7 +11,7 @@ import { placeRight, shortMeaning, threeChoices, wholeMeaning } from '../../../p
 import { choosesIn } from '../../../practice/choose';
 import type { FormMet } from '../../../practice/form-rotation';
 import { practiceGloss } from '../../../practice/phrase-definition';
-import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
+import { leavesAGap } from '../../../practice/phrase-gap';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepNow, type Step } from '../../../practice/steps';
 import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
 import { echoesWord, entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../../practice/word-class';
@@ -68,6 +68,8 @@ export interface SessionCards {
   /** Before a session starts: what its first card would wait for, of these first items (use-first-card-ahead.ts). */
   getReady(items: readonly string[], warmUpTo: number | undefined): void;
   cardOf(item: string): CardShown;
+  /** Look for the words to pick from on the cards to come, so that none waits for them when it is shown. */
+  lookAhead(items: readonly string[]): void;
   /** The steps the item climbs. */
   pathOf(item: string): readonly Step[];
   /** A printed word's dictionary form in this language, as far as this device knows it: tells a phrase's examples. */
@@ -161,7 +163,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   /** The three phrases offered for a gap phrase's gap: its own and two other saved phrases, or null with too few. */
   function gapChoices(id: string, target: string): { choices: string[]; right: string } | null {
     const row = phraseStore.get(lang, id);
-    if (!row?.sentence || isSavedPattern(row) || phrasePlacesIn(row.sentence, row.text).length === 0) return null;
+    if (!row || !leavesAGap(row)) return null;
     // Not a grammar pattern's name: "ir a + infinitive" or "要……了" beside set phrases is no phrase that fills a gap.
     const others = allPhrases.filter((p) => p.id !== id && !isSavedPattern(p)).map((p) => p.text);
     const choices = threeChoices(row.text, others, target, new Set(), shownBefore(target));
@@ -237,5 +239,9 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     return { step, choices: null, right: null };
   }
 
-  return { prepare, getReady, cardOf, pathOf, formOfHere, findSentence, sentenceOf, produce, lookups };
+  function lookAhead(items: readonly string[]): void {
+    for (const item of items) if (stepOf(item) === CHOOSE) cardOf(item);
+  }
+
+  return { prepare, getReady, cardOf, lookAhead, pathOf, formOfHere, findSentence, sentenceOf, produce, lookups };
 }

@@ -280,10 +280,9 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     expect(records('es').puerta).toMatchObject({ missed: true, level: KNOWN, listed: true });
     expect(records('es').ocupado).toMatchObject({ box: 2, step: 2, level: 0, listed: true });
     cleanup();
-    // The daily round has neither: Practice opens on it with nothing to practise.
+    // The daily round has neither.
     localStorage.removeItem('hilight-practice-paused');
     await open();
-    await act(() => void fireEvent.click(document.querySelector('.practice-sources .practice-source')!));
     expect(screen.getByText('Done for today')).toBeTruthy();
   });
 

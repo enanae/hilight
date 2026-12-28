@@ -11,6 +11,7 @@ import { pickSense, pickedSense } from '../src/app/sense-picks';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { phraseStore } from '../src/phrases/store';
+import { newADay } from '../src/practice/new-words';
 import { pausedRun } from '../src/practice/paused';
 import { DAY_MS } from '../src/practice/schedule';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
@@ -57,6 +58,7 @@ beforeEach(async () => {
   await loadPractice();
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
+  newADay.value = 5;
   sessionSize.value = 5;
   chosenStartSteps.value = {};
   practicePhrases.value = 'mixed';
@@ -217,7 +219,7 @@ describe('what a card asks', () => {
     saveRecord('es', 'radio', { box: 2, due: NOW, step: 3, level: 1 });
     await openPractice((one) => `La ${one} suena.`);
     await start();
-    expect(document.querySelector('.practice-dot.now')?.getAttribute('data-step')).toBe('1');
+    expect(document.querySelector('.practice-task')?.textContent).toBe('Remember the definition');
     expect(word()).toBe('radio');
     expect(choices()).toHaveLength(0);
   });
@@ -358,16 +360,38 @@ describe('once nothing is left for today', () => {
     expect(modal.value).toBeNull();
   });
 
-  it('says so when Practice is opened again, without the words due, and more can still be chosen', async () => {
-    await save(['rabo', 'regalo']);
+  it('says so when Practice is opened again, with tomorrow\'s words, and the rest is behind one button', async () => {
+    newADay.value = 0;
+    await save(['rabo', 'regalo', 'mesa']);
     saveRecord('es', 'rabo', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
     saveRecord('es', 'regalo', { box: 1, due: NOW + DAY_MS, step: 0, level: 1 });
     readingScreen.value = true;
     await openPractice();
     expect(calendar()).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Words due today/ })).toBeNull();
+    expect(document.querySelector('.practice-tomorrow')?.textContent).toBe('Tomorrowrabo');
+    expect(document.querySelector('.practice-sources')).toBeNull();
     expect(screen.getByRole('button', { name: 'Continue reading' }).className).toContain('btn-primary');
-    expect(screen.getByRole('button', { name: 'Start with 1 word' }).className).toContain('btn-secondary');
+    await press('Choose words to practise');
+    expect(calendar()).toBeNull();
+    expect(screen.queryByRole('button', { name: /to practise today/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Most frequent/ })).toBeTruthy();
+    // The page for a level or a list goes back here, and here to "Done for today".
+    await press('Choose a level or a list');
+    expect(screen.getByRole('button', { name: 'Save and start' })).toBeTruthy();
+    await press('Choose words to practise');
+    await press('Practice');
+    expect(calendar()).toBeTruthy();
+  });
+
+  it('gives more than the new words of the day when the reader asks for more', async () => {
+    await save(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']);
+    readingScreen.value = true;
+    await openPractice();
+    await start();
+    for (let i = 0; i < 5; i++) await knowIt();
+    expect(calendar()).toBeTruthy();
+    await press('Practise 2 more');
+    expect(document.querySelectorAll('.practice-dot')).toHaveLength(2);
   });
 
   it('keeps the tick back while words still wait: the end counts the words of the day, and shows which come next', async () => {

@@ -10,51 +10,17 @@
   background: var(--paper);
 }
 
-/* "In practice, Learning words start at ◕ Choose" (R21 C): the five choices are their circles in one joined row of
-   equal cells (the steps' quarters as on the cards, Left out an empty dashed circle), and the
-   sentence above ends with the chosen step's circle and name. */
+/* "Learning words start with", and under it the steps written out in one joined column (PracticeStart.tsx). */
 :is(.level-practice, .new-words-choice) > .book-switch-label {
   margin: 0;
 }
-/* Each name stands nearer to its own numbers than to the row before it. */
+/* Each name stands nearer to its own choices than to the row before it. */
 .new-words-choice {
   margin-bottom: var(--gap-rows);
 }
-.level-practice-chosen {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 600;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
-/* Each cell: its circle, and the step's name under it (F-035: readers could not name the circles alone). */
-.level-practice > .joined-row > button {
-  gap: var(--gap-parts);
-  padding: 6px var(--space-1);
-}
-.level-practice-step-name {
-  color: var(--text);
-  /* 13 px, a little smaller on the narrowest phones so the five names fit one line (320 px: 11.2 px). */
-  font-size: clamp(11px, 3.5vw, 13px);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-/* The chosen cell's name is bold: each name keeps room for its bold width, so choosing a step moves no cell (the
-   pressed cell stays under the finger). */
-.level-practice-step-name {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-.level-practice-step-name::after {
-  content: attr(data-name);
-  /* Empty alternative text: a screen reader says each name once. */
-  content: attr(data-name) / '';
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: 700;
+.level-practice-steps.joined-column > button {
+  min-height: 42px;
+  padding-block: 0;
 }
 /* What the chosen step asks, with one of the reader's own words (StepSample.tsx): a small practice card, the
    question on the left and the three answers, when the step has them, on the right. */
