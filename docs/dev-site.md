@@ -30,6 +30,10 @@ Do not link to the dev site from the live site, the website pages or the README.
 
 There is no code to type at the door. The files of a site without a server are open to anyone, so a code would not protect anything, and every test would have to pass it.
 
+## The Home Screen test
+
+`home-screen-test/` on the dev site ([`tools/dev-site/home-screen-test.html`](../tools/dev-site/home-screen-test.html)) shows whether an iPhone copies cookies when a page in Safari is added to the Home Screen. It uses made-up words in cookies that only that folder can read. Take it away again when the question is answered.
+
 ## Tests and simulated readers
 
 The first page is left out in a browser driven by a program (`navigator.webdriver`). To leave it out in any other browser, store `dev-site-opened` = `yes` in `localStorage` before the page loads.

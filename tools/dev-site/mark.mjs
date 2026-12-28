@@ -9,7 +9,7 @@
  *
  * The mark inside the app, with the commit, comes from HILIGHT_DEV_COMMIT at build time (vite.config.ts).
  */
-import { copyFileSync, globSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,6 +57,8 @@ export function markCheckout(root) {
   for (const page of globSync('*/index.html', { cwd: inPublic })) change(join(inPublic, page), hideFromSearch);
   change(join(inPublic, 'manifest.webmanifest'), markManifest);
   for (const icon of readdirSync(ICONS)) copyFileSync(join(ICONS, icon), join(inPublic, icon));
+  mkdirSync(join(inPublic, 'home-screen-test'), { recursive: true });
+  copyFileSync(join(HERE, 'home-screen-test.html'), join(inPublic, 'home-screen-test', 'index.html'));
   rmSync(join(inPublic, 'sitemap.xml'), { force: true });
 }
 

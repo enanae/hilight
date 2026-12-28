@@ -57,6 +57,34 @@ describe('the dev site', () => {
   });
 });
 
+describe('the Home Screen test', () => {
+  const page = read('tools/dev-site/home-screen-test.html');
+  const open = (standalone: boolean, cookies: string[] = []) => {
+    const { window } = new JSDOM(page, {
+      url: 'https://dev.example/hilight/home-screen-test/',
+      runScripts: 'dangerously',
+      beforeParse: (view: Window & typeof globalThis) => {
+        Object.assign(view, { matchMedia: () => ({ matches: standalone }) });
+        for (const cookie of cookies) view.document.cookie = cookie;
+      },
+    });
+    return window.document;
+  };
+  const result = (document: Document) => document.getElementById('result')?.textContent;
+
+  it('finds the made-up words that were copied, and says so when none were', () => {
+    const cookies = open(false).cookie.split('; ');
+    expect(result(open(true, cookies))).toContain('3,000 words: all are here');
+    expect(result(open(true, cookies.slice(0, -1)))).toContain('3,000 words: not here');
+    expect(result(open(true))).toContain('90 words: not here');
+  });
+
+  it('is left out of search engines and stores nothing beside its cookies', () => {
+    expect(page).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(page).not.toMatch(/localStorage|indexedDB/);
+  });
+});
+
 describe('the live site', () => {
   it('has nothing of the dev site', () => {
     expect(__DEV_COMMIT__).toBe('');
