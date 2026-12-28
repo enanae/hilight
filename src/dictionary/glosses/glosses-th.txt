@@ -1532,3 +1532,5 @@
 ลงเรือ	Verb	to get into a boat
 หัวเราะเยาะ	Verb	to laugh at, to mock
 เปิดเทอม	Verb	to start a new school term
+นิ่วหน้า	Verb	to frown
+ปกปักษ์	Verb	to protect

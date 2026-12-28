@@ -6,7 +6,7 @@
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:24",
+    "version": "wiktionary:25",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
@@ -40,7 +40,7 @@
     }
   },
   "KOREAN_SPLITS_VERSION": {
-    "version": 1,
+    "version": 2,
     "digests": {
       "ko": "a988ce932123"
     }

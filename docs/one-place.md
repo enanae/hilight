@@ -94,6 +94,8 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | How long a press may be the second of a double press | 2 | 1 | 8 | 6 |
 | Functions that nothing used, held by `tests/guards/unused-exports.test.ts` | | | 255 | 5 |
 | **Together** | | | **1,668** | **1,731** |
+| Whether a rule about a word's class is sure enough to come before the sentence's translation | `src/text/sure-class.ts`, asked in `src/dictionary/sense-fit.ts` | `tests/sense-fit.test.ts` |
+| Which Thai words are cut or joined otherwise than the word list's counts say, by the word beside them | `src/text/thai-words-told-apart.ts` | `tests/thai-words-told-apart.test.ts` |
 
 ## Rules that still need one place
 

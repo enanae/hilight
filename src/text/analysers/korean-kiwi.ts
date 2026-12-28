@@ -39,6 +39,7 @@
  */
 import { boundNounGloss } from './korean-bound-nouns';
 import { senseBeforeVerb } from './korean-collocations';
+import { readMisreadWords } from './korean-misreadings';
 import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { KeptSplits } from './kept-splits';
 import list from './kiwi-files.json';
@@ -340,7 +341,7 @@ function wordsOf(run: readonly KiwiMorpheme[]): KiwiMorpheme[][] {
  * file). Text that no morpheme covers becomes non-word tokens.
  */
 export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?: KoreanNames): Token[] {
-  const morphemes = durationSuffix(text, names ? names.wholeNames(text, pieces) : pieces);
+  const morphemes = durationSuffix(text, readMisreadWords(text, names ? names.wholeNames(text, pieces) : pieces));
   const tokens: Token[] = [];
   const bound = new Map<Token, string>();
   const helpers = new Map<Token, string>();
@@ -562,8 +563,18 @@ function reread(token: Token, lemma: string, wordClass: string): void {
   if (sense) setSense(token, sense);
 }
 
+/** Nouns 나다 makes an event of: 화가 나다 "to get angry", 신이 나다 "to get excited". */
+const COMES_OVER = new Set(['화', '신', '짜증', '겁', '열', '땀', '눈물', '생각', '소리', '냄새', '불', '소문', '사고', '고장']);
+
 /** Whether a word ends in this ending (EC: one that joins it to the next verb). */
 const endsIn = (token: Token | undefined, ending: RegExp) => ending.test(token?.endings?.at(-1) ?? '');
+
+/**
+ * Whether a word ends in this ending, or has only the helping verb after it that is written apart, which the word keeps
+ * among its endings (helpersWrittenApart): 쉬워 지다 is 어/EC and 지/VX.
+ */
+const endsBefore = (token: Token | undefined, helper: string, ending: RegExp) =>
+  endsIn(token, ending) || (token?.endings?.at(-1) === `${helper}/VX` && ending.test(token.endings.at(-2) ?? ''));
 
 /** What 그, 이 and 저 mean with the plural's 들. */
 const THEY: Readonly<Record<string, string>> = { 그: 'they, them', 이: 'these people, they', 저: 'those people, they' };
@@ -571,7 +582,8 @@ const THEY: Readonly<Record<string, string>> = { 그: 'they, them', 이: 'these 
 /**
  * Words whose meaning the word before them, or the plural's 들, settles (Korean starter book, 27 Dec 2026): 있다 and 없다
  * after 수 are "can" and "cannot", and 수밖에 없다 is "to have no choice"; 지다 after a verb in -어 is "to become" (쉬워
- * 지다), not "to lose"; 말다 after one in -고 is "to end up", not "not to do"; and 그들 is "they", not "he, she".
+ * 지다), not "to lose"; 말다 after one in -고 is "to end up", not "not to do"; 나다 after 화가 is "to arise", not "to fly"; 지 after -는 is "whether";
+ * and 그들 is "they", not "he, she".
  */
 function sensesFromBefore(tokens: readonly Token[]): void {
   const words = tokens.filter((token) => token.isWord);
@@ -580,8 +592,10 @@ function sensesFromBefore(tokens: readonly Token[]): void {
     if (before?.lemma === '수' && token.lemma === '있다') token.gloss = 'can (after 수)';
     else if (before?.text === '수밖에' && token.lemma === '없다') token.gloss = 'to have no choice but to (after 수밖에)';
     else if (before?.lemma === '수' && token.lemma === '없다') token.gloss = 'cannot (after 수)';
-    else if (token.lemma === '지다' && endsIn(before, /^(?:어|아|여)\/EC/u)) token.gloss = 'to become, to get (after a verb or an adjective)';
-    else if (token.lemma === '말다' && endsIn(before, /^고\/EC/u)) token.gloss = 'to end up (doing)';
+    else if (token.lemma === '지다' && endsBefore(before, '지', /^(?:어|아|여)\/EC/u)) token.gloss = 'to become, to get (after a verb or an adjective)';
+    else if (token.lemma === '말다' && endsBefore(before, '말', /^고\/EC/u)) token.gloss = 'to end up doing (먹고 말았다: ended up eating)';
+    else if (token.lemma === '나다' && COMES_OVER.has(before?.lemma ?? '') && endsIn(before, /^(?:이|가)\/JKS/u)) token.gloss = 'to come out, to arise (화가 나다: to get angry)';
+    else if (token.text === '지' && endsIn(before, /^(?:는|ᆯ|을)\/ETM/u)) token.gloss = 'whether, how (어떻게 하는지: how to do it)';
     else if (token.wordClass === 'Pronoun' && token.lemma && THEY[token.lemma] && token.text.startsWith(`${token.lemma}들`)) token.gloss = THEY[token.lemma]!;
   });
 }

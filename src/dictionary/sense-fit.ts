@@ -15,6 +15,7 @@ import { ADJECTIVE_OF_ITS_NOUN, ADJECTIVE_BEFORE_VERB, BEFORE_NOUN } from '../te
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { QUESTION_WORD } from '../text/question-words';
 import { HELPER_NOT_ENDING } from '../text/analysers/japanese-word-class';
+import { sureClass } from '../text/sure-class';
 import { ANY_BUT_VERB, OBJECT_PRONOUN } from '../text/verb-or-noun';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
@@ -307,7 +308,8 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
   if (wordClass === ADJECTIVE_BEFORE_VERB) return orNull([...(placesInClass(senses, 'adjective') ?? []), ...(placesInClass(senses, 'verb') ?? [])]);
   if (wordClass === ANY_BUT_VERB) return orNull(senses.flatMap((sense, i) => (VERB_SECTIONS.has(sense.partOfSpeech.toLowerCase()) ? [] : [i])));
   if (wordClass === QUESTION_WORD) return orNull(senses.flatMap((sense, i) => (sense.ownSense && ASKS.test(sense.text) ? [i] : [])));
-  const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
+  const sure = sureClass(wordClass);
+  const sections = sure ? [sure] : wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
   const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
@@ -350,7 +352,7 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const own = wordClass === NO_MEASURE_WORD ? orAll(ownSenses, (i) => senses[i]!.partOfSpeech !== 'Classifier') : ownSenses;
   const words = own.length > 0 ? own : usable;
   const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
-  const sureOfClass = CLASSES_SURE.has(wordClass ?? '') && inClass?.some((i) => senses[i]!.ownSense);
+  const sureOfClass = (CLASSES_SURE.has(wordClass ?? '') || sureClass(wordClass)) && inClass?.some((i) => senses[i]!.ownSense);
   const named = translations ? ownSenseNamed(senses, sureOfClass ? inClass! : words, translations) : -1;
   if (named >= 0) return named;
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);

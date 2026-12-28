@@ -67,6 +67,7 @@
 นี้	Determiner	this
 นั้น	Determiner	that
 นี่	Pronoun	this, this one
+นี่	Interjection	hey! (to get attention)
 นั่น	Pronoun	that, that one
 ทุก	Determiner	every, all
 บาง	Determiner	some
@@ -82,7 +83,7 @@
 ครับ	Particle	(polite ending, said by a man)
 นะ	Particle	(softens what is said: okay?, you know)
 คง	Adverb	probably
-ถึง	Preposition	until, up to, to
+ถึง	Preposition	until, up to, to; about (ฝันถึง: to dream about)
 ถึง	Verb	to reach, to arrive
 ถึง	Conjunction	even though, although (ถึงจะ: even if)
 ถึง	Adverb	that is why, so (ทำไมถึง: why is it that)
