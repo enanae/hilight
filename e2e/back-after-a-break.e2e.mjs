@@ -1,6 +1,6 @@
 /**
  * Two small rounds after the life-over-time walkthrough (9 Dec, 102 simulated readers each):
- * - back after a break (1A): after two weeks or more away, Words due today starts on a round of 5, not the stored size
+ * - back after a break (1A): after two weeks or more away, the words to practise today starts on a round of 5, not the stored size
  *   ("Start with 350 words. Right. Not today.", R22 graham-4); a size picked after that is the reader's again.
  * - letter jump (2D): in A to Z, the search goes to the first word that starts with what is typed and keeps the whole
  *   list, with the order in sight (R22 mats-6: a flick through 20,000 words went from "a" to "aco").
@@ -38,7 +38,7 @@ export async function phoneTheFirstPracticeAfterTimeAwayIsFive(ctx) {
   await settle(page);
   const away = await practiceStart(page);
   assert.equal(away.chosen?.replace(/\W/g, ''), '5', `5 is chosen after two months away (${JSON.stringify(away)})`);
-  // The well-used reader has saved phrases, which Words due today takes in too (PR 960: the count says so).
+  // The well-used reader has saved phrases, which the words to practise today takes in too (PR 960: the count says so).
   assert.equal(away.button, 'Start with 5 words and phrases');
   // The reader picks All: theirs from now on, also after the page opens again.
   await page.clickButton('All', { within: 'dialog.modal[open] .practice-size' });

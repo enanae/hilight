@@ -6,7 +6,6 @@ const run = (queue: string[], answered: string[], at = 1000): PausedRun => ({
   source: 'any',
   from: 'menu',
   levels: [],
-  shownSteps: [],
   firstSteps: [],
   before: null,
   at,

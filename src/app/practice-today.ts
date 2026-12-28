@@ -5,21 +5,22 @@
  */
 import { phraseStore } from '../phrases/store';
 import { newWordsLeft } from '../practice/new-words';
+import { startOfNextDay } from '../days';
 import { answeredToday, dueParts } from '../practice/schedule';
 import { chosenStartSteps, practicePhrases } from '../practice/settings';
 import { startSteps } from '../practice/steps';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
-import { comesInPractice, practiceRound, type PracticeRound } from './practice-round';
+import { comesInPractice, practiceRound, waitingWords } from './practice-round';
 import { levels } from './state';
 
 export interface PracticeToday {
   /** How many words and how many phrases were practised today. */
   words: number;
   phrases: number;
-  /** The words that Home and the next round offer, or null with none left for today. */
-  round: PracticeRound | null;
+  /** The words that Home and the next round offer: none once nothing is left for today. */
+  round: string[];
   done: boolean;
 }
 
@@ -32,7 +33,20 @@ export function practiceToday(language: string, now = Date.now()): PracticeToday
   const round = practiceRound(language, now);
   // With nothing saved, or before the saved words are read, there was nothing to be done with.
   const anySaved = vocabulary.saved(language).length + phraseStore.list(language).length > 0;
-  return { words, phrases, round, done: anySaved && words + phrases > 0 && round === null && !phraseWaits(language, now) };
+  return { words, phrases, round, done: anySaved && words + phrases > 0 && round.length === 0 && !phraseWaits(language, now) };
+}
+
+/** How many words "Practise 5 more" takes: a short break's worth (R21 D). */
+export const MORE_SIZE = 5;
+
+/**
+ * Once today is done: the words that will be offered whenever Practice is opened tomorrow, and those "Practise 5 more"
+ * gives now, past the day's number of new words. Of 12 simulated readers, 11 put "Done for today" alone last: nothing
+ * said that words were left (28 Dec 2026).
+ */
+export function afterToday(language: string, now = Date.now()): { tomorrow: string[]; more: string[] } {
+  const { due, fresh } = waitingWords(language, now);
+  return { tomorrow: practiceRound(language, startOfNextDay(now)), more: [...due, ...fresh].slice(0, MORE_SIZE) };
 }
 
 /** Whether a saved phrase is due today, or a new one may still come today. */

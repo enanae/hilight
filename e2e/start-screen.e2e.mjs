@@ -376,7 +376,7 @@ export async function phoneTheStartPageOffersOneRoundOfPractice(ctx) {
   await page.key('Escape');
   await page.moreBooks();
   const round = await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-round')?.textContent.trim() ?? null, { message: 'the round under Practice' });
-  assert.equal(round, 'Review the 2 new words from your reading');
+  assert.equal(round, 'Practise 2 words');
   if (process.env.SHOTS) await page.screenshot(`${process.env.SHOTS}/start-page-round.png`);
   await page.clickButton(round, { within: '#upload-area' });
   const word = await page.waitFor(() => document.querySelector('.practice-card .practice-word')?.textContent ?? null, { message: 'a card of the round, at once' });

@@ -53,7 +53,7 @@ export async function chooseOnAPhone(ctx) {
   const page = await ctx.newPage({ formTables: 'real' });
   const options = await oneChooseCard(page, ctx);
   assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
-  assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-task').textContent), 'Pick the word');
   // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
   // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
   // The start only: the list of everyday definitions is still being improved ("to speak, to talk" since 26 Dec 2026).
@@ -159,28 +159,27 @@ export async function chooseIsAStartingStepInSettings(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await openSettingsAt(page, 'practice');
-  // CH7, R21 C: the five choices are circles in one joined row, each named for a screen reader, none cut off on a
-  // 375 px phone; the sentence above ends with the chosen step's name.
+  // The five choices are a written list, one under the other (Ane, 28 Dec 2026), none cut off on a 375 px phone.
   const rows = await page.waitFor(() => {
     const groups = [...document.querySelectorAll('.level-practice > .joined-row')];
     if (groups.length === 0) return null;
     groups[0].scrollIntoView({ block: 'center' });
     return groups.map((group) => ({
       labels: [...group.querySelectorAll('button')].map((b) => b.textContent),
-      circles: group.querySelectorAll('button svg').length,
       tops: new Set([...group.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top))).size,
+      cut: [...group.querySelectorAll('button')].some((b) => b.scrollWidth > b.clientWidth),
       right: Math.round(group.getBoundingClientRect().right),
       sentence: group.parentElement.querySelector('.book-switch-label').textContent,
-      chosen: group.querySelector('[aria-pressed="true"]').textContent,
+      chosen: group.querySelectorAll('[aria-pressed="true"]').length,
     }));
   }, { message: 'the starting steps' });
   for (const row of rows) {
-    assert.deepEqual(row.labels, ['Recognise', 'Remember', 'Choose', 'Produce', 'Left out']);
-    assert.equal(row.circles, 5, 'a circle in each cell');
-    assert.equal(row.tops, 1, 'the five in one row');
+    assert.deepEqual(row.labels, ['Picking the definition', 'Remembering the definition', 'Picking the word', 'Remembering the word', 'Not practised']);
+    assert.equal(row.tops, 5, 'one under the other');
+    assert.equal(row.cut, false, 'every choice whole');
+    assert.equal(row.chosen, 1);
+    assert.match(row.sentence, /words start with$/);
     assert.ok(row.right <= 375, `inside the screen: ${row.right}`);
-    if (row.chosen === 'Left out') assert.match(row.sentence, /words are left out$/);
-    else assert.ok(row.sentence.endsWith(`start at ${row.chosen}`), `the sentence ends with the chosen step: ${row.sentence}`);
   }
   await shot(page, 'phone-settings-starting-steps');
 }

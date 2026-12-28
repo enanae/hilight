@@ -1,5 +1,5 @@
 /**
- * How many new words Practice offers, decided here for Review on Home and for "Words due today" in Practice (Ane, 26 Dec
+ * How many new words Practice offers, decided here for Practise on Home and for the words to practise today in Practice (Ane, 26 Dec
  * 2026: "this should be a setting, like it is in anki"). A new word is one never practised (rule 9 in docs/numbers.md).
  *
  * The reader chooses how many a day, and how many due words are too many for new ones to come as well. Until 25 Dec 2026

@@ -38,8 +38,8 @@ function placesOf(parts) {
   return out;
 }
 
-/** The step's name, for the message. */
-const stepName = () => document.querySelector('.practice-now')?.textContent.trim() ?? '?';
+/** What the card asks the reader to do. */
+const stepName = () => document.querySelector('.practice-task')?.textContent.trim() ?? '?';
 
 async function cardKind(page) {
   return page.waitFor(
@@ -97,7 +97,7 @@ async function startAllDue(page) {
   await chooseDueOrNew(page);
   await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
+  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-dot.now'), { message: 'a practice session' });
 }
 
 export async function phonePracticeCardsStayStillWhenAnswered(ctx) {
@@ -153,6 +153,6 @@ async function recogniseCardStaysStill(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
-  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
-  await cardsStayStill(page, { needs: ['Recognise'] });
+  await page.waitFor(() => document.querySelector('.practice-dots-area .practice-dot.now'), { message: 'a practice session' });
+  await cardsStayStill(page, { needs: ['Pick the definition'] });
 }

@@ -19,8 +19,6 @@ export interface Run {
   from: 'book' | 'menu';
   /** Each item's level when the session took it. */
   levels: Map<string, Level>;
-  /** The step each answered card was shown at, in the order of session.log. */
-  shownSteps: Step[];
   /** Each item's first answer: the step it was given at. */
   firstSteps: Map<string, Step>;
   /** How many times in a row each item had been right at Produce before its first answer (schedule.ts, passes). */
@@ -53,7 +51,6 @@ export function toPaused(run: Run, at: number): PausedRun {
     source: run.source,
     from: run.from,
     levels: [...run.levels],
-    shownSteps: run.shownSteps,
     firstSteps: [...run.firstSteps],
     firstPasses: [...run.firstPasses],
     before: run.before,
@@ -69,7 +66,6 @@ export function fromPaused(kept: PausedRun): Run {
     source: kept.source as Source,
     from: kept.from,
     levels: new Map(kept.levels as [string, Level][]),
-    shownSteps: kept.shownSteps as Step[],
     firstSteps: new Map(kept.firstSteps as [string, Step][]),
     firstPasses: new Map(kept.firstPasses ?? []),
     before: (kept.before as Readiness | null) ?? null,

@@ -30,7 +30,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which panel, sheet or dialog is open?
 
 - **Kept in:** 28 values in memory and 1 name on the device.
-- **Changed in:** 46 files. **Read in:** 67 files.
+- **Changed in:** 46 files. **Read in:** 68 files.
 - **Can two places disagree?** Eight separate values say that something is open. src/app/what-is-open.ts keeps the panel and the dialog from being open together; the sheets are closed one by one by each place that opens something else.
 - **What a reader would notice:** No fault found so far. A new screen that forgets to close one of the others would lie over it.
 - **The home it is to have:** src/app/what-is-open.ts: one list of what is open, with one way to open and one way to close. The thread "Make the reading page’s code easier to change" makes this move.
@@ -41,7 +41,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/analysers.ts#wordListQuestion`: changed in 1 file, read in 2 files
 - `app/book-as-read.ts#choosingEdge`: changed in 2 files, read in 3 files
 - `app/components/InkPill.tsx#openPill`: changed in 2 files, read in 3 files
-- `app/components/frame/frame-place.ts#columnPlace`: changed in 1 file, read in 5 files
+- `app/components/frame/frame-place.ts#columnPlace`: changed in 1 file, read in 6 files
 - `app/components/frame/frame-place.ts#frameCloseIsMain`: changed in 1 file, read in 3 files
 - `app/components/practice/PracticeFrame.tsx#frameIsDialog`: changed in 1 file, read in 2 files
 - `app/components/vocab/PanelTapHint.tsx#closed`: changed in 1 file, read in 1 file
@@ -57,7 +57,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/light-surfaces.ts#homeScreenHowOpen`: changed in 3 files, read in 5 files
 - `app/toasts.ts#changedList`: changed in 2 files, read in 3 files
 - `app/what-is-open.ts#panel`: changed in 14 files, read in 23 files
-- `app/what-is-open.ts#modal`: changed in 18 files, read in 29 files
+- `app/what-is-open.ts#modal`: changed in 18 files, read in 30 files
 - `app/what-is-open.ts#referenceOpen`: changed in 3 files, read in 6 files
 - `app/what-is-open.ts#practiceAnswerHidden`: changed in 1 file, read in 3 files
 - `app/what-is-open.ts#dialogStepBack`: changed in 1 file, read in 2 files
@@ -120,7 +120,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which language is the open book read in?
 
 - **Kept in:** 4 values in memory and 3 names on the device.
-- **Changed in:** 3 files. **Read in:** 86 files.
+- **Changed in:** 3 files. **Read in:** 87 files.
 - **Can two places disagree?** Until 25 Dec 2026. The language in use was stored on its own, apart from the book. When HiLight was closed while a second book was opening, the first book came back in the second one’s language.
 - **What a reader noticed:** A Spanish book came back as Japanese, with a question about the Japanese language pack.
 - **Its one home:** The book on the shelf says its language, or the reader’s own choice for that book does; the language in use follows them.
@@ -129,7 +129,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 - `app/book-words-move.ts#bookWordsQuestion`: changed in 1 file, read in 2 files
 - `app/book-words-move.ts#bookWordsAnswer`: changed in 1 file, read in 2 files
-- `app/language-settings.ts#language`: changed in 1 file, read in 85 files
+- `app/language-settings.ts#language`: changed in 1 file, read in 86 files
 - `app/language-settings.ts#defaultBookLanguage`: changed in 1 file, read in 3 files
 - `hilight-book-languages` on the device: named in `app/backed-up-settings.ts`, `app/remembered-language.ts`
 - `hilight-default-lang` on the device: named in `app/language-settings.ts`
@@ -457,7 +457,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What is on its way, and what is stored for use offline?
 
 - **Kept in:** 23 values in memory and 21 names on the device.
-- **Changed in:** 11 files. **Read in:** 28 files.
+- **Changed in:** 11 files. **Read in:** 29 files.
 - **Can two places disagree?** Every download is fetched, checked and stored in src/downloads/, and src/app/download-state.ts says how far it is and why it failed. The sizes in Settings are measured from what is stored.
 - **Its one home:** src/downloads/ and src/app/download-state.ts (docs/downloads.md).
 
@@ -483,7 +483,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/offline-dictionaries.ts#dictionaryBytes`: changed in 1 file, read in 2 files
 - `app/offline-dictionaries.ts#dictionaryLoads`: changed in 1 file, read in 2 files
 - `app/offline-dictionaries.ts#dictionaryLeftovers`: changed in 1 file, read in 2 files
-- `app/reading-part-loader.ts#readingPart`: changed in 1 file, read in 3 files
+- `app/reading-part-loader.ts#readingPart`: changed in 1 file, read in 4 files
 - `downloads/no-room.ts#notKept`: changed in 1 file, read in 2 files
 - `translate/translator.ts#translationsVersion`: changed in 1 file, read in 1 file
 - `hilight-analyser-timings` on the device: named in `app/analyser-state.ts`, `app/left-out-of-backup.ts`
