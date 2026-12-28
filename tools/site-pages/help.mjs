@@ -101,10 +101,10 @@ function flashcards() {
 <ol class="steps">
   <li><b>Pick the definition</b>: choose the right one out of three.</li>
   <li><b>Remember the definition</b>: think of it yourself, then check it.</li>
-  <li><b>Pick the word</b>: choose the form of the word that the sentence needs, out of three. This step is left out for phrases, and for words in some languages.</li>
+  <li><b>Pick the word</b>: choose the form of the word that fits the sentence, out of three. This step is left out for phrases, and for words in some languages.</li>
   <li><b>Remember the word</b>: think of the word when you see the definition.</li>
 </ol>
-<p>When you answer correctly, the word moves on to the next step; when you get it wrong, it moves back a step. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days (spaced repetition). A word you miss comes back in your next session. When a word reaches the step of the next level, Practice moves it up to that level, and a miss can move it down one. If you would rather choose each new level yourself, turn off Let Practice move words between levels in Settings, on the Study page.</p>
+<p>When you answer correctly, the word is moved on to the next step; when you get it wrong, it is moved back a step. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days (spaced repetition). You see a word you miss again in your next session. When a word reaches the step of the next level, it is moved up to that level, and after a miss it can be moved down one. If you would rather choose each new level yourself, turn off Let Practice move words between levels in Settings, on the Study page.</p>
 <p>You can also start practising from Home. When you have words to practise, press the button under Practice, such as <b>Practise 20 words</b>. You get words that are due, new words you marked while reading, or both. When you are done for today, you see some of the words due tomorrow, and you can still practise more.</p>`;
 }
 
