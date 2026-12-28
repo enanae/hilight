@@ -357,7 +357,7 @@ export async function aBackupWarningComesBackAfterReloadToUpdate(ctx) {
     timeout: 8000,
     message: 'the backup reminder at the chapter end after the update',
   });
-  assert.equal(asked, '260 words changed, and you have no backup yet.');
+  assert.equal(asked, '260 words have changed, and you have no backup yet.');
 }
 
 /** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */

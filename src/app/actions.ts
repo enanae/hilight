@@ -1,6 +1,6 @@
-/** What follows when words, the language or the book change: the backup reminder, joined levels, splitting the page again. */
+/** What follows when words, the language or the book change: joined levels, splitting the page again. */
 import { dropChanged } from '../vocab/quick-marks';
-import { computed, effect, untracked } from '@preact/signals';
+import { effect, untracked } from '@preact/signals';
 import { particleEndings } from '../text/particle-verbs';
 import { formTable, onFormTable } from '../forms/registry';
 import type { Level, LevelMerge } from '../types';
@@ -13,15 +13,10 @@ import { moveRecords } from '../practice/store';
 import { analyserBookText } from '../text/analysers/index';
 import { followVariantSpellings } from './variant-spellings';
 import { allJustSaved } from './join-words';
-import { ask } from './requests';
 import { openChange, openCopies } from './copies';
-import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
-import { keptHereMessage, tellKeptHereNow } from './kept-here';
-import type { RequestAnswerAt } from './requests';
 import { formatCount } from './format';
 import { matchingAt } from './forms-apart';
 import {
-  definition,
   dismissUndo,
   language,
   levels,
@@ -36,37 +31,12 @@ import { reader } from './book-reader';
 import { keepOpenWordThrough } from './keep-open-word';
 // The reader's answers to taps, given as this file loads.
 import './taps';
+// What changed since the last backup, counted as this file loads.
+import './saved-changes';
 
 // A word whose level changed since a tap gave it its first one leaves the note.
 vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabulary.level(lang, word)));
 
-// ─── The backup reminder (backup-reminder.ts) ────────────────────────
-
-/** Not while a dialog is open or a word's definition (the word-by-word mode). */
-const defining = computed(() => definition.value !== null);
-const reminderBusy = () => modal.value !== null || defining.value;
-/** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
-const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
-// Every change to the words here counts toward "changed since your last backup", words taken from another backup too:
-// the last backup saved here lacks them (step 1 walk, Priya). Each word counts once, with its level and date before its
-// first change, and a change that puts both back (an undo) takes it off the count again. Only levels moved to their
-// dictionary form are not new words. A change another tab stored is counted there (the tallies are shared).
-vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewhere }) => {
-  if (moved || merged || elsewhere) return;
-  const was = new Map((before ?? []).map((b) => [b.word, b]));
-  countWordChanges(
-    lang,
-    entries.map(({ word, level }) => {
-      const b = was.get(word);
-      const after = { level, ...(level !== 0 && { changed: vocabulary.changedAt(lang, word) }) };
-      return b ? { word, before: { level: b.level, ...(b.changed !== undefined && { changed: b.changed }) }, after } : { word, after };
-    }),
-    reminderBusy,
-    backUpNow,
-  );
-  // Once, with no backup yet, the next chapter end says where the words are kept.
-  if (tellKeptHereNow(changesSinceBackup())) ask({ id: 'kept-here', message: keptHereMessage(), label: 'Back up now', run: backUpNow, atRisk: false });
-});
 // The Home Screen invitation counts the words saved.
 vocabulary.subscribe(({ entries, elsewhere }) => {
   if (!elsewhere) countSavedWords(entries.filter((entry) => entry.level !== 0).length);
@@ -153,13 +123,6 @@ effect(() => {
   const now = modal.value;
   if (now !== null && shownModal === null) untracked(dismissUndo);
   shownModal = now;
-});
-
-// A reminder held back by a dialog or the word-by-word mode comes when both are over.
-effect(() => {
-  void modal.value;
-  void defining.value;
-  untracked(() => remindIfDue(reminderBusy, backUpNow));
 });
 
 /** Every block of the book shown, for an analyser that splits a whole book while it starts (Kiwi). */

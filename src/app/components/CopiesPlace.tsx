@@ -11,7 +11,7 @@ import type { Clash } from '../../vocab/newer-wins';
 import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
 import { backupNotes } from '../backup-settings';
-import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { changesSinceBackup, copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
 import { aboutBackups, riskClues, sinceLastBackup, whereWordsAre } from '../backup-risk';
 import { COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendsCopies, withArticle } from '../../device-kind';
@@ -120,7 +120,7 @@ function holdsText(): string {
 function lastCopyLine(): string {
   const saved = lastCopySaved();
   if (saved === undefined) return `You have no backup yet. ${whereWordsAre(riskClues())}`;
-  return `Your last backup was on ${dayAndTime(saved)}. ${sinceLastBackup(changesSinceBackup())}`;
+  return `Your last backup was on ${dayAndTime(saved)}. ${sinceLastBackup(savedChanges())}`;
 }
 
 // ─── Opening a copy (story KW3) ───────────────────────────────────────

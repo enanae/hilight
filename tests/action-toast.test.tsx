@@ -21,14 +21,14 @@ describe('the offer of a new version (R22 ruth-3)', () => {
   const update = (run = vi.fn()) => ({ message: 'A new version of HiLight is ready.', label: 'Reload to update', run });
 
   it('waits behind a warning about the words, which is never put aside, and comes once that is answered', () => {
-    const warning = { id: 'backup' as const, message: '417 words changed, and you have no backup yet.', label: 'Back up now', run: vi.fn(), atRisk: true };
+    const warning = { id: 'backup' as const, message: '417 words have changed, and you have no backup yet.', label: 'Back up now', run: vi.fn(), atRisk: true };
     ask(warning);
     addReadingTime(READING_CAP_MS);
     render(<Toasts />);
-    expect(screen.getByText('417 words changed, and you have no backup yet.')).toBeTruthy();
+    expect(screen.getByText('417 words have changed, and you have no backup yet.')).toBeTruthy();
     act(() => void (updateOffer.value = update()));
     // One message at a time: the warning stays, the update waits.
-    expect(screen.getByText('417 words changed, and you have no backup yet.')).toBeTruthy();
+    expect(screen.getByText('417 words have changed, and you have no backup yet.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reload to update' })).toBeNull();
     act(() => putAway(warning));
     expect(screen.getByRole('button', { name: 'Reload to update' })).toBeTruthy();

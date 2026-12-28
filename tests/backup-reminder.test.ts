@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BACKUP_REMINDER_KEY, backupMade, changesSinceBackup, countChanges, remindIfDue } from '../src/app/backup-reminder';
+import { backupMade, countChanges, remindIfDue } from '../src/app/backup-reminder';
+import { BACKUP_REMINDER_KEY, changesSinceBackup } from '../src/app/backup-tally';
 import { answer, putAway, requestForChapterEnd, waitingRequests } from '../src/app/requests';
 import { backupRemind } from '../src/app/backup-settings';
 
@@ -37,7 +38,7 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
     vi.setSystemTime(Date.now() + 1000);
     remindIfDue(isBusy, backUp);
     expect(toast()?.label).toBe('Back up now');
-    expect(toast()?.message).toBe('25 words changed, and you have no backup yet.');
+    expect(toast()?.message).toBe('25 words have changed, and you have no backup yet.');
     toast()!.run();
     expect(backUp).toHaveBeenCalledTimes(1);
   });
@@ -46,7 +47,7 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
     backupMade();
     vi.setSystemTime(Date.now() + 9 * DAY);
     countChanges(46, isBusy, backUp);
-    expect(toast()?.message).toBe('46 words changed since your last backup, 9 days ago.');
+    expect(toast()?.message).toBe('46 words have changed since your last backup, 9 days ago.');
   });
 
   it('does not come for fewer than 20 words, however long they wait', () => {
@@ -107,12 +108,12 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
     countChanges(417, isBusy, backUp);
     vi.setSystemTime(Date.now() + 8 * DAY);
     remindIfDue(isBusy, backUp);
-    expect(toast()?.message).toBe('417 words changed, and you have no backup yet.');
+    expect(toast()?.message).toBe('417 words have changed, and you have no backup yet.');
     // The page reloads: what waited in memory is gone, what is stored is kept.
     waitingRequests.value = [];
     vi.setSystemTime(Date.now() + 60_000);
     remindIfDue(isBusy, backUp);
-    expect(toast()?.message).toBe('417 words changed, and you have no backup yet.');
+    expect(toast()?.message).toBe('417 words have changed, and you have no backup yet.');
     // Answered, it waits a week again, reload or not.
     answer(toast()!);
     expect(backUp).toHaveBeenCalledTimes(1);
@@ -125,7 +126,7 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
     const now = Date.now();
     localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify({ changed: 417, reminded: 417, since: now - 20 * DAY, remindedAt: now - 60_000 }));
     remindIfDue(isBusy, backUp);
-    expect(toast()?.message).toBe('417 words changed, and you have no backup yet.');
+    expect(toast()?.message).toBe('417 words have changed, and you have no backup yet.');
   });
 
   it('is not asked again while it waits, so the card showing it stays as it is', () => {
@@ -139,7 +140,7 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
 
   it('keeps the count in localStorage, so a reload does not lose it', () => {
     countChanges(120, isBusy, backUp);
-    expect(JSON.parse(localStorage.getItem(BACKUP_REMINDER_KEY)!)).toMatchObject({ changed: 120, reminded: 0 });
+    expect(JSON.parse(localStorage.getItem(BACKUP_REMINDER_KEY)!)).toMatchObject({ changed: { words: 120 } });
     localStorage.setItem(BACKUP_REMINDER_KEY, 'not json');
     expect(changesSinceBackup()).toBe(0);
   });

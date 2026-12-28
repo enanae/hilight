@@ -17,7 +17,7 @@ import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
-import { cleanNoteText, joinNotes } from '../notes/store';
+import { apply, cleanNoteText, joinNotes } from '../notes/store';
 import { isStillToStore, leaveNote, noteLeft, settleNoteLeft } from '../notes/note-left';
 import { spellingKeyOf } from '../text/word-key';
 
@@ -105,6 +105,8 @@ function cleanVariant(value: unknown): PhraseVariant | null {
 export interface PhraseChange {
   language: string;
   ids: string[];
+  /** What was saved under each id before the reader's change (undefined: nothing); absent when nothing the reader has changed. */
+  before?: (SavedPhrase | undefined)[];
   /** Another tab of the app made the change. */
   elsewhere?: true;
 }
@@ -170,13 +172,6 @@ export function createPhraseStore(tabs?: string): PhraseStore {
     return pending;
   }
 
-  function apply(map: Map<string, SavedPhrase>, changes: Iterable<[string, SavedPhrase | null]>): void {
-    for (const [id, row] of changes) {
-      if (row === null) map.delete(id);
-      else map.set(id, row);
-    }
-  }
-
   async function read(language: string): Promise<Map<string, SavedPhrase>> {
     const before = loaded.get(language);
     let rows: SavedPhrase[];
@@ -201,14 +196,15 @@ export function createPhraseStore(tabs?: string): PhraseStore {
     const left = takeNoteLeft(language, map);
     if (wasUnread || left) {
       await flush(language);
-      if (left && !isWaiting(language, left)) settleNoteLeft();
-      notify({ language, ids: left && !wasUnread ? [left] : [...map.keys()] });
+      if (left && !isWaiting(language, left.id)) settleNoteLeft();
+      if (wasUnread) notify({ language, ids: [...map.keys()] });
+      if (left) notify({ language, ids: [left.id], before: [left] });
     }
     return map;
   }
 
-  /** The note typed on a phrase as a page was left (note-left.ts), noted for the next write; one written or removed since stays as it is. Returns the phrase's id. */
-  function takeNoteLeft(language: string, map: Map<string, SavedPhrase>): string | null {
+  /** The note typed on a phrase as a page was left (note-left.ts), noted for the next write; one written or removed since stays as it is. Returns the phrase as it was before. */
+  function takeNoteLeft(language: string, map: Map<string, SavedPhrase>): SavedPhrase | null {
     const left = noteLeft('phrase', language);
     if (!left) return null;
     const row = map.get(left.key);
@@ -219,7 +215,7 @@ export function createPhraseStore(tabs?: string): PhraseStore {
     const changes: [string, SavedPhrase][] = [[row.id, withNote(row, left.text ?? '')]];
     apply(map, changes);
     remember(language, changes);
-    return row.id;
+    return row;
   }
 
   const isWaiting = (language: string, id: string): boolean => unsaved.get(language)?.has(id) ?? false;
@@ -251,10 +247,11 @@ export function createPhraseStore(tabs?: string): PhraseStore {
 
   async function change(language: string, changes: [string, SavedPhrase | null][]): Promise<void> {
     const map = await phrasesOf(language);
+    const before = changes.map(([id]) => map.get(id));
     apply(map, changes);
     remember(language, changes);
     // Told before it is stored, as words are (vocabulary.ts, set): the level pressed shows at once.
-    notify({ language, ids: changes.map(([id]) => id) });
+    notify({ language, ids: changes.map(([id]) => id), before });
     await flush(language);
   }
 

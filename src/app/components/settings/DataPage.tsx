@@ -6,9 +6,9 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { deviceNoun } from '../../../device-kind';
-import { copySavedVersion, lastCopySaved } from '../../backup-reminder';
+import { copySavedVersion, lastCopySaved } from '../../backup-tally';
 import { backupNotes, backupRemind } from '../../backup-settings';
-import { backupHolds, lastBackupLine, sinceBackupLine, useNoteCount } from '../../backup-status';
+import { backupHolds, lastBackupLine, nothingToBackUp, sinceBackupLine, useNoteCount } from '../../backup-status';
 import type { SettingsPage } from '../../settings-book';
 import { sizeText } from '../../size-text';
 import { roomText, spaceUse, type SpaceUse } from '../../space';
@@ -58,7 +58,7 @@ function BackupCard({ onGo }: GoesTo): JSX.Element {
           <p class="settings-row-hint since-backup">{sinceBackupLine(words) ?? '\u00a0'}</p>
         </div>
         <div class="settings-row-actions">
-          <SmallAction disabled={neverBackedUp && words === 0} onClick={backUp('copy')}>
+          <SmallAction disabled={nothingToBackUp(words)} onClick={backUp('copy')}>
             <Icon name={backUpIcon()} size={18} />
             Back up now
           </SmallAction>

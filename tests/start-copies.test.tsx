@@ -6,7 +6,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from '../src/app/components/Header';
 import { StartScreen, daysAgo } from '../src/app/components/StartScreen';
-import { BACKUP_REMINDER_KEY, backupMade, countChanges } from '../src/app/backup-reminder';
+import { backupMade, countChanges } from '../src/app/backup-reminder';
+import { BACKUP_REMINDER_KEY } from '../src/app/backup-tally';
 import { openCopyFile } from '../src/app/copies';
 import { shelf } from '../src/app/shelf';
 import { language, learningAsked, modal } from '../src/app/state';
@@ -53,12 +54,12 @@ describe('the start page line (story KW6)', () => {
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 });
     countChanges(12, () => true, () => {});
     const few = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(few.container.querySelector('.start-copies-text')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
+    expect(few.container.querySelector('.start-copies-text')?.textContent).toBe('Make a backup before you go more than a week without opening HiLight, so that you don’t lose your words.');
     expect(few.container.querySelector('.start-copies-risk')).toBeNull();
     few.unmount();
     countChanges(100, () => true, () => {});
     const many = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(many.container.querySelector('.start-copies-risk')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
+    expect(many.container.querySelector('.start-copies-risk')?.textContent).toBe('Make a backup before you go more than a week without opening HiLight, so that you don’t lose your words.');
     vi.unstubAllGlobals();
   });
 
