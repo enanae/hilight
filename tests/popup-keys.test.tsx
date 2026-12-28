@@ -451,6 +451,26 @@ describe('moving in the word-by-word mode', () => {
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(elsewhere, -1, 'not-known');
   });
 
+  it('goes the way of ← with A and of → with D, whichever way the text runs; with Shift they are not the arrows (Ane, 27 Dec)', () => {
+    const goes = (key: string, dir: 1 | -1) => {
+      press({ key, code: `Key${key.toUpperCase()}` });
+      expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, dir, 'not-known');
+    };
+    open();
+    goes('d', 1);
+    goes('a', -1);
+    mocked.rtl.value = true;
+    goes('a', 1);
+    goes('d', -1);
+    mocked.rtl.value = false;
+    mocked.vertical.value = true;
+    goes('a', 1);
+    goes('d', -1);
+    mocked.wordBeside.mockClear();
+    press({ key: 'D', code: 'KeyD', shiftKey: true });
+    expect(mocked.wordBeside).not.toHaveBeenCalled();
+  });
+
   it('mirrors left and right in right-to-left text; in vertical text goes forward with left and down, back with right and up (V2)', () => {
     mocked.rtl.value = true;
     open();
@@ -624,7 +644,7 @@ describe('the keys in help and in the popup', () => {
       ['Shift+1 / 2 / 3', 'Mark the word, then go to the next word'],
       ['Space', 'Mark with the same level as last time, then go to the next word'],
       // Next first, as the help says it: → in a left-to-right book (R23 youssef-7).
-      ['→ ← / N / P', 'Next or previous word'],
+      ['→ ← / D A / N / P', 'Next or previous word'],
       ['↓ ↑', 'Word on the line below or above'],
       ['Shift+→ ←', 'Add the next or previous word, to make a phrase you can translate or save'],
       ['S', 'Select the whole sentence'],

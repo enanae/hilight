@@ -14,6 +14,7 @@ import { isMadeFrom, isMadeFromVerb } from '../../../dictionary/arabic-word-clas
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
+import { definitionsOfKey, isUnderFormOf } from '../../definition-owner';
 
 export interface Sense {
   text: string;
@@ -186,21 +187,26 @@ function ownSensesFirst(senses: readonly Sense[]): Sense[] {
 /** How many meanings of each part of a compound are listed. */
 const PART_SENSES = 3;
 
+/** A part's own meanings, or for a word printed whole between hyphens all it means when it stands alone. */
+function sensesOfPart(part: DictionaryEntry, levelWord: LevelWord | null): Sense[] {
+  return levelWord ? wordSenses(part, undefined, [], levelWord(part.word)) : part.definitions.filter((d) => !d.formOf).map(asSense);
+}
+
+type LevelWord = (word: string) => string | undefined;
+
 /**
  * The meanings of a compound the dictionary has no entry for, from its parts' entries (krigsakademiet: krig,
- * akademi): first the parts side by side, each with its first meaning, then each part's meanings.
+ * akademi): first the parts side by side, each with its first meaning, then each part's meanings. `levelWord` is given
+ * where the parts are words printed whole (Ukrainian жовто-синього): each may be a form of another word, whose meaning
+ * is then shown, as when it stands alone. Not for a part found inside a word: on 120 lines of news in Danish,
+ * Norwegian and Swedish that changed five words, three for the worse (betjent "to serve"; 27 Dec 2026).
  */
-export function partSenses(parts: readonly DictionaryEntry[]): Sense[] {
-  const first = (part: DictionaryEntry) => part.definitions.find((d) => !d.formOf)?.text ?? '';
+export function partSenses(parts: readonly DictionaryEntry[], levelWord: LevelWord | null = null): Sense[] {
   if (parts.length === 0) return [];
+  const each = parts.map((part) => ({ word: part.word, senses: sensesOfPart(part, levelWord) }));
   return [
-    { text: parts.map((part) => `${part.word} ${first(part)}`.trim()).join(' + '), partOfSpeech: '' },
-    ...parts.flatMap((part) =>
-      part.definitions
-        .filter((d) => !d.formOf)
-        .slice(0, PART_SENSES)
-        .map((d) => ({ text: `${part.word}: ${d.text}`, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) })),
-    ),
+    { text: each.map(({ word, senses }) => `${word} ${senses[0]?.text ?? ''}`.trim()).join(' + '), partOfSpeech: '' },
+    ...each.flatMap(({ word, senses }) => senses.slice(0, PART_SENSES).map((sense) => ({ text: `${word}: ${sense.text}`, partOfSpeech: sense.partOfSpeech }))),
   ];
 }
 
@@ -298,6 +304,38 @@ export function shownLemma(entry: DictionaryEntry | null, word: string, shown: S
  */
 export function isOwnMeaning(entry: DictionaryEntry | null, shown: Sense | null): boolean {
   return shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && !d.of && d.text === shown.text);
+}
+
+/** The word in focus, as the page has it. */
+interface WordOnPage {
+  language: string;
+  word: string;
+  /** The spelling it was looked up by. */
+  lookedUp: string;
+  /** The word whose level it shows on the page (vocabulary.levelWord). */
+  usual: string;
+  /** Whether it shows a level there. */
+  marked: boolean;
+}
+
+/**
+ * The dictionary word whose meaning the panel shows, which the word in focus takes its level from (context-word.ts);
+ * null where the entry does not say. It is another than the usual word only where the definitions tell the two apart, so
+ * that a marked word does not turn Unknown because it is selected (Ane, 28 Dec 2026):
+ *
+ * - a definition that both words have says nothing: Ukrainian птаха is a form of птах "bird", and a noun of its own, "bird";
+ * - nor does one that the dictionary gives under the line that names the usual word: Finnish puhuminen is "verbal noun of
+ *   puhua", then "talking";
+ * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
+ *   shows the level of zaśpiewać, which its page does not name.
+ */
+export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
+  if (entry && shown) {
+    const ofUsual = definitionsOfKey(language, entry, usual);
+    const tellsNothing = ofUsual.includes(shown.text) || isUnderFormOf(language, entry, shown.text, usual);
+    if (tellsNothing || (marked && ofUsual.length === 0)) return usual;
+  }
+  return shownLemma(entry, lookedUp, shown) ?? (isOwnMeaning(entry, shown) ? word : null);
 }
 
 /** The entry of a lookup that found one. */

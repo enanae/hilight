@@ -292,11 +292,11 @@ async function openMenuItem(page, name) {
   await page.clickButton(name, { within: '#desk' });
 }
 
-/** The labels of the contents entries. */
+/** The names of the contents entries, without what a row says beside the name ("2 pages left"), which changes as the book is read. */
 async function contentsLabels(page) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
-  const labels = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim()));
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link .toc-name')].map((name) => name.textContent.replace(/\s+/g, ' ').trim()));
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'the contents panel closed' });
   return labels;
@@ -2109,7 +2109,9 @@ async function main() {
           async nextChapterTop() {
             await calm(page);
             const labels = await contentsLabels(page);
-            await chooseEntry(page, Math.min(labels.indexOf(state.chapter) + 1, labels.length - 1));
+            const index = labels.indexOf(state.chapter);
+            if (index < 0) throw new Error(`the chapter "${state.chapter}" is not in Contents`);
+            await chooseEntry(page, Math.min(index + 1, labels.length - 1));
           },
           /** Back at the top of the chosen chapter. */
           async chapterTop() {

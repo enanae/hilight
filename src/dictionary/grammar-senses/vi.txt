@@ -20,12 +20,11 @@ một	Numeral	one
 những	Determiner	(makes plural: some, the)
 các	Determiner	(makes plural: the, all the)
 người	Noun	person, people
-người	Classifier	used to count people
+người	Classifier	person (also used to count people)
 cho	Preposition	for, to
 cho	Verb	give
 cho	Verb	let, allow
-với	Preposition	with
-với	Preposition	to (talk to, say to)
+với	Preposition	with; to (nói với: to speak to)
 trong	Preposition	in, inside, during
 này	Determiner	this
 đó	Determiner	that
@@ -64,7 +63,7 @@ ra	Particle	(direction: out)
 vào	Preposition	into, in, at (a time)
 vào	Verb	go in, enter
 lại	Adverb	again
-lại	Particle	back (after a verb: trả lại, to give back)
+lại	Particle	back, again (trả lại: to give back); to come (lại gần: to come near)
 lại	Verb	come over, come back
 nên	Conjunction	so, therefore
 nên	Auxiliary	should
@@ -155,9 +154,9 @@ em	Noun	younger brother or sister
 cô	Pronoun	she, you (a young woman)
 cô	Noun	aunt, female teacher
 cô ấy	Pronoun	she, her
-ông	Pronoun	he, you (an older man)
+ông	Pronoun	he, you (an older man); grandfather
 ông	Noun	grandfather, Mr
-bà	Pronoun	she, you (an older woman)
+bà	Pronoun	she, you (an older woman); grandmother
 bà	Noun	grandmother, Mrs
 nó	Pronoun	it
 nó	Pronoun	he, she (casual)
@@ -201,8 +200,7 @@ bức	Classifier	used to count pictures, letters and walls
 tờ	Classifier	used to count sheets of paper and newspapers
 ngôi	Classifier	used to count houses, stars and graves
 cuộc	Classifier	used to count events, such as a life, a war or a meeting
-việc	Noun	work, job, matter
-việc	Noun	(makes an action a noun: the -ing)
+việc	Noun	work, matter, thing to do; the act of (việc học: studying)
 sự	Noun	(makes a noun: the -ing, -ness)
 điều	Noun	thing, matter
 chuyện	Noun	story, matter
@@ -234,8 +232,7 @@ dạ	Interjection	yes (polite)
 làm	Verb	do, make
 làm	Verb	work
 nói	Verb	say, speak
-thấy	Verb	see
-thấy	Verb	feel
+thấy	Verb	to see; to feel
 biết	Verb	know
 trở thành	Verb	become
 lúc	Noun	time, moment (when)

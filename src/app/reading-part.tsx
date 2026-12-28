@@ -27,6 +27,7 @@ import { saveWhenLeaving } from './save-when-leaving';
 import { preloadLazyParts } from './lazy';
 import { prepareAhead } from './prepare-ahead';
 import { startSoundFeedback } from './sound-feedback';
+import { readySoundInFirstPress } from './listen';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
@@ -35,6 +36,8 @@ import { stopWorkOnClosedBooks } from './closed-book';
 import { keepBookReads } from './keep-book-reads';
 import { watchChapterForms } from './chapter-forms';
 
+export { bookArrives } from '../book-card';
+export { PanelResizer } from './components/PanelResizer';
 export { ReaderArea } from './components/ReaderArea';
 export { restoreLastBook };
 
@@ -42,6 +45,7 @@ export { restoreLastBook };
 export function startReading(): void {
   startTipEvents();
   startSoundFeedback();
+  readySoundInFirstPress();
   watchForBeginners();
   watchForKnownWords();
   startEndHandles();

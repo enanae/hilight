@@ -242,7 +242,6 @@ więzy	ties
 wnieść	bring
 wniosek	application
 wnosić	bring
-wolny	free
 wotum	vote
 wpłynąć	influence
 wpływać	influence
@@ -362,3 +361,29 @@ nasz	Pronoun	our
 puchar	Noun	cup, trophy; goblet
 wydać	Verb	to spend (money); to issue, to publish; to give out
 wydawać	Verb	to spend (money); to issue, to publish; to give out (wydawać się: to seem)
+wakacje	Noun	holidays
+przyjaciel	Noun	friend
+źródło	Noun	source; spring (of water)
+cień	Noun	shadow; shade
+reszta	Noun	rest, what is left; change (coins)
+pewny	Adjective	sure, certain; a certain
+patrzyć	Verb	to look, to watch
+chwila	Noun	moment, while
+tkać	Verb	to weave
+niebo	Noun	sky; heaven
+pozwolić	Verb	to allow, to let
+wyróżnienie	Noun	award, honour
+zgoda	Noun	agreement, consent; harmony
+kuchnia	Noun	kitchen; cooking
+wolny	Adjective	free; empty (of a seat)
+siedzieć	Verb	to sit
+stary	Adjective	old
+pływać	Verb	to swim; to float
+pocieszyć	Verb	to comfort
+tort	Noun	cake (with cream, for a birthday or a wedding)
+budować	Verb	to build
+skubnąć	Verb	to nibble; to pluck
+zdążyć	Verb	to have time to, to manage to
+dojrzały	Adjective	ripe; mature
+oglądać	Verb	to look at, to watch
+daleko	Adverb	far, far away

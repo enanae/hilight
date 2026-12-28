@@ -53,6 +53,25 @@
   .modal.frame-column {
     inset: calc(var(--frame-top) + var(--layers-gap)) var(--layers-gap) calc(var(--hl-foot-h) + var(--layers-gap)) auto;
   }
+  /* With no book open the start page's cards lie on the same desk, and a place comes in over them as the same card
+     (Ane, 27 Dec: cards move about on a table). Flush with the window's edge and top, on the desk's own tone, it was a
+     piece of the desk sliding over the start page. */
+  .modal.frame-modal,
+  .reader-area:not(.open) ~ .vocab-panel.frame {
+    --layers-gap: 12px;
+    box-sizing: border-box;
+    inset: calc(var(--frame-top) + var(--layers-gap)) var(--layers-gap) var(--layers-gap) auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: var(--layer-radius);
+    box-shadow: var(--shadow-panel-right);
+    overflow: hidden;
+  }
+  .reader-area:not(.open) ~ .vocab-panel.frame:not(.open) {
+    box-shadow: none;
+    transform: translateX(calc(100% + var(--layers-gap)));
+  }
   /* Closed, a column parks past the screen's edge with no shadow on the page (R19). */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel):not(.open) {
     box-shadow: none;

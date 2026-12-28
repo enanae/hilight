@@ -70,9 +70,11 @@ export function classInSentence(before: string, lang: string, word: string, afte
   if (primaryLanguage(lang) === 'ar' && !grammarWord && (ARABIC_TANWEEN.test(word) || ARABIC_BEFORE_A_NOUN.test(before))) return NOT_A_VERB;
   // A grammar word too: "a close friend" is the adjective, not the preposition of "close to". Not one with HiLight's
   // own short definitions, which are in the order they are most often meant ("a story about": "on the subject of").
+  const own = classByOwnRules(before, lang, word, after);
+  if (own) return own;
   const read = grammarWord && grammarSensesOf(lang, word) ? undefined : wordClassInSentence(before, lang, word, after);
   if (read) return read;
-  const placed = classByOwnRules(before, lang, word, after) ?? classFromWordBefore(before, lang, grammarWord, lower, after);
+  const placed = classFromWordBefore(before, lang, grammarWord, lower, after);
   if (placed) return placed;
   if (grammarWord) return classByNeighbours(before, lang, word, after, true);
   // Not a name ("la Unión Europea"), whose class the dictionary's own names are no help with.

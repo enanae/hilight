@@ -112,8 +112,7 @@ vocês	Pronoun	you
 tu	Pronoun	you
 ele	Pronoun	he, him
 ele	Pronoun	it
-ela	Pronoun	she, her
-ela	Pronoun	it
+ela	Pronoun	she, her; it
 nós	Pronoun	we, us
 eles	Pronoun	they, them
 elas	Pronoun	they, them
@@ -244,7 +243,7 @@ temos	Verb	have
 ter	Verb	to have
 há	Verb	there is, there are
 há	Verb	ago (há dois anos)
-havia	Verb	there was, there were
+havia	Verb	there was, there were; had (havia mudado: had changed)
 vai	Verb	goes, is going
 vai	Auxiliary	will (vai fazer)
 vão	Verb	go, are going

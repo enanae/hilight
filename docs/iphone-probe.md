@@ -29,7 +29,7 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
-Apart from the check of every night and every version, nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
+Apart from the check of every night and every version, nothing else starts it: not a push that leaves the file as it was, not a request that is in `dev` already, not a merge that brings in another branch's
 request (the file then names the other branch), not the first push of a new branch, and not a push to `dev` or `main`.
 `tools/ios-probe/runs-asked.mjs` decides, and `tests/iphone-probe-runs.test.ts` holds it to that.
 
@@ -175,3 +175,11 @@ typing until the page is gone, so that no save ends before it.
 `leave-while-saving.js` (pack `es-turns`, with an earlier version in `from`) leaves HiLight 20 to 1,500 ms after a backup
 of 4,000 words is added, and counts the stored words when HiLight is opened anew or shown again by Back (`saved`: all of
 them or none, and after Back all). `held` means that the page left behind still holds a database.
+
+## Moves, held still, and HiLight on the Home Screen
+
+`cards-move.js` opens and closes places, Home and a book. It reports where the cards are in every frame of each move,
+played ten times slower (a hosted Mac draws only two or three frames of a move at its own speed), and holds each move
+partway for a picture. Practice is held every 25 ms: its pictures, put after each other, are a film of it. The
+simulator's own recorder (`simctl recordVideo`) is of no use here: it started ten seconds late. With pack `es-home` the
+hand puts HiLight on the Home Screen and opens it from there (`hand.addToHomeScreen()`, `hand.openFromHomeScreen('HiLight')`).

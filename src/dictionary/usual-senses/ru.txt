@@ -134,7 +134,6 @@
 добыча	prey
 долг	Noun	debt
 долг	Noun	duty
-должен	Adjective	must, have to; to owe
 донести	inform
 допускать	allow
 допустить	allow
@@ -881,3 +880,7 @@
 довольно	Adverb	quite, rather; enough
 сложный	Adjective	complicated, difficult; complex
 мир	Noun	world; peace
+должен	Adjective	must, has to; owes (money)
+умница	Noun	clever girl, clever boy, good child
+зрелый	Adjective	ripe; mature
+чирик	Interjection	chirp, tweet (the sound of a small bird)

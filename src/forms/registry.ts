@@ -100,6 +100,18 @@ function byCapital(candidates: string[], language: string, printed: string): str
   return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
 }
 
+/** English words whose 's is "is", "has" or "us", beside those after a pronoun: "that's", "let's". */
+const SHORTENED_WITH_S = new Set(['that', 'who', 'what', 'there', 'here', 'where', 'when', 'how', 'why', 'let']);
+
+/** The word a genitive -s was written onto ("bestemors": bestemor; "mother's": mother), or null where the word has none. */
+function withoutGenitiveS(key: string, genitiveS: unknown, language: string): string | null {
+  if (genitiveS === 'not in the table') return key.length > 3 && key.endsWith('s') ? key.slice(0, -1) : null;
+  if (genitiveS !== 'after an apostrophe') return null;
+  const stem = /^(.+)['’]s$/u.exec(key)?.[1];
+  // "it's" and "who's" are two words, not a pronoun's genitive.
+  return stem === undefined || SHORTENED_WITH_S.has(stem) || grammarLists(language).has('pronouns', stem) ? null : stem;
+}
+
 /** The dictionary forms of a word the table has, the word itself where it is one. */
 function formsOf(table: FormTable, word: string): string[] {
   const forms = table.candidates(word) ?? [];
@@ -139,16 +151,14 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     const counted = candidates[0] !== undefined && candidates[0] === table.usualWord?.(key);
     return { self: key, candidates, ...(counted && { counted: true as const }) };
   }
-  const hamza = mayLackHamza ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
+  const hamza = mayLackHamza ? withHamza(key, (spelling) => table.candidates(spelling), { asIn2_5: table.asIn2_5 }) : null;
   if (hamza !== null) {
     const spelled = table.candidates(hamza) ?? [];
     return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
   }
-  if (genitiveS === 'not in the table' && key.length > 3 && key.endsWith('s')) {
-    const stem = key.slice(0, -1);
-    const stemFound = table.candidates(stem);
-    if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
-  }
+  const stem = withoutGenitiveS(key, genitiveS, language);
+  const stemFound = stem === null ? null : table.candidates(stem);
+  if (stem !== null && stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
   // An Indonesian word with "his", "my" or a particle written onto it, a verb with di-, a word said twice ("bukunya" is buku).
@@ -157,7 +167,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     return found ? { self: key, candidates: formsOf(table, found) } : null;
   }
   // A participle with an ending the table does not list ("построенные" is построить).
-  const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
+  const participle = table.asIn2_5 ? null : verbOfParticiple(language, key, (form) => table.candidates(form));
   if (participle) return { self: key, candidates: participle };
   // A Ukrainian verb with -ся that has no page of its own ("планується" is планувати).
   if (missingFromTable === 'verbs with -ся') {

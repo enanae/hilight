@@ -17,7 +17,7 @@ describe('Vietnamese words of more than one syllable', () => {
   afterEach(() => setVietnameseWords(list));
 
   it('joins the syllables of a word in the list, from a Global Storybooks story', () => {
-    expect(words('Xe đạp của anh thấp tè.')).toEqual(['Xe đạp', 'của', 'anh', 'thấp', 'tè']);
+    expect(words('Xe đạp của anh thấp tè.')).toEqual(['Xe đạp', 'của', 'anh', 'thấp tè']);
     expect(words('Anh rời khỏi nhà và chuyển vào rừng sống. Và sống như vậy nhiều năm nữa.')).toEqual([
       'Anh', 'rời khỏi', 'nhà', 'và', 'chuyển', 'vào', 'rừng', 'sống', 'Và', 'sống', 'như vậy', 'nhiều', 'năm', 'nữa',
     ]);

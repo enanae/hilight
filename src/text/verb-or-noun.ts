@@ -16,6 +16,8 @@ const VERB = 'verb';
 const NOUN = 'noun';
 /** Any class but a verb's (sense-fit.ts): the word keeps the order its other senses have, so that a number stays one. */
 export const ANY_BUT_VERB = 'any but verb';
+/** "Him, it" where the same word is also "the": Italian lo. */
+export const OBJECT_PRONOUN = 'pronoun, not article';
 
 /** A word and what stands beside it in its sentence, all but `printed` in small letters. */
 interface Place {
@@ -39,6 +41,8 @@ interface Place {
   nextPrinted?: string;
   /** Whether the clause ends after the word: a comma or a full stop follows, or nothing. */
   endsClause: boolean;
+  /** The words after it, as printed, as far as the clause goes. */
+  restOfClause: string;
   lists: GrammarLists;
 }
 
@@ -300,6 +304,8 @@ const TURKISH_TO_A_PLACE = /.[ae]$|^(?:aşağı|yukarı)$/u;
 const TURKISH_BEFORE_DO = words(
   'acele kabul devam hareket dikkat takip yardım iddia elde arz davet söz ilan belli ikram tavsiye rahatsız fark rica ziyaret tekrar dans itiraf işaret tarif idare tespit terk hizmet merak sevk muayene temin rahat müracaat muhafaza feda takdir ilave tercih teklif alay yok şikâyet şikayet park ihmal kontrol tamir isyan icat itiraz eşlik hitap teslim istifa göç dua telefon takdim tahmin ispat arzu cesaret teşvik tayin ifade tasvir talep iptal haberdar ayırt organize rezerve kayıt not test mesaj',
 );
+/** A time that has passed: "geçen yıl", "geçen haftaki", "geçen cuma". */
+const TURKISH_TIME = /^(?:yıl|sene|hafta|ay(?:$|[ıkdl])|gün(?!eş)|sezon|sefer|kez|kere|defa|kış|yaz(?!ı)|bahar|gece|akşam|dönem|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|pazar|salı|çarşamba|perşembe|cuma)/u;
 const TURKISH: readonly Rule[] = [
   [({ word, last }) => word === 'et' && isIn(TURKISH_BEFORE_DO, last), VERB],
   [({ word, last, next }) => next === undefined && TURKISH_COMMANDS.has(word) && last !== 'gibi' && ends(TURKISH_OBJECT, last), VERB],
@@ -491,7 +497,7 @@ const SWEDISH_TO_OR_THAT = toBefore(
 const ITALIAN_AFTER_ARTICLE_LO = /^(?:s[bcdfghklmnpqrtvz]|z|gn|p[sn]|x|y|i[aeiou])/u;
 const ITALIAN_VERBS_IN_ST = words('sto stai sta stanno stava stavano spero spera spinge spinse sposa sposò scrive scopre scoprì scoprono');
 /** "[Lo] hai fatto", you did it: right for 431 of 441 (UD treebanks, 27 Dec 2026); every one was "the" before, 213 of them right. */
-const ITALIAN_LO: readonly Rule[] = [[({ next }) => next !== undefined && (!ITALIAN_AFTER_ARTICLE_LO.test(next) || ITALIAN_VERBS_IN_ST.has(next)), 'pronoun']];
+const ITALIAN_LO: readonly Rule[] = [[({ next }) => next !== undefined && (!ITALIAN_AFTER_ARTICLE_LO.test(next) || ITALIAN_VERBS_IN_ST.has(next)), OBJECT_PRONOUN]];
 /** "Tu [sei]", "non [sei]": you are. */
 const ITALIAN_BEFORE_ARE = words('tu ti non ci mi se che chi dove come perché ora quanto già');
 /** "E [sei] facoceri", six warthogs; "[sei] stanco", "[sei] arrivati" and "[sei] felice?" are the verb. */
@@ -597,19 +603,106 @@ const GERMAN_SO_THAT: readonly Rule[] = [
   [({ last, next }) => last === undefined && isIn(words('ich du er sie es wir ihr man die der das dieser diese dieses jeder alle mein meine unser unsere'), next), 'conjunction'],
   [() => true, 'adverb'],
 ];
+/** "[Laut] der Polizei", "[laut] Angaben", according to; "er lachte [laut]", loudly. */
+const GERMAN_ACCORDING_TO: readonly Rule[] = [
+  [({ startsSentence, next, nextPrinted, lists }) => next !== undefined && (startsSentence || lists.has('articles', next) || /^\p{Lu}/u.test(nextPrinted ?? '')), 'preposition'],
+  [() => true, 'adjective'],
+];
 /** "[Während] er schlief", while; "[während] des Krieges", during. */
 const GERMAN_WHILE: readonly Rule[] = [
   [({ last, startsSentence, next }) => (startsSentence || last === undefined) && !ends(/^(?:der|des|dem|den)$|.(?:er|es|em|en|s)$/u, next), 'conjunction'],
   [() => true, 'preposition'],
 ];
 
+/** An infinitive with zu: "zu suchen", "anzusehen". */
+const GERMAN_INFINITIVE_WITH_ZU = /(?<!\p{L})(?:zu\s+\p{Ll}+n|\p{Ll}{2,}zu\p{Ll}{2,}n)(?!\p{L})/u;
+/**
+ * "[Um] Feuer zu suchen", in order to; elsewhere um is "around" or "at", and "sich [um] sie zu kümmern" is no "in
+ * order to" either. Right for 383 of the 405 places with zu after it in UD German GSD, LIT and HDT.
+ */
+const GERMAN_IN_ORDER_TO: readonly Rule[] = [
+  [({ last, next, restOfClause }) => last !== 'sich' && next !== 'so' && GERMAN_INFINITIVE_WITH_ZU.test(restOfClause), 'conjunction'],
+];
+
+/** "[Var] och en", "[var] tredje": each. */
+const SWEDISH_AFTER_EACH = words('och sida dag sin sitt andra tredje fjärde femte');
+/** Inside a clause Swedish var is "was, were": "hon [var] tvungen" showed "each". Right for 150 of 156 (UD Talbanken and PUD). */
+const SWEDISH_WAS: readonly Rule[] = [
+  // "[Var] bor du?" (where); "[Var] du där?" (were).
+  [({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb'],
+  [({ next }) => isIn(SWEDISH_AFTER_EACH, next), 'determiner'],
+  [({ last, next }) => last !== undefined && next !== 'som', VERB],
+];
+
+/** Before Italian "to her" and "them": "non [le] piace", "ce [le] dà". */
+const ITALIAN_BEFORE_A_PRONOUN = words('non ce ve me te se che chi');
+/** How a noun, an adjective or "our" ends after the article for several: "[le] nostre vite", "[le] ali". */
+const ITALIAN_SEVERAL = /[ei]$/u;
+/** Verbs that end the same way. */
+const ITALIAN_VERBS_AFTER_LE = words('venne rispose disse chiese permise piace dice deve pone viene mise diede fece impedisce vide prese porse volle piacque cadde tolse');
+/** "[Le] nostre vite", the: 793 of 797 (UD Italian PUD, ParlaMint and MarkIT); the sentence's translation chose "to her". */
+const ITALIAN_THE: readonly Rule[] = [
+  [({ last, next }) => !isIn(ITALIAN_BEFORE_A_PRONOUN, last) && ends(ITALIAN_SEVERAL, next) && !isIn(ITALIAN_VERBS_AFTER_LE, next), 'article'],
+];
+
 /** The past of "to go" and of "to be", which Spanish and Portuguese write alike: "[Fui] al mercado" (went), "[fui] feliz" (was). */
 const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, readonly Rule[]>> =>
   Object.fromEntries(forms.split(' ').map((form) => [form, [[isGoing, VERB], [() => true, 'auxiliary']]]));
 
+/** What is had or done: "have [a dog]", "did [that]", "do [all] their work"; and "had [to] go". */
+const ENGLISH_OBJECT = words('that this it what a an the all my your his her our their some something nothing anything everything so better things more much many no one two three');
+/** "Has [burned]", "have [been]", "had [not] gone". */
+const ENGLISH_AFTER_HAVE = /^(?:not|never|hardly|scarcely|barely|recently|really|finally|already|always|also|ever|just|been|had|made|got|done|gone|come|become|found|left|put|said|told|heard|lost|kept|brought|taught|caught|thought|built|sent|felt|met)$|..(?:ed|en|wn)$/u;
+const ENGLISH_QUESTION = words('what how why where when who which much many');
+/** Right 206 of 215 times for the verb and 243 of 248 for the helping word (UD English EWT, 28 Dec 2026). */
+const ENGLISH_HAVE: readonly Rule[] = [
+  [({ next }) => next === undefined || next === 'to' || ENGLISH_OBJECT.has(next), VERB],
+  [({ next }) => ends(ENGLISH_AFTER_HAVE, next), 'auxiliary'],
+];
+/** "You [did] that on purpose", but "[Did] that hurt?" and "What [does] it cost?". */
+/**
+ * Before the verb and never before the helping word: 33 of 33 (UD English EWT). Of "we'll" and "didn't", the word before
+ * is what stands after the apostrophe.
+ */
+const ENGLISH_BEFORE_TO_DO = words('to will can could must should shall might may would not ll d t');
+const ENGLISH_DO: readonly Rule[] = [
+  // "What to [do]", "that's what we'll [do]", "I didn't [do] it".
+  [({ last }) => isIn(ENGLISH_BEFORE_TO_DO, last), VERB],
+  [({ last, next, startsSentence, asks }) => !startsSentence && !asks && isIn(ENGLISH_OBJECT, next) && !isIn(ENGLISH_QUESTION, last), VERB],
+];
+
+const ENGLISH_BEFORE_A_PLACE: readonly Rule[] = [[({ next }) => isIn(words('the a an it him her them us me you his my our your their this that'), next), 'preposition']];
+
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
+  en: {
+    have: ENGLISH_HAVE,
+    has: ENGLISH_HAVE,
+    had: ENGLISH_HAVE,
+    do: ENGLISH_DO,
+    does: ENGLISH_DO,
+    did: ENGLISH_DO,
+    // "[As] he slept", while he slept; 32 of 32.
+    as: [
+      // "As far [as] he could".
+      [({ earlier }) => earlier === 'as', 'adverb'],
+      [({ last, next }) => isIn(words('i he she they we'), next) || (next === 'the' && (last === undefined || last === 'and')), 'conjunction'],
+    ],
+    // "The holidays were [over]."
+    over: [[({ last, next }) => isIn(words('is was were are be'), last) && (next === undefined || isIn(words('and but now'), next)), 'adverb']],
+    // "A very [long] handle"; "it did not take [long]".
+    long: [[({ last, next }) => next !== undefined && isIn(words('a the this that his her its their my your very'), last), 'adjective']],
+    // "She walked [past] him", "[round] the pot"; elsewhere they are nouns.
+    past: [...ENGLISH_BEFORE_A_PLACE, [({ last }) => isIn(words('drove walked went ran flew rode drive walk go run fly ride driving walking going running'), last), 'preposition']],
+    round: ENGLISH_BEFORE_A_PLACE,
+    // "Dig a [well]."
+    well: [[({ last, next }) => isIn(words('a the this'), last) && next === undefined, NOUN]],
+  },
   // "Yemekten [sonra]", after the meal; "beni [sonra] ara", call me later.
-  tr: { sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']] },
+  tr: {
+    sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']],
+    // "[Geçen] yıl", last year; "önümüzden [geçen] arabalar", the cars that go by.
+    geçen: [[({ next }) => !ends(TURKISH_TIME, next), VERB]],
+  },
   hi: {
     // "बंद [कर] दो", close it; "सोच [कर]" is "having thought".
     कर: [[({ next }) => ends(HINDI_AFTER_DO, next), VERB]],
@@ -648,8 +741,9 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     om: ABOUT_OR_IF,
     som: WHO_OR_AS,
     få: SWEDISH_FEW_OR_GET,
-    // "[Var] bor du?" (where); "[Var] du där?" (were).
-    var: [[({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb']],
+    var: SWEDISH_WAS,
+    // "Fem impalor och [sex] vårtsvin": six.
+    sex: [[({ next }) => next !== undefined && !isIn(words('och med eller är'), next), 'numeral']],
   },
   nl: {
     dan: DUTCH_THEN_OR_THAN,
@@ -671,13 +765,17 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   de: {
     als: GERMAN_WHEN,
     damit: GERMAN_SO_THAT,
+    laut: GERMAN_ACCORDING_TO,
     während: GERMAN_WHILE,
+    um: GERMAN_IN_ORDER_TO,
     sein: [
       [({ last, next, lists }) => next === undefined || isGrammarWord(next, lists) || last === 'zu', VERB],
       [() => true, 'determiner'],
     ],
   },
   fr: {
+    // "Mes [si] beaux poils", "elle est [si] belle": so, such.
+    si: [[({ last, next }) => next !== undefined && isIn(words('mes tes ses mon ton son un une des est sont était étaient'), last), 'adverb']],
     // "[Puis]-je", "je ne [puis]": can.
     puis: [[({ joined, last }) => joined === 'je' || isIn(words("je ne n'"), last), VERB]],
     // "Un vélo [neuf]" is new, "[neuf] heures" and "dix-[neuf]" nine.
@@ -707,6 +805,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     como: [[({ last }) => last === 'yo', VERB]], solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
   it: {
     lo: ITALIAN_LO,
+    le: ITALIAN_THE,
     sei: ITALIAN_SIX,
     dai: [[({ last }) => isIn(words('mi ti ci vi gli me te glielo'), last), VERB]],
     stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]],
@@ -721,6 +820,7 @@ const JOINED_WORD = /^-(\p{L}+)/u;
 const NEXT_WORD = /^\s+(l['’]|\p{L}[\p{L}\p{M}-]*)/iu;
 
 const CLAUSE_END = /^\s*(?:$|[।,.!?;:])/u;
+const REST_OF_CLAUSE = /^[^।,.!?;:]*/u;
 function placeOf(before: string, lang: string, printed: string, after: string): Place {
   const plain = (word: string | undefined) => word?.toLowerCase().replace('’', "'");
   const [, earlier, last] = LAST_WORDS.exec(before) ?? [];
@@ -738,6 +838,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     next: plain(next),
     nextPrinted: next,
     endsClause: CLAUSE_END.test(after),
+    restOfClause: REST_OF_CLAUSE.exec(after)?.[0] ?? '',
     lists: grammarLists(lang),
   };
 }

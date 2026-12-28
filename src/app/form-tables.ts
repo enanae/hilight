@@ -23,6 +23,8 @@ import { loadGrammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
 import { inTime } from '../in-time';
 import { failedWith, type DownloadState } from './download-state';
+import { beforeFirstTable } from './first-table';
+import { keptShownLevels } from './keep-shown-levels';
 
 /** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
 export const FORM_TABLES_KEY = 'hilight-form-tables';
@@ -180,6 +182,7 @@ async function loadFormTable(language: string, signal: AbortSignal): Promise<voi
     const table = tableInUse(joinTables(parts), language, await loadUsualForms(language));
     // The table's answers follow these lists (a pronoun is a word of its own): in use before them, a level given to "них" was saved under они.
     await loadGrammarLists(language);
+    if (!keptShownLevels(language)) await beforeFirstTable(language, table);
     if (signal.aborted) return;
     formTableTimes[language] = performance.now() - started;
     try {

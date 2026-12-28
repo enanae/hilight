@@ -6,8 +6,6 @@ maan	Noun	of the country; of the land
 maata	Noun	land, country (a form of maa)
 maata	Verb	to lie (down)
 maissa	Noun	in countries, in lands
-tuli	Verb	came
-tuli	Noun	fire
 muassa	Adverb	muun muassa: among other things
 juuri	Adverb	just, exactly
 juuri	Noun	root
@@ -373,3 +371,103 @@ kuulleeni	Verb	that I had heard
 luulleen	Verb	thought, who had thought
 luulleensa	Verb	that he or she had thought, that they had thought
 luulleeni	Verb	that I had thought
+hinata	Proper noun	Hinata (a first name)
+kuin	Conjunction	like, as; than
+joskus	Adverb	sometimes; some day, some time
+tulee	Verb	he, she or it comes; becomes; has to
+tuleeko	Verb	does he, she or it come?
+tulen	Verb	I come; I become
+sola	Proper noun	Sola (a first name)
+sola	Noun	mountain pass
+solan	Proper noun	of Sola (a first name)
+solan	Noun	of a mountain pass
+solalla	Proper noun	Sola has (Solalla on: Sola has), at Sola's
+veikon	Proper noun	of Veikko (a first name)
+veikolle	Proper noun	to Veikko (a first name)
+vastaan	Preposition	against, towards
+vastaan	Verb	I answer
+saara	Proper noun	Saara (a first name)
+matsin	Proper noun	of Mats (a first name)
+matsin	Noun	of a match (in sport)
+matsille	Proper noun	to Mats (a first name)
+matsia	Proper noun	Mats (a first name)
+matsista	Proper noun	about Mats, from Mats (a first name)
+cola	Noun	cola (the drink)
+tuija	Proper noun	Tuija (a first name)
+pitää	Verb	to have to, must (minun pitää: I must); to hold, to keep; to like (pitää siitä: to like it)
+pitänyt	Verb	had to (olisi pitänyt: should have); held, kept; liked
+pidän	Verb	I like (pidän siitä: I like it); I keep, I hold
+keijo	Proper noun	Keijo (a first name)
+keijolle	Proper noun	to Keijo (a first name)
+kaisa	Proper noun	Kaisa (a first name)
+kirsi	Proper noun	Kirsi (a first name)
+vasu	Noun	plan for a child's care and learning at nursery (short for varhaiskasvatussuunnitelma); large basket
+tuntenut	Verb	known, felt
+ali	Proper noun	Ali (a first name)
+anna	Proper noun	Anna (a first name)
+anna	Verb	give! (said to one person); en anna: I do not give
+koulumatka	Noun	the way to school
+maitolasin	Noun	of a glass of milk, a glass of milk
+etkö	Verb	don't you? (said to one person)
+samalla	Adverb	at the same time
+tuli	Verb	he, she or it came
+tuli	Noun	fire
+pari	Noun	a couple, a few; pair
+tuvassa	Noun	in the main room of a house; also TUVA, a course that prepares for vocational school
+hieno	Adjective	fine, great
+näyttivät	Verb	they showed; they looked, they seemed
+pertti	Proper noun	Pertti (a first name)
+soimaan	Verb	to ring, to sound (alkaa soimaan: to begin to ring)
+toinen	Numeral	second; another, the other
+mennään	Verb	let's go; we go (in everyday speech); people go
+osaan	Verb	I can, I know how to
+osaan	Noun	into a part
+levyttää	Verb	to put up boards or panels; to record (music)
+päät	Noun	heads; ends
+haukkua	Verb	to bark; to call someone names
+kone	Noun	machine, computer; plane
+sai	Verb	he, she or it got, received; was allowed to
+saan	Verb	I get, I receive; I am allowed to
+heidi	Proper noun	Heidi (a first name)
+heidin	Proper noun	of Heidi (a first name)
+kehräsi	Verb	he, she or it purred; spun (thread)
+ikävä	Adjective	sad, unpleasant; minulla on ikävä sinua: I miss you
+säkin	Pronoun	you too (said to one person, in everyday speech)
+säkin	Noun	of a sack
+päästä	Noun	from the head, off the head; from the end
+päästä	Preposition	in, after a time (viikon päästä: in a week)
+päästä	Verb	to get (somewhere), to be allowed to go; to let go (päästää irti)
+jaana	Proper noun	Jaana (a first name)
+ilona	Proper noun	Ilona (a first name)
+anne	Proper noun	Anne (a first name)
+kuuluu	Verb	he, she or it can be heard; belongs to; mitä kuuluu: how are you?
+kuului	Verb	he, she or it could be heard; belonged to; mitä kuului: how were things?
+kosken	Verb	I touch
+kosken	Noun	of rapids (in a river)
+linja	Noun	line; route (of a bus)
+näkyy	Verb	he, she or it can be seen
+sidottu	Verb	tied, bandaged
+selvä	Adjective	clear; all right, OK
+oppineet	Verb	learned (ovat oppineet: they have learned)
+pipari	Noun	gingerbread biscuit
+kalastamme	Verb	we fish, we go fishing
+kymmeniä	Numeral	tens, dozens
+ohoh	Interjection	oh!, wow!
+sylin	Noun	of the lap, of the arms (avata sylin: to open your arms)
+perustutkintoa	Noun	basic vocational qualification
+haittaa	Verb	it matters, it does harm (ei haittaa: it does not matter)
+haittaa	Noun	harm, disadvantage
+hyvin	Adverb	well; very
+saumata	Verb	to fill the joints (between tiles)
+jälki	Noun	trace, mark; the result (of work)
+pistän	Verb	I prick, I sting; I put
+tiukasti	Adverb	firmly, sternly; tightly
+muilla	Pronoun	the others have (muilla on: the others have); on the others
+erikoismerkkejä	Noun	special characters, symbols
+haalari	Noun	overalls
+ongin	Verb	I fished, I fish (with a rod)
+ongin	Noun	of a fishing rod
+lasken	Verb	I lower, I let down; I count
+paistetaan	Verb	people fry, people bake
+jähmetyin	Verb	I froze, I stood still
+lähde	Noun	source; spring (of water)

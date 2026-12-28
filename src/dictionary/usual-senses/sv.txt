@@ -638,3 +638,11 @@ lita	Verb	to trust (lita på någon: to trust someone)
 dämpa	Verb	to soften; to turn down (light or sound)
 överskådlig	Adjective	foreseeable (inom överskådlig tid: in the near future); easy to take in, clear
 uppskatta	Verb	to appreciate; to estimate
+tusenfoting	Noun	millipede, centipede
+bricka	Noun	tray; badge
+mogen	Adjective	ripe; mature
+hacka	Noun	hoe, pickaxe
+växel	Noun	change (coins); gear (of a car)
+studie	Noun	study, investigation; studies (at a university)
+kyckling	Noun	chick, chicken
+pinne	Noun	stick

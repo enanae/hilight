@@ -53,6 +53,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
 
   useRoomGivenBack(surface !== null);
   useEffect(() => () => memory.stopScrolling.current(), []);
+  usePressEndedOutside(panel);
   useLayoutEffect(() => keepCard(panel), [surface?.anchor]);
   useLayoutEffect(() => noteDrawnCard(panel));
   useLayoutEffect(reveal, [surface?.anchor]);
@@ -91,6 +92,20 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
     },
   });
   return { place, placeLatest, reveal, keepClear, settle, messageBelow };
+}
+
+/**
+ * A press outside the card ends what a press of its controls began: a word the reader then clicks is opened where it
+ * stands, and the page is not scrolled as after Next (kept-card.ts).
+ */
+function usePressEndedOutside({ element, memory }: OpenPanel): void {
+  useEffect(() => {
+    const onPress = (event: PointerEvent) => {
+      if (!(event.target instanceof Node && element.current?.contains(event.target))) memory.pressedControl.current = null;
+    };
+    document.addEventListener('pointerdown', onPress, true);
+    return () => document.removeEventListener('pointerdown', onPress, true);
+  }, []);
 }
 
 /** The text gives back the room a pinned card took once the card closes. */

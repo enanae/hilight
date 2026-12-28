@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript module of the tools, without types
-import { MOST_RUNS, onAndroid, runsAsked, STANDING } from '../tools/ios-probe/runs-asked.mjs';
+import { DEV, MOST_RUNS, onAndroid, runsAsked, STANDING } from '../tools/ios-probe/runs-asked.mjs';
 
 const BRANCH = 'claude/project-thread-abc';
 const pushed = { event: 'push', before: 'a1b2c3', branch: BRANCH };
@@ -30,6 +30,11 @@ describe('the iPhone probe runs a push asks for', () => {
 
   it('are none when request.json names another branch, as after a merge', () => {
     expect(runsAsked(pushed, files(asking([{ probe: 'probe.js' }], 'claude/someone-else')))).toEqual([]);
+  });
+
+  it('are none when the request is in dev already, as when its branch is started again from dev', () => {
+    const inDev = { ...files(asking([{ probe: 'probe.js' }])), changed: (since: string) => since !== DEV };
+    expect(runsAsked(pushed, inDev)).toEqual([]);
   });
 
   it('are none on the first push of a new branch', () => {

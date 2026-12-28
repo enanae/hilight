@@ -14,3 +14,6 @@ ta	all the way, as far as	in, at (written after a number or a name); all the way
 sakinleri	residents	the residents, the people living there
 hakim	judge	judge; dominant
 hakim	ruling, dominant	judge; dominant
+diye	(introduces what was said or thought)	saying, that; used after what was said, thought or heard (geliyorum diye: saying that he or she was coming); so that, in case
+ya	or (ya da), either	or (ya da: or), either; what if
+diye	so that, in case	saying, that; used after what was said, thought or heard (geliyorum diye: saying that he or she was coming); so that, in case

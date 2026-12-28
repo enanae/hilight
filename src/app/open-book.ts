@@ -1,4 +1,5 @@
 /** Opening and closing books: a file chosen or dropped, a book on the shelf, the last book read. */
+import { bookIsLeaving, bookLeaves } from '../book-card';
 import { hasTwoSetsOfCharacters } from '../languages/writing';
 import { untracked } from '@preact/signals';
 import { followFirstChineseBook } from './chinese-from-book';
@@ -29,6 +30,8 @@ import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
+import { openStarterDefinitions } from '../dictionary/starter-definitions';
+import { starterThatIs } from './starter-books';
 import { expectShelfBook, forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { bookFontReady } from '../reader/book-fonts';
 import { offerTitlePage } from './sort-first';
@@ -553,6 +556,8 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first, and waited for with the rest, so that the page is split with it from the start.
   const wordList = loadWordLists(language.value);
+  // Not waited for either: a word looked up before its definitions are here waits for them.
+  if (starterThatIs(book)?.language === language.value) openStarterDefinitions(language.value);
   // Not waited for: a definition picked before it is here is picked again at the next tap.
   void loadWordClasses(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
@@ -644,17 +649,27 @@ async function loadGrammarWords(code: string): Promise<boolean> {
 }
 
 export function closeBook(): void {
+  if (bookIsLeaving()) return;
   // Also a book still opening: it does not come up over the start page once it is ready, nor does its language.
   turns++;
   dropLanguageSwitch();
   savePlaceOnLeaving();
-  const closed = openShelfId();
-  reader.close();
   panel.value = null;
   modal.value = null;
   definition.value = null;
-  referenceOpen.value = false;
   dismissUndo();
+  const mine = turns;
+  // Its card slides off the start page first, with its page still on it; another book opened meanwhile takes its place.
+  bookLeaves(() => {
+    if (turns === mine) putBookAway();
+  });
+}
+
+/** The book closed, and the start page in its place. */
+function putBookAway(): void {
+  const closed = openShelfId();
+  reader.close();
+  referenceOpen.value = false;
   assumedLine.value = null;
   opening.value = null;
   forgetLastTitle();

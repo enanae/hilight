@@ -152,6 +152,26 @@ export async function theHouseStandsAtTheVeryTopAndTextBelowTheBlur(ctx) {
   assert.ok((await topOf('#vocab-panel .frame-title')) >= 30, "Vocabulary's title is below the blur");
 }
 
+export async function theStartPageLiesStillUnderABookThatLeavesInTheHomeScreenApp(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 844, motion: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => document.documentElement.style.setProperty('--top-blur', '24px'));
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => {
+    window.topsUnderTheBook = [];
+    const look = () => {
+      if (document.querySelector('.app[data-book-card]')) window.topsUnderTheBook.push(document.querySelector('.upload-area').getBoundingClientRect().top);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.openPlace('Home');
+  await page.waitFor(() => window.topsUnderTheBook.length > 0 && !document.querySelector('.app[data-book-card], .reader-area.open'), { message: 'the start page' });
+  const { during, after } = await page.evaluate(() => ({ during: window.topsUnderTheBook, after: document.querySelector('.upload-area').getBoundingClientRect().top }));
+  // One px more or less: the start page's header is not the same height with every line in it.
+  assert.ok(during.every((top) => Math.abs(top - after) <= 1), `the start page at ${after}, under the book at ${[...new Set(during)]}`);
+}
+
 /** Draw a finger across the two words starting at the first "la" followed by "casa", as a reader saves a phrase. */
 async function selectLaCasa(page) {
   const [a, b] = await page.evaluate(() => {

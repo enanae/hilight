@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const suspended = vi.fn();
+
 /** A Web Audio context that records what was scheduled. */
 function fakeAudio() {
   const ramps: [string, number, number][] = [];
@@ -14,6 +16,7 @@ function fakeAudio() {
     currentTime = 10;
     destination = {};
     resume = vi.fn(async () => undefined);
+    suspend = async () => void suspended();
     decodeAudioData = async () => ({ duration: 1 });
     createGain() {
       return { gain: param('gain'), connect: (next: unknown) => next };
@@ -66,5 +69,15 @@ describe('playClip', () => {
     vi.stubGlobal('AudioContext', undefined);
     const { playClip } = await import('../src/sound/player');
     await expect(playClip('tick')).resolves.toBeUndefined();
+  });
+
+  it('is put to rest while another app is open, where Safari can lose its sound', async () => {
+    fakeAudio();
+    const { playClip } = await import('../src/sound/player');
+    await playClip('tick');
+    expect(suspended).not.toHaveBeenCalled();
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(suspended).toHaveBeenCalled();
   });
 });

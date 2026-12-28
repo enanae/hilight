@@ -74,6 +74,19 @@ const BEFORE_LAST_OR_NEXT = /^(?:一?[周週次]|[个個]?(?:月|星期|礼拜|�
 /** What a person is called by after their family name: 江少, 林總, 李老師. */
 const AFTER_FAMILY_NAME = /^(?:先生|小姐|太太|女士|老师|老師|教授|医生|醫生|公公|某|[少总總](?:$|[\s\p{P}]))/u;
 
+/** Verbs after which 到 says that it worked: 看到 "saw", 找到 "found"; after the others it is "to, until" (跑到河邊). */
+const WORKED_WITH_TO = new Set([...'看見见聽听感遇碰找拿收買买學学踩聞闻摸抓受吃嘗尝夢梦猜提談谈料賺赚撞']);
+/** What is spent, not crossed, after 過: 過暑假, 過年, 過生日. */
+const TIME_SPENT = /^(?:暑假|寒假|假期|春节|春節|圣诞|聖誕|生日|周末|週末|节|節|年(?![轻輕]))/u;
+/** After 那 these make it "that": 那一天, 那個人; before a new clause it is "then". */
+const AFTER_THAT = /^(?:一?[天個个年些次種种位隻只條条]|時|时|裡|里)/u;
+
+/** Before 該 when it is "should" and points to nothing: 自己該, 不知道該; and after it: 該怎麼辦, 該回家了. */
+const BEFORE_SHOULD = new Set([...'己道']);
+const AFTER_SHOULD = new Set([...'怎如回去做拿有是不']);
+/** After 總 or 总 these make it "always": 總有一天, 總是; before a noun it is "total, chief" (總統, 总降雨量). */
+const AFTER_ALWAYS = new Set([...'有是在会會能得要想不觉覺喜爱愛说說归歸']);
+
 /** The words for "not", which 並 stands before to say "at all". */
 const BEFORE_NOT = new Set([...'不沒没非未無无']);
 
@@ -116,7 +129,17 @@ export function chineseClassInContext(word: string, before: string, after: strin
       return startsClause || CLAUSE_EDGE.test(next) || BEFORE_GROUND.has(last) || AFTER_GROUND.has(next) ? 'noun' : 'particle';
     case '过':
     case '過':
-      return startsClause || SUBJECT_OR_ADVERB.has(last) || AFTER_ACROSS.has(next) ? 'verb' : 'particle';
+      return startsClause || SUBJECT_OR_ADVERB.has(last) || AFTER_ACROSS.has(next) || TIME_SPENT.test(after) ? 'verb' : 'particle';
+    case '到':
+      return WORKED_WITH_TO.has(last) ? 'particle' : contentClass(word, before, last, after);
+    case '那':
+      return AFTER_THAT.test(after) ? 'pronoun' : contentClass(word, before, last, after);
+    case '该':
+    case '該':
+      return SUBJECT_OR_ADVERB.has(last) || BEFORE_SHOULD.has(last) || AFTER_SHOULD.has(next) ? 'auxiliary' : 'determiner';
+    case '总':
+    case '總':
+      return AFTER_ALWAYS.has(next) || SUBJECT_OR_ADVERB.has(last) ? 'adverb' : 'adjective';
     case '上':
     case '下':
       if (BEFORE_LAST_OR_NEXT.test(after)) return 'adjective';

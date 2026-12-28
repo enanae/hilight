@@ -26,6 +26,9 @@ export const PHONE_WIDTH = '(max-width: 600px)';
 /** A computer's screen: wider than a phone and taller than a phone on its side. Places open as columns or cards. */
 export const COMPUTER_SCREEN = '(min-width: 600.02px) and (min-height: 500.02px)';
 
+/** A phone's screen, held either way, where a place covers the whole of it: all that is not a computer's. */
+export const PHONE_SCREEN = '(max-width: 600px), (max-height: 500px)';
+
 /** A phone held upright: phone width, taller than a phone on its side. */
 export const PHONE_UPRIGHT = '(max-width: 600px) and (min-height: 500.02px)';
 

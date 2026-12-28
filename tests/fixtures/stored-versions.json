@@ -6,7 +6,7 @@
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:21",
+    "version": "wiktionary:23",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
@@ -16,10 +16,10 @@
       "fi": "8e5321ff3927",
       "fr": "bd1ef33e964e",
       "hi": "11881db8ac56",
-      "id": "b2e069255e5c",
+      "id": "58ed4bda0b4d",
       "it": "29e081fa0d92",
-      "ja": "b3725c238f1d",
-      "ko": "d8596cd94ed9",
+      "ja": "ae6318ec5f56",
+      "ko": "3f3f826c20c8",
       "nb": "09dbff0225f2",
       "nl": "1e4e6c379ab8",
       "pl": "ed58cfa43229",
@@ -30,13 +30,13 @@
       "tr": "247c272e2b72",
       "uk": "da6bc3f7c483",
       "vi": "7064d6769fb8",
-      "zh": "798f8d4433e1"
+      "zh": "2d8051acd5fc"
     }
   },
   "IPADIC_SPLITS_VERSION": {
-    "version": 2,
+    "version": 4,
     "digests": {
-      "ja": "6a7455f89591"
+      "ja": "e35e6b053797"
     }
   },
   "KOREAN_SPLITS_VERSION": {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The verbs a printed English word may be a form of: English has no table of forms (25 Dec 2026).
+// The verbs a printed English word may be a form of: its table names one word for most spellings (25 Dec 2026).
 import { describe, expect, it } from 'vitest';
 import { verbFor, verbsOf } from '../src/phrases/english-verb-forms';
 

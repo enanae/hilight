@@ -35,7 +35,7 @@ export function turkishWord(table: FormTable, spelling: string, piece: boolean):
   };
   const wordOf = (shorter: string) => table.usualWord?.(shorter) ?? wordListedFor(shorter, table.candidates(shorter), isWord(shorter));
   const isVerbStem = (stem: string) => table.candidates(turkishInfinitive(stem)) !== null;
-  const asIn2_5 = table.beforeLastParts === true;
+  const asIn2_5 = table.asIn2_5 === true;
   // What stands before an apostrophe is a name or a title, never a verb: Almanya'da "in Germany" is no form of almak "to take".
   if (!asIn2_5 && /['’]/u.test(spelling)) return null;
   const rarerVerb = () => (!asIn2_5 && isMadeFromNoun(spelling, isWord) ? null : turkishVerb(spelling, isWord, { asIn2_5 }));

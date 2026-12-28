@@ -34,9 +34,6 @@ andata	Noun	outward journey (biglietto di sola andata: single ticket)
 stupendo	Adjective	wonderful
 sorpreso	Adjective	surprised
 convinto	Adjective	convinced
-punto	Noun	point
-punto	Noun	full stop
-punto	Verb	to sting, to prick
 sorpreso	Verb	to surprise
 convinto	Verb	to convince
 state	Verb	been; state attenti: be careful!
@@ -76,7 +73,6 @@ dì	Verb	say, tell
 dì	Noun	day
 accese	Adjective	switched on; lit
 espresso	Noun	espresso (coffee)
-letta	Verb	read
 letti	Verb	read
 letti	Noun	beds
 digitale	Adjective	digital
@@ -346,7 +342,6 @@ opposti	Adjective	opposite
 servita	Verb	served
 brevettata	Verb	patented
 grande	Adjective	big, large; great
-miglio	Noun	mile
 segretario	Noun	secretary
 stretta	Adjective	close, tight, narrow; grip
 resa	Verb	made, given
@@ -368,3 +363,115 @@ determinati	Adjective	certain, particular; determined
 determinata	Adjective	certain, particular; determined
 determinato	Adjective	certain, particular; determined
 miglia	Noun	miles
+tingi	Proper noun	Tingi (a first name)
+zama	Proper noun	Zama (a first name)
+esce	Verb	he, she or it goes out, comes out
+uscì	Verb	he, she or it went out, came out
+gente	Noun	people
+troppo	Adverb	too; too much
+troppo	Determiner	too much; too many (troppi)
+libera	Adjective	free; clear (of the way)
+libera	Verb	he, she or it frees
+sgattaiolarono	Verb	they crept away, sneaked off
+bilancia	Noun	scales, balance
+bilancia	Verb	he, she or it balances
+serve	Verb	he, she or it serves; is needed, is useful
+serve	Noun	servants (women)
+alzò	Verb	he or she lifted, raised (si alzò: he or she got up)
+alzo	Verb	I lift, I raise (mi alzo: I get up)
+monello	Adjective	naughty
+monello	Noun	naughty child
+chiese	Verb	he or she asked
+chiese	Noun	churches
+arancio	Noun	orange tree; orange
+arancio	Adjective	orange
+seccarti	Verb	to dry out; to get annoyed
+addormenta	Verb	he, she or it puts to sleep (si addormenta: he or she falls asleep)
+addormentò	Verb	he or she put to sleep (si addormentò: he or she fell asleep)
+addormentai	Verb	I put to sleep (mi addormentai: I fell asleep)
+addormentarono	Verb	they put to sleep (si addormentarono: they fell asleep)
+addormentare	Verb	to put to sleep (addormentarsi: to fall asleep)
+stare	Verb	to stay; to be
+vergognò	Verb	he or she was ashamed (si vergognò: was ashamed)
+vicenda	Noun	event, story (a vicenda: each other)
+scomparsa	Noun	disappearance; death
+scomparsa	Verb	disappeared
+affianco	Adverb	beside, next to
+vaso	Noun	pot, jar; vase
+ruppe	Verb	he, she or it broke
+rompeva	Verb	he, she or it broke, was breaking
+rotto	Verb	broken
+rotto	Adjective	broken
+semini	Noun	little seeds
+tracciato	Verb	marked out, traced
+tracciato	Noun	route, layout
+compì	Verb	he, she or it carried out; turned (an age)
+emozionata	Adjective	excited; moved
+emozionato	Adjective	excited; moved
+emozionati	Adjective	excited; moved
+usarono	Verb	they used
+duramente	Adverb	hard; harshly
+cadute	Verb	fallen
+cadute	Noun	falls
+piccini	Noun	little ones
+staccate	Verb	come off, taken off
+raspare	Verb	to scratch about; to scrape
+cappelliere	Noun	luggage racks; hatboxes
+obliterarono	Verb	they stamped (tickets)
+mettevano	Verb	they put
+sandali	Noun	sandals
+usato	Verb	used
+usato	Adjective	used, second-hand
+nervoso	Adjective	nervous
+tirò	Verb	he, she or it pulled; threw; kicked (a ball)
+strisciarono	Verb	they crawled
+amiche	Noun	friends (women or girls)
+fregato	Verb	tricked, cheated; rubbed
+talento	Noun	talent, gift
+canto	Noun	song, singing
+canto	Verb	I sing
+ondeggiava	Verb	he, she or it swayed
+pregava	Verb	he, she or it begged; prayed
+accordò	Verb	he, she or it granted; agreed
+avido	Adjective	greedy
+grosso	Adjective	big, large
+posò	Verb	he, she or it put down (si posò: landed, perched)
+ignorando	Verb	ignoring; not knowing
+guidato	Verb	led, guided; driven
+fauci	Noun	jaws
+strinse	Verb	he, she or it squeezed, held tight; narrowed (the eyes)
+miglio	Noun	mile; also: millet (a cereal)
+seduta	Adjective	sitting, seated
+seduta	Noun	session, sitting
+sbrigai	Verb	I finished quickly (mi sbrigai: I hurried)
+vestito	Noun	dress; suit
+vestito	Adjective	dressed
+caschi	Noun	bunches (of bananas); helmets
+cocco	Noun	coconut
+salutarono	Verb	they greeted; said goodbye to
+concordarono	Verb	they agreed
+copertina	Noun	little blanket; cover (of a book)
+razza	Noun	breed, kind (razza di stupido!: you idiot!)
+strappò	Verb	he, she or it tore; snatched
+piccola	Adjective	little, small
+piccola	Noun	little girl, little one
+presto	Adverb	soon; early
+freddi	Adjective	cold
+figure	Noun	pictures; figures
+passare	Verb	to pass, to go by; to spend (time)
+recuperare	Verb	to catch up; to get back
+italiano	Adjective	Italian
+italiano	Noun	Italian (the language, or a person)
+nomini	Verb	you name, you mention; you appoint
+letta	Verb	read
+letta	Proper noun	Letta (a first name)
+rose	Noun	roses
+rose	Proper noun	Rose (a first name)
+tessa	Proper noun	Tessa (a first name)
+orange	Proper noun	Orange (a surname)
+male	Adverb	badly (sentirsi male: to feel ill)
+male	Noun	evil, harm; pain
+bellissima	Adjective	very beautiful
+venivano	Verb	they came; they were (venivano buttati: they were thrown)
+calmante	Adjective	calming; also: a medicine that calms
+punto	Noun	point; full stop; also: stung, pricked

@@ -38,11 +38,12 @@
     await openTheBook('spanish');
     await until(() => document.querySelector('.house-mark'), 'the house');
     await picture('reading');
-    for (const [place, selector] of [['Vocabulary', '#vocab-panel.open'], ['Settings', '.frame-page']]) {
+    // Vocabulary's Close is in the bottom bar, which stays under it.
+    for (const [place, selector, closeIn] of [['Vocabulary', '#vocab-panel.open', '#footline'], ['Settings', 'dialog.frame-page', 'dialog.frame-page']]) {
       await openPlace(place);
       await until(() => document.querySelector(selector), place);
       await picture(place.toLowerCase());
-      await press('Close', selector);
+      await press('Close', closeIn);
     }
     await picture('reading-again');
     document.querySelector('.blur-stopper').remove();

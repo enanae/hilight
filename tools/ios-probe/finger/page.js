@@ -199,6 +199,7 @@
     leaveAndComeBack: (seconds = 4) => order('leave-and-come-back', { seconds }),
     /** HiLight as an app of its own: Safari's share menu, "Add to Home Screen", and then the icon. */
     addToHomeScreen: () => order('add-to-home-screen'),
+    /** From its icon there. The page left behind in Safari gets no answer. */
     openFromHomeScreen: (name) => order('open-from-home-screen', { text: name }),
     look: () => order('look'),
     /** Not through order(): nothing answers after this, not even where the keyboard is. */

@@ -643,7 +643,15 @@ export function writeBooks(dir) {
     germanLongWord: oneChapterBook('de', 'Geschwindigkeitsbegrenzung', 'Geschwindigkeitsbegrenzung gilt hier nicht. Der Mann fährt schnell nach Hause.'),
     // A word wider than the list of Vocabulary on a laptop.
     germanLongestWord: oneChapterBook('de', 'Kapitel eins', 'Der Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen glänzt. Der Mann fährt schnell nach Hause.'),
+    // Two forms of one verb, "is" and "are".
+    englishIsAndAre: oneChapterBook('en', 'Chapter one', 'The old house is empty. The tall trees are green. Nobody is there.'),
+    // The same two after sixty other words: past the twelve that are looked up ahead each time the page is still.
+    englishIsAndAreLate: oneChapterBook('en', 'Chapter one', 'When spring came early that year, every farmer near our little village went out before sunrise with new tools. Some carried seeds, others brought wooden fences, ropes, buckets, ladders or heavy stones. Children helped until lunch, then ran home through muddy fields while their dogs barked at birds, rabbits, passing carts and strangers. Later someone baked bread, cooked soup, washed plates, told stories and sang songs about rivers. The old house is empty. The tall trees are green.'),
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
+    // A form of птах "bird" that is a rarer noun of its own too, also "bird" (Ane, 28 Dec 2026).
+    ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
+    // A verb the table of forms lists under its partner, zaśpiewać, which its own page does not name.
+    polishSinging: oneChapterBook('pl', 'Rozdział pierwszy', 'Anna lubi śpiewać. Jej brat nie chce śpiewać w domu.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
     spanishIdiom: oneChapterBook('es', 'Capítulo uno', 'Marta bajó la cabeza y salió del cuarto. El caballo tiene una cabeza muy grande.'),

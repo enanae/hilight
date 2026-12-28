@@ -5,6 +5,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
 import { giveThaiPartsLevels } from './thai-words-apart';
+import { tableCameLater } from './first-table';
 import { keepShownLevels } from './keep-shown-levels';
 import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
@@ -75,18 +76,23 @@ export async function useFormTable(code: string): Promise<void> {
   await asUpdateWork(() => formTableWork(code));
 }
 
-async function formTableWork(code: string): Promise<void> {
-  await offerFormTable(code);
+/** Levels that earlier versions saved under another word because of the language's table are put right, each kind once. */
+async function putRightWhatTablesMoved(code: string): Promise<void> {
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
   await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
+  await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
+  await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
+  await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
+}
+
+async function formTableWork(code: string): Promise<void> {
+  await offerFormTable(code);
+  if (!tableCameLater(code)) await putRightWhatTablesMoved(code);
   try {
     giveBackWordsInNames(code);
   } catch (error) {
     console.error('[hilight] could not give back words ignored with a name:', error);
   }
-  await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
-  await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
-  await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
   // After the moves above, which are of words that followed another one before.
   await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
   await giveThaiPartsLevels(code).catch((error: unknown) => console.error('[hilight] could not give the parts of Thai words their levels:', error));

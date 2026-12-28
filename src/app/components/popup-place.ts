@@ -12,8 +12,6 @@ import { type Box } from '../visible-area';
 export const GAP = 8;
 /** The space between a card and the message line on its edge (message-line.css). */
 export const MESSAGE_GAP = 4;
-/** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
-export const TAP_SLOP = 10;
 /** Up to a phone's width (screen-size.ts) the popup is a sheet at the bottom of the screen. */
 const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */

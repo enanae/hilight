@@ -295,4 +295,12 @@ export async function laptopPracticeKeysWorkOnAFrenchKeyboard(ctx) {
     timeout: 3000,
     message: 'the key marked 2 answered Knew it',
   });
+  // D answers Knew it, as → does (Ane, 27 Dec).
+  await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { message: 'the second card in place' });
+  await page.settled({ atLeast: 100 });
+  await azertyKey(page, 1);
+  await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the second answer shown' });
+  await page.settled({ atLeast: 100 });
+  await page.key('d');
+  await page.waitFor(() => document.querySelector('.practice-end-title'), { timeout: 3000, message: 'D answered Knew it' });
 }

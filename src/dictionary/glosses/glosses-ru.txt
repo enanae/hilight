@@ -1,0 +1,4 @@
+жил-был	Verb	once upon a time there lived (at the start of a fairy tale)
+жила-была	Verb	once upon a time there lived (at the start of a fairy tale)
+жили-были	Verb	once upon a time there lived (at the start of a fairy tale)
+жило-было	Verb	once upon a time there lived (at the start of a fairy tale)

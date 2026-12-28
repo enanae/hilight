@@ -129,7 +129,6 @@ neuester	Adjective	newest, latest
 neusten	Adjective	newest, latest
 email	Noun	email
 emails	Noun	emails
-laut	Adjective	according to; loud
 gekochte	Adjective	cooked, boiled
 gekochten	Adjective	cooked, boiled
 gekochter	Adjective	cooked, boiled
@@ -191,3 +190,90 @@ richterposten	Noun	post as a judge, posts as a judge
 algenblüte	Noun	algal bloom (algae growing very fast in water)
 blütebedingungen	Noun	conditions for blooming
 herzog	Noun	duke; also a verb: he or she spoke ill of somebody (from herziehen)
+eselskind	Noun	young donkey, foal
+maathai	Proper noun	Maathai (a surname)
+wachsklumpen	Noun	lump of wax
+verdient	Verb	earned; deserved
+herumlagen	Verb	lay around
+wildblumen	Noun	wild flowers
+ma	Noun	mum
+überlebenstricks	Noun	tricks for staying alive
+eisenwerkzeuge	Noun	iron tools
+tontopf	Noun	clay pot
+allein	Adjective	alone, on your own
+allein	Adverb	only, solely
+eben	Adverb	just now; just, simply
+eben	Adjective	even, flat
+zerbrach	Verb	broke, broke into pieces
+zerbrochen	Verb	broken, broken into pieces
+liebste	Adjective	favourite; dearest
+liebster	Adjective	favourite; dearest
+liebstes	Adjective	favourite; dearest
+liebsten	Adjective	favourite (am liebsten: best of all); dearest
+je	Adverb	ever; each (je mehr, desto besser: the more, the better)
+davonfliegen	Verb	to fly away
+ablagen	Noun	shelves, racks
+straßenverkäufer	Noun	street seller, street sellers
+straßenverkäufern	Noun	street sellers
+auszutragen	Verb	to hold (a contest); to deliver (newspapers)
+kehre	Verb	I sweep, I turn; sweep!, turn! (said to one person)
+wiegte	Verb	rocked, swayed
+geschafft	Verb	managed (to do something); created
+reiche	Adjective	rich
+reiche	Verb	I pass, I hand
+reichen	Adjective	rich
+reichen	Verb	to be enough; to pass, to hand
+jungen	Adjective	young
+jungen	Noun	boy, boys
+namens	Preposition	called, by the name of
+holzstab	Noun	wooden stick
+summen	Verb	to hum, to buzz; humming, buzzing
+schwärmten	Verb	swarmed, flew in a swarm; were full of enthusiasm
+löschte	Verb	put out (a fire); deleted
+laut	Adjective	loud; loudly
+laut	Preposition	according to
+schirmakazie	Noun	umbrella acacia (a tree)
+böse	Adjective	angry; bad, evil
+verfehlte	Verb	missed (a target)
+zauberkorb	Noun	magic basket
+zauberblätter	Noun	magic leaves
+zauberplatz	Noun	magic place
+zauberplatzes	Noun	of the magic place
+botengang	Noun	errand
+bergen	Noun	mountains
+bergen	Verb	to rescue; to recover
+kokosreis	Noun	coconut rice
+bratfisch	Noun	fried fish
+eingenommene	Adjective	taken in, earned (of money)
+lieblingsdecke	Noun	favourite blanket
+geschichte	Noun	story; history
+geschichten	Noun	stories
+erwiderte	Verb	replied, answered
+westpfahl	Proper noun	Westpfahl (a surname)
+rose	Noun	rose
+rose	Proper noun	Rose (a first name)
+espen	Proper noun	Espen (a first name)
+johannessen	Proper noun	Johannessen (a surname)
+ker	Proper noun	Ker (a surname)
+thomas	Proper noun	Thomas (a first name)
+michael	Proper noun	Michael (a first name)
+traf	Verb	met; hit (a target)
+trägt	Verb	he, she or it carries; he, she or it wears
+hinfuhren	Verb	went there, drove there
+zerbrachen	Verb	broke, broke into pieces
+großer	Adjective	big, large; tall
+großer	Adjective	great, important
+freie	Adjective	free; open (of land)
+diejenige	Pronoun	the one (diejenige, die: the one who)
+passend	Adjective	suitable, matching; exact (of money)
+dahin	Adverb	there, to that place; away, gone
+kommen	Verb	to come; to arrive
+machte	Verb	made; did (machte einen Spaziergang: went for a walk)
+machten	Verb	made; did (machten einen Ausflug: went on a trip)
+fingen	Verb	caught (fingen an: began)
+hielt	Verb	held; stopped (hielt inne: paused)
+ausgefallenen	Adjective	fallen out (of hair or feathers); unusual
+spielen	Verb	to play; also: playing, games
+singen	Verb	to sing; also: singing
+schicken	Verb	to send; also: smart, stylish
+stock	Noun	stick; floor, storey (of a building)

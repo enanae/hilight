@@ -53,6 +53,7 @@ const ONLY_FOR_TESTS_AND_TOOLS: readonly string[] = [
   'resetNetworkState',
   'resumeEndpoint',
   'setHyphenatedWords',
+  'setStarterPages',
   'setWordTypes',
   'sharedLookupsRunning',
   'storyStart',

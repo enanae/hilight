@@ -133,7 +133,7 @@ export function simulate(design, reader = {}, { session = FIFTY_WORDS, changed =
   const numbers = valuesOf(changed);
   const who = { ...USUAL_READER, ...reader };
   const missing = new Set(outOfReach(design, who));
-  const drawn = Object.keys(JOBS).filter((job) => waysOf(design, job).length > 0);
+  const drawn = Object.keys(session.often).filter((job) => waysOf(design, job).length > 0);
   const cannotDo = drawn.filter((job) => waysOf(design, job).flat().some((move) => missing.has(move)));
   const jobs = jobsInOrder(session).filter((job) => drawn.includes(job) && !cannotDo.includes(job));
   const { stretches, costs } = goThrough(design, jobs, setUp(design, who, numbers), numbers);

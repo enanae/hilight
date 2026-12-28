@@ -45,7 +45,7 @@ export interface SheetDragContext {
 
 /** Inside a pattern's word rows that scroll in their own box (LowLine.tsx): the finger scrolls them, and does not drag the sheet. */
 function inScrollingRows(target: EventTarget | null): boolean {
-  const rows = target instanceof Element ? target.closest('.word-panel-low-slots') : null;
+  const rows = target instanceof Element ? target.closest('.word-panel-low-slots, .own-panel-info') : null;
   return rows !== null && rows.scrollHeight > rows.clientHeight + 1;
 }
 

@@ -15,7 +15,7 @@ readers download.
 ## Use it
 
 ```
-node tools/keyboard-simulation.mjs                              the word panel's keys of today, used in four ways
+node tools/keyboard-simulation.mjs                              the word panel's keys of today, used in five ways
 node tools/keyboard-simulation.mjs my-keys.mjs                  your designs against them
 node tools/keyboard-simulation.mjs --layouts                    which keys each country's layout lacks
 node tools/keyboard-simulation.mjs --doubt                      how sure the comparison is (about 20 seconds)
@@ -38,6 +38,19 @@ export const DESIGNS = [{
   steps: { markAndGoOn: ['learning', 'next'], skip: ['next'] },     // the jobs are those of tools/thumb/session.mjs
 }];
 ```
+
+## Look for easier keys
+
+```
+node tools/better-keys.mjs                      what the suggested sets of keys gain (about a minute)
+node tools/better-keys.mjs --report=page.html   the same as a page with pictures
+node tools/better-keys.mjs --search             search again for the easiest keys (about ten minutes)
+```
+
+It goes through the most used sequences in reading, Practice, Sort and Vocabulary (`tools/keyboard/whole-app.mjs`), for
+every way of using the hands. How often each one is done is assumed there. The arrows, digits, Space, Enter and Esc keep
+their work, and a key that only moves never lies beside one that changes a word. The search ends in different letters from
+different starts with nearly the same strain, so the exact letters matter little. It suggests keys, and Ane chooses.
 
 ## Who and what it knows
 

@@ -997,7 +997,6 @@ riproduzione	Noun	reproduction; playing (of music, a video)
 presa	Noun	socket (for a plug); grip, hold
 ricetta	Noun	recipe; prescription
 pranzo	Noun	lunch
-accendere	Verb	to switch on, to turn on; to light
 silenziare	Verb	to mute, to silence
 corriere	Noun	courier, delivery company
 bufala	Noun	fake news, hoax; buffalo
@@ -1051,3 +1050,8 @@ miglio	Noun	mile; millet
 sostenere	Verb	to claim, to maintain; to support, to hold up
 verificare	Verb	to check, to verify; verificarsi: to happen
 arrabbiare	Verb	arrabbiarsi: to get angry; to have rabies
+sparire	Verb	to disappear
+scendere	Verb	to go down, to come down; to get off
+accendere	Verb	to light; to switch on
+essere	Verb	to be
+correre	Verb	to run

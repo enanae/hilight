@@ -1020,3 +1020,16 @@ slag	Noun	battle; blow, hit
 tænketank	Noun	think tank
 grobund	Noun	fertile ground (for something to grow)
 næststørst	Adjective	second largest
+skygge	Noun	shade, shadow
+hakke	Noun	hoe, pickaxe
+kugle	Noun	ball; bullet
+pris	Noun	price; prize, award
+høne	Noun	hen
+indbringe	Verb	to earn, to bring in
+hytte	Noun	hut, cabin
+snuppe	Verb	to snatch, to grab
+tæppe	Noun	blanket; carpet, rug
+ulykke	Noun	accident; misfortune, trouble
+licens	Noun	licence
+undskylde	Verb	to excuse; to apologise
+spekulere	Verb	to wonder; to speculate

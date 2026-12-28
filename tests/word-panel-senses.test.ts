@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { meaningParts, shownLemma, wordSenses } from '../src/app/components/word-panel/senses';
+import { meaningParts, shownLemma, wordOfMeaning, wordSenses } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 
 describe('meaningParts', () => {
@@ -56,5 +56,51 @@ describe('a form of two dictionary forms ("una voz baja": bajo "low", and bajar;
     expect(shownLemma(baja, 'baja', low!)).toBe('bajo');
     expect(shownLemma(baja, 'baja', down!)).toBe('bajar');
     expect(shownLemma(baja, 'baja', { text: 'casualty, loss', partOfSpeech: 'noun' })).toBeNull();
+  });
+});
+
+describe('the dictionary word whose meaning is shown, which gives the word in focus its level (Ane, 28 Dec 2026)', () => {
+  const entry = (word: string, own: string[], lemma?: string, ofLemma: string[] = []): DictionaryEntry => ({
+    word,
+    phonetic: '',
+    definitions: [...own.map((text) => ({ partOfSpeech: 'Noun', text })), ...(lemma ? [{ partOfSpeech: 'Noun', text: `form of ${lemma}`, formOf: true as const, lemma }] : [])],
+    lemmaDefinitions: ofLemma.map((text) => ({ partOfSpeech: 'Noun', text, of: lemma! })),
+  });
+  const meant = (language: string, asked: DictionaryEntry, usual: string, marked: boolean, text: string) =>
+    wordOfMeaning(asked, { language, word: asked.word, lookedUp: asked.word, usual, marked }, wordSenses(asked, undefined, [], usual).find((sense) => sense.text === text)!);
+
+  it('is the usual word where both words have the definition ("птаха": птах "bird", and a noun of its own, "bird")', () => {
+    const bird = entry('птаха', ['bird'], 'птах', ['bird']);
+    expect(meant('uk', bird, 'птах', true, 'bird')).toBe('птах');
+    expect(meant('uk', bird, 'птах', false, 'bird')).toBe('птах');
+    expect(meant('uk', bird, 'птаха', true, 'bird')).toBe('птаха');
+  });
+
+  it('is the usual word where its line and the definition stand under one heading (puhuminen, "verbal noun of puhua", "talking")', () => {
+    const talking: DictionaryEntry = {
+      word: 'puhuminen',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'verbal noun of puhua', formOf: true, lemma: 'puhua', group: 0 },
+        { partOfSpeech: 'Noun', text: 'talking, speaking', group: 0 },
+      ],
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to speak', of: 'puhua' }],
+    };
+    expect(meant('fi', talking, 'puhua', true, 'talking, speaking')).toBe('puhua');
+    const underAnother = { ...talking, definitions: talking.definitions.map((d, group) => ({ ...d, group })) };
+    expect(meant('fi', underAnother, 'puhua', true, 'talking, speaking')).toBe('puhuminen');
+  });
+
+  it('is the usual word of a marked spelling whose page does not name it (śpiewać, listed under zaśpiewać)', () => {
+    const sing = entry('śpiewać', ['to sing']);
+    expect(meant('pl', sing, 'zaśpiewać', true, 'to sing')).toBe('zaśpiewać');
+    // Unmarked, it shows no level that could be lost, and a level given now is its own.
+    expect(meant('pl', sing, 'zaśpiewać', false, 'to sing')).toBe('śpiewać');
+  });
+
+  it('is the other word where the definition is that one\'s alone ("una mata", a shrub, not a form of matar)', () => {
+    const shrub = entry('mata', ['shrub'], 'matar', ['to kill']);
+    expect(meant('es', shrub, 'matar', true, 'shrub')).toBe('mata');
+    expect(meant('es', shrub, 'matar', true, 'to kill')).toBe('matar');
   });
 });

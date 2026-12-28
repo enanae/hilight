@@ -46,13 +46,19 @@ export const ACTION_KEYS = {
 export type Action = keyof typeof ACTION_KEYS;
 
 /**
- * A second key that does the same. + has no key of its own on a Czech, Hungarian or Hindi keyboard, nor on a Japanese one
+ * A second key that does the same. A and D stand for ← and → wherever a left hand on the letters would have to reach
+ * for them (Ane, 27 Dec): Not sure and Know it here, and the words beside the open one (arrowKeyOf). + has no key of its own on a Czech, Hungarian or Hindi keyboard, nor on a Japanese one
  * that types kana (27 Dec), and a browser does not tell which keyboard it is: C, as in collect, is there on all of them.
  */
-export const SECOND_KEYS = { lists: 'C' } as const;
+export const SECOND_KEYS = { lists: 'C', notKnown: 'A', known: 'D' } as const;
 
-/** Both keys of an action that has two, for its button: "+ C" for aria-keyshortcuts, "+ or C" to read. */
-export const bothKeys = (action: keyof typeof SECOND_KEYS, between = ' '): string => `${ACTION_KEYS[action]}${between}${SECOND_KEYS[action]}`;
+type TwoKeyAction = keyof typeof SECOND_KEYS;
+
+/** Both keys of an action that has two, as aria-keyshortcuts lists them: "ArrowLeft A". */
+export const bothShortcuts = (action: TwoKeyAction): string => `${ACTION_KEYS[action]} ${SECOND_KEYS[action]}`;
+
+/** Both keys of an action that has two, to read: "← or A". */
+export const bothKeys = (action: TwoKeyAction, between = ' or '): string => `${keyLabel(action)}${between}${SECOND_KEYS[action]}`;
 
 /** The name a button carries in data-key for Sort's keys: letters in lower case, as keyName gives them. */
 export function dataKey(action: Action): string {
@@ -96,11 +102,20 @@ export function keyOf(event: Pick<KeyboardEvent, 'key'> & { code?: string; isCom
   return latin ? (key === key.toLocaleUpperCase() && key !== key.toLocaleLowerCase() ? latin : latin.toLowerCase()) : key;
 }
 
-/** Whether a keydown's key is the key of `action` (a letter in either case). */
+/** Whether a keydown's key is the key of `action`, or its second one (a letter in either case). */
 export function isActionKey(key: string, action: Action): boolean {
   const own = ACTION_KEYS[action];
+  const second = action in SECOND_KEYS ? SECOND_KEYS[action as TwoKeyAction] : null;
+  if (second !== null && key.toUpperCase() === second) return true;
   if (own === 'Space') return key === ' ';
   return own.length === 1 ? key.toLowerCase() === own.toLowerCase() : key === own;
+}
+
+/** The key pressed, as keyOf gives it, with A as the left arrow and D as the right one. */
+export function arrowKeyOf(event: Parameters<typeof keyOf>[0]): string {
+  const key = keyOf(event);
+  if (isActionKey(key, 'notKnown')) return ACTION_KEYS.notKnown;
+  return isActionKey(key, 'known') ? ACTION_KEYS.known : key;
 }
 
 /** The key as a button's hint shows it: ← and → for the arrows, esc for Escape, as a Mac's keyboard prints it. */

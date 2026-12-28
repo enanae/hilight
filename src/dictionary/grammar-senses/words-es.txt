@@ -24,7 +24,6 @@ políticas	Noun	policies; politicians (women)
 sola	Adjective	alone; only, single
 solos	Adjective	alone; only
 solas	Adjective	alone; only
-ven	Verb	to come; to see
 pasado	Adjective	past, last
 pasado	Verb	to pass; to spend (time); to happen
 pasado	Noun	past
@@ -91,3 +90,98 @@ patricia	Proper noun	Patricia (a first name)
 refugiados	Noun	refugees
 refugiado	Noun	refugee
 fbi	Proper noun	FBI (the police of the United States for serious crimes)
+hojas	Noun	leaves; sheets (of paper)
+hoja	Noun	leaf; sheet (of paper)
+dulces	Adjective	sweet
+dulces	Noun	sweets
+dulce	Adjective	sweet
+dulce	Noun	sweet
+puesto	Noun	job, position; stall (at a market)
+puesto	Verb	put, placed
+pueblo	Noun	village, town; people (of a country)
+llaves	Noun	keys; taps (for water)
+juma	Proper noun	Juma (a first name)
+sombra	Noun	shade; shadow
+sombras	Noun	shadows
+naranjas	Noun	oranges
+ven	Verb	they see, you see (to more than one person); also: come! (said to one person)
+fría	Adjective	cold
+aseo	Noun	washing yourself; toilet
+aseo	Verb	I wash, I clean (me aseo: I wash myself)
+visto	Verb	seen; I dress (me visto: I get dressed)
+arrancó	Verb	he, she or it started; pulled out
+cambio	Noun	change; small change (coins)
+cambio	Verb	I change
+pagado	Verb	paid
+puja	Verb	push!; he, she or it pushes
+puja	Noun	bid (at an auction)
+extraño	Adjective	strange
+extraño	Verb	I miss (someone)
+perdido	Adjective	lost
+perdido	Verb	lost
+rendido	Adjective	exhausted, worn out
+guardada	Adjective	kept, put away
+guardada	Verb	kept, put away
+barro	Noun	clay; mud
+asomaba	Verb	he or she showed; looked out or in (se asomaba: he or she looked out or in)
+copa	Noun	top (of a tree); glass (with a stem); cup
+listo	Adjective	ready; clever
+hecha	Verb	done, made
+hecha	Adjective	done, made
+encantaba	Verb	delighted (le encantaba: he or she loved it)
+afuera	Adverb	outside
+momento	Noun	moment, time
+paz	Noun	peace
+plumas	Noun	feathers; pens
+largo	Adjective	long
+largo	Noun	length (a lo largo de: along, throughout)
+ajetreo	Noun	bustle, rush
+tocó	Verb	he, she or it touched; played (le tocó: it was his or her turn)
+toque	Verb	that he or she touches or plays (que les toque: that it is their turn)
+mal	Adjective	bad
+mal	Adverb	badly
+mal	Noun	evil, harm
+armando	Verb	putting together; making (a fuss); arming
+escándalo	Noun	scandal; fuss, noise
+camino	Noun	way, path, road (camino a casa: on the way home)
+camino	Verb	I walk
+pasa	Verb	he, she or it passes; happens; also: come in!
+pasó	Verb	he, she or it passed; happened; came in
+tercero	Adjective	third
+corriendo	Verb	running
+tareas	Noun	tasks, jobs; homework
+tarea	Noun	task, job; homework
+tirado	Verb	thrown; pulled
+tirado	Adjective	lying (on the ground)
+justo	Adverb	just, exactly
+justo	Adjective	fair, just
+posó	Verb	he, she or it landed, perched (se posó: it landed); posed
+quemada	Adjective	burnt
+yuca	Noun	cassava (a plant whose root is eaten)
+apenas	Adverb	hardly, barely; as soon as
+llamaba	Verb	he or she called, was calling (se llamaba: he or she was called)
+evitarla	Verb	to avoid her; to avoid it
+ansias	Noun	longing (con ansias: eagerly)
+tomado	Verb	taken; drunk
+colorida	Adjective	colourful
+colorido	Adjective	colourful
+levantarse	Verb	to get up, to stand up
+floja	Adjective	lazy; loose, weak
+flojo	Adjective	lazy; loose, weak
+enganchada	Adjective	caught, hooked (on something)
+dirección	Noun	direction; address
+basureros	Noun	rubbish bins; dustmen
+trata	Verb	he, she or it treats; tries (se trata de: it is about)
+gimo	Proper noun	Gimo (a surname)
+felipe	Proper noun	Felipe (a first name)
+bañados	Proper noun	Bañados (a surname)
+asara	Proper noun	Asara (a surname)
+vidas	Noun	lives
+notó	Verb	he, she or it noticed
+tenían	Verb	they had, you had
+apaleado	Adjective	beaten
+llevaron	Verb	they took, carried (se llevaron una sorpresa: they got a surprise)
+gallinas	Noun	hens
+descubierto	Verb	discovered; also: open, uncovered
+naranja	Noun	orange (the fruit or the colour)
+gallina	Noun	hen, chicken

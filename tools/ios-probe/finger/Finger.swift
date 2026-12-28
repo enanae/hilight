@@ -245,8 +245,10 @@ final class Finger: XCTestCase {
     [frame.minX, frame.minY, frame.width, frame.height].map { Double($0) }
   }
 
-  /// The names of the buttons outside the page, to find what this version of iOS calls them.
+  /// The names of all buttons and rows, to find what this version of iOS calls them. Read from one picture of all that
+  /// Safari shows: asked one by one, a button that had just gone ended the whole test (27 Dec 2026).
   private func names() -> [String] {
-    safari.buttons.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" }
+    guard let shown = try? safari.snapshot() else { return [] }
+    return everything(in: shown).filter { [.button, .cell, .switch].contains($0.elementType) }.prefix(60).map { "\($0.label)|\($0.identifier)" }
   }
 }

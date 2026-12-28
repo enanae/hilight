@@ -39,6 +39,7 @@ What every download promises:
 | **Word forms** ("fuimos" is a form of "ir") | When a book in the language opens, without asking, or on the Storage page | `hilight-form-tables` (`src/forms/download.ts`) | Works once a book in the language has been opened with internet |
 | **Lists for the word page and for splitting**: word families, tables of forms, compounds, counting words, Thai and Chinese word lists | When first needed, without asking | `hilight-data-files` (`src/service-worker.js`, `src/downloads/site-lists.ts`) | Works for each list that was used once with internet |
 | **Starter books** | When the reader picks one | With the reader's books | Works once opened |
+| **Definitions of a starter book's words**: 30 to 150 kB each, 430 kB for English | When the starter book opens, without asking | `hilight-data-files` (`src/dictionary/starter-definitions.ts`) | Every word of the book has its definition once the book has been opened with internet |
 | **Code that opens PDF and Kindle files** | When such a file is first opened | `hilight-app-…` | Works once such a file has been opened with internet |
 
 Definitions and word histories from Wiktionary are answers to look-ups and not files: they are kept with the

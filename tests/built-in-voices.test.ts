@@ -16,14 +16,12 @@ const voice = vi.hoisted(() => ({
 vi.mock('../src/voice/built-in-voice', () => ({
   soundOf: voice.soundOf,
   readyVoice: voice.readyVoice,
-  stopPlaying: voice.stopPlaying,
-  play: voice.play,
   sayAhead: voice.sayAhead,
-  unlockAudio: voice.unlockAudio,
   stopVoiceDownload: voice.stopVoiceDownload,
   voiceStored: async () => voice.stored,
   voiceDownloadMb: (v: { downloadMb: number }) => v.downloadMb + 34,
 }));
+vi.mock('../src/voice/play-sound', () => ({ play: voice.play, stopPlaying: voice.stopPlaying, unlockAudio: voice.unlockAudio }));
 
 const { listen, listenAhead, readOpenedAloud } = await import('../src/app/listen');
 const { lightVisit } = await import('../src/app/crash-guard');

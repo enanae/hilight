@@ -48,8 +48,8 @@ export interface FormTable {
   readonly withoutUsual?: FormTable;
   /** The word a spelling usually is, as counted in real text (usual.ts); undefined where none was counted. */
   usualWord?(key: string): string | undefined;
-  /** Set on a table that reads Turkish endings as version 2.5.0 did, before one more part of a word was read (usual-lists.ts). */
-  readonly beforeLastParts?: true;
+  /** Set on a table that finds the words it does not list as version 2.5.0 did, for the levels given there (usual-lists.ts). */
+  readonly asIn2_5?: true;
 }
 
 /** Digit value of a base-36 character, or -1. */

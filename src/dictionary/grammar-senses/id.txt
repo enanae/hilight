@@ -266,8 +266,6 @@ tertentu	Adjective	certain, particular
 ada	Verb	there is, there are
 ada	Verb	to be (somewhere)
 ada	Verb	to have
-jadi	Verb	to become
-jadi	Conjunction	so
 menjadi	Verb	to become, to be
 punya	Verb	to have, to own
 ayo	Interjection	come on, let's

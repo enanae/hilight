@@ -274,6 +274,11 @@ const TURKISH_SINCE_26_DEC = `
   antlaşmalar antlaşmaları kaplandı yoldu ayırdı amerikan italyan
   amerikanın helena selman
   almanlar desenli eksenli baltık soğurum siliya sinerji
+  abideleştirmek aksatmak aksırtmak belirsizleştirmek bereketlendirmek birazdan birleştirdiler camlatmak
+  dakikalarca dalgalanma domaltmak döşetmek düzenleyici eşleştirmek filizlendirmek gebertmek geliştirmeci
+  hançerletmek inceltmek kaplatmak kaplattırmak katlatmak kovuşturma koşturdular likidite ovalatmak pazarlamacı
+  rutubetlendirmek sağduyulu sevindirmek silahlandırmak sinirlendirmek soğudular taşlatmak topraklatmak utandırmak
+  yedirtmek yoklatmak yoksullaştırmak zımbalatmak çabukça çaresizce ördüler
 `.trim().split(/\s+/);
 
 /** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */
@@ -371,6 +376,11 @@ const SPANISH_SINCE_26_DEC = `
 const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
 const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
 
+/** What some Turkish spellings followed in version 2.5.0: adamda "on the man" was a form of ada "island", ördüler "they knitted" of örtmek "to cover". */
+const TURKISH_IN_2_5: readonly (readonly [spelling: string, word: string])[] = [
+  ['adamda', 'ada'], ['birleştirdiler', 'birleştirtmek'], ['koşturdular', 'koşturtmak'], ['latince', 'latince'], ['soğudular', 'soğutmak'], ['ördüler', 'örtmek'],
+];
+
 const words = (text: string): readonly string[] => text.split(' ');
 /** Spellings the lists named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother", dit "says" "a saying"). */
 const PORTUGUESE_SINCE_2_5 = words(
@@ -448,10 +458,9 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5)],
   es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5],
   fi: [before(FINNISH_SINCE_25_DEC)],
-  // adamda "on the man" was a form of ada "island" until 27 Dec 2026.
   tr: [
-    (today) => new Map(before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC])(today)).set('adamda', 'ada'),
-    (today) => new Map(before(TURKISH_SINCE_26_DEC)(today)).set('adamda', 'ada'),
+    (today) => new Map([...before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC])(today), ...TURKISH_IN_2_5]),
+    (today) => new Map([...before(TURKISH_SINCE_26_DEC)(today), ...TURKISH_IN_2_5]),
   ],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map(), before(HINDI_SINCE_2_5)],
@@ -471,11 +480,13 @@ const PARTICIPLES_UNDER_VERBS_SINCE: Readonly<Record<string, number>> = { it: 1,
 
 /**
  * The table as it answered when the language's list had this number. Until the version after 2.5.0, Turkish altındaydı
- * "was under" followed altın "gold" (turkishWordBeforeLastPart in turkish-nouns.ts).
+ * "was under" followed altın "gold" (turkishWordBeforeLastPart in turkish-nouns.ts), and Finnish annettuja "given" and
+ * kalleimpia "the dearest" and Arabic الإثنين "Monday" were words of their own (participles.ts, arabic-hamza.ts).
  */
 export const tableReadAsAt = (language: string, number: number, table: FormTable): FormTable =>
-  language === 'tr' && number < TURKISH_LAST_PARTS_SINCE ? { ...table, beforeLastParts: true } : table;
-const TURKISH_LAST_PARTS_SINCE = 2;
+  number < (READ_OTHERWISE_SINCE[language] ?? 0) ? { ...table, asIn2_5: true } : table;
+/** The number of the list from which on words the table does not list are found otherwise than in version 2.5.0. */
+const READ_OTHERWISE_SINCE: Readonly<Record<string, number>> = { tr: 2, fi: 1, ar: 5 };
 
 /** Whether participles followed their verb when the language's list had this number. */
 export const participlesUnderVerbsAt = (language: string, number: number): boolean => number >= (PARTICIPLES_UNDER_VERBS_SINCE[language] ?? 0);

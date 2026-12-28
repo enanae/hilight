@@ -1,6 +1,7 @@
 /**
  * English verbs in their forms, both ways round: the form a place asks for (verbFor), and the verbs a printed word may
- * be a form of (verbsOf), by which "took place" is found as take place (expressions.ts): English has no table of forms.
+ * be a form of (verbsOf), by which "took place" is found as take place (expressions.ts), also while the table
+ * of word forms is not on the device.
  *
  * verbFor is for a pattern's filled-in definition (pattern-filling.ts): a gap filled with a word's dictionary
  * definition ("arrive") takes the form its place asks for, so that "have just (done)" reads "have just arrived", not

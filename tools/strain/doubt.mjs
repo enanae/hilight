@@ -6,7 +6,7 @@
  */
 
 /** Random numbers between 0 and 1 that are the same on every run (mulberry32). */
-function randomFrom(seed) {
+export function randomFrom(seed) {
   let state = seed;
   return () => {
     state = (state + 0x6d2b79f5) | 0;

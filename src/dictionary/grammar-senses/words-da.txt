@@ -92,3 +92,96 @@ næststørste	Adjective	second largest
 slags	Noun	kind, sort (en slags: a kind of)
 tænketanken	Noun	the think tank
 alle	Pronoun	all, everybody
+kort	Adjective	short
+kort	Noun	card; map
+al	Determiner	all
+mor	Noun	mother, mum
+sur	Adjective	angry, cross; sour
+sure	Adjective	angry, cross; sour
+hakkeskaft	Noun	the handle of a hoe
+glasskår	Noun	a piece of broken glass
+byttepenge	Noun	change (money given back)
+lærestreg	Noun	a lesson (learned the hard way)
+honningkald	Noun	the call of the honeyguide, a bird that leads people to honey
+fjerne	Verb	to remove
+fjerne	Adjective	distant, far-away (i det fjerne: in the distance)
+ene	Determiner	one, of two (den ene: one of them)
+ene	Adjective	alone
+faret	Verb	rushed, run (faret vild: lost)
+vild	Adjective	wild (fare vild: to get lost)
+vildt	Adverb	wildly
+vildt	Adjective	wild
+vildt	Noun	game (wild animals)
+stod	Verb	stood; was written (der stod: it said)
+lærte	Verb	learned; taught
+længe	Adverb	long, for a long time (for længe siden: long ago)
+lettere	Adjective	easier; lighter
+stak	Verb	stuck, put; stung
+stak	Noun	stack, pile
+døde	Verb	died
+døde	Adjective	dead
+sagde	Verb	said
+kaster	Verb	throw, throws; cast, casts
+rette	Verb	to correct; to straighten
+rette	Noun	place (til rette: in place, comfortable)
+slidt	Adjective	worn, shabby
+slidt	Verb	worked hard; worn out
+dytten	Noun	honking, the sound of a horn
+kørte	Verb	drove; ran
+skred	Verb	slipped, slid (skred frem: went on)
+skred	Noun	slide, landslide
+spiller	Noun	player
+spiller	Verb	play, plays
+nikkede	Verb	nodded; headed (a ball)
+red	Verb	rode; make! (red op: make the bed)
+redt	Verb	made (redt op: made the bed); combed
+redte	Verb	made (redte op: made the bed); combed
+syne	Noun	sight (til syne: into view)
+banket	Verb	beaten; knocked
+hav	Noun	sea, ocean
+videre	Adverb	further, onwards
+videre	Adjective	wider
+skrå	Adjective	sloping, slanting (på skrå: at an angle)
+tørre	Adjective	dry
+tørre	Verb	to dry
+summen	Noun	humming, buzzing; the sum
+bo	Verb	to live (in a place)
+bo	Noun	nest; estate (what a dead person leaves)
+boet	Verb	lived (in a place)
+boet	Noun	the nest; the estate (what a dead person leaves)
+voksen	Adjective	grown-up, adult
+voksen	Noun	adult, grown-up; the wax
+ledt	Verb	searched, looked for; led, guided
+sad	Verb	sat, was sitting
+kneb	Verb	pinched, squeezed (kneb øjnene sammen: squeezed his or her eyes nearly shut)
+kneb	Noun	trick
+kurven	Noun	the basket; the curve
+store	Adjective	big, large; great
+talte	Verb	spoke, talked; counted
+bød	Verb	offered, invited; ordered
+revet	Verb	torn; pulled
+revet	Noun	the reef
+nøje	Adverb	closely, carefully
+streng	Adjective	strict
+streng	Noun	string
+imod	Preposition	against; towards
+kære	Adjective	dear
+bank	Noun	bank; a beating (få bank: to get a beating)
+ti	Numeral	ten
+frø	Noun	seed; frog
+langt	Adverb	far; a lot, much (langt bedre: much better)
+langt	Adjective	long
+modne	Adjective	ripe; mature
+modne	Verb	to ripen
+droppede	Verb	dropped (droppede ud: dropped out)
+drev	Verb	drove; drifted, wandered; ran (a business)
+pres	Noun	pressure
+pres	Verb	press!, push! (said to one person)
+ker	Proper noun	Ker (a surname)
+gulere	Proper noun	Gulere (a surname)
+toms	Proper noun	Tom's (Tom is a first name)
+tom	Proper noun	Tom (a first name); also: empty
+lav	Adjective	low; also: make!, do! (said to one person)
+høj	Adjective	high, tall; loud; also: a hill
+ret	Noun	right; court (of law); dish (of food); also: quite, rather
+vuggede	Verb	rocked, swayed
