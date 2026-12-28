@@ -58,7 +58,6 @@ import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
 import { choosePhraseLevel } from './vocab/phrase-changes';
 import { ShareRoom } from './vocab/ShareRoom';
-import { IgnoredRow, useIgnoredList } from './vocab/IgnoredRow';
 import { FindNames } from './vocab/FindNames';
 import { MARKED_HOW } from './vocab/marked-filter';
 
@@ -84,7 +83,7 @@ export function VocabPanel(): JSX.Element {
 
   // The open book's words when a book is open, all saved words when none is (VT1) or when the reader asks for them.
   const choices = useListChoices(lang, book !== null, open);
-  const { bookMode, kind, setKind, showingPhrases, search, setSearch, filter, setFilter, order } = choices;
+  const { bookMode, kind, setKind, showingPhrases, showingIgnored, search, setSearch, filter, setFilter, order } = choices;
   const position = useListPosition();
   const { limit, setLimit, from, setFrom, setGoingTo, focused, setFocused, cameBackTo, setCameBackTo, listScroll } = position;
   const pages = useWordPageStack();
@@ -125,7 +124,7 @@ export function VocabPanel(): JSX.Element {
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
   const { listWaits, pageOnly } = useListWaits({ sideBySide, coming: sought.cardPageComing, covering: entries.length > 0 && openedFromCard.current });
-  const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
+  const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly: pageOnly || showingIgnored }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
   const coverage = useCoverageOf(book ? bookWords : null, lang, listVersion);
@@ -164,7 +163,7 @@ export function VocabPanel(): JSX.Element {
 
   // While the list waits it has no rows, which says nothing about whether the word looked for is in it.
   const settled = !listWaits && (!bookMode || (index !== null && lemmasLoaded));
-  const scroll = useListScroll({ open, book, lang, settled, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
+  const scroll = useListScroll({ open, book, lang, settled, elsewhere: showingIgnored || entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
 
   /** The reader moves the list, presses in it or uses a key: it is not taken back to where they were, and the row they came back to lets go of its fill. */
   const onListTouched = () => {
@@ -222,7 +221,7 @@ export function VocabPanel(): JSX.Element {
   const { inScroll, searchBelow, barsFolded, shortcuts } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
   const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
-  const shareShown = !showingPhrases && !search;
+  const shareShown = !showingPhrases && !showingIgnored && !search;
   const shareWaiting = shareShown && book !== null && coverage === null;
   const shareLine = shareShown && (shareWaiting || (coverage && coverage.total > 0)) ? <ShareRoom coverage={coverage} book={book} reading={reading} /> : null;
   const rowProps: RowProps = {
@@ -244,8 +243,7 @@ export function VocabPanel(): JSX.Element {
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const levelCounts = showingPhrases ? phrases.levelCounts : view.counts;
-  const ignored = useIgnoredList(scroll.drawEnd);
-  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored: ignored.show }, choices, listed);
+  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
       <SearchField class="vocab-search" label={showingPhrases ? 'Search phrases' : 'Search words'} search={search} placeholder={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} onSearch={(text) => refilter(() => setSearch(text))} />
@@ -313,15 +311,15 @@ export function VocabPanel(): JSX.Element {
             refilter={refilter}
           />
         </div>
-        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && !reading && (
+        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && !showingIgnored && findNames && book && !reading && (
           <div class="vocab-names-row">
             <FindNames book={book} lang={lang} />
           </div>
         )}
-        {!showingPhrases && <IgnoredRow lang={lang} names={listed.names} open={ignored.open} asked={ignored.asked} onToggle={ignored.toggle} />}
       </div>
       <PanelBottom
         config={config}
+        lang={lang}
         bookMode={bookMode}
         choices={choices}
         choosing={choosing}

@@ -7,7 +7,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { openCardInVocabulary } from '../../word-in-vocabulary';
 import { showExpressionOfPressed, pressedWordSpan } from '../../pressed-word';
 import { language, showsHanja, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../../state';
-import { nameWholeRun, toggleName } from '../../word-mode';
+import { ignoreWholeName } from '../../word-mode';
 import { definitionFound, guessName } from '../../name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../../phrases/outline';
 import { FixTab, Row as FixRow } from './FixTab';
@@ -39,7 +39,7 @@ import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
 import { useRememberedDefinition } from './use-remembered-definition';
-import { isIgnoredHere } from '../../corrections';
+import { ignoredAsName, ignoredInFocus } from '../../ignored-here';
 import { wordLookedUp } from '../../translation-invite';
 import { looksLikeName, lowFacts, ownSenseHere, panelSenses, unusualReading } from './panel-senses';
 
@@ -143,7 +143,8 @@ export function WordPanelBody(props: {
   // Until the dictionary answers, the word as shown stands in, so that the tables on the device can give its article at once.
   const lowGuess = low && !result?.ok ? (lowBase ?? popup.lookup ?? popup.word) : null;
   // A word shown as a name takes no article (17 Dec 2026: "la Ximena"), whatever class the dictionary gives its page.
-  const shownAsName = name?.kind === 'name' || keptName || popup.properNoun === true;
+  const ignored = ignoredInFocus();
+  const shownAsName = (ignored !== null && ignoredAsName(ignored)) || keptName || popup.properNoun === true;
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess, shownAsName);
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
   // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
@@ -221,17 +222,17 @@ function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, resu
   const lang = language.value;
   const context = popup.context;
   const shown = result !== null && context !== undefined;
-  const taken = shown && isIgnoredHere(lang, context.printed, popup.word);
-  const guess = shown && !taken ? guessName(span, lang, hasDefinition) : null;
+  const ignored = ignoredInFocus() !== null;
+  const guess = shown && !ignored ? guessName(span, lang, hasDefinition) : null;
   const run = guess?.kind === 'run' ? guess : null;
   useEffect(() => {
     if (!run) return;
     drawGuessOutline(run.first, run.last);
     return clearGuessOutline;
   }, [run?.first, run?.last]);
-  if (taken) return { kind: 'name', onTakeBack: toggleName };
-  if (run) return { kind: 'run', text: run.text, onName: () => nameWholeRun(run.text) };
-  return guess ? { kind: 'word', onName: toggleName } : null;
+  if (ignored) return { kind: 'ignored' };
+  if (run) return { kind: 'run', text: run.text, onName: () => ignoreWholeName(run.text) };
+  return guess ? { kind: 'word' } : null;
 }
 
 /**

@@ -1,6 +1,6 @@
 /**
- * Three snags that simulated readers met while they looked for settings (25 Dec 2026): "Ignored words" in Vocabulary's
- * ⋯ left them in the middle of the word list, a new level's name had to be cleared by hand before their own, and
+ * Three snags that simulated readers met while they looked for settings (25 Dec 2026): the way to the ignored
+ * words in Vocabulary left them in the middle of the word list, a new level's name had to be cleared by hand before their own, and
  * Practice's Start rose off the foot of the screen when a choice above it made the page shorter.
  */
 import assert from 'node:assert/strict';
@@ -15,12 +15,11 @@ export async function ignoredWordsAreShown(ctx) {
   await page.clickButton('Ignore', { within: '.hl-popup', partial: true });
   await page.escapeOut({ message: 'the word panel closed' });
   await openPlace(page, 'Vocabulary', '#vocab-panel.open .vocab-list li');
-  await page.clickButton('More', { within: '#vocab-panel' });
-  await page.clickButton('Ignored words', { partial: true });
+  await page.evaluate(() => document.querySelector('.vt-level-row button[aria-label^="Ignored"]').click());
   await settle(page, 1000);
   const { list, view } = await page.evaluate(() => {
     const box = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
-    return { list: box('.vocab-aside-list li'), view: box('.vocab-scroll') };
+    return { list: box('.vt-ignored-list li'), view: box('.vocab-scroll') };
   });
   assert.ok(list.top >= view.top && list.top < view.bottom, `an ignored word is in view (at ${list.top}, the list shows ${view.top} to ${view.bottom})`);
 }

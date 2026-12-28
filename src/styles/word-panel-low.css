@@ -485,6 +485,7 @@
 }
 /* Held in the left hand (LP7): ‹ at the right end, away from the left thumb; Next word stays in the middle. */
 .hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
+  grid-template-columns: var(--ignore-width) minmax(0, 1fr) var(--back-width);
   grid-template-areas:
     'ignore next prev'
     'close close close';
@@ -506,8 +507,8 @@
     overscroll-behavior: contain;
   }
 }
-/* Ignore beside Next word on a phone's sheet (Ane, 9 Dec): drawn as the buttons around it, its word in the muted ink it
-   has in the level row, since it is the rare one of the row. */
+/* Ignore beside Next word on a phone's sheet (Ane, 9 Dec), drawn as the buttons around it: in a muted ink it looked as if
+   it could not be pressed (28 Dec 2026). */
 .panel-nav-words > .panel-nav-ignore {
   grid-area: ignore;
   min-height: var(--target-min);
@@ -515,7 +516,7 @@
   border: none;
   border-radius: var(--radius-pill);
   background-color: var(--fill);
-  color: var(--text-muted);
+  color: var(--text);
   font: inherit;
   /* On a narrow phone with very large text the word would run over its button's edge. */
   font-size: min(var(--text-base), 4.6vw);

@@ -10,7 +10,8 @@ import { language } from '../../../state';
 import { stepWord, stopAtKnown } from '../../../word-mode';
 import { readingHand } from '../../../word-sheet';
 import { asSheet } from '../../popup-place';
-import { giveWordLevel, LevelRow, NextWordButton, PanelControls, PreviousWordButton, StepWord, useWordLevel } from '../PanelControls';
+import { giveWordLevel, IgnoredLine, LevelRow, NextWordButton, PanelControls, PreviousWordButton, StepWord, useWordLevel } from '../PanelControls';
+import { whyNoLevel, wordMarks } from '../word-level';
 import { ownSizes } from './own-look';
 import { SingleButton } from './SingleButton';
 
@@ -18,10 +19,6 @@ interface WordControls {
   word: string;
   /** The word as printed, which Listen says. */
   say: string;
-  /** Whether the word takes a level; `noLevel` says why where it takes none. */
-  marks: boolean;
-  noLevel: string | null;
-  onStopIgnoring: (() => void) | null;
   /** Just before something opens (see SingleButton). */
   onHold(): void;
 }
@@ -29,8 +26,7 @@ interface WordControls {
 export function LowControls(props: WordControls): JSX.Element {
   const own = ownArrangement(language.value);
   if (own) return <OwnControls {...props} own={own} />;
-  const { word, marks, noLevel, onStopIgnoring } = props;
-  return <PanelControls word={word} marks={marks} noLevel={noLevel} onStopIgnoring={onStopIgnoring} />;
+  return <PanelControls word={props.word} />;
 }
 
 function OwnControls({ own, ...word }: WordControls & { own: PanelArrangement }): JSX.Element {
@@ -40,7 +36,10 @@ function OwnControls({ own, ...word }: WordControls & { own: PanelArrangement })
     <>
       {above.length > 0 && <div class={`hl-popup-controls own-panel-rows ${ownSizes(own)}`}>{rows(above)}</div>}
       <div class={`hl-popup-controls word-panel-controls word-panel-controls-low ${ownSizes(own)}`}>
-        <div class="word-panel-band own-panel-rows">{rows(foot)}</div>
+        <div class="word-panel-band own-panel-rows">
+          <IgnoredLine />
+          {rows(foot)}
+        </div>
       </div>
     </>
   );
@@ -63,13 +62,13 @@ function OwnRow({ row, ...word }: WordControls & { row: readonly PanelButton[] }
 }
 
 function OwnButton({ button: { id, look }, ...props }: WordControls & { button: PanelButton }): JSX.Element {
-  const { word, say, marks, noLevel, onStopIgnoring, onHold } = props;
+  const { word, say, onHold } = props;
   const level = useWordLevel(word);
   if (id === 'moves') return <OwnMoves named={look !== 'icon'} />;
   if (id !== 'levels') return <SingleButton id={id} look={look} say={say} onHold={onHold} />;
   return (
     <div class="own-levels">
-      <LevelRow level={level} marks={marks} noLevel={noLevel} onStopIgnoring={onStopIgnoring} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, level)} names={look === 'icon' ? false : undefined} />
+      <LevelRow level={level} marks={wordMarks(word)} noLevel={whyNoLevel(word)} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, level)} names={look === 'icon' ? false : undefined} />
     </div>
   );
 }

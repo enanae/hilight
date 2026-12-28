@@ -60,7 +60,7 @@ p.help-card-text {
 .help-data .data-map {
   margin-bottom: var(--gap-rows);
 }
-.help-key .help-look-ignored {
+.help-key .ignored-look {
   text-decoration-thickness: 1.5px;
 }
 .help-content .card-section-card > .help-keys {

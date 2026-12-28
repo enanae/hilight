@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { pressedWordRect, pressedWordScroller, scrollerOf } from '../pressed-word';
 import { cardUsed, definition, language } from '../state';
-import { toggleName, wordModeNote } from '../word-mode';
+import { wordModeNote } from '../word-mode';
 import { LiveRegion } from './LiveRegion';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { PhraseSheet } from './PhraseSheet';
@@ -26,7 +26,6 @@ import { useFootKept } from './word-panel/use-foot-kept';
 import { useOfflineNotice } from './word-panel/use-offline-notice';
 import { SinksWhenClosed } from './word-panel/SinksWhenClosed';
 import { edgeText, phraseSaid, wordSaid } from './word-panel/panel-said';
-import { ignoredHere, whyNoLevel, wordMarks } from './word-panel/word-level';
 import { WordPanelBody } from './word-panel/WordPanelBody';
 import { Heading, headClass, headPhonetic } from './word-panel/PanelHeading';
 import { holdCard } from './word-panel/kept-card';
@@ -178,7 +177,7 @@ export function DefinitionPopup() {
             bodyRef={body}
             controls={
               <>
-                <LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} onHold={() => holdCard(panel)} />
+                <LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} onHold={() => holdCard(panel)} />
                 {placement?.sheet && <ChangePanel language={language.value} />}
               </>
             }
@@ -212,7 +211,7 @@ export function DefinitionPopup() {
             }
             corner={null}
             bodyRef={body}
-            controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} step={panelStep} />}
+            controls={<PanelControls word={popup.word} step={panelStep} />}
           >
             <WordPanelBody popup={popup} result={result} onResize={placed.settle} />
           </PopupLayout>

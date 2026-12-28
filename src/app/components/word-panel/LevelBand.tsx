@@ -39,6 +39,8 @@ export interface BandIgnore {
    * It has no key, so that I never forgets a phrase by accident.
    */
   forget?: () => void;
+  /** An ignored word: the slot says Undo, and the press counts the word again. */
+  ignored?: boolean;
 }
 
 export function LevelBand({
@@ -147,7 +149,7 @@ export function ChosenLevelName({ current, class: className, short = false }: { 
 }
 
 export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ignore: BandIgnore; keys: boolean; disabled: boolean; class?: string }) {
-  const { onIgnore, forget } = ignore;
+  const { onIgnore, forget, ignored = false } = ignore;
   if (forget) {
     return (
       <button
@@ -166,7 +168,7 @@ export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ig
     <button
       type="button"
       class={`level-band-ignore ${extra}`.trim()}
-      title={`Ignore names and words in other languages. Ignored words are not counted, and Next word skips them.${keys ? ` (${ACTION_KEYS.ignore})` : ''}`}
+      title={`${ignored ? 'Count this word again.' : 'Ignore names and words in other languages. Ignored words are not counted, and Next word skips them.'}${keys ? ` (${ACTION_KEYS.ignore})` : ''}`}
       aria-keyshortcuts={keys ? ACTION_KEYS.ignore : undefined}
       disabled={disabled || onIgnore === null}
       onClick={() => onIgnore?.()}
@@ -176,7 +178,7 @@ export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ig
           I
         </kbd>
       )}
-      Ignore
+      {ignored ? 'Undo' : 'Ignore'}
     </button>
   );
 }

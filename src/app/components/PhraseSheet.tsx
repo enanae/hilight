@@ -30,7 +30,7 @@ import { useDictionaryEntry } from './word-panel/PhraseDefinition';
 import { PhraseLowLine } from './word-panel/LowLine';
 import { MarkedPhrasePanel } from './word-panel/MarkedPhrase';
 import { markedPhraseHere, type MarkedPhrase } from '../marked-phrase';
-import { marksMoveOn, namePhrase, rememberLevel, stepWord } from '../word-mode';
+import { ignorePhrase, marksMoveOn, rememberLevel, stepWord } from '../word-mode';
 import { fillInJustSaved } from '../../phrases/fill-in';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
@@ -152,7 +152,7 @@ export function PhraseSheet({
 
   // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
   const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;
-  const onIgnore = ignorable && !row ? namePhrase : null;
+  const onIgnore = ignorable && !row ? ignorePhrase : null;
   // The keys do here what the buttons do (popup-keys.ts).
   useEffect(() => () => void (phraseCard.current = null), []);
   phraseCard.current = { giveLevel: single || !ready ? null : give, ignore: onIgnore };

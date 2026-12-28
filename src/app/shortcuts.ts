@@ -174,7 +174,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.ignore,
-    help: 'Ignore the word (for example a name), then go to the next word',
+    help: 'Ignore the word (for example a name), or stop ignoring it',
     run: () => {},
   },
   {

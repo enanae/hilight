@@ -564,8 +564,8 @@ describe('moving in the word-by-word mode', () => {
 });
 
 describe('a name and a sentence in the word-by-word mode', () => {
-  it('I ignores the word and moves on to the next word; the mode stays on', async () => {
-    const { notForMe, setNotForMe } = await import('../src/vocab/not-for-me');
+  it('I ignores the word and stays on it, and pressed again stops ignoring it', async () => {
+    const { notForMe } = await import('../src/vocab/not-for-me');
     const p = document.createElement('p');
     p.append(pressed, ' ', next);
     document.body.append(p);
@@ -576,9 +576,10 @@ describe('a name and a sentence in the word-by-word mode', () => {
     });
     press({ key: 'i', code: 'KeyI' });
     expect([...notForMe('es')]).toEqual(['casa']);
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
-    expect(defineWord).toHaveBeenCalledWith(next, 'move-on');
-    act(() => setNotForMe('es', ['casa'], false));
+    expect(defineWord).toHaveBeenCalledWith(pressed);
+    expect(defineWord).not.toHaveBeenCalledWith(next, 'move-on');
+    press({ key: 'i', code: 'KeyI' });
+    expect([...notForMe('es')]).toEqual([]);
   });
 
 
@@ -648,7 +649,7 @@ describe('the keys in help and in the popup', () => {
       ['↓ ↑', 'Word on the line below or above'],
       ['Shift+→ ←', 'Add the next or previous word, to make a phrase you can translate or save'],
       ['S', 'Select the whole sentence'],
-      ['I', 'Ignore the word (for example a name), then go to the next word'],
+      ['I', 'Ignore the word (for example a name), or stop ignoring it'],
       ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],
       ['L', 'Listen to the word'],
       ['T', 'Translate the sentence'],
@@ -673,7 +674,7 @@ describe('the keys in help and in the popup', () => {
     rendered = false;
     pressed.dataset.name = '';
     const name = open();
-    // The level buttons are out of reach; the line in their place (and its Stop ignoring) is not.
+    // The level buttons are out of reach; the line in their place is not.
     expect(name.querySelector('.word-panel-levels .level-band')?.closest('[inert]')).not.toBeNull();
   });
 });

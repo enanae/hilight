@@ -630,23 +630,27 @@ describe('VocabPanel with names', () => {
     modal.value = null;
   });
 
-  it('leaves ignored words out of the saved words, keeps their level, and lists them with Stop ignoring', async () => {
+  const ignoredButton = () => screen.queryByRole('button', { name: 'Ignored, 1' });
+
+  it('leaves ignored words out of the saved words, and shows them behind the dotted "Aa" beside the levels', async () => {
     await openPanel();
     expect(listedWords()).toEqual(['casa']);
-    expect(vocabulary.level('es', 'perro')).toBe(2);
-    fireEvent.click(screen.getByRole('button', { name: '1 word ignored' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop ignoring' }));
-    expect(correctionsOf('es').names).toEqual([]);
+    fireEvent.click(ignoredButton()!);
+    expect(listedWords()).toEqual([]);
+    expect(document.querySelector('.vt-ignored-list')?.textContent).toBe('perroStop ignoring');
   });
 
-  it("opens the ignored words from ⋯'s Ignored words, so a word ignored in the book can be put back (Ane, 10 Dec)", async () => {
+  it('gives a word back its level, and keeps its row until the list is left', async () => {
     await openPanel();
-    expect(screen.queryByRole('button', { name: 'Stop ignoring' })).toBeNull();
-    fireEvent.click(document.querySelector<HTMLElement>('button.vt-more')!);
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Ignored words/ }));
-    await waitFor(() => expect(screen.getByRole('button', { name: '1 word ignored' }).getAttribute('aria-expanded')).toBe('true'));
+    fireEvent.click(ignoredButton()!);
     fireEvent.click(screen.getByRole('button', { name: 'Stop ignoring' }));
     expect(correctionsOf('es').names).toEqual([]);
+    expect(vocabulary.level('es', 'perro')).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Ignore' }));
+    expect(correctionsOf('es').names).toEqual(['perro']);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop ignoring' }));
+    fireEvent.click(filterButton('Known'));
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
   });
 
   it('leaves names out of the words of the book and their number', async () => {
@@ -659,11 +663,11 @@ describe('VocabPanel with names', () => {
     expect(listedWords()).toContain('come');
   });
 
-  it('shows no names line when there are none', async () => {
+  it('has no dotted "Aa" when no word is ignored', async () => {
     const { removeName } = await import('../src/app/corrections');
     removeName('es', 'perro', 'perro');
     await openPanel();
-    expect(screen.queryByRole('button', { name: /ignored/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Ignored/ })).toBeNull();
   });
 });
 

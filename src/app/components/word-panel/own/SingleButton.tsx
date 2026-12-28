@@ -6,7 +6,8 @@ import { openCardInVocabulary } from '../../../word-in-vocabulary';
 import { wordTab } from '../../../panel-state';
 import { pressedWordSpan } from '../../../pressed-word';
 import { definition, language } from '../../../state';
-import { toggleName } from '../../../word-mode';
+import { ignoredInFocus } from '../../../ignored-here';
+import { toggleIgnore } from '../../../word-mode';
 import { Icon } from '../../Icon';
 import { asSheet } from '../../popup-place';
 import { ListenButton } from '../LowButtons';
@@ -38,7 +39,7 @@ function CloseIcon(): JSX.Element {
 function PlainButton({ id, look, onHold }: { id: PlainButtonId; look: ButtonLook; onHold?: (() => void) | undefined }): JSX.Element {
   const { name, hides, icon, key } = PLAIN_BUTTONS[id];
   const isOpen = opensAPart(id) && openedPart() === id;
-  const label = name(language.value);
+  const label = id === 'ignore' && ignoredInFocus() ? 'Undo' : name(language.value);
   const press = () => {
     if (opensAPart(id)) {
       if (!isOpen) onHold?.();
@@ -73,10 +74,10 @@ function PlainButton({ id, look, onHold }: { id: PlainButtonId; look: ButtonLook
 const ACTIONS = {
   fix: () => void (wordTab.value = 'fix'),
   page: openCardInVocabulary,
-  ignore: toggleName,
+  ignore: toggleIgnore,
 };
 
-/** A word that takes no level is ignored already, or never counted. */
+/** A word that takes no level is never counted, so there is nothing to ignore. */
 function takesLevel(): boolean {
   const word = definition.value?.word;
   return word !== undefined && wordMarks(word);

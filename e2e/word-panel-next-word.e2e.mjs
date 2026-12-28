@@ -56,7 +56,8 @@ export async function aLevelInThePanelShowsNoMessage(ctx) {
 
 /**
  * The next word opens as usual, not on Fix (R18, R11). Ignore left Fix on 10 Dec (#719) and stands with the levels,
- * so the reader leaves Fix by Back, then Ignores; the word that follows must not take over the Fix step.
+ * so the reader leaves Fix by Back, then Ignores; the word that follows must not take over the Fix step. "Go to the next
+ * word" is on, so Ignore goes on as a level does.
  */
 export async function theWordAfterAnIgnoreOpensOnItsFirstTab(ctx) {
   const page = await ctx.newPage({});

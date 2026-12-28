@@ -354,11 +354,8 @@ export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   assert.ok((await page.evaluate(() => window.__e2e.counts().unknown)) < unknownBefore, 'the unknown count goes down');
 
   await page.openPlace('Vocabulary');
-  // The line sits under the word list, at its end, as the names set aside do.
-  await page.waitFor(() => document.querySelector('.vocab-aside'), { message: 'the words set aside' });
-  await page.evaluate(() => document.querySelector('.vocab-aside').scrollIntoView({ block: 'center' }));
-  await page.clickButton('1 word ignored');
-  await page.clickButton('Stop ignoring', { within: '.vocab-aside-list' });
+  await page.clickButton('Ignored, 1', { within: '.vt-level-row' });
+  await page.clickButton('Stop ignoring', { within: '.vt-ignored-list' });
   for (let i = 0; i < 50 && (await skipped(word)); i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(!(await skipped(word)), `${word} is back on the page`);
   await page.close();

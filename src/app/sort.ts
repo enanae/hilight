@@ -495,8 +495,8 @@ export async function saveOutcomes(lang: string, outcomes: Record<string, Outcom
   const levels = entries.map(([word, outcome]) => ({ word, level: typeof outcome === 'object' ? outcome.level : UNKNOWN }));
   const named = entries.filter(([, o]) => o === 'name').map(([w]) => w);
   const skipped = entries.filter(([, o]) => o === 'skip').map(([w]) => w);
-  for (const [word] of entries) if (!named.includes(word)) removeName(lang, word, word, { quiet: true });
-  for (const word of named) addName(lang, word, word, { quiet: true });
+  for (const [word] of entries) if (!named.includes(word)) removeName(lang, word, word);
+  for (const word of named) addName(lang, word, word);
   stopIgnoringForms(lang, entries.map(([w]) => w).filter((w) => !skipped.includes(w)));
   ignoreInEveryForm(lang, skipped);
   noteSorted(lang, entries.map(([w]) => w), true);
@@ -510,8 +510,8 @@ export async function restoreWords(lang: string, before: Record<string, Before>,
   for (const word of words) {
     const was = before[word];
     if (!was) continue;
-    if (was.name) addName(lang, word, word, { quiet: true });
-    else removeName(lang, word, word, { quiet: true });
+    if (was.name) addName(lang, word, word);
+    else removeName(lang, word, word);
     if (was.skip) ignoreInEveryForm(lang, [word]);
     else stopIgnoringForms(lang, [word]);
     levels.push({ word, level: was.level, ...(was.changed !== undefined && { changed: was.changed }) });

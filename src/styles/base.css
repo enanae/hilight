@@ -289,6 +289,15 @@ input[type='range'] {
   }
 }
 
+/* As book-words.css draws an ignored word. */
+.ignored-look {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--name);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
 /* A word outside the book whose level the reader just changed (PanelWord.tsx): its new mark draws itself on, as in
    the book (book-words.css, .hl-word-drawn). */
 .level-mark.level-mark-drawn {

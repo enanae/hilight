@@ -4,6 +4,7 @@ import { formatCount } from '../../format';
 import { PlacedMessage } from '../PlacedMessage';
 import { DayList } from './DayList';
 import { emptyMessage, EmptyPlace, phraseEmpty } from './empty-list';
+import { IgnoredWords } from './IgnoredWords';
 import type { ListPosition } from './list-position';
 import { MissingFilter } from './MissingFilter';
 import { PanelTapHint } from './PanelTapHint';
@@ -40,6 +41,7 @@ interface Props {
 /** The list: the saved phrases, or the words in the order chosen, or why there are none. */
 export function ListRows(props: Props): JSX.Element | null {
   const { choices, phrases, refilter } = props;
+  if (choices.showingIgnored) return <IgnoredWords key={props.lang} lang={props.lang} search={choices.search} />;
   if (props.listed.pageOnly) return null;
   return (
     <>

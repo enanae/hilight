@@ -185,28 +185,25 @@ describe('The Fix tab', () => {
     expect(popup.queryByRole('button', { name: /^‹ / })).toBeNull();
   });
 
-  it('sets a word aside as a name with no message or Undo, keeps the word-by-word mode on, and offers Stop ignoring next time', async () => {
+  it('ignores a name and stays on it, says so in the panel with no message, and offers Undo in the place of Ignore', async () => {
     language.value = 'en';
-    const [albus, said] = page('<p><span class="hl-word" data-word="albus">Albus</span> <span class="hl-word" data-word="said">said</span></p>');
-    // Not the chapter's last word: past that, the panel closes (Ane, 10 Dec).
-    vi.spyOn(reader, 'wordBeside').mockReturnValue({ span: said!, onScreen: true });
+    const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> <span class="hl-word" data-word="said">said</span></p>');
     const popup = await open(albus!);
     // Beside the levels (R18 Q7).
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Albus']);
-    expect(definition.value).not.toBeNull();
-    // No message line and no Undo (Ane, 10 Dec): Vocabulary's list of ignored words puts it back.
+    expect(definition.value?.word).toBe('albus');
     expect(popupUndo.value).toBeNull();
     expect(toasts.value).toEqual([]);
     cleanup();
     clearPopupUndo();
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await open(again!);
-    // Stop ignoring stands beside the line that says the word is ignored, where the levels would be (Fix lists it no more).
-    expect(within(next).getByText(/You ignored this word/)).toBeTruthy();
-    fireEvent.click(within(next).getByRole('button', { name: 'Stop ignoring' }));
+    expect(next.querySelector('.word-panel-ignored')?.textContent).toBe('The name Albus is not counted in any of your English books, and not shown in Practice.');
+    expect(within(next).queryByRole('button', { pressed: true })).toBeNull();
+    fireEvent.click(within(next).getByRole('button', { name: 'Undo' }));
     expect(corrections.value.en).toBeUndefined();
-    expect(popupUndo.value?.message).toBe('Albus is no longer ignored');
+    expect(popupUndo.value).toBeNull();
   });
 
   it('offers Ignore once, beside the levels, when no definition is found', async () => {

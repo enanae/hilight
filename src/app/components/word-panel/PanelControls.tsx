@@ -13,32 +13,34 @@ import { closePopup } from '../../phrase-selection';
 import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
 import { levelHere } from '../../context-word';
-import { stopAtKnown, markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
+import { ignoredInFocus, whatIgnoringDoes } from '../../ignored-here';
+import { stopAtKnown, markWith, marksMoveOn, stepWord, toggleIgnore, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../book-reader';
+import { BookWord } from '../BookPieces';
+import { whyNoLevel, wordMarks } from './word-level';
 import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
 import { asSheet } from '../popup-place';
 import { readingHand } from '../../word-sheet';
 
 /** A word's bottom band: the levels and the moves, or in the Fix step (`step`) its way back and Close. */
-export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; step?: PanelStep | null | undefined }) {
+export function PanelControls({ word, step }: { word: string; step?: PanelStep | null | undefined }) {
   const level = useWordLevel(word);
   return (
     <PanelBand
       level={level}
-      marks={marks}
-      noLevel={noLevel}
-      onStopIgnoring={onStopIgnoring}
+      marks={wordMarks(word)}
+      noLevel={whyNoLevel(word)}
       label="Word level"
-      ignore={WORD_IGNORE}
+      ignore={{ onIgnore: toggleIgnore, ignored: ignoredInFocus() !== null }}
       onChoose={(chosen) => giveWordLevel(chosen, level)}
       step={step}
     />
   );
 }
 
-/** The level the open word wears, kept up with every change to the vocabulary. */
-export function useWordLevel(word: string): Level {
+/** The level the open word wears, kept up with every change to the vocabulary; null for an ignored word, which keeps the level it had but does not count with it. */
+export function useWordLevel(word: string): Level | null {
   const [, redraw] = useState(0);
   // Drawn again once subscribed too: a level given between the first draw and the subscription (the first click that
   // marks a word and opens its card) was missed, and the card said Unknown beside a Learning word (red team 21 Dec, L2).
@@ -47,7 +49,7 @@ export function useWordLevel(word: string): Level {
     redraw((n) => n + 1);
     return stop;
   }, []);
-  return levelHere(language.value, word);
+  return ignoredInFocus() ? null : levelHere(language.value, word);
 }
 
 /**
@@ -56,7 +58,7 @@ export function useWordLevel(word: string): Level {
  * word has, pressed again, keeps it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb
  * already is).
  */
-export function giveWordLevel(chosen: Level, current: Level): void {
+export function giveWordLevel(chosen: Level, current: Level | null): void {
   markWith(chosen, marksMoveOn(chosen, current), 'button');
 }
 
@@ -67,9 +69,6 @@ export interface PanelStep {
   onBack(): void;
 }
 
-/** A word's Ignore, beside its levels (R18 Q7): the I key does the same. */
-export const WORD_IGNORE: BandIgnore = { onIgnore: toggleName };
-
 /**
  * The bottom band of a word's or a phrase's panel (stories R5 and R12): the level buttons (none pressed for a phrase
  * not saved yet), and ‹ Close ›.
@@ -79,15 +78,13 @@ export function PanelBand(props: {
   marks: boolean;
   /** Said in the level row's place when the word takes no level (a name, a grammar word). */
   noLevel?: string | null;
-  /** For a word the reader ignored: Stop ignoring, beside the line that says so (it was on the Fix list until 10 Dec). */
-  onStopIgnoring?: (() => void) | null;
   label: string;
   onChoose(level: Level): void;
   ignore?: BandIgnore;
   /** A step of its own (Fix): no levels, "‹ Back" where ‹ and Next word are, and Close where it is for the word (Ane, 10 and 18 Dec). */
   step?: PanelStep | null | undefined;
 }) {
-  const { level, marks, noLevel, onStopIgnoring, label, onChoose, ignore, step } = props;
+  const { level, marks, noLevel, label, onChoose, ignore, step } = props;
   const stepping = step !== null && step !== undefined;
   // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
   // level row then holds the levels only. Not one step in (Fix), whose row has no room for it, nor in vertical text,
@@ -96,8 +93,9 @@ export function PanelBand(props: {
   return (
     <div class={stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       <div class="word-panel-band">
+        {!stepping && <IgnoredLine />}
         {!stepping && (
-          <LevelRow level={level} marks={marks} noLevel={noLevel} onStopIgnoring={onStopIgnoring} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
+          <LevelRow level={level} marks={marks} noLevel={noLevel} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
         )}
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
@@ -107,12 +105,22 @@ export function PanelBand(props: {
   );
 }
 
-/** The level buttons, or for a word that takes no level the line that says why, with the way to stop ignoring it. */
-export function LevelRow({ level, marks, noLevel, onStopIgnoring, label, onChoose, ignore, names }: {
+/** What ignoring the open word does, right above the levels (design session, 28 Dec 2026); nothing for a word that is not ignored. */
+export function IgnoredLine(): JSX.Element | null {
+  const ignored = ignoredInFocus();
+  if (!ignored) return null;
+  return (
+    <p class="word-panel-ignored">
+      {whatIgnoringDoes(ignored).map((piece) => (typeof piece === 'string' ? piece : <BookWord key={piece.word} word={piece.word} lang={language.value} />))}
+    </p>
+  );
+}
+
+/** The level buttons, or for a word that takes no level the line that says why. */
+export function LevelRow({ level, marks, noLevel, label, onChoose, ignore, names }: {
   level: Level | null;
   marks: boolean;
   noLevel?: string | null | undefined;
-  onStopIgnoring?: (() => void) | null | undefined;
   label: string;
   onChoose(level: Level): void;
   ignore?: BandIgnore | undefined;
@@ -121,20 +129,11 @@ export function LevelRow({ level, marks, noLevel, onStopIgnoring, label, onChoos
 }) {
   return (
     <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'}>
-      {/* Out of reach while the word takes no level; the line in their place (and its Stop ignoring) is not. */}
+      {/* Out of reach while the word takes no level; the line in their place is not. */}
       <div inert={!marks}>
         <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} names={names} />
       </div>
-      {!marks && noLevel && (
-        <p class="word-panel-no-level">
-          {noLevel}
-          {onStopIgnoring && (
-            <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts={ACTION_KEYS.ignore} onClick={onStopIgnoring}>
-              Stop ignoring
-            </button>
-          )}
-        </p>
-      )}
+      {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
     </div>
   );
 }

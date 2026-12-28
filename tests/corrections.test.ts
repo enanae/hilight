@@ -328,18 +328,16 @@ describe('stored corrections', () => {
     expect(corrections.value.en).toEqual({ joins: ['ice cream'], splits: [], forms: [], names: [] });
   });
 
-  it('keeps a name, lists it, and undoes it from its toast', async () => {
+  it('keeps a name with no message, and lists it', async () => {
     const { addName, correctionList, corrections, describeCorrection, toasts, tokenize: split } = await load();
     addName('en', 'Albus', 'albus');
     // Kept with its capital (story NM1): it matches Albus, not albus.
     expect(corrections.value.en?.names).toEqual(['Albus']);
-    expect(toasts.value.at(-1)?.message).toBe('Albus: Ignored');
+    expect(toasts.value).toEqual([]);
     expect(split('Albus said', 'en')[0]?.isName).toBe(true);
     expect(split('albus said', 'en')[0]?.isName).toBeUndefined();
     expect(correctionList('en').map(describeCorrection)).toEqual(['Albus is ignored']);
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ en: { joins: [], splits: [], forms: [], names: ['Albus'] } });
-    await toasts.value.find((t) => t.kind === 'undo')!.undo!();
-    expect(corrections.value.en).toBeUndefined();
   });
 
   it('keeps a name with its capital apart from the same word in lower case, and keeps names stored before as they were (NM1)', async () => {
@@ -360,15 +358,13 @@ describe('stored corrections', () => {
   });
 
   it('keeps a Korean name under its dictionary form when the printed word starts with it, else under the printed word', async () => {
-    const { addName, removeName, nameText, corrections, toasts } = await load();
+    const { addName, removeName, nameText, corrections } = await load();
     expect(nameText('ko', '해리는', '해리')).toBe('해리');
     expect(nameText('ko', '서연', '서다')).toBe('서연');
     addName('ko', '해리는', '해리');
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(toasts.value.at(-1)?.message).toBe('해리: Ignored');
     removeName('ko', '해리가', '해리');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer ignored');
   });
 
   it('removes a name from the list, and the message names the word', async () => {

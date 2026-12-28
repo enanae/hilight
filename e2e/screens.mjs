@@ -485,7 +485,7 @@ const SCENES = [
   },
   {
     name: 'popups',
-    keys: ['popup-senses', 'popup-inflected', 'popup-name', 'popup-fix'],
+    keys: ['popup-senses', 'popup-inflected', 'popup-name', 'popup-ignored', 'popup-fix'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       // A few candidates each, tried in order; a candidate counts when, after its lookup and the steps `open` takes (the
@@ -522,6 +522,11 @@ const SCENES = [
       // A word the dictionary does not have offers "This is a name" on Here; its fixes are on the Fix tab.
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
+        await page.clickButton('Ignore', { within: '.hl-popup' });
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-ignored'), { message: 'the sentence about the ignored word' });
+        await settle(page);
+        await ctx.capture('popup-ignored');
+        await page.clickButton('Undo', { within: '.hl-popup' });
         // The fixes are a step of their own, opened by the low panel's Fix button. The button must be on screen and
         // pressable, as a reader would press it.
         await closePopup(page);

@@ -62,7 +62,7 @@ async function define(page, text, nth = 0) {
   return focus(page);
 }
 
-/** The owner's case: "This is a name" in the mode leaves it on and moves to the next word; the I key does the same. */
+/** With "Go to the next word" on, Ignore in the mode leaves it on and moves to the next word; the I key does the same. */
 export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   const marta = await define(page, 'Marta');

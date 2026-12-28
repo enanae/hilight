@@ -6,6 +6,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import type { LevelConfig } from '../../../levels/config';
 import type { Level } from '../../../types';
 import { ReasonLine } from '../ReasonLine';
+import { ignoredCount } from './IgnoredWords';
 import { LevelFilter } from './LevelFilter';
 import { ListFilter } from './ListFilter';
 import type { Choosing } from './use-choosing';
@@ -13,6 +14,7 @@ import type { ListChoices } from './use-list-choices';
 
 interface Props {
   config: LevelConfig;
+  lang: string;
   bookMode: boolean;
   choices: ListChoices;
   choosing: Choosing;
@@ -46,10 +48,12 @@ function GiveLevel({ choosing, chosen }: { choosing: Choosing; chosen: ReadonlyS
   );
 }
 
-function Filters({ config, bookMode, choices, counts, thumbBars, folded, refilter }: Props): JSX.Element {
-  const { showingPhrases, order, filter, setFilter, readerLists, shownList, setListShown, setListEdit } = choices;
+function Filters({ config, lang, bookMode, choices, counts, thumbBars, folded, refilter }: Props): JSX.Element {
+  const { showingPhrases, showingIgnored, showIgnored, order, filter, setFilter, readerLists, shownList, setListShown, setListEdit } = choices;
+  const ignored = showingPhrases ? 0 : ignoredCount(lang);
   const showList = (id: string | null) =>
     refilter(() => {
+      if (showingIgnored) setFilter('all');
       setListShown(id);
       setListEdit(null);
     });
@@ -68,6 +72,7 @@ function Filters({ config, bookMode, choices, counts, thumbBars, folded, refilte
         filter={filter}
         onFilter={(value) => refilter(() => setFilter(value))}
         knownLeftOut={!showingPhrases && order === 'frequent'}
+        ignored={ignored > 0 || showingIgnored ? { count: ignored, shown: showingIgnored, onShow: () => refilter(showIgnored) } : undefined}
         lists={showingPhrases ? undefined : <ListFilter lists={readerLists} shown={shownList?.id ?? null} onShow={showList} />}
       />
     </>

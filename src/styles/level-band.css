@@ -215,7 +215,10 @@
    the panel, on a phone (Give levels in Sort, whose Close is its frame's). */
 .hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical),
 .hl-popup-moves.panel-nav-words.panel-nav-sheet {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  /* Ignore has more room than ‹, which is as wide as a thumb needs (28 Dec 2026). */
+  --back-width: 52px;
+  --ignore-width: min(108px, 30%);
+  grid-template-columns: var(--back-width) minmax(0, 1fr) var(--ignore-width);
   grid-template-areas:
     'prev next ignore'
     'close close close';

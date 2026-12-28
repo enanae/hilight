@@ -108,7 +108,7 @@ describe('looking up one of the book names', () => {
     forgetMisses();
     forgetCompounds();
     forgetRemembered();
-    setBookNames('es', { names: new Set(['baba', 'dios']), mostly: new Set(['rosa']) });
+    setBookNames('es', { names: new Set(['baba', 'dios']), mostly: new Set(['rosa']), bothWays: new Set(['rosa']) });
   });
   afterEach(() => setBookNames(null, null));
 

@@ -448,13 +448,7 @@ const SCENES = [
       await waitForLookup(page);
       await page.clickButton('Ignore', { within: '.hl-popup' });
       await waitForLookup(page);
-      await t.cap('undo', 'After Ignore', 'The mode moved on to the next word, with no message and no Undo (Ane, 10 Dec).');
-      await closePopup(page).catch(() => {});
-      await define(page, 'Tomás');
-      await waitForLookup(page);
-      await page.clickButton('More', { within: '.hl-popup' });
-      await page.waitFor(() => /Stop ignoring/.test(document.querySelector('.hl-popup [role="menu"]')?.textContent ?? ''), { message: 'the "is a name" row' });
-      await t.cap('', 'A word marked as a name', '"Tomás" opened again: the menu row names the word ("Undo: Tomás is a name").');
+      await t.cap('undo', 'After Ignore', 'The panel stays on the word: a sentence says what was ignored, and Undo is where Ignore was.');
     },
   },
   {
