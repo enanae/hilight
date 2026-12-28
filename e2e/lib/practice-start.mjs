@@ -17,3 +17,11 @@ export async function chooseDueOrNew(page, { within = '.practice', timeout = 500
   );
   await page.clickButton(name, { within, partial: true, timeout });
 }
+
+/** Practice just opened: go to its rows, which are behind "Choose words to practise" once the reader is done for today. */
+export async function showRows(page) {
+  const START = '.practice-content:is([open], .practice-column)';
+  await page.waitFor((start) => document.querySelector(`${start} .practice-make`), { message: 'the practice start' }, START);
+  if (await page.evaluate((start) => document.querySelector(`${start} .practice-sources`) === null, START)) await page.clickButton('Choose words to practise', { within: START });
+  await page.waitFor((start) => document.querySelector(`${start} .practice-sources`), { message: 'the rows to choose from' }, START);
+}
