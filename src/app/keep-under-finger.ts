@@ -101,7 +101,8 @@ export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTML
  */
 function fillEmptySpace(scroller: HTMLElement, room: Room, top: number, view: number): void {
   const missing = () => top - (scroller.scrollHeight - scroller.clientHeight);
-  const mostRoom = view + top;
+  // Whole pixels, as setRoom keeps the room: at 1,234.4 px it stopped at 1,234 for ever and the app froze (28 Dec 2026).
+  const mostRoom = Math.floor(view + top);
   for (let more = top; missing() > TOLERANCE_PX && room.px < mostRoom; more *= 2) setRoom(scroller, Math.min(room.px + more, mostRoom));
   if (missing() > TOLERANCE_PX) setRoom(scroller, 0);
   else if (missing() < -TOLERANCE_PX) setRoom(scroller, room.px + missing());
