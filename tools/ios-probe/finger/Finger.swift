@@ -164,8 +164,18 @@ final class Finger: XCTestCase {
       point(screen.frame.midX, screen.frame.maxY - 120).press(forDuration: 0.05, thenDragTo: point(screen.frame.midX, screen.frame.midY - 200))
       found = press(row, within: 2) || (press(["View More", "More"], within: 1) && press(row, within: 3))
     }
-    guard found else { return missing("Add to Home Screen") }
+    guard found else {
+      picture("share-menu")
+      return missing("Add to Home Screen")
+    }
+    // The name and the picture come some seconds after the sheet does.
+    Thread.sleep(forTimeInterval: 6)
+    picture("add-sheet")
     guard press(["Add"], within: 15) else { return missing("Add") }
+    Thread.sleep(forTimeInterval: 3)
+    picture("after-add")
+    // The first press is lost now and then while the sheet is still on its way in.
+    for _ in 0..<3 where press(["Add"], within: 2) { Thread.sleep(forTimeInterval: 3) }
     Thread.sleep(forTimeInterval: 4)
     return Answer()
   }
@@ -190,6 +200,12 @@ final class Finger: XCTestCase {
     point(place.midX, place.midY).tap()
     Thread.sleep(forTimeInterval: 1.5)
     return true
+  }
+
+  /// What is on the screen now, among the probe's pictures, for a step that a page cannot see.
+  private func picture(_ name: String) {
+    let file = folder.deletingLastPathComponent().appendingPathComponent("hand-\(name).png")
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: file)
   }
 
   private func missing(_ what: String) -> Answer { Answer(ok: false, error: "no \(what)", found: names()) }
