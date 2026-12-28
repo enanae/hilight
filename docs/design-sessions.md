@@ -1,0 +1,320 @@
+# How to run a design session
+
+Read this before you start any design work on HiLight, large or small. It says how to work: how to find ideas, choose between them, test them, and show them to Ane. It comes from the project's own design rounds up to 28 December 2026 and from published studies, which are listed at the end.
+
+Two other guides say what the design itself should be, and this one does not repeat them:
+
+- [`style-guide.md`](style-guide.md): what HiLight looks like and where things go.
+- [`design-guidelines.md`](design-guidelines.md): why some designs work better than others, with a check question for each principle and the clutter count.
+
+When Ane says something new, that wins over this page. Write it into this page in the same pull request as the design.
+
+## The short version
+
+1. Write down the reader's job, what is already decided, and what is good about the screen today.
+2. Draw 10 to 15 ideas that differ in kind, most of them from outside language apps.
+3. Narrow to 4 or 5, mix the best parts, then go wide once more from there.
+4. Draw with the app's own sizes, colours, icons and parts, on a picture of the real screen.
+5. Try it yourself in every state before anyone else sees it.
+6. Let simulated readers use it. Ask what they expect before they press, and watch what they do.
+7. Take something away before you add something.
+8. Give Ane a page with numbered options side by side, and a working version to press.
+9. Say what readers did not understand and what nobody has tried.
+
+## 1. Choose the size of the round
+
+| What was asked | What to do |
+|---|---|
+| A small visual correction, such as a gap or a proportion | Correct it, look for the same fault elsewhere, and show before and after. Do not start a round. |
+| One part of a screen does not work | One wide set of ideas, one test with 4 to 6 simulated readers, one page for Ane. |
+| A new screen, or one that readers fail to use | The whole process below, with at least two wide sets. |
+
+Few screens, few themes and few pictures keep a round quick. Fewer ideas do not. Go through the other themes and sizes for the design that is chosen, not for every sketch.
+
+## 2. Before you draw
+
+**Start from the reader's job.** Ask what the reader is trying to do at that moment, how often, with which hand, and what they do just before and after. Find this out by interviewing simulated readers *before* they see a design. Do not ask Ane these questions.
+
+**Look up what is settled.** Read the project notes on the screen, the style guide's part on it, and the design synthesis (`/mnt/project-files/design-synthesis/SYNTHESIS.md`): part 3 lists placements that failed, and part 4 lists looks that were turned down. Look at the other design threads too. On 27 December Ane got word panel options that ignored the panel they had just worked on, and asked how the two fitted together.
+
+**List what is good today.** Those parts stay unless there is a reason to change them. What Ane has not commented on also stays. If a control has to move or go, say so plainly on the page, because Ane notices missing buttons.
+
+**Write one sentence that the design will be judged by**, for example: "A reader who presses a word on the bus sees its definition and marks it with one thumb, without losing their place." If a drawing is lovely but does not help with that sentence, it is an answer to another question.
+
+**Say what must fit.** Use the list in section 5 from the first sketch. Many good-looking panels failed later on phrases, long definitions or six word levels.
+
+## 3. Find ideas that are really different
+
+The usual failure is five versions of the same layout. Ane has said "lacked creativity and inspiration" (9 December) and "don't feel like we've explored enough options" (27 December). These ways of working help:
+
+- **Draw 10 to 15 ideas before you judge any.** The first ones are the obvious ones. In one experiment, people's ideas became more creative over ten minutes ([Beaty 2012](https://doi.org/10.1037/a0029171)).
+- **Look outside language apps.** Take ideas from paper, ink, bookbinding, maps, games, music, hand tools and shop signs. Ask what each one *does* well, and borrow that rather than its look. Bring some near examples too: in a study of 707 ideas on a design website, those built on far-away sources were not better on average, and near sources did slightly better ([Chan 2015](https://doi.org/10.1016/j.destud.2014.08.001)). Far sources give you range, and near ones give you things that work.
+- **Do not put today's screen in front of you while you sketch.** Designers who are shown an example tend to copy it, faults included ([Jansson 1991](https://doi.org/10.1016/0142-694X%2891%2990003-F), not read in full). Today's design comes back as one of the options afterwards, and it does not win by default.
+- **Change one big thing per idea.** Ask what would happen if there were no buttons, only one button, if it stood in the text, if it were a picture, if it came before or after reading, or if the reader made it themselves.
+- **Let separate designers work apart when the question is large.** Give each a different starting point and do not show them each other's drawings. For the word panel this gave 28 sketches with real differences, while the next 20 looked alike and had to be drawn again. Stories written with help from the same AI also became more alike ([Doshi 2024](https://doi.org/10.1126/sciadv.adn5290)), so different starting points matter for us in particular.
+- **Remove lookalikes.** Put all the sketches side by side at real size. If you need the caption to tell two apart, one of them goes.
+
+**Then narrow, mix and go wide again.** Pick 4 or 5 by the sentence from section 2, and note which *part* of each is good. Combine those parts in two or three ways, and draw a second wide set from the best combination. Developing several designs at the same time, with comments on all of them at once, gave better and more varied results than improving one design step by step ([Dow 2010](https://doi.org/10.1145/1879831.1879836), 33 people making advertisements).
+
+Keep every idea with its number. Ane wants to see the whole wide set before you rule ideas out, and often likes one part of an idea you would have dropped.
+
+## 4. Make it look good
+
+- **Use what the app has.** Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared looks such as joined rows from the app's own styles. Do not type in a size, and do not redraw an icon from memory. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
+- **Run the drawing check** before Ane or a reader sees a drawing. The thread "Let readers customise the word panel" is adding it as `tools/drawing-check.mjs`. Until it is in `dev`, list the sizes in your drawing and compare them with the tokens by hand.
+- **Draw on the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real.
+- **Let controls show what they do.** Lines drawn closer together or further apart say more than "Tight" and "Loose". Tidying up must not remove details like these.
+- **Finish the edges.** Look for clipped words, text outside its button, stray strips, square corners under round ones, and lines that almost meet.
+- **Look at it small, then large.** At thumbnail size, one thing should lead. At double size, the spacing should be even.
+- **When it feels crowded, remove.** The word panel's settings went through nine rounds in which each problem was solved by adding something. Ane found the result "too busy and crammed". The version with 3 things to press around the panel, instead of 12, was the one simulated readers found calmest.
+- **Give every part the same rules.** If something cannot be done with one part, first try to make it possible. If it truly cannot, leave the choice out rather than explain it.
+
+A calm, familiar screen also makes a better first impression: in a study of website pictures, simple pages that looked like others of their kind were rated the most beautiful, even when shown for a fraction of a second ([Tuch 2012](https://doi.org/10.1016/j.ijhcs.2012.06.003)). So put the originality into one or two details, and keep the layout easy to recognise.
+
+## 5. Try it in every state yourself
+
+Do this before readers or Ane see it. Press, hold, drag, slip, change your mind and undo, with a finger and with a mouse. For each line below, note "works", "needs a change" or "fails".
+
+- **The words:** a word with one short definition, a very long one, several, or none; a verb form with a large table; a phrase; grammar help; a name.
+- **The reader:** a first visit with nothing saved; months of saved words; back after a break; 2 to 6 levels in their own colours.
+- **The script:** right to left (Arabic), vertical (Japanese), a language without spaces, a long German word.
+- **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters.
+- **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch.
+- **The themes:** light, sepia and dark.
+- **Trouble:** no internet, a slow answer, a wrong press.
+
+If the number of combinations is large, write a script that goes through them, and look at a sample of the pictures yourself.
+
+## 6. Test with simulated readers
+
+### What they can tell us
+
+Simulated readers are Claude agents playing a person. They are good at finding words nobody understands, wrong places to look, dead ends and contradictions. **They are not evidence of what real people will feel or prefer.** Always write "simulated readers", give the number, and never say "users prefer".
+
+- In our own test with ten faults put in on purpose, they found six and reported one that was not there. They noticed wrong results, and missed slow answers, layout faults and small miscounts.
+- In a comparison with 3,431 real participants, a simulation chose the same first place to press in 71% of tasks. The spread of answers differed in 53% of tasks, and the simulated answers were too positive and too alike. Playing one described person at a time, which is how we do it, was worse still: the answers hardly varied from person to person, and the spread differed in 96% of tasks ([Kuric 2026](https://arxiv.org/abs/2605.18302), a preprint). Seventeen simulated readers who agree are therefore much weaker evidence than seventeen people who agree.
+- Simulated people tend to vary less than real ones, and to say what outsiders imagine a group would say ([Wang 2025](https://doi.org/10.1038/s42256-025-00986-z)).
+- An AI checking screenshots of two apps found more faults than five experts together, but missed problems that run across several screens and reported many things that were not faults ([Zhong 2025](https://arxiv.org/abs/2507.02306), a preprint).
+
+So trust a specific observation ("I pressed this and expected that") much more than a ranking, and trust a ranking only when it is clear.
+
+### Who, and how many
+
+- **A quick check of a working version:** 4 to 6 readers, then correct it and ask new ones.
+- **A choice between designs:** about 12 to 17, picked for spread and not for average. Include a weak thumb reach, a slow or small phone, a keyboard user, a right-to-left or vertical reader, a beginner, and someone who came from another app. The cast is in `/mnt/project-files/guidelines-audit/CAST.md`. Ask a second group only if the top two are close.
+- Even with real people, a small group can miss a lot. Random groups of 5 found between 55% and 99% of the problems, and groups of 10 found at least 80% ([Faulkner 2003](https://doi.org/10.3758/BF03195514), not read in full).
+
+### Rules for a fair test
+
+1. Use a new agent for each reader. Give it only its person, its task and the address or pictures. It gets no project files or notes, and is not told what is being tested or which version is new.
+2. Let it **use** the design with the device in [`simulated-readers.md`](simulated-readers.md) when anything has to be pressed. Use pictures only for questions about looks and first impressions.
+3. Always include today's version, and change the order between readers. Simulated readers lean towards what they know.
+4. Show at least two designs. People who saw three gave lower scores and less praise than people who saw one ([Tohidi 2006](https://doi.org/10.1145/1124772.1124960)).
+5. Ask them to say what is on each picture first. In one round, readers had mixed up the picture names, and their answers were worthless.
+6. Read the answers and write your conclusion before you look up which version was which.
+7. Do not count an answer about something that was wrong in the drawing, such as an old icon.
+
+### What to ask
+
+Ask in this order, because each question gives away something about the next.
+
+1. **Before any picture:** What do you want to do here? What would you want to see, and what never?
+2. **First look:** What is this screen for? What do you look at first?
+3. **Before each press:** What do you think happens if you press this? How sure are you, from 1 to 10?
+4. **Tasks with a goal**, such as "You marked the wrong word. Put it right." Never use the words that stand on the button.
+5. **For each number on the screen:** What is it a count of?
+6. **Icons:** without their words first, "what would this do?", then match them with a list of words.
+7. **After using it:** What did you not understand or have to guess? What did you not dare to press? What moved when you did not expect it?
+8. **How it felt:** crowded, from 1 to 5; easy to find your way, from 1 to 5.
+9. **Last:** Which would you keep for tomorrow, and which would you not want? What would you miss, and what would you take away?
+
+Do not ask "Do you like it?" or "Is it clear?". A simulated reader will say yes.
+
+### What to measure
+
+| Measure | Where it comes from |
+|---|---|
+| Tasks done, out of how many | the reader's walk |
+| First place looked, right or wrong | the reader's walk |
+| Presses and wrong presses, compared with the shortest way | `actions.jsonl` in the record |
+| What was expected against what happened | question 3 |
+| Work for the thumb, the fingers and the eyes | printed when the device is stopped |
+| Things to press, letter sizes and what pulls the eye | the clutter count in the design guidelines |
+| Crowded, and easy to find your way | question 8 |
+| Best and least wanted: average place, firsts and lasts | question 9 |
+
+Keep success, speed and liking apart, and never add them up to one score. Across 73 studies of real people they were only weakly connected ([Hornbæk 2007](https://doi.org/10.1145/1240624.1240722)). A design can be liked and still fail. Give numbers as "9 of 12", not as percentages.
+
+## 7. Take the pictures that answer the question
+
+- **Look in the shared library first:** `/mnt/project-files/current-screens/` with its `INDEX.md`. Take only screens that have changed: `node tools/screen-library.mjs --only <scene> --by "<thread title>"`.
+- **For choosing:** the real screen on a phone, all options at the same size with the same word and text, numbered, with today's version among them.
+- **For a flow:** a strip of 3 to 5 moments, before, during and after the press. A single picture hides what moves.
+- **For the chosen design:** light, sepia and dark, the smallest phone and a laptop, the longest and the emptiest case, everything open, and a wrong press.
+- **For the pull request:** before and after, side by side, in `/mnt/project-files/before-after/<number>/`.
+- Take pictures at double sharpness (`deviceScaleFactor: 2`). At single sharpness, thin lilac underlines looked grey to readers.
+- Look at every picture yourself before you use it.
+
+A picture cannot show waiting, movement or how something feels under a thumb. Let people try those.
+
+## 8. Use the tools while you draw
+
+| Question | Tool | Remember |
+|---|---|---|
+| Can the thumb do it, again and again? | `node tools/thumb-simulation.mjs` ([guide](thumb-simulation.md)) | Today's design is 100, lower is easier. |
+| How far do the eyes travel? | `node tools/eye-simulation.mjs` ([guide](eye-simulation.md)) | It cannot tell how annoying split text is. Ane does not want the reading text split, whatever the tool says. |
+| Does the key exist on other keyboards? | `node tools/keyboard-simulation.mjs --layouts` ([guide](keyboard-simulation.md)) | Do this before you suggest a key. |
+| Does every screen fit and reach? | `e2e/screens.mjs` with `--fit` or `--reach` | |
+| Is the text plain and familiar? | `tools/wording/check-text.mjs` and [`interface-text.md`](interface-text.md) | New text is also read by the thread that checks sentences. |
+| Does it work in an iPhone's Safari? | [`iphone-probe.md`](iphone-probe.md) | The simulated device is Chromium. |
+| Did it get slower? | `node e2e/run.mjs --files=speed-budget.e2e.mjs` | For the finished build. |
+
+Run the thumb and eye tools on early sketches, when it is still cheap to move things. Add `--doubt`, and call a design easier only when it wins in at least 95 of 100 tries. Many of the numbers behind the tools are assumed, so they compare designs with each other and cannot say how tiring something really is.
+
+## 9. Trust, mental effort and colour
+
+### Trust
+
+HiLight keeps words that people have worked for, so mistakes are expensive.
+
+- **Every number must be right and say what it counts.** One simulated reader put it like this: "If one number is wrong, I don't believe the others."
+- **Say what happened, and offer Undo.** Simulated readers were afraid to press what they did not understand, such as Ignore. Say what is kept when something is removed. Never change a word's level without being asked.
+- **Say when HiLight is unsure.** People who saw an automatic aid make mistakes stopped trusting it even when it was right, unless they were told why it might be wrong ([Dzindolet 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7), not read in full). The same explanations also made people trust it when they should not have, so show where a definition comes from and let the reader check it.
+- **Do not frighten or flatter.** A backup warning on the first page worried readers. "0% Known" after a story they had understood discouraged them. "Done for today" while words are waiting is untrue.
+- **Never remove something silently**, neither for readers nor for Ane.
+
+### Mental effort
+
+The reader is already working hard on a foreign language, so the screen should ask for as little as possible.
+
+- Show the few things that are used on every word. Keep the rest one press away, behind a name that says what is there. Readers do not look for what they do not know exists, so "seldom used" must not become "hidden".
+- Show information in full or not at all. Half a word with dots is only noise.
+- Keep a pressed button under the finger, and put what it opens next to it.
+- Use words with icons unless readers have guessed the icon without them. In one study, icons alone were slowest at first and caught up in the second session ([Wiedenbeck 1999](https://doi.org/10.1080/014492999119129), not read in full). In our tests nobody guessed Ignore from an icon alone.
+- Use one name for one thing everywhere, from the list in the design guidelines. Our readers have stumbled on "Family", "Forms", "Vocabulary page", "due" and "level".
+- Add a setting only when readers really differ, and give it a good default.
+
+### Colour
+
+Part 5 of the style guide decides the colours. When you design with them:
+
+- **Each colour has one job.** Yellow is Learning, green is Known or a right answer, lilac is Unknown, red is delete. A new use of one of these makes the others harder to trust. Most emphasis should come from size, weight and space.
+- **Never let colour say something alone.** About 8% of men with European background have trouble telling red from green ([Birch 2012](https://doi.org/10.1364/JOSAA.29.000313), not read in full). Add a word, a shape or a position, and look at the screen in grey.
+- **Test with the reader's own colours**, because they can change the levels.
+- **Design dark on its own.** Check that nothing glows and that small text is large and clear enough. In proofreading tests people were more accurate with dark text on light, most of all with small letters ([Piepenbrock 2013](https://doi.org/10.1080/00140139.2013.790485)).
+- Text needs a contrast of at least 4.5 to 1.
+
+## 10. Show it to Ane
+
+**Who decides.** Ane decides on looks, highlights, the word panel, icons, names, and anything that changes an earlier choice of theirs. Do not build those before Ane has seen options and had a say. For routine choices, let the readers' results and the coordinator decide, build it, and show it afterwards.
+
+**What has worked best is something to press.** Publish one page per round, and update the same page while the round goes on. On it:
+
+1. One sentence on what the page is for and what you need from Ane.
+2. A working phone. The reader's text, the buttons, opening, closing and undo should all work. Let Ane switch between options in the same place, with the same word.
+3. All options, numbered and side by side at real size, with today's version. Number the wide set as well, so Ane can write "7, but with the button from 12".
+4. Your suggestion, with the reason in one or two sentences.
+5. What simulated readers did, with numbers, and **what they did not understand**.
+6. What has been taken away or moved, and what nobody has tried yet.
+
+Make the page work on an iPhone, since Ane often tries it there, and in dark, since it is often evening. Keep the text short, and let the options be the largest thing on it. Movements should be shown as movements, at real speed. Check the page yourself on a phone size before you send it.
+
+**While you work:**
+
+- Post progress about every ten minutes on a long round, in one or two plain sentences or on the checklist.
+- Ask one question at a time, and go on with your suggestion while you wait.
+- Use normal, plain English, and the names from the design guidelines. Do not make up terms.
+- When Ane comments, change that, and look for the same fault everywhere else. An example from Ane is not the whole list. Keep what was not mentioned.
+- When Ane asks "why", find the cause in the way you work, not only in the drawing.
+- Tell Ane at once when readers struggle with something Ane chose. Finding it out later is worse.
+
+## 11. From drawing to app
+
+1. Draw the whole combined design, and test it once more for clutter and for parts that contradict each other.
+2. Build it. Replace the old parts instead of adding beside them.
+3. Put pictures of the drawing and the build side by side, and correct every difference.
+4. Walk through the app itself after the merge, on a phone and a laptop.
+5. Save what was chosen, what was turned down and why in the project's memory. If a rule in the style guide has changed, write the new reason under it.
+
+## Before you send it: a checklist
+
+- [ ] It answers the sentence from section 2.
+- [ ] The wide set was wide: no two options look alike without their captions.
+- [ ] Settled choices are kept, and everything moved or removed is named.
+- [ ] The drawing uses only the app's sizes, colours, icons and parts.
+- [ ] I have tried every state in section 5, and looked at the pictures.
+- [ ] The thumb reaches it, and a pressed button stays where it is.
+- [ ] The clutter count is within its limits, and I have tried to remove something.
+- [ ] Readers tried this version. If it was changed afterwards, I say so.
+- [ ] The page says what was not understood and what is untested.
+- [ ] Ane can press it, on a phone, in dark.
+
+## Texts to copy
+
+**Brief for a design session**
+
+```text
+Read docs/design-sessions.md, docs/design-guidelines.md and docs/style-guide.md first.
+The reader's job:
+The one sentence the design is judged by:
+Already decided, keep:
+Good about today's screen, keep:
+Tried before and turned down:
+What must fit (words, scripts, screens, levels):
+Size of the round (small correction / one part / whole screen):
+Who chooses (Ane sees options first / readers and coordinator):
+Other threads working on the same screen:
+```
+
+**Brief for a simulated reader**
+
+```text
+You are <name>, <age>, <work>. You read <language> at <level>, <where, when, on what device, with which hand>.
+You use <other apps>. What you care about: <...>. What makes you give up: <...>.
+You are this person, not a designer. Hesitate, skip small print, make mistakes and give up as they would.
+Say "I don't know" when you don't. Do not be polite.
+Open only this address: <address>. Read no other files, look nothing up, and start no other agents.
+
+Before you open it: what do you want to do here, and what would you want to see?
+Then: <2 to 5 tasks, each a goal and not an instruction>
+Before every press, say what you expect and how sure you are, from 1 to 10. After it, say what happened.
+At the end: what did you not understand or have to guess? What did you not dare to press?
+What moved when you did not expect it? How crowded was it, 1 (calm) to 5 (crammed)?
+How easy was it to find your way, 1 to 5 (easy)? What would you take away, and what would you miss?
+Write to <file>, at most 400 words, with the words you actually thought.
+```
+
+**Results of a test**
+
+```text
+<number> simulated readers tried <what>. <n> of <n> tasks were done.
+Not understood: <each thing, with how many readers>
+Changed because of this: <...>
+Not tried by any reader since: <...>
+Only a guess: <...>
+```
+
+## What this rests on
+
+**Our own rounds.** What we say about HiLight's readers comes from simulated readers, and has not been checked with real people. What we say about Ane's preferences comes from Ane's own messages. The best check would be a few real readers.
+
+**Published studies.** Each was looked up, and its link leads to the right paper. For those marked "not read in full" only a summary was read. The others were read as an automatic summary of the full text, so check a number against the paper before you use it elsewhere. None of the studies is about reading apps with a word panel, so they are reasons to try something and not proof that it works here.
+
+| Study | Used for |
+|---|---|
+| [Beaty and Silvia 2012](https://doi.org/10.1037/a0029171), 133 students | Later ideas are more creative. The effect was weakest for those with the highest scores on reasoning tests. |
+| [Birch 2012](https://doi.org/10.1364/JOSAA.29.000313), review (not read in full) | How common red-green colour blindness is |
+| [Chan and others 2015](https://doi.org/10.1016/j.destud.2014.08.001), 707 ideas | Far-away inspiration is not better by itself |
+| [Doshi and Hauser 2024](https://doi.org/10.1126/sciadv.adn5290), 293 writers | AI ideas make work more alike |
+| [Dow and others 2010](https://doi.org/10.1145/1879831.1879836), 33 people | Several designs at once beat one after another |
+| [Dzindolet and others 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7) (not read in full) | Mistakes, explanations and trust |
+| [Faulkner 2003](https://doi.org/10.3758/BF03195514), 60 people (not read in full) | How much small groups miss |
+| [Hornbæk and Law 2007](https://doi.org/10.1145/1240624.1240722), 73 studies | Success, speed and liking are different things |
+| [Jansson and Smith 1991](https://doi.org/10.1016/0142-694X%2891%2990003-F) (not read in full) | Examples hold designers back |
+| [Kuric and others 2026](https://arxiv.org/abs/2605.18302), preprint, 3,431 people | Where simulated people differ from real ones |
+| [Piepenbrock and others 2013](https://doi.org/10.1080/00140139.2013.790485) | Dark text on light is read more accurately |
+| [Tohidi and others 2006](https://doi.org/10.1145/1124772.1124960), 48 people | People are more critical when they see several designs |
+| [Tuch and others 2012](https://doi.org/10.1016/j.ijhcs.2012.06.003), 59 and 82 people | Simple and familiar pages look better at first sight |
+| [Wang and others 2025](https://doi.org/10.1038/s42256-025-00986-z), about 3,200 people | Simulated people are too alike |
+| [Wiedenbeck 1999](https://doi.org/10.1080/014492999119129) (not read in full) | Icons with and without words |
+| [Zhong and others 2025](https://arxiv.org/abs/2507.02306), preprint | What an AI finds and misses on a screen |

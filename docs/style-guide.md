@@ -15,6 +15,7 @@ Status marks:
 - **(gap)**: the rule is settled, but some screens do not follow it yet. Part 14 lists these.
 
 Related files:
+- [`design-sessions.md`](design-sessions.md): how to run a design session: finding ideas, testing them with readers, and showing them to Ane.
 - [`design-guidelines.md`](design-guidelines.md): the principles behind these rules (external cognition, Norman, information design, direct manipulation, embodied interaction and more), each with a check question. Read it before any design round or audit.
 - [`design.md`](design.md): the technical detail of word marks, reader-defined levels, book type per script and the level menu. Its sections on colour values, the toolbar and the buttons are older than this guide. Where the two disagree, this guide wins.
 - [`interface-text.md`](interface-text.md): how to write, find and check the text a reader sees.
@@ -757,13 +758,9 @@ See `numbers.md` for every count.
 
 ## 13. How to make a design
 
-1. **Start from the reader's job,** not from a default layout (Ane's double-diamond method).
-2. **Before drawing, read the design synthesis.** Check its placement register for the screen and its list of turned-down looks. The 7 Dec brand drafts were drawn without it and brought back several failed layouts.
-3. **Draw mockups with the app's own fonts** (bundled Literata and the system face), in all three themes, at phone and laptop sizes.
-4. **Test studies with simulated readers before Ane picks.** After a pick, draw the combined design and test it again for clutter.
-5. **A build must match its mockup in every detail.** Each build ends with a side-by-side screenshot check. After merging, walk the live app.
-6. **Anything Ane does not comment on stays as it is.** Her examples are illustrations, not the scope.
-7. **Overruling a rule here?** Write the new reason under the rule.
+How to work on a design, from the reader's job to the finished build, is in [`design-sessions.md`](design-sessions.md).
+
+**Overruling a rule here?** Write the new reason under the rule.
 
 ---
 
