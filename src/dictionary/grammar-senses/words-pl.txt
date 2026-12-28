@@ -187,4 +187,4 @@ nuciła	Verb	she hummed
 wymieni	Verb	he, she or it will name, will list; will exchange
 macie	Verb	you have; also: mat
 staliśmy	Verb	we stood
-biega	Verb	to run
+biega	Verb	he, she or it runs

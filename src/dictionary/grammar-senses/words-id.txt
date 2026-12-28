@@ -187,7 +187,7 @@ pandangan	Noun	sight, view; opinion
 kurasa	Verb	I think, I feel
 selamat	Interjection	good, happy (in greetings: selamat tidur, good night)
 selamat	Adjective	safe
-akankah	Adverb	will, in a question (akankah dia datang: will he come)
+akankah	Adverb	will, in a question (akankah dia datang?: will he or she come?)
 nyonya	Noun	Mrs, madam
 mantan	Adjective	former, ex- (mantan presiden: former president)
 olehnya	Pronoun	by him, by her, by it
