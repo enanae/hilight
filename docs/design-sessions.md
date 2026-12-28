@@ -50,7 +50,12 @@ Few screens, few themes and few pictures keep a round quick. Fewer ideas do not.
 
 **List what is good today.** Those parts stay unless there is a reason to change them. What Ane has not commented on also stays. If a control has to move or go, say so plainly on the page, because Ane notices missing buttons.
 
-**Replace, rather than add.** You can change a design that already works, but then the new part takes the place of an old one. Do not put it beside the old one. Say on the page which part you replace and why the new one is better, and check that everything necessary the old part was used for can still be done, with the new part or with other parts. (Ane, 28 December: "you just have to replace rather than add".)
+**Replace, rather than add.** You can change a design that already works, but the new part takes the place of an old one. (Ane, 28 December: "you just have to replace rather than add".) Two known principles are behind this:
+
+- **One way to do each thing.** Jef Raskin called this [monotony](https://en.wikipedia.org/wiki/The_Humane_Interface) in *The Humane Interface* (2000). With two ways to do the same thing, there is more to learn and more that can go wrong. A keyboard shortcut for a button is fine: [Nielsen's heuristic 7](https://www.nngroup.com/articles/flexibility-efficiency-heuristic/) recommends shortcuts, but warns against too many duplicates.
+- **Chesterton's fence.** Don't take away a fence before you know why it was put there (G. K. Chesterton, *The Thing*, 1929). List everything necessary the old part is used for, and check that each can still be done.
+
+Say on the page which part you replace and why the new one is better.
 
 **Write one sentence that the design will be judged by**, for example: "A reader who presses a word on the bus sees its definition and marks it with one thumb, without losing their place." If a drawing is lovely but does not help with that sentence, it is an answer to another question.
 
