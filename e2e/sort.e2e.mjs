@@ -4,11 +4,15 @@
  * puts every word back.
  */
 import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { escapedCards } from './lib/escaped-cards.mjs';
 import { LAPTOP, openFullReader, openPlace } from './lib/full-reader.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
+
+/** As long as a pressed button is kept in place (keep-under-finger.ts, WATCH_MS), and a little more. */
+const KEPT_IN_PLACE_MS = 700;
 
 const PHONE = {};
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
@@ -405,6 +409,41 @@ export async function desktopSortWithKeys(ctx) {
   await shot(page, 'sort-desktop-keys-card');
   await page.key('3');
   await onScreen(page, ['5 words sorted'], 'the end');
+  await page.close();
+}
+
+/**
+ * After a card whose uncovered answers are short, the next card's answers stand lower. Keeping the pressed level in place
+ * then asked for room under a column that can never scroll that far, and the column grew to millions of pixels: only a
+ * strip of the list and of the card was left (a walkthrough of dev, 28 Dec 2026).
+ */
+export async function desktopSortKeepsItsHeightAfterAShortAnswer(ctx) {
+  const page = await ctx.newPage(DESKTOP);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.key('Enter');
+  await onScreen(page, ['Know it'], 'the first card');
+  for (let i = 0; i < 5; i++) await page.key('ArrowLeft');
+  await onScreen(page, ['Review before saving'], 'the check');
+  await page.key('Enter');
+  await onScreen(page, ['Show the definition'], 'the first Not sure card');
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = '.sort-definition, .sort-translation { max-height: 10px; overflow: hidden; }';
+    document.head.append(style);
+  });
+  const height = () => page.evaluate(() => Math.round(document.querySelector('.sort-column .frame-body').getBoundingClientRect().height));
+  const before = await height();
+  await page.key(' ');
+  await page.waitFor(() => document.querySelector('.sort-definition'), { message: 'the definition' });
+  await page.key('2');
+  await onScreen(page, ['Show the definition'], 'the second card');
+  await sleep(KEPT_IN_PLACE_MS);
+  assert.equal(await height(), before, 'the column is as tall as before');
   await page.close();
 }
 
