@@ -33,6 +33,8 @@ const voices = table.voices as Record<string, VoiceEntry>;
 const languages = table.languages as Record<string, string>;
 /** The smaller voice of some languages, for an iPhone or iPad. */
 const onIPhone = table.onIPhone as Record<string, string>;
+/** The voice a language had before its present one, where that is not the one for an iPhone. */
+const earlier = table.earlier as Record<string, string>;
 
 /** Memory while speaking, per engine, the engine and espeak-ng's data included. */
 const MEMORY_MB: Record<VoiceEngine, number> = { piper: 250, supertonic: 450 };
@@ -52,7 +54,19 @@ export function voiceSites(): string[] {
 
 /** The built-in voice for a language, or null when it has none or its site is not set. */
 export function builtInVoice(lang: string): BuiltInVoice | null {
-  const id = voiceForThisDevice(primaryLanguage(lang));
+  return voiceFrom(voiceForThisDevice(primaryLanguage(lang)));
+}
+
+/**
+ * The voice that read the language before this device's present one (Piper, before Supertonic), or null. A reader who has it
+ * goes on hearing it until the new one is downloaded; it is never downloaded any more.
+ */
+export function earlierVoice(lang: string): BuiltInVoice | null {
+  const language = primaryLanguage(lang);
+  return builtInVoice(language)?.engine === 'supertonic' ? voiceFrom(earlier[language] ?? onIPhone[language]) : null;
+}
+
+function voiceFrom(id: string | undefined): BuiltInVoice | null {
   const entry = id ? voices[id] : undefined;
   const site = entry ? voiceSites()[entry.site - 1] : undefined;
   if (!id || !entry || !site) return null;
@@ -87,8 +101,7 @@ export function voiceLeftOut(lang: string): VoiceEngine | null {
 export const ENGINE_NAMES: Record<VoiceEngine, string> = { piper: 'Piper', supertonic: 'Supertonic' };
 
 /** "the Supertonic Korean voice": the downloadable voice for a language, by its model's name; null when it has none. */
-export function voiceName(lang: string, languageName: string): string | null {
-  const voice = builtInVoice(lang);
+export function voiceName(lang: string, languageName: string, voice = builtInVoice(lang)): string | null {
   return voice ? `the ${ENGINE_NAMES[voice.engine]} ${languageName} voice` : null;
 }
 

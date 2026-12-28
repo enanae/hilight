@@ -112,6 +112,42 @@ describe('voice files the device cannot use', () => {
   });
 });
 
+describe('the voice a language had before its present one', () => {
+  it.each(['es', 'fi'])('stays and reads the language until the present one is downloaded (%s)', async (lang) => {
+    const caches = fakeCaches({});
+    vi.stubGlobal('caches', caches.api);
+    vi.stubEnv('VITE_VOICES', 'https://voices.example/one/,https://voices.example/two/');
+    vi.resetModules();
+    const { builtInVoice, earlierVoice } = await import('../src/voice/voice-table');
+    const start = async () => {
+      vi.resetModules();
+      const voices = await import('../src/voice/built-in-voice');
+      await voices.dropUnusableVoices();
+      return voices;
+    };
+    const { ENGINE_FILES } = await import('../src/voice/built-in-voice');
+    const cache = await caches.api.open('hilight-voice-data');
+    const keep = async (files: { url: string; size: number }[]) => {
+      for (const { url, size } of files) await cache.put(url, new Response('x', { headers: { 'content-length': String(size) } }));
+    };
+    const urls = async () => (await cache.keys()).map((request) => request.url);
+    const earlier = earlierVoice(lang)!;
+    await keep([...earlier.files, ...Object.values(ENGINE_FILES).map((file) => ({ ...file, url: new URL(file.url, location.href).href }))]);
+
+    let voices = await start();
+    expect(await voices.voiceStored(lang)).toBe(true);
+    expect(voices.voiceInUse(lang)?.id).toBe(earlier.id);
+    expect(await urls()).toContain(earlier.files[0]!.url);
+
+    await keep(builtInVoice(lang)!.files);
+    voices = await start();
+    expect(await voices.voiceStored(lang)).toBe(true);
+    expect(voices.usesEarlierVoice(lang)).toBe(false);
+    expect(await urls()).not.toContain(earlier.files[0]!.url);
+    vi.unstubAllEnvs();
+  });
+});
+
 describe('Settings → Storage', () => {
   const reportsUsage = (usage: number) => Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate: async () => ({ usage, quota: 40e9 }) } });
   const row = (name: string) => screen.queryByText(name)?.closest<HTMLElement>('.fact-row') ?? null;

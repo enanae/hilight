@@ -14,7 +14,7 @@ import type { ExpectedFile } from '../downloads/fetch-checked';
 import { createFileStore, type DownloadProgress, type StoredData } from '../downloads/file-store';
 import type { Sound } from './play-sound';
 import type { Speech } from './speech-turns';
-import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
+import { builtInVoice, earlierVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceAheadRequest, VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
 
 export const VOICE_CACHE = 'hilight-voice-data';
@@ -61,9 +61,29 @@ export function voiceDownloadMb(voice: BuiltInVoice): number {
   return Math.round(voice.downloadMb + engine / 1e6);
 }
 
-/** Whether the language's built-in voice is on this device, so it can speak with no download (its files are looked up once a visit: files.ts). */
+/** Languages read with their earlier voice in this visit, as the present one is not on this device (voiceStored). */
+const withEarlierVoice = new Set<string>();
+
+/** Whether the language is read with the voice it had before, while the present one waits to be downloaded. */
+export const usesEarlierVoice = (lang: string): boolean => withEarlierVoice.has(lang);
+
+/** The voice that reads the language now. */
+export const voiceInUse = (lang: string): BuiltInVoice | null => (usesEarlierVoice(lang) ? earlierVoice(lang) : builtInVoice(lang));
+
+/**
+ * Whether a built-in voice for the language is on this device, so it can speak with no download: the present one, or else
+ * the one the language had before, which then reads it (usesEarlierVoice).
+ */
 export async function voiceStored(lang: string): Promise<boolean> {
-  const voice = builtInVoice(lang);
+  withEarlierVoice.delete(lang);
+  if (await isStored(builtInVoice(lang))) return true;
+  if (!(await isStored(earlierVoice(lang)))) return false;
+  withEarlierVoice.add(lang);
+  return true;
+}
+
+/** Whether the voice can speak with no download (its files are looked up once a visit: files.ts). */
+async function isStored(voice: BuiltInVoice | null): Promise<boolean> {
   if (!voice) return false;
   // Running, it can speak also where its files could not be kept (a private window): no second download is asked for.
   if (speaker?.voice.id === voice.id && speaker.running) return true;
@@ -77,11 +97,18 @@ export const storedVoiceData = (): Promise<StoredData> => voiceFiles.storedData(
 /**
  * Delete the voice files this device can no longer use: a voice left out here (the Supertonic voices on an iPhone,
  * turned off there on 17 Dec 2026 after one had been downloaded: about 160 MB kept for nothing), a voice no longer in
- * the table, and engine files of an earlier version. Nothing is deleted in a build without voices.
+ * the table, a language's earlier voice once the present one is here, and engine files of an earlier version. Nothing is deleted in a build without voices.
  */
 export async function dropUnusableVoices(): Promise<void> {
   if (!hasBuiltInVoices()) return;
-  const voices = languagesWithVoices().flatMap((lang) => builtInVoice(lang) ?? []);
+  const usable = await Promise.all(
+    languagesWithVoices().map(async (lang) => {
+      const voice = builtInVoice(lang);
+      const earlier = earlierVoice(lang);
+      return earlier === null || (await isStored(voice)) ? [voice] : [voice, earlier];
+    }),
+  );
+  const voices = usable.flat().filter((voice) => voice !== null);
   await voiceFiles.pruneStored([RUNTIME, ...voices.flatMap(filesOf)].map((file) => file.url));
 }
 
@@ -91,6 +118,7 @@ export async function removeVoices(): Promise<void> {
   speaker?.stop();
   speaker = null;
   sounds.clear();
+  withEarlierVoice.clear();
   await voiceFiles.removeStored();
 }
 
@@ -342,14 +370,17 @@ function speakerFor(voice: BuiltInVoice, lang: string): Speaker {
  * Download the language's voice, if it is not on this device, and start it, so that it can speak at once. The caller
  * asks the reader about the download. Rejects when the language has no built-in voice.
  */
-export function readyVoice(lang: string, onProgress?: DownloadProgress): Promise<void> {
+export async function readyVoice(lang: string, onProgress?: DownloadProgress): Promise<void> {
   const voice = builtInVoice(lang);
-  return voice ? speakerFor(voice, lang).ready(onProgress) : Promise.reject(new Error(`No built-in voice for ${lang}`));
+  if (!voice) throw new Error(`No built-in voice for ${lang}`);
+  await speakerFor(voice, lang).ready(onProgress);
+  // What the language's earlier voice said is not played any more.
+  if (withEarlierVoice.delete(lang)) sounds.clear();
 }
 
 /** The sound of `text` in the language's built-in voice: kept from before, else made. Rejects when the language has none. */
 export function soundOf(text: string, lang: string): Promise<Sound> {
-  const voice = builtInVoice(lang);
+  const voice = voiceInUse(lang);
   if (!voice) return Promise.reject(new Error(`No built-in voice for ${lang}`));
   lastAskedAt = Date.now();
   speakerFor(voice, lang).first(text, lang);
@@ -409,7 +440,7 @@ export function sayAhead(texts: readonly string[], lang: string): void {
 async function makeAhead(): Promise<void> {
   for (makingAhead = ahead.shift() ?? null; makingAhead; makingAhead = ahead.shift() ?? null) {
     const { text, lang } = makingAhead;
-    const voice = builtInVoice(lang);
-    if (voice && mayMakeAhead(voice) && (await voiceStored(lang))) await keptOrMade(voice, text, lang, true).catch(() => undefined);
+    const voice = voiceInUse(lang);
+    if (voice && mayMakeAhead(voice) && (await isStored(voice))) await keptOrMade(voice, text, lang, true).catch(() => undefined);
   }
 }
