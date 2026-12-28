@@ -149,7 +149,6 @@
 التخلي عن	giving up, abandoning
 التركيز على	focusing on
 التعامل مع	dealing with, handling
-التعبير عن	expressing
 التعرف على	recognising, identifying; getting to know
 التفكير في	thinking about
 التواصل الاجتماعي	social networking, social media
@@ -417,3 +416,16 @@
 حيث إن	since, because
 يؤدي إلى	leads to
 من قبل	by (whoever does it); before
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+إن شاء الله	^ God willing
+البحر يحب الزيادة	the more, the better
+التعبير عن	expressing, showing (a feeling or an opinion)
+الله أبهى	^ God is most glorious (a Baha'i greeting)
+حرفا بحرف	word for word
+رحمة الله عليه	may God have mercy on him (said after the name of a dead person)
+رحمه الله	may God have mercy on him (said after the name of a dead person)
+رضي الله عنه	may God be pleased with him (said after the name of a companion of the Prophet)
+سبحان الله	^ glory be to God; how wonderful
+عيدكم مبارك	happy Eid
+له كل المجد	all glory be to him (said after the name of Christ)
+من النهر إلى البحر	from the river to the sea (a slogan about Palestine)

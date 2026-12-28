@@ -46,7 +46,7 @@
 будет ли дождь	is it going to rain?
 будто бы	as if; supposedly
 будьте добры	^ please, would you be so kind
-будьте здоровы	^ bless you, (US) gesundheit (said to someone who has sneezed); goodbye, take care
+будьте здоровы	^ bless you (after a sneeze); take care, goodbye
 в виде	in the form of, in the shape of
 в высшей степени	extremely
 в горошек	polka-dot
@@ -321,7 +321,7 @@
 дурак родился	an angel passes (used to denote an awkward pause)
 души не чаять	to adore, to worship
 дышать на ладан	to be on your last legs, to be at death's door
-едва ли	hardly, scarcely, barely (used to express doubt)
+едва ли	hardly, scarcely
 едва ли не	almost; perhaps
 если бы	if (for something that is not so)
 если не секрет	if you don't mind me asking, if you don't mind my asking, if I may ask
@@ -584,7 +584,7 @@
 не по нутру	against the grain (unwillingly, reluctantly)
 не покладая рук	non-stop, tirelessly, relentlessly
 не понимаю	I don't understand
-не правда ли	^ isn't it so? (used as an expression of affirmation after a statement)
+не правда ли	^ isn't it so?
 не раз	more than once, time and again, repeatedly, many a time
 не ровён час	God forbid; you never know
 не спеша	unhurriedly
@@ -776,7 +776,7 @@
 приводить в замешательство	to confuse (to puzzle, to bewilder); to abash (to make ashamed, to embarrass)
 приводить к	to lead to
 привыкнуть к	to get used to
-придираться к словам	to take things too literally
+придираться к словам	to pick on every word that somebody says
 прийти в голову	to come to mind, to cross someone's mind
 прийти в замешательство	to get confused; to abash (to lose self-possession; to become ashamed)
 прийти в себя	to gather your wits
@@ -815,7 +815,7 @@
 просить прощения	to apologise
 прости господи	^ forgive me
 просто так	just like that, for no reason
-против ветра	aback (said of sails pressed backward); upwind, windward
+против ветра	against the wind
 против часовой стрелки	anticlockwise, counter-clockwise
 проще говоря	in layman's terms; phrased simply, without jargon.
 проще пареной репы	easy as pie
@@ -904,14 +904,14 @@
 своими силами	on your own, without outside help
 сделай сам	do-it-yourself
 сделать вид	to pretend
-седьмая вода на киселе	very distant family member (literally, “the seventh water after kissel”)
+седьмая вода на киселе	a very distant relative
 сейчас же	at once
 сельское хозяйство	farming, agriculture
 семи пядей во лбу	highly intelligent, rocket scientist
 семь пятниц на неделе	always changing your mind
 сию минуту	immediately, this very minute, instantly, at once; just a moment
 сию секунду	immediately, this very second, instantly, at once
-скатертью дорога	^ good riddance! (used to indicate that you welcome the departure of someone or something)
+скатертью дорога	^ good riddance
 сколько времени	how long?; what time is it?
 сколько угодно	any number, as many/much as you want; ad lib (to whatever extent)
 сколько это стоит	how much does this/that/it cost?, how much is this/that/it?
@@ -1052,12 +1052,12 @@
 чуть было не	almost
 чуть не	nearly (almost, but not quite), virtually
 чёрным по белому	clearly, explicitly
-чёрт возьми	^ damn!, dammit! (expression of anger or disappointment)
+чёрт возьми	^ damn it (rude)
 чёрт ногу сломит	as clear as mud; a can of worms; a real mess
-чёрт побери	^ damn!, dammit! (expression of anger or disappointment)
-чёрт подери	^ damn!, dammit! (expression of anger or disappointment)
+чёрт побери	^ damn it (rude)
+чёрт подери	^ damn it (rude)
 шаг за шагом	step by step
-шутки в сторону	all kidding aside (used to attempt to make a serious point in a jocular conversation)
+шутки в сторону	joking aside
 эни бени	eeny, meeny, miny, moe
 эники беники	eeny, meeny, miny, moe
 яблоку негде упасть	it's heaving, it's packed, it's overcrowded, there's not enough room to swing a cat

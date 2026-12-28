@@ -84,7 +84,7 @@
 віч-на-віч	face to face, alone together
 вічна пам'ять	^ "eternal memory", an interjection wishing a blessing to the deceased.
 гаяти час	to waste time
-героям слава	^ "Glory to the heroes!", a patriotic slogan used to support Ukraine.
+героям слава	^ glory to the heroes (said by Ukrainians in answer to glory to Ukraine)
 глухий кут	dead end
 голова й два вуха	absent-minded
 господи боже	good Lord
@@ -233,7 +233,7 @@
 маю на увазі	I mean
 має бути	should be, must be
 медовий місяць	honeymoon
-менше з тим	anyway (used to indicate a change of subject)
+менше з тим	never mind that, anyway
 мені байдуже	I don't care
 минулого року	last year
 минулого тижня	last week
@@ -492,7 +492,7 @@
 у разі	in case of
 у рамках	within, as part of
 у результаті	as a result
-у свинячий голос	late, tardily (literally: in a pig's voice)
+у свинячий голос	far too late
 у свою чергу	in turn
 у середньому	on average
 у такому разі	in that case

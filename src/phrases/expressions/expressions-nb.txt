@@ -13,7 +13,7 @@ absorbere fuktighet	absorb moisture
 absorpsjon av stråling	absorption of radiation
 abstrakt kunst	abstract art
 ad hoc	ad hoc
-ad undas	only used in gå ad undas
+ad undas	to ruin (gå ad undas: to go completely wrong)
 advare mot #	to warn against
 advare mot *	to warn against
 age seg	to behave yourself; to watch yourself
@@ -488,7 +488,7 @@ blåse ut	to blow out
 blære seg	to show off; to brag
 bløt om hjertet	soft-hearted; moved
 bløt på pæra	soft in the head; dim-witted
-bløt til skinnet	soaking wet (literally, wet to the skin)
+bløt til skinnet	soaking wet
 bløte opp	to soak; to soften
 bløte ut	to soak; to soften
 bo i #	to live in
@@ -1020,7 +1020,7 @@ du slette tid	good heavens; goodness me
 du store alpakka	good heavens; goodness me
 du store min	my goodness, good heavens
 du store tid	good heavens; goodness me
-du søte grøt	a euphemistic expression of surprise or exasperation
+du søte grøt	oh my goodness
 duket for #	set for; ready for
 dukke etter #	to dive for
 dukke etter *	to dive for
@@ -1318,9 +1318,9 @@ eve seg	to hesitate; to be in two minds
 evig og alltid	for ever and ever
 fable om suksess	dream about success
 fade ut	to fade out; to lose interest; to die out
-faen i helvete	an especially strong expression of anger or frustration
+faen i helvete	damn it to hell (rude)
 faen meg	damn well; I swear
-faen spare	an emphatic oath or exclamation
+faen spare	damn it (rude)
 faen ta deg	damn you, fuck you
 faen òg	damn it, just my luck
 fagre ord og løfter	fine words and empty promises
@@ -1833,7 +1833,7 @@ fundere på #	to ponder; to mull over
 fundere på *	to ponder; to mull over
 furnere * med opplysninger	to supply with information
 fuske fra seg *	to botch; to do a sloppy job
-fy for all landsens	an exclamation of disgust or horror
+fy for all landsens	how disgusting, how horrible
 fy for fanken	damn it
 fy til grisen	wow; ugh
 fy til helvete	bloody hell
@@ -2478,15 +2478,15 @@ gnikke på skillingen	to be stingy
 gnikke seg mot #	to rub against
 gnikke seg mot *	to rub against
 gnure mot * hardt	to rub hard; to scrub
-god aften	good evening; a greeting used when meeting or taking leave of someone in the evening
-god bedring	get well soon (literally: good convalescence)
-god dag	good day; a greeting used when meeting someone during the day
-god ettermiddag	good afternoon; a greeting used during the afternoon
-god formiddag	good morning, good forenoon; a greeting used after the early morning and before noon
+god aften	good evening
+god bedring	get well soon
+god dag	hello, good day
+god ettermiddag	good afternoon
+god formiddag	good morning
 god helg	have a good weekend; a farewell wishing someone an enjoyable weekend
 god jul	Merry Christmas
-god kveld	good evening; a greeting used in the evening
-god morgen	good morning; a greeting used when meeting someone in the morning or early part of the day
+god kveld	good evening
+god morgen	good morning
 god natt	good night; a farewell said before going to bed or leaving for the night
 god som gull	as good as gold
 gode kort på hånden	a strong hand; good cards to play
@@ -2504,7 +2504,7 @@ granske hjerte og nyrer	to search someone's innermost thoughts
 gratis og franko	free of charge
 gratulere med #	to congratulate on
 gratulere med *	to congratulate on
-gratulerer med dagen	happy birthday; a greeting wishing someone well on their birthday
+gratulerer med dagen	happy birthday
 grave djupt i lomma	to dig deep into your pocket; to pay a lot
 grave dypt i pungen	to dig deep into your pocket; to pay a lot
 grave i #	^ to dig into; to probe
@@ -3720,7 +3720,7 @@ i hør og heim	senselessly; all wrong
 i høy grad	to a great degree; very much
 i høyden	upwards; at most
 i høye toner	in glowing terms; very highly
-i ilden	in battle; in the thick of it; under fire
+i ilden	under fire; into the fire
 i jøsse navn	for heaven's sake
 i kampens hete	in the heat of battle
 i kapp	racing each other
@@ -6030,7 +6030,7 @@ på hjemmefronten	on the home front
 på hogg og belegg	at random; haphazardly
 på hoselesten	in your stockinged feet
 på huk	squatting
-på huset	on the house; in-house
+på huset	free, paid by the bar or restaurant; on the house
 på håret	by a hair's breadth; only just
 på høstparten	in the autumn
 på høstsiden	in the autumn
@@ -8383,7 +8383,7 @@ tett som en potte	completely sealed; watertight
 tett som hagl	thick and fast
 tette seg	to become blocked; to close up
 tette seg til #	to become denser; to thicken
-ti kniver i hjertet	cross my heart and hope to die; used to indicate a promise
+ti kniver i hjertet	cross my heart, I promise
 ti på topp	the top ten
 tie * i hjel	to kill by silence
 tie i hjel	to hush up; to kill by silence
@@ -8745,9 +8745,9 @@ tøye ut	to stretch; to lengthen
 uavhengig av #	regardless of; independent of
 uavhengig av *	regardless of; independent of
 ubeskyttet sex	unprotected sex
-uff a meg	an expression of dismay, dissatisfaction, or horror
-uff da	an expression of alarm, dismay, concern, sympathy, or regret
-uff ja	an expression of resigned sympathy, sadness, or regret
+uff a meg	oh dear
+uff da	oh dear
+uff ja	oh dear, yes
 uffe seg	to moan; to complain
 ugler i mosen	something fishy
 uheldig for #	unfortunate for; bad for; unlucky for
@@ -9073,7 +9073,7 @@ våkne til liv	to come to life
 vånde seg	to moan; to agonize; to fret
 våt til skinnet	soaked to the skin
 væpnet til tennene	armed to the teeth
-vær så god	here you are, there you are (said when handing something over to someone)
+vær så god	here you are; you're welcome
 vær så snill	please
 være * for seg selv	to be in a class of its own
 være * til behag	to please; to be pleasing to

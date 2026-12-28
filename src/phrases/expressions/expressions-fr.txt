@@ -40,7 +40,7 @@ aller à vau-l'eau	to go downhill, to go down the drain, to go awry, to go pear-
 allonger la sauce	to water down a sauce
 allonger le pas	to lengthen your stride, to walk faster
 alors même que	even though, even if
-alors que	while, whereas, though; expresses a sense of opposition between simultaneous events
+alors que	while, whereas, even though
 ams tram gram	eeny, meeny, miny, moe
 appartenir à	to belong to
 appel d'offres	call for tenders
@@ -448,7 +448,7 @@ bomber le torse	to swagger, to strut, to puff up (to throw out your chest in pri
 bon an mal an	year in, year out
 bon anniversaire	happy birthday
 bon appétit	bon appétit, enjoy your meal
-bon après-midi	have a good afternoon (a phrase uttered upon a farewell)
+bon après-midi	have a good afternoon
 bon comme le pain	kindhearted, kind
 bon courage	good luck!, Godspeed!
 bon dieu	good God, for God's sake
@@ -456,22 +456,22 @@ bon débarras	good riddance
 bon marché	cheap
 bon nombre de	a good many, quite a few
 bon pour le service	fit for duty, able-bodied
-bon rétablissement	get well soon (a phrase indicating hope that the listener recovers from physical illness)
+bon rétablissement	get well soon
 bon sang	bloody hell, gosh
 bon vent	Godspeed! safe journey! farewell! goodbye!; good riddance!
 bon voyage	bon voyage, have a good journey, have a good trip
 bon à prendre	worthwhile, worth taking, welcome
 bon à tirer	Ready for press
 bonne année	Happy New Year!
-bonne après-midi	have a good afternoon (a phrase uttered upon a farewell)
+bonne après-midi	have a good afternoon
 bonne chance	good luck!
 bonne continuation	all the best, best of luck
 bonne fête	happy birthday; happy name day
-bonne journée	have a nice day (a phrase uttered upon a farewell)
-bonne matinée	Have a good morning (a phrase uttered upon a farewell)
-bonne nuit	good night (a phrase uttered upon a farewell)
+bonne journée	have a nice day
+bonne matinée	have a good morning
+bonne nuit	good night
 bonne route	safe travels!
-bonne soirée	Have a good evening (a phrase uttered upon a farewell)
+bonne soirée	have a good evening
 bonnes vacances	have a good holiday! enjoy your vacation!
 botte à botte	side by side
 botter en touche	to kick into touch; to kick into touch; to avoid a question
@@ -498,9 +498,9 @@ c'en est assez	enough is enough
 c'est ainsi	that is how; that is the way it is
 c'est ainsi que	that is how
 c'est combien	how much is it?
-c'est de l'hébreu	it's all Greek to me (a phrase indicating that something's impossible to understand)
-c'est du chinois	it's all Greek to me (a phrase indicating that something is impossible to understand)
-c'est du russe	it's all Greek to me (a phrase indicating that something is impossible to understand)
+c'est de l'hébreu	it's all Greek to me
+c'est du chinois	it's all Greek to me
+c'est du russe	it's all Greek to me
 c'est mort	it's over, there's no chance
 c'est pourquoi	that is why, this is why, which is why, for this reason, therefore
 c'est que	the thing is, it is that
@@ -586,7 +586,7 @@ comble de malheur	to make matters worse, to add insult to injury, to top it all 
 comme chien et chat	like cats and dogs, not get along, fight all the time
 comme ci comme ça	comme ci comme ça, so-so
 comme d'hab	as usual, per yoozh
-comme des petits pains	like hot cakes (used to describe something which is selling quickly)
+comme des petits pains	like hot cakes
 comme des sardines	packed like sardines
 comme deux gouttes d'eau	like two peas in a pod; exactly alike
 comme harengs en caque	packed like sardines
@@ -615,7 +615,7 @@ comme ça	like that/this, that/this way, so, thus; just like that (suddenly and 
 commencer à	to start to
 comment allez-vous	how are you
 comment cela	how so? what do you mean?
-comment donc	An affirmative expression of certainty, used especially to grant permission; certainly
+comment donc	of course, certainly
 comment vas-tu	How are you? (informal singular)
 compte tenu de	given, considering, in light of, in view of
 compter les moutons	to count sheep (to attempt to go to sleep by doing something boring)
@@ -686,7 +686,7 @@ croquer le marmot	to wait around for a long time.
 croyez-le ou non	believe it or not (you may not believe the following, but it is true)
 cueillir le jour	to seize the day
 cul sec	in one go
-câline de bine	expression of suprise, excitement: holy smokes!
+câline de bine	good heavens
 céder aux sirènes	to succumb to temptation, to give in to temptation
 céder la parole	to give the floor to, to call on, to give (someone) a chance to speak
 céder le pas	to give way, to yield
@@ -913,7 +913,7 @@ de plein fouet	With a direct or harsh hit, harshly
 de plein gré	willingly
 de plus	^ moreover, furthermore
 de plus belle	even more, even harder than before, with even greater intensity, with a vengeance
-de plus en plus	more and more (used to express a progressive increase)
+de plus en plus	more and more
 de poche	pocket; pocket-size
 de poids	^ weighty, that carries weight
 de pointe	cutting-edge, state-of-the-art
@@ -1107,7 +1107,7 @@ dîner aux chandelles	to have a candlelit dinner
 eaux usées	waste water
 effectuer ses classes	to attend school (somewhere); to do your basic training (somewhere)
 effeuiller la marguerite	to play "she loves me, she loves me not"
-eh bien	well (used to introduce a statement that may be contrary to expectations)
+eh bien	well
 emboîter le pas	to follow in someone's footsteps, to follow suit
 employer la manière forte	to use strong-arm tactics
 employer les grands moyens	to bring out the big guns, to resort to drastic measures, to take drastic steps
@@ -1861,7 +1861,7 @@ induire en erreur	to mislead, to throw off
 ipso facto	ipso facto
 j'ai faim	I'm hungry
 j'ai peur	I'm scared
-j'sais pas quoi	something (literally, “I don't know what”)
+j'sais pas quoi	something, I don't know what
 jaloux comme un tigre	extremely jealous
 jamais au grand jamais	never ever
 je t'en prie	please; you're welcome
@@ -2268,7 +2268,7 @@ non que	not that
 non seulement	not only
 nonante et un	ninety-one
 nonante et unième	ninety-first
-nota bene	nota bene (used to add an aside or warning to a text)
+nota bene	take note
 nous autres	we
 noyer le poisson	to elude a question, to sidestep a question
 noyer son chagrin	to drown your sorrows
@@ -2543,7 +2543,7 @@ pour un rien	over silly things, for a trifle, about nothing, with very little re
 pour un régiment	a lot; too much, to excess
 pour une fois	for once
 pour votre gouverne	for your information, I'll have you know that…
-pour vous servir	At your service. (literally "to serve you")
+pour vous servir	at your service
 pour vrai	for real, honestly, seriously, truly
 pour être franc	to be frank, to be completely honest, to tell the truth
 pour être honnête	to tell the truth, truth be told, to be completely honest, to be completely frank
@@ -2689,7 +2689,7 @@ prise de conscience	realisation, becoming aware
 prise de position	stand, stated opinion
 prise de vue	shooting, shot (of a film)
 prises de vue	shots (of a film)
-prière de	please; used to make formal requests, especially in impersonal contexts such as signage
+prière de	please (prière de frapper: please knock)
 promettre la lune	to promise the moon, to promise the earth, to promise the stars
 promettre monts et merveilles	to promise the moon, to promise the earth, to promise the stars
 propre sur soi	neat and tidy, trim, clean-looking, fit to be seen
@@ -2715,7 +2715,7 @@ pêcher en eau trouble	to fish in troubled waters
 qu'est-ce qu'il y a	what's happening? what's the matter?
 qu'est-ce que	what, what is it that; what is
 qu'est-ce que c'est	what is that? what is this? what is it? what does that mean?
-qu'est-ce qui	what (used as an interrogative for a subject)
+qu'est-ce qui	what (qu'est-ce qui se passe ?: what is happening?)
 qu'importe	what does it matter
 qu'à cela ne tienne	no matter! no big deal! so be it! fair enough! never mind that!
 quand bien même	even if, even though
@@ -2757,7 +2757,7 @@ quitte à	since, given that; at the risk of, however much
 quitter le navire	to abandon ship, to jump ship
 quitter le nid familial	to leave the nest, to fly the nest (to stop living with your parents)
 quoi de neuf	what's new, what's up, how's it going
-quoi faire	why, how come, what for
+quoi faire	what to do; why
 quoi qu'il en coûte	whatever it costs, whatever the cost, whatever it takes
 quoi qu'il en fût	at any rate, in any case, howbeit, anyway, anyhow
 quoi qu'il en soit	be that as it may, at any rate, in any case, howbeit, anyway, anyhow
@@ -3263,7 +3263,7 @@ tambour battant	eagerly; promptly, briskly, energetically
 tandis que	whereas, while, whilst
 tant bien que mal	as best you can, somehow
 tant et plus	many, much
-tant mieux	It's a good thing; fortunately; used to express that a chance happening is favourable
+tant mieux	so much the better, that's good
 tant pis	too bad, never mind
 tant que	as long as, for as long as; as long as; provided (that); assuming
 tant s'en faut	far from it, not by a long shot, not by a long chalk, not by any means
@@ -3544,7 +3544,7 @@ y a-t-il	subject-inverted form of il y a; is there? are there?, there is, there 
 y avoir	^ there be
 y compris	including (being part of the group or topic just mentioned)
 y laisser des plumes	not to come out of it unscathed, to come out of it battered and bruised
-zut alors	darn! dang! damn! (used to express mild surprise)
+zut alors	oh no, how annoying
 à armes égales	on equal terms, on level terms, on an equal footing
 à bas	down with, away with
 à bas bruit	noiselessly, silently, clandestinely

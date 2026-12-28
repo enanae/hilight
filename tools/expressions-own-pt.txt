@@ -459,3 +459,50 @@ tempo livre	free time
 usina hidrelétrica	hydroelectric power station
 via férrea	railway line
 terceira idade	old age, older people
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+acabar de	to have just (acabei de comer: I have just eaten)
+afinal de contas	after all
+ai de mim	poor me
+ainda bem	thank goodness, just as well
+antes fosse	I wish it were
+ao pé da letra	word for word, exactly as written
+apertar as mãos	to shake hands
+bem que	might well, could well
+bom apetite	enjoy your meal
+como vai	how are you?
+cruz credo	good heavens, how awful
+de qualquer modo	anyway
+de quebra	as well, on top of that
+descansar em paz	to rest in peace
+e assim por diante	and so on
+em especial	especially
+está bem	^ all right
+está bom	all right; it is good
+falou e disse	well said, I agree
+faça favor	please
+isso aí	that's it, that's right
+já volto	I'll be right back
+nem sonhando	no way
+não brinca	no kidding, really?
+não deu outra	and that is just what happened
+ou seja	that is, in other words
+pela madrugada	at dawn, in the small hours; good heavens
+pelo amor de deus	for God's sake
+pode apostar	you can be sure of it
+pois não	^ can I help you?; certainly
+pois é	^ yes, that's right
+por assim dizer	so to speak
+por um acaso	by chance
+quanto baste	as much as needed (in recipes)
+que nada	not at all
+que tal	^ how about; how is it?
+rumo ao hexa	on the way to a sixth World Cup (said of Brazil)
+ter de	to have to
+tomar chá de banco	to be left waiting
+tsc tsc	tut tut
+vamos lá	let's go, come on
+verdade seja dita	to tell the truth
+vida que segue	life goes on
+viu só	you see?
+você vem sempre aqui	do you come here often?
+ô louco	wow

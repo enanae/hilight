@@ -563,3 +563,22 @@ sich schreiben	^ to be spelled/spelt (of a word or a person's name)
 dafür nicht	^ don't mention it, you're welcome
 so oder so	one way or another, either way
 zur zeit des	at the time of
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ach so	oh, I see
+alter schwede	wow, good heavens
+am arsch vorbeigehen	to be of no interest at all (rude)
+an liegen	^ to be because of, to be up to
+da nicht für	you're welcome
+da sei gott vor	God forbid
+den spieß umdrehen	to turn the tables
+denn man tau	let's get to work
+einen dachschaden haben	to have a screw loose, to be crazy
+frohes schaffen	have a good day at work
+gern geschehen	you're welcome
+gute besserung	get well soon
+keine sau	nobody at all (rude)
+keine ursache	you're welcome
+sich angewöhnen	to get into the habit of
+von halten	^ to think of (was hältst du von ihm?: what do you think of him?)
+wie ein bunter hund	very well (bekannt wie ein bunter Hund: known everywhere)
+zum wohl	cheers; bless you

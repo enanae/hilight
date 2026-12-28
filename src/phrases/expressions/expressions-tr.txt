@@ -270,7 +270,7 @@ dün öğlen	yesterday noon
 düşe kalka	with difficulty, by fits and starts, fitfully
 dış politika	foreign policy
 ecel şerbeti içmek	to die, pass away.
-efendime söyleyeyim	generic filler word used when you need time to find what to say; for example
+efendime söyleyeyim	how shall I put it, let me see
 eke eke	by sowing over and over again
 ekmeye ekmeye	by repeatedly not sowing
 el altından	underhandedly, secretly, covertly, clandestinely, under the counter
@@ -369,7 +369,7 @@ günün birinde	one day
 güzel güzel	In a calm or fine manner; calmly, finely, peacefully.
 güzellik mi çirkinlik mi	A well known game in Turkey. Literal translation is "beauty or ugliness?".
 güç bela	hardly
-hadi canım	^ no way (interjection expressing astonished disbelief)
+hadi canım	^ come on, no way
 hafta sonu	weekend
 haksız yere	unjustly, wrongfully
 halim selim	gentle as a dove
@@ -490,7 +490,7 @@ karşı çıkmak	to oppose, to object
 kat kat	many times as much, by far; layer on top of layer, in layers
 kayıtsız şartsız	unconditionally
 kazık kadar	huge, too grown up for that (of a person)
-kaç kaç	Interrogative adverb used to inquire about the score in a game between at least two sides.
+kaç kaç	what is the score?
 kaça kaç	Interrogative adverb used to inquire about the dimensions of something.
 kaşla göz arasında	In such a short time that nobody could notice; in the blink of an eye.
 kel alaka	^ What does that have to do with it?
@@ -502,7 +502,7 @@ kim bilir	who knows?
 kitap okumak	to read a book
 kişi başına	per person, per capita
 kol kola	arm in arm
-kolay gelsin	A salutation said to those who are working or who have a long or difficult task ahead.
+kolay gelsin	may your work go easily (said to someone who is working)
 kontrol etmek	to check, to control
 kopyalamak ve yapıştırmak	copy and paste
 koşa koşa	running
@@ -668,8 +668,8 @@ tam tamına	in all, wholly, no more no less, as a whole
 tam tersine	quite the opposite
 tam zamanında	just in time, on time
 tane tane	one by one, piece by piece
-tanıştığıma memnun oldum	nice to meet you, pleased to meet you, literally, “I'm glad at my having met”
-tanıştığımıza memnun oldum	nice to meet you, pleased to meet you, literally, “I'm glad at our having met”
+tanıştığıma memnun oldum	nice to meet you
+tanıştığımıza memnun oldum	nice to meet you
 tatlı tatlı	In a delightful or sweet manner; delightfully, lightly, sweetly.
 taş çatlasa	at best
 tedavi etmek	to treat, to cure
@@ -777,8 +777,8 @@ ziyaret etmek	to visit
 çok tanrıcı	polytheist
 çok teşekkür ederim	thank you so much
 çok uzun zaman önce	a very long time ago
-çok yaşa	long live; bless you (said when someone sneezes)
-çok yaşayın	bless you; said to somebody who has sneezed (formal).
+çok yaşa	bless you (after a sneeze); long live
+çok yaşayın	bless you (after a sneeze)
 çok yıllık	perennial
 çok şükür	^ thank God! thanks be
 çoluk çocuk	wife and children, family

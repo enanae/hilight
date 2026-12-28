@@ -847,3 +847,5 @@ anden juledag	Boxing Day, 26 December
 zoologisk have	zoo
 stof til eftertanke	food for thought
 spænde ben	to trip somebody up
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+alle tiders	^ great, wonderful

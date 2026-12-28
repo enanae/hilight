@@ -26,7 +26,6 @@
 ด้วย เหตุ นี้	for this reason, therefore
 อย่างไร ก็ ตาม	however
 ครับ ผม	yes, sir (said by a man)
-เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (said to or about a king or queen)
 โปรด ติดตาม ตอน ต่อไป	to be continued
 ไว้ เจอ กัน ใหม่	see you again
 ขวัญ เอย ขวัญ มา	^ there, there (to comfort someone)
@@ -297,3 +296,6 @@
 หรือ เปล่า	or not? (at the end of a question)
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 ทุก ท่าน	all of you, everybody (polite)
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ใคร ขาย ไข่ไก่	who sells chicken eggs?
+เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (of a king or queen)

@@ -1,4 +1,4 @@
-a ha	^ An expression of joy, approval, or delight.
+a ha	^ aha
 a men	^ amen
 ai ai	everyone, everybody
 ai bảo	serves you right, who told you to
@@ -148,7 +148,7 @@ chẳng qua	only; merely; just
 chẳng thà	rather; preferably; better (to)
 chẳng trách	no wonder
 chết cha	^ doh; oops; whoops; crap
-chết tiệt	^ damn; fucking; shit (for expressing hatred and frustration)
+chết tiệt	^ damn it (rude)
 chễm chệ	impressively; majestically; imposingly
 chỉ còn	only, all that is left (chỉ còn gốc: only the stumps are left)
 chỉ có	only, there is only
@@ -436,7 +436,7 @@ lách tách	sounds of tiny bursts or impacts: crackle or splatter
 lâu lâu	sometimes; occasionally
 lâu ngày	for a long time; over time (gradually, as time passes)
 lã chã	continuously; uninterruptedly
-lén lút	furtive or deceitfully concealed; synonym of lén
+lén lút	secret, in secret
 lênh láng	overflowingly, profusely
 lí nhí	in small voice; mumbly
 lót dạ	decently enough that you stop feeling hungry
@@ -885,7 +885,7 @@ tìm cách	to look for a way, to try to
 tìm ra	to find out, to find
 tình ngay lí gian	when your actions or results are objectively detrimental despite good intention
 tía lia	very quickly and continuously
-tía má ơi	^ Holy Mother of God!; Mother of mercy!; literally "Father and Mother!"
+tía má ơi	^ good heavens
 tíu tít	persistently; bustlingly
 tò te	^ toot-toot
 tóm lại	to recapitulate, in conclusion; in brief, in summary, in short
@@ -943,7 +943,7 @@ tự mình	by yourself
 tự tiện	as you please
 tựa hồ	seemingly, as if
 u là trời	^ oh my god
-ui da	^ ouch! (expression of your own physical pain)
+ui da	^ ouch
 uống nước nhớ nguồn	to be grateful to your benefactor
 uống thuốc	to take medicine
 vong ân bội nghĩa	to forget and deny the favours of your benefactor; to betray your kindness
@@ -1011,8 +1011,8 @@ yêu nhau	to love each other, to be in love
 ác một cái là	the risk is, the difficulty is (therefore unable to do the aforementioned thing)
 ác nhân sát đức	to act cruelly, brutally, without conscience
 ác như hùm	extremely cruel and brutal
-ái chà	^ An expression of amusement or surprise.
-ái dà	^ An expression of amusement or surprise.
+ái chà	^ oh, well, well
+ái dà	^ oh dear, oh
 ái khanh	"my dear courtier"; "my darling consort"; you
 âm cực dương hồi	At the end of yin, yang returns.; All things are difficult before they become easy.
 ây da	^ aiya, ouch, ugh

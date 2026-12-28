@@ -75,9 +75,9 @@ above water	^ out of difficulty, especially financially
 absent over leave	failing to return from leave or liberty on time
 absent without leave	in the armed forces, being absent from your post without prior authorization
 absente reo	the defendant being absent
-absit invidia	literally, "may envy be lacking (from my words)"
+absit invidia	no offence meant
 absorb oneself in	to become preoccupied by (some topic or activity)
-absque dubio	without doubt; used in pleadings where a statement needs no proof
+absque dubio	without doubt
 absque hoc	the technical words of denial used in denying what has been alleged
 absque impetitione vasti	without impeachment of waste, i.e. without accountability for waste
 abut on	to border on
@@ -285,7 +285,7 @@ and that's final	^ I will not change my mind
 and whatnot	and so on; et cetera
 andante moderato	a little faster than andante
 anno mundi	counted from the creation of the world according to the Hebrew (Jewish) calendar
-another county heard from	^ used to note the addition of a new voice to an existing discussion
+another county heard from	^ said when one more person joins in with an opinion
 answer back	^ to reply impertinently to; to talk back; to reply to a question from at a later time
 answer to	^ to be accountable or responsible to; to account to; to report to; to justify yourself to
 answer up	^ to come forth with a prompt answer
@@ -940,7 +940,7 @@ big as a barn	very big
 big as a house	^ very large
 big as life	^ actually present
 big man ting	for real; truly
-big whoop	expressing indifference or dismissiveness; so what?
+big whoop	so what?
 big wow	^ a sarcastic variant of wow
 bigger than life	^ very impressive, noticed by everyone
 bigger than shit	^ so large and conspicuous that it would be extremely difficult to overlook
@@ -1008,7 +1008,7 @@ block out	^ to prevent from entering or penetrating; to prevent (a thought) from
 block up	^ to completely block or obstruct; to be completely blocked or obstructed
 blocked up	obstructed by a blockage; having nasal congestion
 bloodied up	bloody; covered in blood; badly injured
-bloody oath	most certainly; you bet; used to intensify an affirmative response
+bloody oath	yes, certainly
 bloody up	to make bloody; to cover in blood
 bloody well	damn well
 blossom out	to blossom, to show beauty
@@ -1127,7 +1127,7 @@ brazen out	to face up to or confront (your own misconduct or deceit) without sha
 break a leg	good luck
 break a promise	not to do what you promised
 break a sweat	to start sweating, especially due to physical exertion
-break away	^ to leave suddenly; to become separated, literally or figuratively
+break away	^ to leave suddenly; to become separated
 break back	^ to win a game having lost a service game, or during a tiebreak
 break down	to stop working; to start crying; to separate into parts
 break even	^ to neither gain nor lose a quantity of something, (especially) money
@@ -1398,7 +1398,7 @@ by heart	from memory, word for word
 by heavens	a strong word of surprise
 by inches	very gradually; by small degrees
 by jingo	a strong word of surprise
-by juckies	expressing surprise; wow, gosh
+by juckies	gosh, wow
 by leaps and starts	in sudden short bursts; without being tidy and regular
 by means of	using
 by mistake	without meaning to
@@ -1426,7 +1426,7 @@ by the book	^ in a manner which strictly adheres to rules, legal requirements, o
 by the day	^ daily
 by the dozen	twelve at a time; in large numbers
 by the ears	in a state of conflict; fighting, scuffling
-by the immortal powers	expressing emphasis; expressing surprise
+by the immortal powers	good heavens
 by the job	^ on the basis of a stipulated sum for individual pieces of work, rather than timework
 by the lay	paid a portion of any profits from the voyage, rather than receiving wages
 by the minute	^ quickly; apace
@@ -1448,7 +1448,7 @@ by way of	passing through; as a kind of
 by way of example	^ as an example; illustrating a point with a specific instance
 by wire	sent by telegraph or telephone wires; carried out by subordinates
 by your leave	^ with your permission
-c'est la vie	an expression of acceptance of misfortune in life; that's life; such is life; so it goes
+c'est la vie	that's life
 ca canny	to go carefully or slowly; to take care
 cable up	to connect by inserting or installing a cable
 cack up	to vomit or hack up; to become plugged up
@@ -1586,7 +1586,7 @@ cave in	to collapse inward or downward; to cause to collapse inward or downward
 cave out	to form a cave or cave-like shape; to collapse outwards or out from under something
 cease and desist	to stop and not resume an action
 cent percent	^ totally, completely
-chacun à son goût	used to acknowledge that different people have different tastes or preferences
+chacun à son goût	everyone to their own taste
 chafe at the bit	to bite the bit, especially when restless
 chag sameach	a greeting used on Jewish holidays
 chain up	to put in chains; to put snow chains on the tires of a vehicle
@@ -1620,7 +1620,7 @@ chase the dragon	to chase after the promise of a continually fulfilling high fro
 chase up	to follow up, so as to ensure completion
 chat away	to keep talking in a friendly and informal way to each other
 chat up	to talk to in a friendly, open
-che sara sara	used to express a personal philosophy of fatalism and acceptance of the future
+che sara sara	what will be, will be
 cheap and cheerful	not of bad quality, or otherwise enjoyable, despite being cheap
 cheap and nasty	cheap and of bad quality
 cheap as chips	very cheap, not costing much
@@ -1651,7 +1651,7 @@ cheese and crackers	euphemism or minced oath for Jesus Christ
 cheese and rice	euphemism or minced oath for Jesus Christ
 cheese out	to make cheesy; to make less cool, especially by making it more mainstream
 chef up	to prepare a meal
-chef's kiss	used to express that something is exquisite
+chef's kiss	perfect, delicious
 chew on one's nails	to bite your nails because you are nervous
 chew over	to think deeply about; to ponder or mull over
 chew the cud	to ruminate; to meditate or ponder before answering; to be deep in thought; to ruminate
@@ -1930,7 +1930,7 @@ complete the square	^ to write a quadratic polynomial in terms of the square of 
 complete with	^ having some specified thing as an additional feature
 completely and utterly	totally; entirely
 con amore	in an amorous manner, with care or zeal
-con brio	with spirit, with vigor; vivaciously (used as a musical direction)
+con brio	with spirit (in music)
 con moto	played "with motion"
 con sordini	with the mutes
 con sordino	with the mute
@@ -2019,7 +2019,7 @@ cramp up	to become affected with muscle cramps
 crank it	to masturbate by stimulating the penis
 crank out	to produce in large volumes mechanically or as if by machine
 crank the handle	to perform a process; to do some work
-crank up	to start something mechanical, an act that often used to involve cranking
+crank up	to start (an engine); to turn up (the volume)
 cranked up	agitated; worked up
 crap out	to lose a game of craps by rolling a seven; to fail; to stop working
 crash in	to come in with a crashing sound
@@ -2327,7 +2327,7 @@ do someone one better	^ to do more than somebody asked for or expected
 do someone's bidding	to act on behalf of a person in authority, executing their every command
 do someone's heart good	make someone happy
 do svidaniya	farewell; goodbye; see you later
-do tell	^ an idiomatic expression of mild interest or surprise within a conversational context
+do tell	^ please tell me more
 do the dash	to hurriedly part with your current location, to escape, to flee the scene
 do the dishes	to wash the plates after a meal
 do the handsome thing	to act liberally
@@ -2370,7 +2370,7 @@ door to door	^ from one household or business to the next; from ultimate origin 
 dos a dos	back to back
 doss off	to avoid something, especially work, out of laziness
 dot and carry	in addition, to set down the units and carry over the tens to the next column
-dot dot dot	as if adding an ellipsis in the middle of speech, indicates a pause
+dot dot dot	said for a pause, or for something left out
 dot the i's	to be careful with every detail
 dote over	to care for (someone), usually excessively or in an overly emotional manner
 double back	^ to retrace your steps; to go back where you have already gone
@@ -2639,14 +2639,14 @@ equally as	as; just as; just as much as; to the same degree
 error out	to fail with an error
 et alia	and others; used of things; neuter plural
 et aliae	and others; used of females; feminine plural
-et alibi	and elsewhere; used to terminate lists of passages in a text
+et alibi	and elsewhere
 et alii	and others; used of males, or groups of mixed gender; masculine plural
 et alios	and others; used of people, unless exclusively of female gender
 et conjunx	"And the husband" or "and her husband"
 et hoc genus omne	and all this kind
 et id genus omne	and everything of that sort
 et passim	and throughout
-et tu	an expression of recognition of betrayal
+et tu	you too? (said to a friend who betrays you)
 etten and ran	ate and left straight afterwards
 even as we speak	^ right at the moment, right now, contemporaneously
 even if	whether or not, though it may be that
@@ -3310,7 +3310,7 @@ game on	^ ready for the beginning or escalation of a project or competition
 game set	^ game over
 gang up	to join together, as a gang
 gang up on	to join together in a group in order to overpower someone else
-gao dim	exclamation expressing that something has been settled or that a job has been completed
+gao dim	settled, all done
 gas and go	^ to leave a petrol station without paying
 gas out	^ to become exhausted; to run out of gas or steam; to diminish by releasing gas
 gas up	^ to refuel (a vehicle)
@@ -3338,7 +3338,7 @@ get a leg up	to get a boost or a lift; to gain some advantage; to get a head sta
 get a run on	^ to catch up with and get a chance at passing or overtaking
 get a wiggle on	to hurry up
 get a wriggle on	to hurry up
-get across	^ to cross; to move from one side (of something) to the other, literally or figuratively
+get across	^ to cross; to make people understand (an idea)
 get after	^ to move into action in pursuit of something
 get ahold of oneself	to calm down; to stop behaving in an erratic way
 get along	to be friendly with each other; to manage
@@ -3739,17 +3739,17 @@ good heavens	a word of surprise
 good job	well done; work that pays well
 good luck	I hope it goes well for you; good fortune
 good man	^ well done (to a man)
-good morning	a greeting before midday
-good night	^ a farewell said in the evening or before going to sleep; expressing incredulity
-good noon	a greeting said at noon
-good on someone	^ an exclamation of encouragement or congratulation: well done; used to express thanks
+good morning	said when you meet somebody in the morning
+good night	^ said when you part at night or go to bed
+good noon	said when you meet somebody at noon
+good on someone	^ well done
 good riddance	I am glad that it is gone
 good thing	it is lucky that; something good
 good thinking	^ that is a clever idea
 good try	^ you did not succeed, but it was worth doing
-good work	^ an exclamation of praise or encouragement; good job
+good work	^ well done
 goodness gracious	a word of surprise
-goody gumdrops	a cry of delight on hearing good news; expressing disdain or disinterest
+goody gumdrops	hooray; said when you are not impressed
 google up	^ to search for or find information using Google or another search engine
 goose up	to take steps to make something appear more attractive or compelling
 got it going on	^ be attractive, outgoing (typically of women)
@@ -3887,7 +3887,7 @@ happy as a clam	very happy and carefree
 happy as a jaybird	very happy and carefree
 happy as a lark	very happy
 happy as a prince	^ thoroughly contented
-happy days	^ an exclamation which expresses satisfaction
+happy days	^ said when you are pleased
 happy to see someone	^ visibly aroused and having a strong erection
 hard as a rock	^ very hard (tough, inflexible); rock hard
 hard as iron	^ very hard
@@ -4017,7 +4017,7 @@ having it	^ enjoying the moment
 having said that	^ however; despite what you have just stated
 hazard a guess	to make a guess; to guess
 haze over	to become covered in haze
-he's unconscious	indicates that a male person is currently not conscious
+he's unconscious	he has fainted, he cannot wake up
 head and shoulders	to a considerable degree; by force; violently
 head first	^ with the head first or foremost
 head for	to go towards
@@ -4056,7 +4056,7 @@ heave in sight	to appear at a distance, to emerge in the field of vision
 heave in view	to appear at a distance, to emerge in the field of vision
 heave the log	to determine the speed of a ship by logline and glass
 heave to	to cause to become dead in the water by pointing the bows directly towards the wind
-heaven forbid	may heaven forbid it: expresses the desire that something does not happen
+heaven forbid	I hope it never happens
 heaven help someone	someone will be in great trouble
 heavens above	a word of surprise
 heavens no	certainly not
@@ -4070,9 +4070,9 @@ heels over head	tumbling upside down; somersaulting; at top speed; frantically
 heighten up	to become or alter to make it heightened, higher, more powerful or more intense
 hell or high water	^ no matter what the adverse circumstances
 hell west and crooked	all over the place; every which way
-hell's teeth	an exclamation of surprise or anger
+hell's teeth	said when you are surprised or angry
 hell-bent for leather	determinedly recklessly, in a manner that lacks restraint
-hello again	^ a greeting said when encountering someone that you have met with recently in the past
+hello again	^ said when you meet somebody again
 hello there	^ hello
 help out	to give help
 help wanted	^ we are looking for workers
@@ -4080,15 +4080,15 @@ hem and haw	to discuss, deliberate, or contemplate rather than taking action or 
 hem in	to surround and enclose in a way that restricts movement
 hen up	to find a receptive female mate
 hence why	for this reason, as a result; therefore, that's why
-heng ah	phew!, thank goodness; expressing relief
+heng ah	thank goodness
 here and there	in several places
 here be dragons	a fanciful notation, commonly attributed to historical maps
 here goes	^ I am going to try now
-here lies	^ a phrase written on gravestones followed by the buried person's name
+here lies	^ here is buried (on a gravestone)
 here to stay	^ present, and set to remain permanently
 here we go	now it begins
 here's luck	^ a toast made to a friend or acquaintance when drinking an alcoholic beverage
-here's to	^ a phrase used before drinking a toast
+here's to	^ let us drink to
 heroiam slava	a farewell, a sign-off indicating support to Ukraine
 het up	excited, agitated or frantic
 hew out	carve out, or cut out a form
@@ -4121,7 +4121,7 @@ hike up	to lift; to tug or pull upwards; to raise or increase sharply; to hike
 hinge on	to depend on; to be contingent upon
 hip hip	an exclamation of congratulations or celebration
 hire out	to allow others to use temporarily in exchange for money
-his nibs	a mock title used to refer to an authoritative, bossy or demanding man
+his nibs	the boss, that self-important man
 hit a false note	to give the impression of being insincere, incongruous or inappropriate
 hit a snag	to encounter an unexpected problem or delay
 hit a stain	to commit armed robbery
@@ -4224,14 +4224,14 @@ hole up	to go into a hole, to shelter in a hole; to hide
 holla at	to call on a telephone; to contact or maintain contact with
 hollow out	to make something hollow; to become hollow
 hollowed out	that has been hollowed out, that has been made hollow
-holy based	^ expressing enthusiastic approval of someone's actions or views
+holy based	^ said when you strongly agree
 holy cannoli	a word of surprise
 holy catfish	a word of surprise
-holy crickets	an expression of surprise or astonishment
+holy crickets	good heavens
 holy crow	a mild oath
-holy damn	^ exclamation of shock or surprise
-holy hell	^ an exclamation of astonishment or horror
-holy mother of based	^ expressing enthusiastic approval of someone's actions or views
+holy damn	^ said when you are shocked or surprised
+holy hell	^ said when you are shocked or surprised
+holy mother of based	^ said when you strongly agree
 holy ravioli	a word of surprise
 holy stromboli	a word of surprise
 home and dry	^ having safely reached your target or goal; assured of success
@@ -4239,7 +4239,7 @@ home and hosed	assured of winning; having safely reached your target
 home in	^ to draw close to a destination, especially using radar; to move towards a target
 home sweet home	^ how good it is to be home
 honest as the day	^ thoroughly honest
-honest to goodness	honest; truly, really; used to emphasize that a statement is true
+honest to goodness	real, genuine; honestly
 honor in the breach	to demonstrate (a rule, law, or policy) by breaking or breaching it
 honors easy	the situation where the honours are evenly divided
 hoo boy	oh dear, here comes trouble
@@ -4260,7 +4260,7 @@ horny on main	unashamedly horny
 horribile dictu	horrible to say; horribly
 horse about	^ to play in a rough, noisy way
 horse and hattock	a call that invokes the fairies to transport someone or something
-horse hockey	an expression of disbelief or disgust
+horse hockey	nonsense
 hose off	to rinse off (dirt or the thing that it is besmirching) with a hose
 hot and bothered	aggravated or irritated
 hot and cold	^ ambivalent; having conflicting emotions
@@ -4295,9 +4295,9 @@ how many	what number of
 how manyth	standing for an unknown or queried ordinal number
 how much	what amount; what price
 how's come	how come; why
-how's every little thing	a greeting, asking about a person's life; how are you?
+how's every little thing	how are you?
 how's everything	an informal greeting, asking how a person's life is going
-how's it going	a greeting
+how's it going	how are you?
 how's life	how are you?
 how's that again	please say that once more
 how's that for	is that not a good example of
@@ -4345,10 +4345,10 @@ if possible	if it can be done
 if that's not	^ that certainly is
 if you ask me	in my opinion
 if you don't mind	if it is all right
-if you like	^ please, kindly; used in giving a non-concrete instruction
+if you like	^ if you want to; so to speak
 ignorantia juris non excusat	ignorance of the law is not a valid excuse
 ill at ease	anxious; unsure; uneasy; uncomfortable
-imagine that	^ an exclamation of surprise
+imagine that	^ how surprising
 imprint on	to come to accept, inaccurately
 improve the occasion	to point out a moral to be learned from some event that has just occurred
 in a bad mood	angry or sad
@@ -4688,7 +4688,7 @@ in order	arranged well, as it should be
 in order for	so that (in order for it to work: so that it works)
 in order that	so that
 in order to	so that you can, with the aim of
-in ordinary	in an official capacity; out of commission and laid up; said of a naval vessel
+in ordinary	laid up, out of service (of a warship)
 in other news	^ now to a different subject
 in other words	to say it another way
 in pain	hurting
@@ -4915,7 +4915,7 @@ in the same boat	^ in the same situation or predicament; having the same problem
 in the same breath	at almost the same moment, though the two do not agree
 in the same shoes	in the same situation; having the same problems
 in the same vein	of a similar kind
-in the seven hells	used as an intensifier after an interrogative pronoun
+in the seven hells	on earth (what in the seven hells: what on earth)
 in the shadow of	close to; in proximity to
 in the shitter	in a poor state
 in the shoes of	in the same (or former) situation as another named person
@@ -4985,7 +4985,7 @@ in what world	^ how..
 in wine	^ in a state of intoxication where the truth is more likely to emerge
 in with a chance	^ having a chance
 in with a shout	having a good chance; likely to succeed
-in witness whereof	turn of phrase used to introduce the concluding clause in deeds
+in witness whereof	as proof of this (in contracts)
 in writing	written down, not only spoken
 inasfar as	insofar as
 inasmuch as	because of the fact that; since; to the extent that; insofar as
@@ -4995,7 +4995,7 @@ incompatible with life	lethal, fatal
 infinitely many	having a quantity or cardinality that is infinite or unbounded
 inform on	to tell the police or a leader what someone did
 ink in	to fill in or write in using a pen; to schedule in a calendar
-ink isn't dry on	of a document, used to indicate that it was just issued
+ink isn't dry on	was signed only just now
 ink up	to apply or install ink in preparation for printing; to apply tattoos or be tattooed
 innocent as a lamb	very innocent
 inquire after	to ask about the health of (someone)
@@ -5045,7 +5045,7 @@ jammed up	in a physically tight spot; busy; having a full schedule of engagement
 janked up	broken, messy
 jaw away	to jabber; to gabble; to ramble
 jazzed up	made more lively, colourful or modern; energetic
-jeepers creepers	an expression of surprise, dismay or annoyance
+jeepers creepers	goodness me
 jell out	to become firm
 jerk one off	to masturbate (rude)
 jet off	to go by airplane to a destination; to depart hurriedly
@@ -5151,7 +5151,7 @@ keep pace with	to move or grow as fast as
 keep sight of	to maintain in your field of view; to fix as something to remember or adhere to
 keep silent	not to speak
 keep someone occupied	to give someone something to do
-keep someone on ice	^ to keep someone uninformed and waiting for a response
+keep someone on ice	^ to keep somebody waiting
 keep someone posted	^ to inform (someone) regularly of the latest developments
 keep someone sweet	^ to keep someone friendly or satisfied by complying with their wishes or preferences
 keep someone up late	^ to prevent a person from going to bed at their usual time
@@ -5278,7 +5278,7 @@ land ahoy	shouted by the ship's watch to inform the crew that land has been spot
 land ho	shouted by the ship's watch to inform the crew that land has been spotted
 land on	^ to land atop of; to fall on the surface of
 land on one's feet	to be lucky, or successful, often in difficult situations
-land sakes	an expression of surprise or dismay
+land sakes	goodness me
 land up	^ to end up; to arrive or result, especially if it is not planned
 land with	^ to assign extra work or burdensome work to (someone)
 lang syne	long ago
@@ -5418,7 +5418,7 @@ less and less	an amount that keeps getting smaller
 less than truckload	relatively light freight, typically in as few handling units as possible
 let alone	not to mention
 let along	^ much less (a wrong spelling of "let alone")
-let be	^ to not disturb or meddle with; to leave alone; used to assign a value to a symbol
+let be	^ to leave alone; let us say that (in mathematics)
 let bygones be bygones	to disregard or ignore a past difficulty in a relationship or an offence
 let down	to disappoint
 let go	to stop holding
@@ -5474,8 +5474,8 @@ lie to	^ to have the sails arranged so as to counteract each other
 lie upon	^ to lie on
 lie with	^ to be the responsibility or duty of (someone)
 lies beget more lies	if you tell one lie, you will have to tell others
-life goes on	^ saying used to encourage someone to keep moving despite hardship
-life happens	^ an expression of acceptance of misfortune and unforeseen bad circumstances or luck
+life goes on	^ you must carry on in spite of trouble
+life happens	^ things go wrong sometimes
 life imitates art	real events become like those in stories
 life is too short	^ you should not waste time on trivial issues
 lift all boats	to benefit all participants; to have a wide-ranging positive effect
@@ -5538,7 +5538,7 @@ like nobody's business	in an extreme manner; excessively; like crazy
 like nobody's watching	in an unashamed, unrestrained manner
 like one means it	^ with passion and enthusiasm
 like peas and carrots	getting along very well; being compatible; like a house on fire
-like real	^ As if!; used to suggest that something is highly unlikely
+like real	^ as if it were true
 like riding a bike	once learned, never forgotten
 like robbing a baby	very easy
 like shelling peas	repetitive, but very easy
@@ -6149,10 +6149,10 @@ no harm done	nothing bad has happened
 no holds barred	without restrictions on holds or the actions permitted to opponents
 no holes barred	with no rules or limits (a wrong spelling of "no holds barred")
 no horse run	^ exceptionally good
-no idea	^ I don't know; indicates that the speaker is completely ambivalent about something
+no idea	^ I don't know
 no joke	serious, true; not easy
 no kick	^ boring, unexciting, unchallenging; tasteless
-no kidding	an exclamation of amazement; said in response to an obvious statement
+no kidding	really?; that is obvious
 no longer	not any more
 no matter	it is not important; whatever
 no matter how	however much
@@ -6173,7 +6173,7 @@ no questions asked	^ characterized by a pledge to make no inquiries concerning t
 no relation	not from the same family, though the name is the same
 no rights reserved	the owner of a work, or other copyright holder, releases the work into the public domain
 no screaming hell	not particularly effective or impressive; below expectations
-no smoking	a phrase used in notices indicating that the smoking of cigarettes, etc.
+no smoking	you may not smoke here
 no speaks	refusing to speak; uncommunicative
 no such luck	^ sadly, it did not happen
 no such thing	something that does not exist
@@ -6190,7 +6190,7 @@ nod one's head	to move your head up and down to say yes
 nod out	to become drowsy and fall asleep; nod off
 nod through	to listen to, endure, or accept something, nodding in agreement without making comment
 nolens volens	willing or unwilling; willy-nilly
-nolo episcopari	expressing a facetiously modest refusal of something which is actually desired
+nolo episcopari	I do not want to be a bishop
 non constat	it is not certain; it is doubted
 non divisi	not divided
 non est inventus	the response of a sheriff on a writ, when the defendant is not found in his county
@@ -6257,7 +6257,7 @@ not worth a whistle	worthless or pointless
 not worth salt	worthless
 not worth the candle	not worth the cost or trouble
 not wrapped too tight	not mentally sound; unintelligent
-nota bene	take special note; used to add an aside or warning to a text
+nota bene	take note
 notch up	to achieve; to gain by successful effort
 nothing but	only
 nothing like	^ not nearly
@@ -6283,7 +6283,7 @@ nuts to	I do not care about
 nutty as a fruitcake	behaving in an eccentric, foolish, or kooky manner; very nutty
 o algo	or something
 obvious by inspection	evident in the mind's eye, without formal proof being necessary
-och aye	yes, OK; used to state agreement
+och aye	oh yes
 odd and curious	on the Isle of Man, the common or general man
 odds are	it is very likely; there is a strong chance
 of a blood	^ of the same kind
@@ -6402,11 +6402,11 @@ office up	^ to use an office
 officer down	^ a police officer has been critically wounded, incapacitated, or killed
 officially known as	having as its official name
 oggy oggy oggy	a simple chant to rouse a crowd
-oh ar	used to indicate agreement; used to introduce a refutation, sometimes sarcastically
-oh boy	^ an expression of delight or joy
-oh dear	^ an expression of dismay, concern, worry or disapproval
+oh ar	oh yes
+oh boy	^ said when you are excited or worried
+oh dear	^ said when something bad or sad happens
 oh girl	^ an expression of delight and joy, or
-oh joy	a sarcastic exclamation of displeasure
+oh joy	how annoying (said with sarcasm)
 oh man	said when you are sad, annoyed or excited
 oh no	said when something bad happens
 oh noes	oh no
@@ -6823,7 +6823,7 @@ one's socks off	with a large amount of effort or intensity
 one's word is law	your requests or orders must be fulfilled
 only just	a very short time ago; almost not
 onwards and upwards	on to greater things
-oo arr	used to indicate agreement; used to introduce a refutation, sometimes sarcastically
+oo arr	oh yes
 oo oo aa aa	used to represent the sound of a monkey's cry
 open its doors	to begin operating; to allow or invite outside influence, investment or immigration
 open out	^ to expand, to widen, to unwrap, unfold or uncover, to spread out from a compact state
@@ -7195,7 +7195,7 @@ pie off	to make into a pie, or otherwise get rid of; to ignore or reject
 piece by piece	^ in gradual stages
 piece out	^ to increase or complete by adding one or more pieces
 piece up	^ to repair by adding a patch; to mend quickly
-pigs might fly	a response to a situation which one thinks that there is no chance of ever occurring
+pigs might fly	that will never happen
 pile on	to jump on top of someone or something quickly
 pile up	to form a pile, stack, or heap; to collect or accumulate, as a backlog
 pill up	to become thoroughly pilled (to form small matted balls of fiber); to flake off the skin
@@ -7279,7 +7279,7 @@ play the system	^ to use the rules for your own gain
 play the victim card	to portray yourself as an innocent victim instead of taking responsibility
 play to the crowd	to behave so that people will like you
 play to the whistle	to continue playing until the referee has blown his whistle to stop play
-play to win	^ to play in an especially competitive, committed manner, focused intently on winning
+play to win	^ to play as hard as you can
 play up to	^ to try to gain favour with by flattery
 play with edge-tools	to deal carelessly with dangerous matters
 played out	^ tired out; exhausted; at the end of your resources; overused, hackneyed; clichéd
@@ -7291,8 +7291,8 @@ please find attached	I am sending with this message
 please say that again	^ I did not hear, repeat it
 please sit down	^ offering a seat to somebody
 please speak more slowly	you are talking too fast for me
-please turn left	^ when giving directions to a person, indicates that he or she should turn left
-please turn right	^ when giving directions to a person, indicates that he or she should turn right
+please turn left	^ take the way to the left
+please turn right	^ take the way to the right
 pleased with oneself	to be happy about your accomplishments, especially
 pleasing to the eye	pleasant to look at; physically attractive
 plot out	to plan out a plot for a story or to create a scheme or plan
@@ -7300,7 +7300,7 @@ plough a lonely furrow	to carry out an action in isolation, or in an original wa
 plough into	to crash into something; to engage in some activity with vigor
 plough on	to continue with a task despite it being menial, difficult, or boring
 plough over	to dig through and loosen soil using a plough
-plough through	to persevere with an activity of consuming something, both literally and figuratively
+plough through	to get through something long or hard
 plow back	to reinvest profits into a business
 plow in	to cover by ploughing; to invest money into
 plow into	to crash into something
@@ -7465,7 +7465,7 @@ pull a vanishing act	to disappear
 pull about	^ to treat crudely, meanly or harshly
 pull an oar	to contribute toward a group effort
 pull at someone's heartstrings	to produce a strong emotional effect on someone, especially of compassion
-pull away	^ to move ahead; to move yourself further from a target, either literally or figuratively
+pull away	^ to move ahead; to draw back
 pull away the shoulder	to turn away, refusing to listen
 pull back the curtain	to reveal an underlying truth
 pull down	to destroy (a building); to move lower
@@ -7660,7 +7660,7 @@ queen it	^ to behave like a queen; to be superior or conceited
 queen up	^ to get in drag; to get ready to perform as a drag queen
 queer in the head	mentally unsound; odd; crazy
 quelle surprise	what a surprise
-question mark	^ final interrogative particle, expressing second-guessing
+question mark	^ the sign at the end of a question; something uncertain
 queue up	to queue (form a line while waiting)
 quick as a flash	extremely quick
 quick as a fox	extremely quick
@@ -7701,7 +7701,7 @@ rain cats and dogs	to rain very heavily
 rain fire and brimstone	to send horror or destruction
 rain off	to cancel (an event) due to excessive rain
 rain on someone's parade	to spoil someone's celebration
-rain or shine	regardless of the circumstances; (more literally) regardless of the state of the weather
+rain or shine	whatever the weather, whatever happens
 rain out	to be cancelled due to rain
 rain stopped play	the cessation of an activity or operation due to rain (by analogy with cricket)
 raise a finger	to make any effort to help
@@ -7821,7 +7821,7 @@ res ipsa loquitur	the import of a thing or situation is obvious
 reset the dial	to change something radically; to reform or revolutionize something
 respice finem	look to the end; consider the final outcome
 rest and vest	to do minimal work while waiting for your stock options to vest
-rest in peace	^ a blessing or expression of hope that a deceased person is at peace
+rest in peace	^ may the dead person be at peace
 rest in power	^ may you be remembered (about someone who fought for others)
 rest on one's laurels	to rely on a past success instead of trying to improve yourself further
 rest up	^ to have a rest
@@ -7923,7 +7923,7 @@ rob out	to rob (someone)
 rock and roll	^ to play rock and roll music
 rock up	^ to work your way vertically up a chimney or cleft using a rocking movement
 rocket up	to grow or increase sharply
-roger that	received; used to acknowledge receipt and understanding of a message
+roger that	message received, understood
 roll about	^ to laugh very heartily
 roll away	^ to move or spray away suddenly, as from being kicked
 roll back	^ to return to a prior state; to postpone
@@ -7966,7 +7966,7 @@ rough it	to endure hard living conditions; to live without ordinary comforts
 rough out	to create the rough shape of; to do the first-fix setup of; to produce in rough
 rough up	to manhandle or beat up; to make rough, to roughen
 roughen up	to make something rough or rougher
-roughly speaking	not being totally accurate (used as a phrase to specify)
+roughly speaking	more or less, not exactly
 round about	^ in an opposite direction; round, around (i.e., approximately)
 round and round	in circles, many times
 round in	^ to haul up; usually, to haul the slack of through its leading block
@@ -8084,8 +8084,8 @@ safety first	^ being careful is the most important thing
 said and done	^ agreed to and accomplished or finished
 said no one ever	^ nobody would really say that
 sail through	to pass or progress quickly and easily
-saints alive	an old-fashioned exclamation of surprise or wonder
-sakes alive	an expression of surprise or dismay
+saints alive	good heavens
+sakes alive	good heavens
 salaam alaikum	a greeting said on meeting someone
 salt and pepper	mixed black and white
 salt away	to save or preserve (especially money) for future use
@@ -8112,7 +8112,7 @@ say nothing	^ a standard formula to end a conversation, i.e. bye, see you soon
 say that again	^ repeat what you just said
 say the word	^ to indicate that it is time to perform an action; to give permission
 say to oneself	to say aloud without any audience; to say while talking to yourself; to think; to reflect
-say what	^ What did you say?; Huh?; expresses incredulity
+say what	^ what did you say?
 says who	^ who says so; on whose authority?
 scale back	^ to make a reduction in the amount, extent, etc. of something
 scale off	^ to peel off
@@ -8356,7 +8356,7 @@ shave up	to shave (someone, something); to shave yourself
 she'll be apples	everything will be all right
 she'll be right	OK, no problem, everything will be all right
 she's apples	everything is all right, or in good working order
-she's unconscious	indicates that a female person is currently not conscious
+she's unconscious	she has fainted, she cannot wake up
 sheathe the sword	to end a battle; to make peace
 shed a tear	to have a tear released, to cry (from sadness)
 shed light on	to help to explain
@@ -8647,7 +8647,7 @@ smooth away	to remove or conceal by smoothing; to remove through gradual action
 smooth out	to make smooth; to become smooth
 smooth over	to make (a rough surface) smooth; to pacify (e.g. rumours)
 snake out	to move outwards like a snake; to unclog a drain using a plumbing snake
-snakes alive	an expression of surprise
+snakes alive	good heavens
 snap back	to recover quickly; to answer sharply
 snap in	to practice aiming, adjusting and firing a rifle with no ammunition
 snap out of	to terminate suddenly a mood, emotional state, or reverie
@@ -8682,7 +8682,7 @@ so much	such a lot (of); to such a degree
 so much as	^ even; suggests a minimum, especially regarding what might be expected; but rather
 so much for	that is the end of; that did not help much
 so much so	^ to such a great extent
-so much win	^ used to describe a position or situation involving many victories
+so much win	^ a great success
 so that	so that, in order that (she left early so that she could rest)
 so to say	as you might say
 so to speak	not exactly, but in a way
@@ -8774,7 +8774,7 @@ speak too soon	^ to say something that is then contradicted by events, normally 
 speak truth to power	^ to address facts to an authority or a superior, especially in the face of risk to yourself
 speak up	to speak louder; to say what you think
 speak well of	^ to say good things about someone or something
-speaking of	^ speaking of which; relatedly, used to introduce a related topic
+speaking of	^ while we are talking about
 spec out	to create the list of specifications for; to specify all the attributes of
 speed up	to go faster; to make faster
 spell it out	to provide a simple and understandable explanation
@@ -8935,7 +8935,7 @@ stay tuned	keep watching
 stay up	not to go to bed
 stay within the lines	^ to abide by the rules or conventions; (politics, in particular) to follow the party line
 steady as a rock	extremely stable physically; extremely reliable
-steady on	do not exaggerate or be excessive; a generic exclamation of surprise
+steady on	calm down, don't exaggerate
 steady the ship	to bring under control
 steal a glance	to look quickly at someone or something, hoping that nobody notices the action
 steal a kiss	to kiss someone secretly or discreetly
@@ -9016,7 +9016,7 @@ stop into	^ to briefly visit
 stop off	^ to make a short visit somewhere, on the way to another place
 stop out	^ to use an acid-resistant liquid to cover the parts of a surface that should not be bitten
 stop over	^ to interrupt your journey for a short (sometimes overnight) stay; to stop by
-stop the presses	an exclamation used to introduce especially new, important
+stop the presses	wait, there is important news
 stop up	^ to fill a hole or cavity, or block (an opening or passage), as with a plug
 store away	^ to keep a supply of something, in a place or container
 store up	^ to build up a supply of, usually for use at a particular time in the future
@@ -9136,7 +9136,7 @@ suffer by comparison	to appear lesser in quality once compared to another
 suffer from	to be ill with, to have (a problem or pain)
 suffer in silence	to tolerate a bad situation without complaining
 suffering centipedes	an exclamation of surprise or dismay
-suffering succotash	an exclamation of dismay
+suffering succotash	good heavens
 sugar and spice	pleasant, delightful
 sugar off	to reduce maple sap by boiling to make maple syrup, maple sugar or maple toffee
 sugar out	to transpire or result
@@ -9166,7 +9166,7 @@ sure enough	just as you would expect
 sure of oneself	confident in your knowledge
 sure thing	certainly
 sure up	^ to make stronger (a wrong spelling of "shore up")
-surf's up	a phrase used in surfing when a nearby wave is passing; it's time (to do something)
+surf's up	the waves are good for surfing
 surplus to requirements	no longer needed, redundant
 surprise surprise	^ I knew this would happen
 surrender at discretion	to surrender unconditionally
@@ -9223,7 +9223,7 @@ swing over	to visit for a short time
 swing round the circle	to make a complete circuit
 swing the lead	to avoid work, especially by pretending to be ill; to shirk, to malinger
 swing through	to swing and miss at a pitch
-swit swoo	a double whistle expressing someone is attractive
+swit swoo	a whistle at somebody attractive
 switch off	to stop a machine or a light
 switch on	to start a machine or a light
 switch on the afterburners	to increase your level of effort to the maximum
@@ -9521,16 +9521,16 @@ test out	^ to try or experiment with in order to see if it works, is true
 test the waters	to explore or probe, as before making a commitment
 thank gods	I am so glad
 thank goodness	I am so glad
-thank heavens	an expression of relief or gratitude
-thank science	^ used to express gratitude or relief
+thank heavens	I am so glad
+thank science	^ I am so glad
 thanks be	^ how glad I am
-thanks for coming	^ an expression of gratitude for coming somewhere, having been invited
+thanks for coming	^ I am glad that you came
 thanks for nothing	^ you did not help me at all
 thanks to	because of, with the help of
 that ain't hay	that is worth a lot of money
 that being said	^ even so, but
 that cock won't fight	that idea will not work; that is an inadequate explanation or proposition
-that dog don't run	^ an expression of disapproval or disbelief
+that dog don't run	^ that will not work
 that dog won't hunt	that idea will not work; that is an inadequate explanation or proposition
 that is to say	in other words
 that much	as large an amount as that
@@ -9550,12 +9550,12 @@ the day before	on the previous day
 the deuce	added to a question to show surprise or anger
 the devil	^ added to a question to show surprise or anger
 the dickens	added to a question to show surprise or anger
-the dickens out of	used as an intensifier between a verb and its object: thoroughly, with vigour
+the dickens out of	very much (scare the dickens out of: to frighten badly)
 the dollar bean	filter-avoidance spelling of lesbian
 the full nine yards	all the way; with everything done completely or thoroughly
 the hairy hell	added to a question to show anger
 the hard way	^ in a way that is more difficult than necessary; by adverse experience
-the house down	^ used as an intensifier: very, to a great degree; exceptionally
+the house down	^ very much, extremely well
 the last day	^ yesterday; the final day
 the next day	on the day after
 the night before last	^ during the night before last night; two nights ago
@@ -9815,7 +9815,7 @@ to overflowing	so as to be absolutely full
 to perfection	perfectly
 to put it mildly	to say it gently
 to rights	^ into proper order; properly
-to say nothing of	^ an apophasis used to mention another important, usually related
+to say nothing of	^ and also, not to mention
 to say the least	^ and that is saying it mildly
 to some extent	partly
 to someone's credit	in such a way that someone deserves praise
@@ -9845,7 +9845,7 @@ to the good	^ to an advantage or profit
 to the hilt	completely, fully, to your limit
 to the last	^ to the end, or until death
 to the last man	^ including everybody
-to the letter	^ literally, exactly, following the rules as written
+to the letter	^ exactly as written
 to the manner born	familiar or adapted as if from birth with a specified custom, behaviour
 to the manor born	from a rich family; as if you had done it all your life
 to the marrow	to the bone
@@ -9897,7 +9897,7 @@ top from the bottom	^ to make demands while supposedly in a submissive role
 top it all	^ to emphasize or underscore; to make something even better or worse
 top it all off	^ to emphasize or underscore; to make something even better or worse
 top it off	^ to emphasize or underscore; to make something even better or worse
-top kek	a reaction which indicates that the speaker is highly amused
+top kek	very funny
 top of mind	^ foremost in your thoughts; of greatest concern or priority
 top of one's class	having the highest academic grades among your class or other cohort of students
 top of the line	^ the best, or of the highest quality, especially among a range of products
@@ -10101,7 +10101,7 @@ two twos	suddenly, right then, presently
 two upon ten	^ a coded warning among shopkeepers that a potential shoplifter must be watched
 type out	^ to write out on a computer keyboard
 type up	^ to type (a document) in its final, presentable form
-uff da	expressing surprise, dismay, relief, exhaustion, or a sudden shock to the senses
+uff da	said when you are surprised, tired or relieved
 ultra vires	beyond the legal power or authority of a person or body
 un-rock and roll	not fashionable or exciting
 una corda	indicating that the player depresses the soft pedal, altering
@@ -10262,14 +10262,14 @@ urge on	to encourage; motivate; to offer encouragement to
 us selves	ourselves
 use in anger	used for its intended purpose, as opposed to e.g. practice or testing
 use up	to use until nothing is left
-used to	did often in the past; familiar with; used in order to
+used to	did often in the past (I used to swim: I often swam); familiar with (I am used to it: I know it well)
 used up	with nothing left
 usher in	to be the start of, to bring
 va banque	all or nothing, all in
 vacuum up	to clean with a machine that sucks in dust
 vamp up	to repair; mend; to remake
 various and sundry	of many different kinds
-vel non	or not; used when discussing the existence or nonexistence of a condition, circumstance
+vel non	or not
 ventre à terre	at breakneck speed
 verbatim et literatim	word-for-word and to the letter
 verbum sap	clipped compound of verbum sapienti
@@ -10298,7 +10298,7 @@ wade through	to search or progress through with difficulty, as when performing a
 waft off	to shoo by wafting with the hands
 wag a finger	to express your annoyance with, or disapproval of, someone's actions
 wag the dog	to divert negative political attention by use of a military operation
-wah lau	an exclamation of annoyance or exasperation
+wah lau	said when you are annoyed or amazed
 wait and see	to be patient until you know what happens
 wait for	to stay until someone comes or something happens
 wait in the wings	to be about to become important or central
@@ -10379,7 +10379,7 @@ way back when	^ at a time in the distant past
 way enough	^ a coxswain's order for rowers to cease rowing immediately
 way off	^ remote; far; distant (in space); far in the future
 way out	a way to leave; an escape
-way to go	^ an expression of congratulations, encouragement, or approval
+way to go	^ well done
 weak as water	very weak
 weaken up	to become or make (something) weaker
 wean off	to get (someone) off (an addiction), to rid (someone) of a habit
@@ -10422,7 +10422,7 @@ well aware	^ having full knowledge or awareness of something
 well aye	a positive yes, of course
 well done	good work, congratulations; cooked all the way through
 well played	^ you did that well
-well said	^ a comment expressing approval; an accolade; "that was spoken well"
+well said	^ I agree, you put that well
 wet an eyelash	to cry
 wet and messy	pertaining to wet and messy fetishism
 wet behind the ears	inexperienced; just beginning; immature (especially in judgment)
@@ -10441,8 +10441,8 @@ what gives	^ What is wrong? Why is this happening?; What is happening? What is g
 what has someone done	^ a method of drawing attention to some changed aspect of a person or thing
 what have you	^ any of several additional, unmentioned things
 what if	what would happen if; suppose that
-what in tarnation	used to add emphasis to "what" when beginning a question
-what in time	^ used as an intensifier of an interrogative word or phrase
+what in tarnation	what on earth
+what in time	^ what on earth
 what is more	and also
 what is worse	^ worse still, even worse; and to top it off, as if that was not bad enough
 what next	^ I cannot believe what is happening
@@ -10450,10 +10450,10 @@ what nonsense	that is nonsense; that is patently untrue
 what number	^ which, what position
 what on earth	what (said with great surprise)
 what price	^ What must be lost or sacrificed to gain ___?; What are the chances of ___ succeeding?
-what someone says goes	^ used to indicate that someone has authority to make a final decision
+what someone says goes	^ that person decides
 what the hell	what (said with anger or surprise, rude)
 what was someone thinking	^ why did someone do such a foolish thing
-what's cooking	expression of concern, asking for an explanation
+what's cooking	what is happening?
 what's doing	^ an informal greeting
 what's going on	what is happening
 what's good	^ what is good, especially in reference to food
@@ -10480,11 +10480,11 @@ when shrimps whistle	when pigs fly; never
 when the music stops	at the moment when a period of activity, or excitement ends
 when the time comes	^ at the appropriate time; in due time; in good time
 whenever you're ready	you can begin when you want
-where got	^ used to challenge the validity of an assertion
+where got	^ that is not true, since when?
 where it counts	in the most advantageous area or sphere; in an effective manner
 whether or not	if it is true or if it is not
 which is to say	^ in other words. Used to introduce a clarification, simplification, or explanation
-which line goes to	^ used to ask which transit route reaches a specific location or destination
+which line goes to	^ which bus or train goes to
 while we're young	^ soon, without much delay (urging someone to hurry up)
 while you're down there	^ opportunistic; requested while in the process of asking for something else
 whip and spur	with the utmost haste
@@ -10520,7 +10520,7 @@ whoop it up	to have a great time; to party or revel whole-heartedly or noisily
 whore after	to pursue (something or someone licentious or immoral)
 whore up	to force or influence (someone) to be sexually promiscuous or to look like a prostitute
 whose ox is gored	who is suffering or losing out in a given situation
-why in time	^ used to add emphasis to “why” in a question
+why in time	^ why on earth
 why so serious	^ used to mock someone for adopting an overly intense, grim
 wide of the mark	^ of a projectile: missing the target; (Very) inaccurate
 widen up	to become or make (something) wider
@@ -10564,7 +10564,7 @@ wish someone well	^ to hope for good things for someone
 wish upon a star	^ to make a wish on seeing a shooting star
 wish well	^ to hope for success in your future
 wisht as a winnard	sickly, weak
-wit woo	a double whistle expressing someone is attractive
+wit woo	a whistle at somebody attractive
 with a bullet	that has entered the charts in a high position, or has climbed rapidly in the charts
 with a high arm	^ in a high-handed manner
 with a high hand	^ in a high-handed manner
@@ -10660,7 +10660,7 @@ woman and girl	^ during your womanhood and girlhood; since your childhood; all y
 woman overboard	announcement that a woman has fallen over the side of the vessel
 woman up	^ to begin to behave responsibly, courageously, or both
 wonder of wonders	what a wonderful surprise
-woop woop	used to express joy, particularly that felt during success or victory
+woop woop	hooray; a place far from any town
 word for word	using exactly the same words
 word gets around	^ news, especially rumours, are quick to spread
 word is	^ allegedly; it is said (that)...
@@ -10710,7 +10710,7 @@ would you mind	a polite request
 wouldn't be seen dead	^ to find incredibly horrifying; embarrassing or otherwise entirely unsuitable for yourself
 wouldn't harm a fly	is very gentle
 wouldn't say no	^ would be willing or glad (to have)
-wowie zowie	wow; expressing astonishment
+wowie zowie	wow
 wrap in cotton wool	to treat delicately, to baby, to coddle
 wrap in the flag	to claim as deserving support for patriotic reasons
 wrap up	to cover in paper or cloth; to finish
@@ -10732,7 +10732,7 @@ written in the stars	^ destined to happen, fated to happen
 written out	^ deleted or excluded from a narrative work or record
 wrong side out	^ of a garment, etc, having its inner or hidden side on the outside and vice versa
 wye aye	a positive yes, of course
-yabba dabba doo	an expression of happiness or excitement
+yabba dabba doo	hooray
 yada yada yada	and so on; and so forth; blah blah blah
 yah boo	an expression of derision or scorn
 yah boo sucks	a childish expression of derision or scorn
@@ -10747,7 +10747,7 @@ yellow out	to become thoroughly yellow, such as drying tobacco leaves
 yellow up	to become or make yellow, such as a material aging
 yes and	^ to go along with what is offered, especially in a performative context
 yes and amen	an enthusiastic agreement; a submissive, uncritical and unquestioning agreement
-yes ma'am	a polite affirmative said to a female
+yes ma'am	yes (politely, to a woman)
 yes to death	^ to agree with someone, often sarcastically
 yes way	^ contradicts a previously said "no way"
 yesterday but one	^ day before yesterday

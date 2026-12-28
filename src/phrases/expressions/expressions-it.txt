@@ -1369,7 +1369,7 @@ fuori dai piedi	scram!
 fuori dal cilindro	out of thin air
 fuori dal coro	having dissenting or contrarian views
 fuori del seminato	beside the point
-fuori di	out of (expressing motion away)
+fuori di	out of
 fuori di sé	beside yourself; out of your mind
 fuori di testa	mad, fool, insane, crazy, mentally deranged; one brick short of a full load
 fuori diritto	after the expiration of copyright law's protection (of a work); after/beyond copyright
@@ -1762,7 +1762,7 @@ levarsi dai piedi	to get out of someone's way
 levarsi il cappello	to tip your hat
 levarsi in volo	to flush (to take suddenly to flight, especially from cover)
 levata di scudi	outcry, strong protest
-levati di torno	clear off; used to tell somebody to go away or leave one alone
+levati di torno	go away, leave me alone
 liberarsi di	to get rid of
 lisciare il pelo	to pet; to flatter brazenly; to court; to fawn
 lista d'attesa	waiting list
@@ -1801,7 +1801,7 @@ mano d'opera	workers, labour
 mano nella mano	hand in hand
 manu militari	manu militari
 maschio e femmina	tongue and groove
-me cojoni	wow, damn; oof, c'mon used to express annoyance and/or irritation
+me cojoni	wow, damn (rude)
 me stessa	myself
 me stesso	myself
 meglio così	so much the better, it's all for the best, oh well, just as well
@@ -1972,7 +1972,7 @@ non vedere il giorno	to look forward (to)
 non vedere il momento	to look forward (to)
 non vedere l'ora	to look forward (to)
 non è detto	it is not certain; don't take for granted that
-nota bene	nota bene (used to add an aside or warning to a text)
+nota bene	take note
 nudo e crudo	without embellishment or sugar coating; unrefined, raw, direct
 nuovo di zecca	brand new, brand spanking new, utterly new
 né così né cosà	not this way, and not that way either
@@ -2602,7 +2602,7 @@ uscire di senno	to take leave of your senses
 va bene	ok!, okay!, all right!; whatever
 va da sé	it goes without saying (that...)
 vada come vada	it is what it is, come what may
-vai a quel paese	get lost!; used to tell somebody to go away or leave one alone
+vai a quel paese	get lost
 vai così	that's it, there you go, right on
 vale a dire	namely
 valere la pena	to be worth it

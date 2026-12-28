@@ -357,3 +357,15 @@
 заглавная буква	capital letter
 боже мой	my God
 настоящее время	the present; present tense
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+будьте здоровы	^ bless you (after a sneeze); take care, goodbye
+едва ли	hardly, scarcely
+не правда ли	^ isn't it so?
+придираться к словам	to pick on every word that somebody says
+против ветра	against the wind
+седьмая вода на киселе	a very distant relative
+скатертью дорога	^ good riddance
+чёрт возьми	^ damn it (rude)
+чёрт побери	^ damn it (rude)
+чёрт подери	^ damn it (rude)
+шутки в сторону	joking aside

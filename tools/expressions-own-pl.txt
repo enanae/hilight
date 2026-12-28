@@ -544,3 +544,31 @@ siły zbrojne	armed forces
 urlop macierzyński	maternity leave
 dalszy ciąg	continuation, the rest of a story
 mniejsze zło	lesser evil
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+a psik	^ said to chase off a cat; the sound of a sneeze
+a pójdziesz	^ go away! (to an animal)
+aj waj	^ oh dear
+czemu nie	why not
+do siela	until now, until then
+do tego czasu	by then, until then
+idź do chorobnika	^ go to hell (rude)
+jak bonie dydy	^ I swear, honestly
+koniec świata	^ the end of the world; good heavens
+kto by pomyślał	who would have thought it
+na dobre	for good, permanently
+nawiasem mówiąc	by the way
+nie lada	no ordinary, quite a
+niech skonam	^ I swear, may I die
+po mężu	by marriage (of a surname)
+rzecz w tym	the thing is
+spokojna głowa	^ don't worry
+sęk w tym	the problem is
+tak czy owak	anyway, in any case
+tak czy siak	anyway, in any case
+tak i siak	this way and that
+w każdym razie	in any case, anyway
+w kilku słowach	in a few words, in short
+wychodzić w praniu	to become clear later
+wyjść w praniu	to become clear later
+zamknij dziób	^ shut your mouth (rude)
+śmiem twierdzić	I dare say

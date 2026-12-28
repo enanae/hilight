@@ -338,8 +338,8 @@ a pique de	on the verge of
 a placer	with pleasure; willingly
 a plazo fijo	fixed-term
 a pleno pulmón	at the top of your lungs, at the top of your voice
-a poco	shortly after (a poco de); really? (expressing surprise, Mexico)
-a poco que	as long as (used to suggest that minimum effort is required)
+a poco	really?; shortly after (a poco de llegar: shortly after arriving)
+a poco que	if only a little, with the least effort
 a pocos pasos	a stone's throw away; round the corner
 a poder de	as a result of; by dint of, by
 a poder ser	if possible, ideally
@@ -518,7 +518,7 @@ abrirse camino	to make way, to make your way, to claw your way, to work your way
 abrirse de piernas	to open your legs
 aburrirse como una ostra	to be bored stiff; be bored to death; to be bored out of your mind
 abusar de	to abuse, overuse; to take advantage of
-acabar de	to have just (indicates recency)
+acabar de	to have just (acabo de comer: I have just eaten)
 acabar por	to end up (doing)
 acerca de	about, concerning
 acercarse a	to come closer to
@@ -853,7 +853,7 @@ buenos días	good morning
 buscar las pulgas	to tease; to make fun of
 buscarse la vida	to fend for yourself, to get by on your own, to sort it out for yourself
 by the way	by the way
-caballero nomás	alas; expresses taking an L
+caballero nomás	oh well, nothing to be done
 cabeza a cabeza	head-to-head
 cabeza abajo	face down
 cada cual	everyone; each person
@@ -1042,7 +1042,7 @@ como si dijéramos	so to speak
 como si fuera poco	to top it off, on top of that
 como si nada	as if nothing had happened; casually, effortlessly
 como si tal cosa	as if it were nothing; business as usual
-como suena	literally; word for word; you heard it right
+como suena	just as it sounds, believe it or not
 como tal	as such
 como un clavo	on the dot
 como un cohete	in a flash; quick as a flash
@@ -1210,7 +1210,7 @@ cuánto es	how much does it cost?
 cuánto tiempo	how long; long time
 cuántos años tenés	how old are you (voseo)
 cuántos años tienes	how old are you
-cágate lorito	holy cow! (exclamation of astonishment)
+cágate lorito	holy cow (rude)
 código postal	postcode
 cómo así	how so?; what do you mean?
 cómo demonios	what the heck; how the heck
@@ -2365,7 +2365,7 @@ en última instancia	at the end of the day, ultimately; in short; in brief;
 en último término	as last resort
 enamorarse como un becerro	to fall head over heels (in love)
 enamorarse de	to fall in love with
-encantado de conocerte	nice to meet you, pleased to meet you (said by a male).
+encantado de conocerte	nice to meet you (said by a man)
 encenderse el bombillo	to dawn, to have a light-bulb moment
 encendérsele el bombillo	to dawn, to have a light-bulb moment
 encendérsele la chispa	to dawn, to have a light-bulb moment
@@ -2494,7 +2494,7 @@ estrecho de miras	narrow-minded, blinkered, insular, small-minded
 estrictamente hablando	strictly speaking
 está bien	okay, all right; it's fine; he or she is well
 estás bien	are you OK (informal)
-eu confío	I believe (in you), used to encourage someone
+eu confío	I believe in you
 evitar como la plaga	to avoid like the plague
 ex novo	from scratch
 ex profesamente	ex professo
@@ -2970,7 +2970,7 @@ luego que	after; as soon as
 luna de miel	honeymoon
 límite superior	upper limit
 made in	made in; originating from
-madre mía	mamma mia!, blimey!, my goodness!, goodness me!, oh my God! (an expression of surprise)
+madre mía	my goodness
 magia borrás	hocus pocus!, abracadabra!, presto chango!
 magia potagia	hocus pocus!, abracadabra!, presto chango!
 mal de la azotea	off your rocker; round the twist
@@ -3049,7 +3049,7 @@ mientras que	whereas, while, whilst (denoting contrast); while, whilst (denoting
 mientras tanto	in the meantime, meanwhile
 mil gracias	thanks a million
 mil millones	one billion
-mira por dónde	whoa; what the dickens; no shit (expression of surprise)
+mira por dónde	what do you know, how surprising
 mira quién habla	look who's talking
 mirar de reojo	to peek; to look out of the corner of your eye
 mirar las musarañas	to be idle; to watch paint dry
@@ -3099,7 +3099,7 @@ más de la cuenta	too much
 más nunca	never again, nevermore
 más o menos	more or less, roughly; to a greater or lesser degree; so-so
 más que	more than; (after no) only, nothing but; except
-más tarde	later (at some point in the future, also used when comparing with another time)
+más tarde	later
 más y más	more and more
 nacer con estrella	to be jammy (lucky)
 nacer de pie	to be born lucky
@@ -3196,7 +3196,7 @@ no haber color	there is no comparison between multiple options
 no haber más que	all that needs to be done is
 no hablo español	I don't speak Spanish
 no hablo inglés	I don't speak English
-no hay de qué	don't mention it (used as you're welcome in the sense of no problem)
+no hay de qué	you're welcome
 no hay derecho	no fair; it's not fair
 no hay porqué	you're welcome
 no hay problema	no problem!
@@ -3215,7 +3215,7 @@ no ni ná	absolutely, of course, you bet, without a doubt
 no obstante	however, nevertheless
 no parar	to never stop; to be constantly busy
 no pasa nada	it's okay, never mind; nothing's wrong
-no pasarán	they shall not pass (expressing determination to defend a position)
+no pasarán	they shall not pass
 no poder hacer carrera	to not get anywhere with
 no poder más	to be unable to put up with it any longer; can't take it anymore
 no poder tragar	can't stand the sight of
@@ -3243,7 +3243,7 @@ no venir al caso	to be neither here nor there; to be beside the point
 noche y día	around the clock; day and night
 non bis in idem	ne bis in idem
 normal y corriente	run-of-the-mill, meat and potatoes, regular
-nota bene	nota bene (used to add an aside or warning to a text)
+nota bene	take note
 noventa y cinco	ninety-five
 noventa y cuatro	ninety-four
 noventa y dos	ninety-two
@@ -3271,7 +3271,7 @@ ochenta y seis	eighty-six
 ochenta y siete	eighty-seven
 ochenta y tres	eighty-three
 ochenta y uno	eighty-one
-ojo al dato	get this (used to emphasise something following in the text)
+ojo al dato	take note of this
 oler a chamusquina	to start to get out of control; to lead to a slagging off
 oler a chotuno	to stink to high heaven
 oler a cuerno quemado	to smell fishy
@@ -3295,7 +3295,7 @@ pagar justos por pecadores	to pay for someone else's wrongdoings
 pagar las consecuencias	pay the price of the consequences
 pagar los platos rotos	to carry the can
 palabra de honor	word of honour
-palabra por palabra	word for word; at face value; literally
+palabra por palabra	word for word
 palmo a palmo	step by step
 para abajo	down; downward
 para aburrir	galore; a shedload
@@ -3507,7 +3507,7 @@ por antonomasia	par excellence
 por aquel entonces	back then
 por arte de birlibirloque	as if by magic
 por arte de magia	as if by magic
-por así decirlo	so to speak, as it were (used to indicate a word or statement is not exact)
+por así decirlo	so to speak
 por añadidura	in addition
 por buenas	willingly
 por casualidad	by chance
@@ -4290,7 +4290,7 @@ y bien	^ so?, well?
 y gracias	you're welcome! (especially used ironically, when someone doesn't say gracias (“thanks”))
 y medio	and a half; more than (one and a half times)
 y para de contar	and that's all, and that's it, period
-y pico	something (used to give an inexact quantity, especially with time and money); and change
+y pico	and a bit (las dos y pico: a little after two)
 y punto	^ end of; and that's that; period
 y qué	so what?
 y tanto	^ hell yeah; you bet; right on
