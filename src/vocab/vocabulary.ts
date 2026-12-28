@@ -30,7 +30,6 @@ import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import type { Level, VocabChange, VocabRow, WordHow, WordLevel } from '../types';
 import { onChangeKept } from './changes';
 import { formsLeft } from './forms-left';
-import { createImport } from './import-rows';
 import { createConsolidate, followForms } from './join-forms';
 import { levelForms } from './level-forms';
 import { markedByVersion } from './marked-by';
@@ -280,7 +279,11 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       notify({ language, ...tidied });
     },
 
-    importRows: createImport({ rank, memory, unsaved, otherTabs, reader, consolidate, notify }),
+    // Only a backup or a word list needs it, so the start page does not wait for it (tests/start-page-imports.test.ts).
+    async importRows(rows, how) {
+      const { createImport } = await import('./import-rows');
+      return createImport({ rank, memory, unsaved, otherTabs, reader, consolidate, notify })(rows, how);
+    },
 
     exportRows: (language) => [...rowsOf(loaded.get(language))].flatMap(({ word, level }) => (level === 0 ? [] : [rowOf(language, word, level)])),
     inMemory: (language) => loaded.has(language),
