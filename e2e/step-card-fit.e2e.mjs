@@ -56,6 +56,42 @@ export async function nextStaysPutWhenTheNextWordsCardNeedsMoreRoom(ctx) {
 }
 
 /**
+ * A level pressed on a card, then a click on another word at once: the page stays where it is (28 Dec 2026). It was
+ * scrolled for two seconds after each press, as after Next, so that the clicked word went up to the last word's line.
+ */
+export async function aWordClickedRightAfterALevelStaysWhereItIs(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, clickMarks: false, moveOn: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const visible = (word) =>
+    page.evaluate((w) => {
+      const span = window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s));
+      return span ? window.__e2e.rect(span) : null;
+    }, word);
+  const scrollTop = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  // "bolsillo" stands clear of the card of "y", so it can be clicked while that card is open.
+  for (const { first, second, closedFirst } of [{ first: 'la', second: 'en', closedFirst: true }, { first: 'y', second: 'bolsillo', closedFirst: false }]) {
+    const above = await visible(first);
+    await page.click(above.x, above.y);
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: `the card of "${first}"` });
+    await page.clickButton('Known', { within: '.hl-popup' });
+    if (closedFirst) {
+      await page.key('Escape');
+      await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+    }
+    const before = await scrollTop();
+    const below = await visible(second);
+    assert.ok(below.y > above.y + 20, `"${second}" (${below.y}) stands on a line below "${first}" (${above.y})`);
+    await page.click(below.x, below.y);
+    await page.waitFor((w) => window.__e2e.popup()?.innerText.trim().toLowerCase().startsWith(`${w}\n`), { message: `the card of "${second}"` }, second);
+    await page.settled();
+    assert.equal(await scrollTop(), before, `the page stays where it is when "${second}" is clicked ${closedFirst ? 'after the card was closed' : 'with the card still open'}`);
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the second card closed' });
+  }
+}
+
+/**
  * A card is as tall as what it holds (Ane, 17 Dec: after a word went on a list and the lists closed, the laptop card
  * kept the lists' height, with an empty band between the buttons and the levels). Every step that opens inside the
  * card and closes again gives its room back: Add to your lists (with a list added, which draws the card again), the
