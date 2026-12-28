@@ -216,7 +216,7 @@ export const QUESTIONS = [
     kept: ['app/storage-warnings.ts#unsavedWarning', 'app/backup-risk.ts#dataKeptByBrowser', 'app/backup-reminder.ts#copySavedVersion', 'app/update-copy.ts#updateCopies', 'hilight-backup-under-way', 'hilight-backup-reminder', 'hilight-copies', 'hilight-repaired', 'hilight-repaired-', 'hilight-delete-everything'],
     agree: 'one',
     how: 'Every store reports a failed write to src/storage.ts, which tries again and warns the reader.',
-    home: 'src/storage.ts and src/app/backup-reminder.ts.',
+    home: 'src/storage.ts and src/app/backup-tally.ts.',
     done: true,
   },
   {

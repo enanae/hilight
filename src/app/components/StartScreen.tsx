@@ -26,7 +26,7 @@ import { BookCover } from './BookCover';
 import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
-import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { changesSinceBackup, copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
 import { COPY_MESSAGE, openCopies } from '../copies';
 import { cardSentence, deletesAfterSevenDays, MUCH_TO_LOSE, riskClues } from '../backup-risk';
 import { useKeyDown } from '../use-key-down';
@@ -573,9 +573,8 @@ function useLanguageLoaded(): void {
 function CopiesLine() {
   void vocabularyVersion.value;
   void copySavedVersion.value;
-  const changed = changesSinceBackup();
   const clues = riskClues();
-  const muchToLose = changed >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
+  const muchToLose = changesSinceBackup() >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
@@ -584,7 +583,7 @@ function CopiesLine() {
       </h2>
       <p class={muchToLose ? 'start-copies-risk' : 'start-copies-text'}>
         {muchToLose && <Icon name="alert" size={20} />}
-        <span>{cardSentence(clues, lastCopySaved(), changed)}</span>
+        <span>{cardSentence(clues, lastCopySaved(), savedChanges())}</span>
       </p>
       <div class="start-copies-actions">
         <button type="button" class="btn btn-secondary btn-small" onClick={save}>

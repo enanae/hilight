@@ -96,7 +96,7 @@ describe('Backups', () => {
     };
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
     await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?.* \(\d+ KB\)\.$/));
-    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. All your words are in it\.$/);
+    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. All your words, phrases and notes are in it\.$/);
   });
 
   it('shows what a copy would do before anything changes, and Cancel changes nothing', async () => {
@@ -202,7 +202,8 @@ describe('Backups', () => {
   it('Replace and its Undo leave every word as it was, dates too, and the count of words changed since the last backup (R22)', async () => {
     // The counting is wired up where the reader is made.
     await import('../src/app/actions');
-    const { backupMade, changesSinceBackup } = await import('../src/app/backup-reminder');
+    const { backupMade } = await import('../src/app/backup-reminder');
+    const { changesSinceBackup } = await import('../src/app/backup-tally');
     const { putBack } = await import('../src/vocab/put-back');
     const OLD = Date.UTC(2026, 10, 2, 9);
     // Words set weeks ago, then a backup.
