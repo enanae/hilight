@@ -228,7 +228,7 @@ Principles 12 to 15 are about **space, tidiness and mental effort**: how much a 
 
 **Don't:**
 - Write a paragraph of small grey text. Readers skip it (Ane, 7 Dec).
-- Use a picture with no words where its meaning could be guessed wrong. In our tests nobody guessed Ignore from an icon alone.
+- Use a picture with no words where its meaning could be guessed wrong. In our tests only 2 of 18 simulated readers guessed Ignore from a letter over dots.
 - Show half a word or half a sentence with dots. Show it in full or not at all.
 - Write as if a thing had feelings or intentions. Books, files, words, dictionaries, settings and screens never say, want, wait, answer, decide or keep anything. "The book did not say its language" shipped and Ane caught it (15 Dec).
 
