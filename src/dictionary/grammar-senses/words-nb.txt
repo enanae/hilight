@@ -171,3 +171,5 @@ tessa	Proper noun	Tessa (a first name)
 tom	Proper noun	Tom (a first name); also: empty
 fjerne	Verb	to remove; also: distant (i det fjerne: in the distance)
 kaster	Verb	throws, throw; casts, cast
+stod	Verb	stood
+høne	Noun	hen, chicken

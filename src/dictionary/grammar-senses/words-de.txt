@@ -276,3 +276,4 @@ ausgefallenen	Adjective	fallen out (of hair or feathers); unusual
 spielen	Verb	to play; also: playing, games
 singen	Verb	to sing; also: singing
 schicken	Verb	to send; also: smart, stylish
+stock	Noun	stick; floor, storey (of a building)

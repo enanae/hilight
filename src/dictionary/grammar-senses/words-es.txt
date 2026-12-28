@@ -184,3 +184,4 @@ llevaron	Verb	they took, carried (se llevaron una sorpresa: they got a surprise)
 gallinas	Noun	hens
 descubierto	Verb	discovered; also: open, uncovered
 naranja	Noun	orange (the fruit or the colour)
+gallina	Noun	hen, chicken

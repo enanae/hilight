@@ -114,8 +114,7 @@ tara	Proper noun	Tara (a first name)
 toto	Proper noun	Toto (a first name)
 bobo	Proper noun	Bobo (a first name)
 bobo	Verb	to sleep (said to a small child)
-jadi	Conjunction	so, then
-jadi	Verb	to become, to be
+jadi	Conjunction	so, then; to become
 sampai	Preposition	until, up to, as far as
 sampai	Verb	to arrive, to reach
 pasir	Noun	sand

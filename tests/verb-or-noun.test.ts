@@ -4,7 +4,7 @@ import { classInSentence } from '../src/app/class-in-sentence';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { ADJECTIVE_BEFORE_VERB } from '../src/text/degree-words';
-import { ANY_BUT_VERB } from '../src/text/verb-or-noun';
+import { ANY_BUT_VERB, OBJECT_PRONOUN } from '../src/text/verb-or-noun';
 
 /** The class of the word in [brackets]. */
 function read(lang: string, sentence: string): string | undefined {
@@ -233,7 +233,7 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read('pt', 'Não sei [se] ele vem.')).toBe('conjunction');
     expect(read('pt', 'O Coelho [foi] procurar o Fogo.')).toBe('verb');
     expect(read('pt', 'Ele [foi] professor.')).toBe('auxiliary');
-    expect(read('it', '[Lo] hai fatto apposta!')).toBe('pronoun');
+    expect(read('it', '[Lo] hai fatto apposta!')).toBe(OBJECT_PRONOUN);
     expect(read('it', '[Lo] zio dorme.')).toBeUndefined();
     expect(read('it', 'Cinque impala e [sei] facoceri.')).toBe('numeral');
     expect(read('it', 'Tu [sei] gentile.')).toBeUndefined();
@@ -290,5 +290,36 @@ describe('a word that can be a verb and something else, read by the words beside
       { partOfSpeech: 'Noun', text: 'a six' },
     ];
     expect(fittingSense(senses, null, ANY_BUT_VERB)).toBe(1);
+  });
+});
+
+describe('small words of two uses in the starter books (28 Dec 2026)', () => {
+  it.each([
+    ['de', 'Hase zog los, [um] Feuer zu suchen.', 'conjunction'],
+    ['de', 'Er kam, [um] das Haus anzusehen.', 'conjunction'],
+    ['en', 'That is what we’ll [do], said some.', 'verb'],
+    ['en', 'She wondered what to [do] with this child.', 'verb'],
+    ['sv', 'De [var] tvungna att göra det.', 'verb'],
+    ['sv', 'De fick [var] sin bok.', 'determiner'],
+    ['sv', 'Fem impalor och [sex] vårtsvin.', 'numeral'],
+    ['it', 'Dobbiamo cambiare [le] nostre vite.', 'article'],
+    ['it', 'Asino [lo] guardò negli occhi.', OBJECT_PRONOUN],
+    ['fr', 'Mes [si] beaux poils !', 'adverb'],
+  ])('%s %s', (lang, sentence, wordClass) => expect(read(lang, sentence)).toBe(wordClass));
+
+  it('says nothing where the words beside it do not tell', () => {
+    expect(read('de', 'Er ging [um] das Haus.')).not.toBe('conjunction');
+    expect(read('de', 'Sie begann, sich [um] die Kinder zu kümmern.')).not.toBe('conjunction');
+    expect(read('it', 'Non [le] piace il pane.')).not.toBe('article');
+  });
+
+  it('chooses among the senses of a sure class alone, whatever the translation names', () => {
+    const lo: SenseLine[] = [
+      { text: 'the', partOfSpeech: 'Article', ownSense: true },
+      { text: 'him, it', partOfSpeech: 'Pronoun', ownSense: true },
+    ];
+    const translation = { whole: 'Donkey looked the man in the eyes.', own: ['the'], to: 'en' };
+    expect(fittingSense(lo, translation, OBJECT_PRONOUN)).toBe(1);
+    expect(fittingSense(lo, translation, 'pronoun')).toBe(0);
   });
 });

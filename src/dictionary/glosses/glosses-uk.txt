@@ -880,3 +880,4 @@
 інтернат	Noun	boarding school; care home
 інтернет	Noun	internet
 іскорка	Noun	small spark
+і-а	Interjection	hee-haw (the sound of a donkey)

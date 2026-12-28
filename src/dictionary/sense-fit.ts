@@ -14,7 +14,7 @@ import { MOST_WORDS, farApart } from './word-by-translation';
 import { ADJECTIVE_OF_ITS_NOUN, ADJECTIVE_BEFORE_VERB, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { QUESTION_WORD } from '../text/question-words';
-import { ANY_BUT_VERB } from '../text/verb-or-noun';
+import { ANY_BUT_VERB, OBJECT_PRONOUN } from '../text/verb-or-noun';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
@@ -246,6 +246,7 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   'noun or number': ['noun', 'proper noun', 'numeral', 'number'],
   'proper noun': ['proper noun', 'noun'],
   pronoun: ['pronoun'],
+  [OBJECT_PRONOUN]: ['pronoun'],
   numeral: ['numeral', 'number'],
   verb: ['verb'],
   adjective: ['adjective', 'adjectival noun'],
@@ -256,6 +257,7 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   'noun, adjective or adverb': ['noun', 'proper noun', 'adjective', 'adjectival noun', 'adverb'],
   // After a word such as muy or très (degree-words.ts).
   'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
+  article: ['article', 'determiner'],
   determiner: ['determiner', 'adnominal', 'prenoun'],
   particle: ['particle', 'postposition'],
   auxiliary: ['auxiliary', 'suffix', 'copula'],
@@ -337,9 +339,10 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const ownSenses = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense && !(particle && senses[i]!.partOfSpeech === 'Noun'));
   const own = wordClass === NO_MEASURE_WORD ? orAll(ownSenses, (i) => senses[i]!.partOfSpeech !== 'Classifier') : ownSenses;
   const words = own.length > 0 ? own : usable;
-  const named = translations ? ownSenseNamed(senses, words, translations) : -1;
-  if (named >= 0) return named;
   const inClass = placesInClass(senses, wordClass)?.filter((i) => words.includes(i)) ?? null;
+  const sureOfClass = CLASSES_SURE.has(wordClass ?? '') && inClass?.some((i) => senses[i]!.ownSense);
+  const named = translations ? ownSenseNamed(senses, sureOfClass ? inClass! : words, translations) : -1;
+  if (named >= 0) return named;
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
@@ -352,6 +355,14 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
 }
+
+/**
+ * The classes that only rules right 19 times in 20 give (text/verb-or-noun.ts): the translation chooses among the word's
+ * own senses of that class alone. Italian "lo guardò" was "the", "le nostre vite" "to her", and Swedish "sex vårtsvin",
+ * six warthogs, "sex", because some other word of the translation named that sense. Not the other classes: where the
+ * rule guesses, as for Scandinavian som, the translation is right more often (news in 21 languages, 28 Dec 2026).
+ */
+const CLASSES_SURE: ReadonlySet<string> = new Set(['article', 'numeral', OBJECT_PRONOUN]);
 
 /** The classes of words with a meaning of their own, which a table or a neighbouring word can give wrongly. */
 const CLASSES_IN_DOUBT = new Set(['noun', 'noun or number', 'verb', 'adjective', 'adverb', 'adjective or adverb']);
