@@ -40,6 +40,7 @@ import { DeleteButton } from '../DeleteButton';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
 import { LevelSample } from '../LevelSample';
+import { heldInPlace, useHeldOrder } from './held-order';
 import { TickRow, SmallAction } from './parts';
 import { LEFT_OUT, StartCircle } from './PracticeStart';
 import { OWN_WORDS } from '../../typing-help';
@@ -55,6 +56,7 @@ export function MarksTab(): JSX.Element {
   const [removing, setRemoving] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<Level | null>(null);
+  const held = useHeldOrder();
   const samples = sampleWords(language.value, config.length);
   const canAdd = config.length - 2 < MAX_READER_LEVELS;
 
@@ -106,14 +108,17 @@ export function MarksTab(): JSX.Element {
                 setRemoving(level.id);
               }}
               onKeep={() => setRemoving(null)}
+              onDragStart={() => held.hold(config.map(({ id }) => String(id)))}
+              onDragEnd={held.release}
             />
           );
         };
+        const rowsOf = (rows: JSX.Element[]) => heldInPlace(rows, held.keys);
         const aside = config.filter((level) => off(level.id));
         return (
           <>
             <ol class="level-cards" aria-label="Levels, in the order a word moves through them">
-              {withRemovedRow(config.filter((level) => !off(level.id)).map(cardOf))}
+              {rowsOf(withRemovedRow(config.filter((level) => !off(level.id)).map(cardOf)))}
             </ol>
             {aside.length > 0 && (
               <>
@@ -123,7 +128,7 @@ export function MarksTab(): JSX.Element {
                   Left out of practice
                 </p>
                 <ol class="level-cards" aria-label="Left out of practice">
-                  {aside.map(cardOf)}
+                  {rowsOf(aside.map(cardOf))}
                 </ol>
               </>
             )}
@@ -210,17 +215,21 @@ interface CardProps {
   onEdit(): void;
   onAskRemove(): void;
   onKeep(): void;
+  onDragStart(): void;
+  onDragEnd(): void;
+  /** Its place in the list while a card is dragged (held-order.ts). */
+  style?: { order: number };
 }
 
-function LevelCard({ level, index, count, sample, editing, justAdded, removing, onEdit, onAskRemove, onKeep }: CardProps): JSX.Element {
+function LevelCard({ level, index, count, sample, editing, justAdded, removing, onEdit, onAskRemove, onKeep, onDragStart, onDragEnd, style }: CardProps): JSX.Element {
   const own = index > 0 && index < count - 1;
   const card = useRef<HTMLLIElement>(null);
-  const drag = useDrag(card, level, own);
+  const drag = useDrag(card, level, own, { onDragStart, onDragEnd });
   useLayoutEffect(() => {
     if (justAdded && card.current) readyForAName(card.current);
   }, [justAdded]);
   return (
-    <li ref={card} class={'level-card' + (removing ? ' level-card-removing' : '') + (drag.active ? ' level-card-dragging' : '')} style={drag.style} aria-label={level.name}>
+    <li ref={card} class={'level-card' + (removing ? ' level-card-removing' : '') + (drag.active ? ' level-card-dragging' : '')} style={{ ...style, ...drag.style }} aria-label={level.name}>
       <div class="level-card-head">
         {own ? (
           <button
@@ -367,9 +376,12 @@ function shade(colour: LevelDef['color'], style: LevelStyle): string {
 const CARD_STEP_FALLBACK_PX = 64;
 
 /** Dragging a level's card by its handle, and moving it with the arrow keys there; each step past a card moves the level one place. */
-function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: boolean) {
+function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: boolean, { onDragStart, onDragEnd }: Pick<CardProps, 'onDragStart' | 'onDragEnd'>) {
   const [offset, setOffset] = useState<number | null>(null);
   const start = useRef<{ y: number; moved: number; step: number } | null>(null);
+
+  // A level that goes to the other list, or Settings closed, under the finger: the drag is over.
+  useEffect(() => () => void (start.current && onDragEnd()), []);
 
   function moveBy(by: -1 | 1): void {
     levels.value = moveLevel(levels.value, level.id, by);
@@ -383,6 +395,7 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
     const box = card.current?.getBoundingClientRect();
     start.current = { y: event.clientY, moved: 0, step: box ? box.height + 8 : CARD_STEP_FALLBACK_PX };
     setOffset(0);
+    onDragStart();
     const onMove = (move: PointerEvent) => {
       const from = start.current;
       if (!from) return;
@@ -399,6 +412,7 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
     const onEnd = () => {
       start.current = null;
       setOffset(null);
+      onDragEnd();
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onEnd);
       handle.removeEventListener('pointercancel', onEnd);
