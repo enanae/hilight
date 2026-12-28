@@ -139,7 +139,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     const counted = candidates[0] !== undefined && candidates[0] === table.usualWord?.(key);
     return { self: key, candidates, ...(counted && { counted: true as const }) };
   }
-  const hamza = mayLackHamza ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
+  const hamza = mayLackHamza ? withHamza(key, (spelling) => table.candidates(spelling), { asIn2_5: table.asIn2_5 }) : null;
   if (hamza !== null) {
     const spelled = table.candidates(hamza) ?? [];
     return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
@@ -157,7 +157,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     return found ? { self: key, candidates: formsOf(table, found) } : null;
   }
   // A participle with an ending the table does not list ("построенные" is построить).
-  const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
+  const participle = table.asIn2_5 ? null : verbOfParticiple(language, key, (form) => table.candidates(form));
   if (participle) return { self: key, candidates: participle };
   // A Ukrainian verb with -ся that has no page of its own ("планується" is планувати).
   if (missingFromTable === 'verbs with -ся') {

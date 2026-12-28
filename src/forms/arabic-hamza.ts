@@ -57,15 +57,24 @@ export function hamzaSpellings(key: string): string[] {
   return spellings;
 }
 
+/** Whether `spelling` is `key` without its hamza. */
+const lostHamza = (key: string, spelling: string): boolean => key !== spelling && key.replace('إ', 'ا') === spelling;
+
 /**
  * The spelling with another first alif the table reads `key` as, or null. `forms` gives the table's dictionary forms of a spelling
- * (null when it does not know it, [] when it is a dictionary word with no other).
+ * (null when it does not know it, [] when it is a dictionary word with no other). A hamza is written by mistake only onto
+ * a word that starts with an alif: إنهم "indeed they" is no form of نهم "greedy", nor the name إلدون of دون "without".
+ * Version 2.5.0 left every hamza as it was (`asIn2_5`).
  */
-export function withHamza(key: string, forms: (spelling: string) => string[] | null): string | null {
+export function withHamza(key: string, forms: (spelling: string) => string[] | null, { asIn2_5 = false }: { asIn2_5?: boolean } = {}): string | null {
   const short = SHORT[key];
   if (short !== undefined) return forms(short) !== null ? short : null;
   if ([...key].length <= 3) return null;
-  const known = hamzaSpellings(key).filter((spelling) => forms(spelling) !== null);
+  const isMeant = (spelling: string, found: string[] | null): boolean => {
+    if (found === null || !lostHamza(key, spelling)) return found !== null;
+    return !asIn2_5 && (found.length === 0 || found[0]!.startsWith('ا'));
+  };
+  const known = hamzaSpellings(key).filter((spelling) => isMeant(spelling, forms(spelling)));
   const own = known.find((spelling) => { const found = forms(spelling)!; return found.length === 0 || found.includes(spelling); });
   if (own !== undefined) return own;
   const lemmas = new Set(known.map((spelling) => forms(spelling)![0]));
