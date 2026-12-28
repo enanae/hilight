@@ -1,5 +1,6 @@
 /** A pasted text as a book: what it is called, and that every word of it is there to read. */
 import { describe, expect, it } from 'vitest';
+import { openEpub } from '../src/epub/epub';
 import { hasWords, pastedBook, pastedFile } from '../src/import/pasted-text';
 
 describe('a pasted text', () => {
@@ -28,6 +29,11 @@ describe('a pasted text', () => {
   it('has something to read only when there are letters in it', () => {
     expect(hasWords(' \n 12 !')).toBe(false);
     expect(hasWords('שלום')).toBe(true);
+  });
+
+  it('opens as a book when a character that XML does not allow was copied with it', async () => {
+    const book = await openEpub(pastedFile('Hola\u0000 a\u0002migo\uFFFE.'));
+    expect(book.title).toBe('Hola amigo.');
   });
 
   it('becomes an epub with its title', () => {

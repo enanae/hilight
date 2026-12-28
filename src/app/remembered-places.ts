@@ -1,5 +1,6 @@
 /** Where each book was left, kept in localStorage. */
 import { readStored, writeStored } from '../storage';
+import { titleInKey } from './book-key';
 import type { KeptPlace } from './kept-place';
 
 export const BOOK_POSITIONS_KEY = 'hilight-book-positions';
@@ -98,6 +99,9 @@ export function rememberedPosition(key: string, edition?: string): ReadingPositi
   if (textOffset === undefined) return place;
   return lineShift === undefined ? { ...place, textOffset } : { ...place, textOffset, lineShift };
 }
+
+/** The titles of the books a place is kept for, also of those no longer on the shelf. */
+export const titlesWithAPlace = (): string[] => storedBookPositions().map((e) => titleInKey(e.book));
 
 /** Every place kept for a book's key, in every edition, most recently read first. */
 export function positionsOf(key: string): BookPosition[] {
