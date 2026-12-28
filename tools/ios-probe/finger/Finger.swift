@@ -162,7 +162,7 @@ final class Finger: XCTestCase {
     var found = press(row, within: 5)
     for _ in 0..<4 where !found {
       point(screen.frame.midX, screen.frame.maxY - 120).press(forDuration: 0.05, thenDragTo: point(screen.frame.midX, screen.frame.midY - 200))
-      found = press(row, within: 2) || (press(["View More", "More"], within: 1) && press(row, within: 3))
+      found = press(row, within: 2) || (press(["View More"], within: 1) && press(row, within: 3))
     }
     guard found else {
       picture("share-menu")
@@ -195,11 +195,22 @@ final class Finger: XCTestCase {
   private func press(_ labels: [String], within seconds: Double) -> Bool {
     let named = safari.descendants(matching: .any).matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", labels, labels))
     guard named.firstMatch.waitForExistence(timeout: seconds) else { return false }
-    let place = named.firstMatch.frame
+    let place = placeAtRest(named.firstMatch)
     guard screen.frame.contains(CGPoint(x: place.midX, y: place.midY)), place.width > 0 else { return false }
     point(place.midX, place.midY).tap()
     Thread.sleep(forTimeInterval: 1.5)
     return true
+  }
+
+  /// A sheet or a menu is on its way in for a moment: pressed then, the finger touches what lies under it.
+  private func placeAtRest(_ element: XCUIElement) -> CGRect {
+    var place = element.frame
+    for _ in 0..<8 {
+      Thread.sleep(forTimeInterval: 0.6)
+      guard element.exists, element.frame != place else { break }
+      place = element.frame
+    }
+    return place
   }
 
   /// What is on the screen now, among the probe's pictures, for a step that a page cannot see.
