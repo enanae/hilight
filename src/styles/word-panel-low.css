@@ -229,6 +229,13 @@
 .word-panel-low-part-join {
   margin-inline-end: 1px;
 }
+/* A finished verb's line (VerbPartsLine.tsx): the ongoing verb in it is a button, as tall as a finger needs, in the
+   size of the line's other words. */
+.verb-parts .vt-table-word {
+  margin-inline: calc(-1 * var(--gap-parts) / 2);
+  font: calc(17px * var(--book-lang-scale, 1)) var(--book-lang-family, var(--font-book));
+  color: var(--text);
+}
 /* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
 .word-panel-low:has(.word-panel-low-actions-wrap),
 .word-panel-low:has(.word-panel-low-parts) {

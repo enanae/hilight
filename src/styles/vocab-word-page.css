@@ -36,6 +36,10 @@
   line-height: 1.3;
   color: var(--text);
 }
+/* Under the definition, what a Ukrainian, Russian or Polish verb is made of (VerbPartsLine.tsx). */
+.vt-word-verb-parts {
+  margin-bottom: var(--gap-parts);
+}
 .vt-word-pos {
   color: var(--text-muted);
 }

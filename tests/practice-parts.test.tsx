@@ -6,7 +6,7 @@ import { REMEMBER } from '../src/practice/steps';
 import type { LookupResult } from '../src/types';
 import { SPANISH } from './family-fixtures';
 
-vi.mock('../src/families/families', async (actual) => ({ ...(await actual<object>()), loadFamilies: async () => SPANISH }));
+vi.mock('../src/families/families', async (actual) => ({ ...(await actual<object>()), loadFamilies: async () => SPANISH, loadedFamilies: () => SPANISH }));
 
 afterEach(cleanup);
 

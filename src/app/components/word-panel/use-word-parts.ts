@@ -6,7 +6,7 @@
  */
 import { readingDescriptionOf } from '../../../languages/reading/all';
 import { useEffect, useState } from 'preact/hooks';
-import { loadFamilies, type FamilyData } from '../../../families/families';
+import { loadedFamilies, loadFamilies, type FamilyData } from '../../../families/families';
 import { familyHanja, sharedSyllable, wordParts, type SharedSyllable, type WordPart } from '../../../families/word-parts';
 import type { PatternEnd } from '../../expression-here';
 import { asksForHanja } from '../../hanja-question';
@@ -17,18 +17,20 @@ import { showsHanja, showsWordParts, vocabularyVersion } from '../../state';
 
 export type ShownParts = { kind: 'parts'; parts: WordPart[] } | { kind: 'shared'; shared: SharedSyllable } | null;
 
-/** The language's family file once fetched; null while it is fetched, when `wanted` is false, or when there is none. */
-function useFamilyData(language: string, wanted: boolean): FamilyData | null {
-  const [data, setData] = useState<{ language: string; data: FamilyData | null } | null>(null);
+/** The language's family file, in the first frame where it is loaded already, so that a row under the line does not come
+ * a moment later and move what stands under it; null while it is fetched, when `wanted` is false, or when there is none. */
+export function useFamilyData(language: string, wanted: boolean): FamilyData | null {
+  const [, arrived] = useState(0);
+  const data = wanted ? loadedFamilies(language) : null;
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted || data) return;
     let current = true;
-    void loadFamilies(language).then((loaded) => current && setData({ language, data: loaded }));
+    void loadFamilies(language).then((loaded) => current && loaded && arrived((n) => n + 1));
     return () => {
       current = false;
     };
-  }, [language, wanted]);
-  return data?.language === language ? data.data : null;
+  }, [language, wanted, data]);
+  return data;
 }
 
 /** `word`: the dictionary form the low line looks up; null when no row is wanted. */

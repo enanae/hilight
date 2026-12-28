@@ -33,6 +33,7 @@ import { join } from 'node:path';
 import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
 import { loadTranslator } from '../tools/translation-engine.mjs';
 import { pointsAlong } from './lib/points.mjs';
+import { storeDictionary } from './lib/stored-dictionary.mjs';
 
 export const knownDefects = {};
 
@@ -274,16 +275,6 @@ async function engineAnswerer(lang, dictionary) {
     return [200, known.get(text)];
   };
 }
-
-/** With FIRST_PAGE_DOWNLOADED: store the language's dictionary as its download does, the parts first and the index last. */
-const storeDictionary = (page, lang) =>
-  page.evaluate(async (language) => {
-    const folder = new URL(`dictionaries/${language}/`, location.href).href;
-    const cache = await caches.open('hilight-dictionaries');
-    const { parts } = await (await fetch(`${folder}index.json`)).json();
-    await cache.addAll(parts.map(({ file }) => folder + file));
-    await cache.add(`${folder}index.json`);
-  }, lang);
 
 async function checkLanguage(ctx, lang, dictionary, out) {
   const target = Number(process.env.FIRST_PAGE_WORDS ?? 230);

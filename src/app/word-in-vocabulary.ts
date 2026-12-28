@@ -63,9 +63,13 @@ export function openPhraseInVocabulary(text: string, id: string, unsaved?: Saved
  * the right-hand column, the book staying still. Closing Vocabulary (Esc) comes back to the same word, its card open.
  */
 export function openCardInVocabulary(): void {
-  const span = pressedWordSpan();
   const word = definition.value?.word;
-  if (!word) return;
+  if (word) openFromCard(word);
+}
+
+/** The same for another word on the card, such as the verb a finished verb is a form of: closing comes back to the card. */
+export function openFromCard(word: string): void {
+  const span = pressedWordSpan();
   // Vocabulary comes up over the word panel: the panel goes at once, under it, rather than sink away as it rises.
   goesAtOnce(WORD_PANEL);
   closePopup();

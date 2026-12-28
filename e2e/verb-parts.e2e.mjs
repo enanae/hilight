@@ -1,0 +1,77 @@
+/**
+ * A finished (perfective) Ukrainian verb says so under its line, with the ongoing verb it is a form of (Ane, 28 Dec
+ * 2026: пити and випити are one verb, and what differs is grammar). The ongoing verb wears its own level and opens its
+ * page, from which the reader comes back to the card. With E2E_SHOTS=<dir>, pictures of the panel and the page.
+ */
+import assert from 'node:assert/strict';
+import { UNREACHABLE } from './lib/network.mjs';
+import { storeDictionary } from './lib/stored-dictionary.mjs';
+
+export const knownDefects = {};
+
+const LINES = {
+  випила: 'ви- finished (perfective) + пити',
+  сховався: 'с- finished (perfective) + ховати + -ся yourself',
+  взяла: 'взяти finished (perfective) form of брати',
+};
+
+const lineIn = (page, place) => page.evaluate((selector) => document.querySelector(`${selector} .verb-parts`)?.innerText.replace(/\s+/g, ' ').trim() ?? null, place);
+
+async function openUkrainianBook(ctx, size) {
+  const page = await ctx.newPage({ ...size, formTables: 'real' });
+  // The definitions come from the downloaded dictionary, as for a reader without internet.
+  page.answerOutside((request) => (new URL(request.url).hostname === 'en.wiktionary.org' ? UNREACHABLE : null));
+  await page.goto(ctx.appUrl);
+  await storeDictionary(page, 'uk');
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.ukrainianFinished, { timeout: 30_000 });
+  return page;
+}
+
+async function openCard(page, word) {
+  const rect = await page.wordRect(word, 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => document.querySelector('.word-panel-low .verb-parts') || null, { message: `the line of ${word}`, timeout: 15_000 });
+  await page.settled({ atLeast: 500 });
+}
+
+async function picture(page, name) {
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`);
+}
+
+export async function phoneFinishedVerbSaysWhatItIsMadeOf(ctx) {
+  const page = await openUkrainianBook(ctx, { width: 393, height: 852, mobile: true });
+  await page.markWord('пити');
+  for (const [word, line] of Object.entries(LINES)) {
+    await openCard(page, word);
+    assert.equal(await lineIn(page, '.word-panel-low'), line);
+    await picture(page, `panel-${word}`);
+    await page.tapOutsidePopup();
+  }
+
+  await openCard(page, 'випила');
+  assert.equal(await page.evaluate(() => document.querySelector('.verb-parts .panel-word')?.dataset.level), '1', 'пити wears its own level');
+  const height = await page.evaluate(() => document.querySelector('.verb-parts button').getBoundingClientRect().height);
+  assert.ok(height >= 32, `the ongoing verb is ${height} px tall to press`);
+  await page.clickButton('Open пити', { within: '.verb-parts' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-word')?.textContent === 'пити' || null, { message: 'the page of пити' });
+  assert.equal(await lineIn(page, '#vocab-panel'), null, 'an ongoing verb has no line');
+  await page.settled({ atLeast: 500 });
+  await picture(page, 'page-пити');
+  await page.close();
+}
+
+export async function laptopFinishedVerbOnItsVocabularyPage(ctx) {
+  const page = await openUkrainianBook(ctx, { width: 1280, height: 800, mobile: false });
+  await openCard(page, 'сховався');
+  await picture(page, 'laptop-card');
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-head .verb-parts') || null, { message: 'the line on the page of сховатися' });
+  assert.equal(await lineIn(page, '#vocab-panel'), LINES['сховався']);
+  await page.settled({ atLeast: 500 });
+  await picture(page, 'laptop-page');
+  await page.clickButton('Open ховати', { within: '#vocab-panel .verb-parts' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-word')?.textContent === 'ховати' || null, { message: 'the page of ховати' });
+  await page.close();
+}

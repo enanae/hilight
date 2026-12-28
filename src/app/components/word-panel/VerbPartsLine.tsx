@@ -1,0 +1,57 @@
+/**
+ * What a Ukrainian, Russian or Polish verb is made of, on one line (verb-parts.ts; drawings Ane saw on 28 Dec 2026):
+ * "ви- finished (perfective) + пити", or "взяти finished (perfective) form of брати". It has the look of a Korean
+ * verb's endings (WordPartsLine), since it says the same kind of thing: grammar, not another word. The ongoing verb
+ * wears its level and opens its page. The low word panel and the word's page in Vocabulary show it.
+ */
+import type { JSX } from 'preact';
+import { verbParts, type VerbParts } from '../../../families/verb-parts';
+import { showsWordParts } from '../../state';
+import { WordLink } from '../vocab/WordLink';
+import { useFamilyData } from './use-word-parts';
+
+const FINISHED = 'finished (perfective)';
+
+/** `word`: a verb's dictionary form; null when no line is wanted. */
+export function useVerbParts(language: string, word: string | null): VerbParts | null {
+  const wanted = word !== null && showsWordParts.value;
+  const data = useFamilyData(language, wanted);
+  return wanted && data ? verbParts(data, word) : null;
+}
+
+export function VerbPartsLine({ parts, lang, onOpen, class: extra }: { parts: VerbParts; lang: string; onOpen(word: string): void; class?: string }): JSX.Element {
+  const piece = (text: string, says: string) => (
+    <>
+      <span class="book-lang" lang={lang}>
+        {text}
+      </span>
+      <span class="word-panel-low-part-meaning">{says}</span>
+    </>
+  );
+  const verb = <WordLink word={parts.verb} language={lang} onOpen={onOpen} />;
+  const plus = <span class="word-panel-low-part-join">+</span>;
+  return (
+    <p class={'word-panel-low-parts verb-parts' + (extra ? ` ${extra}` : '')}>
+      {parts.kind === 'form of' ? (
+        <>
+          <span class="word-panel-low-part">{piece(parts.word, `${FINISHED} form of`)}</span>
+          <span class="word-panel-low-part">{verb}</span>
+        </>
+      ) : (
+        <>
+          {parts.prefix && <span class="word-panel-low-part">{piece(parts.prefix, FINISHED)}</span>}
+          <span class="word-panel-low-part">
+            {parts.prefix && plus}
+            {verb}
+          </span>
+          {parts.yourself && (
+            <span class="word-panel-low-part">
+              {plus}
+              {piece(parts.yourself, 'yourself')}
+            </span>
+          )}
+        </>
+      )}
+    </p>
+  );
+}

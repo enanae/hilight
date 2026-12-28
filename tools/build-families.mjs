@@ -56,6 +56,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { ARABIC_MARKS } from '../src/text/arabic-marks.ts';
 import { fitsRoot } from '../src/families/root-letters.ts';
 import { shortGloss } from './family-gloss.mjs';
+import { PARTNER_LANGUAGES, verbPartners } from './verb-partners.mjs';
 import { PART_OF_SPEECH, definitionOf as learnerDefinition, learnerEntries } from './build-korean-learner-glosses.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -786,6 +787,7 @@ async function buildLetterRoots() {
 
 const BUILDERS = { ko: buildSyllables, ar: buildLetterRoots };
 const data = await (BUILDERS[language] ?? buildRoots)();
+if (PARTNER_LANGUAGES.includes(language)) Object.assign(data, await verbPartners(language, input));
 const out = join(ROOT, 'public', 'families', `${language}.json.gz`);
 mkdirSync(dirname(out), { recursive: true });
 const zipped = gzipSync(JSON.stringify(data), { level: 9 });

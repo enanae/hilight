@@ -54,6 +54,10 @@ export interface RootsData {
   stems: Record<string, string>;
   /** Prefixes and suffixes, with a short meaning: "re-": "again". */
   affixes: Record<string, string>;
+  /** Ukrainian, Russian and Polish: a finished (perfective) verb and the ongoing one it is a form of (випити: пити). */
+  finished?: Record<string, string>;
+  /** A verb whose -ся says "yourself", checked by hand, and the verb without it (ховатися: ховати). */
+  yourself?: Record<string, string>;
 }
 
 export interface SyllablesData {
@@ -141,6 +145,11 @@ export function hasFamilies(language: string): boolean {
 /** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
 export function loadFamilies(language: string, fetchFile?: FetchFile): Promise<FamilyData | null> {
   return hasFamilies(language) ? families.load(primaryLanguage(language), fetchFile) : Promise.resolve(null);
+}
+
+/** The language's family file if it is loaded already, for drawing a word's line in the same frame as the word; else null. */
+export function loadedFamilies(language: string): FamilyData | null {
+  return families.made(primaryLanguage(language));
 }
 
 /**

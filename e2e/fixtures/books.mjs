@@ -650,6 +650,8 @@ export function writeBooks(dir) {
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     // A form of птах "bird" that is a rarer noun of its own too, also "bird" (Ane, 28 Dec 2026).
     ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
+    // Finished verbs: випила of пити, сховався of ховати with -ся, взяла of брати.
+    ukrainianFinished: oneChapterBook('uk', 'Дощ', 'Бабуся варить чай, а кіт хоче пити. Оля випила молоко. Почався дощ, і кіт сховався під стіл. Увечері бабуся взяла книжку.'),
     // A verb the table of forms lists under its partner, zaśpiewać, which its own page does not name.
     polishSinging: oneChapterBook('pl', 'Rozdział pierwszy', 'Anna lubi śpiewać. Jej brat nie chce śpiewać w domu.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),

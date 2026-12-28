@@ -24,7 +24,10 @@ import { retryDefinition } from '../../open-word';
 import { glossSenses, meaningParts, type Sense } from './senses';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
+import { VerbPartsLine } from './VerbPartsLine';
 import type { ShownParts } from './use-word-parts';
+import type { VerbParts } from '../../../families/verb-parts';
+import { openFromCard } from '../../word-in-vocabulary';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { ListsPicker } from '../ListsPicker';
 import { shortGloss, useLookup } from '../vocab/meaning';
@@ -112,6 +115,8 @@ export function LowLine(props: {
   actions?: LowActions | null;
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
+  /** What a Ukrainian, Russian or Polish verb is made of: the ongoing verb it is the finished form of. */
+  verbParts?: VerbParts | null;
   /** The fixed expression the word is read inside here, whose meaning the line shows, and the way to its phrase sheet. */
   expression?: {
     text: string;
@@ -131,7 +136,7 @@ export function LowLine(props: {
   /** Every definition of the word, for the reader's own panel. */
   senses?: readonly Sense[];
 }) {
-  const { asksHanja = null, word, lang, own = null, senses = [], result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, marked = null } = props;
+  const { asksHanja = null, word, lang, own = null, senses = [], result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, verbParts = null, marked = null } = props;
   const facts = own ? ownFacts(props.facts, own) : props.facts;
   const expression = marked ? null : (props.expression ?? null);
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
@@ -149,6 +154,7 @@ export function LowLine(props: {
   // readers, none last; a line and a separate "Show the whole phrase" button came last for 8): one look for "this word
   // is part of something bigger, which means this; press to open it".
   const card = !covered && !name && expression ? (expression.pattern ?? expressionCard(expression, sense)) : null;
+  const showsParts = (!name || name.kind === 'word') && !expression && !marked;
   // Listen stands beside the word it says, as on the computer's word card (word panel focus group, 9 Dec); in a panel the
   // reader has put together, any button can stand on the line.
   const lineButton = ({ id, look }: LineButton) => actions && <SingleButton key={id} id={id} look={look} say={run ?? actions.say} onHold={actions.onHold} />;
@@ -233,7 +239,8 @@ export function LowLine(props: {
       {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
       {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
-      {parts && (!name || name.kind === 'word') && !expression && !marked && <WordPartsLine parts={parts} lang={lang} />}
+      {showsParts && parts && <WordPartsLine parts={parts} lang={lang} />}
+      {showsParts && verbParts && <VerbPartsLine parts={verbParts} lang={lang} onOpen={openFromCard} />}
       {/* Above the buttons, as a translation is: either can come after the panel has opened. */}
       {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
       {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
