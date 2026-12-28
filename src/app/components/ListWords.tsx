@@ -10,7 +10,7 @@ import { phraseStore } from '../../phrases/store';
 import type { Level } from '../../types';
 import { shownForm } from '../../vocab/shown-forms';
 import { vocabulary } from '../../vocab/vocabulary';
-import { namesOf } from '../../vocab/word-count';
+import { ignoredIn } from '../../vocab/ignored-words';
 import type { WordList } from '../../vocab/word-lists';
 import { levels } from '../state';
 import { phraseIdOf } from '../warm-up';
@@ -31,7 +31,7 @@ function listedItem(lang: string, item: string): ListedItem | null {
     const phrase = phraseStore.get(lang, id);
     return phrase ? { text: phrase.text, level: phrase.level } : null;
   }
-  if (namesOf(lang)?.has(vocabulary.levelWord(lang, item))) return null;
+  if (ignoredIn(lang)(item)) return null;
   return { text: shownForm(lang, item), level: vocabulary.level(lang, item) };
 }
 

@@ -564,8 +564,8 @@ describe('moving in the word-by-word mode', () => {
 });
 
 describe('a name and a sentence in the word-by-word mode', () => {
-  it('I sets the word aside as a name and moves on to the next word; the mode stays on', async () => {
-    const { corrections } = await import('../src/app/corrections');
+  it('I ignores the word and moves on to the next word; the mode stays on', async () => {
+    const { notForMe, setNotForMe } = await import('../src/vocab/not-for-me');
     const p = document.createElement('p');
     p.append(pressed, ' ', next);
     document.body.append(p);
@@ -575,10 +575,10 @@ describe('a name and a sentence in the word-by-word mode', () => {
       definition.value = { word: 'casa', anchor: new DOMRect(20, 100, 40, 20), result: { ok: true, entry }, context: { printed: 'casa', before: '', after: ' perro' } };
     });
     press({ key: 'i', code: 'KeyI' });
-    expect(corrections.value.es?.names).toEqual(['casa']);
+    expect([...notForMe('es')]).toEqual(['casa']);
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, 'not-known');
     expect(defineWord).toHaveBeenCalledWith(next, 'move-on');
-    act(() => void (corrections.value = {}));
+    act(() => setNotForMe('es', ['casa'], false));
   });
 
 

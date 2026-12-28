@@ -1,7 +1,7 @@
 /**
- * Words the reader put outside the levels with "Not for me" (sorting pile): a fixed state, not a level. Such a word
- * leaves the sorting pile for good, until it is given back from the word list. Kept per language in localStorage, under
- * word keys (dictionary forms where the language has them), and carried by the backup.
+ * The stored list of words the reader ignores in every form, once called "Not for me". Kept per language in
+ * localStorage, under word keys (dictionary forms where the language has them), and carried by the backup. Which words
+ * are ignored is asked of ignored-words.ts, not of this list: it knows the other forms and the names too.
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
@@ -55,10 +55,6 @@ function write(all: Stored): void {
 /** Every language's words put outside the levels. */
 export function allNotForMe(): Readonly<Record<string, readonly string[]>> {
   return stored();
-}
-
-export function isNotForMe(language: string, word: string): boolean {
-  return notForMe(language).has(word);
 }
 
 /** Put words outside the levels (`on`), or give them back. */

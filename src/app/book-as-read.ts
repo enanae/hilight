@@ -7,7 +7,9 @@ import { signal } from '@preact/signals';
 import type { FoundStart } from '../reader/story-start';
 import { wholePages } from './contents';
 import { formatCount } from './format';
-import { languageName, type LanguageSource } from './state';
+import { pointsWithMouse } from './input-modality';
+import type { LanguageSource } from './choose-book-language';
+import { languageName } from './state';
 
 export interface AsRead {
   /** The language the book is read in, and where that came from. */
@@ -47,8 +49,8 @@ export function labelName(tag: string | null): string | null {
 /** The language was decided by HiLight, not taken from the book's label. */
 export function languageAssumed(read: AsRead): boolean {
   // A pasted text is taken to be in the language being learned, so only another language is news.
-  if (read.pastedWhileLearning !== undefined) return read.language !== read.pastedWhileLearning;
-  return read.source === 'script' || read.source === 'words' || read.source === 'current';
+  if (read.pastedWhileLearning !== undefined) return read.language !== read.pastedWhileLearning || read.source === 'unlike';
+  return read.source !== 'remembered' && read.source !== 'tag';
 }
 
 /**
@@ -56,9 +58,9 @@ export function languageAssumed(read: AsRead): boolean {
  * (Ane, 15 Dec: no object acts or speaks, never "the book said" or "the file says"; HiLight's own acts go without a subject, "Opened the book…").
  */
 export function saidLanguage(read: AsRead): string {
-  if (read.pastedWhileLearning !== undefined) return `The text looks like ${languageName(read.language)}.`;
+  if (read.pastedWhileLearning !== undefined) return `The text ${read.source === 'unlike' ? 'does not look' : 'looks'} like ${languageName(read.language)}.`;
   const said = labelName(read.tag);
-  if (read.source === 'current') {
+  if (read.source === 'current' || read.source === 'unlike') {
     return said
       ? `The file is marked as ${said}, a language HiLight cannot read yet, so HiLight used the language you have set.`
       : 'HiLight could not tell from the file which language the book is in, so it used the language you have set.';
@@ -76,6 +78,13 @@ export function skippedPages(start: FoundStart, charsPerPage: number): string {
   return pages === 1 ? 'Skipped the page before it.' : `Skipped the ${formatCount(pages)} pages before it.`;
 }
 
+/** The slip's lines for a pasted text: why it is not in the language being learned, or why its words cannot be looked up. */
+function pastedSlip({ language, source }: AsRead): { message: string; detail: string } {
+  const name = languageName(language);
+  if (source !== 'unlike') return { message: `Opened the text in ${name}, because it looks like ${name}.`, detail: '' };
+  return { message: `This text does not look like ${name}, so you cannot look up the words in it.`, detail: `To choose the language of the text, ${pointsWithMouse() ? 'click' : 'tap'} Change.` };
+}
+
 /**
  * The slip's two lines for a book just opened, saying only what differs from the file: the language when HiLight
  * chose it, the place when it passed pages over. Null when nothing differs (no slip shows). bookWords: the words of
@@ -84,7 +93,7 @@ export function skippedPages(start: FoundStart, charsPerPage: number): string {
 export function assumedSlip(read: AsRead, charsPerPage: number): { message: string; detail: string; bookWords?: string } | null {
   const language = languageAssumed(read);
   if (!language && !read.start) return null;
-  if (read.pastedWhileLearning !== undefined) return { message: `Opened the text in ${languageName(read.language)}, because it looks like ${languageName(read.language)}.`, detail: '' };
+  if (read.pastedWhileLearning !== undefined) return pastedSlip(read);
   const inLanguage = language ? ` in ${languageName(read.language)}` : '';
   const at = read.start ? (read.start.label ? ` at ${read.start.label}` : ' where the story starts') : '';
   const detail = [read.start && skippedPages(read.start, charsPerPage), language && saidLanguage(read)].filter(Boolean).join(' ');

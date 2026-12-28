@@ -22,7 +22,7 @@ import { Modal } from './Modal';
 import { PlacedMessage } from './PlacedMessage';
 import { knownName, levelName, RecentChanges } from './copies/RecentChanges';
 import { MoveSteps, moveButtonName } from './copies/MoveSteps';
-import { namesOf } from '../../vocab/word-count';
+import { ignoredIn } from '../../vocab/ignored-words';
 import { UpdateCopiesSection } from './copies/UpdateCopies';
 import { dayAndTime, shortDay } from '../day-text';
 import { BookSection } from './settings/parts';
@@ -232,7 +232,7 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
   if (!picks || picks.size === 0) return lang;
   const known = levels.value.at(-1)!.id;
   let { newer, keptHere, knownAfter } = lang;
-  const names = namesOf(lang.language);
+  const ignored = ignoredIn(lang.language);
   for (const clash of lang.clashes) {
     const side = picks.get(clash.word);
     if (side === undefined || side === clash.kept) continue;
@@ -245,8 +245,8 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
       newer++;
       keptHere--;
     }
-    // Known is counted in words, names left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
-    if (names?.has(clash.word)) continue;
+    // Known is counted in words, ignored words left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
+    if (ignored(clash.word)) continue;
     if (from === known && to !== known) knownAfter--;
     else if (from !== known && to === known) knownAfter++;
   }

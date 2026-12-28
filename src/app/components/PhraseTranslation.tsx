@@ -5,6 +5,7 @@ import { percentText } from '../../percent';
 import { noTranslationLine } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
+import { downloadAccepted } from '../translation-invite';
 import { SourceLabel } from './word-panel/PhraseDefinition';
 import type { DownloadBytes, DownloadProgress } from '../../downloads/file-store';
 import { DOWNLOAD_FAILURE_MESSAGES } from '../../translate/files';
@@ -184,10 +185,7 @@ export function PhraseTranslation({
     }, TRANSLATING_MS);
     const support = await translationSupport(from, to).finally(() => clearTimeout(asking));
     if (attempt.current !== id) return;
-    if (support === 'none') {
-      setState({ kind: 'link' });
-      return;
-    }
+    if (support === 'none') return setState({ kind: 'link' });
     // Offline, a download cannot start: a phrase says it is added when back online (PD3, PD5).
     if (support !== 'ready' && noun === 'phrase' && deviceSaysOffline() && !dictionaryAnsweredLately()) {
       setState({ kind: 'offline' });
@@ -209,6 +207,7 @@ export function PhraseTranslation({
     const id = ++attempt.current;
     const current = () => attempt.current === id;
     setState({ kind: 'working', progress: downloading ? 0 : null });
+    if (downloading) downloadAccepted(from);
     // Nothing arrived after NOT_STARTED_MS, or nothing more for STALLED_MS: the download is stopped, and the sheet
     // says it could not reach the files.
     let seen = { progress: 0, received: 0 };

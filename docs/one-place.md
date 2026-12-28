@@ -50,8 +50,11 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
 | When something stored on the device is out of date | `src/stored-versions.ts` | `tests/guards/stored-versions.test.ts`, `tests/guards/stored-definitions.test.ts` |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
+| Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `ignoreWord` in `src/app/corrections.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
+| Which pages count as read for the sentence on a card in Practice | `pagesRead` in `src/app/card-sentence.ts` | `tests/card-sentence-read.test.ts` |
+| Which language a book or a pasted text is read in | `src/app/choose-book-language.ts` | `tests/language.test.ts` |
 | Which words “Practise 7 words” takes in Vocabulary and at a chapter’s end, and what the button says | `src/app/practice-offer.ts` | `tests/practice-offer.test.ts`, `e2e/practice-offer.e2e.mjs` |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
 | How a book's words at each level are drawn and said, and that the shares add up to 100 | `src/app/components/LevelBar.tsx` | `tests/level-bar.test.tsx` |
@@ -69,7 +72,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |
 | What the steps of Practice are called, on its cards, in Settings and in Help | `STEP_WORDS` in `src/practice/steps.ts`; the website's Help repeats them in `tools/site-pages/help.mjs` | `tests/practice.test.tsx` |
-| Which words Practice asks by themselves when their time comes | `comesInPractice` in `src/app/practice-round.ts` | `tests/practice-today.test.ts` |
+| Which words Practice asks by themselves when their time comes | `comesInPractice` and `wordsInPractice` in `src/app/practice-round.ts` | `tests/practice-today.test.ts` |
 | What Continue reading opens from a place over the page | `src/app/continue-reading.ts` | `e2e/practice-today.e2e.mjs` |
 | How many new words Practice brings, for Practise on Home and for “Words to practise today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |

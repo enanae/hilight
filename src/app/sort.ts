@@ -11,7 +11,7 @@ import { readStored, writeStored } from '../storage';
 import { UNKNOWN, type Book, type Level } from '../types';
 import { readBook } from '../vocab/book-scan';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
-import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
+import { ignoredInEveryForm, ignoreInEveryForm, stopIgnoringForms } from '../vocab/ignored-words';
 import { putBack, vocabulary } from '../vocab/vocabulary';
 import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchCounts, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { countsAround, type PilePlace } from '../pile/scan';
@@ -22,7 +22,7 @@ import { blockOf, NOT_TEXT } from '../text/blocks';
 import { tokenizeBlock } from '../text/book-text';
 import { isVocabulary, wordKey } from '../text/tokenizer';
 import { isVocabularySpan } from '../reader/highlighter';
-import { addName, isNameKey, removeName } from './corrections';
+import { addName, ignoredInSort, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
 import { language, languagePackLoading, levels, modal, bookSplitting } from './state';
 import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
@@ -208,15 +208,13 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const { sections } = await readBook({ book, language: lang, splitting: bookSplitting.peek() });
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
-  const outside = notForMe(lang);
   const facts: PileFacts = {
     counts: countsAround(sections, place),
     family: (word) => levelForms.formOf(lang, word),
     early: atTheStart(book, place),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),
-    // Read once for the whole book, not from storage for each of its words.
-    outside: (word) => isNameKey(lang, word) || outside.has(word),
+    outside: ignoredInSort(lang),
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
     sorted: sortedIn(lang),
@@ -442,7 +440,7 @@ function segmentsOf(block: Element): PageSegment[] {
 export function beforeOf(lang: string, word: string): Before {
   const level = vocabulary.level(lang, word);
   const changed = level === 0 ? undefined : vocabulary.changedAt(lang, vocabulary.levelWord(lang, word));
-  return { level, ...(changed !== undefined && { changed }), name: isNameKey(lang, word), skip: isNotForMe(lang, word) };
+  return { level, ...(changed !== undefined && { changed }), name: isNameKey(lang, word), skip: ignoredInEveryForm(lang)(word) };
 }
 
 // ─── Sorted by hand ──────────────────────────────────────────────────
@@ -499,8 +497,8 @@ export async function saveOutcomes(lang: string, outcomes: Record<string, Outcom
   const skipped = entries.filter(([, o]) => o === 'skip').map(([w]) => w);
   for (const [word] of entries) if (!named.includes(word)) removeName(lang, word, word, { quiet: true });
   for (const word of named) addName(lang, word, word, { quiet: true });
-  setNotForMe(lang, entries.map(([w]) => w).filter((w) => !skipped.includes(w)), false);
-  setNotForMe(lang, skipped, true);
+  stopIgnoringForms(lang, entries.map(([w]) => w).filter((w) => !skipped.includes(w)));
+  ignoreInEveryForm(lang, skipped);
   noteSorted(lang, entries.map(([w]) => w), true);
   // Under the word's own key, as level() reads it: a form the tables know goes to its dictionary form (niños, niño).
   await vocabulary.set(lang, levels);
@@ -514,7 +512,8 @@ export async function restoreWords(lang: string, before: Record<string, Before>,
     if (!was) continue;
     if (was.name) addName(lang, word, word, { quiet: true });
     else removeName(lang, word, word, { quiet: true });
-    setNotForMe(lang, [word], was.skip);
+    if (was.skip) ignoreInEveryForm(lang, [word]);
+    else stopIgnoringForms(lang, [word]);
     levels.push({ word, level: was.level, ...(was.changed !== undefined && { changed: was.changed }) });
   }
   noteSorted(lang, words, false);

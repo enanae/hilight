@@ -7,7 +7,7 @@
  * So the first time a word is looked up in a language whose translation needs a download, the next chapter end asks
  * once, as every request does (requests.ts, story MA6): "Download the Norwegian translation?", with Download and Not
  * now. Download fetches it at the card and says there when it is done. Answered either way, it never asks again for
- * that language. If the reader downloads it another way first (Translate the sentence), the ask is taken back.
+ * that language. Nor does it once the reader downloads it another way (Translate the sentence): downloadAccepted.
  */
 import { fillInAfterDownload } from '../phrases/fill-in';
 import { readStored, writeStored } from '../storage';
@@ -32,6 +32,15 @@ function askedLanguages(): string[] {
 function markAsked(language: string): void {
   const asked = askedLanguages();
   if (!asked.includes(language)) writeStored(TRANSLATION_INVITE_KEY, JSON.stringify([...asked, language]));
+}
+
+/**
+ * The reader downloads the translation of `language`, here or under a sentence: it is not offered to them again. Until
+ * 28 Dec 2026 the offer waited until the next word was looked up, and the chapter end asked for a download just accepted.
+ */
+export function downloadAccepted(language: string): void {
+  markAsked(language);
+  withdraw(ID);
 }
 
 /** Whether the translation for this language is one a download away: the on-device files, or the browser's own. */
@@ -67,7 +76,7 @@ export async function wordLookedUp(language: string): Promise<void> {
     detail: inviteDetail(support),
     label: 'Download',
     run: (at) => {
-      markAsked(language);
+      downloadAccepted(language);
       void download(language, at);
     },
     dismissed: () => markAsked(language),

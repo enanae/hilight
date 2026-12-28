@@ -30,13 +30,13 @@ import { defineWord, openChunk } from './open-word';
 import { chunkWordsAround, placeInChunk } from '../phrases/chunks';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { reader } from './book-reader';
-import { addName, addNameRun, removeName, storedName } from './corrections';
+import { addNameRun, ignoreWord, isIgnoredHere, stopIgnoring } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { noteNoDefinition, pastSameNameCards } from './name-steps';
-import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
 import type { OpenedBy } from './definition-card';
-import { definition, language, showNotice, showUndo } from './state';
+import { definition, language, showNotice } from './state';
+import { keepReadingOf } from './context-word';
 import { wordTab } from './panel-state';
 import { undoInPopup } from './popup-undo';
 import { tipDone } from './tips';
@@ -258,7 +258,7 @@ export function stepWord(dir: 1 | -1): void {
 function wordAfterCard(from: HTMLElement, dir: 1 | -1): ReturnType<typeof reader.wordBeside> {
   const popup = definition.value;
   const printed = popup?.context?.printed;
-  const guessed = printed !== undefined && definitionFound(popup?.result ?? null) === false && storedName(language.value, printed, popup!.word) === null && !isNotForMe(language.value, popup!.word);
+  const guessed = printed !== undefined && definitionFound(popup?.result ?? null) === false && !isIgnoredHere(language.value, printed, popup!.word);
   return reader.wordBeside(guessed ? pastSameNameCards(from, dir, language.value) : from, dir, stepRule.value);
 }
 
@@ -565,22 +565,22 @@ export function toggleName(): void {
     return;
   }
   const lang = language.value;
-  if (storedName(lang, context.printed, popup.word) !== null) {
-    keepWordAfter(() => removeName(lang, context.printed, popup.word));
-    return;
-  }
-  // A word ignored from the sorting pile or the Fix tab (once "Not for me") is taken back the same way.
-  if (isNotForMe(lang, popup.word)) {
-    keepWordAfter(() => stopIgnoring(lang, popup.word, context.printed));
+  if (isIgnoredHere(lang, context.printed, popup.word)) {
+    keepWordAfter(() => stopIgnoring(lang, context.printed, popup.word));
     return;
   }
   // The whole name the line offers, when it guesses one of several words (NM3, NM6).
-  const guess = guessName(pressedWordSpan(), lang, definitionFound(popup.result ?? null));
+  const span = pressedWordSpan();
+  const guess = guessName(span, lang, definitionFound(popup.result ?? null));
   if (guess?.kind === 'run') {
     nameWholeRun(guess.text);
     return;
   }
-  ignoreAndGoOn(() => addName(lang, context.printed, popup.word, { quiet: true }));
+  ignoreAndGoOn(() => {
+    // Read as "quemar" in this sentence, "quema" is ignored as that word, as a level would be given to it.
+    if (guess === null) keepReadingOf(lang, span);
+    ignoreWord(lang, context.printed, popup.word, guess !== null);
+  });
 }
 
 /**
@@ -591,12 +591,6 @@ export function toggleName(): void {
 function ignoreAndGoOn(change: () => unknown): void {
   if (wordTab.value === 'fix') wordTab.value = 'here';
   keepWordAfter(change, 'next');
-}
-
-/** Take back a word ignored by its key (the sorting pile's way), with the undo in the panel: "rosa: Not ignored". */
-function stopIgnoring(language: string, key: string, printed: string): void {
-  setNotForMe(language, [key], false);
-  showUndo(`${printed.trim()} is no longer ignored`, async () => setNotForMe(language, [key], true));
 }
 
 /** "Ignore all of it": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */

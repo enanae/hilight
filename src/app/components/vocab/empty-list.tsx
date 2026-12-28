@@ -13,7 +13,7 @@ export type Filter = 'all' | Level;
 export function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
   if (total === 0) return <EmptyPlace drawing="phrases" text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
   if (query) return `No phrases match “${query}” with these filters.`;
-  if (filter === 0) return 'A phrase is saved only once you give it a level, so no phrase is Unknown.';
+  if (filter === 0) return 'You have not given any phrase the level Unknown.';
   return 'No phrases match the current filters.';
 }
 

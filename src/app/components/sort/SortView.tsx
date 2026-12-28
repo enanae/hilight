@@ -30,7 +30,7 @@ import {
   type SourceId,
 } from '../../../pile/pile';
 import { normalizeWord } from '../../../text/tokenizer';
-import { isNotForMe } from '../../../vocab/not-for-me';
+import { ignoredInEveryForm } from '../../../vocab/ignored-words';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { isNameKey, joinWords } from '../../corrections';
@@ -313,7 +313,7 @@ function roomForList(): boolean {
 
 /** Where a word is now: Not for me, a name, or its level. */
 function outcomeNow(lang: string, word: string): Outcome {
-  if (isNotForMe(lang, word)) return 'skip';
+  if (ignoredInEveryForm(lang)(word)) return 'skip';
   if (isNameKey(lang, word)) return 'name';
   return { level: vocabulary.level(lang, word) };
 }
