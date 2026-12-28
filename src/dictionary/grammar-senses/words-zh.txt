@@ -38,8 +38,8 @@
 份	Classifier	portion, copy (for shares, papers, meals, gifts)
 顆	Classifier	counts small round things: stars, teeth, hearts
 颗	Classifier	counts small round things: stars, teeth, hearts
-片	Classifier	flat piece, slice
 片	Noun	flat piece; film
+片	Classifier	flat piece, slice
 輛	Classifier	counts cars and bicycles
 辆	Classifier	counts cars and bicycles
 支	Verb	to support, to pay

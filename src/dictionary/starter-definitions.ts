@@ -41,7 +41,7 @@ export async function starterSections(language: string, word: string): Promise<S
   const code = primaryLanguage(language);
   const pages = await opened.get(code);
   const lines = pages && linesFor(pages, word, code);
-  return pages && lines ? sectionsFromLines(lines, nameOnWiktionary(code) ?? '', code, pages.format) : null;
+  return pages && lines ? sectionsFromLines([...lines], nameOnWiktionary(code) ?? '', code, pages.format) : null;
 }
 
 /** The word with its first letter the other way: Воск for воск, воск for Воск. */
