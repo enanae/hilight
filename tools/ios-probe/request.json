@@ -1,7 +1,7 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "Again the one that got no machine. The three parts of the nightly check that failed on 28 December 2026, with the field for a phrase's definition above the keyboard and a check that waits for a slow Mac",
+  "why": "Typing with the phone on its side again, now that the tap that finds the page is waited for as long as a slow Mac takes",
   "runs": [
-    { "probe": "typing.js", "pack": "es" }
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }
