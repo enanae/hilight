@@ -2,7 +2,7 @@
 
 Read this before you start any design work on HiLight, large or small. It says how to work: how to find ideas, choose between them, test them, and show them to Ane. It comes from the project's own design rounds up to 28 December 2026 and from published studies, which are listed at the end.
 
-Two other guides say what the design itself should be, and this one does not repeat them:
+This page is about the process: what to do, in which order, what to ask and what to check. It does not say what a good design is. Two other guides do that:
 
 - [`style-guide.md`](style-guide.md): what HiLight looks like and where things go.
 - [`design-guidelines.md`](design-guidelines.md): why some designs work better than others, with a check question for each principle and the clutter count.
@@ -17,7 +17,7 @@ When Ane says something new, that wins over this page. Write it into this page i
 4. Draw with the app's own sizes, colours, icons and parts, on a picture of the real screen.
 5. Try it yourself in every state before anyone else sees it.
 6. Let simulated readers use it. Ask what they expect before they press, and watch what they do.
-7. Take something away before you add something.
+7. Choose the questions about trust, mental effort and colour that fit this screen. Ask the readers some of them, and find the answers to the others in the app.
 8. Give Ane a page with numbered options side by side, and a working version to press.
 9. Say what readers did not understand and what nobody has tried.
 
@@ -58,18 +58,18 @@ The usual failure is five versions of the same layout. Ane has said "lacked crea
 
 Keep every idea with its number. Ane wants to see the whole wide set before you rule ideas out, and often likes one part of an idea you would have dropped.
 
-## 4. Make it look good
+## 4. Work on how it looks
 
-- **Use what the app has.** Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared looks such as joined rows from the app's own styles. Do not type in a size, and do not redraw an icon from memory. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
-- **Run the drawing check** before Ane or a reader sees a drawing. The thread "Let readers customise the word panel" is adding it to the project's tools, and the design guidelines will name it. Until then, list the sizes in your drawing and compare them with the tokens by hand.
-- **Draw on the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real.
-- **Let controls show what they do.** Lines drawn closer together or further apart say more than "Tight" and "Loose". Tidying up must not remove details like these.
-- **Finish the edges.** Look for clipped words, text outside its button, stray strips, square corners under round ones, and lines that almost meet.
-- **Look at it small, then large.** At thumbnail size, one thing should lead. At double size, the spacing should be even.
-- **When it feels crowded, remove.** The word panel's settings went through nine rounds in which each problem was solved by adding something. Ane found the result "too busy and crammed". The version with 3 things to press around the panel, instead of 12, was the one simulated readers found calmest.
-- **Give every part the same rules.** If something cannot be done with one part, first try to make it possible. If it truly cannot, leave the choice out rather than explain it.
+Go through the drawing several times, and look for one thing each time. It is hard to see everything at once.
 
-A calm, familiar screen also makes a better first impression: in a study of website pictures, simple pages that looked like others of their kind were rated the most beautiful, even when shown for a fraction of a second ([Tuch 2012](https://doi.org/10.1016/j.ijhcs.2012.06.003)). So put the originality into one or two details, and keep the layout easy to recognise.
+1. **Start from the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real. Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared parts from the app's own styles.
+2. **Compare the drawing with the app's own sizes.** The thread "Let readers customise the word panel" is adding a check for this to the project's tools, and the design guidelines will name it. Until then, list the letter sizes and button heights in your drawing and compare them with the tokens by hand. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
+3. **Look at it small.** Make it as small as a stamp. What do you see first? Is that what the screen is for?
+4. **Look at it large.** At double size, are the spaces even? Is any word clipped, or any text outside its button? Do any lines almost meet?
+5. **Take things away.** Remove one part at a time and ask what the reader has lost. The word panel's settings went through nine rounds in which each problem was solved by adding something, and Ane found the result "too busy and crammed". The version with 3 things to press around the panel, instead of 12, was the one simulated readers found calmest.
+6. **Look for exceptions.** Does any part behave differently from the others like it? Can the difference go?
+7. **Ask what is worth noticing.** Which one or two details show that somebody cared? If there are none, the drawing is not finished. If there are many, they compete. In a study of website pictures, simple pages that looked like others of their kind were rated the most beautiful, even when shown for a fraction of a second ([Tuch 2012](https://doi.org/10.1016/j.ijhcs.2012.06.003)).
+8. **Go through the check questions** in the [design guidelines](design-guidelines.md#the-check-questions), and the parts of the style guide that cover this screen.
 
 ## 5. Try it in every state yourself
 
@@ -145,7 +145,87 @@ Do not ask "Do you like it?" or "Is it clear?". A simulated reader will say yes.
 
 Keep success, speed and liking apart, and never add them up to one score. Across 73 studies of real people they were only weakly connected ([Hornbæk 2007](https://doi.org/10.1145/1240624.1240722)). A design can be liked and still fail. Give numbers as "9 of 12", not as percentages.
 
-## 7. Take the pictures that answer the question
+## 7. Ask about trust, mental effort and colour
+
+These three are hard to judge from a drawing, and readers seldom mention them without being asked. Choose the questions below that fit the screen, usually three to six, and write them into the brief before you draw. Some are for the readers. The others are for the app: you answer them yourself by looking at the app, its code or a recording of a reader's walk.
+
+Do not ask "Do you trust this?", "Is this tiring?" or "Are the colours nice?". Ask about something the reader did, saw or expected, and compare the answer with what is true in the app.
+
+### Trust
+
+Readers should rely on HiLight when it is right and doubt it when it may be wrong. Both can go wrong, so ask about both ([Lee 2004](https://doi.org/10.1518/hfes.46.1.50_30392), not read in full).
+
+**Ask the readers**
+
+- Before a press: What do you think happens to your words if you press this? Could you get back?
+- After a press: What just happened? How do you know?
+- Is there anything here you did not dare to press? What were you afraid of?
+- What is this number a count of? Does it fit with the other numbers you have seen today?
+- Where do you think this definition comes from? How would you find out if it were wrong?
+- If this turned out to be wrong, what would you do? Would you still believe the rest?
+- You have not opened the app for a month. What do you expect to find? What would worry you?
+- What did this message make you feel you had to do? Is that true?
+
+**Ask the app**
+
+- Is every number on the screen right, for a new reader, for one with thousands of words, and after an undo? Do two places that show the same thing show the same number?
+- Can everything that changes a reader's words be undone? What is lost if the reader closes the app straight after a press?
+- When can what is shown here be wrong? How often is it, and can the reader see that it is uncertain?
+- What does the screen say with no internet, or when an answer is slow? Is it true?
+- Does anything change without the reader being told?
+
+**Try it with a mistake.** Put one wrong definition or number into the test version, and see whether readers notice, what they do, and whether they still believe the rest. In one study, people who saw an automatic aid make mistakes stopped trusting it even when it was right, unless they were told why it might be wrong. The same explanation also made some trust it when they should not have ([Dzindolet 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7), not read in full). Tell the reader afterwards, and never put the mistake in the real app.
+
+### Mental effort
+
+**Ask the readers**
+
+- After they close the panel or the page: What was the sentence about? Where were you? If they cannot say, the screen took attention from the reading.
+- What did you have to remember from the last screen to do this?
+- What did you read twice? What did you skip?
+- Where did you stop and think? What were you deciding?
+- What did you look for first, and where did you look?
+- Which of the things on this screen have you used? Which would you not miss?
+- How much effort did that take, from 1 (very little) to 9 (very much)? Ask right after each task, about that task. The scale comes from studies of learning ([Paas 1992](https://doi.org/10.1037/0022-0663.84.4.429), not read in full).
+
+**Ask the app**
+
+- How many presses, choices and new words come between the reader's wish and the result?
+- How many things can be pressed before the reader gets to the content? The clutter count in the design guidelines says how to count.
+- What does the reader have to carry in their head from one screen to the next?
+- Is the same thing called the same name everywhere?
+- Does this come up on every word, once a day or once a month? Is the effort in proportion?
+- What moves, and does the reader have to find their place again?
+
+Simulated readers do not get tired, and they read everything on a screen in no time. Do not trust their numbers for effort. Trust where they went wrong, what they could not retell, and what you counted yourself.
+
+### Colour
+
+**Ask the readers**
+
+- Show the screen without words: What do you think each colour means here?
+- What do you look at first?
+- Has this colour meant something else earlier today?
+- Which of these is right, chosen, or not possible to press? How can you tell?
+- In the evening, in dark: Is anything hard to read, or too bright?
+
+**Ask the app**
+
+- What else is this colour used for? Look in part 5 of the style guide.
+- What is left if the picture is made grey? About 8% of men with European background have trouble telling red from green ([Birch 2012](https://doi.org/10.1364/JOSAA.29.000313), not read in full).
+- Does it still work when the reader has chosen other colours for the levels?
+- Is the contrast enough in light, sepia and dark? Measure it: 4.5 to 1 for text, and 3 to 1 for a line or a shape that carries information.
+- How does it look beside the yellow, lilac and green words on the page?
+
+### What to do with the answers
+
+- **The reader expected something else:** find out what made them expect it, and change that. Explaining is the last way out.
+- **The reader was right and the app was wrong:** that is a fault. Hand it on at once, even if it has nothing to do with the design.
+- **Readers disagree:** look at what they were trying to do. They may have had different jobs.
+- **Nobody noticed anything:** ask what they saw, to find out whether they looked at all.
+- **The same answer keeps coming back, round after round:** then it is a rule. Write it into the [design guidelines](design-guidelines.md), not here.
+
+## 8. Take the pictures that answer the question
 
 - **Look in the shared library first:** `/mnt/project-files/current-screens/` with its `INDEX.md`. Take only screens that have changed: `node tools/screen-library.mjs --only <scene> --by "<thread title>"`.
 - **For choosing:** the real screen on a phone, all options at the same size with the same word and text, numbered, with today's version among them.
@@ -157,7 +237,7 @@ Keep success, speed and liking apart, and never add them up to one score. Across
 
 A picture cannot show waiting, movement or how something feels under a thumb. Let people try those.
 
-## 8. Use the tools while you draw
+## 9. Use the tools while you draw
 
 | Question | Tool | Remember |
 |---|---|---|
@@ -170,39 +250,6 @@ A picture cannot show waiting, movement or how something feels under a thumb. Le
 | Did it get slower? | `node e2e/run.mjs --files=speed-budget.e2e.mjs` | For the finished build. |
 
 Run the thumb and eye tools on early sketches, when it is still cheap to move things. Add `--doubt`, and call a design easier only when it wins in at least 95 of 100 tries. Many of the numbers behind the tools are assumed, so they compare designs with each other and cannot say how tiring something really is.
-
-## 9. Trust, mental effort and colour
-
-### Trust
-
-HiLight keeps words that people have worked for, so mistakes are expensive.
-
-- **Every number must be right and say what it counts.** One simulated reader put it like this: "If one number is wrong, I don't believe the others."
-- **Say what happened, and offer Undo.** Simulated readers were afraid to press what they did not understand, such as Ignore. Say what is kept when something is removed. Never change a word's level without being asked.
-- **Say when HiLight is unsure.** People who saw an automatic aid make mistakes stopped trusting it even when it was right, unless they were told why it might be wrong ([Dzindolet 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7), not read in full). The same explanations also made people trust it when they should not have, so show where a definition comes from and let the reader check it.
-- **Do not frighten or flatter.** A backup warning on the first page worried readers. "0% Known" after a story they had understood discouraged them. "Done for today" while words are waiting is untrue.
-- **Never remove something silently**, neither for readers nor for Ane.
-
-### Mental effort
-
-The reader is already working hard on a foreign language, so the screen should ask for as little as possible.
-
-- Show the few things that are used on every word. Keep the rest one press away, behind a name that says what is there. Readers do not look for what they do not know exists, so "seldom used" must not become "hidden".
-- Show information in full or not at all. Half a word with dots is only noise.
-- Keep a pressed button under the finger, and put what it opens next to it.
-- Use words with icons unless readers have guessed the icon without them. In one study, icons alone were slowest at first and caught up in the second session ([Wiedenbeck 1999](https://doi.org/10.1080/014492999119129), not read in full). In our tests nobody guessed Ignore from an icon alone.
-- Use one name for one thing everywhere, from the list in the design guidelines. Our readers have stumbled on "Family", "Forms", "Vocabulary page", "due" and "level".
-- Add a setting only when readers really differ, and give it a good default.
-
-### Colour
-
-Part 5 of the style guide decides the colours. When you design with them:
-
-- **Each colour has one job.** Yellow is Learning, green is Known or a right answer, lilac is Unknown, red is delete. A new use of one of these makes the others harder to trust. Most emphasis should come from size, weight and space.
-- **Never let colour say something alone.** About 8% of men with European background have trouble telling red from green ([Birch 2012](https://doi.org/10.1364/JOSAA.29.000313), not read in full). Add a word, a shape or a position, and look at the screen in grey.
-- **Test with the reader's own colours**, because they can change the levels.
-- **Design dark on its own.** Check that nothing glows and that small text is large and clear enough. In proofreading tests people were more accurate with dark text on light, most of all with small letters ([Piepenbrock 2013](https://doi.org/10.1080/00140139.2013.790485)).
-- Text needs a contrast of at least 4.5 to 1.
 
 ## 10. Show it to Ane
 
@@ -245,6 +292,7 @@ Make the page work on an iPhone, since Ane often tries it there, and in dark, si
 - [ ] I have tried every state in section 5, and looked at the pictures.
 - [ ] The thumb reaches it, and a pressed button stays where it is.
 - [ ] The clutter count is within its limits, and I have tried to remove something.
+- [ ] The questions about trust, mental effort and colour that I chose have answers, from readers and from the app.
 - [ ] Readers tried this version. If it was changed afterwards, I say so.
 - [ ] The page says what was not understood and what is untested.
 - [ ] Ane can press it, on a phone, in dark.
@@ -261,6 +309,9 @@ Already decided, keep:
 Good about today's screen, keep:
 Tried before and turned down:
 What must fit (words, scripts, screens, levels):
+Questions about trust, mental effort and colour to answer (section 7):
+  for the readers:
+  for the app:
 Size of the round (small correction / one part / whole screen):
 Who chooses (Ane sees options first / readers and coordinator):
 Other threads working on the same screen:
@@ -277,6 +328,7 @@ Open only this address: <address>. Read no other files, look nothing up, and sta
 
 Before you open it: what do you want to do here, and what would you want to see?
 Then: <2 to 5 tasks, each a goal and not an instruction>
+Along the way, answer: <the questions for readers chosen from section 7, each at the right moment>
 Before every press, say what you expect and how sure you are, from 1 to 10. After it, say what happened.
 At the end: what did you not understand or have to guess? What did you not dare to press?
 What moved when you did not expect it? How crowded was it, 1 (calm) to 5 (crammed)?
@@ -312,9 +364,9 @@ Only a guess: <...>
 | [Hornbæk and Law 2007](https://doi.org/10.1145/1240624.1240722), 73 studies | Success, speed and liking are different things |
 | [Jansson and Smith 1991](https://doi.org/10.1016/0142-694X%2891%2990003-F) (not read in full) | Examples hold designers back |
 | [Kuric and others 2026](https://arxiv.org/abs/2605.18302), preprint, 3,431 people | Where simulated people differ from real ones |
-| [Piepenbrock and others 2013](https://doi.org/10.1080/00140139.2013.790485) | Dark text on light is read more accurately |
+| [Lee and See 2004](https://doi.org/10.1518/hfes.46.1.50_30392), review (not read in full) | Trust can be too high as well as too low |
+| [Paas 1992](https://doi.org/10.1037/0022-0663.84.4.429) (not read in full) | Asking for mental effort on a scale from 1 to 9 |
 | [Tohidi and others 2006](https://doi.org/10.1145/1124772.1124960), 48 people | People are more critical when they see several designs |
 | [Tuch and others 2012](https://doi.org/10.1016/j.ijhcs.2012.06.003), 59 and 82 people | Simple and familiar pages look better at first sight |
 | [Wang and others 2025](https://doi.org/10.1038/s42256-025-00986-z), about 3,200 people | Simulated people are too alike |
-| [Wiedenbeck 1999](https://doi.org/10.1080/014492999119129) (not read in full) | Icons with and without words |
 | [Zhong and others 2025](https://arxiv.org/abs/2507.02306), preprint | What an AI finds and misses on a screen |
