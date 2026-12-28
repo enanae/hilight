@@ -10,7 +10,7 @@ import { whileWorking } from '../while-working';
 const TITLE = 'HiLight on your Home Screen';
 const WHY = "On the Home Screen, HiLight opens full screen, like an app. Safari can delete a website's saved data after seven days without a visit, but HiLight on the Home Screen keeps it.";
 const STEPS: { icon: IconName; text: string }[] = [
-  { icon: 'share', text: 'In Safari, tap Share' },
+  { icon: 'share-in-safari', text: 'In Safari, tap Share' },
   { icon: 'add-square', text: 'Choose Add to Home Screen' },
   { icon: 'move', text: 'Open HiLight from your Home Screen, and restore your words from the backup file you make with the button below' },
 ];

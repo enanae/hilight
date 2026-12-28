@@ -1,6 +1,7 @@
 import type { Book } from '../../../types';
 import { notes } from '../../../notes/notes';
 import type { MenuAction } from '../ActionMenu';
+import { backUpIcon } from '../back-up-icon';
 import { openSettingsAt } from '../../what-is-open';
 import { ignoredCount } from './IgnoredRow';
 import { sortUnknown } from './KnownNote';
@@ -22,7 +23,7 @@ export function listMenu({ book, lang, refilter, startChoosing, showIgnored }: L
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
     ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: startChoosing }]),
     // Words with notes (R16 V3): offered once any word has one.
-    ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'tab-note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
+    ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
     // Who marked the words (KW12) and "Sort this book's unknown words" (PG4) are used now and then, not on every
     // visit: they wait in ⋯, so the list starts near the top (design guidelines 12 and 14).
     ...(showingPhrases || !anyMarked || markedFilter !== null
@@ -38,16 +39,16 @@ export function listMenu({ book, lang, refilter, startChoosing, showIgnored }: L
     // The ignored words, to put one back (Ane, 10 Dec): Ignore in the book has no Undo, so the list is one step away.
     ...(showingPhrases || ignoredCount(lang, names) === 0
       ? []
-      : [{ label: 'Ignored words', icon: 'name' as const, run: showIgnored }]),
+      : [{ label: 'Ignored words', icon: 'ignore' as const, run: showIgnored }]),
     // The list shown (TP1): renamed or deleted here, where its words are in view.
     ...(showingPhrases || !shownList
       ? []
       : [
           { label: 'Rename this list', icon: 'tab-fix' as const, run: () => setListEdit('rename') },
-          { label: 'Delete this list', icon: 'lists' as const, run: () => setListEdit('delete') },
+          { label: 'Delete this list', icon: 'trash' as const, run: () => setListEdit('delete') },
         ]),
     // Looked for here first by 4 of 6 readers who wanted a level of their own or another colour (25 Dec 2026).
     { label: 'Change levels and colours', icon: 'settings', run: () => openSettingsAt({ page: 'levels' }) },
-    { label: 'Back up now', icon: 'share', run: () => void import('../../backup').then((m) => m.saveCopy()) },
+    { label: 'Back up now', icon: backUpIcon(), run: () => void import('../../backup').then((m) => m.saveCopy()) },
   ];
 }

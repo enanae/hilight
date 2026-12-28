@@ -75,15 +75,15 @@ export function TabFace({ icon, label }: { icon: IconName; label: string }): JSX
  */
 export const TAB_ICONS = {
   Context: 'tab-context',
-  Test: 'tab-test',
+  Test: 'practice',
   Define: 'tab-definitions',
   Forms: 'tab-forms',
-  Note: 'tab-note',
+  Note: 'note',
   Fix: 'tab-fix',
   Family: 'tab-family',
-  Similar: 'tab-family',
-  Origin: 'tab-history',
-  Words: 'tab-words',
+  Similar: 'tab-similar',
+  Origin: 'tab-origin',
+  Words: 'tab-word',
   Phrases: 'tab-phrase',
 } as const satisfies Readonly<Record<string, IconName>>;
 
