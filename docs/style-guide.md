@@ -643,6 +643,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 - **Letters** have the shape of the A in the Text icon, tall and narrow (Ane, 27 Dec: "i like that text icon font").
 - **One thing, one picture:** the Test tab uses the Practice icon, Help's Your words uses the Vocabulary icon, Settings' Data tab uses the Storage icon, and "Back up now" is the same everywhere (`back-up-icon.ts`). A thing and its opposite, or two different places, never share one.
 - **Keep the word beside the picture** where readers could not guess it: Sort words, Backups, Word splits, Words and Phrases, Origin, Ignore, Data. No drawing for these was understood alone.
+- **An anchor for the basic form of a word** (Ane, 28 Dec 2026). It has no book in it, so that it does not look like Vocabulary's notebook. It stands alone, without the word beside it (Ane: "an icon is an icon"). Of 22 drawings simulated readers understood none without its name, the anchor included.
 - **Sort** is the tray with a word slip going into it (Ane preferred it, 7 Dec 13:43 UTC, over a card going to two piles).
 - **Same size, same weight, same detail** (Ane: "one long and thin one looks weird next to a chunky one … same with little detail next to a lot"): near-square shapes, drawn area about 17.5 × 17.5 (wide at most 19 × 16, tall at most 16 × 18.5), two to four strokes each, no solid blocks. Glyphs (›, ×, ⋯, ✓) are the exception.
 

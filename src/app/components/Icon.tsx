@@ -1,4 +1,4 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 
 /**
  * The app's icons, drawn for it on a 24-unit grid: lines in the text's colour,
@@ -6,6 +6,7 @@ import type { JSX } from 'preact';
  * A capital A in an icon has the shape of the one in `text`: tall and narrow.
  * One icon per action, wherever the action appears. An icon is decoration:
  * the button around it carries the name.
+ * The start page loads this file, so the icons that only the word panel uses are in word-panel/WordPanelIcon.tsx.
  */
 const SHAPES = {
   contents: (
@@ -336,8 +337,19 @@ function Dot({ x, y, r = 1.25 }: { x: number; y: number; r?: number }) {
   return <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
 }
 
-/** `<Icon name="contents" />`: 20 px by default; `size` takes a number of px or a length such as "1em". */
-export function Icon({ name, size = 20, class: extraClass }: { name: IconName; size?: number | string; class?: string }) {
+export interface IconLook {
+  /** A number of px or a length such as "1em"; 20 px if left out. */
+  size?: number | string;
+  class?: string;
+}
+
+/** `<Icon name="contents" />` */
+export function Icon({ name, ...look }: { name: IconName } & IconLook) {
+  return <LineDrawing {...look}>{SHAPES[name]}</LineDrawing>;
+}
+
+/** The lines that every icon is drawn with. */
+export function LineDrawing({ size = 20, class: extraClass, children }: IconLook & { children: ComponentChildren }) {
   return (
     <svg
       class={extraClass ? `icon ${extraClass}` : 'icon'}
@@ -352,7 +364,7 @@ export function Icon({ name, size = 20, class: extraClass }: { name: IconName; s
       aria-hidden="true"
       focusable="false"
     >
-      {SHAPES[name]}
+      {children}
     </svg>
   );
 }

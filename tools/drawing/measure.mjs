@@ -6,6 +6,8 @@ export function offTheAppsSizes({ sizes, iconLines, inside, skip, largerLetters 
   const HAIRLINE = 1;
   const EXAMPLES = 3;
   const NEARLY = 0.51;
+  const SAME_LINE = 6;
+  const BUTTON = 'button, [role=button]';
   const found = new Map();
   // The same line can be written 14.5 or 14.500.
   const asNumbers = (line) => line.replace(/\d*\.\d+/g, Number);
@@ -37,6 +39,8 @@ export function offTheAppsSizes({ sizes, iconLines, inside, skip, largerLetters 
   }
 
   const hasText = (e) => [...e.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+  const lettersOf = (e) => parseFloat(getComputedStyle(e).fontSize);
+  const weightOf = (style) => Number(style.fontWeight) || (style.fontWeight === 'bold' ? 700 : 400);
   function linesOfText(e) {
     const range = document.createRange();
     range.selectNodeContents(e);
@@ -65,6 +69,36 @@ export function offTheAppsSizes({ sizes, iconLines, inside, skip, largerLetters 
     if (px && !round && !isOneOf(sizes.corners, px)) report('corner', px, e);
   }
 
+  function checkLetters(e, style) {
+    if (!isOneOf(sizes.letters, parseFloat(style.fontSize))) report('letters', parseFloat(style.fontSize), e);
+    if (!sizes.weights.includes(weightOf(style))) report('weight of letters', weightOf(style), e);
+  }
+
+  /** The words on a button; a caption under them is smaller. */
+  const largestLettersIn = (button) => Math.max(0, ...[button, ...button.querySelectorAll('*')].filter(hasText).map(lettersOf));
+  function rowOf(button) {
+    let row = button.parentElement;
+    while (row && row.querySelectorAll(BUTTON).length < 2) row = row.parentElement;
+    return row;
+  }
+
+  /** Buttons that stand side by side have letters of one size. */
+  function checkSideBySide(buttons) {
+    const rows = new Map();
+    for (const button of buttons) {
+      const [box, row, px] = [button.getBoundingClientRect(), rowOf(button), largestLettersIn(button)];
+      if (!row || !px) continue;
+      const lines = rows.get(row) ?? rows.set(row, new Map()).get(row);
+      const middle = Math.round((box.top + box.height / 2) / SAME_LINE);
+      lines.set(middle, (lines.get(middle) ?? new Set()).add(px));
+    }
+    for (const [row, lines] of rows) {
+      for (const letters of lines.values()) {
+        if (letters.size > 1) report('letters on buttons side by side', [...letters].sort((a, b) => a - b).join(' and '), row);
+      }
+    }
+  }
+
   /** A button is one of the app's heights, or higher where its text takes more than one line or larger letters. */
   function checkButton(e, box) {
     const px = Math.round(box.height * 10) / 10;
@@ -77,6 +111,7 @@ export function offTheAppsSizes({ sizes, iconLines, inside, skip, largerLetters 
     if (lines.length && !lines.some((line) => known.has(asNumbers(line)))) report('icon the app does not have', lines[0].slice(0, 24), e);
   }
 
+  const buttons = new Set();
   for (const start of startsIn(document.body)) {
     for (const e of elementsIn(start)) {
       const box = e.getBoundingClientRect();
@@ -86,11 +121,15 @@ export function offTheAppsSizes({ sizes, iconLines, inside, skip, largerLetters 
         continue;
       }
       const style = getComputedStyle(e);
-      if (hasText(e) && !isOneOf(sizes.letters, parseFloat(style.fontSize))) report('letters', parseFloat(style.fontSize), e);
-      if (e.matches('button, [role=button]')) checkButton(e, box);
+      if (hasText(e)) checkLetters(e, style);
+      if (e.matches(BUTTON)) {
+        buttons.add(e);
+        checkButton(e, box);
+      }
       checkCorners(e, style, box);
       checkSpaces(e, style);
     }
   }
-  return [...found.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.size - b.size);
+  checkSideBySide(buttons);
+  return [...found.values()].sort((a, b) => a.kind.localeCompare(b.kind) || (a.size > b.size ? 1 : -1));
 }
