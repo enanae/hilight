@@ -139,3 +139,5 @@ asara	Proper noun	Asara (a surname)
 tessa	Proper noun	Tessa (a first name)
 violet	Proper noun	Violet (a first name)
 ont	Noun	pain (ha ont: to be in pain); evil
+stöder	Verb	to support
+röd	Adjective	red

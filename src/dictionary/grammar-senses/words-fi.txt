@@ -471,3 +471,4 @@ lasken	Verb	I lower, I let down; I count
 paistetaan	Verb	people fry, people bake
 jähmetyin	Verb	I froze, I stood still
 lähde	Noun	source; spring (of water)
+aimo	Adjective	good, generous (aimo annos: a generous portion)

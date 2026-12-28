@@ -353,3 +353,4 @@
 देंगे	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
 लेंगे	Verb	they will take, you will take
 लेंगे	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+नमस्ते	Interjection	hello; goodbye

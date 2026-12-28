@@ -173,3 +173,7 @@ fjerne	Verb	to remove; also: distant (i det fjerne: in the distance)
 kaster	Verb	throws, throw; casts, cast
 stod	Verb	stood
 høne	Noun	hen, chicken
+ulest	Adjective	unread
+uleste	Adjective	unread
+inni	Preposition	in, inside
+upopularitet	Noun	unpopularity

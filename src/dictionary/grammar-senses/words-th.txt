@@ -796,3 +796,14 @@
 ด้วยซ้ำ	Adverb	even (at the end of what is said)
 ก่อนอื่น	Adverb	first of all
 ผู้ต้องหา	Noun	suspect, a person accused of a crime
+เถอะ	Particle	let's, do (ไปกันเถอะ: let's go)
+น่ะ	Particle	softens what is said: you know
+ละ	Particle	softens what is said: then, now
+จ้ะ	Particle	yes, all right (friendly)
+ก็ได้	Adverb	all right, fine; any will do (อะไรก็ได้: anything)
+จง	Auxiliary	a word that makes a command (จงฟัง: listen)
+ซิ	Particle	a word that makes a request stronger (ดูซิ: look)
+ซี	Particle	a word that makes a request stronger (ดูซี: look)
+เนี่ย	Particle	a word for emphasis: this, right here
+ซะ	Particle	a word for emphasis (ไปซะ: go away)
+มิ	Adverb	not (in formal writing)

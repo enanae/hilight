@@ -57,3 +57,4 @@
 잘	Adverb	well
 어떻게	Adverb	how
 하지만	Conjunction	but, however
+락	Noun	rock (music)

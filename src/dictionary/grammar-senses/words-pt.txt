@@ -252,3 +252,4 @@ partido	Noun	party (in politics); also: broken, left
 batido	Adjective	worn, worn out; also: beaten, hit
 pedido	Noun	request, order; also: asked for
 ligeiro	Adjective	quick, quickly; light, slight
+ei	Interjection	hey
