@@ -57,7 +57,9 @@
     await pressAndLook('btn-desk', 'menu opened again');
     await pressAndLook('btn-contents', 'menu closed by the book');
     await pressAndLook('btn-contents', 'contents opened');
-    await pressAndLook('btn-desk', 'contents closed');
+    // The list of chapters lies over the bar on a phone, with a Close of its own.
+    await window.hand.tap(await until(() => [...document.querySelectorAll('.frame-close')].find((el) => el.checkVisibility()), 'Close'));
+    await look('contents closed');
     // A finger held, and one that slides off the button upwards, as at the start of the way Home.
     await window.hand.hold(await button('btn-desk'), 1.2);
     await look('menu held');
