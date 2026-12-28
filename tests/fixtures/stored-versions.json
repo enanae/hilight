@@ -6,18 +6,18 @@
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:26",
+    "version": "wiktionary:27",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
-      "de": "946346fc95d5",
+      "de": "31f6adaf2c8c",
       "en": "f6f1a3d81da5",
       "es": "0f892b9845e7",
       "fi": "8e5321ff3927",
       "fr": "bd1ef33e964e",
       "hi": "11881db8ac56",
       "id": "58ed4bda0b4d",
-      "it": "29e081fa0d92",
+      "it": "b03a81cc852a",
       "ja": "ae6318ec5f56",
       "ko": "3f3f826c20c8",
       "nb": "09dbff0225f2",

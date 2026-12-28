@@ -184,15 +184,9 @@ function objectBracketAround(el: Element, body: HTMLElement): Element | null {
   return null;
 }
 
-/**
- * What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"), and a "[with …]"
- * note, which says what the word is used with, never what it means. A note written straight into the line, its tags
- * not inside one element, kept its words once the tags went: Finnish pyytää read "to ask (for), request [with or ‘who
- * is asked’, along with ‘for something’ …]" (hand check of modern Finnish pages, 18 Dec 2026).
- */
+/** What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"). */
 export function withoutEmptyNotes(text: string): string {
   return text
-    .replace(/\s*\[with\b[^\]]*\]/gu, '')
     .replace(/\s*\(\s*\+?\s*\)|\s*\[\s*\]/gu, '')
     .replace(/\s+([,;.])/gu, '$1')
     .replace(/[\s,;]+$/u, '')
@@ -354,26 +348,34 @@ export function readableMeasureWords(text: string): string {
  * the word means, and the reader cannot tell what the brackets are. Only a note that names a language or a people goes
  * ("[from Basque]", "[of Arabic origin]"); "to take [something] from [someone]" keeps its brackets.
  */
-const ORIGIN_NOTE = /\s*\[(?:(?:in turn|ultimately|originally|itself|probably|possibly) )?(?:(?:(?:borrowed|derived) )?(?:from|via) (?:the )?\p{Lu}[^\]]*|of (?:the )?\p{Lu}[^\]]* origin)\]/gu;
+const ORIGIN_NOTE = /\s*\[(?:(?:in turn|ultimately|originally|itself|probably|possibly) )?(?:(?:(?:borrowed|derived) )?(?:from|via) (?:the )?\p{Lu}[^\]]*|of (?:the )?\p{Lu}[^\]]* origin|in turn [^\]]*)\]/gu;
 
 /**
  * When the word had this meaning, or the number of a footnote, in square brackets: "[from 850]", "[since c. 2008]",
  * "[14th–19th c.]", "[note 1]" (readers, 25 Dec 2026). "[2,3-b]" in a chemical name and "[2.5 liters]" stay.
  */
-const YEARS = String.raw`(?:(?:from|since|until|till|before|after|attested in) (?:the )?(?:(?:c\.|ca\.|circa|mid|late|early)[\s-]*)*\d[^\]]*|[^\]]*\d(?:st|nd|rd|th)(?: (?:c\.|centur(?:y|ies)))[^\]]*)`;
+const YEARS = String.raw`(?:(?:from|since|until|till|before|after|attested in) (?:the )?(?:(?:c\.|ca\.|circa|mid|late|early|at least)[\s-]*)*\d[^\]]*|[^\]]*\d(?:st|nd|rd|th)(?: (?:c\.|centur(?:y|ies)))[^\]]*)`;
 const PERIOD_NOTE = new RegExp(String.raw`\s*\[(?:(?:first|chiefly) )?(?:note \d+|${YEARS})\]`, 'gu');
 
-/** A definition without the notes of where and when the word came to its meaning (ORIGIN_NOTE, PERIOD_NOTE). */
-export function withoutOriginNotes(text: string): string {
-  return text.replace(ORIGIN_NOTE, '').replace(PERIOD_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
+/**
+ * How the word is built into a sentence, in square brackets, which never says what it means: what it is used with ("to
+ * ask (for), request [with or ‘who is asked’, along with ‘for something’]", Finnish pyytää, 18 Dec 2026; "[+direct
+ * object]", "[transitive or with con]") and its helping verb (Italian udire "to hear [auxiliary avere]", asked so in
+ * Practice, 28 Dec 2026). The note may hold brackets of its own.
+ */
+const USE_NOTE = /\s*\[(?:\([^()]*\) )?(?:with\b|auxiliary |\+|(?:in)?transitive\b|reciprocal\b)(?:[^[\]]|\[[^\]]*\])*\]/gu;
+
+/** A definition without the notes in square brackets that do not say what the word means (ORIGIN_NOTE, PERIOD_NOTE, USE_NOTE). */
+export function withoutNotes(text: string): string {
+  return text.replace(ORIGIN_NOTE, '').replace(PERIOD_NOTE, '').replace(USE_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
 }
 
 /**
  * A definition's text as the app shows it: no pointers to parts of the page it does not show, no notes in brackets on
- * where the word came from or when, readable measure words.
+ * where the word came from, when, or how it is used, readable measure words.
  */
 export function readableDefinition(text: string): string {
-  return readableMeasureWords(withoutOriginNotes(withoutPointers(text)));
+  return readableMeasureWords(withoutNotes(withoutPointers(text)));
 }
 
 /**
