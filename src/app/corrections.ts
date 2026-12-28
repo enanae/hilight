@@ -138,7 +138,7 @@ notForMeVersion.subscribe(() => {
 });
 // The forms of an ignored word are known once the language's table of forms is in, or a word was looked up.
 levelForms.subscribe((language, words, all) => {
-  if (ignoredShown.has(language) && (all || words.some((word) => ignoredInEveryForm(language)(word)))) followIgnored(language);
+  if (ignoredShown.has(language) && (all || words.some(ignoredInEveryForm(language)))) followIgnored(language);
 });
 
 /** Show what is stored now, for a change made in another tab. */
