@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { easingCurve, leaveAfterRemoval, leavingFrames, motionMs, scrollBySmoothly, stopLeaving } from '../src/motion';
+import { leaveAfterRemoval, leavingFrames, stopLeaving } from '../src/leaving';
+import { easingCurve, motionMs, scrollBySmoothly } from '../src/motion';
 
 describe('the one motion rule (motion.ts)', () => {
   afterEach(() => document.documentElement.style.removeProperty('--dur-leave'));

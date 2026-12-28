@@ -134,7 +134,9 @@ function currentWord(): string | null {
 }
 
 async function start(): Promise<void> {
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^(Start|Warm up) with/ })));
+  // Practice opens before its words are read, and Start comes with them.
+  const button = await screen.findByRole('button', { name: /^(Start|Warm up) with/ });
+  await act(() => void fireEvent.click(button));
   // Every word of the session is looked up when it starts.
   await lookupsSettle();
 }
@@ -516,9 +518,11 @@ describe('practice: three steps', () => {
       { form: 'casa', sentence: 'La casa es grande.', recency: 2 },
       { form: 'casas', sentence: 'Las casas son blancas.', recency: 1 },
     ]);
+    vi.spyOn(vocabulary, 'levelWord').mockImplementation((_lang, word) => (word === 'casas' ? 'casa' : word));
     await open({ sentenceFor: (word) => `La ${word} es grande.`, formsFor });
     await start();
-    await waitFor(() => expect(document.querySelector('.practice-sentence')?.textContent).toContain('son blancas'));
+    // The gap says which form it asks for: its sentence used to show "casas" before Show the word.
+    await waitFor(() => expect(document.querySelector('.practice-sentence')?.textContent).toBe('Las plural son blancas.'));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the word' })));
     expect(document.querySelector('.practice-sentence')?.textContent).toBe('Las casas son blancas.');
     await answer(true);

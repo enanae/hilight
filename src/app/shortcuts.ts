@@ -11,7 +11,7 @@ import { openDiary } from './diary';
 import { closeBook } from './open-book';
 import { markChapterKnown } from './mark-chapter';
 import { reader } from './book-reader';
-import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { bookLevelsOpen, closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { openText } from './focus';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
@@ -616,10 +616,10 @@ export function handleKeydown(event: KeyboardEvent): void {
   if (event.repeat && !shortcut.repeats) return;
   // The desk, the shelf and the Text sheet close before what a key opens, and a key into the words (Tab, Enter, and
   // the forward arrow but behind the Text sheet, where the arrows turn the page) with one open only closes it.
-  if ((deskOpen.value || shelfOpen.value || textSheetOpen.value) && !(event.key === 'Tab' && event.shiftKey)) {
+  if ((deskOpen.value || bookLevelsOpen.value || shelfOpen.value || textSheetOpen.value) && !(event.key === 'Tab' && event.shiftKey)) {
     const forward = event.key === forwardArrow() && !textSheetOpen.value;
     const wordsKey = (event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter' || forward;
-    if (wordsKey || deskOpen.value || shelfOpen.value) closeLightSurfaces();
+    if (wordsKey || deskOpen.value || bookLevelsOpen.value || shelfOpen.value) closeLightSurfaces();
     if (wordsKey) {
       event.preventDefault();
       return;

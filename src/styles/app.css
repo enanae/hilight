@@ -32,12 +32,13 @@
 @import './shared-parts.css';
 @import './panel-tap-hint.css';
 @import './known-share.css';
+@import './level-bar.css';
 
 /* The reading screen: the house at its top, the footline, the word panel and what opens over the text. */
 @import './running-head.css';
 @import './house-mark.css';
 @import './footline.css';
-@import './book-strip.css';
+@import './book-levels.css';
 @import './page-room.css';
 @import './slip.css';
 @import './word-panel.css';
@@ -48,6 +49,7 @@
 @import './phrase-definition.css';
 @import './vertical-text.css';
 @import './word-panel-details.css';
+@import './pattern-name.css';
 @import './grammar-pattern.css';
 @import './marked-phrase.css';
 

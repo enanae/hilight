@@ -774,7 +774,7 @@ export class Page {
    * opens and the option is pressed. Fails when there is no such choice or option.
    */
   async choose(label, value, { within = null } = {}) {
-    await this.waitFor(
+    const chosen = await this.waitFor(
       (l, v, w) => {
         const root = w ? document.querySelector(w) : document;
         const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
@@ -783,14 +783,19 @@ export class Page {
           // A pill with words after it (then) sits in a span of its own: its menu follows that span.
           const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`) ?? pill.closest('.ink-pill-then')?.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
           if (!option) return false;
+          // Some pills say something else than the option's name: those are not waited for.
+          const nameOf = (o) => o?.querySelector('.ink-menu-label')?.textContent;
+          const says = (name) => name && pill.getAttribute('aria-label') === `${l}: ${name}`;
+          const saysItsOption = says(nameOf(option.closest('.ink-menu')?.querySelector('[aria-checked="true"]')));
+          const shows = saysItsOption ? `${l}: ${nameOf(option)}` : null;
           option.click();
-          return true;
+          return { shows };
         }
         const select = root?.querySelector(`select[aria-label="${l}"]`);
         if (!select || ![...select.options].some((option) => option.value === v)) return false;
         select.value = v;
         select.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
+        return { shows: null };
       },
       { message: `a select named "${label}" with the option "${value}"` },
       label,
@@ -798,6 +803,18 @@ export class Page {
       within,
     );
     await sleep(40);
+    if (chosen.shows === null) return;
+    // A language chosen on the start page is shown once its words are read, and on a cold first visit once the reading
+    // app has arrived too: a button pressed before that still opened the free book of the language before it.
+    await this.waitFor(
+      (shows, start) => {
+        const pills = [...document.querySelectorAll('.ink-pill')].filter((p) => p.getAttribute('aria-label')?.startsWith(start));
+        return pills.length === 0 || pills.some((p) => p.getAttribute('aria-label') === shows);
+      },
+      { message: `"${label}" showing what was chosen`, timeout: 20_000 },
+      chosen.shows,
+      `${label}: `,
+    );
   }
 
   // ─── The reader ────────────────────────────────────────────────────
@@ -895,7 +912,7 @@ export class Page {
     // Scrolled to, a word is about to be pressed. With a language pack its words can be on the page while the loading
     // page is still over them, and takes the press.
     if (scroll) await this.waitFor(() => document.querySelector('[data-hl-finishing]') === null, { message: 'the loading page gone', timeout: 30_000 });
-    return this.evaluate(
+    const found = await this.evaluate(
       async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
@@ -913,6 +930,9 @@ export class Page {
       nth,
       scroll,
     );
+    // Measured once the word rests: a book that is being opened still moves into its place, and a press aimed at that
+    // moment opened the word on another line ("el" for "vivía", 28 Dec 2026).
+    return scroll && found ? { ...found, ...(await this.#wordAtRest(text, nth)) } : found;
   }
 
   /** Give a file input files from disk, as choosing them in the file dialog does (input and change events fire). */

@@ -73,6 +73,8 @@ final class Finger: XCTestCase {
       closeTips()
     case "close-tab":
       answer = order.text == "overview" ? closeTabInOverview() : closeTabFromMenu()
+    case "open-from-home-screen":
+      answer = openFromHomeScreen()
     case "turn":
       // Turned again to the way it is, the simulator sometimes never answered (26 Dec 2026).
       let wanted: UIDeviceOrientation = order.text == "side" ? .landscapeLeft : .portrait
@@ -149,6 +151,39 @@ final class Finger: XCTestCase {
     return Answer()
   }
 
+  /// Share, Add to Home Screen, Add, and then the app's icon. Share is a button in Safari's bar or, in later versions, in
+  /// the menu beside the address.
+  private func openFromHomeScreen() -> Answer {
+    if !tapFirst(named: ["share", "sharebutton"], within: 5) {
+      guard tapFirst(named: ["more", "moremenubutton", "page menu"], within: 5), tapFirst(named: ["share", "sharebutton"], within: 5) else {
+        return Answer(ok: false, error: "no Share button", found: names())
+      }
+    }
+    let row = safari.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] 'add to home screen'")).firstMatch
+    // iOS 26 shows only a few rows at first, with the rest behind View More.
+    if !row.waitForExistence(timeout: 5) { _ = tapFirst(named: ["view more"], within: 5) }
+    for _ in 0..<6 where !(row.waitForExistence(timeout: 3) && row.isHittable) { safari.swipeUp() }
+    guard row.exists else { return Answer(ok: false, error: "no Add to Home Screen", found: names()) }
+    row.tap()
+    guard tapFirst(named: ["add"], within: 15) else { return Answer(ok: false, error: "no Add button", found: names()) }
+    Thread.sleep(forTimeInterval: 4)
+    XCUIDevice.shared.press(.home)
+    let icon = screen.icons["HiLight"].firstMatch
+    guard icon.waitForExistence(timeout: 20) else { return Answer(ok: false, error: "no icon on the Home Screen", found: names()) }
+    if !icon.isHittable { screen.swipeLeft() }
+    icon.tap()
+    return Answer()
+  }
+
+  private func tapFirst(named wanted: [String], within seconds: Double) -> Bool {
+    // One comparison for each name: IN[c] found no button at all (27 Dec 2026).
+    let anyOf = wanted.flatMap { [NSPredicate(format: "label ==[c] %@", $0), NSPredicate(format: "identifier ==[c] %@", $0)] }
+    let button = safari.buttons.matching(NSCompoundPredicate(orPredicateWithSubpredicates: anyOf)).firstMatch
+    guard button.waitForExistence(timeout: seconds) else { return false }
+    button.tap()
+    return true
+  }
+
   /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked
   /// for: going through every button took over a minute on a page of a book, longer than the page waits (26 Dec 2026).
   private func closeTips() {
@@ -167,8 +202,10 @@ final class Finger: XCTestCase {
     [frame.minX, frame.minY, frame.width, frame.height].map { Double($0) }
   }
 
-  /// The names of the buttons outside the page, to find what this version of iOS calls them.
+  /// The names of all buttons and rows, to find what this version of iOS calls them. Read from one picture of all that
+  /// Safari shows: asked one by one, a button that had just gone ended the whole test (27 Dec 2026).
   private func names() -> [String] {
-    safari.buttons.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" }
+    guard let shown = try? safari.snapshot() else { return [] }
+    return everything(in: shown).filter { [.button, .cell, .switch].contains($0.elementType) }.prefix(60).map { "\($0.label)|\($0.identifier)" }
   }
 }

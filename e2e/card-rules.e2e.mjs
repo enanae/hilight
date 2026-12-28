@@ -8,6 +8,8 @@ import { CARD_KINDS, openCardKinds } from './lib/card-kinds.mjs';
 
 export const timeouts = {
   everyCardClosesTheSameWays: 300_000,
+  aPressAtTheSideOnlyClosesTheCardOnALaptop: 300_000,
+  aPressAtTheSideOnlyClosesTheCardOnAPhone: 300_000,
   aKeyDoesOnlyWhatItsButtonOffers: 300_000,
   aLevelGoesOnToTheNextWord: 300_000,
   spaceGivesTheLastLevelAndGoesOn: 300_000,
@@ -17,11 +19,11 @@ export const timeouts = {
 };
 
 /** Runs `check` on each kind of card, freshly opened, and reports every kind that fails, not only the first. */
-async function onEveryKind(ctx, check, kinds = CARD_KINDS) {
+async function onEveryKind(ctx, check, kinds = CARD_KINDS, device = 'laptop') {
   const failed = [];
   for (const kind of kinds) {
     // A page of its own: a level or a name given on one kind's card must not change the next one.
-    const page = await openCardKinds(ctx, 'laptop');
+    const page = await openCardKinds(ctx, device);
     try {
       await kind.open(page);
       await page.settled({ atLeast: 250 });
@@ -61,10 +63,49 @@ export async function everyCardClosesTheSameWays(ctx) {
       const at = await scrollTop(page);
       await close();
       await page.waitFor(() => window.__e2e.popupLabel() === null, { message: `the card closed with ${way}` });
-      // Near a side of the page the same tap turns the page as well, whatever card was open (gestures.ts onEdgeTap).
-      if (way !== 'a tap outside') assert.equal(await scrollTop(page), at, `${way} moved the text`);
+      assert.equal(await scrollTop(page), at, `${way} moved the text`);
     }
   });
+}
+
+/**
+ * A press at the side of the page turns the page, but with a card open it only closes the card: 2 of 5 simulated readers
+ * landed on another page or in the next story (27 Dec 2026).
+ */
+async function aPressAtTheSideOnlyClosesTheCard(ctx, device) {
+  await onEveryKind(ctx, async (page) => {
+    const at = await scrollTop(page);
+    const side = await page.evaluate((phone) => {
+      const scroller = window.__e2e.scroller();
+      const view = scroller.getBoundingClientRect();
+      // A finger at the very edge of the screen turns the page beside a line too.
+      if (phone) return { x: view.right - 6, y: view.top + 60 };
+      const text = window.__e2e.root().querySelector('#hilight-book').getBoundingClientRect();
+      const card = window.__e2e.popup().getBoundingClientRect();
+      // The right side of the text (not the scroll bar, which scrolls by itself), where no line reaches it.
+      const x = Math.min(text.right, view.left + scroller.clientWidth) - 6;
+      const words = window.__e2e.words().map((word) => word.getBoundingClientRect());
+      const clear = (y) => words.every((r) => r.right < x - 40 || r.bottom < y - 20 || r.top > y + 20) && (x < card.left - 20 || x > card.right + 20 || y < card.top - 20 || y > card.bottom + 20);
+      for (let y = view.top + 20; y < view.bottom - 20; y += 10) if (clear(y)) return { x, y };
+      return null;
+    }, device === 'phone');
+    assert.ok(side, 'a place at the side of the text with no words is on screen');
+    await page.click(side.x, side.y);
+    await page.waitFor(() => window.__e2e.popupLabel() === null, { message: 'the card closed' });
+    await page.settled({ atLeast: 500 });
+    assert.equal(await scrollTop(page), at, 'the press that closed the card turned the page too');
+    await page.click(side.x, side.y);
+    await page.settled({ atLeast: 500 });
+    assert.notEqual(await scrollTop(page), at, 'the next press there turns the page');
+  }, CARD_KINDS, device);
+}
+
+export async function aPressAtTheSideOnlyClosesTheCardOnALaptop(ctx) {
+  await aPressAtTheSideOnlyClosesTheCard(ctx, 'laptop');
+}
+
+export async function aPressAtTheSideOnlyClosesTheCardOnAPhone(ctx) {
+  await aPressAtTheSideOnlyClosesTheCard(ctx, 'phone');
 }
 
 export async function aKeyDoesOnlyWhatItsButtonOffers(ctx) {

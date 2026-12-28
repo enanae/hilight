@@ -193,6 +193,8 @@
     closeTips: () => order('close-tips'),
     /** Closes the tab on screen as a reader does: from the menu of the address bar (`menu`) or among all tabs (`overview`). */
     closeTab: (way) => order('close-tab', { text: way }),
+    /** Puts the page on the Home Screen from Safari's Share menu, and opens it from there. The page left behind gets no answer. */
+    openFromHomeScreen: () => order('open-from-home-screen'),
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
     /** Another app for some seconds, and Safari again: also for a page that iOS puts to sleep meanwhile. */

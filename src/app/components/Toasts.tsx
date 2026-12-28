@@ -13,6 +13,7 @@ import { MessageLine, type MessageKind } from './MessageLine';
 import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
 import { pageSaid, saidWithin, say } from '../announce';
+import { CARD_RESTS } from '../../page-card';
 import { readingPart } from '../reading-part-loader';
 import { undoByKey } from '../undo-key';
 import { columnPlace } from './frame/frame-place';
@@ -196,6 +197,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // A place opened over or beside the book brings its own pinned footer (Practice's Start): the toasts are placed again
   // (D1, 10 Dec: a message from before Practice opened lay over its Start on a laptop).
   void modal.value;
+  void panel.value;
   void columnPlace.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
@@ -277,6 +279,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     };
     document.addEventListener('animationend', arrived, true);
     document.addEventListener('transitionend', arrived, true);
+    document.addEventListener(CARD_RESTS, arrived);
     return () => {
       cancelAnimationFrame(again);
       cancelAnimationFrame(scrolledFrame);
@@ -284,6 +287,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       document.removeEventListener('scroll', scrolled, { capture: true });
       document.removeEventListener('animationend', arrived, true);
       document.removeEventListener('transitionend', arrived, true);
+      document.removeEventListener(CARD_RESTS, arrived);
     };
   });
 

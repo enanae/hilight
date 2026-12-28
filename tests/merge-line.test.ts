@@ -43,6 +43,7 @@ function fakeGitHub(pulls: Pull[]) {
   const comments = new Map<number, string>();
   const refusals = { merges: 0, starts: 0 };
   const started: string[] = [];
+  const runs = { waiting: 0 };
   const of = (sha: string) => statuses.get(sha) ?? statuses.set(sha, new Map()).get(sha)!;
   const byNumber = (number: string) => pulls.find((one) => one.number === Number(number))!;
   const answers: [RegExp, (found: RegExpMatchArray, body: never) => unknown][] = [
@@ -53,6 +54,7 @@ function fakeGitHub(pulls: Pull[]) {
         started.push(ref);
       },
     ],
+    [/^GET actions\/workflows\/merge-line\.yml\/runs\?status=pending/, () => ({ total_count: runs.waiting })],
     [/^GET branches\/dev$/, () => ({ commit: { sha: dev[0] } })],
     [/^GET pulls\?/, () => pulls.filter(({ state }) => state === 'open')],
     [/^GET pulls\/(\d+)$/, ([, number]) => byNumber(number!)],
@@ -88,7 +90,7 @@ function fakeGitHub(pulls: Pull[]) {
     throw new Error(`not expected: ${method} ${path}`);
   };
   const line = new MergeLine(request, { runUrl: 'https://run', wait: async () => {}, log: () => {} });
-  return { line, dev, comments, refusals, started, statusOf: (sha: string, context: string) => of(sha).get(context)?.state, setStatus: (sha: string, context: string, state: string) => of(sha).set(context, { context, state, description: '' }) };
+  return { line, dev, comments, refusals, started, runs, statusOf: (sha: string, context: string) => of(sha).get(context)?.state, setStatus: (sha: string, context: string, state: string) => of(sha).set(context, { context, state, description: '' }) };
 }
 
 const always = () => true;
@@ -275,6 +277,13 @@ describe('after the run', () => {
     await line.judge('merged-1', await line.take(always), passed);
     await line.callNext();
     expect(started).toEqual(['dev']);
+  });
+
+  it('starts no run when one waits already', async () => {
+    const { line, started, runs } = await tested([pull(1)]);
+    runs.waiting = 1;
+    await line.callNext();
+    expect(started).toEqual([]);
   });
 
   it('sends back those that wait when GitHub does not start the line again', async () => {

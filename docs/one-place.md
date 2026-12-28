@@ -25,6 +25,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
 | Which key does which action, in the keyboard layout of any country | `src/app/action-keys.ts`, and `src/app/popup-keys.ts` for a + on a digit key | `tests/action-keys.test.ts`, `tests/popup-keys.test.tsx`, `wordPanelKeysWorkInEveryCountry` in `e2e/keyboard.e2e.mjs` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
+| That a press beside the open card only closes it, and does not turn the page too | `src/app/press-closed-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | That a card on a computer leaves the whole sentence in view, for a word and a phrase | `sentenceRect` in `src/app/pressed-word.ts`, asked in `src/app/components/word-panel/place-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
@@ -44,6 +45,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | Which words “Practise 7 words” takes in Vocabulary and at a chapter’s end, and what the button says | `src/app/practice-offer.ts` | `tests/practice-offer.test.ts`, `e2e/practice-offer.e2e.mjs` |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
+| How a book's words at each level are drawn and said, and that the shares add up to 100 | `src/app/components/LevelBar.tsx` | `tests/level-bar.test.tsx` |
+| From what share how much is known is shown while reading | `SHOWN_FROM_KNOWN` in `src/app/top-strip.ts` | `e2e/top-strip.e2e.mjs` |
 | Where the reader's place in the open book is, and how much of the story is read, for the cover, Home, Contents and the place saved: after a jump it is the place left, until a page is read on from there | `src/app/reader-place.ts`; the bottom bar counts the page on screen, `storyProgress` in `src/app/story-range.ts` | `tests/guards/one-place.test.ts`, `tests/toc-panel.test.tsx`, `tests/open-book.test.ts` |
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
@@ -55,8 +58,10 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Continue reading opens from a place over the page | `src/app/continue-reading.ts` | `e2e/practice-today.e2e.mjs` |
 | How many new words Practice brings, for Review on Home and for “Words due today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |
+| How an icon is drawn, and which icon a tab has | `src/app/components/Icon.tsx`; the tabs: `TAB_ICONS` in `PlaceTabs.tsx`; "Back up now": `back-up-icon.ts` | |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
+| When the book takes no press, as its card slides | `src/app/press-guard.ts` | `tests/press-guard.test.ts`, `e2e/motion-on.e2e.mjs` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |

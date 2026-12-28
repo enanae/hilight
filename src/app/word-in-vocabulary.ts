@@ -1,6 +1,6 @@
 /** Finding a word or a phrase of the page in Vocabulary, and coming back to its card. */
 import type { SavedPhrase } from '../phrases/db';
-import { WORD_PANEL, goesAtOnce } from '../motion';
+import { WORD_PANEL, goesAtOnce } from '../leaving';
 import { SIDE_BY_SIDE } from './use-media';
 import { effect, untracked } from '@preact/signals';
 import { closePhrase, closePopup, showPhraseAgain, shownPhrase } from './phrase-selection';

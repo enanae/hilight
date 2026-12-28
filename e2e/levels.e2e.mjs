@@ -5,6 +5,7 @@
  * room, the popup names the levels and the digits mark with them, and the counts fit one line.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 import { assertNoMovement, layoutsByState } from './marks.e2e.mjs';
 
@@ -40,10 +41,8 @@ async function clickRadio(page, within, name) {
 async function fourLevels(ctx, options = {}) {
   const page = await ctx.newPage(options);
   await page.goto(ctx.appUrl);
-  // The bottom bar shows how much is known only when turned on (story PG1).
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
   await page.openBook(ctx.books.spanish);
+  await knowMuchOfTheBook(page);
   await openSettingsAt(page, 'try', 'marks');
   await page.evaluate(() => window.__e2e.button('+ Add a level before Known').scrollIntoView({ block: 'center' }));
   await page.clickButton('+ Add a level before Known');

@@ -94,7 +94,9 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
  * newer one stays (see backup-records.ts), each other setting present in the file replaces the stored one,
  * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
-export function restoreBackup(data: unknown, answer?: CopyAnswer): Promise<RestoreSummary> {
+export async function restoreBackup(data: unknown, answer?: CopyAnswer): Promise<RestoreSummary> {
+  // What vocabulary.importRows fetches is here before anything is changed: a lost connection cannot stop it halfway.
+  await import('../vocab/import-rows');
   // What a restore changes is not the reader's own use (see use-record.ts).
   return withoutCounting(() => restore(data, answer));
 }

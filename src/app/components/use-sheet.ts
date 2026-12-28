@@ -11,7 +11,7 @@ import { useEscapeCloses } from '../escape';
 import { keepInView } from '../fit-in-view';
 import { focusReturn } from '../focus';
 import { lastInput } from '../input-modality';
-import { useSwipeDownToClose } from '../swipe-close';
+import { useSwipeDownToClose } from '../use-swipe-down';
 
 interface SheetOptions {
   /** Whether the sheet is open, for one that stays mounted while closed. */

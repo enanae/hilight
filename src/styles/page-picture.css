@@ -87,9 +87,6 @@
 .page-picture-whole .footline-row {
   font-size: 0.6875rem;
 }
-.page-picture-whole .footline-menu {
-  gap: var(--gap-parts);
-}
 .page-picture-whole .footline-place {
   white-space: nowrap;
 }

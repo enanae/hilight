@@ -1,8 +1,9 @@
 /**
- * The book's strip (top-strip.ts, BookStrip.tsx): the whole book's text in its levels, beside ⋯ in the bottom bar. A
+ * The book's strip (top-strip.ts, BookLevels.tsx): the whole book's text in its levels, beside ⋯ in the bottom bar. A
  * mark of a common word grows its level's part; Settings turns it off.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 import { pointsAlong } from './lib/points.mjs';
 
 /** The bottom bar's parts and each part's level and width share of the strip. */
@@ -13,7 +14,7 @@ const head = (page) =>
       const r = el.getBoundingClientRect();
       return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, width: r.width };
     };
-    const strip = document.querySelector('.book-strip');
+    const strip = document.querySelector('#footline .book-strip');
     return {
       foot: box(document.querySelector('#footline')),
       name: box(document.querySelector('#book-title')),
@@ -23,13 +24,19 @@ const head = (page) =>
     };
   });
 
+/** The Spanish book of a reader who knows half of it, but none of the words these tests mark. */
+async function halfKnownBook(ctx, page) {
+  await page.openBook(ctx.books.spanish);
+  await knowMuchOfTheBook(page, { except: ['la', 'casa', 'del'] });
+  await scanned(page);
+}
+
 const scanned = (page) => page.waitFor(() => document.querySelector('.book-strip i') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book counted and the strip drawn' });
 
 export async function topStripShowsTheWholeBookAndGrowsWithAMark(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await scanned(page);
+  await halfKnownBook(ctx, page);
   const before = await head(page);
   assert.ok(before.strip.left > before.name.right && before.strip.right < before.dots.left, `the strip between the name and ⋯ (${JSON.stringify(before)})`);
   assert.equal(before.parts[0]?.level, '2', 'Known first');
@@ -42,12 +49,7 @@ export async function topStripShowsTheWholeBookAndGrowsWithAMark(ctx) {
   await page.waitFor((was) => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0') > was * 100 + 0.5, { message: "Known's part grew" }, before.parts[0].share);
   const after = await head(page);
   assert.deepEqual([after.name, after.dots], [before.name, before.dots], 'the name and ⋯ stay where they were');
-  // The same count as the whole book counted again (known-share.ts), through Vocabulary's top line.
   const known = after.parts.find((part) => part.level === '2').share;
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
-  await scanned(page);
-  await page.waitFor(() => document.querySelector('#footline .footline-known'), { timeout: 30_000, message: '"% known" in the bottom bar' });
   const said = await page.evaluate(() => parseInt(document.querySelector('#footline .footline-known').textContent, 10));
   assert.equal(said, Math.round(known * 100), 'the strip and "% known" agree');
 }
@@ -55,8 +57,7 @@ export async function topStripShowsTheWholeBookAndGrowsWithAMark(ctx) {
 export async function topStripTurnsOffInSettings(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await scanned(page);
+  await halfKnownBook(ctx, page);
   const on = await head(page);
   await page.evaluate(() => localStorage.setItem('hilight-top-strip', 'hide'));
   await page.reload();
@@ -97,8 +98,7 @@ export async function topStripFollowsTheReadersOwnLevels(ctx) {
   await page.goto(ctx.appUrl);
   await page.evaluate((v) => localStorage.setItem('hilight-levels', v), JSON.stringify(SIX_LEVELS));
   await page.reload();
-  await page.openBook(ctx.books.spanish);
-  await scanned(page);
+  await halfKnownBook(ctx, page);
   for (const level of ['Useful nouns', 'Almost there', 'Learning']) await markOnScreen(page, level);
   await page.waitFor(() => ['1', '3', '4'].every((l) => parseFloat(document.querySelector(`.book-strip i[data-level="${l}"]`)?.style.width ?? '0') > 0), { message: 'a part for each level given' });
   const parts = await page.evaluate(() => [...document.querySelectorAll('.book-strip i')].map((i) => ({ level: i.dataset.level, colour: getComputedStyle(i).backgroundColor })));
@@ -113,8 +113,7 @@ export async function topStripFollowsTheReadersOwnLevels(ctx) {
 export async function topStripStaysAndMovesWhenAWordIsIgnored(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await scanned(page);
+  await halfKnownBook(ctx, page);
   await markOnScreen(page, 'Known');
   const known = () => page.evaluate(() => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? 'NaN'));
   await page.waitFor(() => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0') > 0, { message: 'Known has a part' });
@@ -145,7 +144,6 @@ export async function theHouseStandsBelowTheHomeScreenBlur(ctx) {
   await page.goto(ctx.appUrl);
   await page.evaluate(() => document.documentElement.style.setProperty('--top-blur', '24px'));
   await page.openBook(ctx.books.spanish);
-  await scanned(page);
   const house = await page.evaluate(() => document.querySelector('.house-mark').getBoundingClientRect().toJSON());
   assert.ok(house.top >= 24 + 4 && house.bottom <= 24 + 32, `the house within the head, clear of the blur (${JSON.stringify(house)})`);
 }
@@ -166,8 +164,7 @@ async function selectLaCasa(page) {
 export async function topStripGrowsWhenAPhraseIsMarked(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await scanned(page);
+  await halfKnownBook(ctx, page);
   const known = () => page.evaluate(() => parseFloat(document.querySelector('.book-strip i[data-level="2"]')?.style.width ?? '0'));
   const before = await known();
   await selectLaCasa(page);
@@ -179,31 +176,65 @@ export async function topStripGrowsWhenAPhraseIsMarked(ctx) {
   assert.ok(levels.every((level) => level === '0'), `the words keep their own level (${levels})`);
 }
 
-/** On a laptop, a pointer resting on the strip shows it larger with each level's share (Ane, 15 Dec). */
-export async function topStripShowsEachLevelsShareUnderThePointer(ctx) {
+const levelsShown = (page) => page.evaluate(() => getComputedStyle(document.querySelector('.book-levels')).visibility === 'visible');
+const levelsAre = (page, visibility, message) => page.waitFor((v) => getComputedStyle(document.querySelector('.book-levels')).visibility === v, { message }, visibility);
+const levelsButton = (page) => page.evaluate(() => window.__e2e.rect(document.querySelector('.footline-levels-face')));
+
+/** A press on the bar shows every level by its name, and the same press again, Escape or a press on the page closes them. */
+export async function phoneAPressOnTheBarNamesTheLevels(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await halfKnownBook(ctx, page);
+  const at = await levelsButton(page);
+  assert.equal(await levelsShown(page), false, 'closed at first');
+  await page.click(at.x, at.y);
+  await levelsAre(page, 'visible', 'the levels by name');
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.book-levels .level-rows > li')].map((li) => [li.dataset.level, parseInt(li.querySelector('b').textContent, 10)]));
+  assert.deepEqual(rows.map(([level]) => level), ['2', '1', '0'], 'Known, Learning, Unknown');
+  assert.equal(rows.reduce((sum, [, percent]) => sum + percent, 0), 100, `they add up to 100 (${JSON.stringify(rows)})`);
+  assert.equal(rows[0][1], await page.evaluate(() => parseInt(document.querySelector('#footline .footline-known').textContent, 10)), 'the button says the same of Known');
+  await page.settled({ atLeast: 700 });
+  await page.click(at.x, at.y);
+  await levelsAre(page, 'hidden', 'closed by the same press');
+  await page.settled({ atLeast: 700 });
+  await page.click(at.x, at.y);
+  await levelsAre(page, 'visible', 'open again');
+  await page.key('Escape');
+  await levelsAre(page, 'hidden', 'closed by Escape');
+}
+
+/** On a laptop a pointer that rests on the bar shows them too (Ane, 15 Dec); a press keeps them, and another closes them. */
+export async function laptopAPointerOnTheBarNamesTheLevels(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800 });
   await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await scanned(page);
-  for (const word of ['la', 'casa', 'del']) {
-    await page.markWord(word, word === 'casa' ? 'Learning' : 'Known');
-    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== undefined, { message: `"${word}" marked` }, word);
-  }
-  await page.settled({ atLeast: 500 });
-  const at = await page.evaluate(() => window.__e2e.rect(document.querySelector('.book-strip')));
-  const card = () => page.evaluate(() => getComputedStyle(document.querySelector('.book-strip-detail')).visibility);
-  assert.equal(await card(), 'hidden', 'no card before the pointer comes');
-  await page.mouse('mouseMoved', at.x, at.y);
-  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).visibility === 'visible', { message: 'the larger strip under the pointer' });
-  const rows = await page.evaluate(() => [...document.querySelectorAll('.book-strip-key-row')].map((row) => row.textContent));
-  assert.ok(rows.some((row) => /^Unknown\d+%$/.test(row)), `Unknown with its share: ${JSON.stringify(rows)}`);
-  assert.ok(rows.some((row) => /^Known\d+%$/.test(row)) && rows.some((row) => /^Learning\d+%$/.test(row)), `Known and Learning with theirs: ${JSON.stringify(rows)}`);
-  if (process.env.SHOT) await page.screenshot(process.env.SHOT);
-  await page.mouse('mouseMoved', at.x, at.y + 200);
-  await page.waitFor(() => getComputedStyle(document.querySelector('.book-strip-detail')).visibility === 'hidden', { message: 'gone when the pointer leaves' });
-  // A press on the strip opens the menu it lies beside, and nothing else.
+  await halfKnownBook(ctx, page);
+  const at = await levelsButton(page);
   await page.click(at.x, at.y);
-  await page.waitFor(() => document.querySelector('#desk'), { message: 'the menu' });
-  assert.equal(await page.evaluate(() => document.querySelector('.running-head.shelf-open')), null, 'the shelf stays closed');
-  assert.equal(await card(), 'hidden', 'no card under the menu');
+  assert.equal(await levelsShown(page), true, 'a press shows them at once');
+  await page.mouse('mouseMoved', at.x, at.y - 400);
+  assert.equal(await levelsShown(page), true, 'they stay when the pointer leaves');
+  await page.click(at.x, at.y);
+  await levelsAre(page, 'hidden', 'closed, though the pointer still rests there');
+}
+
+/** At the start of a book little of it is known, and the bar does not say so while the reader reads. */
+export async function phoneTheBarWaitsUntilMuchOfTheBookIsKnown(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 3000 });
+  assert.equal((await head(page)).strip, null, 'no bar at the start');
+  await knowMuchOfTheBook(page);
+  await scanned(page);
+}
+
+/** Under the open book in the shelf is the same figure as in the bottom bar. */
+export async function phoneTheShelfSaysHowMuchOfABookIsKnown(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await halfKnownBook(ctx, page);
+  await page.evaluate(() => document.querySelector('#btn-shelf').click());
+  await page.waitFor(() => document.querySelector('.shelf-tile.current .level-bar i'), { message: 'the bar under the cover' });
+  const [tile, foot] = await page.evaluate(() => ['.shelf-tile.current .footline-known', '#footline .footline-known'].map((part) => document.querySelector(part).textContent));
+  assert.equal(tile, foot);
 }

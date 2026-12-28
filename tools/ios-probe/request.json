@@ -1,14 +1,14 @@
 {
-  "branch": "claude/project-thread-hjy7dj",
-  "why": "A level's card dragged in Settings with a real finger, twice, as the first Mac was overloaded and never dragged anything",
+  "branch": "claude/project-thread-8ur7yf",
+  "why": "Practice, Vocabulary, Settings, Home and a book opened and closed: only the card moves (PR 1606), in Safari and from the Home Screen, now that Safari no longer scrolls the page while its card comes",
   "runs": [
     {
-      "probe": "level-drag.js",
+      "probe": "cards-move.js",
       "pack": "es"
     },
     {
-      "probe": "level-drag.js",
-      "pack": "es"
+      "probe": "cards-move.js",
+      "pack": "es-home"
     }
   ]
 }

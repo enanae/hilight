@@ -6,7 +6,7 @@
  * Text sheet takes the slip's place; an error never waits.
  */
 import { computed, signal } from '@preact/signals';
-import { bookAsReadOpen, deskOpen, homeScreenHowOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { bookAsReadOpen, bookLevelsOpen, deskOpen, homeScreenHowOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { openFailure } from './open-failure';
 import { whatChangedDue } from './what-changed';
 
@@ -18,7 +18,7 @@ export const tipInSlip = signal(false);
  * file that did not open takes the page's place, with its buttons where the slip would lie.
  */
 export const slipCovered = computed(
-  () => deskOpen.value || shelfOpen.value || textSheetOpen.value || bookAsReadOpen.value || homeScreenHowOpen.value || whatChangedDue.value || openFailure.value !== null,
+  () => deskOpen.value || bookLevelsOpen.value || shelfOpen.value || textSheetOpen.value || bookAsReadOpen.value || homeScreenHowOpen.value || whatChangedDue.value || openFailure.value !== null,
 );
 
 /** A toast that is not an error waits. */
