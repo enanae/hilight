@@ -6,6 +6,8 @@
 import { AFTER_PRESS, BEFORE_PRESS, SEVERITIES } from './questions.mjs';
 
 export const YES_NO = ['yes', 'no', 'cannot tell'];
+/** More than yes and no: asked whether a principle holds, all evaluators of the first trial said no each time. */
+export const HOW_FAR = ['everywhere I looked', 'mostly', 'mostly not', 'cannot tell'];
 const TEXT = 'text';
 
 const lines = (...parts) => parts.flat().join('\n');
@@ -114,9 +116,9 @@ function heuristicCard({ id, name, holds, fails, look }) {
       '',
       FINDING_GUIDE,
       '',
-      'Then answer. If it holds in one place and not in another, write "no" and name both.',
+      'Then say how far it holds, counting the places where it does as carefully as those where it does not.',
     ),
-    answer: { holds: YES_NO, didWhat: 'text: what you did on the device to find out', holdsWhere: 'text: where it holds, and what shows it', failsWhere: 'text: where it does not, and what shows it. "Nowhere I looked" if so' },
+    answer: { holds: HOW_FAR, didWhat: 'text: what you did on the device to find out', holdsWhere: 'text: where it holds, and what shows it', failsWhere: 'text: where it does not, and what shows it. "Nowhere I looked" if so' },
   };
 }
 

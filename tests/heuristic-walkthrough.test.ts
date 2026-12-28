@@ -12,7 +12,7 @@ import { labelsInSource, leadingWords } from '../tools/heuristic-walkthrough/pla
 // @ts-expect-error: a plain JavaScript tool, without types
 import { HEURISTICS } from '../tools/heuristic-walkthrough/questions.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
-import { faultsInGroups, findingsOf } from '../tools/heuristic-walkthrough/record.mjs';
+import { faultsInGroups, findingsOf, pressesInTasks } from '../tools/heuristic-walkthrough/record.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { agreement, median, report } from '../tools/heuristic-walkthrough/report.mjs';
 
@@ -131,6 +131,16 @@ describe('putting findings together', () => {
   it('may not lose one or use it twice', () => {
     const findings = new Map([['a/1', {}], ['a/2', {}], ['b/1', {}]]);
     expect(faultsInGroups([{ findings: ['a/1', 'b/1'] }, { findings: ['a/1', 'c/9'] }], findings)).toEqual(['a/2 is in no group', 'a/1 is in two groups', 'there is no c/9']);
+  });
+});
+
+describe('the presses in the tasks', () => {
+  it('are counted by our cards, whatever the agent notes on the device', () => {
+    const device = join(folder, 'evaluator-1', 'device-1');
+    mkdirSync(device, { recursive: true });
+    const actions = [{ action: 'task', note: 'task-1' }, { action: 'task', note: 'start' }, { action: 'tap' }, { action: 'scroll' }, { action: 'task', note: 'exploring' }, { action: 'tap' }];
+    writeFileSync(join(device, 'actions.jsonl'), actions.map((action) => JSON.stringify(action)).join('\n'));
+    expect(pressesInTasks(folder, { name: 'evaluator-1', entries: [{ kind: 'before' }] })).toEqual({ presses: 1, steps: 1 });
   });
 });
 

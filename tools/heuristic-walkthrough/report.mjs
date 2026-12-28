@@ -1,5 +1,6 @@
 /** The report of a walkthrough, in Markdown: what was found, how sure it is, and what was not looked at. */
-import { agentsOf, answersOf, checksOf, findingsOf, pressesInTasks, readGroups, wasSeenAgain } from './record.mjs';
+import { HOW_FAR } from './cards.mjs';
+import { agentsOf, answersOf, checksOf, findingsOf, isTakenFurther, pressesInTasks, readGroups, wasSeenAgain } from './record.mjs';
 
 export function median(numbers) {
   const sorted = numbers.toSorted((one, other) => one - other);
@@ -63,9 +64,9 @@ const reachedBy = (answer) => (answer ? `${answer.reached}${answer.gaveUp === 'y
 
 function heuristicsTable(plan, evaluators) {
   const answers = evaluators.map(answersOf);
-  return table(['Heuristic', 'Holds', 'Does not hold everywhere', 'Cannot tell'], plan.heuristics.map(({ id, name }) => {
+  return table(['Heuristic', ...HOW_FAR], plan.heuristics.map(({ id, name }) => {
     const given = answers.map((answer) => answer[`heuristic-${id}`]?.holds);
-    return [name, ...['yes', 'no', 'cannot tell'].map((value) => given.filter((one) => one === value).length)];
+    return [name, ...HOW_FAR.map((value) => given.filter((one) => one === value).length)];
   }));
 }
 
@@ -83,7 +84,7 @@ export function report(record, plan) {
   const groups = rated(record, readGroups(record, findings));
   const seenAgain = groups.filter(({ check, severity }) => wasSeenAgain(check) && severity !== null);
   const problems = seenAgain.filter(({ severity }) => severity > 0).toSorted((one, other) => other.severity - one.severity || other.finders.size - one.finders.size);
-  const alike = agreement(groups.map(({ finders }) => finders), evaluators.map(({ name }) => name));
+  const alike = agreement(groups.filter(isTakenFurther).map(({ finders }) => finders), evaluators.map(({ name }) => name));
   const others = groups.filter((group) => !problems.includes(group));
   return [
     '# Heuristic walkthrough',
@@ -98,7 +99,7 @@ export function report(record, plan) {
     heuristicsTable(plan, evaluators),
     '## How the evaluators worked',
     howTheyWorked(record, evaluators),
-    alike === null ? '' : `Two evaluators shared ${Math.round(alike * 100)} of 100 findings on average. Among people it is between 5 and 65 (Hertzum and Jacobsen), so a problem found by one is not less real, and there are more that nobody found.`,
+    alike === null ? '' : `Two evaluators shared ${Math.round(alike * 100)} of 100 findings on average, counted among those that were taken further. Among people it is between 5 and 65 (Hertzum and Jacobsen), so a problem found by one evaluator is not less real, and there are more that nobody found.`,
   ].join('\n\n');
 }
 

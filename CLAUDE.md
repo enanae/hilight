@@ -42,6 +42,7 @@ There is one shared library of current screenshots: `/mnt/project-files/current-
 - Take the whole app again (`--all`) only after a change that reaches every screen, such as shared colours, type or spacing.
 - Walkthroughs and audits start from the library and walk by hand only the screens or steps that changed since their pictures were taken.
 - Walkthroughs with simulated readers use the device in [`docs/simulated-readers.md`](docs/simulated-readers.md). It measures what every walk asks of the thumb, the fingers on the keys and the eyes. Put those results in the report (Ane, 27 Dec 2026).
+- To find what would get in readers' way in a version or a drawing, run a heuristic walkthrough: [`docs/heuristic-walkthrough.md`](docs/heuristic-walkthrough.md).
 
 ## Branches
 

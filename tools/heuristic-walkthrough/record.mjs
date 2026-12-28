@@ -18,6 +18,8 @@ export function agentsOf(record, role) {
 
 export const answersOf = ({ entries }) => Object.fromEntries(entries.filter(({ kind }) => kind === 'answer').map((entry) => [entry.card, entry]));
 
+/** What the tool notes on the device. The agent can note its own tasks there too. */
+const CARD = /^(briefing|task-\d+|exploring|heuristic-.+|ending)$/;
 const TAKEN_BACK = /^withdrawn\b/i;
 
 /** Every finding by its key, "evaluator-2/5": as it was last written, and without those taken back. */
@@ -32,7 +34,7 @@ export function pressesInTasks(record, { name, entries }) {
   let presses = 0;
   for (const device of foldersNamed(join(record, name), 'device')) {
     for (const { action, note } of readLines(join(record, name, device, 'actions.jsonl'))) {
-      if (action === 'task') card = note;
+      if (action === 'task') card = CARD.test(note) ? note : card;
       else if (PRESSES.has(action) && card.startsWith('task-')) presses++;
     }
   }
