@@ -25,7 +25,7 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
    `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
    built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. `from`, if
    given, is another full commit: the version the site has first, for `update-walk.js`. `device` is `iPhone` (when
-   left out), `iPhoneSmall` (iPhone SE), `iPhoneLarge` (iPhone 16 Pro Max), `iPad`, `AndroidPhone` or `AndroidTablet`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   left out), `iPhoneSmall` (iPhone SE), `iPhoneLarge` (iPhone 16 Pro Max), `iPad`, `AndroidPhone` or `AndroidTablet`. `mac` is `macos-15-intel` (when left out), with iOS 26, or `xcode-27`, with iOS 27. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
@@ -43,6 +43,10 @@ probe that must see what a reader sees uses `window.hand` (`tools/ios-probe/fing
 The page works out the place on the screen, the server writes the order in a file, and a UI test in the simulator
 (`finger/Finger.swift`, built by the workflow for these probes only) does it and answers. Start with
 `hand.findThePage()` and finish with `hand.end()`.
+
+`home-screen-top.js` puts HiLight on the Home Screen with this hand and opens it there, where iOS blurs the top of the page
+itself. `pressed-look.js` looks whether the bottom bar's buttons still look pressed after a tap. The end of `pack` is the
+colour scheme (`es-dark`); a pack begins with two letters, or no run is started.
 
 **Two quick taps cannot be tried in the simulator.** The page never gets the second touch, with a pause of 0.05 to 0.25 s
 between the taps, and Safari often enlarges the page instead, once on an empty page with one button too. On Ane's iPhone
@@ -178,5 +182,4 @@ them or none, and after Back all). `held` means that the page left behind still 
 played ten times slower (a hosted Mac draws only two or three frames of a move at its own speed), and holds each move
 partway for a picture. Practice is held every 25 ms: its pictures, put after each other, are a film of it. The
 simulator's own recorder (`simctl recordVideo`) is of no use here: it started ten seconds late. With pack `es-home` the
-hand puts HiLight on the Home Screen, to open it from there (`hand.openFromHomeScreen()`). That does not work yet: on
-27 Dec 2026 it pressed Add, and no icon came on the Home Screen.
+hand puts HiLight on the Home Screen and opens it from there (`hand.openFromHomeScreen()`).

@@ -193,12 +193,12 @@
     closeTips: () => order('close-tips'),
     /** Closes the tab on screen as a reader does: from the menu of the address bar (`menu`) or among all tabs (`overview`). */
     closeTab: (way) => order('close-tab', { text: way }),
-    /** Puts the page on the Home Screen from Safari's Share menu, and opens it from there. The page left behind gets no answer. */
-    openFromHomeScreen: () => order('open-from-home-screen'),
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
     /** Another app for some seconds, and Safari again: also for a page that iOS puts to sleep meanwhile. */
     leaveAndComeBack: (seconds = 4) => order('leave-and-come-back', { seconds }),
+    /** HiLight as an app of its own: Safari's share menu, "Add to Home Screen", and then the icon. The page left behind in Safari gets no answer. */
+    openFromHomeScreen: () => order('open-from-home-screen'),
     look: () => order('look'),
     /** Not through order(): nothing answers after this, not even where the keyboard is. */
     end: () => done('end'),

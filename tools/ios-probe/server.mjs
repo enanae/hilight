@@ -217,6 +217,8 @@ function body(request) {
 
 /** The part of the service worker a run is measured without, to tell which part holds memory: all of it, its answers to requests, or its copies for offline use. */
 let leftOut = null;
+/** The pack the run was started with: an app opened from the Home Screen starts at an address without it (home-screen-top.js). */
+let packAsked = '';
 function answerServiceWorker(response) {
   if (leftOut === 'nosw') return response.writeHead(404).end();
   const [part, nothing] = leftOut === 'nofetch' ? ["addEventListener('fetch'", "addEventListener('nofetch'"] : ["type === 'keep'", "type === 'nokeep'"];
@@ -240,6 +242,8 @@ async function answer(request, response) {
   if (value('--probe') === 'two-tabs.js') noteFile(request, response, url.pathname.replace(/^\/hilight\//, ''));
   // What to leave out of the app's service worker is the end of the pack's name (two-tabs.js).
   leftOut = /-(nosw|nofetch|nokeep)\b/.exec(url.searchParams.get('pack') ?? '')?.[1] ?? leftOut;
+  packAsked = url.searchParams.get('pack') ?? packAsked;
+  if (url.pathname === '/probe/pack') return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ pack: packAsked }));
   if (leftOut && url.pathname.endsWith('/sw.js')) return answerServiceWorker(response);
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
   if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {

@@ -35,6 +35,7 @@
    changes colour when the app takes over (cover.ts; e2e/loading-page.e2e.mjs measures both): the desk
    tone above, the page's paper rounded at its top, and the book's name on the footline's darker card over its foot. */
 [data-boot='book'] #boot-frame {
+  inset: 0;
   background: var(--desk);
 }
 
@@ -140,7 +141,7 @@
 /* The same page while the reading screen's code is still on its way (App.tsx): index.html's frame, drawn by the app. */
 .opening-before-reader {
   position: fixed;
-  inset: var(--top-blur) 0 0;
+  inset: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;

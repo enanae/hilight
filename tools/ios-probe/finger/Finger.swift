@@ -73,8 +73,6 @@ final class Finger: XCTestCase {
       closeTips()
     case "close-tab":
       answer = order.text == "overview" ? closeTabInOverview() : closeTabFromMenu()
-    case "open-from-home-screen":
-      answer = openFromHomeScreen()
     case "turn":
       // Turned again to the way it is, the simulator sometimes never answered (26 Dec 2026).
       let wanted: UIDeviceOrientation = order.text == "side" ? .landscapeLeft : .portrait
@@ -88,6 +86,11 @@ final class Finger: XCTestCase {
       XCUIDevice.shared.press(.home)
       Thread.sleep(forTimeInterval: order.seconds ?? 4)
       safari.activate()
+    case "open-from-home-screen":
+      // One order for both: iOS can put Safari's page to sleep as soon as the icon is there, and it asks for nothing more
+      // (28 Dec 2026).
+      answer = addToHomeScreen()
+      if answer.ok { answer = openIcon("HiLight") }
     case "look":
       answer.found = names()
     case "keyboard":
@@ -151,38 +154,79 @@ final class Finger: XCTestCase {
     return Answer()
   }
 
-  /// Share, Add to Home Screen, Add, and then the app's icon. Share is a button in Safari's bar or, in later versions, in
-  /// the menu beside the address.
-  private func openFromHomeScreen() -> Answer {
-    if !tapFirst(named: ["share", "sharebutton"], within: 5) {
-      guard tapFirst(named: ["more", "moremenubutton", "page menu"], within: 5), tapFirst(named: ["share", "sharebutton"], within: 5) else {
-        return Answer(ok: false, error: "no Share button", found: names())
-      }
+  /// Safari's share menu, "Add to Home Screen" and "Add". Where the address bar is small, Share is in the menu beside it.
+  private func addToHomeScreen() -> Answer {
+    if !press(["Share"], within: 3) {
+      guard press(["More", "Page Menu"], within: 5), press(["Share"], within: 5) else { return missing("Share") }
     }
-    let row = safari.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] 'add to home screen'")).firstMatch
-    // iOS 26 shows only a few rows at first, with the rest behind View More.
-    if !row.waitForExistence(timeout: 5) { _ = tapFirst(named: ["view more"], within: 5) }
-    for _ in 0..<6 where !(row.waitForExistence(timeout: 3) && row.isHittable) { safari.swipeUp() }
-    guard row.exists else { return Answer(ok: false, error: "no Add to Home Screen", found: names()) }
-    row.tap()
-    guard tapFirst(named: ["add"], within: 15) else { return Answer(ok: false, error: "no Add button", found: names()) }
-    Thread.sleep(forTimeInterval: 4)
-    XCUIDevice.shared.press(.home)
-    let icon = screen.icons["HiLight"].firstMatch
-    guard icon.waitForExistence(timeout: 20) else { return Answer(ok: false, error: "no icon on the Home Screen", found: names()) }
-    if !icon.isHittable { screen.swipeLeft() }
-    icon.tap()
+    let row = ["Add to Home Screen"]
+    var found = press(row, within: 5)
+    for _ in 0..<4 where !found {
+      point(screen.frame.midX, screen.frame.maxY - 120).press(forDuration: 0.05, thenDragTo: point(screen.frame.midX, screen.frame.midY - 200))
+      found = press(row, within: 2) || (press(["View More"], within: 1) && press(row, within: 3))
+    }
+    guard found else {
+      picture("share-menu")
+      return missing("Add to Home Screen")
+    }
+    // "Add" is grey until the name and the picture have come, some seconds after the sheet.
+    let add = safari.buttons["Add"].firstMatch
+    guard add.waitForExistence(timeout: 15) else { return missing("Add") }
+    // Each question takes up to two seconds, so the first yes ends them.
+    let latest = Date().addingTimeInterval(45)
+    while !add.isEnabled && Date() < latest { Thread.sleep(forTimeInterval: 1) }
+    picture("add-sheet")
+    // Asked of the Home Screen, not of Safari: once Safari is out of sight, each question to it takes half a minute.
+    for _ in 0..<3 {
+      point(add.frame.midX, add.frame.midY).tap()
+      Thread.sleep(forTimeInterval: 5)
+      if screen.icons["HiLight"].firstMatch.exists { break }
+    }
+    picture("after-add")
     return Answer()
   }
 
-  private func tapFirst(named wanted: [String], within seconds: Double) -> Bool {
-    // One comparison for each name: IN[c] found no button at all (27 Dec 2026).
-    let anyOf = wanted.flatMap { [NSPredicate(format: "label ==[c] %@", $0), NSPredicate(format: "identifier ==[c] %@", $0)] }
-    let button = safari.buttons.matching(NSCompoundPredicate(orPredicateWithSubpredicates: anyOf)).firstMatch
-    guard button.waitForExistence(timeout: seconds) else { return false }
-    button.tap()
+  /// The icon stands on the page of the Home Screen that iOS shows after "Add"; the Home button would leave that page.
+  private func openIcon(_ name: String) -> Answer {
+    let icon = screen.icons[name].firstMatch
+    guard icon.waitForExistence(timeout: 30) else { return Answer(ok: false, error: "no icon \(name)") }
+    let place = icon.frame
+    guard screen.frame.contains(place) else { return Answer(ok: false, error: "the icon is on another page, at \(place)") }
+    point(place.midX, place.midY).tap()
+    Thread.sleep(forTimeInterval: 8)
+    picture("opened")
+    return Answer()
+  }
+
+  /// Presses the first thing on screen with one of these names, if there is one before the time is out.
+  private func press(_ labels: [String], within seconds: Double) -> Bool {
+    let named = safari.descendants(matching: .any).matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", labels, labels))
+    guard named.firstMatch.waitForExistence(timeout: seconds) else { return false }
+    let place = placeAtRest(named.firstMatch)
+    guard screen.frame.contains(CGPoint(x: place.midX, y: place.midY)), place.width > 0 else { return false }
+    point(place.midX, place.midY).tap()
+    Thread.sleep(forTimeInterval: 1.5)
     return true
   }
+
+  /// A sheet or a menu is on its way in for a moment: pressed then, the finger touches what lies under it.
+  private func placeAtRest(_ element: XCUIElement) -> CGRect {
+    var place = element.frame
+    for _ in 0..<8 {
+      Thread.sleep(forTimeInterval: 0.6)
+      guard element.exists, element.frame != place else { break }
+      place = element.frame
+    }
+    return place
+  }
+
+  /// What is on the screen now, among the probe's pictures, for a step that a page cannot see.
+  private func picture(_ name: String) {
+    let file = folder.deletingLastPathComponent().appendingPathComponent("hand-\(name).png")
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: file)
+  }
+
+  private func missing(_ what: String) -> Answer { Answer(ok: false, error: "no \(what)", found: names()) }
 
   /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked
   /// for: going through every button took over a minute on a page of a book, longer than the page waits (26 Dec 2026).

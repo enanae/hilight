@@ -109,6 +109,24 @@
   white-space: nowrap;
 }
 
+/* Each button fills its share of the bar, a square that ends at the screen's edge and at the card's rounded corner: a
+   press tints the rounded face in it instead (Ane, 28 Dec 2026: "ugly square highlight at the bottom"). The levels'
+   button has a face of its own (book-levels.css), and so has Close. The shadow widens the face; nothing moves. */
+:is(.footline-book, .footline-end-icon) {
+  --face-room: 6px;
+  border-radius: var(--radius);
+}
+.footline-end-icon {
+  --face-room: 8px;
+}
+:is(.footline-contents, .footline-menu):is(:active, .under-finger) :is(.footline-book, .footline-end-icon) {
+  background-color: var(--surface-hover-strong);
+  box-shadow: 0 0 0 var(--face-room) var(--surface-hover-strong);
+}
+.footline-menu:is(:active, .under-finger) .footline-close {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+
 /* The chapter's name is cut first when space is short; how far the reader is ("1 page left in this chapter") never is (RK2). */
 .footline-chapter {
   flex: 0 1 auto;
