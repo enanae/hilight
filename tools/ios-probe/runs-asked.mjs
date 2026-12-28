@@ -1,5 +1,5 @@
 /**
- * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from, device}>`,
+ * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from, device, mac}>`,
  * and `android=` with the runs that ask for an Android device, which take another kind of machine.
  *
  * For the check of every night and every version (EVENT standing), the runs are those of standing-runs.json.
@@ -25,6 +25,8 @@ const NO_COMMIT = /^0*$/;
 const APP_COMMIT = /^([0-9a-f]{40})?$/;
 /** The simulator booted; an iPhone when the request names none. */
 const DEVICES = ['iPhone', 'iPhoneSmall', 'iPhoneLarge', 'iPad', 'AndroidPhone', 'AndroidTablet'];
+/** The hosted Mac: the first has iOS 26, xcode-27 has iOS 27, whose blur at the top of a Home Screen app iOS 26.2 does not have. */
+const MACS = ['macos-15-intel', 'xcode-27'];
 export const onAndroid = (run) => run.device.startsWith('Android');
 
 export function runsAsked({ event, before, branch, probe, pack }, { changed, request, standing, probeExists }) {
@@ -39,8 +41,8 @@ export function runsAsked({ event, before, branch, probe, pack }, { changed, req
 /** Only names that are safe to put in a command line, of probes that exist. */
 function checked(runs, probeExists) {
   return runs
-    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko'), app: String(run.app ?? ''), from: String(run.from ?? ''), device: String(run.device ?? 'iPhone') }))
-    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && APP_COMMIT.test(run.app) && APP_COMMIT.test(run.from) && DEVICES.includes(run.device) && probeExists(run.probe));
+    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko'), app: String(run.app ?? ''), from: String(run.from ?? ''), device: String(run.device ?? 'iPhone'), mac: String(run.mac ?? MACS[0]) }))
+    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && APP_COMMIT.test(run.app) && APP_COMMIT.test(run.from) && DEVICES.includes(run.device) && MACS.includes(run.mac) && probeExists(run.probe));
 }
 
 function changedSince(before) {
