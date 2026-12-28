@@ -1,8 +1,7 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "Typing on an iPhone again: the hand no longer waits a minute for each touch when Safari has not said that its animations have ended",
+  "why": "Typing on an upright iPhone again: the run before got no machine from GitHub",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es-side" }
+    { "probe": "typing.js", "pack": "es" }
   ]
 }
