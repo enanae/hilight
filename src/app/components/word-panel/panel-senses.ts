@@ -32,7 +32,7 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
   const translations = knownSentenceTranslations(around, lang);
   // A pronoun of the verb's own person before it offers the pronominal verb's senses first ("me acuerdo": to remember).
   const entry = found && entryWithPronominal(found, knownPronominal(around, lang, found), translations);
-  const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? [], popup.parts ? (part) => vocabulary.levelWord(lang, part) : null))];
   // A word read inside a fixed expression means the expression's meaning there, first ("a través de": through).
   const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
   // An idiom that may be meant word by word comes after the word's own meanings and is not chosen for it

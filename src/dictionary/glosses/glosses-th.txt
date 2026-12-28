@@ -1342,3 +1342,193 @@
 ขัดคอ	Verb	to contradict, to interrupt
 วาเลนไทน์	Noun	valentine, Valentine's Day
 บลอนด์	Adjective	blond
+อวานี่	Proper noun	Avani (a first name)
+รียา	Proper noun	Riya (a first name)
+ติโต	Proper noun	Tito (a first name)
+ติโต้	Proper noun	Tito (a first name)
+ริก้า	Proper noun	Rika (a first name)
+สาเท	Proper noun	Sathe (a first name)
+โรฮาน	Proper noun	Rohan (a first name)
+ซาร์ลา	Proper noun	Sarla (a first name)
+ชินคู	Proper noun	Chinku (a first name)
+บิราโม	Proper noun	Biramo (a name)
+ชมนัน	Proper noun	Chomnan (a first name)
+นานี่	Proper noun	Nani (a first name)
+แยงจี	Proper noun	Yangji (a first name)
+อาม้า	Noun	mum, mother (in Chinese families)
+พุดหอม	Proper noun	Phuthom (a first name)
+พุดซ้อน	Noun	gardenia (a white flower); also a name
+พุดชมพู	Proper noun	Phutchomphu (a first name)
+แมงกุ	Proper noun	Mangku (a first name)
+ดอนซอล	Proper noun	Donsol (a town in the Philippines)
+ฆวนนิโก	Proper noun	Juanico (a name)
+ปักซันจัน	Proper noun	Pagsanjan (a town in the Philippines)
+ล็อกฮีด	Proper noun	Lockheed (a maker of aeroplanes)
+เจอาร์ดี	Proper noun	J. R. D. (the first letters of a person's names)
+ปรากฎ	Verb	to appear
+ประการัง	Noun	coral
+เรโมรา	Noun	remora (a fish that holds on to sharks)
+หน้านิ่ว	Adjective	frowning
+วันพรุ่งนี้	Noun	tomorrow
+แปลกตา	Adjective	strange to look at, unfamiliar
+ติดกับดัก	Verb	to be caught in a trap
+มองออก	Verb	to be able to tell by looking
+เจ้าปัญญา	Adjective	clever, wise
+เอเลี่ยน	Noun	alien
+น้ำหวาน	Noun	sweet drink; nectar
+นกกาเหว่า	Noun	cuckoo (a bird)
+แปรงฟัน	Verb	to brush your teeth
+นกยูง	Noun	peacock
+ชุดนักเรียน	Noun	school uniform
+โรงเลี้ยง	Noun	building for keeping animals; canteen
+ร้องบอก	Verb	to call out to (somebody)
+สีม่วง	Noun	purple
+อยากรู้	Verb	to want to know, to be curious
+กระพือปีก	Verb	to flap the wings
+นกกระจอก	Noun	sparrow
+ดอกไม้ทะเล	Noun	sea anemone
+เฝ้ามอง	Verb	to watch (for a long time)
+น่ามหัศจรรย์	Adjective	wonderful, amazing
+วิ่งไล่	Verb	to chase, to run after
+เพื่อนซี้	Noun	close friend, best friend
+ส่องแสง	Verb	to shine
+เฝ้าดู	Verb	to watch (for a long time)
+สีเหลือง	Noun	yellow
+วิ่งหนี	Verb	to run away
+บินหนี	Verb	to fly away
+วันรุ่งขึ้น	Noun	the next day
+พยักหน้า	Verb	to nod
+สัตว์ร้าย	Noun	dangerous animal, beast
+สังเกตเห็น	Verb	to notice
+น้ำขวด	Noun	bottled water
+โรมีโอ	Proper noun	Romeo (a first name)
+สีส้ม	Noun	orange (the colour)
+หาดทราย	Noun	sandy beach
+เกลื่อนกลาด	Adverb	scattered all over
+ท่อระบายน้ำ	Noun	drain, drainpipe
+นิ้วมือ	Noun	finger
+พุ่มไม้	Noun	bush, shrub
+วิ่งแข่ง	Verb	to race, to run a race
+เร่งความเร็ว	Verb	to speed up
+หงายหลัง	Verb	to fall over backwards
+ตื่นตกใจ	Verb	to be startled, to panic
+รูปร่างหน้าตา	Noun	looks, appearance
+คืนหนึ่ง	Noun	one night
+นั่งลง	Verb	to sit down
+ไหลผ่าน	Verb	to flow through, to flow past
+เม็ดฝน	Noun	raindrop
+เชิญชวน	Verb	to invite, to encourage
+ยามค่ำคืน	Noun	at night, night-time
+เรืองรอง	Adjective	glowing, shining
+ตอนกลางคืน	Noun	at night
+นกฮูก	Noun	owl
+เวลากลางวัน	Noun	in the daytime
+สั่งห้าม	Verb	to forbid, to ban
+นกแก้ว	Noun	parrot
+ปลาหมึกยักษ์	Noun	octopus; giant squid
+หินโสโครก	Noun	reef, rocks just under the water
+น่ารู้	Adjective	interesting, worth knowing
+ซักผ้า	Verb	to wash clothes
+ยาวเฟื้อย	Adjective	very long
+พระธาตุ	Noun	relic of the Buddha; a stupa that holds one
+ประตูชัย	Noun	triumphal arch
+ทำกับข้าว	Verb	to cook (a meal)
+กลับด้าน	Verb	to turn over, to turn the other way round
+ส่องกระจก	Verb	to look in the mirror
+ปีนป่าย	Verb	to climb, to clamber
+หน้าบึ้ง	Adjective	frowning, sullen
+แผดเสียง	Verb	to roar, to shout loudly
+สะอาดสะอ้าน	Adjective	neat and clean
+อุดตัน	Verb	to be blocked, to be clogged
+ตาเปล่า	Noun	the naked eye
+เวลานอน	Noun	bedtime
+แต่งเพลง	Verb	to write songs, to compose
+เกาะติด	Verb	to cling to, to stick to
+สีน้ำตาล	Noun	brown
+เอื้อมมือ	Verb	to reach out your hand
+คิดออก	Verb	to think of, to work out (an answer)
+แปลกแยก	Adjective	feeling different from others, left out
+ชายป่า	Noun	edge of the forest
+ถอนหายใจ	Verb	to sigh
+นกเอี้ยง	Noun	myna (a bird)
+เชี่ยวกราก	Adjective	fast and strong (of a river)
+เสียงหลง	Noun	shrill, frightened voice
+บีบแตร	Verb	to sound a car horn
+เงยหน้า	Verb	to look up
+กินน้ำมัน	Verb	to use a lot of petrol
+เติมน้ำมัน	Verb	to fill up with petrol
+ก้มลง	Verb	to bend down
+ฟ้าคะนอง	Noun	thunderstorm
+ต่างดาว	Adjective	from another planet
+ดีดนิ้ว	Verb	to snap your fingers
+ก้มหัว	Verb	to bow your head
+หน้าเศร้า	Adjective	sad-faced, looking sad
+พุ่งชน	Verb	to crash into
+เตือนภัย	Verb	to warn of danger
+ตกอยู่ในอันตราย	Verb	to be in danger
+ส่องไฟ	Verb	to shine a light
+สุดเขต	Noun	the end of an area, the border
+ทำงานบ้าน	Verb	to do housework
+ดูท่าทาง	Verb	to look, to seem
+กำหมัด	Verb	to clench your fist
+สุดท้อง	Adjective	youngest (of the children in a family)
+แห้งเหือด	Adjective	dried up
+คำสาป	Noun	curse
+หยอกล้อ	Verb	to tease, to play around
+รีบเร่ง	Verb	to hurry
+นอนลง	Verb	to lie down
+หมดแรง	Adjective	exhausted, with no strength left
+อ่อนปวกเปียก	Adjective	limp, very weak
+นอนแผ่	Verb	to lie with arms and legs spread out
+แรงลม	Noun	the force of the wind
+การจราจรทางอากาศ	Noun	air traffic
+ชั่วโมงบิน	Noun	flying hours
+รวมกลุ่ม	Verb	to get together in a group
+เบาสมอง	Adjective	light, easy to enjoy (of a story)
+อื้ออึง	Adjective	noisy, loud
+ชั่งน้ำหนัก	Verb	to weigh
+คิดดู	Verb	to think about, to consider
+แอบหนี	Verb	to slip away in secret
+ฟ้าสาง	Noun	dawn, daybreak
+หิวโซ	Adjective	starving, very hungry
+อิ่มหนำ	Adjective	full, having eaten well
+นอนคว่ำ	Verb	to lie face down
+เจิดจ้า	Adjective	bright, brilliant
+ล่องลอย	Verb	to drift, to float
+ปราดเปรียว	Adjective	quick, agile
+จำไว้	Verb	to remember, to keep in mind
+แห่งใด	Determiner	which (place), any (place)
+พิษภัย	Noun	danger, harm
+กลบลบ	Verb	to cover up, to hide
+เหนือสิ่งอื่นใด	Adverb	above all else
+กวาดสายตา	Verb	to look around, to look over
+เพลินตา	Adjective	pleasant to look at
+พื้นน้ำ	Noun	surface of the water
+ระแวดระวัง	Verb	to be careful, to be on guard
+จนแล้วจนรอด	Adverb	in the end, after all (usually with a "not": still did not, however hard someone tried)
+ปลาไหล	Noun	eel
+ปลาวัว	Noun	triggerfish
+เหาฉลาม	Noun	remora, a fish that clings to sharks
+ปากนกแก้ว	Noun	parrot's beak
+สักนิด	Adverb	a little, just a bit
+ครีบหาง	Noun	tail fin
+เลี้ยงลูก	Verb	to bring up children
+อรุณรุ่ง	Noun	dawn
+ชีวิตจิตใจ	Noun	life and soul, feelings
+ตั้งเวลา	Verb	to set the time, to set an alarm
+ขยี้ตา	Verb	to rub your eyes
+ร้อนใจ	Adjective	worried, anxious
+เอาล่ะ	Interjection	all right, well then
+นองหน้า	Adverb	all over the face (น้ำตานองหน้า: a face wet with tears)
+ครั้งแล้วครั้งเล่า	Adverb	again and again
+สักที	Adverb	at last, for once
+กินเลี้ยง	Verb	to have a feast, to have a party
+พุงกาง	Adjective	very full (after eating)
+หน้าแดง	Verb	to blush, to go red in the face
+หน่ายหนี	Verb	to grow tired of and leave
+หัวโต	Adjective	with a big head
+กระโดดโลดเต้น	Verb	to jump up and down for joy
+ลงเรือลำเดียวกัน	Verb	to get into the same boat
+ลงเรือ	Verb	to get into a boat
+หัวเราะเยาะ	Verb	to laugh at, to mock
+เปิดเทอม	Verb	to start a new school term

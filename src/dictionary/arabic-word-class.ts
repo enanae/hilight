@@ -5,6 +5,7 @@
  * "situation". Counted in modern text (23 Dec 2026): the verb came first for 1 in 3 words printed with the article
  * whose page has both.
  */
+import { shortVowelsLeftOut } from '../languages/writing';
 import type { Definition } from '../types';
 import { ARABIC_MARKS } from '../text/word-key';
 
@@ -86,4 +87,16 @@ export function classFirst(definitions: Definition[], kind: ArabicClass | null):
   if (ordered.every((definition, at) => definition === meanings[at])) return definitions;
   let next = 0;
   return definitions.map((definition) => (isMeaning(definition) ? ordered[next++]! : definition));
+}
+
+/**
+ * Arabic: of HiLight's own senses, a verb's only where the dictionary's `given` lines have a verb, and the others only
+ * where they have another word; all of them when none would be left. A vowelled print keeps only its own lines
+ * (arabic-vowels.ts), and the own senses must follow: وَضَعَ is "to put", not وَضْع "situation" (27 Dec 2026). Nouns and
+ * adjectives are not told apart: many pages list a word under one of the two only (الدوري "league", "periodic").
+ */
+export function ofKindsIn(given: readonly Definition[], own: readonly Definition[], language: string): readonly Definition[] {
+  if (!shortVowelsLeftOut(language)) return own;
+  const kept = own.filter((sense) => given.some((definition) => isVerb(definition) === isVerb(sense)));
+  return kept.length > 0 ? kept : own;
 }

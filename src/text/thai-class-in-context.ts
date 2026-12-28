@@ -11,6 +11,14 @@
  * - พัน before a wound, a cloth or "around" is "to wrap", not "thousand".
  * - ยัง after "go", "come" or "send" is "to, towards" (ไปยัง), not "still".
  * - กันเอง after a verb is "among themselves", not "friendly".
+ * - ที่ is "that, which" before what someone is or does (คนที่มา); before a place, or after a verb of being and going
+ *   somewhere, it is "at" (นั่งอยู่ที่โต๊ะ).
+ * - ถึง before what someone does or must do is "that is why" (ทำไมเธอถึงมา); at the start of a clause "even though"; elsewhere "to, until".
+ * - พอ and ส่วน at the start of a clause are "as soon as" and "as for"; elsewhere "enough" and "part".
+ * - อัน, คัน and ดอก beside a number or "this" count things, vehicles and flowers; อัน before a description is "which is".
+ * - ต่อ at the end of what is done is "on, further" (พูดต่อ "went on speaking"); elsewhere "to, per".
+ * - หมด at the end of its clause, after "all" or a state, is "completely" (เต็มไปหมด); elsewhere "to run out".
+ * - เจ้า before an animal or a child is a friendly word; elsewhere "you".
  * - ใช่ after "not" is "to be" (ไม่ใช่อาหาร "is not food"), not "yes".
  *
  * Pure.
@@ -38,10 +46,17 @@ const ASKED_TO = /(?:ทำ|สั่ง|ขอ|ขอร้อง|อยาก|
 /** After ให้ these name who gets something: ให้กับเขา, ให้แก่ลูก. */
 const TO_SOMEONE = /^(?:กับ|แก่)/u;
 
+/** After ให้ these say how something should come out: เตรียมตัวให้พร้อม "get ready". */
+const SO_AS_TO_BE = /^(?:พร้อม|ดี|สะอาด|เรียบร้อย|แน่น|ทั่ว|แห้ง|ทัน|เร็ว|ครบ|เสร็จ|สวย|ถูกวิธี|ถูกต้อง|มากที่สุด|ละเอียด|ชัด)/u;
+
 const NUMBER = '\\d|[๐-๙]|ครึ่ง|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน|เอ็ด|หลาย|กี่|แต่ละ|ทุก|บาง|อีก';
 const AFTER_NUMBER = new RegExp(`(?:${NUMBER})\\s?$`, 'u');
 /** After a counting word: this, that, which, each, first, only one. */
 const POINTS = /^\s?(?:นี้|ใหม่|นั้น|โน้น|ไหน|ละ|แรก|เดียว|หนึ่ง|ใด)/u;
+
+const countsBeside = (before: string, after: string): boolean => AFTER_NUMBER.test(before) || POINTS.test(after);
+
+const countOrBody = (before: string, after: string): string => (countsBeside(before, after) ? 'classifier' : 'noun');
 
 const canOrDid = (before: string, after: string): string | undefined => {
   if (CLAUSE_END.test(after) || AFTER_CAN.test(after)) return 'verb';
@@ -50,10 +65,9 @@ const canOrDid = (before: string, after: string): string | undefined => {
 
 const giveOrLet = (before: string, after: string): string | undefined => {
   if (TO_SOMEONE.test(after)) return 'preposition';
+  if (SO_AS_TO_BE.test(after)) return 'conjunction';
   return ASKED_TO.test(before) || VERB_AFTER_LET.test(after) ? 'auxiliary' : undefined;
 };
-
-const countOrBody = (before: string, after: string): string => (AFTER_NUMBER.test(before) || POINTS.test(after) ? 'classifier' : 'noun');
 
 /** After ทรง "shape": หมวกทรงกว้าง "a wide hat". Before a verb it is a royal word. */
 const HOW_SHAPED = /^(?:กว้าง|กลม|สูง|เตี้ย|ยาว|สั้น|เหลี่ยม|แคบ|ผม|เรียว|รี|ใหญ่|เล็ก)/u;
@@ -63,7 +77,7 @@ const BEFORE_UP_OR_DOWN =
   /(?:มาก|น้อย|สูง|ต่ำ|ดี|แย่|เพิ่ม|ลด|ใหญ่|เล็ก|ยิ่ง|เร็ว|ช้า|แรง|หนัก|เบา|เกิด|ยก|ลุก|สร้าง|จัด|ตั้ง|ก่อ|เขียน|ผลิต|พัฒนา|ทำ|นั่ง|ล้ม|ตก|วาง|หยุด|จบ|ปิด|สิ้นสุด|ขึ้น|อีก)$/u;
 
 /** After a describing word: very, more, already, or the end: ถูกมาก "very cheap", แก่แล้ว "old now". */
-const AFTER_DESCRIBING = /^(?:$|\s*\p{P}|มาก|กว่า|แล้ว|ไหม|จัง|เกิน|ที่สุด|ลง|นะ|ครับ|ค่ะ|คะ)/u;
+const AFTER_DESCRIBING = /^(?:$|\s*\p{P}|มาก|กว่า|แล้ว|ไหม|จัง|เกิน|ที่สุด|ลง|นะ|ครับ|ค่ะ|คะ|ทั้ง|วิธี|ต้อง)/u;
 /** Before หลัง these make it a part of the body: ปวดหลัง "a sore back". */
 const BEFORE_BACK = /(?:ปวด|เจ็บ|แผ่น)$/u;
 
@@ -75,11 +89,57 @@ const GOING = /(?:ไป|มา|ส่ง|ถึง|กลับ|เดินท
 const STILL_DOING = /^(?:ไม่|ได้|คง|มี|เป็น|ต้อง|อยู่|ไป|มา)/u;
 const DONE_AMONG_THEMSELVES = /(?:โทษ|คุย|ทะเลาะ|เล่น|ตกลง|แบ่ง|ฆ่า|ช่วย|พูด|ทำ|จัดการ|สู้|แข่ง|ขัดแย้ง)$/u;
 
+/** After these ที่ is "at": what is or goes, stops or looks somewhere. */
+const BEFORE_AT =
+  /(?:อยู่|ไป|มา|ไว้|นั่ง|แตะ|เริ่ม|เริ่มต้น|ดู|มอง|กลับ|หยุด|เกิดขึ้น|ยืน|นอน|เรียน|ทำงาน|ติด|พบ|พบกัน|เจอ|ยื่น|จบ|ปิด|พิง|จ้อง|ชี้|ตั้งแต่|พัก|ลงจอด|รอ|กด|เน้น|เลื่อน)\s?$/u;
+/** Before these ที่ is "that, which" all the same: a verb, a describing word or who does it. */
+const NO_PLACE =
+  /^(?:มี|จะ|เรา|ไม่|ถูก|ดี|เป็น|จำเป็น|อยู่|ได้|คน|สำคัญ|ต้อง|สามารถ|ว่า|มา|กำลัง|ผ่าน|น่า|ผิด|เคย|ใช้|ทำ|อาจ|ยัง|ตน|ผู้|เห็น|ผม|ควร|ต่าง|แตก|เขา|ช่วย|เหลือ|สูง|เธอ|พวก|มัน|คุณ|ทั้ง|เล็ก|ใหญ่|สวย|เรียก|สุด|ชอบ|รัก|เกาะ|คอย)/u;
+const PLACE =
+  /^\s?(?:\d|จังหวัด|เบาะ|อู่|บริเวณ|บ้าน|เมือง|หาง|กรุง|ค่าย|โรง|ห้อง|ตู้|หน้า|ร้าน|ระดับ|สนาม|ลาน|ประตู|เขต|วัด|โต๊ะ|จัตุรัส|อำเภอ|สถานี|ศูนย์|มหาวิทยาลัย|ตลาด|ประเทศ|ท่า|สวน|ป้าย|มุม|พื้น|ปลาย|ด้าน|ขอบ|ริม|เชิง|คอ(?!ย)|จมูก|แท่ง|สำนักงาน|ถนน|หมู่บ้าน|ทะเล|ชายหาด)/u;
+/** After ถึง these are what someone does because of it: ทำไมถึงคอยาว "why is its neck so long". */
+const WHY = /(?:ทำไม|เรา|เธอ|เขา|ฉัน|ผม|คุณ|มัน)$/u;
+const MUST = /^(?:ต้อง|จะต้อง|ได้มา|ไม่)/u;
+const AT_START = /(?:^|[\s\p{P}])$/u;
+/** Before อัน these still count: which one, this one. */
+const DESCRIBED_BY = /^(?:สวยสด|ยอดเยี่ยม|งดงาม|สวย|ยิ่งใหญ่|เป็น|แสน|น่า|วกวน|ดี|มี|ยาวนาน|สำคัญ|ทรง)/u;
+const GOES_ON = /(?:พูด|เล่น|เดินทาง|เดิน|กล่าว|ทำ|อ่าน|เล่า|ร้อง|ถาม|กิน|เรียน|อยู่|ไป|นอน)$/u;
+const OF_A_STATE = /(?:ไป|กัน|ทั้ง|ผิด|เปียก|ถูก)$/u;
+const FRIEND_NAMED =
+  /^(?:ไก่|ลิง|แมว|หมา|สุนัข|กระรอก|กระต่าย|นก|หนู|ช้าง|เต่า|งู|หนอน|ผึ้ง|ผีเสื้อ|เด็ก|ตัว|วัว|ปลา|กบ|เสือ|สิงโต|หมู|ม้า|เป็ด|แมง|แมลง|อีกา|มด|หมี|ลูก|แท่ง|จระเข้|ยีราฟ|ตุ๊กตา|ค้างคาว|จิ้งจอก|แพะ|กวาง|ลา(?!\p{M}))/u;
+
+const atOrThat = (before: string, after: string): string =>
+  PLACE.test(after) || (BEFORE_AT.test(before) && !NO_PLACE.test(after)) ? 'preposition' : 'pronoun';
+
 /** The class (as sense-fit.ts names classes) of a Thai `word` between `before` and `after`; undefined when they do not tell. */
 export function thaiClassInContext(word: string, before: string, after: string): string | undefined {
   switch (word) {
     case 'ได้':
       return canOrDid(before, after);
+    case 'ที่':
+      return atOrThat(before, after);
+    case 'ถึง':
+      if (WHY.test(before) || MUST.test(after)) return 'adverb';
+      // "2 ถึง 4 นิ้ว": from two to four.
+      return AT_START.test(before) && !/\d\s*$/u.test(before) ? 'conjunction' : undefined;
+    case 'พอ':
+      return AT_START.test(before) && !CLAUSE_END.test(after) ? 'conjunction' : 'adverb';
+    case 'ส่วน':
+      // "ส่วนที่อันตรายที่สุด": the part that is the most dangerous.
+      return AT_START.test(before) && !CLAUSE_END.test(after) && !after.startsWith('ที่') ? 'conjunction' : undefined;
+    case 'อัน':
+      if (countsBeside(before, after)) return 'classifier';
+      return DESCRIBED_BY.test(after) ? 'pronoun' : undefined;
+    case 'ดอก':
+    case 'คัน':
+    case 'ตน':
+      return countsBeside(before, after) ? 'classifier' : undefined;
+    case 'ต่อ':
+      return GOES_ON.test(before) && !/^\s*\p{Lu}/u.test(after) ? 'adverb' : undefined;
+    case 'หมด':
+      return OF_A_STATE.test(before) ? 'adverb' : 'verb';
+    case 'เจ้า':
+      return FRIEND_NAMED.test(after) ? 'noun' : 'pronoun';
     case 'ให้':
       return giveOrLet(before, after);
     case 'ตัว':
@@ -95,7 +155,7 @@ export function thaiClassInContext(word: string, before: string, after: string):
     case 'พัน':
       return !AFTER_NUMBER.test(before) && WRAPPED.test(after) ? 'verb' : undefined;
     case 'ยัง':
-      return GOING.test(before) && !STILL_DOING.test(after) ? 'preposition' : undefined;
+      return GOING.test(before) && !STILL_DOING.test(after) ? 'preposition' : 'adverb';
     case 'กันเอง':
       return DONE_AMONG_THEMSELVES.test(before) ? 'adverb' : undefined;
     case 'ใช่':

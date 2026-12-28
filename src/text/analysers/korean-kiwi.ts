@@ -402,6 +402,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   countersAfterNumbers(tokens);
   ordinalsBeforeNumbers(tokens);
   sensesBeforeVerbs(tokens);
+  sensesFromBefore(tokens);
   placeUnitLists(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
   return tokens;
@@ -559,6 +560,30 @@ function reread(token: Token, lemma: string, wordClass: string): void {
   token.wordClass = wordClass;
   const sense = usualSense(lemma, wordClass);
   if (sense) setSense(token, sense);
+}
+
+/** Whether a word ends in this ending (EC: one that joins it to the next verb). */
+const endsIn = (token: Token | undefined, ending: RegExp) => ending.test(token?.endings?.at(-1) ?? '');
+
+/** What 그, 이 and 저 mean with the plural's 들. */
+const THEY: Readonly<Record<string, string>> = { 그: 'they, them', 이: 'these people, they', 저: 'those people, they' };
+
+/**
+ * Words whose meaning the word before them, or the plural's 들, settles (Korean starter book, 27 Dec 2026): 있다 and 없다
+ * after 수 are "can" and "cannot", and 수밖에 없다 is "to have no choice"; 지다 after a verb in -어 is "to become" (쉬워
+ * 지다), not "to lose"; 말다 after one in -고 is "to end up", not "not to do"; and 그들 is "they", not "he, she".
+ */
+function sensesFromBefore(tokens: readonly Token[]): void {
+  const words = tokens.filter((token) => token.isWord);
+  words.forEach((token, i) => {
+    const before = words[i - 1];
+    if (before?.lemma === '수' && token.lemma === '있다') token.gloss = 'can (after 수)';
+    else if (before?.text === '수밖에' && token.lemma === '없다') token.gloss = 'to have no choice but to (after 수밖에)';
+    else if (before?.lemma === '수' && token.lemma === '없다') token.gloss = 'cannot (after 수)';
+    else if (token.lemma === '지다' && endsIn(before, /^(?:어|아|여)\/EC/u)) token.gloss = 'to become, to get (after a verb or an adjective)';
+    else if (token.lemma === '말다' && endsIn(before, /^고\/EC/u)) token.gloss = 'to end up (doing)';
+    else if (token.wordClass === 'Pronoun' && token.lemma && THEY[token.lemma] && token.text.startsWith(`${token.lemma}들`)) token.gloss = THEY[token.lemma]!;
+  });
 }
 
 /** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */

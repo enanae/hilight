@@ -244,3 +244,19 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
     expect(fittingSense(making, null, 'noun, adjective or adverb'), 'the verb says more than the note').toBe(-1);
   });
 });
+
+describe('a word that turned into nothing but helping words', () => {
+  const line = (partOfSpeech: string, text: string, fromAnalyser?: true) => ({ partOfSpeech, text, ...(fromAnalyser && { fromAnalyser }) });
+
+  it('does not take a verb that says more: Korean 하다 in "had to do" is no "to have, to eat"', () => {
+    const senses = [line('Verb', 'to do'), line('Verb', 'to have, to eat'), line('Verb', 'to have to')];
+    const said = (own: string[]) => fittingSense(senses, { whole: 'They had to do everything at night.', own, to: 'en' }, 'Verb');
+    expect(said(['had'])).toBe(2);
+    expect(fittingSense(senses.slice(0, 2), { whole: 'They had to do everything at night.', own: ['had'], to: 'en' }, 'Verb')).toBe(0);
+  });
+
+  it('keeps the sense its analyser read in the sentence: 한 is "one" where the translation has "An"', () => {
+    const senses = [line('', 'one', true), line('Determiner', 'about, around'), line('Determiner', 'one')];
+    expect(fittingSense(senses, { whole: 'An elephant will drink water.', own: ['An'], to: 'en' }, 'Determiner')).toBe(0);
+  });
+});

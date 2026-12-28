@@ -55,15 +55,50 @@
 起	up (after a verb)	up (after a verb: 站起 stand up)
 跟	follow	to follow
 过	(has done before, ever)	have ever done, have done before
-过	pass, cross	to pass, to cross
-过	spend (time)	to spend (time)
+过	pass, cross	to pass, to cross; to spend (time)
+过	spend (time)	to pass, to cross; to spend (time)
 还	give back, return	to give back, to return
 過	(has done before, ever)	have ever done, have done before
-過	pass, cross	to pass, to cross
-過	spend (time)	to spend (time)
+過	pass, cross	to pass, to cross; to spend (time)
+過	spend (time)	to pass, to cross; to spend (time)
 還	give back, return	to give back, to return
 隻	(for animals, one of a pair)	counts animals, or one of a pair
 会	can (a learned skill)	can, to know how to
 會	can (a learned skill)	can, to know how to
 米	rice	rice; metre
 待	to treat, to wait for	to wait for; to treat (a person)
+片	film; flat, thin piece	flat piece, slice
+片	slice, piece, stretch (for flat pieces and wide areas)	flat piece, slice
+頂	to push against, to replace	to carry on the head; to push against
+顶	to push against, to replace	to carry on the head; to push against
+總	general, chief, total	chief, general; total
+總	always, in the end	always; sooner or later
+总	general, chief, total	chief, general; total
+总	always, in the end	always; sooner or later
+信	to believe, to trust	to believe
+信	letter, mail	letter; trust
+過去	past, last (過去五年 the last five years)	the past
+過去	to go over, to pass by	to go over; over, across (after a verb)
+过去	past, last (過去五年 the last five years)	the past
+过去	to go over, to pass by	to go over; over, across (after a verb)
+系	department (of a university)	department (at a university); system
+系	system, series	department (at a university); system
+叫	to be called	to be called; to call, to shout
+叫	to call, to shout, to order	to be called; to call, to shout
+氣	air, gas, breath	air, gas; anger
+气	air, gas, breath	air, gas; anger
+靠	to lean on, to depend on	to come near, to lean on, to depend on
+又	and also (both ... and)	both, as well (又大又圓: both big and round)
+过	to pass, to cross	to pass, to cross; to spend (time)
+过	to spend (time)	to pass, to cross; to spend (time)
+過	to pass, to cross	to pass, to cross; to spend (time)
+過	to spend (time)	to pass, to cross; to spend (time)
+再	again	again; then, not until
+什么	what	what; something, anything
+什么	anything, something	what; something, anything
+什麼	what	what; something, anything
+什麼	anything, something	what; something, anything
+几	how many	a few, several; how many (in a question)
+几	a few	a few, several; how many (in a question)
+幾	how many	a few, several; how many (in a question)
+幾	a few	a few, several; how many (in a question)

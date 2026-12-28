@@ -1,7 +1,7 @@
 import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
 import type { Limit } from '../limiter';
-import { isOnline } from './network';
+import { deviceSaysOffline, isOnline } from './network';
 import { offlineSections } from './offline-dictionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
 import { descriptionOf } from '../languages/all';
@@ -18,6 +18,7 @@ import {
 } from './wiktionary-page';
 import { listsForm, searchCandidates, searchFindsForm, searchUrl } from './wiktionary-search';
 import { seeSections, seeTarget } from './wiktionary-see';
+import { starterSections } from './starter-definitions';
 
 export type WiktionaryAnswer =
   /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
@@ -231,6 +232,8 @@ async function fetchPage(language: string, word: string, options: RequestOptions
 export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
   const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
   if (misses.has(key)) return MISSING;
+  const starter = await fromStarterBook(language, word);
+  if (starter) return starter;
   // Known to be offline: the downloaded dictionary answers at once, without waiting for a request to fail.
   const offline = isOnline() ? null : await fromDownloadedDictionary(language, word);
   if (offline) return offline;
@@ -241,6 +244,17 @@ export async function fetchWiktionary(language: string, word: string, options: R
   if (answer.kind === 'failed' && !options.signal?.aborted) return (await fromDownloadedDictionary(language, word)) ?? answer;
   if (answer.kind === 'missing') misses.add(key);
   return answer;
+}
+
+/**
+ * The word's entry from the open starter book's own definitions (starter-definitions.ts), or that there is none; null for
+ * a word the book does not ask for. Given with no connection, it says nothing about there being one.
+ */
+async function fromStarterBook(language: string, word: string): Promise<WiktionaryAnswer | null> {
+  const sections = await starterSections(language, word);
+  if (sections === null) return null;
+  const offline = deviceSaysOffline() && { offline: true as const };
+  return sections.length > 0 ? { kind: 'found', word, sections, ...offline } : { ...MISSING, ...offline };
 }
 
 /**
@@ -269,7 +283,8 @@ export async function fetchBySearch(language: string, word: string, options: Req
   const name = nameOnWiktionary(language);
   if (!name || !searchFindsForm(language)) return MISSING;
   const key = `search\n${language}\n${word}`;
-  if (misses.has(key)) return MISSING;
+  // A starter book's word without a page is known to have none: nobody waits for a search.
+  if (misses.has(key) || (await starterSections(language, word)) !== null) return MISSING;
   const found = await get(searchUrl(name, word), options);
   if (found.kind !== 'data') return notData(found);
   for (const page of searchCandidates(found.data, word, language).slice(0, MAX_SEARCH_PAGES)) {

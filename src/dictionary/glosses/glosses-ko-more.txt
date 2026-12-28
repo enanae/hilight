@@ -289,3 +289,4 @@
 리마인	Noun	reminder
 버펄로	Noun	buffalo
 소리없이	Adverb	without a sound, silently
+뭐해	Verb	what are you doing?

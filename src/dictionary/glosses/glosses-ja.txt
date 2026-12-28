@@ -1,0 +1,106 @@
+あっという間に	Adverb	in no time, in an instant
+あまりに	Adverb	too, so (much)
+おうち	Noun	house, home
+おばあちゃん	Noun	grandma, granny
+お供え	Noun	offering (to a god or the dead)
+お客	Noun	guest; customer
+お寝坊さん	Noun	sleepyhead
+お手伝い事	Noun	help with the housework, chores
+お望み	Noun	wish, what somebody wants
+お話	Noun	story; talk
+がんばれる	Verb	to be able to keep trying
+その間	Noun	meanwhile, during that time
+どんなに	Adverb	how much, however much
+にらみ合う	Verb	to glare at each other
+ねだる	Verb	to beg for, to pester for
+のぞき込む	Verb	to look into, to peer into
+ばあさん	Noun	old woman; grandma
+ひとふさ	Noun	one bunch (of bananas, grapes)
+ほど遠い	Adjective	far from, nowhere near
+ほんとに	Adverb	really, truly
+もうすぐ	Adverb	soon
+やれる	Verb	to be able to do
+アニータ	Proper noun	Anita (a first name)
+アピヨ	Proper noun	Apiyo (a first name)
+イボイノシシ	Noun	warthog
+インパラ	Noun	impala (an antelope)
+ウガリ	Noun	ugali, a stiff maize porridge
+オドンゴ	Proper noun	Odongo (a first name)
+カゴ	Noun	basket
+カバン	Noun	bag
+カライ	Proper noun	Khalai (a first name)
+ギンギーレ	Proper noun	Gingile (a first name)
+ケニヤ	Proper noun	Kenya
+ゲップ	Noun	burp
+サキマ	Proper noun	Sakima (a first name)
+ザーマ	Proper noun	Zama (a first name)
+シンベグィレ	Proper noun	Simbegwire (a first name)
+タクシー代	Noun	taxi fare
+ティンギ	Proper noun	Tingi (a first name)
+ドサッ	Adverb	with a thud (the sound of something heavy falling)
+ノジベレ	Proper noun	Nozibele (a first name)
+パクッ	Adverb	in one bite, with a snap of the mouth
+ビューン	Adverb	whoosh, zoom (the sound of something fast)
+ピョンピョン	Adverb	hopping, jumping again and again
+ブンブン	Adverb	buzz, buzzing (the sound of bees)
+ブーシー	Proper noun	Vusi (a first name)
+プラスティック	Noun	plastic
+マゴズウェ	Proper noun	Magozwe (a first name)
+ミツオシエ	Noun	honeyguide (a bird)
+メンドリ	Noun	hen
+ヤリ	Noun	spear
+ヨタヨタ	Adverb	with unsteady steps
+ラヒーム	Proper noun	Rahim (a first name)
+ルオ語	Proper noun	Luo (a language of Kenya)
+ワンガリ	Proper noun	Wangari (a first name)
+ンゲデ	Proper noun	Ngede (a name)
+三本	Noun	three (long thin things: sticks, bananas, trees)
+二本	Noun	two (long thin things: sticks, bananas, trees)
+人びと	Noun	people
+会える	Verb	to be able to meet
+何か月	Noun	how many months; several months
+何枚	Noun	how many (thin flat things: sheets, plates)
+何百万	Numeral	millions
+作れる	Verb	to be able to make
+元気づける	Verb	to cheer up, to encourage
+切り傷	Noun	cut (a wound)
+取りすぎる	Verb	to take too much
+学べる	Verb	to be able to learn
+小袋	Noun	small bag
+山刀	Noun	machete, large knife
+座れる	Verb	to be able to sit
+引きずり出す	Verb	to drag out
+徐々に	Adverb	gradually, little by little
+心地よい	Adjective	pleasant, comfortable
+怒り狂う	Verb	to be furious, to rage
+手伝える	Verb	to be able to help
+投げつける	Verb	to throw at
+抜け落ちる	Verb	to fall out
+指さす	Verb	to point at
+探し出す	Verb	to find, to track down
+数か月	Noun	several months
+数週間	Noun	several weeks
+木の下	Noun	under the tree
+木切れ	Noun	piece of wood
+未払い	Noun	not yet paid
+本当に	Adverb	really, truly
+気がつく	Verb	to notice, to realise
+水遊び	Noun	playing in the water
+水飲み場	Noun	place to drink water
+洗える	Verb	to be able to wash
+父さん	Noun	dad
+狩り用	Noun	for hunting
+移り住む	Verb	to move (to live in another place)
+立ち止る	Verb	to stop walking, to stand still
+紙くず	Noun	waste paper, scraps of paper
+結びつける	Verb	to tie to, to connect
+行きだす	Verb	to start to go
+貰える	Verb	to be able to get; to be given
+走りさる	Verb	to run away, to run off
+走り去る	Verb	to run away, to run off
+道すがら	Adverb	on the way, along the way
+飛びそこねる	Verb	to fail to jump, to miss the jump
+食べごろ	Noun	ripe, just right to eat
+飾れる	Verb	to be able to decorate
+首元	Noun	the neck, around the neck
+駆けよる	Verb	to run up to

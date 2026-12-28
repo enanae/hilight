@@ -31,9 +31,9 @@ olarak	Postposition	as
 kadar	Postposition	until, up to
 kadar	Postposition	as ... as, as much as
 ben	Pronoun	I
-diye	Particle	(introduces what was said or thought)
+diye	Particle	saying, that; used after what was said, thought or heard (geliyorum diye: saying that he or she was coming)
 diye	Conjunction	so that, in case
-ya	Conjunction	or (ya da), either
+ya	Conjunction	or (ya da: or), either; what if
 ya	Particle	(adds emphasis), you know
 değil	Particle	not, is not
 ise	Conjunction	as for, while, however

@@ -187,21 +187,26 @@ function ownSensesFirst(senses: readonly Sense[]): Sense[] {
 /** How many meanings of each part of a compound are listed. */
 const PART_SENSES = 3;
 
+/** A part's own meanings, or for a word printed whole between hyphens all it means when it stands alone. */
+function sensesOfPart(part: DictionaryEntry, levelWord: LevelWord | null): Sense[] {
+  return levelWord ? wordSenses(part, undefined, [], levelWord(part.word)) : part.definitions.filter((d) => !d.formOf).map(asSense);
+}
+
+type LevelWord = (word: string) => string | undefined;
+
 /**
  * The meanings of a compound the dictionary has no entry for, from its parts' entries (krigsakademiet: krig,
- * akademi): first the parts side by side, each with its first meaning, then each part's meanings.
+ * akademi): first the parts side by side, each with its first meaning, then each part's meanings. `levelWord` is given
+ * where the parts are words printed whole (Ukrainian жовто-синього): each may be a form of another word, whose meaning
+ * is then shown, as when it stands alone. Not for a part found inside a word: on 120 lines of news in Danish,
+ * Norwegian and Swedish that changed five words, three for the worse (betjent "to serve"; 27 Dec 2026).
  */
-export function partSenses(parts: readonly DictionaryEntry[]): Sense[] {
-  const first = (part: DictionaryEntry) => part.definitions.find((d) => !d.formOf)?.text ?? '';
+export function partSenses(parts: readonly DictionaryEntry[], levelWord: LevelWord | null = null): Sense[] {
   if (parts.length === 0) return [];
+  const each = parts.map((part) => ({ word: part.word, senses: sensesOfPart(part, levelWord) }));
   return [
-    { text: parts.map((part) => `${part.word} ${first(part)}`.trim()).join(' + '), partOfSpeech: '' },
-    ...parts.flatMap((part) =>
-      part.definitions
-        .filter((d) => !d.formOf)
-        .slice(0, PART_SENSES)
-        .map((d) => ({ text: `${part.word}: ${d.text}`, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) })),
-    ),
+    { text: each.map(({ word, senses }) => `${word} ${senses[0]?.text ?? ''}`.trim()).join(' + '), partOfSpeech: '' },
+    ...each.flatMap(({ word, senses }) => senses.slice(0, PART_SENSES).map((sense) => ({ text: `${word}: ${sense.text}`, partOfSpeech: sense.partOfSpeech }))),
   ];
 }
 
