@@ -81,8 +81,11 @@ async function main() {
   }
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
+  let engineAnswered = false;
   page.on('console', (message) => {
-    if (message.text().startsWith('translation engine: ')) console.log(message.text());
+    if (!message.text().startsWith('translation engine: ')) return;
+    engineAnswered ||= message.text().includes(' translated ');
+    console.log(message.text());
   });
   let crashed = false;
   page.on('crash', () => {
@@ -200,6 +203,7 @@ async function main() {
   }
   if (translate) {
     console.log(`translation at the first word: ${(await pressTranslate()) ? 'done' : 'not offered or not done in 5 min'}`);
+    console.log(`  the panel says: ${await page.evaluate(() => document.querySelector('.hl-popup')?.innerText.replace(/\s+/gu, ' ') ?? 'nothing')}`);
     report('translated');
   }
   for (let i = 1; i <= steps; i++) {
@@ -221,6 +225,11 @@ async function main() {
       most = 0;
     }
     if (translate) console.log(`  engine: ${(await page.evaluate(() => window.__engine.splice(0))).join(', ') || 'nothing'}`);
+  }
+  if (translate && !engineAnswered) {
+    // On 28 Dec 2026 the engine never started, and the check passed though it had measured no translation.
+    const panel = await page.evaluate(() => document.querySelector('.hl-popup')?.innerText.replace(/\s+/gu, ' ') ?? 'no panel');
+    throw new Error(`Nothing was translated on the device, so this run measured nothing of it. The panel says: ${panel}`);
   }
   if (voice) {
     // The voice marks its steps (hilight-voice-…): proof that the Piper voice was loaded and spoke, not the device's.
