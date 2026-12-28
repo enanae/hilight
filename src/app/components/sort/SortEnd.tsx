@@ -11,7 +11,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { HARDER, skipName, type Outcome, type Sort } from '../../../pile/pile';
+import { HARDER, knownOfLast, skipName, type Outcome, type Sort } from '../../../pile/pile';
 import { levels, vocabularyVersion } from '../../state';
 import { knownShare } from '../../../vocab/coverage';
 import { openBookWords } from '../../book-words';
@@ -136,7 +136,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
             <div class="sort-box sort-harder" role="status">
               <p class="sort-harder-title">These are getting harder</p>
               <p>
-                You marked few of the last {HARDER.of} words {levelName(levels.value, KNOWN)}. The rest are best learned in the book, where the story helps.
+                You marked {knownOfLast(sort)} of the last {HARDER.of} words {levelName(levels.value, KNOWN)}. The others are easier to learn while you read them in the book.
               </p>
             </div>
           )}

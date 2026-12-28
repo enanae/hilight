@@ -13,7 +13,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 
 <p>
   <img src="docs/readme/start.png" width="200" alt="The start page: pick the language you are learning and open a free starter book." />
-  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, Know it or Not sure." />
+  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, with a level to choose: Unknown, Learning or Known." />
   <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and a dot for each card of the round." />
 </p>
 

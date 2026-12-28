@@ -202,15 +202,8 @@ export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   const seen = [];
   // Ties go by the book since PR 765, so the names, met once near the end, come in a later round: Sort more takes it on.
-  // A round ends on its review: Save, then Sort N more.
   const next = async () => {
     if ((await shown()) !== null) return shown();
-    const save = await page.evaluate(() => {
-      const button = [...document.querySelectorAll('.sort-wide')].find((b) => /^Save/.test(b.textContent));
-      button?.click();
-      return button !== undefined;
-    });
-    if (!save) return null;
     await page.waitFor(() => document.querySelector('.sort-more, .sort-start-reading'), { message: 'the round end' });
     const more = await page.evaluate(() => {
       const button = document.querySelector('.sort-more');

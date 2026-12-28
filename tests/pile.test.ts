@@ -9,6 +9,7 @@ import {
   cutOut,
   skipName,
   gettingHarder,
+  knownOfLast,
   sourcesWithWords,
   startSort,
   undo,
@@ -135,6 +136,7 @@ describe('the pile (SP3)', () => {
 
   it('says the words are getting harder when 4 of the last 6 were given a level below Known (SF3)', () => {
     expect(gettingHarder({ answers: [known, learning, unknown, known, learning, unknown] })).toBe(true);
+    expect(knownOfLast({ answers: [known, known, learning, unknown, known, learning, unknown] })).toBe(2);
     expect(gettingHarder({ answers: [unknown, unknown, unknown, unknown, known, known, known] })).toBe(false);
     expect(gettingHarder({ answers: [unknown, unknown, unknown, unknown] })).toBe(false);
     // An ignored word is a name or another language's: it says nothing of how hard the words are.
