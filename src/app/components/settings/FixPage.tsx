@@ -42,7 +42,7 @@ function extraMemoryNote(extraMb: number): string {
 }
 const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
 /** On an iPhone or iPad, where the more accurate pack needs more memory than Safari gives a page (analysers.ts). */
-const LARGE_JAPANESE_LEFT_OUT = "The more accurate Japanese language pack can't be used on iPhone or iPad yet, because it needs more memory than Safari allows a page.";
+const LARGE_JAPANESE_LEFT_OUT = "The more accurate Japanese language pack can't be used on iPhone or iPad yet, because it needs more memory than a page in Safari can use.";
 const HANJA_OPTIONS = [
   { value: 'yes', label: 'show' },
   { value: 'no', label: "don't show" },

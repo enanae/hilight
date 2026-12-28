@@ -1,5 +1,6 @@
 // Flags lines worth reading again in any text file a reader sees: release notes, README, site pages.
-// It points; the reader decides (RULES.md rules 7 to 10). Usage: node tools/wording/check-text.mjs <file> [...]
+// It points; the reader decides (RULES.md rules 7 to 10). A line it passes is NOT proven fine: the hints catch
+// common shapes only, so every sentence is still read by hand. Usage: node tools/wording/check-text.mjs <file> [...]
 
 import { readFileSync } from 'node:fs';
 import { lineHints, mixedSpellings } from './patterns.mjs';

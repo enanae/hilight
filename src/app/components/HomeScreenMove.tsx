@@ -26,7 +26,7 @@ function MoveSteps() {
   return (
     <ol class="home-screen-steps start-tile-text">
       <li>In Safari, open HiLight and tap Back up now (on HiLight’s Home page, or in Help).</li>
-      <li>Choose Save to Files, or Download if Safari asks. Either way, the file is then in the Files app.</li>
+      <li>Choose Save to Files, or Download if you see that instead. Either way, the file is then in the Files app.</li>
       <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
     </ol>
   );
@@ -67,7 +67,7 @@ const STILL_IN_SAFARI = 'Your words are still in Safari';
 const STARTS_EMPTY = 'Nothing is saved here yet. To bring your words and books here:';
 export const OPEN_THE_FILE = 'Choose the backup file';
 const FRESH = 'Starting fresh?';
-const LEFT_IN_SAFARI = 'Your words in Safari are not moved here. Safari deletes them if you don’t open HiLight there for seven days.';
+const LEFT_IN_SAFARI = 'Your words in Safari are not moved here. If you don’t open HiLight in Safari for seven days, they may be deleted.';
 export const GO_TO_START = 'Start fresh';
 export const COPY_ADDRESS = 'Copy';
 

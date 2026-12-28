@@ -8,7 +8,7 @@ import { whileWorking } from '../while-working';
 /** WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
  * site's stored data after seven days of use without a visit; a Home Screen web app counts only the days it is used. */
 const TITLE = 'HiLight on your Home Screen';
-const WHY = "On the Home Screen, HiLight opens full screen, like an app. Safari can delete a website's saved data after seven days without a visit, but HiLight on the Home Screen keeps it.";
+const WHY = "On the Home Screen, HiLight opens full screen, like an app. In Safari, data saved by a website may be deleted after seven days without a visit, but on the Home Screen HiLight keeps it.";
 const STEPS: { icon: IconName; text: string }[] = [
   { icon: 'share-in-safari', text: 'In Safari, tap Share' },
   { icon: 'add-square', text: 'Choose Add to Home Screen' },
