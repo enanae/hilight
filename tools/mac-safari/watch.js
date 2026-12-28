@@ -49,5 +49,10 @@
     samples.forEach((x, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
     await new Audio(URL.createObjectURL(new Blob([view], { type: 'audio/wav' }))).play();
   };
-  window.__sounds = { played, last: null, afresh, asFile, states: () => contexts.map((context) => `${context.state} ${context.currentTime.toFixed(1)}`) };
+  /** As a file, once every AudioContext of the page is closed. To be called within a press. */
+  const asFileAlone = () => {
+    for (const context of contexts) if (context.state !== 'closed') void context.close();
+    return asFile();
+  };
+  window.__sounds = { played, last: null, afresh, asFile, asFileAlone, states: () => contexts.map((context) => `${context.state} ${context.currentTime.toFixed(1)}`) };
 })();

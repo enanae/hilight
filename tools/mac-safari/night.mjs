@@ -10,7 +10,7 @@
  * --listener  a program that prints "<time in ms> <loudness in dB>" for each 100 ms of what the Mac plays
  *             (`listen`), and hides Safari or shows it again (`hide`, `show`)
  * --driver    the driver's program, for trying the walk in another browser; --longest-away <minutes>, --rounds <n>;
- *             --steps <step>,<step>... in this order instead of a random one
+ *             --steps <step>,<step>... in this order instead of a random one; --often <step> takes that one half of the time
  *
  * In the folder: log.jsonl, one line for each step. A line with "silent": true is what this looks for.
  */
@@ -32,6 +32,7 @@ const { values: options } = parseArgs({
     listener: { type: 'string' },
     driver: { type: 'string', default: 'safaridriver' },
     steps: { type: 'string' },
+    often: { type: 'string' },
     port: { type: 'string', default: '4860' },
     rounds: { type: 'string', default: '1000' },
     'longest-away': { type: 'string', default: '15' },
@@ -94,7 +95,8 @@ if (options.listener) {
     if (heard.length > 2000) heard.shift();
   });
 }
-const loudest = (from, to) => Math.max(-120, ...heard.filter(([at]) => at >= from && at <= to).map(([, db]) => db));
+const readings = (from, to) => heard.filter(([at]) => at >= from && at <= to).map(([, db]) => db);
+const loudest = (from, to) => Math.max(-120, ...readings(from, to));
 const safari = (what) => options.listener && execFileSync(options.listener, [what]);
 
 // ---- Safari ----
@@ -236,7 +238,11 @@ const STEPS = {
 async function whatWasHeard(from) {
   await sleep(4000);
   const sounds = await evaluate((since) => window.__sounds.played.filter(({ at, seconds }) => at >= since && seconds > 0.1), from);
-  return sounds.map(({ at, ...sound }) => ({ ...sound, heardDb: loudest(at, at + sound.seconds * 1000 + 400), beforeDb: loudest(at - 600, at - 150) }));
+  // `readings` tells a silent Safari from a listener that has stopped.
+  return sounds.map(({ at, ...sound }) => {
+    const end = at + sound.seconds * 1000 + 400;
+    return { ...sound, afterPressMs: at - from, heardDb: loudest(at, end), readings: readings(at, end).length, beforeDb: loudest(at - 600, at - 150) };
+  });
 }
 
 async function listenAndHear() {
@@ -249,7 +255,7 @@ async function listenAndHear() {
   const messages = await evaluate(() => [...document.querySelectorAll('.message-line')].map((line) => line.textContent.replace(/\s+/g, ' ').trim()));
   return { sounds, messages, states: await evaluate(() => window.__sounds.states()) };
 }
-const isSilent = (sounds) => options.listener !== undefined && sounds.length > 0 && Math.max(...sounds.map(({ heardDb }) => heardDb)) < HEARD_ABOVE_DB;
+const isSilent = (sounds) => options.listener !== undefined && sounds.length > 0 && sounds.some(({ readings }) => readings > 0) && Math.max(...sounds.map(({ heardDb }) => heardDb)) < HEARD_ABOVE_DB;
 
 /** The silent tab: is the same word heard from a new start, as a file, after a reload? */
 async function lookCloser() {
@@ -260,8 +266,12 @@ async function lookCloser() {
     log({ silentTab: way, sounds: await whatWasHeard(from) });
   };
   if (await evaluate(() => window.__sounds.last !== null)) {
-    await inAPress('afresh');
+    for (const way of ['asFile', 'afresh', 'asFileAlone']) await inAPress(way);
+    await sleep(30_000);
     await inAPress('asFile');
+  } else {
+    await sleep(30_000);
+    log({ silentTab: 'the next word, half a minute later', ...(await listenAndHear()) });
   }
   await STEPS.reload();
   log({ silentTab: 'after a reload', ...(await listenAndHear()) });
@@ -291,7 +301,7 @@ async function round(number) {
     await openTheBook();
     await getTheVoice();
     for (let i = 0; i < STEPS_IN_A_ROUND && Date.now() < END; i++) {
-      const step = options.steps ? options.steps.split(',')[i] : pick(Object.keys(STEPS));
+      const step = options.steps ? options.steps.split(',')[i] : options.often && Math.random() < 0.5 ? options.often : pick(Object.keys(STEPS));
       if (!step) break;
       try {
         const more = await STEPS[step]();
