@@ -12,17 +12,18 @@
  * languages are gone through again when it is opened (forgetKeptShown).
  */
 import { readSittings, loadSittings } from '../diary/sittings';
-import { formTable, lookUpForms } from '../forms/registry';
+import { formTable } from '../forms/registry';
 import type { FormTable } from '../forms/table';
 import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
 import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber } from '../forms/usual-lists';
-import { createFormStore, forms, storedReadings } from '../phrases/forms';
-import { createLevelForms } from '../vocab/level-forms';
+import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
 import type { Level } from '../types';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { allEncounters } from './encounters';
+import { keepWhatLookupsShowed, tableCameLater } from './first-table';
+import { wordsFollowed } from './words-followed';
 
 /**
  * localStorage: the languages gone through, { "es": "2026-12-22T15:00:00.000Z" }, and after the date the number of the
@@ -36,6 +37,9 @@ export function cleanKeptShown(value: unknown): Record<string, string> | undefin
   const kept = Object.entries(value).filter((entry): entry is [string, string] => /^[a-z]{2,3}$/iu.test(entry[0]) && typeof entry[1] === 'string');
   return kept.length > 0 ? Object.fromEntries(kept) : undefined;
 }
+
+/** Whether what the language's words show has been gone through on this device, or in the backup its words came from. */
+export const keptShownLevels = (language: string): boolean => done()[language] !== undefined;
 
 function done(): Record<string, string> {
   try {
@@ -115,6 +119,11 @@ export async function keepShownLevels(language: string): Promise<number> {
   // Today's list could not be read (offline, first opened after an update): nothing has changed yet, so it waits for the list.
   if (usualListNumber(language) > 0 && !table.withoutUsual) return 0;
   await Promise.all([vocabulary.load(language), loadSittings()]);
+  if (entry === undefined && tableCameLater(language)) {
+    const kept = keepWhatLookupsShowed(language);
+    noteDone(language);
+    return kept;
+  }
   const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
   const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, listOf(entry), saved);
   noteDone(language);
@@ -143,7 +152,7 @@ async function keepFromEarlierList(language: string, table: FormTable, list: num
   const earlier = usualListAt(language, list, today);
   const base = table.withoutUsual!;
   const tableThen = tableReadAsAt(language, list, participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier) : withUsualFirst(base, earlier));
-  const followed = await followedWith(language, tableThen, saved);
+  const followed = await wordsFollowed(language, tableThen, saved);
   const met = wordsMet(language);
   const together = wordsMarkedTogether(language);
   let kept = 0;
@@ -158,17 +167,4 @@ async function keepFromEarlierList(language: string, table: FormTable, list: num
     kept++;
   }
   return kept;
-}
-
-/** The word whose level each word showed when this table was in use, with the reader's lookups and readings. */
-async function followedWith(language: string, table: FormTable, saved: ReadonlyMap<string, Level>): Promise<(word: string) => string> {
-  const store = createFormStore({
-    write: async () => {},
-    tables: { answer: (code, word) => lookUpForms(table, code, word), formsOf: (_code, form) => table.formsOf(form), subscribe: () => () => {} },
-    readings: { read: storedReadings.read, add: () => {} },
-  });
-  store.useSaved({ isSaved: (_code, word) => saved.has(word), showsLevelOf: () => undefined });
-  await store.load(language);
-  const levels = createLevelForms(store);
-  return (word) => levels.formOf(language, word);
 }

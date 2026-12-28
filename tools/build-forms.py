@@ -47,9 +47,15 @@ INNER_STRESS = {'it': re.compile(r'[àèéìíòóùú].')}
 STRESS_MARKS = {'ru': re.compile('[\u0300\u0301]'), 'uk': re.compile('[\u0300\u0301]')}
 # Languages whose tables would be too big to download (Turkish nouns have a hundred forms each: 3.8 MB): only the
 # forms of words in the wordfreq list are kept, which still holds every word readers meet often.
-RANKED_WORDS_ONLY = {'tr'}
+RANKED_WORDS_ONLY = {'tr', 'en'}
 # Finnish words have hundreds of forms each (44 MB in all): only spellings real text uses (the wordfreq list) are kept.
-SEEN_FORMS_ONLY = {'fi'}
+SEEN_FORMS_ONLY = {'fi', 'en'}
+# Languages where every comparative and superlative follows its word: English "older" is also a noun, and "better" a verb
+# and a noun, but a reader who looks one up is shown "comparative of old" and "comparative of good".
+COMPARATIVES_ARE_FORMS = {'en'}
+# Languages where a word with no other dictionary form names itself, so that no lookup takes its level elsewhere: English
+# pages open with abbreviations, and "be" was looked up as BE.
+NAMES_ITS_OWN_WORDS = {'en'}
 # Languages that write their nouns with a capital.
 CAPITAL_NOUNS = {'de'}
 # How many times rarer than a spelling every other word it is a form of must be for the spelling's own word to come first.
@@ -106,14 +112,22 @@ def indonesian_built_on(form, lemma):
 BUILT_ON = {'id': indonesian_built_on}
 
 
-def form_of(sense):
+def one_word(names, language):
+    """The words named, each without what follows it. English names phrases here ("dogman" is a second spelling of dog man), which are no word's form."""
+    words = [name.get('word', '') for name in names or []]
+    return [word for word in words if ' ' not in word] if language == 'en' else [word.split(' ')[0] for word in words]
+
+
+def form_of(sense, language):
     """The dictionary forms a sense says its word is a form of, unless the sense is old, rare or misspelt; a spelling
     variant's word too ("far" is fare, "muß" muss). Wiktextract sometimes takes a word after the lemma along ("avere
     and" for "ha"): only the first word counts."""
     tags = set(sense.get('tags') or [])
-    if sense.get('alt_of') and not tags & ALT_SKIP and not any(tag[:1].isupper() for tag in tags): return [a.get('word', '').split(' ')[0] for a in sense['alt_of']]
+    # English lists hundreds of abbreviations as second spellings ("y": year, "n": and): not a word's forms.
+    if language == 'en' and tags & {'abbreviation', 'initialism', 'clipping', 'contraction', 'ellipsis'}: return []
+    if sense.get('alt_of') and not tags & ALT_SKIP and not any(tag[:1].isupper() for tag in tags): return one_word(sense['alt_of'], language)
     if tags & SKIP: return []
-    if 'form-of' in tags or sense.get('form_of'): return [f.get('word', '').split(' ')[0] for f in sense.get('form_of') or []]
+    if 'form-of' in tags or sense.get('form_of'): return one_word(sense.get('form_of'), language)
     found = INFLECTION_GLOSS.match((sense.get('glosses') or [''])[0])
     return [found.group(1)] if found else []
 
@@ -186,17 +200,17 @@ def main():
             # An irregular comparative is a word of its own ("melhor" is better, not a form of bem; "mejor", "meilleur");
             # a regular one, which begins as its word does, stays a form ("größer": groß).
             def own_comparative(sense):
-                return bool({'comparative', 'superlative'} & set(sense.get('tags') or [])) and any(lemma[:3].lower() != key[:3] for lemma in form_of(sense))
+                return bool({'comparative', 'superlative'} & set(sense.get('tags') or [])) and any(lemma[:3].lower() != key[:3] for lemma in form_of(sense, language))
             made_from = MADE_FROM.get(language)
             own_word = made_from and any(made_from.match((s.get('glosses') or [''])[0]) for s in senses) and len(d.get('forms', [])) > 1
             only_form = senses and not own_word and all(('form-of' in (s.get('tags') or []) or s.get('form_of') or s.get('alt_of')) and not own_comparative(s) for s in senses)
             for sense in senses:
-                if own_comparative(sense) or own_word: continue
-                for lemma in form_of(sense):
+                if (own_comparative(sense) and language not in COMPARATIVES_ARE_FORMS) or own_word: continue
+                for lemma in form_of(sense, language):
                     if {'comparative', 'superlative'} & set(sense.get('tags') or []): compared[key].add(lemma)
                     add(key, lemma, set(sense.get('tags') or []))
             if only_form:
-                if made_from: add_table_to(form_of(senses[0]), d)
+                if made_from: add_table_to(form_of(senses[0], language), d)
                 continue
             lemmas.add(word)
             add(key, word)
@@ -227,10 +241,10 @@ def main():
     # of its own (its first word would become a dictionary form).
     edits = defaultdict(list)
     for form, found in lemmas_of.items():
-        if form in lemmas: found = [lemma for lemma in found if lemma not in compared[form]]
+        if form in lemmas and language not in COMPARATIVES_ARE_FORMS: found = [lemma for lemma in found if lemma not in compared[form]]
         # A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words.
         found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
-        if language in SEEN_FORMS_ONLY and form not in rank and form not in lemmas: continue
+        if language in SEEN_FORMS_ONLY and form not in rank and (form not in lemmas or language in RANKED_WORDS_ONLY): continue
         if language in RANKED_WORDS_ONLY: found = [lemma for lemma in found if lemma.lower() == form or lemma.lower() in rank]
         built_on = BUILT_ON.get(language)
         if built_on and form in lemmas: found = [lemma for lemma in found if lemma == form or built_on(form, lemma)]
@@ -266,6 +280,7 @@ def main():
         for place, lemma in enumerate(found):
             if form == lemma and len(found) == 1:
                 edits.setdefault(lemma, [])
+                if language in NAMES_ITS_OWN_WORDS: edits[lemma].append(B36[min(len(form), 35)] + form[35:])
                 continue
             keep = 0
             while keep < min(len(form), len(lemma), 35) and form[keep] == lemma[keep]: keep += 1

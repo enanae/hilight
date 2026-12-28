@@ -193,12 +193,22 @@ const split = (key: string) => {
   return { language: key.slice(0, at), word: key.slice(at + 1) };
 };
 
+/** The page's fetch-ahead while it runs, for the words the reader marks. */
+let askForMarked: ((key: string, as: PrintedWord | null) => void) | null = null;
+
+/** Have a word the reader has just marked looked up before the page's other words, as the setting and the connection allow. */
+export function lookUpMarked(language: string, word: string, span: HTMLElement): void {
+  askForMarked?.(keyOf(language, word), printedAt(span));
+}
+
 /** Start fetching ahead on the page; returns a function that stops it. */
 export function startFetchAhead(page: FetchAheadPage): () => void {
   /** The words last read from the page, until it moves or changes. */
   let words: string[] | null = null;
   /** How the words read from the page are printed there (Mutter for mutter), for the lookup. */
   const printed = new Map<string, PrintedWord>();
+  /** The same for the words the reader marked: they are looked up when their page may be gone. */
+  const printedMarked = new Map<string, PrintedWord>();
   /** Whether the chapter's end was on screen when the words were read. */
   let atEnd = false;
   /** The next chapter's first words, once read (keys), and how they are printed; null until asked for. */
@@ -236,7 +246,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     }
     return [];
   };
-  const printedOfWord = (word: string): PrintedWord | undefined => printed.get(word) ?? after?.printed.get(word);
+  const printedOfWord = (word: string): PrintedWord | undefined => printed.get(word) ?? after?.printed.get(word) ?? printedMarked.get(word);
 
   /** Look the word up as the panel will ask for it, `before` included: an Arabic verb after أَنْ is cached apart (arabic-vowels.ts). */
   const lookUp = async (key: string, request: { signal?: AbortSignal; onRequest?: () => void } = {}): Promise<LookupOutcome> => {
@@ -275,6 +285,12 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     lookup: (key, signal, onRequest) => lookUp(key, { signal, onRequest }),
     conditions: () => ({ ...deviceConditions(), foreground: foregroundLookups() > 0 || page.yields?.() === true }),
   });
+
+  const ask = (key: string, as: PrintedWord | null) => {
+    if (as) printedMarked.set(split(key).word, as);
+    fetchAhead.marked(key);
+  };
+  askForMarked = ask;
 
   const moved = () => {
     words = null;
@@ -331,6 +347,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
   moved();
 
   return () => {
+    if (askForMarked === ask) askForMarked = null;
     fetchAhead.stop();
     for (const stop of stops) stop();
     observer?.disconnect();

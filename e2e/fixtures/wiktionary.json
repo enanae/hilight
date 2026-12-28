@@ -925,6 +925,45 @@
           ]
         }
       ]
+    },
+    "is": {
+      "en": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "English",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">third-person singular simple present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"en\"><a rel=\"mw:WikiLink\" href=\"/wiki/be#English\" title=\"be\">be</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "are": {
+      "en": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "English",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">second-person singular simple present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"en\"><a rel=\"mw:WikiLink\" href=\"/wiki/be#English\" title=\"be\">be</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "be": {
+      "en": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "English",
+          "definitions": [
+            {
+              "definition": "to exist"
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {
