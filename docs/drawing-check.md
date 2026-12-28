@@ -25,7 +25,8 @@ A script that takes a drawing through many states can call `faultsOn(page, optio
 ## What it measures
 
 It reads the sizes from `src/styles/theme-tokens.css` and the icons from `src/app/components/Icon.tsx`, so it follows the app when they change. Then it measures what the browser shows:
-- the size of the letters
+- the size of the letters, and their weight: 400 and 600, as the style guide says
+- whether buttons that stand side by side have letters of one size. On 28 Dec 2026 "Next" and "Close" were 17 px and "Ignore word" between them 15 px. Every size was one the app has, and Ane still saw that they looked random
 - the space between things (margins and gaps), and the space inside a thing (padding)
 - corners, and the height of buttons. A button may be higher when its text takes two lines
 - icons whose lines are not in the app
@@ -34,7 +35,8 @@ It reads the sizes from `src/styles/theme-tokens.css` and the icons from `src/ap
 
 - Whether the right step was chosen. 8 px between two groups passes, although the style guide says 16.
 - Whether a shared part, such as the joined row, looks as it does in the app. Copy its styles from the app and compare it with a picture in `/mnt/project-files/current-screens/`.
-- Colours, line heights and the weight of letters.
+- Whether the same kind of text has the same size in every place. Decide it in one place in the drawing: one size and weight for each kind (the word, what is read, buttons, captions).
+- Colours and line heights.
 - Anything that is not on the screen when it measures. Use `--press`, or a script, for the other states.
 
 ## Keeping to the sizes from the start

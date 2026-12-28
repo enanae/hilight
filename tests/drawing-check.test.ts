@@ -65,6 +65,16 @@ describe('a drawing compared with the app', () => {
     expect(faultsIn('<button data-h="47" data-lines="2" style="font-size:15px">Vocabulary page</button>')).toEqual([]);
   });
 
+  it('allows two weights of letters', () => {
+    expect(faultsIn('<div style="font-size:15px;font-weight:600">Known</div><div style="font-size:15px;font-weight:500">Known</div>')).toEqual(['weight of letters: 500']);
+  });
+
+  it('wants one size of letters on buttons side by side, and lets their captions be smaller', () => {
+    const button = (px: number, more = '') => `<span><button data-h="44" style="font-size:${px}px">Next${more}</button></span>`;
+    expect(faultsIn(`<div>${button(17)}${button(15)}</div>`)).toEqual(['letters on buttons side by side: 15 and 17']);
+    expect(faultsIn(`<div>${button(15)}${button(15, '<small style="font-size:13px">once</small>')}</div>`)).toEqual([]);
+  });
+
   it("knows the app's icons, however their numbers are written", () => {
     expect(faultsIn('<svg><path d="M6 14.500l6-6 6 6"/></svg>')).toEqual([]);
     expect(faultsIn('<svg><path d="M12 7.750v13M8.500 11h7M4 12.750a8 8 0 0 0 16 0"/></svg>'), "one of the word panel's own").toEqual([]);
