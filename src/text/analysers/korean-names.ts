@@ -17,8 +17,10 @@
  *   is a compound.
  *
  * Once found, every word that is a name followed by nothing or by particles is read as the name whole (one NNP
- * morpheme) and its particles, whatever Kiwi made of it in that sentence.
+ * morpheme) and its particles, whatever Kiwi made of it in that sentence. So is a noun Kiwi knows and takes apart in a
+ * few sentences (korean-book-nouns.ts).
  */
+import { isTakenApart, nounOfBook, wholeNoun, type NounEvidence } from './korean-book-nouns';
 import type { KiwiMorpheme } from './korean-kiwi';
 
 /**
@@ -133,6 +135,9 @@ export function particlesOf(tail: string, before?: string): string[] | null {
   return null;
 }
 
+/** What follows a cry: a comma, or a mark of surprise. */
+const CALLED_OUT = /^\s*[,!~…]/u;
+
 interface Run {
   text: string;
   start: number;
@@ -147,17 +152,17 @@ function hangulRuns(text: string, morphemes: readonly KiwiMorpheme[]): Run[] {
   for (const match of text.matchAll(HANGUL_RUN)) {
     const start = match.index;
     const end = start + match[0].length;
-    while (from < sorted.length && sorted[from]!.position + sorted[from]!.length <= start) from++;
+    // A piece of no letters at the start of a word (이다 before 라힘이, read as 이 + 라 + 힘) is the word's.
+    while (from < sorted.length && sorted[from]!.position < start && sorted[from]!.position + sorted[from]!.length <= start) from++;
     const inside: KiwiMorpheme[] = [];
-    for (let i = from; i < sorted.length && sorted[i]!.position < end; i++) if (sorted[i]!.position + sorted[i]!.length > start) inside.push(sorted[i]!);
+    for (let i = from; i < sorted.length && sorted[i]!.position < end; i++) if (sorted[i]!.position >= start || sorted[i]!.position + sorted[i]!.length > start) inside.push(sorted[i]!);
     runs.push({ text: match[0], start, morphemes: inside });
   }
   return runs;
 }
 
 /** What the book shows of one word that may be a name: how often it comes, and how Kiwi read it each time. */
-interface Evidence {
-  uses: number;
+interface Evidence extends NounEvidence {
   particles: Set<string>;
   /** Read as a noun Kiwi does not know. */
   unknown: number;
@@ -203,11 +208,16 @@ function readingOf(run: Run, length: number): { reading: 'unknown' | 'proper' | 
 
 /**
  * Whether Kiwi's pieces for a word are ones no ordinary word is made of: a cry or a linking adverb inside it, with a
- * particle after it (아 "ah" + 난시 + 는), a particle or linking ending before a noun, or three or more pieces of one syllable each, ending on a noun (진 + 질 + 레; not 있 + 었 + 음).
+ * particle after it (아 "ah" + 난시 + 는), a particle or linking ending before a noun, or three or more pieces of one syllable each, ending on a noun (진 + 질 + 레; not 있 + 었 + 음),
+ * or an ending that the noun before it does not take.
  */
 function oddlyCut(inside: readonly KiwiMorpheme[], particleAfter: boolean): boolean {
   // A particle or a linking ending with a noun after it inside one word: 그리핀 + 도 + 르, 하 + -어 + 그리드 for 해그리드.
   if (inside.some((m, i) => (m.tag.startsWith('J') || m.tag === 'EC') && /^NN/.test(inside[i + 1]?.tag ?? ''))) return true;
+  // "Who it is" of a noun that is no question word (틴지는 as 티 "dirt" + 이 + -ㄴ지).
+  if (particleAfter && inside.some((m, i) => /^NN[GP]$/.test(m.tag) && inside[i + 1]?.tag === 'VCP' && inside[i + 2]?.str === '\u11ab지')) return true;
+  // The 이 that follows a name only after a consonant (영숙이), after a vowel: 칼라 + 이 for 칼라이.
+  if (inside.length === 2 && inside[0]!.tag === 'NNP' && inside[1]!.str === '이' && inside[1]!.tag === 'XSN' && finalOf(inside[0]!.str.at(-1)!) === 'none') return true;
   if (inside.length >= 3 && inside.every((m) => m.length <= 1) && /^NN/.test(inside.at(-1)!.tag)) return true;
   return particleAfter && inside.some((m) => m.tag === 'IC' || m.tag === 'MAJ');
 }
@@ -235,6 +245,8 @@ function gluedParticle(word: string, evidence: ReadonlyMap<string, Evidence>): b
 /** The names of a book (see the top of this file); found anew with each book, and kept for the books read after it. */
 export class KoreanNames {
   private readonly names = new Set<string>();
+  /** Nouns that are one word everywhere in the book, and their tags (korean-book-nouns.ts). */
+  private readonly nouns = new Map<string, string>();
   private evidence = new Map<string, Evidence>();
 
   has(word: string): boolean {
@@ -255,7 +267,7 @@ export class KoreanNames {
   observe(texts: readonly string[], pieces: readonly (readonly KiwiMorpheme[])[]): void {
     const of = (word: string) => {
       let found = this.evidence.get(word);
-      if (!found) this.evidence.set(word, (found = { uses: 0, particles: new Set(), unknown: 0, proper: 0, known: 0, odd: 0, strong: 0 }));
+      if (!found) this.evidence.set(word, (found = { uses: 0, particles: new Set(), unknown: 0, proper: 0, known: 0, odd: 0, strong: 0, whole: { NNG: 0, NNP: 0 }, takenApart: 0 }));
       return found;
     };
     texts.forEach((text, i) => {
@@ -269,20 +281,28 @@ export class KoreanNames {
           if (strong) found.strong++;
           if (particles.length > 0 && (readAsParticles || strong)) found.particles.add(particles.join('+'));
           if (reading !== 'other') found[reading]++;
+          const noun = wholeNoun(run.morphemes.filter((m) => m.position < run.start + length), length);
+          if (noun && readAsParticles) found.whole[noun]++;
+          else if (isTakenApart(run.morphemes, run.start, length)) found.takenApart++;
         }
       }
     });
   }
 
-  /** The names found so far, to keep with a book's splits (kept-splits.ts). */
+  /** The names and nouns (지네/NNG) found so far, to keep with a book's splits (kept-splits.ts). */
   kept(): string[] {
     // In one order, whatever order the names were learnt in: the same names are the same key (PreparedAnalyser.key).
-    return [...this.names].sort();
+    return [...this.names, ...[...this.nouns].map(([noun, tag]) => `${noun}/${tag}`)].sort();
   }
 
   /** Take back names kept with a book's splits. */
   restore(kept: unknown): void {
-    if (Array.isArray(kept)) for (const name of kept) if (typeof name === 'string') this.names.add(name);
+    if (Array.isArray(kept)) for (const word of kept) {
+      if (typeof word !== 'string') continue;
+      const [noun, tag] = word.split('/') as [string, string?];
+      if (tag) this.nouns.set(noun, tag);
+      else this.names.add(noun);
+    }
   }
 
   /** Keep the names the texts noted since the last call show; returns those new to this list. */
@@ -303,6 +323,17 @@ export class KoreanNames {
       if (unknown || often || once) added.push(word);
     }
     for (const word of added) this.names.add(word);
+    return [...added, ...this.settleNouns(evidence)];
+  }
+
+  private settleNouns(evidence: ReadonlyMap<string, Evidence>): string[] {
+    const added: string[] = [];
+    for (const [word, found] of evidence) {
+      const tag = word.length < 2 || this.names.has(word) || this.nouns.has(word) ? null : nounOfBook(found);
+      if (tag === null) continue;
+      this.nouns.set(word, tag);
+      added.push(word);
+    }
     return added;
   }
 
@@ -311,10 +342,10 @@ export class KoreanNames {
    * particles, becomes the name as one NNP morpheme and the particles after it. The longest name wins.
    */
   wholeNames(text: string, morphemes: readonly KiwiMorpheme[]): KiwiMorpheme[] {
-    if (this.names.size === 0) return [...morphemes];
+    if (this.names.size === 0 && this.nouns.size === 0) return [...morphemes];
     let out: KiwiMorpheme[] = [...morphemes];
     for (const run of hangulRuns(text, morphemes)) {
-      const name = this.nameAt(run.text);
+      const name = wordAt(run.text, this.names) ?? this.nounTakenApart(run, text);
       if (name === null) continue;
       const nameEnd = run.start + name.length;
       const kiwiTail = run.morphemes.filter((m) => m.position >= nameEnd);
@@ -322,18 +353,27 @@ export class KoreanNames {
       const tail = keepsTail ? kiwiTail : particleMorphemes(run.text.slice(name.length), nameEnd);
       const own = new Set(run.morphemes);
       out = out.filter((m) => !own.has(m));
-      out.push({ str: name, tag: 'NNP', position: run.start, length: name.length }, ...tail);
+      out.push({ str: name, tag: this.names.has(name) ? 'NNP' : this.nouns.get(name)!, position: run.start, length: name.length }, ...tail);
     }
     return out.sort((a, b) => a.position - b.position);
   }
 
-  private nameAt(word: string): string | null {
-    for (let length = word.length; length >= 2; length--) {
-      const head = word.slice(0, length);
-      if (this.names.has(head) && particlesOf(word.slice(length), head.at(-1))) return head;
-    }
-    return null;
+  /** The book's noun that a word is, where Kiwi took it apart; null where it is none, or read as it should be. */
+  private nounTakenApart(run: Run, text: string): string | null {
+    const noun = wordAt(run.text, this.nouns);
+    // "아이, 참!" is the cry, in a book about a child (아이) too.
+    if (run.morphemes[0]?.tag === 'IC' && CALLED_OUT.test(text.slice(run.start + run.text.length))) return null;
+    return noun !== null && isTakenApart(run.morphemes, run.start, noun.length) ? noun : null;
   }
+}
+
+/** The longest of `known` that a word between spaces is, alone or with particles after it. */
+function wordAt(word: string, known: { has(word: string): boolean }): string | null {
+  for (let length = word.length; length >= 2; length--) {
+    const head = word.slice(0, length);
+    if (known.has(head) && particlesOf(word.slice(length), head.at(-1))) return head;
+  }
+  return null;
 }
 
 /** The particles of a name's tail as morphemes, starting at `position`. */

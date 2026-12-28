@@ -725,10 +725,12 @@
 สัก	Verb	to tattoo
 รังผึ้ง	Noun	beehive, honeycomb
 เสีย	Verb	to lose, to pay; to break down, to go bad
+เสีย	Adverb	a word for emphasis (เสียอีก: even more; เสียเลย: just, simply)
 ชม	Verb	to praise; to watch, to visit
 หนู	Pronoun	I, me (said by a child or a young woman); you (to a child); a friendly word before a child's name
 หนู	Noun	mouse, rat
 ออก	Verb	to go out, to leave; out (เดินออก: to walk out)
+ออก	Adverb	able to (นึกไม่ออก: cannot think of it)
 ข้าง	Noun	side; one of a pair
 ข้าง	Preposition	beside
 เดี๋ยว	Adverb	in a moment, soon; wait
@@ -763,6 +765,7 @@
 กำหนด	Noun	schedule, date set
 ก้น	Noun	bottom
 ตาย	Verb	to die, to be dead
+ตาย	Interjection	oh no! (ตายแล้ว: oh no!, oh dear!)
 ไข	Verb	to unlock; to wind (a clock)
 โชย	Verb	to blow gently, to waft
 สด	Adjective	fresh; bright (of a colour)
@@ -775,3 +778,21 @@
 ตรัง	Proper noun	Trang (a province in southern Thailand); also a name
 มะพร้าว	Noun	coconut; also a name
 พุทรา	Noun	jujube (a small sweet fruit); also a name
+ต่อไป	Adverb	next, later; on, still (ทำต่อไป: to go on doing)
+สี	Noun	colour; paint
+สี	Verb	to rub; to play (a violin)
+กิน	Verb	to eat; to use up (กินไฟ: to use a lot of electricity)
+ผลอย	Adverb	without meaning to (ผลอยหลับ: to doze off)
+หล้า	Noun	earth, land; also a name
+พุดซ้อน	Noun	gardenia (a white flower); also a name
+ฮัมซา	Proper noun	Hamza (a first name)
+โรมิโอ	Proper noun	Romeo (a first name)
+เอื้อก	Interjection	the sound of a gulp
+หรือเปล่า	Adverb	or not, at the end of a question (ใช่หรือเปล่า: is it so?)
+เช่นกัน	Adverb	too, also, likewise
+เมื่อวาน	Adverb	yesterday
+รวมถึง	Preposition	including, as well as
+มัวแต่	Adverb	too busy with one thing to do another (มัวแต่เล่น: to do nothing but play)
+ด้วยซ้ำ	Adverb	even (at the end of what is said)
+ก่อนอื่น	Adverb	first of all
+ผู้ต้องหา	Noun	suspect, a person accused of a crime

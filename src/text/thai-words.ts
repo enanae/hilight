@@ -19,6 +19,7 @@ import { bestSplit, keysOf, parseWordCounts, wordCountsOf, type WordCounts } fro
 import { doubledEnding } from './doubled-words';
 import { textHash } from './text-hash';
 import { withNamesCutAgain } from './thai-names';
+import { withThaiWordsToldApart } from './thai-words-told-apart';
 import { withWordsAcrossCuts } from './thai-words-across';
 import type { Token } from './tokenizer';
 
@@ -109,13 +110,14 @@ function withClauseEndsApart(words: readonly Token[]): Token[] {
 function splitRun(run: readonly Token[], words: WordCounts): Token[] {
   const pieces = withWordsAcrossCuts(withNamesCutAgain(run.map((piece) => piece.text), words), words);
   const sizes = bestSplit(pieces.length, MAX_PIECES, keysOf(pieces), words);
-  const out: Token[] = [];
+  const out: string[] = [];
   let start = 0;
   for (const size of sizes) {
-    out.push({ text: pieces.slice(start, start + size).join(''), isWord: true });
+    out.push(pieces.slice(start, start + size).join(''));
     start += size;
   }
-  return withClauseEndsApart(out);
+  const read = withThaiWordsToldApart(out, (word) => words.counts.has(word));
+  return withClauseEndsApart(read.map((text) => ({ text, isWord: true })));
 }
 
 /**

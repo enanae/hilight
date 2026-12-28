@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { englishBase, fittingSense, ownWords, senseFittingTranslation } from '../src/dictionary/sense-fit';
 import { wordClass } from '../src/app/components/word-panel/senses';
+import { surely } from '../src/text/sure-class';
 import { HELPER_NOT_ENDING } from '../src/text/analysers/japanese-word-class';
 import type { DictionaryEntry } from '../src/types';
 
@@ -308,5 +309,18 @@ describe('a word that turned into nothing but helping words', () => {
   it('keeps the sense its analyser read in the sentence: 한 is "one" where the translation has "An"', () => {
     const senses = [line('', 'one', true), line('Determiner', 'about, around'), line('Determiner', 'one')];
     expect(fittingSense(senses, { whole: 'An elephant will drink water.', own: ['An'], to: 'en' }, 'Determiner')).toBe(0);
+  });
+});
+
+describe('a class that a rule is sure of (28 Dec 2026)', () => {
+  const por = [
+    { partOfSpeech: 'Conjunction', text: 'as soon as, when', ownSense: true as const },
+    { partOfSpeech: 'Adverb', text: 'enough', ownSense: true as const },
+  ];
+  const enough = { whole: 'Enough, Lamut asked.', own: ['Enough'], to: 'en' };
+
+  it('is kept whatever the translation says, where a likely class is not: Thai พอ at the start of a clause', () => {
+    expect(fittingSense(por, enough, surely('conjunction'))).toBe(0);
+    expect(fittingSense(por, enough, 'conjunction')).toBe(1);
   });
 });

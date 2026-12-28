@@ -1220,7 +1220,7 @@
 끼치다	Verb		to get goose bumps; to cause harm
 나	Pronoun		I
 나가다	Verb		to go out; to leave
-나다	RieulPair		to grow; or 날다 to fly
+나다	RieulPair		to come out, to happen; or 날다 to fly
 나다	Verb		to come out; to happen; to be born
 나라	Noun		country; nation; state
 나락	Noun		rice plant; hell
@@ -1259,7 +1259,7 @@
 난색	Noun		warm color; reluctance
 난자	Noun		egg; stabbing wildly
 날	Noun		day
-날다	RieulPair		to fly; or 나다 to grow
+날다	RieulPair		to fly; or 나다 to come out
 날로	Adverb		day by day
 날리다	Verb		to fly; to blow away; to lose
 남	Noun		others; another person
@@ -5112,6 +5112,8 @@
 작성	Noun	作成	writing; drawing up; filling in
 작용	Noun		action, effect
 작위	Noun	作爲	deliberate act; intentional act
+작은아빠	Noun		uncle (your father's younger brother)
+작은엄마	Noun		aunt (the wife of your father's younger brother)
 잔	Noun	盞	cup
 잔금	Noun		fine lines; balance
 잔돈	Noun		small change, coins
@@ -6269,6 +6271,8 @@
 크리스마스	Noun		Christmas Day
 크리스마스이브	Noun		Christmas Eve
 크림	Noun		cream
+큰아빠	Noun		uncle (your father's older brother)
+큰엄마	Noun		aunt (the wife of your father's older brother)
 큰일	Noun		big project
 클럽	Noun		club
 킁킁	Adverb		with a sniff
@@ -6411,6 +6415,7 @@
 파괴적	Noun	破壞的	destructive; devastating
 파국적	Determiner	破局的	catastrophic
 파국적	Noun	破局的	catastrophic
+파다	RieulPair		to dig; or 팔다 to sell
 파라과이	Noun		the Republic of Paraguay
 파란	Noun	波瀾	ripple; wave
 파랑	Noun		blue
@@ -6434,6 +6439,7 @@
 팔	Determiner	八	eight
 팔	Noun		arm
 팔	Numeral	八	eight
+팔다	RieulPair		to sell; or 파다 to dig
 팔도	Noun	八道	Korea
 팔딱	Adverb		hoppingly; lively
 팔십	Determiner	八十	eighty
