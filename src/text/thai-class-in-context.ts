@@ -25,7 +25,6 @@
  * - สัก is "just, about" (สักครั้ง "just once"), but for a tattoo's picture or its maker.
  * - ออก after "not" at the end of its clause is "able to" (นึกไม่ออก "cannot think of it").
  * - นี่ by itself is "hey!", and ตายแล้ว by itself "oh no!".
- * - ใช่ after "not" is "to be" (ไม่ใช่อาหาร "is not food"), not "yes".
  *
  * Pure.
  */
@@ -134,7 +133,6 @@ const GOES_BAD = /(?:รถ|เครื่อง|คอมพิวเตอร
 const TOUCHED = /^(?:หัว|ตัว|มือ|ขา|หน้า|แขน|เท้า|ใจ|ผิว|น้ำ|ฝน|แดด|ไหล่|จมูก)/u;
 const TATTOO_AFTER = /^(?:แล้ว|ลาย|ยันต์|รูป|$|[\s\p{P}])/u;
 const TATTOO_BEFORE = /(?:รอย|ช่าง|การ|ลาย)$/u;
-const ONE_OF_A_PAIR = /^\s?(?:ซ้าย|ขวา)/u;
 const PERCHED_ON = /^(?:บน|กิ่ง|อยู่|ติด)/u;
 const NOT_BEFORE = /ไม่$/u;
 const ENDS_OR_AT_ALL = /^(?:$|[\s\p{P}]|เลย|อีก)/u;
@@ -178,7 +176,7 @@ export function thaiClassInContext(word: string, before: string, after: string):
     case 'โดน':
       return TOUCHED.test(after) ? surely('verb') : undefined;
     case 'ข้าง':
-      return countsBeside(before, after) || ONE_OF_A_PAIR.test(after) ? surely('noun') : undefined;
+      return countsBeside(before, after) ? surely('noun') : undefined;
     case 'สัก':
       return TATTOO_AFTER.test(after) || TATTOO_BEFORE.test(before) ? 'verb' : surely('adverb');
     case 'ออก':
@@ -211,8 +209,6 @@ export function thaiClassInContext(word: string, before: string, after: string):
       return GOING.test(before) && !STILL_DOING.test(after) ? 'preposition' : 'adverb';
     case 'กันเอง':
       return DONE_AMONG_THEMSELVES.test(before) ? 'adverb' : undefined;
-    case 'ใช่':
-      return before.endsWith('ไม่') ? 'verb' : undefined;
     case 'หลัง':
       return BEFORE_BACK.test(before) ? 'noun' : undefined;
     case 'ทรง':
