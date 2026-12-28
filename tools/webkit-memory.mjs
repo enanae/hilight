@@ -43,6 +43,8 @@ const voiceProgress = () => ({
 
 async function main() {
   const require = createRequire(import.meta.url);
+  // What the browser itself writes goes into the log: when WebKit crashed (27 and 28 Dec 2026), nothing there said why.
+  process.env.DEBUG ??= 'pw:browser';
   const playwright = require('playwright');
   const app = value('--app', 'http://127.0.0.1:4173/hilight/');
   const language = value('--language', 'es');
@@ -57,16 +59,21 @@ async function main() {
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
   if (!args.includes('--online')) await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
   if (translate) {
-    // What the translation engine reports of its own memory (bergamot.worker.ts: started, translated, failed).
+    // What the translation engine reports of its own memory (bergamot.worker.ts: started, translated, failed). Its
+    // first two answers are written in the console too: a page that crashes takes __engine with it.
     await context.addInitScript(() => {
       const engine = [];
+      let answers = 0;
       Object.defineProperty(window, '__engine', { value: engine });
       const Base = window.Worker;
       window.Worker = class extends Base {
         constructor(...args) {
           super(...args);
           this.addEventListener('message', ({ data }) => {
-            if (data && (typeof data.memoryBytes === 'number' || data.type === 'failed')) engine.push(data.type === 'failed' ? `failed: ${String(data.error).slice(0, 80)}` : `${data.type} ${Math.round(data.memoryBytes / 1048576)} MB`);
+            if (!data || (typeof data.memoryBytes !== 'number' && data.type !== 'failed')) return;
+            const said = data.type === 'failed' ? `failed: ${String(data.error).slice(0, 80)}` : `${data.type} ${Math.round(data.memoryBytes / 1048576)} MB`;
+            if (++answers <= 2) console.info(`translation engine: ${said}`);
+            engine.push(said);
           });
         }
       };
@@ -74,6 +81,9 @@ async function main() {
   }
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
+  page.on('console', (message) => {
+    if (message.text().startsWith('translation engine: ')) console.log(message.text());
+  });
   let crashed = false;
   page.on('crash', () => {
     crashed = true;
@@ -156,6 +166,9 @@ async function main() {
     if (!pressed) return false;
     for (let i = 0; i < 600; i++) {
       await sleep(500);
+      // The first translation takes about 5 s. Once WebKit crashed 27 s after the press (28 Dec 2026), and the log said
+      // nothing of the time between.
+      if (i > 0 && i % 10 === 0) report(`translating ${i / 2} s`);
       // Where the download is asked about first, its Download button is pressed.
       const state = await page.evaluate(() => {
         const popup = document.querySelector('.hl-popup');
