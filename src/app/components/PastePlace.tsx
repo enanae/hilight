@@ -13,6 +13,7 @@ import { pointsWithMouse } from '../input-modality';
 import { openBookFile } from '../later-actions';
 import { openFailure } from '../open-failure';
 import { PASTE_PLACE_NAME } from '../place-names';
+import { titlesWithAPlace } from '../remembered-places';
 import { shelf } from '../shelf';
 import { modal } from '../state';
 import { LEARNED_WORD } from '../typing-help';
@@ -24,7 +25,9 @@ const draft = signal('');
 
 async function openDraft(): Promise<void> {
   const text = draft.peek();
-  await openBookFile(pastedFile(text, shelf.peek().map((book) => book.title)), undefined, 'pasted');
+  // Also the titles of texts that have left the shelf: a new text with one of them opened at the old one's last page.
+  const taken = [...shelf.peek().map((book) => book.title), ...titlesWithAPlace()];
+  await openBookFile(pastedFile(text, taken), undefined, 'pasted');
   if (openFailure.peek() === null && draft.peek() === text) draft.value = '';
 }
 

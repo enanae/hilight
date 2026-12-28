@@ -156,7 +156,7 @@ export function cleanBookPositions(value: unknown): BookPosition[] | undefined {
     .filter((e) => !seen.has(placeOf(e)) && seen.add(placeOf(e)))
     .map((e) => {
       const entry: BookPosition = { book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction };
-      for (const field of ['textOffset', 'lineShift', 'edition', 'sentence', 'chapter'] as const) if (e[field] !== undefined) Object.assign(entry, { [field]: e[field] });
+      for (const field of ['textOffset', 'lineShift', 'fragment', 'left', 'edition', 'sentence', 'chapter'] as const) if (e[field] !== undefined) Object.assign(entry, { [field]: e[field] });
       return entry;
     })
     .slice(0, BOOK_POSITIONS_MAX);

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PastePlace } from '../src/app/components/PastePlace';
 import { StartScreen } from '../src/app/components/StartScreen';
+import { rememberPosition } from '../src/app/remembered-places';
 import { shelf } from '../src/app/shelf';
 import { language, learningAsked, modal } from '../src/app/state';
 
@@ -39,6 +40,17 @@ it('keeps a text when it is closed, opens it, and is then empty', async () => {
   await vi.waitFor(() => expect(openBookFile).toHaveBeenCalledOnce());
   const [file, code, from] = openBookFile.mock.calls[0]! as [File, undefined, string];
   expect([file.name, code, from]).toEqual(['Hei du..epub', undefined, 'pasted']);
+  await vi.waitFor(() => expect(start().disabled).toBe(true));
+});
+
+it('gives a text another title than one that has left the shelf, whose place is still kept', async () => {
+  shelf.value = [];
+  rememberPosition('Noticias\n', { sectionIndex: 0, scrollFraction: 1 });
+  render(<PastePlace />);
+  fireEvent.input(screen.getByLabelText('Your text'), { target: { value: 'Noticias\n\nHoy llueve.' } });
+  fireEvent.click(start());
+  await vi.waitFor(() => expect(openBookFile).toHaveBeenCalledOnce());
+  expect((openBookFile.mock.calls[0]![0] as File).name).toBe('Noticias (2).epub');
   await vi.waitFor(() => expect(start().disabled).toBe(true));
 });
 
