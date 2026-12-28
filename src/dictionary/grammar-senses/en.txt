@@ -191,10 +191,10 @@ many	Determiner	a large number of
 much	Determiner	a large amount of
 more	Determiner	a greater amount of
 most	Determiner	nearly all, the greatest amount
-better	Adjective	more good: of higher quality, more pleasant or more useful
-better	Adverb	in a way that is more good, more skilful or more pleasant
-best	Adjective	the most good: of the highest quality, the most pleasant or the most useful
-best	Adverb	in the way that is most good, most skilful or most pleasant
+better	Adjective	of higher quality, more pleasant or more useful
+better	Adverb	in a more skilful or more pleasant way
+best	Adjective	of the highest quality, the most pleasant or the most useful
+best	Adverb	in the most skilful or most pleasant way
 worse	Adjective	less good, more unpleasant or more serious
 worse	Adverb	less well, more badly
 worst	Adjective	the least good, the most unpleasant or the most serious
