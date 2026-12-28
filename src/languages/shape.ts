@@ -706,6 +706,30 @@ export interface AddressGroup {
   words: readonly AddressWord[];
 }
 
+/** What is taken off the form in the table, and what may then stand in its place: größten, less "en", with "e" is größte. */
+export interface ComparedForm {
+  takenOff: number;
+  endings: ReadonlySet<string>;
+}
+
+/** How words are compared, for the word panel's row "more (comparative)" (src/forms/comparison.ts). */
+export interface Comparison {
+  /** The endings that the table's comparative and superlative take in their turn; the table's own form always counts. */
+  comparative?: readonly ComparedForm[];
+  superlative?: readonly ComparedForm[];
+  /**
+   * The comparatives and superlatives that no table has, by how they are spelled: those of the adverbs whose dictionary
+   * form has this shape (szybko, szybciej), and with `adjectivesToo` of every word with an adjective's table.
+   */
+  bySpelling?: { adverbs: RegExp; adjectivesToo?: true; comparative: RegExp; superlative?: RegExp };
+  /** The words for "little" and "few": their comparative is less, not more. */
+  little: ReadonlySet<string>;
+  /** Whether a comparative can be spelled like the plain word before a noun: German schöner in "ein schöner Tag". */
+  sameBeforeNoun?: true;
+  /** What a printed word is of the plain word with this stem, where the table has no comparative: Finnish vanha-, vanhempi, vanhin. */
+  ofStem?: (stem: string, printed: string) => 'comparative' | 'superlative' | null;
+}
+
 export interface WordPage {
   /**
    * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
@@ -720,6 +744,8 @@ export interface WordPage {
   /** There is a list of the words nouns are counted with (public/counting/). */
   /** What the word page and the panel show beside a word, besides its article: Polish shows a noun's gender or a verb's partner. */
   besideTheWord: Answer<'plural' | 'hanja' | 'root' | 'gender or partner'>;
+  /** How words are compared (bigger, biggest), where a form may be more than the form tables list (src/forms/comparison.ts). */
+  comparison: Answer<Comparison>;
   /** What a word said twice adds: 看看 is 看 "a little, give it a go", đo đỏ is a softer đỏ. */
   saidTwice: Answer<'a little' | 'softer'>;
   measureWords: YesNo;

@@ -154,6 +154,7 @@ export const AREAS = [
       { ask: 'What do its prefixes and endings mean?', goesIn: 'wordPage.prefixesAndEndings', answer: 'words', own: { ko: ['dictionary/korean-parts.ts'], ja: ['text/analysers/japanese-suffixes.ts'] } },
       { ask: 'Is a word’s history shown through its characters?', goesIn: 'wordPage.historyThroughCharacters', answer: 'setting', places: ['dictionary/word-history.ts#drawnAsCharacters', 'app/components/vocab/WordHistory.tsx#HAN'] },
       { ask: 'Does it count things with measure words?', goesIn: 'wordPage.measureWords', answer: 'words' },
+      { ask: 'How are its words compared (bigger, biggest)?', goesIn: 'wordPage.comparison', answer: 'code' },
       { ask: 'Does saying a word twice change what it means?', goesIn: 'wordPage.saidTwice', answer: 'code' },
       { ask: 'Are family words used for “I” and “you”?', goesIn: 'wordPage.familyWordsForYou', answer: 'words' },
       { ask: 'Does the word panel show the whole sentence?', goesIn: 'wordPage.wholeSentenceInPanel', answer: 'setting' },

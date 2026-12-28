@@ -72,6 +72,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |
 | What the code asks about each language | [`language-questions.md`](language-questions.md) | `node tools/language-questions/build.mjs` |
+| Whether a word is a comparative or a superlative, and what the word panel says about it (“more”, “most”) | `src/forms/comparison.ts`, with each language's endings under `wordPage.comparison` in `src/languages/reading/` | `tests/comparison.test.ts` |
 | Whether a rule about a word's class is sure enough to come before the sentence's translation | `src/text/sure-class.ts`, asked in `src/dictionary/sense-fit.ts` | `tests/sense-fit.test.ts` |
 | Which Thai words are cut or joined otherwise than the word list's counts say, by the word beside them | `src/text/thai-words-told-apart.ts` | `tests/thai-words-told-apart.test.ts` |
 | What a Japanese word means after a number, as the end of a longer word, and before する (記録する “to record”) | `src/text/analysers/japanese-suffixes.ts` | `tests/japanese-suffixes.test.ts` |

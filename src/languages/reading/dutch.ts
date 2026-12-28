@@ -44,5 +44,10 @@ export const DUTCH = describeReading({
   wordPage: {
     articles: { one: byGender({ n: 'het', m: 'de', f: 'de', c: 'de' }), several: byGender({ m: 'de', f: 'de', n: 'de', c: 'de' }) },
     prefixesAndEndings: { 'on-': 'not', 'her-': 'again', '-loos': 'without', '-heid': '-ness', '-tje': 'small', '-je': 'small' },
+    comparison: {
+      comparative: [{ takenOff: 0, endings: wordSet('e s') }],
+      superlative: [{ takenOff: 0, endings: wordSet('e en') }],
+      little: wordSet('weinig'),
+    },
   },
 });
