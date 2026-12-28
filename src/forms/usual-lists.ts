@@ -7,7 +7,8 @@
  *
  * WHEN YOU CHANGE A LIST, add a function here at the end of its language's row, and the new fingerprint to
  * tests/usual-lists.test.ts, which fails until then. The function gives the list as it was, from today's: undo your
- * change on a copy. Changes made between two published versions can share one function.
+ * change on a copy. Changes made between two published versions can share one function. A change of the language's
+ * word pairs (word-pairs.ts) counts as one of its list.
  */
 import type { FormTable } from './table';
 
@@ -417,6 +418,9 @@ const polishBefore26Dec = (today: Usual): Usual =>
     .set('powstanie', 'powstać')
     .set('tą', 'tą');
 
+/** The list is the same: it was then that the words for a man and a woman began to follow one rule (word-pairs.ts). */
+const asToday = (today: Usual): Usual => today;
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
   ar: [
@@ -425,28 +429,32 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     (today) => arabicBefore24Dec(today),
     arabicBefore25Dec,
     arabicBefore26Dec,
+    asToday,
   ],
   // чаще "more often" was a form of чаща "thicket".
   ru: [
     (today) => new Map(before([...RUSSIAN_SINCE_24_DEC, ...RUSSIAN_SINCE_26_DEC, ...RUSSIAN_SINCE_2_5])(today)).set('чаще', 'чаща'),
     before([...RUSSIAN_SINCE_26_DEC, ...RUSSIAN_SINCE_2_5]),
     before(RUSSIAN_SINCE_2_5),
+    asToday,
   ],
-  uk: [before(UKRAINIAN_SINCE_26_DEC)],
-  pl: [polishBefore26Dec],
-  sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5)],
-  it: [(today) => before(ITALIAN_SINCE_24_DEC)(italianAt2_5(today)), italianAt2_5],
-  fr: [before([...FRENCH_SINCE_24_DEC, ...FRENCH_SINCE_2_5]), before(FRENCH_SINCE_2_5)],
+  uk: [before(UKRAINIAN_SINCE_26_DEC), asToday],
+  pl: [polishBefore26Dec, asToday],
+  sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5), asToday],
+  it: [(today) => before(ITALIAN_SINCE_24_DEC)(italianAt2_5(today)), italianAt2_5, asToday],
+  fr: [before([...FRENCH_SINCE_24_DEC, ...FRENCH_SINCE_2_5]), before(FRENCH_SINCE_2_5), asToday],
   // basta "enough" was a form of bastar until 26 Dec 2026.
   pt: [
     (today) => new Map(before([...PORTUGUESE_SINCE_24_DEC, ...PORTUGUESE_SINCE_2_5])(today)).set('basta', 'bastar'),
     (today) => new Map(before(PORTUGUESE_SINCE_2_5)(today)).set('basta', 'bastar'),
     before(PORTUGUESE_SINCE_2_5),
+    asToday,
   ],
   // voornamen "first names" was a form of voornemen "intention" until 27 Dec 2026.
   nl: [
     (today) => new Map(before([...DUTCH_SINCE_24_DEC, ...DUTCH_SINCE_2_5])(today)).set('voornamen', 'voornemen'),
     (today) => new Map(before(DUTCH_SINCE_2_5)(today)).set('voornamen', 'voornemen'),
+    asToday,
   ],
   da: [
     before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
@@ -455,15 +463,16 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   ],
   nb: [(today) => before(NORWEGIAN_SINCE_24_DEC)(norwegianAt2_5(today)), norwegianAt2_5],
   // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
-  de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5)],
-  es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5],
+  de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5), asToday],
+  es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5, asToday],
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [
     (today) => new Map([...before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC])(today), ...TURKISH_IN_2_5]),
     (today) => new Map([...before(TURKISH_SINCE_26_DEC)(today), ...TURKISH_IN_2_5]),
   ],
   // There was no Hindi list before 25 Dec 2026.
-  hi: [() => new Map(), before(HINDI_SINCE_2_5)],
+  hi: [() => new Map(), before(HINDI_SINCE_2_5), asToday],
+  en: [asToday],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */
@@ -490,3 +499,9 @@ const READ_OTHERWISE_SINCE: Readonly<Record<string, number>> = { tr: 2, fi: 1, a
 
 /** Whether participles followed their verb when the language's list had this number. */
 export const participlesUnderVerbsAt = (language: string, number: number): boolean => number >= (PARTICIPLES_UNDER_VERBS_SINCE[language] ?? 0);
+
+/** The number of the list from which on pairs such as "niño" and "niña" have one level, and unrelated ones a level each (word-pairs.ts). */
+const WORD_PAIRS_SINCE: Readonly<Record<string, number>> = { ar: 6, de: 3, en: 1, es: 3, fr: 3, hi: 3, it: 3, nl: 3, pl: 2, pt: 4, ru: 4, sv: 3, uk: 2 };
+
+/** Whether the language's pairs were followed when its list had this number. */
+export const wordPairsAt = (language: string, number: number): boolean => number >= (WORD_PAIRS_SINCE[language] ?? 0);

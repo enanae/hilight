@@ -17,11 +17,12 @@ import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import type { FormsManifest } from '../src/forms/download';
 import { lookUpForms } from '../src/forms/registry';
-import { joinTables, parseFormTable, type FormTable } from '../src/forms/table';
+import { followedByLevels, joinTables, parseFormTable, type FormTable } from '../src/forms/table';
 import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { createFormStore, type FormStore, type FormTables } from '../src/phrases/forms';
 import { lookupsForSavedWords, lookupsToTake } from '../src/phrases/looked-up';
 import { wordKeyOf } from '../src/text/word-key';
+import { NO_PAIRS, parseWordPairs, type WordPairs } from '../src/forms/word-pairs';
 import type { Level } from '../src/types';
 import { closeDatabases } from '../src/vocab/db';
 import { createLevelForms } from '../src/vocab/level-forms';
@@ -45,9 +46,17 @@ function usualOf(language: string): ReadonlyMap<string, string> {
   }
 }
 
+function pairsOf(language: string): WordPairs {
+  try {
+    return parseWordPairs(readFileSync(new URL(`src/forms/pairs/${language}.txt`, ROOT), 'utf8') as string);
+  } catch {
+    return NO_PAIRS;
+  }
+}
+
 function realTable(language: string): FormTable {
   const files = MANIFEST.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(bytes(`public/forms/${file.path}`)))));
-  return tableInUse(joinTables(files), language, usualOf(language));
+  return followedByLevels(tableInUse(joinTables(files), language, usualOf(language), pairsOf(language)));
 }
 
 /** Different words of the language's starter book, by their keys. */

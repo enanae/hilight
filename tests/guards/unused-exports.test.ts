@@ -48,6 +48,7 @@ const ONLY_FOR_TESTS_AND_TOOLS: readonly string[] = [
   'parsePatterns',
   'parseUsualForms',
   'parseWordTypes',
+  'parseWordPairs',
   'pdfChapters',
   'reloadWhatChanged',
   'resetNetworkState',

@@ -13,9 +13,10 @@
  */
 import { readSittings, loadSittings } from '../diary/sittings';
 import { formTable } from '../forms/registry';
-import type { FormTable } from '../forms/table';
+import { followedByLevels, type FormTable } from '../forms/table';
 import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
-import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber } from '../forms/usual-lists';
+import { participlesUnderVerbsAt, tableReadAsAt, usualListAt, usualListNumber, wordPairsAt } from '../forms/usual-lists';
+import { loadWordPairs, NO_PAIRS, wordPairsRead } from '../forms/word-pairs';
 import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
@@ -117,7 +118,7 @@ export async function keepShownLevels(language: string): Promise<number> {
   const entry = done()[language];
   if (!table || (entry !== undefined && listOf(entry) >= usualListNumber(language))) return 0;
   // Today's list could not be read (offline, first opened after an update): nothing has changed yet, so it waits for the list.
-  if (usualListNumber(language) > 0 && !table.withoutUsual) return 0;
+  if (usualListNumber(language) > 0 && (!table.withoutUsual || !wordPairsRead(language))) return 0;
   await Promise.all([vocabulary.load(language), loadSittings()]);
   if (entry === undefined && tableCameLater(language)) {
     const kept = keepWhatLookupsShowed(language);
@@ -146,23 +147,28 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
 /**
  * Words that followed another word with an earlier list of usual words. A spelling the reader has not met by itself is
  * kept too where the word it followed was marked with many others at once: the marks name that word, not the spelling.
+ * So is a form of a word that has since been paired with another (forms/word-pairs.ts).
  */
 async function keepFromEarlierList(language: string, table: FormTable, list: number, saved: ReadonlyMap<string, Level>): Promise<number> {
   const today = await loadUsualForms(language);
   const earlier = usualListAt(language, list, today);
   const base = table.withoutUsual!;
-  const tableThen = tableReadAsAt(language, list, participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier) : withUsualFirst(base, earlier));
+  const pairsToday = await loadWordPairs(language);
+  const pairs = wordPairsAt(language, list) ? pairsToday : NO_PAIRS;
+  const tableThen = tableReadAsAt(language, list, participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier, pairs) : withUsualFirst(base, earlier));
   const followed = await wordsFollowed(language, tableThen, saved);
   const met = wordsMet(language);
-  const together = wordsMarkedTogether(language);
+  // "niña" was a word of its own before it was put under niño: the level given to it stays on "niñas" too.
+  const newlyPaired = pairs === pairsToday ? [] : [...saved.keys()].filter((word) => pairsToday.partners.has(word));
+  const named = new Set([...wordsMarkedTogether(language), ...newlyPaired]);
   let kept = 0;
-  const formsOfMarked = [...together].flatMap((word) => table.formsOf(word));
+  const formsOfMarked = [...named].flatMap((word) => followedByLevels(table).formsOf(word));
   for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked])) {
     if (saved.has(word) || forms.readingOf(language, word) !== undefined) continue;
     const before = followed(word);
     const level = saved.get(before);
     if (level === undefined || level === vocabulary.level(language, word)) continue;
-    if (!met.has(word) && !together.has(before)) continue;
+    if (!met.has(word) && !named.has(before)) continue;
     forms.readAs(language, word, before);
     kept++;
   }
