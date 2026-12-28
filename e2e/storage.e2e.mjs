@@ -212,6 +212,10 @@ export async function onlyTheListsOfTheLanguageReadAreKept(ctx) {
 export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'version A\'s worker controls the page' });
+  // Version A is recorded as one that started well, so it is the version to go back to and its files stay
+  // (service-worker.js, started). On the first visit that depends on whether its worker took over before the start was
+  // reported, so on a slow computer it was recorded and on a fast one not: said here, it is so every time.
+  await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'started' }));
   await page.evaluate(() => {
     localStorage.setItem('hilight-theme', 'sepia');
     document.documentElement.dataset.theme = 'sepia';
@@ -250,7 +254,7 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
     await page.waitFor((b) => Math.abs(window.__e2e.scroller().scrollTop - b) < 30, { timeout: 3000, message: 'the place restored' }, before).catch(() => {});
     const after = await page.evaluate(
       (w, a) => Promise.all([caches.keys(), window.__e2e.levelsOf(w), window.__e2e.scroller().scrollTop, document.documentElement.dataset.theme]).then(([keys, levels, scrollTop, theme]) => ({
-        oldCacheGone: !keys.includes(a),
+        earlierKept: keys.includes(a),
         levels,
         scrollTop,
         theme,
@@ -258,7 +262,7 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
       word.word,
       cacheA,
     );
-    assert.ok(after.oldCacheGone, 'version A\'s files are deleted once B is in charge');
+    assert.ok(after.earlierKept, 'version A, which started well, is kept to go back to');
     assert.ok(after.levels.length > 0 && after.levels.every((l) => l === '1'), `"${word.word}" is still learning (${after.levels})`);
     assert.ok(Math.abs(after.scrollTop - before) < 30, `the place is kept (${Math.round(before)} before, ${Math.round(after.scrollTop)} after)`);
     assert.equal(after.theme, 'sepia', 'the setting is kept');
