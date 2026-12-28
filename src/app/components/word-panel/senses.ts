@@ -14,6 +14,7 @@ import { isMadeFrom, isMadeFromVerb } from '../../../dictionary/arabic-word-clas
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
+import { definitionsOfKey } from '../../definition-owner';
 
 export interface Sense {
   text: string;
@@ -298,6 +299,35 @@ export function shownLemma(entry: DictionaryEntry | null, word: string, shown: S
  */
 export function isOwnMeaning(entry: DictionaryEntry | null, shown: Sense | null): boolean {
   return shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && !d.of && d.text === shown.text);
+}
+
+/** The word in focus, as the page has it. */
+interface WordOnPage {
+  language: string;
+  word: string;
+  /** The spelling it was looked up by. */
+  lookedUp: string;
+  /** The word whose level it shows on the page (vocabulary.levelWord). */
+  usual: string;
+  /** Whether it shows a level there. */
+  marked: boolean;
+}
+
+/**
+ * The dictionary word whose meaning the panel shows, which the word in focus takes its level from (context-word.ts);
+ * null where the entry does not say. It is another than the usual word only where the definitions tell the two apart, so
+ * that a marked word does not turn Unknown because it is selected (Ane, 28 Dec 2026):
+ *
+ * - a definition that both words have says nothing: Ukrainian птаха is a form of птах "bird", and a noun of its own, "bird";
+ * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
+ *   shows the level of zaśpiewać, which its page does not name.
+ */
+export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
+  if (entry && shown) {
+    const ofUsual = definitionsOfKey(language, entry, usual);
+    if (ofUsual.includes(shown.text) || (marked && ofUsual.length === 0)) return usual;
+  }
+  return shownLemma(entry, lookedUp, shown) ?? (isOwnMeaning(entry, shown) ? word : null);
 }
 
 /** The entry of a lookup that found one. */
