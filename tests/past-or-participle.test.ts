@@ -59,8 +59,8 @@ describe('a past tense and a participle spelled alike (28 Dec 2026)', () => {
 
   it('knows a participle by its name in the tables, with an ending before a noun', () => {
     const forms = [{ form: 'demonstreret', label: 'past participle' }, { form: 'gikk', label: 'past' }];
-    expect(canBeParticiple(forms, 'demonstreret')).toBe(true);
-    expect(canBeParticiple(forms, 'demonstrerede')).toBe(true);
-    expect(canBeParticiple(forms, 'gikk')).toBe(false);
+    expect(canBeParticiple('da', forms, 'demonstreret')).toBe(true);
+    expect(canBeParticiple('da', forms, 'demonstrerede')).toBe(true);
+    expect(canBeParticiple('da', forms, 'gikk')).toBe(false);
   });
 });

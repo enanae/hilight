@@ -20,6 +20,7 @@ const lastPart = (before: string): string => before.split(/[,;:.!?()«»“”"�
 /** `before`, `after`: the text around the word in its sentence. */
 export function isParticipleHere(language: string, before: string, after: string): boolean {
   if (primaryLanguage(language) === 'en') return isEnglishParticiple(before, after);
+  if (primaryLanguage(language) === 'hi') return isBeforeHindiGo(after);
   const facts = verbFacts(language);
   if (!facts?.verbSecond) return false;
   const lists = grammarLists(language);
@@ -49,19 +50,24 @@ const NO_SUBJECT = /^(?:the|an?|my|your|his|her|its|our|their|no|every|of|in|for
 function isEnglishParticiple(before: string, after: string): boolean {
   // "text-[based] ads", "[Opened] in 1990, the bridge …", "a plan [rejected] by all".
   if (/[-‑]$|^\s*$|[.!?]["”’)]*\s+$/u.test(before) || /^\s+by\b/u.test(after)) return true;
-  const words = lastPart(before).toLowerCase().match(/[\p{L}\d'’]+/gu) ?? [];
+  const words: string[] = lastPart(before).toLowerCase().match(/[\p{L}\d'’]+/gu) ?? [];
   if (NO_SUBJECT.test(words.at(-1) ?? '')) return true;
-  const nearest = words.findLastIndex((word) => !BETWEEN.test(word));
-  const isQuestion = grammarLists('en').has('subject', words[nearest] ?? '');
-  return HELPER.test(words[isQuestion ? nearest - 1 : nearest] ?? '');
+  const [nearest = '', earlier = ''] = words.filter((word) => !BETWEEN.test(word)).reverse();
+  const isQuestion = grammarLists('en').has('subject', nearest);
+  return HELPER.test(isQuestion ? earlier : nearest);
 }
+
+/** Hindi says "was done" with जाना, "to go", after the verb: "दो लोग [मारे] गए", two people were killed. */
+const isBeforeHindiGo = (after: string): boolean => isFormOf('hi', /^\s+([\p{L}\p{M}]+)/u.exec(after)?.[1] ?? '', 'जाना');
 
 const NAMED_PARTICIPLE = /^(?:past participle|supine)\b/u;
 /** The endings a participle takes before a noun: verkaufte(n), veranderde, valgte. */
 const AGREES = /^e[mnrs]?$/u;
 
-/** Whether the word can be its verb's past participle, by the names of the forms in the verb's tables, an ending before a noun included. */
-export function canBeParticiple(forms: readonly { form: string; label: string }[], word: string): boolean {
+/** Whether the word can be its verb's past participle, by the names of the forms in the verb's tables, an ending before a noun included. In Hindi one form is always both,
+ * but चला गया is "went away". */
+export function canBeParticiple(language: string, forms: readonly { form: string; label: string }[], word: string): boolean {
+  if (primaryLanguage(language) === 'hi') return !word.startsWith('चल');
   return forms.some(({ form, label }) => {
     if (!NAMED_PARTICIPLE.test(label)) return false;
     // Danish demonstreret is demonstrerede before a noun with "the".

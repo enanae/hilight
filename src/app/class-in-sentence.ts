@@ -11,6 +11,8 @@ import { thaiClassInContext } from '../text/thai-class-in-context';
 import { vietnameseClassInContext } from '../text/vietnamese-class-in-context';
 import { NOT_A_VERB, classAfterArticleOrPronoun, classFromWordBefore, usualClass } from '../text/degree-words';
 import { QUESTION_WORD, isQuestionWord } from '../text/question-words';
+import { isBeforeHindiSecondVerb, isHindiSecondVerb } from '../text/hindi-second-verb';
+import { surely } from '../text/sure-class';
 import { classByNeighbours, classByOwnRules } from '../text/verb-or-noun';
 import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
@@ -63,6 +65,10 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const lower = word.toLowerCase();
   const vietnamese = primaryLanguage(lang) === 'vi' ? vietnameseClassInContext(lower, before, after) : undefined;
   if (vietnamese) return vietnamese;
+  if (primaryLanguage(lang) === 'hi') {
+    if (isHindiSecondVerb(before, word)) return surely('helping verb');
+    if (isBeforeHindiSecondVerb(word, after)) return 'verb';
+  }
   if (isQuestionWord(before, lang, word, after)) return QUESTION_WORD;
   const isGrammarWord = grammarWords(lang);
   const grammarWord = isGrammarWord(lower);

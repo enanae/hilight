@@ -78,6 +78,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which pronouns stand after a Portuguese verb, and the letter the verb loses before them (comê-lo) | `src/text/portuguese-pronouns.ts` | `tests/portuguese-pronouns.test.ts` |
 | Finnish and Turkish verb endings the tables of forms lack: “without doing” (käyttämättä, beklemeden) | `src/text/finnish-pieces.ts`, `src/text/turkish-pieces.ts` | `tests/finnish-pieces.test.ts`, `tests/turkish-pieces.test.ts` |
 | Whether a word that can say “did” or “done” is the participle in its sentence (har åpnet) | `src/forms/past-or-participle.ts` | `tests/past-or-participle.test.ts` |
+| Which Hindi verb only adds to the verb before it (सो गया, “fell asleep”) | `src/text/hindi-second-verb.ts` | `tests/hindi-second-verb.test.ts` |
 | Which Chinese verbs printed apart are one word (见了面) | `src/text/analysers/chinese-split-words.ts` | `tests/chinese-split-words.test.ts` |
 
 ## Simpler, in numbers

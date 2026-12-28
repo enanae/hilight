@@ -31,6 +31,7 @@
 भूल	Noun	mistake, error
 भूल	Verb	to forget
 जाएं	Verb	to go
+जाएं	Helping verb	done completely, after another verb (सो गया: fell asleep)
 भुना	Adjective	roasted, grilled
 चेक	Noun	cheque; check; Czech
 जियो	Proper noun	Jio (a phone company); live (जियो: long live)
@@ -91,7 +92,8 @@
 गुस्सा	Noun	anger
 गुस्सा	Adjective	angry
 महीला	Noun	woman (another spelling of महिला)
-भाग	Noun	part, share; also: run away, flee (भाग गया: ran away)
+भाग	Noun	part, share
+भाग	Verb	to run away, to flee
 खाने	Verb	to eat, eating
 खाने	Noun	food, meal
 न्यार	Proper noun	Nyar (a name)
@@ -102,13 +104,17 @@
 पका	Adjective	ripe; cooked
 पक	Verb	ripen; be cooked
 जाना	Verb	to go; found out, knew (from जानना, to know)
+जाना	Helping verb	done completely, after another verb (सो गया: fell asleep)
 बाँध	Verb	tie, fasten
 बाँध	Noun	dam
 पड़ता	Verb	has to, had to (करना पड़ता है: has to do); falls
 पड़ती	Verb	has to, had to (करनी पड़ती है: has to do); falls
 पड़ा	Verb	had to (करना पड़ा: had to do); fell, lay
+पड़ा	Helping verb	started suddenly, after another verb (हँस पड़ी: burst out laughing)
 पड़े	Verb	had to; fell; lying about (पड़े कागज़: papers lying about)
+पड़े	Helping verb	started suddenly, after another verb (हँस पड़ी: burst out laughing)
 पड़ी	Verb	had to; fell; set off (निकल पड़ी: set out)
+पड़ी	Helping verb	started suddenly, after another verb (हँस पड़ी: burst out laughing)
 हार	Noun	defeat (हार मानना: to give up); necklace
 हार	Verb	lose, be beaten
 आता	Verb	comes; knows how to (बनाना आता है: knows how to make)
@@ -148,6 +154,7 @@
 मारा	Verb	hit, beat; killed
 मारेगा	Verb	will hit, will beat; will kill
 लिया	Verb	took
+लिया	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
 आदि	Noun	and so on, etc.; beginning
 बात	Noun	thing said, words; matter, thing
 रहते	Verb	live, stay; keep on (घूमते रहते: keep wandering)
@@ -188,3 +195,161 @@
 डरा	Adjective	afraid, frightened (डरा हुआ: frightened)
 मान	Verb	accept, agree (हार मान: give up)
 मान	Noun	respect, honour
+गये	Verb	they went
+गये	Helping verb	done completely, after another verb (सो गया: fell asleep)
+गईं	Verb	they went
+गईं	Helping verb	done completely, after another verb (सो गया: fell asleep)
+जाते	Verb	they go, you go
+जाते	Helping verb	done completely, after another verb (सो गया: fell asleep)
+जाएगा	Verb	he will go, it will go
+जाएगा	Helping verb	done completely, after another verb (सो गया: fell asleep)
+जाएगी	Verb	she will go, it will go
+जाएगी	Helping verb	done completely, after another verb (सो गया: fell asleep)
+जाएँगे	Verb	they will go, you will go
+जाएँगे	Helping verb	done completely, after another verb (सो गया: fell asleep)
+जाओ	Verb	go! (said to one person or more)
+जाओ	Helping verb	done completely, after another verb (सो गया: fell asleep)
+जाए	Verb	may he, she or it go
+जाए	Helping verb	done completely, after another verb (सो गया: fell asleep)
+दिए	Verb	gave (more than one thing)
+दिए	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+दिये	Verb	gave (more than one thing)
+दिये	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+देता	Verb	he gives, it gives
+देता	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+देती	Verb	she gives, it gives
+देती	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+देते	Verb	they give, you give
+देते	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+देगा	Verb	he will give, it will give
+देगा	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+देगी	Verb	she will give, it will give
+देगी	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+देना	Verb	to give
+देना	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+दीजिए	Verb	please give
+दीजिए	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+ली	Verb	took
+ली	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लिये	Verb	took (more than one thing); for (के लिये: for)
+लिये	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लेता	Verb	he takes, it takes
+लेता	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लेती	Verb	she takes, it takes
+लेती	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लेते	Verb	they take, you take
+लेते	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लेगा	Verb	he will take, it will take
+लेगा	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लेगी	Verb	she will take, it will take
+लेगी	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लेना	Verb	to take
+लेना	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लो	Verb	take! (said to one person or more)
+लो	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+लीजिए	Verb	please take
+लीजिए	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+उठा	Verb	he got up, it rose
+उठा	Helping verb	started suddenly, after another verb (बोल उठा: spoke up suddenly)
+उठी	Verb	she got up, it rose
+उठी	Helping verb	started suddenly, after another verb (बोल उठा: spoke up suddenly)
+उठे	Verb	they got up, they rose
+उठे	Helping verb	started suddenly, after another verb (बोल उठा: spoke up suddenly)
+बैठा	Verb	he sat down; he is sitting
+बैठा	Helping verb	did it without thinking, after another verb (कह बैठा: said it without thinking)
+बैठी	Verb	she sat down; she is sitting
+बैठी	Helping verb	did it without thinking, after another verb (कह बैठा: said it without thinking)
+बैठे	Verb	they sat down; they are sitting
+बैठे	Helping verb	did it without thinking, after another verb (कह बैठा: said it without thinking)
+डाला	Verb	put, poured
+डाला	Helping verb	done, often with force, after another verb (तोड़ डाला: smashed it)
+डाली	Verb	put, poured
+डाली	Helping verb	done, often with force, after another verb (तोड़ डाला: smashed it)
+डाले	Verb	put, poured (more than one thing)
+डाले	Helping verb	done, often with force, after another verb (तोड़ डाला: smashed it)
+निकला	Verb	he came out, he left
+निकला	Helping verb	came out or set off, after another verb (भाग निकला: ran away)
+निकली	Verb	she came out, she left
+निकली	Helping verb	came out or set off, after another verb (भाग निकला: ran away)
+निकले	Verb	they came out, they left
+निकले	Helping verb	came out or set off, after another verb (भाग निकला: ran away)
+पाया	Verb	got, found
+पाया	Helping verb	to be able to, to manage to, after another verb (बता नहीं पाया: could not say)
+पायी	Verb	got, found
+पायी	Helping verb	to be able to, to manage to, after another verb (बता नहीं पाया: could not say)
+पाई	Verb	got, found
+पाई	Helping verb	to be able to, to manage to, after another verb (बता नहीं पाया: could not say)
+पाए	Verb	got, found (more than one thing)
+पाए	Helping verb	to be able to, to manage to, after another verb (बता नहीं पाया: could not say)
+पाएगा	Verb	he will get, he will find
+पाएगा	Helping verb	to be able to, to manage to, after another verb (बता नहीं पाया: could not say)
+पाएगी	Verb	she will get, she will find
+पाएगी	Helping verb	to be able to, to manage to, after another verb (बता नहीं पाया: could not say)
+रखा	Verb	put, kept
+रखा	Helping verb	done, and still so, after another verb (लिख रखा है: has it written down)
+रखी	Verb	put, kept
+रखी	Helping verb	done, and still so, after another verb (लिख रखा है: has it written down)
+रखे	Verb	put, kept (more than one thing)
+रखे	Helping verb	done, and still so, after another verb (लिख रखा है: has it written down)
+जीत	Noun	victory, win
+जीत	Verb	to win
+समझ	Noun	understanding
+समझ	Verb	to understand
+रोक	Noun	stop, ban
+रोक	Verb	to stop
+सोच	Noun	thinking, way of thinking
+सोच	Verb	to think
+पकड़	Noun	grip, hold
+पकड़	Verb	to catch, to hold
+खोज	Noun	search; discovery
+खोज	Verb	to search for, to find
+माँग	Noun	demand
+माँग	Verb	to ask for
+मांग	Noun	demand
+मांग	Verb	to ask for
+लूट	Noun	robbery, loot
+लूट	Verb	to rob
+डर	Noun	fear
+डर	Verb	to be afraid
+चमक	Noun	shine, brightness
+चमक	Verb	to shine
+मोड़	Noun	bend, turn (in a road)
+मोड़	Verb	to turn, to bend
+पुकार	Noun	call, cry
+पुकार	Verb	to call out
+उतार	Noun	fall, descent
+उतार	Verb	to take off, to bring down
+बांध	Noun	dam
+बांध	Verb	to tie
+बोल	Noun	words (of a song)
+बोल	Verb	to speak
+जाँच	Noun	investigation, check; test
+जाँच	Verb	to check, to examine
+जांच	Noun	investigation, check; test
+जांच	Verb	to check, to examine
+फूट	Noun	split, disagreement
+फूट	Verb	to burst
+सीख	Noun	lesson, advice
+सीख	Verb	to learn
+झलक	Noun	glimpse
+झलक	Verb	to show, to be seen
+छाप	Noun	print, mark
+छाप	Verb	to print
+पहचान	Noun	identity; recognition
+पहचान	Verb	to recognise
+चाह	Noun	wish
+चाह	Verb	to want
+महक	Noun	scent
+महक	Verb	to smell sweet
+गूँज	Noun	echo
+गूँज	Verb	to echo
+सजा	Noun	punishment
+सजा	Verb	to decorate
+तोड़	Noun	break; answer, solution
+तोड़	Verb	to break
+जाएंगे	Verb	they will go, you will go
+जाएंगे	Helping verb	done completely, after another verb (सो गया: fell asleep)
+देंगे	Verb	they will give, you will give
+देंगे	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
+लेंगे	Verb	they will take, you will take
+लेंगे	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)

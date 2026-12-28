@@ -139,8 +139,10 @@ export function ownEntryWithoutPage(language: string, word: string): DictionaryE
   return { word, phonetic: '', definitions, ...(lemma !== undefined && { lemma }) };
 }
 
+/** A verb that adds to the verb before it (Hindi सो गया, hindi-second-verb.ts): the dictionary lists it as a verb. */
+const SECOND_VERB = 'helping verb';
 /** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */
-const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
+const INFLECTED_CLASSES = new Set(['verb', 'auxiliary', SECOND_VERB]);
 const isInflected = (sense: Definition): boolean => INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase());
 
 /**
@@ -151,7 +153,8 @@ const isInflected = (sense: Definition): boolean => INFLECTED_CLASSES.has(sense.
  */
 function dictionaryFormIn(entry: DictionaryEntry, partOfSpeech: string): string | undefined {
   if (!INFLECTED_CLASSES.has(partOfSpeech.toLowerCase())) return undefined;
-  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === partOfSpeech.toLowerCase();
+  const listedAs = partOfSpeech.toLowerCase() === SECOND_VERB ? 'verb' : partOfSpeech.toLowerCase();
+  const sameClass = (definition: Definition) => definition.partOfSpeech.toLowerCase() === listedAs;
   const formLine = entry.definitions.find((definition) => definition.formOf && sameClass(definition));
   const form = formLine?.lemma ?? (formLine ? entry.lemma : undefined);
   return form !== undefined && form.toLowerCase() !== entry.word.toLowerCase() ? form : undefined;
