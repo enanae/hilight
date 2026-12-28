@@ -84,6 +84,13 @@ describe('Turkish words the table of forms lacks', () => {
     expect(usualListAt('tr', 2, today).has('artırmak')).toBe(true);
   });
 
+  it('leaves aksatmak out of the list as version 2.5.0 had it, and knows what ördüler followed there', () => {
+    const today = new Map([['aksatmak', 'aksatmak']]);
+    expect(usualListAt('tr', 1, today).has('aksatmak')).toBe(false);
+    expect(usualListAt('tr', 1, today).get('ördüler')).toBe('örtmek');
+    expect(usualListAt('tr', 2, today).get('ördüler')).toBeUndefined();
+  });
+
   it('answers for an earlier version as that version did, so that a level given there is found again', () => {
     const table = parseFormTable('#hilight-forms 1 lemma-edits\naltın 5|0\nalt 3|0 3ında|0\n');
     const wordOf = (listNumber: number): string | null => {
