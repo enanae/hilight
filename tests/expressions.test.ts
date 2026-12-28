@@ -179,7 +179,7 @@ describe('German expressions written with the verb last (14 Dec)', () => {
     const formOf = (word: string) => ({ setzte: ['setzen'], schon: ['schonen'], freuen: ['freuen'], beschäftigte: ['beschäftigen'] })[word] ?? [word];
     expect(expressionAt(['Sie', 'setzte', 'sich', 'auf', 'den', 'Bettrand'], 1, 'de', de, formOf)).toBeNull();
     expect(expressionAt(['das', 'sich', 'schon', 'oft', 'wiederholt', 'hatte'], 2, 'de', de, formOf)).toBeNull();
-    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)?.printed).toBe('sich zu freuen');
     // The reflexive belongs to a preposition before it, or to the infinitive after it at the clause end.
     const more = parseExpressions('sich sprechen\tto talk to oneself\nsich fühlen\tto feel\n');
     const forms = (word: string) => ({ sprach: ['sprechen'], fühlte: ['fühlen'] })[word] ?? [word];
@@ -282,6 +282,24 @@ describe('a reflexive verb in an expression', () => {
     ['nl', 'zich voelen\tto feel\nzich herinneren\tto remember\n', { voel: 'voelen', herinner: 'herinneren' },
       ['voel me goed'], ['herinner me eraan']],
   ])('is found in %s where a message leaves its subject out, not where somebody else does it', async (language, list, forms, found, not) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists(language);
+    const expressions = parseExpressions(list);
+    const form = (word: string) => (forms as Record<string, string>)[word] ?? word;
+    const anyIn = (sentence: string) => sentence.split(' ').some((_, at, words) => expressionAt(words, at, language, expressions, form));
+    expect(found.filter((sentence) => !anyIn(sentence))).toEqual([]);
+    expect(not.filter(anyIn)).toEqual([]);
+  });
+
+  // Until 28 Dec 2026 a phrase listed with "sich" was looked for at "sich" alone, and "Ich habe mich gefreut" was missed.
+  it.each([
+    ['de', 'sich freuen\tto be glad\nsich finden\tto be found\nsich schonen\tto rest\nsich gleichen\tto be alike\n', { gefreut: 'freuen', gefunden: 'finden', schon: 'schonen', gleiche: 'gleichen' },
+      ['ich habe mich gefreut', 'weil wir uns gefreut haben', 'ich kann mich nicht freuen', 'er hat sich gestern sehr gefreut'],
+      ['er hat mich gefunden', 'ich habe es für mich gefunden', 'ich habe mir schon ein buch gekauft', 'ich habe mir die gleiche Tasse gekauft', 'er hat sich schon ein buch gekauft']],
+    ['nl', 'zich vergissen\tto be mistaken\nzich houden\tto keep to\n', { vergist: 'vergissen', houdt: 'houden' },
+      ['ik heb me vergist', 'als je je vergist'],
+      ['hij heeft me vergist', 'je houdt van boeken', 'je collectie als je houdt van boeken']],
+  ])('is found in %s with its pronoun before the verb, in any person', async (language, list, forms, found, not) => {
     const { loadGrammarLists } = await import('../src/text/grammar-lists');
     await loadGrammarLists(language);
     const expressions = parseExpressions(list);

@@ -68,6 +68,8 @@ export const GERMAN = describeReading({
       notBefore: { 'auf seiten': wordSet('mit im in und zu') },
       politeYou: 'sie',
       particleEndsClause: true,
+      // "Hab mir anschließend eine Hülle gekauft": afterwards, not sich anschließen.
+      mostlyLiteral: /^\S+ anschließend$/u,
     },
   },
   wordPage: {
