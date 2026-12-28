@@ -23,6 +23,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Rule | Decided in | Held by |
 |---|---|---|
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
+| Which places a click on the page closes, and that the click does nothing else | `src/app/page-click-closes.ts` | `e2e/page-click-closes.e2e.mjs` |
 | Which key does which action, in the keyboard layout of any country | `src/app/action-keys.ts`, and `src/app/popup-keys.ts` for a + on a digit key | `tests/action-keys.test.ts`, `tests/popup-keys.test.tsx`, `wordPanelKeysWorkInEveryCountry` in `e2e/keyboard.e2e.mjs` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
 | That a press beside the open card only closes it, and does not turn the page too | `src/app/press-closed-panel.ts` | `e2e/card-rules.e2e.mjs` |

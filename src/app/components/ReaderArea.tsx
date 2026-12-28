@@ -4,6 +4,7 @@ import { frameTitle, opening } from '../opening';
 import { cover, coverLong } from '../cover';
 import { OpeningPage, type PackStep } from './OpeningPage';
 import { analyserFor } from '../../text/analysers/index';
+import { usePageClickCloses } from '../page-click-closes';
 import { makeRoomForColumn } from '../page-room';
 import { PANEL_RESIZED } from '../panel-width';
 import { pressedWordSpan } from '../pressed-word';
@@ -61,6 +62,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   useLayoutEffect(() => {
     if (columnOpen) window.dispatchEvent(new Event(PANEL_RESIZED));
   }, [panel.value, columnPlace.value]);
+
+  usePageClickCloses();
 
   const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
