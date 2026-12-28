@@ -18,6 +18,7 @@ import { FromSentence } from '../FromSentence';
 import { Icon } from '../Icon';
 import { levelName } from '../LevelMark';
 import { PhraseTranslation } from '../PhraseTranslation';
+import { downloadUnasked } from '../../translation-invite';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useCardDefinition } from './card-definition';
@@ -59,10 +60,11 @@ export function SortCard({ item, lang, cardRef, shown, cameBack }: Props): JSX.E
 /** The translation of the sentence on the card. */
 export function SortTranslation({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
   const sentence = shownSentence(item);
+  const [needsDownload] = useState(() => downloadUnasked(lang));
   if (!sentence) return null;
   return (
     <div class="sort-translation">
-      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact />
+      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />
     </div>
   );
 }

@@ -69,6 +69,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which definition Practice and Sort show for a word in its sentence, and which form of the word it is of (`printed`) | `entryForSentence` in `src/app/sentence-help.ts`, through `src/app/entry-for-card.ts` | `tests/practice-believable-choices.test.ts`, `tests/expressions.test.ts` |
 | What a Sort card looks its word up as | `src/app/sort-lookup.ts` | `tests/sort-lookup.test.ts` |
 | Which definition Sort gives for a word on its card, in the line above the next card and in the list at the end, and how the form it is of is named ("va: goes, is going") | `src/app/components/sort/card-definition.ts` | `tests/sort-short-definition.test.tsx` |
+| Whether the download of the sentence translation is offered: once for each language, and not again after an answer anywhere | `src/app/translation-invite.ts` | `tests/translation-invite.test.ts`, `tests/phrase-translation-question.test.tsx` |
 | How many right answers are left until a word is Known | `src/practice/until-known.ts` | `tests/until-known.test.ts` |
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |

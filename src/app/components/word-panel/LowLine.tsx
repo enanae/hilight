@@ -620,7 +620,7 @@ export function PhraseLowLine(props: {
             saved={saved}
             language={lang}
             compact
-            startDownload
+            needsDownload="start"
             onResize={onResize}
             onWorking={(now) => {
               if (now !== null) setFailure(null);

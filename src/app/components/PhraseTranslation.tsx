@@ -5,7 +5,7 @@ import { percentText } from '../../percent';
 import { noTranslationLine } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
-import { downloadAccepted } from '../translation-invite';
+import { downloadAccepted, downloadDeclined, type downloadUnasked } from '../translation-invite';
 import { SourceLabel } from './word-panel/PhraseDefinition';
 import type { DownloadBytes, DownloadProgress } from '../../downloads/file-store';
 import { DOWNLOAD_FAILURE_MESSAGES } from '../../translate/files';
@@ -27,7 +27,9 @@ export type State =
   | { kind: 'link' }
   /** The download of the translation files failed: the reason, a way to try again, and the link. */
   | { kind: 'failed'; message: string }
-  /** A phrase whose download the reader said No thanks to: why there is none (PD3), Download and the link. */
+  /** Needs a download that nobody asked for and the reader said No thanks to before: nothing is shown. */
+  | { kind: 'left out' }
+  /** The reader said No thanks to the download: why a phrase has no translation (PD3), Download and the link. */
   | { kind: 'declined'; downloadMb: number }
   /** A phrase on a device that is offline and has no translation ready: it is added when back online (PD3). */
   | { kind: 'offline' };
@@ -109,7 +111,7 @@ export function PhraseTranslation({
   noneLine,
   onNone,
   onWorking,
-  startDownload = false,
+  needsDownload = 'offer',
 }: {
   text: string;
   /** For a phrase: the sentence it is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
@@ -140,10 +142,10 @@ export function PhraseTranslation({
    */
   onWorking?(progress: number | null): void;
   /**
-   * The reader already pressed Download (the low phrase panel, whose line named the download): it starts at once,
-   * with no second question (promise A-009).
+   * What to do when a download comes first: offer it, start it at once because the reader pressed Download already (the
+   * low phrase panel, whose line named the download, promise A-009), or show nothing (translation-invite.ts).
    */
-  startDownload?: boolean;
+  needsDownload?: ReturnType<typeof downloadUnasked>;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** Saved phrases waiting for a translation got one after the download made here (PD5). */
@@ -167,7 +169,8 @@ export function PhraseTranslation({
   const quarter = useRef(-1);
   useEffect(() => {
     const said = translationSaid(state, quarter, from, to);
-    if (said !== null) sheetSaid.value = said;
+    // After No thanks a sentence has only its buttons: the line is about a phrase's definition.
+    if (said !== null && !(state.kind === 'declined' && noun === 'sentence')) sheetSaid.value = said;
   }, [state]);
   useEffect(() => () => void (sheetSaid.value = ''), []);
   useEffect(() => {
@@ -191,7 +194,8 @@ export function PhraseTranslation({
       setState({ kind: 'offline' });
       return;
     }
-    if (typeof support === 'object' && !startDownload) {
+    if (support !== 'ready' && needsDownload === 'leave out') return setState({ kind: 'left out' });
+    if (typeof support === 'object' && needsDownload === 'offer') {
       setState({ kind: 'ask', downloadMb: support.downloadMb, memoryMb: support.memoryMb });
       return;
     }
@@ -276,7 +280,10 @@ export function PhraseTranslation({
             <button
               type="button"
               class="btn btn-secondary btn-small"
-              onClick={() => setState(noun === 'phrase' ? { kind: 'declined', downloadMb: state.downloadMb } : { kind: 'link' })}
+              onClick={() => {
+                downloadDeclined(from);
+                setState({ kind: 'declined', downloadMb: state.downloadMb });
+              }}
             >
               No thanks
             </button>
@@ -302,7 +309,7 @@ export function PhraseTranslation({
       )}
       {(state.kind === 'declined' || state.kind === 'offline') && (
         <>
-          <p class="hint">{noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), saved)}</p>
+          {noun === 'phrase' && <p class="hint">{noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), saved)}</p>}
           <div class="phrase-translation-actions">
             {state.kind === 'declined' && (
               <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => go(true))}>

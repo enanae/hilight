@@ -7,7 +7,8 @@
  * So the first time a word is looked up in a language whose translation needs a download, the next chapter end asks
  * once, as every request does (requests.ts, story MA6): "Download the Norwegian translation?", with Download and Not
  * now. Download fetches it at the card and says there when it is done. Answered either way, it never asks again for
- * that language. Nor does it once the reader downloads it another way (Translate the sentence): downloadAccepted.
+ * that language, wherever the answer was given: under a sentence too (downloadAccepted, downloadDeclined). A place that
+ * translates without being asked, as Sort's card does, follows the same answer (downloadUnasked).
  */
 import { fillInAfterDownload } from '../phrases/fill-in';
 import { readStored, writeStored } from '../storage';
@@ -39,8 +40,26 @@ function markAsked(language: string): void {
  * 28 Dec 2026 the offer waited until the next word was looked up, and the chapter end asked for a download just accepted.
  */
 export function downloadAccepted(language: string): void {
+  acceptedNow.add(language);
+  downloadDeclined(language);
+}
+
+/** The reader said No thanks under a sentence: only their own press brings the offer again (Translate the sentence). */
+export function downloadDeclined(language: string): void {
   markAsked(language);
   withdraw(ID);
+}
+
+/** The languages whose download the reader accepted in this visit: it may be on its way still. */
+const acceptedNow = new Set<string>();
+
+/**
+ * What a translation nobody pressed for does when it needs a download: offers it once, goes on with one accepted, and
+ * is left out after No thanks. Sort's card offered it again at every definition (8 of 8 simulated readers, 28 Dec 2026).
+ */
+export function downloadUnasked(language: string): 'offer' | 'start' | 'leave out' {
+  if (acceptedNow.has(language)) return 'start';
+  return askedLanguages().includes(language) ? 'leave out' : 'offer';
 }
 
 /** Whether the translation for this language is one a download away: the on-device files, or the browser's own. */
