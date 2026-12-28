@@ -6,6 +6,7 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { entryForCard } from '../../entry-for-card';
 import { pickDefinition as keepPick } from '../../picked-definition';
+import { wordOfEntry } from '../../sentence-help';
 import { entryShowing } from '../../shown-definition';
 import { sayInPlace } from '../../state';
 import type { DefinitionPicked } from './DefinitionsSheet';
@@ -82,11 +83,13 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
    */
   function pickDefinition(word: string, text: string, { answersShown, wordHidden }: DefinitionPicked): void {
     const entryBefore = lookups.current.get(word);
-    const undoPick = keepPick(lang, word, text, entryBefore?.ok ? entryBefore.entry : null);
+    const entry = entryBefore?.ok ? entryBefore.entry : null;
+    const asked = entry ? wordOfEntry(entry, word) : word;
+    const undoPick = keepPick(lang, asked, text, entry);
     if (answersShown) heldPicks.current.add(word);
     else usePick(word);
     // Before Produce shows the word, the message must not name it.
-    const said = wordHidden ? 'Practice now uses this definition.' : `Practice now uses this definition for ${shownForm(lang, word)}.`;
+    const said = wordHidden ? 'Practice now uses this definition.' : `Practice now uses this definition for ${shownForm(lang, asked)}.`;
     sayInPlace('practice-card', word, said, async () => {
       undoPick();
       heldPicks.current.delete(word);
@@ -99,7 +102,7 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
   function usePick(word: string): void {
     const result = lookups.current.get(word);
     if (!result?.ok) return;
-    lookups.current.set(word, { ...result, entry: entryShowing(result.entry, { language: lang, word }, wordTypesNow(lang)) });
+    lookups.current.set(word, { ...result, entry: entryShowing(result.entry, { language: lang, word: wordOfEntry(result.entry, word) }, wordTypesNow(lang)) });
     redraw();
   }
 

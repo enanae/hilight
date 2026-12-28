@@ -10,7 +10,7 @@ import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableDefinition, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
@@ -1918,6 +1918,13 @@ describe('a reflexive use of a verb (poniéndose rojo, acordarse; 10 Dec 2026)',
     // Not reflexive: poniéndolo ("putting it"), and a verb with no pronoun.
     expect(reflexiveFirst('es', 'poniéndolo', senses)).toBe(senses);
     expect(reflexiveFirst('es', 'poner', senses)).toBe(senses);
+  });
+});
+
+describe('a word for a woman beside the word for a man', () => {
+  it('has the words that say what it means, without the other word', () => {
+    expect(readableDefinition('grandmother, female equivalent of abuelo')).toBe('grandmother');
+    expect(readableDefinition('female equivalent of americano')).toBe('female equivalent of americano');
   });
 });
 

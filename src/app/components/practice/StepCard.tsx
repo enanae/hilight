@@ -38,7 +38,7 @@ import { SHOW_THE_DEFINITION, SHOW_THE_PHRASE, SHOW_THE_WORD } from '../../../pr
 import { wholeMeaning } from '../../../practice/choices';
 import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
-import type { Level, LookupResult } from '../../../types';
+import type { DictionaryEntry, Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { shownForm } from '../../../vocab/shown-forms';
 import { LevelMark } from '../LevelMark';
@@ -52,7 +52,7 @@ import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { standsFor } from '../../../vocab/stands-for';
-import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
+import { splitAtWord, wordOfEntry, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from '../ReasonLine';
 import type { BehindChoices } from '../../../practice/wrong-answer';
 import { WrongAnswerLine } from './WrongAnswerLine';
@@ -425,6 +425,9 @@ function OutOfReach({ word, level, lang, onSkip, onRetry }: Pick<WordCardProps, 
   );
 }
 
+/** The definition a card asks for the word by, without the word: the saved one, and the partner its sentence prints. */
+const askingFor = (word: string, entry: DictionaryEntry, lang: string) => withHidden(wholeMeaning(entry, lang) ?? word, [word, wordOfEntry(entry, word)]);
+
 export function WordCard(props: WordCardProps): JSX.Element {
   const { lang, word, level, step } = props;
   const { text: sentence, searched, wordFound } = useCardSentenceSearch(word, lang, props.findSentence);
@@ -514,7 +517,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
     // The right word drops into the gap once a word is picked.
-    const meaning = <p class="practice-choose-meaning">{withHidden(wholeMeaning(result.entry, lang) ?? word, [word])}</p>;
+    const meaning = <p class="practice-choose-meaning">{askingFor(word, result.entry, lang)}</p>;
     const choose = props.choose ?? null;
     if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
@@ -549,7 +552,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <div class="practice-meaning-row">
-              <p class="practice-meaning">{withHidden(wholeMeaning(result.entry, lang) ?? word, [word])}</p>
+              <p class="practice-meaning">{askingFor(word, result.entry, lang)}</p>
               {checkButton(!shown, false)}
             </div>
             {/* Without the word above it, the card says what a fix did under its question. */}

@@ -2,8 +2,9 @@
  * Practice's wrong choices are of the answer's own kind and shape, so that only the meaning tells them apart (Ane,
  * 28 Dec 2026: "good options", for words, phrases and grammar, in every language).
  */
-import { describe, expect, it } from 'vitest';
-import { withPrintedSense } from '../src/app/sentence-help';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { partnerEntry, withPrintedSense, wordOfEntry } from '../src/app/sentence-help';
+import { loadWordPairs } from '../src/forms/word-pairs';
 import { shortMeaning, threeChoices } from '../src/practice/choices';
 import { listedPhraseOptions } from '../src/practice/listed-phrases';
 import { entryClass, namesNoWord, ofClass, ownClass, PATTERN_CLASS, PHRASE_CLASS } from '../src/practice/word-class';
@@ -93,5 +94,41 @@ describe('the definition of the form printed in the sentence', () => {
     const form: DictionaryEntry = { ...entryOf('يحمل', sense('Verb', 'form of حمل', { formOf: true })), lemma: 'حمل', lemmaDefinitions: [sense('Verb', 'to carry')] };
     const asked = withPrintedSense(entryOf('حمل', sense('Noun', 'carrying'), sense('Verb', 'to carry')), form, 'يحمل');
     expect(asked.definitions.map(({ text, printed }) => [text, printed])).toEqual([['to carry', undefined], ['carrying', undefined]]);
+  });
+});
+
+describe('a word that has the level of another word', () => {
+  beforeAll(() => Promise.all(['es', 'de'].map(loadWordPairs)));
+  const asks = (saved: DictionaryEntry, printed: DictionaryEntry, form: string, language = 'es') => {
+    const entry = partnerEntry(saved, printed, form, language);
+    return entry && [wordOfEntry(entry, saved.word), shortMeaning(entry, language)];
+  };
+  const abuelo = entryOf('abuelo', sense('Noun', 'grandfather'));
+
+  it('is asked by its own definition: abuela is "grandmother", not abuelo, "grandfather"', () => {
+    expect(asks(abuelo, entryOf('abuela', sense('Noun', 'grandmother'), sense('Noun', 'old woman')), 'abuela')).toEqual(['abuela', 'grandmother']);
+  });
+
+  it('is asked by its dictionary form where the sentence has another form: chicas is chica, "girl"', () => {
+    const chicas = { ...entryOf('chicas', sense('Noun', 'plural of chica', { formOf: true })), lemma: 'chica', lemmaDefinitions: [sense('Noun', 'girl', { of: 'chica' })] };
+    expect(asks(entryOf('chico', sense('Noun', 'boy')), chicas, 'chicas')).toEqual(['chica', 'girl']);
+  });
+
+  it('leaves the definitions of the other word out', () => {
+    const entry = partnerEntry(abuelo, { ...entryOf('abuela', sense('Noun', 'grandmother')), lemma: 'abuelo', lemmaDefinitions: [sense('Noun', 'grandfather')] }, 'abuela', 'es');
+    expect([entry?.definitions.map(({ text }) => text), entry?.lemmaDefinitions]).toEqual([['grandmother'], undefined]);
+  });
+
+  it('is asked as the saved word where that says the same: "vieja" is viejo, "old"', () => {
+    expect(asks(entryOf('viejo', sense('Adjective', 'old')), entryOf('vieja', sense('Adjective', 'old')), 'vieja')).toBeNull();
+  });
+
+  it('is asked as the verb where it is its participle: erlaubt is "to allow"', () => {
+    expect(asks(entryOf('erlauben', sense('Verb', 'to allow')), entryOf('erlaubt', sense('Adjective', 'allowed')), 'erlaubt', 'de')).toBeNull();
+  });
+
+  it('is asked as the saved word in a form of that word: abuelos is abuelo', () => {
+    const abuelos = { ...entryOf('abuelos', sense('Noun', 'plural of abuelo', { formOf: true })), lemma: 'abuelo', lemmaDefinitions: [sense('Noun', 'grandfather', { of: 'abuelo' })] };
+    expect(asks(abuelo, abuelos, 'abuelos')).toBeNull();
   });
 });

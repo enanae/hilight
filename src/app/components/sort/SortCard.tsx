@@ -160,9 +160,9 @@ function Definition({ item, lang, sentence, translations }: { item: SortItem; la
   );
 }
 
-/** The entry with a definition of the form printed in the sentence named by it, as the card is headed by the dictionary form: "apposta: on purpose" under apporre. */
+/** The entry with its first definition, where it is the printed word's, named by that word, as the card is headed by the dictionary form: "apposta: on purpose" under apporre. */
 function namingPrinted(entry: DictionaryEntry, lang: string): DictionaryEntry {
-  return { ...entry, definitions: entry.definitions.map((sense) => (sense.printed ? { ...sense, text: `${shownForm(lang, sense.printed)}: ${sense.text}` } : sense)) };
+  return { ...entry, definitions: entry.definitions.map((sense, at) => (at === 0 && sense.printed ? { ...sense, text: `${shownForm(lang, sense.printed)}: ${sense.text}` } : sense)) };
 }
 
 /** No dictionary entry: the word read off its sentence's translation when this device made one, else saying so. */

@@ -394,9 +394,12 @@ function tidyDefinition(text: string): string {
   return readableMeasureWords(withoutNotes(withoutPointers(text)));
 }
 
-/** A definition's text as the app shows it: tidied, and without LONG_EXPLANATION or PURPOSE_NOTE. */
+/** What a word for a woman is beside the word for a man, after the words that say what it means: Spanish abuela "grandmother, female equivalent of abuelo". */
+const FEMALE_NOTE = /(?<=\p{L}.*)[,;] (?:female|feminine) equivalent of \S+$/u;
+
+/** A definition's text as the app shows it: tidied, and without LONG_EXPLANATION, PURPOSE_NOTE or FEMALE_NOTE. */
 export function readableDefinition(text: string): string {
-  return tidyDefinition(text).replace(LONG_EXPLANATION, '').replace(PURPOSE_NOTE, '');
+  return tidyDefinition(text).replace(LONG_EXPLANATION, '').replace(PURPOSE_NOTE, '').replace(FEMALE_NOTE, '');
 }
 
 /**
