@@ -61,7 +61,6 @@ const ONLY_FOR_TESTS_AND_TOOLS: readonly string[] = [
   'sudachiAnalyser',
   'timesInBook',
   'translatedCount',
-  'turnHolder',
   'unwrapWords',
   'useDictionaryStorage',
   'useFormsStorage',

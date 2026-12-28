@@ -183,14 +183,17 @@ export function usesBuiltIn(lang: string): boolean {
   return builtInVoice(lang) !== null && !declined.has(lang) && !lightVisit.value && (listenVoiceChoice.value === 'hilight' || !deviceHasVoice(lang));
 }
 
-/** Make ready the sound of the words the reader will likely open next, when HiLight's voice reads this language. */
+/** Make ready the sound of the words the reader will likely ask for next, the likeliest first, when HiLight's voice reads this language. */
 export function listenAhead(texts: readonly string[], lang: string): void {
   if (usesBuiltIn(lang)) sayAhead(texts, lang);
 }
 
-/** Read a word or a phrase just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker). */
+/**
+ * Read a word or a phrase just opened aloud, when the reader asked for that in Settings (Ane, 17 Dec, as in Vocab Tracker).
+ * Otherwise its sound is made ready, so that a reader who then presses Listen does not wait for all of it.
+ */
 export function readOpenedAloud(text: string, lang: string): void {
-  if (!readsAloud.peek()) return;
+  if (!readsAloud.peek()) return listenAhead([text], lang);
   // Called inside the press that opens it, before the rest of its work (actions.ts, openedByTap): a browser whose
   // speech throws costs the reader the sound only.
   read(text, lang, false).catch((error: unknown) => console.warn('[hilight] could not read aloud:', error));

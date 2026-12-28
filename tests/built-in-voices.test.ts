@@ -325,4 +325,11 @@ describe('Listen', () => {
     readOpenedAloud('räv', 'sv');
     await vi.waitFor(() => expect(spoken).toEqual(['räv']));
   });
+
+  it('makes the sound of an opened word ready, for a reader who may press Listen', () => {
+    deviceWith([]);
+    readOpenedAloud('kettu', 'fi');
+    expect(voice.sayAhead).toHaveBeenCalledWith(['kettu'], 'fi');
+    expect(voice.play).not.toHaveBeenCalled();
+  });
 });
