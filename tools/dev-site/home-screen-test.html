@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- The dev site only (tools/dev-site/mark.mjs). Answers one question on a real iPhone: are cookies, and so perhaps a
+     reader's words, copied when a page in Safari is added to the Home Screen? It uses made-up words, in cookies that
+     only this folder can read, and touches nothing that HiLight has stored. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Home Screen test</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Words test" />
+  <link rel="apple-touch-icon" href="../icon-180.png" />
+  <style>
+    body { margin: 0; padding: max(20px, env(safe-area-inset-top)) 20px 24px; background: #f4edde; color: #1f1d1a; font: 17px/1.45 system-ui, -apple-system, sans-serif; }
+    main { max-width: 30em; margin: 0 auto; }
+    h1 { font-size: 28px; line-height: 1.2; }
+    li { margin-bottom: 12px; }
+    .muted { color: #685b45; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #221e19; color: #e2dbcf; }
+      .muted { color: #b9ab96; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="in-safari" hidden>
+      <h1>Do words come along to the Home Screen?</h1>
+      <p>This page has put made-up words in Safari. Your own words and books are not used or changed.</p>
+      <ol>
+        <li>Open the Share menu in Safari.</li>
+        <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open <b>Words test</b> on your Home Screen.</li>
+        <li>Take a picture of what you see there, and send it to Claude.</li>
+      </ol>
+      <p>Afterwards you can delete <b>Words test</b> from your Home Screen.</p>
+    </section>
+    <section id="on-home-screen" hidden>
+      <h1>This is what came along</h1>
+    </section>
+    <p id="result" role="status" class="muted"></p>
+  </main>
+  <script>
+    (function () {
+      var AMOUNTS = [90, 1000, 3000];
+      var COOKIE_LENGTH = 3800; // A cookie holds at most about 4,000 letters with its name.
+      var A_WEEK = 7 * 24 * 60 * 60; // Safari keeps a cookie written by a page no longer than this.
+
+      function madeUpWords(amount) {
+        var words = [];
+        for (var i = 1; i <= amount; i++) words.push('word' + i + '-' + (i % 5));
+        return words.join('.');
+      }
+
+      function inPieces(text) {
+        var pieces = [];
+        for (var at = 0; at < text.length; at += COOKIE_LENGTH) pieces.push(text.slice(at, at + COOKIE_LENGTH));
+        return pieces;
+      }
+
+      function nameOf(amount, piece) { return 'home-screen-test-' + amount + '-' + piece; }
+
+      function putIn(amount) {
+        inPieces(madeUpWords(amount)).forEach(function (piece, index) {
+          document.cookie = nameOf(amount, index) + '=' + piece + '; Max-Age=' + A_WEEK + '; SameSite=Lax';
+        });
+      }
+
+      function found(amount) {
+        var cookies = '; ' + document.cookie + '; ';
+        return inPieces(madeUpWords(amount)).every(function (piece, index) {
+          return cookies.indexOf('; ' + nameOf(amount, index) + '=' + piece + '; ') !== -1;
+        });
+      }
+
+      var onHomeScreen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+      if (!onHomeScreen) AMOUNTS.forEach(putIn);
+      document.getElementById(onHomeScreen ? 'on-home-screen' : 'in-safari').hidden = false;
+      var lines = AMOUNTS.map(function (amount) { return amount.toLocaleString('en') + ' words: ' + (found(amount) ? 'all are here' : 'not here'); });
+      lines.push(onHomeScreen ? 'Opened from the Home Screen' : 'Opened in the browser');
+      var result = document.getElementById('result');
+      lines.forEach(function (line) {
+        result.append(line, document.createElement('br'));
+      });
+    })();
+  </script>
+</body>
+</html>
