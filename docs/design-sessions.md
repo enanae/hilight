@@ -90,6 +90,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text.
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
+- **What it says:** for every sentence and number, ask “How can the app know this?” and find the answer in the code. If it cannot, say only what it does know. A drawing of 28 December said “There is no backup” to a reader whose words Safari had deleted. The app could not know that, because its note about backups was deleted with the words. Sixteen simulated readers and I missed it, and Ane saw it.
 
 If the number of combinations is large, write a script that goes through them, and look at a sample of the pictures yourself.
 
@@ -191,7 +192,6 @@ Readers should rely on HiLight when it is right and doubt it when it may be wron
 - When can what is shown here be wrong? How often is it, and can the reader see that it is uncertain?
 - What does the screen say with no internet, or when an answer is slow? Is it true?
 - Does anything change without the reader being told?
-- Does any sentence say something that the app cannot know? If all the words are gone, the app may not know that there were any.
 
 **Try it with a mistake.** Put one wrong definition or number into the test version, and see whether readers notice, what they do, and whether they still believe the rest. In one study, people who saw an automatic aid make mistakes stopped trusting it even when it was right, unless they were told why it might be wrong. The same explanation also made some trust it when they should not have ([Dzindolet 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7), not read in full). Tell the reader afterwards, and never put the mistake in the real app.
 
