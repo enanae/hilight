@@ -168,11 +168,12 @@ final class Finger: XCTestCase {
       picture("share-menu")
       return missing("Add to Home Screen")
     }
-    // The name and the picture come some seconds after the sheet does.
-    Thread.sleep(forTimeInterval: 6)
+    // "Add" is grey until the name and the picture have come, some seconds after the sheet.
+    let add = safari.buttons["Add"].firstMatch
+    guard add.waitForExistence(timeout: 15) else { return missing("Add") }
+    for _ in 0..<30 where !add.isEnabled { Thread.sleep(forTimeInterval: 1) }
     picture("add-sheet")
-    guard press(["Add"], within: 15) else { return missing("Add") }
-    Thread.sleep(forTimeInterval: 3)
+    for _ in 0..<5 where press(["Add"], within: 3) { Thread.sleep(forTimeInterval: 3) }
     picture("after-add")
     Thread.sleep(forTimeInterval: 4)
     return Answer()

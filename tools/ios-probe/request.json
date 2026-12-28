@@ -1,10 +1,9 @@
 {
   "branch": "claude/project-thread-0nyy1g",
-  "why": "How far up the header can go in the Home Screen app, and whether the bottom bar's buttons look pressed after a hold, a swipe and another app",
+  "why": "How far up the header can go in the Home Screen app: Add is now pressed once it can be pressed",
   "runs": [
     { "probe": "home-screen-top.js", "pack": "es-dark" },
     { "probe": "home-screen-top.js", "pack": "es-light" },
-    { "probe": "pressed-look.js", "pack": "es-dark", "app": "8df0e0495a047d8a9bdf874a2bd3eecbd68582a8" },
-    { "probe": "pressed-look.js", "pack": "es-dark" }
+    { "probe": "home-screen-top.js", "pack": "es-dark", "device": "iPhoneSmall" }
   ]
 }
