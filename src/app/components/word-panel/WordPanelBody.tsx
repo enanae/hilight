@@ -13,7 +13,7 @@ import { clearGuessOutline, drawGuessOutline } from '../../../phrases/outline';
 import { FixTab, Row as FixRow } from './FixTab';
 import { BookWord } from '../BookPieces';
 import { MeaningsView } from './MeaningsView';
-import { entryOf, isOwnMeaning, shownLemma } from './senses';
+import { entryOf, wordOfMeaning } from './senses';
 import { followHere } from '../../context-word';
 import { sentenceParts, sentenceWindow } from './sentence-window';
 import { definitionsFromFix, fixOpensOn, wordTab } from '../../panel-state';
@@ -77,7 +77,15 @@ export function WordPanelBody(props: {
   // leaves it its usual word's: an expression's level is a phrase's, kept when it is saved as one.
   const shown = senses[here] ?? null;
   const inExpression = shown?.expression === true && expression !== null;
-  const chosen = popup.printed === undefined && !inExpression ? (shownLemma(entry, popup.lookup ?? popup.word, shown) ?? (isOwnMeaning(entry, shown) ? popup.word : null)) : null;
+  const vocabularyNow = vocabularyVersion.value;
+  const onPage = {
+    language: lang,
+    word: popup.word,
+    lookedUp: popup.lookup ?? popup.word,
+    usual: vocabulary.levelWord(lang, popup.word),
+    marked: vocabulary.level(lang, popup.word) !== 0,
+  };
+  const chosen = popup.printed === undefined && !inExpression ? wordOfMeaning(entry, onPage, shown) : null;
   // The expression's words wear a dashed outline on the page while its meaning shows, as a guessed name's do.
   // Before the sheet is measured, which keeps the whole expression clear above it (see pressedExpressionRect).
   useLayoutEffect(() => {
@@ -90,7 +98,6 @@ export function WordPanelBody(props: {
     drawGuessOutline(expression.firstSpan, expression.lastSpan);
     return clearGuessOutline;
   }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== undefined]);
-  const vocabularyNow = vocabularyVersion.value;
   // Before the panel is painted: in an effect, the level row showed the spelling's own level for a frame or two after
   // Next word, then the word's it follows here (Ane's recording, 13 Dec 2026: "redonda" flashed New, then Learning).
   useLayoutEffect(() => {

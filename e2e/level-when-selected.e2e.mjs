@@ -1,0 +1,79 @@
+/**
+ * A word keeps the level it shows on the page when it is selected (Ane, 28 Dec 2026: "птаха" was Learning, and Unknown
+ * while the word panel was on it). The word in focus takes the level of the dictionary word whose meaning the panel
+ * shows (src/app/context-word.ts), and these definitions do not tell two dictionary words apart. With the real tables.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const LEARNING = '1';
+
+async function openBook(ctx, book, language) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(book);
+  await tableInUse(page, language);
+  return page;
+}
+
+const tableInUse = (page, language) =>
+  page.waitFor((code) => performance.getEntriesByName(`hilight forms ${code}`, 'measure').length > 0, { timeout: 60_000, message: 'the table of word forms in use' }, language);
+
+/** Save a level under a dictionary word, as an earlier visit left it. */
+async function savedBefore(page, row) {
+  await page.evaluate(
+    (saved) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('words', 'readwrite');
+          tx.objectStore('words').put({ ...saved, updatedAt: Date.now() });
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    row,
+  );
+}
+
+/** Every place of the word shows Learning, and so does the word panel, while the place `nth` is selected. */
+async function staysLearningWhenSelected(page, word, nth, definition) {
+  const places = await page.evaluate((w) => window.__e2e.levelsOf(w), word);
+  assert.ok(places.length > nth && places.every((level) => level === LEARNING), `${word} shows Learning before it is selected: ${places}`);
+  const rect = await page.wordRect(word, nth, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor((text) => (window.__e2e.popup()?.textContent ?? '').includes(text), { message: `the panel shows "${definition}"`, timeout: 10_000 }, definition);
+  await page.settled({ atLeast: 300 });
+  assert.deepEqual(await page.evaluate((w) => window.__e2e.levelsOf(w), word), places, `${word} keeps Learning while it is selected`);
+  const pressed = await page.evaluate(() => document.querySelector('.hl-popup .level-band [aria-pressed="true"], .hl-popup .level-band [aria-checked="true"]')?.textContent ?? '');
+  assert.match(pressed, /Learning/, 'the panel says Learning');
+}
+
+export async function phoneAFormWithTheSameDefinitionAsARarerWordKeepsItsLevel(ctx) {
+  const page = await openBook(ctx, ctx.books.ukrainianBird, 'uk');
+  await savedBefore(page, { language: 'uk', word: 'птах', level: 1 });
+  await page.reload();
+  await page.waitForBook();
+  await tableInUse(page, 'uk');
+  await page.waitFor((level) => window.__e2e.levelsOf('птаха')[0] === level, { message: 'птаха shows the level of птах' }, LEARNING);
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ptakha-before.png`);
+  await staysLearningWhenSelected(page, 'птаха', 1, 'bird');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/ptakha-selected.png`);
+}
+
+export async function phoneAMarkedVerbListedUnderItsPartnerKeepsItsLevel(ctx) {
+  const page = await openBook(ctx, ctx.books.polishSinging, 'pl');
+  await page.markWord('śpiewać');
+  await page.waitFor((level) => window.__e2e.levelsOf('śpiewać').every((shown) => shown === level), { message: 'śpiewać is Learning' }, LEARNING);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await staysLearningWhenSelected(page, 'śpiewać', 1, 'to sing');
+}

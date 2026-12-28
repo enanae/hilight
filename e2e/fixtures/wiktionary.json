@@ -859,6 +859,72 @@
           ]
         }
       ]
+    },
+    "птаха": {
+      "uk": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Ukrainian",
+          "definitions": [
+            {
+              "definition": "bird",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Noun",
+          "language": "Ukrainian",
+          "definitions": [
+            {
+              "definition": "genitive/accusative singular of <span class=\"form-of-definition-link\"><i class=\"Cyrl mention\" lang=\"uk\"><a rel=\"mw:WikiLink\" href=\"/wiki/птах#Ukrainian\" title=\"птах\">птах</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "птах": {
+      "uk": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Ukrainian",
+          "definitions": [
+            {
+              "definition": "bird",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "śpiewać": {
+      "pl": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Polish",
+          "definitions": [
+            {
+              "definition": "to sing",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "zaśpiewać": {
+      "pl": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Polish",
+          "definitions": [
+            {
+              "definition": "to sing",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {
