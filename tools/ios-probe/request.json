@@ -1,9 +1,7 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "The three parts of the nightly check that failed on 28 December 2026, with the field for a phrase's definition above the keyboard and a check that waits for a slow Mac",
+  "why": "Again the one that got no machine. The three parts of the nightly check that failed on 28 December 2026, with the field for a phrase's definition above the keyboard and a check that waits for a slow Mac",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es-side" },
-    { "probe": "safari-walk.js", "pack": "es-places" }
+    { "probe": "typing.js", "pack": "es" }
   ]
 }
