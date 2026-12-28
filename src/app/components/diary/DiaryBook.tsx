@@ -21,7 +21,8 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
-import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
+import { shownTitle } from '../../book-titles';
+import { bookIdOf, clearDiary, diarySitting, phrasesOf, sittings } from '../../diary';
 import { openSort } from '../../sort';
 import { language, languageName, levels, modal, showNotice, vocabularyVersion } from '../../state';
 import { findText } from '../../editions';
@@ -29,6 +30,7 @@ import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
+import { PhraseName } from '../vocab/PhraseName';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
@@ -43,6 +45,9 @@ import { SearchField } from '../SearchField';
 import { PLACE_NAMES } from '../../place-names';
 
 type Scope = 'book' | 'all';
+
+/** The name of the sitting's book, as the page and Home give it. */
+const bookOf = (sitting: Sitting): string => shownTitle(sitting.book, sitting.title);
 
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
@@ -157,7 +162,7 @@ function Entry({ sitting, showBook }: { sitting: Sitting; showBook: boolean }): 
       <div class="diary-entry-top">
         <button type="button" class="diary-entry-head" onClick={() => (diarySitting.value = sitting.id)}>
           <b>{timeOfDay(sitting.start)}</b>
-          <span>{[showBook ? sitting.title : null, place].filter(Boolean).join(' · ')}</span>
+          <span>{[showBook ? bookOf(sitting) : null, place].filter(Boolean).join(' · ')}</span>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
         <SortSitting sitting={sitting} />
@@ -284,12 +289,14 @@ function restOfWords(more: number, atOnce: number): string {
   return parts.length === 0 ? '' : `and ${parts.join(', and ')}`;
 }
 
-/** The sitting's words, each wearing its level now and answering as in the book; those marked all at once are counted. */
+/** The sitting's words, each wearing its level now and answering as in the book, then its phrases; those marked all at once are counted. */
 function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
   void vocabularyVersion.value;
   const atOnce = markedAtOnce(sitting);
-  if (sitting.words.length === 0 && atOnce === 0) return null;
-  const rest = restOfWords(Math.max(0, sitting.words.length - LISTED_WORDS), atOnce);
+  const phrases = phrasesOf(sitting);
+  const named = sitting.words.length + phrases.length;
+  if (named === 0 && atOnce === 0) return null;
+  const rest = restOfWords(Math.max(0, named - LISTED_WORDS), atOnce);
   return (
     <p class="diary-words book-lang" lang={sitting.language}>
       {sitting.words.slice(0, LISTED_WORDS).map((w) => (
@@ -297,7 +304,10 @@ function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
           {shownForm(sitting.language, w.word)}
         </PanelWord>
       ))}
-      {sitting.words.length === 0 ? (
+      {phrases.slice(0, Math.max(0, LISTED_WORDS - sitting.words.length)).map((row) => (
+        <PhraseName key={row.id} row={row} class="diary-phrase" />
+      ))}
+      {named === 0 ? (
         <span class="diary-more">{atOnce === 1 ? '1 word marked all at once' : `${formatCount(atOnce)} words marked all at once`}</span>
       ) : (
         rest && <span class="diary-more">{rest}</span>
@@ -315,22 +325,23 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
   void vocabularyVersion.value;
   const place = placeOf(sitting);
   const atOnce = markedAtOnce(sitting);
+  const phrases = phrasesOf(sitting);
   return (
     <div class="diary diary-sitting">
       <header class="diary-sitting-title">
         <p class="diary-kicker">
           {dayName(sitting.start)} · {timeOfDay(sitting.start)}
         </p>
-        <h2>{place ? capitalised(place) : sitting.title}</h2>
+        <h2>{place ? capitalised(place) : bookOf(sitting)}</h2>
         <p class="diary-sub">
-          {place ? `${sitting.title}, ` : ''}
+          {place ? `${bookOf(sitting)}, ` : ''}
           {clockTime(sitting.start)} to {clockTime(sitting.end)}
         </p>
       </header>
       <Lines sitting={sitting} full />
-      {sitting.words.length > 0 || atOnce > 0 ? (
+      {sitting.words.length > 0 || phrases.length > 0 || atOnce > 0 ? (
         <>
-          <h4 class="diary-label">Words in this session</h4>
+          <h4 class="diary-label">{phrases.length > 0 ? 'Words and phrases in this session' : 'Words in this session'}</h4>
           <PanelTapHint />
           <ul class="diary-word-rows">
             {sitting.words.map((w) => (
@@ -343,6 +354,14 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
                 <span class="diary-did">{didOf(w)}</span>
               </li>
             ))}
+            {phrases.map((row) => (
+              <li key={row.id}>
+                <span class="book-lang" lang={sitting.language}>
+                  <PhraseName row={row} />
+                </span>
+                <span class="diary-did">saved</span>
+              </li>
+            ))}
           </ul>
           {/* A bulk mark's words are kept in its note, not listed one by one (sittingMarks). */}
           {atOnce > 0 && <p class="diary-more">{atOnceSentence(atOnce, sitting.words.length > 0)}</p>}
@@ -351,7 +370,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
           </div>
         </>
       ) : (
-        <p class="diary-empty">No words were looked up or marked in this session.</p>
+        <p class="diary-empty">No words or phrases were looked up or marked in this session.</p>
       )}
     </div>
   );
@@ -394,7 +413,7 @@ function SearchHits({ hits, query }: { hits: { sitting: Sitting; words: string[]
             <b>
               {dayName(sitting.start)}, {timeOfDay(sitting.start).toLowerCase()}
             </b>
-            <span>{[sitting.title, placeOf(sitting)].filter(Boolean).join(' · ')}</span>
+            <span>{[bookOf(sitting), placeOf(sitting)].filter(Boolean).join(' · ')}</span>
             <span class="book-lang" lang={sitting.language}>
               {words.map((word) => shownForm(sitting.language, word)).join(', ')}
             </span>

@@ -31,6 +31,15 @@ const RULES: readonly Rule[] = [
     still: [],
   },
   {
+    rule: 'what a book is called (titleOf, shownTitle, titleNow)',
+    home: 'src/app/book-titles.ts',
+    // A title the reader sees: in a tag, or put into a sentence.
+    decides: /[{(,]\s*(?:sitting|ahead\.book|row)\.(?:title|book)\}|\$\{(?:sitting|book|ahead\.book)\.title\}|\btitles\.value\[/,
+    still: [],
+    // The books on the shelf, which are renamed there (renameShelfBook), and the title written into a pasted text's file.
+    notAbout: ['src/import/pasted-text.ts', 'src/app/components/RunningHead.tsx', 'src/app/components/StartScreen.tsx'],
+  },
+  {
     rule: 'how wide a phone or a computer is',
     home: 'src/screen-size.ts',
     decides: /innerWidth\s*(?:<=?|>=?)|\((?:min|max)-(?:width|height):\s*[\d.]+(?:px|rem)\)/,
