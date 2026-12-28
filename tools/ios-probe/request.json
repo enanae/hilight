@@ -1,18 +1,9 @@
 {
-  "branch": "claude/project-thread-ugoc2t",
-  "why": "The downloaded voice after another app was open, and two quick taps on each button of the word panel, each on a page of normal size",
+  "branch": "claude/project-thread-0nyy1g",
+  "why": "Whether the bottom bar's buttons still look pressed after a real finger's tap: the version Ane saw it in, and the corrected one",
   "runs": [
-    {
-      "probe": "listen.js",
-      "pack": "es"
-    },
-    {
-      "probe": "double-tap.js",
-      "pack": "es"
-    },
-    {
-      "probe": "double-tap.js",
-      "pack": "es"
-    }
+    { "probe": "pressed-look.js", "pack": "dark", "app": "8df0e0495a047d8a9bdf874a2bd3eecbd68582a8" },
+    { "probe": "pressed-look.js", "pack": "dark" },
+    { "probe": "pressed-look.js", "pack": "light" }
   ]
 }
