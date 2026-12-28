@@ -139,6 +139,18 @@ export async function chapterEndSaysHowMuchOfTheBookIsKnown(ctx) {
   await page.close();
 }
 
+/** A reader's first marked word is said, though it is far less than 1% of the book: never "0% Known, 100% Unknown" after it. */
+export async function chapterEndSaysTheFirstWordMarked(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await knowMuchOfTheBook(page, { share: 0.0001, rareFirst: true });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li').length > 1, { message: 'the words of the book counted in the card "Words in this book"' });
+  const said = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li')].map((li) => li.textContent));
+  assert.deepEqual(said, ['Under 1% Known', 'Over 99% Unknown']);
+  await shot(page, 'first-word-marked');
+  await page.close();
+}
+
 /**
  * Mark them Known asks in the same card (study C1): "Mark N Known" takes the pressed button's place and size, "Leave
  * them unknown" takes Check them one by one's place under it, and a double tap does not answer the question.
@@ -417,6 +429,8 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   const before = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
+  // The book is counted about two seconds after it opens: its shares take a second line then, over Go on.
+  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li').length === 3, { message: 'the book counted' });
   await page.settled({ atLeast: 300 });
   const after = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   // What opened is seen from its top (Ane, 10 Dec: taller than the room above the button, its top was under the

@@ -13,7 +13,7 @@ import type { Readiness } from '../../../practice/ahead';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { middleLevels, middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
-import { percentText } from '../../../percent';
+import { shareText } from '../../../percent';
 import { language, levels } from '../../state';
 import { levelSample } from '../../../levels/sample';
 import { LevelMark, levelName } from '../LevelMark';
@@ -43,17 +43,17 @@ export function KnownShareBar({ readiness, strip = null }: Props): JSX.Element {
         {names && <i data-level={middleLevel} style={{ width: `${(withMiddle - known) * 100}%` }} />}
       </div>
       <ul class="known-share-key">
-        <li class="known-share-known" title={`${percentText(known)} ${levelName(config, KNOWN)}`}>
+        <li class="known-share-known" title={`${shareText(known)} ${levelName(config, KNOWN)}`}>
           <Sample level={KNOWN} />
-          <b>{percentText(known)}</b>
+          <b>{shareText(known)}</b>
           <span class="known-share-said"> {levelName(config, KNOWN)}</span>
         </li>
         {names && (
-          <li class="known-share-middle" title={`${percentText(withMiddle)} if you count the ${names} words you got right`}>
+          <li class="known-share-middle" title={`${shareText(withMiddle)} if you count the ${names} words you got right`}>
             {middle.map((level) => (
               <Sample key={level.id} level={level.id} />
             ))}
-            <b>{percentText(withMiddle)}</b>
+            <b>{shareText(withMiddle)}</b>
             <span class="known-share-said"> if you count the {names} words you got right</span>
           </li>
         )}

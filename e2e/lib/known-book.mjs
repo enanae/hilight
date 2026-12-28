@@ -5,11 +5,11 @@
 
 /**
  * Makes the most common words of the book on the shelf Known until they are `share` of its text, and opens it again.
- * `except`: words the test marks itself. Page and app are read again, as after a visit in between.
+ * `except`: words the test marks itself. `rareFirst`: begins with the words that come least often, for a small share. Page and app are read again, as after a visit in between.
  */
-export async function knowMuchOfTheBook(page, { share = 0.5, except = [] } = {}) {
+export async function knowMuchOfTheBook(page, { share = 0.5, except = [], rareFirst = false } = {}) {
   await page.waitFor(countsAreKept, { timeout: 30_000, message: 'the words of the book counted' });
-  await page.evaluate(markCommonWordsKnown, share, except);
+  await page.evaluate(markWordsKnown, share, except, rareFirst);
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
 }
@@ -24,8 +24,8 @@ async function countsAreKept() {
   return found;
 }
 
-/** In the page: the commonest words made Known. */
-async function markCommonWordsKnown(share, except) {
+/** In the page: the commonest or the rarest words made Known. */
+async function markWordsKnown(share, except, rareFirst) {
   const answer = (request) => new Promise((done, fail) => ((request.onsuccess = () => done(request.result)), (request.onerror = () => fail(request.error))));
   const library = await answer(indexedDB.open('hilight-library'));
   const books = library.transaction('books').objectStore('books');
@@ -36,7 +36,7 @@ async function markCommonWordsKnown(share, except) {
   const vocab = await answer(indexedDB.open('hilight-vocab'));
   const writing = vocab.transaction('words', 'readwrite');
   let known = 0;
-  for (const [word, count] of [...words].sort((a, b) => b[1] - a[1])) {
+  for (const [word, count] of [...words].sort((a, b) => (rareFirst ? a[1] - b[1] : b[1] - a[1]))) {
     if (known / total >= share) break;
     if (except.includes(word)) continue;
     writing.objectStore('words').put({ language, word, level: 2, createdAt: Date.now(), updatedAt: Date.now() });

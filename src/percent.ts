@@ -10,10 +10,22 @@ export function percentOf(share: number): number {
   return Math.floor(Math.min(1, Math.max(0, share)) * 100 + 1e-9);
 }
 
-/** "73%". */
+/** "73%", for something under way: a download, a search through the book. */
 export function percentText(share: number): string {
   return `${percentOf(share)}%`;
 }
+
+/**
+ * A share of a book as every place says it: "15%", or "Under 1%" for one that is something but not yet 1%, never "0%"
+ * (R21 B, kasia-6: "0% read" after a whole first chapter of 29 read as nothing done; 28 Dec 2026: "0% Known" just
+ * after a word was marked Known was called untrue by all nine simulated readers who met it).
+ */
+export function shareText(share: number): string {
+  return share > 0 && percentOf(share) === 0 ? 'Under 1%' : percentText(share);
+}
+
+/** A share as shareText says it, inside a sentence: "You know under 1% of the text in it". */
+export const shareInSentence = (share: number): string => shareText(share).toLowerCase();
 
 /**
  * A share (0..1) as a percentage for drawing a bar or a fill, not rounded: a drawing may keep the fraction of the very

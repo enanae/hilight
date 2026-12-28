@@ -6,7 +6,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { KNOWN, UNKNOWN } from '../../../types';
-import { percentText } from '../../../percent';
+import { shareText } from '../../../percent';
 import { levels } from '../../state';
 import { levelName } from '../LevelMark';
 import { ChapterStrip } from '../ChapterStrip';
@@ -27,7 +27,7 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
   return (
     <div class="vt-share">
       <p class="vt-share-line">
-        <b>{percentText(known)}</b>
+        <b>{shareText(known)}</b>
         <span>
           of the text in this book
           <br />
@@ -43,7 +43,7 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
           <>
             <span class="vt-share-began" style={{ insetInlineStart: `${before.share * 100}%` }} aria-hidden="true" />
             <span class="vt-share-began-label" data-edge={labelEdge(before.share)} style={{ insetInlineStart: `${before.share * 100}%` }}>
-              {percentText(before.share)} {before.when}
+              {shareText(before.share)} {before.when}
             </span>
           </>
         )}
