@@ -168,7 +168,8 @@ jobs:
           if [ "$HAND" = yes ]; then
             (TEST_RUNNER_FINGER_FOLDER="$PWD/ios-probe-out/finger" xcodebuild test-without-building -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build > ios-probe-out/hand.log 2>&1 &)
           fi
-          for i in $(seq 1 360); do
+          # 45 minutes: typing in every field takes 18, and took 27 on a busy Mac (28 Dec 2026).
+          for i in $(seq 1 540); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
           done
