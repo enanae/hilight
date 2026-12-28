@@ -64,8 +64,10 @@
 .practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
   padding-bottom: var(--practice-bar-foot);
 }
-/* The reason line (ReasonLine.tsx, shared-parts.css) at the foot of the card, on the line above the bar. */
+/* The reason line (ReasonLine.tsx, shared-parts.css) at the foot of the card, on the line above the bar. Two rows of it
+   take their room from the card, which scrolls: on a small phone they ran into the first answer. */
 .practice-content .reason-line {
+  flex: none;
   margin: auto 0 0;
 }
 /* 4 px over the bar's line, inside the column's 16 px gap. */

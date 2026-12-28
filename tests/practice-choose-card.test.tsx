@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 const found: LookupResult = { ok: true, entry: { word: 'hablar', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'to speak' }] } };
-const CARD: ChooseCard = { sentence: 'Su hermano Tomás hablaba poco.', answer: 'hablaba', others: ['vivía', 'miraba'] };
+const CARD: ChooseCard = { sentence: 'Su hermano Tomás hablaba poco.', answer: 'hablaba', others: [{ word: 'vivía', formOf: 'vivir', definition: 'to live' }, { word: 'miraba', formOf: 'mirar', definition: null }] };
 
 function choose(onAnswer: (correct: boolean) => void = () => {}, card: ChooseCard | null = CARD, step: Step = CHOOSE, given: { knew: boolean; picked?: string } | null = null) {
   render(

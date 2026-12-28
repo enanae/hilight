@@ -14,7 +14,8 @@ import { practiceGloss } from '../../../practice/phrase-definition';
 import { leavesAGap } from '../../../practice/phrase-gap';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepNow, type Step } from '../../../practice/steps';
 import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
-import { echoesWord, entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../../practice/word-class';
+import { echoesWord, entryClass, ofClass, PHRASE_CLASS } from '../../../practice/word-class';
+import type { BehindChoices } from '../../../practice/wrong-answer';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -29,12 +30,15 @@ import type { ProduceSentences } from './use-produce-sentences';
 import { useRedraw } from './use-redraw';
 import { useSessionLookups, type SessionLookups } from './use-session-lookups';
 import { useWrongChoices } from './use-wrong-choices';
+import { phraseBehind, phraseOption, wordOption, type DefinitionOption } from './word-option';
 
 /** A card as shown: its step, and at Recognise and Choose its three choices and the right one. */
 export interface CardShown {
   step: Step;
   choices: string[] | null;
   right: string | null;
+  /** What stands behind each wrong choice, for the line shown when it is picked. */
+  behind?: BehindChoices;
   /** At Choose: the card's sentence and answer, or null while it is looked for. */
   choose?: ChooseCard | null;
   /** At Recognise: its wrong choices are still read from this device, so the card waits for them. */
@@ -132,15 +136,11 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   const formOfHere = (word: string) => forms.formOf(lang, word);
 
   /** The meanings of the round's cards other than `own`, with their classes: wrong choices only when nothing else is left (FS11). */
-  function roundOptionsBesides(own: string): ClassedOption[] {
-    const fromWords = lookups.all().flatMap(([word, result]): ClassedOption[] => {
-      const meaning = word !== own && result?.ok ? shortMeaning(result.entry, lang) : null;
-      return meaning && result?.ok ? [{ text: meaning, wordClass: entryClass(result.entry) }] : [];
-    });
-    const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target): ClassedOption[] => {
+  function roundOptionsBesides(own: string): DefinitionOption[] {
+    const fromWords = lookups.all().flatMap(([word, result]) => (word !== own && result?.ok ? (wordOption(lang, word, result.entry) ?? []) : []));
+    const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target) => {
       const id = phraseIdOf(target);
-      const translation = id !== null && target !== own ? practiceGloss(phraseStore.get(lang, id), formOfHere) : null;
-      return translation ? [{ text: translation, wordClass: PHRASE_CLASS }] : [];
+      return id !== null && target !== own ? (phraseOption(phraseStore.get(lang, id), formOfHere) ?? []) : [];
     });
     return [...fromWords, ...fromPhrases];
   }
@@ -148,26 +148,23 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   const roundMeaningsBesides = (own: string) => new Set(roundOptionsBesides(own).map((o) => o.text));
 
   /**
-   * Wrong meanings for an item of class `wanted` whose meaning is `answer`: other saved words' meanings and the phrases'
-   * translations, the round's own last; only those of the item's own kind (a noun's beside a noun, a phrase's beside a
-   * phrase), none nearly the same as the answer, and none naming a letter or a symbol (Ane, 10 Dec).
+   * The definitions that may be offered beside an item's own: other saved words' and the phrases', the round's own last.
+   * recogniseCard takes only those of the item's own kind (a noun's beside a noun, a phrase's beside a phrase), none
+   * nearly the same as the answer, and none naming a letter or a symbol (Ane, 10 Dec).
    */
-  function meaningsBesides(own: string, wanted: WordClass | null, answer: readonly string[]): string[] {
-    const fromPhrases = allPhrases.flatMap((p): ClassedOption[] => {
-      const definition = practiceGloss(p, formOfHere);
-      return definition && phraseItem(p.id) !== own ? [{ text: definition, wordClass: PHRASE_CLASS }] : [];
-    });
-    return ofClass(wanted, [...wrongChoices.options(), ...fromPhrases, ...roundOptionsBesides(own)], answer);
+  function optionsBesides(own: string): DefinitionOption[] {
+    const fromPhrases = allPhrases.flatMap((p) => (phraseItem(p.id) !== own ? (phraseOption(p, formOfHere) ?? []) : []));
+    return [...wrongChoices.options(), ...fromPhrases, ...roundOptionsBesides(own)];
   }
 
   /** The three phrases offered for a gap phrase's gap: its own and two other saved phrases, or null with too few. */
-  function gapChoices(id: string, target: string): { choices: string[]; right: string } | null {
+  function gapChoices(id: string, target: string): Pick<CardShown, 'choices' | 'right' | 'behind'> | null {
     const row = phraseStore.get(lang, id);
     if (!row || !leavesAGap(row)) return null;
     // Not a grammar pattern's name: "ir a + infinitive" or "要……了" beside set phrases is no phrase that fills a gap.
-    const others = allPhrases.filter((p) => p.id !== id && !isSavedPattern(p)).map((p) => p.text);
-    const choices = threeChoices(row.text, others, target, new Set(), shownBefore(target));
-    return choices ? { choices, right: row.text } : null;
+    const others = allPhrases.filter((p) => p.id !== id && !isSavedPattern(p));
+    const choices = threeChoices(row.text, others.map((p) => p.text), target, new Set(), shownBefore(target));
+    return choices && { choices, right: row.text, behind: new Map(others.map((p) => [p.text, phraseBehind(p, practiceGloss(p, formOfHere))])) };
   }
 
   /** How often the card was shown earlier in the session: a card that comes back shuffles its choices (FS11). */
@@ -204,15 +201,16 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     // Every sense of the word, not only the one shown: a wrong option must mean none of them.
     const senses = result?.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf).map((d) => d.text) : [];
     const showing = `${target}#${shownBefore(target)}`;
-    const choices = meaning && !shownWithout.current.has(showing) ? threeChoices(meaning, meaningsBesides(target, wanted, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
-    if (choices) return { step: RECOGNISE, choices, right: meaning };
+    const options = optionsBesides(target);
+    const choices = meaning && !shownWithout.current.has(showing) ? threeChoices(meaning, ofClass(wanted, options, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
+    if (choices) return { step: RECOGNISE, choices, right: meaning, behind: new Map(options.filter((o) => o.wordClass === wanted).map((o) => [o.text, o.behind])) };
     // Too few wrong choices of its kind so far, while more may come: the card waits for them.
     if (id === null && meaning && moreMayCome()) return { ...recogniseToCome(), waiting: true };
     // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
     // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
     const gap = id !== null ? gapChoices(id, target) : null;
     if (!gap && meaning && run?.session.queue[0] === target) shownWithout.current.add(showing);
-    return gap ? { step: RECOGNISE, choices: gap.choices, right: gap.right } : { step: REMEMBER, choices: null, right: null };
+    return gap ? { step: RECOGNISE, ...gap } : { step: REMEMBER, choices: null, right: null };
   }
 
   /**
@@ -232,7 +230,10 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     if (step === CHOOSE) {
       const found = id === null && meaning && pathOf(target).includes(CHOOSE) ? chooseCards.cardOf(target, result) : null;
       if (found === 'looking') return { step, choices: null, right: null, choose: null };
-      if (found) return { step, choices: placeRight(found.answer, found.others, target, shownBefore(target)), right: found.answer, choose: found };
+      if (found) {
+        const others = found.others.map((other) => other.word);
+        return { step, choices: placeRight(found.answer, others, target, shownBefore(target)), right: found.answer, choose: found, behind: new Map(found.others.map((other) => [other.word, other])) };
+      }
       step = PRODUCE;
     }
     if (step === PRODUCE && !meaning && !(result?.ok ?? false)) return { step: REMEMBER, choices: null, right: null };

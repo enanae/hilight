@@ -66,10 +66,10 @@ describe('Choose: no other word whose own senses also fit the definition shown',
   it('leaves out a word one of whose other senses is the meaning asked', () => {
     // German "in" (in, into): "am" is "at the, on the" first, but also "on; in; at", so "___ der Küche" fits both.
     const candidates = [
-      { word: 'am', definition: 'at the, on the', senses: ['at the, on the', 'on, upon, at, in, against', 'on; in; at'] },
-      { word: 'mit', definition: 'with', senses: ['with', 'by (means of)'] },
-      { word: 'ohne', definition: 'without', senses: ['without'] },
+      { word: 'am', lemma: 'am', definition: 'at the, on the', senses: ['at the, on the', 'on, upon, at, in, against', 'on; in; at'] },
+      { word: 'mit', lemma: 'mit', definition: 'with', senses: ['with', 'by (means of)'] },
+      { word: 'ohne', lemma: 'ohne', definition: 'without', senses: ['without'] },
     ];
-    expect(pickFair('in', 'in, into', candidates)).toEqual(['mit', 'ohne']);
+    expect(pickFair('in', 'in, into', candidates)?.map((option) => option.word)).toEqual(['mit', 'ohne']);
   });
 });

@@ -7,6 +7,7 @@ import type { JSX } from 'preact';
 import { patternNameParts } from '../../../phrases/grammar-patterns';
 import { isSavedPattern } from '../../../phrases/chunks';
 import type { SavedPhrase } from '../../../phrases/store';
+import type { Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
 
 export function PhraseName({ row, class: className, lang }: { row: Pick<SavedPhrase, 'text' | 'words' | 'level'>; class?: string; lang?: string }): JSX.Element {
@@ -19,17 +20,28 @@ export function PhraseName({ row, class: className, lang }: { row: Pick<SavedPhr
   }
   return (
     <span class={className ? `pattern-name ${className}` : 'pattern-name'} lang={lang} aria-label={row.text}>
-      {patternNameParts(row.text).map((part, i) =>
+      <PatternWords name={row.text} level={row.level} />
+    </span>
+  );
+}
+
+/** A grammar pattern's name as its words, in the mark of `level` when one is given, and the places for the reader's words. */
+export function PatternWords({ name, level }: { name: string; level?: Level }): JSX.Element {
+  return (
+    <>
+      {patternNameParts(name).map((part, i) =>
         'slot' in part ? (
           <span key={i} class="pattern-card-gap pattern-name-slot" aria-hidden="true" lang="en">
             {part.slot}
           </span>
+        ) : level === undefined ? (
+          ` ${part.text} `
         ) : (
-          <LevelMark key={i} level={row.level}>
+          <LevelMark key={i} level={level}>
             {part.text}
           </LevelMark>
         ),
       )}
-    </span>
+    </>
   );
 }

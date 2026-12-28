@@ -1,0 +1,58 @@
+/**
+ * What the line over Practice's answers says of a wrong one that was picked: the word or phrase it belongs to, and
+ * its definition (“pocket” is bolsillo; cama is “bed”; vivía is a form of vivir, “to live”).
+ *
+ * Pure.
+ */
+import type { DictionaryEntry } from '../types';
+import { shownSense } from './word-class';
+
+/** A word or phrase and its definition: what stands behind an answer to pick from. */
+export interface WordBehind {
+  /** The word or phrase, as it is shown. */
+  word: string;
+  /** The dictionary form, where the word is another form of it (vivía: vivir). */
+  formOf?: string;
+  /** It is a grammar pattern, whose name has places for other words. */
+  pattern?: true;
+  /** Its definition as the line quotes it (firstListed, phraseQuoted), or null when none is known on this device. */
+  definition: string | null;
+}
+
+/** What stands behind each choice, by the choice as shown. */
+export type BehindChoices = ReadonlyMap<string, WordBehind>;
+
+/** The word that the definition a card shows from `entry` belongs to: `asked` itself, or the dictionary form it was found under. */
+export function wordDefined(entry: DictionaryEntry, asked: string): string {
+  const sense = shownSense(entry);
+  if (!sense || entry.definitions.includes(sense)) return asked;
+  return sense.of ?? entry.lemma ?? entry.seeAlso ?? asked;
+}
+
+/**
+ * The first thing a definition lists, with a bracket that belongs to it: "kitchen, cooking" is "kitchen", and
+ * "damn (rude), blast" is "damn (rude)".
+ */
+export function firstListed(definition: string): string {
+  let depth = 0;
+  const end = [...definition].findIndex((c, i, all) => {
+    if (c === '(') depth++;
+    if (c === ')') depth--;
+    // "10,000" is one number: a comma in a list has a space after it.
+    return depth <= 0 && (c === ';' || (c === ',' && all[i + 1] === ' '));
+  });
+  return end < 0 ? definition.trim() : [...definition].slice(0, end).join('').trim();
+}
+
+/** A phrase's definition as a sentence quotes it: without the full stop, or the place for other words, at its ends ("while …" is "while"). */
+export function phraseQuoted(definition: string): string {
+  return definition.replace(/^[\s…]+|[\s….]+$/gu, '');
+}
+
+/** A definition of more than `most` letters without the bracket at its end, which explains it; one still too long ends after a whole word, with "…". */
+export function shortened(definition: string, most: number): string {
+  if (definition.length <= most) return definition;
+  const bare = definition.replace(/(?<=\S)\s*\([^()]*\)$/u, '');
+  if (bare.length <= most) return bare;
+  return `${bare.slice(0, most + 1).replace(/[\s,;(]+\S*$/u, '')}…`;
+}

@@ -1,8 +1,8 @@
 /**
  * The Choose step (stories CH1 to CH6, F1, F3) with the real Spanish form tables: three Learning verbs saved from
  * the book, hablar set at Choose and the others not due, so the session is one Choose card for "hablaba". The card
- * offers the reader's own verbs in the same form (vivía, miraba); a wrong pick is struck through and the right word
- * drops into the sentence with the tick; on a laptop the book beside Practice shows as plain paper until a word is picked.
+ * offers the reader's own verbs in the same form (vivía, miraba); a wrong pick has a cross, a line over the answers says
+ * what the word is, and the right word drops into the sentence; on a laptop the book beside Practice shows as plain paper until a word is picked.
  *
  * E2E_SHOTS=<dir> also writes screenshots of each screen there, for the side-by-side audit with the mockups;
  * E2E_THEME=sepia|dark takes them in that colour scheme.
@@ -70,9 +70,8 @@ export async function chooseOnAPhone(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
-  // A wrong pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. The
-  // picked word is outlined in the Learning yellow at full strength; the right word is filled green and drops into the
-  // sentence. The fill is not the Next button's.
+  // A wrong pick: a cross on it, at full strength, and a line that says what the word is (Ane, 28 Dec); the right word is
+  // filled green (Ane, 10 Dec) and drops into the sentence. The fill is not the Next button's.
   const wrong = options.find((o) => o !== 'hablaba');
   await page.clickButton(wrong, { within: '.practice-choices', partial: true });
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
@@ -82,12 +81,14 @@ export async function chooseOnAPhone(ctx) {
     const style = getComputedStyle(wrongButton);
     const colour = (name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
     return {
-      outline: style.borderTopColor, missed: colour('--missed'), line: getComputedStyle(wrongButton.querySelector('.practice-choice-text')).textDecorationLine,
+      cross: wrongButton.querySelector('.practice-choice-cross') !== null, shadow: style.boxShadow, says: document.querySelector('.reason-line').textContent, line: getComputedStyle(wrongButton.querySelector('.practice-choice-text')).textDecorationLine,
       fill: getComputedStyle(rightButton).backgroundColor, known: colour('--known'), next: getComputedStyle(document.querySelector('.practice-next')).backgroundColor,
       opacity: style.opacity, right: rightButton.textContent,
     };
   });
-  assert.equal(looks.outline, looks.missed, 'the wrong pick is outlined in the Learning yellow');
+  assert.ok(looks.cross, 'a cross on the wrong pick');
+  assert.equal(looks.shadow, 'none', 'no outline round it, which was read as a hint');
+  assert.equal(looks.says, `${wrong} is a form of ${{ vivía: 'vivir', miraba: 'mirar' }[wrong]}.`, 'what the word is, as far as this device knows');
   assert.equal(looks.line, 'none', 'no line through the wrong pick');
   assert.equal(looks.fill, looks.known, 'the right answer is filled green');
   assert.notEqual(looks.fill, looks.next, 'the right answer does not look like Next');
