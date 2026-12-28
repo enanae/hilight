@@ -75,7 +75,8 @@ function onRoomScroll(event: Event): void {
 
 /** Lets `scroller` scroll as far as `top`: room at the foot of `box`, if it is not tall enough to get there. */
 export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
-  const most = scroller.scrollHeight - scroller.clientHeight;
+  const view = scroller.clientHeight;
+  const most = scroller.scrollHeight - view;
   if (top > most + TOLERANCE_PX) {
     let room = rooms.get(scroller);
     // What had the room is gone from the panel, and its room with it (Practice's next card).
@@ -88,15 +89,22 @@ export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTML
     room.target = top;
     room.seen = scroller.scrollTop;
     setRoom(scroller, room.px + top - most);
-    fillEmptySpace(scroller, room, top);
+    fillEmptySpace(scroller, room, top, view);
   }
 }
 
-/** A panel that its content does not fill takes up new room without getting taller: more is given until it can scroll to `top`, and what is over is taken back. */
-function fillEmptySpace(scroller: HTMLElement, room: Room, top: number): void {
+/**
+ * A panel that its content does not fill takes up new room without getting taller: more is given until it can scroll to
+ * `top`, and what is over is taken back. A panel whose content makes way for the room (Sort beside the book) can never
+ * scroll there, so a view and a scroll of room is the most it gets, and then all of it is taken back: with no such limit
+ * the panel grew with its room, to millions of pixels, and Sort went blank (28 Dec 2026).
+ */
+function fillEmptySpace(scroller: HTMLElement, room: Room, top: number, view: number): void {
   const missing = () => top - (scroller.scrollHeight - scroller.clientHeight);
-  for (let more = top; missing() > TOLERANCE_PX && room.px < scroller.clientHeight; more *= 2) setRoom(scroller, room.px + more);
-  if (missing() < -TOLERANCE_PX) setRoom(scroller, room.px + missing());
+  const mostRoom = view + top;
+  for (let more = top; missing() > TOLERANCE_PX && room.px < mostRoom; more *= 2) setRoom(scroller, Math.min(room.px + more, mostRoom));
+  if (missing() > TOLERANCE_PX) setRoom(scroller, 0);
+  else if (missing() < -TOLERANCE_PX) setRoom(scroller, room.px + missing());
 }
 
 function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
