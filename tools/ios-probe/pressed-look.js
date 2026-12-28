@@ -1,10 +1,10 @@
 // Presses the bottom bar's buttons with a real finger and looks whether they still look pressed afterwards (Ane, 28 Dec
 // 2026: on her iPhone a square of the pressed button's tint stayed behind ⋯). After each press every button of the page
 // is asked, at once and for some seconds, and a picture shows what Safari has drawn, which can differ. `faults` must be
-// empty: the workflow fails otherwise. Run with the iphone-probe workflow; `pack` is the colour scheme, light or dark.
+// empty: the workflow fails otherwise. Run with the iphone-probe workflow; `pack` ends in the colour scheme: es-light or es-dark.
 (() => {
   const STEP_KEY = 'hilight-probe-pressed-look';
-  const theme = new URLSearchParams(location.search).get('pack') === 'dark' ? 'dark' : 'light';
+  const theme = new URLSearchParams(location.search).get('pack')?.endsWith('dark') ? 'dark' : 'light';
   const { sleep, post, until, report, openTheBook, emptyTheDevice, answerForWiktionary } = window.walk;
   /** A press fades in 0.15 s; what still looks pressed after this stays so. */
   const FADED_MS = 1200;

@@ -187,7 +187,11 @@ jobs:
           # Again here: lines of the reports above are lost when the log is written fast (23 Dec 2026).
           sed 's/^/HIGHEST /' highest.log || true
           for f in *.png; do
-            sips -Z 900 "$f" --out "small-$f" > /dev/null
+            # The top of the screen in its own pixels, to see how sharp it is (home-screen-top.js).
+            case "$f" in
+              top-*) sips --cropOffset 1 1 -c 480 1290 "$f" --out "small-$f" > /dev/null;;
+              *) sips -Z 900 "$f" --out "small-$f" > /dev/null;;
+            esac
             echo "SHOT-BEGIN $f"
             base64 -i "small-$f" | tr -d '\n'
             echo

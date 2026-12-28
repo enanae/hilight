@@ -86,6 +86,10 @@ final class Finger: XCTestCase {
       XCUIDevice.shared.press(.home)
       Thread.sleep(forTimeInterval: order.seconds ?? 4)
       safari.activate()
+    case "add-to-home-screen":
+      answer = addToHomeScreen()
+    case "open-from-home-screen":
+      answer = openFromHomeScreen(order.text ?? "")
     case "look":
       answer.found = names()
     case "keyboard":
@@ -148,6 +152,47 @@ final class Finger: XCTestCase {
     point(left.midX - 40, left.midY + 100).tap()
     return Answer()
   }
+
+  /// Safari's share menu, "Add to Home Screen" and "Add". Where the address bar is small, Share is in the menu beside it.
+  private func addToHomeScreen() -> Answer {
+    if !press(["Share"], within: 3) {
+      guard press(["More", "Page Menu"], within: 5), press(["Share"], within: 5) else { return missing("Share") }
+    }
+    let row = ["Add to Home Screen"]
+    var found = press(row, within: 5)
+    for _ in 0..<4 where !found {
+      point(screen.frame.midX, screen.frame.maxY - 120).press(forDuration: 0.05, thenDragTo: point(screen.frame.midX, screen.frame.midY - 200))
+      found = press(row, within: 2) || (press(["View More", "More"], within: 1) && press(row, within: 3))
+    }
+    guard found else { return missing("Add to Home Screen") }
+    guard press(["Add"], within: 15) else { return missing("Add") }
+    Thread.sleep(forTimeInterval: 4)
+    return Answer()
+  }
+
+  private func openFromHomeScreen(_ name: String) -> Answer {
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 2)
+    let icon = screen.icons[name].firstMatch
+    guard icon.waitForExistence(timeout: 10) else {
+      return Answer(ok: false, error: "no icon \(name)", found: screen.icons.allElementsBoundByIndex.prefix(40).map(\.label))
+    }
+    icon.tap()
+    return Answer()
+  }
+
+  /// Presses the first thing on screen with one of these names, if there is one before the time is out.
+  private func press(_ labels: [String], within seconds: Double) -> Bool {
+    let named = safari.descendants(matching: .any).matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", labels, labels))
+    guard named.firstMatch.waitForExistence(timeout: seconds) else { return false }
+    let place = named.firstMatch.frame
+    guard screen.frame.contains(CGPoint(x: place.midX, y: place.midY)), place.width > 0 else { return false }
+    point(place.midX, place.midY).tap()
+    Thread.sleep(forTimeInterval: 1.5)
+    return true
+  }
+
+  private func missing(_ what: String) -> Answer { Answer(ok: false, error: "no \(what)", found: names()) }
 
   /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked
   /// for: going through every button took over a minute on a page of a book, longer than the page waits (26 Dec 2026).

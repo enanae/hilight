@@ -44,6 +44,10 @@ The page works out the place on the screen, the server writes the order in a fil
 (`finger/Finger.swift`, built by the workflow for these probes only) does it and answers. Start with
 `hand.findThePage()` and finish with `hand.end()`.
 
+`home-screen-top.js` puts HiLight on the Home Screen with this hand and opens it there, where iOS blurs the top of the page
+itself. `pressed-look.js` looks whether the bottom bar's buttons still look pressed after a tap. The end of `pack` is the
+colour scheme (`es-dark`); a pack begins with two letters, or no run is started.
+
 **Two quick taps cannot be tried in the simulator.** The page never gets the second touch, with a pause of 0.05 to 0.25 s
 between the taps, and Safari often enlarges the page instead, once on an empty page with one button too. On Ane's iPhone
 two quick taps on Next word do not enlarge the page (27 December 2026), so ask for a try on a real phone.
