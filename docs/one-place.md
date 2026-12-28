@@ -68,6 +68,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Practice says of a wrong answer that was picked: which word it belongs to, and how much of the definition is quoted | `src/practice/wrong-answer.ts`; the sentence: `src/app/components/practice/WrongAnswerLine.tsx` | `tests/practice-wrong-answer.test.tsx`, `e2e/practice-wrong-answer.e2e.mjs` |
 | Which definition Practice and Sort show for a word in its sentence, and which form of the word it is of (`printed`) | `entryForSentence` in `src/app/sentence-help.ts`, through `src/app/entry-for-card.ts` | `tests/practice-believable-choices.test.ts`, `tests/expressions.test.ts` |
 | What a Sort card looks its word up as | `src/app/sort-lookup.ts` | `tests/sort-lookup.test.ts` |
+| Which definition Sort gives for a word on its card, in the line above the next card and in the list at the end, and how the form it is of is named ("va: goes, is going") | `src/app/components/sort/card-definition.ts` | `tests/sort-short-definition.test.tsx` |
 | How many right answers are left until a word is Known | `src/practice/until-known.ts` | `tests/until-known.test.ts` |
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |
