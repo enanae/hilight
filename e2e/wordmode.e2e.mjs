@@ -192,7 +192,7 @@ export async function nextWordPointsTheWayRightToLeftTextRuns(ctx) {
   }
 }
 
-/** In vertical text (story V2) ← and ↓ go forward through the words, down the column and on to the next column; → and ↑ go back. */
+/** In vertical text (story V2) ← and ↓ go forward through the words, down the column and on to the next column; → and ↑ go back. A and D go the way of ← and →. */
 export async function arrowsInVerticalText(ctx) {
   const page = await openBook(ctx, ctx.books.japanese, DESKTOP, () => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
@@ -216,6 +216,12 @@ export async function arrowsInVerticalText(ctx) {
   await page.key('ArrowRight');
   const right = await movedFrom(page, up.index, 'right arrow');
   assert.ok(right.index < up.index, 'right goes back too');
+  await page.key('a');
+  const a = await movedFrom(page, right.index, 'A');
+  assert.ok(a.index > right.index, 'A goes forward, as left does');
+  await page.key('d');
+  const d = await movedFrom(page, a.index, 'D');
+  assert.ok(d.index < a.index, 'D goes back, as right does');
 }
 
 /** At the end of a chapter the popup says so; one more press goes on into the next chapter. */

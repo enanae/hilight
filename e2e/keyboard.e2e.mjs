@@ -547,6 +547,14 @@ export async function wordPanelKeysWorkInEveryCountry(ctx) {
     await pressOnLayout(page, next.code, next.typed);
     await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) > i, { message: `N opened the next word (${name})` }, before);
 
+    // A and D step as ← and → do (Ane, 27 Dec), and come back to the same word.
+    const start = await openWord();
+    const [right, left] = [letter('d'), letter('a')];
+    await pressOnLayout(page, right.code, right.typed);
+    await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) > i, { message: `D opened the next word (${name})` }, start);
+    await pressOnLayout(page, left.code, left.typed);
+    await page.waitFor((i) => window.__e2e.words().findIndex((word) => word.classList.contains('hl-pressed')) === i, { message: `A went back (${name})` }, start);
+
     const translate = letter('t');
     await pressOnLayout(page, translate.code, translate.typed);
     await isPressed('T', 'true', `T pressed Translate the sentence (${name})`);

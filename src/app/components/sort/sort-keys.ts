@@ -1,15 +1,15 @@
 /**
- * Sort's keys (story SP12), only while the sort has the focus and whatever the case: ← Not sure, → Know it, I Ignore
+ * Sort's keys (story SP12), only while the sort has the focus and whatever the case: ← or A Not sure, → or D Know it, I Ignore
  * (the word panel's key for it: one key for one action everywhere, Ane 17 Dec), N Next word, Z Undo, Enter and Space to go on, 1 2 3… for the levels. Each key presses the button that carries it
  * (data-key, or a level's aria-keyshortcuts), so that every key has a button that does the same, and the button
  * shows it was pressed.
  */
-import { keyOf } from '../../action-keys';
+import { arrowKeyOf } from '../../action-keys';
 
-/** The name a key goes by on its button: a letter in lower case, " " as Space. */
+/** The name a key goes by on its button: a letter in lower case, " " as Space, A and D as the arrows they stand for. */
 export function keyName(event: Pick<KeyboardEvent, 'key'> & { code?: string }): string {
   if (event.key === ' ') return 'Space';
-  const key = keyOf(event);
+  const key = arrowKeyOf(event);
   return key.length === 1 ? key.toLowerCase() : key;
 }
 

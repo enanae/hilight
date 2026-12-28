@@ -5,14 +5,14 @@
  * - a level digit marks the word and stays; Shift with it marks and moves on
  *   (so does a plain digit with the "move on after marking" setting);
  * - Space gives the level given last again and moves on;
- * - N / P and the arrows that run along the text go to the next / previous
+ * - N / P and the arrows that run along the text (A and D as ← and →) go to the next / previous
  *   word; the other pair of arrows to the line after / before;
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
  * - I says the word is a name; M switches between every word and words not known;
  * - L, T, W, + (or C) and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
  *   Open in Vocabulary (pressPanelButton): F presses Fix where the panel shows it.
  */
-import { ACTION_KEYS, SECOND_KEYS, keyOf, type Action } from './action-keys';
+import { ACTION_KEYS, SECOND_KEYS, arrowKeyOf, keyOf, type Action } from './action-keys';
 import { wordTab } from './panel-state';
 import { PANEL_ROW } from './focus';
 import { shownLevels } from './level-order';
@@ -219,7 +219,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     return true;
   }
   if (moveAmongRows(event)) return true;
-  const arrow = event.shiftKey ? null : arrowMove(event.key);
+  const arrow = event.shiftKey ? null : arrowMove(arrowKeyOf(event));
   if (arrow) {
     event.preventDefault();
     if ('along' in arrow) stepWord(arrow.along);

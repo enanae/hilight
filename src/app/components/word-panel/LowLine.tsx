@@ -6,7 +6,7 @@
  */
 import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
-import { ACTION_KEYS, bothKeys } from '../../action-keys';
+import { ACTION_KEYS, bothKeys, bothShortcuts } from '../../action-keys';
 import { Fragment, type ComponentChildren, type JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../../../percent';
@@ -373,8 +373,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
               type="button"
               class="panel-button word-panel-low-lists"
               aria-label="Add to your lists"
-              title={`Add to your lists (${bothKeys('lists', ' or ')})`}
-              aria-keyshortcuts={bothKeys('lists')}
+              title={`Add to your lists (${bothKeys('lists')})`}
+              aria-keyshortcuts={bothShortcuts('lists')}
               aria-pressed={picking}
               onClick={() => {
                 if (!picking) onHold?.();

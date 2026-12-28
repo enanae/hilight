@@ -5,7 +5,7 @@
  * in the bottom band and Undo, named with the last word, at the end of the title row. The next word comes at once, and
  * the pressed button stays where it was.
  */
-import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
+import { ACTION_KEYS, bothKeys, bothShortcuts, dataKey, keyLabel } from '../../action-keys';
 import type { JSX } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
@@ -82,12 +82,12 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
       <div class="sort-band">
         {open && <NotAWordSheet word={item.word} longer={open.longer} onLonger={onLonger} onTakeOut={onCut} />}
         <div class="sort-answers">
-          <button type="button" class="btn-secondary sort-big" data-key={dataKey('notKnown')} aria-keyshortcuts={ACTION_KEYS.notKnown} onClick={() => onAnswer('unsure')}>
+          <button type="button" class="btn-secondary sort-big" data-key={dataKey('notKnown')} title={`Press ${bothKeys('notKnown')}`} aria-keyshortcuts={bothShortcuts('notKnown')} onClick={() => onAnswer('unsure')}>
             <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
             <Key>{keyLabel('notKnown')}</Key>
             Not sure
           </button>
-          <button type="button" class="btn-secondary sort-big" data-key={dataKey('known')} aria-keyshortcuts={ACTION_KEYS.known} onClick={() => onAnswer('know')}>
+          <button type="button" class="btn-secondary sort-big" data-key={dataKey('known')} title={`Press ${bothKeys('known')}`} aria-keyshortcuts={bothShortcuts('known')} onClick={() => onAnswer('know')}>
             Know it
             <Key>{keyLabel('known')}</Key>
             <Icon name="chevron-right" class="btn-arrow" />

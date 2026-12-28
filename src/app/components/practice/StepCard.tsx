@@ -19,7 +19,7 @@
  * meaning (or word) and Enter or Space goes on; Space, Enter or 1 shows the answer, then
  * 1 did not know, 2 knew it.
  */
-import { isActionKey, keyLabel, keyOf } from '../../action-keys';
+import { bothKeys, bothShortcuts, isActionKey, keyLabel, keyOf } from '../../action-keys';
 import { digitOf } from '../../popup-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
@@ -150,11 +150,11 @@ function AnswerButtons({ onAnswer, given }: Pick<Answers, 'onAnswer'> & { given:
   return (
     <div class="practice-actions">
       <PreviousCard />
-      <button type="button" class={'btn-secondary practice-missed' + marked(false)} aria-pressed={given === undefined ? undefined : given === false} onClick={() => onAnswer(false)}>
+      <button type="button" class={'btn-secondary practice-missed' + marked(false)} aria-pressed={given === undefined ? undefined : given === false} title={`Press ${bothKeys('notKnown')}`} aria-keyshortcuts={bothShortcuts('notKnown')} onClick={() => onAnswer(false)}>
         Did not know <kbd>{keyLabel('notKnown')}</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
-      <button type="button" class={'btn-secondary practice-knew' + marked(true)} aria-pressed={given === undefined ? undefined : given === true} onClick={() => onAnswer(true)}>
+      <button type="button" class={'btn-secondary practice-knew' + marked(true)} aria-pressed={given === undefined ? undefined : given === true} title={`Press ${bothKeys('known')}`} aria-keyshortcuts={bothShortcuts('known')} onClick={() => onAnswer(true)}>
         Knew it <kbd>{keyLabel('known')}</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
@@ -337,7 +337,7 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
       }
       return false;
     }
-    // ← and →, as Sort's Not sure and Know it (one key for one action everywhere, Ane 17 Dec); 1 and 2 as before.
+    // ← and → (or A and D), as Sort's Not sure and Know it (one key for one action everywhere, Ane 17 Dec); 1 and 2 as before.
     if (isActionKey(key, 'notKnown') || isActionKey(key, 'known') || key === '1' || key === '2') {
       onAnswer(isActionKey(key, 'known') || key === '2');
       return true;
