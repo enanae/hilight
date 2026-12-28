@@ -61,7 +61,7 @@ Keep every idea with its number. Ane wants to see the whole wide set before you 
 ## 4. Make it look good
 
 - **Use what the app has.** Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared looks such as joined rows from the app's own styles. Do not type in a size, and do not redraw an icon from memory. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
-- **Run the drawing check** before Ane or a reader sees a drawing. The thread "Let readers customise the word panel" is adding it as `tools/drawing-check.mjs`. Until it is in `dev`, list the sizes in your drawing and compare them with the tokens by hand.
+- **Run the drawing check** before Ane or a reader sees a drawing. The thread "Let readers customise the word panel" is adding it to the project's tools, and the design guidelines will name it. Until then, list the sizes in your drawing and compare them with the tokens by hand.
 - **Draw on the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real.
 - **Let controls show what they do.** Lines drawn closer together or further apart say more than "Tight" and "Loose". Tidying up must not remove details like these.
 - **Finish the edges.** Look for clipped words, text outside its button, stray strips, square corners under round ones, and lines that almost meet.
