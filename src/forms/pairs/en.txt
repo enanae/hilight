@@ -1,0 +1,25 @@
+actress actor
+baroness baron
+comedienne comedian
+duchess duke
+emerita emeritus
+empress emperor
+goddess god
+heiress heir
+heroine hero
+hostess host
+lioness lion
+murderess murderer
+poetess poet
+priestess priest
+princess prince
+shepherdess shepherd
+sorceress sorcerer
+stewardess steward
+tigress tiger
+tsarina tsar
+waitress waiter
+henchman
+henchwoman
+master
+mistress

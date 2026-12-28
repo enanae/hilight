@@ -43,6 +43,7 @@ async function updated({ saved, met = [], markedTogether = [], lookedUp = [], no
   for (const word of met) recordEncounter('ar', word, { sentence: 'أدت الريح.', book: 'كتاب', at: 1 });
   vi.spyOn(diary, 'readSittings').mockReturnValue([sitting(markedTogether.length > 0 ? [{ at: 1, level: 2, words: markedTogether }] : [])]);
   setFormTable('ar', listRead ? withUsualFirst(TABLE, LIST) : TABLE);
+  await (await import('../src/forms/word-pairs')).loadWordPairs('ar');
   await vocabulary.load('ar');
   const listArrives = () => setFormTable('ar', withUsualFirst(TABLE, LIST));
   return { level: (word: string) => vocabulary.level('ar', word), keep: () => keepShownLevels('ar'), mergeKeptShown, listArrives };
@@ -126,10 +127,34 @@ describe('after participles moved under their verbs', () => {
     await db.putWords([{ language: 'it', word: 'considerato', level: 1 }]);
     recordEncounter('it', 'considerata', { sentence: 'È considerata bella.', book: 'Libro', at: 1 });
     setFormTable('it', tableInUse(table, 'it', await loadUsualForms('it')));
+    await (await import('../src/forms/word-pairs')).loadWordPairs('it');
     await vocabulary.load('it');
     expect(vocabulary.level('it', 'considerata')).toBe(0);
     expect(await keepShownLevels('it')).toBe(1);
     // One the reader never met follows the verb.
     expect([vocabulary.level('it', 'considerata'), vocabulary.level('it', 'considerate')]).toEqual([1, 0]);
+  });
+});
+
+describe('after "niña" was put under niño', () => {
+  it('the level given to niña stays on niña and its plural, and niño keeps its own', async () => {
+    vi.resetModules();
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ es: '2026-12-27T15:00:00.000Z list 2' }));
+    const table = parseFormTable('#hilight-forms 1 lemma-edits\nniña 4s\nniño 4s\n');
+    const [db, { tableInUse, loadUsualForms }, { loadWordPairs }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
+      import('../src/vocab/db'),
+      import('../src/forms/usual'),
+      import('../src/forms/word-pairs'),
+      import('../src/forms/registry'),
+      import('../src/vocab/vocabulary'),
+      import('../src/app/keep-shown-levels'),
+    ]);
+    await db.putWords([{ language: 'es', word: 'niña', level: 1 }, { language: 'es', word: 'niño', level: 2 }]);
+    setFormTable('es', tableInUse(table, 'es', await loadUsualForms('es'), await loadWordPairs('es')));
+    await vocabulary.load('es');
+    await keepShownLevels('es');
+    expect(['niña', 'niñas', 'niño', 'niños'].map((word) => vocabulary.level('es', word))).toEqual([1, 1, 2, 2]);
   });
 });

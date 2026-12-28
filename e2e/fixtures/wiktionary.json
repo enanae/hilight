@@ -29,6 +29,7 @@
         }
       ]
     },
+    "niña": { "es": [{ "partOfSpeech": "Noun", "language": "Spanish", "definitions": [{ "definition": "girl", "examples": [] }] }] },
     "casa": {
       "es": [
         {

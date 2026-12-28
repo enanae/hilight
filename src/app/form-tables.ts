@@ -17,6 +17,7 @@ import { formTable, formTableSettled, setFormTable, settleFormTable, tableAnswer
 import { readTablesAside } from '../forms/index-aside';
 import { joinTables, parseFormTableInSlices, type FormTable } from '../forms/table';
 import { loadUsualForms, tableInUse } from '../forms/usual';
+import { loadWordPairs } from '../forms/word-pairs';
 import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
@@ -179,7 +180,8 @@ async function loadFormTable(language: string, signal: AbortSignal): Promise<voi
     const bytes = await loadTableBytes(store(), files, { download: true, signal, progress });
     if (!bytes || signal.aborted) return;
     const parts = (await readTablesAside(bytes)) ?? (await readTablesHere(bytes));
-    const table = tableInUse(joinTables(parts), language, await loadUsualForms(language));
+    const [usual, pairs] = await Promise.all([loadUsualForms(language), loadWordPairs(language)]);
+    const table = tableInUse(joinTables(parts), language, usual, pairs);
     // The table's answers follow these lists (a pronoun is a word of its own): in use before them, a level given to "них" was saved under они.
     await loadGrammarLists(language);
     if (!keptShownLevels(language)) await beforeFirstTable(language, table);
