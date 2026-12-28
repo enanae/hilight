@@ -10,7 +10,7 @@
  *   The footline says Finished.
  */
 import assert from 'node:assert/strict';
-import { knowMuchOfTheBook } from './lib/known-book.mjs';
+import { bookIsCounted, knowMuchOfTheBook } from './lib/known-book.mjs';
 import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
@@ -408,7 +408,9 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
-  await page.settled({ atLeast: 500 });
+  // Counted after the reload too, as it is for anyone who has read to the end: three shares can take a second line.
+  await page.settled({ atLeast: 2500 });
+  await bookIsCounted(page);
   await scrollToEnd(page);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle'), { message: 'the chapter end' });
   await page.settled({ atLeast: 300 });

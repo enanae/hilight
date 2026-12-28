@@ -3,12 +3,15 @@
  * in src/app/top-strip.ts), so a test of it starts from here.
  */
 
+/** Waits until the words of the open book are counted, about two seconds after it is opened for the first time. */
+export const bookIsCounted = (page) => page.waitFor(countsAreKept, { timeout: 30_000, message: 'the words of the book counted' });
+
 /**
  * Makes the most common words of the book on the shelf Known until they are `share` of its text, and opens it again.
  * `except`: words the test marks itself. `rareFirst`: begins with the words that come least often, for a small share. Page and app are read again, as after a visit in between.
  */
 export async function knowMuchOfTheBook(page, { share = 0.5, except = [], rareFirst = false } = {}) {
-  await page.waitFor(countsAreKept, { timeout: 30_000, message: 'the words of the book counted' });
+  await bookIsCounted(page);
   await page.evaluate(markWordsKnown, share, except, rareFirst);
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
