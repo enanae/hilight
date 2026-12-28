@@ -14,7 +14,8 @@
  *   बहन          बहन is a word of its own
  *
  * They were made from the pairs Wiktionary names, and gone through by hand. A word that usually has another definition
- * than its partner is not on them: "música" is music, not a woman musician. A list that is changed gets a new number,
+ * than its partner is not on them: "música" is music, not a woman musician. A few other words that a table saves under
+ * an unrelated one stand alone there too: Hindi धरती "earth" was a form of धरना "to place". A list that is changed gets a new number,
  * as a list of usual words does (usual-lists.ts), so that the levels a reader has given stay as they are.
  */
 import { wordLists } from '../text/word-lists';

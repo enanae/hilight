@@ -54,6 +54,7 @@ describe('words for a man and a woman', () => {
 
   it('brother and sister have a level each, and so have their forms', () => {
     expect(followed('hi', ['भाई', 'भाइयों', 'बहन', 'बहनें'])).toEqual(['भाई', 'भाई', 'बहन', 'बहन']);
+    expect(followed('hi', ['पति', 'पत्नी', 'धरती', 'झाड़ियों'])).toEqual(['पति', 'पत्नी', 'धरती', 'झाड़ी']);
     expect(followed('pt', ['rei', 'rainha', 'rainhas'])).toEqual(['rei', 'rainha', 'rainha']);
   });
 

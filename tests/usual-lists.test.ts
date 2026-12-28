@@ -19,7 +19,7 @@ const LISTS = {
   es: '3 7298cf3bdc1e',
   fi: '1 1e2d187c1f3a',
   fr: '3 33423cc127f5',
-  hi: '3 be1f572f90d5',
+  hi: '3 3fde8dc2c839',
   id: '0 937a9efdc25a',
   uk: '2 c7e3d1a40591',
   it: '3 b561132997d3',
