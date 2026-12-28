@@ -49,13 +49,13 @@ export function nearestSample(samples: readonly { at: number }[], x: number): nu
   return best;
 }
 
-export function SortBar({ item, lang, live = false }: { item: SortItem; lang: string; live?: boolean }): JSX.Element {
+export function SortBar({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
   const shownAt = pickedSample(item)?.at ?? item.at;
   const kept = useRef<number | null>(null);
   const dragging = useRef<number | null>(null);
-  const samples = live ? (item.samples ?? []) : [];
+  const samples = item.samples ?? [];
   // The card's own sentence again when this card goes (answered, or another card on top).
-  useEffect(() => () => void (live && pickedPlace.peek()?.word === item.word && (pickedPlace.value = null)), [item.word, live]);
+  useEffect(() => () => void (pickedPlace.peek()?.word === item.word && (pickedPlace.value = null)), [item.word]);
 
   const at = (event: PointerEvent) => {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();

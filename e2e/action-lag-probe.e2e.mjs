@@ -511,7 +511,7 @@ const CARD_NOW = `() => {
 const holdCard = (page) => page.evaluate((src) => { window.__act.cardNow = new Function(`return (${src})();`); window.__act.card = window.__act.cardNow(); }, CARD_NOW);
 const cardChanged = () => window.__act.cardNow() !== window.__act.card;
 
-/** Sort: a round of the next pages' words, answered Know it and Not sure in turn. Returns the times of each answer. */
+/** Sort: a round of the next pages' words, marked Known and Unknown in turn. Returns the times of each answer. */
 async function measureSort(page, input, times) {
   await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort'), { message: 'Sort' });
@@ -532,7 +532,7 @@ async function measureSort(page, input, times) {
     if (!(await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word') !== null))) break;
     await holdCard(page);
     const knew = k % 2 === 0;
-    adder(times)('Sort answer', await timeOne(page, cardChanged, () => pressAnswer(page, input, knew ? `.sort-answers .sort-big:last-child` : `.sort-answers .sort-big:first-child`, knew ? 'ArrowRight' : 'ArrowLeft')));
+    adder(times)('Sort answer', await timeOne(page, cardChanged, () => pressAnswer(page, input, knew ? '.sort-band .level-band-row button:last-child' : '.sort-band .level-band-row button:first-child', knew ? 'ArrowRight' : 'ArrowLeft')));
     await sleep(700);
   }
   await page.key('Escape');

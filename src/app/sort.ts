@@ -13,8 +13,9 @@ import { readBook } from '../vocab/book-scan';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
 import { putBack, vocabulary } from '../vocab/vocabulary';
-import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchCounts, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { answer, carriedOn, cutOut, roundTake, undo, sourcesWithWords, stretchCounts, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { countsAround, type PilePlace } from '../pile/scan';
+import { storedSort, type StoredSort } from '../pile/stored-sort';
 import { charsPerPage } from './chapter-place';
 import { levelForms } from '../vocab/level-forms';
 import { reader } from './book-reader';
@@ -34,12 +35,15 @@ export const SORT_SIZE_KEY = 'hilight-sort-size';
 /** How many words a sort takes: 5, 12 or 20, as in Practice, 5 unless the reader chose otherwise (Ane, 10 Dec). */
 export const sortSize = keptSetting<SessionSize>(SORT_SIZE_KEY, { read: readSessionSize, write: String });
 
+/** Read before the sort itself, which is written down in this version's way as soon as it is read. */
+const unsavedAnswers = readSort(readStored(SORT_KEY)).unsaved;
+
 /**
  * The sort under way, or the one closed half done; null when there is none. A sort closed or finished in another tab is
  * this tab's too (it offered to carry on with one already finished there), but never in place of the one on screen.
  */
 export const sort = keptSetting<Sort | null>(SORT_KEY, {
-  read: readSort,
+  read: (stored) => readSort(stored).sort,
   write: (value) => (value ? JSON.stringify(value) : ''),
   followsTabs: () => modal.peek() !== 'sort',
 });
@@ -49,11 +53,11 @@ export const sortOnly = signal<ReadonlySet<string> | null>(null);
 /** The name of that sitting, as the diary heads it ("Friday 4 December, evening"), for the start screen. */
 export const sortSitting = signal<string | null>(null);
 
-function readSort(stored: string | null): Sort | null {
+function readSort(stored: string | null): StoredSort {
   try {
-    return cleanSort(JSON.parse(stored || 'null'));
+    return storedSort(JSON.parse(stored || 'null'));
   } catch {
-    return null;
+    return storedSort(null);
   }
 }
 
@@ -114,14 +118,13 @@ export const sortStraight = signal(false);
 
 /**
  * Open Sort straight into a round of "Before you read" (SF4 from before page one, SF5 from a chapter end with that
- * chapter's words). A sort closed half done is dropped, its answers saved: the reader asked for a new one.
+ * chapter's words). A sort closed half done is dropped: the reader asked for a new one.
  */
 export function sortBeforeReading(only: ReadonlySet<string> | null = null, atEnd: RoundAtEnd | null = null): void {
   whenWordsReady(() => sortStraightAway(only, atEnd));
 }
 
 function sortStraightAway(only: ReadonlySet<string> | null, atEnd: RoundAtEnd | null): void {
-  keepWhatWasAnswered();
   sort.value = null;
   sortOnly.value = only;
   roundAtEnd.value = atEnd;
@@ -136,34 +139,20 @@ export const sortedEarlier = signal(0);
 /** Close Sort. A sort left half done is kept for Carry on; one at its end is over. The total starts again. */
 export function closeSort(): void {
   sortedEarlier.value = 0;
-  keepWhatWasAnswered();
   if (sort.peek()?.step === 'end') sort.value = null;
   if (modal.peek() === 'sort') modal.value = null;
   sortStraight.value = false;
   roundAtEnd.value = null;
 }
 
-/** Closed half way through the pass or the check: the answers given so far are saved, not lost (R18). */
-function keepWhatWasAnswered(): void {
-  const open = sort.peek();
-  if (!open) return;
-  const words = open.items.map(({ word }) => word);
-  const before: Record<string, Before> = Object.fromEntries(words.map((word) => [word, beforeOf(open.language, word)]));
-  const kept = keepAnswered(open, before);
-  if (!kept) return;
-  sort.value = kept.sort;
-  if (Object.keys(kept.save).length > 0) void saveOutcomes(open.language, kept.save);
-}
-
 /**
- * HiLight was closed or reloaded in the middle of a sort: nothing closed Sort, so its answers were only kept with the
- * sort, and a new sort lost them. They are saved at the next start, as Sort's own Close saves them.
+ * HiLight was updated in the middle of a sort whose answers the earlier version had not saved yet (stored-sort.ts): they
+ * are saved at the start of the new version.
  */
-export async function saveAnswersFromLastVisit(): Promise<void> {
-  const left = sort.peek();
-  if (!left) return;
-  await vocabulary.load(left.language);
-  if (sort.peek() === left && modal.peek() !== 'sort') keepWhatWasAnswered();
+export async function saveAnswersFromEarlierVersion(): Promise<void> {
+  if (!unsavedAnswers) return;
+  await vocabulary.load(unsavedAnswers.language);
+  await saveOutcomes(unsavedAnswers.language, unsavedAnswers.outcomes);
 }
 
 /** Start reading, from a round's end (SF2): Sort closes and the offer before page one goes (SF4). */
@@ -171,6 +160,46 @@ export const readingStarted = signal(0);
 export function startReading(): void {
   closeSort();
   readingStarted.value++;
+}
+
+/** Go on with the sort closed half done. */
+export function carryOn(): void {
+  const left = sort.peek();
+  if (left) sort.value = carriedOn(left, (word) => outcomeNow(left.language, word), (word) => beforeOf(left.language, word));
+}
+
+/** The word on the card gets its answer, saved at once, and the next word comes. */
+export function answerWord(given: Outcome): void {
+  answerWith(given, (current, before) => answer(current, given, before));
+}
+
+/** The word on the card is no word: it is ignored, and called Not a word. */
+export function cutWordOut(): void {
+  answerWith('skip', cutOut);
+}
+
+/** The word on the card stays as it is, still waiting for the reader to choose a level. */
+export function leaveWord(): void {
+  const current = sort.peek();
+  const word = current?.items[current.at]?.word;
+  if (current && word !== undefined) sort.value = answer(current, outcomeNow(current.language, word), beforeOf(current.language, word));
+}
+
+function answerWith(outcome: Outcome, next: (current: Sort, before: Before) => Sort): void {
+  const current = sort.peek();
+  const word = current?.items[current.at]?.word;
+  if (!current || word === undefined) return;
+  sort.value = next(current, beforeOf(current.language, word));
+  void saveOutcomes(current.language, { [word]: outcome });
+}
+
+/** One word back: its answer is taken back, and it is asked again. */
+export function undoAnswer(): void {
+  const current = sort.peek();
+  const back = current && undo(current);
+  if (!back) return;
+  sort.value = back.sort;
+  void restoreWords(current.language, current.before, [back.word]);
 }
 
 /** The sort closed half done in the open book, which the start screen offers to carry on. */
@@ -437,6 +466,13 @@ function segmentsOf(block: Element): PageSegment[] {
 }
 
 // ─── Saving ──────────────────────────────────────────────────────────
+
+/** Where a word is now: Not for me, a name, or its level. */
+export function outcomeNow(lang: string, word: string): Outcome {
+  if (isNotForMe(lang, word)) return 'skip';
+  if (isNameKey(lang, word)) return 'name';
+  return { level: vocabulary.level(lang, word) };
+}
 
 /** What a word is now: its level, and whether it is a name or Not for me. */
 export function beforeOf(lang: string, word: string): Before {

@@ -1,18 +1,17 @@
 /**
- * Sort (stories SP2 to SP8): the desk's Sort opens the start screen; a sort goes through its pass, its check, its
- * Not sure cards and its end; Undo goes back one step; Close keeps a sort half done for Carry on; "Undo this sort"
+ * Sort (stories SP2 to SP8): the desk's Sort opens the start screen; a sort goes through its cards to its
+ * end, each word saved as it is given a level; Undo goes back one word; Close keeps a sort half done for Carry on; "Undo this sort"
  * puts every word back.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { escapedCards } from './lib/escaped-cards.mjs';
 import { LAPTOP, openFullReader, openPlace } from './lib/full-reader.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
-/** As long as a pressed button is kept in place (keep-under-finger.ts, WATCH_MS), and a little more. */
-const KEPT_IN_PLACE_MS = 700;
+/** Where the levels are on a card of Sort. */
+const LEVELS = { within: '.sort-band' };
 
 const PHONE = {};
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
@@ -27,6 +26,7 @@ async function openSpanish(ctx, size = PHONE) {
   return page;
 }
 
+const cardWord = (page) => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
 const text = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
 const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { message }, words);
 
@@ -47,56 +47,43 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('5');
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it', 'Not sure'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   await shot(page, 'sort-pass');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
 
-  // The line under the card is kept while it is empty, so the answers do not move down on the first answer.
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), '', 'no answer yet');
-  const before = await centre(page, 'Know it');
-  await page.clickButton('Know it');
+  // No word was answered yet, so no line stands over the card (Ane, 28 Dec 2026: "weird blank space here").
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')), null, 'no line for a word before the first answer');
+  const before = await centre(page, 'Known');
+  await page.clickButton('Known', LEVELS);
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word at once' }, first);
-  assert.deepEqual(await centre(page, 'Know it'), before, 'the pressed button stays where it was');
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), `${first}: Know it`, 'the line under the card says the answer');
+  assert.deepEqual(await centre(page, 'Known'), before, 'the pressed button stays where it was');
+  // The word just answered stands above the next card, wearing its level.
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last .panel-word[data-level="2"]')?.textContent), first, 'the last word above the card, Known');
   // Undo, at the end of the title row, names the word it takes back (GR3).
   assert.equal(await page.evaluate(() => document.querySelector('.frame-head .sort-undo')?.textContent.replace(/Z$/, '').trim()), `Undo ${first}`, 'Undo names the last word');
 
   // Undo goes back to the first word.
   await page.clickButton('Undo', { partial: true });
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
-  for (const name of ['Know it', 'Not sure', 'Ignore', 'Know it', 'Not sure']) await page.clickButton(name);
 
-  await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check');
-  assert.match(await text(page), /2 known, 1 ignored\. 2 words are left to sort next\./i);
-  await shot(page, 'sort-check');
-  // A word wearing its level here answers as on the page (rule 1): held, its strip opens, and the level chosen is
-  // its answer; nothing is saved before Save.
-  const known = await page.evaluate(() => {
-    const word = document.querySelector('.sort-check-head.panel-word[data-level="2"]');
-    const box = word.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-  });
-  await page.longPress(known.x, known.y);
-  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the level strip over the check' });
-  await page.clickButton('Learning', { within: '.level-ring' });
-  await page.waitFor(() => /1 known, 1 learning, 1 ignored\. 2 words are left to sort next\./i.test(document.querySelector('.sort-summary')?.textContent ?? ''), { message: 'the summary counts the word as learning' });
-  assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-check-head.panel-word[data-level="1"]').length === 1), 'the word wears Learning');
-
-  await page.clickButton('Save, then sort 2');
-  await onScreen(page, ['Show the definition'], 'the first Not sure card');
-  await shot(page, 'sort-card');
-  // Undo on the first card goes back to the check, where nothing is saved yet.
-  await page.clickButton('Undo', { partial: true });
-  await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check again');
-  await page.clickButton('Save, then sort 2');
-  await onScreen(page, ['Show the definition'], 'the first Not sure card again');
-  await page.clickButton('Learning');
-  await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card, its Undo named with the last word' });
-  await page.clickButton('Undo', { partial: true });
-  await page.waitFor(() => (document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? '') === 'Undo', { message: 'the first card again' });
-  // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
-  const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
-  await page.clickButton('Learning');
+  // "Show the definition" stands above the levels: it goes when it is pressed, and the levels stay where they were.
+  await page.clickButton('Show the definition');
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition') && !document.querySelector('.sort-show'), { message: 'the definition under the word' });
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-bar')), null, 'the bar gives way to the definition');
+  assert.deepEqual(await centre(page, 'Known'), before, 'the levels stay where they were');
+  await shot(page, 'sort-definition');
+  await page.clickButton('Learning', LEVELS);
+  await page.waitFor(() => document.querySelector('.sort-show'), { message: 'the next card, without its definition' });
+  assert.deepEqual(await centre(page, 'Known'), before, 'and on the next card');
+  // The word above the card answers as on the page (rule 1): held, its strip opens, and the level chosen is its level.
+  const last = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-last .panel-word')));
+  await page.longPress(last.x, last.y);
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the level strip over the last word' });
+  await page.clickButton('Known', { within: '.level-ring' });
+  await page.waitFor(() => document.querySelector('.sort-last .panel-word[data-level="2"]'), { message: 'the last word is Known now' });
+  const learning = await cardWord(page);
+  await page.clickButton('Learning', LEVELS);
+  for (const name of ['Unknown', 'Known']) await page.clickButton(name, LEVELS);
   await page.clickButton('Ignore');
 
   await onScreen(page, ['5 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this round'], 'the end');
@@ -105,6 +92,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   const row = await page.evaluate((w) => [...document.querySelectorAll('.sort-end-row')].find((r) => r.innerText.includes(w))?.innerText ?? '', learning);
   assert.match(row, /Learning/, `${learning} wears the level chosen on its card`);
   assert.match(end, /Ignored/);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-end-definition').length), 5, 'a definition beside each word');
 
   // Undo this sort asks once more, then puts every word back and returns to the start. It is the end page's last
   // button: since the phone's full pages (PR 1000) it opens under the Close bar, and a reader scrolls it up first.
@@ -120,9 +108,9 @@ export async function phoneSortClosedHalfDoneCarriesOn(ctx) {
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('5');
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const known = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
-  await page.clickButton('Know it');
+  await page.clickButton('Known', LEVELS);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
   // The word answered before closing is saved, not lost (R18, Q2).
@@ -130,7 +118,12 @@ export async function phoneSortClosedHalfDoneCarriesOn(ctx) {
   await openSort(page);
   await onScreen(page, ['You stopped with 4 words left.', 'Carry on'], 'the sort left half done');
   await page.clickButton('Carry on');
-  await onScreen(page, ['Know it', 'Not sure'], 'back in the pass');
+  await onScreen(page, ['Show the definition'], 'back in the pass');
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last .panel-word')?.textContent), known, 'the word answered before is there, to go back to');
+  // The end lists the word answered before Sort was closed too.
+  for (let i = 0; i < 4; i++) await page.clickButton('Known', LEVELS);
+  await onScreen(page, ['5 words sorted'], 'the end');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-end-row').length), 5, 'all the words of the sort');
   await page.close();
 }
 
@@ -150,21 +143,22 @@ export async function desktopSortOpensBesideTheBook(ctx) {
     await shot(page, `sort-desktop-${theme}-start`);
     await page.clickButton('In the next pages', { partial: true });
     await page.clickButton('Sort 5 words');
-    await onScreen(page, ['Know it'], 'the first card');
-    // The answers' band beside the list follows the card and draws no card of its own over it (design check, 17 Dec:
-    // the band's card escaped it and hid the word, the sentence and the list).
+    await onScreen(page, ['Show the definition'], 'the first card');
+    // The band beside the list draws no card over what is beside it (design check, 17 Dec: the band's card escaped it
+    // and hid the word, the sentence and the list).
     assert.deepEqual(await page.evaluate(escapedCards, '.sort-column'), [], 'no card drawn outside its own element');
     await shot(page, `sort-desktop-${theme}-pass`);
-    for (let i = 0; i < 5; i++) await page.clickButton(i % 2 ? 'Not sure' : 'Know it');
-    await onScreen(page, ['Review before saving'], 'the check');
-    await shot(page, `sort-desktop-${theme}-check`);
+    for (let i = 0; i < 5; i++) await page.clickButton(i % 2 ? 'Unknown' : 'Known', LEVELS);
+    await onScreen(page, ['5 words sorted'], 'the end');
+    await shot(page, `sort-desktop-${theme}-end`);
     await page.close();
   }
 }
 
 /**
- * Beside the list on a computer the answers follow the card, and stay where they are for every word of the sort, also
- * when a later word's sentence takes more lines than the first's (R21, daniel-6: Not sure moved from 317 to 342 px).
+ * Beside the list on a computer the levels stand at the column's foot, and stay there for every word of the sort, also
+ * when a later word's sentence takes more lines than the first's (R21, daniel-6: Not sure moved from 317 to 342 px),
+ * and when the definition is shown.
  */
 export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   // The well-used reader in the full-size book, whose next pages' sentences differ in length (the R21 rig's).
@@ -173,9 +167,9 @@ export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('20');
   await page.clickButton('Sort 20 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   assert.ok(await page.evaluate(() => document.querySelector('.sort-lap')), 'the list beside the card');
-  const where = await centre(page, 'Know it');
+  const where = await centre(page, 'Known');
   const lines = new Set();
   for (let i = 0; i < 19; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -183,8 +177,8 @@ export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
       const s = document.querySelector('.sort-card:not(.under) .sort-sentence');
       return s ? Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) : 0;
     }));
-    assert.deepEqual(await centre(page, 'Know it'), where, `Know it in the same place for "${word}"`);
-    await page.clickButton('Know it');
+    assert.deepEqual(await centre(page, 'Known'), where, `Known in the same place for "${word}"`);
+    await page.clickButton('Known', LEVELS);
     await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
   }
   assert.ok(lines.size > 1, `sentences of different lengths were shown (${[...lines]} lines)`);
@@ -203,7 +197,7 @@ export async function tabletUprightSortCardHasTheColumnsWidth(ctx) {
   // At the book's start a sort is 20 words, with no How many row.
   await page.clickButton('Most common in this book', { partial: true });
   await page.clickButton('Sort 20 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   assert.equal(await page.evaluate(() => document.querySelector('.sort-lap')), null, 'no list beside the card');
   const sizes = await page.evaluate(() => ({
     card: document.querySelector('.sort-card:not(.under)').getBoundingClientRect().width,
@@ -216,11 +210,11 @@ export async function tabletUprightSortCardHasTheColumnsWidth(ctx) {
     page: document.querySelector('#practice-column .modal-body').getBoundingClientRect().bottom,
   }));
   assert.ok(foot.ignore < foot.page, `Ignore is whole, above the column's foot (${Math.round(foot.ignore)} of ${Math.round(foot.page)} px)`);
-  const where = await centre(page, 'Know it');
+  const where = await centre(page, 'Known');
   for (let i = 0; i < 8; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-    assert.deepEqual(await centre(page, 'Know it'), where, `Know it in the same place for "${word}"`);
-    await page.clickButton(i % 2 ? 'Not sure' : 'Know it');
+    assert.deepEqual(await centre(page, 'Known'), where, `Known in the same place for "${word}"`);
+    await page.clickButton(i % 2 ? 'Unknown' : 'Known', LEVELS);
     await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
   }
   await page.close();
@@ -325,7 +319,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   await page.clickButton('Sort these words', { within: '.diary-entry' });
   await onScreen(page, ['Which words', 'This sort has only the words from your reading session on'], 'the start screen, naming the sitting');
   await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   assert.ok(passed.includes(word), `${word} was passed in the sitting`);
   await page.close();
@@ -337,12 +331,11 @@ export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const unknownBefore = await page.evaluate(() => window.__e2e.counts().unknown);
   await page.clickButton('Ignore');
-  for (let i = 1; i < 5; i++) await page.clickButton('Know it');
-  await page.clickButton('Save');
+  for (let i = 1; i < 5; i++) await page.clickButton('Known', LEVELS);
   await onScreen(page, ['words sorted'], 'the end');
   await page.clickButton('Back to the book');
   const skipped = (w) => page.evaluate((x) => {
@@ -374,7 +367,7 @@ export async function desktopSortWithKeys(ctx) {
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.key('Enter');
-  await onScreen(page, ['Know it'], 'the first card, from Enter');
+  await onScreen(page, ['Show the definition'], 'the first card, from Enter');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-list li').length), 5, 'the batch beside the card');
   await shot(page, 'sort-desktop-keys-pass');
   const now = () => page.evaluate(() => document.querySelector('.sort-list li.now .sort-list-word')?.textContent ?? null);
@@ -383,67 +376,20 @@ export async function desktopSortWithKeys(ctx) {
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent !== w, { message: 'the next word' }, first);
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
-  for (const key of ['ArrowRight', 'ArrowLeft', 'i', 'd', 'a']) await page.key(key);
-  await onScreen(page, ['Review before saving', 'Click a word, or press Enter on it, to switch'], 'the check');
-  await shot(page, 'sort-desktop-keys-check');
-  assert.match(await text(page), /2 known, 1 ignored\. 2 words are left to sort next\./i);
-  await page.key('Enter');
-  await onScreen(page, ['Show the definition'], 'the first Not sure card');
-  // Each answer is covered in its own place, the definition under the word and the translation under the sentence, and
-  // one button uncovers both; no line of text under the word repeats what the strip shows (Ane, 8 Dec).
-  assert.ok(await page.evaluate(() => document.querySelector('.sort-word + .sort-cover-definition') && document.querySelector('.sort-sentence + .sort-cover-translation')), 'both covers in place');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-band button[data-key="Space"]').length), 1, 'one button, in the answer band, uncovers them');
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-met')), null, 'no "Seen ..." line');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-band button[data-key="Space"]').length), 1, 'one button shows the definition');
   await page.key(' ');
-  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space uncovers the definition, under the word' });
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space shows the definition, under the word' });
   await page.waitFor(() => document.querySelector('.sort-sentence + .sort-translation'), { message: 'and the translation, under the sentence' });
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-cover')), null, 'no cover left');
   const fontSize = (selector) => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), selector);
   if (await page.evaluate(() => document.querySelector('.sort-definition .practice-def-main'))) {
     assert.ok((await fontSize('.sort-definition .practice-def-main')) > (await fontSize('.sort-translation .sentence-translation-text, .sort-translation .hint')), 'the definition is larger than the translation');
   }
   assert.ok(!(await page.evaluate(() => document.querySelector('.sort').innerText)).includes('Translate the sentence'), 'no button of its own');
   await shot(page, 'sort-desktop-keys-definition');
-  await page.key('2');
-  await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card after 2' });
-  await shot(page, 'sort-desktop-keys-card');
-  await page.key('3');
+  for (const key of ['ArrowRight', 'ArrowLeft', 'i', '2', 'd']) await page.key(key);
   await onScreen(page, ['5 words sorted'], 'the end');
-  await page.close();
-}
-
-/**
- * After a card whose uncovered answers are short, the next card's answers stand lower. Keeping the pressed level in place
- * then asked for room under a column that can never scroll that far, and the column grew to millions of pixels: only a
- * strip of the list and of the card was left (a walkthrough of dev, 28 Dec 2026).
- */
-export async function desktopSortKeepsItsHeightAfterAShortAnswer(ctx) {
-  const page = await ctx.newPage(DESKTOP);
-  await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.spanish);
-  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
-  await openSort(page);
-  await page.clickButton('In the next pages', { partial: true });
-  await page.key('Enter');
-  await onScreen(page, ['Know it'], 'the first card');
-  for (let i = 0; i < 5; i++) await page.key('ArrowLeft');
-  await onScreen(page, ['Review before saving'], 'the check');
-  await page.key('Enter');
-  await onScreen(page, ['Show the definition'], 'the first Not sure card');
-  await page.evaluate(() => {
-    const style = document.createElement('style');
-    style.textContent = '.sort-definition, .sort-translation { max-height: 10px; overflow: hidden; }';
-    document.head.append(style);
-  });
-  const height = () => page.evaluate(() => Math.round(document.querySelector('.sort-column .frame-body').getBoundingClientRect().height));
-  const before = await height();
-  await page.key(' ');
-  await page.waitFor(() => document.querySelector('.sort-definition'), { message: 'the definition' });
-  await page.key('2');
-  await onScreen(page, ['Show the definition'], 'the second card');
-  await sleep(KEPT_IN_PLACE_MS);
-  assert.equal(await height(), before, 'the column is as tall as before');
+  const given = await page.evaluate(() => [...document.querySelectorAll('.sort-end-level')].map((level) => level.textContent));
+  assert.deepEqual(given, ['Known', 'Unknown', 'Ignored', 'Learning', 'Known'], '→ and D are Known, ← Unknown, I Ignore, 2 the second level');
   await page.close();
 }
 
@@ -459,24 +405,24 @@ async function swipe(page, selector, dx) {
   await page.touch('touchEnd', []);
 }
 
-/** In Sort's pass a swipe right is Know it and left Not sure; an up-and-down drag is not a swipe (SP4). */
+/** In Sort's pass a swipe right is Known and left Unknown; an up-and-down drag is not a swipe (SP4). */
 export async function phoneSortCardSwipes(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', 200);
-  // The last answer is Undo's tooltip ("de: Know it"); the button itself reads "Undo de" (GR3).
-  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe right is Know it' }, first);
+  // The last answer is Undo's tooltip ("de: Known"); the button itself reads "Undo de" (GR3).
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Known`, { message: 'a swipe right is Known' }, first);
   // The next card on top (the answered one may still be leaving).
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, first);
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', -200);
-  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not sure`, { message: 'a swipe left is Not sure' }, second);
-  // The last answer is also said in words under the card, where the eyes are (motion round 7, 2C).
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), `${second}: Not sure`, 'the line under the card says the last answer');
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Unknown`, { message: 'a swipe left is Unknown' }, second);
+  // The last word is also above the card, wearing its level.
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last .panel-word[data-level="0"]')?.textContent), second, 'the last word above the card');
   await page.close();
 }
 
@@ -489,7 +435,7 @@ export async function phoneSortSwipeBelowTheCardAnswers(ctx) {
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const r = await page.evaluate(() => {
     const card = document.querySelector('.sort-card:not(.under)').getBoundingClientRect();
@@ -500,7 +446,7 @@ export async function phoneSortSwipeBelowTheCardAnswers(ctx) {
   await page.touch('touchStart', [{ x: r.x, y: r.y }]);
   for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x: r.x + (200 * i) / 6, y: r.y }]);
   await page.touch('touchEnd', []);
-  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe below the card is Know it' }, first);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Known`, { message: 'a swipe below the card is Know it' }, first);
   await page.close();
 }
 
@@ -513,7 +459,7 @@ export async function phoneSortCardSwipeThatDriftsStillAnswers(ctx) {
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const scrolled = () => page.evaluate(() => [...document.querySelectorAll('dialog.practice-content, dialog.practice-content *')].reduce((sum, e) => sum + e.scrollTop, 0));
   const before = await scrolled();
@@ -525,7 +471,7 @@ export async function phoneSortCardSwipeThatDriftsStillAnswers(ctx) {
     if (i === 4) assert.ok(await page.evaluate(() => document.querySelector('.sort-card:not(.under)').classList.contains('dragging')), 'the card follows the finger');
   }
   await page.touch('touchEnd', []);
-  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'the drifting swipe is Know it' }, first);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Known`, { message: 'the drifting swipe is Know it' }, first);
   assert.equal(await scrolled(), before, 'the sheet did not scroll');
   await page.close();
 }
@@ -599,7 +545,7 @@ export async function phoneSortBarReadsOtherPlaces(ctx) {
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('5');
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Know it', 'Not sure'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   await page.settled({ atLeast: 300 });
   const bar = await page.evaluate(() => {
     const card = document.querySelector('.sort-card:not(.under)');
@@ -629,7 +575,7 @@ export async function phoneSortBarReadsOtherPlaces(ctx) {
   await shot(page, 'sort-bar');
 
   // Drag from the ring to the far end of the bar: the sentence follows, the ring moves, the card stays.
-  const answers = await centre(page, 'Know it');
+  const answers = await centre(page, 'Known');
   const from = bar.ring.x;
   const to = from < bar.box.left + bar.box.width / 2 ? bar.box.left + bar.box.width - 4 : bar.box.left + 4;
   await page.touch('touchStart', [{ x: from, y: bar.box.y }]);
@@ -644,13 +590,13 @@ export async function phoneSortBarReadsOtherPlaces(ctx) {
   assert.equal(after.word, bar.word, 'the card did not answer');
   assert.notEqual(after.sentence, bar.sentence, 'the sentence from another place');
   assert.ok(Math.abs(after.ring - to) < Math.abs(bar.ring.x - to), 'the ring followed the finger');
-  assert.deepEqual(await centre(page, 'Know it'), answers, 'the answers stay where they were');
+  assert.deepEqual(await centre(page, 'Known'), answers, 'the answers stay where they were');
   await shot(page, 'sort-bar-dragged');
 
   // The card still answers after a drag. A reader's tap comes a moment after the drag: Chrome drops the click of a
   // tap that lands within its double-tap time of the drag's end (on a busy machine, later than 500 ms).
   await new Promise((r) => setTimeout(r, 1500));
-  await page.clickButton('Know it');
+  await page.clickButton('Known', LEVELS);
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, bar.word);
   await page.close();
 }
@@ -683,7 +629,7 @@ export const timeouts = { phoneSortStartShowsTheFirstCardSoonInALongBook: 180_00
 const markedKnown = (page, word) =>
   page.waitFor((w) => window.__e2e.words().some((s) => s.textContent.toLowerCase() === w.toLowerCase() && s.dataset.level === '2'), { message: `${word} saved as Known` }, word);
 
-/** Sort opened in the Spanish book on a laptop, and its first word answered Know it. Gives the page and the word. */
+/** Sort opened in the Spanish book on a laptop, and its first word marked Known. Gives the page and the word. */
 async function oneWordSortedOnALaptop(ctx) {
   const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
   await page.goto(ctx.appUrl);
@@ -693,9 +639,9 @@ async function oneWordSortedOnALaptop(ctx) {
   await openSort(page);
   await page.clickButton('Most common in this book', { partial: true });
   await page.clickButton('Sort 20 words');
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  await page.clickButton('Know it');
+  await page.clickButton('Known', LEVELS);
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
   return { page, word };
 }
@@ -733,7 +679,7 @@ export async function phoneVeryLargeTextShowsTheSentence(ctx) {
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.evaluate(() => document.querySelector('.sort-begin').click());
-  await onScreen(page, ['Know it'], 'the first card');
+  await onScreen(page, ['Show the definition'], 'the first card');
   await page.settled({ atLeast: 500 });
   const at = await page.evaluate(() => ({
     sentence: document.querySelector('.sort-card:not(.under) .sort-sentence').getBoundingClientRect().toJSON(),

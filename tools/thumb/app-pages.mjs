@@ -78,8 +78,8 @@ export const PAGES = [
   { id: 'practice-end', name: 'Practice, end of a round', group: 'Practice and Sort', often: 'day', task: 'Close', picture: 'practice-end', presses: [CLOSE] },
   { id: 'sort-start', name: 'Sort words, first page', group: 'Practice and Sort', often: 'week', task: 'Start a round', picture: 'full-sort', presses: ['Sort 5 words'] },
   {
-    id: 'sort-card', name: 'Sort card', group: 'Practice and Sort', often: 'few', task: 'Know it, or Not sure one time in three', picture: 'sort-card',
-    ways: [['Know it→'], ['←Not sure'], ['Know it→']],
+    id: 'sort-card', name: 'Sort card', group: 'Practice and Sort', often: 'few', task: 'Known, or Learning one time in three', picture: 'sort-card',
+    ways: [['Known'], ['Learning'], ['Known']],
   },
 
   // ── Settings ──
@@ -123,8 +123,6 @@ export const PRESS_NAMES = {
   'Warm up with': 'Warm up with 5 words',
   'Check or fix': 'Check or fix the definition',
   'Back to': 'Back to the book',
-  'Know it→': 'Know it',
-  '←Not sure': 'Not sure',
   AaDark: 'Dark',
   'After I tap': 'After I tap Show definition',
   'Book language': 'the language of the book',

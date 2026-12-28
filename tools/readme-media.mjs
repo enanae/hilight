@@ -96,7 +96,7 @@ async function shootSort(browser) {
   await page.getByRole('button', { name: 'Start with a free book' }).click();
   await page.getByRole('button', { name: /I know some/ }).click();
   await page.waitForTimeout(2500);
-  for (const answer of ['Know it', 'Know it', 'Not sure', 'Know it']) {
+  for (const answer of ['Known', 'Known', 'Learning', 'Known']) {
     await page.getByRole('button', { name: answer }).tap();
     await page.waitForTimeout(900);
   }

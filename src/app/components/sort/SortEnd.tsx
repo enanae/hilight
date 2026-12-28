@@ -1,40 +1,37 @@
 /**
- * The end of a sort (story SP7): the ❦ ornament, then every word sorted with where it ended. A tap on a word opens
+ * The end of a sort (story SP7): the ❦ ornament, then every word sorted with its definition and where it ended. A tap on a word opens
  * the same level row under it, to change it. Back to the book, and Sort N more from the same source. The title is the
  * total since Sort was opened, with the round's own under it after the first (RK6). "Undo this round" sits apart, undoes
  * this round only, and asks for a second press (D8). No praise and no streak (D9).
  *
  * A round of "Before you read" (stories SF2, SF3) ends with the reader's next page as it looks now, with "Sort 20 more"
- * above "Start reading" in the thumb's reach; when the last answers were mostly Not sure, a box first says the words are
+ * above "Start reading" in the thumb's reach; when few of the last words were marked Known, a box first says the words are
  * getting harder. The words and Undo this sort follow the page, on a phone and a computer alike. On a
- * computer Enter presses the ink button, Start reading, as it presses Save on the check; Space, which goes on elsewhere in Sort, is Sort 20 more (study F1).
+ * computer Enter presses the ink button, Start reading; Space, which goes on elsewhere in Sort, is Sort 20 more (study F1).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { HARDER, shownWord, skipName, type Outcome, type Sort } from '../../../pile/pile';
-import { vocabularyVersion } from '../../state';
+import { HARDER, skipName, type Outcome, type Sort } from '../../../pile/pile';
+import { levels, vocabularyVersion } from '../../state';
 import { knownShare } from '../../../vocab/coverage';
 import { openBookWords } from '../../book-words';
 import { bookCoverageNow, bookKnownShare } from '../../known-share';
 import { percentText } from '../../../percent';
 import { KnownTextShare } from '../vocab/KnownTextShare';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { UNKNOWN } from '../../../types';
+import { KNOWN, UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { pressWord } from '../../input-modality';
 import { Icon } from '../Icon';
 import { NextPage } from './NextPage';
 import { RoundMarkRest } from './RoundMarkRest';
-import type { RoundAtEnd } from '../../sort';
-import { Key } from './sort-parts';
-import { PanelWord } from '../vocab/PanelWord';
+import { outcomeNow, type RoundAtEnd } from '../../sort';
 import { LevelBand } from '../word-panel/LevelBand';
-import { OutsideRow, outcomeName } from './sort-parts';
+import { levelName } from '../LevelMark';
+import { Key, OutsideRow, outcomeName, ShortDefinition, SortedWord } from './sort-parts';
 
 interface Props {
   sort: Sort;
-  /** Where each word is now: what the sort saved, or what the reader changed since. */
-  now(word: string): Outcome;
   onChange(word: string, outcome: Outcome): void;
   /** Words sorted in earlier rounds since Sort was opened (RK6). */
   earlier: number;
@@ -52,7 +49,7 @@ interface Props {
   };
 }
 
-export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, onUndoAll, round }: Props): JSX.Element {
+export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoAll, round }: Props): JSX.Element {
   void vocabularyVersion.value;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -63,11 +60,12 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
     <ul class="sort-end-rows">
       {sort.items.map((item) => {
         const word = item.word;
-        const outcome = now(word);
+        const outcome = outcomeNow(sort.language, word);
         return (
           <li key={word}>
             <button type="button" class="sort-end-row" aria-expanded={open === word} onClick={() => setOpen(open === word ? null : word)}>
-              <EndWord word={word} text={shownWord(item)} outcome={outcome} lang={sort.language} />
+              <SortedWord item={item} lang={sort.language} class="sort-end-word" />
+              <ShortDefinition item={item} lang={sort.language} class="sort-end-definition" />
               <span class="sort-end-level">{outcomeName(outcome, skipName(sort, word))}</span>
             </button>
             {open === word && (
@@ -138,7 +136,7 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
             <div class="sort-box sort-harder" role="status">
               <p class="sort-harder-title">These are getting harder</p>
               <p>
-                You were not sure of most of the last {HARDER.of} words. The rest are best learned in the book, where the story helps.
+                You marked few of the last {HARDER.of} words {levelName(levels.value, KNOWN)}. The rest are best learned in the book, where the story helps.
               </p>
             </div>
           )}
@@ -228,14 +226,4 @@ function tookFromUnknown(sort: Sort): (word: string) => boolean {
       .map(({ word }) => vocabulary.levelWord(sort.language, word)),
   );
   return (word) => forms.has(vocabulary.levelWord(sort.language, word));
-}
-
-/** The word as it is now: wearing its level and answering as on the page, or dotted when ignored. */
-function EndWord({ word, text, outcome, lang }: { word: string; text: string; outcome: Outcome; lang: string }): JSX.Element {
-  if (outcome === 'skip' || outcome === 'name') return <span class="sort-end-word sort-ignored-word book-lang">{text}</span>;
-  return (
-    <PanelWord word={word} level={outcome.level} lang={lang} class="sort-end-word book-lang">
-      {text}
-    </PanelWord>
-  );
 }

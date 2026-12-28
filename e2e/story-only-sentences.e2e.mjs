@@ -27,8 +27,8 @@ export async function sortNeverShowsTheTitlePage(ctx) {
     }, { timeout: 15_000, message: `card ${i + 1}` });
     sentences.push(card.text);
     assert.ok(!card.text.includes('Global Storybooks'), `card ${i + 1} shows the title page as its sentence: ${card.text}`);
-    await page.clickButton('Know it', { within: '.modal', partial: true });
-    await page.waitFor((before) => document.querySelector('.sort-pass .sort-card:not(.under)')?.innerText !== before || document.querySelector('.sort-check, .sort-end'), { timeout: 10_000, message: 'the next card' }, card.text);
+    await page.clickButton('Known', { within: '.sort-band' });
+    await page.waitFor((before) => document.querySelector('.sort-pass .sort-card:not(.under)')?.innerText !== before || document.querySelector('.sort-end'), { timeout: 10_000, message: 'the next card' }, card.text);
     if (await page.evaluate(() => !document.querySelector('.sort-pass .sort-card:not(.under)'))) break;
   }
   assert.ok(sentences.length >= 3, 'some cards were shown');

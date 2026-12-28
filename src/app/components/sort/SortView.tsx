@@ -1,54 +1,27 @@
 /**
- * Sort (stories SP2 to SP8), opened from the desk's tray: the start screen, then one sort through its pass, its
- * check, its Not sure cards and its end. It opens where Practice does (PracticeFrame): beside the book on a computer,
- * over it on a phone. Close works on every screen and keeps a sort left half done (SP8); every level saved shows on
- * the page at once.
+ * Sort (stories SP2 to SP8), opened from the desk's tray: the start screen, then one sort through its pass to its end. It
+ * opens where Practice does (PracticeFrame): beside the book on a computer, over it on a phone. Close works on every
+ * screen and keeps a sort left half done (SP8); every level is saved when it is given and shows on the page at once.
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import {
-  answer,
-  changeAnswer,
-  chooseLevelAtCheck,
-  changeAtEnd,
-  chooseCard,
-  cutOut,
-  gettingHarder,
-  roundSize,
-  roundTake,
-  saveCheck,
-  startSort,
-  startLevelCards,
-  unsure,
-  replaceItem,
-  undo,
-  type Answer,
-  type Before,
-  type Candidate,
-  type Outcome,
-  type Sort,
-  type SourceId,
-} from '../../../pile/pile';
+import { gettingHarder, replaceShown, roundSize, roundTake, startSort, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { normalizeWord } from '../../../text/tokenizer';
-import { isNotForMe } from '../../../vocab/not-for-me';
-import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
-import { isNameKey, joinWords } from '../../corrections';
+import { joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { beforeOf, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
-import { footersMoved } from '../Toasts';
+import { carryOn, closeSort, draftHere, goOnFromRound, goOnHere, itemsFor, itemsSoon, readPile, restoreWords, roundAtEnd, saveOutcomes, sort, sortedEarlier, sortSize, sortStraight, sortTitle, startReading, tappedItems } from '../../sort';
 import { startSortAhead } from '../../sort-ahead';
 import { language } from '../../state';
+import { PLACE_NAMES } from '../../place-names';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
-import { SortList } from './SortList';
-import { SortCard } from './SortCard';
+import { footersMoved } from '../Toasts';
 import { GiveLevelCard } from './GiveLevelCard';
-import { pressFor } from './sort-keys';
-import { SortCheck } from './SortCheck';
 import { SortEnd } from './SortEnd';
+import { pressFor } from './sort-keys';
+import { SortList } from './SortList';
 import { SortPass } from './SortPass';
 import { SortStart } from './SortStart';
-import { PLACE_NAMES } from '../../place-names';
 
 type Sources = { id: SourceId; words: Candidate[] }[];
 
@@ -63,8 +36,7 @@ export function SortView(): JSX.Element | null {
   useEffect(refresh, []);
   // The words of the sort's next cards are looked up while Sort is open, so that each card's definition is there.
   useEffect(startSortAhead, []);
-  // Another place opened over Sort (Vocabulary from the word panel, a key) closes it as its own Close does: the answers
-  // given so far are saved. Only Close saved them, so the words stood unmarked and a backup held none of them.
+  // Another place opened over Sort (Vocabulary from the word panel, a key) closes it as its own Close does.
   useEffect(() => closeSort, []);
   if (sources === null) return null;
   return <SortPlace sources={sources} refresh={refresh} />;
@@ -91,7 +63,7 @@ function SortPlace(pile: PileProps): JSX.Element {
         class="sort"
         tabIndex={-1}
         onKeyDown={(event) => root.current && pressFor(root.current, event)}
-        // A click leaves no focus on the button clicked, so that Enter then means the screen's own Enter (Save, Sort N
+        // A click leaves no focus on the button clicked, so that Enter then means the screen's own Enter (Sort N
         // words), not that button again (Lars, Mateus: Enter changed a row). Keys and Tab keep their focus.
         onClick={(event) => {
           if (event.detail > 0 && (event.target as Element).closest('button')) root.current?.focus({ preventScroll: true });
@@ -142,12 +114,8 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   async function begin(source: SourceId, words: Candidate[]): Promise<void> {
     const book = reader.book.peek();
     if (!book || words.length === 0) return;
-    if (source === 'tapped') {
-      const items = await tappedItems(book, lang, words);
-      sort.value = startLevelCards(lang, bookIdOf(book), items, Object.fromEntries(items.map(({ word }) => [word, beforeOf(lang, word)])));
-    } else {
-      sort.value = startSort(lang, bookIdOf(book), source, await itemsSoon(book, lang, words));
-    }
+    const items = await (source === 'tapped' ? tappedItems : itemsSoon)(book, lang, words);
+    sort.value = startSort(lang, bookIdOf(book), source, items);
     setSorting(true);
     // "Sort 5 more" starts at the top, with the word and the first rows in view, not where the end page was scrolled.
     for (let box = document.querySelector('.sort'), up = 0; box && up < 4; box = box.parentElement, up++) box.scrollTop = 0;
@@ -163,127 +131,68 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
         chosen={source}
         onChoose={setChosen}
         draft={draftHere()}
-        onCarryOn={() => setSorting(true)}
+        onCarryOn={() => {
+          carryOn();
+          setSorting(true);
+        }}
         onBegin={(words) => (source ? begin(source, words) : undefined)}
         onBack={closeSort}
       />
     );
   }
 
-  const set = (next: typeof current) => (sort.value = next);
-  const onUndo = () => {
-    const { sort: back, restore } = undo(current);
-    set(back);
-    if (restore.length > 0) void restoreWords(lang, current.before, restore);
-  };
-
-  const screen = sortScreen(current);
+  if (current.step === 'end') return <EndOfSort sort={current} sources={sources} refresh={refresh} begin={begin} onUndone={() => setSorting(false)} />;
   // The words a tap marked have no list beside their cards (study 3A).
-  if (!wide || current.step === 'end' || current.source === 'tapped') return screen;
+  if (current.source === 'tapped') return <GiveLevelCard sort={current} />;
+  const pass = <SortPass sort={current} onLonger={(longer) => void sortLonger(current, longer)} />;
+  if (!wide) return pass;
   return (
     <div class="sort-lap">
-      <SortList
-        sort={current}
-        short={current.source === 'before'}
-        onFlip={(i) => set(changeAnswer(current, i, current.answers[i] === 'know' ? 'unsure' : 'know'))}
-        onLevel={(i, level) => set(chooseLevelAtCheck(current, i, level))}
-      />
-      <div class="sort-lap-card">{screen}</div>
+      <SortList sort={current} />
+      <div class="sort-lap-card">{pass}</div>
     </div>
   );
+}
 
-  function sortScreen(current: NonNullable<typeof sort.value>): JSX.Element {
-    switch (current.step) {
-      case 'pass':
-        return <SortPass sort={current} onAnswer={(a: Answer) => set(answer(current, a))} onUndo={onUndo} onLonger={(longer) => void sortLonger(current, longer)} onCut={() => set(cutOut(current))} />;
-      case 'check':
-        return (
-          <SortCheck
-            sort={current}
-            compact={wide}
-            short={current.source === 'before'}
-            onChange={(i, a) => set(changeAnswer(current, i, a))}
-            onLevel={(i, level) => set(chooseLevelAtCheck(current, i, level))}
-            onUndo={onUndo}
-            onSave={() => {
-              const before: Record<string, Before> = Object.fromEntries(current.items.map(({ word }) => [word, beforeOf(lang, word)]));
-              const saved = saveCheck(current, before);
-              set(saved.sort);
-              void saveOutcomes(lang, saved.save);
-            }}
-          />
-        );
-      case 'cards':
-        if (current.source === 'tapped') {
-          const giveCard = (outcome: Outcome, save: boolean) => {
-            const chosenCard = chooseCard(current, outcome);
-            if (!chosenCard) return;
-            set(chosenCard.sort);
-            if (save) void saveOutcomes(lang, { [chosenCard.word]: outcome });
-          };
-          const word = unsure(current)[current.card]?.word ?? '';
-          return (
-            <GiveLevelCard
-              sort={current}
-              onLevel={(level) => giveCard({ level }, true)}
-              // Next word leaves the word as it is: still at the level the tap gave, still waiting (QM5).
-              onNext={() => giveCard({ level: vocabulary.level(lang, word) }, false)}
-            />
-          );
-        }
-        return (
-          <SortCard
-            sort={current}
-            onUndo={onUndo}
-            onChoose={(outcome) => {
-              const chosenCard = chooseCard(current, outcome);
-              if (!chosenCard) return;
-              set(chosenCard.sort);
-              void saveOutcomes(lang, { [chosenCard.word]: outcome });
-            }}
-          />
-        );
-      case 'end': {
-        // A word this sort left Unknown still fits its source; "Sort 5 more" starts with other words.
-        const justSorted = new Set(current.items.map((i) => i.word));
-        const next = (sources?.find((s) => s.id === current.source)?.words ?? []).filter((w) => !justSorted.has(w.word));
-        const size = roundSize(current.source, sortSize.value);
-        return (
-          <SortEnd
-            {...(current.source === 'before' && {
-              round: {
-                harder: gettingHarder(current),
-                onStartReading: startReading,
-                atEnd: roundAtEnd.value && { where: roundAtEnd.value, goOn: roundAtEnd.value.part === true ? goOnHere() : null, onGoOn: goOnFromRound },
-              },
-            })}
-            sort={current}
-            now={(word) => outcomeNow(lang, word)}
-            onChange={(word, outcome) => {
-              set(changeAtEnd(current, word, outcome));
-              void saveOutcomes(lang, { [word]: outcome });
-            }}
-            more={Math.min(size, next.length)}
-            earlier={sortedEarlier.value}
-            onMore={() => {
-              sortedEarlier.value += current.items.length;
-              void begin(current.source, next.slice(0, size));
-            }}
-            onBack={closeSort}
-            onUndoAll={() => {
-              void restoreWords(
-                lang,
-                current.before,
-                current.items.map((i) => i.word),
-              ).then(refresh);
-              sort.value = null;
-              setSorting(false);
-            }}
-          />
-        );
-      }
-    }
-  }
+interface EndProps extends PileProps {
+  sort: Sort;
+  begin(source: SourceId, words: Candidate[]): Promise<void>;
+  /** The whole round was taken back: the start screen again. */
+  onUndone(): void;
+}
+
+function EndOfSort({ sort: ended, sources, refresh, begin, onUndone }: EndProps): JSX.Element {
+  const lang = ended.language;
+  const words = ended.items.map((item) => item.word);
+  // A word this sort left Unknown still fits its source; "Sort 5 more" starts with other words.
+  const next = (sources?.find((s) => s.id === ended.source)?.words ?? []).filter(({ word }) => !words.includes(word));
+  const size = roundSize(ended.source, sortSize.value);
+  const atEnd = roundAtEnd.value;
+  return (
+    <SortEnd
+      {...(ended.source === 'before' && {
+        round: {
+          harder: gettingHarder(ended),
+          onStartReading: startReading,
+          atEnd: atEnd && { where: atEnd, goOn: atEnd.part === true ? goOnHere() : null, onGoOn: goOnFromRound },
+        },
+      })}
+      sort={ended}
+      onChange={(word, outcome) => void saveOutcomes(lang, { [word]: outcome })}
+      more={Math.min(size, next.length)}
+      earlier={sortedEarlier.value}
+      onMore={() => {
+        sortedEarlier.value += words.length;
+        void begin(ended.source, next.slice(0, size));
+      }}
+      onBack={closeSort}
+      onUndoAll={() => {
+        void restoreWords(lang, ended.before, words).then(refresh);
+        sort.value = null;
+        onUndone();
+      }}
+    />
+  );
 }
 
 /**
@@ -299,7 +208,7 @@ async function sortLonger(current: Sort, longer: string): Promise<void> {
   const [item] = await itemsFor(book, lang, [{ word, met: 0, ahead: 0, looked: 0 }]);
   const now = sort.peek();
   if (!item || !now || now.step !== 'pass' || now.items[now.at]?.word !== current.items[current.at]?.word) return;
-  sort.value = replaceItem(now, now.at, item);
+  sort.value = replaceShown(now, item);
 }
 
 /**
@@ -309,11 +218,4 @@ async function sortLonger(current: Sort, longer: string): Promise<void> {
 const LIST_BESIDE_CARD = '(min-width: 55rem)';
 function roomForList(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(LIST_BESIDE_CARD).matches;
-}
-
-/** Where a word is now: Not for me, a name, or its level. */
-function outcomeNow(lang: string, word: string): Outcome {
-  if (isNotForMe(lang, word)) return 'skip';
-  if (isNameKey(lang, word)) return 'name';
-  return { level: vocabulary.level(lang, word) };
 }

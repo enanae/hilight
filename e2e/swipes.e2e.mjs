@@ -67,7 +67,7 @@ export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
   const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under) .sort-sentence') ?? document.querySelector('.sort-card:not(.under)')));
   await recordMoves(page);
   await fingerDrag(page, { x: card.x - 60, y: card.y }, 200, 110);
-  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'the drifting swipe is Know it' }, word);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Known`, { message: 'the drifting swipe is Known' }, word);
   await heldStill(page, 'Sort card');
   await page.close();
 }
@@ -225,8 +225,8 @@ export async function aSettingsPageFollowsTheFingerAndCarriesOnWhenLetGo(ctx) {
 }
 
 /**
- * On an iPad Sort is a column beside the book, with no handle: a finger dragged down on its "Review before saving"
- * list scrolls, and never closes Sort (R21, stefan-4: Sort closed while the list was being scrolled).
+ * On an iPad Sort is a column beside the book, with no handle: a finger dragged down on the list at a
+ * sort's end scrolls, and never closes Sort (R21, stefan-4: Sort closed while a list was being scrolled).
  */
 export async function aSwipeDownInTheColumnBesideTheBookDoesNotCloseIt(ctx) {
   const page = await ctx.newPage({ width: 820, height: 1180, mobile: true });
@@ -239,12 +239,12 @@ export async function aSwipeDownInTheColumnBesideTheBookDoesNotCloseIt(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column beside the book');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 5 words');
-  for (let i = 0; i < 5; i++) await page.clickButton('Know it');
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Review before saving'), { message: 'the check' });
+  for (let i = 0; i < 5; i++) await page.clickButton('Known', { within: '.sort-band' });
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('5 words sorted'), { message: 'the end' });
   await settle(page);
   const list = await page.evaluate(() => window.__e2e.rect(document.querySelector('#practice-column .sort')));
   await fingerDrag(page, { x: list.x, y: list.y - 150 }, 0, 300);
   await settle(page, 800);
-  assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')?.innerText.includes('Review before saving')), 'Sort is still open at the check');
+  assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')?.innerText.includes('5 words sorted')), 'Sort is still open at its end');
   await page.close();
 }

@@ -139,7 +139,6 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
 }
 
 function carryLine(draft: Sort): string {
-  if (draft.step === 'check') return 'You stopped at the review, before anything was saved.';
   const left = wordsLeft(draft);
   return left === 1 ? 'You stopped with 1 word left.' : `You stopped with ${left} words left.`;
 }

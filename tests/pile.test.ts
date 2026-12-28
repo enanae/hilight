@@ -2,35 +2,28 @@
 import { describe, expect, it } from 'vitest';
 import {
   answer,
+  carriedOn,
+  replaceShown,
   SOURCES,
-  changeAnswer,
-  changeAtEnd,
-  chooseCard,
-  chooseLevelAtCheck,
-  outcomeAt,
-  cleanSort,
   stretchCounts,
   cutOut,
-  replaceItem,
-  saveCheck,
   skipName,
   gettingHarder,
-  keepAnswered,
   sourcesWithWords,
   startSort,
-  tally,
   undo,
   wordsLeft,
   wordsOf,
   writtenAs,
   type Before,
+  type Outcome,
   type PileFacts,
   type Sort,
   type SortItem,
 } from '../src/pile/pile';
 import { countsAround, type Around } from '../src/pile/scan';
 import { countedIn, readOf } from './read-of';
-import { UNKNOWN, type Level } from '../src/types';
+import { KNOWN, UNKNOWN, type Level } from '../src/types';
 
 function facts(over: Partial<Omit<PileFacts, 'counts'>> & { counts: Record<string, Partial<Around>> }): PileFacts {
   const counts = new Map(Object.entries(over.counts).map(([w, c]) => [w, { met: 0, ahead: 0, soon: 0, ...c }]));
@@ -49,6 +42,15 @@ const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, s
 function sortOf(...words: string[]): Sort {
   return startSort('es', 'book-1', 'came-back', words.map(item));
 }
+
+const LEARNING: Level = 1;
+const known: Outcome = { level: KNOWN };
+const learning: Outcome = { level: LEARNING };
+const unknown: Outcome = { level: UNKNOWN };
+const none: Before = { level: UNKNOWN, name: false, skip: false };
+
+/** A sort whose first words got these answers. */
+const answered = (sort: Sort, ...given: Outcome[]): Sort => given.reduce((now, one) => answer(now, one, none), sort);
 
 describe('the pile (SP3)', () => {
   it('offers the unknown words met three times or more, most met first', () => {
@@ -125,106 +127,51 @@ describe('the pile (SP3)', () => {
     expect(wordsOf('before', { ...f, only: new Set(['apareciesen']) }).map((c) => c.word)).toEqual(['apareciesen']);
   });
 
-  it('says the words are getting harder when 4 of the last 6 answers were Not sure (SF3)', () => {
-    expect(gettingHarder({ answers: ['know', 'unsure', 'unsure', 'know', 'unsure', 'unsure'] })).toBe(true);
-    expect(gettingHarder({ answers: ['unsure', 'unsure', 'unsure', 'unsure', 'know', 'know', 'know'] })).toBe(false);
-    expect(gettingHarder({ answers: ['unsure', 'unsure', 'unsure', 'unsure'] })).toBe(false);
+  it('offers the words a sort has left Unknown after all the others, whichever of their forms was sorted', () => {
+    const counts = { ratón: { met: 9, soon: 1 }, diente: { met: 5, soon: 1 }, pie: { met: 3, soon: 1 } };
+    const f = facts({ counts, looked: () => 2, sorted: new Set(['ratones']), family: (w) => (w === 'ratones' ? 'ratón' : w) });
+    for (const source of ['before', 'came-back', 'looked-up', 'coming-up'] as const) expect(wordsOf(source, f).map((c) => c.word), source).toEqual(['diente', 'pie', 'ratón']);
+  });
+
+  it('says the words are getting harder when 4 of the last 6 were given a level below Known (SF3)', () => {
+    expect(gettingHarder({ answers: [known, learning, unknown, known, learning, unknown] })).toBe(true);
+    expect(gettingHarder({ answers: [unknown, unknown, unknown, unknown, known, known, known] })).toBe(false);
+    expect(gettingHarder({ answers: [unknown, unknown, unknown, unknown] })).toBe(false);
+    // An ignored word is a name or another language's: it says nothing of how hard the words are.
+    expect(gettingHarder({ answers: [known, known, 'skip', learning, learning, learning] })).toBe(false);
   });
 });
 
 describe('one sort (SP4 to SP7)', () => {
-  it('goes through the pass to the check, where answers can change and nothing is saved', () => {
-    let s = sortOf('ratón', 'diente', 'Pérez');
-    s = answer(answer(answer(s, 'know'), 'unsure'), 'name');
-    expect(s.step).toBe('check');
-    s = changeAnswer(s, 0, 'skip');
-    expect(s.answers).toEqual(['skip', 'unsure', 'name']);
-    expect(s.saved).toEqual({});
-    expect(tally(s)).toEqual({ know: 0, unsure: 1, name: 1, skip: 1 });
+  it('gives each word its level once and ends after the last', () => {
+    let s = answered(sortOf('ratón', 'diente'), learning);
+    expect(s).toMatchObject({ step: 'pass', at: 1, answers: [learning], before: { ratón: none } });
+    s = answer(s, 'skip', { ...none, level: LEARNING });
+    expect(s).toMatchObject({ step: 'end', at: 2, answers: [learning, 'skip'] });
+    expect(s.before.diente?.level).toBe(LEARNING);
+    expect(answer(s, known, none)).toBe(s);
   });
 
-  it('closed half way through the pass, saves the words answered and keeps the rest to carry on (R18)', () => {
-    const none: Before = { level: UNKNOWN, name: false, skip: false };
-    const half = answer(answer(sortOf('ratón', 'diente', 'casa', 'perro'), 'know'), 'unsure');
-    const kept = keepAnswered(half, { ratón: none, diente: none, casa: none, perro: none })!;
-    expect(kept.save).toEqual({ ratón: { level: 2 } });
-    expect(kept.sort?.items.map((i) => i.word)).toEqual(['casa', 'perro']);
-    expect(kept.sort?.step).toBe('pass');
-    expect(kept.sort?.at).toBe(0);
-    expect(keepAnswered(sortOf('ratón'), { ratón: none })).toBeNull();
-    const all = keepAnswered(answer(sortOf('ratón'), 'know'), { ratón: none })!;
-    expect(all.save).toEqual({ ratón: { level: 2 } });
-    expect(all.sort?.step).toBe('end');
+  it('undoes one word at a time, back to the first', () => {
+    const s = answered(sortOf('ratón', 'diente', 'cola'), known, learning);
+    const once = undo(s)!;
+    expect(once.word).toBe('diente');
+    expect(once.sort).toMatchObject({ at: 1, answers: [known] });
+    expect(undo(once.sort)?.word).toBe('ratón');
+    expect(undo(undo(once.sort)!.sort)).toBeNull();
   });
 
-  it('saves the check, then gives each Not sure card a level, then ends', () => {
-    let s = answer(answer(sortOf('ratón', 'diente'), 'know'), 'unsure');
-    const before: Record<string, Before> = { ratón: { level: UNKNOWN, name: false, skip: false }, diente: { level: UNKNOWN, name: false, skip: false } };
-    const checked = saveCheck(s, before);
-    expect(checked.save).toEqual({ ratón: { level: 2 } });
-    s = checked.sort;
-    expect(s.step).toBe('cards');
-    const chosen = chooseCard(s, { level: 1 as Level })!;
-    expect(chosen.word).toBe('diente');
-    s = chosen.sort;
-    expect(s.step).toBe('end');
-    expect(s.saved).toEqual({ ratón: { level: 2 }, diente: { level: 1 } });
-    s = changeAtEnd(s, 'ratón', 'skip');
-    expect(s.saved.ratón).toBe('skip');
-  });
-
-  it('takes a level chosen on a word\'s strip at the check as its answer, saved only with the check (rule 1)', () => {
-    let s = answer(answer(answer(sortOf('ratón', 'diente', 'casa'), 'unsure'), 'know'), 'know');
-    s = chooseLevelAtCheck(s, 0, 1 as Level);
-    expect(s.answers[0]).toBe('know');
-    expect(outcomeAt(s, 0)).toEqual({ level: 1 });
-    expect(s.saved).toEqual({});
-    s = chooseLevelAtCheck(s, 1, UNKNOWN);
-    expect(s.answers[1]).toBe('unsure');
-    s = chooseLevelAtCheck(s, 2, 2 as Level);
-    expect(outcomeAt(s, 2)).toEqual({ level: 2 });
-    const none: Before = { level: UNKNOWN, name: false, skip: false };
-    expect(saveCheck(s, { ratón: none, diente: none, casa: none }).save).toEqual({ ratón: { level: 1 }, casa: { level: 2 } });
-    // An answer button pressed afterwards wins over the strip's level.
-    expect(outcomeAt(changeAnswer(s, 0, 'know'), 0)).toEqual({ level: 2 });
-  });
-
-  it('goes to the end at once when nothing was Not sure', () => {
-    const s = answer(sortOf('ratón'), 'know');
-    expect(saveCheck(s, {}).sort.step).toBe('end');
-  });
-
-  it('undoes one step at a time, taking back what was saved', () => {
-    let s = answer(answer(sortOf('ratón', 'diente', 'cola'), 'know'), 'unsure');
-    s = undo(s).sort;
-    expect(s.at).toBe(1);
-    expect(s.answers).toEqual(['know']);
-    s = answer(answer(s, 'unsure'), 'unsure');
-    expect(undo(s).sort.step).toBe('pass');
-    s = saveCheck(s, {}).sort;
-    s = chooseCard(s, { level: 1 as Level })!.sort;
-    const back = undo(s);
-    expect(back.restore).toEqual(['diente']);
-    expect(back.sort.card).toBe(0);
-    const toCheck = undo(back.sort);
-    expect(toCheck.sort.step).toBe('check');
-    expect(toCheck.restore).toEqual(['ratón']);
+  it('carried on, shows a word at the level the reader has given it since, and Undo goes back to that level', () => {
+    const s = answered(sortOf('ratón', 'diente', 'cola'), known, learning);
+    const now: Record<string, Outcome> = { ratón: known, diente: known };
+    const on = carriedOn(s, (word) => now[word]!, (word) => ({ ...none, level: word === 'diente' ? KNOWN : UNKNOWN }));
+    expect(on.answers).toEqual([known, known]);
+    expect(on.before).toEqual({ ratón: none, diente: { ...none, level: KNOWN } });
+    expect(on.at).toBe(2);
   });
 
   it('counts the words left in a sort closed half done', () => {
-    const s = answer(sortOf('ratón', 'diente', 'cola'), 'know');
-    expect(wordsLeft(s)).toBe(2);
-  });
-
-  it('keeps a stored sort only when it is well formed', () => {
-    const s = answer(sortOf('ratón'), 'know');
-    expect(cleanSort(JSON.parse(JSON.stringify(s)))).toEqual(s);
-    // Kept by a version from before 22 Dec 2026: every place instead of the stretches.
-    const older = { ...s, items: s.items.map(({ stretches: _, ...rest }) => ({ ...rest, places: [0.1] })) };
-    expect(cleanSort(older)).toEqual(s);
-    expect(cleanSort({ ...s, source: 'nowhere' })).toBeNull();
-    expect(cleanSort({ ...s, items: [] })).toBeNull();
-    expect(cleanSort('x')).toBeNull();
+    expect(wordsLeft(answered(sortOf('ratón', 'diente', 'cola'), known))).toBe(2);
   });
 });
 
@@ -262,21 +209,19 @@ describe('counting around the reader’s place', () => {
 
 describe('Not a word (SP11)', () => {
   it('puts the longer word in the piece’s place in the pass', () => {
-    const s = answer(sortOf('ratón', 'diente'), 'know');
-    const next = replaceItem(s, 1, item('dientes'));
+    const next = replaceShown(answered(sortOf('ratón', 'diente'), known), item('dientes'));
     expect(next.items.map((i) => i.word)).toEqual(['ratón', 'dientes']);
-    expect(replaceItem(saveCheck(answer(next, 'know'), {}).sort, 0, item('x')).items[0]!.word).toBe('ratón');
+    const ended = answered(next, known);
+    expect(replaceShown(ended, item('x'))).toBe(ended);
   });
 });
 
 describe('Not a word and how a word is written', () => {
   it('takes a cut word out as Not for me, calls it Not a word, and forgets that when it is answered again', () => {
-    let s = cutOut(sortOf('好意', 'ratón'));
+    let s = cutOut(sortOf('好意', 'ratón'), none);
     expect(s.answers).toEqual(['skip']);
     expect(skipName(s, '好意')).toBe('Not a word');
-    expect(cleanSort(JSON.parse(JSON.stringify(s)))).toEqual(s);
-    s = undo(s).sort;
-    s = answer(s, 'skip');
+    s = answer(undo(s)!.sort, 'skip', none);
     expect(skipName(s, '好意')).toBe('Ignored');
   });
 
