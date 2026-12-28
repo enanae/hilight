@@ -65,7 +65,7 @@
       value: input().value,
       lost,
       faults: [
-        ...(input().value.includes(typed) ? [] : [`the field holds "${input().value}"`]),
+        ...(input().value.includes(typed) ? [] : [`the field holds "${input().value}", and lost the focus: ${JSON.stringify(lost)}`]),
         ...(hidden ? [`the field is hidden: from ${Math.round(box.top)} to ${Math.round(box.bottom)}`] : []),
         ...foundOutOfSight(),
       ],

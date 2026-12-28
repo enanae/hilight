@@ -1,8 +1,8 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "What closed the keyboard after one letter of a new list's name: that field ten times over, on two machines",
+  "why": "Typing in every field, upright and on its side, with all corrections of this branch",
   "runs": [
-    { "probe": "typing.js", "pack": "es-new-list" },
-    { "probe": "typing.js", "pack": "es-new-list" }
+    { "probe": "typing.js", "pack": "es" },
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }
