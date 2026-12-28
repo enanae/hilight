@@ -34,6 +34,7 @@ export function SortPass({ sort, onLonger }: Props): JSX.Element {
   const { at, items, language: lang } = sort;
   const item = items[at]!;
   const last = items[at - 1];
+  const given = last ? outcomeName(sort.answers[at - 1]!, skipName(sort, last.word)) : '';
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // The word whose definition was asked for: each card starts without it.
@@ -48,8 +49,8 @@ export function SortPass({ sort, onLonger }: Props): JSX.Element {
   return (
     <>
       <div ref={body} class={crowded ? 'sort-body sort-pass crowded' : 'sort-body sort-pass'}>
-        <TopLine count={items.length} done={at} last={last ? `${shownWord(last)}: ${outcomeName(sort.answers[at - 1]!, skipName(sort, last.word))}` : null} onUndo={undoAnswer} />
-        {last && <LastWord key={last.word} item={last} lang={lang} />}
+        <TopLine count={items.length} done={at} last={last ? `${shownWord(last)}: ${given}` : null} onUndo={undoAnswer} />
+        {last && <LastWord key={last.word} item={last} lang={lang} given={given} />}
         <div class="sort-stack">
           {at + 1 < items.length && <div class="sort-card under" aria-hidden="true" />}
           <SortCard key={item.word} item={item} lang={lang} cardRef={card} shown={shown} cameBack={cameBack} />
@@ -69,11 +70,12 @@ export function SortPass({ sort, onLonger }: Props): JSX.Element {
   );
 }
 
-/** The word just answered, wearing its level, with its definition: above the card, until the next answer replaces it. */
-function LastWord({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
+/** The word just answered, wearing its level (named for a screen reader), with its definition: above the card, until the next answer replaces it. */
+function LastWord({ item, lang, given }: { item: SortItem; lang: string; given: string }): JSX.Element {
   return (
     <p class="sort-last" aria-live="polite">
       <SortedWord item={item} lang={lang} class="sort-last-word" />
+      <span class="visually-hidden">{given}</span>
       <ShortDefinition item={item} lang={lang} class="sort-last-definition" />
     </p>
   );
