@@ -33,6 +33,7 @@ There is one shared library of current screenshots: `/mnt/project-files/current-
 - To check your own change, take only the screens it touched: `node tools/screen-library.mjs --only <scene or state,...> --by "<thread title>"` (the names are the scenes and states of `e2e/screens.mjs`). This replaces those pictures in the library and leaves the rest as they are.
 - Take the whole app again (`--all`) only after a change that reaches every screen, such as shared colours, type or spacing.
 - Walkthroughs and audits start from the library and walk by hand only the screens or steps that changed since their pictures were taken.
+- Walkthroughs with simulated readers use the device in [`docs/simulated-readers.md`](docs/simulated-readers.md). It measures what every walk asks of the thumb, the fingers on the keys and the eyes. Put those results in the report (Ane, 27 Dec 2026).
 
 ## Branches
 

@@ -83,3 +83,17 @@ export function costOfWord({ scene, path, wordStays }, v, reader = READERS.usual
   const cost = times(sum(scenes.map((s) => oneScene(s, path, v, reader))), 1 / scenes.length);
   return { ...cost, ms: cost.travel + cost.clutter + cost.place + cost.split };
 }
+
+/**
+ * One look for something on a real screen, for a walk through the app: `place` is what the reader looks for, with its
+ * middle at x and y. Gives a function that says what the look costs from `from`, for any set of numbers.
+ */
+export function lookFor(scene, place) {
+  const words = withSurroundings(scene);
+  const target = targetAt(place, words);
+  const others = words.filter((w) => !target.own.has(w));
+  return (from, v, reader = READERS.usual) => {
+    const px = Math.hypot(target.x - from.x, target.y - from.y);
+    return { ms: travelMs(px, v) + clutterMs(from, target, others, v, reader.isNew), mm: mmOf(px) };
+  };
+}

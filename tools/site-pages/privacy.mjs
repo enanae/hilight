@@ -5,7 +5,7 @@ export function privacyPage({ icon, contactFoot }) {
     [icon('open-book', 20), 'Your books'],
     ['<span class="book" style="font-weight:600">Aa</span>', 'Your words and their levels'],
     [icon('note', 20), 'Your notes'],
-    [icon('text', 20), 'Sentence translations'],
+    [icon('translate-sentence', 20), 'Sentence translations'],
   ];
   const service = (name, what, line, onlyIfAsked = false) =>
     `<div class="service${onlyIfAsked ? ' maybe' : ''}"><h3>${name} <span>· ${what}</span></h3><p>${line}</p></div>`;

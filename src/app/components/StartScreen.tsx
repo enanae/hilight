@@ -363,7 +363,7 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
           {!inBand && (
             <li>
               <button type="button" class="start-row upload-browse" onClick={onBrowse}>
-                <Icon name="add-square" size={22} />
+                <Icon name="add-book" size={22} />
                 <span class="start-row-label">Open a book</span>
               </button>
             </li>
