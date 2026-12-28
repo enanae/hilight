@@ -1,7 +1,7 @@
 /**
  * A reader's session: what they do on the device, told back to them as they would notice it, and recorded for whoever
  * runs the test. The reader gets the pictures and how long the screen took. The record also has what was pressed, how
- * the text moved, the saved words at each task, and errors in the page.
+ * the text moved, the saved words at each task, errors in the page, and what stood on the screen (scenes.mjs).
  */
 import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,11 +10,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Device } from './device.mjs';
 import { putAway } from './coming-back.mjs';
 import { afterPress, beforePress, savedWords, saysWait } from './in-page.mjs';
+import { sceneOfPress, SceneFile } from './scenes.mjs';
 
-const HOLD_MS = 700;
+export const HOLD_MS = 700;
 /** Held this long, a finger that then moves chooses a phrase and does not scroll. */
-const HOLD_BEFORE_SLIDE_MS = 550;
-const SCROLL_PX = 400;
+export const HOLD_BEFORE_SLIDE_MS = 550;
+export const SCROLL_PX = 400;
 const TYPING_MS = 30;
 const CHOOSE_FILE_MS = 5_000;
 
@@ -54,6 +55,8 @@ export class Session {
     this.pictureCount = 0;
     mkdirSync(options.record, { recursive: true });
     this.recordFile = join(options.record, 'actions.jsonl');
+    this.scenes = new SceneFile(options.record);
+    this.pressCount = 0;
     // Named for nothing, because the reader sees the path of every picture.
     this.pictures = mkdtempSync(join(tmpdir(), 'pictures-'));
   }
@@ -70,6 +73,7 @@ export class Session {
     this.task = 0;
     // Each version is a device of its own, so that nothing done on one is met on the other.
     this.device = await Device.open({ ...this.options, app: versions[number - 1], storage: storages[number - 1], files: join(files, `device-${number}`), onTrouble: (text) => this.note({ action: 'trouble', text }) });
+    this.note({ action: 'version opened', setup: this.options.setup, screen: this.device.page.viewportSize() });
   }
 
   // ─── What the reader does ─────────────────────────────────────────────
@@ -80,6 +84,8 @@ export class Session {
     const changedBefore = this.device.watch.takeFrames().length > 0;
     this.options.dictionary.takeFetched();
     const before = await beforePress(this.device.page, point);
+    this.pressCount++;
+    if (this.device.setup.phone && before.under?.kind === 'control') this.scenes.add(this.pressCount, await sceneOfPress(this.device.page, before.under));
     this.pressedNow();
     const began = this.pressedAt;
     await this.hands[name](q);
@@ -93,7 +99,8 @@ export class Session {
     this.note({
       action: name,
       ...q,
-      pressed: before.under && { kind: before.under.kind, name: before.under.name },
+      press: this.pressCount,
+      pressed: before.under && { kind: before.under.kind, name: before.under.name, w: Math.round(before.under.w), h: Math.round(before.under.h) },
       changedAfterMs: seen.changedAfterMs,
       stillAfterMs: seen.stillAfterMs,
       changedOnItsOwnBefore: changedBefore,
