@@ -874,3 +874,8 @@ púrpura	Adjective	purple
 púrpura	Noun	purple
 tarta	Noun	cake; tart
 partido	Noun	party (in politics); match, game
+pollo	Noun	chicken
+gallina	Noun	hen
+tejer	Verb	to weave; to knit
+lanzamiento	Noun	throw, shot (in sports); launch
+maduro	Adjective	ripe; mature

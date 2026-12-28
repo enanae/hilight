@@ -59,3 +59,83 @@ pressens	Noun	of the press (newspapers and reporters)
 pressen	Noun	the press (newspapers and reporters); the pressure
 minst	Adverb	at least; least; smallest
 sej	Pronoun	himself, herself, itself, themselves (another spelling of sig); also a noun: saithe (a fish)
+örn	Noun	eagle
+honungsguidens	Noun	the honeyguide's (a bird that leads people to honey)
+honungsguiden	Noun	the honeyguide (a bird that leads people to honey)
+lov	Noun	holidays, time off school; permission; praise
+sex	Numeral	six
+sex	Noun	sex
+borta	Adverb	away, gone
+passa	Verb	to look after, to mind; to fit, to suit
+ställde	Verb	put, placed; stood (something somewhere)
+tom	Adjective	empty
+tom	Proper noun	Tom (a first name)
+toms	Proper noun	Tom's (Tom is a first name)
+bär	Verb	carries, carry; wears, wear
+bär	Noun	berry
+söta	Adjective	sweet; cute
+andra	Adjective	other; second
+andra	Pronoun	others
+tvätten	Noun	the washing; the laundry
+knäppa	Verb	to button up; to snap (your fingers)
+skyldig	Adjective	guilty; owing (vara skyldig pengar: to owe money)
+lärde	Verb	taught; learned
+kallade	Verb	called; called for (kallade på: called for)
+brukar	Verb	usually does (hon brukar läsa: she usually reads); farms (land)
+bruka	Verb	to usually do; to farm (land); to use
+brukade	Verb	usually did, used to (hon brukade läsa: she used to read)
+lerkruka	Noun	clay pot
+lerkrukan	Noun	the clay pot
+virade	Verb	wound, wrapped
+fast	Adverb	firmly, fast (knyta fast: to tie on)
+fast	Conjunction	although
+uppför	Preposition	up (uppför trädet: up the tree)
+uppför	Verb	builds; performs
+bitar	Noun	pieces, bits
+åkerbruk	Noun	farming, farmland
+avfallna	Adjective	fallen off
+egna	Adjective	own (våra egna: our own)
+egen	Adjective	own; peculiar
+gården	Noun	the yard; the farm
+bussfönstret	Noun	the bus window
+snacks	Noun	snacks
+sur	Adjective	cross, angry; sour
+nickade	Verb	nodded; headed (a ball)
+ute	Adverb	out, outside
+jagade	Verb	hunted; chased
+vattnas	Verb	waters (det vattnas i munnen: my mouth waters); is watered
+känd	Adjective	known, well known
+bo	Verb	to live (in a place)
+bo	Noun	nest
+honungskaka	Noun	honeycomb
+honungskakan	Noun	the honeycomb
+feta	Adjective	fat
+flera	Determiner	several; more
+fått	Verb	got, received; had to
+gap	Noun	open mouth, jaws; gap
+skördar	Verb	harvests, harvest
+durra	Noun	sorghum (a cereal)
+mogna	Adjective	ripe; mature
+mogna	Verb	to ripen; to mature
+log	Verb	smiled
+skollovet	Noun	the school holidays
+hushållssysslorna	Noun	the household chores
+hushållssysslor	Noun	household chores
+stuvning	Noun	stew
+kokosris	Noun	coconut rice
+bete	Noun	pasture, grazing; bait
+jätteledsen	Adjective	very sad
+mesta	Adjective	most
+sträng	Adjective	strict
+sträng	Noun	string
+favoriträtter	Noun	favourite dishes
+vissa	Determiner	some, certain
+handlar	Verb	is about (det handlar om: it is about); shops; acts
+dags	Adverb	time to do something (det är dags: it is time)
+letta	Proper noun	Letta (a first name)
+gimo	Proper noun	Gimo (a surname)
+fabian	Proper noun	Fabian (a first name)
+asara	Proper noun	Asara (a surname)
+tessa	Proper noun	Tessa (a first name)
+violet	Proper noun	Violet (a first name)
+ont	Noun	pain (ha ont: to be in pain); evil

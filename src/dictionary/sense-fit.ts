@@ -9,7 +9,7 @@
  * for other languages the words are compared as they are, in lower case.
  */
 
-import { englishBase, sameBase as same } from './english-forms';
+import { englishBase, englishBases, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
 import { ADJECTIVE_OF_ITS_NOUN, ADJECTIVE_BEFORE_VERB, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
@@ -38,8 +38,7 @@ function words(text: string): string[] {
 
 /** Whether one of a meaning's glosses, between commas and semicolons, is "be" alone: "to be (as a result of something)". */
 function beAlone(meaning: string): boolean {
-  return meaning
-    .replace(/\([^)]*\)/g, ' ')
+  return outsideNotes(meaning)
     .split(/[,;]/)
     .some((gloss) => {
       const said = words(gloss);
@@ -50,7 +49,7 @@ function beAlone(meaning: string): boolean {
 /** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler. */
 function tellingWords(meaning: string, english: boolean): string[] {
   // A definition's 's is a possessive ("to pull someone's leg"), never "is": it would match "was" in the translation.
-  const outside = words(meaning.replace(/\([^)]*\)/g, ' ')).filter((w) => !w.startsWith("'"));
+  const outside = words(outsideNotes(meaning)).filter((w) => !w.startsWith("'"));
   const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
   // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
   return telling.length > 0 ? telling : outside;
@@ -77,7 +76,7 @@ function wordsOnce(meaning: string, english: boolean): Map<string, boolean> {
 const isIngForm = (word: string, english: boolean) => english && word.endsWith('ing') && !same(word, englishBase(word));
 
 /** Whether a meaning is a verb's: "to burn". */
-const isVerbMeaning = (meaning: string) => /^to\s/iu.test(meaning.replace(/^\([^)]*\)\s*/u, ''));
+const isVerbMeaning = (meaning: string) => /^to\s/iu.test(outsideNotes(meaning).trimStart());
 
 /** The share of a gloss's telling words that the translation must have for the gloss to be what it says. */
 const ENOUGH = 0.5;
@@ -109,13 +108,23 @@ function shareSaid(gloss: string, said: readonly { base: string }[]): number {
 const ABOUT_THE_WORD =
   /\b(?:a transliteration of(?: the English(?: (?:male|female|given|name|surname|and|or))*)?|equivalent to English|diminutive of|clipping of|short for)\b/giu;
 
-/** A meaning without its notes in brackets, brackets within brackets too; the whole of one that is all notes. */
-function withoutBrackets(meaning: string): string {
+/**
+ * A meaning without its notes in brackets, brackets within brackets too. Square ones are notes as well: "to eat
+ * [auxiliary avere]" says "eat" alone, else Italian mangiare was "to gnaw, to nibble, to eat away at" wherever the
+ * translation had "eat" (Italian starter book, 28 Dec 2026).
+ */
+function outsideNotes(meaning: string): string {
   let outside = meaning;
   for (let before = ''; before !== outside; ) {
     before = outside;
-    outside = outside.replace(/\([^()]*\)/g, ' ');
+    outside = outside.replace(/\([^()]*\)|\[[^[\]]*\]/g, ' ');
   }
+  return outside;
+}
+
+/** The same, but the whole of a meaning that is all notes. */
+function withoutBrackets(meaning: string): string {
+  const outside = outsideNotes(meaning);
   return outside.trim() === '' ? meaning : outside;
 }
 
@@ -126,7 +135,7 @@ function withoutBrackets(meaning: string): string {
  */
 export function senseFittingTranslation(meanings: readonly string[], translation: string, target: string, helperBe = 0.5, nounsForActs = false): number {
   const english = target === 'en';
-  const said = words(translation).map((w) => ({ base: english ? englishBase(w) : w, ing: isIngForm(w, english) }));
+  const said = words(translation).flatMap((w) => (english ? englishBases(w) : [w]).map((base) => ({ base, ing: isIngForm(w, english) })));
   let best = -1;
   let bestScore = 0;
   // Whether the best meaning has its word only with -ing, where the translation has it otherwise.
@@ -334,12 +343,31 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
+  const outside = inClass && places === inClass && translations ? senseOfAnotherClass(senses, words, inClass, wordClass, translations) : -1;
+  if (outside >= 0) return outside;
   // A form's own rare verb is not in simple words, the verb it is a form of is: "spoke" is speak, not "to furnish with
   // spokes", and "drove" is drive, not "to herd cattle" (English round 2, 23 Dec 2026).
   // Nor is a class the word is rarely used in: "these words reveal a shift", read as a noun, is still "to make known".
   const likely = wordClass === 'proper noun' ? inClass : [...(inClass ?? []), ...words];
   if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
+}
+
+/** The classes of words with a meaning of their own, which a table or a neighbouring word can give wrongly. */
+const CLASSES_IN_DOUBT = new Set(['noun', 'noun or number', 'verb', 'adjective', 'adverb', 'adjective or adverb']);
+
+/**
+ * The sense of another class that the word's own words in the translation name, where no sense of its class does: -1 when
+ * none does. The translation has read the word in its sentence too: Italian presto, "soon", taken for a verb was "to
+ * lend", and Portuguese livro, "book", "to save" (starter books, 28 Dec 2026).
+ */
+function senseOfAnotherClass(senses: readonly SenseLine[], places: readonly number[], inClass: readonly number[], wordClass: string | null | undefined, translations: SentenceTranslations): number {
+  if (!wordClass || !CLASSES_IN_DOUBT.has(wordClass.toLowerCase()) || translations.emptyMark || senses.some((sense) => sense.fromAnalyser)) return -1;
+  const own = translations.own?.filter((word) => !SAYS_NOTHING.has(word.toLowerCase())) ?? [];
+  if (own.length === 0 || translations.own!.length > MOST_WORDS) return -1;
+  const fit = senseFittingTranslation(places.map((i) => senses[i]!.text), own.join(' '), translations.to);
+  // Only a sense the dictionary gives before those of the class: a later one is the rarer use of the word.
+  return fit >= 0 && places[fit]! < inClass[0]! ? places[fit]! : -1;
 }
 
 /** Those that pass the test, or all of them where none does. */
@@ -424,11 +452,20 @@ const onlyHelpers = (own: readonly string[], to: string): boolean => to === 'en'
 /**
  * Whether each gloss of a verb's meaning is made of such words: "to be", "to have to". They fit such a translation; "to have,
  * to eat" does not, which Korean 하다 "to do" was wherever the translation held "had to" (starter book, 27 Dec 2026).
+ * A gloss that only says what the verb helps with counts for nothing: haber, "to have; forms the perfect aspect".
  */
 const isHelper = (meaning: string): boolean =>
   withoutBrackets(meaning)
     .split(/[,;/]/u)
-    .every((gloss) => words(gloss).every((word) => SAYS_NOTHING.has(word) || word === 'there'));
+    .filter((gloss, i) => i === 0 || !/^\s*forms\b/u.test(gloss))
+    .every((gloss) => words(gloss).every((word) => SAYS_NOTHING.has(word) || word === 'there' || word === 'able'));
+
+/** Whether the word turned into "do", and a gloss of the verb's meaning is that alone: "You did that" is German machen, "to do, perform". */
+const doIsMeant = (meaning: string, own: readonly string[]): boolean =>
+  own.flatMap(words).some((word) => englishBase(word) === 'do') &&
+  withoutBrackets(meaning)
+    .split(/[,;/]/u)
+    .some((gloss) => words(gloss).join(' ') === 'to do');
 
 /** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */
 function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
@@ -448,7 +485,10 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   }
   const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
   if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
-    const fit = senseFittingTranslation(onlyHelpers(own, to) ? meanings.map((meaning) => (isVerbMeaning(meaning) && !isHelper(meaning) ? '' : meaning)) : meanings, own.join(' '), to, helperBe, nounsForActs);
+    // The analyser's own sense stays in the choice: Korean 있어요 "to be; to stay" is what "are" says.
+    const counts = (meaning: string, i: number) => !isVerbMeaning(meaning) || isHelper(meaning) || doIsMeant(meaning, own) || senses[i]!.fromAnalyser;
+    const weighed = onlyHelpers(own, to) ? meanings.map((meaning, i) => (counts(meaning, i) ? meaning : '')) : meanings;
+    const fit = senseFittingTranslation(weighed, own.join(' '), to, helperBe, nounsForActs);
     if (fit >= 0) return fit;
   }
   // The analyser has read the word in its sentence: Korean 한 before a noun is "one", which "An elephant" says too, not

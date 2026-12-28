@@ -1,1 +1,7 @@
 utvalg	committee	selection, choice; committee
+mot	against	against; towards
+mot	toward, towards	against; towards
+ditt	your, yours (one person)	your, yours (ditt og datt: this and that)
+fikk	got, received	got, received; was allowed to
+fikk	was allowed to	got, received; was allowed to
+kamp	fight, struggle; match	match, game; fight, struggle

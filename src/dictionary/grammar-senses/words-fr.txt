@@ -58,7 +58,6 @@ coordonnées	Noun	contact details; coordinates
 paramètres	Noun	settings; parameters
 amusant	Adjective	funny, amusing
 potins	Noun	gossip
-parti	Noun	party (in politics); left, gone
 boston	Proper noun	Boston (a city in the United States)
 tape	Verb	I, he or she hits, taps; types (taper des mains: to clap); also: a pat
 cire	Noun	wax
@@ -70,3 +69,98 @@ audiences	Noun	hearings (in court or before a committee); audiences
 audience	Noun	hearing (in court or before a committee); audience
 charges	Noun	charges, costs; duties, responsibilities; loads
 simples	Adjective	simple, easy; also a noun: singles (in tennis)
+histoires	Noun	stories
+revanche	Noun	revenge; return match (en revanche: on the other hand)
+indicateur	Noun	honeyguide (a bird that leads people to honey); indicator
+envola	Verb	he, she or it flew away; took off
+envoler	Verb	to fly away; to take off
+envolèrent	Verb	they flew away; took off
+gardait	Verb	he, she or it kept; looked after, watched over
+sauvèrent	Verb	they saved (se sauvèrent: ran away)
+sauver	Verb	to save (se sauver: to run away)
+démissionne	Verb	he or she resigns, gives up
+régime	Noun	diet; bunch (of bananas); regime
+balance	Noun	scales, balance
+balance	Verb	he, she or it swings, balances; throws away
+petit	Adjective	small, little
+manche	Noun	handle; sleeve
+agrandit	Verb	he, she or it makes bigger, made bigger
+grandit	Verb	he, she or it grows, grew
+monnaie	Noun	change (coins); currency
+voiture	Noun	car
+voitures	Noun	cars
+virent	Verb	they saw
+firent	Verb	they did, they made
+agité	Adjective	restless
+agité	Verb	shaken, waved
+appelait	Verb	he or she called, was calling (s'appelait: he or she was called)
+réalisait	Verb	he, she or it realised, understood; carried out
+réalisai	Verb	I realised, understood; I carried out
+réaliser	Verb	to realise, to understand; to carry out
+bel	Adjective	beautiful
+rendit	Verb	he, she or it gave back; made, made to feel (se rendit: went)
+rendais	Verb	I gave back, you gave back; made, made to feel (me rendais: I was going)
+rendis	Verb	I gave back; I made, made to feel (me rendis: I went)
+rendre	Verb	to give back; to make, to make someone feel (se rendre: to go)
+attrapa	Verb	he, she or it caught, grabbed
+tassez	Verb	squeeze up!, pack down! (to more than one person)
+unes	Pronoun	some (quelques-unes: some, a few)
+nerveux	Adjective	nervous
+frayaient	Verb	they made (a way through)
+articles	Noun	articles; things for sale
+semis	Noun	seedlings, young plants; sowing
+humeur	Noun	mood, temper
+marqua	Verb	he, she or it scored (a goal); marked
+sorties	Verb	went out, gone out
+sorties	Noun	exits; outings
+rentre	Verb	he, she or it goes home, goes in; also: come in!
+rentra	Verb	he, she or it went home; went in
+rentraient	Verb	they went home; went in
+parti	Verb	left, gone
+parti	Noun	party (in politics)
+courant	Verb	running
+courant	Adjective	common, usual
+courant	Noun	current (of water or electricity)
+talent	Noun	talent, gift
+rompu	Verb	broken
+égaux	Adjective	equal (ils sont égaux: they are equal)
+ignorant	Verb	ignoring; not knowing
+ignorant	Adjective	ignorant
+appel	Noun	call
+face-à-face	Adverb	face to face
+sourd	Adjective	deaf; dull (of a sound)
+rayon	Noun	ray (of light); shelf; honeycomb; radius
+servait	Verb	he, she or it served; was used (à quoi il servait: what it was for)
+servent	Verb	they serve; they are used (à quoi servent-elles: what are they for)
+retour	Noun	return
+herbes	Noun	herbs; grasses
+noix	Noun	walnut, nut (noix de coco: coconut)
+bêtises	Noun	silly things, mischief; nonsense
+allaient	Verb	they went, they were going
+allongea	Verb	he or she lay down (s'allongea: lay down); made longer
+accrochée	Verb	hung, hooked, caught
+accrochée	Adjective	hung, hooked, caught
+bouleversée	Adjective	very upset
+borda	Verb	he, she or it tucked in (in bed); lined
+belle-mère	Noun	stepmother; mother-in-law
+animée	Adjective	lively, busy
+animé	Adjective	lively, busy
+détritus	Noun	rubbish
+supporté	Verb	put up with; supported
+arrivait	Verb	he, she or it arrived; happened (il lui arrivait de: he or she sometimes did)
+anniversaire	Noun	birthday; anniversary
+rattraper	Verb	to catch up; to catch
+orange	Adjective	orange
+orange	Noun	orange
+benjamin	Proper noun	Benjamin (a first name)
+australe	Adjective	southern
+austral	Adjective	southern
+marie	Proper noun	Marie (a first name)
+marie	Verb	he or she marries
+vie	Noun	life
+vies	Noun	lives
+petits-enfants	Noun	grandchildren
+fila	Verb	he, she or it spun (a thread); slipped away
+signe	Noun	sign; also: he or she signs
+toussa	Verb	he, she or it coughed
+ensemble	Adverb	together; also: a set, a group

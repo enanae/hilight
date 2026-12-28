@@ -387,7 +387,6 @@ ausbauen	extend
 ausdrücken	express
 ausführen	carry out
 ausgedehnt	Adjective	extensive, long
-ausgefallen	unusual
 ausgehen	Verb	to go out
 ausgehen	Verb	to assume, to start from (von etwas ausgehen)
 ausgeprägt	pronounced
@@ -733,3 +732,16 @@ auftreiben	Verb	to get hold of, to find (Geld auftreiben: to find money)
 Meile	Noun	mile
 Golf	Noun	golf; gulf (der Golf: the gulf, a large bay)
 reichen	Verb	to be enough; to reach; to pass, to hand
+saatkorn	Noun	seed (of a plant)
+davon	Adverb	from it, of it; away (davon fliegen: to fly away)
+ärger	Noun	anger, annoyance; trouble
+inne	Adverb	inside (innehalten: to pause)
+ausgefallen	Adjective	fallen out (of hair or feathers); unusual
+tor	Noun	gate; goal (in football)
+stock	Noun	stick; floor (of a building)
+tasche	Noun	bag; pocket
+glück	Noun	luck; happiness
+reif	Adjective	ripe; mature
+reise	Noun	journey, trip
+aufgabe	Noun	task, job; exercise (at school)
+nagel	Noun	nail (of metal, or on a finger)

@@ -42,7 +42,7 @@ export const GERMAN = describe({
       // "Die Tür ist zu" is sein, not "zusein".
       neverJoined: new Set(['sein']),
       // "Nehmen wir mal an" is annehmen, not anmalen.
-      adverbsLikeVerbs: new Set(['mal']),
+      adverbsLikeVerbs: new Set(['mal', 'besser']),
     },
   },
   definitions: {

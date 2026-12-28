@@ -117,3 +117,138 @@ determinada	Adjective	certain, particular; determined
 determinado	Adjective	certain, particular; determined
 públicos	Adjective	public; also a noun: audiences
 singulares	Adjective	singular; also a noun: singles (in tennis)
+tingi	Proper noun	Tingi (a first name)
+tom	Noun	tone; shade (of a colour)
+tom	Proper noun	Tom (a first name)
+castigo	Noun	punishment
+demais	Adverb	too, too much (é demais!: it is great!)
+burro	Noun	donkey
+burro	Adjective	stupid
+burra	Noun	donkey (female)
+burra	Adjective	stupid
+galinha	Noun	hen; chicken
+galinhas	Noun	hens; chickens
+águia	Noun	eagle
+centopéia	Noun	centipede
+centopéias	Noun	centipedes
+fio	Noun	thread, strand; wire
+fios	Noun	threads, strands; wires
+queima	Verb	he, she or it burns
+queima	Noun	burning
+aquece	Verb	he, she or it warms, heats
+aquecerem	Verb	to warm, to heat (se aquecerem: to warm themselves)
+sair	Verb	to go out, to come out; to leave
+saíram	Verb	they went out, came out; left
+vendo	Verb	seeing, watching; I sell
+imensa	Adjective	huge; a great deal of
+caminho	Noun	way, path
+caminho	Verb	I walk
+las	Pronoun	them (colocá-las: to put them)
+sombra	Noun	shade; shadow
+volta	Verb	he, she or it returns
+volta	Noun	return; turn, lap
+pergunta	Noun	question
+pergunta	Verb	he or she asks
+cabo	Noun	handle; cable; cape (of land)
+ma	Noun	mum
+visto	Verb	seen; I dress (me visto: I get dressed)
+gosto	Verb	I like
+gosto	Noun	taste
+passeio	Noun	outing, trip; walk
+tarifa	Noun	fare; charge
+formato	Noun	shape; format
+distancia	Noun	distance
+breve	Adjective	short, brief
+breve	Adverb	soon
+cobertas	Noun	blankets, covers
+choque	Noun	shock; crash
+entender	Verb	to understand (entender-se: to get along)
+instrumentos	Noun	tools; instruments
+vaso	Noun	pot, jar; vase
+amarrou	Verb	he, she or it tied
+amarrado	Verb	tied
+amarrado	Adjective	tied
+ficado	Verb	stayed; become
+ficou	Verb	he, she or it stayed; became
+terra	Noun	earth, soil; land
+quentinha	Adjective	nice and warm
+pôr	Verb	to put (pôr do sol: sunset)
+convidada	Verb	invited
+convidada	Noun	guest (a woman or girl)
+americana	Adjective	American
+usavam	Verb	they used; wore
+acomodaram	Verb	they settled, made comfortable
+plástica	Adjective	plastic
+plásticos	Adjective	plastic
+plásticos	Noun	plastics
+calçava	Verb	he, she or it wore (on the feet)
+ambulantes	Adjective	travelling (vendedores ambulantes: street sellers)
+mudas	Noun	seedlings, young plants
+mudas	Verb	you change
+jogador	Noun	player
+jogadora	Noun	player (a woman or girl)
+disputa	Noun	contest; dispute
+disputa	Verb	he, she or it competes
+acostamento	Noun	side of the road, hard shoulder
+certa	Adjective	a certain; right, correct
+certo	Adjective	a certain; right, correct
+madrugada	Noun	early morning, before dawn
+pais	Noun	parents; fathers
+quebrou	Verb	he, she or it broke
+construtores	Noun	builders
+passarinho	Noun	little bird
+colméia	Noun	beehive
+pegou	Verb	he, she or it took, picked up; caught
+peguei	Verb	I took, I picked up; I caught
+ansiosamente	Adverb	eagerly; anxiously
+dar	Verb	to give
+dei	Verb	I gave
+afastou	Verb	he, she or it pushed away (afastou-se: moved away)
+sorte	Noun	luck; fate
+milho	Noun	maize, corn
+folhas	Noun	leaves; sheets (of paper)
+buscar	Verb	to fetch, to go and get; to look for
+buscaram	Verb	they fetched; looked for
+fininho	Adjective	very thin (de fininho: secretly, without a sound)
+tarefas	Noun	tasks, jobs (tarefas de casa: homework, housework)
+ovos	Noun	eggs
+ovo	Noun	egg
+tomavam	Verb	they took; drank
+vida	Noun	life
+vidas	Noun	lives
+anita	Proper noun	Anita (a first name)
+reparou	Verb	he, she or it noticed; repaired
+dura	Adjective	hard; strict, harsh
+dura	Verb	he, she or it lasts
+pratos	Noun	plates; dishes (of food)
+esteiras	Noun	mats; treadmills
+passada	Adjective	past, last
+passada	Verb	passed; spent (of time)
+limpou	Verb	he, she or it cleaned, wiped
+piloto	Noun	pilot; racing driver
+baixinho	Adverb	in a low voice
+baixinho	Adjective	short (of a person)
+matéria	Noun	subject, schoolwork; matter
+livro	Noun	book
+português	Adjective	Portuguese
+português	Noun	Portuguese (the language, or a person)
+santos	Noun	saints
+santos	Proper noun	Santos (a surname)
+ferreira	Proper noun	Ferreira (a surname)
+lima	Noun	lime (a fruit); file (a tool)
+lima	Proper noun	Lima (a surname, or the capital of Peru)
+carolina	Proper noun	Carolina (a first name)
+asara	Proper noun	Asara (a surname)
+correia	Noun	strap, belt
+correia	Proper noun	Correia (a surname)
+mesmo	Adjective	same; self (eu mesmo: I myself); even
+mesma	Adjective	same; self (ela mesma: she herself)
+novo	Adjective	new; young (mais novo: younger)
+visitá	Verb	to visit (visitá-la: to visit her)
+chamada	Verb	called; also: a phone call
+presente	Noun	present, gift; the present
+presente	Adjective	present, here
+partido	Noun	party (in politics); also: broken, left
+batido	Adjective	worn, worn out; also: beaten, hit
+pedido	Noun	request, order; also: asked for
+ligeiro	Adjective	quick, quickly; light, slight

@@ -47,7 +47,6 @@ hjemløshet	Noun	homelessness
 skinner	Verb	shines; rails
 skuffet	Adjective	disappointed
 tjueen	Numeral	twenty-one
-høyt	Adverb	loudly; high
 stillehavets	Noun	of the Pacific Ocean
 stillehavet	Noun	the Pacific Ocean
 medier	Noun	media (newspapers, TV and the internet)
@@ -83,3 +82,92 @@ singelspill	Noun	singles (a match between two players)
 stilte	Verb	put, placed; asked (a question); stood (stilte som kandidat: stood as a candidate)
 vanskeligstilte	Adjective	disadvantaged, in a difficult position
 vanskeligstilt	Adjective	disadvantaged, in a difficult position
+toms	Proper noun	Tom's (Tom is a first name)
+ørn	Noun	eagle
+honningguidens	Noun	the honeyguide's (a bird that leads people to honey)
+honningguiden	Noun	the honeyguide (a bird that leads people to honey)
+høyt	Adjective	high, tall
+høyt	Adverb	loudly; high
+salgsboden	Noun	the market stall
+unge	Adjective	young
+unge	Noun	child, kid; young animal
+voks	Verb	grow! (said to one person)
+voks	Noun	wax
+kort	Adjective	short
+kort	Noun	card; map
+lav	Adjective	low
+lav	Noun	lichen
+høy	Adjective	high, tall; loud
+høy	Noun	hay
+dørramme	Noun	door frame
+kroppsvasken	Noun	the wash, washing yourself all over
+stakk	Verb	stuck, put; stung; ran off (stakk av: ran off)
+sur	Adjective	angry, cross; sour
+surere	Adjective	angrier, more cross
+vek	Verb	moved back, gave way
+datt	Verb	fell (ditt og datt: this and that)
+hi	Noun	the den of an animal; a donkey's cry (hi ha: hee-haw)
+lærte	Verb	learned; taught
+skyene	Noun	the clouds
+klemte	Verb	hugged; squeezed
+leirkrukke	Noun	clay pot
+leirkrukka	Noun	the clay pot
+livet	Noun	life; the waist (rundt livet: round the waist)
+leker	Noun	games; toys
+leker	Verb	play, plays
+brukte	Verb	used; spent (of money or time)
+brukte	Adjective	used, second-hand
+nobels	Proper noun	Nobel's (Nobel is a surname)
+åpne	Verb	to open
+åpne	Adjective	open
+holdt	Verb	held; kept
+fort	Adverb	quickly, fast
+fort	Noun	fort
+lengre	Adjective	longer
+lengre	Adverb	farther, longer
+skåret	Verb	cut; scored (a goal)
+redde	Verb	to rescue, to save; made (a bed)
+lag	Noun	team; layer
+lag	Verb	make! (said to one person)
+dratt	Verb	gone, left; pulled
+orket	Verb	managed, had the strength to
+møtte	Verb	met
+ertet	Verb	teased
+halmtekke	Noun	a roof covering of straw
+sprang	Verb	ran; jumped
+sprang	Noun	jump
+kalte	Verb	called, named; called out
+kallet	Verb	called, called out
+fikentre	Noun	fig tree
+gal	Adjective	mad, crazy; wrong
+hjertet	Noun	the heart; the middle (of something)
+bolet	Noun	the nest, the hive
+svinset	Verb	moved about lightly
+stein	Noun	stone, rock
+akasietre	Noun	acacia tree
+landet	Verb	landed
+landet	Noun	the country, the land
+bladene	Noun	the leaves; the magazines
+stokken	Noun	the stick, the walking stick; the log
+rakk	Verb	reached; had time to (rakk så vidt: only just had time to)
+bud	Noun	message, word (sende bud etter: to send for); bid
+bod	Noun	stall, booth; shed
+virket	Verb	seemed; worked
+middagen	Noun	the dinner; midday
+streng	Adjective	strict
+streng	Noun	string, cord
+minen	Noun	the look on someone's face; the mine
+handler	Verb	is about (det handler om: it is about); shops; acts
+lavt	Adjective	low
+lavt	Adverb	quietly; low
+tiende	Adjective	tenth
+svarte	Verb	answered
+svarte	Adjective	black
+letta	Proper noun	Letta (a first name)
+espen	Proper noun	Espen (a first name)
+gulere	Proper noun	Gulere (a surname)
+asara	Proper noun	Asara (a surname)
+tessa	Proper noun	Tessa (a first name)
+tom	Proper noun	Tom (a first name); also: empty
+fjerne	Verb	to remove; also: distant (i det fjerne: in the distance)
+kaster	Verb	throws, throw; casts, cast

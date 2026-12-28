@@ -599,6 +599,11 @@ const GERMAN_SO_THAT: readonly Rule[] = [
   [({ last, next }) => last === undefined && isIn(words('ich du er sie es wir ihr man die der das dieser diese dieses jeder alle mein meine unser unsere'), next), 'conjunction'],
   [() => true, 'adverb'],
 ];
+/** "[Laut] der Polizei", "[laut] Angaben", according to; "er lachte [laut]", loudly. */
+const GERMAN_ACCORDING_TO: readonly Rule[] = [
+  [({ startsSentence, next, nextPrinted, lists }) => next !== undefined && (startsSentence || lists.has('articles', next) || /^\p{Lu}/u.test(nextPrinted ?? '')), 'preposition'],
+  [() => true, 'adjective'],
+];
 /** "[Während] er schlief", while; "[während] des Krieges", during. */
 const GERMAN_WHILE: readonly Rule[] = [
   [({ last, startsSentence, next }) => (startsSentence || last === undefined) && !ends(/^(?:der|des|dem|den)$|.(?:er|es|em|en|s)$/u, next), 'conjunction'],
@@ -609,7 +614,47 @@ const GERMAN_WHILE: readonly Rule[] = [
 const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, readonly Rule[]>> =>
   Object.fromEntries(forms.split(' ').map((form) => [form, [[isGoing, VERB], [() => true, 'auxiliary']]]));
 
+/** What is had or done: "have [a dog]", "did [that]", "do [all] their work"; and "had [to] go". */
+const ENGLISH_OBJECT = words('that this it what a an the all my your his her our their some something nothing anything everything so better things more much many no one two three');
+/** "Has [burned]", "have [been]", "had [not] gone". */
+const ENGLISH_AFTER_HAVE = /^(?:not|never|hardly|scarcely|barely|recently|really|finally|already|always|also|ever|just|been|had|made|got|done|gone|come|become|found|left|put|said|told|heard|lost|kept|brought|taught|caught|thought|built|sent|felt|met)$|..(?:ed|en|wn)$/u;
+const ENGLISH_QUESTION = words('what how why where when who which much many');
+/** Right 206 of 215 times for the verb and 243 of 248 for the helping word (UD English EWT, 28 Dec 2026). */
+const ENGLISH_HAVE: readonly Rule[] = [
+  [({ next }) => next === undefined || next === 'to' || ENGLISH_OBJECT.has(next), VERB],
+  [({ next }) => ends(ENGLISH_AFTER_HAVE, next), 'auxiliary'],
+];
+/** "You [did] that on purpose", but "[Did] that hurt?" and "What [does] it cost?". */
+const ENGLISH_DO: readonly Rule[] = [
+  [({ last, next, startsSentence, asks }) => !startsSentence && !asks && isIn(ENGLISH_OBJECT, next) && !isIn(ENGLISH_QUESTION, last), VERB],
+];
+
+const ENGLISH_BEFORE_A_PLACE: readonly Rule[] = [[({ next }) => isIn(words('the a an it him her them us me you his my our your their this that'), next), 'preposition']];
+
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
+  en: {
+    have: ENGLISH_HAVE,
+    has: ENGLISH_HAVE,
+    had: ENGLISH_HAVE,
+    do: ENGLISH_DO,
+    does: ENGLISH_DO,
+    did: ENGLISH_DO,
+    // "[As] he slept", while he slept; 32 of 32.
+    as: [
+      // "As far [as] he could".
+      [({ earlier }) => earlier === 'as', 'adverb'],
+      [({ last, next }) => isIn(words('i he she they we'), next) || (next === 'the' && (last === undefined || last === 'and')), 'conjunction'],
+    ],
+    // "The holidays were [over]."
+    over: [[({ last, next }) => isIn(words('is was were are be'), last) && (next === undefined || isIn(words('and but now'), next)), 'adverb']],
+    // "A very [long] handle"; "it did not take [long]".
+    long: [[({ last, next }) => next !== undefined && isIn(words('a the this that his her its their my your very'), last), 'adjective']],
+    // "She walked [past] him", "[round] the pot"; elsewhere they are nouns.
+    past: [...ENGLISH_BEFORE_A_PLACE, [({ last }) => isIn(words('drove walked went ran flew rode drive walk go run fly ride driving walking going running'), last), 'preposition']],
+    round: ENGLISH_BEFORE_A_PLACE,
+    // "Dig a [well]."
+    well: [[({ last, next }) => isIn(words('a the this'), last) && next === undefined, NOUN]],
+  },
   // "Yemekten [sonra]", after the meal; "beni [sonra] ara", call me later.
   tr: {
     sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']],
@@ -677,6 +722,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   de: {
     als: GERMAN_WHEN,
     damit: GERMAN_SO_THAT,
+    laut: GERMAN_ACCORDING_TO,
     während: GERMAN_WHILE,
     sein: [
       [({ last, next, lists }) => next === undefined || isGrammarWord(next, lists) || last === 'zu', VERB],

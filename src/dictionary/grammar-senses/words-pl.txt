@@ -116,3 +116,73 @@ zostało	Verb	it was (zostało zrobione: it was done); it stayed, it was left; i
 zostały	Verb	they were (zostały sprzedane: they were sold); they stayed, they were left; they became
 zostali	Verb	they were (zostali wybrani: they were chosen); they stayed; they became
 wydaje	Verb	with się: he, she or it seems (wydaje mi się: it seems to me); without it: he, she or it spends, publishes
+tom	Proper noun	Tom (a first name)
+tom	Noun	volume (one book of several)
+ziarenko	Noun	little seed, grain
+ziarenka	Noun	little seeds, grains
+stonoga	Noun	centipede; woodlouse
+stonogę	Noun	centipede; woodlouse
+stonogi	Noun	centipedes; centipede's; woodlice
+słuchać	Verb	to listen
+wnuczka	Noun	granddaughter; grandson (widzę wnuczka: I see my grandson)
+dokładnie	Adverb	exactly; carefully
+rzuciło	Verb	it threw; gave up, left (school, a job)
+juma	Proper noun	Juma (a first name)
+źli	Adjective	angry; bad
+zły	Adjective	bad; angry
+zła	Adjective	bad; angry
+radzę	Verb	I advise (radzę sobie: I manage)
+najlepiej	Adverb	best
+najbardziej	Adverb	most, most of all
+najdalej	Adverb	farthest; at the latest
+dotarli	Verb	they reached, arrived
+koza	Noun	goat
+jedni	Pronoun	some (people)
+kulkę	Noun	small ball
+kulka	Noun	small ball
+ciągle	Adverb	still; all the time
+ziemi	Noun	earth, ground, soil
+zachodzie	Noun	west (na zachodzie: in the west); sunset (o zachodzie słońca: at sunset)
+zarobionych	Adjective	earned
+nobla	Proper noun	Nobel (Nagroda Nobla: the Nobel Prize)
+kura	Noun	hen
+przespanej	Adjective	slept through
+pióra	Noun	feathers; pens
+grzebała	Verb	she scratched about, dug about
+grzebie	Verb	he, she or it scratches about, digs about; buries
+odpowiadają	Verb	they answer
+podróżnym	Noun	travellers
+kopał	Verb	he kicked; he dug
+bramce	Noun	goal (in football); small gate
+główki	Noun	little heads; header (in football)
+zorientowały	Verb	they realised (zorientowały się: they realised)
+słałam	Verb	I made (a bed); I sent
+posłała	Verb	she sent; made (a bed)
+zwrócił	Verb	he gave back, he returned (zwrócił się do: he turned to, he spoke to)
+zwróciła	Verb	she gave back, she returned (zwróciła się do: she turned to, she spoke to)
+samym	Adjective	same; alone, by yourself
+plaster	Noun	slice; plaster (for a cut); honeycomb
+głęboko	Adverb	deep, deeply
+kłów	Noun	fangs, tusks
+kostkę	Noun	ankle; cube
+odwracała	Verb	she turned over; turned away
+przejęci	Adjective	excited; worried
+przejęte	Adjective	excited; worried
+nosili	Verb	they carried; wore
+pieczoną	Adjective	roast, baked
+zatrzyma	Verb	he, she or it will stop, will keep
+zajmować	Verb	to occupy, to take up (zajmować się: to look after)
+stara	Adjective	old
+chwilę	Noun	moment, while
+czuły	Verb	they felt; also: tender, sensitive
+przejmował	Verb	he took over (przejmował się: was upset, worried)
+odbiło	Verb	it bounced back (odbiło mu się: he burped)
+koronie	Noun	crown; top (of a tree)
+podeszła	Verb	she came up, she went up (to someone)
+maty	Noun	mats
+przedstawiały	Verb	they showed; introduced
+tymi	Pronoun	these, those
+spotykali	Verb	they met (spotykali się: they met each other)
+nuciła	Verb	she hummed
+wymieni	Verb	he, she or it will name, will list; will exchange
+macie	Verb	you have; also: mat

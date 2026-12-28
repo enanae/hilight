@@ -113,8 +113,7 @@ entlang	Preposition	along
 pro	Preposition	per
 ich	Pronoun	I
 du	Pronoun	you (one friend)
-er	Pronoun	he
-er	Pronoun	it (for a der noun)
+er	Pronoun	he; it (for a der noun)
 sie	Pronoun	she
 sie	Pronoun	they
 sie	Pronoun	you (polite, written Sie)
@@ -234,8 +233,7 @@ doch	Interjection	yes (answering a no)
 ja	Interjection	yes
 ja	Particle	(adds stress: of course, indeed)
 nein	Interjection	no
-ist	Verb	is
-ist	Auxiliary	has (as in ist gegangen: has gone)
+ist	Verb	is; has (as in ist gegangen: has gone)
 sind	Verb	are
 sind	Auxiliary	have (as in sind gegangen: have gone)
 bin	Verb	am

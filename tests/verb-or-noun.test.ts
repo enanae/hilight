@@ -150,6 +150,16 @@ describe('a word that can be a verb and something else, read by the words beside
     ['de', 'Auf der [Warte].', 'noun or number'],
     ['de', '[Reich] mir das Salz.', 'verb'],
     ['fi', '[Tosi] hyvä.', undefined],
+    ['en', 'You [did] that on purpose!', 'verb'],
+    ['en', '[Did] that hurt?', undefined],
+    ['en', 'They [had] to do all their work.', 'verb'],
+    ['en', 'My hair [has] burned.', 'auxiliary'],
+    ['en', 'And [as] he slept, it rained.', 'conjunction'],
+    ['en', 'He ran as far [as] he could.', 'adverb'],
+    ['en', 'She walked [past] him.', 'preposition'],
+    ['en', 'He made a very [long] handle.', 'adjective'],
+    ['en', 'Soon the holidays were [over].', 'adverb'],
+    ['en', 'The men will dig a [well].', 'noun'],
     ['tr', 'Beni [sonra] ara.', 'adverb'],
     ['tr', 'Yemekten [sonra] gel.', undefined],
     ['tr', '[Geçen] yıl geldi.', undefined],
@@ -239,6 +249,9 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read('de', 'Er spielt [damit].')).toBe('adverb');
     expect(read('de', '[Während] er schlief, las ich.')).toBe('conjunction');
     expect(read('de', '[Während] des Krieges blieb er.')).toBe('preposition');
+    expect(read('de', '[Laut] offiziellen Angaben schläft er.')).toBe('preposition');
+    expect(read('de', 'Er schläft [laut] Polizei.')).toBe('preposition');
+    expect(read('de', 'Er lachte [laut].')).toBe('adjective');
   });
 
   it('tells the Scandinavian "who", "as", "if" and "even" apart, and Danish "there"', () => {
