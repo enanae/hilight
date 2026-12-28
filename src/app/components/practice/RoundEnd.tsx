@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { titleOf } from '../../book-titles';
 import type { LevelConfig } from '../../../levels/config';
 import { phraseStore } from '../../../phrases/store';
 import { answeredToday, dueParts, readyForKnown, type PracticeRecord } from '../../../practice/schedule';
@@ -109,7 +110,7 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
       summary={`You practised ${answeredText(answered)}. You got ${formatCount(answered.length - missed.length)} right and missed ${formatCount(missed.length)}.`}
       title={chapter ? `Ready for ${chapter}` : endTitle(today)}
       doneToday={!chapter && next ? <DoneToday lang={lang} tomorrow={next.tomorrow} /> : null}
-      scope={ahead ? `${scopeOf(ahead)}${run.source === 'ahead' ? '' : ` of ${ahead.book.title}`}` : ''}
+      scope={ahead ? `${scopeOf(ahead)}${run.source === 'ahead' ? '' : ` of ${titleOf(ahead.book)}`}` : ''}
       warmUp={warmUp}
       wordsIn={warmUp ? null : lang}
       main={mainButton()}

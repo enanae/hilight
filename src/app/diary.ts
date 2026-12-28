@@ -17,7 +17,7 @@ import type { Reader } from '../reader/reader';
 import { chapterEndOnScreen } from '../dictionary/fetch-ahead-page';
 import { isVocabularySpan } from '../reader/highlighter';
 import { afterFrame } from '../browser-turns';
-import { phraseStore } from '../phrases/store';
+import { phrasesVersion, phraseStore, type SavedPhrase } from '../phrases/store';
 import { UNKNOWN, type Book, type Level } from '../types';
 import { levelForms } from '../vocab/level-forms';
 import { putBack, vocabulary } from '../vocab/vocabulary';
@@ -341,6 +341,12 @@ export function noteBulkMark(lang: string, words: readonly string[], level: Leve
   }
   const chapter = readerRef?.partLabel.peek() ?? undefined;
   replace(withBulk(withoutBulkLevels(sitting, keys, UNKNOWN, level), { at: Date.now(), level, words: [...words], ...(chapter && { chapter }) }));
+}
+
+/** The phrases first saved in a sitting that are saved still, in the order saved, for the Reading log and the chapter's end. */
+export function phrasesOf(sitting: Sitting): SavedPhrase[] {
+  void phrasesVersion.value;
+  return (sitting.phrases ?? []).flatMap((id) => phraseStore.get(sitting.language, id) ?? []);
 }
 
 /** Phrases saved or forgotten while a book is open: one first saved in the sitting under way goes on it, and off again when forgotten. */

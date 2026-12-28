@@ -5,6 +5,7 @@
  * on a tab's page turns to the next or previous tab, except on the book card, a level's handle, a field or an open
  * menu. On a computer with a book open it is the column beside the book.
  */
+import { titleOf as bookTitle } from '../../book-titles';
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { INNER_PAGES, isTab, takeSettingsPlace, turnedTab, type InnerPage, type SettingsPage, type SettingsTab } from '../../settings-book';
@@ -97,7 +98,7 @@ export function SettingsBook(): JSX.Element {
       // Data holds "Forget this book's words" and Language holds "This book is in…" and choices kept per language, so
       // "For all books" would promise the wrong scope on either (findings 20-7; B1 promise F-003). Language names the
       // book it is about. The row keeps room for the line on every tab, so the title never moves (design check F4).
-      subtitle={page === 'edits' ? reader.book.value?.title : ABOUT_DEVICE.has(page) ? undefined : 'For all books'}
+      subtitle={page === 'edits' ? reader.book.value ? bookTitle(reader.book.value) : undefined : ABOUT_DEVICE.has(page) ? undefined : 'For all books'}
       class="settings-book"
       place="settings"
       // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3), or to the page it was opened from.

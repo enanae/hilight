@@ -50,3 +50,35 @@ export async function backupsCountsAPhrase(ctx) {
   const line = await page.evaluate((selector) => document.querySelector(selector).textContent, BACKUPS_LINE);
   assert.match(line, /Since then, 1 phrase has changed\.$/);
 }
+
+const textOf = (page, selector) => page.evaluate((s) => document.querySelector(s)?.innerText.replace(/\s+/g, ' ') ?? '', selector);
+
+/** Opens a place from the menu, and waits for what it shows. */
+async function openPlaceFor(page, name, selector) {
+  await page.openDesk();
+  await page.clickButton(name, { within: '#desk' });
+  await page.waitFor((s) => document.querySelector(s), { message: `${name}: ${selector}` }, selector);
+}
+
+/** The Reading log left out phrases, and it and Practice gave the name of the file for the name of the book. */
+export async function theReadingLogAndPracticeGiveThePhraseAndTheNameOfTheBook(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.messy);
+  const title = await textOf(page, '#book-title');
+  assert.doesNotMatch(title, /_/, 'the page gives the title found inside the book');
+  await savePhrase(page);
+
+  await openPlaceFor(page, 'Reading log', '.diary-entry');
+  assert.match(await textOf(page, '.diary-entry .diary-words'), /Marta/, 'the list names the phrase');
+  await page.evaluate(() => document.querySelector('.diary-entry-head').click());
+  await page.waitFor(() => document.querySelector('.diary-sitting'), { message: 'the session' });
+  const session = await textOf(page, '.diary-sitting');
+  assert.ok(session.includes(title), `the session names the book "${title}": ${session}`);
+  assert.match(session, /Words and phrases in this session .*Marta.* saved/);
+
+  await page.reload();
+  await page.waitForBook();
+  await openPlaceFor(page, 'Practice', '.practice');
+  await page.waitFor((t) => document.querySelector('.practice').innerText.includes(t), { message: `Practice names the book "${title}"` }, title);
+}

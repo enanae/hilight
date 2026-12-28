@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { titleOf } from '../../book-titles';
 import type { LevelConfig } from '../../../levels/config';
 import { progressOf, type PausedRun } from '../../../practice/paused';
 import { dueParts, knownToday } from '../../../practice/schedule';
@@ -104,7 +105,7 @@ export function ChooseSession({ lang, config, now, ahead, items, done, source, o
       lang={lang}
       source={shownSource}
       onSource={onSource}
-      ahead={warmUpOffered && ahead ? { title: ahead.book.title, scope: scopeOf(ahead), words: <RowWords lang={lang} items={warmUpWords} most={WARM_UP_SHOWN} /> } : null}
+      ahead={warmUpOffered && ahead ? { title: titleOf(ahead.book), scope: scopeOf(ahead), words: <RowWords lang={lang} items={warmUpWords} most={WARM_UP_SHOWN} /> } : null}
       afterDone={done}
       dueRow={dueRow}
       phrasesRow={phrasesRow}
