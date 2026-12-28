@@ -70,7 +70,8 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   const after = await movedFrom(page, marta.index, 'I moved on from Marta');
   assert.ok(after.index > marta.index, `the next word after Marta (${after.text})`);
   assert.ok(after.open, 'the mode is still on');
-  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].dataset.skip), '', 'Marta is ignored now');
+  // As a name once the whole book has been read, before that as a word in every form.
+  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].matches('[data-name], [data-skip]')), true, 'Marta is ignored now');
 
   // Tomás may lie under the card: the mode is ended first, then started again on him.
   await page.key('Escape');

@@ -39,7 +39,7 @@ export function keepBookReads(): void {
 /** About how many bytes a read takes on the device, for Settings' list of what takes room. */
 function bytesOf({ words, capitals, blocks, sections }: KeptBookRead): number {
   const text = (value: string) => value.length * 2;
-  const texts = [words, capitals.mid.keys(), capitals.opening.keys(), capitals.lower, capitals.alone.keys()].flatMap((list) => [...list]);
+  const texts = [words, capitals.mid.keys(), capitals.opening.keys(), capitals.lower.keys(), capitals.alone.keys()].flatMap((list) => [...list]);
   const lists = sections.flatMap(({ length: _, sentences, ...own }) => [...Object.values(own), sentences.starts, sentences.firstWords]);
   return [...texts, ...sections.map(({ sentences }) => sentences.text)].reduce((sum, value) => sum + text(value), 0) + [blocks, ...lists].reduce((sum, list) => sum + list.byteLength, 0);
 }

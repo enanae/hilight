@@ -1,6 +1,6 @@
 import { translationKeepsName } from '../src/dictionary/sense-fit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { countWord, emptyCapitals, isBookName, namesOfBook, printedOnlyAsName, setBookNames } from '../src/text/book-names';
+import { countWord, emptyCapitals, isBookName, isMostlyName, mostlyNames, namesOfBook, printedOnlyAsName, setBookNames } from '../src/text/book-names';
 import { readOf } from './read-of';
 import { lookupCasing, opensSentence, opensSentenceAt } from '../src/dictionary/casing';
 import { forgetCompounds } from '../src/dictionary/compound-parts';
@@ -54,6 +54,17 @@ describe("a book's names", () => {
     expect(printedOnlyAsName(readOf([['Das ist ein Haus.']], 'de').capitals, 'de', 'haus')).toBe(false);
   });
 
+  it('takes a word for a name where a sentence starts, when it has a capital inside sentences as often as not', () => {
+    const { capitals } = readOf([['La señora Rosa vio una rosa.', 'Rosa levantó la mirada.', 'El perro vio El Escorial y el mar, y el sol.', 'Marta vio la casa.']], 'es');
+    expect([...mostlyNames(capitals, 'es', never)].sort()).toEqual(['escorial', 'rosa']);
+    expect(mostlyNames(capitals, 'es', (key) => key === 'rosa').has('rosa')).toBe(false);
+  });
+
+  it('tells nothing by capitals in German, where every noun has one, or in a script without them', () => {
+    expect(mostlyNames(readOf([['Er sah das Haus und Rosa.']], 'de').capitals, 'de', never).size).toBe(0);
+    expect(mostlyNames(readOf([['सीता ने घर देखा।']], 'hi').capitals, 'hi', never).size).toBe(0);
+  });
+
   it('leaves out words the language calls ordinary (I, Monsieur)', () => {
     const book = countsOf('en', [['I', false], ['I', false], ['Monsieur', false], ['Monsieur', true], ['Anna', false], ['Anna', true]]);
     expect([...namesOfBook(book, (key) => key === 'monsieur')]).toEqual(['anna']);
@@ -97,7 +108,7 @@ describe('looking up one of the book names', () => {
     forgetMisses();
     forgetCompounds();
     forgetRemembered();
-    setBookNames('es', new Set(['baba', 'dios']));
+    setBookNames('es', { names: new Set(['baba', 'dios']), mostly: new Set(['rosa']) });
   });
   afterEach(() => setBookNames(null, null));
 
@@ -105,6 +116,7 @@ describe('looking up one of the book names', () => {
     expect(isBookName('es', 'Baba')).toBe(true);
     expect(isBookName('es', 'baba')).toBe(false);
     expect(isBookName('fr', 'Baba')).toBe(false);
+    expect([isMostlyName('es', 'Rosa'), isMostlyName('es', 'rosa'), isMostlyName('es', 'ROSA'), isBookName('es', 'Rosa')]).toEqual([true, false, false, false]);
     expect(lookupCasing('es', 'baba', 'Baba', true)).toEqual({ casing: 'capital', capital: 'Baba' });
     expect(lookupCasing('es', 'baba', 'baba', false)).toBeNull();
   });
