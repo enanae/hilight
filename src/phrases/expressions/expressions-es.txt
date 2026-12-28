@@ -549,6 +549,7 @@ aflojar las riendas	to loosen up (act less seriously)
 agarrar de pato	to mock (someone)
 agarrar el gusto	to take a liking
 agarrarse de las greñas	to fight by hitting and hair-pulling
+agua dulce	fresh water (not salt water)
 agua va	watch out!
 aguantar el chaparrón	to face the music
 aguar la fiesta	to be a spoilsport; to be a party pooper
@@ -563,6 +564,7 @@ ahora que	now that; albeit; though
 ahí es nada	no less
 ahí na' ma'	right on!
 ahí va	golly!; gosh!
+aire acondicionado	air conditioning
 ajo y agua	what's done is done; make your bed and lie in it
 al abrigo de	under the wing of; protected from; sheltered from
 al acecho	on the lookout; on the prowl
@@ -702,6 +704,8 @@ alrededor de	about, approximately; around
 alterar los nervios	to get on someone's nerves; to put on edge; [with le] to become on edge
 alzar el dedo	to give the finger (make an obscene gesture)
 alzar el vuelo	to take flight (of a bird)
+ama de casa	housewife
+amas de casa	housewives
 ambos a dos	both
 ambos dos	both
 amén de	as well as, not to mention
@@ -743,11 +747,13 @@ aquí estamos	not much; you know; not a lot
 aquí hay tema	someone could well be in (with a chance of having sex)
 aquí y allí	here and there
 arar en el mar	to plough the sands
+arma de fuego	firearm
 armar hasta los dientes	to arm to the teeth
 armar un lío	to cause trouble, to make a mess
 armarse la gorda	to raise Cain; to raise hell
 armarse la marimorena	to throw a tantrum, to blow your top, to blow a fuse
 armarse un lío	to get into a mess
+armas de fuego	firearms
 arquear las cejas	to knit your brows
 arrimar el hombro	to do your bit; pitch in
 arrojar el guante	to throw down the gauntlet
@@ -799,8 +805,12 @@ bajo cuerda	underhandedly, under the counter
 bajo llave	under lock and key
 bajo manga	under the counter
 bajo ningún concepto	under no circumstances
+banda sonora	soundtrack
+bandas sonoras	soundtracks
 barrer para casa	to look out for number one
 barrer para dentro	to look out for number one
+base de datos	database
+bases de datos	databases
 bastar y sobrar	to be more than enough
 batir el campo	to scout
 batir la campaña	to scout
@@ -810,6 +820,7 @@ beber a morro	to drink straight from the tap/spout/bottle (i.e. without a cup)
 beber como un cosaco	to drink like a fish
 beber como un pez	drink like a fish
 beber los vientos	to be head over heels in love (with)
+bellas artes	fine arts
 bendecir la mesa	to say grace
 besar el suelo	to bite the dust
 besar la tierra	to fall flat on your face
@@ -826,6 +837,7 @@ blanco como la cera	white as a sheet
 blanco como la pared	white as a sheet
 boca abajo	face-down/face down, upside down
 boca arriba	face-up
+bolsa de valores	stock exchange
 borracho como una cuba	drunk as a skunk
 brillar por su ausencia	to be conspicuous by your absence, to be conspicuously absent
 buen apetito	enjoy your meal; bon appetit!
@@ -857,6 +869,8 @@ cada vez	every time; more and more, increasingly
 cada vez menos	less and less
 cada vez más	increasingly, more and more
 cada vez que	every time that
+cadena de televisión	television channel
+cadenas de televisión	television channels
 caer a plomo	to plummet; fall quickly; to plummet
 caer chuzos de punta	to bucket down
 caer de bruces	to fall flat on your face
@@ -909,9 +923,12 @@ cargar la mano	to overdo something; get carried away; go too far; to drink or ea
 cargar las tintas	to blow out of proportion; to exaggerate
 carpe diem	carpe diem
 carros por puesto	Transport service, often informal
+carta de vinos	wine list
+casa de campo	country house
 casarse con	to marry
 casarse de penalti	have a shotgun wedding
 casarse por lo civil	to have a civil marriage
+casco urbano	built-up area of a town
 casi casi	very close, almost
 caso de	^ in the event of
 caso que	^ in the event; in case
@@ -924,6 +941,8 @@ caérsele los anillos	to have qualms (about doing something)
 caído del cielo	out of thin air
 ce por be	in great detail; thoroughly
 ceder el paso	to give way
+centro comercial	shopping centre
+centros comerciales	shopping centres
 cerca de	close to, about, nearly, approximately, around
 cerrar con llave	to lock
 cerrar el círculo	to come full circle
@@ -937,6 +956,7 @@ cerrarse en banda	to dig in your heels
 chapado a la antigua	old-fashioned
 chingar a su madre	to fuck yourself
 chino de risa	elated
+chivo expiatorio	scapegoat
 chocar los cinco	to high five
 chupar del bote	to freeload
 chupar un huevo	fuck off, eat shit, go to hell
@@ -955,6 +975,7 @@ cincuenta y seis	fifty-six
 cincuenta y siete	fifty-seven
 cincuenta y tres	fifty-three
 cincuenta y uno	fifty-one
+cinturón de seguridad	seat belt
 clamar al cielo	to be an outrage
 clamar en el desierto	to preach in the wilderness
 claro como el agua	crystal clear
@@ -1053,6 +1074,8 @@ como una sopa	soaked to the bone
 como una tapia	deaf as a post
 como una uva	healthy as a horse; in pristine health
 como una vaca	fat; bloated; tubby
+compañía aérea	airline
+compañías aéreas	airlines
 compuesto y sin novia	all dressed up and nowhere to go
 común y corriente	typical, common
 con armas y bagajes	completely
@@ -1124,6 +1147,8 @@ contra las cuerdas	on the ropes
 contra natura	against nature; unnatural
 contra viento y marea	against all odds, come hell or high water, through thick and thin
 contrato de donación	donation agreement
+correo electrónico	email
+correos electrónicos	emails
 correr como la pólvora	to spread like wildfire
 correr como un gamo	to run like the wind
 correr el velo	To uncover
@@ -1171,6 +1196,9 @@ cuarenta y seis	forty-six
 cuarenta y siete	forty-seven
 cuarenta y tres	forty-three
 cuarenta y uno	forty-one
+cuartel general	headquarters
+cuarto de baño	bathroom
+cuartos de baño	bathrooms
 cubrir las apariencias	to keep up appearances
 cuerpo a tierra	lying low
 cuesta abajo	downhill
@@ -1183,6 +1211,7 @@ cuánto tiempo	how long; long time
 cuántos años tenés	how old are you (voseo)
 cuántos años tienes	how old are you
 cágate lorito	holy cow! (exclamation of astonishment)
+código postal	postcode
 cómo así	how so?; what do you mean?
 cómo demonios	what the heck; how the heck
 cómo dices	sorry?, pardon?
@@ -1819,6 +1848,7 @@ dentro de	in, inside
 dentro de poco	soon
 depender de	to depend on
 deprisa y corriendo	lickety-split; on the double
+derechos humanos	human rights
 descansar en paz	to rest in peace
 descanse en paz	rest in peace
 descubrir el agua tibia	to reinvent the wheel
@@ -1841,6 +1871,8 @@ dicho y hecho	said and done; no sooner said than done
 diez de diez	10/10 (ideal)
 dilo por ti	speak for yourself
 dios mío	my God
+disco duro	hard drive
+discos duros	hard drives
 doblar la cabeza	to pass away (die)
 doblar la calle	To turn the corner
 doblar la esquina	to go round the corner
@@ -2391,6 +2423,7 @@ escurrir la bola	to dodge the bullet
 eso es vida	this is the life
 espalda contra espalda	shoulder-to-shoulder; having each other's back; mutually supporting
 espantar el sueño	to keep someone up; to keep someone from sleeping
+estado civil	marital status
 estar a la corda	to sail against a head wind
 estar a la mira	to be on the lookout
 estar a oscuras	to be in the dark
@@ -2479,6 +2512,8 @@ feliz año nuevo	happy New Year
 feliz como un regaliz	happy as a clam, happy as Larry
 feliz como una perdiz	happy as a clam, happy as Larry
 feliz cumpleaños	happy birthday (good wishes for a birthday)
+fin de semana	weekend
+fines de semana	weekends
 flipar en colores	to be utterly amazed
 flor de un día	flash-in-the-pan
 formar parte	to be a part (of)
@@ -2507,8 +2542,11 @@ fuera de su acuerdo	insane
 fuera de sí	beside yourself (amazed); out of your mind
 fuera de tema	off topic
 fuera de tono	uncalled for
+fuerza aérea	air force
+fuerzas armadas	armed forces
 fumar como un carretero	to smoke like a chimney
 fumarse una clase	to play truant
+gafas de sol	sunglasses
 ganar con su cuerpo	to sell your body (prostitute yourself)
 ganar el viento	to gain the wind
 ganar la partida	to get one up (over someone); to get the better of
@@ -2737,6 +2775,8 @@ hincar los codos	to put your nose to the grindstone
 hip hip hurra	hip hip hooray (an exclamation of congratulations)
 hipotecar el futuro	to jeopardise the future
 hombre al agua	man overboard!
+hora punta	rush hour
+horas extras	overtime
 hoy día	nowadays, these days, today
 hoy en día	nowadays; these days; in the present time or era
 hoy por hoy	for the time being; nowadays; these days; in the present time or era
@@ -2760,6 +2800,8 @@ in medias res	in medias res
 in memoriam	in memoriam
 in situ	in situ
 in vivo	in vivo
+incendio forestal	forest fire
+incendios forestales	forest fires
 inclinar la balanza	to tip the scales
 incurrir en falsedad	to misrepresent
 independientemente de	regardless of
@@ -2822,6 +2864,8 @@ ite vos a saber	pronominal, explicit subject form of i a saber
 ja ja ja	Ha ha ha
 jamás de los jamases	never ever
 joder la pavana	to annoy, bug
+juego de palabras	play on words
+juegos de palabras	plays on words
 juepa je	woohoo; woop woop
 jugar a las cartas	to play cards
 jugar al abejón con	to hold someone in low esteem, to not think much of someone
@@ -2866,6 +2910,7 @@ levantar el espíritu	to raise your spirits
 levantar el sitio	to raise the seize; to let up
 levantar el vuelo	to take flight; to take off (start flying)
 levantar la mesa	to clear the table
+libre albedrío	free will
 ligarse las trompas	to have your tubes tied
 ligero de cascos	reckless; foolhardy
 limosnero y con garrote	beggars can't be choosers
@@ -2922,6 +2967,7 @@ luchar con la muerte	to fight for your life
 luego de	right after, following
 luego luego	at once, immediately
 luego que	after; as soon as
+luna de miel	honeymoon
 límite superior	upper limit
 made in	made in; originating from
 madre mía	mamma mia!, blimey!, my goodness!, goodness me!, oh my God! (an expression of surprise)
@@ -2945,6 +2991,7 @@ mandarse a cambiar	to up and leave; take off
 mandarse a mudar	to up and leave; take off
 manga por hombro	messy; in a right mess
 mano a mano	hand to hand, or sometimes hand in hand; on equal terms, close together
+mano de obra	workers, labour
 mano sobre mano	idle; hanging around; doing nothing; sitting on your hands
 manos arriba	hands up!
 mantener el tipo	to keep your cool
@@ -2954,6 +3001,7 @@ manu militari	manu militari
 mar adentro	offshore; out to sea
 marcar el paso	to keep time
 marcha atrás	reverse (gear); turning back, backing down
+marea negra	oil spill
 marear la perdiz	to mess around, to dilly-dally
 matar al mensajero	to shoot the messenger
 matar de hambre	To starve (literal or figurative)
@@ -2967,6 +3015,7 @@ mea culpa	mea culpa
 mear fuera del tiesto	to put your foot in it; to say something that is neither here nor there
 mearse de risa	to piss yourself (laughing)
 media vez	as long as, so long as; once, when, after, as soon as
+medio ambiente	environment, nature
 medio medio	so-so
 mejor que mejor	much better; even better; better still
 menda lerenda	yours truly, me
@@ -3022,6 +3071,8 @@ montar un show	to kick up a fuss; to make a scene
 montar un teatro	To cause a scene; to ham it up
 montar una escena	to make a scene
 montarse historias	to make things up; to fabricate lies
+montaña rusa	roller coaster
+montañas rusas	roller coasters
 morder el polvo	to bite the dust
 morder la bala	to bite the bullet
 morir como un perro	to die alone and abandoned
@@ -3040,6 +3091,7 @@ muchísimas gracias	thank you very much, thanks so much
 muerto de hambre	starving, famished, very hungry; down and out; poverty-stricken
 mutatis mutandis	mutatis mutandis (having changed what needs to be changed)
 muy bien	very well; OK; righto; all right
+máquina de escribir	typewriter
 más adelante	later on; further on, further ahead
 más allá	beyond; farther, further; over there
 más bien	rather, slightly
@@ -3118,6 +3170,7 @@ ni qué ocho cuartos	my ass; bullshit
 ni siquiera	not even
 ni un alma	not a soul, nobody, no one
 ni un pelo	at all; whatsoever
+nivel del mar	sea level
 no atar ni desatar	to make no progress; to go nowhere fast
 no bien	no sooner; as soon as; barely
 no binarie	non-binary
@@ -3207,6 +3260,8 @@ nunca mucho cuesta poco	you get what you pay for
 nunca más	never again, nevermore
 o bien	either; or
 o sea	that is, I mean, in other words
+obra maestra	masterpiece
+obras maestras	masterpieces
 ochenta y cinco	eighty-five
 ochenta y cuatro	eighty-four
 ochenta y dos	eighty-two
@@ -3315,6 +3370,7 @@ pasarse siete pueblos	to go too far, go past the limit
 pasarse tres pueblos	to go too far, go past the limit
 pase lo que pase	come what may, no matter what
 paso a paso	step by step
+paso de peatones	pedestrian crossing
 pedir la luna	to ask for the moon
 pedir la mano	to propose (marriage), to ask for someone's hand in marriage
 pedir la palabra	To ask (for permission) to speak
@@ -3361,6 +3417,7 @@ pintar la mona	to do bugger all; to do jack shit
 pisando huevos	very slowly
 pisar el callo	annoy; get someone's goat
 planchar la oreja	to hit the sack
+planta baja	ground floor
 plantar cara	to stand up to
 plata o plomo	take my money or it's your life.
 plus minusve	more or less; approximately
@@ -3640,10 +3697,12 @@ prendérsele el foco	to dawn, to have a light-bulb moment
 prendérsele la ampolleta	to dawn, to have a light-bulb moment
 prendérsele la bombilla	to dawn, to have a light-bulb moment
 prendérsele la lamparita	to dawn, to have a light-bulb moment
+prensa rosa	gossip magazines
 prestar atención	to pay attention, take notice
 presupuesto que	^ since, inasmuch as
 prima facie	prima facie
 primero que nada	first of all
+primeros auxilios	first aid
 pro tempore	pro tem
 probar la mano	to try your hand
 probar las armas	to put someone through their paces
@@ -3651,17 +3710,25 @@ prohibido fumar	no smoking
 próspero año nuevo	happy New Year
 puede ayudarme	can you help me?
 puede que	it may be that, it might be that (Used to express possibility of something happening)
+puente aéreo	regular flights between two cities
 pues bien	OK, right, so
 pues qué	so what!
 pues ya	^ of course, certainly, sure
+puesta de sol	sunset
+puesta en marcha	start, launch
 puesto a precisar	precisely, specifically
 puesto que	given that
 punta de yuca	having tight-fitting cuffs
+punto de partida	starting point
+punto de vista	point of view
 punto en boca	zip it; mum's the word
 punto pelota	end of story, end of discussion
 punto por punto	in detail; meticulously
+puntos de vista	points of view
 puro y duro	downright; plain; out-and-out
 puros dieces	very well
+página web	web page
+páginas web	web pages
 póliza de seguro	insurance policy
 que aproveche	bon appétit, enjoy your meal
 que chuta	brilliantly; sweetly; damn well perfectly
@@ -3732,6 +3799,7 @@ recién nacido	newborn
 recoger el guante	to take up the gauntlet
 reconocer el terreno	To do fieldwork; to put out feelers
 recorrer la memoria	to jog your memory
+redes sociales	social media
 redondear el presupuesto	To get by; to make ends meet
 reducir a la memoria	to call to mind, to remember
 referente a	referring to, regarding, concerning
@@ -3765,6 +3833,9 @@ romperse la cabeza	to rack your brain
 romperse los cascos	to bust your balls; to bust your butt
 romperse los codos	to slog your guts out; to work your ass off
 romperse los cuernos	to bust your balls; to break your back
+ropa interior	underwear
+rueda de prensa	press conference
+ruedas de prensa	press conferences
 río abajo	downstream
 río arriba	upstream
 sacar a colación	to bring up (a topic for discussion)
@@ -3790,7 +3861,9 @@ sacarse el clavo	to scratch an itch
 sacarse el sombrero	to tip your hat (in respect)
 sacudir de encima	to shake off
 sacudir la pereza	to get off your backside
+sala de estar	living room
 sale y vale	OK!, roger that!, deal!
+salida del sol	sunrise
 salir a colación	to come up (be mentioned)
 salir a cuenta	to pay off; to be worthwhile
 salir a la luz	to come to light
@@ -3830,9 +3903,13 @@ sea cual fuere	whatever it is
 seguir el juego	to play along
 seguir el rollo	to go along with, play along with (something)
 seguir la corriente	to go with the flow; to play along, to humour, to humour
+segunda mano	second-hand
+seguridad social	social security
 seguro de vida	life insurance
 según y como	exactly in that way; in the exact same way; it depends
 según y conforme	exactly in that way; in the exact same way; it depends
+sello discográfico	record label
+sellos discográficos	record labels
 sentar la cabeza	to get your act together
 sentar las bases	to lay the groundwork
 ser canela en rama	to be the bee's knees; to be the cat's pyjamas
@@ -3926,6 +4003,8 @@ sin ánimo de ofender	no offence
 sine die	sine die (indefinitely)
 sino que	but (rather), after a "not"
 sino también	but also
+sitio web	website
+sitios web	websites
 so capa de	under the pretense of
 so color de	under the pretext/guise of
 so pena de	on punishment of; on pain of
@@ -3981,6 +4060,8 @@ tanto mejor	so much the better
 tanto que mejor	so much the better
 taparse las orejas	to close your ears
 tarde o temprano	sooner or later
+tarjeta de crédito	credit card
+tarjetas de crédito	credit cards
 tela de	^ really; awfully; real; well
 tender la cama	to make the bed
 tender un puente	to build bridges
@@ -4035,8 +4116,10 @@ tengo que vomitar	I need to vomit
 tentar a la suerte	to tempt fate
 tentar al diablo	to tempt fate
 tenérselas tiesas con	to stand up to; to affront
+tercera edad	old age, older people
 tiempo atrás	some time ago, in the past
 tiempo ha	long ago; many moons ago
+tiempo libre	free time
 tierra adentro	inland
 tirar a bagazo	to hold in low esteem
 tirar de la cadena	to flush the toilet
@@ -4076,6 +4159,7 @@ todo o nada	all-or-nothing
 todos los días	every day
 todos y cada uno	each and every one, every single one
 toma corte	bazinga!; in your face!; take that!
+toma de posesión	taking up of an office
 tomar a la ligera	take lightly
 tomar a la tremenda	to take seriously; to take to heart
 tomar a pecho	to take to heart
@@ -4094,6 +4178,7 @@ tomar posesión	to take over, to take office
 tomar una siesta	to take a nap
 tonto de capirote	completely stupid, dimwitted
 toparse con	to stumble on
+toque de queda	curfew
 torcer el gesto	to scowl
 torcer la boca	to screw up your face (in disgust etc.)
 torcer la cabeza	to fall ill; to kick the bucket
@@ -4198,6 +4283,8 @@ voy y vengo	I'll be right back
 vuelta de campana	somersault; (of a car) rollover
 vérselas y deseárselas	to have a tough time (doing something); to find it tough going (to do something)
 vérsele el plumero	to be blindingly obvious
+vía férrea	railway line
+vías férreas	railway lines
 y así sucesivamente	and so forth
 y bien	^ so?, well?
 y gracias	you're welcome! (especially used ironically, when someone doesn't say gracias (“thanks”))

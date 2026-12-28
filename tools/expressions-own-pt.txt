@@ -380,3 +380,82 @@ por aí	that way, there; around; out there
 assistir a	to watch (a film, a match); to attend
 chamar a atenção	to draw attention, to attract attention; to tell off
 às avessas	inside out, the wrong way round; at odds
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fim de semana	weekend
+fins de semana	weekends
+ponto de vista	point of view
+pontos de vista	points of view
+dívida pública	national debt
+segurança social	social security
+bom senso	common sense
+junta de freguesia	parish council
+câmara municipal	town council, town hall
+câmaras municipais	town councils
+óculos escuros	sunglasses
+óculos de sol	sunglasses
+meio ambiente	environment, nature
+cesta básica	basic food basket
+ar livre	open air
+ar condicionado	air conditioning
+golpe de estado	coup, overthrow of a government
+sala de aula	classroom
+salas de aula	classrooms
+centro comercial	shopping centre
+centros comerciais	shopping centres
+palavras cruzadas	crossword
+força aérea	air force
+forças armadas	armed forces
+pano de fundo	background, backdrop
+imposto de renda	income tax
+direitos autorais	copyright, royalties
+direitos humanos	human rights
+casa de banho	bathroom, toilet
+casas de banho	bathrooms, toilets
+bode expiatório	scapegoat
+secretária eletrônica	answering machine
+boa vontade	goodwill, willingness
+poder de compra	purchasing power
+grande penalidade	penalty (in football)
+área de serviço	service area (on a motorway); laundry room
+cartão de crédito	credit card
+cartões de crédito	credit cards
+capa de chuva	raincoat
+conta bancária	bank account
+contas bancárias	bank accounts
+papel higiênico	toilet paper
+altos e baixos	ups and downs
+reta final	final stretch
+máquina de escrever	typewriter
+língua gestual	sign language
+ataque de nervos	nervous breakdown
+salário mínimo	minimum wage
+banda desenhada	comic book, comics
+banda sonora	soundtrack
+trilha sonora	soundtrack
+caminho de ferro	railway
+caminhos de ferro	railways
+estrada de ferro	railway
+conselho de administração	board of directors
+conferência de imprensa	press conference
+arma de fogo	firearm
+armas de fogo	firearms
+fogo de artifício	fireworks
+fogos de artifício	fireworks
+lua de mel	honeymoon
+guarda costeira	coastguard
+hora de ponta	rush hour
+mão de obra	workers, labour
+montanha russa	roller coaster
+obra de arte	work of art
+obras de arte	works of art
+ordem do dia	agenda
+pé de meia	savings, nest egg
+primeiros socorros	first aid
+quarto de banho	bathroom
+sala de estar	living room
+sala de jantar	dining room
+pequeno almoço	breakfast
+tempo livre	free time
+usina hidrelétrica	hydroelectric power station
+via férrea	railway line
+terceira idade	old age, older people

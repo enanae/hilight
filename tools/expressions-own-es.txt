@@ -291,3 +291,91 @@ entrar en funciones	to take office, to start work
 sí mismo	himself, itself, yourself
 en el día de hoy	today
 hay que ver	you should see; well, just look at that!
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fin de semana	weekend
+fines de semana	weekends
+rueda de prensa	press conference
+ruedas de prensa	press conferences
+casco urbano	built-up area of a town
+planta baja	ground floor
+banda sonora	soundtrack
+bandas sonoras	soundtracks
+sello discográfico	record label
+sellos discográficos	record labels
+mano de obra	workers, labour
+carta de vinos	wine list
+agua dulce	fresh water (not salt water)
+medio ambiente	environment, nature
+disco duro	hard drive
+discos duros	hard drives
+obra maestra	masterpiece
+obras maestras	masterpieces
+aire acondicionado	air conditioning
+correo electrónico	email
+correos electrónicos	emails
+base de datos	database
+bases de datos	databases
+página web	web page
+páginas web	web pages
+sitio web	website
+sitios web	websites
+bellas artes	fine arts
+cuartel general	headquarters
+incendio forestal	forest fire
+incendios forestales	forest fires
+compañía aérea	airline
+compañías aéreas	airlines
+fuerza aérea	air force
+fuerzas armadas	armed forces
+puesta en marcha	start, launch
+puesta de sol	sunset
+salida del sol	sunrise
+punto de vista	point of view
+puntos de vista	points of view
+punto de partida	starting point
+ama de casa	housewife
+amas de casa	housewives
+arma de fuego	firearm
+armas de fuego	firearms
+bolsa de valores	stock exchange
+tarjeta de crédito	credit card
+tarjetas de crédito	credit cards
+cuarto de baño	bathroom
+cuartos de baño	bathrooms
+sala de estar	living room
+gafas de sol	sunglasses
+ropa interior	underwear
+derechos humanos	human rights
+seguridad social	social security
+centro comercial	shopping centre
+centros comerciales	shopping centres
+máquina de escribir	typewriter
+montaña rusa	roller coaster
+montañas rusas	roller coasters
+luna de miel	honeymoon
+marea negra	oil spill
+tercera edad	old age, older people
+primeros auxilios	first aid
+horas extras	overtime
+hora punta	rush hour
+paso de peatones	pedestrian crossing
+juego de palabras	play on words
+juegos de palabras	plays on words
+chivo expiatorio	scapegoat
+código postal	postcode
+cinturón de seguridad	seat belt
+estado civil	marital status
+redes sociales	social media
+cadena de televisión	television channel
+cadenas de televisión	television channels
+casa de campo	country house
+nivel del mar	sea level
+prensa rosa	gossip magazines
+puente aéreo	regular flights between two cities
+segunda mano	second-hand
+toma de posesión	taking up of an office
+toque de queda	curfew
+tiempo libre	free time
+vía férrea	railway line
+vías férreas	railway lines
+libre albedrío	free will

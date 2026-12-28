@@ -300,3 +300,60 @@
 по сути	in essence, essentially
 без оглядки	headlong, without looking back
 с целью	with the aim of, in order to
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+так же	in the same way, just as; also
+тот же	the same
+тот же самый	the very same
+тут же	at once; right there
+сейчас же	at once
+друг к другу	to each other
+друг от друга	from each other
+друг на друга	at each other, on each other
+друг против друга	against each other; opposite each other
+друг у друга	from each other
+больше всего	most of all
+более всего	most of all
+после этого	after that
+там же	in the same place
+так и не	never (он так и не пришёл: he never came)
+ещё не	not yet
+если бы	if (for something that is not so)
+к слову	by the way
+должно быть	must be; probably
+что ли	or something, perhaps
+так себе	so-so, not very good
+сверх того	moreover, on top of that
+про себя	to yourself, silently; about yourself
+просто так	just like that, for no reason
+тот самый	that very, the same
+тот или иной	one or another
+снова и снова	again and again
+тут и там	here and there
+тут как тут	there in no time, there at once
+не так ли	isn't it?, isn't that so?
+на улице	outside; in the street
+на улицу	outside; into the street
+железная дорога	railway
+двоюродный брат	cousin (a man or boy)
+двоюродная сестра	cousin (a woman or girl)
+сельское хозяйство	farming, agriculture
+сумасшедший дом	madhouse
+день рождения	birthday
+детский сад	nursery school, kindergarten
+медовый месяц	honeymoon
+точка с запятой	semicolon
+божья коровка	ladybird
+земной шар	the globe, the Earth
+внешний вид	appearance, looks
+уголовное дело	criminal case
+порочный круг	vicious circle
+здравый смысл	common sense
+головной убор	hat, something worn on the head
+игра слов	play on words
+молодой человек	young man; boyfriend
+высшее учебное заведение	university, college
+программное обеспечение	software
+блошиный рынок	flea market
+заглавная буква	capital letter
+боже мой	my God
+настоящее время	the present; present tense
