@@ -2,7 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { giveLevel, ignoreRows, wordsOfRows } from '../src/app/choose-words';
 import { closeDatabases } from '../src/vocab/db';
-import { isNotForMe } from '../src/vocab/not-for-me';
+import { notForMe } from '../src/vocab/not-for-me';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 beforeEach(async () => {
@@ -28,13 +28,13 @@ describe('choosing several words (story VT8)', () => {
     expect(vocabulary.level('xx', 'sol')).toBe(0);
   });
 
-  it('ignores the chosen words and takes them out of the levels, and Undo puts both back', async () => {
+  it('ignores the chosen words, which keep their level for when they are no longer ignored, and Undo takes it back', async () => {
     await vocabulary.set('yy', [{ word: 'luna', level: 1 }]);
-    const undo = await ignoreRows('yy', [row('luna')]);
-    expect(isNotForMe('yy', 'luna')).toBe(true);
-    expect(vocabulary.level('yy', 'luna')).toBe(0);
+    const undo = ignoreRows('yy', [row('luna')]);
+    expect(notForMe('yy').has('luna')).toBe(true);
+    expect(vocabulary.level('yy', 'luna')).toBe(1);
     await undo();
-    expect(isNotForMe('yy', 'luna')).toBe(false);
+    expect(notForMe('yy').has('luna')).toBe(false);
     expect(vocabulary.level('yy', 'luna')).toBe(1);
   });
 });

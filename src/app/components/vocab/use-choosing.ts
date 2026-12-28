@@ -59,7 +59,7 @@ export function useChoosing({ open, book, lang, levelNameOf }: { open: boolean; 
     setChosen(null);
     const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
     try {
-      const undo = level === 'ignore' ? await ignoreRows(lang, rows) : await giveLevel(lang, rows, level);
+      const undo = level === 'ignore' ? ignoreRows(lang, rows) : await giveLevel(lang, rows, level);
       const said = `${count} ${rows.length === 1 ? 'is' : 'are'} now ${level === 'ignore' ? 'ignored' : levelNameOf(level)}`;
       sayInPlace('vocab-row', ALL_ROWS, said, undo);
       say(said);

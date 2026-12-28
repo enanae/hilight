@@ -15,6 +15,7 @@ import { pausedRun } from '../practice/paused';
 import { answeredToday, dueParts, type PracticeRecord } from '../practice/schedule';
 import { PHRASE_PRACTICE_KEY, practiceLoaded, records } from '../practice/store';
 import type { Level } from '../types';
+import { ignoredIn } from '../vocab/ignored-words';
 import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
 import { practiseLabel, ROUND_SIZE } from './practice-round';
@@ -64,8 +65,9 @@ function offerOf(language: string, items: readonly string[], round: string[], no
 export function wordsToPractise(language: string, words: Iterable<string>, now = Date.now()): PracticeOffer {
   if (!practiceLoaded.value) return NOTHING;
   const practised = practisedNow();
+  const ignored = ignoredIn(language);
   const saved = new Set<string>();
-  for (const word of words) if (practised(vocabulary.level(language, word))) saved.add(vocabulary.levelWord(language, word));
+  for (const word of words) if (!ignored(word) && practised(vocabulary.level(language, word))) saved.add(vocabulary.levelWord(language, word));
   const kept = records(language);
   const items = [...saved];
   return offerOf(language, items, roundFrom(items, (word) => kept[word], (word) => vocabulary.changedAt(language, word) ?? 0, now), now);

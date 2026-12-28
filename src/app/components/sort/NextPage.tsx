@@ -15,8 +15,7 @@ import { levels, vocabularyVersion } from '../../state';
 import { PanelWord } from '../vocab/PanelWord';
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
-import { isNotForMe } from '../../../vocab/not-for-me';
-import { isNameKey } from '../../corrections';
+import { ignoredInSort } from '../../corrections';
 
 export function NextPage({ lang, wasUnknown }: { lang: string; wasUnknown?: (word: string) => boolean }): JSX.Element | null {
   void vocabularyVersion.value;
@@ -68,7 +67,8 @@ const FEW_LEFT = 5;
 export function unmarkedLine(blocks: readonly PageSegment[][], lang: string, wasUnknown?: (word: string) => boolean): string {
   const config = levels.value;
   const words = new Set(blocks.flat().flatMap((piece) => (piece.word !== undefined ? [piece.word] : [])));
-  const unknownNow = (word: string) => displayLevel(config, vocabulary.level(lang, word)) === UNKNOWN && !isNameKey(lang, word) && !isNotForMe(lang, word);
+  const ignored = ignoredInSort(lang);
+  const unknownNow = (word: string) => displayLevel(config, vocabulary.level(lang, word)) === UNKNOWN && !ignored(word);
   const left = [...words].filter(unknownNow).length;
   const before = left + (wasUnknown ? [...words].filter((word) => !unknownNow(word) && wasUnknown(word)).length : 0);
   const down = before > left ? `, down from ${formatCount(before)} before this round` : '';

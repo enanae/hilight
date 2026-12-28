@@ -40,13 +40,13 @@ changes meaning.
    its level buttons and level totals, the end of Practice, a backup's message, the restore preview, Set all my
    words) counts them one way, `savedWordCount` in `src/vocab/word-count.ts`: each word once, under the word whose
    level it shows (its dictionary form where one is known), at that word's level, or, where only its forms are saved
-   at different levels, the one further along. Names are left out (`namesOf`, matched on the word a level belongs to,
-   in Vocabulary's list too). So the levels add up to the whole. The same count is used for the restore preview's
+   at different levels, the one further along. Ignored words are left out, in Vocabulary's list too
+   (`src/vocab/ignored-words.ts`). So the levels add up to the whole. The same count is used for the restore preview's
    "Words in it" and its Known before and after (`rowsWordCounts`), for removing a level ("Its 96 words go back",
    per language), and for the thresholds that offer Sort first (`OFFER_BELOW`, `CHAPTER_OFFER_BELOW`, `fewWordsIn`).
    A change to many words (Mark the rest known, a page turn, Forget) is said in the same words: its message, its
    list, its line in Recent changes, its Undo question and what Undo did all count `changedWords` (each word once
-   under its dictionary form, a form cleared under it not counted again, names left out); the stored rows stay
+   under its dictionary form, a form cleared under it not counted again, ignored words left out); the stored rows stay
    internal. When a book's
    table of forms joins saved forms under their dictionary form, a notice says how many, with one example, and the
    forms are listed under Backups, Recent changes (no Undo: a form and its dictionary form are one word). A join never

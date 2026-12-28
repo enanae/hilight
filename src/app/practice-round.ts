@@ -14,6 +14,7 @@ import { answeredToday, dueParts, madeKnownByPractice, type PracticeRecord } fro
 import { isStep, startSteps, type StartStep } from '../practice/steps';
 import { practiceLoaded, records } from '../practice/store';
 import type { Level } from '../types';
+import { ignoredIn } from '../vocab/ignored-words';
 import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
 import { levels } from './state';
@@ -37,10 +38,11 @@ export function comesInPractice(config: LevelConfig, starts: ReadonlyMap<Level, 
  */
 export function wordsInPractice(language: string, config: LevelConfig, starts: ReadonlyMap<Level, StartStep>): string[] {
   const kept = records(language);
+  const ignored = ignoredIn(language);
   const words = new Map<string, string>();
   for (const { word, level } of vocabulary.saved(language)) {
     const levelWord = vocabulary.levelWord(language, word);
-    if (comesInPractice(config, starts, level, kept[levelWord])) words.set(levelWord, word);
+    if (!ignored(word) && comesInPractice(config, starts, level, kept[levelWord])) words.set(levelWord, word);
   }
   return [...words.values()];
 }

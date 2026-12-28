@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { notForMe } from '../src/vocab/not-for-me';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import type { LookupResult } from '../src/types';
@@ -237,7 +238,8 @@ describe('The Fix tab', () => {
     expect(rows.queryAllByRole('button', { name: /^Ignore/ })).toEqual([]);
     fireEvent.click(rows.getByRole('button', { name: /Back/ }));
     fireEvent.click(popup.getByRole('button', { name: 'Ignore' }));
-    expect(corrections.value.en?.names).toEqual(['Hope']);
+    // The capital is only the sentence's: the word is ignored in every form, not as a name (Ane, 28 Dec 2026).
+    expect([...notForMe('en')]).toEqual(['hope']);
     expect(definition.value).not.toBeNull();
   });
 

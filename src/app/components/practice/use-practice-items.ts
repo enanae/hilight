@@ -10,6 +10,7 @@ import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
 import { phraseStore } from '../../../phrases/store';
 import type { Level } from '../../../types';
 import { bookWordsOf } from '../../../vocab/db';
+import { ignoredIn } from '../../../vocab/ignored-words';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { openBookWords } from '../../book-words';
@@ -50,6 +51,8 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
   }, [lang]);
 
   const saved = vocabulary.saved(lang);
+  const ignored = ignoredIn(lang);
+  const notIgnored = saved.filter(({ word }) => !ignored(word));
   const allPhrases = phraseStore.list(lang);
   const withPhrases = practicePhrases.value !== 'off';
 
@@ -112,7 +115,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
 
   // Words you often miss (R21 D): the practised words and phrases missed often lately, due or not, the most missed first.
   const missedItems = (): string[] => {
-    const words = saved.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => s.word);
+    const words = notIgnored.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => s.word);
     const phrases = withPhrases ? [...allPhrases].reverse().filter((p) => isPractised(starts, displayLevel(config, p.level))).map((p) => p.id) : [];
     return inTurn(oftenMissed(words, wordRecords), oftenMissed(phrases, phraseRecords).map(phraseItem));
   };
@@ -133,7 +136,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
   });
   /** The words at one level that are due or never practised (TP5), each once under the word its level belongs to. */
   const wordsAtLevel = (level: Level): string[] => {
-    const words = [...new Set(saved.filter((s) => displayLevel(config, s.level) === level).map((s) => vocabulary.levelWord(lang, s.word)))];
+    const words = [...new Set(notIgnored.filter((s) => displayLevel(config, s.level) === level).map((s) => vocabulary.levelWord(lang, s.word)))];
     const { due, fresh } = dueParts(words, recordOf, now());
     return [...due, ...fresh];
   };

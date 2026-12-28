@@ -8,17 +8,17 @@ import { knownToday, madeKnownByPractice, type PracticeRecord } from '../../../p
 import { prune } from '../../../practice/store';
 import type { StartStep } from '../../../practice/steps';
 import type { Level } from '../../../types';
+import { ignoredIn } from '../../../vocab/ignored-words';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { namesOf } from '../../../vocab/word-count';
 import { itemsOnLists, wordList } from '../../../vocab/word-lists';
 import { isPractised, phraseIdOf } from '../../warm-up';
 
 /** The words and phrases a list gives now, at any level: not the ones known today, ignored words or deleted phrases. */
 export function itemsOfList(lang: string, id: string, recordOf: (item: string) => PracticeRecord | undefined, now: number): string[] {
-  const ignored = namesOf(lang);
+  const ignored = ignoredIn(lang);
   return (wordList(lang, id)?.items ?? []).filter((item) => {
     const phrase = phraseIdOf(item);
-    const gone = phrase === null ? ignored?.has(vocabulary.levelWord(lang, item)) : !phraseStore.get(lang, phrase);
+    const gone = phrase === null ? ignored(item) : !phraseStore.get(lang, phrase);
     return !gone && !knownToday(recordOf(item), now);
   });
 }
@@ -33,12 +33,14 @@ function wordsPractised(lang: string, saved: readonly string[]): Set<string> {
   return new Set([...saved, ...itemsOnLists(lang).map((item) => vocabulary.levelWord(lang, item))]);
 }
 
-/** Of a session's items, the ones still saved or on a list. */
+/** Of a session's items, the ones still saved or on a list, and not ignored since. */
 export function stillPractised(lang: string, saved: readonly string[], items: readonly string[]): string[] {
   const words = wordsPractised(lang, saved);
+  const ignored = ignoredIn(lang);
   return items.filter((item) => {
     const phrase = phraseIdOf(item);
-    return phrase !== null ? phraseStore.get(lang, phrase) !== undefined : vocabulary.level(lang, vocabulary.levelWord(lang, item)) !== 0 || words.has(item);
+    if (phrase !== null) return phraseStore.get(lang, phrase) !== undefined;
+    return !ignored(item) && (vocabulary.level(lang, vocabulary.levelWord(lang, item)) !== 0 || words.has(item));
   });
 }
 

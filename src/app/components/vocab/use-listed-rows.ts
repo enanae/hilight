@@ -10,8 +10,10 @@ import { wordsInSentencesWith } from '../../../vocab/book-scan';
 import type { WordGroup } from '../../../vocab/groups';
 import { listView, type ListView } from '../../../vocab/list-view';
 import { markedByVersion, wordsMarkedByHow } from '../../../vocab/marked-by';
+import { ignoredIn } from '../../../vocab/ignored-words';
+import { notForMeVersion } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { namesOf, savedWordCount } from '../../../vocab/word-count';
+import { savedWordCount } from '../../../vocab/word-count';
 import type { WordList } from '../../../vocab/word-lists';
 import { reader } from '../../book-reader';
 import { correctionsOf } from '../../corrections';
@@ -75,9 +77,9 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   const notesFound = useMemo(() => (noteQuery ? notes.list(lang).filter((row) => row.text.toLowerCase().includes(noteQuery)).length : 0), [noteQuery, lang, noteVer]);
   const noteMatches = (word: string) => notesFound > 0 && (notes.get(lang, word)?.toLowerCase().includes(noteQuery) ?? false);
 
-  // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed. Matched on
-  // the word a level belongs to, as every count of the reader's words leaves them out (namesOf, rule 8).
+  // Ignored words are not vocabulary: the book scan leaves them out, and saved words that are ignored are not listed.
   const names = correctionsOf(lang).names;
+  const ignoredVersion = notForMeVersion.value;
   // A book's rows are its own words: a word pinned, named or noted adds none to them, so those are left out of what
   // lists them again (the notes coming in on opening grouped the whole book's list again for nothing).
   const words = useMemo<WordLevel[]>(() => {
@@ -85,13 +87,13 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
       // A pinned word set back to unknown is no longer saved, but stays listed.
       const saved = vocabulary.saved(lang);
       const all = withWords(lang, saved, [...pinned, ...notes.list(lang).map((row) => row.word), ...listedWords.split('\n').filter(Boolean)]);
-      const nameSet = namesOf(lang);
-      return nameSet ? all.filter((w) => !nameSet.has(vocabulary.levelWord(lang, w.word))) : all;
+      const ignored = ignoredIn(lang);
+      return all.filter((w) => !ignored(w.word));
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, listVersion, bookMode ? null : pinned, bookMode ? null : names, bookMode ? null : noteVer, bookMode ? null : listedWords]);
+  }, [bookMode, bookWords, lang, listVersion, bookMode ? null : pinned, bookMode ? null : names, bookMode ? null : ignoredVersion, bookMode ? null : noteVer, bookMode ? null : listedWords]);
   // The reader's words in the language, counted once for the search field and the level totals (rule 8).
-  const wordCount = useMemo(() => savedWordCount(lang, config), [lang, listVersion, names, config]);
+  const wordCount = useMemo(() => savedWordCount(lang, config), [lang, listVersion, names, ignoredVersion, config]);
 
   const query = normalizeWord(search, lang);
   // Found by the search fold (src/text/word-key.ts): "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź",

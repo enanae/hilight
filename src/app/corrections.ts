@@ -10,7 +10,10 @@ import { isEmpty, keepsCase, printedName, setCorrections, type Corrections } fro
 // Not the tokenizer itself: this module is in the start page's first download (main.tsx), the word splitter is not.
 import { normalizeWord } from '../text/normalize-word';
 import { setSkippedWords } from '../text/skipped-words';
-import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
+import { needsLanguagePack } from '../languages/words';
+import { ignoredForms, ignoredInEveryForm, ignoreInEveryForm, stopIgnoringForms } from '../vocab/ignored-words';
+import { levelForms } from '../vocab/level-forms';
+import { allNotForMe, notForMeVersion, setNotForMe } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type MessagePlace, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
@@ -115,21 +118,28 @@ function follow(all: Record<string, Corrections>): void {
 
 follow(storedCorrections());
 
-/** The words put aside with Not for me, by language, as last handed to the tokenizer. */
-let skippedShown: Readonly<Record<string, readonly string[]>> = {};
+/** The words ignored in every form, by language, as last handed to the tokenizer. */
+const ignoredShown = new Map<string, ReadonlySet<string>>();
+const NO_WORDS: ReadonlySet<string> = new Set();
 
-/** Hand the Not for me words to the tokenizer (story SP11), and split again the text of each language that changed. */
-function followNotForMe(): void {
-  const all = allNotForMe();
-  for (const language of new Set([...Object.keys(skippedShown), ...Object.keys(all)])) {
-    if (JSON.stringify(skippedShown[language] ?? []) === JSON.stringify(all[language] ?? [])) continue;
-    setSkippedWords(language, new Set(all[language] ?? []));
-    splittingChanged(language);
-  }
-  skippedShown = all;
+/** Hand a language's ignored words and their forms to the tokenizer, and split again the text that holds one that changed. */
+function followIgnored(language: string): void {
+  const shown = ignoredShown.get(language) ?? NO_WORDS;
+  const now = ignoredForms(language);
+  const changed = [...[...shown].filter((word) => !now.has(word)), ...[...now].filter((word) => !shown.has(word))];
+  if (changed.length === 0) return;
+  ignoredShown.set(language, now);
+  setSkippedWords(language, now);
+  splittingChanged(language, changed);
 }
 
-notForMeVersion.subscribe(followNotForMe);
+notForMeVersion.subscribe(() => {
+  for (const language of new Set([...ignoredShown.keys(), ...Object.keys(allNotForMe())])) followIgnored(language);
+});
+// The forms of an ignored word are known once the language's table of forms is in, or a word was looked up.
+levelForms.subscribe((language, words, all) => {
+  if (ignoredShown.has(language) && (all || words.some((word) => ignoredInEveryForm(language)(word)))) followIgnored(language);
+});
 
 /** Show what is stored now, for a change made in another tab. */
 function refreshCorrections(): void {
@@ -434,15 +444,41 @@ export function isName(language: string, printed: string, key: string): boolean 
   return namesOf(language, printed, key).length > 0;
 }
 
-/** The stored name that makes a word a name, as the reader sees it (see shownName); null when it is not a name. */
-export function storedName(language: string, printed: string, key: string): string | null {
-  const name = namesOf(language, printed, key)[0];
-  return name === undefined ? null : shownName(language, printed, name);
-}
-
 /** A name as the reader sees it: as printed ("Albus") when that is what is stored, else as stored ("해리"). */
 export function shownName(language: string, printed: string, name: string): string {
   return !keepsCase(name) && normalizeWord(printed, language) === name ? printed.trim() : name;
+}
+
+/** Whether the word pressed is ignored: this spelling of it as a name, or the word in every form. */
+export function isIgnoredHere(language: string, printed: string, key: string): boolean {
+  return isName(language, printed, key) || ignoredInEveryForm(language)(key);
+}
+
+/** Whether a word of Sort, known only by its key, is ignored: as a name, whatever its capitals, or in every form. */
+export function ignoredInSort(language: string): (key: string) => boolean {
+  const inEveryForm = ignoredInEveryForm(language);
+  return (key) => isNameKey(language, key) || inEveryForm(key);
+}
+
+/**
+ * Ignore on the word pressed (one Ignore, Ane, 6 Dec). A name (`looksLikeAName`, app/name-guess.ts) is ignored only as
+ * it is printed, and any other word in every form (Ane, 28 Dec 2026), also where it has a capital as the first word of a
+ * sentence. In a language whose analyser gives the dictionary words (해리는, 해리), each word is kept as a name, which also
+ * helps to divide the text. No message: the panel goes on to the next word.
+ */
+export function ignoreWord(language: string, printed: string, key: string, looksLikeAName: boolean): void {
+  if (needsLanguagePack(language) || (looksLikeAName && keepsCase(printed))) addName(language, printed, key, { quiet: true });
+  else ignoreInEveryForm(language, [key]);
+}
+
+/** Stop ignoring on the word pressed, however it was ignored, with an Undo. */
+export function stopIgnoring(language: string, printed: string, key: string): void {
+  if (isName(language, printed, key)) {
+    removeName(language, printed, key);
+    return;
+  }
+  const words = stopIgnoringForms(language, [key]);
+  showUndo(`${printed.trim()} is no longer ignored`, async () => setNotForMe(language, words, true));
 }
 
 /** Ignore a word, kept as a name with its capital (one Ignore, Ane 6 Dec): "Albus: Ignored". */
