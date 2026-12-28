@@ -179,7 +179,7 @@ describe('German expressions written with the verb last (14 Dec)', () => {
     const formOf = (word: string) => ({ setzte: ['setzen'], schon: ['schonen'], freuen: ['freuen'], beschäftigte: ['beschäftigen'] })[word] ?? [word];
     expect(expressionAt(['Sie', 'setzte', 'sich', 'auf', 'den', 'Bettrand'], 1, 'de', de, formOf)).toBeNull();
     expect(expressionAt(['das', 'sich', 'schon', 'oft', 'wiederholt', 'hatte'], 2, 'de', de, formOf)).toBeNull();
-    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['sich', 'zu', 'freuen', 'und', 'beschäftigte', 'sich'], 2, 'de', de, formOf)?.printed).toBe('sich zu freuen');
     // The reflexive belongs to a preposition before it, or to the infinitive after it at the clause end.
     const more = parseExpressions('sich sprechen\tto talk to oneself\nsich fühlen\tto feel\n');
     const forms = (word: string) => ({ sprach: ['sprechen'], fühlte: ['fühlen'] })[word] ?? [word];
@@ -293,9 +293,9 @@ describe('a reflexive verb in an expression', () => {
 
   // Until 28 Dec 2026 a phrase listed with "sich" was looked for at "sich" alone, and "Ich habe mich gefreut" was missed.
   it.each([
-    ['de', 'sich freuen\tto be glad\nsich finden\tto be found\nsich schonen\tto rest\n', { gefreut: 'freuen', gefunden: 'finden', schon: 'schonen' },
-      ['ich habe mich gefreut', 'weil wir uns gefreut haben', 'ich kann mich nicht freuen'],
-      ['er hat mich gefunden', 'ich habe es für mich gefunden', 'ich habe mir schon ein buch gekauft', 'er hat sich schon ein buch gekauft']],
+    ['de', 'sich freuen\tto be glad\nsich finden\tto be found\nsich schonen\tto rest\nsich gleichen\tto be alike\n', { gefreut: 'freuen', gefunden: 'finden', schon: 'schonen', gleiche: 'gleichen' },
+      ['ich habe mich gefreut', 'weil wir uns gefreut haben', 'ich kann mich nicht freuen', 'er hat sich gestern sehr gefreut'],
+      ['er hat mich gefunden', 'ich habe es für mich gefunden', 'ich habe mir schon ein buch gekauft', 'ich habe mir die gleiche Tasse gekauft', 'er hat sich schon ein buch gekauft']],
     ['nl', 'zich vergissen\tto be mistaken\nzich houden\tto keep to\n', { vergist: 'vergissen', houdt: 'houden' },
       ['ik heb me vergist', 'als je je vergist'],
       ['hij heeft me vergist', 'je houdt van boeken', 'je collectie als je houdt van boeken']],
