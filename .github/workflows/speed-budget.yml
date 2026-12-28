@@ -24,11 +24,6 @@ permissions:
 concurrency:
   group: speed-budget-${{ github.ref }}
   cancel-in-progress: true
-env:
-  # Fetching the repository stood still for 11 and 14 minutes on one machine of two runs (25 Dec 2026), with the others
-  # done in 5 seconds. A fetch that gets nothing for 20 seconds is now given up, and the checkout step tries again.
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 20
 
 jobs:
   # A push that leaves the change to the app as it was (tests, documents, the newest dev merged in) is not measured
@@ -39,7 +34,20 @@ jobs:
     outputs:
       passed: ${{ steps.compare.outputs.passed }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Fetching the repository stands still now and then, for as long as the job may take: 11 and 14 minutes on 25 Dec
+      # 2026, and 2 of 640 times on 28 Dec, while the others took 30 seconds at most. Git's own limit for a slow fetch
+      # (GIT_HTTP_LOW_SPEED_TIME) did not stop them. So the step is stopped after two minutes, and done again.
+      - &pull-history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - &pull-history-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
@@ -57,7 +65,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+      - &code-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -85,7 +100,16 @@ jobs:
       group: webkit-speed-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
       queue: max
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: code
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          fetch-depth: 0
+      - &history-again
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -179,7 +203,8 @@ jobs:
             second: { name: Piper voice, run: --language es --words 1000 --steps 30 --online --voice --most 2050 }
     name: webkit-memory (${{ matrix.first.name }}, ${{ matrix.second.name }})
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *code
+      - *code-again
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22

@@ -6,8 +6,9 @@
 name: iPhone Safari check
 on:
   schedule:
-    # 00:17 UTC: done before the red-team thread starts its night at 04:41 in Oslo.
-    - cron: '17 0 * * *'
+    # GitHub starts it up to six hours late (06:19 UTC instead of 00:17 on 28 Dec 2026). Asked for at 20:17 UTC, its
+    # answer is there when the red-team thread starts its night at 04:41 in Oslo, also on such a night.
+    - cron: '17 20 * * *'
   push:
     branches: ['release/**']
 permissions:
