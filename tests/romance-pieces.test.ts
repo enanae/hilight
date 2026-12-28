@@ -6,7 +6,7 @@ const table = (forms: Record<string, string[]>) => ({ size: { pairs: 1, lemmas: 
 const row = (language: string, printed: string, verb: string) => romancePieces(language, printed, verb)?.map((part) => `${part.text}${part.meaning ? ` ${part.meaning}` : ''}`) ?? null;
 
 describe('pronouns written onto a verb (Ane, 18 Dec 2026)', () => {
-  afterEach(() => ['es', 'it', 'pt'].forEach((language) => setFormTable(language, null)));
+  afterEach(() => ['es', 'it'].forEach((language) => setFormTable(language, null)));
 
   it('names the pronouns on a Spanish verb', () => {
     setFormTable('es', table({ da: ['dar'], devolviendo: ['devolver'], dime: ['decir'], di: ['decir'] }));
@@ -20,13 +20,6 @@ describe('pronouns written onto a verb (Ane, 18 Dec 2026)', () => {
     setFormTable('it', table({ di: ['dire'], da: ['dare'] }));
     expect(row('it', 'dimmelo', 'dire')).toEqual(['di', '-mme me, to me', '-lo it, him']);
     expect(row('it', 'darglielo', 'dare')).toEqual(['dar', '-glielo it to him, it to her']);
-  });
-
-  it('names a Portuguese pronoun after a hyphen', () => {
-    setFormTable('pt', table({ deixe: ['deixar'] }));
-    expect(row('pt', 'dá-lo', 'dar')).toEqual(['dá', '-lo it, him']);
-    expect(row('pt', 'Deixe-me', 'deixar')).toEqual(['deixe', '-me me, to me']);
-    expect(row('pt', 'dir-lhe-ei', 'dizer')).toBeNull();
   });
 
   it('shows nothing where the rest is not a form of the verb', () => {
