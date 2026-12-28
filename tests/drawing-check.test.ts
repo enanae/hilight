@@ -67,6 +67,7 @@ describe('a drawing compared with the app', () => {
 
   it("knows the app's icons, however their numbers are written", () => {
     expect(faultsIn('<svg><path d="M6 14.500l6-6 6 6"/></svg>')).toEqual([]);
+    expect(faultsIn('<svg><path d="M12 7.750v13M8.500 11h7M4 12.750a8 8 0 0 0 16 0"/></svg>'), "one of the word panel's own").toEqual([]);
     expect(faultsIn('<svg><path d="M1 1h7"/></svg>')).toEqual(['icon the app does not have: M1 1h7']);
   });
 

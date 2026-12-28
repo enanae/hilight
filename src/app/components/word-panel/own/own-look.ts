@@ -3,8 +3,8 @@ import type { ButtonId, PanelArrangement } from '../../../../word-panel/arrangem
 import { targetLanguage } from '../../../../translate/translator';
 import { ACTION_KEYS, bothShortcuts } from '../../../action-keys';
 import { languageName } from '../../../languages';
-import type { IconName } from '../../Icon';
 import type { LowFacts } from '../LowLine';
+import type { WordPanelIconName } from '../WordPanelIcon';
 
 /** The buttons that are drawn alike. Listen, the levels, the moves and Close have a drawing of their own. */
 export type PlainButtonId = Exclude<ButtonId, 'listen' | 'levels' | 'moves' | 'close'>;
@@ -14,7 +14,7 @@ interface PlainButtonLook {
   /** What the button says while what it opened is open. */
   hides?: string;
   /** None for Ignore: its icon was not understood without its name, so it says its name in every look. */
-  icon?: IconName;
+  icon?: WordPanelIconName;
   /** As aria-keyshortcuts has it: two keys with a space between them. */
   key?: string;
 }
