@@ -124,7 +124,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
     </p>
   );
 
-  const practised = middleNames(levels.value, offPath.value);
+  const practised = middleNames(levels.value, offPath.value, 'or');
   // Readers did not know whether Unknown words come up in Practice (simulated readers, 28 Dec 2026).
   const hint = (
     <p class="sort-hint sort-end-hint">
