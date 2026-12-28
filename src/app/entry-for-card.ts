@@ -18,8 +18,10 @@ const FIT_WAIT_MS = 1500;
  */
 export function entryForCard(entry: DictionaryEntry, word: string, sentence: string | null, lang: string): Promise<DictionaryEntry> {
   const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null;
-  const byContext = () => entryShowing(entry, { language: lang, word, around }, wordTypesNow(lang));
+  let untranslated = entryShowing(entry, { language: lang, word, around }, wordTypesNow(lang));
+  // The printed word's own definition needs no translation: "abuela", which has the level of abuelo, is never asked as "grandfather".
+  void entryForSentence(entry, word, sentence, lang, { translated: false }).then((found) => (untranslated = found), () => {});
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(byContext()), FIT_WAIT_MS)));
+  const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(untranslated), FIT_WAIT_MS)));
   return Promise.race([entryForSentence(entry, word, sentence, lang), late]).finally(() => clearTimeout(timer));
 }
