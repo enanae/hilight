@@ -68,12 +68,18 @@ async function pressInPlace(page, label) {
 async function opensWholeWithExamples(page) {
   await markPattern(page);
   await openWord(page, 'volvió');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.marked-phrase-english'), { message: 'the sentence in English', timeout: 10_000 });
+  await page.waitFor(() => { const translate = window.__e2e.button('Translate the sentence', '.hl-popup'); return translate && getComputedStyle(translate).visibility === 'visible'; }, { message: 'the marked phrase, where this device translates', timeout: 10_000 });
   assert.equal(await text(page, 'button.pattern-card'), null, 'the phrase is not offered again');
   assert.equal(await text(page, '.marked-phrase-line .book-lang'), 'volvió a leer', 'the phrase with the word it leads to');
   assert.equal(await text(page, '.marked-phrase-line .level-mark'), 'volvió a', 'only its own words wear its level');
   assert.match(await text(page, '.marked-phrase-definition'), /again/);
+  assert.equal(await text(page, '.marked-phrase-english'), null, 'the sentence in English waits for its button (Ane, 28 Dec 2026)');
+  await page.settled({ atLeast: 300 });
+  await pressInPlace(page, 'Translate the sentence');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.marked-phrase-english'), { message: 'the sentence in English' });
   assert.equal(await text(page, '.marked-phrase-english'), 'Marta read the letter again. Translation');
+  await pressInPlace(page, 'Translate the sentence');
+  assert.equal(await text(page, '.marked-phrase-english'), null, 'pressed again, it is hidden');
 
   await page.waitFor(() => { const more = window.__e2e.button('More examples', '.hl-popup'); return more && getComputedStyle(more).visibility === 'visible'; }, { message: 'the other sentences found', timeout: 10_000 });
   await page.settled({ atLeast: 300 });

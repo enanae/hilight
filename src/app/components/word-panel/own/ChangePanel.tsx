@@ -15,11 +15,11 @@ import { PanelPicture } from './PanelPicture';
 type Choice = ReadyMadeName | 'now';
 
 const CHOICES: readonly { value: Choice; name: string }[] = [
-  { value: 'now', name: 'Standard' },
-  { value: 'less', name: 'Less' },
-  { value: 'usual', name: 'Usual' },
-  { value: 'more', name: 'More' },
-  { value: 'large', name: 'Large' },
+  { value: 'now', name: 'Classic' },
+  { value: 'less', name: 'Small' },
+  { value: 'usual', name: 'Standard' },
+  { value: 'more', name: 'Full' },
+  { value: 'large', name: 'Large letters' },
 ];
 const SIZES: readonly LetterSize[] = [0, 1, 2, 3];
 const SIZE_NAMES = ['Small', 'Medium', 'Large', 'Largest'] as const;

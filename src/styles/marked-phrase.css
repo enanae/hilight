@@ -177,7 +177,8 @@
   margin-inline-start: 8px;
 }
 
-/* One row on the smallest phone; only the phone's own larger text puts it on two. */
+/* Two rows, the sentence's button on its own: where it shared one, a scroll bar beside a tall card was enough to move the
+   button after it to the next row, away from the pointer. Only the phone's own larger text makes them more. */
 .marked-phrase-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -193,21 +194,24 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.marked-phrase-buttons > .panel-button {
+.marked-phrase-buttons .panel-button {
   min-height: var(--control-h-small);
   padding-inline: 12px;
   white-space: nowrap;
 }
-.marked-phrase-buttons > .marked-phrase-opens {
+.marked-phrase-buttons .marked-phrase-opens {
   gap: var(--gap-parts);
   padding-inline: 8px;
+}
+.marked-phrase-translate {
+  flex: 0 0 100%;
 }
 .marked-phrase-opens > svg {
   color: var(--text-muted);
 }
 /* The narrowest phones have room for the row only with smaller words and no arrows. */
 @media (max-width: 359px) {
-  .marked-phrase-buttons > .panel-button {
+  .marked-phrase-buttons .panel-button {
     font-size: var(--text-sm);
   }
   .marked-phrase-opens > svg {

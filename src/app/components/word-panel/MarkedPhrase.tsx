@@ -1,7 +1,9 @@
 /**
  * The panel of a phrase the reader has marked, opened from the page (Ane, 26 Dec 2026): it opens whole, so the panel
- * leads with the phrase and not with an offer to show it. The phrase with the word after it, its definition, and, where
- * this device translates, its whole sentence in English. More examples and Word by word open in place.
+ * leads with the phrase and not with an offer to show it. The phrase with the word after it and its definition. Its
+ * sentence in English, More examples and Word by word open in place. The sentence waits for its button, also after a
+ * level is picked (Ane, 28 Dec 2026: "why does it always show the translation when i go back to the phrase"), unless the
+ * reader has a panel that always shows it.
  *
  * A phrase with no definition shows each of its words with one, instead of a line that says there is none.
  */
@@ -12,6 +14,7 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { isRightToLeft } from '../../../languages/writing';
 import { ACTION_KEYS } from '../../action-keys';
 import { mainSense, partsOfPhrase, savedPattern, textOf, type MarkedPhrase } from '../../marked-phrase';
+import { ownArrangement } from '../../own-word-panel';
 import { fontSize } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -27,7 +30,7 @@ const EXAMPLES_ID = 'marked-phrase-examples';
 const NO_EXAMPLES: readonly Example[] = [];
 
 /** What is open in the panel beyond its lines: one thing at a time, but the word buttons, which take the phrase's line. */
-type Open = 'examples' | 'translate' | 'own-definition' | null;
+type Open = 'sentence' | 'examples' | 'translate' | 'own-definition' | null;
 
 export interface MarkedPhraseProps {
   phrase: MarkedPhrase;
@@ -67,7 +70,12 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
   const level = row?.level ?? null;
 
   const sentences = useMemo(() => [phrase.sentence], [phrase]);
-  const translated = useInEnglish(sentences, definition, lang, support === 'ready' && !covered);
+  const alwaysInEnglish = ownArrangement(lang)?.always.includes('sentence') === true;
+  const wantsEnglish = support === 'ready' && !covered && (alwaysInEnglish || open === 'sentence');
+  const translated = useInEnglish(sentences, definition, lang, wantsEnglish);
+  const english = wantsEnglish ? (translated.all[0] ?? null) : null;
+  // Pressed for and not made here: the part that can say why, and try again.
+  const couldNotTranslate = open === 'sentence' && wantsEnglish && !translated.working && !english;
   const examples = useExamples(row, places, sentence, lang);
   const examplesInEnglish = useInEnglish(examples ?? NO_EXAMPLES, definition, lang, support === 'ready' && open === 'examples');
   const showsExamples = open === 'examples' && examples !== null && !examplesInEnglish.working;
@@ -116,10 +124,10 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
         ) : (
           waiting && <p class="marked-phrase-definition hl-wait-words">Looking up…</p>
         )}
-        {!covered && definition && translated.all[0] && !samePhrase(translated.all[0].text, definition.shown) && <SentenceInEnglish english={translated.all[0]} at={placeIn(phrase)} />}
+        {definition && english && (open === 'sentence' || !samePhrase(english.text, definition.shown)) && <SentenceInEnglish english={english} at={placeIn(phrase)} />}
       </div>
       {showsExamples && <MoreExamples id={EXAMPLES_ID} examples={examples} english={examplesInEnglish.all} level={level} lang={lang} onResize={onResize} />}
-      {open === 'translate' && (
+      {(open === 'translate' || couldNotTranslate) && (
         <div class="word-panel-low-translation">
           <PhraseTranslation
             text={definition ? sentence : text}
@@ -160,8 +168,17 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
             {support !== null && support !== 'ready' ? (
               <TranslateButton pressed={open === 'translate'} working={open === 'translate' ? working : null} onPress={() => toggle('translate')} />
             ) : (
-              definition && (examples === null || examples.length > 0) && (
-                <OpensButton label="More examples" open={open === 'examples'} busy={open === 'examples' && !showsExamples} controls={EXAMPLES_ID} hidden={support === null || examples === null} onPress={() => toggle('examples')} />
+              definition && (
+                <>
+                  {!alwaysInEnglish && (
+                    <div class="marked-phrase-translate">
+                      <OpensButton label="Translate the sentence" shortcut={ACTION_KEYS.translate} open={open === 'sentence'} busy={open === 'sentence' && translated.working} controls={POPUP_NAME_ID} hidden={support === null} onPress={() => toggle('sentence')} />
+                    </div>
+                  )}
+                  {(examples === null || examples.length > 0) && (
+                    <OpensButton label="More examples" open={open === 'examples'} busy={open === 'examples' && !showsExamples} controls={EXAMPLES_ID} hidden={support === null || examples === null} onPress={() => toggle('examples')} />
+                  )}
+                </>
               )
             )}
             {definition && <OpensButton label="Word by word" open={wordByWord} controls={POPUP_NAME_ID} onPress={switchWordByWord} />}
@@ -179,9 +196,9 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
 }
 
 /** A button that opens a part of the panel, with an arrow that says which way. `hidden`: its room is kept while it is not known whether it is needed. */
-function OpensButton({ label, open, controls, busy = false, hidden = false, onPress }: { label: string; open: boolean; controls: string; busy?: boolean; hidden?: boolean; onPress(): void }) {
+function OpensButton({ label, shortcut, open, controls, busy = false, hidden = false, onPress }: { label: string; shortcut?: string; open: boolean; controls: string; busy?: boolean; hidden?: boolean; onPress(): void }) {
   return (
-    <button type="button" class={`panel-button marked-phrase-opens${busy ? ' word-panel-low-working' : ''}`} style={hidden ? { visibility: 'hidden' } : undefined} aria-expanded={open} aria-controls={controls} aria-busy={busy} onClick={onPress}>
+    <button type="button" class={`panel-button marked-phrase-opens${busy ? ' word-panel-low-working' : ''}`} style={hidden ? { visibility: 'hidden' } : undefined} title={shortcut && `${label} (${shortcut})`} aria-keyshortcuts={shortcut} aria-expanded={open} aria-controls={controls} aria-busy={busy} onClick={onPress}>
       {label}
       <Icon name={open ? 'chevron-up' : 'chevron-down'} size={14} />
     </button>
