@@ -132,3 +132,25 @@ describe('a word that has the level of another word', () => {
     expect(asks(abuelo, abuelos, 'abuelos')).toBeNull();
   });
 });
+
+describe('the wrong answers beside a phrase', () => {
+  const every = 'every month';
+  const pool = ['taxi', 'happy new year', 'a lot of', 'in front of', 'guinea pig', 'suddenly', 'fire engine', 'as if'];
+  const wrongFor = (right: string, from: readonly string[]) => [0, 1, 2, 3].flatMap((shown) => threeChoices(right, from, 'x', new Set(), shown)!.filter((choice) => choice !== right));
+
+  it('begin with a small word where its definition does: "every month" beside "in front of", not "taxi"', () => {
+    expect(wrongFor(every, pool).every((wrong) => ['a lot of', 'in front of', 'suddenly', 'as if'].includes(wrong))).toBe(true);
+  });
+
+  it('are of things where its definition is: "magnifying glass" beside "guinea pig", not "as if"', () => {
+    expect(wrongFor('magnifying glass', pool).every((wrong) => ['taxi', 'happy new year', 'guinea pig', 'fire engine'].includes(wrong))).toBe(true);
+  });
+
+  it('are others where there are too few alike', () => {
+    expect(threeChoices(every, ['taxi', 'as if', 'guinea pig'], 'x')).toContain('as if');
+  });
+
+  it('do not say the same as each other: "must, have to" and "have to, must"', () => {
+    expect(wrongFor('will, be going to', ['must, have to', 'have to, must', 'taxi']).filter((wrong) => wrong === 'taxi')).toHaveLength(4);
+  });
+});
