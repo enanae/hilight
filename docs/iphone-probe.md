@@ -29,7 +29,7 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
-Apart from the check of every night and every version, nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
+Apart from the check of every night and every version, nothing else starts it: not a push that leaves the file as it was, not a request that is in `dev` already, not a merge that brings in another branch's
 request (the file then names the other branch), not the first push of a new branch, and not a push to `dev` or `main`.
 `tools/ios-probe/runs-asked.mjs` decides, and `tests/iphone-probe-runs.test.ts` holds it to that.
 
