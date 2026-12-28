@@ -22,12 +22,13 @@ aldrig i livet	^ never ever! never in a million years!
 alfa og omega	alpha and omega
 alle gode gange tre	third time is the charm.
 alle og enhver	anyone; a bunch of different people; every single individual without exception
-alle tiders	^ great (expressing delight)
+alle tiders	^ great, wonderful
 alle til hobe	all together
 alt andet lige	all things being equal, ceteris paribus
 alt for	all too, way too, much too, far too
 alt for at	everything to (gøre alt for at hjælpe: to do everything to help)
 alt for ikke at	everything not to (gøre alt for ikke at falde: to do everything not to fall)
+anden juledag	Boxing Day, 26 December
 andre boller på suppen	a new situation
 anstå sig	to be proper or suitable
 appellere til	to satisfy, please, make an impact (on someone)
@@ -373,6 +374,7 @@ godt gået	well done
 godt nok	admittedly, it's true; good enough
 godt nytår	^ Happy New Year
 gribe ind	to intervene, interfere; to influence
+grå stær	cataract (in the eye)
 græde tørre tårer	not lose sleep over, not worry about
 gud forbyde	God forbid
 gud hjælpe mig	so help me God
@@ -471,6 +473,7 @@ have held	to be lucky
 have held med	to succeed in
 have i sinde	intend, have in mind
 have let ved	to find it easy to
+have lov	to be allowed
 have lyst	to want to, to feel like it
 have lyst til	to feel like, want to
 have med at gøre	to have to do with
@@ -803,6 +806,7 @@ lige meget	not important, all the same
 lige nu	right now
 lige pludselig	suddenly
 lige så	just as
+lige så godt	just as well
 ligge i luften	to be in the air
 ligge lige for	to be obvious
 ligge på lur	to lurk
@@ -1089,6 +1093,7 @@ som bekendt	as is known
 som om	as if
 som regel	as a rule, usually
 som sagt	as I have previously said
+som sådan	as such
 sove over sig	sleep too long
 spille den af	to beat your meat, to masturbate by stroking your penis
 spille den af på	to give a handjob to
@@ -1096,6 +1101,7 @@ spille en rolle	to play a part, to matter
 spis lige brød til	take it easy and slow down before overreacting; lower expectations to fit reality
 spise brød til	to hold your horses; to restrain yourself
 splitte mine bramsejl	Intensifier associated with pirate stereotypes.
+spænde ben	to trip somebody up
 spørge om	to ask about, to ask if
 stadig væk	still
 stemme med fødderne	to leave something (especially a group) that you do not like
@@ -1105,6 +1111,7 @@ stikke i brand	to set on fire
 stille et spørgsmål	to ask a question
 stille spørgsmål	to ask questions
 stirre sig blind på	to stare at something so long that you lose sight of what is important
+stof til eftertanke	food for thought
 stole på	to trust, to rely on
 stort set	pretty much
 strække sig	to stretch, to stretch out; to extend
@@ -1132,6 +1139,7 @@ stå til rådighed	to be available
 stå ved sit ord	to stand by your word
 støde sig	to hurt yourself, knock yourself
 støtte sig	to lean on (to use as support)
+sund fornuft	common sense
 sunde sig	to collect yourself
 svine til	to pollute, contaminate, soil, mess up
 syn for sagen	getting something confirmed
@@ -1246,6 +1254,7 @@ til hver en tid	at any time
 til højre	to the right, on the right
 til lands	on land
 til måde	placated; acceptable, good enough
+til og med	even; up to and including
 til salg	for sale
 til sidst	in the end, at last
 til skade for	to the detriment of
@@ -1276,6 +1285,7 @@ trække det korteste strå	to draw the short straw, to lose out
 trække fra	subtract
 trække sig	to withdraw, stand down, step down (give up a pursuit)
 trække sig tilbage	to withdraw, to retreat; to retire
+trække vejret	to breathe
 trænge sig	to push, intrude
 træt af	tired of; fed up with
 tusind tak	thanks a million, thank you very much (greater gratitude than thank you)
@@ -1287,6 +1297,7 @@ tænke i nye baner	to think in new ways
 tænke på	to think about
 tænke sig om	to think carefully
 tørre ud	to dry out
+uagtsomt manddrab	manslaughter
 ud af	out of
 ud af det blå	out of the blue; unexpectedly
 ud i det blå	to somewhere unknown
@@ -1387,6 +1398,7 @@ være træt af	to be tired of
 være vant til	to be used to
 være ved	^ to be at; to be about to (være ved at)
 være ved at	to be about to; to be busy (doing)
+zoologisk have	zoo
 à la	a la
 ånde ud	to exhale, to breathe out
 år og dag	for a (very) long time

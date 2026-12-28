@@ -395,3 +395,34 @@ olla sanomista	to have something to say against it, to find fault
 sivu suun	missed, out of reach (a chance); without thinking
 sillä lailla	like that, in that way; that's it, well done
 kerta kaikkiaan	simply, absolutely
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ai niin	oh yes, now I remember
+alla oleva	lying underneath; mentioned below
+antaa tulla	^ go ahead, come on
+hopi hopi	^ hurry up
+huh huh	^ phew, oh
+hui hai	^ who cares, nonsense
+hyvä on	^ all right, very well
+johan on	well, I never
+jopas jotakin	^ well, I never
+kaksin kerroin	in half, folded double
+katin kontit	^ nonsense
+kattia kanssa	nonsense
+kissa vieköön	^ good heavens
+kuuluu vastaus	is the answer
+käsi kädessä	hand in hand
+maan tasalle	to the ground (polttaa maan tasalle: to burn to the ground)
+mielin kielin	in a flattering way (olla mielin kielin: to flatter)
+mikä ettei	^ why not
+mitä sanotaan	^ what do you say? (to a child who forgets to say thank you)
+onnellisena elämänsä loppuun asti	happily ever after
+parhain terveisin	best regards
+piru vieköön	^ damn it (rude)
+pois päältä	off, switched off
+ripin rapin	quickly
+satoi tai paistoi	rain or shine
+sen enempää	any more, any further
+vasta kun	only when, not until
+voi hurja	^ oh my goodness
+yhä useammin	more and more often
+ystävällisin terveisin	with kind regards

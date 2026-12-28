@@ -414,3 +414,25 @@ ligge i *	to be in, to lie in; to consist in
 føre til #	to lead to, to cause
 føre til *	to lead to, to cause
 sørge for	to make sure, to take care of; to provide
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+ad undas	to ruin (gå ad undas: to go completely wrong)
+bløt til skinnet	soaking wet
+du søte grøt	oh my goodness
+faen i helvete	damn it to hell (rude)
+faen spare	damn it (rude)
+fy for all landsens	how disgusting, how horrible
+god aften	good evening
+god bedring	get well soon
+god dag	hello, good day
+god ettermiddag	good afternoon
+god formiddag	good morning
+god kveld	good evening
+god morgen	good morning
+gratulerer med dagen	happy birthday
+i ilden	under fire; into the fire
+på huset	free, paid by the bar or restaurant; on the house
+ti kniver i hjertet	cross my heart, I promise
+uff a meg	oh dear
+uff da	oh dear
+uff ja	oh dear, yes
+vær så god	here you are; you're welcome

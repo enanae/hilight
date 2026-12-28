@@ -334,7 +334,6 @@ bir yana	aside, apart from
 bir takım	some, a number of; a team
 bir nebze	a little, slightly
 şaka yollu	jokingly, as a joke
-çok yaşa	long live; bless you (said when someone sneezes)
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 ortaya çıkarmak	to reveal, to bring to light; to bring out
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
@@ -410,3 +409,12 @@ dış politika	foreign policy
 diş fırçası	toothbrush
 hava durumu	weather, weather forecast
 alın teri	hard work
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+efendime söyleyeyim	how shall I put it, let me see
+hadi canım	^ come on, no way
+kaç kaç	what is the score?
+kolay gelsin	may your work go easily (said to someone who is working)
+tanıştığıma memnun oldum	nice to meet you
+tanıştığımıza memnun oldum	nice to meet you
+çok yaşa	bless you (after a sneeze); long live
+çok yaşayın	bless you (after a sneeze)

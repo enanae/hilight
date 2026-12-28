@@ -15,7 +15,7 @@ abhängen von	to depend on
 abschied nehmen	to say goodbye
 abschied nehmen von	to say goodbye to
 abwarten und tee trinken	to wait and see
-ach so	ah, oh, I see; expresses understanding or surprise
+ach so	oh, I see
 achten auf	to pay attention to
 ad acta	to the files
 ad infinitum	ad infinitum (endlessly)
@@ -42,10 +42,10 @@ als gelten	to be regarded as, to be considered
 als herhalten	to serve as
 als je zuvor	than ever before
 als ob	as if, as though
-alter schwede	exclamation of surprise or astonishment
+alter schwede	wow, good heavens
 am anfang	at the beginning; at first
 am arsch	For non-idiomatic uses see am and Arsch
-am arsch vorbeigehen	not to bother one at all (expresses English not to give a damn and the like)
+am arsch vorbeigehen	to be of no interest at all (rude)
 am ball bleiben	To persist, to keep at something.
 am besten	best, it is best to
 am boden zerstört sein	to be devastated
@@ -106,7 +106,7 @@ an kommen	^ to touch inadvertently
 an kratzen	to mar, to undermine (an established quality)
 an küren	to elect someone (something honourable); to present someone
 an leiden	to suffer from
-an liegen	^ to because of, due to, down to (within the responsibility or influence of; literally, to lie on someone or something)
+an liegen	^ to be because of, to be up to
 an mäkeln	to nag; to find fault with
 an nesteln	to fumble, fiddle
 an ort und stelle	in situ, on the spot
@@ -457,8 +457,8 @@ bleiben zu	to remain
 bleibt eins	carry the one
 blind vor wut sein	to be blind with rage
 cum laude	cum laude
-da nicht für	you're welcome: a response to an expression of thanks; it's a pleasure
-da sei gott vor	God forbid; said when mentioning a possible and undesirable future event
+da nicht für	you're welcome
+da sei gott vor	God forbid
 da wie dort	in both places; in all places, everywhere
 dafür nicht	^ don't mention it, you're welcome
 danke für nichts	thanks for nothing
@@ -517,7 +517,7 @@ den rubikon überschreiten	to cross the Rubicon (to make an irreversible decisio
 den schein wahren	to keep up appearances
 den schwanz einziehen	to turn tail, to be a coward
 den schwarzen peter zuschieben	to pass the buck
-den spieß umdrehen	turn the tables (literally: turn the pike)
+den spieß umdrehen	to turn the tables
 den stecker ziehen	to pull the plug, to unplug
 den tod erleiden	to die (in an accident or in battle)
 den tod finden	to die, usually in an accident or by homicide
@@ -526,7 +526,7 @@ den weg ebnen	to pave the way
 denken an	to think of
 denn je	than ever
 denn je zuvor	than ever before
-denn man tau	Let's get to work; said to encourage or announce work after a period of idleness.
+denn man tau	let's get to work
 der ansicht sein	to be of the opinion
 der zahn der zeit	the ravages of time
 des weiteren	furthermore, in addition
@@ -638,7 +638,7 @@ eine unerwartete wendung nehmen	to take an unexpected turn
 einen besuch abstatten	to pay a visit
 einen blick werfen	to take a look
 einen bären aufbinden	to trick; to cheat someone
-einen dachschaden haben	to have a screw loose (literally: to have a roof damage)
+einen dachschaden haben	to have a screw loose, to be crazy
 einen fahren lassen	to flatulate
 einen fliegen lassen	to flatulate
 einen guten draht haben	[with zu] to be on good terms with someone, to have a connection with someone or something
@@ -710,7 +710,7 @@ frohe ostern	happy Easter
 frohe weihnachten	Merry Christmas
 frohes neues	happy New Year
 frohes neues jahr	Happy New Year
-frohes schaffen	a greeting sometimes used towards someone who is working, most often when leaving them
+frohes schaffen	have a good day at work
 fröhliche weihnachten	merry Christmas
 früher oder später	sooner or later
 früher war mehr lametta	Things were better in the past.
@@ -772,7 +772,7 @@ genau genommen	strictly speaking
 genauso gut	as well
 gerade heraus	frankly, straight out
 gerade noch	barely, just, just in time, by only a small margin
-gern geschehen	You're welcome: a response to an expression of thanks.; It's a pleasure.
+gern geschehen	you're welcome
 geschehen ist geschehen	no use crying over spilt milk, what's done is done
 geschweige denn	let alone, much less
 gesellen sich zu	to join
@@ -789,7 +789,7 @@ grüß dich	hello, hi
 grüß gott	hello
 gut im futter	well-fed
 gut und schön	well and good
-gute besserung	get well soon (a phrase indicating hope that the listener recovers from physical illness)
+gute besserung	get well soon
 gute nacht	good night
 guten abend	good evening
 guten appetit	bon appétit, enjoy your meal
@@ -1085,8 +1085,8 @@ keine ahnung haben	to have no idea
 keine angabe	n/a (not available)
 keine lust haben	not to feel like, not to want to
 keine rolle spielen	to not matter, to not be important
-keine sau	nobody, no one (usually expressing annoyance or disappointment)
-keine ursache	you're welcome, don't mention it (used to acknowledge thanks; ritual reply to "thank you")
+keine sau	nobody at all (rude)
+keine ursache	you're welcome
 keine zehn pferde	wild horses
 klipp und klar	plain and clear; very clear
 kopieren und einfügen	to copy and paste
@@ -1409,7 +1409,7 @@ sich andrücken	to press
 sich anessen	to get something from eating (e.g. a fat belly)
 sich anfressen	to get something from eating (e.g. a fat belly)
 sich anfühlen	to feel
-sich angewöhnen	to take to, to form a habit, to get used to a habit
+sich angewöhnen	to get into the habit of
 sich anhalten	to hold tight, to hold on to something or someone
 sich anhängen	to cling; to hold tightly
 sich anhören	to sound
@@ -2387,7 +2387,7 @@ von etwas wind bekommen	to get wind of something
 von ganzem herzen	wholeheartedly
 von gestern	outdated; born yesterday
 von grund auf	from scratch, from the ground up
-von halten	^ to regard, expressing a positive or negative opinion
+von halten	^ to think of (was hältst du von ihm?: what do you think of him?)
 von handeln	to be about, to deal with
 von haus aus	by origin, by default, by nature
 von herzen	from the heart
@@ -2471,7 +2471,7 @@ wie aus eimern schütten	to rain buckets, to rain cats and dogs
 wie bitte	sorry?, pardon?, come again?, excuse me?, I beg your pardon?
 wie die pest meiden	to avoid like the plague
 wie die ölsardinen	packed like sardines
-wie ein bunter hund	very much; used with verbs or adjectives expressing notoriety or conspicuity
+wie ein bunter hund	very well (bekannt wie ein bunter Hund: known everywhere)
 wie ein grab schweigen	to be as silent as the grave, to say absolutely nothing (about a particular subject)
 wie ein pferd arbeiten	to beaver away
 wie eine kaisersemmel krachen	to be in financial troubles, to be nearly broke
@@ -2572,7 +2572,7 @@ zum tragen kommen	to have an effect, to take effect
 zum verkauf anbieten	to put on the block
 zum verzehr geeignet	suitable for consumption, edible
 zum vorschein kommen	to appear, to emerge; to come to light
-zum wohl	cheers (toast when drinking); Bless you (a response to someone sneezing)
+zum wohl	cheers; bless you
 zum zuge kommen	to (be able to) come into play, be involved
 zur Folge haben	to result in, to lead to
 zur Kenntnis nehmen	to take note of

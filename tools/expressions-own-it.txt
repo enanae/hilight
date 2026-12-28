@@ -405,3 +405,9 @@ giochi di parole	plays on words
 pronto soccorso	accident and emergency department; first aid
 ragazza madre	single mother
 senso unico	one-way (of a street)
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+levati di torno	go away, leave me alone
+me cojoni	wow, damn (rude)
+nota bene	take note
+vai a quel paese	get lost
+fuori di	out of

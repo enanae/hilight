@@ -21,8 +21,8 @@ a nuż	^ what if, perhaps
 a nóz	what if, perhaps
 a posteriori	a posteriori
 a priori	a priori
-a psik	^ achoo, atchoo (the sound of a sneeze); used to chase off cats
-a pójdziesz	^ used to chase off
+a psik	^ said to chase off a cat; the sound of a sneeze
+a pójdziesz	^ go away! (to an animal)
 a rwan diabłu	^ someone is mending their ways
 a siedzieć	^ used to herd hens onto their roosts
 a sio	^ shoo, go away (command encouraging someone to leave)
@@ -37,7 +37,7 @@ ad hoc	ad hoc (on the spur of the moment)
 ad infinitum	ad infinitum (endlessly)
 ad orientem	ad orientem
 ad personam	ad personam (in relation to a particular person)
-aj waj	^ oy vey!, oh dear!; synonym of wielka rzecz!
+aj waj	^ oh dear
 ani chybi	no doubt, undoubtedly
 ani dudu	not a trace, not a word
 ani hady	no way, not at all
@@ -255,7 +255,7 @@ czas nagli	time is getting on (one needs to be in a big hurry, as a deadline is 
 czas niemały	for a long time
 czego należało dowieść	quod erat demonstrandum
 czekać na	to wait for
-czemu nie	why not (used to introduce a proposal)
+czemu nie	why not
 czerwony jak burak	red as a beetroot, flushed, red-faced
 czuć się	to feel
 czuć w kościach	to feel in your water
@@ -374,7 +374,7 @@ do reszty	something has all ascribable traits to the speaker's surprise; complet
 do rzeczy	to the point, relevant, sensible
 do rąk własnych	in person (which is to be given directly to the person to whom something is addressed)
 do siego roku	^ happy New Year
-do siela	by then, meanwhile, until then, theretofore, thitherto; synonym of do dzisiaj
+do siela	until now, until then
 do skretesu	completely, utterly
 do spółki z	along with, together with
 do stu piorunów	^ damn, darn it, rats, crud
@@ -384,7 +384,7 @@ do szczętu	absolutely, completely, entirely, totally
 do sześcianu	to the cube of; mighty, so, very
 do szlaka	^ damn it!
 do szpiku kości	to the bone
-do tego czasu	by then, meanwhile, until then, theretofore, thitherto; synonym of do dzisiaj
+do tego czasu	by then, until then
 do tej pory	so far, until now, till now, hitherto
 do tych pór	until now, so far
 do tyłu	backwards, rearwards (towards the back or rear)
@@ -508,7 +508,7 @@ i kropka	and that's that, so much for
 i kwita	and that's that, so much for
 i szlus	and that's that, so much for
 i tym podobne	and the like
-idź do chorobnika	^ epithet used to curse someone
+idź do chorobnika	^ go to hell (rude)
 idź do ślaka	^ go to hell!
 idź w pizdu	^ fuck off, fuck you, go fuck yourself, get fucked
 igrać z ogniem	to play with fire
@@ -552,7 +552,7 @@ iść z prądem	to go with the tide
 iść z torbami	to come a stumer (to crash financially)
 jajko mądrzejsze od kury	usually negatively, when a younger person with less knowledge teaches an older person
 jak amen w pacierzu	indubitably, undeniably, no ifs ands or buts about it (for sure, definitely)
-jak bonie dydy	^ as I live and breathe (used to declare the truth of something with emphasis)
+jak bonie dydy	^ I swear, honestly
 jak by nie patrzeć	any way you slice it; no matter what
 jak człowiek	humanly, like a person
 jak diabli	as hell (to a great extent or degree; very)
@@ -679,7 +679,7 @@ kląć jak szewc	to swear like a trooper
 kocham cię	I love you
 koniec i kropka	and that's that, so much for
 koniec końców	at the end of the day, in the end, when all is said and done
-koniec świata	^ good heavens! (used to show surprise or outrage at what is being discussed)
+koniec świata	^ the end of the world; good heavens
 kopnąć w kalendarz	to kick the bucket (to die)
 kopę lat	^ long time no see (I (or we) have not seen you for a long time)
 korzystać z	to use
@@ -692,7 +692,7 @@ krzyżyk na drogę	^ good riddance, good riddance to bad rubbish
 krótko mówiąc	briefly speaking, in a word, in short, in sum
 kręcić na siebie bicz	to dig a hole for yourself
 kręty węty	quickly
-kto by pomyślał	who would have thunk it (rhetorical question used to express incredulity)
+kto by pomyślał	who would have thought it
 która godzina	what time is it?
 któregoś dnia	one day, some day
 ku czci	in honour of (celebrating or showing admiration for)
@@ -878,7 +878,7 @@ na dniu	by day, during daytime, in the daytime
 na dobitek	in addition
 na dobitkę	add insult to injury, for the worse, to make matters worse, to top it all off
 na dobranoc	for bedtime
-na dobre	forever, for good, permanently; synonym of całkowicie
+na dobre	for good, permanently
 na dobrą sprawę	for all intents and purposes, in practice
 na dodatek	also, in addition, on top of that
 na dokładkę	also, in addition, on top of that
@@ -1128,7 +1128,7 @@ nastąpić na nogę	to offend
 nastąpić na ućciwość	to insult
 następnym razem	next time
 nauczyć się	to learn
-nawiasem mówiąc	nota bene; used to add an aside or warning to a text
+nawiasem mówiąc	by the way
 nawijać makaron na uszy	to speak too verbosely without getting to the point
 nazywać rzeczy po imieniu	to call a spade a spade
 nazywać się	to be called
@@ -1167,7 +1167,7 @@ nie jem mięsa	I don't eat meat.
 nie jem ryb	I don't eat fish.
 nie jem wieprzowiny	I don't eat pork.
 nie jem wołowiny	I don't eat beef.
-nie lada	not just any (used to show that something is not like average objects of the same type)
+nie lada	no ordinary, quite a
 nie ma	there is no, there are no; he, she or it does not have
 nie ma co	there is no use, there is no point; no question about it
 nie ma jak	there is nothing like (what is being discussed is, according to the speaker, the best)
@@ -1214,7 +1214,7 @@ nie zejść z afisza	to be shown, to be played, to be popular
 nie zostawiać suchej nitki	to excoriate, to tear to pieces (to strongly denounce or censure)
 nie zostawić suchej nitki	to excoriate, to tear to pieces (to strongly denounce or censure)
 nie śmierdzieć groszem	to not have a pot to piss in
-niech skonam	^ as I live and breathe, used as a mild swear of surprise
+niech skonam	^ I swear, may I die
 niech spoczywa w pokoju	may he/she rest in peace
 niech szlag trafi	^ goddamn!; shit!
 niech żyje	^ long live
@@ -1409,7 +1409,7 @@ po mieczu	paternal (received or inherited from your father)
 po miescku	in a manner befitting someone from a city
 po mistrzowsku	masterfully
 po mojemu	my way (as the speaker wants it to be)
-po mężu	from marriage (used to indicate married name of a woman)
+po mężu	by marriage (of a surname)
 po nitce do kłębka	one thing led to another, that's all she wrote (following clues to a conclusion)
 po nocach	by night
 po nocy	by night
@@ -1718,7 +1718,7 @@ rzec można	so to speak, if you will, shall we say
 rzecz jasna	^ of course, naturally, sure, sure thing (an affirmative reply; yes; certainly)
 rzecz oczywista	of course, obviously, without a doubt
 rzecz prosta	of course, obviously, without a doubt
-rzecz w tym	the thing is (used to introduce the main point or issue)
+rzecz w tym	the thing is
 rzecz wiadoma	clearly
 rzeczywistość skrzeczy	real life is dull and disappointing
 rześki jak skowronek	fresh as a daisy
@@ -1801,7 +1801,7 @@ spod ciemnej gwiazdy	shady (suspicious, dangerous, and evil, often linked to the
 spode łba	with disdain
 spodobać się	to be liked, to please
 spojrzeć prawdzie w oczy	to face facts, to face the truth
-spokojna głowa	^ rest assured (used to tell the listener not to worry)
+spokojna głowa	^ don't worry
 spotkać się	to meet
 spotkać się z	to meet, to meet with
 spotykać się z	to meet, to see regularly
@@ -1882,17 +1882,17 @@ szlag trafił	something has stopped functioning; something ceased to exist sudde
 szukać dziury w całym	to nitpick, to quibble (to look for faults where there are none)
 szukać wiatru w polu	to go on a wild goose chase (search for something fruitlessly)
 sędzia kalosz	^ abuse directed at a sports referee
-sęk w tym	the thing is (used to introduce the main point or issue)
+sęk w tym	the problem is
 słodkich snów	^ sweet dreams!
 słowo honoru	^ as I live and breathe, Scout's honour
 słowo w słowo	word for word, verbatim
 służba nie drużba	business before pleasure; service duties are more urgent and important than other matters
 służba zdrowia	health service
 tak czy inaczej	at any rate, anyway, anyhow; either way
-tak czy owak	at any rate, anyway, anyhow (used to initiate a new topic)
-tak czy siak	at any rate, anyway, anyhow (used to initiate a new topic)
+tak czy owak	anyway, in any case
+tak czy siak	anyway, in any case
 tak i owak	variously (in various ways; diversely)
-tak i siak	at any rate, anyway, anyhow (used to initiate a new topic)
+tak i siak	this way and that
 tak jak	just as, like
 tak jakoś	so-so (not so good, not very good)
 tak naprawdę	actually, in fact
@@ -2044,9 +2044,9 @@ w imieniu	on behalf of, in the name of
 w imię	in the name of (with appeal to); in the name of (under the designation or excuse of)
 w istocie	as a matter of fact, essentially, in essence, in fact, in point of fact
 w istocie rzeczy	as a matter of fact, essentially, in essence, in fact, in point of fact
-w każdym razie	at any rate, in any event, anyway, anyhow (used to initiate a new topic)
+w każdym razie	in any case, anyway
 w kierunku	towards
-w kilku słowach	in short (used as a summary)
+w kilku słowach	in a few words, in short
 w kontakcie	in touch
 w końcu	finally, at last
 w krzywym zwierciadle	cartoonish, distorted
@@ -2277,7 +2277,7 @@ wte i wewte	hither and thither
 wtere wtere	sometimes
 wychodzić na jaw	to come to light
 wychodzić po angielsku	to take French leave (to take a sudden or unannounced departure)
-wychodzić w praniu	to come out in the wash (used to say that the truth will be revealed in the future)
+wychodzić w praniu	to become clear later
 wychodzić z siebie	to come undone, to freak out; to bend over backwards, to bust a gut
 wychodzić za mąż	to get married (to a man)
 wyciągać asa z rękawa	to pull an ace out of your sleeve
@@ -2291,7 +2291,7 @@ wydać za mąż	to marry off
 wydostać się	to get out, to escape
 wyjść na jaw	to come to light
 wyjść po angielsku	to take French leave (to take a sudden or unannounced departure)
-wyjść w praniu	to come out in the wash (used to say that the truth will be revealed in the future)
+wyjść w praniu	to become clear later
 wyjść z siebie	to come undone, to freak out; to bend over backwards, to bust a gut
 wyjść za mąż	to get married (to a man)
 wykładać karty na stół	to put your cards on the table
@@ -2554,7 +2554,7 @@ zamieniać się w słuch	to be all ears (to be ready to listen)
 zamienić się w słuch	to be all ears (to be ready to listen)
 zamierać w krtani	to die on your lips (of words)
 zamieść pod dywan	to sweep under the rug (to conceal a problem)
-zamknij dziób	^ shut your mouth (used to tell the listener to stop talking)
+zamknij dziób	^ shut your mouth (rude)
 zamknięty w sobie	introverted, private
 zamknąć na klucz	to lock (to fasten with a lock)
 zamykać na klucz	to lock (to fasten with a lock)
@@ -2697,7 +2697,7 @@ złożyć z urzędu	to remove from office (to force someone out of an official p
 śmiać się w kułak	to laugh in your sleeve
 śmiać się z	to laugh at
 śmiech na sali	^ about a weird, caricatural situation, sometimes also an irritating, annoying one
-śmiem twierdzić	I daresay (used when the speaker wants to express an opinion in a polite but firm manner)
+śmiem twierdzić	I dare say
 śmiem wątpić	I dare doubt it
 śnić na jawie	to daydream, to woolgather
 śpieszyć się	to be in a hurry

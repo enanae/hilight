@@ -540,3 +540,28 @@ voies ferrées	railway lines
 quartier général	headquarters
 trou noir	black hole
 trous noirs	black holes
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+alors que	while, whereas, even though
+bon après-midi	have a good afternoon
+bon rétablissement	get well soon
+bonne après-midi	have a good afternoon
+bonne journée	have a nice day
+bonne matinée	have a good morning
+bonne nuit	good night
+bonne soirée	have a good evening
+c'est de l'hébreu	it's all Greek to me
+c'est du chinois	it's all Greek to me
+c'est du russe	it's all Greek to me
+comme des petits pains	like hot cakes
+comment donc	of course, certainly
+câline de bine	good heavens
+de plus en plus	more and more
+eh bien	well
+j'sais pas quoi	something, I don't know what
+nota bene	take note
+pour vous servir	at your service
+prière de	please (prière de frapper: please knock)
+quoi faire	what to do; why
+qu'est-ce qui	what (qu'est-ce qui se passe ?: what is happening?)
+tant mieux	so much the better, that's good
+zut alors	oh no, how annoying

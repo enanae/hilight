@@ -468,3 +468,7 @@
 один на одного	at each other, on each other
 той самий	the same
 знову і знову	again and again
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+героям слава	^ glory to the heroes (said by Ukrainians in answer to glory to Ukraine)
+менше з тим	never mind that, anyway
+у свинячий голос	far too late

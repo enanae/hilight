@@ -362,6 +362,7 @@ forta sig	to go too fast, ahead of true time
 fortsättning följer	to be continued
 fram och tillbaka	back and forth
 framför allt	above all (of prime importance)
+fri vilja	free will
 frisk som en nötkärna	fit as a fiddle, healthy as a horse (in perfect health)
 friska upp	to refresh
 friskriva sig	to waive
@@ -479,6 +480,7 @@ förbinda sig	to pledge (solemn promise)
 förbryta sig	to transgress
 förbättra sig	to improve yourself, to make yourself better; get better
 fördela sig	to be spread, to be divided
+före detta	former, ex-
 förege sig	to claim (of yourself, more generally)
 föregå med gott exempel	lead by example, set an example
 förekomma sig	to appear, to seem
@@ -567,17 +569,17 @@ glömma bort	to forget
 god afton	^ good evening
 god dag	^ good day
 god eftermiddag	^ good afternoon
-god fortsättning	^ a greeting phrase, literally "good continuation", meaning either:
+god fortsättning	^ happy New Year (said after Christmas and in the first days of January)
 god förmiddag	^ good morning; used after early morning, between around 10 a.m. and 12 p.m.
 god jul	Merry Christmas
 god kväll	^ good evening
-god middag	^ good day; used in the middle of the day (at about lunch time)
+god middag	^ good day (said around noon)
 god morgon	^ good morning
 god natt	^ good night
 gott nytt år	happy New Year
 gotta sig	to enjoy yourself (often in a gloating manner)
 grattis på födelsedagen	^ happy birthday!
-grena sig	to branch, to branch out (split into branches, literally or figuratively)
+grena sig	to branch, to divide into branches
 gripa efter	to reach for
 gripa efter halmstrået	to clutch at straws
 gripa in	to step in, to intervene
@@ -646,7 +648,7 @@ gå som en dans	to go very smoothly, without any problems; to go like clockwork,
 gå som på räls	to go smoothly without a hitch
 gå som smort	to go smoothly without a hitch
 gå sönder	to break, to stop working
-gå till	^ "walk to" literally and not as a particle verb; see gå and till; to happen
+gå till	^ to go to; to happen (hur gick det till?: how did it happen?)
 gå till sina fäder	to be gathered to your fathers (to die)
 gå till spillo	to be wasted, to go to waste
 gå till väga	to go about (something in a particular manner), to proceed
@@ -905,7 +907,7 @@ i all hast	in great haste
 i all synnerhet	especially
 i alla fall	anyhow, anyway; at least
 i alla händelser	in any event
-i allsin dar	on earth (expressing great surprise)
+i allsin dar	on earth (vad i allsin dar?: what on earth?)
 i anden	in spirit (non-physically)
 i andra hand	second hand; secondarily, second
 i annalkande	approaching, drawing near
@@ -1005,7 +1007,7 @@ i princip	in principle, basically
 i påskas	last Easter
 i rappet	immediately
 i regel	as a rule
-i regn och rusk	in rain and bad weather (normally literally)
+i regn och rusk	in rain and bad weather
 i runda slängar	approximately, around, give or take
 i samband med	in connection with, at the time of
 i samma ögonblick	at the very moment that
@@ -1104,6 +1106,7 @@ intressera sig för	to be interested in
 ironisera över	to speak of with irony, to make fun of
 ja jävlar	^ bloody hell (rude)
 ja tack	^ yes, please, yes, thank you
+jag med	^ me too
 jo tjena	^ yeah right, as if
 jobba häcken av sig	work your ass off
 just nu	right now
@@ -1127,10 +1130,10 @@ kasta pärlor för svinen	cast pearls before swine
 kasta pärlor åt svin	cast pearls before swine
 kasta pärlor åt svinen	cast pearls before swine
 kasta sig	to throw yourself, to rush
-kasta ut	to throw out (literally, or expel more generally)
+kasta ut	to throw out
 kasta åt vargarna	throw to the wolves
 kavla upp	to roll up (sleeves and the like)
-kavla upp ärmarna	to roll up your sleeves (literally); to roll up your sleeves (prepare to work)
+kavla upp ärmarna	to roll up your sleeves
 kila sig	to wedge
 kissa i sängen	To wet the bed; to urinate in your sleep.
 klanta sig	to blunder; to mess up, to be "klutzy" (in an extended sense that includes being klutzy in non-physical ways)
@@ -1176,12 +1179,12 @@ knorra sig	to curl (move in a curve or curl up)
 knyckla till	to crumple up
 knyta an till	to connect with
 knyta näven	to clench your fist
-knyta näven i fickan	to be or become angry without expressing or acting on it
+knyta näven i fickan	to be angry without showing it
 knyta sig	to go to bed
 knyta upp	to untie; to establish a (binding) connection (with)
 knäppa till	to button up; to suddenly get cold (of the weather)
 koka upp	to bring to a boil (or simmer)
-kom igen	^ come on; an expression of encouragement.; come on, hurry up
+kom igen	^ come on, hurry up
 komma av sig	to lose the thread
 komma fram	to arrive; to arrive at a conclusion, to conclude
 komma fram till	to reach, come up to; to conclude (reach a conclusion)
@@ -1256,7 +1259,7 @@ känna sig träffad	to feel it applies to yourself
 känna till	to be aware of, to know of
 kännas vid	to acknowledge
 kär som en klockarkatt	very enamored
-kära nån	^ good grief (expresses annoyance, alarm, and the like)
+kära nån	^ good grief, oh dear
 kånka på	to lug
 kåta upp	to make horny (sexually aroused), to turn on, to "horn up"
 köpa grisen i säcken	to buy a pig in a poke
@@ -1497,6 +1500,7 @@ mäkta med	to be able to manage
 märka ut	to mark out; to mark
 mäta sig med	to compare with
 må du tro	believe me, I can tell you
+må illa	to feel sick
 måla fan på väggen	to assume the worst is going to happen
 måna om	to care for, to look after
 måttet är rågat	I've had enough, enough is enough
@@ -1805,7 +1809,7 @@ sega sig	to move slowly
 segla ut	to sail out
 sent omsider	at long last, finally (after a long wait)
 ser man på	^ won't you look at that!, that is unexpected!
-shit pommes frites	^ An expression of amazement or surprise.
+shit pommes frites	^ wow, holy cow
 si och så	not totally great (somewhat to fairly bad)
 sida vid sida	side by side
 sig själv	himself, herself, itself, yourself
@@ -1856,7 +1860,7 @@ skriva upp	to write down; to put up a price
 skriva ut	to print, to print out; to prescribe
 skrynkla sig	to wrinkle up, to scrunch up
 skrämma någon från vettet	to scare someone out of their wits
-skulle vilja	would like (as a polite synonym of want)
+skulle vilja	would like to
 skumma av	to skim, to take the foam or cream off
 sky som pesten	to avoid like the plague
 skylla för	to accuse
@@ -1875,7 +1879,7 @@ skämmas ögonen ur sig	to be extremely embarrassed or ashamed
 skämt åsido	all kidding aside
 skära av	cut off (remove by cutting); cut off (isolate)
 skära ner	to cut back
-skära sig	to separate, to split, to break (lose homogeneity, said of milk, a sauce, etc.); (when implied) to curdle
+skära sig	to cut yourself; to curdle (of milk or a sauce)
 skärma av	to screen off (separate with a screen); to cut (yourself) off, to isolate (yourself)
 skärpa sig	to straighten up (become focused and serious, improve your behaviour, stop messing around)
 skörta upp	to charge a lot (too much) of money of; to fleece (someone)
@@ -2048,7 +2052,7 @@ stor i orden	about someone who is all hot air
 straffa sig	to have negative consequences, to be tempting (for the moment) but cause trouble later
 strida mot	to go against, to be contrary to
 strula till	to mess up (create problems) or make messier
-strunt samma	^ Milder synonym of skit samma; never mind; it doesn't matter
+strunt samma	^ never mind, it doesn't matter
 strunta i	to not care about, to ignore, to skip
 stryka med	to die; to perish, to be killed; to be destroyed, especially in an accident or disaster
 stryka på foten	to lose out, to be sacrificed
@@ -2172,6 +2176,7 @@ sätta i halsen	to choke on, to swallow the wrong way
 sätta i sig	to eat (or drink)
 sätta i vrångstrupen	to have (food or drink) go down the wrong way
 sätta igång	to start
+sätta ihop	to put together
 sätta in	to deposit (put money into an account); to put in (place inside)
 sätta käppar i hjulet	to cause obstacles (for someone or something), to put a spoke in someone's wheel
 sätta ned	to lower, to reduce
@@ -2306,7 +2311,7 @@ ta över	to take over
 tabba sig	to goof up
 tack och bock	^ thanks (for the help)!
 tack och lov	thankfully, thank God
-tack snälla	^ thank you so much (expressing deep (sincere) gratitude)
+tack snälla	^ thank you so much
 tack så mycket	thank you very much, thanks a lot
 tack vare	thanks to, normally used with a positive connotation, though it can be used sarcastically
 tacka för sig	to give a farewell or the like in connection with leaving
@@ -2362,7 +2367,7 @@ till sjöss	at sea; to sea
 till skada för	to the detriment of
 till skillnad från	unlike, in contrast to
 till slut	in the end; eventually
-till spillo	only used in gå till spillo
+till spillo	to waste (gå till spillo: to be wasted)
 till synes	apparently
 till syvende och sist	at the end of the day (when everything is taken into account)
 till sängs	to bed
@@ -2370,7 +2375,7 @@ till tusen	extremely, to the max, to a very high degree
 till vardags	on weekdays
 till varje pris	at all costs
 till väders	soaring upwards, up into the air (from a ground level)
-till väga	only used in gå till väga
+till väga	about it (gå till väga: to go about something)
 till vänster	to the left, on the left
 till yttermera visso	as further confirmation, in addition
 till övers	to spare, left
@@ -2398,7 +2403,7 @@ trampa i klaveret	to make a (social) blunder, to make a faux pas, e.g. put your 
 trampa på gasen	to hit the gas
 trappa av	taper off
 trappa upp	escalate
-trassla in sig	to get tangled up in something (literally or figuratively)
+trassla in sig	to get tangled up
 trassla sig	to tangle (become mixed together or intertwined)
 tredje från slutet	third last, antepenultimate
 tretton på dussinet	ten a penny; a dime a dozen; to be overly common
@@ -2567,7 +2572,7 @@ vare sig	either; whether
 varje gång	every time; at each occasion
 varje vecka	weekly (every week)
 varken hackat eller malet	neither fish nor fowl
-vart någonstans	^ to where?; used to ask for clarifications or specification on to where something is moving
+vart någonstans	^ where to?
 vart och ett	each one (each thing (or (rarely) neuter living thing))
 vattna sig	to water (of a mouth or eyes or the like)
 vattna ur	to leach something out of something with water (usually by soaking it); to water down

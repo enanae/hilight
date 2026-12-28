@@ -181,7 +181,6 @@ give * the cold shoulder	to ignore someone on purpose
 give a damn	to care
 give or take	approximately
 hands down	easily
-how's it going	a greeting
 what's going on	what is happening
 what's the matter	what is wrong
 what's wrong	what is the problem
@@ -1707,7 +1706,6 @@ good heavens	a word of surprise
 goodness gracious	a word of surprise
 my goodness	a word of surprise
 good man	^ well done (to a man)
-good morning	a greeting before midday
 good riddance	I am glad that it is gone
 good thinking	^ that is a clever idea
 good try	^ you did not succeed, but it was worth doing
@@ -2170,7 +2168,6 @@ just assume	^ to believe without asking; just as soon (a wrong spelling of "just
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 get off to	to begin in a certain way (get off to a good start)
 bring in	to take inside, to bring to a place; to earn; to introduce (a law); to ask someone to help
-used to	did often in the past; familiar with; used in order to
 live on	to have enough food or money to live; to continue to exist; shown on television or radio as it happens
 lay out	to arrange, to explain clearly; to spend (money)
 weigh in	to give your opinion; to be weighed before a fight
@@ -2384,3 +2381,122 @@ when it's at home	^ really, in fact (what is that when it's at home?: what does 
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 tip over	to fall over; to knock over
 hold over	to keep for later, to delay; to use as a threat against someone
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+absit invidia	no offence meant
+absque dubio	without doubt
+another county heard from	^ said when one more person joins in with an opinion
+big whoop	so what?
+bloody oath	yes, certainly
+break away	^ to leave suddenly; to become separated
+by juckies	gosh, wow
+by the immortal powers	good heavens
+c'est la vie	that's life
+chacun à son goût	everyone to their own taste
+che sara sara	what will be, will be
+chef's kiss	perfect, delicious
+con brio	with spirit (in music)
+crank up	to start (an engine); to turn up (the volume)
+do tell	^ please tell me more
+dot dot dot	said for a pause, or for something left out
+et alibi	and elsewhere
+et tu	you too? (said to a friend who betrays you)
+gao dim	settled, all done
+get across	^ to cross; to make people understand (an idea)
+good morning	said when you meet somebody in the morning
+good night	^ said when you part at night or go to bed
+good noon	said when you meet somebody at noon
+good on someone	^ well done
+good work	^ well done
+goody gumdrops	hooray; said when you are not impressed
+happy days	^ said when you are pleased
+he's unconscious	he has fainted, he cannot wake up
+heaven forbid	I hope it never happens
+hell's teeth	said when you are surprised or angry
+hello again	^ said when you meet somebody again
+heng ah	thank goodness
+here lies	^ here is buried (on a gravestone)
+here's to	^ let us drink to
+his nibs	the boss, that self-important man
+holy based	^ said when you strongly agree
+holy mother of based	^ said when you strongly agree
+holy crickets	good heavens
+holy damn	^ said when you are shocked or surprised
+holy hell	^ said when you are shocked or surprised
+honest to goodness	real, genuine; honestly
+horse hockey	nonsense
+how's every little thing	how are you?
+how's it going	how are you?
+if you like	^ if you want to; so to speak
+imagine that	^ how surprising
+in ordinary	laid up, out of service (of a warship)
+in the seven hells	on earth (what in the seven hells: what on earth)
+in witness whereof	as proof of this (in contracts)
+ink isn't dry on	was signed only just now
+jeepers creepers	goodness me
+keep someone on ice	^ to keep somebody waiting
+land sakes	goodness me
+let be	^ to leave alone; let us say that (in mathematics)
+life goes on	^ you must carry on in spite of trouble
+life happens	^ things go wrong sometimes
+like real	^ as if it were true
+no idea	^ I don't know
+no kidding	really?; that is obvious
+no smoking	you may not smoke here
+nolo episcopari	I do not want to be a bishop
+nota bene	take note
+och aye	oh yes
+oh ar	oh yes
+oo arr	oh yes
+oh boy	^ said when you are excited or worried
+oh dear	^ said when something bad or sad happens
+oh joy	how annoying (said with sarcasm)
+pigs might fly	that will never happen
+play to win	^ to play as hard as you can
+please turn left	^ take the way to the left
+please turn right	^ take the way to the right
+plough through	to get through something long or hard
+pull away	^ to move ahead; to draw back
+question mark	^ the sign at the end of a question; something uncertain
+rain or shine	whatever the weather, whatever happens
+rest in peace	^ may the dead person be at peace
+roger that	message received, understood
+roughly speaking	more or less, not exactly
+saints alive	good heavens
+sakes alive	good heavens
+say what	^ what did you say?
+she's unconscious	she has fainted, she cannot wake up
+snakes alive	good heavens
+so much win	^ a great success
+speaking of	^ while we are talking about
+steady on	calm down, don't exaggerate
+stop the presses	wait, there is important news
+suffering succotash	good heavens
+surf's up	the waves are good for surfing
+swit swoo	a whistle at somebody attractive
+wit woo	a whistle at somebody attractive
+thank heavens	I am so glad
+thank science	^ I am so glad
+thanks for coming	^ I am glad that you came
+that dog don't run	^ that will not work
+the dickens out of	very much (scare the dickens out of: to frighten badly)
+the house down	^ very much, extremely well
+to say nothing of	^ and also, not to mention
+to the letter	^ exactly as written
+top kek	very funny
+uff da	said when you are surprised, tired or relieved
+used to	did often in the past (I used to swim: I often swam); familiar with (I am used to it: I know it well)
+vel non	or not
+wah lau	said when you are annoyed or amazed
+way to go	^ well done
+well said	^ I agree, you put that well
+what in tarnation	what on earth
+what in time	^ what on earth
+why in time	^ why on earth
+what someone says goes	^ that person decides
+what's cooking	what is happening?
+where got	^ that is not true, since when?
+which line goes to	^ which bus or train goes to
+woop woop	hooray; a place far from any town
+wowie zowie	wow
+yabba dabba doo	hooray
+yes ma'am	yes (politely, to a woman)

@@ -379,3 +379,22 @@ tiempo libre	free time
 vía férrea	railway line
 vías férreas	railway lines
 libre albedrío	free will
+# Added 28 Dec 2026: definitions that were notes from a dictionary.
+a poco	really?; shortly after (a poco de llegar: shortly after arriving)
+a poco que	if only a little, with the least effort
+acabar de	to have just (acabo de comer: I have just eaten)
+caballero nomás	oh well, nothing to be done
+como suena	just as it sounds, believe it or not
+cágate lorito	holy cow (rude)
+encantado de conocerte	nice to meet you (said by a man)
+eu confío	I believe in you
+madre mía	my goodness
+mira por dónde	what do you know, how surprising
+más tarde	later
+no hay de qué	you're welcome
+no pasarán	they shall not pass
+nota bene	take note
+ojo al dato	take note of this
+palabra por palabra	word for word
+por así decirlo	so to speak
+y pico	and a bit (las dos y pico: a little after two)
