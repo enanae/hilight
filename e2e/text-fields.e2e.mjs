@@ -199,6 +199,22 @@ export async function phoneOnItsSideFieldsInVocabularysListAreSeenWhileTyping(ct
   assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in Vocabulary', "a list's name"]), [], 'the fields can be seen while they are typed in');
 }
 
+/**
+ * The definition of a phrase, written in the list, is seen whole above the keyboard (iPhone simulator, 28 Dec 2026: with
+ * the row that offers to practise above it, the box ended 40 px behind the keyboard). Safari scrolls by itself only
+ * until the letters show, and the field takes the focus as it opens.
+ */
+export async function aPhrasesDefinitionInTheListStandsAboveTheKeyboard(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a definition of a phrase']), [], 'the field can be seen while it is typed in on a phone on its side');
+  const LEFT_ABOVE_KEYBOARD = 377;
+  const entry = fieldNamed('a definition of a phrase');
+  const page = await openField(ctx, {}, entry);
+  await openKeyboard(page, entry.field, LEFT_ABOVE_KEYBOARD);
+  const field = await page.evaluate((selector) => document.querySelector(selector).getBoundingClientRect().toJSON(), entry.field);
+  assert.ok(field.top >= 0 && field.bottom <= LEFT_ABOVE_KEYBOARD, `the field lies from ${field.top} to ${field.bottom}`);
+  await page.close();
+}
+
 /** The title of the sheet left the note 30 px, less than a line of it (iPhone simulator, 26 Dec 2026). */
 export async function phoneOnItsSideANoteInPracticeIsSeenWhileTyping(ctx) {
   assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a note in Practice']), [], 'the note can be seen while it is typed');

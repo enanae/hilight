@@ -63,7 +63,7 @@ import { FindNames } from './vocab/FindNames';
 import { MARKED_HOW } from './vocab/marked-filter';
 
 /** The fields among the words listed. Those on a word's own page need nothing: Safari shows them itself. */
-const FIELDS_IN_THE_LIST = '.vocab-search, .vt-list-edit input';
+const FIELDS_IN_THE_LIST = '.vocab-search, .vt-list-edit input, .vt-phrase-missing .definition-box input';
 
 /** The way back to the open book from a word's or phrase's page: the book is named by its title. */
 const backToBook = (book: Book | null): string => `Back to ${book ? titleOf(book) : 'Book'}`;

@@ -1,16 +1,7 @@
 {
-  "branch": "claude/project-thread-0nyy1g",
-  "why": "The built header at the very top of the Home Screen app on iOS 27, now that adding HiLight and opening it are one order for the hand",
+  "branch": "claude/project-thread-i24vlb",
+  "why": "Typing in every field on an upright iPhone, which got no machine; on its side it passed on the commit before",
   "runs": [
-    {
-      "probe": "home-screen-top.js",
-      "pack": "es-dark",
-      "mac": "xcode-27"
-    },
-    {
-      "probe": "home-screen-top.js",
-      "pack": "es-light",
-      "mac": "xcode-27"
-    }
+    { "probe": "typing.js", "pack": "es" }
   ]
 }

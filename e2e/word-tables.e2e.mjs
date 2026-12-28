@@ -143,7 +143,11 @@ export async function phoneAVietnameseWordSaidTwiceAndTheFamilyWords(ctx) {
 
 export async function phoneAThaiWordBeforeTheRepeatMarkSaysWhatItAdds(ctx) {
   const page = await open(ctx, 'th', ['เด็กๆ เล่นกัน'], { เด็ก: ['Noun', 'child'] });
-  const row = await rowOf(page, 'เด็ก');
-  assert.match(row, /ๆ\s*said twice: more than one, as a group/, row);
+  // What a Thai doubling adds follows from the definition's word type: until the definition has come, the row says less.
+  const release = page.holdRequests('wiktionary.org');
+  const before = await rowOf(page, 'เด็ก');
+  assert.match(before, /ๆ\s*said twice$/, before);
+  release();
+  await page.waitFor(() => /ๆ\s*said twice: more than one, as a group/.test(window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent), { message: 'what the doubling adds, once the definition has come' });
   await shot(page, 'th-doubled-row');
 }

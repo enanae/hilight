@@ -1,3 +1,4 @@
+import ObjectiveC
 import XCTest
 
 /// The hand of a probe in the iPhone simulator: real taps, holds, swipes, typing and turns in Safari, which a script in
@@ -33,6 +34,7 @@ final class Finger: XCTestCase {
 
   func testFollowsTheProbe() throws {
     continueAfterFailure = true
+    AnimationWait.leaveOut()
     folder = URL(fileURLWithPath: try XCTUnwrap(ProcessInfo.processInfo.environment["FINGER_FOLDER"]))
     try Data().write(to: folder.appendingPathComponent("ready"))
     var number = 1
@@ -62,7 +64,8 @@ final class Finger: XCTestCase {
     case "drag":
       point(order.x, order.y).press(forDuration: order.seconds ?? 0.02, thenDragTo: point(order.toX, order.toY), withVelocity: .fast, thenHoldForDuration: 0)
     case "type":
-      if safari.keyboards.firstMatch.waitForExistence(timeout: 5) {
+      // A Mac under load can take more than 5 seconds to bring the keyboard up (27 Dec 2026).
+      if safari.keyboards.firstMatch.waitForExistence(timeout: 30) {
         safari.typeText(order.text ?? "")
       } else {
         answer = Answer(ok: false, error: "the keyboard is not open")
@@ -251,5 +254,33 @@ final class Finger: XCTestCase {
   private func names() -> [String] {
     guard let shown = try? safari.snapshot() else { return [] }
     return everything(in: shown).filter { [.button, .cell, .switch].contains($0.elementType) }.prefix(60).map { "\($0.label)|\($0.identifier)" }
+  }
+}
+
+/// XCTest waits before every touch until the app has told it that all animations have ended. Safari's word of that was
+/// lost once, and each touch then took a minute: 30 minutes went by on three of twelve fields (28 Dec 2026). The page
+/// waits itself until what it touches stands still (page.js, atRest), so only the rest of XCTest's wait is kept. XCTest
+/// has no setting for this; WebDriverAgent replaces the same method.
+private enum AnimationWait {
+  private typealias Wait = @convention(c) (AnyObject, Selector, Bool) -> Void
+  private typealias WaitForEvent = @convention(c) (AnyObject, Selector, Bool, Bool) -> Void
+
+  static func leaveOut() {
+    let app: AnyClass? = NSClassFromString("XCUIApplicationProcess")
+    let wait = NSSelectorFromString("waitForQuiescenceIncludingAnimationsIdle:")
+    let waitForEvent = NSSelectorFromString("waitForQuiescenceIncludingAnimationsIdle:isPreEvent:")
+    if let method = class_getInstanceMethod(app, wait) {
+      let original = unsafeBitCast(method_getImplementation(method), to: Wait.self)
+      let withoutAnimations: @convention(block) (AnyObject, Bool) -> Void = { process, _ in original(process, wait, false) }
+      method_setImplementation(method, imp_implementationWithBlock(withoutAnimations))
+    } else if let method = class_getInstanceMethod(app, waitForEvent) {
+      let original = unsafeBitCast(method_getImplementation(method), to: WaitForEvent.self)
+      let withoutAnimations: @convention(block) (AnyObject, Bool, Bool) -> Void = { process, _, isPreEvent in
+        original(process, waitForEvent, false, isPreEvent)
+      }
+      method_setImplementation(method, imp_implementationWithBlock(withoutAnimations))
+    } else {
+      print("The wait for animations could not be left out: this XCTest has no such method.")
+    }
   }
 }

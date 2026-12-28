@@ -58,7 +58,8 @@ describe('the keys in a record', () => {
 });
 
 describe('what a walk asks of the reader', () => {
-  it('is given for each task, with the thumb on a phone', () => {
+  // The first to ask for the thumb simulation, which takes 4 s to get ready, and longer on a busy machine (28 Dec 2026).
+  it('is given for each task, with the thumb on a phone', { timeout: 30_000 }, () => {
     const [first, second] = strainOfRecord(recordOf([{ version: 1, task: 1, action: 'task', note: 'read' }, tap(1, 500), { ...tap(2, 500), task: 2 }]));
     expect(first).toMatchObject({ task: 1, note: 'read', presses: 1, keys: null });
     expect(first.thumb.total).toBeGreaterThan(0);
