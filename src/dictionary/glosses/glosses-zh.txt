@@ -143,3 +143,9 @@
 飞来飞去	Verb	to fly here and there
 馬塔伊	Proper noun	Maathai (a surname)
 马塔伊	Proper noun	Maathai (a surname)
+攻入	Verb	to score (a goal), to break into
+登上	Verb	to get on, to climb, to reach
+致力於	Verb	to work towards, to be committed to
+致力于	Verb	to work towards, to be committed to
+有利於	Verb	to be good for, to help
+有利于	Verb	to be good for, to help

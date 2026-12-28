@@ -616,7 +616,6 @@ const FORMS: Record<string, (word: string) => string[]> = {
   tr: turkishForms,
 };
 
-/** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
 /**
  * A word joined by a hyphen is in its dictionary form when its last word is: Russian юго-восточной is юго-восточный
  * "south-eastern". The tables of forms have the last word, not the whole, which was shown as its parts (27 Dec 2026).
@@ -633,6 +632,7 @@ export function fallbackLimit(language: string): number {
   return language === 'ar' ? 8 : 3;
 }
 
+/** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
 export function fallbackForms(language: string, word: string): string[] {
   // The analyser's own reading of the word comes first: it knows 해님 is 해 + 님, where a list of endings guesses.
   const head = analysedHead(word, language);

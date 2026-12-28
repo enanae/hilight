@@ -952,7 +952,6 @@
 象征	Verb	to symbolise
 太平	Adjective	peaceful
 太平	Proper noun	Taiping
-攻入	Verb	to score (a goal), to break into
 公分	Classifier	centimetre
 對抗	Verb	to fight against, to resist
 对抗	Verb	to fight against, to resist
@@ -967,11 +966,8 @@
 時刻	Adverb	always
 时刻	Noun	moment
 时刻	Adverb	always
-登上	Verb	to get on, to climb, to reach
 之際	Postposition	at the time of, when
 之际	Postposition	at the time of, when
-致力於	Verb	to work towards, to be committed to
-致力于	Verb	to work towards, to be committed to
 局長	Noun	director (of a bureau)
 局长	Noun	director (of a bureau)
 虛擬	Adjective	virtual, fictional
@@ -1052,8 +1048,6 @@
 大同	Proper noun	Datong
 日後	Adverb	later, in the future
 日后	Adverb	later, in the future
-有利於	Verb	to be good for, to help
-有利于	Verb	to be good for, to help
 怎麽	Adverb	how
 怎麽	Adverb	why
 只要	Conjunction	as long as

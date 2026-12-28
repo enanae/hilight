@@ -1527,3 +1527,8 @@
 หน้าแดง	Verb	to blush, to go red in the face
 หน่ายหนี	Verb	to grow tired of and leave
 หัวโต	Adjective	with a big head
+กระโดดโลดเต้น	Verb	to jump up and down for joy
+ลงเรือลำเดียวกัน	Verb	to get into the same boat
+ลงเรือ	Verb	to get into a boat
+หัวเราะเยาะ	Verb	to laugh at, to mock
+เปิดเทอม	Verb	to start a new school term

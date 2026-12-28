@@ -634,12 +634,8 @@
 พาย	Verb	to row, to paddle; also: a paddle; pie
 เบ่ง	Verb	to show off, to act big; to push hard
 จอม	Noun	chief, master; the greatest at something; top, peak
-กระโดดโลดเต้น	Verb	to jump up and down for joy
-ลงเรือลำเดียวกัน	Verb	to get into the same boat
-ลงเรือ	Verb	to get into a boat
 จ้วง	Verb	to dip deep and pull (when rowing); to stab
 ลำ	Classifier	used to count boats and planes; also: trunk, stalk
-หัวเราะเยาะ	Verb	to laugh at, to mock
 ขัน	Verb	to crow (of a cock); to tighten, to screw; also: a bowl for water
 ตัวผู้	Noun	a male animal
 สนิท	Adverb	completely, soundly (หลับสนิท: sound asleep); also: close, intimate
@@ -648,7 +644,6 @@
 แสน	Adverb	very, so very; also: hundred thousand
 เนปาลี	Proper noun	Nepali (the language)
 ลักกี้	Proper noun	Lucky (a name)
-เปิดเทอม	Verb	to start a new school term
 ผม	Pronoun	I, me (said by a man)
 ผม	Noun	hair (on the head)
 กันเอง	Adjective	friendly, informal

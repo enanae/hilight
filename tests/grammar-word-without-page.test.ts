@@ -1,8 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
+import { setFormTable } from '../src/forms/registry';
+import { parseFormTable } from '../src/forms/table';
+import { entryForm } from '../src/phrases/forms';
 
 vi.mock('../src/vocab/db', () => ({
   getDefinition: vi.fn(async () => null),
@@ -30,10 +33,29 @@ describe('a grammar word the dictionary has no page for', () => {
     expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['(makes a question)']);
   });
 
-  it('shows a verb form\'s own definition when the word was found in no way, not its parts (Ukrainian "жила-була" was "sinew + was")', async () => {
-    useGrammarSenses('uk', 'сталося-не-сталося\tVerb\twhether it happened or not\n');
-    const result = await lookupWord('uk', 'сталося-не-сталося');
-    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['whether it happened or not']);
+  describe('whose definition is of a verb form', () => {
+    afterEach(() => setFormTable('es', null));
+
+    it('is left out while no table of forms says which verb it is (Spanish "tenía" would be saved as a word of its own)', async () => {
+      useGrammarSenses('es', 'tenía\tVerb\thad\n');
+      expect((await lookupWord('es', 'tenía')).ok).toBe(false);
+    });
+
+    it('follows the verb that the table gives it: tener', async () => {
+      useGrammarSenses('es', 'tenía\tVerb\thad\n');
+      setFormTable('es', parseFormTable('#hilight-forms 1 lemma-edits\ntener 3ía\n'));
+      const result = await lookupWord('es', 'tenía');
+      expect(result.ok && result.entry).toMatchObject({ word: 'tenía', lemma: 'tener', definitions: [{ text: 'had', of: 'tener' }] });
+      expect(result.ok && entryForm('tenía', result.entry)).toBe('tener');
+    });
+
+    it('is a word of its own when the table in use does not know it ("sucedió-o-no", whether it happened or not)', async () => {
+      useGrammarSenses('es', 'sucedió-o-no\tVerb\twhether it happened or not\n');
+      setFormTable('es', parseFormTable('#hilight-forms 1 lemma-edits\ntener 3ía\n'));
+      const result = await lookupWord('es', 'sucedió-o-no');
+      expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['whether it happened or not']);
+      expect(result.ok && result.entry.lemma).toBeUndefined();
+    });
   });
 
   it('leaves any other word not found', async () => {
