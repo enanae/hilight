@@ -182,6 +182,13 @@ const SHAPES = {
       <path d="M13.7 10.3l.64-2.67 5.61-5.61a1.43 1.43 0 0 1 2.02 2.02l-5.61 5.61z" />
     </>
   ),
+  // An open eye: shows a definition that stays hidden until the reader has guessed.
+  'show-definition': (
+    <>
+      <path d="M2.75 12C5 7.25 8.25 5.59 12 5.59S19 7.25 21.25 12C19 16.75 15.75 18.41 12 18.41S5 16.75 2.75 12z" />
+      <circle cx="12" cy="12" r="2.75" />
+    </>
+  ),
   // An anchor: the basic form of a word.
   'basic-form': (
     <>
