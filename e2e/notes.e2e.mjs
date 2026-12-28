@@ -318,7 +318,8 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
     if (i === 0) await shot(page, 'card-phrase');
     const card = await page.evaluate(() => document.querySelector('.practice-card .practice-phrase').textContent);
     if (await page.evaluate(() => document.querySelector('.practice-choice') !== null)) {
-      await page.key('1');
+      const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((c) => /showed no signs|signs of life/.test(c.textContent)));
+      await page.key(String(right + 1));
       await page.key('Enter');
     } else {
       await page.key(' ');

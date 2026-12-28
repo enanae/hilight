@@ -20,18 +20,22 @@ export function firstGlossOf(entry: DictionaryEntry): string | null {
   return (sense && firstGloss(sense.text)) || null;
 }
 
-/** The first sense's definition without the examples that show the word itself; '' with none. */
-function askedBy(entry: DictionaryEntry, language: string): string {
-  const text = firstSense(entry)?.text.trim() ?? '';
-  return withoutExamples(text, { language, words: [entry.word], formOf: (word) => word });
+/** A sense's definition without the examples that show the word itself. */
+function askedBy(entry: DictionaryEntry, language: string, text: string): string {
+  return withoutExamples(text.trim(), { language, words: [entry.word], formOf: (word) => word });
 }
 
 /**
  * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon; null when it has
  * none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice-card.css).
+ * Of a fixed expression only the meaning, without its name: for suerte in "¡Qué mala suerte!", "bad luck" and not
+ * "mala suerte: bad luck", which shows by the word in it which choice is right.
  */
 export function shortMeaning(entry: DictionaryEntry, language: string): string | null {
-  return firstGloss(askedBy(entry, language)) || null;
+  const sense = firstSense(entry);
+  if (!sense) return null;
+  const named = sense.expression ? `${sense.expression}: ` : '';
+  return firstGloss(askedBy(entry, language, sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text)) || null;
 }
 
 /**
@@ -39,13 +43,14 @@ export function shortMeaning(entry: DictionaryEntry, language: string): string |
  * Produce): there is room for all of it there, so nothing is cut (Ane, 10 Dec). Null when it has none.
  */
 export function wholeMeaning(entry: DictionaryEntry, language: string): string | null {
-  return askedBy(entry, language) || null;
+  return askedBy(entry, language, firstSense(entry)?.text ?? '') || null;
 }
 
 /**
  * A sense's first gloss: up to the first semicolon outside brackets ("bright; clear" is "bright", "time (progress;
  * duration)" stays whole). Labels such as "(chiefly Mandarin…)" are not in the sense: the dictionary reader keeps them
- * apart (Definition.labels).
+ * apart (Definition.labels). Without the full stop and the capital that some dictionary lines have ("A dancer."): among
+ * choices without them, they show which one is right.
  */
 export function firstGloss(text: string): string {
   let depth = 0;
@@ -53,22 +58,31 @@ export function firstGloss(text: string): string {
     const c = text[i];
     if (c === '(') depth++;
     else if (c === ')') depth = Math.max(0, depth - 1);
-    else if (c === ';' && depth === 0) return text.slice(0, i).trim();
+    else if (c === ';' && depth === 0) return plainly(text.slice(0, i));
   }
-  return text.trim();
+  return plainly(text);
 }
+
+const plainly = (gloss: string): string =>
+  gloss
+    .trim()
+    .replace(/(?<!\betc|[.\s])\.$/u, '')
+    .replace(/^(?:An?|The|To|What|Used)(?= \p{Ll})/u, (first) => first.toLowerCase());
 
 /**
  * The shape of a meaning, which a reader can see without knowing the word: a description in brackets ("(marks the
  * object)"), a grammar pattern's meaning with a place for other words ("while …", "the more … the more …", "(do)
- * something"), or a plain translation. Beside two of another shape, the one of its own shape is the answer.
+ * something"), what a verb means ("to hug"), a compound told by its parts ("paper + rest"), or a plain translation.
+ * Beside two of another shape, the one of its own shape is the answer.
  */
-type Shape = 'description' | 'gap' | 'plain';
+type Shape = 'description' | 'gap' | 'action' | 'parts' | 'plain';
 
 function shapeOf(meaning: string): Shape {
   const text = meaning.trim();
   if (/^\(.*\)$/u.test(text)) return 'description';
-  return /…|\.\.\.|\((?:do|doing|done|someone|something)\)/u.test(text) ? 'gap' : 'plain';
+  if (/…|\.\.\.|\((?:do|doing|done|someone|something)\)/u.test(text)) return 'gap';
+  if (/ \+ /u.test(text)) return 'parts';
+  return /^(?:\(not\) )?to \p{Ll}/u.test(text) && !/^to (?:the|you|me|us|him|her|them|this|that|it|date)\b/u.test(text) ? 'action' : 'plain';
 }
 
 /** A number from a text, the same each time: picks and orders choices without chance. */

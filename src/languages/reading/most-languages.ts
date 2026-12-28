@@ -25,5 +25,6 @@ export const MOST_LANGUAGES_READING = {
     wordsNeverChange: 'no',
     infinitiveAsNoun: 'no',
     nounsHaveGender: 'yes',
+    startsThatChangeWordBefore: 'no',
   },
 } satisfies { [Area in keyof ReadingAreas]: Partial<ReadingAreas[Area]> };

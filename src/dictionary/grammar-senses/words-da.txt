@@ -185,3 +185,4 @@ lav	Adjective	low; also: make!, do! (said to one person)
 høj	Adjective	high, tall; loud; also: a hill
 ret	Noun	right; court (of law); dish (of food); also: quite, rather
 vuggede	Verb	rocked, swayed
+dovne	Adjective	lazy

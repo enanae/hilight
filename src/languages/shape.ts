@@ -767,6 +767,11 @@ export interface Practice {
   /** An infinitive also has a noun's table: "el andar", "le pouvoir". */
   infinitiveAsNoun: YesNo;
   nounsHaveGender: YesNo;
+  /**
+   * The starts of a word that change the word before it, a kind each: "l'âne" but "le chat", "an apple" but "a pear",
+   * "lo zio" but "il cane". A start that goes either way (h in French) is a kind of its own.
+   */
+  startsThatChangeWordBefore: Answer<readonly RegExp[]>;
 }
 
 /** A language HiLight offers. */
