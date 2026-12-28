@@ -469,6 +469,12 @@ export interface ReflexivePronoun {
    * lei meg"); absent for the third person's, which is reflexive whatever the subject ("seg", "se", "sich").
    */
   subject?: string;
+  /**
+   * How a sentence begins that leaves its subject out, as messages and speech do: with one of these verbs right before
+   * the pronoun ("Gleder meg til helgen"), and nothing before the verb but the words in `after` ("Og har gledet meg").
+   * "Gir meg" ("gives me") and the command "Erinnere mich" are about somebody else's doing, so their verbs are not here.
+   */
+  subjectLeftOut?: { verbs: ReadonlySet<string>; after: ReadonlySet<string> };
   /** Reflexive only right after itself as subject: French "nous nous levons" (alone, "nous" is the subject). */
   doubled?: true;
   /** Reflexive only before lo, la, li, le or ne: Italian "se ne andò" ("se" alone is "if", "ce" alone "there"). */
