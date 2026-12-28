@@ -1,16 +1,20 @@
 /**
- * Two misreadings of IPADIC's that show a reader the definition of another word (Japanese starter book, 27 Dec 2026):
+ * Three misreadings of IPADIC's that show a reader the definition of another word (Japanese starter book, 27 Dec 2026):
  *
  * - a word in katakana it does not know, cut where a word it knows happens to stand in it: キャッサバ "cassava" was キャッ
  *   "eek!" + サバ "mackerel", and アナンシ "Anansi" ended in シ, "the syllable shi". No word ends in a small ッ inside a run
  *   of katakana, and a lone katakana is no word there, so such a run is one word;
- * - かれ "he" in hiragana before a particle, read as a form of かれる "to dry up" (かれの戸口 "his door").
+ * - かれ "he" in hiragana before a particle, read as a form of かれる "to dry up" (かれの戸口 "his door");
+ * - 降り after rain or snow, read as おり, "to get off": it is ふり, "to fall" (雨が降りそう "it looks like rain").
  */
 import { field, type LinderaPiece } from './lindera';
 
 const KATAKANA_ONLY = /^[ァ-ヺー]+$/u;
 const HE = 'かれ';
 const HE_READ: readonly string[] = ['名詞', '代名詞', '一般', '*', '*', '*', HE, 'カレ', 'カレ'];
+
+const FALLS_FROM_THE_SKY = /(?:雨|雪|雹|霰|霜|あられ|みぞれ|ひょう)$/u;
+const FALLING_READ: readonly string[] = ['動詞', '自立', '*', '*', '五段・ラ行', '連用形', '降る', 'フリ', 'フリ'];
 
 const touches = (piece: LinderaPiece, next: LinderaPiece | undefined) => next?.byte_start === piece.byte_end;
 const isCutWrongly = (run: readonly LinderaPiece[]) =>
@@ -35,16 +39,26 @@ const joined = (run: readonly LinderaPiece[]): LinderaPiece => ({
 const isHeBeforeParticle = (piece: LinderaPiece, next: LinderaPiece | undefined) =>
   piece.surface === HE && field(piece, 0) === '動詞' && touches(piece, next) && field(next!, 0) === '助詞' && !['て', 'ば', 'つつ', 'ながら'].includes(next!.surface);
 
+const isFallingRain = (piece: LinderaPiece, particle: LinderaPiece | undefined, noun: LinderaPiece | undefined) =>
+  piece.surface === '降り' && noun !== undefined && particle !== undefined && field(particle, 0) === '助詞' && FALLS_FROM_THE_SKY.test(noun.surface);
+
+/** The piece as it is read here. */
+function readInPlace(pieces: readonly LinderaPiece[], at: number): LinderaPiece {
+  const piece = pieces[at]!;
+  if (isHeBeforeParticle(piece, pieces[at + 1])) return { ...piece, details: [...HE_READ] };
+  if (isFallingRain(piece, pieces[at - 1], pieces[at - 2])) return { ...piece, details: [...FALLING_READ] };
+  return piece;
+}
+
 /** lindera's pieces with these misreadings mended. */
 export function mendMisreadings(pieces: readonly LinderaPiece[]): LinderaPiece[] {
   const mended: LinderaPiece[] = [];
   for (let i = 0; i < pieces.length; i++) {
-    const piece = pieces[i]!;
     const run = katakanaRun(pieces, i);
     if (run.length > 1) {
       mended.push(...(isCutWrongly(run) ? [joined(run)] : run));
       i += run.length - 1;
-    } else mended.push(isHeBeforeParticle(piece, pieces[i + 1]) ? { ...piece, details: [...HE_READ] } : piece);
+    } else mended.push(readInPlace(pieces, i));
   }
   return mended;
 }
