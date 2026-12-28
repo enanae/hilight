@@ -13,6 +13,7 @@ import { ListenButton } from '../LowButtons';
 import { CloseButton } from '../PanelControls';
 import { sentenceWindow } from '../sentence-window';
 import { wordMarks } from '../word-level';
+import { WordPanelIcon } from '../WordPanelIcon';
 import { openedPart, opensAPart, togglePart } from './opened-part';
 import { PLAIN_BUTTONS, type PlainButtonId } from './own-look';
 
@@ -60,7 +61,7 @@ function PlainButton({ id, look, onHold }: { id: PlainButtonId; look: ButtonLook
         press();
       }}
     >
-      {icon && look !== 'text' && <Icon name={icon} />}
+      {icon && look !== 'text' && <WordPanelIcon name={icon} />}
       {(look !== 'icon' || !icon) && <span>{(isOpen && hides) || label}</span>}
       {/* What only shows something about the word is no filled button: an arrow says that it opens here, and an arrow out that a page opens. */}
       {opensAPart(id) && id !== 'list' && <Icon name={isOpen ? 'chevron-down' : 'chevron-up'} />}

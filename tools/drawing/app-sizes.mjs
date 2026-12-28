@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '../../src');
 const TOKENS = join(APP, 'styles/theme-tokens.css');
-const ICONS = join(APP, 'app/components/Icon.tsx');
+const ICONS = ['Icon.tsx', 'word-panel/WordPanelIcon.tsx'].map((file) => join(APP, 'app/components', file));
 const PX_PER_REM = 16;
 const SCREENS = ['phone', 'laptop'];
 const SIZE_TOKEN = /--([a-z0-9-]+):\s*(?:([\d.]+)(px|rem)|var\(--([a-z0-9-]+)\));/g;
@@ -53,6 +53,6 @@ export function appSizes(screen, { css = readFileSync(TOKENS, 'utf8'), times = [
 }
 
 /** The lines of every icon in the app, each written as in the drawing's `d`. */
-export function appIconLines(code = readFileSync(ICONS, 'utf8')) {
+export function appIconLines(code = ICONS.map((file) => readFileSync(file, 'utf8')).join('\n')) {
   return [...code.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
 }
