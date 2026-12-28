@@ -21,7 +21,7 @@ export function PracticeLevelsHelp(): JSX.Element {
   return (
     <div class="help-touch help-practice-levels">
       <h3>How practice uses your levels</h3>
-      <p>Practice has up to four steps. First you pick the definition from three. Then you remember the definition yourself. After that, you pick the word that fits the sentence from three, and last you remember the word when you see the definition. The step a word starts on depends on its level. With phrases, and in some languages, such as Japanese and Korean, you never pick the word from three.</p>
+      <p>Practice has up to four steps. First you pick the definition from three. Then you remember the definition yourself. After that, you pick the word that fits the sentence from three, and last you remember the word when you see the definition. The step a word starts on depends on the level it is at. With phrases, and in some languages, such as Japanese and Korean, you never pick the word from three.</p>
       <div class="help-levels-drawing" style={{ '--columns': config.length }} role="table" aria-label="The step each level starts on">
         <div role="row" class="help-levels-row">
           {config.map((level) => (
@@ -44,12 +44,12 @@ export function PracticeLevelsHelp(): JSX.Element {
         {practiceMovesLevels.value ? (
           <>
             <dt>Practice moves words between levels</dt>
-            <dd>When a word reaches the step of the next level, Practice moves it up to that level. A word you keep getting right at the last step becomes Known. If you miss a word and it drops below its level’s step, Practice moves it down one level. You can turn this off in Settings, on the Practice page, with Let Practice move words between levels.</dd>
+            <dd>When a word reaches the step of the next level, it is moved up to that level. A word you keep getting right at the last step becomes Known. If you miss a word and it drops below the step for the level it is at, it is moved down one level. You can turn this off in Settings, on the Practice page, with Let Practice move words between levels.</dd>
           </>
         ) : (
           <>
             <dt>Practice only suggests a new level</dt>
-            <dd>When a word reaches the step of the next level, practice offers you that level at the end of the session. After the last step, it asks if you know the word now. Nothing changes until you choose.</dd>
+            <dd>When a word reaches the step of the next level, you are offered that level at the end of the session. After the last step, you are asked if you know the word now. Nothing changes until you choose.</dd>
           </>
         )}
         <dt>Levels you leave out of practice</dt>

@@ -95,8 +95,8 @@
   border-radius: var(--radius-pill);
 }
 .practice-run.answered[data-bar] {
-  flex: 0 0 calc(33% - 5px);
-  margin-inline-end: 5px;
+  flex: 0 0 calc(33% - var(--space-2));
+  margin-inline-end: var(--space-2);
 }
 .practice-run[data-bar] > .practice-dot {
   flex: 1 1 0;

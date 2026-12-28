@@ -272,7 +272,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--gap-rows);
-  margin: var(--space-5) 0 0;
+  margin: var(--gap-rows) 0 0;
   font-size: var(--text-lg);
   color: var(--text-muted);
 }
