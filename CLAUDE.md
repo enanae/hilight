@@ -25,6 +25,14 @@ want important things like this to be spread out a million different places acro
 look for it in [`docs/one-place.md`](docs/one-place.md), which says where each rule is and what to do when it is not
 there yet.
 
+## Simplifying is part of every change
+
+Every feature also makes the code it touches simpler, and every pull request that changes the app says how much
+complexity it adds and why (Ane, 28 Dec 2026). Run `node tools/code-measures/choices.mjs` and put its last line in the
+pull request, with the reason in a sentence if the number went up. Before you add a case, look for one that can go. No
+test stops a high number, and dividing a function does not lower it. See
+[`docs/code-measures.md`](docs/code-measures.md#what-your-change-adds).
+
 ## Screenshots
 
 There is one shared library of current screenshots: `/mnt/project-files/current-screens/`. It holds the latest picture of every screen, on phone and laptop, in light, sepia and dark, and its `INDEX.md` says what each picture shows and the commit it was taken at.
