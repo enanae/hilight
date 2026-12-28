@@ -52,17 +52,44 @@ html[data-top='desk'] > body {
 :root {
   --top-blur: 0px;
 }
+/* The blur stays away altogether while the top edge of the page is a fixed box in one plain colour, as wide as the
+   screen and at least about 11 px high: iOS then takes the bar's colour from it (seen on iOS 27.2, light and dark,
+   tools/ios-probe/home-screen-top.js). Apple does not describe this, so text still keeps below --top-blur. */
+.blur-stopper {
+  display: none;
+}
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
     :root {
       --top-blur: 24px;
     }
+    .blur-stopper {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 1; /* under the reading screen's house */
+      display: block;
+      height: 12px;
+      background: var(--bg);
+      pointer-events: none;
+    }
+    html[data-top='desk'] .blur-stopper {
+      background: var(--desk);
+    }
   }
+}
+/* Where the app starts. With a book open that is the very top: only the house stands there, a drawing with no text, and
+   .blur-stopper keeps it sharp (Ane, 28 Dec: "we can move the header a bit higher up on the home screen app now that
+   it doesn't contain text"). What opens over the book keeps its own text below the blur: panel-frame.css, vocab-layout.css. */
+:root {
+  --app-top: var(--top-blur);
+}
+:root:has(.reader-area.open) {
+  --app-top: 0px;
 }
 
 body {
   box-sizing: border-box;
-  padding-top: var(--top-blur);
+  padding-top: var(--app-top);
 }
 /* Clear of a notch or a rounded corner at the sides (a phone on its side): the book's column, and each place that
    covers the whole window, which the body's padding does not reach (it is drawn in the top layer). The word's card
@@ -103,7 +130,7 @@ input[type='range'] {
 #app {
   display: flex;
   flex-direction: column;
-  height: calc(var(--screen-h) - var(--top-blur));
+  height: calc(var(--screen-h) - var(--app-top));
   /* clip, not hidden, as .main-area: the frame of the app is never scrolled, also not by the browser bringing
      something into view (the start page's links scrolled the header away). */
   overflow: hidden; /* Safari before 16 */

@@ -162,6 +162,8 @@
   <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/launch/ipad-9-7-landscape-dark.png" />
 </head>
 <body>
+  <!-- Keeps the iPhone from blurring the top of an app opened from its Home Screen (base.css). -->
+  <div class="blur-stopper" aria-hidden="true"></div>
   <div id="app"></div>
   <!-- The page's frame until the app's script has run (loading.css, "Frame before the script"): the start
        screen's header, or, when a book was open at the end of the last visit, the reading screen with

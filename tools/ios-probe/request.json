@@ -1,14 +1,16 @@
 {
-  "branch": "claude/project-thread-8ur7yf",
-  "why": "Practice, Vocabulary, Settings, Home and a book opened and closed: only the card moves (PR 1606), in Safari and from the Home Screen, now that Safari no longer scrolls the page while its card comes",
+  "branch": "claude/project-thread-0nyy1g",
+  "why": "The built header at the very top of the Home Screen app on iOS 27, now that adding HiLight and opening it are one order for the hand",
   "runs": [
     {
-      "probe": "cards-move.js",
-      "pack": "es"
+      "probe": "home-screen-top.js",
+      "pack": "es-dark",
+      "mac": "xcode-27"
     },
     {
-      "probe": "cards-move.js",
-      "pack": "es-home"
+      "probe": "home-screen-top.js",
+      "pack": "es-light",
+      "mac": "xcode-27"
     }
   ]
 }

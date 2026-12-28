@@ -65,7 +65,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
     name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -187,7 +187,11 @@ jobs:
           # Again here: lines of the reports above are lost when the log is written fast (23 Dec 2026).
           sed 's/^/HIGHEST /' highest.log || true
           for f in *.png; do
-            sips -Z 900 "$f" --out "small-$f" > /dev/null
+            # The top of the screen in its own pixels, to see how sharp it is (home-screen-top.js).
+            case "$f" in
+              top-*) sips --cropOffset 1 1 -c 480 1290 "$f" --out "small-$f" > /dev/null;;
+              *) sips -Z 900 "$f" --out "small-$f" > /dev/null;;
+            esac
             echo "SHOT-BEGIN $f"
             base64 -i "small-$f" | tr -d '\n'
             echo

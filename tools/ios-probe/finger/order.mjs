@@ -7,6 +7,8 @@ import { join } from 'node:path';
 
 /** A Mac that is still busy after starting the simulator can take two minutes for one order. */
 const LONGEST_MS = 180_000;
+/** Safari's menus on the way to the Home Screen take two minutes by themselves (28 Dec 2026). */
+const LONGEST_BY_ACTION = { 'open-from-home-screen': 400_000 };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function until(path, ms) {
@@ -31,7 +33,7 @@ export function handIn(folder) {
     writeFileSync(`${path}.part`, JSON.stringify(order));
     renameSync(`${path}.part`, path);
     const answer = join(folder, `answer-${number}.json`);
-    if (!(await until(answer, LONGEST_MS))) {
+    if (!(await until(answer, LONGEST_BY_ACTION[order.action] ?? LONGEST_MS))) {
       stopped = true;
       return { ok: false, error: `no answer to ${JSON.stringify(order)}` };
     }

@@ -209,7 +209,8 @@
 }
 .app[data-book-card] .upload-area.hidden {
   position: absolute;
-  inset: var(--start-head-h) 0 0;
+  /* The app starts higher with a book open than without one, by the Home Screen app's blur (base.css, --app-top). */
+  inset: calc(var(--top-blur) - var(--app-top) + var(--start-head-h)) 0 0;
   /* All of it under the book's card, its own pinned button too. */
   z-index: 0;
   display: flex;
