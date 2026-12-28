@@ -463,7 +463,8 @@ function keepAt(element: HTMLElement, top: number): void {
 
 /**
  * For a part whose text arrives later: when it does (`arrived`) and the part has another height, what is under it stays
- * where it is on screen, so that a button there is not moved from under a finger. A part still under the screen is left.
+ * where it is on screen, so that a button there is not moved from under a finger. Where the part is in the lower half of the screen or under
+ * it, the reader is still at the text above, which stays instead.
  */
 function useKeptStillBelow(arrived: boolean): RefObject<HTMLDivElement | null> {
   const part = useRef<HTMLDivElement>(null);
@@ -474,8 +475,9 @@ function useKeptStillBelow(arrived: boolean): RefObject<HTMLDivElement | null> {
     const before = height.current;
     height.current = element?.offsetHeight ?? null;
     if (!scroller || before === null) return;
-    const reached = element.getBoundingClientRect().top < scroller.getBoundingClientRect().bottom;
-    if (reached) scrollTo(scroller, scroller.scrollTop + element.offsetHeight - before);
+    const screen = scroller.getBoundingClientRect();
+    const isReadingTheEnd = element.getBoundingClientRect().top < screen.top + screen.height / 2;
+    if (isReadingTheEnd) scrollTo(scroller, scroller.scrollTop + element.offsetHeight - before);
   }, [arrived]);
   return part;
 }
