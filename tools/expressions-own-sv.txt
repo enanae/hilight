@@ -966,3 +966,9 @@ stå till förfogande	to be available, to be at your disposal
 slå till reträtt	to retreat
 ge ut	to publish; to spend
 vara med	to be there, to take part; to be with
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fri vilja	free will
+må illa	to feel sick
+före detta	former, ex-
+jag med	^ me too
+sätta ihop	to put together
