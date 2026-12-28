@@ -473,12 +473,15 @@ function useKeptStillBelow(arrived: boolean): RefObject<HTMLDivElement | null> {
     const element = part.current;
     const scroller = element && scrollerOf(element);
     const before = height.current;
-    height.current = element?.offsetHeight ?? null;
     if (!scroller || before === null) return;
     const screen = scroller.getBoundingClientRect();
     const isReadingTheEnd = element.getBoundingClientRect().top < screen.top + screen.height / 2;
     if (isReadingTheEnd) scrollTo(scroller, scroller.scrollTop + element.offsetHeight - before);
   }, [arrived]);
+  // After every drawing, not only the first: the part can be drawn long after the page (with the reader's first mark).
+  useLayoutEffect(() => {
+    height.current = part.current?.offsetHeight ?? null;
+  });
   return part;
 }
 
