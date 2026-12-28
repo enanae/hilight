@@ -12,6 +12,8 @@ import { verbFacts } from '../text/verbs';
 import { isFormOf } from './registry';
 
 const WORD = /[\p{L}\p{M}]+/gu;
+/** Danish, Norwegian and Swedish "who", also in the lists as "as": "Agüero, som [brugte] sin højre fod". */
+const WHO = 'som';
 const lastPart = (before: string): string => before.split(/[,;:.!?()«»“”"–—]/u).at(-1)!;
 
 /** `before`, `after`: the text around the word in its sentence. */
@@ -23,14 +25,16 @@ export function isParticipleHere(language: string, before: string, after: string
   const isSubject = (word: string | undefined) => word !== undefined && lists.has('subject', word);
   const earlier = lastPart(before).toLowerCase().match(WORD) ?? [];
   const last = earlier.at(-1);
-  const next = /^\s+([\p{L}\p{M}]+)/u.exec(after)?.[1]?.toLowerCase();
-  if (facts.verbLast && helps(next)) return true;
+  const [, next, rest] = /^\s+([\p{L}\p{M}]+)(.*)/su.exec(after.toLowerCase()) ?? [];
+  // Dutch zijn is "his" before another word: "de aanvaller [gebruikte] zijn eerste kans".
+  const isHis = next !== undefined && lists.has('personal', next) && /^\s+\p{L}/u.test(rest!);
+  if (facts.verbLast && helps(next) && !isHis) return true;
   // Its own subject stands beside it: "da [ville] han", "at han [ønsket]", but "har han [ønsket]".
   if (isSubject(next) || (isSubject(last) && !helps(earlier.at(-2)))) return false;
   // Not "his": "Sein Sohn [erbaute] das Schloss", "van zijn materiaal". Right before it, zijn is "are".
   if (helps(last) || earlier.some((word) => helps(word) && !lists.has('personal', word))) return true;
   // A number between them is a year: "i 1999 [behandlet] retten".
-  return next !== undefined && last !== undefined && /\p{L}\s+$/u.test(before) && (lists.has('articles', last) || lists.has('prepositions', last));
+  return next !== undefined && last !== undefined && last !== WHO && /\p{L}\s+$/u.test(before) && (lists.has('articles', last) || lists.has('prepositions', last));
 }
 
 const NAMED_PARTICIPLE = /^(?:past participle|supine)\b/u;
