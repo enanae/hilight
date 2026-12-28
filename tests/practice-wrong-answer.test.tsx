@@ -27,11 +27,16 @@ describe('the first thing a definition lists', () => {
     ['bright; clear', 'bright'],
     ['10,000', '10,000'],
     ['(marks the object)', '(marks the object)'],
+    ['If something flows, it moves', 'If something flows, it moves'],
   ])('%s: %s', (definition, first) => expect(firstListed(definition)).toBe(first));
 
   it('is shortened for the line: the bracket goes first, and a word is never cut', () => {
     expect(shortened('damn (rude)', 24)).toBe('damn (rude)');
     expect(shortened('dog (an animal that barks, and is kept as a friend)', 24)).toBe('dog');
+    expect(shortened('to load (to put a load on (a means of transport))', 24)).toBe('to load');
+    expect(shortened('at once, immediately, without waiting', 24)).toBe('at once');
+    expect(shortened('If you recycle, you put things through a process', 24)).toBe('If you recycle, you put…');
+    expect(shortened('what trees are made of. It burns', 24)).toBe('what trees are made of…');
     expect(shortened('an opening in a wall or a roof with glass in it', 24)).toBe('an opening in a wall or…');
     expect(shortened('(marks the topic of the sentence: as for)', 24)).toBe('(marks the topic of the…');
   });

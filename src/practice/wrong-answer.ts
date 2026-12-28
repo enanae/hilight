@@ -41,9 +41,11 @@ export function wordDefined(entry: DictionaryEntry, asked: string): string {
 
 /**
  * The first thing a definition lists, with a bracket that belongs to it: "kitchen, cooking" is "kitchen", and
- * "damn (rude), blast" is "damn (rude)".
+ * "damn (rude), blast" is "damn (rude)". A definition for learners can be a sentence, which is not divided: "If something
+ * flows, it moves".
  */
 export function firstListed(definition: string): string {
+  if (/^(?:If|When) /u.test(definition)) return definition;
   let depth = 0;
   const end = [...definition].findIndex((c, i, all) => {
     if (c === '(') depth++;
@@ -59,12 +61,20 @@ export function phraseQuoted(definition: string): string {
   return definition.replace(/^[\s…]+|[\s….]+$/gu, '');
 }
 
-/** A definition of more than `most` letters without the bracket at its end, which explains it; one still too long ends after a whole word, with "…". */
+/** The bracket at the end of a definition, which explains it, also with another bracket inside. */
+const LAST_BRACKET = /(?<=\S)\s*\((?:[^()]|\([^()]*\))*\)$/u;
+
+/**
+ * A definition of more than `most` letters as the first thing it lists, without the bracket at its end; one still too
+ * long ends after a whole word, with "…".
+ */
 export function shortened(definition: string, most: number): string {
   if (definition.length <= most) return definition;
-  const bare = definition.replace(/(?<=\S)\s*\([^()]*\)$/u, '');
+  const first = phraseQuoted(firstListed(definition));
+  if (first.length <= most) return first;
+  const bare = first.replace(LAST_BRACKET, '');
   if (bare.length <= most) return bare;
-  return `${bare.slice(0, most + 1).replace(/[\s,;(]+\S*$/u, '')}…`;
+  return `${bare.slice(0, most + 1).replace(/[\s,;.(…]+\S*$/u, '')}…`;
 }
 
 /** What stands behind a phrase's or a grammar pattern's definition: its name, and the definition as the line quotes it. */
