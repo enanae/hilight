@@ -4,7 +4,8 @@
  * between days. An entry gives the time of day, the chapter, its first and
  * last lines, and the words looked up or marked in it, each wearing its level
  * and answering as in the book (PanelWord). Search finds the sittings a word
- * was met in.
+ * was met in. Above the days stand one of the reader's hardest pages to read
+ * again (EarlierPageRow) and, for the open book, its chapters compared (ChapterBars).
  *
  * A sitting's own page gives the two lines in full, what the sitting did to
  * each word ("looked up", "marked Known"), and Undo the marks from this
@@ -13,7 +14,7 @@
 import { bookText } from '../../../text/script';
 import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { dayName, isSameDay } from '../../../days';
 import { clockTime, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
 import { shownForm } from '../../../vocab/shown-forms';
@@ -33,39 +34,50 @@ import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
-import { OverTime } from './OverTime';
+import { ChapterBars } from './ChapterBars';
+import { EarlierPageAgain, PressedWordDefinition } from './EarlierPageAgain';
+import { EarlierPageRow } from './EarlierPageRow';
+import { readingAgain } from '../../earlier-page';
 import { descriptionOf } from '../../../languages/all';
 import { SearchField } from '../SearchField';
 import { PLACE_NAMES } from '../../place-names';
 
+type Scope = 'book' | 'all';
+
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
-  const all = sittings.value;
-  const close = () => (modal.value = null);
-  const open = id ? all.find((s) => s.id === id) : undefined;
+  const again = readingAgain.value;
+  const open = id ? sittings.value.find((s) => s.id === id) : undefined;
+  // Kept here, so that the list is as it was after a step into a session or a page.
+  const [scope, setScope] = useState<Scope>(reader.book.peek() ? 'book' : 'all');
+  useEffect(() => () => void (readingAgain.value = null), []);
+  const backToList = () => {
+    diarySitting.value = null;
+    readingAgain.value = null;
+  };
   return (
     <Modal
       title={PLACE_NAMES.diary}
       class="help-content diary-content"
       place="diary"
-      onClose={close}
-      footer={open ? <SittingNav sitting={open} /> : undefined}
-      // A sitting's page is one step in: "‹ Reading log" goes back to the list (round E, CF3).
-      back={open ? { label: PLACE_NAMES.diary, onBack: () => (diarySitting.value = null) } : null}
+      onClose={() => (modal.value = null)}
+      footer={open ? <SittingNav sitting={open} /> : again && <PressedWordDefinition language={again.page.sitting.language} />}
+      // A sitting's page, or a page read again, is one step in: "‹ Reading log" goes back to the list (round E, CF3).
+      back={open || again ? { label: PLACE_NAMES.diary, onBack: backToList } : null}
     >
-      {open ? <SittingPage sitting={open} /> : <DiaryList />}
+      {open ? <SittingPage sitting={open} /> : again ? <EarlierPageAgain key={again.page.sitting.id} page={again.page} /> : <DiaryList scope={scope} setScope={setScope} />}
     </Modal>
   );
 }
 
-function DiaryList(): JSX.Element {
+function DiaryList({ scope, setScope }: { scope: Scope; setScope: (scope: Scope) => void }): JSX.Element {
   const lang = language.value;
   const book = reader.book.value;
   const here = book ? bookIdOf(book) : null;
-  const [scope, setScope] = useState<'book' | 'all'>(here ? 'book' : 'all');
   const [query, setQuery] = useState('');
   const all = sittings.value;
-  const list = sittingsOf(all, lang, scope === 'book' && here ? here : undefined);
+  const ofBook = scope === 'book' ? here : null;
+  const list = useMemo(() => sittingsOf(all, lang, ofBook ?? undefined), [all, lang, ofBook]);
   const hits = query.trim() ? sittingsWith(all, lang, query) : null;
   // A diary with no sitting at all is only its drawing, line and button (story GT6): nothing to search or choose yet.
   if (all.length === 0) {
@@ -96,8 +108,8 @@ function DiaryList(): JSX.Element {
               ]}
             />
           )}
-          {/* All books opens with how often the reader looks words up, month by month (story PG5); not in This book. */}
-          {(scope === 'all' || !here) && <OverTime sittings={all} language={lang} />}
+          <EarlierPageRow key={ofBook} sittings={list} />
+          {ofBook !== null && <ChapterBars sittings={list} language={lang} book={ofBook} />}
           {list.length === 0 ? <NothingYet hasBook={!!book} /> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>
