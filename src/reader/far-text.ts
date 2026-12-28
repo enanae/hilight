@@ -21,7 +21,7 @@
  * (bringBackSome), as changing them all at once took 2 to 3 s in a chapter of 60,000 characters on a slow phone.
  */
 
-import { measure, measureAgain, reshape, whatChanged, type Measured } from './block-places';
+import { blockAt, firstBlockFrom, measure, measureAgain, reshape, whatChanged, type Measured } from './block-places';
 import { outAfterScroll, outForAChangeOfSize, outWithNearestBack, runsOf } from './blocks-left-out';
 import { createTextRuler } from './text-ruler';
 
@@ -47,8 +47,21 @@ export function boxOf(element: Element): DOMRect {
   return space?.isConnected ? space.getBoundingClientRect() : box;
 }
 
-/** The far text of each shown long section, for bringBackFar. */
+/** The far text of each shown long section, for bringBackFar and topOf. */
 const following = new Set<FarText>();
+
+/**
+ * Where the element starts on the page, from the top of the window, also inside a run of blocks left out. boxOf gives
+ * the whole run's box: taken for a chapter's end, it said "13 pages left" for 36 as soon as the far blocks were out,
+ * and stayed at 6 page after page (simulated readers, 27 Dec 2026).
+ */
+export function topOf(element: Element): number {
+  for (const far of following) {
+    const top = far.topOf(element);
+    if (top !== null) return top;
+  }
+  return element.getBoundingClientRect().top;
+}
 
 /**
  * Bring back the paragraphs around node, if it is in one left out of the layout, before something outside the reader
@@ -63,6 +76,8 @@ export interface FarText {
   start(): void;
   /** Lay out what is near the screen and leave out what has gone far, as the page now lies (a scroll has rested). */
   follow(): void;
+  /** Where node starts, from the top of the window, when it is left out of the layout; else null. */
+  topOf(node: Element): number | null;
   /** Bring back the paragraphs around node before the page is taken to it (to the chapter end with none). */
   bringBackAround(node: Node | null): void;
   /**
@@ -148,15 +163,6 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement, verti
     for (const space of m.spaces) watching?.coming.observe(space);
   }
 
-  /** The block that holds node, as an index, or -1. */
-  function blockAt(m: Measured, node: Node | null): number {
-    for (let at: Node | null = node; at && at !== content; at = at.parentNode) {
-      const index = m.indexOf.get(at as Element);
-      if (index !== undefined) return index;
-    }
-    return -1;
-  }
-
   /** Take in a change of the blocks' heights; when a block is gone, bring every block back for the next measure. */
   function takeIn(m: Measured): boolean {
     const change = whatChanged(m, ruler);
@@ -207,10 +213,21 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement, verti
       if (!m) return ready ? far.start() : undefined;
       if (!takeIn(m)) apply(m, outAfterScroll(m, ruler.screen(), [], !vertical));
     },
+    topOf(node) {
+      const m = measured;
+      if (!m || !content.contains(node)) return null;
+      const inside = blockAt(m, content, node);
+      // A chapter's own element (a <div> or <section> around its blocks) starts where the first block in it does.
+      const at = inside >= 0 ? inside : firstBlockFrom(m, node);
+      if (!m.out[at]) return null;
+      let first = at;
+      while (m.out[first - 1]) first--;
+      return spaceOf.get(m.blocks[at]!)!.getBoundingClientRect().top + m.starts[at]! - m.starts[first]!;
+    },
     bringBackAround(node) {
       const m = measured;
       if (!m) return;
-      const at = node ? blockAt(m, node) : m.blocks.length - 1;
+      const at = node ? blockAt(m, content, node) : m.blocks.length - 1;
       if (at >= 0 && m.out[at]) apply(m, outAfterScroll(m, ruler.screen(), [at]));
     },
     narrow() {

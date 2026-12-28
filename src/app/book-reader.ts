@@ -15,6 +15,7 @@ import { phraseStore } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { clickChangesLevel } from './level-ring';
 import { gestureScheme } from './gesture-scheme';
+import { pressClosedPanel } from './press-closed-panel';
 import {
   fontSize,
   justify,
@@ -73,6 +74,8 @@ export const reader = createReader({
   onSelectCancel: () => answers.onSelectCancel(),
   onExtend: (span) => answers.onExtend(span),
   onTapNear: (span) => answers.onTapNear(span),
+  // A press beside the text that closed the word panel does only that.
+  onTapEdge: pressClosedPanel,
   onTapWord: (span, finger) => answers.onTapWord(span, finger),
   onRingStart: (span, x, y) => answers.onRingStart(span, x, y),
   onRingMove: (x, y) => answers.onRingMove(x, y),

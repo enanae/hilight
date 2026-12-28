@@ -21,7 +21,7 @@ export function beforePress(page, point) {
       const target = control ?? word ?? el;
       if (target) {
         const r = target.getBoundingClientRect();
-        under = { kind: control ? 'control' : word ? 'word of the text' : 'nothing to press', name: nameOf(target), x: r.left, y: r.top };
+        under = { kind: control ? 'control' : word ? 'word of the text' : 'nothing to press', name: nameOf(target), x: r.left, y: r.top, w: r.width, h: r.height };
       }
     }
     return { placed, under };

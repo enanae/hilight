@@ -633,16 +633,19 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Icons
 **Rule:**
 - One icon family: line icons on a 24 px grid, 1.75 stroke with round ends, in the text colour (`Icon.tsx`). Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
-- **Drawn for the app, not stock** (Ane, 7 Dec): each icon shows what its place holds, using the app's own pictures. Where an icon stands for a word, it uses the highlighted word: a soft box with a faint fill (outlined when large, a small filled tab when small). In context = lines with one word highlighted; Test = the highlighted word behind "?"; Forms = a table of forms with one cell highlighted; Fix = the highlighted word with a pencil; Language = the globe; Reading = the open book with a highlighted word; Practice = a card with a tick, and one behind it; Words / Phrases = one word / two words under one highlight.
-- **One thing, one picture:** Data uses the Copies icon, Help's Your words uses the Vocabulary icon.
+- **A picture people already know** (Ane, 27 Dec 2026: each icon should be "as intuitively readable as possible"). Use the sign that other apps use for the same thing: a loudspeaker for Listen, a cogwheel for Settings, a triangle for a warning. Where there is none, it shows what the thing is in HiLight: Ignore is a letter over the dotted underline that an ignored word gets. It is still drawn for the app, in the family's lines, and not taken from a stock set.
+- **No grey boxes.** The highlighted word as a soft box (7 Dec) is gone: all 6 simulated readers of the old set took those icons for another set, and most were not understood.
+- **Letters** have the shape of the A in the Text icon, tall and narrow (Ane, 27 Dec: "i like that text icon font").
+- **One thing, one picture:** the Test tab uses the Practice icon, Help's Your words uses the Vocabulary icon, Settings' Data tab uses the Storage icon, and "Back up now" is the same everywhere (`back-up-icon.ts`). A thing and its opposite, or two different places, never share one.
+- **Keep the word beside the picture** where readers could not guess it: Sort words, Backups, Word splits, Words and Phrases, Origin, Ignore, Data. No drawing for these was understood alone.
 - **Sort** is the tray with a word slip going into it (Ane preferred it, 7 Dec 13:43 UTC, over a card going to two piles).
 - **Same size, same weight, same detail** (Ane: "one long and thin one looks weird next to a chunky one … same with little detail next to a lot"): near-square shapes, drawn area about 17.5 × 17.5 (wide at most 19 × 16, tall at most 16 × 18.5), two to four strokes each, no solid blocks. Glyphs (›, ×, ⋯, ✓) are the exception.
 
-**Why:** The tools menu mixed drawn desk objects and line icons; readers noticed, and did not read the drawn objects as a desk. Stock icons (pencil, database cylinder, branching nodes) said nothing about this app, and the Forms one did not say forms. Icons of different footprint and detail look unbalanced side by side in a tab row.
+**Why:** The tools menu mixed drawn desk objects and line icons; readers noticed, and did not read the drawn objects as a desk. Icons drawn from the app's own highlighted word were not understood without their words (44 simulated readers, 27 Dec). Icons of different footprint and detail look unbalanced side by side in a tab row.
 
-**From:** brand round; open points P4 (locked by Ane 7 Dec); shared components icon pass (7 Dec, drawings in shared-parts/icons/). Gerd (cataracts) found thin icons fuzzy.
+**From:** brand round; open points P4 (locked by Ane 7 Dec); shared components icon pass (7 Dec, drawings in shared-parts/icons/). Icon round (27 Dec): alternatives and what readers said, https://claude.ai/artifact/54YP7TkYsHoShxhMM3UvGK. Gerd (cataracts) found thin icons fuzzy.
 
-Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Text a big and a small A); `DeskIcon.tsx` is gone. Sort goes back to the tray with a word slip (shared parts build, SP7). The start page keeps its sample words under steps 2 and 3, because they show what a mark looks like (principle 2.11).
+Built: the tools use `Icon.tsx` (Reading log is a book with a clock, Backups a file with an arrow, Text a big and a small A); `DeskIcon.tsx` is gone. Sort goes back to the tray with a word slip (shared parts build, SP7). The start page keeps its sample words under steps 2 and 3, because they show what a mark looks like (principle 2.11).
 
 ---
 

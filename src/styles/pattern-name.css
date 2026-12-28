@@ -1,0 +1,25 @@
+/* Shared by the app and the book's shadow root (section-view.ts), as a chapter's end lists the phrases saved. */
+/* The place for the reader's word in a grammar pattern: a soft box, in a pattern's card and in its name. */
+.pattern-card-gap {
+  display: inline;
+  margin-inline: 4px;
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1.5px var(--surface-hover-strong);
+  font-size: 0.8em;
+  font-weight: 400;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A grammar pattern's name (vocab/PhraseName.tsx): its own words in the level's mark, the place for the reader's word
+   drawn as the word panel's pattern card draws a gap, in the interface's type (pattern leftovers round, 17 Dec). */
+.pattern-name-slot {
+  font-family: var(--font-ui);
+  color: var(--text-muted);
+}
+.pattern-name > .level-mark,
+.pattern-name-slot {
+  white-space: nowrap;
+}

@@ -324,7 +324,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             go on the next line together. */}
         <span class="word-panel-low-round">
           {times !== null && <TimesInBook times={times} />}
-          {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
+          {/* Fix is drawn as a pencil, wherever something is changed (Ane, 27 Dec 2026). */}
           {onFix && (
             <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title={`Fix (${ACTION_KEYS.fix})`} aria-keyshortcuts={ACTION_KEYS.fix} onClick={onFix}>
               <Icon name="tab-fix" />

@@ -48,12 +48,12 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
             Notes
           </li>
           <li>
-            <TranslateIcon />
+            <Icon name="translate-sentence" size={22} />
             Sentence translations
           </li>
         </ul>
         <p class="data-device-stays">
-          <Icon name="lock" size={18} />
+          <Icon name="privacy" size={18} />
           These stay on this {noun} unless you share a backup yourself
         </p>
         <p class="data-device-stays data-device-none">
@@ -186,14 +186,6 @@ function DeviceIcon(): JSX.Element {
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...LINE}>
       <rect x="6.5" y="3" width="11" height="18" rx="2.5" />
       <path d="M10.5 5.5h3" />
-    </svg>
-  );
-}
-
-function TranslateIcon(): JSX.Element {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...LINE}>
-      <path d="M4 6h9 M8.5 4v2 M6 6c.5 3 2.5 5.5 5 6.5 M11 6c-.5 3-2.5 5.5-5 7 M13 20l3.5-8 3.5 8 M14.2 17.5h4.6" />
     </svg>
   );
 }
