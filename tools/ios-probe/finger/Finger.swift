@@ -173,9 +173,13 @@ final class Finger: XCTestCase {
     guard add.waitForExistence(timeout: 15) else { return missing("Add") }
     for _ in 0..<30 where !add.isEnabled { Thread.sleep(forTimeInterval: 1) }
     picture("add-sheet")
-    for _ in 0..<5 where press(["Add"], within: 3) { Thread.sleep(forTimeInterval: 3) }
+    // Asked of the Home Screen, not of Safari: once Safari is out of sight, each question to it takes half a minute.
+    for _ in 0..<3 {
+      point(add.frame.midX, add.frame.midY).tap()
+      Thread.sleep(forTimeInterval: 5)
+      if screen.icons["HiLight"].firstMatch.exists { break }
+    }
     picture("after-add")
-    Thread.sleep(forTimeInterval: 4)
     return Answer()
   }
 
