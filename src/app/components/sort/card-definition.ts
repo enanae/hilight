@@ -8,6 +8,7 @@ import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { lookupWord } from '../../../dictionary/lookup';
 import { hasMeanings } from '../../../dictionary/meanings';
 import type { SortItem } from '../../../pile/pile';
+import { withoutExpression } from '../../../practice/choices';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { entryForCard } from '../../entry-for-card';
@@ -53,10 +54,15 @@ function namingPrinted(entry: DictionaryEntry, lang: string): DictionaryEntry {
   return { ...entry, definitions: entry.definitions.map((sense) => ({ ...sense, text: afterItsForm(sense, sense.text, lang) })) };
 }
 
-/** What the card shows largest (CardDefinitions): the entry's first definition, or its dictionary form's. */
+/**
+ * What the card shows largest (CardDefinitions): the entry's first definition, or its dictionary form's. The name of
+ * an expression is put back after the cut, which ends at a colon ("por: por qué", simulated readers, 28 Dec 2026).
+ */
 function firstInShort(entry: DictionaryEntry, lang: string): string {
   const first = entry.definitions.find((sense) => !sense.formOf) ?? entry.lemmaDefinitions?.[0] ?? entry.definitions[0];
-  return first ? afterItsForm(first, cutToRow(first.text), lang) : '';
+  if (!first) return '';
+  const inShort = cutToRow(withoutExpression(first));
+  return first.expression ? `${first.expression}: ${inShort}` : afterItsForm(first, inShort, lang);
 }
 
 /**

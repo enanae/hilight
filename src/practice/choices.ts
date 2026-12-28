@@ -6,7 +6,7 @@
  *
  * Pure.
  */
-import type { DictionaryEntry } from '../types';
+import type { Definition, DictionaryEntry } from '../types';
 import { withoutExamples } from './without-examples';
 
 /** The sense a card shows a word by: its first (or its dictionary form's), never a "plural of" line; undefined without one. */
@@ -34,8 +34,13 @@ function askedBy(entry: DictionaryEntry, language: string, text: string): string
 export function shortMeaning(entry: DictionaryEntry, language: string): string | null {
   const sense = firstSense(entry);
   if (!sense) return null;
+  return firstGloss(askedBy(entry, language, withoutExpression(sense))) || null;
+}
+
+/** A definition without the name of the fixed expression it is of: "bad luck" of "mala suerte: bad luck". */
+export function withoutExpression(sense: Definition): string {
   const named = sense.expression ? `${sense.expression}: ` : '';
-  return firstGloss(askedBy(entry, language, sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text)) || null;
+  return sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text;
 }
 
 /**

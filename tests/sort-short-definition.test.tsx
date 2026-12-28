@@ -25,3 +25,7 @@ it('gives the definition itself after the form it is of, not the form alone ("ir
 it('gives the definition alone when the card is headed by the form in the sentence', async () => {
   expect(await lineFor('agua', { partOfSpeech: 'Noun', text: 'water: a clear liquid' })).toBe('water');
 });
+
+it('gives the definition of an expression after its name, not the name alone ("por: por qué")', async () => {
+  expect(await lineFor('por', { partOfSpeech: '', text: 'por qué: why; for what reason', expression: 'por qué' })).toBe('por qué: why; for what reason');
+});

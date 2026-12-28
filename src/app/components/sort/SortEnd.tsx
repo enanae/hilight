@@ -72,7 +72,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
             </button>
             {open === word && (
               <div class="sort-end-change">
-                {isIgnored(outcome) && <p class="sort-hint">You will not see this word in Sort or Practice until you stop ignoring it.</p>}
+                {isIgnored(outcome) && <p class="sort-hint">You will not see this word in Sort or Practice until you choose a level for it.</p>}
                 <LevelBand
                   current={typeof outcome === 'object' ? outcome.level : null}
                   label={`Level of ${word}`}
