@@ -352,3 +352,5 @@
 漁る	Verb	to rummage through, to hunt for
 ふける	Verb	to be absorbed in; to grow late; to grow old
 子	Noun	child; young (of an animal)
+だって	Conjunction	but, because
+ありがとう	Interjection	thank you

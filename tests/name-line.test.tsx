@@ -115,6 +115,37 @@ describe('a note in brackets on where a name came from', () => {
     expect(readableDefinition('[with accusative] to wait for')).toBe('to wait for');
   });
 
+  it('leaves out a long explanation of English words that already say the same', () => {
+    expect(readableDefinition('list, register, roll (register or roll of paper consisting of an enumeration or compilation of a set of possible items)')).toBe('list, register, roll');
+    expect(readableDefinition('to serve; to call, to name (to consider (someone) as a true representative of a category); to use')).toBe('to serve; to call, to name; to use');
+    for (const kept of [
+      // One word alone: which of its meanings.
+      'party (a political group considered as a formal whole)',
+      'bank, shore (border between land and water)',
+      'Frankfurt, Frankfurt am Main (the largest city in Hesse, in central Germany)',
+      'to go, to walk (used of regular movement on foot, there and back)',
+      'must, have to (minun pitää: I must; sinun pitää: you must, you have to)',
+      'to send, to dispatch (of a person who sends a letter to somebody)',
+    ]) expect(readableDefinition(kept)).toBe(kept);
+  });
+
+  it('leaves out what a small word is for, before the words that say what it means', () => {
+    expect(readableDefinition('denotes location; above, over')).toBe('above, over');
+    expect(readableDefinition('introduces a clause of doubt: as if, that supposedly')).toBe('as if, that supposedly');
+    expect(readableDefinition('used to express pleasure, surprise, or happiness')).toBe('used to express pleasure, surprise, or happiness');
+    expect(readableDefinition('denotes static location; also an internal state')).toBe('denotes static location; also an internal state');
+  });
+
+  it('keeps the explanations that alone tell two definitions apart', () => {
+    const texts = [
+      'to commemorate, to mark (to honor the memory of someone with a ceremony)',
+      'to commemorate, to mark (to serve as a memorial to someone or something)',
+      'to record, to write down (to put something on paper so that it is kept)',
+    ];
+    const entry = readableEntry({ word: 'upamiętniać', phonetic: '', definitions: texts.map((text) => ({ text, partOfSpeech: 'Verb' })) } as DictionaryEntry);
+    expect(entry.definitions.map(({ text }) => text)).toEqual([texts[0], texts[1], 'to record, to write down']);
+  });
+
   it('leaves other brackets alone', () => {
     expect(withoutNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
     expect(withoutNotes('a king [of the Franks]')).toBe('a king [of the Franks]');

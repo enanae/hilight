@@ -66,3 +66,4 @@ verlangen	Verb	to long for, to desire
 wegsmelten	Verb	to melt away
 dichtknopen	Verb	to button up
 schijnen	Verb	to shine; to seem
+hoi	Interjection	hi, hello

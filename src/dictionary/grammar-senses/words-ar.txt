@@ -854,3 +854,5 @@
 طير	Noun	bird, birds
 حبات	Noun	pieces, single ones (of fruit); grains
 إياها	Pronoun	it, her, them (as the object)
+إما	Conjunction	either
+أنهن	Conjunction	that they (women)
