@@ -35,7 +35,7 @@ anası mezar dikecekmiş	A mnemonic to help remember the suffixes that form part
 apar topar	done in haste, in a hurry
 apul apul	waddlingly; slowly, ponderously
 ara ara	from time to time, sometimes
-ara sıra	sometimes, occasionally, at times, now and then, from time to time
+ara sıra	now and then, sometimes
 arada bir	sometimes, from time to time, now and then
 arada sırada	once in a while
 ardı sıra	immediately after, afterwards, right behind
@@ -43,7 +43,7 @@ arka arka	backwards, in reverse
 arka arkaya	back to back, one after the other
 arka planda	in the background
 arkadan arkaya	secretly, in secret, covertly
-art arda	back to back (consecutively), one after another; in a row (successively)
+art arda	one after another, in a row
 asgari ücret	minimum wage
 ata ata	throwing (over and over) away; inventing
 avaz avaz	loudly, noisily
@@ -51,7 +51,7 @@ avuç avuç	by handfuls
 ayak bileği	ankle
 aydan aya	monthly, once a month
 aynı anda	at the same moment
-aynı zamanda	at the same time, simultaneously, concurrently; also, additionally
+aynı zamanda	at the same time; also
 aynı şekilde	in the same way
 aynı şey	the same thing
 ayrı ayrı	separately, individually
@@ -87,7 +87,7 @@ bağlı olarak	depending on
 bağlı olmak	to depend on; to be attached to
 baş ağrısı	headache
 baş aşağı	In a way that the top or head is at the bottom; upside down, inverted.
-baş başa	Involving only two people in a private, intimate setting; face-to-face, tête-à-tête.
+baş başa	alone together, face to face
 baş dönmesi	dizziness
 başa baş	equally, evenly, even steven
 başa çıkmak	to cope with
@@ -113,7 +113,7 @@ bir an evvel	as soon as possible, immediately
 bir an önce	as soon as possible, immediately
 bir anda	suddenly, all at once; at a moment (beklenmedik bir anda: at an unexpected moment)
 bir anlamda	in a way
-bir ara	for a short time, for a minute; sometime in the past or the future, at one time
+bir ara	some time; for a while
 bir arada	together, collectively, en masse
 bir araya gelmek	to come together, to meet
 bir araya getirmek	to bring together
@@ -148,6 +148,7 @@ bir takım	some, a number of; a team
 bir taraftan	on the one hand
 bir tek	only, a single
 bir türlü	just cannot, however hard you try; somehow
+bir varmış bir yokmuş	once upon a time
 bir yana	aside, apart from
 bir yandan	on the one hand
 bir yerde	somewhere
@@ -176,7 +177,7 @@ boş ver	^ never mind, forget it, it doesn't matter
 boş yere	in vain, to no purpose
 bu akşam	this evening
 bu arada	by the way
-bu açıdan	from this point of view, in this regard, in view of the aforementioned point
+bu açıdan	from this point of view
 bu bakımdan	from this point of view, in this regard, in view of the aforementioned point
 bu defa	this time
 bu durumda	in this case
@@ -185,13 +186,13 @@ bu gidişle	at this rate, if things go on like this
 bu kadar	this much, so
 bu kez	this time
 bu konuda	on this subject, about this
-bu nedenle	for this reason, therefore, hence; as a result, thus, consequently
+bu nedenle	that is why, therefore
 bu sabah	this morning
 bu sayede	thanks to this
 bu sebeple	for this reason, therefore, hence; as a result, thus, consequently
 bu sefer	this time
 bu sırada	meanwhile
-bu yüzden	for this reason, therefore, hence; as a result, thus, consequently
+bu yüzden	that is why, therefore
 bu şekilde	in this way
 bugünden itibaren	from today
 bugüne kadar	until today
@@ -804,7 +805,7 @@ ziyaret etmek	to visit
 öğle yemeği	lunch
 öğleden sonra	in the afternoon, p.m.
 öğleden önce	in the morning, a.m.
-üst üste	one on top of another; in quick succession, in a row
+üst üste	one on top of the other; in a row
 ışıl ışıl	brightly, sparkly
 şaka gibi	unbelievable
 şaka maka	joking aside, believe it or not

@@ -281,7 +281,6 @@ a mandar	^ awaiting your orders; at your service
 hacer caso omiso	to take no notice
 hacer caso omiso de	to ignore, to take no notice of
 una pasada	amazing, brilliant; a lot
-golpe de estado	coup (the army or another group taking over a country by force)
 a la cuenta	^ apparently; seemingly
 por la cara	for free, without paying; without any effort
 poner el dedo	^ to tattle on; to betray (someone); to expose (someone) as a wrongdoer or culprit;
@@ -398,3 +397,56 @@ ojo al dato	take note of this
 palabra por palabra	word for word
 por así decirlo	so to speak
 y pico	and a bit (las dos y pico: a little after two)
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+sin embargo	however, nevertheless
+mientras que	while, whereas
+cerca de	near; about, nearly
+a partir de	from, starting from
+un poco	a bit, a little
+por encima	over, above; roughly, without care
+de nuevo	again
+pese a	in spite of, despite
+en general	in general, generally
+una vez	once, one time; as soon as
+había una vez	once upon a time there was
+érase una vez	once upon a time there was
+darse cuenta de	to realise, to notice
+tener en cuenta	to keep in mind, to take into account
+como sea	anyhow, somehow
+por supuesto	of course
+de hecho	in fact, actually
+a su vez	in turn
+de modo que	so that, so
+puede que	it may be that, maybe
+a menudo	often
+al margen	on the sidelines, left out; apart from
+de acuerdo	agreed, all right; according to (de acuerdo con: according to)
+más o menos	more or less
+por lo general	usually, in general
+a caballo	on horseback
+por medio de	by means of, through
+de ahí	hence, that is why
+de ciencia ficción	science fiction
+y medio	and a half
+de vuelta	back
+aun así	even so
+de pie	standing
+hacerse pasar por	to pretend to be
+en serio	seriously, really
+a tientas	feeling your way in the dark
+de costumbre	usual (como de costumbre: as usual)
+a domicilio	to your home, home (delivery)
+de lujo	luxury, luxurious
+a corto plazo	in the short term
+sin lugar a dudas	without a doubt
+por último	finally, lastly
+siempre y cuando	as long as, provided that
+en cualquier momento	at any moment, any time
+para entonces	by then
+al lado de	beside, next to
+golpe de estado	coup, taking over a country by force
+al exterior	outside; abroad
+en cuanto	as soon as
+por favor	please
+al menos	at least
+de vez en cuando	now and then, from time to time

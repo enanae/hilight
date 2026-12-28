@@ -472,3 +472,5 @@
 героям слава	^ glory to the heroes (said by Ukrainians in answer to glory to Ukraine)
 менше з тим	never mind that, anyway
 у свинячий голос	far too late
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+незважаючи на	in spite of, despite

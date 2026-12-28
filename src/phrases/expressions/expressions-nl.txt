@@ -20,10 +20,10 @@ aan bod komen	to be featured, to figure; to come up for auction
 aan boord	on board, aboard
 aan de drank	addicted to alcohol, abusing alcohol
 aan de gang	ongoing
-aan de hand	going on (wat is er aan de hand? what is going on?)
+aan de hand	going on (wat is er aan de hand?: what is going on?)
 aan de hand van	on the basis of, by means of, using
 aan de hand zijn	to occur, happen, go on, be at hand
-aan de lopende band	continuously (as if on an assembly line)
+aan de lopende band	non-stop, all the time
 aan de orde komen	to come up, to be discussed
 aan de slag	at work
 aan de slag gaan	to get to it, to hit the ground running
@@ -45,7 +45,7 @@ aan weerszijden	on both sides
 aan zijn einde komen	to die
 aan zijn lot overlaten	to leave someone to their own devices, to leave someone to their fate
 achter de hand	in reserve, kept aside for when the need arises
-achter de rug	having ended in the recent past, especially for unpleasant things
+achter de rug	over, behind you
 achter gesloten deuren	behind closed doors
 achter het net vissen	to miss an opportunity, miss the boat, to be too late
 achter slot en grendel	locked up
@@ -271,6 +271,7 @@ en masse	en masse, in large amounts
 en profil	portrayed sideways
 er niets van bakken	to fail, be terrible at something
 er warmpjes bij zitten	to sit pretty
+er was eens	once upon a time there was
 er zin in hebben	to feel like it
 eraan moeten geloven	to suffer the consequences; to be destroyed
 ergens anders	somewhere else, elsewhere
@@ -338,7 +339,7 @@ het bekijken	to get stuffed, to forget it (implying "I'm out of here")
 het besterven	to die, to suffer badly; to be shocked, to be overwhelmed with emotion
 het bijltje erbij neerleggen	to give up, stop
 het bleef bij	it went no further than, it stayed at (het bleef bij woorden: it never went beyond words)
-het doen	to function, to work; to have sex, to do "it"
+het doen	to work (of a machine); to do it
 het druk hebben	to be busy
 het eens zijn	to agree
 het eens zijn met	to agree with
@@ -361,7 +362,7 @@ het loodje leggen	to kick the bucket, to be pushing up daisies
 het lot tarten	to tempt fate
 het mis hebben	to be wrong
 het onderspit delven	to lose, be defeated
-het over hebben	to talk about (waar heb je het over? what are you talking about?)
+het over hebben	to talk about (waar heb je het over?: what are you talking about?)
 het redden	to manage, to cope, to make it
 het rijk alleen hebben	To be home alone, to have your residence all for yourself.
 het schip ingaan	to suffer a loss, to lose, to be scammed
@@ -395,7 +396,7 @@ in acht nemen	to take into account
 in alle staten	in a flap, in a state, beside yourself, very agitated, very upset
 in allerijl	hurriedly, swiftly
 in arren moede	out of desperation, lacking any further hope or recourse, at your wit's end
-in beslag nemen	to take up (time, space); to seize
+in beslag nemen	to take up (time or space); to seize
 in blijde verwachting	pregnant, expecting
 in bonis	well-off, wealthy, in funds; possessing wealth, especially in money and/or property
 in brand steken	to set on fire
@@ -404,7 +405,7 @@ in de bloemetjes zetten	to celebrate, to treat
 in de boot nemen	to pull a prank on; to play a practical joke on, (also) to deceive, to con
 in de buurt	nearby, close by; near
 in de dop	in the making, budding
-in de eerste plaats	first of all; in the first place; first things first; firstly
+in de eerste plaats	first of all, in the first place
 in de fik	on fire, ablaze, aflame
 in de gaten houden	to keep an eye on; to remember, to keep in mind
 in de hand houden	to control, to keep under control
@@ -482,7 +483,7 @@ in hoeverre	to what extent
 in ieder geval	in any case, anyhow
 in iemands rapen schijten	play a dirty trick on; take advantage; ruin it with somebody
 in ijltempo	in no time (very quickly)
-in kaart brengen	to put on a map, to map; to inspect, to investigate, to assess
+in kaart brengen	to map, to get a clear picture of
 in kannen en kruiken	all done, fully decided, signed, sealed, and delivered
 in koelen bloede	in cold blood
 in kwestie	in question; concerned
@@ -491,7 +492,7 @@ in lichterlaaie	ablaze
 in naam der wet	in the name of the law
 in naam van	in the name of
 in nevelen gehuld	Obscure, shrouded in mystery; mysterious.
-in orde	in order, correct, right, okay, as it should be
+in orde	in order, all right
 in overweging nemen	to take into consideration
 in petto	in store
 in plaats van	instead of, in place of
@@ -579,7 +580,7 @@ lopende band	assembly line
 losse handen hebben	to be prone to hitting others; to be violent; to be physically abusive
 luisteren naar	to listen to
 maakt niet uit	it's all right, it's OK, it doesn't make a difference
-maar liefst	no less than, as much as (indicating a certain amount of amazement)
+maar liefst	no less than
 man en paard noemen	to call a spade a spade, to call it as you see it
 mea culpa	^ mea culpa (interjection acknowledging your own fault)
 meer bekend als	also known as (used to introduce an alternative name)
@@ -623,7 +624,7 @@ met vuur spelen	to play with fire
 met zijn leven betalen	to pay with your life (to die as a result of your actions)
 met zijn talenten woekeren	to exploit your talents (gifts) to the full
 middelbare school	secondary school
-mijns inziens	in my opinion, in my understanding, as far as I'm concerned
+mijns inziens	in my opinion
 min of meer	more or less, approximately
 minder dan	less than
 missie geslaagd	^ mission accomplished!
@@ -646,7 +647,7 @@ naar de mutsaard rieken	to smack of heresy (to be suspected of having heretical 
 naar het schijnt	apparently
 naar iemands pijpen dansen	to dance to someone's tune
 naar rato	pro rata
-naar verluidt	allegedly, supposedly (according to general belief, true or otherwise)
+naar verluidt	reportedly, it is said
 naar willekeur	arbitrarily; at will; at random
 naast de pot pissen	to cheat, to commit adultery
 naast het net vissen	to miss out, to miss the boat
@@ -659,7 +660,7 @@ net zo goed	might as well
 net zoals	like, just like
 niet alleen	not only; not alone
 niet eens	not even (hij kon niet eens lopen: he could not even walk); disagreeing (het niet eens zijn: to disagree)
-niet meer	no more (not anymore, no longer)
+niet meer	no longer, not any more
 niet meer dan	no more than, only
 niet van de lucht	persistent, not fleeting
 niet veel zaaks	unimpressive
@@ -695,7 +696,7 @@ om het echie	for real, not just for fun
 om het even	all the same, no matter
 om het leven brengen	to kill
 om het leven komen	to be killed, to lose your life
-om te beginnen	first of all, to begin with, for starters, for one
+om te beginnen	to begin with
 om te kotsen	disgusting, revolting
 om zeep helpen	to kill, to snuff, to rub out
 omwille van	for the sake of, for ...'s sake
@@ -729,7 +730,7 @@ ook al	even though, despite that
 ook alweer	again (hoe heet je ook alweer?: what is your name again?)
 op apegapen liggen	to struggle for breath; to be in a bad state (exhausted or close to death)
 op basis van	on the basis of, based on
-op de been	standing; upright; up; awake; having got up
+op de been	on your feet, up and about
 op de bonnefooi	without a plan, in an improvised fashion
 op de hak nemen	to make fun of
 op de helling zetten	to jeopardize
@@ -756,7 +757,7 @@ op een houtje bijten	To have nothing to eat (due to poverty or famine).
 op een kluitje	packed together, close to each other
 op een laag pitje	in a state of low intensity or urgency; on the back burner
 op eigen benen staan	to stand on your own two feet (to be independent and self-sufficient)
-op eigen houtje	of your own accord, on your own initiative; on your own, unaided
+op eigen houtje	on your own, without asking
 op en neer	up and down
 op glad ijs bevinden	to skate on thin ice
 op goed geluk	in a shot-in-the-dark manner
@@ -966,7 +967,7 @@ ter wille van	for the sake of
 ter zake	to the point, on topic, pertinent, topical
 ter ziele	dead, deceased
 terzelfder tijd	at the same time (simultaneously)
-to go	to go; appended to noun phrases to indicate takeaway meals or takeaway establishments
+to go	to take away (of food)
 toi toi toi	^ toi, toi, toi, break a leg
 tol betalen voor	to bear the consequences, to pay the price
 tot aan	up to, until
@@ -994,7 +995,7 @@ tot ziens	see you; bye
 tsjin tsjin	^ cheers!
 tuk hebben	to fool, trick, hoodwink, deceive
 tussen de oren	between the ears (in your mind)
-uit de buurt	faraway, not close by, out of the way; inaccurate, far from the mark
+uit de buurt	away, not nearby
 uit de doeken doen	to explain, to reveal, to outline
 uit de grond stampen	to rapidly build from scratch
 uit de hand lopen	To get out of hand.
@@ -1037,7 +1038,7 @@ van de koude grond	cultivated in the open air while rooted in the soil; amateuri
 van de leg	Not laying eggs due to stress, disease or some other factor.
 van de oude stempel	of the old school, pertaining to an old-fashioned style or way of thinking
 van de partij	^ Present, involved.
-van de week	this week (during the current week, whether past or future)
+van de week	this week
 van de weeromstuit	as a result; in response, promptly
 van de wijs	Distraught, confused or upset.
 van den domme houden	to play dumb (feign stupidity or ignorance)
@@ -1047,7 +1048,7 @@ van ganser harte	wholeheartedly
 van gedachten veranderen	to change your mind
 van gemeentewege	by the municipal government
 van goeden huize	of good stock; from a good family
-van harte	from the bottom of your heart, sincerely, cordially, with love
+van harte	from the heart; congratulations
 van hier en ginder	careless; sloppy; so-so
 van hogerhand	from higher up in a hierarchy; from a higher-up; from above
 van jetje geven	to put all your effort into, to do your best for
@@ -1101,7 +1102,7 @@ vlees noch vis	neither fish nor fowl
 voet bij stuk houden	to stand firm, to not give in to threats or pressure
 voor aap staan	to be humiliated, to be put in an awkward position
 voor de bijl gaan	to be beaten; to give in
-voor de boeg hebben	to experience (hardship), to have (an ordeal)
+voor de boeg hebben	to have ahead of you
 voor de bühne	done merely to impress onlookers rather than for substantial reasons
 voor de dag komen	to come forth
 voor de geest halen	to recall, remember, call to mind, bring to mind
@@ -1246,7 +1247,7 @@ zonder dat	without
 zonder slag of stoot	without a fight, without putting up a fight, meekly
 zonder twijfel	undoubtedly, surely, definitely, without doubt
 zorgen maken	to worry
-zorgen voor	to take care of, to see to, to arrange, to make sure; to care for, to nurse
+zorgen voor	to take care of, to look after; to make sure of
 zoveel mogelijk	as much as possible, as many as possible
 zwaar tillen aan	to care a lot about, to be upset about
 zwart op wit	in writing; thereby often implied to be legally binding or otherwise indisputable

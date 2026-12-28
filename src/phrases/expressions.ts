@@ -379,7 +379,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
   }
   const beforeVowel = matching(language).beforeVowel;
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && beforeVowel?.[part.word] === word) || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || (((i === 0 && anyForm) || (lastAny && i > 0 && i === pattern.length - 1 && !lists.has('personal', part.word))) && part.forms.includes(word));
+    part.word === word || (i > 0 && beforeVowel?.[part.word] === word) || (i > 0 && otherSpellings(language) === 'without hamza' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists, language)) || (((i === 0 && anyForm) || (lastAny && i > 0 && i === pattern.length - 1 && !lists.has('personal', part.word))) && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -390,7 +390,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     // An object pronoun may stand inside ("ba meg om"), but not the reflexive: "vendte seg til" is vende seg til,
     // never vende til (Undset's Jenny, 14 Dec: "styrte sig over" read as styre over, to rule over).
     const pronoun = lists.has('reflexive', part.word);
-    if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists)) return null;
+    if (pronoun && reflexiveHere(part.word, parts, at + skipped, own[0] ?? at, lists, language)) return null;
     // A "not" inside an expression negates its verb ("får ikke lov": (not) allowed; "for ikke å", "det ikke finnes").
     // An expression with no word that inflects has no verb to negate, and a "not" there makes another phrase: "noch
     // nicht einmal" is not even, never noch einmal (again); "dies nicht und das" is no dies und das.
@@ -412,14 +412,19 @@ function inflects(pattern: readonly string[], language: string): boolean {
 
 /**
  * Whether `word` at `where` stands for an expression's "seg": the reflexive itself, or a pronoun of another person
- * whose subject is in the clause before it ("jeg er lei meg"), or in an order with the verb first ("Skynd deg!").
- * "Hun ga meg" is not "gi seg" (to give up).
+ * whose subject is in the clause before it ("jeg er lei meg"), or the person spoken to in an order with the verb first
+ * ("Skynd deg!"). "Hun ga meg" and "Gi meg boken" are not "gi seg" (to give up).
  */
-function reflexiveHere(word: string, parts: readonly Part[], where: number, verbAt: number, lists: GrammarLists): boolean {
+function reflexiveHere(word: string, parts: readonly Part[], where: number, verbAt: number, lists: GrammarLists, language: string): boolean {
   if (!lists.has('reflexive', word)) return false;
   const subject = lists.subjectOf(word);
   if (subject === undefined) return true;
-  return verbAt === 0 || parts.slice(0, where).some((part) => part.word === subject);
+  return (verbAt === 0 && isSecondPerson(word, language)) || parts.slice(0, where).some((part) => part.word === subject);
+}
+
+/** Whether a reflexive pronoun is of the person a command speaks to ("deg", "euch"). */
+function isSecondPerson(pronoun: string, language: string): boolean {
+  return verbFacts(language)?.reflexive?.pronouns[pronoun]?.persons.some((person) => person.startsWith('2')) ?? false;
 }
 
 /**

@@ -7,7 +7,6 @@ presidente da câmara	mayor
 cada vez mais	more and more
 # Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
 # readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
-do que	than (after more, less, better...)
 tal como	just as, like
 por outro lado	on the other hand
 um pouco	a little
@@ -52,7 +51,6 @@ não deixava de	did not fail to
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
 para que	so that; in order to
 e se	what if
-cada vez	each time; more and more (cada vez mais)
 um bocado	quite a bit
 meu deus	oh my God
 de cabeça	from memory; off the top of your head
@@ -65,7 +63,6 @@ graças a deus	thank God
 quem sabe	who knows; maybe
 de fato	in fact, indeed
 a par	informed, up to date
-será que	I wonder if (introduces a doubtful question)
 não importa	no matter, regardless
 fazer mal	to harm; to be bad for you
 em dia	up to date
@@ -506,3 +503,86 @@ vida que segue	life goes on
 viu só	you see?
 você vem sempre aqui	do you come here often?
 ô louco	wow
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+além de	besides, in addition to; beyond
+para além de	besides, apart from; beyond
+depois de	after
+do que	than
+dentro de	inside, within; in (dentro de uma hora: in an hour)
+através de	through
+fora de	outside, out of
+acima de	above; over, more than
+além disso	besides, moreover
+ao longo de	along; throughout
+diante de	in front of, facing; faced with
+por volta de	around, about
+desde que	since; as long as, provided that
+sendo que	with (of a detail that is added); since
+abaixo de	below, under
+por conta de	because of
+em torno de	around; about
+que vem	next (semana que vem: next week)
+de qualidade	good, of high quality
+cada um	each one, everyone
+ao todo	altogether, in all
+o qual	which, whom
+ao vivo	live (of a concert or a broadcast)
+em geral	generally, in general
+ano que vem	next year
+ao redor de	around; about
+em meio a	in the middle of, amid
+em vez de	instead of
+por sua vez	in turn
+sem dúvida	without doubt, certainly
+de olho	keeping an eye on
+o tempo todo	all the time
+o tempo inteiro	all the time
+na prática	in practice
+em cima de	on, on top of
+por trás	from behind; behind
+nas mãos de	in the hands of
+será que	I wonder if
+o quê	what
+dado que	given that, since
+em nome de	in the name of, on behalf of
+desde então	since then
+para casa	home (ir para casa: to go home)
+por acaso	by chance
+sem precedentes	never seen before
+de cor	by heart
+como se	as if, as though
+em andamento	under way, in progress
+tomar conta de	to take care of; to take over
+em vão	in vain, for nothing
+prestes a	about to
+cada vez	each time (cada vez mais: more and more)
+em comum	in common
+a não ser	except, unless
+em curso	in progress, current
+à medida que	as (à medida que cresce: as it grows)
+algum dia	some day
+pelo contrário	on the contrary
+aí está	there it is, there you have it
+em questão	in question
+por favor	please
+dar a entender	to hint, to imply
+a pé	on foot
+à primeira vista	at first sight
+em última análise	in the end, ultimately
+à vontade	at ease, comfortable; as much as you like
+tão logo	as soon as
+cair por terra	to fail, to come to nothing
+já chega	that's enough
+quem quer que	whoever
+quer dizer	that is, I mean; it means
+já era	was already (já era tarde: it was already late); it's over
+o quanto	how much
+de novo	again
+às vezes	sometimes
+por causa de	because of
+apesar de	in spite of, despite
+pelo menos	at least
+de repente	suddenly
+de vez em quando	now and then
+de esquerda	left-wing
+de direita	right-wing

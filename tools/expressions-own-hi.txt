@@ -317,3 +317,6 @@
 विकसित करना	to develop
 धन्यवाद देना	to thank
 ध्यान देना	to pay attention
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+आपस में	with one another, among themselves
+वास्तव में	really, in fact

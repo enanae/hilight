@@ -418,3 +418,14 @@ tanıştığıma memnun oldum	nice to meet you
 tanıştığımıza memnun oldum	nice to meet you
 çok yaşa	bless you (after a sneeze); long live
 çok yaşayın	bless you (after a sneeze)
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+aynı zamanda	at the same time; also
+bu yüzden	that is why, therefore
+bu nedenle	that is why, therefore
+üst üste	one on top of the other; in a row
+baş başa	alone together, face to face
+bu açıdan	from this point of view
+art arda	one after another, in a row
+bir ara	some time; for a while
+ara sıra	now and then, sometimes
+bir varmış bir yokmuş	once upon a time

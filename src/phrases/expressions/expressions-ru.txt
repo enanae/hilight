@@ -1,5 +1,5 @@
 а именно	namely
-а капелла	a cappella (performed by a choir with no instrumental accompaniment)
+а капелла	a cappella, without instruments
 а также	as well as, and also
 ай да	good old, what a; truly, indeed
 бабка надвое сказала	it's a toss-up, it's up in the air, your guess is as good as mine, it's on the fence
@@ -60,11 +60,11 @@
 в живых	alive (having life)
 в заключение	in conclusion (as a conclusion)
 в значительной мере	to a marked degree, to a large extent, to a considerable extent
-в итоге	in the end; as a result (consequently, effectively)
+в итоге	in the end, as a result
 в качестве	as (in the capacity/role of)
 в конечном счете	in the end, ultimately
 в конечном счёте	in the end, ultimately
-в конце концов	at long last, in the end, finally, ultimately; after all
+в конце концов	in the end, after all
 в курсе	in the know, aware, abreast, informed
 в лес дрова возить	to bring owls to Athens, to carry coals to Newcastle (to do something that is not needed)
 в лицо	in the face; by sight
@@ -76,7 +76,7 @@
 в области	in the field of
 в обратную сторону	in the opposite direction, about (to a reversed position)
 в общей сложности	in total, all told
-в общем	in general, generally, all in all, on the whole, by and large
+в общем	in general, on the whole
 в общем-то	actually, on the whole
 в один голос	with one voice
 в одиночку	by yourself (without company)
@@ -94,7 +94,7 @@
 в поисках	after (in pursuit of, seeking)
 в полном смысле слова	in every sense of the word
 в пользу	in favour of; for the good of
-в порядке	in order; all right, in good trim, in kilter (in good health)
+в порядке	in order, all right
 в порядке вещей	par for the course; standard, expected, normal, not uncommon
 в последнее время	lately, of late, these days (in recent times)
 в последний момент	in the nick of time
@@ -176,7 +176,7 @@
 вместо того чтобы	instead of
 внешний вид	appearance, looks
 во благо	in favour of, for the sake of, for the benefit of
-во время	during (within a given time interval)
+во время	during
 во всеуслышание	publicly
 во всяком случае	in any case, at any rate
 во всё горло	at the top of your lungs (very loudly)
@@ -198,7 +198,7 @@
 ври больше	tell it to Sweeney; tell it to the marines
 вроде бы	apparently, seemingly
 вроде как	kind of, sort of
-вряд ли	I doubt it, (it is) unlikely, probably not, I'm afraid not; hardly, scarcely
+вряд ли	hardly, probably not
 все же	still, all the same, nevertheless
 все наверх	^ all hands on deck! (order)
 все права защищены	all rights reserved (copyright notice formula)
@@ -214,7 +214,7 @@
 вступить в силу	to come into force, to take effect
 всё больше	more and more
 всё в порядке	^ no worries, not to worry, everything is fine
-всё время	all along (duration); always, all the time
+всё время	all the time
 всё ещё	still, yet, as yet
 всё же	still, all the same, nevertheless
 всё равно	it’s all the same; it doesn’t matter; anyway; in any case
@@ -286,7 +286,7 @@
 до поры до времени	for the time being, in the meantime, temporarily, until the (right) time comes
 до посинения	until you are blue in the face, for a long time
 до свидания	^ goodbye, see you later
-до сих пор	still, so far, yet, as yet, hitherto, up to now, thus far; till now
+до сих пор	still, until now
 до скольки	until what time, until when, how long, how late; until what age, for how many years
 до скорого	^ see you soon
 до скорой встречи	^ see you soon (goodbye)
@@ -395,7 +395,7 @@
 изо дня в день	from day to day, day after day
 или же	or, or else
 именно поэтому	that is exactly why
-иметь в виду	to mean (to signify); to bear in mind, to keep in mind, to consider, to note
+иметь в виду	to mean; to bear in mind
 иметь возможность	to be able to, to have the chance to
 иметь дело с	to deal with
 иметь значение	to matter
@@ -412,7 +412,7 @@
 к примеру	for example, for instance
 к слову	by the way
 к сожалению	unfortunately
-к счастью	fortunately (it is fortunate that)
+к счастью	fortunately, luckily
 к тому времени	by that time
 к тому же	besides, moreover
 каждый раз	every time
@@ -538,7 +538,7 @@
 на пустом месте	from scratch, from nothing, out of nothing
 на равных	as equals, on an equal footing, on equal terms
 на раз	easily, without difficulty
-на самом деле	as a matter of fact, in fact, in actual fact, actually, in reality
+на самом деле	in fact, actually
 на своих двоих	on foot
 на скорую руку	quickly, at once, immediately, without delay (e.g. make food or prepare for something)
 на славу	A-1, first rate, excellent; well done
@@ -603,7 +603,7 @@
 невооружённым глазом	with the naked eye
 независимо от	regardless of
 некоторым образом	after a fashion, in a way
-несмотря на	in spite of, despite (the action must be completed in advance); notwithstanding
+несмотря на	in spite of, despite
 несмотря ни на что	against all odds (despite seemingly insurmountable opposition or probability)
 несолоно хлебавши	empty-handed (having given or received nothing)
 нет бы	should have
@@ -638,7 +638,7 @@
 один и тот же	the same, one and the same
 один как перст	completely alone/lonely (with no family, friends or partners)
 одним словом	in short, in a word
-одно и то же	the same thing, the same, one and the same
+одно и то же	the same thing
 одно целое	single whole
 одну минуточку	^ wait a minute, one moment, please
 оказать влияние	to influence
@@ -680,7 +680,7 @@
 по большому счёту	generally (without reference to specific details)
 по вечерам	in the evenings
 по воду	to get water (from a well or another water source)
-по всей видимости	apparently, seemingly, in all likelihood, most likely, it seems (from how things look)
+по всей видимости	apparently, most likely
 по всем направлениям	across the board (pertaining to all categories or things); in all directions
 по данным	according to (figures, reports)
 по идее	in theory, in principle, technically, presumably
@@ -696,7 +696,7 @@
 по новой	again
 по ночам	at night
 по общему признанию	admittedly (by admission)
-по одному	one at a time (individually)
+по одному	one at a time
 по отношению к	in relation to, as regards, with respect to, vis-à-vis
 по очереди	in turn, one after another, taking turns, by turns
 по ошибке	mistakenly, by mistake
@@ -882,7 +882,7 @@
 с тех пор как	since
 с точки зрения	from the point of view of
 с трудом	with difficulty
-с удовольствием	with pleasure (willingly, without argument)
+с удовольствием	with pleasure
 с учётом	taking into account
 с ходу	immediately, instantly
 с целью	with the aim of, in order to
@@ -900,7 +900,7 @@
 свистать всех наверх	^ all hands on deck (order)
 сводить концы с концами	to make ends meet (get by financially; get through the pay period)
 сводить с ума	to drive someone crazy
-своего рода	kind of, (a) sort of, some kind of, some sort of, somewhat of
+своего рода	a kind of
 своими силами	on your own, without outside help
 сделай сам	do-it-yourself
 сделать вид	to pretend
@@ -952,7 +952,7 @@
 стоить того	to be worth it
 столь же	equally
 судя по	judging by
-судя по всему	by/from the look(s) of it, by all accounts, it appears, from what I can see
+судя по всему	it seems, by all accounts
 сумасшедший дом	madhouse
 сходить с ума	to go crazy, to lose your mind
 счастливого пути	^ bon voyage!
@@ -1042,13 +1042,13 @@
 что греха таить	truth be told, it must be confessed, might as well admit
 что за чёрт	what the hell
 что и требовалось доказать	quod erat demonstrandum, which was to be proved; which was to be demonstrated
-что касается	as for, as to (regarding; about)
+что касается	as for
 что ли	or something, perhaps
 что называется	so to speak, as they say
 что угодно	anything
 чтоб уж наверняка	better safe than sorry
 чувствовать себя	to feel
-чувствовать себя как дома	to make yourself at home (make yourself comfortable as if one were in your own home)
+чувствовать себя как дома	to make yourself at home
 чуть было не	almost
 чуть не	nearly (almost, but not quite), virtually
 чёрным по белому	clearly, explicitly

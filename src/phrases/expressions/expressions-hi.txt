@@ -36,7 +36,7 @@
 आप कैसे हैं	how are you
 आपका नाम क्या है	what is your name (formal)
 आपके लिए	for you
-आपस में	with one another, as one
+आपस में	with one another, among themselves
 आम आदमी	ordinary person, the common man
 आम तौर पर	usually; generally
 आम तौर से	usually; generally
@@ -445,7 +445,7 @@
 वस्तु रूप में	in-kind
 वायु सेना	air force
 वालेकुम अस्सलाम	^ "And upon you be peace"; reply to सलाम अलैकुम (salām alaikum, “salaam alaikum”)
-वास्तव में	really, in reality; actually, in actuality; in fact
+वास्तव में	really, in fact
 विकसित करना	to develop
 विचार करना	to think over, to consider
 वित्त वर्ष	financial year

@@ -1,7 +1,6 @@
 # Danish: HiLight's own expressions, written 15 Dec 2026 (tools/build-expressions.mjs). English Wiktionary has no
 # entries for the pointing pairs of spoken Danish (den her "this"), so their words were read one by one.
 de her	these
-den her	this (one)
 det her	this
 være ved at	to be about to; to be busy (doing)
 lægge til side	to put aside
@@ -754,8 +753,6 @@ have med at gøre	to have to do with
 uden at	without doing something
 uden for	outside, out of
 ved at	by (ved at læse: by reading); about to (han var ved at falde: he was about to fall)
-hver sin	one each, each their own
-hvert sit	one each, each their own
 hver sit	one each, each their own
 hver sine	each their own
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
@@ -777,7 +774,6 @@ af sted	off, away
 gå op i	to care about, to be interested in; to go up in (gå op i flammer: to go up in flames)
 komme ind på	to touch upon; to get into, to get on to
 strække sig	to stretch, to stretch out; to extend
-forholde sig	to deal with something, to take a view on it; to be the case; to behave
 findes på	to be found on, to be found at
 blive til	to become, to turn into; to come into existence
 møde op	to turn up, to show up
@@ -785,7 +781,6 @@ i det mindste	at least
 udvikle sig	to develop
 tilslutte sig	to join; to agree with, to support
 lægge sig	to lie down; to settle
-gå over	to go over, to cross; to pass, to stop (pain, a feeling)
 lægge op til	to suggest, to plan for; to set the stage for
 bage på	to flirt with, to make advances to
 bestemme over	to be in charge of, to have a say over
@@ -849,3 +844,37 @@ stof til eftertanke	food for thought
 spænde ben	to trip somebody up
 # Added 28 Dec 2026: definitions that were notes from a dictionary.
 alle tiders	^ great, wonderful
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+der var en gang	once upon a time there was
+i dag	today; these days
+den her	this
+i stedet for	instead of
+glæde sig	to be glad; to look forward (glæde sig til: to look forward to)
+gøre for	to help (jeg kan ikke gøre for det: I cannot help it)
+søge om	to apply for
+nærme sig	to approach, to come closer
+stå op	to get up; to rise (of the sun)
+forholde sig	to deal with, to take a view on; to be the case
+trække sig	to withdraw, to step down
+påtage sig	to take on (a task)
+gå under	to sink, to go under
+flytte sig	to move
+gå over	to cross, to go over; to pass, to stop (of pain or a feeling)
+hver sin	one each, their own
+hvert sit	one each, their own
+fuldt hus	a full house, sold out
+gå i land	to go ashore
+rykke frem	to advance, to move forward
+på fersk gerning	red-handed, in the act
+på en gang	at once, at the same time
+tage sig til	to do (hvad skal jeg tage mig til?: what am I to do?)
+skabe sig	to make a fuss, to show off
+held og lykke	good luck
+binde op	to tie up; to untie
+hen ad	along; towards (a time)
+tusind tak	many thanks
+på højkant	on edge, upright
+lange ud	to hit out at; to walk with long steps
+den dag i dag	to this very day
+løfte i flok	to pull together, to work as a team
+falde for	to fall for, to fall in love with

@@ -8,7 +8,6 @@ avoir l'air	to seem, to look
 # Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
 # readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
 d'ailleurs	besides, moreover; incidentally
-d'après	according to
 d'accord	OK, agreed; in agreement
 d'où	hence; from where
 d'entre	of, among (d'entre eux: of them)
@@ -59,7 +58,6 @@ ma foi	well, indeed
 s'en aller	to go away, to leave
 à la place	instead
 à bout	at the end of your tether
-histoire de	just to, in order to
 l'autre jour	the other day
 faire face	to face, to deal with
 mettre fin	to put an end to
@@ -191,7 +189,6 @@ est-ce que	at the start of a question (est-ce que tu viens ?: are you coming?)
 s'offrir en spectacle	to make a spectacle of yourself
 se mettre	to put yourself, to sit or stand (somewhere); to get into
 par exemple	for example, for instance
-à la fin	in the end, at the end; for goodness' sake
 un grand nombre de	a large number of, many
 bon nombre de	a good many, quite a few
 à l'origine de	behind, the cause of
@@ -565,3 +562,59 @@ quoi faire	what to do; why
 qu'est-ce qui	what (qu'est-ce qui se passe ?: what is happening?)
 tant mieux	so much the better, that's good
 zut alors	oh no, how annoying
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+il était une fois	once upon a time there was
+de bonne heure	early
+un peu	a little, a bit
+d'après	according to; after, following (la semaine d'après: the week after)
+histoire de	story of, history of; just to (histoire de rire: just for fun)
+sur le dos de	on the back of; at the expense of
+un autre	another
+y compris	including
+à partir de	from, starting from
+en matière de	when it comes to, in the matter of
+quelque chose	something
+à nouveau	again, once more
+par contre	on the other hand, however
+quand même	all the same, anyway
+à travers	through, across
+à l'écoute	listening to, attentive to
+de même que	just as, as well as
+à venir	to come, coming
+prendre la parole	to speak, to take the floor
+d'autre part	besides, on the other hand
+en conséquence	as a result, therefore
+jusqu'à présent	so far, until now
+en réalité	in reality, actually
+prendre le pas	to take over from, to become more important than
+en l'occurrence	in this case, as it happens
+à un moment donné	at some point
+ça va	how are you?; I'm fine, it's all right
+faire les gros titres	to hit the headlines
+hors de prix	far too expensive
+remettre en question	to question, to cast doubt on
+en souffrance	waiting, held up
+à l'heure actuelle	at the moment, currently
+dans le cas de	in the case of
+de fait	in fact, actual
+à peu près	more or less, about
+au vu de	in view of, considering
+à ciel ouvert	in the open air
+au maximum	at most; as much as possible
+n'importe quoi	anything; nonsense
+tomber en ruine	to fall into ruin
+au profit de	for the benefit of, in favour of
+se mettre à	to start (se mettre à rire: to start laughing)
+tant que	as long as
+de premier plan	leading, major
+un jour	one day, some day
+mettre à profit	to make good use of
+tout de même	all the same, still
+reprendre le flambeau	to take over, to carry on the work
+par le biais de	through, by means of
+mettre au point	to develop, to perfect; to focus (a camera)
+en fin de compte	in the end
+auprès de	near, close to; with, among
+en vigueur	in force (of a law)
+du coup	so, as a result
+à la fin	in the end, at the end

@@ -305,7 +305,7 @@
 не тільки	not only
 не хвилюйся	don't worry
 незалежно від	regardless of
-незважаючи на	despite, in spite of, notwithstanding, no matter, regardless of
+незважаючи на	in spite of, despite
 незважаючи на те що	although
 нема диму без вогню	there's no smoke without fire
 нема за що	you're welcome

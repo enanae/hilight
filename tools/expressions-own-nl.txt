@@ -27,11 +27,9 @@ nog niet	not yet
 nog nooit	never (yet), never before
 er zin in hebben	to feel like it
 het eens zijn met	to agree with
-het over hebben	to talk about (waar heb je het over? what are you talking about?)
 bezig zijn met	to be busy with, to be working on
 rekening houden met	to take into account
 de moeite waard	worth it, worthwhile
-aan de hand	going on (wat is er aan de hand? what is going on?)
 het lijkt erop dat	it seems that, it looks as if
 bestaan uit	to consist of
 in het kader van	as part of, within the framework of
@@ -167,7 +165,6 @@ afscheid nemen	to say goodbye
 afscheid nemen van	to say goodbye to
 deel nemen aan	to take part in
 plaats nemen	to sit down
-in beslag nemen	to take up (time, space); to seize
 een beslissing nemen	to make a decision
 een besluit nemen	to make a decision
 verliefd worden	to fall in love
@@ -321,3 +318,27 @@ schip ahoi	^ ship ahoy
 veel beterschap	get well soon
 wat dan nog	^ so what?
 wel thuis	^ get home safely
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+er was eens	once upon a time there was
+niet meer	no longer, not any more
+van de week	this week
+zorgen voor	to take care of, to look after; to make sure of
+naar verluidt	reportedly, it is said
+in beslag nemen	to take up (time or space); to seize
+in de eerste plaats	first of all, in the first place
+achter de rug	over, behind you
+op de been	on your feet, up and about
+om te beginnen	to begin with
+maar liefst	no less than
+het over hebben	to talk about (waar heb je het over?: what are you talking about?)
+to go	to take away (of food)
+uit de buurt	away, not nearby
+in kaart brengen	to map, to get a clear picture of
+aan de hand	going on (wat is er aan de hand?: what is going on?)
+in orde	in order, all right
+voor de boeg hebben	to have ahead of you
+van harte	from the heart; congratulations
+mijns inziens	in my opinion
+aan de lopende band	non-stop, all the time
+op eigen houtje	on your own, without asking
+het doen	to work (of a machine); to do it

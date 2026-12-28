@@ -369,3 +369,25 @@
 чёрт побери	^ damn it (rude)
 чёрт подери	^ damn it (rude)
 шутки в сторону	joking aside
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+во время	during
+несмотря на	in spite of, despite
+в конце концов	in the end, after all
+до сих пор	still, until now
+в итоге	in the end, as a result
+на самом деле	in fact, actually
+что касается	as for
+всё время	all the time
+одно и то же	the same thing
+с удовольствием	with pleasure
+по одному	one at a time
+а капелла	a cappella, without instruments
+к счастью	fortunately, luckily
+чувствовать себя как дома	to make yourself at home
+иметь в виду	to mean; to bear in mind
+в порядке	in order, all right
+судя по всему	it seems, by all accounts
+в общем	in general, on the whole
+вряд ли	hardly, probably not
+своего рода	a kind of
+по всей видимости	apparently, most likely

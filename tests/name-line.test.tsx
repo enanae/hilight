@@ -10,7 +10,7 @@ import { useHeadFacts, type ShownHeadFacts } from '../src/app/components/word-pa
 import { isProperNoun } from '../src/dictionary/head-facts';
 import { parseParadigms } from '../src/forms/paradigms';
 import { nounFactsFromTable } from '../src/forms/noun-facts';
-import { readableDefinition, readableEntry, sameDefinition, withoutOriginNotes } from '../src/dictionary/wiktionary';
+import { readableDefinition, readableEntry, sameDefinition, withoutNotes } from '../src/dictionary/wiktionary';
 import type { DictionaryEntry } from '../src/types';
 
 afterEach(cleanup);
@@ -91,9 +91,9 @@ describe('a note in brackets on where a name came from', () => {
 
   it('is left out of the definition', () => {
     expect(readableDefinition(XIMENA)).toBe('a female given name from Old Spanish, variant of Jimena');
-    expect(withoutOriginNotes('a male given name [from Hebrew]')).toBe('a male given name');
-    expect(withoutOriginNotes('a surname [of Basque origin].')).toBe('a surname.');
-    expect(withoutOriginNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
+    expect(withoutNotes('a male given name [from Hebrew]')).toBe('a male given name');
+    expect(withoutNotes('a surname [of Basque origin].')).toBe('a surname.');
+    expect(withoutNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
   });
 
   it('leaves out when a word had the meaning, and the numbers of footnotes', () => {
@@ -103,10 +103,21 @@ describe('a note in brackets on where a name came from', () => {
     expect(readableDefinition('a bottle [2.5 liters]')).toBe('a bottle [2.5 liters]');
   });
 
+  it('leaves out how the word is built into a sentence', () => {
+    expect(readableDefinition('to hear [auxiliary avere]')).toBe('to hear');
+    expect(readableDefinition('to result from [+عَنْ (object)], to happen to [+لِ (object)]')).toBe('to result from, to happen to');
+    expect(readableDefinition('to hope [(often) with of]; to long')).toBe('to hope; to long');
+    expect(readableDefinition('to make love [reciprocal or with kanssa ‘with’]')).toBe('to make love');
+    // A note may hold brackets of its own (Italian abbellare).
+    expect(readableDefinition('to be pleasing [with a ‘to [someone]’] (like)')).toBe('to be pleasing (like)');
+    // Written straight into the line, its words left once its tags were taken (Finnish pyytää, 18 Dec 2026).
+    expect(readableDefinition('to ask (for), request [with or ‘who is asked’, along with ‘for something’]')).toBe('to ask (for), request');
+    expect(readableDefinition('[with accusative] to wait for')).toBe('to wait for');
+  });
+
   it('leaves other brackets alone', () => {
-    expect(withoutOriginNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
-    expect(withoutOriginNotes('[with accusative] to wait for')).toBe('[with accusative] to wait for');
-    expect(withoutOriginNotes('a king [of the Franks]')).toBe('a king [of the Franks]');
+    expect(withoutNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
+    expect(withoutNotes('a king [of the Franks]')).toBe('a king [of the Franks]');
   });
 
   it('is left out of a definition kept from before, and a meaning picked then is still found', () => {

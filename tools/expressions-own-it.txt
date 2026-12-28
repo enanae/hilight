@@ -297,7 +297,6 @@ tutti e tre	all three
 tutte e tre	all three
 e allora	so, and then; so what
 in materia di	on the subject of, concerning
-di seguito	in a row, one after the other; below (in a text)
 per niente	not at all; for nothing
 a parte	apart from; separate, separately
 in disaccordo	in disagreement, at odds
@@ -411,3 +410,78 @@ me cojoni	wow, damn (rude)
 nota bene	take note
 vai a quel paese	get lost
 fuori di	out of
+# Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
+c'era una volta	once upon a time there was
+fino a	up to; until
+da parte di	by, from; on the part of
+intorno a	around; about
+a partire da	from, starting from
+a decorrere da	from, starting from
+una volta	once, one time; in the past
+in seguito a	after, as a result of
+a seguito di	after, as a result of
+in vista	in sight; coming soon
+in corso	in progress, under way
+in via di sviluppo	developing (of a country)
+di serie	standard, included (of the parts of a car)
+al posto di	instead of, in place of
+fare i conti	to do the sums (fare i conti con: to face up to)
+mettere in scena	to put on, to stage (a play)
+senza dubbio	without doubt
+in alto	up, high up
+in nero	off the books, without paying tax
+in giro	around, out and about
+prendere di mira	to pick on, to target
+scendere in piazza	to take to the streets
+alle stelle	sky-high
+di seguito	in a row; below (in a text)
+vero e proprio	real, true
+di poco	slightly, just
+in bianco	blank; sleepless (of a night)
+fino in fondo	to the end, all the way
+scendere in campo	to take the field; to join the fight, to enter politics
+più che mai	more than ever
+mettere a punto	to tune up; to perfect, to develop
+farsi vedere	to show up, to let yourself be seen
+a prescindere da	regardless of, apart from
+da vicino	from up close, closely
+in via di	in the process of
+gridare allo scandalo	to protest loudly, to be outraged
+fin troppo	far too, all too
+a cielo aperto	in the open air
+in pieno	fully, completely
+a cavallo	on horseback
+a portata di mano	within reach, handy
+di andata	outward, one-way (of a journey)
+andare in scena	to be performed
+entrare in scena	to come on stage, to appear
+a vista	at sight
+in sicurezza	safely
+buon lavoro	have a good day at work
+a vicenda	each other
+alla salute	cheers, to your health
+in salvo	to safety, safe
+a dire il vero	to tell the truth
+allo stato brado	in the wild, untamed
+saltare in aria	to blow up, to explode
+in parole povere	in plain words
+non a caso	not by chance
+secondo me	in my opinion
+ad alto livello	at a high level
+in sintonia	in tune, in harmony
+da vendere	for sale; to spare, plenty of
+a cuore	at heart (stare a cuore: to matter to somebody)
+a dismisura	far too much, without limit
+a testa	each, per person
+in fondo	at the bottom, at the end; after all
+in capo a	within (a time)
+da brivido	thrilling, scary
+alle spalle di	behind (somebody's back)
+in definitiva	in the end, all things considered
+di pari passo	hand in hand, at the same pace
+in ritardo	late
+alla larga	away, at a distance (stare alla larga da: to keep away from)
+alla luce del sole	in broad daylight; openly
+alla luce di	in the light of
+di solito	usually
+per caso	by chance
