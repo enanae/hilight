@@ -43,6 +43,8 @@ Few screens, few themes and few pictures keep a round quick. Fewer ideas do not.
 
 **Say what must fit.** Use the list in section 5 from the first sketch. Many good-looking panels failed later on phrases, long definitions or six word levels.
 
+**Look up what the app remembers.** If the design shows something from earlier, such as what a reader looked up last month, find out whether the app keeps it. In the round on the Reading log, two of the first 17 ideas needed things that the app does not store. Keep such an idea if it is good, and say what it needs.
+
 ## 3. Find ideas that are really different
 
 The usual failure is five versions of the same layout. Ane has said "lacked creativity and inspiration" (9 December) and "don't feel like we've explored enough options" (27 December). These ways of working help:
@@ -64,7 +66,7 @@ Keep every idea with its number. Ane wants to see the whole wide set before you 
 Go through the drawing several times, and look for one thing each time. It is hard to see everything at once.
 
 1. **Start from the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real. Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared parts from the app's own styles. Turn off movement before you take pictures, or some of them will show a half-finished change.
-2. **Compare the drawing with the app's own sizes.** The thread "Let readers customise the word panel" is adding a check for this to the project's tools, and the design guidelines will name it. Until then, list the letter sizes and button heights in your drawing and compare them with the tokens by hand. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
+2. **Compare the drawing with the app's own sizes.** Run `node tools/drawing-check.mjs drawing.html` ([guide](drawing-check.md)), once for each state you can open, and correct what it lists. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
 3. **Look at it small.** Make it as small as a stamp. What do you see first? Is that what the screen is for?
 4. **Look at it large.** At double size, are the spaces even? Is any word clipped, or any text outside its button? Do any lines almost meet?
 5. **Take things away.** Remove one part at a time and ask what the reader has lost. The word panel's settings went through nine rounds in which each problem was solved by adding something, and Ane found the result "too busy and crammed". The version with 3 things to press around the panel, instead of 12, was the one simulated readers found calmest.
@@ -114,9 +116,11 @@ So trust a specific observation ("I pressed this and expected that") much more t
 4. Show at least two designs. People who saw three gave lower scores and less praise than people who saw one ([Tohidi 2006](https://doi.org/10.1145/1124772.1124960)).
 5. Ask them to say what is on each picture first. In one round, readers had mixed up the picture names, and their answers were worthless.
 6. Read the answers and write your conclusion before you look up which version was which.
-7. Do not count an answer about something that was wrong in the drawing, such as an old icon.
+7. Do not count an answer about something that was wrong in the drawing, such as an old icon. Check that dates, numbers and words on the screen fit together before the first reader sees them. In the round on the Reading log, a text that was said to have no look-ups contained three words from the list of look-ups below it. Four of five readers noticed and stopped trusting that idea, so it never got a fair test.
 8. Simulated readers know the language too well. If the design is about mistakes, tell each reader what they wrongly believe, such as "you think *cocina* means pocket", and let them press that.
 9. Test corrected text again, with new readers. In the round on wrong answers, six readers liked a sentence such as "You picked era (he was)" in a picture. For the other kind of question it became "You picked bolsillo (pocket)", and all four who then pressed the button objected, since they had pressed "pocket" and never seen *bolsillo*.
+10. Open the working version yourself, at the address the readers get, right before they start. In one round the readers' address did not answer, and two walks were lost.
+11. If the design shows how the reader is doing, let some readers come after a bad week or a long break. On the Reading log, a count that was welcome after a good week felt like a test after a bad one.
 
 ### What to ask
 
@@ -165,6 +169,8 @@ Readers should rely on HiLight when it is right and doubt it when it may be wron
 - After a press: What just happened? How do you know?
 - Is there anything here you did not dare to press? What were you afraid of?
 - What is this number a count of? Does it fit with the other numbers you have seen today?
+- Why do you think you were shown this, and not something else? Is that choice fair?
+- Which way is better here, a larger number or a smaller one? How do you know?
 - Where do you think this definition comes from? How would you find out if it were wrong?
 - If this turned out to be wrong, what would you do? Would you still believe the rest?
 - You have not opened the app for a month. What do you expect to find? What would worry you?
@@ -249,6 +255,7 @@ A picture cannot show waiting, movement or how something feels under a thumb. Le
 | How far do the eyes travel? | `node tools/eye-simulation.mjs` ([guide](eye-simulation.md)) | It cannot tell how annoying split text is. Ane does not want the reading text split, whatever the tool says. |
 | Does the key exist on other keyboards? | `node tools/keyboard-simulation.mjs --layouts` ([guide](keyboard-simulation.md)) | Do this before you suggest a key. |
 | Does every screen fit and reach? | `e2e/screens.mjs` with `--fit` or `--reach` | |
+| Does the drawing use the app's own sizes and icons? | `node tools/drawing-check.mjs drawing.html` ([guide](drawing-check.md)) | It cannot tell whether you chose the right one of them. |
 | Is the text plain and familiar? | `tools/wording/check-text.mjs` and [`interface-text.md`](interface-text.md) | New text is also read by the thread that checks sentences. |
 | Does it work in an iPhone's Safari? | [`iphone-probe.md`](iphone-probe.md) | The simulated device is Chromium. |
 | Did it get slower? | `node e2e/run.mjs --files=speed-budget.e2e.mjs` | For the finished build. |
