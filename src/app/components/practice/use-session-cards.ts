@@ -82,7 +82,7 @@ export interface SessionCards {
 
 /** Whether the word's meaning a card would ask by, short or whole, is only the word itself (as printed or saved). */
 function echoesItself(lang: string, target: string, entry: DictionaryEntry): boolean {
-  const meanings = [shortMeaning(entry), wholeMeaning(entry)].filter((m): m is string => m !== null);
+  const meanings = [shortMeaning(entry, lang), wholeMeaning(entry, lang)].filter((m): m is string => m !== null);
   return meanings.some((meaning) => echoesWord(meaning, target) || echoesWord(meaning, shownForm(lang, target)));
 }
 
@@ -132,7 +132,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   /** The meanings of the round's cards other than `own`, with their classes: wrong choices only when nothing else is left (FS11). */
   function roundOptionsBesides(own: string): ClassedOption[] {
     const fromWords = lookups.all().flatMap(([word, result]): ClassedOption[] => {
-      const meaning = word !== own && result?.ok ? shortMeaning(result.entry) : null;
+      const meaning = word !== own && result?.ok ? shortMeaning(result.entry, lang) : null;
       return meaning && result?.ok ? [{ text: meaning, wordClass: entryClass(result.entry) }] : [];
     });
     const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target): ClassedOption[] => {
@@ -221,7 +221,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     let step = stepOf(target);
     const id = phraseIdOf(target);
     const result = id === null ? lookups.resultOf(target) : undefined;
-    const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : result?.ok ? shortMeaning(result.entry) : null;
+    const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : result?.ok ? shortMeaning(result.entry, lang) : null;
     // Still looking up.
     if (id === null && result === null) return step === RECOGNISE ? recogniseToCome() : { step, choices: null, right: null };
     // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.

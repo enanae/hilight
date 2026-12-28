@@ -7,7 +7,7 @@
  * Pure.
  */
 import type { DictionaryEntry, LookupResult } from '../types';
-import { shortMeaning } from '../practice/choices';
+import { firstGlossOf } from '../practice/choices';
 
 /** A gloss's first sense before a comma ("swing, curve" is "swing"), so that the joined line stays short. */
 function firstPiece(gloss: string): string {
@@ -24,7 +24,7 @@ function firstPiece(gloss: string): string {
 /** The entry of `word` made of its parts' meanings, or null when a part has no meaning to give. */
 export function compoundEntry(word: string, parts: readonly DictionaryEntry[]): DictionaryEntry | null {
   if (parts.length < 2) return null;
-  const glosses = parts.map((part) => shortMeaning(part));
+  const glosses = parts.map((part) => firstGlossOf(part));
   if (glosses.some((gloss) => !gloss)) return null;
   const head = parts.at(-1)!;
   const partOfSpeech = (head.definitions.find((d) => !d.formOf) ?? head.lemmaDefinitions?.[0])?.partOfSpeech ?? '';

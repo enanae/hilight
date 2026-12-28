@@ -55,7 +55,7 @@ function samplesOf(lang: string, level: Level, looked: ReadonlyMap<string, strin
   const found: Sample[] = [];
   for (const { word, level: at } of orderedWords(lang, level)) {
     const entry = peekDefinition(lang, word);
-    const meaning = (entry && shortMeaning(entry)) || looked.get(word);
+    const meaning = (entry && shortMeaning(entry, lang)) || looked.get(word);
     if (meaning && !found.some((f) => f.meaning === meaning)) found.push({ word, level: at, meaning });
     if (found.length === 3) break;
   }
@@ -96,7 +96,7 @@ export function StepSample({ lang, level, step, find = cardSentence }: { lang: s
       for (const word of words.slice(0, LOOK_UP)) {
         const result = await lookupWord(lang, word, { background: true }).catch(() => null);
         if (gone) return;
-        const meaning = result?.ok ? shortMeaning(result.entry) : null;
+        const meaning = result?.ok ? shortMeaning(result.entry, lang) : null;
         // The word's level may have moved to its dictionary form once the lookup found it.
         if (meaning) for (const key of [word, vocabulary.levelWord(lang, word)]) have.set(key, meaning);
       }
