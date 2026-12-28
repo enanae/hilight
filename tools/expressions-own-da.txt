@@ -164,7 +164,6 @@ komme i betragtning	to be considered
 komme til orde	to get a word in
 komme på afveje	to go astray
 komme sig	to recover
-komme ind på	to touch upon
 komme overens med	to get along with
 komme til bunds i	to get to the bottom of
 komme til fornuft	to see reason
@@ -270,7 +269,6 @@ se sig for	to watch out
 se sig nødsaget til	to find yourself forced to
 se lyst på	to be optimistic about
 se tilbage på	to look back on
-se * i øjnene	to face something
 se mørkt på	to look pessimistically on
 tænke sig om	to think carefully
 tænke i nye baner	to think in new ways
@@ -461,7 +459,6 @@ kaste sig over	to throw yourself at
 leve op til	to live up to
 leve sig ind i	to empathise with
 lægge mærke til	to notice
-lægge op til	to invite; to set the stage for
 lægge sig ud med	to quarrel with
 lægge beslag på	to take up
 lægge sine kort på bordet	to put your cards on the table
@@ -549,7 +546,6 @@ gå ud fra	to assume
 gå tabt	to be lost
 gå i gang	to start
 gå en tur	to go for a walk
-gå over	to pass, to stop (pain); to cross
 til fods	on foot
 til højre	to the right, on the right
 til venstre	to the left, on the left
@@ -595,7 +591,6 @@ glæde sig over	to be happy about
 sætte sig	to sit down
 sætte sig ned	to sit down
 sætte fokus på	to draw attention to
-lægge sig	to lie down
 lægge skjul på	to hide (a feeling, a fact)
 gifte sig	to get married
 gifte sig med	to marry
@@ -665,7 +660,6 @@ i fred	in peace, alone
 komme for sent	to be late
 komme hjem	to come home
 komme i kontakt med	to get in touch with
-komme til at	to do by accident; to be going to
 komme op at skændes	to start to argue
 finde frem til	to find, to work out
 få brug for	to need
@@ -699,7 +693,6 @@ skille sig ud	to be different, to stand out
 skille sig af med	to get rid of
 sørge for	to make sure, to take care of
 stå af	to get off (a bus, a train)
-slå til	to be enough; to hit; to accept
 slå ihjel	to kill
 sige til	to tell, to say to
 sige farvel	to say goodbye
@@ -767,3 +760,77 @@ hver sit	one each, each their own
 hver sine	each their own
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 kronen på værket	the perfect finish to a piece of work
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+komme til at	to be going to (du kommer til at savne det: you are going to miss it); to happen to, to do by accident
+have det	to be, to feel (have det dårligt: to feel ill)
+holde af	to be fond of, to like
+slå til	to strike; to accept; to be enough
+blive ved	to keep on, to go on
+i hus	secured, safely done
+se * i øjnene	to look in the eye; to face something
+sikre sig	to secure, to get hold of; to make sure
+alt for at	everything to (gøre alt for at hjælpe: to do everything to help)
+alt for ikke at	everything not to (gøre alt for ikke at falde: to do everything not to fall)
+på færde	going on; the matter
+komme i klemme	to get stuck, to get trapped; to get into a tight spot
+af sted	off, away
+gå op i	to care about, to be interested in; to go up in (gå op i flammer: to go up in flames)
+komme ind på	to touch upon; to get into, to get on to
+strække sig	to stretch, to stretch out; to extend
+forholde sig	to deal with something, to take a view on it; to be the case; to behave
+findes på	to be found on, to be found at
+blive til	to become, to turn into; to come into existence
+møde op	to turn up, to show up
+i det mindste	at least
+udvikle sig	to develop
+tilslutte sig	to join; to agree with, to support
+lægge sig	to lie down; to settle
+gå over	to go over, to cross; to pass, to stop (pain, a feeling)
+lægge op til	to suggest, to plan for; to set the stage for
+bage på	to flirt with, to make advances to
+bestemme over	to be in charge of, to have a say over
+blive ved med	to keep on, to keep doing
+drikke sig i hegnet	to get very drunk
+falde pladask for	to fall head over heels for
+finde hoved eller hale	to make sense of something
+give op	to give up
+give råt for usødet	to give as good as you get, to answer sharply
+gå ad helvede til	to go very badly
+gå fra snøvsen	to go crazy
+gå i seng	to go to bed
+gå op i røg	to go up in smoke
+gå til spilde	to go to waste
+gøre nar af	to make fun of
+holde op	to stop
+holde snor i	to keep track of, to keep under control
+huske på	to remember, to keep in mind
+hyppe sine egne kartofler	to look after your own interests
+jokke i spinaten	to put your foot in it, to make a mistake
+træde i spinaten	to put your foot in it, to make a mistake
+kaste håndklædet i ringen	to throw in the towel, to give up
+kaste op	to be sick, to throw up
+komme sammen	to be going out together, to be a couple; to meet
+komme ud af skabet	to come out of the closet
+ligge på sinde	to be important to someone
+lægge an på	to flirt with, to try to win over
+male fanden på væggen	to expect the worst, to paint a gloomy picture
+minde om	to remind of, to be like
+miste sig selv	to lose yourself
+pleje omgang med	to spend time with, to associate with
+ryge og rejse	to get lost, to go to hell (rude)
+skrue bissen på	to get tough, to put on a stern face
+stole på	to trust, to rely on
+stå for	to be responsible for; to stand for
+sætte ild til	to set fire to
+tage på vej	to make a fuss, to get upset
+tage sig sammen	to pull yourself together
+tage vare på	to take care of, to look after
+tale frit fra leveren	to speak your mind
+tale med to tunger	to say one thing and mean another
+trække det korteste strå	to draw the short straw, to lose out
+tænde på	to be turned on by; to set fire to
+vaske op	to do the washing-up
+være på færde	to be going on
+være på lakridserne	to be quick and full of energy
+i medgang og modgang	in good times and bad, for better or worse
+tage sig af	to take care of; to pay attention to

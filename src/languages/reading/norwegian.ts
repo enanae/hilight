@@ -74,6 +74,9 @@ export const NORWEGIAN = describeReading({
         // "i starten av november", not "at first".
         'i starten': wordSet('av'),
         'ha rett': wordSet('til på'),
+        // "er med andre ord" is in other words; "hun er nok en av dem" is probably one of them.
+        'være med': wordSet('andre stor store stort'),
+        'nok en': wordSet('av'),
       },
       // "noe annet land" is any other country, "i det siste tilfellet" in the last case, "er for meg uforståelig" no pushy person.
       onlyAtEnd: new Set(['noe annet', 'i det siste', 'i det samme', 'være for seg']),

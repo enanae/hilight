@@ -881,6 +881,12 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
     ['it', 'un punto di forza', 1, 'punto di forza'],
     ['de', 'Apple steht zur Zeit unter Druck', 3, 'zur zeit'],
     ['de', 'der zur Zeit des Krieges', 2, 'zur zeit des'],
+    ['nb', 'med spor av kanel', 1, 'spor av'],
+    ['nb', 'gjør alt for å vinne', 2, 'alt for å'],
+    ['da', 'gøre alt for at vinde', 2, 'alt for at'],
+    ['ru', 'знал его в лицо', 3, 'в лицо'],
+    ['uk', 'у минулому році для', 1, 'у минулому році'],
+    ['hi', 'किसी तरह की क्षति', 1, 'किसी तरह की'],
   ])('finds the longer phrase in %s: "%s"', async (language, clause, word, phrase) => expect((await at(language, clause, word))?.text).toBe(phrase));
 
   it.each([
@@ -895,6 +901,13 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
     ['nl', 'in het vervolg hiervan', 2],
     ['sv', 'skåpet stod till vänster', 2],
     ['pl', 'doszło do rzeczy niesłychanej', 2],
+    ['nb', 'Hun er nok en av dem', 2],
+    ['da', 'et hold af efterforskere', 1],
+    ['da', 'han blev fundet på togskinnerne', 2],
+    ['da', 'med mindre end en meter', 1],
+    ['da', 'for resten af sæsonen', 1],
+    ['da', 'manden blev ved ulykken kvæstet', 1],
+    ['vi', 'Hai năm nữa là dứt điểm', 2],
   ])('leaves the words alone in %s: "%s"', async (language, clause, word) => {
     const found = await at(language, clause, word);
     expect(['till vänster', undefined]).toContain(found?.text);

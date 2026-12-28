@@ -9,7 +9,7 @@
 без задних ног	exhausted, extremely tired; soundly, like a log, (out) like a light
 без комментариев	no comment
 без малого	almost, nearly, just short of
-без оглядки	hell-for-leather
+без оглядки	headlong, without looking back
 без поводка	loose, not leashed, off leash
 без посторонней помощи	unaided, alone, single-handed (without outside help)
 без сомнения	without doubt
@@ -62,7 +62,7 @@
 в конце концов	at long last, in the end, finally, ultimately; after all
 в курсе	in the know, aware, abreast, informed
 в лес дрова возить	to bring owls to Athens, to carry coals to Newcastle (to do something that is not needed)
-в лицо	by sight
+в лицо	in the face; by sight
 в лучшем случае	at best (in the most favourable of conditions)
 в любом случае	in any case, anyway (in any way), whatsoever
 в мгновение ока	in the blink of an eye
@@ -78,7 +78,7 @@
 в окружности	around, about (circularly); in circumference
 в основном	for the most part, by and large
 в особенности	especially, in particular
-в ответ	in reply
+в ответ	in reply, in return
 в ответ на	in reply to
 в открытую	openly
 в отличие от	unlike, in contrast to
@@ -112,7 +112,7 @@
 в силу	because of, by virtue of
 в случае	in case of (in the event of)
 в случае если	in case, if
-в смысле	^ what do you mean
+в смысле	in the sense of, as regards; what do you mean?
 в совершенстве	to a T, to perfection, perfectly
 в соответствии с	in accordance with
 в состоянии	able, in the position
@@ -322,8 +322,8 @@
 за последнее время	recently, lately, of late
 за решёткой	behind bars; in the slammer
 за рубежом	abroad (as a location)
-за счет	at the expense of; thanks to, by means of
-за счёт	at the expense of; thanks to, by means of
+за счет	by means of, thanks to; at the expense of
+за счёт	by means of, thanks to; at the expense of
 за тридевять земель	very far away, beyond the ends of the earth
 заблудиться в трёх соснах	to lose your way in broad daylight
 забор покрасьте	a rude joke in reply to "hello", because it rhymes
@@ -341,6 +341,7 @@
 затаив дыхание	with bated breath
 земля видна	^ land ahoy
 земля пухом	rest in peace (a blessing for a deceased person)
+знать в лицо	to know by sight
 знать своё место	to know your place
 значит так	A particle introducing an explanation, meaning roughly: So
 и да и нет	yes and no (indicating there is no simple "yes" or "no" answer)
@@ -367,7 +368,7 @@
 извините за выражение	pardon my French; if you'll excuse the expression
 изо всех сил	as hard as you can, with all your might/strength
 изо дня в день	from day to day, day after day
-или же	or (else)
+или же	or, or else
 именно поэтому	that is exactly why
 иметь в виду	to mean (to signify); to bear in mind, to keep in mind, to consider, to note
 иметь возможность	to be able to, to have the chance to
@@ -453,7 +454,7 @@
 любой ценой	at all costs, at any cost (sparing no effort)
 лёгкий на подъём	easy-going, enthusiastic, eager (readily taking part in new endeavours)
 лёгок на помине	speak of the devil; are your ears burning?
-мало ли	not little, not few; who knows, you never know
+мало ли	who knows, you never know; there is no lack of
 мало того	what's more, moreover
 медведь на ухо наступил	tone-deaf, with no ear for music
 между двух огней	between a rock and a hard place
@@ -498,7 +499,7 @@
 на одной волне	on the same wavelength, on the same page, in tune
 на основании	on the basis of
 на основе	on the basis of
-на память	by heart, by rote
+на память	as a keepsake; by heart
 на первый взгляд	at first sight, at first blush, at a glance (on cursory examination); on the face of it
 на плаву	afloat
 на подмогу	^ help!
@@ -533,7 +534,7 @@
 наступать на пятки	to be hot on someone's heels
 насыпать соль на рану	to add insult to injury, to rub it in (to further a loss with mockery or indignity)
 наука умеет много гитик	there are more things in heaven and earth…
-нашей эры	anno Domini, Common Era, A.D.
+нашей эры	AD, of our era
 не айс	mediocre, so-so
 не ахти	mediocre, so-so
 не без основания	in a valid, well-founded, justified manner
@@ -544,7 +545,7 @@
 не говоря уже о	let alone, to say nothing of
 не дай бог	God forbid
 не думаю	I don't think so, I think not
-не за что	you're welcome
+не за что	^ you're welcome
 не знаю	I don't know
 не к месту	out of place, out of turn
 не курить	no smoking
@@ -676,7 +677,7 @@
 по случаю	on the occasion of
 по совместительству	at the same time (simultaneously)
 по сравнению с	compared with
-по сути	in an essential manner; in essence; essentially, pretty much
+по сути	in essence, essentially
 по умолчанию	by default
 по утрам	in the mornings
 по часовой стрелке	clockwise
@@ -690,7 +691,7 @@
 под нос	quietly, under your breath
 под открытым небом	open-air
 под руководством	led by
-под стать	to match, in accordance (with), proportional (to)
+под стать	like, a match for
 под утро	towards morning
 под хмельком	slightly drunk, tipsy
 подвести итог	to sum up
@@ -843,18 +844,18 @@
 с тех пор	since that time, since then
 с тех пор как	since
 с точки зрения	from the point of view of
-с трудом	difficultly, with difficulty (being difficult to do the action)
+с трудом	with difficulty
 с удовольствием	with pleasure (willingly, without argument)
 с учётом	taking into account
 с ходу	immediately, instantly
-с целью	in order to, for the purpose of
+с целью	with the aim of, in order to
 с этих пор	immediately, now
 с этого момента	from now on
 с этой точки зрения	from this point of view
 салям алейкум	^ salaam alaikum (Muslim greeting)
 сам по себе	by itself; on your own
 сами с усами	wasn't born yesterday, not a babe in the woods (lit. we have mustaches ourselves)
-само собой	of course, it goes without saying
+само собой	by itself; of course
 само собой разумеется	it goes without saying
 самое большее	at most, at the outside
 свести с ума	to drive someone crazy
@@ -939,7 +940,7 @@
 терять сознание	to faint
 то есть	that is, in other words
 то же самое	the same thing
-то и дело	now and then, every now and then; continually, incessantly, constantly
+то и дело	every now and then, again and again
 то ли дело	much better, preferable (in contrast to something bad)
 тогда как	whereas, while
 толочь воду в ступе	to beat the air, to mill the wind
