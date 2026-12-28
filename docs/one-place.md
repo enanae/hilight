@@ -24,6 +24,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 |---|---|---|
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
+| Which downloaded voice reads each language | `CHOICES` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |
+| Which words a downloaded voice makes ready before Listen is pressed, and which word it makes first | `sayAhead` in `src/voice/built-in-voice.ts`, `src/voice/speech-turns.ts` | `tests/voice-ahead.test.ts` |
 | How a downloaded voice is played, and that Safari, and every browser on an iPhone or iPad, plays it as a sound file | `src/voice/play-sound.ts` | `tests/play-sound.test.ts` |
 | When a word or a phrase is read aloud as it is opened: once, and a phrase only when the reader has finished picking it | `readOpenedAloud` in `src/app/listen.ts`, asked in `src/app/open-word.ts` | `e2e/read-aloud.e2e.mjs` |
 | Which places a click on the page closes, and that the click does nothing else | `src/app/page-click-closes.ts` | `e2e/page-click-closes.e2e.mjs` |

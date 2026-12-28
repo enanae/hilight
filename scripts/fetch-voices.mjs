@@ -48,7 +48,6 @@ const CHOICES = {
   sv: 'sv_SE-nst-medium',
   nb: 'no_NO-talesyntese-medium',
   da: 'da_DK-talesyntese-medium',
-  fi: 'fi_FI-harri-medium',
   // The small one: 20 MB, and as clear to a speech recogniser as the 77 MB uk_UA-ukrainian_tts-medium (24 Dec 2026).
   uk: 'uk_UA-lada-x_low',
   // Supertonic 3 where no Piper voice may be shared: Piper's Arabic and Italian voices name no licence, and its Hindi
@@ -58,6 +57,9 @@ const CHOICES = {
   it: 'supertonic-3',
   ko: 'supertonic-3',
   ja: 'supertonic-3',
+  // Ane's choice (28 Dec 2026). A speech recogniser understood 1 of 46 single words from the Piper voice
+  // (fi_FI-harri-medium), and 40 from Supertonic's voice 7, which reads Finnish (SPEAKERS in src/voice/supertonic.ts).
+  fi: 'supertonic-3',
 };
 /** Files of our own that go beside a voice: the stressed vowels of its words (src/voice/stress.ts), and its licence where that asks to travel along. */
 const ADDED_FILES = {
