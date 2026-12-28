@@ -1,8 +1,8 @@
 {
   "CHINESE_SPLITS_VERSION": {
-    "version": 2,
+    "version": 3,
     "digests": {
-      "zh": "2ccd3360ed15"
+      "zh": "62cfe37db48b"
     }
   },
   "DEFINITIONS": {
@@ -36,7 +36,7 @@
   "IPADIC_SPLITS_VERSION": {
     "version": 5,
     "digests": {
-      "ja": "59a7aeefedc7"
+      "ja": "7d6790af2946"
     }
   },
   "KOREAN_SPLITS_VERSION": {

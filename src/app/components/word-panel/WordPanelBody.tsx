@@ -152,7 +152,7 @@ export function WordPanelBody(props: {
   // A verb in another form says what the form adds, as Japanese and Korean endings do (word panel family round, 17 Dec):
   // only where the word has no row of its own, and only on the word's own line, not an expression's.
   // A word with other words written onto it names them (joined-row.ts); its own form is read without them.
-  const split = low && !inExpression ? joinedSplit(lang, printed, entry?.word ?? null, lowBase ?? entry?.word ?? null, lowSense?.partOfSpeech ?? null) : null;
+  const split = low && !inExpression ? joinedSplit(lang, printed, entry?.word ?? null, lowBase ?? entry?.word ?? null, lowSense?.partOfSpeech ?? null, popup.context?.after) : null;
   const formRow = useFormRow(lang, low && !inExpression ? (split?.core ?? printed) : null, low && !inExpression ? (lowBase ?? null) : null, entry, popup.context?.after, lowSense);
   // A Japanese verb whose end is a pattern's names the pattern in that row: 変えなければ, "must", not 〜ない + 〜ば.
   const parts = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang), lowSense?.partOfSpeech || null) ?? formRow);

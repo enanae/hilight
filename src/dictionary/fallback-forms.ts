@@ -442,11 +442,13 @@ export function longEndings(language: string): string[] {
 /**
  * Portuguese infinitives lose their final r before a pronoun joined with a hyphen, and take an accent: pegá-los,
  * mantê-la, perseguí-lo, compô-lo. The page splits the word at the hyphen, and the dictionary seldom has "pegá" or
- * "mantê", so the infinitive is tried: the accented vowel unaccented, then r.
+ * "mantê", so the infinitive is tried: the accented vowel unaccented, then r. The form for "we" loses its s before -nos
+ * and -lo: encontramo-nos is encontramos.
  */
 const PORTUGUESE_CLIPPED: Record<string, string> = { á: 'ar', ê: 'er', í: 'ir', ô: 'or' };
 
 function portugueseForms(word: string): string[] {
+  if (word.endsWith('mo')) return [`${word}s`];
   const last = word.slice(-1);
   const stem = word.slice(0, -1);
   const ending = PORTUGUESE_CLIPPED[last];

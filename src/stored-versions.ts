@@ -55,7 +55,7 @@ export const FOLD_VERSION = 3;
  */
 
 /** Chinese: where chinese-places.ts puts the words, and the word counts it uses (public/words/). */
-export const CHINESE_SPLITS_VERSION = 2;
+export const CHINESE_SPLITS_VERSION = 3;
 /** Japanese with IPADIC: the words japanese.ts makes. */
 export const IPADIC_SPLITS_VERSION = 5;
 /** Japanese with Sudachi: what sudachiPieces gives. */
