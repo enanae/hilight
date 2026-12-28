@@ -1,5 +1,7 @@
 あっという間に	Adverb	in no time, in an instant
 あまりに	Adverb	too, so (much)
+いただける	Verb	to be able to receive (polite)
+うかがえる	Verb	can be seen, can be guessed (from signs)
 おうち	Noun	house, home
 おばあちゃん	Noun	grandma, granny
 お供え	Noun	offering (to a god or the dead)
@@ -10,6 +12,7 @@
 お話	Noun	story; talk
 がんばれる	Verb	to be able to keep trying
 その間	Noun	meanwhile, during that time
+ついていける	Verb	to be able to keep up with, to be able to follow
 どんなに	Adverb	how much, however much
 にらみ合う	Verb	to glare at each other
 ねだる	Verb	to beg for, to pester for
@@ -19,6 +22,8 @@
 ほど遠い	Adjective	far from, nowhere near
 ほんとに	Adverb	really, truly
 もうすぐ	Adverb	soon
+もらえる	Verb	to be able to get, to be able to receive; could you (please do something)
+やっていける	Verb	to be able to get along, to be able to manage
 やれる	Verb	to be able to do
 アニータ	Proper noun	Anita (a first name)
 アピヨ	Proper noun	Apiyo (a first name)
@@ -55,52 +60,202 @@
 ワンガリ	Proper noun	Wangari (a first name)
 ンゲデ	Proper noun	Ngede (a name)
 三本	Noun	three (long thin things: sticks, bananas, trees)
+乗り切れる	Verb	to be able to get through (a hard time)
+乗れる	Verb	to be able to ride, to be able to get on
+争える	Verb	to be able to compete, to be able to fight over
 二本	Noun	two (long thin things: sticks, bananas, trees)
 人びと	Noun	people
+付き合える	Verb	to be able to go out with, to be able to keep company with
 会える	Verb	to be able to meet
+伺える	Verb	to be able to ask, to be able to visit (humble)
+住める	Verb	to be able to live (in a place)
 何か月	Noun	how many months; several months
 何枚	Noun	how many (thin flat things: sheets, plates)
 何百万	Numeral	millions
+作り出せる	Verb	to be able to create
 作れる	Verb	to be able to make
+使いこなせる	Verb	to be able to use well
+信じ合える	Verb	to be able to trust each other
+倒せる	Verb	to be able to defeat, to be able to knock down
+働ける	Verb	to be able to work
 元気づける	Verb	to cheer up, to encourage
+写せる	Verb	to be able to copy, to be able to take (a photo)
+出せる	Verb	to be able to take out, to be able to put out
+出会える	Verb	to be able to meet (by chance)
+分かり合える	Verb	to be able to understand each other
 切り傷	Noun	cut (a wound)
+助け合える	Verb	to be able to help each other
+動かせる	Verb	to be able to move (a thing)
+動ける	Verb	to be able to move
+勝てる	Verb	to be able to win
 取りすぎる	Verb	to take too much
+取り出せる	Verb	to be able to take out
+取り戻せる	Verb	to be able to get back
+取り組める	Verb	to be able to work on
+受け取れる	Verb	to be able to receive
+向かえる	Verb	to be able to head for
+吹ける	Verb	to be able to blow, to be able to play (a flute, a trumpet)
+味わえる	Verb	to be able to taste, to be able to enjoy
+呼べる	Verb	to be able to call
+喜べる	Verb	to be able to be glad
+嗅げる	Verb	to be able to smell
+回せる	Verb	to be able to turn
+図れる	Verb	to be able to plan, to be able to work towards
+変われる	Verb	to be able to change
+外せる	Verb	to be able to take off, to be able to remove
+奪える	Verb	to be able to take away
 学べる	Verb	to be able to learn
+守れる	Verb	to be able to protect; to be able to keep (a promise)
+寄れる	Verb	to be able to drop in; to be able to come closer
+導ける	Verb	to be able to guide
 小袋	Noun	small bag
 山刀	Noun	machete, large knife
+巡り会える	Verb	to be able to meet (by chance)
+帰れる	Verb	to be able to go home, to be able to return
 座れる	Verb	to be able to sit
 引きずり出す	Verb	to drag out
+引き出せる	Verb	to be able to draw out, to be able to withdraw (money)
+待てる	Verb	to be able to wait
 徐々に	Adverb	gradually, little by little
 心地よい	Adjective	pleasant, comfortable
 怒り狂う	Verb	to be furious, to rage
+思い出せる	Verb	to be able to remember
+急げる	Verb	to be able to hurry
+愛せる	Verb	to be able to love
+戦える	Verb	to be able to fight
+戻せる	Verb	to be able to put back
+戻れる	Verb	to be able to go back
 手伝える	Verb	to be able to help
+打てる	Verb	to be able to hit
+払える	Verb	to be able to pay
+扱える	Verb	to be able to handle, to be able to use
 投げつける	Verb	to throw at
+抜け出せる	Verb	to be able to get out of
 抜け落ちる	Verb	to fall out
+押せる	Verb	to be able to push
+拾える	Verb	to be able to pick up
+持っていける	Verb	to be able to take along
 指さす	Verb	to point at
 探し出す	Verb	to find, to track down
+探せる	Verb	to be able to look for
+描ける	Verb	to be able to draw, to be able to paint
+握れる	Verb	to be able to grip
+救える	Verb	to be able to save, to be able to rescue
+教われる	Verb	to be able to learn (from somebody)
 数か月	Noun	several months
 数週間	Noun	several weeks
+映せる	Verb	to be able to show (on a screen)
+書ける	Verb	to be able to write
 木の下	Noun	under the tree
 木切れ	Noun	piece of wood
 未払い	Noun	not yet paid
 本当に	Adverb	really, truly
+果たせる	Verb	to be able to fulfil, to be able to carry out
+楽しめる	Verb	to be able to enjoy
+歌える	Verb	to be able to sing
+止まれる	Verb	to be able to stop
+正せる	Verb	to be able to correct
+歩ける	Verb	to be able to walk
+死ねる	Verb	to be able to die
+残せる	Verb	to be able to leave behind
+殺せる	Verb	to be able to kill
 気がつく	Verb	to notice, to realise
+気づける	Verb	to be able to notice
 水遊び	Noun	playing in the water
 水飲み場	Noun	place to drink water
+治せる	Verb	to be able to cure
+泊まれる	Verb	to be able to stay the night
+泳げる	Verb	to be able to swim
 洗える	Verb	to be able to wash
+消せる	Verb	to be able to put out, to be able to erase
+渡せる	Verb	to be able to hand over
+渡れる	Verb	to be able to cross
+滑れる	Verb	to be able to skate, to be able to ski
+潜れる	Verb	to be able to dive
 父さん	Noun	dad
 狩り用	Noun	for hunting
+生かせる	Verb	to be able to make good use of
+生きていける	Verb	to be able to live on
+生み出せる	Verb	to be able to create, to be able to produce
+申し込める	Verb	to be able to apply
+疑える	Verb	to be able to doubt
+登れる	Verb	to be able to climb
+直せる	Verb	to be able to repair, to be able to correct
+示せる	Verb	to be able to show
+祝える	Verb	to be able to celebrate
+移せる	Verb	to be able to move (something elsewhere)
 移り住む	Verb	to move (to live in another place)
+稼げる	Verb	to be able to earn
+積める	Verb	to be able to pile up, to be able to load
+窺える	Verb	can be seen, can be guessed (from signs)
+立ち寄れる	Verb	to be able to drop in
 立ち止る	Verb	to stop walking, to stand still
+築ける	Verb	to be able to build
 紙くず	Noun	waste paper, scraps of paper
+終われる	Verb	to be able to finish
+組める	Verb	to be able to put together, to be able to team up
 結びつける	Verb	to tie to, to connect
+結べる	Verb	to be able to tie
+縫える	Verb	to be able to sew
+置ける	Verb	to be able to put, to be able to place
+習える	Verb	to be able to learn (from a teacher)
+聞き取れる	Verb	to be able to catch, to be able to make out (what somebody says)
+聞ける	Verb	to be able to hear, to be able to ask
+落とせる	Verb	to be able to drop, to be able to remove (dirt)
+行える	Verb	to be able to do, to be able to carry out
 行きだす	Verb	to start to go
+表せる	Verb	to be able to express
+補える	Verb	to be able to make up for
+覆せる	Verb	to be able to overturn
+見つけ出せる	Verb	to be able to find
+見込める	Verb	can be expected
+言い表せる	Verb	to be able to put into words
+許せる	Verb	to be able to forgive
+試せる	Verb	to be able to try out
+話し合える	Verb	to be able to discuss, to be able to talk together
+話せる	Verb	to be able to speak, to be able to talk
+誘える	Verb	to be able to invite
+語れる	Verb	to be able to tell, to be able to talk about
+読み取れる	Verb	to be able to read, to be able to make out
+貫ける	Verb	to be able to stick to, to be able to pierce
 貰える	Verb	to be able to get; to be given
+買える	Verb	to be able to buy
+貸せる	Verb	to be able to lend
 走りさる	Verb	to run away, to run off
 走り去る	Verb	to run away, to run off
+走れる	Verb	to be able to run
+踊れる	Verb	to be able to dance
+踏み出せる	Verb	to be able to take a step
+返せる	Verb	to be able to give back
+送れる	Verb	to be able to send
+逃げ出せる	Verb	to be able to run away
+通える	Verb	to be able to go regularly (to school, to work)
+通れる	Verb	to be able to pass through
+連れていける	Verb	to be able to take (somebody) along
+遊べる	Verb	to be able to play
+運べる	Verb	to be able to carry
+過ごせる	Verb	to be able to spend (time)
 道すがら	Adverb	on the way, along the way
+選べる	Verb	to be able to choose
+配れる	Verb	to be able to hand out
+防げる	Verb	to be able to prevent
+隠せる	Verb	to be able to hide
+雇える	Verb	to be able to employ
+離せる	Verb	to be able to let go of
+頂ける	Verb	to be able to receive (polite)
+頑張れる	Verb	to be able to keep trying
+頼める	Verb	to be able to ask (somebody to do something)
+頼れる	Verb	to be able to rely on
+願える	Verb	to be able to ask for, to be able to wish for
 飛びそこねる	Verb	to fail to jump, to miss the jump
+飛び出せる	Verb	to be able to rush out
+飛び込める	Verb	to be able to jump in
+飛べる	Verb	to be able to fly
+食える	Verb	to be able to eat (rough); to be able to make a living
 食べごろ	Noun	ripe, just right to eat
+飲める	Verb	to be able to drink
+飼える	Verb	to be able to keep (an animal)
 飾れる	Verb	to be able to decorate
+養える	Verb	to be able to support (a family)
 首元	Noun	the neck, around the neck
 駆けよる	Verb	to run up to
