@@ -1,8 +1,9 @@
 import { useRef } from 'preact/hooks';
+import type { DictionaryEntry } from '../../../types';
 import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
-import { shortMeaning } from '../../../practice/choices';
 import { listedPhraseOptions } from '../../../practice/listed-phrases';
-import { entryClass, type ClassedOption } from '../../../practice/word-class';
+import type { DefinitionOption } from '../../../practice/wrong-answer';
+import { wordOption } from './word-option';
 
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
 const POOL_WORDS = 80;
@@ -19,9 +20,9 @@ const LISTED_OF_A_KIND = 60;
 
 export interface WrongChoices {
   /** The meanings read so far, each with its word class. */
-  options(): readonly ClassedOption[];
+  options(): readonly DefinitionOption[];
   /** Those of the language's listed phrases and grammar patterns: for a reader who has too few of the kind. */
-  listed(): readonly ClassedOption[];
+  listed(): readonly DefinitionOption[];
   /** Whether more are still being read from this device: a Recognise card short of choices waits for them. */
   reading(): boolean;
   /** Read a new pool for a session of `words`: from the other saved words, the open book's, and the language's listed phrases. */
@@ -33,8 +34,8 @@ export interface WrongChoices {
  * session, and those of the language's listed phrases. Once all are read, `redraw` draws a card that waits for them.
  */
 export function useWrongChoices(lang: string, bookWordsFor: (language: string) => Promise<readonly string[]>, redraw: () => void): WrongChoices {
-  const pool = useRef<ClassedOption[]>([]);
-  const listed = useRef<ClassedOption[]>([]);
+  const pool = useRef<DefinitionOption[]>([]);
+  const listed = useRef<DefinitionOption[]>([]);
   const reads = useRef(0);
 
   function read(words: readonly string[], savedWords: readonly string[]): void {
@@ -61,19 +62,20 @@ export function useWrongChoices(lang: string, bookWordsFor: (language: string) =
     const { source: dictionary } = sourceOf(lang);
     for (const word of words) {
       const entry = peekDefinition(lang, word);
-      const meaning = entry && shortMeaning(entry, lang);
-      if (meaning) pool.current.push({ text: meaning, wordClass: entryClass(entry) });
-      else if (!entry) {
-        reads.current++;
-        void cachedEntry(lang, word, dictionary)
-          .then((cached) => {
-            const found = cached && shortMeaning(cached, lang);
-            if (found) pool.current.push({ text: found, wordClass: entryClass(cached) });
-          })
-          .catch(() => {})
-          .finally(readDone);
+      if (entry) {
+        add(word, entry);
+        continue;
       }
+      reads.current++;
+      void cachedEntry(lang, word, dictionary)
+        .then((cached) => add(word, cached))
+        .catch(() => {})
+        .finally(readDone);
     }
+  }
+
+  function add(word: string, entry: DictionaryEntry | null): void {
+    pool.current.push(...wordOption(lang, word, entry));
   }
 
   /** One read into the pool done: once all are, a Recognise card waiting for its choices is drawn again. */

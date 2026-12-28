@@ -6,12 +6,14 @@
 import { cachedEntry, peekDefinition, sourceOf } from '../dictionary/definition-memory';
 import { loadParadigms, type ParadigmTable } from '../forms/paradigms';
 import { shortMeaning } from '../practice/choices';
-import { choosesFromTables, formOptions, infinitivesAreNouns, kindOfClass, nounsHaveGender, unchangingOptions, type ChooseSources, type FormTables } from '../practice/choose';
+import { firstListed, type WordBehind } from '../practice/wrong-answer';
+import { choosesFromTables, formOptions, infinitivesAreNouns, kindOfClass, nounsHaveGender, unchangingOptions, type Candidate, type ChooseSources, type FormTables } from '../practice/choose';
 import { grammarWords } from '../phrases/grammar-words';
 import { ownClass } from '../practice/word-class';
 import { tokenize, wordKey } from '../text/tokenizer';
 import type { DictionaryEntry } from '../types';
 import { levelForms } from '../vocab/level-forms';
+import { shownForm } from '../vocab/shown-forms';
 import { standsFor } from '../vocab/stands-for';
 import type { FindSentence } from './components/practice/card-parts';
 import { primaryLanguage } from '../text/word-key';
@@ -20,8 +22,8 @@ export interface ChooseCard {
   sentence: string;
   /** The word as printed in the sentence: the right option. */
   answer: string;
-  /** The two other options. */
-  others: string[];
+  /** The two other options, each with its dictionary form and definition. */
+  others: WordBehind[];
 }
 
 export interface ChooseNeeds {
@@ -65,7 +67,7 @@ export async function findChooseCard(word: string, language: string, needs: Choo
   // The answer's word class, from its own entry: a word with no table of its kind (a numeral, an adverb) is offered
   // beside words of its class that don't change, never beside another kind's forms (Ane, 10 Dec: diez, andar, poder).
   const answerKind = kindOfClass(ownClass(needs.entry));
-  let others: string[] | null;
+  let others: Candidate[] | null;
   if (choosesFromTables(base)) {
     const [tables] = await Promise.all([loadParadigms(base), levelForms.load(language)]);
     if (!tables) return null;
@@ -77,7 +79,19 @@ export async function findChooseCard(word: string, language: string, needs: Choo
   } else {
     others = unchangingOptions(answer, language, sources, word, (w) => ownClass(entryOf(w)));
   }
-  return others && !needs.signal.aborted ? { sentence, answer, others } : null;
+  const behind = others && (await Promise.all(others.map((other) => wordBehind(language, other))));
+  return behind && !needs.signal.aborted ? { sentence, answer, others: behind } : null;
+}
+
+/** An option with what stands behind it: its dictionary form where that is another word, and the definition kept on this device. */
+async function wordBehind(language: string, { word, lemma, definition }: Candidate): Promise<WordBehind> {
+  const entry = definition === null ? await cachedEntry(language, lemma, sourceOf(language).source).catch(() => null) : null;
+  const known = definition ?? (entry && shortMeaning(entry, language));
+  return {
+    word,
+    ...(word.toLowerCase() !== lemma.toLowerCase() && { formOf: shownForm(language, lemma) }),
+    definition: known && firstListed(known),
+  };
 }
 
 /**

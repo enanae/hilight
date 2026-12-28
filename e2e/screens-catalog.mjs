@@ -65,7 +65,7 @@ export const CATALOG = [
   ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
   ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa", "hablaba" and "era" saved as learning, "era" missed twice lately.'],
   ['practice-front', 'practice-front', BOTH, 'Practice: a card that asks to pick the definition, with three to pick from.'],
-  ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card with a definition picked.'],
+  ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card with a wrong definition picked.'],
   ['practice-remember', 'practice-remember', BOTH, 'Practice: a card that asks to remember the definition, hidden until a tap.'],
   ['practice-remember-shown', 'practice-remember-shown', BOTH, 'Practice: the same card with its definition shown.'],
   ['practice-definitions', 'practice-definitions', BOTH, 'Practice: the Definitions sheet open over that card, from its Check or fix the definition button.'],

@@ -138,7 +138,9 @@
    doubled classes win over the rules in book-theme.css and panel-frame.css, which come later or are more specific. */
 .practice-choice.practice-choice,
 .practice-choice-waiting.practice-choice-waiting {
-  border-radius: var(--button-corners);
+  /* A capsule while it holds one line; a taller one keeps the corners of a single line, or the first and last words of a
+     definition of three lines touch its edge (28 Dec 2026). */
+  border-radius: min(var(--button-corners), calc(var(--answer-h) / 2));
   font-weight: 600;
 }
 

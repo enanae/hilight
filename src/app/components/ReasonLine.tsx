@@ -4,12 +4,12 @@
  * greyed-out main button has one (first-hour walk, 9 Dec): "Open the book" on "Before you start" was greyed out with
  * no reason, and new readers read it as a label, not a button waiting for an answer. Look: reason-line in shared-parts.css.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 
-export function ReasonLine({ reason, id }: { reason: string | null; id?: string }): JSX.Element {
+export function ReasonLine({ reason, id }: { reason: ComponentChildren; id?: string }): JSX.Element {
   return (
     <p class="reason-line" id={id} role="status">
-      {reason ?? ''}
+      {reason}
     </p>
   );
 }

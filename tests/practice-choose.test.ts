@@ -3,7 +3,13 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';
 import { classKey, meaningsIn, namesNoWord, nearlySame, ofClass, sharesMeaning } from '../src/practice/word-class';
-import { choosesIn, formOptions, lookAlike, pickFair, unchangingOptions, type ChooseSources, type FormTables } from '../src/practice/choose';
+import * as choose from '../src/practice/choose';
+import { choosesIn, lookAlike, type Candidate, type ChooseSources, type FormTables } from '../src/practice/choose';
+
+/** The words offered. What stands behind each is looked at in practice-wrong-answer.test.ts. */
+const words = (options: readonly Candidate[] | null): string[] | null => options && options.map((option) => option.word);
+const formOptions = (...args: Parameters<typeof choose.formOptions>) => words(choose.formOptions(...args));
+const unchangingOptions = (...args: Parameters<typeof choose.unchangingOptions>) => words(choose.unchangingOptions(...args));
 
 let table: ParadigmTable;
 beforeAll(async () => {
@@ -87,7 +93,7 @@ describe('where Choose is on the path', () => {
     expect(lookAlike('hablaba', 'hallaba')).toBe(true);
     expect(lookAlike('casa', 'cosa')).toBe(true);
     expect(lookAlike('era', 'iba')).toBe(false);
-    expect(pickFair('a', null, [{ word: 'bbbb', definition: null }, { word: 'cccc', definition: null }])).toEqual(['bbbb', 'cccc']);
+    expect(words(choose.pickFair('a', null, [{ word: 'bbbb', lemma: 'bbbb', definition: null }, { word: 'cccc', lemma: 'cccc', definition: null }]))).toEqual(['bbbb', 'cccc']);
   });
 });
 

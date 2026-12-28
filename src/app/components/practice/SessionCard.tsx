@@ -57,6 +57,7 @@ export function SessionCard({ lang, config, run, item, cards, onAnswer, onSkip }
           result={card.waiting ? null : (cards.lookups.resultOf(item) ?? null)}
           choices={card.choices}
           right={card.right}
+          behind={card.behind}
           choose={card.choose ?? null}
           findSentence={card.step === PRODUCE ? cards.produce.find : cards.findSentence}
           languageName={languageName(lang)}
@@ -87,6 +88,7 @@ function PhraseOfSession({ lang, config, row, card, cards, onAnswer }: Pick<Prop
       choices={card.choices}
       waiting={card.waiting}
       right={card.right}
+      behind={card.behind}
       languageName={languageName(lang)}
       onAnswer={onAnswer}
       onShown={answerShown}

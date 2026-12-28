@@ -54,6 +54,8 @@ import { FromSentence } from '../FromSentence';
 import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from '../ReasonLine';
+import type { BehindChoices } from '../../../practice/wrong-answer';
+import { WrongAnswerLine } from './WrongAnswerLine';
 import { useSwipe } from '../sort/use-swipe';
 import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { shownSense } from '../../../practice/word-class';
@@ -84,7 +86,7 @@ export interface GivenAnswer {
 
 /**
  * The answer the card shown was given, when Previous has gone back to it (Ane, 10 Dec: "what i picked should be
- * marked"): the card opens answered, the pick outlined and the right answer filled, or the answer shown and the button
+ * marked"): the card opens answered, a cross on a wrong pick and the right answer filled, or the answer shown and the button
  * pressed marked, and Next gives the same answer again.
  */
 export const GivenAnswerContext = createContext<GivenAnswer | null>(null);
@@ -199,7 +201,7 @@ const RECOGNISE_PICK: PickKind = { question: 'Which definition?', reason: 'Pick 
  * Three choices to pick from (Recognise: meanings; Choose: words); once one is picked, the right one and a wrong pick
  * are shown, and Next goes on. `children` is the card, given whether a pick was made.
  */
-function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers & { kind: PickKind; choices: readonly string[]; right: string; children(picked: boolean): ComponentChildren }): JSX.Element {
+function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, children }: Answers & { kind: PickKind; choices: readonly string[]; right: string; behind: BehindChoices | undefined; lang: string; children(picked: boolean): ComponentChildren }): JSX.Element {
   // Back on the card with Previous: the pick made before, if it is still among the choices.
   const given = useContext(GivenAnswerContext);
   const [picked, setPicked] = useState<string | null>(() => (given?.picked !== undefined && choices.includes(given.picked) ? given.picked : null));
@@ -231,7 +233,7 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
       <div class="practice-card">
         {children(picked !== null)}
       </div>
-      <ReasonLine reason={picked === null ? kind.reason : null} />
+      <ReasonLine reason={picked === null ? kind.reason : picked === right ? null : <WrongAnswerLine behind={behind?.get(picked)} picked={kind.lang ? 'word' : 'definition'} lang={lang} />} />
       {/* The answers in the bottom band, in the thumb's reach just above Next (shared parts SP5, drawing 13). */}
       <div class="practice-actions practice-actions-choices">
         <div class={`practice-choices${kind.lang ? ' practice-choice-words' : ''}`} role="group" aria-label={kind.question}>
@@ -246,8 +248,15 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
               onClick={() => pick(choice)}
             >
               <kbd>{i + 1}</kbd> <span class="practice-choice-text">{choice}</span>
-              {/* The outline shows the right one; no tick beside it (Ane, 10 Dec). Said to a screen reader. */}
+              {/* The fill shows the right one, with no tick beside it (Ane, 10 Dec), and a cross the wrong one that was
+                  picked (Ane, 28 Dec: readers took an outline for a hint or a choice). Both are said to a screen reader. */}
               {picked !== null && choice === right && <span class="visually-hidden"> (the right answer)</span>}
+              {picked === choice && choice !== right && (
+                <>
+                  <Icon name="close" class="practice-choice-cross" />
+                  <span class="visually-hidden"> (your answer, not right)</span>
+                </>
+              )}
             </button>
           ))}
         </div>
@@ -380,6 +389,7 @@ export interface WordCardProps extends Answers {
   /** The three meanings at Recognise, the three words at Choose. */
   choices: readonly string[] | null;
   right: string | null;
+  behind?: BehindChoices | undefined;
   /** At Choose: the card's sentence and answer, or null while they are looked for. */
   choose?: ChooseCard | null;
   findSentence: FindSentence;
@@ -473,7 +483,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {
     return (
-      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             {label}
@@ -508,7 +518,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     const choose = props.choose ?? null;
     if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
-      <PickCard kind={{ question: 'Which word?', reason: 'Choose a word first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={{ question: 'Which word?', reason: 'Choose a word first', lang }} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             {label}
@@ -743,6 +753,7 @@ export interface PhraseCardProps extends Answers {
   waiting?: true | undefined;
   /** The right one of `choices`: its definition at Recognise, or the phrase itself when it is practised from a gap. */
   right?: string | null;
+  behind?: BehindChoices | undefined;
   languageName: string;
 }
 
@@ -817,7 +828,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   if (props.waiting) return <RecogniseWaiting undecided={false}>{recognised(false)}</RecogniseWaiting>;
   if (step === RECOGNISE && props.choices && translation) {
     return (
-      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right ?? translation} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right ?? translation} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
         {recognised}
       </PickCard>
     );
@@ -855,7 +866,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   // the right one drops into the gap.
   if (gap && step === RECOGNISE && props.choices && props.right) {
     return (
-      <PickCard kind={{ question: 'Which phrase?', reason: 'Pick a phrase first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={{ question: 'Which phrase?', reason: 'Pick a phrase first', lang }} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             <p class="practice-kind">Phrase: fill in the gap</p>

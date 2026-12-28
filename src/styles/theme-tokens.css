@@ -284,7 +284,7 @@
   --unknown-line: rgba(164, 143, 235, 0.6);
   /* The learning word's tint, also behind --learning text. */
   --learning: #e0b040;
-  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow (Ane, 10 Dec). */
+  /* A missed answer in Practice (the outline on "Did not know" when Previous goes back to it): the Learning yellow (Ane, 10 Dec). */
   --missed: var(--learning);
   --learning-bg: #584518;
   --known: #5cc497;
@@ -378,7 +378,7 @@
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(124, 92, 214, 0.45);
   --learning: #865c00;
-  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
+  /* A missed answer in Practice (the outline on "Did not know" when Previous goes back to it): the Learning yellow, since a word got
      wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
      colour reads as brown at dot size. */
   --missed: #b8860b;
@@ -467,7 +467,7 @@
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(125, 95, 184, 0.6);
   --learning: #76510f;
-  /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
+  /* A missed answer in Practice (the outline on "Did not know" when Previous goes back to it): the Learning yellow, since a word got
      wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
      colour reads as brown at dot size. */
   --missed: #a97c0c;

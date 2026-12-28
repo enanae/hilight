@@ -215,25 +215,41 @@
 }
 /* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so
    the right one stands out at once with nothing moving. They stay readable (less faded than a greyed-out
-   button), so a reader can still compare all three; the wrong pick keeps full strength, struck through. */
+   button), so a reader can still compare all three; the wrong pick keeps full strength, with its cross. */
 .practice-choice:disabled:not(.right, .wrong) {
   opacity: 0.72;
 }
-/* After a pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. A wrong pick
-   is outlined in the missed colour, at full strength; the right answer beside it is filled in the right colour. A right
-   pick is both: filled, with the outline drawn just inside its edge. The colours are the session dots' own (green for
-   a right answer, the Learning yellow for a missed one: Ane, 10 Dec, a word got wrong is still being learned), so the
-   buttons and the dots say the same thing. They are fixed, whatever level colours the reader has picked. Colours and
-   shadows only, so nothing moves. See .practice-choice.right below. */
+/* After a pick: a solid green fill shows the right answer (Ane, 10 Dec), and a cross the wrong one that was picked, at
+   full strength (Ane, 28 Dec: 10 of 10 simulated readers put the yellow outline it had last; it was read as a hint or as
+   the answer chosen). A right pick is filled, with an outline drawn just inside its edge. The green is fixed, whatever
+   level colours the reader has picked. Nothing moves. See .practice-choice.right in practice-band.css. */
 .practice-choices {
-  --practice-missed: var(--missed);
   --practice-right: var(--known);
   --on-practice-right: var(--on-known);
 }
-.practice-choice.wrong.wrong {
-  border-color: var(--practice-missed);
-  box-shadow: inset 0 0 0 1px var(--practice-missed);
+/* The cross stands at the end of the row, in room each definition keeps free from the start, so that no text is wrapped
+   anew when it comes. */
+.practice-choice {
+  position: relative;
+}
+.practice-choice-cross {
+  position: absolute;
+  inset-inline-end: var(--space-5);
+}
+.practice-choices > .practice-choice {
+  --cross-room: calc(var(--space-5) + 20px + var(--gap-rows));
+  padding-inline-end: var(--cross-room);
+}
+/* What the wrong answer is, in the line over the answers (WrongAnswerLine.tsx): in ink, at body size. */
+.practice-wrong-line {
+  display: block;
+  text-wrap: balance;
+  font-size: var(--text-base);
   color: var(--text);
+}
+.practice-wrong-line .book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-weight: 600;
 }
 /* Recognise: a definition is shown whole (Ane, 10 Dec); only one longer than three lines is shortened, so the three
    choices stay in the band. */
@@ -254,6 +270,7 @@
    wraps, at its spaces. Still in the band, in the thumb's reach. */
 .practice-choice-words > .practice-choice {
   justify-content: center;
+  padding-inline-start: var(--cross-room);
   text-align: center;
   overflow-wrap: normal;
 }

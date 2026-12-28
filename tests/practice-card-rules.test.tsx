@@ -33,7 +33,7 @@ const noDefinition = { translation: null, row: { ...ROW, definition: null } as u
 const CARDS: Record<string, { card: JSX.Element; hasDefinition: boolean; showsDefinitionAsAnswer?: true }> = {
   'a word at Recognise': { card: word({ step: RECOGNISE, ...meanings }), hasDefinition: true },
   'a word at Remember': { card: word({ step: REMEMBER }), hasDefinition: true, showsDefinitionAsAnswer: true },
-  'a word at Choose': { card: word({ step: CHOOSE, choices: ['casa', 'mesa', 'silla'], right: 'casa', choose: { sentence: SENTENCE, answer: 'casa', others: ['mesa', 'silla'] } }), hasDefinition: true },
+  'a word at Choose': { card: word({ step: CHOOSE, choices: ['casa', 'mesa', 'silla'], right: 'casa', choose: { sentence: SENTENCE, answer: 'casa', others: [{ word: 'mesa', definition: 'table' }, { word: 'silla', definition: 'chair' }] } }), hasDefinition: true },
   'a word at Produce': { card: word({ step: PRODUCE }), hasDefinition: true },
   'a word at Recognise, looked up': { card: word({ step: RECOGNISE, result: null }), hasDefinition: false },
   'a word at Choose, looked up': { card: word({ step: CHOOSE, result: null }), hasDefinition: false },
