@@ -56,8 +56,7 @@
     if (sessionStorage.getItem(PACK_KEY)) return;
     sessionStorage.setItem(PACK_KEY, 'asked');
     await window.hand.closeTips();
-    await window.hand.addToHomeScreen();
-    await window.hand.openFromHomeScreen('HiLight');
+    await window.hand.openFromHomeScreen();
   }
 
   async function run() {

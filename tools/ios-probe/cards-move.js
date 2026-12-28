@@ -143,8 +143,7 @@
     if (new URLSearchParams(location.search).get('pack') === 'es-home' && !onHomeScreen()) {
       await until(() => find('#upload-area:not(.hidden)'), 'the start page');
       await window.hand.closeTips();
-      await window.hand.addToHomeScreen();
-      await window.hand.openFromHomeScreen('HiLight');
+      await window.hand.openFromHomeScreen();
       return;
     }
     await openTheBook();

@@ -86,10 +86,11 @@ final class Finger: XCTestCase {
       XCUIDevice.shared.press(.home)
       Thread.sleep(forTimeInterval: order.seconds ?? 4)
       safari.activate()
-    case "add-to-home-screen":
-      answer = addToHomeScreen()
     case "open-from-home-screen":
-      answer = openFromHomeScreen(order.text ?? "")
+      // One order for both: iOS can put Safari's page to sleep as soon as the icon is there, and it asks for nothing more
+      // (28 Dec 2026).
+      answer = addToHomeScreen()
+      if answer.ok { answer = openIcon("HiLight") }
     case "look":
       answer.found = names()
     case "keyboard":
@@ -186,7 +187,7 @@ final class Finger: XCTestCase {
   }
 
   /// The icon stands on the page of the Home Screen that iOS shows after "Add"; the Home button would leave that page.
-  private func openFromHomeScreen(_ name: String) -> Answer {
+  private func openIcon(_ name: String) -> Answer {
     let icon = screen.icons[name].firstMatch
     guard icon.waitForExistence(timeout: 30) else { return Answer(ok: false, error: "no icon \(name)") }
     let place = icon.frame

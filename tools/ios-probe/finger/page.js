@@ -197,10 +197,8 @@
     comeBack: () => order('come-back'),
     /** Another app for some seconds, and Safari again: also for a page that iOS puts to sleep meanwhile. */
     leaveAndComeBack: (seconds = 4) => order('leave-and-come-back', { seconds }),
-    /** HiLight as an app of its own: Safari's share menu, "Add to Home Screen", and then the icon. */
-    addToHomeScreen: () => order('add-to-home-screen'),
-    /** From its icon there. The page left behind in Safari gets no answer. */
-    openFromHomeScreen: (name) => order('open-from-home-screen', { text: name }),
+    /** HiLight as an app of its own: Safari's share menu, "Add to Home Screen", and then the icon. The page left behind in Safari gets no answer. */
+    openFromHomeScreen: () => order('open-from-home-screen'),
     look: () => order('look'),
     /** Not through order(): nothing answers after this, not even where the keyboard is. */
     end: () => done('end'),

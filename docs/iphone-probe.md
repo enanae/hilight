@@ -182,4 +182,4 @@ them or none, and after Back all). `held` means that the page left behind still 
 played ten times slower (a hosted Mac draws only two or three frames of a move at its own speed), and holds each move
 partway for a picture. Practice is held every 25 ms: its pictures, put after each other, are a film of it. The
 simulator's own recorder (`simctl recordVideo`) is of no use here: it started ten seconds late. With pack `es-home` the
-hand puts HiLight on the Home Screen and opens it from there (`hand.addToHomeScreen()`, `hand.openFromHomeScreen('HiLight')`).
+hand puts HiLight on the Home Screen and opens it from there (`hand.openFromHomeScreen()`).

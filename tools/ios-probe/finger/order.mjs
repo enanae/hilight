@@ -8,7 +8,7 @@ import { join } from 'node:path';
 /** A Mac that is still busy after starting the simulator can take two minutes for one order. */
 const LONGEST_MS = 180_000;
 /** Safari's menus on the way to the Home Screen take two minutes by themselves (28 Dec 2026). */
-const LONGEST_BY_ACTION = { 'add-to-home-screen': 400_000 };
+const LONGEST_BY_ACTION = { 'open-from-home-screen': 400_000 };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function until(path, ms) {

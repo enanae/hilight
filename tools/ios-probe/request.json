@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-0nyy1g",
-  "why": "The built header at the very top of the Home Screen app on iOS 27, with the newest dev: the run before stopped at Close in Vocabulary",
+  "why": "The built header at the very top of the Home Screen app on iOS 27, now that adding HiLight and opening it are one order for the hand",
   "runs": [
     {
       "probe": "home-screen-top.js",
