@@ -109,7 +109,9 @@ export const CATALOG = [
   ['full-practice', 'full-practice', BOTH, 'Practice as it opens for that reader, with words due.'],
   ['full-sort', 'full-sort', BOTH, "Sort as it opens in the full-size book."],
   ['sort-card', 'sort-card', BOTH, "Sort's first word card in the full-size book."],
-  ['full-history', 'full-history', BOTH, 'History with two months of reading.'],
+  ['full-history', 'full-history', BOTH, 'The Reading log with two months of reading: an earlier page to read again, the chapters compared, and the days.'],
+  ['earlier-page', 'earlier-page', BOTH, 'One of the hardest pages, read again from the Reading log, with nothing marked.'],
+  ['earlier-page-shown', 'earlier-page-shown', BOTH, 'The same page after Show what I looked up, with a word pressed.'],
   ['starter-sort', 'starter-sort', ['phone'], "Sort's first word card in the Spanish starter book, a real story (for the GitHub page)."],
   ['phrase-marked', 'phrase-marked', BOTH, 'A phrase the reader has marked, opened again from the page: the phrase in its level, its definition or a definition under each word, and its buttons.'],
   // The ends of a chapter and a book, and the places one step inside (lib/steps-scenes.mjs).

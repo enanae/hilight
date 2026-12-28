@@ -148,8 +148,8 @@ export function chapterByName(toc: readonly TocItem[], label: string | null | un
   return all.find((item) => item.location && chapterCore(item.label) === wanted) ?? null;
 }
 
-/** The label of the deepest contents entry that starts at or before the section, or null. */
-export function chapterAt(toc: readonly TocItem[], sectionIndex: number): string | null {
+/** The deepest contents entry that starts at or before the section, or null. */
+export function chapterEntryAt(toc: readonly TocItem[], sectionIndex: number): TocItem | null {
   let found: TocItem | null = null;
   const walk = (items: readonly TocItem[]) => {
     for (const item of items) {
@@ -159,5 +159,8 @@ export function chapterAt(toc: readonly TocItem[], sectionIndex: number): string
     }
   };
   walk(toc);
-  return (found as TocItem | null)?.label.trim() || null;
+  return found;
 }
+
+/** The label of that entry, or null. */
+export const chapterAt = (toc: readonly TocItem[], sectionIndex: number): string | null => chapterEntryAt(toc, sectionIndex)?.label.trim() || null;

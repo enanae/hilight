@@ -360,6 +360,10 @@ export function makeFullProfile({ now = Date.now(), withBook = true } = {}) {
     const start = now - day * DAY - Math.floor(next() * 8) * 60 * 60 * 1000;
     const chapter = Math.min(READER_PLACE.chapter, Math.floor(((60 - day) / 60) * (READER_PLACE.chapter + 1)));
     const marked = Array.from({ length: 3 + Math.floor(next() * 25) }, () => words[Math.floor(next() * words.length)]);
+    const [first, second] = book.chapters[chapter].text;
+    // Words looked up on the first page of the chapter, fewer the further into the book, for "Read an earlier page again".
+    const onFirstPage = [...new Set(first.toLowerCase().match(/\p{L}{6,}/gu))].slice(0, Math.max(3, 9 - chapter));
+    const read = 400 + Math.floor(next() * 2500);
     diary.push({
       id: `full-${n++}`,
       language: 'es',
@@ -371,8 +375,15 @@ export function makeFullProfile({ now = Date.now(), withBook = true } = {}) {
       endChapter: chapterName(chapter),
       startSection: chapter + SECTIONS_BEFORE_CHAPTERS,
       endSection: chapter + SECTIONS_BEFORE_CHAPTERS,
-      words: marked.map((w) => ({ word: w.word, from: 0, to: w.level, ...(next() < 0.4 && { looked: true }) })),
-      read: 400 + Math.floor(next() * 2500),
+      firstLine: first,
+      lastLine: second ?? first,
+      words: [
+        ...marked.map((w) => ({ word: w.word, from: 0, to: w.level, ...(next() < 0.4 && { looked: true }) })),
+        ...onFirstPage.map((word) => ({ word, looked: true })),
+      ],
+      read,
+      lookUps: Math.round(read * (0.08 - 0.007 * chapter)),
+      walked: 0,
     });
   }
 
