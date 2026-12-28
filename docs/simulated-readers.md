@@ -30,6 +30,8 @@ The tool closes its own doors, but it cannot know what else the agent can reach.
 - does not get the repository, the project's files or memory, the folder of the record, or your address;
 - is not told what the test is about, which version is new, or that faults may have been put in.
 
+An agent that is started from a project thread is given some of the owner's messages anyway, and one of the type general-purpose gets `CLAUDE.md` too (seen on 28 December 2026). So start readers as the type Explore, ask each at the end what it knew beforehand, and say so in the report.
+
 Use a new agent for each reader. One that has worked on HiLight already knows where things are.
 
 ## What the reader gets back
