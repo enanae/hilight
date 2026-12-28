@@ -28,6 +28,16 @@ When Ane says something new, that wins over this page. Write it into this page i
 | A small visual correction, such as a gap or a proportion | Correct it, look for the same fault elsewhere, and show before and after. Do not start a round. |
 | One part of a screen does not work | One wide set of ideas, a test with 4 to 6 simulated readers, corrections, a second test with new readers, and one page for Ane. |
 | A new screen, or one that readers fail to use | The whole process below, with at least two wide sets. |
+| A question about what the app should do, such as what happens to the other forms of a word when a reader ignores one | A design session too, even if nothing on the screen would look different. See below. |
+
+**A question about behaviour is a design question.** On 28 December Ane got two decision cards: what Ignore should do to the other forms of a word, and what should happen to the words marked "Not sure" when Sort is closed early. Ane answered that such things should go through a design session. A card with a few ready-made options asks Ane to choose before anyone has looked for better answers or asked a reader. So before you send a card about how the app should behave:
+
+- Find out what readers expect. Describe the situation to them, and ask what they think will happen before you show them any answer.
+- Look for ideas that differ in kind, as in section 3. One of them may take the question away, so that nobody has to choose.
+- Draw what the reader sees just after the press, and again the next time they meet the word. Behaviour is noticed later, often in another part of the app.
+- Give Ane the options as something to press, with what readers expected and what surprised them.
+
+A card is right when the session is done and one choice is left, or when the question is not about how the app works for a reader.
 
 Few screens, few themes and few pictures keep a round quick. Fewer ideas do not. Go through the other themes and sizes for the design that is chosen, not for every sketch.
 

@@ -2,7 +2,7 @@
 
 ## Design
 
-Before any design, mockup, build of a screen, or design audit, read:
+Before any design, mockup, build of a screen, or design audit, and before you ask Ane how the app should behave, read:
 - [`docs/design-sessions.md`](docs/design-sessions.md): how to work: finding ideas, drawing, testing with readers, and showing Ane the options. Its short version and its checklist are for small changes too.
 - [`docs/design-guidelines.md`](docs/design-guidelines.md): the principles behind HiLight's design, each with a check question. Name the principles a design relies on in its brief or studies page, and run the check questions on every screen you change.
 - [`docs/style-guide.md`](docs/style-guide.md): what HiLight looks like, where things go, and why. Where the two disagree on a detail, the style guide wins.
