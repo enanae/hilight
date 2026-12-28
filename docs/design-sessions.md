@@ -36,6 +36,7 @@ When Ane says something new, that wins over this page. Write it into this page i
 - Look for ideas that differ in kind, as in section 3. One of them may take the question away, so that nobody has to choose.
 - Draw what the reader sees just after the press, and again the next time they meet the word. Behaviour is noticed later, often in another part of the app.
 - After the interviews, write the question again. In the session on Sort, the question was what to do with the "Not sure" words when Sort is closed early. The four readers asked first all wanted the definition at once. When the whole answer was given in one press, there was nothing left to lose, and the first question was gone.
+- Try what the readers are afraid of in the real app. Before the session on Ignore, all four were afraid that ignoring señora Rosa would take the word *rosa* too. It did when the name began a sentence, and nobody had noticed.
 - Give Ane the options as something to press, with what readers expected and what surprised them. Beside the drawing, show what the app has saved after each press, since that is often not on the screen.
 
 A card is right when the session is done and one choice is left, or when the question is not about how the app works for a reader.
@@ -149,6 +150,9 @@ So trust a specific observation ("I pressed this and expected that") much more t
 13. When readers say what they want instead, draw it and let new readers try it before you believe it. In the session on Sort, several asked for "Not sure" to mark the word Learning by itself. Both of the readers who then tried that objected, because the app had chosen for them.
 14. Give readers a phone that is pressed with a finger, not a mouse. In the same session, buttons under the mouse turned darker, and four of six readers thought that an answer was already chosen.
 15. Let each reader see a different picture first, and tell them which parts of a drawing do nothing when pressed.
+16. In an interview, give the readers the pictures only after they have answered the questions that come before them. In the session on Ignore, all four opened the pictures first.
+17. When several readers press the same button in vain, look for the fault in your drawing before you judge the idea. In the same session, two readers pressed a level again and again, because the drawing had not been told what to do then.
+18. If you show a picture of another screen, let it hold what the reader has just done. All three who saw a list without their own words in it stopped trusting it.
 
 ### What to ask
 
