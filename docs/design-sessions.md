@@ -26,7 +26,7 @@ When Ane says something new, that wins over this page. Write it into this page i
 | What was asked | What to do |
 |---|---|
 | A small visual correction, such as a gap or a proportion | Correct it, look for the same fault elsewhere, and show before and after. Do not start a round. |
-| One part of a screen does not work | One wide set of ideas, one test with 4 to 6 simulated readers, one page for Ane. |
+| One part of a screen does not work | One wide set of ideas, a test with 4 to 6 simulated readers, corrections, a second test with new readers, and one page for Ane. |
 | A new screen, or one that readers fail to use | The whole process below, with at least two wide sets. |
 
 Few screens, few themes and few pictures keep a round quick. Fewer ideas do not. Go through the other themes and sizes for the design that is chosen, not for every sketch.
@@ -50,6 +50,7 @@ The usual failure is five versions of the same layout. Ane has said "lacked crea
 - **Draw 10 to 15 ideas before you judge any.** The first ones are the obvious ones. In one experiment, people's ideas became more creative over ten minutes ([Beaty 2012](https://doi.org/10.1037/a0029171)).
 - **Look outside language apps.** Take ideas from paper, ink, bookbinding, maps, games, music, hand tools and shop signs. Ask what each one *does* well, and borrow that rather than its look. Bring some near examples too: in a study of 707 ideas on a design website, those built on far-away sources were not better on average, and near sources did slightly better ([Chan 2015](https://doi.org/10.1016/j.destud.2014.08.001)). Far sources give you range, and near ones give you things that work.
 - **Do not put today's screen in front of you while you sketch.** Designers who are shown an example tend to copy it, faults included ([Jansson 1991](https://doi.org/10.1016/0142-694X%2891%2990003-F), not read in full). Today's design comes back as one of the options afterwards, and it does not win by default.
+- **Draw small changes straight on a saved page from the app.** When only one part is in question, each idea can be a few lines of style on the same real screen. For the wrong answers in Practice this gave 26 ideas that could be compared, and pressed, from the start.
 - **Change one big thing per idea.** Ask what would happen if there were no buttons, only one button, if it stood in the text, if it were a picture, if it came before or after reading, or if the reader made it themselves.
 - **Let separate designers work apart when the question is large.** Give each a different starting point and do not show them each other's drawings. For the word panel this gave 28 sketches with real differences, while the next 20 looked alike and had to be drawn again. Stories written with help from the same AI also became more alike ([Doshi 2024](https://doi.org/10.1126/sciadv.adn5290)), so different starting points matter for us in particular.
 - **Remove lookalikes.** Put all the sketches side by side at real size. If you need the caption to tell two apart, one of them goes.
@@ -62,7 +63,7 @@ Keep every idea with its number. Ane wants to see the whole wide set before you 
 
 Go through the drawing several times, and look for one thing each time. It is hard to see everything at once.
 
-1. **Start from the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real. Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared parts from the app's own styles.
+1. **Start from the real screen.** Save a page from the app and change it, so that the text, the fonts and the space around it are real. Take sizes and colours from `src/styles/theme-tokens.css`, icons from `src/app/components/Icon.tsx`, and shared parts from the app's own styles. Turn off movement before you take pictures, or some of them will show a half-finished change.
 2. **Compare the drawing with the app's own sizes.** The thread "Let readers customise the word panel" is adding a check for this to the project's tools, and the design guidelines will name it. Until then, list the letter sizes and button heights in your drawing and compare them with the tokens by hand. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
 3. **Look at it small.** Make it as small as a stamp. What do you see first? Is that what the screen is for?
 4. **Look at it large.** At double size, are the spaces even? Is any word clipped, or any text outside its button? Do any lines almost meet?
@@ -80,6 +81,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **The script:** right to left (Arabic), vertical (Japanese), a language without spaces, a long German word.
 - **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters.
 - **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch.
+- **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text.
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
 
@@ -113,18 +115,20 @@ So trust a specific observation ("I pressed this and expected that") much more t
 5. Ask them to say what is on each picture first. In one round, readers had mixed up the picture names, and their answers were worthless.
 6. Read the answers and write your conclusion before you look up which version was which.
 7. Do not count an answer about something that was wrong in the drawing, such as an old icon.
+8. Simulated readers know the language too well. If the design is about mistakes, tell each reader what they wrongly believe, such as "you think *cocina* means pocket", and let them press that.
+9. Test corrected text again, with new readers. In the round on wrong answers, six readers liked a sentence such as "You picked era (he was)" in a picture. For the other kind of question it became "You picked bolsillo (pocket)", and all four who then pressed the button objected, since they had pressed "pocket" and never seen *bolsillo*.
 
 ### What to ask
 
 Ask in this order, because each question gives away something about the next.
 
 1. **Before any picture:** What do you want to do here? What would you want to see, and what never?
-2. **First look:** What is this screen for? What do you look at first?
+2. **First look:** What is this screen for? What do you look at first? If it shows the result of a press: What did you press, was it right, and how sure are you? Ask this from one picture, before the reader sees any other version.
 3. **Before each press:** What do you think happens if you press this? How sure are you, from 1 to 10?
 4. **Tasks with a goal**, such as "You marked the wrong word. Put it right." Never use the words that stand on the button.
 5. **For each number on the screen:** What is it a count of?
 6. **Icons:** without their words first, "what would this do?", then match them with a list of words.
-7. **After using it:** What did you not understand or have to guess? What did you not dare to press? What moved when you did not expect it?
+7. **After using it:** What did you not understand or have to guess? What did you not dare to press? What moved when you did not expect it? Is any sentence on the screen untrue or odd?
 8. **How it felt:** crowded, from 1 to 5; easy to find your way, from 1 to 5.
 9. **Last:** Which would you keep for tomorrow, and which would you not want? What would you miss, and what would you take away?
 
@@ -258,7 +262,7 @@ Run the thumb and eye tools on early sketches, when it is still cheap to move th
 **What has worked best is something to press.** Publish one page per round, and update the same page while the round goes on. On it:
 
 1. One sentence on what the page is for and what you need from Ane.
-2. A working phone. The reader's text, the buttons, opening, closing and undo should all work. Let Ane switch between options in the same place, with the same word.
+2. A working phone. The reader's text, the buttons, opening, closing and undo should all work. Let Ane switch between options in the same place, with the same word. Keep the switch in sight on a phone while the options are scrolled.
 3. All options, numbered and side by side at real size, with today's version. Number the wide set as well, so Ane can write "7, but with the button from 12".
 4. Your suggestion, with the reason in one or two sentences.
 5. What simulated readers did, with numbers, and **what they did not understand**.
