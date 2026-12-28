@@ -370,6 +370,8 @@ describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {
       expect(expressionAt(['vi', 'må', 'gå', 'før', 'dere', 'kommer'], 3, 'nb', nb, formOf)).toBeNull();
       expect(expressionAt(['Jeg', 'har', 'sett', 'deg'], 2, 'nb', nb, formOf)).toBeNull();
       expect(expressionAt(['Sett', 'deg'], 0, 'nb', nb, formOf)?.text).toBe('sette seg');
+      // In a command, "me" and "us" are never the reflexive: only the person spoken to is (28 Dec 2026).
+      expect(expressionAt(['Sett', 'meg'], 0, 'nb', nb, formOf)).toBeNull();
     } finally {
       setWordTypes('nb', new Map());
     }
@@ -876,6 +878,7 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
 
   it.each([
     ['es', 'un golpe de estado', 1, 'golpe de estado'],
+    ['es', 'había una vez un cocodrilo', 1, 'había una vez'],
     ['fr', 'aux heures de pointe', 1, 'heures de pointe'],
     ['fr', 'un dîner en tête à tête', 2, 'en tête à tête'],
     ['it', 'un punto di forza', 1, 'punto di forza'],
