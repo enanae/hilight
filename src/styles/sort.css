@@ -147,6 +147,10 @@
   font: var(--text-lg) / 1.4 var(--font-ui);
   color: var(--text);
 }
+.sort-last-level {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
 .sort-last-word {
   font-family: var(--book-lang-family, var(--font-book));
 }
@@ -449,11 +453,13 @@
 .sort-lap {
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: 12.5rem minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-height: 0;
   /* To the column's edges; the column has no padding at its foot (practice-answers.css). */
   margin: calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad)) 0;
+}
+.sort-lap:has(> .sort-list) {
+  grid-template-columns: 12.5rem minmax(0, 1fr);
 }
 .sort-list {
   margin: 0;
@@ -496,42 +502,75 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
-/* The levels stand at the column's foot, as Practice's answers do, and stay there from word to word and when the
-   definition is shown, whatever the card's height. */
+/* The levels stand right under the card, and stay there: the card has room for a sentence of three lines, and the
+   definition opens under the levels, in the place of its button. */
 .sort-lap-card {
-  --practice-pad: var(--space-7);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: var(--practice-pad) var(--practice-pad) 0;
+  padding: var(--space-7);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* The list says how far the sort has come, so no dots: the word just answered, with Undo at the end of its line. */
-.sort-lap .sort-dots {
-  display: none;
-}
 .sort-lap .sort-pass {
+  --sort-card-h: 13.5rem;
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  flex: none;
+  grid-template: "top top" auto "last last" auto "card card" auto / minmax(0, 1fr) auto;
   gap: 0 var(--gap-rows);
 }
 .sort-lap .sort-top {
-  grid-area: 1 / 2;
-  align-self: start;
+  grid-area: top;
   margin-bottom: var(--gap-rows);
 }
-/* With no word answered yet there is no such line, and no empty room for it over the first card. */
-.sort-lap .sort-top:not(:has(+ .sort-last)) {
-  display: none;
-}
 .sort-lap .sort-last {
-  grid-area: 1 / 1;
-  align-self: center;
+  grid-area: last;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: var(--control-h-small);
+  margin-bottom: var(--gap-rows);
+  white-space: nowrap;
+}
+.sort-lap .sort-last-definition {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sort-lap .sort-stack {
-  grid-area: 2 / 1 / auto / span 2;
-  align-self: start;
+  grid-area: card;
+  min-height: var(--sort-card-h);
+}
+/* The first card reaches up to where the line for the last word will be, so that the levels do not move when it comes. */
+.sort-lap .sort-top:not(:has(+ .sort-last)) + .sort-stack {
+  min-height: calc(var(--sort-card-h) + var(--control-h-small) + var(--gap-rows));
+}
+/* The list says how far the sort has come, so no dots beside it: the word just answered, with Undo at the end of its line. */
+.sort-list + .sort-lap-card .sort-pass {
+  grid-template: "last top" auto "card card" auto / minmax(0, 1fr) auto;
+}
+.sort-list + .sort-lap-card :is(.sort-dots, .sort-top:not(:has(+ .sort-last))) {
+  display: none;
+}
+.sort-beside {
+  display: grid;
+  grid-template: "levels levels" auto "definition ignore" auto / minmax(0, 1fr) auto;
+  gap: var(--gap-buttons);
+  align-items: start;
+}
+.sort-beside .level-band {
+  grid-area: levels;
+}
+.sort-beside :is(.sort-show, .sort-under-levels) {
+  grid-area: definition;
+}
+/* Ignore above Not a word, so that the definition keeps the width of its button. */
+.sort-beside .sort-side-answers {
+  grid-area: ignore;
+}
+.sort-beside .sort-side-answers > .frame-slot-marker {
+  flex-direction: column;
+}
+.sort-beside .sort-not-a-word {
+  grid-column: 1 / -1;
 }
 
 /* --- Practice's cards swipe as Sort's do, on a touch screen (story SP13); the buttons stay --- */

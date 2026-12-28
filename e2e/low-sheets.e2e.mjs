@@ -82,7 +82,7 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   const [card, sentence] = await page.evaluate(() => ['.sort-card:not(.under)', '.sort-card:not(.under) .sort-sentence'].map((s) => window.__e2e.rect(document.querySelector(s))));
   assert.ok(card.bottom - sentence.bottom < 40, `the card ends under its sentence (${Math.round(card.bottom - sentence.bottom)} px)`);
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  await page.clickButton('Known', { within: '.sort-band' });
+  await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
   await page.waitFor((w) => document.querySelector('.frame-head .sort-undo')?.firstChild?.textContent.trim() === `Undo ${w}`, { message: 'Undo names the word' }, first);
   // Ignore from the bottom band answers the card, as its key does.
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);

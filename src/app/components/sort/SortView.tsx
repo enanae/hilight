@@ -80,10 +80,8 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   const current = sort.value;
   const [sorting, setSorting] = useState(false);
   const [chosen, setChosen] = useState<SourceId | null>(null);
-  // On a computer the batch is listed beside the card (SP12); chosen once, as the frame is. Only where the column
-  // has room for both: beside the list on an iPad held upright, the card was a strip 70 px wide, one letter a line,
-  // and its answers moved with every word (R21, stefan-1 and stefan-2). There it is the card alone, as on a phone.
-  const [wide] = useState(() => practiceInColumn() && roomForList());
+  // Chosen once, as the frame is.
+  const [inColumn] = useState(practiceInColumn);
   // A pressed button the next screen does not have takes the focus with it: it comes back to the sort, for its keys.
   useEffect(() => {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('.sort')?.focus({ preventScroll: true });
@@ -144,11 +142,13 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   if (current.step === 'end') return <EndOfSort sort={current} sources={sources} refresh={refresh} begin={begin} onUndone={() => setSorting(false)} />;
   // The words a tap marked have no list beside their cards (study 3A).
   if (current.source === 'tapped') return <GiveLevelCard sort={current} />;
-  const pass = <SortPass sort={current} onLonger={(longer) => void sortLonger(current, longer)} />;
-  if (!wide) return pass;
+  const pass = <SortPass sort={current} inColumn={inColumn} onLonger={(longer) => void sortLonger(current, longer)} />;
+  if (!inColumn) return pass;
+  // On a computer the batch is listed beside the card (SP12). Only where the column has room for both: beside the list
+  // on an iPad held upright, the card was a strip 70 px wide, one letter a line (R21, stefan-1 and stefan-2).
   return (
     <div class="sort-lap">
-      <SortList sort={current} />
+      {roomForList() && <SortList sort={current} />}
       <div class="sort-lap-card">{pass}</div>
     </div>
   );

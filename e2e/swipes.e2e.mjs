@@ -239,7 +239,7 @@ export async function aSwipeDownInTheColumnBesideTheBookDoesNotCloseIt(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column beside the book');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 5 words');
-  for (let i = 0; i < 5; i++) await page.clickButton('Known', { within: '.sort-band' });
+  for (let i = 0; i < 5; i++) await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('5 words sorted'), { message: 'the end' });
   await settle(page);
   const list = await page.evaluate(() => window.__e2e.rect(document.querySelector('#practice-column .sort')));

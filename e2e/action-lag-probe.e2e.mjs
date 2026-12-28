@@ -532,7 +532,7 @@ async function measureSort(page, input, times) {
     if (!(await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word') !== null))) break;
     await holdCard(page);
     const knew = k % 2 === 0;
-    adder(times)('Sort answer', await timeOne(page, cardChanged, () => pressAnswer(page, input, knew ? '.sort-band .level-band-row button:last-child' : '.sort-band .level-band-row button:first-child', knew ? 'ArrowRight' : 'ArrowLeft')));
+    adder(times)('Sort answer', await timeOne(page, cardChanged, () => pressAnswer(page, input, knew ? '.sort .level-band-row button:last-child' : '.sort .level-band-row button:first-child', knew ? 'ArrowRight' : 'ArrowLeft')));
     await sleep(700);
   }
   await page.key('Escape');

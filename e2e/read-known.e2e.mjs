@@ -38,7 +38,7 @@ async function sortFiveKnown(page) {
   await onSort(page, ['Show the definition'], 'the first card');
   for (let i = 0; i < 5; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
-    await page.clickButton('Known', { within: '.sort-band' });
+    await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
     if (i < 4) await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, word);
   }
 }

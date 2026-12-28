@@ -22,13 +22,15 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { pressWord } from '../../input-modality';
+import { middleNames } from '../../known-words';
+import { offPath } from '../../level-order';
 import { Icon } from '../Icon';
 import { NextPage } from './NextPage';
 import { RoundMarkRest } from './RoundMarkRest';
 import { outcomeNow, type RoundAtEnd } from '../../sort';
 import { LevelBand } from '../word-panel/LevelBand';
 import { levelName } from '../LevelMark';
-import { Key, OutsideRow, outcomeName, ShortDefinition, SortedWord } from './sort-parts';
+import { isIgnored, Key, OutsideRow, outcomeName, ShortDefinition, SortedWord } from './sort-parts';
 
 interface Props {
   sort: Sort;
@@ -70,6 +72,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
             </button>
             {open === word && (
               <div class="sort-end-change">
+                {isIgnored(outcome) && <p class="sort-hint">You will not see this word in Sort or Practice until you stop ignoring it.</p>}
                 <LevelBand
                   current={typeof outcome === 'object' ? outcome.level : null}
                   label={`Level of ${word}`}
@@ -121,6 +124,15 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
     </p>
   );
 
+  const practised = middleNames(levels.value, offPath.value);
+  // Readers did not know whether Unknown words come up in Practice (simulated readers, 28 Dec 2026).
+  const hint = (
+    <p class="sort-hint sort-end-hint">
+      {practised && `In Practice, you review only the words marked ${practised}. `}
+      {pressWord()} a word to change it.
+    </p>
+  );
+
   if (round) {
     const page = <NextPage lang={sort.language} wasUnknown={tookFromUnknown(sort)} />;
     const atEnd = round.atEnd ?? null;
@@ -145,6 +157,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
           <RoundShare sort={sort} />
           {page}
           {rest}
+          {hint}
           {rows}
           {undoAll}
         </div>
@@ -175,8 +188,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
     <div class="sort-body sort-end">
       {ornament}
       {title}
-      {/* The receipt says whose decisions these were (Priya, Ola and Mateus missed it in the live round). */}
-      <p class="sort-hint sort-end-hint">You chose each of these. {pressWord()} a word to change it.</p>
+      {hint}
       {rows}
       <div class="sort-end-actions">
         <button type="button" class="btn-secondary sort-wide" onClick={onBack}>

@@ -576,7 +576,7 @@ export async function phoneSortUndoFadesTheWordInWhereItWas(ctx) {
   await settle(page);
   const answerOne = async () => {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-    await page.clickButton('Known', { within: '.sort-band' });
+    await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
     await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
     return word;
   };

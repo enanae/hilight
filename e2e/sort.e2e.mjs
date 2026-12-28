@@ -11,7 +11,7 @@ import { chooseDueOrNew } from './lib/practice-start.mjs';
 export const knownDefects = {};
 
 /** Where the levels are on a card of Sort. */
-const LEVELS = { within: '.sort-band' };
+const LEVELS = { within: '.sort-band, .sort-beside' };
 
 const PHONE = {};
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
@@ -156,10 +156,13 @@ export async function desktopSortOpensBesideTheBook(ctx) {
   }
 }
 
+/** The px between the card's lower edge and the levels. */
+const roomUnderCard = (page) => page.evaluate(() => document.querySelector('.level-band-row').getBoundingClientRect().top - document.querySelector('.sort-card:not(.under)').getBoundingClientRect().bottom);
+
 /**
- * Beside the list on a computer the levels stand at the column's foot, and stay there for every word of the sort, also
- * when a later word's sentence takes more lines than the first's (R21, daniel-6: Not sure moved from 317 to 342 px),
- * and when the definition is shown.
+ * Beside the list on a computer the levels stand right under the card, with no empty room between them (Ane, 28 Dec), and
+ * stay there for every word of the sort, also when a later word's sentence takes more lines than the first's (R21,
+ * daniel-6: the answers moved from 317 to 342 px), and when the definition is shown, which opens under them.
  */
 export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   // The well-used reader in the full-size book, whose next pages' sentences differ in length (the R21 rig's).
@@ -169,8 +172,12 @@ export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   await page.clickButton('20');
   await page.clickButton('Sort 20 words');
   await onScreen(page, ['Show the definition'], 'the first card');
-  assert.ok(await page.evaluate(() => document.querySelector('.sort-lap')), 'the list beside the card');
+  assert.ok(await page.evaluate(() => document.querySelector('.sort-list')), 'the list beside the card');
   const where = await centre(page, 'Known');
+  assert.ok((await roomUnderCard(page)) <= 24, 'no empty room between the card and the levels');
+  await page.clickButton('Show the definition', { partial: true });
+  await page.waitFor(() => document.querySelector('.level-band ~ .sort-side-answers') && document.querySelector('.sort-definition'), { message: 'the definition' });
+  assert.ok(await page.evaluate(() => document.querySelector('.sort-definition').getBoundingClientRect().top > document.querySelector('.level-band-row').getBoundingClientRect().bottom), 'the definition is under the levels');
   const lines = new Set();
   for (let i = 0; i < 19; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -188,7 +195,7 @@ export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
 
 /**
  * On an iPad held upright (820 px) Sort's column has no room for the list beside the card: the card is alone, as wide
- * as the column, and its answers stay at the column's foot from word to word (R21, stefan-1 and stefan-2: the card was
+ * as the column, and its answers stay right under the card from word to word (R21, stefan-1 and stefan-2: the card was
  * a strip 70 px wide, one letter a line, and the answers moved with each word).
  */
 export async function tabletUprightSortCardHasTheColumnsWidth(ctx) {
@@ -199,19 +206,20 @@ export async function tabletUprightSortCardHasTheColumnsWidth(ctx) {
   await page.clickButton('Most common in this book', { partial: true });
   await page.clickButton('Sort 20 words');
   await onScreen(page, ['Show the definition'], 'the first card');
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-lap')), null, 'no list beside the card');
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-list')), null, 'no list beside the card');
   const sizes = await page.evaluate(() => ({
     card: document.querySelector('.sort-card:not(.under)').getBoundingClientRect().width,
     column: document.querySelector('#practice-column').getBoundingClientRect().width,
   }));
   assert.ok(sizes.card > sizes.column - 80, `the card takes the column's width (${Math.round(sizes.card)} of ${Math.round(sizes.column)} px)`);
-  // Ignore was cut in half at the column's foot: the band reached 16 px below the page (first-impression interviews, 24 Dec).
+  // Ignore was cut in half at the column's foot: the buttons reached 16 px below the page (first-impression interviews, 24 Dec).
   const foot = await page.evaluate(() => ({
-    ignore: [...document.querySelectorAll('.sort-band button')].find((b) => b.textContent.startsWith('Ignore')).getBoundingClientRect().bottom,
+    ignore: [...document.querySelectorAll('.sort-beside button')].find((b) => b.textContent.startsWith('Ignore')).getBoundingClientRect().bottom,
     page: document.querySelector('#practice-column .modal-body').getBoundingClientRect().bottom,
   }));
   assert.ok(foot.ignore < foot.page, `Ignore is whole, above the column's foot (${Math.round(foot.ignore)} of ${Math.round(foot.page)} px)`);
   const where = await centre(page, 'Known');
+  assert.ok((await roomUnderCard(page)) <= 24, 'no empty room between the card and the levels');
   for (let i = 0; i < 8; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
     assert.deepEqual(await centre(page, 'Known'), where, `Known in the same place for "${word}"`);
@@ -377,10 +385,10 @@ export async function desktopSortWithKeys(ctx) {
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent !== w, { message: 'the next word' }, first);
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-band button[data-key="Space"]').length), 1, 'one button shows the definition');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-beside button[data-key="Space"]').length), 1, 'one button shows the definition');
   await page.key(' ');
-  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space shows the definition, under the word' });
-  await page.waitFor(() => document.querySelector('.sort-sentence + .sort-translation'), { message: 'and the translation, under the sentence' });
+  await page.waitFor(() => document.querySelector('.sort-under-levels > .sort-definition'), { message: 'Space shows the definition, under the levels' });
+  await page.waitFor(() => document.querySelector('.sort-definition + .sort-translation'), { message: 'and the translation, under the definition' });
   const fontSize = (selector) => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), selector);
   if (await page.evaluate(() => document.querySelector('.sort-definition .practice-def-main'))) {
     assert.ok((await fontSize('.sort-definition .practice-def-main')) > (await fontSize('.sort-translation .sentence-translation-text, .sort-translation .hint')), 'the definition is larger than the translation');

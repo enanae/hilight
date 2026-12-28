@@ -109,7 +109,7 @@ export async function phoneSortCardsShowTheirDefinitionAtOnce(ctx) {
     await page.settled();
     const word = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
     const pressed = Date.now();
-    await page.clickButton('Learning', { within: '.sort-band' });
+    await page.clickButton('Learning', { within: '.sort-band, .sort-beside' });
     nextCard.push(await msUntil(page, pressed, (w) => document.querySelector('.sort-word')?.textContent !== w, word));
   }
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });

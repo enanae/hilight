@@ -8,7 +8,6 @@
 import type { JSX, RefObject } from 'preact';
 import { useState } from 'preact/hooks';
 import { hasMeanings } from '../../../dictionary/meanings';
-import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 import { shownWord, type SortItem } from '../../../pile/pile';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
@@ -22,7 +21,7 @@ import { PhraseTranslation } from '../PhraseTranslation';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useCardDefinition } from './card-definition';
-import { SortBar, shownSentence } from './SortBar';
+import { SortBar, shownSentence, useOwnSentenceAfter } from './SortBar';
 import { CardSentence } from './sort-parts';
 
 interface Props {
@@ -36,6 +35,7 @@ interface Props {
 }
 
 export function SortCard({ item, lang, cardRef, shown, cameBack }: Props): JSX.Element {
+  useOwnSentenceAfter(item);
   return (
     <div ref={cardRef} class={cameBack ? 'sort-card came-back' : 'sort-card'}>
       <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
@@ -49,41 +49,32 @@ export function SortCard({ item, lang, cardRef, shown, cameBack }: Props): JSX.E
       <div class="sort-word book-lang" lang={lang}>
         {shownWord(item)}
       </div>
-      {shown ? (
-        <Answer item={item} lang={lang} />
-      ) : (
-        <>
-          {item.stretches.some((count) => count > 0) && <SortBar item={item} lang={lang} />}
-          <CardSentence item={item} lang={lang} />
-        </>
-      )}
+      {shown ? <SortDefinition item={item} lang={lang} /> : item.stretches.some((count) => count > 0) && <SortBar item={item} lang={lang} />}
+      <CardSentence item={item} lang={lang} />
+      {shown && <SortTranslation item={item} lang={lang} />}
+    </div>
+  );
+}
+
+/** The translation of the sentence on the card. */
+export function SortTranslation({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
+  const sentence = shownSentence(item);
+  if (!sentence) return null;
+  return (
+    <div class="sort-translation">
+      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact />
     </div>
   );
 }
 
 /**
- * The definition, the sentence and its translation. The word's class in the sentence and the sentence's translation
- * pick the sense that fits it; the translation stands in when the dictionary has nothing.
+ * The definition. The word's class in the sentence and the sentence's translation pick the one that fits; the
+ * translation stands in when the dictionary has nothing.
  */
-function Answer({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
-  // The sentence at the place picked on the bar (R21 C) stays when the definition takes the bar's place.
-  const [sentence] = useState(() => shownSentence(item));
+export function SortDefinition({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
+  const sentence = shownSentence(item);
   const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
   const translations = useSentenceTranslations(around, lang);
-  return (
-    <>
-      <Definition item={item} lang={lang} sentence={sentence} translations={translations} />
-      <CardSentence item={{ ...item, sentence, samples: undefined }} lang={lang} />
-      {sentence && (
-        <div class="sort-translation">
-          <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact />
-        </div>
-      )}
-    </>
-  );
-}
-
-function Definition({ item, lang, sentence, translations }: { item: SortItem; lang: string; sentence: string | null; translations: SentenceTranslations | null }): JSX.Element {
   const [tries, setTries] = useState(0);
   const result = useCardDefinition(item, lang, sentence, tries);
   // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).

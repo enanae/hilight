@@ -12,7 +12,7 @@ import { markKnownByHand, roundOffer, startFromTitlePage, takeTheRound, titlePag
 export const knownDefects = {};
 
 /** Where the levels are on a card of Sort. */
-const LEVELS = { within: '.sort-band' };
+const LEVELS = { within: '.sort-band, .sort-beside' };
 
 const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
 const PHONE = {};

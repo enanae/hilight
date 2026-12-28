@@ -22,6 +22,11 @@ const TICK_MOST_PX = 18;
 /** The sample a finger or pointer has chosen on the bar of the card on top, by the word it is for. */
 export const pickedPlace = signal<{ word: string; index: number } | null>(null);
 
+/** The card's own sentence again when the card goes (answered, or another card on top), not when the definition takes the bar's place. */
+export function useOwnSentenceAfter(item: SortItem): void {
+  useEffect(() => () => void (pickedPlace.peek()?.word === item.word && (pickedPlace.value = null)), [item.word]);
+}
+
 /** The sample of the item the bar points at now, or null for the card's own sentence. */
 function pickedSample(item: SortItem): { at: number; sentence: string } | null {
   const picked = pickedPlace.value;
@@ -56,8 +61,6 @@ export function SortBar({ item, lang }: { item: SortItem; lang: string }): JSX.E
   const kept = useRef<number | null>(null);
   const dragging = useRef<number | null>(null);
   const samples = item.samples ?? [];
-  // The card's own sentence again when this card goes (answered, or another card on top).
-  useEffect(() => () => void (pickedPlace.peek()?.word === item.word && (pickedPlace.value = null)), [item.word]);
 
   const at = (event: PointerEvent) => {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
