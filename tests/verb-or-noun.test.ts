@@ -242,12 +242,17 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read('sv', 'Hon arbetar [som] lärare.')).toBe('conjunction');
     expect(read('nb', 'Jeg vet ikke [om] han kommer.')).toBe('conjunction');
     expect(read('nb', 'Vi snakker [om] været.')).toBeUndefined();
+    expect(read('da', '[Om] baggrunden sagde han intet.')).toBeUndefined();
+    expect(read('sv', '[Om] klockan är fem går vi.')).toBe('conjunction');
+    expect(read('sv', 'Fråga [var] och hur.')).not.toBe('determiner');
     expect(read('nb', '[Selv] om det regner, går han.')).toBe('adverb');
     expect(read('da', 'Han gjorde det [selv].')).not.toBe('adverb');
   });
 
   it('tells Dutch "than" from "then", and "at" from "to"', () => {
     expect(read('nl', 'Hij is groter [dan] ik.')).toBe('conjunction');
+    expect(read('nl', 'Wat is [dan] de prijs?')).toBe('adverb');
+    expect(read('nl', 'Zij gaan [om] het huis te herstellen.')).toBeUndefined();
     expect(read('nl', '[Dan] gaan we naar huis.')).toBe('adverb');
     expect(read('nl', 'Wij komen [om] drie uur.')).toBe('preposition');
     expect(read('nl', 'Wij komen [om] 8 uur.')).toBe('preposition');

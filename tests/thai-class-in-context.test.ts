@@ -58,6 +58,8 @@ describe('Thai grammar words read two ways', () => {
     ['', 'ที่', 'บ้าน', 'preposition', 'at home'],
     ['ท่อระบายน้ำ', 'ที่', 'คอยระบายน้ำ', 'pronoun', 'the drain that carries water away'],
     ['ทำไมเธอ', 'ถึง', 'มา', 'adverb', 'why did you come'],
+    ['บอกฉัน', 'ถึง', 'สูตรอาหาร', undefined, 'tell me about the recipe'],
+    ['', 'ถึง', 'เวลานอนแล้ว', undefined, 'it is time for bed'],
     ['ยาวได้', 'ถึง', ' 23 ฟุต', undefined, 'up to 23 feet long'],
     ['', 'พอ', 'ละมุดถาม', surely('conjunction'), 'when Lamut asked'],
     ['', 'ถึง', 'เราจะมองไม่เห็น', 'conjunction', 'even though we cannot see it'],
