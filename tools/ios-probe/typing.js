@@ -36,6 +36,8 @@
     await sleep(1500);
     await report(`${name}: tapped`, { letters: getComputedStyle(input()).fontSize });
     await window.hand.type(typed);
+    // On a slow Mac the letters reach the page some seconds after the keys were pressed (28 Dec 2026).
+    await until(() => input().value.includes(typed), 'the letters', 20000).catch(() => {});
     await sleep(800);
     // The field the reader types in must be on the part of the screen above the keyboard.
     const box = input().getBoundingClientRect();

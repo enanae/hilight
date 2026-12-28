@@ -62,7 +62,8 @@ final class Finger: XCTestCase {
     case "drag":
       point(order.x, order.y).press(forDuration: order.seconds ?? 0.02, thenDragTo: point(order.toX, order.toY), withVelocity: .fast, thenHoldForDuration: 0)
     case "type":
-      if safari.keyboards.firstMatch.waitForExistence(timeout: 5) {
+      // A Mac under load can take more than 5 seconds to bring the keyboard up (27 Dec 2026).
+      if safari.keyboards.firstMatch.waitForExistence(timeout: 30) {
         safari.typeText(order.text ?? "")
       } else {
         answer = Answer(ok: false, error: "the keyboard is not open")

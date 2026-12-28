@@ -190,6 +190,28 @@ const simctl = (...command) =>
   });
 
 /**
+ * Now and then Safari waits for ever for a file of the page, and a walk (finger/walk.js) never starts: the whole run was
+ * then lost (28 Dec 2026). Safari is started again while no first report has come. The hand waits ten minutes for its
+ * first order (Finger.swift), so this is tried twice, within that time.
+ */
+const NO_REPORT_MS = 4 * 60 * 1000;
+let addressOpened = null;
+let startsAgainLeft = 2;
+function startAgainWithoutReport() {
+  if (startsAgainLeft === 0 || existsSync(join(out, 'report.jsonl'))) return;
+  startsAgainLeft--;
+  console.log(`NO REPORT after ${NO_REPORT_MS / 60000} minutes: Safari is started again`);
+  setTimeout(startAgainWithoutReport, NO_REPORT_MS).unref();
+  void simctl('terminate', 'booted', 'com.apple.mobilesafari').then(() => simctl('openurl', 'booted', addressOpened));
+}
+/** The time counts from the first page opened; only walks report within it, whatever they do. */
+function noteOpened(address) {
+  if (addressOpened !== null || !probe.includes('window.walk') || process.platform !== 'darwin') return;
+  addressOpened = address;
+  setTimeout(startAgainWithoutReport, NO_REPORT_MS).unref();
+}
+
+/**
  * Closes Safari and opens it again on the page it had, as a reader does; if no page comes in 40 s, opens the address.
  * Another app is opened first: a reader leaves Safari before closing it, so the page is told that it is hidden.
  */
@@ -402,6 +424,7 @@ async function answer(request, response) {
     }
     return response.writeHead(204).end();
   }
+  if (url.pathname === '/hilight/') noteOpened(`http://localhost:${request.socket.localPort}${request.url}`);
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
   const site = request.socket.localPort === besidePort ? VERSIONS.now : dist;
   let path = normalize(join(site, decodeURIComponent(url.pathname.slice('/hilight/'.length))));

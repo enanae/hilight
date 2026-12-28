@@ -1,16 +1,9 @@
 {
-  "branch": "claude/project-thread-0nyy1g",
-  "why": "The built header at the very top of the Home Screen app on iOS 27, now that adding HiLight and opening it are one order for the hand",
+  "branch": "claude/project-thread-i24vlb",
+  "why": "The three parts of the nightly check that failed on 28 December 2026, with the field for a phrase's definition above the keyboard and a check that waits for a slow Mac",
   "runs": [
-    {
-      "probe": "home-screen-top.js",
-      "pack": "es-dark",
-      "mac": "xcode-27"
-    },
-    {
-      "probe": "home-screen-top.js",
-      "pack": "es-light",
-      "mac": "xcode-27"
-    }
+    { "probe": "typing.js", "pack": "es" },
+    { "probe": "typing.js", "pack": "es-side" },
+    { "probe": "safari-walk.js", "pack": "es-places" }
   ]
 }
