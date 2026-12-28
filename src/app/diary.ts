@@ -22,6 +22,7 @@ import { UNKNOWN, type Book, type Level } from '../types';
 import { levelForms } from '../vocab/level-forms';
 import { putBack, vocabulary } from '../vocab/vocabulary';
 import {
+  chapterKey,
   continues,
   longAgo,
   marksOf,
@@ -41,8 +42,10 @@ import {
   withRead,
   worthKeeping,
   writeSittings,
+  type ChapterPlace,
   type Sitting,
 } from '../diary/sittings';
+import { chapterEntryAt } from './editions';
 import { delayedSave } from './save-when-leaving';
 import { exampleAround } from './sentence';
 import { bookKey, language, modal } from './state';
@@ -164,8 +167,23 @@ function withWordsOnScreen(reader: Reader, sitting: Sitting): Sitting {
   return withPassed(sitting, words);
 }
 
-/** Running words read since the sitting under way was last saved (story PG3); they go on it at the next note. */
-let unsavedRead = 0;
+/** Running words read since the sitting under way was last saved (story PG3), by chapter; they go on it at the next note. */
+let unsavedRead = new Map<string, { place: ChapterPlace | null; count: number }>();
+
+/**
+ * The chapter on screen, with the section it begins in; a long chapter's later files have no name of their own in the
+ * contents. Null before the first chapter.
+ */
+function chapterHere(): ChapterPlace | null {
+  const reader = readerRef;
+  if (!reader) return null;
+  const section = reader.sectionIndex.peek();
+  const named = reader.partLabel.peek()?.trim();
+  if (named) return { chapter: named, section };
+  const entry = chapterEntryAt(reader.book.peek()?.toc ?? [], section);
+  const chapter = entry?.label.trim();
+  return chapter ? { chapter, section: entry!.location!.sectionIndex } : null;
+}
 
 /**
  * Running words came on screen while reading on (reading-tracker.ts, story PG3). Kept until the next note of the
@@ -173,15 +191,17 @@ let unsavedRead = 0;
  */
 export function noteWordsRead(count: number): void {
   if (count <= 0) return;
-  unsavedRead += count;
+  const place = chapterHere();
+  const key = place ? chapterKey(place) : '';
+  unsavedRead.set(key, { place, count: (unsavedRead.get(key)?.count ?? 0) + count });
   onActivity();
 }
 
 /** The sitting with the words read since the last note added. */
 function withUnsavedRead(sitting: Sitting): Sitting {
-  const count = unsavedRead;
-  unsavedRead = 0;
-  return withRead(sitting, count);
+  const unsaved = unsavedRead;
+  unsavedRead = new Map();
+  return [...unsaved.values()].reduce((next, { place, count }) => withRead(next, count, place), sitting);
 }
 
 /** Note that the reader is reading now: the sitting under way goes on, or a new one starts. Returns it. */
@@ -224,6 +244,7 @@ export function noteReading(now = Date.now()): Sitting | null {
     words: [],
     lookUps: 0,
     walked: 0,
+    chapters: [],
   };
   currentSitting.value = sitting.id;
   closedByReader = false;
@@ -271,7 +292,7 @@ export function noteDiaryLookup(lang: string, word: string, by: 'reader' | 'step
   const key = vocabulary.levelWord(lang, word);
   if (opened.sitting !== sitting.id) opened = { sitting: sitting.id, reader: new Set(), panel: new Set() };
   const who = by === 'reader' ? 'reader' : 'panel';
-  const counted = opened[who].has(key) ? sitting : withOpened(sitting, who);
+  const counted = opened[who].has(key) ? sitting : withOpened(sitting, who, chapterHere());
   opened[who].add(key);
   replace(by === 'move-on' ? counted : withLookup(counted, key));
 }
@@ -422,13 +443,13 @@ export function startDiary(reader: Reader): () => void {
     if (!book) {
       if (currentSitting.peek() !== null) {
         // The words read since the last note go on the sitting before it ends.
-        if (unsavedRead > 0) {
+        if (unsavedRead.size > 0) {
           const open = sittings.peek().find((s) => s.id === currentSitting.peek());
           if (open) replace(withUnsavedRead(open));
         }
         closedByReader = true;
       }
-      unsavedRead = 0;
+      unsavedRead.clear();
       currentSitting.value = null;
       lastTime.value = null;
       return;

@@ -5,7 +5,8 @@
  *   and ⋯ stays where it was.
  * - PG4: Vocabulary says how often the reader looks words up now and when they began the book, and what "% known"
  *   counts with "Sort this book's unknown words" in ⋯ (the box of what it counts went in GT3: the label and key say it).
- * - PG5: the Diary's All books view opens with Over time, one row per month; This book has none.
+ * - The Reading log, version 28 (28 Dec 2026): under This book, Over time has one row per chapter, and All books has
+ *   none; one of the hardest pages can be read again with nothing marked, also from a book that is not open.
  * - PG6: on the start page a book not started says how it compares with the book being read, and a long press shows
  *   the numbers.
  * - PG7: a book end with no words changed since its opening leaves the first page out.
@@ -38,6 +39,9 @@ function pastSittings(now = Date.now()) {
     [month(0, 1), 1400, 15],
     [month(0, 2), 1300, 15],
   ];
+  // The first four sessions are in chapter one, the last two in the next.
+  const chapter = (name, section) => ({ startChapter: name, endChapter: name, startSection: section, endSection: section });
+  const inChapter = rows.map((_, i) => (i < 4 ? chapter('La casa del río', 0) : chapter('El puente', 1)));
   return rows.map(([start, read, looked], i) => ({
     id: `seed-${i}`,
     language: 'es',
@@ -45,11 +49,10 @@ function pastSittings(now = Date.now()) {
     title: 'El reloj de la montaña',
     start,
     end: start + 40 * 60 * 1000,
-    startSection: 0,
-    endSection: 0,
     read,
     lookUps: looked,
     walked: 0,
+    ...inChapter[i],
     words: Array.from({ length: looked }, (_, j) => ({ word: `palabra${i}x${j}`, looked: true })),
     passed: [{ word: 'sombrero', n: 2 }, { word: 'abrigo', n: 3 }],
   }));
@@ -141,25 +144,125 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   await page.close();
 }
 
-export async function phoneDiaryShowsLookUpsByMonth(ctx) {
+export async function phoneReadingLogComparesChapters(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()) } });
   await page.openPlace('Reading log');
-  await page.waitFor(() => document.querySelector('.diary'), { message: 'the diary' });
-  assert.equal(await page.evaluate(() => document.querySelector('.diary-over-time')), null, 'not in This book');
-  await page.clickButton('All Spanish books', { within: '.diary' });
   await page.waitFor(() => document.querySelector('.diary-over-time'), { message: 'Over time' });
   const over = await page.evaluate(() => ({
-    head: document.querySelector('.diary-over-time .diary-day-head').textContent,
-    rows: [...document.querySelectorAll('.diary-month')].map((r) => `${r.querySelector('.diary-month-name').textContent} ${r.querySelector('.diary-month-value').textContent}`),
-    books: document.querySelector('.diary-month-books').textContent,
+    rows: [...document.querySelectorAll('.diary-chapter')].map((row) => [...row.children].map((x) => x.textContent).join('|')),
+    bars: [...document.querySelectorAll('.diary-chapter-bar > i')].map((bar) => bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width),
     sum: document.querySelector('.diary-over-time-sum').textContent,
   }));
-  assert.equal(over.head, 'Over time');
-  assert.deepEqual(over.rows.slice(0, 3).map((r) => r.split(' ').at(-1)), ['25', '40', '60']);
-  assert.match(over.rows[3], / (8\d|9\d|100)$/);
-  assert.equal(over.books, 'El reloj de la montaña');
-  assert.match(over.sum, /^In \w+ you looked up 1 word in every 25 you read\. This month, you looked up 1 word in every (8\d|9\d|100)\.$/);
-  await shot(page, 'pg5-diary');
+  assert.deepEqual(over.rows, ['La casa del río||3', 'El puente||1']);
+  assert.ok(over.bars[0] > 0.99 && over.bars[1] < 0.5, `the longest bar for the most look-ups: ${over.bars}`);
+  assert.equal(over.sum, 'In “La casa del río” you looked up 3 words out of every 100. In “El puente” you looked up 1.');
+  await page.clickButton('All Spanish books', { within: '.diary' });
+  await page.waitFor(() => !document.querySelector('.diary-over-time'), { message: 'no chapters under All books' });
+  await page.close();
+}
+
+/** Two past sessions, whose pages are in chapter one and chapter two, and one from last week, too soon to read again. */
+function sessionsWithPages(now = Date.now()) {
+  const session = (days, section, read, lines, words) => ({
+    id: `page-${days}`,
+    language: 'es',
+    book: BOOK_ID,
+    title: 'El reloj de la montaña',
+    start: now - days * 86_400_000,
+    end: now - days * 86_400_000 + 1_800_000,
+    startSection: section,
+    endSection: section,
+    firstLine: lines[0],
+    lastLine: lines[1],
+    read,
+    lookUps: words.length,
+    walked: 0,
+    words: words.map((word) => ({ word, looked: true })),
+  });
+  return [
+    session(40, 0, 150, ['Su hermano Tomás hablaba poco.', 'Marta no preguntó por la carta.'], ['rueda', 'diminuta', 'muelle', 'taller']),
+    session(30, 1, 300, ['Marta se puso el abrigo y salió detrás de él.', 'Marta volvió corriendo antes que él.'], ['abrigo', 'leña', 'olía']),
+    session(5, 0, 100, ['Marta vivía en una casa pequeña junto al río.', 'Marta no preguntó por la carta.'], ['jardín', 'sombra', 'piedras', 'ventana']),
+  ];
+}
+
+const pageAgain = (page) =>
+  page.evaluate(() => ({
+    text: document.querySelector('.diary-again-text')?.textContent ?? null,
+    underlined: [...document.querySelectorAll('.diary-again-word.was-looked-up')].map((x) => x.textContent),
+    said: document.querySelector('.diary-again-said')?.textContent ?? null,
+  }));
+
+async function readAnEarlierPageAgain(ctx, size) {
+  const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(sessionsWithPages()) }, size });
+  const press = size.mobile === false ? 'Click' : 'Tap';
+  await page.openPlace('Reading log');
+  await page.waitFor(() => document.querySelector('button.diary-earlier-row'), { message: 'an earlier page' });
+  assert.match(await page.evaluate(() => document.querySelector('.diary-earlier-why').textContent), /^This was one of the pages in El reloj de la montaña where you looked up the most words\. You read it on \d+\s[A-Z][a-z]+( \d{4})?\.$/);
+  await page.evaluate(() => document.querySelector('button.diary-earlier-row').click());
+  await page.waitFor(() => document.querySelector('.diary-again-text'), { message: 'the page' });
+  const first = await pageAgain(page);
+  assert.match(first.text, /rueda diminuta o un muelle brillante/);
+  assert.deepEqual(first.underlined, [], 'nothing is marked');
+  assert.equal(first.said, '');
+
+  // A word pressed: its definition in the room under the page, which does not move.
+  const top = () => page.evaluate(() => document.querySelector('.diary-again-definition').getBoundingClientRect().top);
+  const before = await top();
+  assert.equal(await page.evaluate(() => document.querySelector('.diary-again-definition').textContent), `${press} a word to see its definition.`);
+  const word = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.diary-again-word')].find((x) => x.textContent === 'muelle')));
+  await page.click(word.x, word.y);
+  await page.waitFor(() => document.querySelector('.diary-again-definition b')?.textContent === 'muelle', { message: 'the word under the page' });
+  assert.ok(Math.abs((await top()) - before) < 1, 'the room for the definition was kept');
+
+  await page.clickButton('Show what I looked up', { within: '.diary' });
+  await page.waitFor(() => document.querySelector('.was-looked-up'), { message: 'the words underlined' });
+  const shown = await pageAgain(page);
+  assert.deepEqual(shown.underlined, ['taller', 'rueda', 'diminuta', 'muelle']);
+  assert.match(shown.said, /^The underlined words are the ones you looked up on .+\. Today you looked up muelle\.$/);
+  await shot(page, `earlier-page-${press}`);
+
+  // The next page starts with nothing marked, and is not the one of last week.
+  await page.clickButton('Another page', { within: '.diary' });
+  await page.waitFor(() => /abrigo/.test(document.querySelector('.diary-again-text').textContent), { message: 'another page' });
+  assert.deepEqual((await pageAgain(page)).underlined, []);
+  await page.waitFor(() => window.__e2e.button('Another page', '.diary'), { message: 'and round again' });
+  await page.clickButton('Another page', { within: '.diary' });
+  await page.waitFor(() => /muelle/.test(document.querySelector('.diary-again-text').textContent), { message: 'the first page again' });
+
+  await page.clickButton('Reading log', { within: '.modal' });
+  await page.waitFor(() => document.querySelector('.diary-days, .diary-day') && !document.querySelector('.diary-again-text'), { message: 'the list' });
+  return page;
+}
+
+export async function phoneReadsAnEarlierPageAgain(ctx) {
+  const page = await readAnEarlierPageAgain(ctx, {});
+  // From a book that is not open, while another is: its text is read from the shelf, in a new visit.
+  await page.escapeOut({ message: 'the Reading log closed' });
+  await page.moreBooks();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page, in a new visit' });
+  await page.openBook(ctx.books.chapters);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the other book' });
+  await page.openPlace('Reading log');
+  await page.clickButton('All Spanish books', { within: '.diary' });
+  await page.waitFor(() => document.querySelector('button.diary-earlier-row'), { timeout: 15_000, message: 'a page from a closed book' });
+  await page.close();
+}
+
+export async function desktopReadsAnEarlierPageAgain(ctx) {
+  await (await readAnEarlierPageAgain(ctx, { width: 1280, height: 800, mobile: false })).close();
+}
+
+/** With the book not on the device, there is no page to read again, and the days are there as before. */
+export async function phoneOffersNoPageOfABookThatIsGone(ctx) {
+  const gone = sessionsWithPages().map((session) => ({ ...session, book: 'Otro libro\nNadie', title: 'Otro libro' }));
+  const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(gone) } });
+  await page.openPlace('Reading log');
+  await page.clickButton('All Spanish books', { within: '.diary' });
+  await page.waitFor(() => /Otro libro/.test(document.querySelector('.diary').textContent), { message: 'the days' });
+  assert.equal(await page.evaluate(() => document.querySelector('.diary-earlier')), null);
   await page.close();
 }
 
@@ -261,7 +364,6 @@ export async function desktopProgressFitsTheColumn(ctx) {
   await shot(page, 'desktop-pg4-vocabulary');
   await page.clickButton('Close', { within: '#footline' });
   await page.openPlace('Reading log');
-  await page.clickButton('All Spanish books', { within: '.diary' });
   await page.waitFor(() => document.querySelector('.diary-over-time'), { message: 'Over time' });
   await shot(page, 'desktop-pg5-diary');
   await page.escapeOut({ message: 'the diary closed' });

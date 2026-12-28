@@ -1584,7 +1584,7 @@ const SCENES = [
      * History, and the backup reminder.
      */
     name: 'well-used',
-    keys: ['full-start', 'full-reading', 'contents-scrolled', 'full-contents', 'full-vocab', 'vocab-bottom', 'full-word-page', 'full-practice', 'full-sort', 'sort-card', 'full-history', 'toast-backup'],
+    keys: ['full-start', 'full-reading', 'contents-scrolled', 'full-contents', 'full-vocab', 'vocab-bottom', 'full-word-page', 'full-practice', 'full-sort', 'sort-card', 'full-history', 'earlier-page', 'earlier-page-shown', 'toast-backup'],
     async run(page, ctx) {
       const place = (name) => PLACES.find(([n]) => n === name)[1];
       const open = async (name) => {
@@ -1654,6 +1654,17 @@ const SCENES = [
       } else ctx.skip('sort-card', 'no Sort 5 words');
       await open('Reading log');
       await ctx.capture('full-history');
+      // One of the hardest pages, read again: with nothing marked, then with a word pressed and the first look-ups shown.
+      await page.waitFor(() => document.querySelector('button.diary-earlier-row'), { message: 'an earlier page' });
+      await page.evaluate(() => document.querySelector('button.diary-earlier-row').click());
+      await page.waitFor(() => document.querySelector('.diary-again-text'), { message: 'the page' });
+      await page.settled({ atLeast: 600 });
+      await ctx.capture('earlier-page');
+      await page.evaluate(() => document.querySelectorAll('.diary-again-word')[4].click());
+      await page.evaluate(() => document.querySelector('.diary-again-buttons').scrollIntoView({ block: 'end' }));
+      await page.clickButton('Show what I looked up', { within: '.diary' });
+      await page.settled({ atLeast: 600 });
+      await ctx.capture('earlier-page-shown');
 
       // The backup reminder (story KW14): many words changed, and a week since the first change with no backup. It
       // waits for the chapter's end (story MA6), so the page is scrolled there.

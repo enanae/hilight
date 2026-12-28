@@ -42,6 +42,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Escape closes: the last thing opened, and nothing under it | `src/app/escape.ts`, and `src/app/shortcuts.ts` once only a whole place or the word card is open | `tests/sheets-close-alike.test.ts`, `e2e/sheets-close-alike.e2e.mjs` |
 | Whether a place stands beside the book or covers it | `src/app/components/frame/frame-place.ts` | `e2e/landscape.e2e.mjs` |
 | How wide and tall a phone or a computer is | `src/screen-size.ts` | `tests/guards/one-place.test.ts` |
+| Which earlier pages the Reading log offers to read again, and which page of a session is the hardest | `src/diary/earlier-page.ts`; whether the book can be read for it: `hasItsBook` in `src/app/earlier-page.ts` | `tests/earlier-page.test.ts` |
+| How many words were looked up for every 100 read in a chapter | `chapterRates` in `src/diary/look-ups.ts` | `tests/progress.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
 | What is downloaded, when, and what works without internet: [`downloads.md`](downloads.md) | `src/downloads/` fetches, checks, stores and removes. `src/app/download-state.ts` says how far a download is | `tests/guards/one-place.test.ts` |
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
