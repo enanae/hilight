@@ -120,6 +120,37 @@ describe('fetch-ahead', () => {
     expect(t.fetchAhead.stats().peak).toBe(2);
   });
 
+  it('looks up the words the reader marked first, two at a time, also when the page has had its share', async () => {
+    const t = setup(WORDS, { perPage: 2 });
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    await t.answerAll();
+    expect(t.started).toEqual(['w0', 'w1']);
+    for (const word of ['m1', 'm2', 'm3', 'w0']) t.fetchAhead.marked(word);
+    await settle();
+    expect(t.started.slice(2)).toEqual(['m1', 'm2']);
+    await t.answerAll();
+    await t.answerAll();
+    expect(t.started.slice(2)).toEqual(['m1', 'm2', 'm3']);
+    expect(t.fetchAhead.stats().peak).toBe(2);
+  });
+
+  it('keeps a marked word in the line while the page moves, another chapter is opened or the reader looks a word up', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    t.fetchAhead.marked('m');
+    t.fetchAhead.chapterChanged();
+    await t.clock.advance(300);
+    expect(t.started[0]).toBe('m');
+    t.conditions.foreground = true;
+    t.fetchAhead.check();
+    expect(t.pending.get('m')!.signal.aborted).toBe(true);
+    t.conditions.foreground = false;
+    t.fetchAhead.check();
+    await settle();
+    expect(t.started.filter((word) => word === 'm')).toHaveLength(2);
+  });
+
   it('skips cached words and words already missed this session', async () => {
     const t = setup(['a', 'b', 'c', 'd'], {}, { cached: ['a', 'c'] });
     t.fetchAhead.moved();

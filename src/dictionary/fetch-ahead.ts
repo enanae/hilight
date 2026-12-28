@@ -14,6 +14,8 @@
  *   first words are ready when it opens (Ane's iPhone, Arabic starter, 18 Dec
  *   2026: the first word of each new chapter waited 1.7 to 5.7 s). At most
  *   `perAfter` (10) of them per still page.
+ * - Before both, the words the reader has just marked (`marked()`), however many: they stay in the line when the page
+ *   moves or another chapter is opened.
  * - At most `inFlight` (2) lookups run at once, and only once the page has
  *   been still for `stillMs` (1.5 s): `moved()` (a scroll) starts the wait
  *   again. A chapter just opened has not moved: its words start after
@@ -94,10 +96,34 @@ export interface FetchAhead {
   moved(): void;
   /** Another chapter: cancel the running lookups of the chapter left, then wait `arriveMs`, not `stillMs`. */
   chapterChanged(): void;
+  /** The reader marked this word: it is looked up before any other, once the page is still. */
+  marked(word: string): void;
   /** The conditions or the words on screen may have changed (late-marked words, back online, the tab shown again). */
   check(): void;
   stop(): void;
   stats(): FetchAheadStats;
+}
+
+/** Why a word is looked up: the reader marked it, it is on screen, or it comes after the screen. */
+type Kind = 'marked' | 'screen' | 'after';
+
+/** The two times to look again whether something may start: when the page has been still, and when a pause ends. Setting one again moves it. */
+function createTimers(clock: FetchAheadClock, run: () => void) {
+  const waiting = new Map<'still' | 'pause', unknown>();
+  return {
+    set(name: 'still' | 'pause', at: number): void {
+      if (waiting.has(name)) clock.clearTimeout(waiting.get(name));
+      const timer = clock.setTimeout(() => {
+        waiting.delete(name);
+        run();
+      }, Math.max(0, at - clock.now()));
+      waiting.set(name, timer);
+    },
+    clear(): void {
+      for (const timer of waiting.values()) clock.clearTimeout(timer);
+      waiting.clear();
+    },
+  };
 }
 
 export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAheadOptions> = {}): FetchAhead {
@@ -108,8 +134,10 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   /** Words the dictionary has no entry for: never again this session. */
   const missed = new Set<string>();
   const running = new Map<string, AbortController>();
-  /** The running lookups of words after the screen: a chapter change leaves them running. */
-  const runningAfter = new Set<string>();
+  /** The running lookups that a chapter change leaves running: those of words after the screen, and of marked words. */
+  const runningOn = new Set<string>();
+  /** The words the reader marked that wait to be looked up, the first marked first. */
+  const markedWords = new Set<string>();
   let lastMove = clock.now();
   let pausedUntil = 0;
   let startedOnPage = 0;
@@ -121,35 +149,17 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   let peak = 0;
   /** Counts pages, so that a cache check that ends after a move does not start a lookup for the old page. */
   let page = 0;
-  let stillTimer: unknown = null;
-  let pauseTimer: unknown = null;
   let pumping = false;
   let again = false;
   let stopped = false;
+  const timers = createTimers(clock, () => check());
 
-  function wake(timer: 'still' | 'pause', at: number): void {
-    const ms = Math.max(0, at - clock.now());
-    if (timer === 'still') {
-      if (stillTimer !== null) clock.clearTimeout(stillTimer);
-      stillTimer = clock.setTimeout(() => {
-        stillTimer = null;
-        check();
-      }, ms);
-    } else {
-      if (pauseTimer !== null) clock.clearTimeout(pauseTimer);
-      pauseTimer = clock.setTimeout(() => {
-        pauseTimer = null;
-        check();
-      }, ms);
-    }
-  }
-
-  function cancelRunning(keepAfter = false): void {
+  function cancelRunning(chapterOnly = false): void {
     for (const [word, controller] of running) {
-      if (keepAfter && runningAfter.has(word)) continue;
+      if (chapterOnly && runningOn.has(word)) continue;
       controller.abort();
       running.delete(word);
-      runningAfter.delete(word);
+      runningOn.delete(word);
     }
   }
 
@@ -167,7 +177,7 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     if (now - lastMove < opts.stillMs) return 'moving';
     while (sentAt.length > 0 && now - sentAt[0]! >= HOUR_MS) sentAt.shift();
     if (sentAt.length >= opts.perHour) {
-      wake('pause', sentAt[0]! + HOUR_MS);
+      timers.set('pause', sentAt[0]! + HOUR_MS);
       return 'hour-cap';
     }
     return null;
@@ -175,24 +185,28 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
 
   const free = (word: string) => !done.has(word) && !missed.has(word) && !running.has(word);
 
+  /** Whether this still page may have another lookup of the kind: a word the reader marked is looked up whatever the page has had. */
+  const roomFor = (kind: Kind): boolean => (kind === 'marked' ? true : kind === 'after' ? startedAfter < opts.perAfter : startedOnPage < opts.perPage);
+
   /**
-   * The next word to look up, null when none is left or allowed: a word on screen and a word after it in turn, so that
+   * The next word to look up, null when none is left or allowed: a word the reader marked; then a word on screen and a word after it in turn, so that
    * the next chapter's first word is not left until every word of a long last screen is done.
    */
-  function next(): { word: string; after: boolean } | null {
-    const onScreen = startedOnPage < opts.perPage ? deps.words().find(free) : undefined;
-    const after = startedAfter < opts.perAfter ? deps.wordsAfter?.().find(free) : undefined;
-    if (after !== undefined && (onScreen === undefined || startedAfter < startedOnPage)) return { word: after, after: true };
-    return onScreen === undefined ? null : { word: onScreen, after: false };
+  function next(): { word: string; kind: Kind } | null {
+    const marked = [...markedWords].find(free);
+    if (marked !== undefined) return { word: marked, kind: 'marked' };
+    const onScreen = roomFor('screen') ? deps.words().find(free) : undefined;
+    const after = roomFor('after') ? deps.wordsAfter?.().find(free) : undefined;
+    if (after !== undefined && (onScreen === undefined || startedAfter < startedOnPage)) return { word: after, kind: 'after' };
+    return onScreen === undefined ? null : { word: onScreen, kind: 'screen' };
   }
 
-  function start(word: string, after: boolean): void {
+  function start(word: string, kind: Kind): void {
     const controller = new AbortController();
     running.set(word, controller);
-    if (after) {
-      runningAfter.add(word);
-      startedAfter++;
-    } else startedOnPage++;
+    if (kind !== 'screen') runningOn.add(word);
+    if (kind === 'after') startedAfter++;
+    else if (kind === 'screen') startedOnPage++;
     lookups++;
     peak = Math.max(peak, running.size);
     const onRequest = () => {
@@ -208,15 +222,16 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   function finish(word: string, controller: AbortController, outcome: LookupOutcome): void {
     if (running.get(word) === controller) {
       running.delete(word);
-      runningAfter.delete(word);
+      runningOn.delete(word);
     }
     // A cancelled lookup leaves the word to be tried again.
     if (controller.signal.aborted || stopped) return;
+    if (outcome !== 'failed') markedWords.delete(word);
     if (outcome === 'found') done.add(word);
     else if (outcome === 'missing') missed.add(word);
     else {
       pausedUntil = clock.now() + opts.pauseMs;
-      wake('pause', pausedUntil);
+      timers.set('pause', pausedUntil);
     }
     check();
   }
@@ -225,7 +240,7 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     while (running.size < opts.inFlight && blocked() === null) {
       const found = next();
       if (found === null) return;
-      const { word, after } = found;
+      const { word, kind } = found;
       const onPage = page;
       // Marked before the check, so that the next round does not take the same word.
       done.add(word);
@@ -235,11 +250,14 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
       } catch {
         cached = false;
       }
-      if (cached) continue;
+      if (cached) {
+        markedWords.delete(word);
+        continue;
+      }
       done.delete(word);
       // The page moved, or something blocks now: the word waits for the next round.
-      if (onPage !== page || blocked() !== null || running.size >= opts.inFlight || (after ? startedAfter >= opts.perAfter : startedOnPage >= opts.perPage)) return;
-      start(word, after);
+      if (onPage !== page || blocked() !== null || running.size >= opts.inFlight || !roomFor(kind)) return;
+      start(word, kind);
     }
   }
 
@@ -269,7 +287,7 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     startedOnPage = 0;
     startedAfter = 0;
     lastMove = at - opts.stillMs;
-    wake('still', at);
+    timers.set('still', at);
   }
 
   return {
@@ -280,13 +298,16 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
       cancelRunning(true);
       movedUntil(clock.now() + opts.arriveMs);
     },
+    marked(word) {
+      if (done.has(word) || missed.has(word)) return;
+      markedWords.add(word);
+      check();
+    },
     check,
     stop() {
       stopped = true;
       cancelRunning();
-      if (stillTimer !== null) clock.clearTimeout(stillTimer);
-      if (pauseTimer !== null) clock.clearTimeout(pauseTimer);
-      stillTimer = pauseTimer = null;
+      timers.clear();
     },
     stats: () => ({ running: running.size, peak, startedOnPage, requests, lookups }),
   };
