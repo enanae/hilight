@@ -146,7 +146,6 @@
 شويه	Adverb	a little, a bit (in spoken Arabic)
 الليلة	Adverb	tonight; the night
 حبيت	Verb	I liked, I loved (in spoken Arabic)
-الي	Pronoun	who, which, that (in spoken Arabic)
 لبكره	Adverb	for tomorrow, until tomorrow (in spoken Arabic)
 بكرا	Adverb	tomorrow (in spoken Arabic)
 بعدين	Adverb	later, then (in spoken Arabic)
@@ -418,7 +417,6 @@
 وبحكم	Preposition	and because of, and by virtue of
 بحكم	Preposition	because of, by virtue of
 أنصح	Verb	I advise
-أخذ	Verb	taking; he took
 الرامية	Adjective	aimed (الرامية إلى: aimed at)
 فرصها	Noun	her chances
 وقتك	Noun	your time
@@ -531,3 +529,278 @@
 تحلل	Verb	she analyses, you analyse; it breaks down, it decays
 تضلل	Verb	she misleads, it misleads, you mislead
 يخلف	Verb	he or it leaves behind; he or it follows, he replaces
+سنا	Noun	in age, in years (أكبرهم سنا: the oldest of them)
+والداه	Noun	his parents
+يقدم	Verb	he offers, he gives, he presents
+رثة	Adjective	shabby, worn out
+رثا	Adjective	shabby, worn out
+حالما	Adverb	as soon as; also: dreaming
+أهلا	Interjection	hello, welcome
+أهلا	Noun	hello, welcome
+ذي	Pronoun	having, with (ذي سقف أزرق: with a blue roof); also: this
+سيسي	Proper noun	Cissy (a first name)
+يملكها	Verb	he owns it, he has it
+ثري	Adjective	rich, wealthy
+الثري	Adjective	rich, wealthy; the rich man
+وفقد	Verb	and he lost
+صبيا	Noun	a boy
+الست	Numeral	six; also: lady (in spoken Arabic)
+أسمعها	Verb	I hear it, I hear them, I hear her
+فأغنيها	Verb	so I sing it, so I sing them
+هلا	Particle	would you, could you (in a request); also: hello
+أعدت	Verb	I repeated, I returned (something); she prepared
+يلبي	Verb	he grants, he fulfils (a request)
+ولزما	Verb	and they both kept to (ولزما الصمت: and they both stayed silent)
+خطبكما	Noun	the matter with you both (ما خطبكما؟: what is wrong?)
+بالوحدة	Noun	loneliness, being alone; also: unity
+نهراه	Verb	they both scolded him
+تعدو	Verb	she runs, you run (لا تعدو أن تكون: it is no more than)
+الموالي	Adjective	following, next; also: loyal
+ينشد	Verb	he sings, he recites; he seeks
+يطل	Verb	he looks out, it overlooks
+ويطل	Verb	and he looks out, and it overlooks
+وأخذوا	Verb	and they took; and they began to
+غن	Verb	sing! (a command)
+بالذات	Adverb	exactly, that very (في تلك اللحظة بالذات: at that very moment); especially
+وجداه	Verb	they both found him, they both found it
+الي	Preposition	to, towards (إلى); also: who, which (in spoken Arabic)
+اليها	Preposition	to it, to her
+خفا	Noun	a slipper, a light shoe
+بدي	Verb	it seemed, he seemed; also: I want (in spoken Arabic)
+بنظري	Noun	with my eyes, my gaze; in my view
+الباعة	Noun	sellers, vendors
+الجائلين	Adjective	travelling, moving from place to place (الباعة الجائلين: street sellers)
+كلا	Pronoun	each, both; also: no, not at all
+قاطع	Verb	he interrupted, it interrupted; he boycotted
+قاطع	Adjective	sharp, definite
+همت	Verb	I wandered; she was about to
+اردده	Verb	I repeat it, I keep saying it
+خلدت	Verb	I went (to sleep or to rest); she made lasting (in memory)
+وخلد	Verb	and he went (to sleep or to rest)
+خلد	Verb	he went (to sleep or to rest); he made lasting (in memory)
+قرع	Noun	knocking, beating; also: pumpkin, gourd
+العائدين	Noun	those who return, returning
+صفا	Noun	a row, a line, a queue; also: it became clear, it became pure
+الصغيرات	Adjective	small, young (of girls or women)
+الصغيرة	Adjective	small, little, young
+صغيرتي	Noun	my little one, my little girl
+يعملن	Verb	they work (of women)
+القرى	Noun	the villages
+مخلفات	Noun	waste, remains, litter
+وأصبحت	Verb	and she became, and it became, and I became
+دار	Noun	house, home
+دار	Verb	he went round, it turned
+جوما	Proper noun	Juma (a first name)
+أبدا	Adverb	never (after "not"); ever, at all
+القامة	Noun	height, build of the body
+الطويلة	Adjective	long, tall
+سنين	Noun	years
+سنينا	Noun	years
+حزنا	Noun	sadness, grief
+أبيها	Noun	her father
+لأبيها	Noun	to her father, for her father
+أبيهما	Noun	their father (of two people)
+أنيتا	Proper noun	Anita (a first name)
+تكلفها	Verb	she gives her (a task); it costs her
+تكلفه	Verb	she gives him (a task); it costs him
+كلفتها	Verb	she gave her (a task), I gave her (a task); it cost her
+وتمنعها	Verb	and she prevents her, and it prevents her
+عزاءها	Noun	her comfort, her consolation
+فلم	Particle	so did not (before a verb); also: film
+لنفسها	Pronoun	for herself, to herself
+لنفسه	Pronoun	for himself, to himself
+لأنفسهم	Pronoun	for themselves, to themselves
+لنفسيهما	Pronoun	for themselves (of two people)
+وبنفسها	Pronoun	and with herself, and by herself
+سلكها	Verb	he took it, he followed it (a road)
+باسقة	Adjective	very tall, towering (of a tree)
+يحبني	Verb	he loves me, he likes me
+وشوشة	Noun	whispering, rustling
+غسل	Noun	washing
+غسل	Verb	he washed
+النزول	Noun	going down, coming down, getting off
+بالنزول	Noun	going down, coming down, getting off
+وقدمت	Verb	and she offered, and I offered; and she presented
+ساخنا	Adjective	hot, warm
+ووضعتها	Verb	and she put her, and I put it
+مضيفة	Noun	hostess
+مضيفة	Verb	adding (saying more)
+سامحيني	Verb	forgive me (said to a woman)
+حد	Noun	limit, border (إلى حد: to the point of, to a degree)
+الحديث	Noun	talk, conversation
+الحديث	Adjective	modern, recent
+قالته	Verb	she said it, I said it
+بيدك	Noun	in your hand, with your hand
+البناءان	Noun	the two builders
+المزارع	Noun	the farms; the farmer
+ومزارع	Noun	and farms; and a farmer
+ووصل	Verb	and he arrived, and it arrived
+منحني	Verb	he gave me, he granted me; also: bent, curved
+منحتني	Verb	you gave me, she gave me
+منحتها	Verb	she gave her, I gave her; she gave it
+تهمني	Verb	it matters to me, they matter to me; it concerns me
+والبس	Verb	and put on, and wear (a command); and I wear
+الدجاجة	Noun	the hen, the chicken
+لنقم	Verb	let's do; let's get up
+الخاص	Adjective	special, private (الخاص بنا: our own)
+تعيرهم	Verb	she lends them, you lend them
+تعثر	Verb	she stumbles, he stumbled (تعثر على: she finds, he found)
+يوما	Noun	a day; one day, once
+ستعطيني	Verb	you will give me, she will give me
+خلاي	Proper noun	Khalai (a first name)
+واعطنا	Verb	and give us (a command)
+خضراء	Adjective	green
+تجفي	Verb	you dry up, you become dry (said to a woman)
+مزهرة	Adjective	in bloom, flowering
+أيتها	Particle	O (calling a woman, a girl or something: أيتها الشجرة)
+مدي	Verb	stretch out, hold out (a command to a woman)
+وكوني	Verb	and be (a command to a woman)
+ألم	Noun	pain
+ألم	Particle	didn't (in a question: ألم تره؟: didn't you see him?); also: pain
+ألن	Particle	won't (in a question: ألن تأتي؟: won't you come?); also: Allen (a name)
+لازال	Verb	he is still, it is still
+لازالت	Verb	she is still, it is still
+لازلت	Verb	I am still, you are still
+زاما	Proper noun	Zama (a first name)
+تذكرني	Verb	she reminds me, it reminds me; remember me (a command)
+جدي	Noun	my grandfather
+جدي	Adjective	serious
+ألبس	Verb	I wear, I put on
+أحمرة	Noun	donkeys (أحمرة وحشية: zebras)
+الأوراق	Noun	the leaves (of a tree); the papers
+أوراقي	Noun	my leaves, my papers
+دليل	Noun	guide; proof, evidence
+نجيد	Proper noun	Ngede (a name)
+بنجيد	Proper noun	Ngede (a name)
+ذكره	Verb	he reminded him, it reminded him; he mentioned it
+يتبعه	Verb	he follows him, he follows it
+حاملا	Adjective	carrying, holding; also: pregnant
+الخلية	Noun	the cell (خلية النحل: the beehive)
+بطرف	Noun	with the end, with the tip, by the edge
+المدخن	Adjective	smoking, smoked; the smoker
+يديه	Noun	his hands
+حفنات	Noun	handfuls
+المخضبة	Adjective	stained, dyed, coated
+الشهد	Noun	honey in the comb, honeycomb
+أطفا	Verb	he put out (a fire), he switched off
+أدراجه	Noun	the way he came (عاد أدراجه: he went back)
+وحدق	Verb	and he stared
+محدقا	Verb	staring
+يبشر	Verb	he brings good news, it promises something good
+وعود	Noun	promises; also: and a stick
+وكشرت	Verb	and she bared (her teeth), and she frowned
+تنقض	Verb	she pounces, it swoops down
+تلحق	Verb	she catches up with, she follows; she causes (harm)
+ولقن	Verb	and he taught (a lesson)
+وعدنها	Verb	they promised her (of women)
+يكونا	Verb	they are, they will be (of two people)
+تفعله	Verb	she does it, you do it
+يكبر	Verb	he grows, he gets bigger, he gets older
+ويكبر	Verb	and he grows, and he gets bigger
+بدر	Verb	it came from someone (بدر منه: he did it, it came from him)
+بدر	Noun	full moon; also: Badr (a first name)
+وانبرى	Verb	and he set about, and he began
+فعلمه	Verb	so he taught him; so his knowledge
+السحب	Noun	the clouds; also: withdrawal, pulling
+وكذا	Adverb	and also, and likewise
+ولدى	Preposition	and at, and upon; and with
+ترثي	Verb	she mourns, she grieves for; also: she inherits
+قصدن	Verb	they headed for; they meant (of women)
+عقدها	Noun	her necklace; her contract; holding it (a meeting)
+وقفلت	Verb	and she went back; and she locked
+بعضك	Noun	some of you; also: biting you
+فراشا	Noun	a bed, a mattress; also: butterflies
+حضري	Adjective	urban, of the city
+حضري	Verb	prepare, get ready (a command to a woman)
+وتكنس	Verb	and she sweeps
+تكنسي	Verb	you sweep (said to a woman)
+وجرت	Verb	and she ran; and it happened, and it flowed
+وبأيديهم	Noun	and in their hands
+ذهبوا	Verb	they went
+دفعت	Verb	she paid, I paid; she pushed
+دفع	Verb	to pay; to push
+دفع	Noun	payment, paying; pushing
+تدفع	Verb	she pays, you pay; she pushes
+أخذ	Verb	he took; he began to (before another verb); taking
+وقتها	Noun	her time; at that time
+السوق	Noun	the market
+حزمة	Noun	bunch, bundle, packet
+وقصدا	Verb	and they both headed for; also: and on purpose
+كنيادا	Proper noun	Kanyada (a name)
+الليو	Proper noun	Luo (a people of East Africa and their language); also: Leo (a first name)
+فلاحقا	Verb	so they both chased; also: and later
+جوز	Noun	nuts, walnuts (جوز الهند: coconut)
+يلف	Verb	he wraps, he winds; it goes round
+تشاي	Noun	chai, tea with spices
+وودعاها	Verb	and they both said goodbye to her
+الذرة	Noun	maize, corn; also: the atom
+فيما	Conjunction	while; in what, for what
+لقضاء	Noun	to spend (time), for spending (time); to carry out
+دعيني	Verb	let me (said to a woman)
+تحضرين	Verb	you prepare; you attend, you come (said to a woman)
+قاطعتني	Verb	she interrupted me
+تكوني	Verb	you are, you will be (said to a woman)
+أمرتك	Verb	I ordered you, I told you to
+وأين	Adverb	and where
+نادتني	Verb	she called me
+تفعلين	Verb	you do (said to a woman)
+خلف	Preposition	behind, after
+خلف	Verb	he left behind, it caused
+واسترقت	Verb	and I stole (a look), and she stole (a look)
+سمبقواير	Proper noun	Simbegwire (a first name)
+لسمبقواير	Proper noun	Simbegwire (a first name)
+جنجيل	Proper noun	Gingile (a first name)
+لجنجيل	Proper noun	Gingile (a first name)
+ماقزوي	Proper noun	Magozwe (a first name)
+لماقزوي	Proper noun	Magozwe (a first name)
+سكيما	Proper noun	Sakima (a first name)
+نوزيبال	Proper noun	Nozibele (a first name)
+لنوزيبال	Proper noun	Nozibele (a first name)
+فوسي	Proper noun	Vusi (a first name)
+لفوسي	Proper noun	Vusi (a first name)
+رهيم	Proper noun	Rahim (a first name)
+أودنقو	Proper noun	Odongo (a first name)
+لأودنقو	Proper noun	Odongo (a first name)
+وأبيو	Proper noun	and Apiyo (a first name)
+أبيو	Proper noun	Apiyo (a first name)
+أنانسي	Proper noun	Anansi (the spider in West African stories)
+تينغي	Proper noun	Tingi (a first name)
+ونقاري	Proper noun	Wangari (a first name)
+وتعود	Verb	and she returns, and you return; and he got used to (with على)
+تأكله	Verb	you eat it, she eats it
+أحياء	Noun	neighbourhoods, districts; also: living things
+أحياء	Adjective	alive, living
+محدثا	Verb	speaking to, talking to (محدثا نفسه: saying to himself)
+أما	Conjunction	as for; also: a mother
+أما	Noun	a mother
+ولو	Conjunction	and if, even if
+فإذا	Conjunction	so if, so when (فإذا بـ: and suddenly there was)
+وإذا	Conjunction	and if, and when (وإذا بـ: and suddenly there was)
+باهرة	Adjective	brilliant, dazzling
+أراها	Verb	I see her, I see it
+أديم	Noun	surface (أديم الأرض: the surface of the earth)
+ويحل	Verb	and it falls, and it comes (of night or a season); and he solves
+فعلمت	Verb	so she taught; so I knew
+نوبل	Proper noun	Nobel (جائزة نوبل: the Nobel Prize)
+الترجيح	Noun	preference (ركلات الترجيح: penalty kicks)
+دور	Noun	role, part; turn (in a game)
+الخاصة	Adjective	special, private (الخاصة بك: your own)
+نيام	Adjective	asleep (of several people)
+حصل	Verb	it happened; he got, he obtained
+ثانية	Adverb	again, a second time; also: a second (of time)
+ها	Interjection	here is, look (ها هي: here she is); also: her
+وذات	Pronoun	and having, and with (وذات يوم: and one day)
+كبيرة	Adjective	big, large; grown up
+أطراف	Noun	ends, tips, edges; sides, parties
+اليوم	Adverb	today; the day (اليوم التالي: the next day)
+اليوم	Noun	today; the day (اليوم التالي: the next day)
+يتواجدون	Verb	they are present, they are (in a place)
+وقع	Verb	to fall; to happen, to take place
+تقع	Verb	it happens, it takes place; it is located; she falls
+اشرفت	Verb	she supervised, she oversaw; it was nearly (أشرفت على الاكتمال: it was nearly complete)
+سددت	Verb	she aimed, she shot (a ball); she paid off (a debt)
+تقلبها	Verb	she turns it over, she turns them over
+مثقل	Adjective	weighed down, burdened
+فعلق	Verb	and he commented, so he commented; and it got caught (on something)
+لعمل	Noun	for work; to make, for making
+بعضهما	Noun	each other (of two people or things)

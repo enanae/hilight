@@ -8,7 +8,8 @@
  *   });
  *
  * A look is named by a selector, by words that stand on the page (`text`, not in the book's own text), or by its place
- * (`x` and `y` are its middle).
+ * (`x` and `y` are its middle). With `root: 'html'` the scene is what the window shows of the page. Words inside a shadow
+ * root, where the app keeps the book, are read like all others.
  */
 export function sceneOnPage(page, options) {
   return page.evaluate(readScene, options);
@@ -17,7 +18,8 @@ export function sceneOnPage(page, options) {
 /** Runs in the browser, so everything it needs is inside it. */
 function readScene({ root = 'body', text, ignore = '', looks }) {
   const rootElement = document.querySelector(root);
-  const frame = rootElement.getBoundingClientRect();
+  const isWholePage = rootElement === document.documentElement;
+  const frame = isWholePage ? new DOMRect(0, 0, innerWidth, innerHeight) : rootElement.getBoundingClientRect();
   /** Something this solid on top of a word hides it. */
   const HIDES = 0.8;
   const surfaces = [];
@@ -31,6 +33,10 @@ function readScene({ root = 'body', text, ignore = '', looks }) {
   }
   const over = (top, under) => top.rgb.map((c, i) => Math.round(c * top.solid + under[i] * (1 - top.solid)));
 
+  const hostOf = (element) => element.getRootNode().host;
+  const parentOf = (element) => element.parentElement ?? hostOf(element);
+  const isPartOf = (one, other) => one.contains(other) || other.contains(one);
+
   function hasEdge(style) {
     const border = ['Top', 'Bottom', 'Left', 'Right'].some((side) => parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none' && colourOf(style[`border${side}Color`]).solid > 0);
     return border || style.boxShadow !== 'none';
@@ -39,7 +45,7 @@ function readScene({ root = 'body', text, ignore = '', looks }) {
   /** The surfaces under an element, from the page up to the nearest one. */
   function surfacesUnder(element) {
     if (element === rootElement) return [0];
-    const below = surfacesUnder(element.parentElement);
+    const below = surfacesUnder(parentOf(element));
     const style = getComputedStyle(element);
     const paint = colourOf(style.backgroundColor);
     const edge = hasEdge(style);
@@ -54,7 +60,7 @@ function readScene({ root = 'body', text, ignore = '', looks }) {
   /** What is painted on the word itself: a highlight, an underline, an outline. */
   function markOn(element) {
     const marks = [];
-    for (let e = element; e !== rootElement && getComputedStyle(e).display === 'inline'; e = e.parentElement) {
+    for (let e = element; e !== rootElement && getComputedStyle(e).display === 'inline'; e = parentOf(e)) {
       const s = getComputedStyle(e);
       if (colourOf(s.backgroundColor).solid) marks.push(s.backgroundColor);
       if (s.boxShadow !== 'none') marks.push(s.boxShadow);
@@ -68,7 +74,9 @@ function readScene({ root = 'body', text, ignore = '', looks }) {
     const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
     if (rect.width < 1 || x < frame.left || x > frame.right || y < frame.top || y > frame.bottom) return false;
     const stack = document.elementsFromPoint(x, y);
-    const own = stack.findIndex((e) => element.contains(e) || e.contains(element));
+    // From outside, a shadow root's elements are seen only as their host.
+    const seenAs = hostOf(element) ?? element;
+    const own = stack.findIndex((e) => isPartOf(e, seenAs));
     return own >= 0 && stack.slice(0, own).every((e) => colourOf(getComputedStyle(e).backgroundColor).solid < HIDES);
   }
 
@@ -77,11 +85,23 @@ function readScene({ root = 'body', text, ignore = '', looks }) {
   const hidden = ignore ? [...rootElement.querySelectorAll(ignore)] : [];
   for (const e of hidden) e.style.display = 'none';
 
+  const isInFrame = (rect) => rect.bottom >= frame.top && rect.top <= frame.bottom && rect.right >= frame.left && rect.left <= frame.right;
+
+  function* textNodesIn(parent) {
+    for (const node of parent.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) yield node;
+      if (node.nodeType !== Node.ELEMENT_NODE || node.matches('style,script')) continue;
+      if (node.shadowRoot) yield* textNodesIn(node.shadowRoot);
+      yield* textNodesIn(node);
+    }
+  }
+
   const words = [];
-  const walker = document.createTreeWalker(rootElement, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const element = node.parentElement;
-    if (element.closest('style,script')) continue;
+  for (const node of textNodesIn(rootElement)) {
+    const element = node.parentElement ?? hostOf(node);
+    const place = element.getBoundingClientRect();
+    // A chapter has thousands of words, and only those on the screen count. Words for screen readers alone lie in a box of one px.
+    if (!isInFrame(place) || place.width <= 1) continue;
     for (const match of node.data.matchAll(/\S+/g)) {
       const range = document.createRange();
       range.setStart(node, match.index);

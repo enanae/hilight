@@ -56,7 +56,7 @@ describe('an Arabic word printed with one vowel mark', () => {
   });
 
   it('a doubled letter chooses the verb that has it', async () => {
-    expect(await arabicLemmaByOneMark('ar', ['نعلم'], 'نعلّم')).toEqual({ lemma: 'علم', headword: 'عَلَّمَ' });
+    expect(await arabicLemmaByOneMark('ar', ['نعلم'], 'نعلّم')).toEqual({ lemma: 'علم', headword: 'عَلَّمَ', verb: true });
   });
 
   it('a mark that tells nothing leaves the usual word', async () => {
