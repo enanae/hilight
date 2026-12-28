@@ -36,5 +36,12 @@ export const POLISH = describeReading({
   wordPage: {
     prefixesAndEndings: { 'nie-': 'not', '-ek': 'small', '-ik': 'small' },
     besideTheWord: 'gender or partner',
+    comparison: {
+      // ważniejszy, ważniejszego; of men, ważniejsi.
+      comparative: [{ takenOff: 1, endings: wordSet('a e ego emu ej ą ym ymi ych') }, { takenOff: 3, endings: wordSet('si') }],
+      superlative: [{ takenOff: 1, endings: wordSet('a e ego emu ej ą ym ymi ych') }, { takenOff: 3, endings: wordSet('si') }],
+      bySpelling: { adverbs: /[oe]$/u, comparative: /^(?!naj).+ej$/u, superlative: /^naj.+ej$/u },
+      little: wordSet('mało'),
+    },
   },
 });

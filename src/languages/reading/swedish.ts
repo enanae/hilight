@@ -64,5 +64,9 @@ export const SWEDISH = describeReading({
   wordPage: {
     articles: { one: byGender({ n: 'ett', c: 'en' }), several: 'no' },
     prefixesAndEndings: { 'o-': 'not', 'åter-': 'again', 'miss-': 'wrongly', '-lös': 'without', '-are': 'person who does it', '-het': '-ness', '-inna': 'woman' },
+    comparison: {
+      bySpelling: { adverbs: /^(?:ofta|länge|sent|tidigt|långt|djupt|dåligt|svårt|allvarligt|gärna|fort)$/u, comparative: /re$/u, superlative: /st$/u },
+      little: wordSet('lite få'),
+    },
   },
 });

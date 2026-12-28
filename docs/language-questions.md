@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 98 questions about a language, in 134 places in 77 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 99 questions about a language, in 134 places in 77 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -214,6 +214,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | What do its prefixes and endings mean? | words | ● | ● | ● | ● | ● | ● | ● | ● | ? | ? | ● | ● | ? | ? | ? | ● | ● | ● | ● | ● | ● | ● | ● |
 | Is a word’s history shown through its characters? | setting |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Does it count things with measure words? | words |  |  |  |  |  |  | ? | ? | ● |  |  |  |  | ● | ● |  | ? |  |  |  |  |  |  |
+| How are its words compared (bigger, biggest)? | own steps | ● | ? | ? | ● | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ● |
 | Does saying a word twice change what it means? | own steps | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? |
 | Are family words used for “I” and “you”? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? |
 | Does the word panel show the whole sentence? | setting |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -232,6 +233,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - What do its prefixes and endings mean? Answered in `wordPage.prefixesAndEndings`. Also asked in `dictionary/korean-parts.ts`, `text/analysers/japanese-suffixes.ts`
 - Is a word’s history shown through its characters? Answered in `wordPage.historyThroughCharacters`. Also asked in `dictionary/word-history.ts#drawnAsCharacters`, `app/components/vocab/WordHistory.tsx#HAN`
 - Does it count things with measure words? Answered in `wordPage.measureWords`. Also asked in no other place
+- How are its words compared (bigger, biggest)? Answered in `wordPage.comparison`. Also asked in no other place
 - Does saying a word twice change what it means? Answered in `wordPage.saidTwice`. Also asked in no other place
 - Are family words used for “I” and “you”? Answered in `wordPage.familyWordsForYou`. Also asked in no other place
 - Does the word panel show the whole sentence? Answered in `wordPage.wholeSentenceInPanel`. Also asked in no other place

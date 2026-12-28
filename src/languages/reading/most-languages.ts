@@ -12,6 +12,7 @@ export const MOST_LANGUAGES_READING = {
   },
   wordPage: {
     besideTheWord: 'not checked',
+    comparison: 'not checked',
     saidTwice: 'not checked',
     articles: 'no',
     measureWords: 'no',

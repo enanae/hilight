@@ -57,6 +57,10 @@ export const ENGLISH = describeReading({
   },
   wordPage: {
     prefixesAndEndings: { 'un-': 'not', 're-': 'again', '-less': 'without', '-ness': '-ness', '-ful': 'full of' },
+    comparison: {
+      irregular: { better: 'comparative', best: 'superlative', worse: 'comparative', worst: 'superlative' },
+      little: wordSet('little few'),
+    },
   },
   practice: {
     nounsHaveGender: 'no',

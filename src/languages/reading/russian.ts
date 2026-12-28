@@ -1,3 +1,4 @@
+import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
 export const RUSSIAN = describeReading({
@@ -14,5 +15,10 @@ export const RUSSIAN = describeReading({
   },
   wordPage: {
     prefixesAndEndings: { 'не-': 'not' },
+    comparison: {
+      // умнее, чаще, проще; крупнейший, величайшие.
+      bySpelling: { adverbs: /[ое]$/u, adjectivesToo: true, comparative: /(?:ее|ей|[шжчщ]е)$/u, superlative: /(?:ейш|айш)(?:ий|его|ему|им|ем|ая|ей|ую|ее|ие|их|ими)$/u },
+      little: wordSet('мало'),
+    },
   },
 });

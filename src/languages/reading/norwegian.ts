@@ -84,5 +84,9 @@ export const NORWEGIAN = describeReading({
   wordPage: {
     articles: { one: byGender({ m: 'en', f: 'ei', n: 'et' }), several: 'no' },
     prefixesAndEndings: { 'u-': 'not', 'gjen-': 'again', 'over-': 'over', 'under-': 'under', '-løs': 'without', '-het': '-ness', '-inne': 'woman' },
+    comparison: {
+      bySpelling: { adverbs: /^(?:ofte|lenge|seint|sent|snart|tidlig|langt)$/u, comparative: /(?:er|ere)$/u, superlative: /est$/u },
+      little: wordSet('lite få'),
+    },
   },
 });
