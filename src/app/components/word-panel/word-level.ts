@@ -2,8 +2,7 @@
 import { isVocabularySpan } from '../../../reader/highlighter';
 import { pressedWordSpan } from '../../pressed-word';
 import { language } from '../../state';
-import { storedName } from '../../corrections';
-import { isNotForMe } from '../../../vocab/not-for-me';
+import { isIgnoredHere } from '../../corrections';
 
 /** Whether the word in focus takes a level: not a name or a grammar word, and still on the page. */
 export function wordMarks(word: string): boolean {
@@ -30,5 +29,5 @@ export function whyNoLevel(word: string): string | null {
 export function ignoredHere(word: string): boolean {
   const span = pressedWordSpan();
   if (span === null || span.dataset.word !== word) return false;
-  return storedName(language.value, span.textContent ?? word, word) !== null || isNotForMe(language.value, word);
+  return isIgnoredHere(language.value, span.textContent ?? word, word);
 }

@@ -240,6 +240,7 @@ dra åt helvete	to fuck off (leave)
 dra åt skogen	to piss off (leave)
 dra åt svångremmen	to tighten your belt (be more frugal)
 dra över	to run over, to go over (run longer than expected); to coat, to cover
+dras till	to be drawn to, to be attracted to
 dricka som en svamp	to drink like a fish
 driva fram	to push through, to force
 driva igenom	push through
@@ -546,7 +547,7 @@ ge sken av	to give the impression of
 ge upp	give up (surrender); quit
 ge upp andan	to give up the ghost (to die)
 ge upphov till	to give rise to
-ge ut	to spend (to pay out)
+ge ut	to publish; to spend
 ge vid handen	to prove, show, indicate
 ge vika	to give way
 genom att	by (doing something); by means of
@@ -664,7 +665,7 @@ gå åt helvete	to go to hell, to go badly wrong (rude)
 gå åt pepparn	to fail miserably, to go to pot
 gå åt pipan	to fail miserably, to go to pot
 gå åt skogen	to fail miserably, to go to pot
-gå över	to cease, to pass
+gå över	to go across, to cross; to pass, to stop (pain, a feeling)
 gå över styr	to get out of hand
 gång efter annan	time and again, time after time
 gång på gång	again and again, time and again (repeatedly (and often))
@@ -687,6 +688,7 @@ göra sig besvär	to go to trouble
 göra sig förstådd	to make yourself understood
 göra sig i ordning	to get ready
 göra sig illa	to (accidentally) hurt yourself; to hurt
+göra sig kvitt	to get rid of
 göra sig lustig över	to make jokes at someone's/something's expense, to make fun of
 göra sig påmind	to make your presence felt
 göra sig redo	to get ready
@@ -737,6 +739,7 @@ ha på känn	to have an feeling
 ha på sig	to wear
 ha roligt	to have fun
 ha rätt	to be right
+ha rätt till	to have the right to
 ha råd	to afford
 ha råd med	to be able to afford
 ha råg i ryggen	to have strength (to do what's morally right or the like), to have a bit of backbone
@@ -1835,7 +1838,7 @@ skitsamma vilket	^ Variation of skit samma vilket.
 skjuta fram	to push forward
 skjuta i höjden	to shoot up
 skjuta in sig på	to focus on
-skjuta på	to push back, to postpone (move to later)
+skjuta på	to push; to postpone
 skjuta upp	to postpone, to defer; to launch (a space rocket, piece of fireworks, or the like)
 skjuta ut	to stick out; to push out
 sko sig	to profit, to earn an undue profit (enough to buy shoes for yourself)
@@ -1888,7 +1891,8 @@ slumra till	doze off
 sluta med	to stop doing something
 sluta sig	to close; to withdraw into yourself
 sluta sig till	to join; to work out, to conclude
-sluta upp	to join up (with others); to support (as a group)
+sluta upp	to stop; to join up (with others); to support (as a group)
+sluta upp att	to stop doing something
 slänga på	to slam down; to put on quickly
 slänga sig	to throw yourself
 slänga sig i väggen	eat your heart out! (you are no match for this)
@@ -1935,6 +1939,7 @@ slå sig samman	to join forces
 slå sig till ro	to settle, to settle down (in peace)
 slå sina lovar kring	to circle around (something/someone), (sometimes, when of a person, figuratively) to court
 slå till	to punch; to strike (act suddenly, often of some kind of attack)
+slå till reträtt	to retreat
 slå två flugor i en smäll	to kill two birds with one stone
 slå upp	to look up; to open
 slå ut	to knock out, to put out of action; (of flowers) to bloom
@@ -2107,6 +2112,7 @@ stå sig	to last, to keep (not spoil)
 stå sitt kast	to have to face the consequences of your decisions, to face the music
 stå till	to be (in a particular way, with regards to status)
 stå till buds	to be available
+stå till förfogande	to be available, to be at your disposal
 stå till svars	to answer for
 stå upp	to stand up
 stå upp för	to stand up for
@@ -2525,7 +2531,7 @@ vara idel öra	be all ears
 vara illa ute	to be in trouble
 vara kär i	to be in love with
 vara lika goda kålsupare	to be equally bad
-vara med	to take part, to be included
+vara med	to be there, to take part; to be with
 vara med om	to experience
 vara med på noterna	to keep up with something; to be on board, to be on the ball, etc.
 vara medveten om	to be aware of

@@ -39,8 +39,7 @@ import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
 import { useRememberedDefinition } from './use-remembered-definition';
-import { storedName } from '../../corrections';
-import { isNotForMe } from '../../../vocab/not-for-me';
+import { isIgnoredHere } from '../../corrections';
 import { wordLookedUp } from '../../translation-invite';
 import { looksLikeName, lowFacts, ownSenseHere, panelSenses, unusualReading } from './panel-senses';
 
@@ -222,7 +221,7 @@ function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, resu
   const lang = language.value;
   const context = popup.context;
   const shown = result !== null && context !== undefined;
-  const taken = shown && (storedName(lang, context.printed, popup.word) !== null || isNotForMe(lang, popup.word));
+  const taken = shown && isIgnoredHere(lang, context.printed, popup.word);
   const guess = shown && !taken ? guessName(span, lang, hasDefinition) : null;
   const run = guess?.kind === 'run' ? guess : null;
   useEffect(() => {

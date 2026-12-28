@@ -28,6 +28,17 @@ When Ane says something new, that wins over this page. Write it into this page i
 | A small visual correction, such as a gap or a proportion | Correct it, look for the same fault elsewhere, and show before and after. Do not start a round. |
 | One part of a screen does not work | One wide set of ideas, a test with 4 to 6 simulated readers, corrections, a second test with new readers, and one page for Ane. |
 | A new screen, or one that readers fail to use | The whole process below, with at least two wide sets. |
+| A question about what the app should do, such as what happens to the other forms of a word when a reader ignores one | A design session too, even if nothing on the screen would look different. See below. |
+
+**A question about behaviour is a design question.** On 28 December Ane got two decision cards: what Ignore should do to the other forms of a word, and what should happen to the words marked "Not sure" when Sort is closed early. Ane answered that such things should go through a design session. A card with a few ready-made options asks Ane to choose before anyone has looked for better answers or asked a reader. So before you send a card about how the app should behave:
+
+- Find out what readers expect. Describe the situation to them, and ask what they think will happen before you show them any answer.
+- Look for ideas that differ in kind, as in section 3. One of them may take the question away, so that nobody has to choose.
+- Draw what the reader sees just after the press, and again the next time they meet the word. Behaviour is noticed later, often in another part of the app.
+- After the interviews, write the question again. In the session on Sort, the question was what to do with the "Not sure" words when Sort is closed early. The four readers asked first all wanted the definition at once. When the whole answer was given in one press, there was nothing left to lose, and the first question was gone.
+- Give Ane the options as something to press, with what readers expected and what surprised them. Beside the drawing, show what the app has saved after each press, since that is often not on the screen.
+
+A card is right when the session is done and one choice is left, or when the question is not about how the app works for a reader.
 
 Few screens, few themes and few pictures keep a round quick. Fewer ideas do not. Go through the other themes and sizes for the design that is chosen, not for every sketch.
 
@@ -87,7 +98,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **The script:** right to left (Arabic), vertical (Japanese), a language without spaces, a long German word.
 - **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters. Draw a phone at the height that is left when Safari’s own bars are showing. On the start page, that showed that a button was hidden until the reader scrolled.
 - **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch.
-- **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text.
+- **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text. When something goes away, look at the space it leaves. In the session on Sort, two places had been kept empty so that the buttons would not move, and Ane saw a "weird blank space". Put what can go away at the edge, where the rest closes up without moving the buttons.
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
 - **What it says:** for every sentence and number, ask “How can the app know this?” and find the answer in the code. If it cannot, say only what it does know. A drawing of 28 December said “There is no backup” to a reader whose words Safari had deleted. The app could not know that, because its note about backups was deleted with the words. Ane was the first to ask.
@@ -128,7 +139,9 @@ So trust a specific observation ("I pressed this and expected that") much more t
 10. Open the working version yourself, at the address the readers get, right before they start. In one round the readers' address did not answer, and two walks were lost.
 11. If the design shows how the reader is doing, let some readers come after a bad week or a long break. On the Reading log, a count that was welcome after a good week felt like a test after a bad one.
 12. If the design is about something that happens over time, let readers live through that time: the first evening, a week later, the next evening, after three weeks away. Count the result, not how much they like it. In the round on words that Safari can delete, all six who compared pictures put the same message first. Then six new readers went through five weeks with designs built on it, and all six lost words. After two rounds of corrections, four of four kept them.
-13. Let each reader see a different picture first, and tell them which parts of a drawing do nothing when pressed.
+13. When readers say what they want instead, draw it and let new readers try it before you believe it. In the session on Sort, several asked for "Not sure" to mark the word Learning by itself. Both of the readers who then tried that objected, because the app had chosen for them.
+14. Give readers a phone that is pressed with a finger, not a mouse. In the same session, buttons under the mouse turned darker, and four of six readers thought that an answer was already chosen.
+15. Let each reader see a different picture first, and tell them which parts of a drawing do nothing when pressed.
 
 ### What to ask
 
@@ -152,6 +165,7 @@ Do not ask "Do you like it?" or "Is it clear?". A simulated reader will say yes.
 |---|---|
 | Tasks done, out of how many. For something that happens over time: the result after some weeks, such as words kept | the reader's walk |
 | First place looked, right or wrong | the reader's walk |
+| Answers and choices that were lost, and how often the reader felt that the app had chosen for them | what is saved after the walk, and the reader's own account |
 | Presses and wrong presses, compared with the shortest way | `actions.jsonl` in the record |
 | What was expected against what happened | question 3 |
 | Work for the thumb, the fingers and the eyes | printed when the device is stopped |
@@ -242,6 +256,7 @@ Simulated readers do not get tired, and they read everything on a screen in no t
 - **The reader expected something else:** find out what made them expect it, and change that. Explaining is the last way out.
 - **The reader was right and the app was wrong:** that is a fault. Hand it on at once, even if it has nothing to do with the design.
 - **Readers disagree:** look at what they were trying to do. They may have had different jobs.
+- **Every reader stumbles over the same thing in every version:** it belongs to the app today and not to your idea. Tell Ane about it separately, and let one of the numbered versions show the screen without it.
 - **Nobody noticed anything:** ask what they saw, to find out whether they looked at all.
 - **The same answer keeps coming back, round after round:** then it is a rule. Write it into the [design guidelines](design-guidelines.md), not here.
 

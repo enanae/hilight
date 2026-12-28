@@ -15,6 +15,12 @@ import type { VerticalPages } from './vertical-pages';
 
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
+/**
+ * The part of a screen full of letters from edge to edge that a story fills: the ends of its paragraphs and the space
+ * between them stay empty. Measured on the Spanish free book, on a phone and a computer: 0.5 to 0.75 in stories of three
+ * screens or more.
+ */
+const FILLED = 0.7;
 
 /** `run` once the browser is idle; asked again before then, it still runs once. */
 function onceIdle(run: () => void): () => void {
@@ -47,6 +53,21 @@ function perScreenMeasure(content: HTMLElement, scroller: HTMLElement, chars: nu
   return drawnChars > 0 && screens >= MEASURED_SCREENS ? { perScreen: (drawnChars * chars) / total / screens, screens } : null;
 }
 
+/**
+ * How many characters fill a screen, from the size of the letters, for a section too short to be measured: counted over
+ * no screens, so that any measure replaces it. Until 28 Dec 2026 a printed page of 1,500 characters was taken: on a phone
+ * Contents said "2 pages" of a story, and the bottom bar "4 pages left" on its first screen (heuristic walkthrough).
+ */
+function shortTextMeasure(content: HTMLElement, scroller: HTMLElement, chars: number, total: number): { perScreen: number; screens: number } | null {
+  const paragraph = [...content.querySelectorAll('p')].find((p) => p.textContent.trim() !== '');
+  const canvas = document.createElement('canvas').getContext('2d');
+  if (!paragraph || !canvas) return null;
+  const { font, lineHeight } = getComputedStyle(paragraph);
+  canvas.font = font;
+  const letter = canvas.measureText(paragraph.textContent).width / paragraph.textContent.length;
+  const perScreen = (FILLED * (paragraph.clientWidth / letter) * (scroller.clientHeight / parseFloat(lineHeight)) * chars) / total;
+  return Number.isFinite(perScreen) && perScreen > 0 ? { perScreen, screens: 0 } : null;
+}
 
 /** What the screen measures need from the reader around them. */
 export interface ScreensHost {
@@ -79,7 +100,8 @@ export function createSectionScreens(host: ScreensHost) {
   const measurePageLater = onceIdle(() => {
     const mounted = host.shown();
     if (!mounted || !host.hasSection() || host.busy() || host.marking() || host.vertical() || pageMeasure.settled()) return;
-    const taken = perScreenMeasure(mounted.view.content, mounted.scroller, host.sectionLength(), host.markedTotal());
+    const text = [mounted.view.content, mounted.scroller, host.sectionLength(), host.markedTotal()] as const;
+    const taken = perScreenMeasure(...text) ?? shortTextMeasure(...text);
     if (taken && pageMeasure.keep(taken.perScreen, taken.screens)) pageMeasured.value++;
   });
 

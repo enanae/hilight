@@ -70,6 +70,31 @@ export async function aPastedTextOpensLikeABook(ctx) {
   }
 }
 
+/**
+ * Heuristic walkthrough, 28 Dec 2026: a short English text pasted by a reader who learns Spanish had no word that could be
+ * pressed, and nothing said why. The line that says so stands in the text's column, though such a text has no heading.
+ */
+export async function aShortTextInEnglishIsOpenedInEnglish(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openPastePlace(page);
+  await page.evaluate(() => document.querySelector('.paste-field').focus());
+  await page.session.send('Input.insertText', { text: 'The weather was cold and she walked home slowly through the empty streets of the town.' });
+  await page.clickButton('Start reading', { within: '.paste-place' });
+  const words = await page.waitFor(() => (window.__e2e.root()?.querySelector('[data-word="weather"]') && !window.__e2e.busy() ? window.__e2e.words().length : null), { message: 'words that can be pressed' });
+  assert.ok(words >= 16, `${words} words`);
+  const { said, line, text } = await page.waitFor(() => {
+    const row = window.__e2e.root().querySelector('.hl-chapter-start-row');
+    const shown = row?.shadowRoot.querySelector('.hl-assumed-line');
+    const sides = (el) => [el.getBoundingClientRect().left, el.getBoundingClientRect().right].map(Math.round);
+    return shown ? { said: shown.querySelector('.hl-assumed-message').textContent, line: sides(row), text: sides(window.__e2e.root().querySelector('#hilight-book p')) } : null;
+  }, { message: 'the line that names the language' });
+  assert.equal(said, 'Opened the text in English, because it looks like English.');
+  assert.deepEqual(line, text, 'the line is as wide as the text');
+  await page.close();
+}
+
 /** Coordinator, 27 Dec 2026: a short text must never push a book off Recent books. */
 export async function pastedTextsNeverTakeThePlaceOfABook(ctx) {
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });

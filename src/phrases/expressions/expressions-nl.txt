@@ -762,6 +762,7 @@ op volgorde	in order, in sequence
 op voorhand	in advance, beforehand
 op vrije voeten	free, at large
 op weg	on the way
+op weg helpen	to help to get started, to give a helping hand
 op weg naar	on the way to
 op zijn achterhoofd gevallen	stupid, crazy
 op zijn beloop laten	to let [something] take its course
@@ -870,7 +871,8 @@ te rade gaan	to seek advice, refer to
 te uwent	at your house, at your place; in your region, in your area
 te voet	on foot
 te wensen overlaten	to leave a lot to be desired
-te weten	to wit
+te weten	^ to wit
+te weten komen	to find out
 te zijnent	at his house, at his place
 te zijner tijd	in due time, when the time is right
 tegen alle verwachtingen in	against all expectations; against all odds
@@ -1048,7 +1050,7 @@ vlak voor	right before, just in front of
 vlees noch vis	neither fish nor fowl
 voet bij stuk houden	to stand firm, to not give in to threats or pressure
 voor aap staan	to be humiliated, to be put in an awkward position
-voor de bijl gaan	to take a loss, to receive or undergo something disadvantageous
+voor de bijl gaan	to be beaten; to give in
 voor de boeg hebben	to experience (hardship), to have (an ordeal)
 voor de bühne	done merely to impress onlookers rather than for substantial reasons
 voor de dag komen	to come forth

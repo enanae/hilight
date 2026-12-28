@@ -17,9 +17,8 @@ import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { Key } from './sort-parts';
 import { openBookWords } from '../../book-words';
-import { isNameKey } from '../../corrections';
+import { ignoredInSort } from '../../corrections';
 import { language } from '../../state';
-import { notForMe } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
 
 interface Props {
@@ -149,6 +148,6 @@ function everyWordHasALevel(): boolean {
   const words = openBookWords();
   if (!words || words.size === 0) return false;
   const lang = language.value;
-  const outside = notForMe(lang);
-  return [...words.keys()].every((word) => vocabulary.level(lang, word) !== 0 || isNameKey(lang, word) || outside.has(word));
+  const ignored = ignoredInSort(lang);
+  return [...words.keys()].every((word) => vocabulary.level(lang, word) !== 0 || ignored(word));
 }

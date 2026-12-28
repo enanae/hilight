@@ -66,7 +66,8 @@ export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(c
   assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
   // No message and no Undo after Ignore (Ane, 10 Dec): Vocabulary's "Ignored words" puts it back.
   assert.doesNotMatch(next.state ?? '', /Ignored|Undo/);
-  assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
+  // “marta” is a word too (a marten), and the capital of a sentence's first word names nobody: ignored as that word.
+  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].hasAttribute('data-skip')), true, 'Marta wears the dots');
   // The next word has no definition either. Ignore stays under the finger from word to word.
   assert.ok(next.ignore);
   await press(page, next.ignore);

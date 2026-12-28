@@ -16,6 +16,7 @@ import { clearBook, loadBook, openLast, removeShelfBook, renameShelfBook, saveBo
 import { keptPlace, type KeptPlace } from './kept-place';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
+import { chooseBookLanguage, type LanguageSource } from './choose-book-language';
 import { charsPerPage } from './chapter-place';
 import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, takeBackChapterTitle, titleInside, titleOf } from './book-titles';
@@ -38,7 +39,6 @@ import { offerTitlePage } from './sort-first';
 import {
   actionToast,
   bookKey,
-  chooseBookLanguage,
   closeDialog,
   definition,
   lastLooked,
@@ -57,7 +57,6 @@ import {
   showNotice,
   toasts,
   wordSplitting,
-  type LanguageSource,
   type ReadingPosition,
 } from './state';
 import { descriptionOf } from '../languages/all';

@@ -79,7 +79,6 @@ devido a	due to
 daqui a	in (a period of time)
 ir embora	to go away, to leave
 fazer companhia	to keep company
-e aí	what's up; and then?
 deus me livre	God forbid
 dar razão	to agree with someone
 bem feito	well made; serves you right
@@ -142,7 +141,6 @@ nada de novo	nothing new
 # Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
 # every phrase explained in modern text, or by reading the list.
 acontecer nas melhores famílias	to happen to the best of us
-até parece	as if!, yeah right
 beber uma	to have a drink
 bem haja	bless you, thank you
 com todas as letras	in so many words, plainly
@@ -299,7 +297,6 @@ tentar de novo	to try again
 conseguir fazer	to manage to do
 desistir de	to give up
 acreditar em	to believe in
-assistir a	to watch (a film, a match)
 participar de	to take part in
 pedir desculpa	to apologise
 pedir desculpas	to apologise
@@ -372,3 +369,14 @@ elevado a	^ to the power of (indicates an exponent)
 acontece que	it happens that, the thing is that
 por a mais bê	with clear evidence, point by point
 à vista	all at once (of a payment); in sight, in view
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+e aí	and then; so what; what's up?
+com efeito	indeed, in fact
+até parece	^ as if!, yeah right
+em cima	on top, above; upstairs
+a par de	alongside; aware of, informed about
+de acordo	in agreement; agreed!
+por aí	that way, there; around; out there
+assistir a	to watch (a film, a match); to attend
+chamar a atenção	to draw attention, to attract attention; to tell off
+às avessas	inside out, the wrong way round; at odds

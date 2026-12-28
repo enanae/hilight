@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // The Choose card (stories CH2, CH3, F1, F3): the definition, the sentence with a blank, three words in the band; a pick
-// drops the right word into the blank with the tick, strikes a wrong pick, and the book beside is blurred meanwhile.
+// drops the right word into the blank , a wrong pick gets a cross, and the book beside is blurred meanwhile.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GivenAnswerContext, WordCard } from '../src/app/components/practice/StepCard';
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 const found: LookupResult = { ok: true, entry: { word: 'hablar', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'to speak' }] } };
-const CARD: ChooseCard = { sentence: 'Su hermano Tomás hablaba poco.', answer: 'hablaba', others: ['vivía', 'miraba'] };
+const CARD: ChooseCard = { sentence: 'Su hermano Tomás hablaba poco.', answer: 'hablaba', others: [{ word: 'vivía', formOf: 'vivir', definition: 'to live' }, { word: 'miraba', formOf: 'mirar', definition: null }] };
 
 function choose(onAnswer: (correct: boolean) => void = () => {}, card: ChooseCard | null = CARD, step: Step = CHOOSE, given: { knew: boolean; picked?: string } | null = null) {
   render(
@@ -92,7 +92,7 @@ describe('the Choose card', () => {
     expect(onAnswer).toHaveBeenCalledWith(false, 'vivía');
   });
 
-  it('strikes a wrong pick through, still shows the right one, and grades it wrong (F3)', async () => {
+  it('puts a cross on a wrong pick, still shows the right one, and grades it wrong (F3)', async () => {
     const onAnswer = vi.fn();
     choose(onAnswer);
     await act(() => void fireEvent.click(choices()[0]!));

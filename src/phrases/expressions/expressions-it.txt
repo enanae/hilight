@@ -146,6 +146,7 @@ a meno che	unless
 a mente fredda	without prior heating; cold; in the cold light of day
 a mezza bocca	with reticence or uncertainty; halfheartedly
 a mezzo	halves, by halves, fifty-fifty
+a mezzo di	by means of, through
 a mezzopunto	half-cocked (of a flintlock gun)
 a miccino	sparingly
 a misura d'uomo	people-friendly, people-oriented, friendly; user-friendly
@@ -169,7 +170,7 @@ a pancia all'aria	lounging; slothfully
 a pancia in giù	prone
 a pappagallo	parrot fashion
 a parità di	with equal, where … is the same (a parità di punteggio: with equal points)
-a parte	aside
+a parte	apart from; separate, separately
 a partire da	as from, as of, from, beginning from, from... onwards
 a passi da giraffa	with long and irregular strides
 a passo di carica	double-quick or with a spring in your step
@@ -830,7 +831,7 @@ da parte sua	on his or her part, from him or her
 da parte tua	on your part, from you
 da piangere	pitiful; relating to the genre of drama
 da piccolo	when you were a child; as a kid
-da poco	trivial, trifling, insignificant
+da poco	recently, not long ago; trifling, insignificant
 da qualche parte	somewhere
 da quando	since, ever since
 da quattro soldi	two-bit
@@ -967,7 +968,7 @@ di fiducia	trusted
 di fila	in a row
 di fondo	underlying, basic, fundamental; background
 di fortuna	makeshift; jury
-di forza	forcefully
+di forza	^ forcefully
 di frequente	frequently, often
 di fronte	in front, opposite; faced with
 di fronte a	in front of, opposite; faced with
@@ -976,7 +977,7 @@ di giorno in giorno	increasingly, progressively; any day now
 di già	already
 di gran carriera	at full speed
 di gran lunga	greatly, far and away
-di grazia	pray tell
+di grazia	^ pray tell
 di lana caprina	futil, irrelevant
 di lunga durata	long-standing
 di lì a	after (a period of time)
@@ -1039,7 +1040,7 @@ di sasso	insensitive, callous
 di sbieco	aslant, askew, sidelong, obliquely; bias
 di scatto	with a sudden immediacy or rush; quickly, abruptly
 di seconda mano	used, secondhand, at secondhand
-di seguito	uninterruptedly, consecutively, on end, in succession, in a row
+di seguito	in a row, one after the other; below (in a text)
 di sera	at nighttime; during the evening
 di serie	standard (not an option/optional); production
 di sfuggita	in passing
@@ -1110,7 +1111,7 @@ dormirci su	to sleep on it
 dormire come una marmotta	to sleep like a log
 dulcis in fundo	icing on the cake;; last but not least; to cap it all
 duro di comprendonio	dull, dull-witted, slow, slow-witted
-e allora	so what
+e allora	so, and then; so what
 e compagnia bella	etcetera
 e così via	and so on, and so forth
 e così via dicendo	and so on, and so forth
@@ -1447,7 +1448,7 @@ in dettaglio	in detail
 in difetto	lacking; too low; too short; off by (numerically)
 in diretta	live
 in diritto	entitled
-in disaccordo	at sixes and sevens
+in disaccordo	in disagreement, at odds
 in discesa	sloping down; downhill; falling, decreasing
 in discussione	up to or under discussion or debate
 in disgrazia	in the doghouse
@@ -1506,6 +1507,7 @@ in malo modo	rudely
 in maniche di camicia	in an informal, shirt-sleeve manner
 in massa	en masse
 in materia	on the subject (of)
+in materia di	on the subject of, concerning
 in media	on average
 in men che niente	in less than no time; See also: men
 in mente	in mind
@@ -2002,7 +2004,7 @@ per lo più	mostly
 per mano di	at the hands of
 per meglio dire	to be precise, or rather
 per mezzo di	by means of, by, through
-per niente	by no means, in no way, not in the least, the least bit
+per niente	not at all; for nothing
 per non dimenticare	"do not forget"; "not to forget"
 per non parlare di	not to mention
 per nulla al mondo	at latter Lammas, never
@@ -2156,6 +2158,8 @@ puntare gli occhi	to gaze; to stare
 puntare i piedi	to put your foot down
 puntare sul cavallo perdente	to back the wrong horse
 puntare sul cavallo vincente	to back the right horse
+punti di forza	strong points, strengths
+punto di forza	strong point, strength
 punto e a capo	back to square one; back to the drawing board
 punto per punto	point by point; in detail
 puntuale come un orologio	like clockwork
@@ -2179,6 +2183,8 @@ questo qua	this thing here; this one here; this person here
 qui casca l'asino	therein lies the rub
 raccogliere il guanto	to take up the gauntlet
 radere al suolo	to raze to the ground (to destroy); to pull down
+rapporti di forza	balance of power
+rapporto di forza	balance of power
 raso terra	hugging the ground
 reggere al confronto	to compare favourably
 rendere conto	to account for
@@ -2346,6 +2352,7 @@ stare male	to be ill, to feel bad
 stare per	to be about to
 stare un pelo per	to almost succeed
 stare zitto	to be quiet, to shut up
+stato di grazia	state of grace; top form
 stavi dicendo	you were saying?
 sto bene	I'm fine
 strabuzzare gli occhi	to goggle your eyes
@@ -2464,8 +2471,10 @@ tratto tratto	in intervals, by coming and going
 troppi galli nel pollaio	too many cooks spoil the broth
 tutt'al più	at most, at worst
 tutte e due	both
-tutti e	all (of them)
+tutte e tre	all three
+tutti e	^ all (of them)
 tutti e due	both
+tutti e tre	all three
 tutti i giorni	daily (all days)
 tutto a un tratto	suddenly
 tutto bene	all very well, well and good

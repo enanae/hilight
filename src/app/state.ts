@@ -7,8 +7,6 @@ export {
   appLanguage,
   guessLearningLanguage,
   languageName,
-  type LanguageSource,
-  chooseBookLanguage,
 } from './languages';
 export {
   fontSample,

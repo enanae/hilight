@@ -66,8 +66,28 @@ export const FRENCH = describeReading({
     notThisPhrase: {
       exclamationNotBefore: new Set(['de', "d'", 'du', 'des']),
       // "Elle va dans un sens": goes one way, not "in a way".
-      onlyAtStart: new Set(['dans un sens']),
+      // "On sort, histoire de prendre l'air" is just to; "la deuxième histoire de la série" the second story.
+      onlyAtStart: new Set(['dans un sens', 'histoire de']),
+      notBefore: {
+        // "au passage de la frontière", "à la limite du village", "en prise de vue réelle", "sur le fil du rasoir".
+        'au passage': wordSet('de du des'),
+        'à la limite': wordSet('de du des entre'),
+        'en prise': wordSet('de'),
+        'sur le fil': wordSet('de du des'),
+        'en puissance': wordSet('de'),
+        // "au plus haut niveau": at the highest level.
+        'au plus': wordSet('haut bas fort profond près loin grand petit'),
+        // "un chat à poil long": a long-haired cat.
+        'à poil': wordSet('long longs court courts ras dur durs'),
+      },
       notAfter: {
+        // "la ligne de front", "une boîte de conserve", "un arbre à cames en tête".
+        'de front': wordSet('ligne lignes'),
+        'de conserve': wordSet('boîte boîtes boite boites'),
+        'en tête': wordSet('cames'),
+        'en nature': wordSet('riche riches'),
+        // "très nombreux à venir": many came.
+        'à venir': wordSet('nombreux nombreuses prêt prête prêts prêtes invité invitée invités invitées premier première premiers'),
         // "un certain nombre de" is a number of, "le nombre de" the number of; "nombre de" alone is quite a few.
         'nombre de': wordSet('grand certain petit le bon faible même ce'),
         // "sans pour autant dire": without saying.

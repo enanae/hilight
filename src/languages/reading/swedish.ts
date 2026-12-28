@@ -55,6 +55,8 @@ export const SWEDISH = describeReading({
         // "få rätt till asyl" is to get the right to it; "med ens eget namn" is with your own name.
         'få rätt': wordSet('till att'),
         'med ens': wordSet('eget egen egna'),
+        // "ett skåp stod till vänster om honom": a cupboard stood on his left.
+        'stå till': wordSet('vänster höger'),
       },
       passive: { by: 'av', helpers: wordSet('är var blev blir bli blivit vara varit'), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
       verbsWithOtherFirstLetter: new Set(['vara']),

@@ -12,7 +12,7 @@ vi.mock('../src/vocab/vocabulary', () => ({
 }));
 
 const { setCorrections } = await import('../src/text/corrections');
-const { changedWords, namesOf, rowsAfter, rowsWordCount, rowsWordCounts } = await import('../src/vocab/word-count');
+const { changedWords, rowsAfter, rowsWordCount, rowsWordCounts } = await import('../src/vocab/word-count');
 const { changedRows } = await import('../src/app/changed-rows');
 
 afterEach(() => setCorrections('es', null));
@@ -48,7 +48,6 @@ describe('changedWords', () => {
 describe('rowsWordCounts', () => {
   it('counts a language rows as savedWordCount does; the restore preview (Words in it, Known before and after) and removing a level read it', () => {
     setCorrections('es', { joins: [], splits: [], forms: [], names: ['Rosa'] });
-    expect(namesOf('es')).toEqual(new Set(['Rosa']));
     const saved = [
       { word: 'abrió', level: KNOWN },
       { word: 'abrimos', level: KNOWN },

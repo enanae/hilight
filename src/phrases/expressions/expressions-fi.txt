@@ -384,7 +384,7 @@ kellon ympäri	round the clock, around the clock
 kepeät mullat	rest in peace
 kerran vielä	once again, once more, one more time
 kerran viikossa	once a week
-kerta kaikkiaan	completely, utterly
+kerta kaikkiaan	simply, absolutely
 kerta toisensa jälkeen	time and time again, time and again
 kertoa totuus	to tell the truth
 keskellä kirkasta päivää	in broad daylight
@@ -780,7 +780,7 @@ olla raskaana	to be pregnant
 olla ruuvi löysällä	to have a screw loose
 olla samaa mieltä	to agree
 olla sanomattakin selvää	to go without saying
-olla sanomista	to find fault [with adessive ‘subject’] (to criticize excessively)
+olla sanomista	to have something to say against it, to find fault
 olla silmät selässä	to have eyes in the back of your head
 olla sitä mieltä	to be of the opinion, to think
 olla sukua	to be kin to, be related to, be relative of [with allative]; to be cognate to or with
@@ -1120,7 +1120,7 @@ silloin tällöin	every now and then, once in a while, every so often, from time
 sillä aikaa	in the meantime, meanwhile
 sillä aikaa kun	while, at the same time as
 sillä haavaa	at that time
-sillä lailla	^ way to go, that's it, there we go
+sillä lailla	like that, in that way; that's it, well done
 sillä siisti	^ that's it, that's that, that's the lot
 sillä sipuli	^ that's it, that's that, that's the lot
 sillä sökö	^ that's it, that's that, that's the lot
@@ -1142,7 +1142,7 @@ sitä mukaa	along, along with, together, simultaneously, in proportion, in pace 
 sitä mukaa kun	as (one thing happens, so does another)
 sitä paitsi	moreover, furthermore, besides
 sitä vastoin	on the contrary, by contrast, on the other hand, conversely, whereas, while
-sivu suun	without thinking or consideration; past someone, in a way that someone misses it
+sivu suun	missed, out of reach (a chance); without thinking
 sokea kuin lepakko	blind as a bat
 sokerina pohjalla	as the icing on the cake, the cherry on the cake, the cherry on top
 sopia kuin nakutettu	to fit like a glove

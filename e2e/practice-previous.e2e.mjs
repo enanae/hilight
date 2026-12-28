@@ -1,7 +1,7 @@
 /**
  * Previous in Practice (Ane, 10 Dec): no message line or Undo after an answer; instead a short ‹ at the start of the
  * answer band, a quarter of its width as the word panel's ‹ beside Next word, takes the reader back to the card before
- * shown as it was answered: the pick outlined, the right answer filled, or the button pressed marked (Ane, 10 Dec: "what
+ * shown as it was answered: a cross on a wrong pick, the right answer filled, or the button pressed marked (Ane, 10 Dec: "what
  * i picked should be marked"), and Next gives that answer again, so nothing counts twice. Greyed out on the first card, it keeps its room, so the main button beside it stands in
  * the same place on every card (design rule 5).
  */
@@ -226,7 +226,7 @@ const MORE_NOUNS = {
 
 /**
  * Back on a Recognise card with Previous, the card came back blank, "Pick a definition first" and Next greyed out (Ane,
- * 10 Dec: "what i picked should be marked don't you think?"). It now comes back as it was answered: the pick outlined,
+ * 10 Dec: "what i picked should be marked don't you think?"). It now comes back as it was answered: a cross on a wrong pick,
  * the right definition filled, Next ready to go on. New nouns with canned definitions start at Recognise
  * (practice-still.e2e.mjs).
  */
@@ -274,7 +274,9 @@ export async function phoneRecognisePickIsMarkedAfterPrevious(ctx) {
     }));
     assert.deepEqual(back.classes, answered, 'the pick and the right answer are marked as they were');
     assert.equal(back.pressed[0], 'true', 'the first choice shows as picked');
-    assert.equal(back.reason, '', 'no "Pick a definition first"');
+    const words = Object.keys(MORE_NOUNS).concat('casa', 'perro', 'ventana').join('|');
+    const line = back.classes[0] === 'right' ? /^$/ : new RegExp(`^“${texts[0]}” is (${words})\\.$`, 'u');
+    assert.match(back.reason, line, 'the line it had, not "Pick a definition first"');
     assert.equal(back.next, false, 'Next can go on');
   } finally {
     Object.keys(MORE_NOUNS).forEach((w, i) => {
