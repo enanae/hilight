@@ -149,17 +149,17 @@ const choiceAt = async (page, name) => named(await places(page), name).top;
 
 export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
   const page = await openChoices(ctx);
-  const before = await choiceAt(page, 'More');
-  for (const name of ['More', 'Less', 'Large', 'Usual']) {
+  const before = await choiceAt(page, 'Full');
+  for (const name of ['Full', 'Small', 'Large letters', 'Standard']) {
     await page.clickButton(name, { within: '.change-panel' });
     await wait(page, 500);
     const now = await places(page);
     assertNothingIsCutOrCovered(now);
-    const cell = now.buttons.find((button) => button.name.startsWith('Less'));
+    const cell = now.buttons.find((button) => button.name.startsWith('Full'));
     assert.ok(Math.abs(cell.top - before) <= 1, `the choices are where they were after ${name}`);
     assert.ok(now.panel.top >= 0, `all of the panel is on the screen with ${name}`);
   }
-  assert.equal((await stored(page)).all.wordSize, 1, 'the usual one is kept');
+  assert.equal((await stored(page)).all.wordSize, 1, 'the standard one is kept');
   await page.clickButton('Done', { within: '.change-panel' });
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.change-panel'), { message: 'the panel without the choices' });
   named(await places(page), 'More about this word');
@@ -167,7 +167,7 @@ export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
 
 export async function undoGivesBackThePanelFromBefore(ctx) {
   const page = await openChoices(ctx);
-  await page.clickButton('Less', { within: '.change-panel' });
+  await page.clickButton('Small', { within: '.change-panel' });
   await page.clickButton('Undo', { within: '.change-panel' });
   await wait(page, 300);
   assert.deepEqual(await stored(page), {}, 'nothing is chosen, as before');
@@ -176,7 +176,7 @@ export async function undoGivesBackThePanelFromBefore(ctx) {
 export async function aPanelCanBeForOneLanguage(ctx) {
   const page = await openChoices(ctx);
   await page.clickButton('Only Spanish', { within: '.change-panel' });
-  await page.clickButton('Less', { within: '.change-panel' });
+  await page.clickButton('Small', { within: '.change-panel' });
   await wait(page, 300);
   const kept = await stored(page);
   assert.ok(kept.only.es && kept.all === undefined, 'only for Spanish');
@@ -184,7 +184,7 @@ export async function aPanelCanBeForOneLanguage(ctx) {
 
 export async function theChoicesStandClearOfTheCardOnAComputer(ctx) {
   const page = await openChoices(ctx, LAPTOP);
-  await page.clickButton('More', { within: '.change-panel' });
+  await page.clickButton('Full', { within: '.change-panel' });
   await wait(page, 500);
   const now = await places(page);
   assertNothingIsCutOrCovered(now);
