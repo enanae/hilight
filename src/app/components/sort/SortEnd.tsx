@@ -16,7 +16,7 @@ import { vocabularyVersion } from '../../state';
 import { knownShare } from '../../../vocab/coverage';
 import { openBookWords } from '../../book-words';
 import { bookCoverageNow, bookKnownShare } from '../../known-share';
-import { percentText } from '../../../percent';
+import { shareText } from '../../../percent';
 import { KnownTextShare } from '../vocab/KnownTextShare';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { UNKNOWN } from '../../../types';
@@ -211,7 +211,7 @@ function RoundShare({ sort }: { sort: Sort }): JSX.Element | null {
   if (now.total === 0) return null;
   const known = knownShare(now);
   const before = bookKnownShare(words, lang, (word) => was.get(vocabulary.levelWord(lang, word)) ?? vocabulary.level(lang, word));
-  return <KnownTextShare known={known} before={percentText(before) === percentText(known) ? null : { share: before, when: 'before this round' }} />;
+  return <KnownTextShare known={known} before={shareText(before) === shareText(known) ? null : { share: before, when: 'before this round' }} />;
 }
 
 /**

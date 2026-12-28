@@ -62,7 +62,7 @@ import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
 import { middleLevels } from './known-words';
-import { percentOf } from '../percent';
+import { percentOf, shareInSentence, shareText } from '../percent';
 import { shelf } from './shelf';
 import { storiesLeft } from './reading-tracker';
 import { storiesReadSaid } from './starter-books';
@@ -1350,11 +1350,11 @@ function useEndInView(): { current: HTMLDivElement | null } {
  */
 export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
   const known = levels.value.at(-1)!.name;
-  const began = start !== null && percentOf(start) !== percentOf(now) ? start : null;
+  const began = start !== null && shareText(start) !== shareText(now) ? start : null;
   return (
     <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now, known)}>
       <p class="hl-book-known-head" aria-hidden="true">
-        <span class="hl-book-known-percent">{percentOf(now)}%</span>
+        <span class="hl-book-known-percent">{shareText(now)}</span>
         <span class="hl-book-known-what">of the text in this book you marked {known}</span>
       </p>
       <div class="hl-book-known-bar" aria-hidden="true">
@@ -1364,7 +1364,7 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
       {began !== null && (
         <p class="hl-book-known-then" aria-hidden="true">
           {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
-          {percentOf(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
+          {shareText(began)} {since === null ? 'when you began' : `on ${dateSaid(since)}`}
         </p>
       )}
       <p class="hl-book-known-key" aria-hidden="true">
@@ -1390,8 +1390,8 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
  */
 export function knownSaid(start: number | null, now: number, known = 'Known'): string {
   // The last level by the reader's own name, as the bar draws it (promise N-reading-10).
-  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of the text in this book ${known}.`;
-  return `When you began, ${percentOf(start)}% of the text in this book was marked ${known}. Today, ${percentOf(now)}% is marked ${known}.`;
+  if (start === null || shareText(start) === shareText(now)) return `You marked ${shareInSentence(now)} of the text in this book ${known}.`;
+  return `When you began, ${shareInSentence(start)} of the text in this book was marked ${known}. Today, ${shareInSentence(now)} is marked ${known}.`;
 }
 
 /**

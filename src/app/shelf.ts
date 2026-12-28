@@ -7,8 +7,7 @@ import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
 import { putBackShelfBook, removeShelfBook, setShelfLanguages, shelfBookForUndo, shelfBooks, shelfProgress, type RemovedShelfBook, type ShelfBook } from '../vocab/db';
 import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
-import { formatCount } from './format';
-import { percentOf } from '../percent';
+import { percentOf, shareText } from '../percent';
 import { BOOK_POSITIONS_KEY } from './remembered-places';
 import { readStored } from '../storage';
 import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
@@ -209,16 +208,6 @@ export function shelfShare(book: ShelfBook): number | null {
 }
 
 /**
- * How far through a book's story, as every place says it: "15%", or "Under 1%" for a book begun but not yet 1% in
- * (R21 B, kasia-6: "0% read" after a whole first chapter of 29 read as nothing done). The start page adds "read", the
- * bottom bar "of the book"; the Recent books tile says it alone.
- */
-export function readShareText(share: number): string {
-  const percent = percentOf(share);
-  return share > 0 && percent === 0 ? 'Under 1%' : `${formatCount(percent)}%`;
-}
-
-/**
  * How far through a shelf book's story the reader is: `live`, the open book's place now (readShare in reader-place.ts), when the book
  * is the one open, else the place kept (shelfShare). Both are counted by storyShare, so they agree.
  */
@@ -230,7 +219,7 @@ export function shelfReadShare(book: ShelfBook, live: number | null = null): num
 export function shelfReadText(book: ShelfBook, live: number | null = null): string | null {
   if (shelfFinished(book)) return 'Finished';
   const share = shelfReadShare(book, live);
-  return share === null ? null : `${readShareText(share)} read`;
+  return share === null ? null : `${shareText(share)} read`;
 }
 
 /**

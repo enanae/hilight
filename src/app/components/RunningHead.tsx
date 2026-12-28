@@ -7,6 +7,7 @@
  * outside, Escape and a tap on a word. The book's name is in the bottom bar (Footline.tsx).
  */
 import { readShare } from '../reader-place';
+import { shareText } from '../../percent';
 import { knownShare, type Coverage } from '../../vocab/coverage';
 import { useShelfCoverage } from '../shelf-known';
 import { KnownWords } from './bottom-bar-parts';
@@ -19,7 +20,7 @@ import { closeBook, openShelfBook } from '../open-book';
 import { reader } from '../book-reader';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
-import { copyNote, readShareText, shelf, shelfFinished, shelfRead, shelfIdOf, shelfOfLanguages, shelfReadShare } from '../shelf';
+import { copyNote, shelf, shelfFinished, shelfRead, shelfIdOf, shelfOfLanguages, shelfReadShare } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover, coverHue } from './BookCover';
@@ -198,7 +199,7 @@ function ShelfTile({ book }: { book: ShelfBook }) {
   // page and the bottom bar agree.
   const done = shelfReadShare(book, isCurrent ? readShare.value : null);
   const finished = shelfFinished(book);
-  const how = finished ? 'Finished' : done === null ? null : readShareText(done);
+  const how = finished ? 'Finished' : done === null ? null : shareText(done);
   const place = [how, book.author].filter(Boolean).join(' · ');
   const coverage = useShelfCoverage(book, isCurrent);
   return (

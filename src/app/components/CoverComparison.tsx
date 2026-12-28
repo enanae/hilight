@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { comparisonSaid, comparisonsWanted, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
 import type { Book } from '../../types';
 import { startHold, type Hold } from '../../reader/long-press';
-import { percentDrawn, percentText } from '../../percent';
+import { percentDrawn, shareInSentence, shareText } from '../../percent';
 import { shelf } from '../shelf';
 import { language, vocabularyVersion } from '../state';
 
@@ -40,7 +40,7 @@ export function useComparison(id: string, load: () => Promise<Book | null>, want
   const mine = shareKnown(counts, lang);
   const now = shareKnown(currentCounts, lang);
   const name = shortTitle(current.title);
-  return { line: comparisonSaid(compareShares(mine, now), name), numbers: `You know ${percentText(mine)} of its text, and ${percentText(now)} of ${name}.`, mine, now };
+  return { line: comparisonSaid(compareShares(mine, now), name), numbers: `You know ${shareInSentence(mine)} of the text in it, and ${shareInSentence(now)} of ${name}.`, mine, now };
 }
 
 /**
@@ -111,21 +111,23 @@ export function ComparisonLine({ compared, shown }: { compared: Compared | null;
 
 /** The cover's height in px (CSS .start-compared-cover: 56 px wide, 2 by 3), for placing the numbers. */
 const COVER_PX = 84;
+/** A share as the cover has room for it, 56 px wide. The line under the title says it in words. */
+const onCover = (share: number): string => shareText(share).replace('Under ', '<');
 /** A number's height on the cover, in px. */
 const LABEL_PX = 15;
 
 /**
  * Where a number sits on the cover, as its distance from the cover's foot in px: the higher of the two marks takes its
- * number just above it, the lower one just below it, so that the two never meet; each kept inside the cover. Two marks
- * close together near an edge both keep to it, apart sideways: the fill's number at the spine, the line's at the far edge.
+ * number just above it, the lower one just below it. Each is kept inside the cover with room for the other over or under
+ * it, so that the two never meet.
  */
 export function labelBottoms(mine: number, now: number): { mine: number; now: number } {
   const at = (share: number) => Math.round(Math.min(1, Math.max(0, share)) * COVER_PX);
-  const clamp = (bottom: number) => Math.min(COVER_PX - LABEL_PX, Math.max(0, bottom));
+  const top = COVER_PX - LABEL_PX;
   const fillHigher = mine >= now;
   // Clear of the 2 px line or the fill's edge by a little.
-  const above = (share: number) => clamp(at(share) + 2);
-  const below = (share: number) => clamp(at(share) - LABEL_PX - 1);
+  const above = (share: number) => Math.min(top, Math.max(LABEL_PX, at(share) + 2));
+  const below = (share: number) => Math.min(top - LABEL_PX, Math.max(0, at(share) - LABEL_PX - 1));
   return { mine: fillHigher ? above(mine) : below(mine), now: fillHigher ? below(now) : above(now) };
 }
 
@@ -146,10 +148,10 @@ export function ComparedCover({ compared, shown, children }: { compared: Compare
           {shown && (
             <>
               <span class={numberClass('mine', bottoms.mine, compared.mine)} style={{ bottom: `${bottoms.mine}px` }}>
-                {percentText(compared.mine)}
+                {onCover(compared.mine)}
               </span>
               <span class={numberClass('now', bottoms.now, compared.mine)} style={{ bottom: `${bottoms.now}px` }}>
-                {percentText(compared.now)}
+                {onCover(compared.now)}
               </span>
             </>
           )}

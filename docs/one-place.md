@@ -65,7 +65,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How a book's words at each level are drawn and said, and that the shares add up to 100 | `src/app/components/LevelBar.tsx` | `tests/level-bar.test.tsx` |
 | From what share how much is known is shown while reading | `SHOWN_FROM_KNOWN` in `src/app/top-strip.ts` | `e2e/top-strip.e2e.mjs` |
 | Where the reader's place in the open book is, and how much of the story is read, for the cover, Home, Contents and the place saved: after a jump it is the place left, until a page is read on from there | `src/app/reader-place.ts`; the bottom bar counts the page on screen, `storyProgress` in `src/app/story-range.ts` | `tests/guards/one-place.test.ts`, `tests/toc-panel.test.tsx`, `tests/open-book.test.ts` |
-| How a percentage is written | `src/percent.ts` | its unit tests |
+| How a percentage is written, and "Under 1%" for a share of a book that is something but not yet 1% | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
 | Which words a list gives in Practice (all of them, whatever the level), and that an answer never moves an Unknown or Known one | `src/app/components/practice/list-items.ts` | `tests/targeted-practice.test.tsx` |
 | How a list shows its words | `src/app/components/ListWords.tsx` | `e2e/targeted-practice.e2e.mjs` |

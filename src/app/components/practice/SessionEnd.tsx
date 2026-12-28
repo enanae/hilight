@@ -29,7 +29,7 @@ import { KnownShareBar, share } from './KnownShareBar';
 import { WordStairs, type StairWord } from './WordStairs';
 import { PreviousCard, PreviousCardAction } from './PreviousCard';
 import { whileWorking } from '../../while-working';
-import { percentOf, percentText } from '../../../percent';
+import { shareText } from '../../../percent';
 import { middleNames } from '../../known-words';
 import { frameCloseIsMain } from '../frame/frame-place';
 
@@ -114,7 +114,7 @@ function YourWords({ lang }: { lang: string }): JSX.Element {
 function shareChange(before: Readiness, after: Readiness): string {
   const withMiddle = middleNames(levels.peek(), offPath.peek()) !== null;
   const of = (r: Readiness) => share(r.known + (withMiddle ? r.lately : 0), r);
-  return percentOf(of(before)) === percentOf(of(after)) ? percentText(of(after)) : `${percentText(of(before))} → ${percentText(of(after))}`;
+  return shareText(of(before)) === shareText(of(after)) ? shareText(of(after)) : `${shareText(of(before))} → ${shareText(of(after))}`;
 }
 
 /** After a warm-up: how much of the pages ahead the reader knew before and knows now, and how the phrases there went. */

@@ -316,7 +316,7 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
       }),
     };
   });
-  assert.ok(held.numbers.every((n) => /^\d+%$/.test(n)), `two numbers: ${held.numbers}`);
+  assert.ok(held.numbers.every((n) => /^(\d+|<1)%$/.test(n)), `two numbers: ${held.numbers}`);
   assert.ok(held.inside, 'the numbers sit inside the cover');
   assert.equal(held.line, atRest.line, 'the line under the title stays');
   assert.equal(held.rowHeight, atRest.rowHeight, 'the card keeps its height');

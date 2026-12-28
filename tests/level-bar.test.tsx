@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LevelBar, LevelShares, levelPercents, type Part } from '../src/app/components/LevelBar';
+import { LevelBar, LevelShares, levelShares, type Part } from '../src/app/components/LevelBar';
 import { KNOWN, UNKNOWN, type Level } from '../src/types';
 
 const LEARNING: Level = 1;
@@ -14,15 +14,24 @@ afterEach(cleanup);
 describe('the shares of a book at each level', () => {
   it('add up to 100, Unknown being what the others leave', () => {
     // Each rounded down alone would give 66, 8 and 25.
-    expect(levelPercents(parts(0.665, 0.083))).toEqual([
-      { level: KNOWN, percent: 66 },
-      { level: LEARNING, percent: 8 },
-      { level: UNKNOWN, percent: 26 },
+    expect(levelShares(parts(0.665, 0.083))).toEqual([
+      { level: KNOWN, said: '66%' },
+      { level: LEARNING, said: '8%' },
+      { level: UNKNOWN, said: '26%' },
     ]);
   });
 
   it('say 0% Unknown when no word is', () => {
-    expect(levelPercents(parts(0.6, 0.4)).at(-1)).toEqual({ level: UNKNOWN, percent: 0 });
+    expect(levelShares(parts(0.6, 0.4)).at(-1)).toEqual({ level: UNKNOWN, said: '0%' });
+  });
+
+  it('never say 0% of a level that has words, nor 100% while another has some', () => {
+    const said = (known: number, learning: number) => levelShares(parts(known, learning)).map((level) => level.said);
+    expect(said(0.0001, 0.0003)).toEqual(['Under 1%', 'Under 1%', 'Over 99%']);
+    expect(said(0, 0.0003)).toEqual(['0%', 'Under 1%', 'Over 99%']);
+    expect(said(0.004, 0.05)).toEqual(['Under 1%', '5%', '95%']);
+    expect(said(0.9997, 0)).toEqual(['99%', '0%', 'Under 1%']);
+    expect(said(0.7, 0.3)).toEqual(['70%', '30%', '0%']);
   });
 
   it('leave out a middle level with no words, and never Known', () => {
