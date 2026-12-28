@@ -300,6 +300,8 @@ const TURKISH_TO_A_PLACE = /.[ae]$|^(?:aşağı|yukarı)$/u;
 const TURKISH_BEFORE_DO = words(
   'acele kabul devam hareket dikkat takip yardım iddia elde arz davet söz ilan belli ikram tavsiye rahatsız fark rica ziyaret tekrar dans itiraf işaret tarif idare tespit terk hizmet merak sevk muayene temin rahat müracaat muhafaza feda takdir ilave tercih teklif alay yok şikâyet şikayet park ihmal kontrol tamir isyan icat itiraz eşlik hitap teslim istifa göç dua telefon takdim tahmin ispat arzu cesaret teşvik tayin ifade tasvir talep iptal haberdar ayırt organize rezerve kayıt not test mesaj',
 );
+/** A time that has passed: "geçen yıl", "geçen haftaki", "geçen cuma". */
+const TURKISH_TIME = /^(?:yıl|sene|hafta|ay(?:$|[ıkdl])|gün(?!eş)|sezon|sefer|kez|kere|defa|kış|yaz(?!ı)|bahar|gece|akşam|dönem|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|pazar|salı|çarşamba|perşembe|cuma)/u;
 const TURKISH: readonly Rule[] = [
   [({ word, last }) => word === 'et' && isIn(TURKISH_BEFORE_DO, last), VERB],
   [({ word, last, next }) => next === undefined && TURKISH_COMMANDS.has(word) && last !== 'gibi' && ends(TURKISH_OBJECT, last), VERB],
@@ -609,7 +611,11 @@ const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, rea
 
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
   // "Yemekten [sonra]", after the meal; "beni [sonra] ara", call me later.
-  tr: { sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']] },
+  tr: {
+    sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']],
+    // "[Geçen] yıl", last year; "önümüzden [geçen] arabalar", the cars that go by.
+    geçen: [[({ next }) => !ends(TURKISH_TIME, next), VERB]],
+  },
   hi: {
     // "बंद [कर] दो", close it; "सोच [कर]" is "having thought".
     कर: [[({ next }) => ends(HINDI_AFTER_DO, next), VERB]],

@@ -166,7 +166,10 @@ export function Footline() {
       <div ref={root} id="footline" class="footline">
         {opening.value?.first && (
           <div class="footline-row" dir="auto" aria-hidden="true">
-            <NameAndPlace id="book-title" title={title} lang={language.value} />
+            {/* The class of the button that comes in its place, so that the name does not move when the book is open. */}
+            <span class="footline-contents">
+              <NameAndPlace id="book-title" title={title} lang={language.value} />
+            </span>
           </div>
         )}
       </div>

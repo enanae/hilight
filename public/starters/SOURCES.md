@@ -76,3 +76,6 @@ Only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 17 in Russi
 
 Until December 2026 the Japanese starter was 芥川龍之介's *羅生門* (1915, Gutenberg 1982): a short classic, but in the literary style of its time and far too hard for a learner. Now ja.epub is built by HiLight in the same way (`node tools/starters/storybooks-book.mjs ja <folder>`) from the 29 CC BY stories of [Storybooks Japan](https://global-asp.github.io/storybooks-japan/stories/ja/), in modern Japanese, ordered by level from 1 to 5; the eleven stories under CC BY-NC are left out. The credits are in Japanese on the last page. *羅生門* is kept in `tests/fixtures/rashomon.epub` for the tests that need it.
 
+## Definitions of the words (definitions-<language>.txt.gz)
+
+Each starter book has a file with the dictionary pages HiLight asks for when its words are looked up, so that a word's definition is there at once, also without internet. The pages are from [English Wiktionary](https://en.wiktionary.org/), written by its contributors, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shortened to what the app reads. `node tools/starters/build-definitions.mjs <language>` makes the file again: do so after a starter book has been changed, or the way its words are cut or looked up.

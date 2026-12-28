@@ -152,6 +152,8 @@ describe('a word that can be a verb and something else, read by the words beside
     ['fi', '[Tosi] hyvä.', undefined],
     ['tr', 'Beni [sonra] ara.', 'adverb'],
     ['tr', 'Yemekten [sonra] gel.', undefined],
+    ['tr', '[Geçen] yıl geldi.', undefined],
+    ['tr', '[Geçen] arabaları saydılar.', 'verb'],
     ['tr', 'Beni sonra [ara].', 'verb'],
     ['tr', '[Yaz] tatilinde.', 'noun'],
     ['tr', '[Yemek] çok güzel.', 'noun'],

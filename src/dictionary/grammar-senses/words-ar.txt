@@ -389,7 +389,6 @@
 الحجاب	Noun	headscarf, hijab
 والحجاب	Noun	and the headscarf, and the hijab
 مكنهم	Verb	he enabled them, it enabled them
-تجاوزت	Verb	she exceeded, it went beyond
 المسلمين	Noun	Muslims
 مسلمين	Noun	Muslims
 للمسلمين	Noun	Muslims
@@ -804,3 +803,54 @@
 فعلق	Verb	and he commented, so he commented; and it got caught (on something)
 لعمل	Noun	for work; to make, for making
 بعضهما	Noun	each other (of two people or things)
+الأرض	Noun	the ground, the land; the Earth
+وما	Particle	and what; and not (before a past verb)
+وإلا	Conjunction	or else, otherwise; and except
+أقراص	Noun	tablets, pills; discs, round pieces (أقراص العسل: honeycombs)
+النمرة	Noun	the leopard, the tigress (a female animal)
+نمرة	Noun	a leopard, a tigress (a female animal); also: a number (in spoken Arabic)
+أباها	Noun	her father
+وأباها	Noun	and her father
+ووضعها	Verb	and he put it, and he put her; and her situation
+ووضع	Verb	and he put, and he placed; and the situation
+وضع	Verb	to put, to place; situation, condition
+أضعك	Verb	I put you
+سألتها	Verb	I asked her, she asked her
+وسألتها	Verb	and I asked her, and she asked her
+فسألته	Verb	so she asked him, so I asked him
+بطنه	Noun	his belly, his stomach
+بطنها	Noun	her belly, her stomach
+بطنك	Noun	your belly, your stomach
+تعود	Verb	she returns, she goes back; he got used to (with على)
+يملك	Verb	he has, he owns
+صناعة	Noun	making, manufacture; industry
+لصناعة	Noun	for making, to make; for the industry
+يعرض	Verb	he shows, he offers; it is shown
+مثيرا	Adjective	causing, arousing (a feeling); exciting
+خاف	Verb	to be afraid, to fear
+المدعوين	Noun	the guests, the people who are invited
+طرفها	Noun	the end of it, the edge of it, the tip of it
+حط	Verb	to land, to settle (of a bird); to put down
+سرا	Adverb	secretly; a secret
+أسارع	Verb	I hurry, I rush
+المدرسية	Adjective	school, of the school (الحقيبة المدرسية: the school bag)
+تلقي	Verb	she throws; she gives (a speech); receiving, getting
+تقدمت	Verb	she stepped forward, she moved ahead
+تقدم	Verb	to step forward, to move ahead; progress
+قدم	Noun	foot (كرة القدم: football); to offer, to present
+أجرة	Noun	fare, fee; rent
+تبينت	Verb	she realised, she made out; it became clear
+تجاوزت	Verb	she went past, I went past; it went beyond
+عما	Preposition	about what, from what
+الصغيران	Noun	the two little ones, the two children
+الصغيرين	Noun	the two little ones, the two children
+الأطباق	Noun	the plates, the dishes
+الطبق	Noun	the plate, the dish
+العشب	Noun	the grass
+المولود	Noun	the newborn baby; born
+الطيران	Noun	flying; aviation
+والديه	Noun	his parents
+والدا	Noun	the parents (of someone); a father
+طير	Noun	bird, birds
+حبات	Noun	pieces, single ones (of fruit); grains
+إياها	Pronoun	it, her, them (as the object)

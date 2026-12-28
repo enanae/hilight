@@ -418,6 +418,18 @@ const SAYS_NOTHING = new Set([
   ...'i you he she we they me him her us them my your his our their was were are been have has had do did will would can could shall should may might must'.split(' '),
 ]);
 
+/** Whether the word turned into nothing but words that say nothing alone: "had to", "was", "you". */
+const onlyHelpers = (own: readonly string[], to: string): boolean => to === 'en' && own.flatMap(words).every((word) => word.startsWith("'") || SAYS_NOTHING.has(word));
+
+/**
+ * Whether each gloss of a verb's meaning is made of such words: "to be", "to have to". They fit such a translation; "to have,
+ * to eat" does not, which Korean 하다 "to do" was wherever the translation held "had to" (starter book, 27 Dec 2026).
+ */
+const isHelper = (meaning: string): boolean =>
+  withoutBrackets(meaning)
+    .split(/[,;/]/u)
+    .every((gloss) => words(gloss).every((word) => SAYS_NOTHING.has(word) || word === 'there'));
+
 /** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */
 function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
   if (senses.length === 0) return -1;
@@ -436,10 +448,12 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   }
   const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
   if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
-    const fit = senseFittingTranslation(meanings, own.join(' '), to, helperBe, nounsForActs);
+    const fit = senseFittingTranslation(onlyHelpers(own, to) ? meanings.map((meaning) => (isVerbMeaning(meaning) && !isHelper(meaning) ? '' : meaning)) : meanings, own.join(' '), to, helperBe, nounsForActs);
     if (fit >= 0) return fit;
   }
-  if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
+  // The analyser has read the word in its sentence: Korean 한 before a noun is "one", which "An elephant" says too, not
+  // the first other sense of a determiner, "about, around" (Korean starter book, 27 Dec 2026).
+  if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex((sense) => sense.fromAnalyser || grammarSense(sense));
   // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
   // There a helper "be" counts for nothing: it is most often another clause's ("She went to the big chair… and said:
   // 'This chair is not comfortable'" chose aller's "to be going (to)" over "to go"; re-measure of 14 Dec).

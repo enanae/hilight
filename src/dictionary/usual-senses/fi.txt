@@ -116,7 +116,6 @@ kulma	Noun	corner; angle
 kulu	Noun	cost, expense
 kulua	Verb	to pass (time); to be spent, to wear out
 kumma	earth
-kumppani	partner
 kunhan	soon
 kunnossa	order
 kutsua	Verb	to call; to invite
@@ -197,9 +196,7 @@ numero	Noun	number
 näkymä	Noun	view, outlook
 näkyvästi	conspicuously
 näkökulma	perspective
-näyttö	display
 näytös	showing
-ohjaaja	director
 ohjaus	guidance
 oho	oh
 ojentaa	pass
@@ -335,7 +332,6 @@ verkko	Noun	network, net
 veto	bet
 vetovoima	attraction
 vetäjä	leader
-viitata	refer
 viitta	cape
 viittaus	reference
 vinkki	tip
@@ -395,7 +391,6 @@ kanava	Noun	channel; canal
 kurssi	Noun	course; exchange rate, share price
 sovellus	Noun	app; application
 tunnustus	Noun	recognition; confession
-vieras	Noun	guest, stranger; strange, unfamiliar
 kestää	Verb	to last, to take (time); to withstand
 huopa	Noun	blanket; felt
 napa	Noun	pole (of the Earth); navel
@@ -466,3 +461,24 @@ slovakia	Noun	Slovakia; Slovak (language)
 mongolia	Noun	Mongolia; Mongolian (language)
 irlanti	Noun	Ireland; Irish (language)
 hengitystieoire	Noun	a symptom in the airways, such as a cough
+ohjaaja	Noun	supervisor, instructor; director (of a film or a play)
+viitata	Verb	to put your hand up (in class); to refer to, to point to
+näyttö	Noun	practical test, proof of skill; screen
+lainata	Verb	to borrow; to lend
+soittaa	Verb	to call, to phone; to play (an instrument)
+oikea	Adjective	right, correct; real; right (not left)
+pyörä	Noun	bicycle; wheel
+kehua	Verb	to praise; to boast
+luokka	Noun	class, classroom; category
+halli	Noun	hall (a large building for sport, a market or a workshop)
+ääni	Noun	voice; sound
+poika	Noun	boy; son
+vieras	Adjective	strange, unfamiliar; foreign
+vieras	Noun	guest; stranger
+kumppani	Noun	partner, companion
+sauma	Noun	seam, joint
+sali	Noun	hall, large room
+harjoittelu	Noun	work placement, training; practice
+merkki	Noun	sign, mark, character; brand
+seurata	Verb	to follow, to watch
+kertomus	Noun	story; report

@@ -109,3 +109,82 @@ rasa	Noun	taste, feeling; also: to feel, to think
 mendung	Adjective	cloudy, overcast; also: rain cloud
 alat	Noun	tool, instrument
 bersiap-siap	Verb	to get ready
+pak	Proper noun	Mr, sir; also a flapping sound
+tara	Proper noun	Tara (a first name)
+toto	Proper noun	Toto (a first name)
+bobo	Proper noun	Bobo (a first name)
+bobo	Verb	to sleep (said to a small child)
+jadi	Conjunction	so, then
+jadi	Verb	to become, to be
+sampai	Preposition	until, up to, as far as
+sampai	Verb	to arrive, to reach
+pasir	Noun	sand
+kumar	Proper noun	Kumar (a surname)
+dara	Proper noun	Dara (a first name)
+ali	Proper noun	Ali (a first name)
+dah	Interjection	bye!
+terpaku	Verb	to be spellbound, to be fixed to the spot
+royal	Proper noun	Royal (in a name, such as the Royal Ballet School)
+demi	Preposition	for the sake of; by (satu demi satu: one by one)
+tik	Interjection	drip (the sound of a drop); tick
+menarik	Adjective	interesting, attractive
+menarik	Verb	to pull; to draw in (menarik napas: to take a breath)
+depannya	Noun	the front of him, her or it (di depannya: in front of him, her or it)
+pengantar	Noun	a person who brings or delivers; introduction (to a book)
+sekar	Proper noun	Sekar (a first name)
+mala	Proper noun	Mala (a first name)
+bak	Noun	tub, box (bak pasir: sandpit)
+bak	Preposition	like, as
+jeli	Adjective	sharp-eyed, observant
+jeli	Noun	jelly
+baginya	Preposition	for him, for her, for it
+minggu	Noun	week; Sunday
+mengantuk	Verb	to be sleepy
+kedua	Numeral	second; both, the two
+bagus	Adjective	good, fine
+digoda	Verb	to be teased, to be tempted
+meraih	Verb	to reach for, to take hold of; to achieve
+pekakak	Noun	kingfisher
+andaman	Proper noun	Andaman (islands in the Indian Ocean)
+sepanjang	Preposition	along; throughout; as long as
+keteduhan	Noun	shade; calm
+spion	Noun	rear-view mirror (kaca spion); spy
+spionnya	Noun	the rear-view mirror, his or her rear-view mirror (kaca spionnya); the spy
+terserakkan	Verb	to be scattered
+berseri	Verb	to glow, to beam
+berseri	Adjective	in a series
+manakah	Pronoun	where, which (in a question)
+mengenai	Preposition	about, concerning
+mengenai	Verb	to hit, to touch
+model	Noun	model (a small copy, a design; a person who shows clothes)
+mencium	Verb	to smell; to kiss
+butuh	Verb	to need
+buram	Adjective	blurred, dim
+menduduki	Verb	to sit on; to occupy
+sebelah	Noun	side; one of a pair (sebelah mata: one eye)
+paramita	Proper noun	Paramita (a first name)
+setia	Adjective	loyal, faithful; also a first name
+purnama	Noun	full moon; also a first name
+dini	Adjective	early; also a first name
+ken	Proper noun	Ken (a first name)
+mengepakkan	Verb	to flap
+mengepakkannya	Verb	to flap it, to flap them
+kepakkan	Verb	flap! (a request)
+padanya	Preposition	to him, to her, to it; on it
+padaku	Preposition	to me; on me
+berlalu	Verb	to pass, to go by
+ucap	Verb	says, said
+tukang	Noun	craftsman, workman (tukang perahu: boatman)
+sayang	Noun	dear, darling; love
+sayang	Verb	to love, to be fond of
+kataku	Verb	I said, I say
+menggertak	Verb	to threaten; to chatter (of teeth)
+atas	Preposition	on, for
+atas	Noun	top, upper part (di atas: on, above, up)
+penampilannya	Noun	his or her appearance, his or her performance
+gunanya	Noun	the use, the point (apa gunanya: what is the use)
+diakui	Verb	to be recognised, to be admitted
+pandangan	Noun	sight, view; opinion
+kurasa	Verb	I think, I feel
+selamat	Interjection	good, happy (in greetings: selamat tidur, good night)
+selamat	Adjective	safe

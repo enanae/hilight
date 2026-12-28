@@ -6,9 +6,9 @@ nào	which	which, any
 khỏi	no need to	away from, out of; no need to
 tên	name	name; a, the (before a word for a criminal or an enemy, to show contempt)
 báo	newspaper; leopard	newspaper; also: to report, to warn; a leopard
-người	(for people)	person, people	used to count people
-cái	(for things)	used to count things	thing
-con	(for animals and some things)	used to count animals and some things	child
+người	(for people)	person (also used to count people)
+cái	(for things)	used to count things
+con	(for animals and some things)	used to count animals and some things
 chiếc	(for vehicles and single things)	used to count vehicles and single things
 cuốn	(for books)	used to count books
 quyển	(for books)	used to count books
@@ -17,13 +17,28 @@ tờ	(for sheets of paper, newspapers)	used to count sheets of paper and newspap
 ngôi	(for houses, stars, graves)	used to count houses, stars and graves
 cuộc	(for events: life, war, meeting)	used to count events, such as a life, a war or a meeting
 đứa	(counts children and young people)	used to count children and young people
-cây	(counts plants and long thin things)	tree, plant	used to count plants and long thin things
-căn	(counts houses, flats and rooms)	used to count houses, flats and rooms	(for houses, flats and rooms)
+cây	(counts plants and long thin things)	used to count plants and long thin things
+căn	(counts houses, flats and rooms)	used to count houses, flats and rooms
 cơn	(counts storms, rains, pains and fits of anger)	used to count storms, rains, pains and fits of anger
-phát	(counts shots and blows)	to hand out, to broadcast, to give off	used to count shots and blows	to hand out; to broadcast
-mối	(counts ties, worries and dangers)	link, tie; termite	used to count ties, worries and dangers	tie, link (between people or things)
-tấm	(counts flat things: photos, boards, cloths, mirrors)	used to count flat things, such as photos, boards, cloths and mirrors	broken rice	(for flat things: pictures, boards, cloth)
-trận	(counts battles, matches and storms)	battle, match	used to count battles, matches and storms
-viên	(counts small round things: pills, sweets, bricks)	used to count small round things, such as pills, sweets and bricks	member, person who does it (nhân viên: employee)
-nền	(before a word such as economy or culture: nền kinh tế)	floor, base, background	used before a word such as economy or culture (nền kinh tế: the economy)	foundation, base, background
-quả	(counts fruit, balls, eggs and hills)	fruit	used to count fruit, balls, eggs and hills
+phát	(counts shots and blows)	used to count shots and blows
+mối	(counts ties, worries and dangers)	used to count ties, worries and dangers
+tấm	(counts flat things: photos, boards, cloths, mirrors)	used to count flat things, such as photos, boards, cloths and mirrors
+trận	(counts battles, matches and storms)	used to count battles, matches and storms
+viên	(counts small round things: pills, sweets, bricks)	used to count small round things, such as pills, sweets and bricks
+nền	(before a word such as economy or culture: nền kinh tế)	used before a word such as economy or culture (nền kinh tế: the economy)
+quả	(counts fruit, balls, eggs and hills)	used to count fruit, balls, eggs and hills
+với	with	with; to (nói với: to speak to)
+với	to (talk to, say to)	with; to (nói với: to speak to)
+lại	back (after a verb: trả lại, to give back)	back, again (trả lại: to give back)
+ông	he, you (an older man)	he, you (an older man); grandfather
+bà	she, you (an older woman)	she, you (an older woman); grandmother
+việc	work, job, matter	work, matter, thing to do; the act of (việc học: studying)
+việc	(makes an action a noun: the -ing)	work, matter, thing to do; the act of (việc học: studying)
+thấy	see	to see; to feel
+thấy	feel	to see; to feel
+mỹ	beauty (in longer words)	America, American; beauty (in longer words)
+mất	to lose; to take (time); to pass away	to lose; to take (time); gone, away (after a verb)
+ta	we, you and I; I (old-fashioned)	we, you and I; I (old-fashioned); he or she (after a word for a person)
+bóng	ball; shadow	ball; shadow, shade
+ban	committee, department	committee, department; to grant; part of the day (ban đêm: at night)
+ban	part of the day (ban đêm: at night)	committee, department; to grant; part of the day (ban đêm: at night)
