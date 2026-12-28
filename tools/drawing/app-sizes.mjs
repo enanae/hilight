@@ -8,6 +8,8 @@ const TOKENS = join(APP, 'styles/theme-tokens.css');
 const ICONS = join(APP, 'app/components/Icon.tsx');
 const PX_PER_REM = 16;
 const SCREENS = ['phone', 'laptop'];
+/** The style guide's two weights: read (400) and pressed or a heading (600). */
+const WEIGHTS = [400, 600];
 const SIZE_TOKEN = /--([a-z0-9-]+):\s*(?:([\d.]+)(px|rem)|var\(--([a-z0-9-]+)\));/g;
 
 function sizesIn(css, known = {}) {
@@ -44,6 +46,7 @@ export function appSizes(screen, { css = readFileSync(TOKENS, 'utf8'), times = [
   const letters = namedLike(tokens, /^text-(sm|base|lg|xl|2xl)$/);
   return {
     letters: eachOnce([1, ...times].flatMap((scale) => letters.map((px) => px * scale))),
+    weights: WEIGHTS,
     between: eachOnce(between),
     inside: eachOnce([...between, ...namedLike(tokens, /^space-\d$/)]),
     corners: eachOnce([...namedLike(tokens, /radius/), tokens['radius-track'] - inset]),
