@@ -6,6 +6,7 @@ import { makeBackup, restoreBackup } from '../src/app/backup';
 import { recordEncounter } from '../src/app/encounters';
 import { cleanKeptShown, followedBefore, KEPT_SHOWN_KEY, keepShownLevels } from '../src/app/keep-shown-levels';
 import { setFormTable } from '../src/forms/registry';
+import { loadWordPairs } from '../src/forms/word-pairs';
 import { parseFormTable } from '../src/forms/table';
 import { withUsualFirst } from '../src/forms/usual';
 import { forms } from '../src/phrases/forms';
@@ -47,6 +48,7 @@ describe('keeping what words showed', () => {
     recordEncounter('es', 'fue', seen);
     // No table yet: nothing is known.
     expect(await keepShownLevels('es')).toBe(0);
+    await loadWordPairs('es');
     setFormTable('es', withUsualFirst(parseFormTable(SPANISH), new Map([['limpio', 'limpio']])));
     expect(vocabulary.level('es', 'fue')).toBe(1);
 

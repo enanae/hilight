@@ -1,0 +1,312 @@
+aanbidster aanbidder
+aandeelhoudster aandeelhouder
+aanvoerster aanvoerder
+abdis abt
+achternicht achterneef
+activiste activist
+actrice acteur
+advocate advocaat
+albanese albanees
+alcoholiste alcoholist
+altvioliste altviolist
+amatrice amateur
+ambassadrice ambassadeur
+apin aap
+apothekeres apotheker
+arbeidster arbeider
+archeologe archeoloog
+artieste artiest
+assistente assistent
+astronaute astronaut
+atlete atleet
+avonturierster avonturier
+baanwielrenster baanwielrenner
+barones baron
+bazin baas
+bedelares bedelaar
+bedriegster bedrieger
+beeldhouwster beeldhouwer
+beschermgodin beschermgod
+beschermster beschermer
+bezitster bezitter
+bezoekster bezoeker
+bibliothecaresse bibliothecaris
+biologe bioloog
+bloemiste bloemist
+boerin boer
+boezemvriendin boezemvriend
+burggravin burggraaf
+cabaretière cabaretier
+canadese canadees
+celgenote celgenoot
+celliste cellist
+cheffin chef
+chinese chinees
+christin christen
+componiste componist
+correspondente correspondent
+danseres danser
+debutante debutant
+deelneemster deelnemer
+diabetica diabeticus
+dichteres dichter
+dievegge dief
+directrice directeur
+diëtiste diëtist
+docente docent
+dorpsgenote dorpsgenoot
+draagster drager
+dubbelagente dubbelagent
+dubbelspionne dubbelspion
+duivelin duivel
+echtgenote echtgenoot
+eigenares eigenaar
+eigenaresse eigenaar
+elfin elf
+erfgename erfgenaam
+ethiopische ethiopiër
+europeaanse europeaan
+ezelin ezel
+fabrieksarbeidster fabrieksarbeider
+feministe feminist
+fietsster fietser
+filosofe filosoof
+finaliste finalist
+fotografe fotograaf
+friese fries
+friezin fries
+fysiotherapeute fysiotherapeut
+gebruikster gebruiker
+gekkin gek
+gemalin gemaal
+genezeres genezer
+gezellin gezel
+ghanese ghanees
+godin god
+gravin graaf
+groothertogin groothertog
+grootvorstin grootvorst
+gymlerares gymleraar
+gymnaste gymnast
+hardloopster hardloper
+harpiste harpist
+hartsvriendin hartsvriend
+heerseres heerser
+heldin held
+herderin herder
+hertogin hertog
+historica historicus
+hockeyster hockeyer
+hogepriesteres hogepriester
+houdster houder
+huisgenote huisgenoot
+ijslandse ijslander
+illustratrice illustrator
+immigrante immigrant
+inspectrice inspecteur
+instructrice instructeur
+jaagster jager
+jazzzangeres jazzzanger
+jeugdvriendin jeugdvriend
+journaliste journalist
+juriste jurist
+kampioene kampioen
+kandidate kandidaat
+kapster kapper
+kassière kassier
+kazachse kazach
+keizerin keizer
+kelnerin kelner
+keukenprinses keukenprins
+kinderboekenschrijfster kinderboekenschrijver
+kleermaakster kleermaker
+kleuterleidster kleuterleider
+kluizenares kluizenaar
+koerierster koerier
+kokkin kok
+koningin koning
+koorddanseres koorddanser
+kroonprinses kroonprins
+kunstenares kunstenaar
+kunstschilderes kunstschilder
+leerlinge leerling
+leeuwin leeuw
+leidster leider
+lerares leraar
+levensgezellin levensgezel
+lezeres lezer
+libanese libanees
+liftster lifter
+logee logé
+maleise maleier
+maltese maltees
+marathonloopster marathonloper
+masseuse masseur
+medaillewinnares medaillewinnaar
+medespeelster medespeler
+medewerkster medewerker
+mensenrechtenactiviste mensenrechtenactivist
+minnares minnaar
+moordenares moordenaar
+moslima moslim
+mulattin mulat
+muzikante muzikant
+negerin neger
+nepalese nepalees
+nieuwslezeres nieuwslezer
+omroepster omroeper
+onderwijzeres onderwijzer
+onderzoeksjournaliste onderzoeksjournalist
+onderzoekster onderzoeker
+operazangeres operazanger
+oplichtster oplichter
+oppositieleidster oppositieleider
+opvolgster opvolger
+orkin ork
+padvindster padvinder
+patiënte patiënt
+perfectioniste perfectionist
+pianiste pianist
+ploeggenote ploeggenoot
+politica politicus
+politieagente politieagent
+poppenspeelster poppenspeler
+portugese portugees
+presentatrice presentator
+presidente president
+priesteres priester
+prinses prins
+profetes profeet
+promovenda promovendus
+psychologe psycholoog
+psychotherapeute psychotherapeut
+receptioniste receptionist
+redactrice redacteur
+regentes regent
+regisseuse regisseur
+reuzin reus
+russin rus
+schaatsster schaatser
+schilderes schilder
+scholiere scholier
+schoolvriendin schoolvriend
+schoonmaakster schoonmaker
+schrijfster schrijver
+secretaresse secretaris
+seksslavin seksslaaf
+serveerster serveerder
+skiester skiër
+slavin slaaf
+sociologe socioloog
+soedanese soedanees
+somalische somaliër
+speelster speler
+spionne spion
+spreekster spreker
+stagiaire stagiair
+stemactrice stemacteur
+stewardess steward
+strijdster strijder
+studente student
+superheldin superheld
+taiwanese taiwanees
+teamgenote teamgenoot
+tekenares tekenaar
+telefoniste telefonist
+tennisspeelster tennisspeler
+tennisster tennisser
+therapeute therapeut
+tijgerin tijger
+toeriste toerist
+toetseniste toetsenist
+toneelspeelster toneelspeler
+tovenares tovenaar
+tsarina tsaar
+typiste typist
+vechtster vechter
+verdedigster verdediger
+verhalenvertelster verhalenverteller
+verkoopster verkoper
+verpleegster verpleger
+vertaalster vertaler
+vertegenwoordigster vertegenwoordiger
+vertelster verteller
+vertrouwelinge vertrouweling
+verwante verwant
+vietnamese vietnamees
+vijandin vijand
+violiste violist
+vluchtelinge vluchteling
+voetbalster voetballer
+voogdes voogd
+voorgangster voorganger
+voorvechtster voorvechter
+voorzitster voorzitter
+vorstin vorst
+vreemdelinge vreemdeling
+vriendin vriend
+vrijgezellin vrijgezel
+vrijster vrijer
+vruchtbaarheidsgodin vruchtbaarheidsgod
+waardin waard
+weduwe weduwnaar
+weefster wever
+weldoenster weldoener
+wereldkampioene wereldkampioen
+werkgeefster werkgever
+werkneemster werknemer
+wielrenster wielrenner
+winnares winnaar
+wiskundelerares wiskundeleraar
+wolvin wolf
+woordvoerster woordvoerder
+zangeres zanger
+zanglerares zangleraar
+zeemeermin zeemeerman
+zeilster zeiler
+zieneres ziener
+zigeunerin zigeuner
+zondares zondaar
+zwemster zwemmer
+zwerfster zwerver
+zwitserse zwitser
+badjuffrouw
+badmeester
+beschermheer
+beschermvrouw
+betovergrootmoeder
+betovergrootvader
+bewindsman
+bewindsvrouw
+brandweerman
+brandweervrouw
+buitenman
+buitenvrouw
+doelman
+doelvrouw
+doffer
+duif
+edelman
+edelvrouw
+koopman
+koopvrouw
+matriarch
+medicijnman
+medicijnvrouw
+patriarch
+politieman
+politievrouw
+slagman
+slagvrouw
+stammoeder
+stamvader
+topman
+topvrouw
+tuinman
+tuinvrouw
+vakman
+vakvrouw
+verzetsman
+verzetsvrouw
+werkman
+werkvrouw
