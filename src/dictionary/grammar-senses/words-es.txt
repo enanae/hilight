@@ -107,6 +107,7 @@ naranjas	Noun	oranges
 ven	Verb	they see, you see (to more than one person); also: come! (said to one person)
 fría	Adjective	cold
 aseo	Noun	washing yourself; toilet
+aseo	Verb	I wash, I clean (me aseo: I wash myself)
 visto	Verb	seen; I dress (me visto: I get dressed)
 arrancó	Verb	he, she or it started; pulled out
 cambio	Noun	change; small change (coins)
@@ -182,3 +183,4 @@ apaleado	Adjective	beaten
 llevaron	Verb	they took, carried (se llevaron una sorpresa: they got a surprise)
 gallinas	Noun	hens
 descubierto	Verb	discovered; also: open, uncovered
+naranja	Noun	orange (the fruit or the colour)

@@ -89,7 +89,7 @@ um	Conjunction	in order to (as in um ... zu)
 über	Preposition	over, above
 über	Preposition	about
 über	Preposition	more than
-vor	Preposition	in front of, before
+vor	Preposition	in front of, before; of (Angst vor Hunden: fear of dogs)
 vor	Preposition	ago
 unter	Preposition	under, below
 unter	Preposition	among
@@ -289,4 +289,4 @@ wollten	Auxiliary	wanted (to)
 möchte	Auxiliary	would like (to)
 darf	Auxiliary	may, is allowed to
 aufs	Preposition	onto the, on the
-vorm	Preposition	in front of the, before the
+vorm	Preposition	in front of the, before the; of the (Angst vorm Wolf: fear of the wolf)
