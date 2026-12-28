@@ -310,6 +310,50 @@ export async function laptopTheBooksCardSlidesOverTheStartPage(ctx) {
   await homeAndBack(ctx, LAPTOP);
 }
 
+/**
+ * A tap made while the book's card slides opens no word: the one there as the finger lifts is not the one it came down
+ * on, nor the one the reader aimed at (28 Dec 2026: "el" for "vivía"). Tapped at rest, a word opens.
+ */
+export async function phoneATapOnTheSlidingBookOpensNoWord(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.openDesk();
+  await settle(page);
+  await page.clickButton('Home', { within: '#desk' });
+  await settle(page);
+  // Slow enough to press in the middle of.
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...given) {
+      const move = animate.apply(this, given);
+      move.playbackRate = 0.05;
+      return move;
+    };
+  });
+  await page.clickButton('Continue reading', { partial: true });
+  /** The middle of the first word of the sliding card that is on screen, or null. */
+  const wordNow = () => {
+    if (!document.querySelector('[data-book-card]')) return null;
+    const box = window.__e2e.words().map((word) => word.getBoundingClientRect()).find((r) => r.top > 150 && r.bottom < innerHeight - 150);
+    return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+  };
+  const opened = () => page.evaluate(() => window.__e2e.popupLabel());
+  await page.waitFor(wordNow, { message: 'a word on the sliding card' });
+  await page.touch('touchStart', [await page.evaluate(wordNow)]);
+  await page.touch('touchEnd', []);
+  assert.ok(await page.evaluate(() => document.querySelector('[data-book-card]') !== null), 'the whole tap came while the card slid');
+  await page.touch('touchStart', [await page.evaluate(wordNow)]);
+  await page.evaluate(() => document.getAnimations().forEach((move) => move.finish()));
+  await page.waitFor(() => !document.querySelector('[data-book-card]'), { message: 'the card at rest' });
+  await page.touch('touchEnd', []);
+  await settle(page);
+  assert.equal(await opened(), null, 'no word was opened');
+  const word = await page.wordRect('vivía', 0, { scroll: true });
+  await page.touch('touchStart', [{ x: word.x, y: word.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of vivía', { message: 'the word tapped at rest' });
+  await page.close();
+}
+
 /** Help's card and its copy on the way out, by the left and top edges of its paper, each frame: on a phone the page itself stays. */
 const helpFrames = () => {
   const at = (el) => {

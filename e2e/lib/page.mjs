@@ -912,7 +912,7 @@ export class Page {
     // Scrolled to, a word is about to be pressed. With a language pack its words can be on the page while the loading
     // page is still over them, and takes the press.
     if (scroll) await this.waitFor(() => document.querySelector('[data-hl-finishing]') === null, { message: 'the loading page gone', timeout: 30_000 });
-    return this.evaluate(
+    const found = await this.evaluate(
       async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
@@ -930,6 +930,9 @@ export class Page {
       nth,
       scroll,
     );
+    // Measured once the word rests: a book that is being opened still moves into its place, and a press aimed at that
+    // moment opened the word on another line ("el" for "vivía", 28 Dec 2026).
+    return scroll && found ? { ...found, ...(await this.#wordAtRest(text, nth)) } : found;
   }
 
   /** Give a file input files from disk, as choosing them in the file dialog does (input and change events fire). */

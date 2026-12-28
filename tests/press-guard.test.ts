@@ -86,3 +86,24 @@ describe('a control that has just appeared under the last press', () => {
     expect(press(button('Second'))).toBe(true);
   });
 });
+
+describe('the book while its card slides', () => {
+  beforeAll(() => guardPressesOnNewControls());
+  afterEach(() => {
+    forgetLastPress();
+    document.body.replaceChildren();
+  });
+
+  it('takes no press, also when the finger lifts once the card rests, and takes the next one', () => {
+    document.body.innerHTML = '<div class="reader-area card-moving"><div class="reader-content-area"><p>vivía</p></div></div>';
+    const word = document.querySelector('p')!;
+    const pressed = vi.fn();
+    word.addEventListener('click', pressed);
+    pointer('pointerdown', word, 20, 20);
+    document.querySelector('.reader-area')!.classList.remove('card-moving');
+    pointer('pointerup', word, 20, 20);
+    pointer('click', word, 20, 20);
+    expect(pressed).not.toHaveBeenCalled();
+    expect(press(word)).toBe(true);
+  });
+});
