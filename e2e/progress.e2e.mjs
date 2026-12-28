@@ -13,6 +13,7 @@
  * With E2E_SHOTS set to a folder, the screens are saved there for the mockup check (theme from E2E_THEME).
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 
 export const knownDefects = {};
 
@@ -71,40 +72,40 @@ async function openSpanish(ctx, { stored = {}, size = {} } = {}) {
 const footParts = (page) =>
   page.evaluate(() => {
     const r = (sel) => document.querySelector(`#footline ${sel}`)?.getBoundingClientRect().toJSON() ?? null;
-    return { place: r('.footline-place'), known: document.querySelector('#footline .footline-words')?.textContent ?? null, more: r('.footline-end') };
+    return { place: r('.footline-place'), known: document.querySelector('#footline .footline-known')?.textContent ?? null, more: r('.footline-end') };
   });
 
-export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
+export async function phoneSettingsHideHowMuchIsKnown(ctx) {
   const page = await openSpanish(ctx);
-  await page.settled({ atLeast: 2500 });
-  const hidden = await footParts(page);
-  assert.equal(hidden.known, null, 'no "% known" by default');
+  await knowMuchOfTheBook(page);
+  await page.waitFor(() => document.querySelector('#footline .footline-known'), { timeout: 30_000, message: '"% known" in the bar' });
+  const shown = await footParts(page);
+  assert.match(shown.known, /^\d+% known$/);
   await shot(page, 'pg1-reading');
 
-  // Settings › Text: the tick box, not ticked, with a drawing of the bar it adds (guidelines GB1, GB4).
+  // Settings › Page and text: the tick box, ticked, with a drawing of the bar as it is (guidelines GB1, GB4).
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.modal .book-tabs, .settings-book'), { message: 'Settings' });
   await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Page and text/.test(b.textContent))?.click());
-  const KNOWN_LABEL = 'Show how much of the book you know, in the bottom bar';
+  const KNOWN_LABEL = 'Show how much of the book you know, beside ⋯';
   await page.waitFor((l) => [...document.querySelectorAll('.modal .book-switch-label')].some((x) => x.textContent === l), { message: KNOWN_LABEL }, KNOWN_LABEL);
   const row = await page.evaluate((l) => {
     const field = [...document.querySelectorAll('.modal .book-switch')].find((x) => x.querySelector('.book-switch-label').textContent === l);
     field.scrollIntoView({ block: 'center' });
     return { ticked: field.querySelector('input.tick-box').checked, drawing: field.querySelector('.page-picture').textContent };
   }, KNOWN_LABEL);
-  assert.deepEqual(row, { ticked: false, drawing: 'Your book2 pages left in this chapter64% known' });
+  assert.deepEqual(row, { ticked: true, drawing: 'Your book2 pages left in this chapter64% known' });
   await page.settled({ atLeast: 300 });
   await shot(page, 'pg1-settings');
   const boxAt = () => page.evaluate((l) => window.__e2e.rect([...document.querySelectorAll('.modal .book-switch')].find((x) => x.querySelector('.book-switch-label').textContent === l).querySelector('input.tick-box')), KNOWN_LABEL);
-  const show = await boxAt();
-  await page.click(show.x, show.y);
-  await page.waitFor(() => localStorage.getItem('hilight-bottom-bar-known') === 'show', { message: 'ticked and stored' });
+  const tick = await boxAt();
+  await page.click(tick.x, tick.y);
+  await page.waitFor(() => localStorage.getItem('hilight-top-strip') === 'hide', { message: 'stored' });
   const pressed = await boxAt();
-  assert.ok(Math.abs(pressed.y - show.y) < 1, 'the tick box stays under the finger');
+  assert.ok(Math.abs(pressed.y - tick.y) < 1, 'the tick box stays under the finger');
   await page.escapeOut({ message: 'Settings closed' });
-  await page.waitFor(() => document.querySelector('#footline .footline-words'), { timeout: 30_000, message: '"% known" back' });
-  const shown = await footParts(page);
-  assert.match(shown.known, /^\d+% known$/);
+  await page.waitFor(() => !document.querySelector('#footline .footline-known'), { message: '"% known" gone' });
+  const hidden = await footParts(page);
   assert.equal(Math.round(shown.more.right), Math.round(hidden.more.right), '⋯ keeps its place');
   assert.equal(Math.round(shown.place.left), Math.round(hidden.place.left), 'the place keeps its place');
   await page.close();

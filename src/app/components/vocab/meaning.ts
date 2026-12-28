@@ -67,11 +67,15 @@ export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry 
   return best === null ? usualDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
 }
 
+/** Other spellings before a definition: "飲む, 呑む: to drink", which showed "飲む, 呑む" as のむ's definition (27 Dec 2026). */
+const SPELLINGS_FIRST = /^[^\p{Script=Latin}:]*\p{L}[^\p{Script=Latin}:]*:\s+(?=\S)/u;
+
 /**
  * A word's definition cut short for its row: whole where all its senses fit, else as cutShort cuts it. Spanish letra was
  * read as "letter; handwriting; lyrics" in "la letra era elegante", and was only "letter" in Vocabulary.
  */
-export function cutToRow(text: string): string {
+export function cutToRow(definition: string): string {
+  const text = definition.replace(SPELLINGS_FIRST, '');
   // A colon or a full stop starts an explanation, and a semicolon in a bracket parts no senses.
   if (/[:.]|\([^)]*;/.test(text)) return cutShort(text);
   const senses = [...new Set(text.split(';').map(cutShort))].filter(Boolean).join('; ');

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { restoreBackup } from '../src/app/backup';
 import { backupNotes, backupRemind, backupTimes } from '../src/app/backup-settings';
-import { bottomBarKnown, bottomBarShows } from '../src/app/bottom-bar';
+import { bottomBarShows } from '../src/app/bottom-bar';
 import { formTablesOff } from '../src/app/form-tables';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { levelNamesShown } from '../src/app/level-names';
@@ -46,7 +46,6 @@ const onThePage = () => ({
   wordParts: state.showsWordParts.value,
   showHanja: state.showsHanja.value,
   bottomBar: bottomBarShows.value,
-  bottomBarKnown: bottomBarKnown.value,
   topStrip: topStrip.value,
   coverLearning: state.coverLearning.value,
   strongerMarks: chosenStrongerMarks.value,
@@ -77,7 +76,6 @@ describe('a restored setting', () => {
         "backupReminder": false,
         "backupTimes": true,
         "bottomBar": "chapter-of",
-        "bottomBarKnown": "show",
         "chineseReadings": "both",
         "chineseVariant": "cn",
         "coverLearning": true,

@@ -54,7 +54,6 @@ export const CHOSEN: Record<string, unknown> = {
   wordParts: 'off',
   showHanja: 'yes',
   bottomBar: 'chapter-of',
-  bottomBarKnown: 'show',
   topStrip: 'hide',
   coverLearning: 'on',
   strongerMarks: 'on',

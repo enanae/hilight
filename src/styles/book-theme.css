@@ -4,6 +4,8 @@
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
 @import './iphone-controls.css';
+/* The bar of levels at a chapter's end (LevelBar.tsx). */
+@import './level-bar.css';
 
 /* The app's theme for a book section inside a shadow root, in the reader and
    the reference pane. Books ship their own colours: the ID selector and
@@ -1020,6 +1022,11 @@
   margin: 0 0 var(--gap-rows) !important;
   font: var(--heading);
   color: var(--text);
+}
+/* How much of the whole book is known (LevelBar.tsx). */
+.hl-words-in-book > .level-bar {
+  --piece-h: 11px;
+  margin-bottom: var(--gap-rows);
 }
 /* "What you marked" with Open in History at its end (GC1). */
 .hl-end-head-row {

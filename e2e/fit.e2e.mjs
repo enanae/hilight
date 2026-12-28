@@ -131,13 +131,10 @@ export async function whatsNewFitsOnASmallPhone(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.waitForBookKept();
-  await page.evaluate(() => {
-    localStorage.removeItem('hilight-told-quieter-screen');
-    localStorage.removeItem('hilight-told-known-hidden');
-  });
+  await page.evaluate(() => localStorage.removeItem('hilight-told-quieter-screen'));
   await page.reload();
   await page.waitForBook();
-  await page.waitFor(() => document.querySelectorAll('.what-changed .what-changed-picture').length >= 4 || null, { message: 'the card with both rows' });
+  await page.waitFor(() => document.querySelectorAll('.what-changed .what-changed-picture').length >= 3 || null, { message: 'the card with its rows' });
   await settle(page, 300);
   const problems = shown(await fitProblems(page)).filter((p) => p.where.includes('what-changed'));
   assert.deepEqual(problems.map((p) => describe("What's new", p)), [], "everything on What's new fits on a 320 px phone");

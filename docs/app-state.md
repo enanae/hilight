@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 390 things: 228 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
+HiLight keeps 388 things: 227 values in memory that screens follow, and 161 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -29,8 +29,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Which panel, sheet or dialog is open?
 
-- **Kept in:** 27 values in memory and 1 name on the device.
-- **Changed in:** 45 files. **Read in:** 66 files.
+- **Kept in:** 28 values in memory and 1 name on the device.
+- **Changed in:** 46 files. **Read in:** 67 files.
 - **Can two places disagree?** Eight separate values say that something is open. src/app/what-is-open.ts keeps the panel and the dialog from being open together; the sheets are closed one by one by each place that opens something else.
 - **What a reader would notice:** No fault found so far. A new screen that forgets to close one of the others would lie over it.
 - **The home it is to have:** src/app/what-is-open.ts: one list of what is open, with one way to open and one way to close. The thread "Make the reading page’s code easier to change" makes this move.
@@ -49,7 +49,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/copies.ts#changeShown`: changed in 2 files, read in 2 files
 - `app/definition-card.ts#vocabularySeek`: changed in 2 files, read in 4 files
 - `app/diary.ts#diarySitting`: changed in 2 files, read in 2 files
-- `app/light-surfaces.ts#deskOpen`: changed in 2 files, read in 5 files
+- `app/light-surfaces.ts#deskOpen`: changed in 2 files, read in 6 files
+- `app/light-surfaces.ts#bookLevelsOpen`: changed in 2 files, read in 4 files
 - `app/light-surfaces.ts#shelfOpen`: changed in 2 files, read in 5 files
 - `app/light-surfaces.ts#textSheetOpen`: changed in 5 files, read in 7 files
 - `app/light-surfaces.ts#bookAsReadOpen`: changed in 3 files, read in 4 files
@@ -138,8 +139,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What has the reader chosen in Settings?
 
-- **Kept in:** 42 values in memory and 44 names on the device.
-- **Changed in:** 25 files. **Read in:** 119 files.
+- **Kept in:** 41 values in memory and 43 names on the device.
+- **Changed in:** 25 files. **Read in:** 120 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -150,7 +151,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/backup-settings.ts#backupNotes`: changed in 1 file, read in 7 files
 - `app/backup-settings.ts#backupTimes`: changed in 1 file, read in 3 files
 - `app/bottom-bar.ts#bottomBarShows`: changed in 1 file, read in 5 files
-- `app/bottom-bar.ts#bottomBarKnown`: changed in 1 file, read in 4 files
 - `app/gesture-scheme.ts#gestureScheme`: changed in 1 file, read in 9 files
 - `app/level-names.ts#kept`: changed in 1 file, read in 1 file
 - `app/level-ring.ts#clickChangesLevel`: changed in 2 files, read in 12 files
@@ -174,8 +174,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/top-strip.ts#topStrip`: changed in 1 file, read in 4 files
 - `app/word-mode.ts#stopAtKnown`: changed in 2 files, read in 5 files
 - `app/word-mode.ts#moveAfterMark`: changed in 1 file, read in 4 files
-- `app/word-sheet.ts#definitionShown`: changed in 1 file, read in 5 files
-- `app/word-sheet.ts#readingHand`: changed in 1 file, read in 7 files
+- `app/word-sheet.ts#definitionShown`: changed in 1 file, read in 4 files
+- `app/word-sheet.ts#readingHand`: changed in 1 file, read in 8 files
 - `dictionary/settings.ts#fetchAheadSetting`: changed in 1 file, read in 3 files
 - `practice/new-words.ts#newADay`: changed in 0 files, read in 2 files
 - `practice/new-words.ts#pauseAbove`: changed in 0 files, read in 2 files
@@ -192,7 +192,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-backup-remind` on the device: named in `app/backup-settings.ts`
 - `hilight-backup-times` on the device: named in `app/backup-settings.ts`
 - `hilight-bottom-bar` on the device: named in `app/bottom-bar.ts`
-- `hilight-bottom-bar-known` on the device: named in `app/bottom-bar.ts`
 - `hilight-chinese-reading` on the device: named in `app/reading-settings.ts`
 - `hilight-fetch-ahead` on the device: named in `dictionary/settings.ts`
 - `hilight-first-hint` on the device: named in `app/left-out-of-backup.ts`, `app/tips.ts`
@@ -328,7 +327,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/what-is-open.ts#shownBook`: changed in 0 files, read in 8 files
 - `app/what-is-open.ts#verticalShown`: changed in 0 files, read in 4 files
 - `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
-- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
+- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
 - `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
 - `hilight-tab-book` on the device: named in `tab-book.ts`
 - `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
@@ -385,14 +384,14 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which level does a word have, and who gave it?
 
 - **Kept in:** 7 values in memory and 5 names on the device.
-- **Changed in:** 10 files. **Read in:** 32 files.
+- **Changed in:** 10 files. **Read in:** 31 files.
 - **Can two places disagree?** The database holds the words. Every tab is told what another tab stored.
 - **Its one home:** src/vocab/vocabulary.ts.
 
 <details><summary>Everything that holds it</summary>
 
 - `app/chapter-end.tsx#markedHere`: changed in 1 file, read in 1 file
-- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 25 files
+- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 24 files
 - `app/vocabulary-version.ts#settledVocabularyVersion`: changed in 1 file, read in 2 files
 - `app/word-levels.ts#removedLevelAt`: changed in 1 file, read in 2 files
 - `vocab/changes.ts#changesVersion`: changed in 1 file, read in 3 files
@@ -535,7 +534,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What does the page tell the reader now?
 
-- **Kept in:** 24 values in memory and 2 names on the device.
+- **Kept in:** 23 values in memory and 2 names on the device.
 - **Changed in:** 32 files. **Read in:** 50 files.
 - **Can two places disagree?** Questions and offers wait their turn in src/app/requests.ts, and there is at most one message of each kind.
 - **Its one home:** src/app/requests.ts, src/app/toasts.ts and src/app/placed-message.ts.
@@ -565,7 +564,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/update-changes.ts#updateChangesSettled`: changed in 1 file, read in 1 file
 - `app/update-changes.ts#whatChangedOnScreen`: changed in 1 file, read in 4 files
 - `app/what-changed.ts#due`: changed in 1 file, read in 1 file
-- `app/what-changed.ts#knownHiddenDue`: changed in 1 file, read in 1 file
 - `hilight-in-use` on the device: named in `app/crash-guard.ts`, `app/left-out-of-backup.ts`
 - `hilight-tab-` on the device: named in `app/crash-guard.ts`, `app/left-out-of-backup.ts`
 
@@ -573,7 +571,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What has this reader been told or asked once?
 
-- **Kept in:** 5 values in memory and 18 names on the device.
+- **Kept in:** 5 values in memory and 17 names on the device.
 - **Changed in:** 3 files. **Read in:** 5 files.
 - **Can two places disagree?** Each is a note of its own that something was shown. A second tab can at worst show it once more.
 - **Its one home:** As now.
@@ -598,7 +596,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-read-since-end` on the device: named in `app/left-out-of-backup.ts`, `app/requests.ts`
 - `hilight-sort-first-shown` on the device: named in `app/sort-first.tsx`
 - `hilight-told-kept-here` on the device: named in `app/kept-here.ts`, `app/left-out-of-backup.ts`
-- `hilight-told-known-hidden` on the device: named in `app/left-out-of-backup.ts`, `app/what-changed.ts`
 - `hilight-told-quieter-screen` on the device: named in `app/left-out-of-backup.ts`, `app/what-changed.ts`
 - `hilight-translation-invite` on the device: named in `app/left-out-of-backup.ts`, `app/translation-invite.ts`
 - `hilight-version-seen` on the device: named in `app/left-out-of-backup.ts`, `app/update-copy.ts`
@@ -637,14 +634,14 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### How do the book’s words look right now, and how are they counted?
 
 - **Kept in:** 14 values in memory and 0 names on the device.
-- **Changed in:** 13 files. **Read in:** 25 files.
+- **Changed in:** 13 files. **Read in:** 26 files.
 - **Can two places disagree?** These are worked out from the book and the saved words, and worked out again when either changes. Other browser tests compare the counts on different screens.
 - **Its one home:** As now.
 
 <details><summary>Everything that holds it</summary>
 
 - `app/analyser-state.ts#shownBookSplitting`: changed in 1 file, read in 3 files
-- `app/analyser-state.ts#wordSplitting`: changed in 5 files, read in 7 files
+- `app/analyser-state.ts#wordSplitting`: changed in 5 files, read in 8 files
 - `app/analyser-state.ts#bookSplitting`: changed in 1 file, read in 9 files
 - `app/book-as-read.ts#asRead`: changed in 1 file, read in 4 files
 - `app/book-coverage.ts#tallied`: changed in 1 file, read in 1 file

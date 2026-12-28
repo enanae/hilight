@@ -15,12 +15,12 @@ export function helpPage({ icon, section, contactFoot, starFoot }, shortcuts, la
   const parts = [
     { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
     { id: 'languages', ic: 'language', title: 'Which languages work best', body: whichLanguages(languages) },
-    { id: 'highlights', ic: 'tab-context', title: 'Word highlights and levels', body: highlights() },
+    { id: 'highlights', ic: 'highlighter', title: 'Word highlights and levels', body: highlights() },
     { id: 'look-up', ic: 'tab-definitions', title: 'Look up and mark words', body: lookUp(support.filter((l) => l.families === 'yes').length) },
     { id: 'flashcards', ic: 'practice', title: 'Flashcards and spaced repetition', body: flashcards() },
     { id: 'keyboard-shortcuts', ic: 'tab-keys', title: 'Keyboard shortcuts', body: keys(shortcuts) },
     { id: 'install', ic: 'add-square', title: 'Install HiLight as an app', body: install() },
-    { id: 'offline', ic: 'import', title: 'Read offline', body: offline() },
+    { id: 'offline', ic: 'offline', title: 'Read offline', body: offline() },
     { id: 'backup', ic: 'back-up', title: 'Backup and restore', body: backup() },
     { id: 'updates', ic: 'refresh', title: 'Update HiLight', body: updates() },
   ];

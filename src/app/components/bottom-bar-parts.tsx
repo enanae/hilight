@@ -67,13 +67,11 @@ export function NameAndPlace({ title, lang, id, children }: { title: string; lan
   );
 }
 
-/** "64% known". The bar of levels beside it is the book's strip (BookStrip.tsx). */
-export function KnownWords({ known, arrived = false }: { known: number; arrived?: boolean }): JSX.Element {
+/** "64% known", under the bar of levels (LevelBar.tsx). */
+export function KnownWords({ known }: { known: number }): JSX.Element {
   return (
-    <span class={arrived ? 'footline-words hl-arrived' : 'footline-words'}>
-      <span class="footline-known" dir="ltr">
-        <bdi dir="ltr">{percentText(known)}</bdi> known
-      </span>
+    <span class="footline-known" dir="ltr">
+      <b>{percentText(known)}</b> known
     </span>
   );
 }

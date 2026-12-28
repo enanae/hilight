@@ -5,7 +5,7 @@ import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
 import { TOP_STRIP_KEY, isTopStrip } from './top-strip';
-import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, isBottomBarKnown, isBottomBarShows } from './bottom-bar';
+import { BOTTOM_BAR_KEY, isBottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, isFetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
@@ -364,15 +364,7 @@ export const SETTINGS: Setting[] = [
   { name: 'wordParts', said: 'the parts of long words', key: WORD_PARTS_KEY, format: 'text', clean: onOrOffIn },
   { name: 'showHanja', said: 'Hanja behind Korean words', key: SHOW_HANJA_KEY, format: 'text', clean: (v) => (v === 'yes' || v === 'no' ? v : undefined) },
   { name: 'bottomBar', said: 'the bottom bar', key: BOTTOM_BAR_KEY, format: 'text', clean: (v) => (isBottomBarShows(v) ? v : undefined) },
-  {
-    name: 'bottomBarKnown',
-    // Its own name, as Settings gives it: a change to both bottom bar settings is said as two (D-025).
-    said: 'how much of the book you know in the bottom bar',
-    key: BOTTOM_BAR_KNOWN_KEY,
-    format: 'text',
-    clean: (v) => (isBottomBarKnown(v) ? v : undefined),
-  },
-  { name: 'topStrip', said: 'the small bar beside ⋯ with the words in the book at each of your levels', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
+  { name: 'topStrip', said: 'how much of the book you know in the bottom bar', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
   { name: 'coverLearning', said: 'cover the definition of Learning words', key: COVER_LEARNING_KEY, format: 'text', clean: onOrOffIn },
   { name: 'strongerMarks', said: 'thicker underlines', key: STRONGER_MARKS_KEY, format: 'text', clean: onOrOffIn },
   { name: 'tapChangesLevel', said: 'when you click a word', key: TAP_CHANGES_LEVEL_KEY, format: 'text', clean: onOrOffIn },

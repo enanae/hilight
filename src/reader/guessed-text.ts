@@ -30,9 +30,14 @@ function drawn(paragraph: HTMLElement, late: boolean): boolean {
   return inside !== null && typeof inside.checkVisibility === 'function' && inside.checkVisibility({ contentVisibilityAuto: true });
 }
 
+/** Blocks with no place on the page: empty ones, and those of a long section left out for now (far-text.ts, held-back.ts). */
+const OFF_THE_PAGE = ':is([data-hl-empty], [data-hl-far], [data-hl-later])';
+
 /** A paragraph's height with the space to the next block: counted by its characters, its share of a page holds that space. */
 function slot(paragraph: HTMLElement, box: DOMRect): number {
-  const next = paragraph.nextElementSibling?.getBoundingClientRect().top;
+  let following = paragraph.nextElementSibling;
+  while (following?.matches(OFF_THE_PAGE)) following = following.nextElementSibling;
+  const next = following?.getBoundingClientRect().top;
   return next !== undefined && next >= box.bottom ? next - box.top : box.height;
 }
 
@@ -41,13 +46,21 @@ function laysOutLate(content: HTMLElement): boolean {
   return content.dataset.hlLong !== undefined;
 }
 
-/** The paragraphs of content, drawn and of guessed height. */
-export function paragraphText(content: HTMLElement): { drawn: ParagraphText; guessed: ParagraphText } {
+/**
+ * The paragraphs of content, drawn and of guessed height. One off the page has no place on it: counted as lying at the
+ * window's top, with the space down to the next block, it made a chapter of 40 screens count as 211, and the pages left
+ * fell from 36 to 13 while the chapter was read (simulated readers, 27 Dec 2026).
+ */
+export function paragraphText(content: HTMLElement): { drawn: ParagraphText; guessed: ParagraphText; charsOffPage: number } {
   const late = laysOutLate(content);
-  const sum = { drawn: { height: 0, chars: 0 }, guessed: { height: 0, chars: 0 } };
+  const sum = { drawn: { height: 0, chars: 0 }, guessed: { height: 0, chars: 0 }, charsOffPage: 0 };
   for (const paragraph of content.querySelectorAll<HTMLElement>('p')) {
     const chars = paragraph.textContent?.length ?? 0;
     if (chars === 0) continue;
+    if (paragraph.matches(OFF_THE_PAGE)) {
+      sum.charsOffPage += chars;
+      continue;
+    }
     const into = drawn(paragraph, late) ? sum.drawn : sum.guessed;
     into.height += slot(paragraph, paragraph.getBoundingClientRect());
     into.chars += chars;
@@ -59,7 +72,7 @@ export function paragraphText(content: HTMLElement): { drawn: ParagraphText; gue
 export function guessedText(content: HTMLElement, from = -Infinity, to = Infinity): ParagraphText {
   const sum = { height: 0, chars: 0 };
   if (!laysOutLate(content)) return sum;
-  for (const paragraph of content.querySelectorAll<HTMLElement>('p:not([data-hl-laid])')) {
+  for (const paragraph of content.querySelectorAll<HTMLElement>(`p:not([data-hl-laid], ${OFF_THE_PAGE})`)) {
     if (drawn(paragraph, true)) continue;
     const box = paragraph.getBoundingClientRect();
     if (box.bottom <= from) continue;

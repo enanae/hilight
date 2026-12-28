@@ -13,14 +13,14 @@ interface PlainButtonLook {
   name(language: string): string;
   /** What the button says while what it opened is open. */
   hides?: string;
-  /** None yet for Ignore, which then says its name in every look. */
+  /** None for Ignore: its icon was not understood without its name, so it says its name in every look. */
   icon?: IconName;
   /** As aria-keyshortcuts has it: two keys with a space between them. */
   key?: string;
 }
 
 export const PLAIN_BUTTONS: Record<PlainButtonId, PlainButtonLook> = {
-  sentence: { name: sentenceIn, hides: 'Hide the sentence', icon: 'from-sentence', key: ACTION_KEYS.translate },
+  sentence: { name: sentenceIn, hides: 'Hide the sentence', icon: 'translate-sentence', key: ACTION_KEYS.translate },
   definitions: { name: () => 'All definitions', hides: 'Hide the definitions', icon: 'tab-definitions' },
   times: { name: () => 'How often in this book', hides: 'Hide the count', icon: 'repeat' },
   more: { name: () => 'More about this word', hides: 'Show less', icon: 'more' },

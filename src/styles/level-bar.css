@@ -1,0 +1,69 @@
+/* A book's text in its levels, as one bar (LevelBar.tsx), in the app and in the book's shadow root (book-theme.css).
+   Each level is a rounded piece with a small gap between pieces, as the Practice dots are, so a thin middle level never
+   runs into the next one; a level with any text is at least a dot wide. The middle levels take a strong form of their
+   colour, halfway between the highlight and the level's text colour, the same in every theme (Ane, 15 Dec: "the color
+   that would show on sepia and not on light mode"). Known is in ink. Unknown is the last piece, a lighter violet. */
+.level-bar {
+  --piece-h: 9px;
+  display: flex;
+  gap: var(--space-1);
+  width: 100%;
+  color: var(--text);
+}
+.level-bar > i,
+.level-bar::after {
+  height: var(--piece-h);
+  min-width: var(--piece-h);
+  border-radius: calc(var(--piece-h) / 2);
+}
+.level-bar > i {
+  flex: 0 1 auto;
+  background-color: color-mix(in oklab, var(--level-band) 50%, var(--level-text));
+}
+.level-bar > i[data-level='2'] {
+  background-color: currentColor;
+}
+.level-bar > i[style*='width: 0%'] {
+  display: none;
+}
+.level-bar::after {
+  content: '';
+  flex: 1 1 0;
+  background: color-mix(in oklab, var(--unknown) 40%, var(--desk));
+}
+.level-bar.all-known::after {
+  display: none;
+}
+
+/* A line for each level: "Aa" as that level looks on the page, its name, its share. */
+.level-rows,
+.level-shares {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.level-rows {
+  display: grid;
+  gap: var(--gap-parts);
+}
+.level-rows > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-rows);
+}
+.level-rows-name {
+  flex: 1;
+}
+.level-rows b,
+.level-shares b {
+  font-weight: 600;
+}
+
+/* "62% Known   8% Learning   30% Unknown" in one line, or more where there are many levels. */
+.level-shares {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gap-parts) var(--gap-groups);
+}

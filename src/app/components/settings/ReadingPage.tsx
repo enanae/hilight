@@ -56,7 +56,7 @@ function LevelSamples(): JSX.Element {
 function PlaySound(): JSX.Element {
   return (
     <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={whileWorking(() => playClip('stroke', { share: 0.6 }))}>
-      <Icon name="play" size={16} />
+      <Icon name="listen" size={16} />
     </button>
   );
 }

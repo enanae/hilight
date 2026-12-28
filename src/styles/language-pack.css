@@ -1,12 +1,5 @@
 /* === While the book is got ready: its word list and language pack (LanguagePackProgress.tsx) === */
 
-/* "74% known" beside the bar (study D1-A). */
-.footline-known {
-  flex: none;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
 /* While the book's language pack gets ready (LanguagePackProgress.tsx): the word list question's place and cover, with
    a bar that fills as it goes. The bar grows by transform, so that it moves smoothly while the page is busy. */
 .language-pack-progress {

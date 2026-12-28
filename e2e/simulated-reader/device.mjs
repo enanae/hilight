@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PAGE_HELPERS } from '../lib/page.mjs';
+import { appDownload, isAppDownload } from './app-downloads.mjs';
 import { Finger, Mouse } from './input.mjs';
 import { ScreenWatch } from './screen-watch.mjs';
 import { contextOptions, playwright, setupNamed } from './setups.mjs';
@@ -24,6 +25,14 @@ function beforeTheApp({ language, theme, settings, standalone }) {
     if (!/display-mode/.test(query)) return original(query);
     return { matches: /standalone/.test(query), media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false };
   };
+}
+
+/**
+ * Takes away Chrome's own translator. An iPhone has none, and in the test browser it never answers: HiLight waited for it,
+ * and a marked phrase said "Looking up…" for ever (28 Dec 2026).
+ */
+function withoutTheBrowsersTranslator() {
+  delete globalThis.Translator;
 }
 
 /** A saved browser's storage, for HiLight at `app`: storage belongs to an address, and each version has its own. */
@@ -49,6 +58,7 @@ export class Device {
     await device.context.route('**/*', (route) => device.answer(route));
     await device.context.addInitScript(PAGE_HELPERS);
     const { language, theme, settings = {} } = options;
+    await device.context.addInitScript(withoutTheBrowsersTranslator);
     await device.context.addInitScript(beforeTheApp, { language, theme, settings, standalone });
     if (options.date) await device.setClock(new Date(options.date));
     await device.openApp();
@@ -66,10 +76,16 @@ export class Device {
     const url = new URL(route.request().url());
     if (url.origin === new URL(this.options.app).origin || url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
     if (!this.hasSignal) return route.abort('internetdisconnected');
+    if (isAppDownload(url)) return this.answerDownload(route, url);
     if (url.hostname !== 'en.wiktionary.org') return route.abort('blockedbyclient');
     const { status, body } = await this.options.dictionary.answer(url.href);
     // The page may have been closed meanwhile.
     return route.fulfill({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body }).catch(() => {});
+  }
+
+  async answerDownload(route, url) {
+    const { status, body } = await appDownload(url).catch(() => ({ status: 503, body: '' }));
+    return route.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*' }, body }).catch(() => {});
   }
 
   async openApp() {

@@ -54,8 +54,10 @@ import { closeBook } from './open-book';
 import { markChapterKnown, type MarkedKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { Icon } from './components/Icon';
+import { LevelBar, LevelShares, levelParts } from './components/LevelBar';
 import { keptHere } from './kept-here';
 import { sortBeforeReading, sortedIn, openSort } from './sort';
+import { openBookCoverage } from './book-coverage';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
@@ -264,6 +266,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
             ) : undefined
           }
         >
+          <WordsInBook />
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
           <FormsApartCard section={sectionIndex} />
@@ -274,6 +277,26 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         </EndSteps>
       </section>
     </OpenQuestions.Provider>
+  );
+}
+
+/**
+ * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
+ * is counted, so that the cards under it do not move. The bar is filled from the left in every book, as the English
+ * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
+ * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
+ */
+function WordsInBook(): JSX.Element | null {
+  vocabularyVersion.value;
+  const coverage = openBookCoverage();
+  if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
+  const parts = coverage ? levelParts(coverage) : [];
+  return (
+    <div class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
+      <p class="hl-end-head">Words in this book</p>
+      <LevelBar parts={parts} dir="ltr" />
+      <LevelShares parts={parts} />
+    </div>
   );
 }
 
@@ -329,6 +352,12 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead | null): b
   if (formsToAsk(language.value).length > 0) return true;
   if (markedHereFor(section) !== null) return true;
   return ahead !== null && warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
+}
+
+/** Whether any word of the language has a level. */
+function hasMarkedWords(lang: string): boolean {
+  for (const _ of vocabulary.eachSaved(lang)) return true;
+  return false;
 }
 
 /**

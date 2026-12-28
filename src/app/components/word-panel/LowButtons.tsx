@@ -25,7 +25,7 @@ export function ListenButton({ say, lang, look = 'icon' }: { say: string; lang: 
         void listen(say, lang);
       }}
     >
-      {look !== 'text' && <Icon name="play" />}
+      {look !== 'text' && <Icon name="listen" />}
       {look !== 'icon' && <span>Listen</span>}
     </button>
   );
