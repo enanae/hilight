@@ -14,6 +14,7 @@ import { MOST_WORDS, farApart } from './word-by-translation';
 import { ADJECTIVE_OF_ITS_NOUN, ADJECTIVE_BEFORE_VERB, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { QUESTION_WORD } from '../text/question-words';
+import { HELPER_NOT_ENDING } from '../text/analysers/japanese-word-class';
 import { ANY_BUT_VERB, OBJECT_PRONOUN } from '../text/verb-or-noun';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
@@ -82,16 +83,21 @@ const isVerbMeaning = (meaning: string) => /^to\s/iu.test(outsideNotes(meaning).
 const ENOUGH = 0.5;
 
 /**
- * Whether the translation says one of the English meaning's glosses, between commas and semicolons, and not only a word
- * that happens to stand in it: "his life was hard" does not say "to be ashamed", nor "she gave it to her" "additional
- * money given to the employees" (Arabic starter book, 27 Dec 2026). Words that say nothing alone ("have", "he") count
- * only in a gloss made of nothing else: "to be", "will".
+ * The glosses of an English meaning, between commas and semicolons, that the translation says: not one of which it only
+ * has a word: "his life was hard" does not say "to be ashamed", nor "she gave it to her" "additional money given to the
+ * employees" (Arabic starter book, 27 Dec 2026). Words that say nothing alone ("have", "he") count only in a gloss
+ * made of nothing else: "to be", "will".
  */
-function saysEnoughOf(meaning: string, said: readonly { base: string }[]): boolean {
-  if (beAlone(meaning) && said.some((one) => one.base === 'be')) return true;
+function glossesSaid(meaning: string, said: readonly { base: string }[]): string[] {
   const glosses = withoutBrackets(meaning).replace(ABOUT_THE_WORD, ',').split(/[,;/]/u);
-  // Of "to be convinced or certain or sure" each wording counts, when the translation has all of it.
-  return glosses.some((gloss) => shareSaid(gloss, said) >= ENOUGH || gloss.split(/\bor\b/u).some((wording) => shareSaid(wording, said) === 1));
+  const saysBe = said.some((one) => one.base === 'be');
+  return glosses.filter(
+    (gloss) =>
+      (saysBe && beAlone(gloss)) ||
+      shareSaid(gloss, said) >= ENOUGH ||
+      // Of "to be convinced or certain or sure" each wording counts, when the translation has all of it.
+      gloss.split(/\bor\b/u).some((wording) => shareSaid(wording, said) === 1),
+  );
 }
 
 /** The share of a gloss's telling words that the translation has. */
@@ -141,7 +147,9 @@ export function senseFittingTranslation(meanings: readonly string[], translation
   // Whether the best meaning has its word only with -ing, where the translation has it otherwise.
   let bestIngOnly = false;
   meanings.forEach((meaning, i) => {
-    if (english && !saysEnoughOf(meaning, said)) return;
+    // Only what the translation says of it counts: "is always busy working" is not "to work properly, to operate; to be
+    // effective" because of its "is" (28 Dec 2026).
+    const counted = english ? glossesSaid(meaning, said).flatMap(words).map(englishBase) : null;
     let score = 0;
     let ingOnly = false;
     // "be" beside other words is mostly a helper ("to be called", "to be different", "to be reprimanded") and matched
@@ -150,6 +158,7 @@ export function senseFittingTranslation(meanings: readonly string[], translation
     // (stava in "stava facendo", "was doing": "to be doing something"; era: "to exist, there be").
     const helper = english && !beAlone(meaning) ? helperBe : 1;
     for (const [w, onlyIng] of wordsOnce(meaning, english)) {
+      if (counted && !counted.some((other) => same(other, w))) continue;
       const matching = said.filter((s) => same(s.base, w));
       if (matching.length === 0) continue;
       score += w === 'be' ? helper : 1;
@@ -261,6 +270,7 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   determiner: ['determiner', 'adnominal', 'prenoun'],
   particle: ['particle', 'postposition'],
   auxiliary: ['auxiliary', 'suffix', 'copula'],
+  [HELPER_NOT_ENDING]: ['auxiliary'],
   // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
   conjunction: ['conjunction', 'adverb'],
   interjection: ['interjection'],
@@ -359,10 +369,11 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
 /**
  * The classes that only rules right 19 times in 20 give (text/verb-or-noun.ts): the translation chooses among the word's
  * own senses of that class alone. Italian "lo guardò" was "the", "le nostre vite" "to her", and Swedish "sex vårtsvin",
- * six warthogs, "sex", because some other word of the translation named that sense. Not the other classes: where the
- * rule guesses, as for Scandinavian som, the translation is right more often (news in 21 languages, 28 Dec 2026).
+ * six warthogs, "sex", because some other word of the translation named that sense; and the そう of 降るそうだ, "they say
+ * it will rain", was "looks". Not the other classes: where the rule guesses, as for Scandinavian som, the translation
+ * is right more often (news in 21 languages, 28 Dec 2026).
  */
-const CLASSES_SURE: ReadonlySet<string> = new Set(['article', 'numeral', OBJECT_PRONOUN]);
+const CLASSES_SURE: ReadonlySet<string> = new Set(['article', 'numeral', OBJECT_PRONOUN, HELPER_NOT_ENDING]);
 
 /** The classes of words with a meaning of their own, which a table or a neighbouring word can give wrongly. */
 const CLASSES_IN_DOUBT = new Set(['noun', 'noun or number', 'verb', 'adjective', 'adverb', 'adjective or adverb']);

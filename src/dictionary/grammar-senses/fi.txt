@@ -175,6 +175,7 @@ vain	Adverb	only, just
 jo	Adverb	already
 vielä	Adverb	still, yet
 nyt	Adverb	now
+no	Interjection	well, so
 niin	Adverb	so
 niin	Interjection	yes, right
 sitten	Adverb	then
