@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-ugoc2t",
-  "why": "A phrase read aloud as the finger is lifted, after Start reading was pressed: Safari lets a page speak only after a press",
+  "why": "Once more, as the last iPhone did not start: a phrase read aloud as the finger is lifted, after Start reading was pressed: Safari lets a page speak only after a press",
   "runs": [
     {
       "probe": "listen.js",
