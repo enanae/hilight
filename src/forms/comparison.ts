@@ -45,7 +45,7 @@ export function comparisonMeaning(paradigms: ParadigmTable, language: string, le
   const inTable = degreeInTables(tables, comparison, word, language);
   const plain = isPlainForm(tables, word, language);
   if (inTable) return inTable === 'comparative' && comparison.sameBeforeNoun && plain && BEFORE_ITS_NOUN.test(after) ? null : MEANING[inTable];
-  const degree = plain ? null : (comparison.irregular?.[word] ?? degreeBySpelling(tables, comparison, lemma, word) ?? degreeOfStem(tables, comparison, lemma, word));
+  const degree = plain ? null : (degreeBySpelling(tables, comparison, lemma, word) ?? degreeOfStem(tables, comparison, lemma, word));
   return degree && MEANING[degree];
 }
 

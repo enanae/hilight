@@ -722,8 +722,6 @@ export interface Comparison {
    * form has this shape (szybko, szybciej), and with `adjectivesToo` of every word with an adjective's table.
    */
   bySpelling?: { adverbs: RegExp; adjectivesToo?: true; comparative: RegExp; superlative?: RegExp };
-  /** Those that no table and no spelling tells, by the form printed: English better, also of "well". */
-  irregular?: Readonly<Record<string, 'comparative' | 'superlative'>>;
   /** The words for "little" and "few": their comparative is less, not more. */
   little: ReadonlySet<string>;
   /** Whether a comparative can be spelled like the plain word before a noun: German schöner in "ein schöner Tag". */

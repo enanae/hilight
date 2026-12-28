@@ -29,7 +29,6 @@ describe('"more" and "most" in the word panel\'s row', () => {
   it('knows those that no table holds, by their spelling', () => {
     expect(row('pl', 'szybko', 'szybciej')).toBe(MORE);
     expect(row('pl', 'szybko', 'najszybciej')).toBe(MOST);
-    expect(row('en', 'well', 'better', {}, { text: 'In a good way.', partOfSpeech: 'Adverb' })).toBe(MORE);
     expect(row('ru', 'часто', 'чаще')).toBe(MORE);
     expect(row('ru', 'умный', 'умнее', { 'nom.n': 'умное' })).toBe(MORE);
     expect(row('ru', 'синий', 'синей', { 'gen.f': 'синей' })).toBeNull();
