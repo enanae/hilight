@@ -45,6 +45,10 @@ Few screens, few themes and few pictures keep a round quick. Fewer ideas do not.
 
 **Look up what the app remembers.** If the design shows something from earlier, such as what a reader looked up last month, find out whether the app keeps it. In the round on the Reading log, two of the first 17 ideas needed things that the app does not store. Keep such an idea if it is good, and say what it needs.
 
+**Look up what the phone or the browser really does.** Read what its maker says before you draw, and write down what has to be tried on a real phone. In the round on words that Safari can delete, the best idea depended on what an iPhone copies when a page is added to the Home Screen.
+
+**List every place where the app already says the same thing.** A new message should take the place of the old ones, not join them.
+
 ## 3. Find ideas that are really different
 
 The usual failure is five versions of the same layout. Ane has said "lacked creativity and inspiration" (9 December) and "don't feel like we've explored enough options" (27 December). These ways of working help:
@@ -81,7 +85,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **The words:** a word with one short definition, a very long one, several, or none; a verb form with a large table; a phrase; grammar help; a name.
 - **The reader:** a first visit with nothing saved; months of saved words; back after a break; 2 to 6 levels in their own colours.
 - **The script:** right to left (Arabic), vertical (Japanese), a language without spaces, a long German word.
-- **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters.
+- **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters. Draw a phone at the height that is left when Safari’s own bars are showing. On the start page, that showed that a button was hidden until the reader scrolled.
 - **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch.
 - **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text.
 - **The themes:** light, sepia and dark.
@@ -121,6 +125,8 @@ So trust a specific observation ("I pressed this and expected that") much more t
 9. Test corrected text again, with new readers. In the round on wrong answers, six readers liked a sentence such as "You picked era (he was)" in a picture. For the other kind of question it became "You picked bolsillo (pocket)", and all four who then pressed the button objected, since they had pressed "pocket" and never seen *bolsillo*.
 10. Open the working version yourself, at the address the readers get, right before they start. In one round the readers' address did not answer, and two walks were lost.
 11. If the design shows how the reader is doing, let some readers come after a bad week or a long break. On the Reading log, a count that was welcome after a good week felt like a test after a bad one.
+12. If the design is about something that happens over time, let readers live through that time: the first evening, a week later, the next evening, after three weeks away. Count the result, not how much they like it. In the round on words that Safari can delete, all six who compared pictures put the same message first. Then six new readers went through five weeks with designs built on it, and all six lost words. After two rounds of corrections, four of four kept them.
+13. Let each reader see a different picture first, and tell them which parts of a drawing do nothing when pressed.
 
 ### What to ask
 
@@ -142,7 +148,7 @@ Do not ask "Do you like it?" or "Is it clear?". A simulated reader will say yes.
 
 | Measure | Where it comes from |
 |---|---|
-| Tasks done, out of how many | the reader's walk |
+| Tasks done, out of how many. For something that happens over time: the result after some weeks, such as words kept | the reader's walk |
 | First place looked, right or wrong | the reader's walk |
 | Presses and wrong presses, compared with the shortest way | `actions.jsonl` in the record |
 | What was expected against what happened | question 3 |
@@ -166,6 +172,7 @@ Readers should rely on HiLight when it is right and doubt it when it may be wron
 **Ask the readers**
 
 - Before a press: What do you think happens to your words if you press this? Could you get back?
+- Where do you think your words are now? Who or what could delete them? Ask this before the design is shown and again afterwards.
 - After a press: What just happened? How do you know?
 - Is there anything here you did not dare to press? What were you afraid of?
 - What is this number a count of? Does it fit with the other numbers you have seen today?
@@ -175,6 +182,7 @@ Readers should rely on HiLight when it is right and doubt it when it may be wron
 - If this turned out to be wrong, what would you do? Would you still believe the rest?
 - You have not opened the app for a month. What do you expect to find? What would worry you?
 - What did this message make you feel you had to do? Is that true?
+- After a warning or a reassurance: What can you now stop thinking about? Is that true? A message can frighten too much, and it can also make a reader feel safer than they are.
 
 **Ask the app**
 
@@ -183,6 +191,7 @@ Readers should rely on HiLight when it is right and doubt it when it may be wron
 - When can what is shown here be wrong? How often is it, and can the reader see that it is uncertain?
 - What does the screen say with no internet, or when an answer is slow? Is it true?
 - Does anything change without the reader being told?
+- Does any sentence say something that the app cannot know? If all the words are gone, the app may not know that there were any.
 
 **Try it with a mistake.** Put one wrong definition or number into the test version, and see whether readers notice, what they do, and whether they still believe the rest. In one study, people who saw an automatic aid make mistakes stopped trusting it even when it was right, unless they were told why it might be wrong. The same explanation also made some trust it when they should not have ([Dzindolet 2003](https://doi.org/10.1016/S1071-5819%2803%2900038-7), not read in full). Tell the reader afterwards, and never put the mistake in the real app.
 
@@ -304,7 +313,7 @@ Make the page work on an iPhone, since Ane often tries it there, and in dark, si
 - [ ] The thumb reaches it, and a pressed button stays where it is.
 - [ ] The clutter count is within its limits, and I have tried to remove something.
 - [ ] The questions about trust, mental effort and colour that I chose have answers, from readers and from the app.
-- [ ] Readers tried this version. If it was changed afterwards, I say so.
+- [ ] Readers tried this version, and if it is about something that happens over time, they have gone through that time, with a long break in it. If it was changed afterwards, I say so.
 - [ ] The page says what was not understood and what is untested.
 - [ ] Ane can press it, on a phone, in dark.
 
