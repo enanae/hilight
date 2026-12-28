@@ -5,9 +5,10 @@
  *
  * It is the participle after "have", "be" or "become" in the same part of the sentence, right before one of them where
  * the verb stands last ("die hij verloren heeft"), and between an article or a preposition and another word ("een
- * veranderde wereld").
+ * veranderde wereld"). English keeps its words in one order, and has a rule of its own below.
  */
 import { grammarLists } from '../text/grammar-lists';
+import { primaryLanguage } from '../text/word-key';
 import { verbFacts } from '../text/verbs';
 import { isFormOf } from './registry';
 
@@ -18,6 +19,7 @@ const lastPart = (before: string): string => before.split(/[,;:.!?()«»“”"�
 
 /** `before`, `after`: the text around the word in its sentence. */
 export function isParticipleHere(language: string, before: string, after: string): boolean {
+  if (primaryLanguage(language) === 'en') return isEnglishParticiple(before, after);
   const facts = verbFacts(language);
   if (!facts?.verbSecond) return false;
   const lists = grammarLists(language);
@@ -35,6 +37,23 @@ export function isParticipleHere(language: string, before: string, after: string
   if (helps(last) || earlier.some((word) => helps(word) && !lists.has('personal', word))) return true;
   // A number between them is a year: "i 1999 [behandlet] retten".
   return next !== undefined && last !== undefined && last !== WHO && /\p{L}\s+$/u.test(before) && (lists.has('articles', last) || lists.has('prepositions', last));
+}
+
+const HELPER = /^(?:have|has|had|having|am|is|are|was|were|be|been|being|get|gets|got|getting)(?:n['’]t)?$|['’](?:s|ve|re|m|d)$/u;
+/** Words that stand between the helper and the participle: "has never [opened]". */
+const BETWEEN = /^(?:not|never|also|just|already|always|ever|still|only|all|both|even|now|then|so|well|often|once|more|most|much|long|since|soon|first|newly|yet|rather|quite|too|very|almost|about|been|being|\p{L}+ly)$/u;
+/** Words a past tense never follows, as its subject would stand between: "the [adopted] country", "if [asked]". */
+const NO_SUBJECT = /^(?:the|an?|my|your|his|her|its|our|their|no|every|of|in|for|on|with|at|from|by|about|into|between|under|against|during|without|within|upon|among|across|near|behind|beyond|as|than|if|when|once|unless|while|until|though|although|see)$/u;
+
+/** English has one order of words, so the word is the participle where the helper is right before it, or no subject can be. */
+function isEnglishParticiple(before: string, after: string): boolean {
+  // "text-[based] ads", "[Opened] in 1990, the bridge …", "a plan [rejected] by all".
+  if (/[-‑]$|^\s*$|[.!?]["”’)]*\s+$/u.test(before) || /^\s+by\b/u.test(after)) return true;
+  const words = lastPart(before).toLowerCase().match(/[\p{L}\d'’]+/gu) ?? [];
+  if (NO_SUBJECT.test(words.at(-1) ?? '')) return true;
+  const nearest = words.findLastIndex((word) => !BETWEEN.test(word));
+  const isQuestion = grammarLists('en').has('subject', words[nearest] ?? '');
+  return HELPER.test(words[isQuestion ? nearest - 1 : nearest] ?? '');
 }
 
 const NAMED_PARTICIPLE = /^(?:past participle|supine)\b/u;
