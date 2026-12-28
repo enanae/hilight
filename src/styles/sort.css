@@ -201,7 +201,7 @@
   position: relative;
   display: flex;
   flex: 1 1 auto;
-  min-height: clamp(0rem, 75dvh - 23rem, 17.5rem);
+  min-height: clamp(0rem, 0.75 * var(--screen-h) - 23rem, 17.5rem);
   margin-bottom: var(--gap-groups);
 }
 .sort-card {
