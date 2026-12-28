@@ -461,9 +461,9 @@ export function ignoredInSort(language: string): (key: string) => boolean {
 }
 
 /**
- * Ignore on the word pressed (one Ignore, Ane, 6 Dec). A name (`looksLikeAName`, app/name-guess.ts) is ignored only as
- * it is printed, and any other word in every form (Ane, 28 Dec 2026), also where it has a capital as the first word of a
- * sentence. In a language whose analyser gives the dictionary words (해리는, 해리), each word is kept as a name, which also
+ * Ignore on the word pressed (one Ignore, Ane, 6 Dec). A name (`looksLikeAName`: by the sentence, app/name-guess.ts, or
+ * by the rest of the book, isMostlyName) is ignored only as it is printed, and any other word in every form (Ane, 28 Dec
+ * 2026), also where it has a capital only as the first word of a sentence. In a language whose analyser gives the dictionary words (해리는, 해리), each word is kept as a name, which also
  * helps to divide the text. No message: the panel goes on to the next word.
  */
 export function ignoreWord(language: string, printed: string, key: string, looksLikeAName: boolean): void {

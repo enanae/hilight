@@ -84,6 +84,36 @@ export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
   assert.equal(await isNamed(page, 'rosa'), false, 'the colour rosa stays a word');
 }
 
+/** Wait until the whole book has been read: how often each word comes is kept on the device just after. */
+const bookIsRead = (page) =>
+  page.waitFor(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open('hilight-library');
+        open.onsuccess = () => {
+          const keys = open.result.transaction('books').objectStore('books').getAllKeys();
+          keys.onsuccess = () => {
+            open.result.close();
+            resolve(keys.result.some((key) => String(key).startsWith('words:')));
+          };
+        };
+      }),
+    { message: 'the whole book read' },
+  );
+
+/** The sentence's first word has a capital either way: the rest of the book tells Rosa, the name, from Casa, a word. */
+export async function aNameThatBeginsASentenceIsIgnoredAloneAndAWordThereInEveryForm(ctx) {
+  const page = await openNames(ctx);
+  await bookIsRead(page);
+  await press(page, (await openWord(page, 'Rosa', 1)).ignore);
+  assert.equal(await isNamed(page, 'Rosa', 1), true, 'Rosa is a name where she begins the sentence');
+  assert.equal(await isNamed(page, 'Rosa'), true, 'and inside the other one');
+  const ignored = (text) => page.evaluate((t) => window.__e2e.words(t).map((s) => s.hasAttribute('data-skip')), text);
+  assert.deepEqual(await ignored('rosa'), [false], 'the colour rosa stays a word');
+  await press(page, (await openWord(page, 'Casa')).ignore);
+  assert.deepEqual([await ignored('Casa'), await ignored('casa')], [[true], [true, true]], 'casa is ignored in every form');
+}
+
 export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
   const page = await openNames(ctx);
   const ruiz = await openWord(page, 'Ruiz');

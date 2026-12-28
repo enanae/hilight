@@ -184,6 +184,7 @@ function spanishRevised() {
 export const NAMES_TEXT = [
   'Marta vivía en una casa pequeña junto al río Tajo. Su vecina, doña Rosa, tenía un jardín con flores de color rosa. Su hermano Tomás Ruiz hablaba poco.',
   'Pasaba las tardes en el taller de la calle San Martín, donde arreglaba relojes antiguos para los vecinos de Villanueva del Río. Una amiga de Buenos Aires le escribía cada mes.',
+  'Rosa levantó la mirada. Casa por casa buscaban a su gata.',
 ];
 
 function names() {
