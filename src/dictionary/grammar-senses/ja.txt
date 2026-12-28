@@ -117,9 +117,9 @@
 らしい	Auxiliary	seems, apparently
 らしい	Adjective	typical of, like a
 そう	Adverb	so, that way
-そう	Noun	looks like, seems
 そう	Suffix	looks, seems (忙しそう: looks busy)
-そう	Noun	I hear that
+そう	Auxiliary	I hear that, they say that
+そう	Adjective	looks, seems (忙しそう: looks busy)
 べし	Auxiliary	should, ought to
 はず	Noun	should, is expected to
 ため	Noun	for, in order to

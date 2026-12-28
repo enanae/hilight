@@ -6,3 +6,6 @@ export function bookKey(book: Pick<Book, 'title' | 'author'>): string | null {
   const title = book.title.trim();
   return title ? `${title}\n${book.author.trim()}` : null;
 }
+
+/** The title in a book's key. */
+export const titleInKey = (key: string): string => key.split('\n')[0]!;

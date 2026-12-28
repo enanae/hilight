@@ -7,7 +7,7 @@ export const CHOSEN: Record<string, unknown> = {
   corrections: { es: { joins: ['casa blanca'], splits: [], forms: [], names: ['Marta'] } },
   bookLanguages: [{ book: BOOK, language: 'es' }],
   bookDirections: { [BOOK]: 'across' },
-  bookPositions: [{ book: BOOK, sectionIndex: 3, scrollFraction: 0.25, textOffset: 120, lineShift: 0.4, edition: 'e1', sentence: 'Llegó la noche.', chapter: 'Capítulo 3' }],
+  bookPositions: [{ book: BOOK, sectionIndex: 3, scrollFraction: 0.25, textOffset: 120, lineShift: 0.4, edition: 'e1', sentence: 'Llegó la noche.', chapter: 'Capítulo 3', fragment: 'c3', left: { place: { sectionIndex: 1, scrollFraction: 0.5 }, label: 'Capítulo 1', path: [0], done: 0.5, progress: 0.2 } }],
   bookReading: { [BOOK]: { read: ['0', '0/2'], finished: true } },
   diary: [{ id: 's1', language: 'es', book: BOOK, title: 'Cuentos', start: 1_000, end: 2_000, startSection: 0, endSection: 1, words: [{ word: 'casa', looked: true }] }],
   sortFirstShown: ['es'],

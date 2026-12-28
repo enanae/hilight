@@ -23,7 +23,7 @@ function firstWords(text: string): string {
   return `${whole.replace(/[\s\p{P}]+$/u, '')}…`;
 }
 
-/** `title`, with a number when another book has it: a book's place is kept under its title, so two may not share one. */
+/** `title`, with a number when another book has or had it: a book's place is kept under its title, so two may not share one. */
 function unusedTitle(title: string, taken: readonly string[]): string {
   if (!taken.includes(title)) return title;
   let number = 2;

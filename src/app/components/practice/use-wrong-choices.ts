@@ -49,13 +49,13 @@ export function useWrongChoices(lang: string, bookWordsFor: (language: string) =
     const { source: dictionary } = sourceOf(lang);
     for (const word of words) {
       const entry = peekDefinition(lang, word);
-      const meaning = entry && shortMeaning(entry);
+      const meaning = entry && shortMeaning(entry, lang);
       if (meaning) pool.current.push({ text: meaning, wordClass: entryClass(entry) });
       else if (!entry) {
         reads.current++;
         void cachedEntry(lang, word, dictionary)
           .then((cached) => {
-            const found = cached && shortMeaning(cached);
+            const found = cached && shortMeaning(cached, lang);
             if (found) pool.current.push({ text: found, wordClass: entryClass(cached) });
           })
           .catch(() => {})

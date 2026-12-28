@@ -5,7 +5,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parsePatterns, patternWords } from '../src/phrases/grammar-patterns';
 import { threeChoices } from '../src/practice/choices';
-import { practiceDefinition, practiceGloss, withoutExamples } from '../src/practice/phrase-definition';
+import { practiceDefinition, practiceGloss } from '../src/practice/phrase-definition';
+import { withoutExamples } from '../src/practice/without-examples';
 
 const { readFileSync, readdirSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string; readdirSync(path: string): string[] }>('node:fs');
 

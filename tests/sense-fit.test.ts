@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { englishBase, fittingSense, ownWords, senseFittingTranslation } from '../src/dictionary/sense-fit';
 import { wordClass } from '../src/app/components/word-panel/senses';
+import { HELPER_NOT_ENDING } from '../src/text/analysers/japanese-word-class';
 import type { DictionaryEntry } from '../src/types';
 
 describe('the meaning the translation fits (F1)', () => {
@@ -23,6 +24,11 @@ describe('the meaning the translation fits (F1)', () => {
 
   it('matches a meaning made only of small words by them: "Ein Elefant" is "An elephant", the article, not the numeral', () => {
     expect(senseFittingTranslation(['one', 'the same', 'a, an'], 'An elephant wants to drink water.', 'en')).toBe(2);
+  });
+
+  it('counts only what the translation says of a long definition: "were working" is "to work", not "to be effective"', () => {
+    const hataraku = ['to work', 'to work properly, to operate; to be effective, to come into play'];
+    expect(senseFittingTranslation(hataraku, 'were working', 'en')).toBe(0);
   });
 
   it('reads square brackets as notes: Italian mangiare is "to eat", not "to gnaw … eat away at"', () => {
@@ -252,6 +258,19 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
     expect(fittingSense(only, translation, 'noun or adjective')).toBe(1);
     const making = [{ text: 'to make', partOfSpeech: 'Verb' }, { text: 'verbal noun of جَعَلَ', partOfSpeech: 'Noun' }];
     expect(fittingSense(making, null, 'noun, adjective or adverb'), 'the verb says more than the note').toBe(-1);
+  });
+});
+
+describe('Japanese そう, "I hear that" in 降るそうだ and "looks" in 降りそうだ', () => {
+  const sou = [
+    { partOfSpeech: 'Suffix', text: 'looks, seems', ownSense: true as const },
+    { partOfSpeech: 'Auxiliary', text: 'I hear that', ownSense: true as const },
+  ];
+  const seems = { whole: 'It seems to snow tomorrow.', own: ['seems'], to: 'en' };
+
+  it('is the one the grammar says, whatever the translation says', () => {
+    expect(fittingSense(sou, seems, HELPER_NOT_ENDING)).toBe(1);
+    expect(fittingSense(sou, seems, 'Suffix')).toBe(0);
   });
 });
 
