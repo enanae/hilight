@@ -1,6 +1,7 @@
 import { useRef } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
 import { shortMeaning } from '../../../practice/choices';
+import { listedPhraseOptions } from '../../../practice/listed-phrases';
 import { entryClass, type ClassedOption } from '../../../practice/word-class';
 
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
@@ -13,21 +14,27 @@ const POOL_WORDS = 80;
  */
 const BOOK_POOL_WORDS = 200;
 
+/** How many of the language's listed phrases, and of its grammar patterns, are drawn as wrong choices each session. */
+const LISTED_OF_A_KIND = 60;
+
 export interface WrongChoices {
   /** The meanings read so far, each with its word class. */
   options(): readonly ClassedOption[];
+  /** Those of the language's listed phrases and grammar patterns: for a reader who has too few of the kind. */
+  listed(): readonly ClassedOption[];
   /** Whether more are still being read from this device: a Recognise card short of choices waits for them. */
   reading(): boolean;
-  /** Read a new pool for a session of `words`: from the other saved words, and from the open book's. */
+  /** Read a new pool for a session of `words`: from the other saved words, the open book's, and the language's listed phrases. */
   read(words: readonly string[], savedWords: readonly string[]): void;
 }
 
 /**
  * The wrong choices of a session's Recognise cards: definitions kept on this device of words that are not in the
- * session. Once all are read, `redraw` draws a card that waits for them.
+ * session, and those of the language's listed phrases. Once all are read, `redraw` draws a card that waits for them.
  */
 export function useWrongChoices(lang: string, bookWordsFor: (language: string) => Promise<readonly string[]>, redraw: () => void): WrongChoices {
   const pool = useRef<ClassedOption[]>([]);
+  const listed = useRef<ClassedOption[]>([]);
   const reads = useRef(0);
 
   function read(words: readonly string[], savedWords: readonly string[]): void {
@@ -40,6 +47,11 @@ export function useWrongChoices(lang: string, bookWordsFor: (language: string) =
     reads.current++;
     void Promise.resolve(bookWordsFor(lang))
       .then((book) => readIntoPool(shuffled(book.filter((word) => !taken.has(word))).slice(0, BOOK_POOL_WORDS)))
+      .catch(() => {})
+      .finally(readDone);
+    reads.current++;
+    void listedPhraseOptions(lang, LISTED_OF_A_KIND, shuffled)
+      .then((options) => void (listed.current = options))
       .catch(() => {})
       .finally(readDone);
   }
@@ -70,7 +82,7 @@ export function useWrongChoices(lang: string, bookWordsFor: (language: string) =
     if (reads.current === 0) redraw();
   }
 
-  return { options: () => pool.current, reading: () => reads.current > 0, read };
+  return { options: () => pool.current, listed: () => listed.current, reading: () => reads.current > 0, read };
 }
 
 /** A copy of `items` in a new random order. */

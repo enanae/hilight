@@ -59,6 +59,9 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
 | Which words a list gives in Practice (all of them, whatever the level), and that an answer never moves an Unknown or Known one | `src/app/components/practice/list-items.ts` | `tests/targeted-practice.test.tsx` |
 | How a list shows its words | `src/app/components/ListWords.tsx` | `e2e/targeted-practice.e2e.mjs` |
+| Which wrong answers Practice offers beside a definition: of what kind (a noun, a verb, a phrase, a grammar pattern), of what shape, and never one that names a word instead of a meaning | kinds: `src/practice/word-class.ts`; shapes: `threeChoices` in `src/practice/choices.ts`; phrases and grammar from HiLight's own lists: `src/practice/listed-phrases.ts` | `tests/practice-believable-choices.test.ts` |
+| Which definition Practice and Sort show for a word in its sentence, and which form of the word it is of (`printed`) | `entryForSentence` in `src/app/sentence-help.ts`, through `src/app/entry-for-card.ts` | `tests/practice-believable-choices.test.ts`, `tests/expressions.test.ts` |
+| What a Sort card looks its word up as | `src/app/sort-lookup.ts` | `tests/sort-lookup.test.ts` |
 | How many right answers are left until a word is Known | `src/practice/until-known.ts` | `tests/until-known.test.ts` |
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |

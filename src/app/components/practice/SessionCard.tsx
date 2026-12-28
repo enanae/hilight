@@ -85,6 +85,7 @@ function PhraseOfSession({ lang, config, row, card, cards, onAnswer }: Pick<Prop
       sentence={row.sentence}
       note={row.note ?? null}
       choices={card.choices}
+      waiting={card.waiting}
       right={card.right}
       languageName={languageName(lang)}
       onAnswer={onAnswer}

@@ -19,6 +19,7 @@ import { NextWordButton } from '../word-panel/PanelControls';
 import { asSheet } from '../popup-place';
 import { DefinitionText } from '../BookPieces';
 import { reader } from '../../book-reader';
+import { cardLookup } from '../../sort-lookup';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { useWordTypes } from '../../../dictionary/word-types';
 import { useSteadyHeight } from './use-steady-height';
@@ -48,7 +49,7 @@ export function GiveLevelCard({ sort, onLevel, onNext }: Props): JSX.Element {
           <b class="book-lang" lang={sort.language}>
             {shownWord(item)}
           </b>
-          <Gloss key={item.word} word={item.word} lang={sort.language} />
+          <Gloss key={item.word} word={cardLookup(sort.language, item).word} lang={sort.language} />
         </p>
       </div>
       <div class="give-band give-levels">

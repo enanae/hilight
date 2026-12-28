@@ -173,6 +173,11 @@ export interface Definition {
    * dictionary's senses when the word is looked up. Never stored.
    */
   ownSense?: true;
+  /**
+   * Set on a definition of the form printed in a card's sentence, put before the dictionary form's (sentence-help.ts):
+   * that form, which the card then names ("apposta": on purpose, where the word is saved as apporre). Never stored.
+   */
+  printed?: string;
   /** Set on a definition in simple words (dictionary/simple-english.ts), put before the dictionary's. Never stored. */
   simple?: true;
   /** Set beside `simple` on a definition written for HiLight, not taken from Simple English Wiktionary. */

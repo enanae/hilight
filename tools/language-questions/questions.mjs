@@ -162,6 +162,7 @@ export const AREAS = [
       { ask: 'Do its words never change form?', goesIn: 'practice.wordsNeverChange', answer: 'setting', places: ['practice/choose.ts#unchangingOptions'] },
       { ask: 'Can an infinitive also be a noun with its own table?', goesIn: 'practice.infinitiveAsNoun', answer: 'setting' },
       { ask: 'Do its nouns have no gender?', goesIn: 'practice.nounsHaveGender', answer: 'setting', noIs: 'yes' },
+      { ask: 'Does the start of a word change the word before it (l’âne, an apple)?', goesIn: 'practice.startsThatChangeWordBefore', answer: 'words' },
     ],
   },
   {

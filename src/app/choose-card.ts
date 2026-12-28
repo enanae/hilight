@@ -8,6 +8,7 @@ import { loadParadigms, type ParadigmTable } from '../forms/paradigms';
 import { shortMeaning } from '../practice/choices';
 import { choosesFromTables, formOptions, infinitivesAreNouns, kindOfClass, nounsHaveGender, unchangingOptions, type ChooseSources, type FormTables } from '../practice/choose';
 import { grammarWords } from '../phrases/grammar-words';
+import { ownClass } from '../practice/word-class';
 import { tokenize, wordKey } from '../text/tokenizer';
 import type { DictionaryEntry } from '../types';
 import { levelForms } from '../vocab/level-forms';
@@ -57,24 +58,24 @@ export async function findChooseCard(word: string, language: string, needs: Choo
       const entry = entryOf(w);
       return entry && shortMeaning(entry, language);
     },
-    classOf: (w) => classOfEntry(entryOf(w)),
+    classOf: (w) => ownClass(entryOf(w)),
     // The card's own word by the entry it is asked with (its sentence's sense first), any other by its kept entry.
     sensesOf: (w) => sensesOf(w === answer || w === word ? (needs.entry ?? entryOf(w)) : entryOf(w)),
   };
   // The answer's word class, from its own entry: a word with no table of its kind (a numeral, an adverb) is offered
   // beside words of its class that don't change, never beside another kind's forms (Ane, 10 Dec: diez, andar, poder).
-  const answerKind = kindOfClass(classOfEntry(needs.entry));
+  const answerKind = kindOfClass(ownClass(needs.entry));
   let others: string[] | null;
   if (choosesFromTables(base)) {
     const [tables] = await Promise.all([loadParadigms(base), levelForms.load(language)]);
     if (!tables) return null;
-    const tablesOf: FormTables = { of: (w) => tables.of(w), formOf: (printed) => dictionaryForm(language, printed, tables), gendered: nounsHaveGender(base), infinitiveNouns: infinitivesAreNouns(base) };
+    const tablesOf: FormTables = { language: base, of: (w) => tables.of(w), formOf: (printed) => dictionaryForm(language, printed, tables), gendered: nounsHaveGender(base), infinitiveNouns: infinitivesAreNouns(base) };
     others =
       answerKind === 'other'
-        ? unchangingOptions(answer, language, sources, word, (w) => (w === answer ? classOfEntry(needs.entry) : classOfEntry(entryOf(w))))
+        ? unchangingOptions(answer, language, sources, word, (w) => (w === answer ? ownClass(needs.entry) : ownClass(entryOf(w))))
         : formOptions(answer, word, tablesOf, sources, word, answerKind ?? undefined);
   } else {
-    others = unchangingOptions(answer, language, sources, word, (w) => classOfEntry(entryOf(w)));
+    others = unchangingOptions(answer, language, sources, word, (w) => ownClass(entryOf(w)));
   }
   return others && !needs.signal.aborted ? { sentence, answer, others } : null;
 }
@@ -93,11 +94,6 @@ function dictionaryForm(language: string, printed: string, tables: ParadigmTable
 /** An entry's senses, its dictionary form's after its own, "plural of" lines left out; none without an entry. */
 function sensesOf(entry: DictionaryEntry | null | undefined): string[] {
   return entry ? [...entry.definitions, ...(entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf).map((d) => d.text) : [];
-}
-
-/** The word class of an entry's first line ("Numeral"), or null. */
-function classOfEntry(entry: DictionaryEntry | null | undefined): string | null {
-  return entry?.definitions[0]?.partOfSpeech.trim() || null;
 }
 
 /** The entries of saved words kept on this device, read once per language for a while: definitions and word classes. */

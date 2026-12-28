@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 99 questions about a language, in 135 places in 78 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 100 questions about a language, in 140 places in 80 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -222,6 +222,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Do its words never change form? | setting |  |  |  |  |  |  |  |  | ● |  |  |  |  | ● | ● |  | ● |  |  |  |  |  |  |
 | Can an infinitive also be a noun with its own table? | setting |  | ● | ● |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Do its nouns have no gender? | setting | ● |  |  |  |  |  | ● | ● | ● |  |  |  |  | ● | ● | ● | ● |  |  |  |  |  | ● |
+| Does the start of a word change the word before it (l’âne, an apple)? | words | ● |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 <details><summary>Where the code asks, and which field of the descriptions has the answer</summary>
 
@@ -241,6 +242,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Do its words never change form? Answered in `practice.wordsNeverChange`. Also asked in `practice/choose.ts#unchangingOptions`
 - Can an infinitive also be a noun with its own table? Answered in `practice.infinitiveAsNoun`. Also asked in no other place
 - Do its nouns have no gender? Answered in `practice.nounsHaveGender`. Also asked in no other place
+- Does the start of a word change the word before it (l’âne, an apple)? Answered in `practice.startsThatChangeWordBefore`. Also asked in no other place
 
 </details>
 
@@ -295,7 +297,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - zh: `app/chinese-from-book.ts`, `dictionary/chinese-reading-order.ts`, `languages/chinese.ts`, `languages/reading/chinese.ts`, `text/analysers/cedict.worker.ts`, `text/analysers/chinese-apart.ts`, `text/analysers/chinese-character-readings.ts`, `text/analysers/chinese-endings.ts`, `text/analysers/chinese-names.ts`, `text/analysers/chinese-pack.ts`, `text/analysers/chinese-places.ts`, `text/analysers/chinese-shared-pieces.ts`, `text/analysers/chinese-split-words.ts`, `text/analysers/chinese-variants.ts`, `text/analysers/chinese-words.ts`, `text/analysers/chinese.ts`, `text/analysers/hanzi-entries.ts`, `text/analysers/hanzi-table.ts`, `text/analysers/pinyin.ts`, `text/analysers/zhuyin.ts`, `text/cedict-wording.ts`, `text/chinese-class-in-context.ts`, `text/chinese-reading-style.ts`, `text/chinese-script.ts`
 - ar: `dictionary/arabic-lemma.ts`, `dictionary/arabic-vowels.ts`, `dictionary/arabic-word-class.ts`, `forms/arabic-hamza.ts`, `languages/arabic.ts`, `languages/reading/arabic.ts`, `text/arabic-marks.ts`, `text/arabic-pieces.ts`
 - uk: `forms/ukrainian-verbs.ts`, `languages/reading/ukrainian.ts`, `languages/ukrainian.ts`
-- hi: `dictionary/hindi-nukta.ts`, `dictionary/hindi-spelling.ts`, `languages/hindi.ts`, `languages/reading/hindi.ts`
+- hi: `dictionary/hindi-nukta.ts`, `dictionary/hindi-spelling.ts`, `languages/hindi.ts`, `languages/reading/hindi.ts`, `text/hindi-second-verb.ts`
 - th: `app/thai-words-apart.ts`, `languages/reading/thai.ts`, `languages/thai.ts`, `text/thai-class-in-context.ts`, `text/thai-names.ts`, `text/thai-syllable-parts.ts`, `text/thai-words-across.ts`, `text/thai-words-told-apart.ts`, `text/thai-words.ts`
 - vi: `languages/reading/vietnamese.ts`, `languages/vietnamese-family-words.ts`, `languages/vietnamese.ts`, `text/vietnamese-class-in-context.ts`, `text/vietnamese-describing-words.ts`, `text/vietnamese-tone-spelling.ts`, `text/vietnamese-words-list.ts`, `text/vietnamese-words.ts`
 - tr: `dictionary/turkish-endings.ts`, `forms/turkish-nouns.ts`, `forms/turkish-verbs.ts`, `forms/turkish-words.ts`, `languages/reading/turkish.ts`, `languages/turkish.ts`, `text/turkish-pieces.ts`

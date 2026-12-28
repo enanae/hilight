@@ -27,16 +27,17 @@ import { onNetworkChange } from '../dictionary/network';
 import { unsure, type Sort, type SortItem } from '../pile/pile';
 import { standsFor } from '../vocab/stands-for';
 import { sort } from './sort';
+import { cardLookup, type CardLookup } from './sort-lookup';
 import { splitAtWord, translateAround } from './sentence-help';
 import { shownSentence } from './components/sort/SortBar';
 
 /** How many cards ahead of the one shown (that one included) have their words looked up. */
 export const CARDS_AHEAD = 5;
 
-/** The words of a sort whose cards come next, nearest first. */
-export function wordsAhead(current: Sort | null): string[] {
+/** What the cards of a sort that come next look their words up as, nearest first. */
+export function lookupsAhead(current: Sort | null): CardLookup[] {
   if (!current) return [];
-  const cards = unsure(current).map((item) => item.word);
+  const cards = unsure(current).map((item) => cardLookup(current.language, item));
   switch (current.step) {
     case 'pass':
     case 'check':
@@ -58,12 +59,13 @@ export function sentencesAhead(current: Sort | null): SortItem[] {
 export function startSortAhead(): () => void {
   let language = '';
   let queue: LookAhead | null = null;
+  const printOf = new Map<string, CardLookup['print']>();
   const newQueue = () =>
     createLookAhead({
       clock: { now: () => Date.now(), setTimeout: (run, ms) => setTimeout(run, ms), clearTimeout: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>) },
-      isCached: async (word) => missedLately(fetchAheadKey(language, word)) || isLookupCached(language, word),
+      isCached: async (word) => missedLately(fetchAheadKey(language, word)) || isLookupCached(language, word, printOf.get(word)),
       lookup: async (word) => {
-        const result = await lookupWord(language, word, { background: true });
+        const result = await lookupWord(language, word, { ...printOf.get(word), background: true });
         if (result.ok) return 'found';
         if (result.reason !== 'not-found') return 'failed';
         rememberMissed(fetchAheadKey(language, word));
@@ -80,7 +82,9 @@ export function startSortAhead(): () => void {
       language = current.language;
       queue = newQueue();
     }
-    queue?.want(wordsAhead(current));
+    const ahead = lookupsAhead(current);
+    for (const { word, print } of ahead) printOf.set(word, print);
+    queue?.want(ahead.map(({ word }) => word));
     const sentences = sentencesAhead(current);
     const key = sentences.map((item) => item.word).join('\n');
     if (current && key !== translating) {

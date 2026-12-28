@@ -14,16 +14,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
-import type { LookupResult } from '../../../types';
+import type { DictionaryEntry, LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
+import { shownForm } from '../../../vocab/shown-forms';
 import { standsFor } from '../../../vocab/stands-for';
-import { entryShowing } from '../../shown-definition';
-import { useWordTypes } from '../../../dictionary/word-types';
-import { splitAtWord, useSentenceTranslations, withExpressionFirst, wordFromSentence, type WordInSentence } from '../../sentence-help';
-import { expressionInSentence } from '../../../phrases/expressions';
-import { useExpressionForSentence } from '../../expression-meaning';
-import { entryWithPronominal, knownPronominal, usePronominalLookup } from '../../pronominal-senses';
+import { entryForCard } from '../../entry-for-card';
+import { cardLookup } from '../../sort-lookup';
+import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
@@ -91,7 +89,7 @@ function CardFace({ item, lang, shown }: { item: SortItem; lang: string; shown: 
   return (
     <>
       <WordHead item={item} lang={lang} live>
-        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} around={around} /> : <Cover kind="definition" />}
+        {shown ? <Definition item={item} lang={lang} sentence={sentence} translations={translations} /> : <Cover kind="definition" />}
       </WordHead>
       <CardSentence item={item} lang={lang} />
       {sentence &&
@@ -115,25 +113,28 @@ function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
  * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word,
  * where the Vocabulary word page and the word panel put a definition.
  */
-function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null; around: WordInSentence | null }): JSX.Element {
-  const { word, heading, lang, translations, around } = props;
+function Definition({ item, lang, sentence, translations }: { item: SortItem; lang: string; sentence: string | null; translations: SentenceTranslations | null }): JSX.Element {
   const [result, setResult] = useState<LookupResult | null>(null);
-  const found = result?.ok ? result.entry : null;
-  const types = useWordTypes(lang);
-  usePronominalLookup(around, lang, found);
-  // Inside a fixed expression the word means the expression's meaning there, first ("lette etter mat": lete etter).
-  const expression = useExpressionForSentence(around ? expressionInSentence(around.sentence, around.word, lang, (key) => standsFor(key, word, lang)) : null, around?.sentence ?? null, lang);
   // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
   const arrived = useArrivesAfterWait(result === null);
   const [tries, setTries] = useState(0);
+  const { word, print } = cardLookup(lang, item);
   useEffect(() => {
     let live = true;
-    setResult(null);
-    void lookupWord(lang, word).then((found) => live && setResult(withCompoundEntry(word, found)));
+    void lookupWord(lang, word, print)
+      .then(async (found) => {
+        const whole = withCompoundEntry(word, found);
+        return whole.ok ? { ...whole, entry: namingPrinted(await entryForCard(whole.entry, word, sentence, lang), lang) } : whole;
+      })
+      .then((found) => live && setResult(found));
     return () => {
       live = false;
     };
-  }, [word, lang, tries]);
+  }, [word, lang, sentence, tries]);
+  const tryAgain = () => {
+    setResult(null);
+    setTries(tries + 1);
+  };
   return (
     <div class={`sort-definition${arrived ? ' hl-arrived' : ''}`} aria-live="polite">
       {result === null ? (
@@ -141,22 +142,27 @@ function Definition(props: { word: string; heading: string; lang: string; transl
       ) : result.ok && hasMeanings(result.entry) ? (
         <CardDefinitions
           lang={lang}
-          entry={expression ? withExpressionFirst(result.entry, expression) : entryShowing(entryWithPronominal(result.entry, knownPronominal(around, lang, result.entry), translations), { language: lang, word, around, translations }, types)}
+          entry={result.entry}
           hide={[]}
-          heading={heading}
+          heading={shownWord(item)}
         />
       ) : result.ok || result.reason === 'not-found' || wordFromSentence(translations) ? (
         <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (
         <>
           <p class="sort-note">Could not reach the dictionary.</p>
-          <button type="button" class="btn-secondary" onClick={() => setTries(tries + 1)}>
+          <button type="button" class="btn-secondary" onClick={tryAgain}>
             Try again
           </button>
         </>
       )}
     </div>
   );
+}
+
+/** The entry with a definition of the form printed in the sentence named by it, as the card is headed by the dictionary form: "apposta: on purpose" under apporre. */
+function namingPrinted(entry: DictionaryEntry, lang: string): DictionaryEntry {
+  return { ...entry, definitions: entry.definitions.map((sense) => (sense.printed ? { ...sense, text: `${shownForm(lang, sense.printed)}: ${sense.text}` } : sense)) };
 }
 
 /** No dictionary entry: the word read off its sentence's translation when this device made one, else saying so. */

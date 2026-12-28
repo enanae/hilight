@@ -56,6 +56,7 @@ import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../se
 import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
 import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
+import { shownSense } from '../../../practice/word-class';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { useKeyDown } from '../../use-key-down';
@@ -392,6 +393,28 @@ export interface WordCardProps extends Answers {
   onPickDefinition(text: string, picked: DefinitionPicked): void;
 }
 
+/** The card of a word whose dictionary entry could not be read: try again, or go on without it. */
+function OutOfReach({ word, level, lang, onSkip, onRetry }: Pick<WordCardProps, 'word' | 'level' | 'lang' | 'onSkip' | 'onRetry'>): JSX.Element {
+  return (
+    <>
+      <div class="practice-card">
+        <Headword word={word} level={level} lang={lang} />
+        <p class="practice-note">Could not reach the dictionary. Check your internet connection, then try again or skip this word.</p>
+      </div>
+      <div class="practice-actions">
+        <PreviousCard />
+        <button type="button" class="btn-secondary btn-small practice-retry" onClick={onRetry}>
+          Try again
+        </button>
+        <button type="button" class="btn-primary practice-skip" onClick={onSkip}>
+          Skip
+          <Icon name="chevron-right" class="btn-arrow" />
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function WordCard(props: WordCardProps): JSX.Element {
   const { lang, word, level, step } = props;
   const { text: sentence, searched, wordFound } = useCardSentenceSearch(word, lang, props.findSentence);
@@ -400,7 +423,9 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const result = props.result;
   const meant = result?.ok && hasMeanings(result.entry);
   const fromSentence = result !== null && !meant ? wordFromSentence(translations) : null;
-  const reading = readingShown(lang, word, meant ? result.entry.definitions[0]?.text : undefined);
+  // The definition of the form in the sentence stands beside that form: "on purpose" is apposta, not apporre.
+  const printed = result?.ok ? shownSense(result.entry)?.printed : undefined;
+  const reading = readingShown(lang, printed ?? word, meant ? result.entry.definitions[0]?.text : undefined);
   // The word's parts come with the answer, never before it, where they would give it away (WP5, study C2).
   const shownParts = useWordParts(lang, word);
   const parts = shownParts && <WordPartsLine parts={shownParts} lang={lang} class="practice-parts" />;
@@ -421,24 +446,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       />
     );
   if (result !== null && !result.ok && result.reason !== 'not-found' && !fromSentence) {
-    return (
-      <>
-        <div class="practice-card">
-          <Headword word={word} level={level} lang={lang} />
-          <p class="practice-note">Could not reach the dictionary. Check your internet connection, then try again or skip this word.</p>
-        </div>
-        <div class="practice-actions">
-          <PreviousCard />
-          <button type="button" class="btn-secondary btn-small practice-retry" onClick={props.onRetry}>
-            Try again
-          </button>
-          <button type="button" class="btn-primary practice-skip" onClick={props.onSkip}>
-            Skip
-            <Icon name="chevron-right" class="btn-arrow" />
-          </button>
-        </div>
-      </>
-    );
+    return <OutOfReach word={word} level={level} lang={lang} onSkip={props.onSkip} onRetry={props.onRetry} />;
   }
   const definitions =
     result === null ? <CardPlaceholder /> : meant ? (
@@ -470,7 +478,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <div class="practice-meaning-row">
-              <Headword word={word} level={level} lang={lang} reading={reading} />
+              <Headword word={word} printed={printed} level={level} lang={lang} reading={reading} />
               {/* There before the pick, its room kept and nothing shown, so the card stays still when it comes. */}
               {checkButton(false, true, !picked)}
             </div>
@@ -485,7 +493,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     return (
       <RecogniseWaiting undecided={props.undecided === true}>
         {label}
-        <Headword word={word} level={level} lang={lang} reading={reading} />
+        <Headword word={word} printed={printed} level={level} lang={lang} reading={reading} />
         {inSentence(false)}
       </RecogniseWaiting>
     );
@@ -543,7 +551,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
         // Back in its sentence the word needs no headword, unless it has a reading to show (FS9) or was not found there.
         answer={
           <>
-            {(!wordFound || reading) && <Headword word={word} level={level} lang={lang} reading={reading} message={false} />}
+            {(!wordFound || reading) && <Headword word={word} printed={printed} level={level} lang={lang} reading={reading} message={false} />}
             {parts}
             {/* The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */}
             {askedForm && (
@@ -565,7 +573,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
         <>
           {label}
           {/* The reading gives the answer away for a word in kanji: it shows with the meaning (fix story S8). */}
-          <Headword word={word} level={level} lang={lang} reading={shown ? reading : undefined} wordClass={shown && result?.ok ? firstWordClass(result.entry) : undefined} />
+          <Headword word={word} printed={printed} level={level} lang={lang} reading={shown ? reading : undefined} wordClass={shown && result?.ok ? firstWordClass(result.entry) : undefined} />
           {inSentence(false)}
         </>
       )}
@@ -700,14 +708,14 @@ function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; chi
 
 /** The word in its level's mark, answering tap and hold as in the book, and its reading when given. */
 /** The card's word; it holds the card's message (what Undo takes back) unless the card says it under its question (`message` false). */
-function Headword({ word, level, lang, reading, wordClass, message = true }: { word: string; level: Level; lang: string; reading?: string | undefined; wordClass?: string | undefined; message?: boolean }): JSX.Element {
+function Headword({ word, printed, level, lang, reading, wordClass, message = true }: { word: string; printed?: string | undefined; level: Level; lang: string; reading?: string | undefined; wordClass?: string | undefined; message?: boolean }): JSX.Element {
   return (
     // Direction from the language, not dir="auto": the word's own PanelWord carries dir="auto", and an auto parent skips
     // a child with its own dir, so it found no letters and fell back to left to right.
     <div class="practice-word book-lang" {...bookText(lang)}>
       {/* In the spelling the word list shows: a German noun with its capital (R23 sam-5: "schwester" here, "Schwester" there). */}
       <PanelWord word={word} level={level} lang={lang}>
-        {shownForm(lang, word)}
+        {shownForm(lang, printed ?? word)}
       </PanelWord>
       {reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
       {wordClass && <span class="practice-word-class"> {wordClass}</span>}
@@ -731,6 +739,8 @@ export interface PhraseCardProps extends Answers {
   /** The saved phrase, for the back of a card with no definition: "No translation yet", Get it and Add a definition (PD7). */
   row?: SavedPhrase | null;
   choices: readonly string[] | null;
+  /** Set at Recognise while the definitions to choose from are still read. */
+  waiting?: true | undefined;
   /** The right one of `choices`: its definition at Recognise, or the phrase itself when it is practised from a gap. */
   right?: string | null;
   languageName: string;
@@ -794,19 +804,21 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     pieces ? (
       <PatternSentence pieces={pieces} lang={lang} level={level} blank={blank} />
     ) : placed ? <PhraseSentence text={sentence!} phrase={text} lang={lang} level={level} blank={blank} /> : null;
+  const recognised = (picked: boolean) => (
+    <>
+      {label}
+      <div class="practice-meaning-row">
+        {phrase(true)}
+        {checkButton(!picked)}
+      </div>
+      {inSentence(false)}
+    </>
+  );
+  if (props.waiting) return <RecogniseWaiting undecided={false}>{recognised(false)}</RecogniseWaiting>;
   if (step === RECOGNISE && props.choices && translation) {
     return (
       <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right ?? translation} onAnswer={props.onAnswer} onShown={props.onShown}>
-        {(picked) => (
-          <>
-            {label}
-            <div class="practice-meaning-row">
-              {phrase(true)}
-              {checkButton(!picked)}
-            </div>
-            {inSentence(false)}
-          </>
-        )}
+        {recognised}
       </PickCard>
     );
   }

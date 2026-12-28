@@ -244,7 +244,7 @@ describe('phrases in a session', () => {
   it('move between levels as words do, and the end screen puts one back', async () => {
     levels.value = THREE_LEVELS;
     chosenStartSteps.value = { '3': 1 };
-    await savePhrase('a menudo', 'often');
+    await savePhrase('a menudo', 'a menudo-meaning');
     await openPractice();
     await start();
     await knowIt();
@@ -260,7 +260,7 @@ describe('phrases in a session', () => {
   it('go back a level with Previous, named by their text', async () => {
     levels.value = THREE_LEVELS;
     chosenStartSteps.value = { '3': 1 };
-    await savePhrase('a menudo', 'often');
+    await savePhrase('a menudo', 'a menudo-meaning');
     await openPractice();
     await start();
     await knowIt();
