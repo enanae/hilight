@@ -27,7 +27,12 @@ async function choose(ctx, path) {
 async function opened(ctx, path, firstText, { languagePack = false } = {}) {
   const page = await choose(ctx, path);
   // A language with no spaces between words asks for its language pack first.
-  if (languagePack) await page.clickButton('Download and start reading', { within: '.word-list-question', timeout: 20_000 });
+  if (languagePack) {
+    // The book's name is in the bottom bar meanwhile, clear of the screen's edge (it lay in the corner, cut off: 28 Dec 2026).
+    const { nameLeft } = await page.waitFor(() => document.querySelector('.word-list-question') && { nameLeft: document.querySelector('#book-title').getBoundingClientRect().left }, { timeout: 20_000, message: 'the question, with the name under it' });
+    assert.ok(nameLeft >= 16, `the book's name starts ${nameLeft} px from the edge`);
+    await page.clickButton('Download and start reading', { within: '.word-list-question', timeout: 20_000 });
+  }
   await page.waitFor((text) => window.__e2e.words().length > 0 && window.__e2e.root().textContent.includes(text), { timeout: 20_000, message: `${path} open as a book` }, firstText);
   const book = await page.evaluate(() => ({
     title: document.querySelector('#book-title')?.textContent ?? '',
