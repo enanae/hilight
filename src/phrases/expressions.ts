@@ -615,11 +615,12 @@ export function expressionAt(
       }
       // A verb-last expression as written ("zur Verfügung stehen") takes its verb in any form at its end.
       const asWritten = turnedFrom.get(text) ?? text;
-      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, (asWritten === text && endsInVerb(text, expressions, language)) || (isReflexive(pattern[0]!, language) && text.includes(` ${ANY} `)));
+      const verbAtEnd = (asWritten === text || isReflexive(pattern[0]!, language)) && endsInVerb(asWritten, expressions, language);
+      const matched = match(pattern, parts, start, anyForm, language, 0, [], false, verbAtEnd);
       const found = matched && pronounAt !== null ? { ...matched, own: [pronounAt, ...matched.own] } : matched;
       if (!found || !found.own.some((at) => parts[at]!.from === index)) continue;
       // "mich" for "sich" is no other form: it stands for the pronoun itself.
-      const anotherForm = part.word !== pattern[0] && !isReflexive(pattern[0]!, language);
+      const anotherForm = !writtenAs(part.word, pattern[0]!, language) && !isReflexive(pattern[0]!, language);
       // A verb with a pronoun is an expression in its own form only: "Ha det!" is goodbye, "Hadde det vært" is not.
       // The reflexive is the exception: "satte sig" is sette seg in any form (Undset's Jenny, 14 Dec).
       const ownWords = pattern.filter((word) => word !== ANY && word !== NO_OBJECT);
@@ -634,7 +635,7 @@ export function expressionAt(
       if (anotherForm && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word === pattern[0] && afterNounMarker(words, part.from, language) && isVerbs(expressions.get(asWritten) ?? '')) continue;
       if (anotherForm && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
-      if (!verb && !writtenAs(part.word, pattern[0]!, language) && matching(language).onlyVerbsInAnyForm && anotherForm && !startsWithVerb(pattern[0]!, asWritten, expressions, language)) continue;
+      if (!verb && anotherForm && matching(language).onlyVerbsInAnyForm && !startsWithVerb(pattern[0]!, asWritten, expressions, language)) continue;
       // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
       // only: "ei käy" is no way, "toista kertaa en käy" is I won't go a second time (held-out Finnish, 14 Dec).
       if (anotherForm && lists.has('negation', pattern[0]!)) continue;
@@ -658,7 +659,7 @@ export function expressionAt(
       if (particleAtEnd(words, parts[found.end]!.from, particleLast.has(text) ? text : asWritten, language)) continue;
       if (particleLast.has(text) && !endsClause(words, parts[found.end]!.from, language)) continue;
       if (isVerbLast(language) && verbLookalike(words, found.own.map((at) => parts[at]!), pattern, asWritten, language)) continue;
-      if ((turnedFrom.has(text) || (isReflexive(pattern[0]!, language) && endsInVerb(text, expressions, language))) && reflexiveOfAnother(words, found.own.map((at) => parts[at]!.from), language)) continue;
+      if ((turnedFrom.has(text) || verbAtEnd) && reflexiveOfAnother(words, found.own.map((at) => parts[at]!.from), language)) continue;
       if (turnedFrom.has(text) && !particleLast.has(text) && joinedVerbAtEnd(words, found.end, language)) continue;
       if (turnedFrom.has(text) && joinsClauses(words, parts[found.own[0]!]!.from, parts[found.end]!.from, found.own.map((at) => parts[at]!.from), language)) continue;
       if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
@@ -853,13 +854,12 @@ function verbLookalike(words: readonly string[], own: readonly Part[], pattern: 
   if (!found) return false;
   const printed = words[found.from]!;
   if (found.from > 0 && printed !== printed.toLocaleLowerCase(language)) return true;
-  // Last in the expression and right before a noun, it is an adjective: "mir die gleiche Tasse" is no sich gleichen.
+  const bareStem = found.word === verb.replace(/e?n$/u, '');
   const following = words[found.from + 1] ?? '';
-  if (found === own.at(-1) && following !== following.toLocaleLowerCase(language)) return true;
-  const stem = verb.replace(/e?n$/u, '');
-  if (found.word !== stem) return false;
-  if (found === own.at(-1)) return true;
   const next = following.toLocaleLowerCase(language);
+  // After its pronoun it is never a command, and right before a noun an adjective: "mir die gleiche Tasse" is no sich gleichen.
+  if (found === own.at(-1)) return bareStem || following !== next;
+  if (!bareStem) return false;
   const lists = grammarLists(language);
   return !lists.has('reflexive', next) && !lists.has('personal', next);
 }
