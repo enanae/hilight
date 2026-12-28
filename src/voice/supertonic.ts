@@ -1,11 +1,13 @@
 /**
  * Supertonic 3 (Supertone Inc.): one model that speaks 31 languages, used for those with no Piper voice we may share
- * (Korean, Japanese, Arabic, Hindi, Italian). It reads letters directly, with no pronunciation step: the text's
- * characters go in with the language's name around them, four small models turn them into speech in eight steps.
+ * (Korean, Japanese, Arabic, Hindi, Italian), and for Finnish, where the Piper voice reads single words badly. It reads
+ * letters directly, with no pronunciation step: the text's characters go in with the language's name around them, four
+ * small models turn them into speech in eight steps.
  * Follows Supertone's own web example (MIT), with the files as sherpa-onnx packs them: the character table and the
  * ten voices as binary files. Runs in the voice worker (voice.worker.ts).
  */
 import type * as Ort from 'onnxruntime-web/wasm';
+import { primaryLanguage } from '../languages/primary-language';
 
 /** The parts of tts.json that speaking needs. */
 export interface SupertonicConfig {
@@ -24,6 +26,14 @@ export interface SupertonicSessions {
 /** How many refining steps make the sound: Ane heard two (the quickest) and found it not good enough (17 Dec). */
 const STEPS = 8;
 const SPEED = 1;
+
+/**
+ * Which of the ten voices reads a language: the first, except in Finnish, where Ane chose a man's voice after hearing two
+ * Supertonic, two Kokkoro and the Piper voice side by side (28 Dec 2026).
+ */
+const FIRST_SPEAKER = 0;
+const SPEAKERS: Readonly<Record<string, number>> = { fi: 7 };
+export const speakerOf = (lang: string): number => SPEAKERS[primaryLanguage(lang)] ?? FIRST_SPEAKER;
 
 /** One of the ten voices: the two tensors that give it its sound. */
 interface Style {
@@ -95,7 +105,8 @@ function noise(length: number): Float32Array {
 }
 
 export class SupertonicVoice {
-  private readonly style: Style;
+  /** The voices that have spoken, by their number: read from `voices` when a language first needs them. */
+  private readonly styles = new Map<number, Style>();
 
   constructor(
     private readonly ort: typeof Ort,
@@ -103,9 +114,14 @@ export class SupertonicVoice {
     private readonly config: SupertonicConfig,
     /** For each character code below 65,536, its number for the model, or -1. */
     private readonly characters: Int32Array,
-    voices: ArrayBuffer,
-  ) {
-    this.style = readStyle(ort, voices, 0);
+    private readonly voices: ArrayBuffer,
+  ) {}
+
+  private styleFor(lang: string): Style {
+    const speaker = speakerOf(lang);
+    const style = this.styles.get(speaker) ?? readStyle(this.ort, this.voices, speaker);
+    this.styles.set(speaker, style);
+    return style;
   }
 
   get sampleRate(): number {
@@ -114,7 +130,8 @@ export class SupertonicVoice {
 
   /** `onStep` hears how far the speech has got, for measuring (the iPhone probe). */
   async say(text: string, lang: string, onStep?: (step: string) => void): Promise<Float32Array> {
-    const { ort, sessions, style, config } = this;
+    const { ort, sessions, config } = this;
+    const style = this.styleFor(lang);
     const prepared = prepareText(text, lang);
     const codes = Array.from(prepared, (character) => this.characters[character.codePointAt(0)!] ?? -1);
     const textIds = new ort.Tensor('int64', BigInt64Array.from(codes, BigInt), [1, codes.length]);

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { builtInVoice, hasBuiltInVoices, languagesWithVoices, voiceLeftOut, voiceSites } from '../src/voice/voice-table';
-import { prepareText, readStyle } from '../src/voice/supertonic';
+import { prepareText, readStyle, speakerOf } from '../src/voice/supertonic';
 import table from '../src/voice/voices.json';
 
 const voice = vi.hoisted(() => ({
@@ -102,6 +102,13 @@ describe('Supertonic', () => {
     expect(prepareText('여우', 'ko')).toBe(`<ko>${'여우'.normalize('NFKD')}.</ko>`);
     expect(prepareText('“Ciao” — disse ', 'it')).toBe('<it>"Ciao" - disse.</it>');
     expect(prepareText('Fine!', 'it')).toBe('<it>Fine!</it>');
+  });
+
+  it('reads Finnish with the voice Ane chose, and every other language with the first', () => {
+    vi.stubEnv('VITE_VOICES', SITES);
+    expect(builtInVoice('fi')?.engine).toBe('supertonic');
+    expect(speakerOf('fi-FI')).toBe(7);
+    expect(speakerOf('ko')).toBe(0);
   });
 
   it('takes one voice of voice.bin: its two tables, after the six numbers that give their shapes', () => {
