@@ -268,3 +268,32 @@ export async function aButtonLooksPressedAsTheFingerLands(ctx) {
     assert.equal(await page.evaluate(() => document.querySelectorAll('.under-finger').length), 0, `${name} is let go when the press is called off`);
   }
 }
+
+/**
+ * The bottom bar's buttons fill its whole height, to the screen's edge and past the bar's rounded corner: the press tint
+ * is on the rounded face in the button, never on that square (Ane, 28 Dec 2026).
+ */
+export async function theBottomBarTintsOnlyTheFaceOfThePressedButton(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 900 });
+  for (const [id, face] of [['btn-desk', '.footline-end-icon'], ['btn-contents', '.footline-book']]) {
+    const look = () =>
+      page.evaluate((button, inside) => {
+        const { backgroundImage, backgroundColor } = getComputedStyle(document.getElementById(button));
+        const drawn = getComputedStyle(document.querySelector(`#${button} ${inside}`));
+        return { button: `${backgroundImage} ${backgroundColor}`, face: drawn.backgroundColor, corners: parseFloat(drawn.borderRadius) };
+      }, id, face);
+    const before = await look();
+    const at = await page.evaluate((button) => window.__e2e.rect(document.getElementById(button)), id);
+    await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+    const pressed = await look();
+    assert.equal(pressed.button, before.button, `${id} itself, which is square, takes no tint`);
+    assert.notEqual(pressed.face, before.face, `${id} shows the press on its face`);
+    assert.ok(pressed.corners > 4, `the face of ${id} is rounded (${pressed.corners} px)`);
+    await page.touch('touchCancel', []);
+    await page.settled();
+    assert.deepEqual(await look(), before, `${id} looks as before once let go`);
+  }
+}
