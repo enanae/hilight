@@ -48,6 +48,7 @@ export function LevelBand({
   keys = true,
   disabled = false,
   ignore,
+  names: asked,
 }: {
   current: number | null;
   label: string;
@@ -55,7 +56,9 @@ export function LevelBand({
   /** Whether the digit keys set the level here (the word panel); elsewhere (Settings' Try) no key chip is shown. */
   keys?: boolean;
   disabled?: boolean;
-  ignore?: BandIgnore;
+  ignore?: BandIgnore | undefined;
+  /** False where the reader's own word panel has the levels without names; else as Settings has it. */
+  names?: boolean | undefined;
 }) {
   const shown = shownLevels.value;
   const off = offPath.value;
@@ -67,7 +70,7 @@ export function LevelBand({
   const sample = levelSample(lang);
   const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
-  const names = levelNamesShown() && levelNamesFit(shown);
+  const names = (asked ?? levelNamesShown()) && levelNamesFit(shown);
   const rowRef = useRef<HTMLDivElement>(null);
   useFollowFinger(rowRef);
   return (

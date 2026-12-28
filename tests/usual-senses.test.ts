@@ -156,8 +156,11 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
 
   it('puts the usual sense first', () => {
     useUsualSenses('ar', text);
-    const shape = entry('شكل', ['to be ambiguous', 'to form, to shape', 'shape, form, figure']);
+    const verb = entry('شكل', ['to be ambiguous', 'to form, to shape']);
+    const shape = { ...verb, definitions: [...verb.definitions, { partOfSpeech: 'Noun', text: 'shape, form, figure' }] };
     expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form; way');
+    // Printed as شَكَّلَ, the entry has the verb's lines only.
+    expect(texts(withUsualSenses('ar', 'شكل', verb))[0]).toBe('to form, to make up');
     const clap = entry('صفق', ['to slap, to smack', 'to set into motion', 'to flap, to clap']);
     expect(texts(withUsualSenses('ar', 'صفق', clap))[0]).toBe('to flap, to clap');
   });

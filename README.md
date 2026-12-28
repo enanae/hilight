@@ -259,6 +259,7 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | phrases, fixed expressions and grammar patterns, and finding them in the text | `src/phrases/` |
 | saved words and their levels, the books kept on the device, and counts over a whole book | `src/vocab/` |
 | the reader's own levels: their names, their looks and their order | `src/levels/` |
+| the word panel a reader has put together: what can be on it, and where | `src/word-panel/` |
 | notes on words | `src/notes/` |
 | Practice: which card comes next, when a word is due, the wrong answers to choose from | `src/practice/` |
 | Sort words: which words wait, and one round of sorting | `src/pile/` |

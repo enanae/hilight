@@ -12,7 +12,7 @@
  * - mới at the end of its clause or before "of" is "new" (thị trấn mới); before anything else "just, only then".
  * - nổi after a verb it bounds is "can" (không chịu nổi); before "up", "on" or a sound it is "to float, to rise".
  * - bạn before "of", "my" or "of his", or after "a" or a number, is "friend" (bạn tôi, một người bạn); elsewhere "you".
- * - bò before a direction is "to crawl" (bò vào); elsewhere "cow".
+ * - bò before a direction is "to crawl" (bò vào), but not after "herd" (đàn bò đi mất); elsewhere "cow".
  * - vàng after "colour", hair, a flower, a leaf... is "yellow"; elsewhere "gold".
  * - điều hoà after "machine" or a verb of switching is "air conditioner".
  * - cây before a tool or a bridge, quả before a ball, an egg or a hill, and lá before a letter or a flag only count them.
@@ -21,7 +21,15 @@
  * - nhỏ before a drop or a medicine is "to drip" (nhỏ giọt); elsewhere "small".
  * - ngọn before a candle, a mountain or a flame only counts it.
  * - nhà before what somebody works with names the person (nhà hoạt động "activist"); elsewhere "house".
- * - Nào before a comma calls somebody to do something.
+ * - Nào before a comma, or at the end of an urging (Đẩy ra nào!), calls somebody to do something.
+ * - đi is "go"; only at the end of an exclamation does it urge (Ăn đi!).
+ * - rồi at the end of its clause is "already" (đã cháy hết rồi); before another clause it is "then".
+ * - không asks yes or no only at the end of its clause; elsewhere "not".
+ * - cuối cùng at the start of its clause is "finally"; after a noun it is "last" (cú sút cuối cùng).
+ * - bác before "back" or a request is "to reject" (bác lại lời phê phán); elsewhere "uncle, aunt".
+ * - học by itself is "to study"; as the end of a science's name it belongs to that name (sinh học).
+ * - theo after a verb of moving is "follow" (chạy theo xe); elsewhere "according to".
+ * - nghe is "to hear, to listen"; only after a comma at the end of its clause does it ask "okay?".
  *
  * Pure.
  */
@@ -51,7 +59,9 @@ const RISES = /^\s(?:lên|trên|bật|tiếng|dậy|giận|loạn|cơn|bong bón
 const WHOSE_FRIEND = /^\s(?:tôi|mình|của|bè|thân|anh|em|cô|cậu|chị|ông|bà|nó|họ|gái|trai|học|cũ|đời|đồng hành)(?![\p{L}\p{M}])/iu;
 const A_FRIEND = ENDS_WITH('một|người|hai|ba|bốn|những người|vài|mấy|nhiều|tình|làm|kết|đám|cô|cậu|anh');
 const CRAWLS = /^\s(?:vào|ra|lên|xuống|qua|đến|tới|trên|quanh|trong|về|dưới|đi|lại|từ)(?![\p{L}\p{M}])/iu;
+const ANIMAL_COUNTED = ENDS_WITH('đàn|con|bầy');
 const THINGS_OF_COLOUR = ENDS_WITH('màu|tóc|hoa|lá|áo|da|sơn|đèn|ánh|nắng|sắc|thẻ|răng|mắt|bụi|cờ|đỏ|vỏ|bông|cúc');
+const AFTER_A_COLOUR = /(?:xanh|đỏ|trắng|đen|nâu|cam|hồng|tím|xám),\s$/iu;
 const COOLS = ENDS_WITH('máy|bật|tắt|cái|chiếc|sửa');
 const LETS_AIR = ENDS_WITH('xì|hết|bơm|đầy|bốc|xả|nén|đứt|hụt|lấy|nín|tắc|bằng|lò|xông');
 const BREATH_OR_STEAM = /^\s(?:thở|nước|dư)(?![\p{L}\p{M}])/iu;
@@ -65,6 +75,11 @@ const COUNTED_BY: Readonly<Record<string, RegExp>> = {
   lá: /^\s(?:thư|cờ|phiếu|bài|đơn|bùa|chắn|phổi)(?![\p{L}\p{M}])/iu,
 };
 
+const MOVES = ENDS_WITH('chạy|đuổi|đi|bay|bước|học|hát|dọc|nhìn|lắc lư');
+const FIRST_IN_CLAUSE = /(?:^|[\p{P}]\s*|(?:^|\s)(?:nhưng|và|rồi|thì|mà)\s)$/iu;
+const TURNED_DOWN = /^\s(?:lại|bỏ|đơn|đề nghị|yêu cầu)(?![\p{L}\p{M}])/iu;
+const EXCLAIMED = /^\s*!/u;
+
 const isFriend = (before: string, after: string): boolean => WHOSE_FRIEND.test(after) || A_FRIEND.test(before);
 
 /** The class of a word that is mostly another thing (see the list at the top): undefined where nothing beside it tells. */
@@ -77,7 +92,7 @@ function byNeighbours(word: string, before: string, after: string): string | und
     case 'bạn':
       return isFriend(before, after) ? 'noun' : 'pronoun';
     case 'bò':
-      return CRAWLS.test(after) ? 'verb' : 'noun';
+      return CRAWLS.test(after) && !ANIMAL_COUNTED.test(before) ? 'verb' : 'noun';
     case 'hơi':
       return LETS_AIR.test(before) || BREATH_OR_STEAM.test(after) ? 'noun' : 'adverb';
     case 'phi':
@@ -87,7 +102,7 @@ function byNeighbours(word: string, before: string, after: string): string | und
     case 'nhà':
       return WORKS_WITH.test(after) ? 'prefix' : 'noun';
     case 'vàng':
-      return THINGS_OF_COLOUR.test(before) ? 'adjective' : undefined;
+      return THINGS_OF_COLOUR.test(before) || AFTER_A_COLOUR.test(before) ? 'adjective' : undefined;
     case 'điều hòa':
     case 'điều hoà':
       return COOLS.test(before) ? 'noun' : undefined;
@@ -122,7 +137,23 @@ export function vietnameseClassInContext(word: string, before: string, after: st
     case 'thêm':
       return AT_START.test(before) || BEFORE_ADDING.test(before) ? 'verb' : 'adverb';
     case 'nào':
-      return /^\s*[,!]/u.test(after) && !/\p{L}\s*$/u.test(before) ? 'interjection' : 'determiner';
+      return EXCLAIMED.test(after) || (/^\s*,/u.test(after) && !/\p{L}\s*$/u.test(before)) ? 'interjection' : 'determiner';
+    case 'đi':
+      return EXCLAIMED.test(after) ? 'particle' : 'verb';
+    case 'rồi':
+      return CLAUSE_END.test(after) ? 'adverb' : 'conjunction';
+    case 'không':
+      return CLAUSE_END.test(after) ? undefined : 'adverb';
+    case 'cuối cùng':
+      return FIRST_IN_CLAUSE.test(before) ? 'adverb' : 'adjective';
+    case 'bác':
+      return TURNED_DOWN.test(after) ? 'verb' : 'noun';
+    case 'học':
+      return 'verb';
+    case 'theo':
+      return MOVES.test(before) ? 'verb' : undefined;
+    case 'nghe':
+      return CLAUSE_END.test(after) && /,\s*$/u.test(before) ? 'particle' : 'verb';
     default:
       return byNeighbours(word, before, after);
   }

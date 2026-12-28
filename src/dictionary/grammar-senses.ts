@@ -19,7 +19,7 @@ import { shortVowelsLeftOut } from '../languages/writing';
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
 import { shortSpelling, withFinalYa } from '../forms/arabic-hamza';
-import { tableForm } from '../forms/registry';
+import { formTable, tableForm } from '../forms/registry';
 
 /** A file's words, each to its senses in the order a reader meets them. */
 export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition[]> {
@@ -123,17 +123,25 @@ export function withGrammarSenses(language: string, word: string, entry: Diction
 }
 
 /**
- * The word's own senses as an entry of their own, for a word the dictionary has no page for (Turkish "mu", the question
- * particle), or null. A verb form's senses are left out: only the page says which verb it is a form of, and without it
- * the form would be saved as a word of its own ("tenía" instead of tener), so the lookup goes on to the table of forms.
+ * The word's own senses as an entry of their own, for a word that was found in no way (Turkish "mu", the question
+ * particle), or null. A verb form's senses name the verb the table of forms gives it, so that it keeps following that
+ * verb and is not saved as a word of its own ("tenía" is tener). Only the table can say so: while none is in use, a
+ * verb form's senses are left out.
  */
 export function ownEntryWithoutPage(language: string, word: string): DictionaryEntry | null {
-  const senses = grammarSensesOf(language, word)?.filter((sense) => !INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase()));
-  return senses && senses.length > 0 ? { word, phonetic: '', definitions: senses.map((sense) => ({ ...sense })) } : null;
+  const tableInUse = formTable(language) !== null;
+  const senses = grammarSensesOf(language, word)?.filter((sense) => tableInUse || !isInflected(sense)) ?? [];
+  if (senses.length === 0) return null;
+  const inTable = tableForm(language, word);
+  const verb = inTable !== null && inTable !== word ? inTable : undefined;
+  const definitions = senses.map((sense) => ({ ...sense, ...(verb && isInflected(sense) && { of: verb }) }));
+  const lemma = definitions[0]?.of;
+  return { word, phonetic: '', definitions, ...(lemma !== undefined && { lemma }) };
 }
 
 /** Word classes whose inflected forms a reader learns as forms of their dictionary form: a verb's. */
 const INFLECTED_CLASSES = new Set(['verb', 'auxiliary']);
+const isInflected = (sense: Definition): boolean => INFLECTED_CLASSES.has(sense.partOfSpeech.toLowerCase());
 
 /**
  * The verb the entry makes the word a form of ("era": a form of ser), or undefined. An own sense of such a form is a

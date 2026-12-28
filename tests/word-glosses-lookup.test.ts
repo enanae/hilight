@@ -75,7 +75,7 @@ describe('a Norwegian word Wiktionary has no entry for', () => {
 describe('a Hindi word in the spelling its dictionary does not have (25 Dec 2026)', () => {
   it('is looked up in the other one: मन्दिर is मंदिर, लगाई is लगायी', async () => {
     pages = { [encodeURIComponent('मंदिर')]: 'temple', [encodeURIComponent('लगायी')]: 'attached' };
-    for (const [printed, meaning] of [['मन्दिर', 'temple'], ['लगाई', 'attached']] as const) {
+    for (const [printed, meaning] of [['मन्दिर', 'temple'], ['लगाई', 'put, attached (आवाज़ लगाई: called out)']] as const) {
       const result = await lookupWord('hi', printed);
       expect(result.ok && result.entry.definitions[0]?.text).toBe(meaning);
     }

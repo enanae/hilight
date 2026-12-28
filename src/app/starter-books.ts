@@ -42,6 +42,11 @@ export function isOpenStoryCollection(book: { title: string; author: string }): 
   return STARTER_BOOKS.some((starter) => starter.title === book.title && starter.author === book.author && storyCount(starter) !== null);
 }
 
+/** The starter book that the open book is, by the title and author it gives itself, or null. */
+export function starterThatIs(book: { title: string; author?: string }): StarterBook | null {
+  return STARTER_BOOKS.find((starter) => starter.title === book.title && starter.author === book.author) ?? null;
+}
+
 /** How many stories a free book holds, or null where it is not a book of stories. */
 export function storyCount(starter: StarterBook): number | null {
   return starter.levels?.reduce((sum, count) => sum + count, 0) ?? starter.stories ?? null;

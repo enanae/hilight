@@ -19,6 +19,7 @@ import { bestSplit, keysOf, parseWordCounts, wordCountsOf, type WordCounts } fro
 import { doubledEnding } from './doubled-words';
 import { textHash } from './text-hash';
 import { withNamesCutAgain } from './thai-names';
+import { withWordsAcrossCuts } from './thai-words-across';
 import type { Token } from './tokenizer';
 
 /** At most this many of the browser's pieces are joined into one word. */
@@ -106,7 +107,7 @@ function withClauseEndsApart(words: readonly Token[]): Token[] {
 
 /** The words of a run of Thai pieces, split the best way the list allows (best-split.ts). */
 function splitRun(run: readonly Token[], words: WordCounts): Token[] {
-  const pieces = withNamesCutAgain(run.map((piece) => piece.text), words);
+  const pieces = withWordsAcrossCuts(withNamesCutAgain(run.map((piece) => piece.text), words), words);
   const sizes = bestSplit(pieces.length, MAX_PIECES, keysOf(pieces), words);
   const out: Token[] = [];
   let start = 0;

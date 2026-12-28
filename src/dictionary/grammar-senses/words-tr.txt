@@ -8,12 +8,8 @@ konusunda	Postposition	about, on the subject of
 yılında	Postposition	in the year (2019 yılında: in 2019)
 ayında	Postposition	in the month of (eylül ayında: in September)
 geri	Adverb	back
-gelecek	Adjective	next, future
-gelecek	Noun	future
 gelecekte	Adverb	in the future
-geçen	Adjective	last (geçen yıl: last year)
 geçtiğimiz	Adjective	last, past (geçtiğimiz hafta: last week)
-geçmiş	Noun	past
 geçmişte	Adverb	in the past
 ortaya	Adverb	into the open, out (ortaya çıkmak: to appear)
 meydana	Adverb	into being (meydana gelmek: to happen)
@@ -461,3 +457,116 @@ bilerek	Adverb	on purpose, knowingly
 yak	Verb	burn! (a command); also: a yak (an animal)
 çırpıyorum	Verb	I am clapping, I am flapping (el çırpmak: to clap your hands)
 üstünü	Noun	the top of it, the surface of it; para üstünü: the change (money given back)
+anansi	Proper noun	Anansi (the spider in West African stories)
+anita	Proper noun	Anita (a first name)
+kanyada	Proper noun	Kanyada (a name)
+koyi	Proper noun	Koyi (a surname)
+teli	Noun	a strand (of hair); a wire, a string
+tel	Noun	wire, string; strand (of hair)
+ot	Noun	grass, plant
+otlar	Noun	grass, plants
+otlara	Noun	to the grass, to the plants
+dikkatle	Adverb	carefully, with attention
+atılan	Adjective	thrown, thrown away
+açacaklar	Verb	they will open; they will dig (a well)
+dayanamamış	Verb	he, she or it could not resist, could not bear it
+dayanamayıp	Verb	unable to resist, unable to bear it
+terbiyesiz	Adjective	rude, bad-mannered
+dilinde	Noun	in his or her language, in your language; on his or her tongue
+onlardan	Pronoun	from them; of them
+gelenin	Noun	of the one who comes, of what comes (elinden gelenin en iyisi: the best that you can)
+karaltı	Noun	a dark shape, a shadowy figure
+karaltıya	Noun	to the dark shape, to the shadowy figure
+çifte	Adjective	double; a kick with both hind legs (çifte atmak: to kick)
+olabildiğince	Adverb	as much as possible
+dokunacağı	Verb	that he, she or it will touch; how it will be woven
+güvenle	Adverb	safely; with confidence
+güvende	Adverb	safe, in safety
+dolmuş	Verb	it filled up, it was full; a shared minibus
+dolmuştu	Verb	it had filled up, it was full
+kestirip	Verb	having something cut, having a ticket punched
+naylon	Adjective	nylon, plastic
+çerezler	Noun	snacks, nuts; cookies (on a website)
+ayrılığında	Noun	when leaving, at the parting
+ektiğim	Verb	that I planted, that I sowed
+rezil	Adjective	disgraced, shamed; disgraceful
+etrafa	Adverb	around, all around
+benimle	Pronoun	with me
+seninle	Pronoun	with you
+olanca	Adjective	all, with all of (olanca hızıyla: at full speed)
+sağa	Adverb	to the right
+büyükler	Noun	adults, older people
+yandığında	Verb	when it burns, when it burned
+kovanlarından	Noun	from their hives, from the beehives
+inmeye	Verb	to go down, to get off
+yarıyor	Verb	it is useful, it helps (ne işe yarıyor: what is it for)
+kalıp	Verb	staying (kalıp beklemek: to stay and wait); a mould, a pattern
+görünürde	Adverb	in sight, to be seen
+çalamayacağımı	Verb	that I will not be able to steal; that I will not be able to play
+kimseden	Pronoun	from anyone; from no one
+vahşi	Adjective	wild, savage
+yenmesini	Verb	that it is eaten, how it is eaten; that he or she beats someone
+akşamları	Adverb	in the evenings
+buruk	Adjective	bitter, sad; sharp (of a taste)
+duymasını	Verb	that he or she hears; that he or she feels
+ufaklık	Noun	little one, child; small change
+hatalıydım	Verb	I was wrong, I was at fault
+çatılı	Adjective	with a roof
+bilgelik	Noun	wisdom
+yukarıda	Adverb	above, up there
+yanımda	Adverb	beside me, with me
+akşam	Noun	evening; in the evening
+rahim	Noun	Rahim (a first name); womb, uterus
+rahim'e	Proper noun	to Rahim (a first name)
+rahim'in	Proper noun	of Rahim (a first name)
+tüyleri	Noun	his, her or its hair, fur or feathers; hairs, feathers
+tüylerini	Noun	his, her or its hair, fur or feathers
+tüylerimin	Noun	of my hair, of my fur, of my feathers
+oturduğu	Verb	where he, she or it lives or sits; that he or she sat on
+dalarken	Verb	while falling (asleep); while diving
+sokup	Verb	putting in; stinging
+yakmışlar	Verb	they burned, they lit; they hurt (canını yakmak: to hurt someone)
+fark	Noun	difference (fark etmek: to notice)
+yüzüyorlar	Verb	they are swimming
+gelecek	Noun	future
+gelecek	Adjective	next, future
+gelecek	Verb	he, she or it will come
+geçmiş	Noun	past
+geçmiş	Verb	he, she or it passed; it was late
+şeker	Noun	sugar; sweet, candy
+dolu	Adjective	full (bir dolu: a lot of)
+uzundu	Adjective	he, she or it was long or tall
+kovanın	Noun	of the beehive
+koyulmuş	Verb	he, she or it set about, began (doing something)
+küldür	Adverb	with a crash (paldır küldür: head over heels)
+peşine	Noun	after him, her or it (peşine düşmek: to chase)
+içindi	Postposition	it was for, it was in order to
+bak	Verb	look! (said to one person)
+vericiymiş	Adjective	it was giving (heyecan verici: exciting)
+yetişeceği	Verb	that he, she or it will grow; that he, she or it will be in time for
+okudu	Verb	he, she or it read; he or she studied (at a university)
+açtı	Verb	he, she or it opened; he, she or it was hungry
+dökülen	Verb	that falls out, that is shed, that is spilled
+kalkma	Noun	departure; getting up
+üstü	Noun	the top of it, the top (para üstü: change, money given back)
+bozulmaya	Verb	to be upset, to be offended; to break down
+çekti	Verb	he, she or it pulled; he or she took (a photo, a shot)
+çalımladı	Verb	he or she dribbled past, tricked (a player)
+kırmıyor	Verb	he, she or it does not break; he or she does not hurt or refuse (someone)
+yetiştirdim	Verb	I raised, I grew; I got (something) there in time
+geçen	Adjective	last (geçen yıl: last year)
+geçen	Verb	that passes, that went by
+cevizli	Adjective	with walnuts (hindistan cevizli: with coconut)
+direk	Adverb	directly, straight
+direk	Noun	pole, post
+oymuş	Pronoun	it was him, it was her, it was that one
+yada	Conjunction	or (more often written ya da)
+geçinmek	Verb	to get by, to make a living; to get along
+ha	Interjection	eh?, right?
+ker	Proper noun	Ker (a surname)
+asara	Proper noun	Asara (a surname)
+nantale	Proper noun	Nantale (a surname)
+bakmış	Verb	he, she or it looked
+karşılığında	Postposition	in return for, in exchange for
+örneğin	Adverb	for example
+olgun	Adjective	ripe; mature

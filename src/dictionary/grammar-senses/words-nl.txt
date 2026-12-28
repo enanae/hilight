@@ -37,7 +37,6 @@ slopen	Verb	crept, sneaked; also: to demolish
 straf	Noun	punishment; also: strong, harsh
 klappen	Verb	to clap; also: blows, slaps
 toeslaan	Verb	to strike, to attack; to slam shut
-brand	Noun	fire
 morgenlicht	Noun	morning light
 s	Particle	part of ’s nachts (at night), ’s avonds (in the evening), ’s morgens (in the morning)
 impala’s	Noun	impalas, African antelopes
@@ -46,3 +45,24 @@ snel	Adjective	fast, quick
 verder	Adverb	further, on; besides
 vind	Verb	I think (ik vind dat: I think that); I find
 schat	Noun	treasure; darling; also: I estimate (ik schat), he, she or it estimates (hij schat)
+was	Noun	wax; the washing
+hele	Adjective	whole, entire; very (een hele lange man: a very tall man)
+esther	Proper noun	Esther (a first name)
+kort	Adjective	short
+kort	Adverb	briefly, for a short time
+water	Noun	water
+brand	Noun	fire
+brand	Verb	burn, burns (brandt)
+fiets	Noun	bicycle
+fiets	Verb	I ride a bicycle
+schoffelsteel	Noun	handle of a hoe
+overweg	Noun	level crossing (over a railway); met iets overweg kunnen: to be able to use something well
+best	Adjective	best (mijn best doen: to do my best); quite, rather
+rose	Proper noun	Rose (a first name)
+rose	Adjective	pink
+zwaait	Verb	he, she or it waves; you wave
+verlangen	Noun	longing, desire
+verlangen	Verb	to long for, to desire
+wegsmelten	Verb	to melt away
+dichtknopen	Verb	to button up
+schijnen	Verb	to shine; to seem
