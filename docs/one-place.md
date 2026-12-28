@@ -70,7 +70,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |
 | What the steps of Practice are called, on its cards, in Settings and in Help | `STEP_WORDS` in `src/practice/steps.ts`; the website's Help repeats them in `tools/site-pages/help.mjs` | `tests/practice.test.tsx` |
-| Which words Practice asks by themselves when their time comes | `comesInPractice` in `src/app/practice-round.ts` | `tests/practice-today.test.ts` |
+| Which words Practice asks by themselves when their time comes | `comesInPractice` and `wordsInPractice` in `src/app/practice-round.ts` | `tests/practice-today.test.ts` |
 | What Continue reading opens from a place over the page | `src/app/continue-reading.ts` | `e2e/practice-today.e2e.mjs` |
 | How many new words Practice brings, for Practise on Home and for “Words to practise today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |

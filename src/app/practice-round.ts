@@ -32,6 +32,20 @@ export function comesInPractice(config: LevelConfig, starts: ReadonlyMap<Level, 
 }
 
 /**
+ * The saved words Practice asks by itself, now or on a later day, for Home and for Practice's own start: each once, under
+ * the word its level belongs to, as the reader's words are counted (rule 8), so two saved forms of one word are one.
+ */
+export function wordsInPractice(language: string, config: LevelConfig, starts: ReadonlyMap<Level, StartStep>): string[] {
+  const kept = records(language);
+  const words = new Map<string, string>();
+  for (const { word, level } of vocabulary.saved(language)) {
+    const levelWord = vocabulary.levelWord(language, word);
+    if (comesInPractice(config, starts, level, kept[levelWord])) words.set(levelWord, word);
+  }
+  return [...words.values()];
+}
+
+/**
  * The words that wait to be practised in `language`: those due again, the longest waiting first, and those never
  * practised, the newest first. None until the records are read, when every word would look never practised.
  */
@@ -41,17 +55,8 @@ export function waitingWords(language: string, now = Date.now()): { due: string[
   const starts = startSteps(config, chosenStartSteps.value);
   const wordRecords = records(language);
   const recordOf = (word: string) => wordRecords[vocabulary.levelWord(language, word)];
-  // Each saved word once, under the word its level belongs to, as Practice counts them (rule 8).
-  const saved = [
-    ...new Map(
-      vocabulary
-        .saved(language)
-        .filter((s) => comesInPractice(config, starts, s.level, recordOf(s.word)))
-        .map((s) => [vocabulary.levelWord(language, s.word), s.word]),
-    ).values(),
-  ];
   // A word missed today waits for another day: Practice has just ended with "Done for today" (practice-today.ts).
-  const notToday = saved.filter((word) => !answeredToday(recordOf(word), now));
+  const notToday = wordsInPractice(language, config, starts).filter((word) => !answeredToday(recordOf(word), now));
   const { due, fresh } = dueParts(notToday, recordOf, now);
   const markedAt = (word: string) => vocabulary.changedAt(language, vocabulary.levelWord(language, word)) ?? 0;
   return { due, fresh: [...fresh].sort((a, b) => markedAt(b) - markedAt(a)) };

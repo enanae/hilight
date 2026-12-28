@@ -13,7 +13,7 @@ import { bookWordsOf } from '../../../vocab/db';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { openBookWords } from '../../book-words';
-import { comesInPractice } from '../../practice-round';
+import { comesInPractice, wordsInPractice } from '../../practice-round';
 import { shelfIdOf } from '../../shelf';
 import { shownBook } from '../../what-is-open';
 import { inTurn, isPractised, phraseIdOf, phraseItem, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
@@ -64,25 +64,16 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
     const id = phraseIdOf(item);
     return id !== null ? recordIn(phraseRecords)(id) : recordIn(wordRecords)(vocabulary.levelWord(lang, item));
   };
-  // The due ones first, then those never practised (rule 9, dueParts): "All due" takes the due ones. Each saved word
-  // once, under the word its level belongs to, as the reader's words are counted (rule 8): two saved forms of one word
-  // are one word due.
+  // The due ones first, then those never practised (rule 9, dueParts): "All due" takes the due ones.
   const movesLevels = practiceMovesLevels.value;
   const anyParts = (): { due: string[]; fresh: string[] } => {
-    const words = [
-      ...new Map(
-        saved
-          .filter((s) => comesInPractice(config, starts, s.level, recordIn(wordRecords)(vocabulary.levelWord(lang, s.word))))
-          .map((s) => [vocabulary.levelWord(lang, s.word), s.word]),
-      ).values(),
-    ];
     const phrases = withPhrases
       ? [...allPhrases]
           .reverse()
           .filter((p) => comesInPractice(config, starts, p.level, recordIn(phraseRecords)(p.id)))
           .map((p) => phraseItem(p.id))
       : [];
-    const wordParts = dueParts(words, recordOf, now());
+    const wordParts = dueParts(wordsInPractice(lang, config, starts), recordOf, now());
     // Words never practised come in the order the open book gives them: the most frequent first (Ane, 10 Dec).
     wordParts.fresh = bookOrder(bookCounts(), wordParts.fresh, (word) => vocabulary.levelWord(lang, word));
     const phraseParts = dueParts(phrases, recordOf, now());
