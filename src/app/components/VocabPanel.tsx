@@ -25,7 +25,7 @@ import { useEscapeCloses } from '../escape';
 import { reader } from '../book-reader';
 import { useDayStacks } from './vocab/use-day-stacks';
 import { useFocusReturn } from '../focus';
-import { useComesInFirstTime } from '../comes-in';
+import { useComesInFirstTime, usePageCard } from '../comes-in';
 import { suggestsNames } from '../names';
 import { language, lastLooked, levels, panel, vocabularyVersion, bookSplitting } from '../state';
 import { useWordPageStack } from './vocab/use-word-page-stack';
@@ -93,6 +93,7 @@ export function VocabPanel(): JSX.Element {
   const panelElement = useRef<HTMLDivElement>(null);
   // The first opening comes in as later ones do.
   useComesInFirstTime(open, panelElement);
+  usePageCard(open, panelElement);
   // No swipe down to close, and so no handle: Vocabulary is a whole page of lists, and a pull down meant as a scroll up
   // closed it (Ane, 10 Dec: "maybe only use the button for closing"). Close, the phone's back and Escape close it.
   // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab

@@ -44,7 +44,7 @@ async function openBook(ctx, size, book = ctx.books.messy) {
 }
 
 /** Whether something moves on `selector` (a transition or an animation, its own or the stylesheet's). */
-const moves = (selector) => document.querySelector(selector)?.getAnimations().some((a) => a.playState === 'running') ?? false;
+const moves = (selector) => document.querySelector(selector)?.getAnimations({ subtree: true }).some((a) => a.playState === 'running') ?? false;
 
 /** Its box once still, and whether all of it is on screen and is what is drawn at its middle. */
 const restingBox = (selector) => {
@@ -154,9 +154,212 @@ async function everyFrame(page, read, action, ms = 600) {
   });
 }
 
-/** Help's place and its copy on the way out, by their left and top edges, each frame. */
+/** Each frame: where the title of the place `selector` stands and its paper, wherever it is open or going; and the book's card. */
+const cardFrames = (selector) => `() => {
+  const place = document.querySelector('${selector}.leaving') ?? document.querySelector('${selector}');
+  const top = (el) => (el && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' ? Math.round(el.getBoundingClientRect().top) : null);
+  const band = place?.querySelector('.card-band') ?? place;
+  return {
+    title: top(band?.querySelector('.frame-title')),
+    paper: top(place?.querySelector('.card-edge')),
+    book: top(document.querySelector('.reader-content-area')),
+  };
+}`;
+
+/**
+ * Safari scrolls to the button that has focus a moment after a place opens (seen on the iPhone simulator, 27 Dec 2026):
+ * Practice was scrolled up by most of the screen while its card was still below, title and all. Chrome does not, so
+ * the test does it for Safari in the first frame of the move.
+ */
+export async function phoneAPageIsNotScrolledWhileItsCardComes(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  for (const [name, selector] of [['Practice', '.practice-content'], ['Settings', '.settings-book']]) {
+    await page.evaluate((place) => {
+      window.__scrolledTo = false;
+      const tick = () => {
+        const moving = document.querySelector(`${place}.card-moving`);
+        if (!moving) return requestAnimationFrame(tick);
+        [...moving.querySelectorAll('button')].at(-1).scrollIntoView();
+        window.__scrolledTo = true;
+      };
+      requestAnimationFrame(tick);
+    }, selector);
+    const frames = (await everyFrame(page, cardFrames(selector), () => page.openPlace(name))).filter((f) => f.paper !== null);
+    assert.ok(await page.evaluate(() => window.__scrolledTo), `${name}: the button was scrolled to while the card moved`);
+    assert.equal(new Set(frames.map((f) => f.title)).size, 1, `${name}: its title stays on the table: ${JSON.stringify(frames)}`);
+    await page.key('Escape');
+    await settle(page);
+  }
+}
+
+/** Nothing drawn for a move is left once it is over. */
+const leftOver = () => [...document.querySelectorAll('.card-moving, .card-edge, .card-band, .leaving, [data-book-card]')].map((el) => el.className);
+
+/**
+ * Cards move, the table does not (Ane, 27 Dec 2026): a whole page on a phone took its band of table up over the book
+ * with it. Its title stays where it stands in every frame, its paper slides, and the book's card makes room under it.
+ */
+export async function phoneOnlyTheCardOfAPageMoves(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  for (const [name, selector] of [['Practice', '.practice-content'], ['Vocabulary', '#vocab-panel'], ['Settings', '.settings-book']]) {
+    const bookAtRest = await page.evaluate(() => Math.round(document.querySelector('.reader-content-area').getBoundingClientRect().top));
+    for (const [way, act] of [['opening', () => page.openPlace(name)], ['closing', () => page.key('Escape')]]) {
+      const frames = (await everyFrame(page, cardFrames(selector), act)).filter((f) => f.paper !== null);
+      assert.ok(frames.length >= 4, `${name}, ${way}: its card is seen moving: ${JSON.stringify(frames)}`);
+      assert.equal(new Set(frames.map((f) => f.title)).size, 1, `${name}, ${way}: its title stays on the table: ${JSON.stringify(frames)}`);
+      const papers = frames.map((f) => f.paper);
+      assert.ok(Math.max(...papers) - Math.min(...papers) > 200, `${name}, ${way}: its paper slides: ${papers}`);
+      assert.ok(frames.some((f) => f.book > bookAtRest), `${name}, ${way}: the book's card makes room: ${JSON.stringify(frames)}`);
+      await settle(page);
+      assert.deepEqual(await page.evaluate(leftOver), [], `${name}, ${way}: nothing of the move is left`);
+      assert.equal(await page.evaluate(() => Math.round(document.querySelector('.reader-content-area').getBoundingClientRect().top)), bookAtRest, `${name}, ${way}: the book's card is back`);
+    }
+  }
+}
+
+/** A message that stays, as a page comes and goes over the book: clear of the page's last row, then back where it was. */
+export async function phoneAMessageKeepsClearOfAPageThatComesAndGoes(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  // A full device: the message that a word is not saved stays on screen.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('No room', 'QuotaExceededError');
+    };
+  });
+  const word = await page.evaluate(() => window.__e2e.words().find((s) => window.__e2e.inView(s) && s.dataset.level === '0' && s.textContent.length > 3).textContent);
+  await page.markWord(word);
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('.slip-area .unsaved-line'), { message: 'the message that the word is not saved' });
+  await settle(page);
+  const edge = (selector, side) => page.evaluate((s, e) => Math.round(document.querySelector(s).getBoundingClientRect()[e]), selector, side);
+  const atRest = await edge('.slip-area .unsaved-line', 'bottom');
+  // By its key: the message lies over that row of the menu.
+  await page.key('v');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-bottom'), { message: 'Vocabulary open' });
+  await settle(page);
+  const lastRow = await edge('#vocab-panel .vt-bottom', 'top');
+  const foot = await edge('.slip-area .unsaved-line', 'bottom');
+  assert.ok(foot <= lastRow, `the message (foot ${foot}) is above Vocabulary's last rows (${lastRow})`);
+  await close(page, '#vocab-panel.open');
+  await settle(page);
+  assert.equal(await edge('.slip-area .unsaved-line', 'bottom'), atRest, 'the message is back where it was');
+  await page.close();
+}
+
+/** A finger that swipes a page down takes its card, not the table: let go early, the card goes back; pulled on, it closes. */
+export async function phoneASwipeDownTakesTheCardAlone(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.openPlace('Settings');
+  await settle(page);
+  const title = await page.evaluate(() => window.__e2e.rect(document.querySelector('.settings-book .frame-title')));
+  const tops = () => {
+    const place = document.querySelector('.settings-book[open]:not(.leaving)');
+    return place && ['.frame-title', '.frame-body'].map((part) => Math.round(place.querySelector(part).getBoundingClientRect().top));
+  };
+  const rest = await page.evaluate(tops);
+  const pull = async (px) => {
+    await page.touch('touchStart', [{ x: title.x, y: title.y }]);
+    for (let moved = 20; moved <= px; moved += 20) await page.touch('touchMove', [{ x: title.x, y: title.y + moved }]);
+    await new Promise((done) => setTimeout(done, 150));
+  };
+  await pull(60);
+  assert.deepEqual(await page.evaluate(tops), [rest[0], rest[1] + 60], 'the paper follows the finger, the title stays');
+  await page.touch('touchEnd', []);
+  await settle(page);
+  assert.deepEqual(await page.evaluate(tops), rest, 'let go early, it goes back');
+  await pull(200);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => !document.querySelector('.settings-book'), { message: 'Settings closed' });
+  await settle(page, 700);
+  assert.deepEqual(await page.evaluate(leftOver), [], 'nothing of the move is left');
+  await page.close();
+}
+
+/** Going Home draws the book's card back off the start page, and a book opened slides up over it: the start page is there under it. */
+async function homeAndBack(ctx, size) {
+  const page = await openBook(ctx, size, ctx.books.spanish);
+  const frame = () => {
+    const start = document.querySelector('#upload-area');
+    const book = document.querySelector('.reader-area.open .reader-content-area');
+    const box = start.getBoundingClientRect();
+    return { book: book ? Math.round(book.getBoundingClientRect().top) : null, start: box.height > 0 ? Math.round(box.top) : null };
+  };
+  const ways = [
+    ['going Home', async () => (await page.openDesk(), await settle(page), await page.clickButton('Home', { within: '#desk' }))],
+    ['opening the book', () => page.clickButton('Continue reading', { partial: true })],
+  ];
+  for (const [way, act] of ways) {
+    const frames = await everyFrame(page, frame, act, 900);
+    const moving = frames.filter((f) => f.book !== null && f.start !== null);
+    const books = moving.map((f) => f.book);
+    assert.ok(moving.length >= 4, `${way}: both are seen: ${JSON.stringify(frames)}`);
+    assert.ok(Math.max(...books) - Math.min(...books) > 200, `${way}: the book's card slides: ${books}`);
+    assert.equal(new Set(frames.filter((f) => f.start !== null).map((f) => f.start)).size, 1, `${way}: the start page stays where it is`);
+    await settle(page);
+    assert.deepEqual(await page.evaluate(leftOver), [], `${way}: nothing of the move is left`);
+  }
+  assert.ok((await page.evaluate(() => window.__e2e.words().length)) > 0, 'the book is back with its words');
+  await page.close();
+}
+
+export async function phoneTheBooksCardSlidesOverTheStartPage(ctx) {
+  await homeAndBack(ctx, PHONE);
+}
+
+export async function laptopTheBooksCardSlidesOverTheStartPage(ctx) {
+  await homeAndBack(ctx, LAPTOP);
+}
+
+/**
+ * A tap made while the book's card slides opens no word: the one there as the finger lifts is not the one it came down
+ * on, nor the one the reader aimed at (28 Dec 2026: "el" for "vivía"). Tapped at rest, a word opens.
+ */
+export async function phoneATapOnTheSlidingBookOpensNoWord(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.openDesk();
+  await settle(page);
+  await page.clickButton('Home', { within: '#desk' });
+  await settle(page);
+  // Slow enough to press in the middle of.
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...given) {
+      const move = animate.apply(this, given);
+      move.playbackRate = 0.05;
+      return move;
+    };
+  });
+  await page.clickButton('Continue reading', { partial: true });
+  /** The middle of the first word of the sliding card that is on screen, or null. */
+  const wordNow = () => {
+    if (!document.querySelector('[data-book-card]')) return null;
+    const box = window.__e2e.words().map((word) => word.getBoundingClientRect()).find((r) => r.top > 150 && r.bottom < innerHeight - 150);
+    return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+  };
+  const opened = () => page.evaluate(() => window.__e2e.popupLabel());
+  await page.waitFor(wordNow, { message: 'a word on the sliding card' });
+  await page.touch('touchStart', [await page.evaluate(wordNow)]);
+  await page.touch('touchEnd', []);
+  assert.ok(await page.evaluate(() => document.querySelector('[data-book-card]') !== null), 'the whole tap came while the card slid');
+  await page.touch('touchStart', [await page.evaluate(wordNow)]);
+  await page.evaluate(() => document.getAnimations().forEach((move) => move.finish()));
+  await page.waitFor(() => !document.querySelector('[data-book-card]'), { message: 'the card at rest' });
+  await page.touch('touchEnd', []);
+  await settle(page);
+  assert.equal(await opened(), null, 'no word was opened');
+  const word = await page.wordRect('vivía', 0, { scroll: true });
+  await page.touch('touchStart', [{ x: word.x, y: word.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of vivía', { message: 'the word tapped at rest' });
+  await page.close();
+}
+
+/** Help's card and its copy on the way out, by the left and top edges of its paper, each frame: on a phone the page itself stays. */
 const helpFrames = () => {
-  const at = (el) => (el ? [Math.round(el.getBoundingClientRect().left), Math.round(el.getBoundingClientRect().top)] : null);
+  const at = (el) => {
+    const r = el?.querySelector('.frame-body').getBoundingClientRect();
+    return r ? [Math.round(r.left), Math.round(r.top)] : null;
+  };
   return { open: at(document.querySelector('.help-content:not(.diary-content):not(.leaving)[open]')), leaving: [...document.querySelectorAll('.help-content.leaving')].map(at) };
 };
 
@@ -167,7 +370,7 @@ async function helpInterrupted(ctx, size, axis) {
   await focusBook();
   const closing = await everyFrame(page, helpFrames, async () => {
     await page.key('?');
-    await page.waitFor((s) => document.querySelector(s)?.getAnimations().some((a) => a.currentTime > 60), { interval: 10 }, `${HELP}[open]`);
+    await page.waitFor((s) => document.querySelector(s)?.getAnimations({ subtree: true }).some((a) => a.currentTime > 60), { interval: 10 }, `${HELP}[open]`);
     await page.key('Escape');
   });
   await settle(page);
@@ -181,7 +384,7 @@ async function helpInterrupted(ctx, size, axis) {
   await settle(page);
   const reopening = await everyFrame(page, helpFrames, async () => {
     await page.key('Escape');
-    await page.waitFor(() => document.querySelector('.help-content.leaving')?.getAnimations()[0]?.currentTime > 60, { interval: 10 });
+    await page.waitFor(() => document.querySelector('.help-content.leaving')?.getAnimations({ subtree: true })[0]?.currentTime > 60, { interval: 10 });
     await focusBook();
     await page.key('?');
   });

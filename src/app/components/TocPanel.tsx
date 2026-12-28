@@ -20,7 +20,7 @@ import { formatCount } from '../format';
 import { Icon } from './Icon';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
-import { useSwipeDownToClose } from '../swipe-close';
+import { useSwipeDownToClose } from '../use-swipe-down';
 import { usePullUp } from '../pull-up';
 import { scrollWithin } from '../scroll-within';
 import { CHAPTER_WORDS } from '../../text/chapter-words';

@@ -225,6 +225,8 @@ export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
   await page.settled();
   await checkAll('Vocabulary', '.joined-row > button, .btn-secondary');
   await page.key('Escape');
+  // The book takes no press while its card goes back up (press-guard.ts).
+  await page.waitFor(() => !document.querySelector('.card-moving, .leaving'), { message: 'Vocabulary gone and the book at rest' });
 
   const word = await page.wordRect('casa');
   await page.longPress(word.x + word.width / 2, word.y + word.height / 2);

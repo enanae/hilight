@@ -61,6 +61,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How an icon is drawn, and which icon a tab has | `src/app/components/Icon.tsx`; the tabs: `TAB_ICONS` in `PlaceTabs.tsx`; "Back up now": `back-up-icon.ts` | |
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
+| When the book takes no press, as its card slides | `src/app/press-guard.ts` | `tests/press-guard.test.ts`, `e2e/motion-on.e2e.mjs` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS | `tests/guards/one-place.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |

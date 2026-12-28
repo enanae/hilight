@@ -134,7 +134,9 @@ function currentWord(): string | null {
 }
 
 async function start(): Promise<void> {
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^(Start|Warm up) with/ })));
+  // Practice opens before its words are read, and Start comes with them.
+  const button = await screen.findByRole('button', { name: /^(Start|Warm up) with/ });
+  await act(() => void fireEvent.click(button));
   // Every word of the session is looked up when it starts.
   await lookupsSettle();
 }

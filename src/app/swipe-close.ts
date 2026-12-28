@@ -7,10 +7,10 @@
  * up): the swipe starts from what does not scroll, the handle, the title or the last row. A sideways move (a slider,
  * a row of filters) does nothing.
  */
-import { useEffect, useRef } from 'preact/hooks';
 import { FingerSpeed, springFrames } from './drag-motion';
 import { PULLED_UP, showsHandle } from './pull-up';
 import { canAnimate } from '../motion';
+import { isWholePage, PageCard } from '../page-card';
 
 /** How far down a finger moves to close. */
 export const SWIPE_PX = 90;
@@ -88,15 +88,20 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   const dims = root instanceof HTMLDialogElement;
   /** The panel's height, measured once a drag starts: measured at each move, the browser laid the page out each time. */
   let height = 1;
+  /** A whole page's card, which alone follows the finger: the table it lies on stays (page-card.ts). */
+  let card: PageCard | null = null;
   /**
    * The panel `down` px below its place, and the dimmed page behind a dialog lighter by as much. Only a dialog is given
    * the share: set on a panel, the property was inherited by everything in it, and restyled it at each move.
    */
   const follow = (down: number) => {
+    if (card) return card.moveTo(down);
     root.style.translate = `0 ${down}px`;
     if (dims) root.style.setProperty('--swipe-down', String(Math.min(1, down / height)));
   };
   const rest = () => {
+    card?.rest();
+    card = null;
     root.style.translate = '';
     root.style.removeProperty('--swipe-down');
   };
@@ -125,6 +130,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
       if (down < across * STRAIGHTNESS) return void (press = null);
       press.following = true;
       height = Math.max(1, root.getBoundingClientRect().height);
+      if (isWholePage(root)) card = PageCard.lift(root);
     }
     // The panel is the finger's now: the list under it does not also bounce.
     if (event.cancelable) event.preventDefault();
@@ -156,9 +162,18 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     }
     // Where its top is just below the screen; the spring is aimed a little further, so that it is off the screen,
     // and closed, at LEAVE_SHARE of its way rather than in its slow last stretch.
-    const off = from + innerHeight - root.getBoundingClientRect().top + 8;
-    const { frames, duration } = springFrames(from, from + (off - from) / LEAVE_SHARE, speed, lowered, LEAVE_SHARE);
+    const off = from + innerHeight - (card?.top() ?? root.getBoundingClientRect().top) + 8;
+    const spring = (frame: (px: number) => Keyframe) => springFrames(from, from + (off - from) / LEAVE_SHARE, speed, frame, LEAVE_SHARE);
+    if (card) {
+      const sent = card;
+      card = null;
+      return sent.release(spring, true, () => {
+        close();
+        setTimeout(() => sent.rest(), OFF_SCREEN_MS);
+      });
+    }
     rest();
+    const { frames, duration } = spring(lowered);
     // The page behind a dialog shows undimmed as the dialog goes.
     if (dims) root.style.setProperty('--swipe-down', '1');
     const out = root.animate(frames, { duration, fill: 'forwards' });
@@ -173,9 +188,15 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
 
   /** Back to where it was, from where the finger left it. */
   function springBack(from: number, speed: number): void {
+    if (!canAnimate(root) || from <= 0) return rest();
+    const spring = (frame: (px: number) => Keyframe) => springFrames(from, 0, speed, frame);
+    if (card) {
+      const back = card;
+      card = null;
+      return back.release(spring, false, () => back.rest());
+    }
     rest();
-    if (!canAnimate(root) || from <= 0) return;
-    const { frames, duration } = springFrames(from, 0, speed, lowered);
+    const { frames, duration } = spring(lowered);
     if (duration > 0) root.animate(frames, { duration });
   }
 
@@ -191,17 +212,4 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     root.removeEventListener('touchcancel', onEnd);
     rest();
   };
-}
-
-/**
- * listenForSwipeDown for a component's box while it is mounted, or while `open` for a box drawn only then (the desk,
- * the small sheets). `close` is read at each swipe.
- */
-export function useSwipeDownToClose(ref: { readonly current: HTMLElement | null }, close: () => void, open = true): void {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    const root = open ? ref.current : null;
-    return root ? listenForSwipeDown(root, () => latest.current()) : undefined;
-  }, [open]);
 }
