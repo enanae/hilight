@@ -252,6 +252,8 @@ describe('a word that can be a verb and something else, read by the words beside
   it('tells Dutch "than" from "then", and "at" from "to"', () => {
     expect(read('nl', 'Hij is groter [dan] ik.')).toBe('conjunction');
     expect(read('nl', 'Wat is [dan] de prijs?')).toBe('adverb');
+    expect(read('nl', 'Dat zijn belangrijker zaken op aarde [dan] geld.')).toBe('conjunction');
+    expect(read('nl', 'Er zijn meer mensen, [dan] gaan we weg.')).toBe('adverb');
     expect(read('nl', 'Zij gaan [om] het huis te herstellen.')).toBeUndefined();
     expect(read('nl', '[Dan] gaan we naar huis.')).toBe('adverb');
     expect(read('nl', 'Wij komen [om] drie uur.')).toBe('preposition');
@@ -286,6 +288,11 @@ describe('small words of two uses in the starter books (28 Dec 2026)', () => {
     ['en', 'She wondered what to [do] with this child.', 'verb'],
     ['sv', 'De [var] tvungna att göra det.', 'verb'],
     ['sv', 'De fick [var] sin bok.', 'determiner'],
+    ['sv', 'Jag vet inte [var] han är.', 'adverb'],
+    ['sv', 'Fråga honom [var] och hur.', 'adverb'],
+    ['sv', 'Vad det än [var] hade han glömt det.', 'verb'],
+    ['sv', 'Då [var] han glad.', 'verb'],
+    ['sv', 'Ungefär [var] tionde bil är röd.', 'determiner'],
     ['sv', 'Fem impalor och [sex] vårtsvin.', 'numeral'],
     ['it', 'Dobbiamo cambiare [le] nostre vite.', 'article'],
     ['it', 'Asino [lo] guardò negli occhi.', OBJECT_PRONOUN],
