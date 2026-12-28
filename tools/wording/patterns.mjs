@@ -5,13 +5,23 @@
 
 const THINGS =
   'book|file|dictionary|setting|phone|device|word|phrase|page|share sheet|app|update|practice|panel|screen|list|' +
-  'button|level|chapter|sentence|language|verb|ending|message|error|tab|card|voice|backup|copy|reader view';
+  'button|level|chapter|sentence|language|verb|ending|message|error|tab|card|voice|backup|copy|reader view|' +
+  'browser|website|site|system|computer|laptop|server|program|internet';
+
+// Browsers, systems, devices and websites that are named without "the" ("Safari deletes them", Ane 28 Dec 2026:
+// "safari is not an actor"). Companies such as Apple, Google and GitHub are people, so they may act.
+const NAMED_THINGS = 'Safari|Chrome|Firefox|Edge|iOS|iPadOS|Android|Windows|macOS|iPhone|iPad|Mac|Wiktionary';
 
 const THING_VERBS =
   'say|says|said|tell|tells|told|want|wants|wanted|wait|waits|waited|waiting|answer|answers|answered|decide|decides|' +
   'decided|know|knows|knew|keep|keeps|kept|hand|hands|ask|asks|asked|open|opens|offer|offers|offered|download|' +
   'downloads|show|shows|sit|sits|send|sends|find|finds|let|lets|try|tries|need|needs|give|gives|look|looks|' +
-  'remember|remembers|expect|expects|notice|notices|learn|learns|see|sees';
+  'remember|remembers|expect|expects|notice|notices|learn|learns|see|sees|delete|deletes|remove|removes|clear|' +
+  'clears|erase|erases|store|stores|lose|loses|block|blocks|allow|allows|refuse|refuses|stop|stops';
+
+// "can", "may" and so on before the verb: "Safari can delete", "the browser may clear".
+const BEFORE_VERB = '(did not |does not |doesn\'t |didn\'t |no longer |now |also |only |still |can |cannot |can\'t |' +
+  'may |might |will |would |could |should |sometimes |often )?';
 
 // Old or banned words, matched as whole words. "line" is left to the reader,
 // because a line of text is fine.
@@ -23,13 +33,18 @@ export const OLD_WORDS = [
 ];
 // Rule 7: a thing written as if it acts or has intentions ("A book opens", "Practice offers", "An update downloads").
 export const THING_ACTS = new RegExp(
-  `\\b(an?|the|this|that|your|its|each|every)\\s+(${THINGS})s?\\s+(did not |does not |doesn't |didn't |no longer |now |also |only |still )?(${THING_VERBS})\\b`,
+  `\\b(an?|the|this|that|your|its|each|every)\\s+(${THINGS})s?\\s+${BEFORE_VERB}(${THING_VERBS})\\b`,
   'i',
 );
 // A sentence that starts with the thing, with no article: "Practice no longer offers", "Practice offers".
 export const THING_ACTS_AT_START = new RegExp(
-  `(^|[.!?]\\s+|^[-*]\\s+)(${THINGS})s?\\s+(did not |does not |no longer |now |also |only |still )?(${THING_VERBS})\\b`,
+  `(^|[.!?]\\s+|^[-*]\\s+)(${THINGS})s?\\s+${BEFORE_VERB}(${THING_VERBS})\\b`,
   'i',
+);
+// A named browser, system or website that acts, anywhere in the line: "Safari can delete your words".
+// Case matters here, so that "edge" and "mac" in other senses are left alone.
+export const NAMED_THING_ACTS = new RegExp(
+  `\\b(${NAMED_THINGS})\\s+${BEFORE_VERB}(${THING_VERBS})\\b`,
 );
 
 // Rule 8: a thing that owns something ("a word's page", "the verb's row", "told apart by their vowels").
@@ -61,7 +76,8 @@ export const MIXED_SPELLINGS = [
 export function lineHints(line) {
   const hints = [];
   if (OLD_WORDS.some((word) => word.test(line))) hints.push('old or banned word (rule 3 or 5)');
-  if (THING_ACTS.test(line) || THING_ACTS_AT_START.test(line)) hints.push('a thing acts (rule 7)');
+  const acts = [THING_ACTS, THING_ACTS_AT_START, NAMED_THING_ACTS];
+  if (acts.some((pattern) => pattern.test(line))) hints.push('a thing acts (rule 7)');
   if (THING_OWNS.test(line)) hints.push('a thing owns something (rule 8)');
   else if (ITS_OR_THEIR.test(line)) hints.push('its/their: who owns it? (rule 8)');
   if (AI_PHRASES.some((pattern) => pattern.test(line))) hints.push('sounds machine-written (rule 9)');

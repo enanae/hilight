@@ -50,7 +50,7 @@ export function isMostlyNew(knownOfBook: number | null): boolean {
 export function beginnerSlip(): { message: string; detail: string } {
   return {
     message: 'Lots of underlined words? That is normal at the start.',
-    detail: `${pressWord()} only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
+    detail: `${pressWord()} only the words you want to learn. A word is no longer underlined once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
   };
 }
 

@@ -244,7 +244,7 @@ function waitForSplit(): void {
  */
 function sayOtherEdition(book: Book, carried: CarriedPlace): void {
   const title = titleOf(book);
-  const kept = 'Each copy keeps its own place.';
+  const kept = 'Your place is kept separately for each copy.';
   if (carried.at) return showNotice(`Opened where you were in your other copy of ${title}.`, `This file is a different edition of the book. ${kept}`);
   const missing = `Could not find your place from your other copy of ${title} in this edition.`;
   const was = carried.from ? `You were in ${carried.from}.` : '';

@@ -75,9 +75,9 @@ export const sendsCopies = isPhoneOrTablet;
  * whether the reader tapped Download in Safari's question, or where a browser set to ask put it (B3, 13 Dec).
  */
 export function downloadsHere(kind: DeviceKind = thisDevice()): string {
-  if (kind === 'iPhone' || kind === 'iPad') return 'If Safari asks, tap Download. The file goes to the Files app, in Downloads.';
+  if (kind === 'iPhone' || kind === 'iPad') return 'If you see Download, tap it. The file goes to the Files app, in Downloads.';
   if (kind === 'Android phone' || kind === 'Android tablet') return 'The file goes to Downloads.';
-  return 'The file goes to your Downloads folder, unless your browser asks where to save it.';
+  return 'The file goes to your Downloads folder, unless you are asked where to save it.';
 }
 
 /** The ways this device has to send a file straight to another (R22 graham-5: an Android phone was told of AirDrop). */

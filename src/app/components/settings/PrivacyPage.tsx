@@ -140,8 +140,8 @@ function MoreAboutEach(): JSX.Element {
           GoatCounter
         </a>{' '}
         once a day that it was opened, so that HiLight’s maker can see whether anyone uses it. That is all HiLight sends: not who you are,
-        what you read, your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing
-        is sent when your browser asks sites not to track you.
+        what you read, your words, settings, screen or the page you came from. GoatCounter does not keep your internet address. Nothing
+        is sent if your browser is set to “Do Not Track”.
       </p>
       <p>
         {`When you press Listen, HiLight uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word is sent to the company that runs that voice. The list below shows which voice is used.`}

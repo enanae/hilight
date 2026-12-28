@@ -43,7 +43,7 @@ export function LanguagePackProgress() {
           );
         })}
       </ol>
-      <p class="word-list-note">The book opens when this is done.</p>
+      <p class="word-list-note">The book is opened when this is done.</p>
     </section>
   );
 }
