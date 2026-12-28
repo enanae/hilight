@@ -81,6 +81,22 @@ function stems(word: string): string[] {
 /** Pronouns change shape before their endings (bunu, bana, benim), which the noun endings would misread. */
 const PRONOUNS = new Set(['ben', 'sen', 'o', 'biz', 'siz', 'onlar', 'bu', 'şu', 'kendi', 'hepsi', 'biri', 'kim', 'ne', 'hangi', 'birbiri']);
 
+/** Nouns in -ma and -me that are things of their own: dondurmadan is "from the ice cream" more often than "without freezing". */
+const THINGS = new Set([
+  'dondurma', 'sözleşme', 'dolma', 'kıyma', 'anlaşma', 'açıklama', 'uygulama', 'araştırma', 'düzenleme', 'inceleme', 'yarışma', 'görüşme', 'ödeme', 'gelişme',
+  'basma', 'yazma', 'konuşma', 'karşılaşma', 'buluşma', 'oylama',
+]);
+
+/**
+ * A verb with -meden, -madan: beklemeden is bekle + "without doing", and was bekleme + "from" (28 Dec 2026). `isVerb`:
+ * whether a spelling is a verb's dictionary form (kelimeden is "from the word": there is no kelimek).
+ */
+export function turkishWithout(printed: string, isVerb: (infinitive: string) => boolean): WordPart[] | null {
+  const [, stem, ending] = /^(.{2,})(m[ae]d[ae]n)$/u.exec(printed.toLocaleLowerCase('tr')) ?? [];
+  if (!stem || !ending || THINGS.has(stem + ending.slice(0, 2)) || !isVerb(`${stem}${ending.slice(0, 2)}k`)) return null;
+  return [{ text: stem, meaning: null }, { text: `-${ending}`, meaning: 'without doing; before doing (gelmeden önce: before coming)' }];
+}
+
 /**
  * The endings of a Turkish word as printed after `word`, its dictionary form: the word, then each ending with a hyphen
  * before it and what it adds. Null when the print is the word itself, does not start with it, or its endings read more

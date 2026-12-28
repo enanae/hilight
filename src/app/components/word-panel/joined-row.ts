@@ -6,13 +6,14 @@
  * is written onto it, and shown with it.
  */
 import type { WordPart } from '../../../families/word-parts';
+import { isListed } from '../../../forms/registry';
 import { printOfForm } from '../../../dictionary/arabic-vowels';
 import { arabicPieces } from '../../../text/arabic-pieces';
-import { finnishSplit } from '../../../text/finnish-pieces';
+import { finnishSplit, finnishVerbEnding } from '../../../text/finnish-pieces';
 import { indonesianPieces } from '../../../text/indonesian-pieces';
 import { pronounsAfterVerb } from '../../../text/portuguese-pronouns';
 import { romancePieces } from '../../../text/romance-pieces';
-import { turkishPieces } from '../../../text/turkish-pieces';
+import { turkishPieces, turkishWithout } from '../../../text/turkish-pieces';
 import type { ShownParts } from './use-word-parts';
 import { primaryLanguage } from '../../../text/word-key';
 
@@ -39,7 +40,7 @@ export function joinedSplit(language: string, printed: string, found: string | n
       return parts && at >= 0 ? { core: (found && printOfForm(printed, found)) ?? printed, parts, formAt: at } : null;
     }
     case 'tr': {
-      const parts = lemma ? turkishPieces(printed, lemma, partOfSpeech) : null;
+      const parts = lemma ? (turkishWithout(printed, (verb) => isListed('tr', verb)) ?? turkishPieces(printed, lemma, partOfSpeech)) : null;
       return parts ? { core: printed, parts, formAt: null } : null;
     }
     case 'id': {
@@ -47,6 +48,8 @@ export function joinedSplit(language: string, printed: string, found: string | n
       return parts ? { core: printed, parts, formAt: null } : null;
     }
     case 'fi': {
+      const verb = lemma ? finnishVerbEnding(printed, lemma, partOfSpeech) : null;
+      if (verb) return { core: printed, parts: verb, formAt: null };
       const split = lemma ? finnishSplit(printed, lemma, partOfSpeech) : null;
       return split ? { core: split.core, parts: [{ text: split.core, meaning: null }, ...split.ends], formAt: 0 } : null;
     }

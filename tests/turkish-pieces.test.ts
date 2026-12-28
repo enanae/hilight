@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { turkishPieces } from '../src/text/turkish-pieces';
+import { turkishPieces, turkishWithout } from '../src/text/turkish-pieces';
 
 const row = (printed: string, word: string) => turkishPieces(printed, word, 'Noun')?.map((part) => `${part.text}${part.meaning ? ` ${part.meaning}` : ''}`) ?? null;
 
@@ -28,5 +28,12 @@ describe('the endings Turkish writes onto a noun (Ane, 18 Dec 2026)', () => {
     expect(turkishPieces('bunlar', 'bu', 'Noun')).toBeNull();
     expect(turkishPieces('yapma', 'yapmak', 'Verb')).toBeNull();
     expect(turkishPieces('evde', 'ev', null)).toBeNull();
+  });
+
+  it('reads -meden after a verb as "without", not "from" (28 Dec 2026)', () => {
+    const isVerb = (word: string) => ['beklemek', 'dondurmak'].includes(word);
+    expect(turkishWithout('Beklemeden', isVerb)).toEqual([{ text: 'bekle', meaning: null }, { text: '-meden', meaning: 'without doing; before doing (gelmeden önce: before coming)' }]);
+    expect(turkishWithout('kelimeden', isVerb)).toBeNull(); // "from the word"
+    expect(turkishWithout('dondurmadan', isVerb)).toBeNull(); // "from the ice cream"
   });
 });
