@@ -36,3 +36,8 @@ export function dayName(at: number, now = Date.now()): string {
   // Some browsers put a comma after the weekday.
   return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(!sameYear && { year: 'numeric' }) }).replace(',', '');
 }
+
+/** When the local day after a time's own begins. */
+export function startOfNextDay(at: number): number {
+  return new Date(at).setHours(24, 0, 0, 0);
+}

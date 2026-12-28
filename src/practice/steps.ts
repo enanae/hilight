@@ -30,7 +30,25 @@ export type Step = typeof RECOGNISE | typeof REMEMBER | typeof CHOOSE | typeof P
 /** Where a level's words start in practice, or 'off': the level is not practised (names, say). */
 export type StartStep = Step | 'off';
 
-export const STEP_NAMES = ['Recognise', 'Remember', 'Choose', 'Produce'] as const;
+/** The steps as the reader is told them, over a card and where a level's words start (Settings, Help). */
+const STEP_WORDS = [
+  { do: 'Pick', doing: 'Picking', what: 'definition' },
+  { do: 'Remember', doing: 'Remembering', what: 'definition' },
+  { do: 'Pick', doing: 'Picking', what: 'word' },
+  { do: 'Remember', doing: 'Remembering', what: 'word' },
+] as const;
+
+/** What to do on a card at `step`: "Pick the definition", "Remember the phrase". */
+export function stepTask(step: Step, phrase = false): string {
+  const { do: verb, what } = STEP_WORDS[step];
+  return `${verb} the ${phrase && what === 'word' ? 'phrase' : what}`;
+}
+
+/** The step's name after "Learning words start with": "Picking the definition". */
+export function stepName(step: Step): string {
+  const { doing, what } = STEP_WORDS[step];
+  return `${doing} the ${what}`;
+}
 /** The steps in order, all four. */
 export const ALL_STEPS: readonly Step[] = [RECOGNISE, REMEMBER, CHOOSE, PRODUCE];
 /** The path without Choose: a phrase's, and a word's in a language Choose can't serve yet. */

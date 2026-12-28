@@ -414,13 +414,13 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   const card = await page.evaluate(() => ({
     blank: document.querySelector('.practice-card .practice-blank')?.getAttribute('aria-label') ?? null,
     choices: [...document.querySelectorAll('.practice-choice .practice-choice-text')].map((c) => c.textContent),
-    dot: document.querySelector('.practice-dots .practice-dot.now')?.getAttribute('data-step') ?? null,
+    task: document.querySelector('.practice-task')?.textContent ?? null,
   }));
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/practice-gap-choices.png`);
   assert.equal(card.blank, 'hidden phrase');
   assert.equal(card.choices.length, 3, JSON.stringify(card));
   assert.ok(card.choices.includes('a menudo'), JSON.stringify(card));
-  assert.equal(card.dot, '0', 'its dot shows Recognise');
+  assert.equal(card.task, 'Pick the phrase');
   await page.clickButton('a menudo', { within: '.practice-choices', partial: true });
   await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')), null, 'the phrase drops into the gap');

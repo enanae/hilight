@@ -21,15 +21,6 @@ import { levels } from './state';
 /** The most words a round from the start page takes. */
 export const ROUND_SIZE = 20;
 
-export interface PracticeRound {
-  /** The round's words, in the order they come: those due again, then those marked while reading and never practised. */
-  words: string[];
-  /** How many of the round's words are due again. */
-  due: number;
-  /** How many words wait to be practised, the round's among them (never shown). */
-  waiting: number;
-}
-
 /**
  * Whether Practice asks a word or phrase stored at `level` when its time comes: at a level that is practised, or, with
  * "Let Practice move words between levels" on, one Practice itself made Known, which comes back at its long gaps so that
@@ -40,10 +31,12 @@ export function comesInPractice(config: LevelConfig, starts: ReadonlyMap<Level, 
   return isStep(starts.get(shown)) || (practiceMovesLevels.value && madeKnownByPractice(shown, record));
 }
 
-/** The round the start page offers in `language` now, or null with nothing more for today (or until the records are read). */
-export function practiceRound(language: string, now = Date.now()): PracticeRound | null {
-  // Before the records are read, every word would look never practised.
-  if (!practiceLoaded.value) return null;
+/**
+ * The words that wait to be practised in `language`: those due again, the longest waiting first, and those never
+ * practised, the newest first. None until the records are read, when every word would look never practised.
+ */
+export function waitingWords(language: string, now = Date.now()): { due: string[]; fresh: string[] } {
+  if (!practiceLoaded.value) return { due: [], fresh: [] };
   const config = levels.value;
   const starts = startSteps(config, chosenStartSteps.value);
   const wordRecords = records(language);
@@ -61,30 +54,22 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
   const notToday = saved.filter((word) => !answeredToday(recordOf(word), now));
   const { due, fresh } = dueParts(notToday, recordOf, now);
   const markedAt = (word: string) => vocabulary.changedAt(language, vocabulary.levelWord(language, word)) ?? 0;
-  const newest = [...fresh].sort((a, b) => markedAt(b) - markedAt(a));
-  const round = roundOf(due, newest.slice(0, newWordsLeft(language, due.length, now)), ROUND_SIZE);
-  const words = [...round.due, ...round.fresh];
-  return words.length > 0 ? { words, due: round.due.length, waiting: due.length + fresh.length } : null;
+  return { due, fresh: [...fresh].sort((a, b) => markedAt(b) - markedAt(a)) };
+}
+
+/** The words of the round the start page offers in `language` now, in the order they come; none with nothing more for today. */
+export function practiceRound(language: string, now = Date.now()): string[] {
+  const { due, fresh } = waitingWords(language, now);
+  const round = roundOf(due, fresh.slice(0, newWordsLeft(language, due.length, now)), ROUND_SIZE);
+  return [...round.due, ...round.fresh];
 }
 
 /**
- * The round's button: "Review the 11 new words from your reading" when it takes them all, "Review 20 new words from
- * your reading" when more are waiting, "Review 20 words that are due", "Review 15 words that are due and 5 new words".
- * Never the size of the pile (Ane, 13 Dec), and never "the" when the round leaves words out. "Review", not "Practise":
- * the row sits under Practice's own name (text check, 21 Dec). After practising that day, "Review 20 other words": the
- * same sentence as before the round was taken for the same words again (simulated readers, 27 Dec 2026).
+ * "Practise 20 words", on Home, over Vocabulary's list and at a chapter's end: how many come, never the size of the
+ * pile (Ane, 13 Dec) nor which of them are new. Until 28 Dec 2026 Home said "Review 15 words that are due and 5 new
+ * words"; 7 of 12 simulated readers chose this. `more`: once some were practised that day, since the same sentence as
+ * before was taken for the same words again.
  */
-export function roundLabel({ words, due, waiting }: PracticeRound, practisedToday = false): string {
-  if (practisedToday) return `Review ${formatCount(words.length)} other ${words.length === 1 ? 'word' : 'words'}`;
-  const fresh = words.length - due;
-  if (due === 0) {
-    if (waiting === 1) return 'Review the new word from your reading';
-    return `Review ${waiting > fresh ? '' : 'the '}${newWords(fresh)} from your reading`;
-  }
-  const dueWords = `${formatCount(due)} ${due === 1 ? 'word that is' : 'words that are'} due`;
-  return `Review ${dueWords}${fresh === 0 ? '' : ` and ${newWords(fresh)}`}`;
-}
-
-function newWords(count: number): string {
-  return `${formatCount(count)} new ${count === 1 ? 'word' : 'words'}`;
+export function practiseLabel(count: number, what: 'words' | 'phrases' = 'words', more = false): string {
+  return `Practise ${formatCount(count)} ${more ? 'more ' : ''}${count === 1 ? what.slice(0, -1) : what}`;
 }

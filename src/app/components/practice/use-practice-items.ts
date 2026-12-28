@@ -53,7 +53,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
   const allPhrases = phraseStore.list(lang);
   const withPhrases = practicePhrases.value !== 'off';
 
-  // Words due today: the practised words and phrases due now, the longest waiting first, in turn.
+  // The words to practise today: the practised words and phrases due now, the longest waiting first, in turn.
   // The level the word shows in the book: a form kept apart from its dictionary form shows its own (R22 hana-5: "vokst",
   // Learning, was drawn Unknown, the level of "vokse", which has no row of its own).
   const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, word));
@@ -164,7 +164,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
     return anyItems();
   }
 
-  /** How many of `items` are due (rule 9, dueParts): the rest of Words due today were never practised. */
+  /** How many of `items` are due (rule 9, dueParts): the rest of the words to practise today were never practised. */
   const dueCountOf = (items: readonly string[]): number => dueParts(items, recordOf, now()).due.length;
 
   return { saved, allPhrases, withPhrases, levelOfWord, phraseRecords, recordOf, movesLevels, practisedPhrases, missedItems, practisedLevels, builtIn, lists, sessionOf, sessionItems, itemsOf, dueCountOf, kept };

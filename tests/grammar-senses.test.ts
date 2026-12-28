@@ -13,7 +13,7 @@ const { readFileSync, readdirSync } = await vi.importActual<{
 const DIR = 'src/dictionary/grammar-senses';
 const CLASSES = new Set(
   'Conjunction Preposition Postposition Pronoun Article Determiner Adverb Particle Verb Auxiliary Adjective Numeral Interjection Classifier Noun Prefix Suffix Contraction'.split(' '),
-).add('Proper noun');
+).add('Proper noun').add('Helping verb');
 /** Grammar words no learner should be shown: the jargon the files promise to leave out. */
 const JARGON = /\b(?:nominative|accusative|genitive|dative|clitic|copula|enclitic|proclitic)\b/i;
 

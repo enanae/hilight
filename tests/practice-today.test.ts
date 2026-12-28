@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { roundLabel } from '../src/app/practice-round';
-import { practiceToday, wordsAndPhrases } from '../src/app/practice-today';
+import { practiseLabel } from '../src/app/practice-round';
+import { afterToday, practiceToday, wordsAndPhrases } from '../src/app/practice-today';
 import { language, levels } from '../src/app/state';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { phraseStore } from '../src/phrases/store';
@@ -37,7 +37,7 @@ describe('done with Practice for today', () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'gato', level: 1 }]);
     saveRecord('es', 'casa', { box: 2, due: NOW + 2 * DAY_MS, step: 1, level: 1 });
     saveRecord('es', 'gato', { box: 2, due: NOW + 2 * DAY_MS, step: 1, level: 1 });
-    expect(today()).toMatchObject({ words: 0, round: null, done: false });
+    expect(today()).toMatchObject({ words: 0, round: [], done: false });
     practisedNow('casa');
     expect(today()).toMatchObject({ words: 1, done: true });
     saveRecord('es', 'gato', { box: 2, due: NOW - 1, step: 1, level: 1 });
@@ -48,6 +48,38 @@ describe('done with Practice for today', () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     practisedNow('casa');
     expect(practiceToday('es', NOW + DAY_MS)).toMatchObject({ words: 0, done: false });
+  });
+
+  describe('what comes after', () => {
+    const saveNew = async (words: string[]) => {
+      // Marked one after the other: the newest first is a rule of practiceRound.
+      for (const word of words) await vocabulary.set('es', [{ word, level: 1 }]);
+    };
+
+    it('names the words that are offered the next morning, those missed today first', async () => {
+      const waiting = Array.from({ length: 8 }, (_, i) => `a${i}`);
+      await saveNew(['casa', 'gato', ...waiting]);
+      practisedNow('casa');
+      saveRecord('es', 'gato', { box: 0, due: NOW, missed: true, step: 0, level: 1, first: NOW });
+      const { tomorrow } = afterToday('es', NOW);
+      expect(tomorrow[0]).toBe('gato');
+      expect(tomorrow).toHaveLength(6);
+      for (const hour of [0, 9, 23]) expect(practiceToday('es', new Date(2026, 11, 28, hour).getTime()).round).toEqual(expect.arrayContaining(tomorrow));
+    });
+
+    it('gives five more past the new words of the day, and none that were practised today', async () => {
+      await saveNew(['casa', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6']);
+      practisedNow('casa');
+      const { more } = afterToday('es', NOW);
+      expect(more).toHaveLength(5);
+      expect(more).not.toContain('casa');
+    });
+
+    it('is nothing when no word is left', async () => {
+      await saveNew(['casa']);
+      saveRecord('es', 'casa', { box: 2, due: NOW + 3 * DAY_MS, step: 1, level: 1 });
+      expect(afterToday('es', NOW)).toEqual({ tomorrow: [], more: [] });
+    });
   });
 
   it('is not said while a phrase waits', async () => {
@@ -65,7 +97,7 @@ describe('done with Practice for today', () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'gato', level: KNOWN }]);
     practisedNow('casa');
     saveRecord('es', 'gato', { box: 3, due: NOW - 1, step: 3, level: KNOWN });
-    expect(today()).toMatchObject({ round: { words: ['gato'] }, done: false });
+    expect(today()).toMatchObject({ round: ['gato'], done: false });
   });
 });
 
@@ -73,7 +105,9 @@ it('names what was practised, by kind', () => {
   expect([wordsAndPhrases(1, 0), wordsAndPhrases(20, 2), wordsAndPhrases(0, 1), wordsAndPhrases(0, 0)]).toEqual(['1 word', '20 words and 2 phrases', '1 phrase', '0 words']);
 });
 
-it('offers the next round of a day as other words', () => {
-  expect(roundLabel({ words: ['a', 'b'], due: 1, waiting: 9 }, true)).toBe('Review 2 other words');
-  expect(roundLabel({ words: ['a'], due: 1, waiting: 1 }, true)).toBe('Review 1 other word');
+it('names a round for how many words come, and the next round of a day as more', () => {
+  expect(practiseLabel(20)).toBe('Practise 20 words');
+  expect(practiseLabel(1)).toBe('Practise 1 word');
+  expect(practiseLabel(20, 'words', true)).toBe('Practise 20 more words');
+  expect(practiseLabel(1, 'words', true)).toBe('Practise 1 more word');
 });

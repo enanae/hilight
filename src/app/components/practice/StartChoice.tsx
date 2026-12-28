@@ -1,10 +1,9 @@
 /**
  * The start of a session from the menu (stories P2 and P6, R21 D): what to practise, as a pick-one list of rows with a
- * tick on the chosen one: a warm-up for the next pages of the open book, the words due today, and the words the reader
- * often misses (drawn as three missed dots, not said). The first two show their words, and the warm-up the very ones its
- * button takes: until 27 Dec 2026 it drew how much of the pages is known, and 6 of 12 simulated readers took "0%" for
- * their own score. Once today is done (practice-today.ts), that stands at the top, the words due go, and the main button
- * is Continue reading. Then how many, 5, 12, 20 or "All due", the same row for every source; and a start button that names the
+ * tick on the chosen one: a warm-up for the next pages of the open book, the words to practise today, and the words the
+ * reader often misses. Each shows its words, and the warm-up the very ones its button takes: until 27 Dec 2026 it drew how
+ * much of the pages is known, and 6 of 12 simulated readers took "0%" for their own score. Once today is done, Practice
+ * opens on another page (StartWhenDone.tsx), and this one is behind a button there. Then how many, 5, 12, 20 or "All due", the same row for every source; and a start button that names the
  * session with the number it will give (story M8), and no button when there is nothing: the line above it says why
  * (a greyed Start added nothing, edge paths, rare 6). The warm-up is offered only when those pages have words to
  * practise (guidelines round GP1), and the often-missed words only when there are some. Numbers as large as the
@@ -20,16 +19,15 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
-import { useKeyDown } from '../../use-key-down';
 import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/PracticePage';
 import { holdUnderFinger } from '../../keep-under-finger';
-import { whileWorking } from '../../while-working';
-import { DoneToday } from './DoneToday';
-import { PracticeDot } from './PracticeDot';
+import { useEnterStarts } from './use-enter-starts';
 
 /** The button to the page where the reader says which words, in which order and how many (TP6), and that page's name. */
 export const CHOOSE_WORDS = 'Choose words to practise';
+/** The same button on the page that already has that name, once today is done. */
+const CHOOSE_LEVEL_OR_LIST = 'Choose a level or a list';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases' | `session:${string}` | `list:${string}`;
 
@@ -46,14 +44,13 @@ interface Props {
   onSource(source: Source): void;
   /** The pages ahead in the open book, and the words the warm-up takes; null when they have nothing to practise. */
   ahead: { title: string; scope: string; words: ComponentChildren } | null;
-  /** Whether nothing is left for today, and what Continue reading does then; null without a book to go on with. */
-  doneToday?: boolean;
-  onContinue?: (() => unknown) | null;
+  /** Whether this is the page behind "Choose words to practise", once today is done. */
+  afterDone?: boolean;
   /** Whether the words due today have a row, and, when they have none, whether the saved phrases have one of their own. */
   dueRow?: boolean;
   phrasesRow?: boolean;
-  /** Whether the reader has words they often miss (R21 D): the row is offered only then. */
-  missed: boolean;
+  /** The first of the words the reader often misses (R21 D); null with none, and the row is not offered. */
+  missed: ComponentChildren | null;
   /**
    * How many phrases the language has saved, how many of them the reader knew today (not practised again today), and
    * why My phrases has nothing to practise, when chosen and empty.
@@ -63,7 +60,7 @@ interface Props {
   mixesPhrases?: boolean;
   /** How many items the chosen source has now. */
   available: number;
-  /** How many of them are due, for Words due today (the rest were never practised); all of them for the other sources. */
+  /** How many of them are due, for the words to practise today (the rest were never practised); all of them for the other sources. */
   due?: number;
   /** Whether none of the words are due and all were never practised: the first row then says so (a returning simulated reader, 25 Dec 2026). */
   onlyNew?: boolean;
@@ -85,20 +82,18 @@ interface Props {
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, onlyNew = false, firstWords, doneToday = false, onContinue = null, dueRow = true, phrasesRow = false, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, onlyNew = false, firstWords, afterDone = false, dueRow = true, phrasesRow = false, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : source === 'any' && mixesPhrases ? 'words and phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // After time away, Words due today starts on a round of 5 (sizeAfterTimeAway); read the signal so a pick redraws.
+  // After time away, the words to practise today start on a round of 5 (sizeAfterTimeAway); read the signal so a pick redraws.
   void sizePickedAt.value;
   const size = source === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDue) : sessionSize.value;
-  const hasRows = ahead !== null || dueRow || phrasesRow || missed || own.length > 0;
-  const goesOn = doneToday && onContinue !== null;
-  useEnterStarts(goesOn || available > 0, goesOn ? onContinue : onStart);
+  const hasRows = ahead !== null || dueRow || phrasesRow || missed !== null || own.length > 0;
+  useEnterStarts(available > 0, onStart);
   return (
     <>
-      {doneToday && <DoneToday small />}
       {paused && (
         // A button, not a choice in the row below: it takes the reader into the session (pick-one rows never do).
         <button type="button" class="btn-secondary practice-resume" onClick={onResume}>
@@ -145,16 +140,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
                   class: 'practice-source',
                   labelClass: 'practice-source-name',
                   label: 'Words you often miss',
-                  // Three missed dots, as a session draws a miss, in place of a sentence (R21 D, M1).
-                  detail: (
-                    <>
-                      <span class="practice-source-dots" aria-hidden="true">
-                        <PracticeDot state="missed" />
-                        <PracticeDot state="missed" />
-                        <PracticeDot state="missed" />
-                      </span>
-                    </>
-                  ),
+                  detail: missed,
                 },
               ]
             : []),
@@ -172,7 +158,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         <div class="practice-own-actions">
           {onMake && (
             <button type="button" class="btn-secondary practice-make" onClick={onMake}>
-              {CHOOSE_WORDS}
+              {afterDone ? CHOOSE_LEVEL_OR_LIST : CHOOSE_WORDS}
             </button>
           )}
           {onRemove && (
@@ -188,7 +174,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
           class="practice-type one-line-names"
           value={source}
           onChange={onSource}
-          // Plain names under "Words due today", not a second name for the vocabulary (R18 Q8).
+          // Plain names under "Words to practise today", not a second name for the vocabulary (R18 Q8).
           options={[
             // Named for what it holds: with phrases practised, the words due bring the phrases due too (B1, C-034).
             { value: 'any', label: mixesPhrases ? 'Words and phrases' : 'Words' },
@@ -207,19 +193,12 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
           <PracticeSentence />
         </div>
       )}
-      <ReasonLine reason={available === 0 && !doneToday ? emptyReason(source, phrases.reason) : null} />
-      {(available > 0 || goesOn) && (
+      <ReasonLine reason={available === 0 ? emptyReason(source, phrases.reason) : null} />
+      {available > 0 && (
         <div class="practice-actions practice-start-actions">
-          {goesOn && (
-            <button type="button" class="btn-primary practice-continue" onClick={whileWorking(onContinue)}>
-              Continue reading
-            </button>
-          )}
-          {available > 0 && (
-            <button type="button" class={`${goesOn ? 'btn-secondary' : 'btn-primary'} practice-start`} onClick={onStart}>
-              {startLabel(verb, sizeCells(available, size, due).count, unit)}
-            </button>
-          )}
+          <button type="button" class="btn-primary practice-start" onClick={onStart}>
+            {startLabel(verb, sizeCells(available, size, due).count, unit)}
+          </button>
         </div>
       )}
     </>
@@ -229,10 +208,9 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
 /** What a session holds, as the size row names it. */
 type Unit = 'words' | 'phrases' | 'words and phrases';
 
-/** The first row's name: the words due today, or, with none due, the words never practised. */
+/** The first row's name: the words to practise today, or, with none due, the words never practised. */
 function anyName(onlyNew: boolean, withPhrases: boolean): string {
-  if (onlyNew) return withPhrases ? 'Words and phrases not practised yet' : 'Words not practised yet';
-  return withPhrases ? 'Words due today, with phrases' : 'Words due today';
+  return `${withPhrases ? 'Words and phrases' : 'Words'} ${onlyNew ? 'not practised yet' : 'to practise today'}`;
 }
 
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
@@ -299,24 +277,6 @@ function emptyReason(source: Source, phrases: string | null): string {
   if (source.startsWith('list:')) return 'No words on this list to practise right now.';
   if (source.startsWith('session:')) return 'No words for this session right now.';
   return 'Nothing to practise right now.';
-}
-
-/**
- * Enter on the start screen presses its main button, Start or Continue reading, also while the focus is still on the close button where the dialog put
- * it (fix story S13). Once Tab has moved the focus, the focused control keeps its own Enter.
- */
-function useEnterStarts(canStart: boolean, onStart: () => unknown): void {
-  const tabbed = useRef(false);
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Tab') tabbed.current = true;
-    if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    const target = event.target as Element | null;
-    if (target?.closest('input, select, textarea')) return;
-    if (tabbed.current && target?.closest('button, a')) return;
-    event.preventDefault();
-    onStart();
-  };
-  useKeyDown(canStart, onKey, { capture: true });
 }
 
 /**

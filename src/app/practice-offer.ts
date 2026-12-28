@@ -17,7 +17,7 @@ import { PHRASE_PRACTICE_KEY, practiceLoaded, records } from '../practice/store'
 import type { Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
-import { ROUND_SIZE } from './practice-round';
+import { practiseLabel, ROUND_SIZE } from './practice-round';
 import { levels } from './state';
 import { isPractised, phraseItem, practisedStarts } from './warm-up';
 
@@ -93,8 +93,7 @@ export function phrasesToPractise(language: string, ids: Iterable<string>, now =
 }
 
 /** "Practise 7 words", "Practise 1 phrase"; for the rest of a round "Practise the other 4 words", "Practise the last word". */
-export function practiseLabel({ items, leftOver }: PracticeOffer, what: 'words' | 'phrases' = 'words'): string {
-  const one = what.slice(0, -1);
-  if (leftOver) return items.length === 1 ? `Practise the last ${one}` : `Practise the other ${formatCount(items.length)} ${what}`;
-  return `Practise ${formatCount(items.length)} ${items.length === 1 ? one : what}`;
+export function offerLabel({ items, leftOver }: PracticeOffer, what: 'words' | 'phrases' = 'words'): string {
+  if (!leftOver) return practiseLabel(items.length, what);
+  return items.length === 1 ? `Practise the last ${what.slice(0, -1)}` : `Practise the other ${formatCount(items.length)} ${what}`;
 }

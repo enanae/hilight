@@ -14,7 +14,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 <p>
   <img src="docs/readme/start.png" width="200" alt="The start page: pick the language you are learning and open a free starter book." />
   <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, Know it or Not sure." />
-  <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and its steps Recognise, Remember and Produce." />
+  <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and a dot for each card of the round." />
 </p>
 
 Underlined: unknown. Highlighted: learning. Plain: known.
@@ -35,7 +35,7 @@ How to use the app is in its own Help (⋯, then Help) and on the [Help page](ht
 - **Words marked by how well you know them**: unknown words are underlined, learning words highlighted, known words plain. On a phone, a tap on a word opens the definition, and a long press lets you slide up to a level (in Settings you can make a tap mark the word instead). With a mouse, a click opens the definition and a right-click changes the level (in Settings you can swap the two).
 - **Definitions** from Wiktionary, with the dictionary form of an inflected word, its other forms and, in most languages, its word family. A sentence or phrase can be translated, on the device where the browser allows it.
 - **Phrases**: slide along a line (or drag with a mouse) to select up to 12 words and save them as one phrase.
-- **Practice** with flashcards in up to four steps (Recognise, Remember, Choose, Produce), with spaced repetition.
+- **Practice** with flashcards in up to four steps (pick the definition, remember it, pick the word, remember it), with spaced repetition.
 - **Sort words**: go through a book's most common words, or the words you read past, a few at a time.
 - **Vocabulary**: all your saved words and phrases, by language, with filters, search and each word's page.
 - **Levels of your own**: up to four between Unknown and Known, with your own names and looks.

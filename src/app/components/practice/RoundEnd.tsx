@@ -10,18 +10,17 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
 import { continueReading } from '../../continue-reading';
-import { practiceToday, wordsAndPhrases, type PracticeToday } from '../../practice-today';
+import { afterToday, MORE_SIZE, practiceToday, wordsAndPhrases, type PracticeToday } from '../../practice-today';
 import { itemsAhead, phraseIdOf, readinessOf, scopeOf, type PagesAhead, type practisedStarts } from '../../warm-up';
 import { chooseLevel, levelOfItem } from './item-level';
+import { DoneToday } from './DoneToday';
 import { RowWords } from './RowWords';
 import type { Run } from './run';
 import { SessionEnd, type EndButton, type EndRow } from './SessionEnd';
 import type { Source } from './StartChoice';
 import type { SessionCards } from './use-session-cards';
 
-/** How many more "Practise 5 more" takes at a session's end (R21 D): a short break's worth. */
-const MORE_SIZE = 5;
-/** Its button shows the first of them, as many as stand beside its words on a phone. */
+/** The button "Practise 5 more" shows the first of them, as many as stand beside its words on a phone. */
 const MORE_SHOWN = 2;
 
 interface Props {
@@ -56,21 +55,24 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
   const aheadDone = run.source === 'ahead' ? ahead : null;
   // A warm-up for the pages ahead goes on into them. Any other session goes on to reading, and offers 5 more of the same
   // while there are some (R21 D). Without a book to go on with, those are the main button, or else the frame's Close (CF9).
+  const today = practiceToday(lang, now());
+  const next = today.done ? afterToday(lang, now()) : null;
   const more = aheadDone ? [] : moreAfter();
   const moreCount = Math.min(MORE_SIZE, more.length);
   const atBookEnd = aheadDone !== null && bookEnd;
-  const today = practiceToday(lang, now());
   const goOn = aheadDone && (atBookEnd || run.from === 'book') ? null : continueReading();
   const chapter = !atBookEnd && aheadDone && run.from === 'book' ? aheadDone.label : null;
 
   /**
    * What "Practise 5 more" would take (R21 D): the items of the same source that are due (rule 9, dueParts: never one
    * not practised yet) and were not answered today nor in this session, so that a word missed today waits for another
-   * day and "Done for today" can come true. My phrases lists phrases not yet due too; those are left out here.
+   * day and "Done for today" can come true. My phrases lists phrases not yet due too; those are left out here. With none,
+   * and today done, the words that Practice offers when it is opened again.
    */
   function moreAfter(): string[] {
     const waiting = itemsOf(run.source).filter((item) => !answered.includes(item) && !answeredToday(recordOf(item), now()));
-    return dueParts(waiting, recordOf, now()).due;
+    const { due } = dueParts(waiting, recordOf, now());
+    return due.length > 0 ? due : (next?.more ?? []);
   }
 
   const practiseMore = () => onPractiseMore(more, moreCount);
@@ -89,9 +91,12 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
   function secondButton(): EndButton | null {
     if (aheadDone) return { label: 'Practise more', onPress: onToStart };
     if (moreCount === 0 || !goOn) return null;
+    const name = `Practise ${formatCount(moreCount)} more`;
+    // Under "Done for today", tomorrow's words are shown already.
+    if (next) return { label: name, onPress: practiseMore };
     const label = (
       <span class="practice-more-words">
-        <span class="practice-more-name">Practise {formatCount(moreCount)} more</span>
+        <span class="practice-more-name">{name}</span>
         <RowWords lang={lang} items={more.slice(0, moreCount)} most={MORE_SHOWN} />
       </span>
     );
@@ -103,7 +108,7 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
       rows={endRows({ lang, config, starts, run, movesLevels, pathOf })}
       summary={`You practised ${answeredText(answered)}. You got ${formatCount(answered.length - missed.length)} right and missed ${formatCount(missed.length)}.`}
       title={chapter ? `Ready for ${chapter}` : endTitle(today)}
-      doneToday={!chapter && today.done}
+      doneToday={!chapter && next ? <DoneToday lang={lang} tomorrow={next.tomorrow} /> : null}
       scope={ahead ? `${scopeOf(ahead)}${run.source === 'ahead' ? '' : ` of ${ahead.book.title}`}` : ''}
       warmUp={warmUp}
       wordsIn={warmUp ? null : lang}

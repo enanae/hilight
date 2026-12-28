@@ -6,6 +6,7 @@ The [style guide](style-guide.md) says **what** HiLight looks like and where thi
 
 How to use this page:
 - **Before drawing:** read the check questions below, and name the principles your design relies on in its brief or studies page.
+- **While drawing:** use the app's own sizes, icons and parts. Every drawing passes `node tools/drawing-check.mjs` before Ane or a reader sees it ([how](drawing-check.md)).
 - **During an audit:** go through the check questions for every screen you changed.
 - **When writing to Ane:** use the plain names in the headings. If you cite a source, give the author's name, as in the headings.
 

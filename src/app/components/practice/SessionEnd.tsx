@@ -27,7 +27,6 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
 import { WordStairs, type StairWord } from './WordStairs';
-import { DoneToday } from './DoneToday';
 import { PreviousCard, PreviousCardAction } from './PreviousCard';
 import { whileWorking } from '../../while-working';
 import { percentOf, percentText } from '../../../percent';
@@ -65,8 +64,8 @@ interface Props {
   summary: string;
   /** "Ready for chapter III" after a warm-up, else "20 words practised today". */
   title: string;
-  /** Whether nothing is left for today: the ticked page of a calendar and "Done for today" stand in the title's place. */
-  doneToday: boolean;
+  /** Once nothing is left for today, what stands in the title's place (DoneToday.tsx). */
+  doneToday: JSX.Element | null;
   /** For a warm-up: where the pages ahead are ("in Capítulo III"), and the share known there before and now. */
   scope: string;
   warmUp: { before: Readiness; after: Readiness } | null;
@@ -238,7 +237,7 @@ export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wor
     <>
       <div ref={end} class="practice-end">
         <div class="practice-end-head">
-          {doneToday ? <DoneToday /> : <h3 class="practice-end-title">{title}</h3>}
+          {doneToday ?? <h3 class="practice-end-title">{title}</h3>}
         </div>
         <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
           {summary}

@@ -63,5 +63,5 @@ const DONE = 'done (past participle)';
 function isDone({ tables }: { tables: readonly LaidTable[] }, printed: string, lang: string, around: Around): boolean {
   if (!around || !isParticipleHere(lang, around.before, around.after)) return false;
   const forms = tables.flatMap((table) => table.groups.flatMap((group) => group.cards.flatMap((card) => card.cells)));
-  return canBeParticiple(forms, normalizeWord(printed, lang));
+  return canBeParticiple(lang, forms, normalizeWord(printed, lang));
 }

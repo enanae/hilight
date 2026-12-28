@@ -136,7 +136,7 @@ export async function phonePracticeLeftHalfwayGoesOn(ctx) {
   assert.match(await page.evaluate(() => document.querySelector('.practice-end').textContent), /3 words/, 'the end counts all three words, before and after the break');
   await closePractice(page);
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.practice-content .practice-done-small'), { message: 'the start screen again, done for today' });
+  await page.waitFor(() => document.querySelector('.practice-content .practice-done'), { message: 'the start screen again, done for today' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'a finished session is not offered again');
   await page.close();
 }
