@@ -269,6 +269,28 @@ describe('a reflexive verb in an expression', () => {
     expect(expressionAt(['hadde', 'det', 'vært'], 0, 'nb', nb, formOf)).toBeNull();
   });
 
+  // Counted in reviews and messages, 28 Dec 2026: "jeg" is often left out there.
+  it.each([
+    ['nb', 'glede seg til\tto look forward to\ngi seg\tto give up\n', { gleder: 'glede', gledet: 'glede', gir: 'gi' },
+      ['gleder meg til helgen', 'og har gledet meg til helgen'], ['gir meg boken', 'gi meg boken', 'det gleder meg']],
+    ['da', 'glæde sig til\tto look forward to\nvise sig\tto turn out\n', { glæder: 'glæde', vis: 'vise' },
+      ['glæder mig til weekenden'], ['vis mig vejen']],
+    ['sv', 'förvänta sig\tto expect\nge sig\tto give up\n', { förväntade: 'förvänta', förväntat: 'förvänta', gav: 'ge' },
+      ['förväntade mig mer', 'hade förväntat mig mer'], ['gav mig boken']],
+    ['de', 'sich fühlen\tto feel\nsich erinnern\tto remember\n', { fühle: 'fühlen', erinnere: 'erinnern', erinnert: 'erinnern' },
+      ['fühle mich wohl', 'und fühle mich wohl'], ['erinnere mich morgen', 'erinnert mich daran']],
+    ['nl', 'zich voelen\tto feel\nzich herinneren\tto remember\n', { voel: 'voelen', herinner: 'herinneren' },
+      ['voel me goed'], ['herinner me eraan']],
+  ])('is found in %s where a message leaves its subject out, not where somebody else does it', async (language, list, forms, found, not) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists(language);
+    const expressions = parseExpressions(list);
+    const form = (word: string) => (forms as Record<string, string>)[word] ?? word;
+    const anyIn = (sentence: string) => sentence.split(' ').some((_, at, words) => expressionAt(words, at, language, expressions, form));
+    expect(found.filter((sentence) => !anyIn(sentence))).toEqual([]);
+    expect(not.filter(anyIn)).toEqual([]);
+  });
+
   it('is not read where a noun stands', () => {
     expect(expressionAt(['en', 'liten', 'trap', 'ned', 'til', 'vannet'], 2, 'nb', nb, formOf)).toBeNull();
     expect(expressionAt(['vi', 'trap', 'ned'], 1, 'nb', nb, formOf)?.text).toBe('trappe ned');

@@ -4,6 +4,12 @@ import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
+/** How a sentence begins that leaves out its "jeg" or "vi". The verbs are seldom said there about somebody else. */
+const SUBJECT_LEFT_OUT = {
+  verbs: wordSet('gleder gledet gledde føler følte koser koset kjeder kjedet gruer gruet skammer bryr angrer konsentrerer befinner befant nøyer nærmer fryder frydet giftet undrer'),
+  after: wordSet('og men har hadde ikke'),
+};
+
 export const NORWEGIAN = describeReading({
   code: 'nb',
   phrases: {
@@ -24,7 +30,7 @@ export const NORWEGIAN = describeReading({
       subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'dere', 'de'],
       auxiliaries: ['ha', 'være', 'bli'],
       reflexive: {
-        pronouns: { seg: third(), meg: person('1s', 'jeg'), deg: person('2s', 'du'), oss: person('1p', 'vi'), dere: person('2p', 'dere') },
+        pronouns: { seg: third(), meg: person('1s', 'jeg', { subjectLeftOut: SUBJECT_LEFT_OUT }), deg: person('2s', 'du'), oss: person('1p', 'vi', { subjectLeftOut: SUBJECT_LEFT_OUT }), dere: person('2p', 'dere') },
         dictionary: 'seg',
         name: (verb) => `${verb} seg`,
         verbOf: () => null,

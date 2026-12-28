@@ -23,7 +23,7 @@ import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
 import { readingDescriptionOf } from '../languages/reading/all';
-import { known, type NotThisPhrase, type ReflexiveFacts } from '../languages/shape';
+import { known, type NotThisPhrase, type ReflexiveFacts, type ReflexivePronoun } from '../languages/shape';
 import { expressionMatching, verbFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { verbsOf } from './english-verb-forms';
@@ -412,19 +412,24 @@ function inflects(pattern: readonly string[], language: string): boolean {
 
 /**
  * Whether `word` at `where` stands for an expression's "seg": the reflexive itself, or a pronoun of another person
- * whose subject is in the clause before it ("jeg er lei meg"), or the person spoken to in an order with the verb first
- * ("Skynd deg!"). "Hun ga meg" and "Gi meg boken" are not "gi seg" (to give up).
+ * whose subject is in the clause before it ("jeg er lei meg"), the person spoken to in an order with the verb first
+ * ("Skynd deg!"), or the speaker, left out ("Gleder meg til helgen"). "Hun ga meg" and "Gi meg boken" are not "gi seg"
+ * (to give up).
  */
 function reflexiveHere(word: string, parts: readonly Part[], where: number, verbAt: number, lists: GrammarLists, language: string): boolean {
   if (!lists.has('reflexive', word)) return false;
   const subject = lists.subjectOf(word);
   if (subject === undefined) return true;
-  return (verbAt === 0 && isSecondPerson(word, language)) || parts.slice(0, where).some((part) => part.word === subject);
+  const pronoun = verbFacts(language)?.reflexive?.pronouns[word];
+  const before = parts.slice(0, where).map((part) => part.word);
+  const ordered = verbAt === 0 && pronoun?.persons.some((person) => person.startsWith('2'));
+  return ordered || before.includes(subject) || leavesOutSubject(before, pronoun?.subjectLeftOut);
 }
 
-/** Whether a reflexive pronoun is of the person a command speaks to ("deg", "euch"). */
-function isSecondPerson(pronoun: string, language: string): boolean {
-  return verbFacts(language)?.reflexive?.pronouns[pronoun]?.persons.some((person) => person.startsWith('2')) ?? false;
+/** Whether these words, right before a reflexive pronoun, begin a sentence that has left out its subject ("Har gledet meg"). */
+function leavesOutSubject(before: string[], leftOut: ReflexivePronoun['subjectLeftOut']): boolean {
+  if (!leftOut) return false;
+  return leftOut.verbs.has(before.at(-1) ?? '') && before.slice(0, -1).every((word) => leftOut.after.has(word));
 }
 
 /**
