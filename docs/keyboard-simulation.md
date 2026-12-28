@@ -39,6 +39,19 @@ export const DESIGNS = [{
 }];
 ```
 
+## Look for easier keys
+
+```
+node tools/better-keys.mjs                      what the suggested sets of keys gain (about a minute)
+node tools/better-keys.mjs --report=page.html   the same as a page with pictures
+node tools/better-keys.mjs --search             search again for the easiest keys (about ten minutes)
+```
+
+It goes through the most used sequences in reading, Practice, Sort and Vocabulary (`tools/keyboard/whole-app.mjs`), for
+every way of using the hands. How often each one is done is assumed there. The arrows, digits, Space, Enter and Esc keep
+their work, and a key that only moves never lies beside one that changes a word. The search ends in different letters from
+different starts with nearly the same strain, so the exact letters matter little. It suggests keys, and Ane chooses.
+
 ## Who and what it knows
 
 - **Ways of using the hands:** all fingers, two fingers, one hand on the keys with the other on the mouse or trackpad
