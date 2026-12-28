@@ -650,6 +650,8 @@ export function writeBooks(dir) {
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     // A form of птах "bird" that is a rarer noun of its own too, also "bird" (Ane, 28 Dec 2026).
     ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
+    // Forms of one pronoun, я "I".
+    russianMe: oneChapterBook('ru', 'Глава первая', 'Мама любит меня. Она дала мне книгу. Папа видит меня.'),
     // A verb the table of forms lists under its partner, zaśpiewać, which its own page does not name.
     polishSinging: oneChapterBook('pl', 'Rozdział pierwszy', 'Anna lubi śpiewać. Jej brat nie chce śpiewać w domu.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),

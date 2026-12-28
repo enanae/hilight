@@ -1,0 +1,324 @@
+ahdistava
+ahdistunut ahdistua
+alustava
+ansaittu ansaita
+arvaamaton
+arvostettu
+aseistettu aseistaa
+auttava
+av
+edeltävä
+edistynyt edistyä
+edustava
+edustettu edustaa
+elävä
+enemmän paljon
+eniten paljon
+epäonnistunut epäonnistua
+eristetty eristää
+eronnut erota
+esiintyvä
+esittävä
+estetty estää
+haastava
+hajoava
+hallittu hallita
+haluttu haluta
+harkittu harkita
+heidän he
+heidät he
+heille he
+heillä he
+heistä he
+heitä he
+hermostunut
+hirvittävä
+houkutteleva
+huolestunut huolestua
+huolestuttava
+huomattava
+hurmaava
+huvittava
+hylätty hylätä
+hyväksytty hyväksyä
+hyväksyttävä
+häiritsevä
+hämmentävä
+hämmästyttävä
+häneen hän
+hänelle hän
+hänellä hän
+hänen hän
+hänestä hän
+hänet hän
+häntä hän
+hävinnyt hävitä
+ihailtava
+ihastuttava
+inhottava
+innostunut
+istuva
+jakautunut jakautua
+jatkava
+johonkin jokin
+johtava
+joiden joka
+joidenkin jokin
+joillakin jokin
+joita joka
+joitakin jokin
+jännittävä
+järjestetty järjestää
+järjestäytynyt järjestäytyä
+järkyttävä
+kadonnut kadota
+kaikista kaikki
+kannattava
+kannettava
+kannustava
+kantava
+katkaistu
+katsottava
+kattava
+kehittynyt kehittyä
+keitetty keittää
+keksitty keksiä
+keskitetty keskittää
+keskittynyt keskittyä
+kielletty kieltää
+kiertävä
+kiinnostava
+kirjattu kirjata
+kirjoitettu kirjoittaa
+kokematon
+kokenut
+koottu
+korjattava
+korjattu korjata
+korvaamaton
+korvaava
+koskettava
+koulutettu kouluttaa
+kulunut kulua
+kuluva
+kunnioitettava
+kuoleva
+kuollut
+kuuluva
+kuvaava
+kuvottava
+kykenevä
+kysytty
+käsiteltävä
+käsittämätön
+käynyt käydä
+käytetty käyttää
+käytettävä
+käyvä
+käännetty kääntää
+lakkautettu lakkauttaa
+leikattu leikata
+levinnyt levitä
+liittyvä
+loukkaantunut loukkaantua
+loukkaava
+luettava
+lukematon
+lukenut
+luova
+lupaava
+lähestyvä
+lähtevä
+löydettävä
+maksettu maksaa
+masentava
+maustettu maustaa
+meidän me
+meidät me
+meille me
+meillä me
+meistä me
+meitä me
+menestynyt menestyä
+menestyvä
+menevä
+mennyt mennä
+merkitty merkitä
+miellyttävä
+minua minä
+minulla minä
+minulle minä
+minulta minä
+minun minä
+minusta minä
+minut minä
+minuun minä
+minäkin minä
+mitä mikä
+mua mä
+muistettava
+muistuttava
+mulla mä
+mulle mä
+mullistava
+mun mä
+murtunut murtua
+muutettava
+muuttunut muuttua
+muuttuva
+määrätty
+naurettava
+nouseva
+nuorempi nuori
+näkymätön
+näkyvä
+näyttävä
+odotettu odottaa
+odottamaton
+odottava
+ohjattu ohjata
+oikeutettu oikeuttaa
+olematon
+oletettu olettaa
+onnistunut onnistua
+osaava
+osuva
+otettu
+ottava
+pahemmin pahasti
+paistettu paistaa
+palava
+palkitseva
+parantava
+pelattava
+perehtynyt
+perusteltu perustella
+pidetty
+pidätetty pidättää
+piilotettu piilottaa
+piirretty piirtää
+pitävä
+poikkeava
+puhuva
+puolustava
+puuttuva
+pystyvä
+pysähtynyt pysähtyä
+pyörivä
+pätevä
+rajattu rajata
+rajoitettu rajoittaa
+rakastava
+rakastunut rakastua
+rakentava
+rasittava
+rekisteröity rekisteröidä
+riippumaton
+riittämätön
+ry
+räjähtänyt räjähtää
+saapuva
+saavutettava
+salattu salata
+sallittu sallia
+sammunut sammua
+sanottava
+sidottu sitoa
+siirrettävä
+siirtyvä
+sinua sinä
+sinulla sinä
+sinulle sinä
+sinun sinä
+sinut sinä
+sitoutunut sitoutua
+sitova
+sitä se
+sopimaton
+sopiva
+soveltuva
+sovittu sopia
+stressaava
+sua sä
+suhteutettu suhteuttaa
+sujuva
+suljettu sulkea
+sun sä
+suojattu suojata
+suositeltava
+suotava
+suunniteltu suunnitella
+säälittävä
+taattu taata
+tappava
+teidän te
+teidät te
+teihin te
+teille te
+teillä te
+teistä te
+teitä te
+tekevä
+tietämätön
+tietävä
+toimiva
+toistuva
+toteutunut toteutua
+tottunut tottua
+tuhoutunut tuhoutua
+tukeva
+tuleva
+tunnettu
+tunnistettu tunnistaa
+tuntematon
+tuomittava
+tuottava
+turhauttava
+turhautunut turhautua
+tutkiva
+tyydyttävä
+tyytymätön
+työskentelevä
+täytetty täyttää
+täyttävä
+uhkaava
+ulottuva
+uskomaton
+uskottava
+uskova
+uudistettu uudistaa
+uusin uusi
+uusiutuva
+vaatimaton
+vaativa
+vahvistettu vahvistaa
+vaihteleva
+vaikuttava
+vakuuttava
+valitettava
+valittava
+valmistautunut valmistautua
+valmistava
+valmistettu valmistaa
+vangittu vangita
+vanhin vanha
+varastettu varastaa
+varattu varata
+varautunut varautua
+vastaava
+vastustava
+viehättävä
+viihdyttävä
+virkistävä
+vähennetty vähentää
+vähentynyt vähentyä
+väistämätön
+väitetty väittää
+välttämätön
+yhdistetty yhdistää
+yhdistävä
+yllättävä
+ymmärrettävä
+ymmärtävä
+ympäröivä
+ärsyttävä

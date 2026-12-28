@@ -1,10 +1,15 @@
+abate
 abitatrice abitatore
 aborigena aborigeno
 accattona accattone
+acceso accendere
+accogliente
 accompagnatrice accompagnatore
+accorto
 accumulatrice accumulatore
 accusatrice accusatore
 achea acheo
+addestrato addestrare
 addestratrice addestratore
 adepta adepto
 adoratrice adoratore
@@ -15,6 +20,7 @@ adultera adultero
 affidataria affidatario
 afghana afghano
 africana africano
+aggiornato aggiornare
 aggiudicatrice aggiudicatore
 agitatrice agitatore
 agna agno
@@ -31,10 +37,12 @@ allenatrice allenatore
 allevatrice allevatore
 allieva allievo
 altoatesina altoatesino
+altri altro
 alunna alunno
 alzatrice alzatore
 amalfitana amalfitano
 amalfitane amalfitano
+amato amare
 amatrice amatore
 amatriciana amatriciano
 ambasciatrice ambasciatore
@@ -67,7 +75,9 @@ anziana anziano
 anzianotta anzianotto
 aostana aostano
 appaltatrice appaltatore
+apparente
 apportatrice apportatore
+apprezzato apprezzare
 araba arabo
 arbitra arbitro
 archeologa archeologo
@@ -75,6 +85,7 @@ architetta architetto
 arciduchessa arciduca
 arciera arciere
 arcinemica arcinemico
+ardente
 aretina aretino
 argentina argentino
 argiva argivo
@@ -82,9 +93,11 @@ ariana ariano
 aristocratica aristocratico
 armatrice armatore
 armena armeno
+arrabbiato arrabbiare
 arrampicatrice arrampicatore
 arrangiatrice arrangiatore
 arredatrice arredatore
+articolato
 artigiana artigiano
 artiste artista
 ascolana ascolano
@@ -106,6 +119,8 @@ atea ateo
 atee ateo
 atesina atesino
 attentatrice attentatore
+atteso attendere
+attraente
 attrice attore
 ausiliaria ausiliario
 australiana australiano
@@ -119,9 +134,11 @@ autrice autore
 ava avo
 avara avaro
 aviatrice aviatore
+avvelenato avvelenare
 avvelenatrice avvelenatore
 avventuriera avventuriero
 avversaria avversario
+avviato avviare
 avvocata avvocato
 avvocatessa avvocato
 azera azero
@@ -130,6 +147,7 @@ azzurra azzurro
 babbana babbano
 babbea babbeo
 bacchettona bacchettone
+badessa
 bagnina bagnino
 ballerina ballerino
 bambina bambino
@@ -182,6 +200,7 @@ blasfeme blasfemo
 bocciofila bocciofilo
 boema boemo
 boliviana boliviano
+bollente
 bolscevica bolscevico
 bona bono
 borghigiana borghigiano
@@ -196,6 +215,7 @@ bresciana bresciano
 brindisina brindisino
 britannica britannico
 brontolona brontolone
+bruciato bruciare
 bruna bruno
 bufala bufalo
 buffona buffone
@@ -207,6 +227,7 @@ burattinaia burattinaio
 buzzicona buzzicone
 cacciatrice cacciatore
 caciarona caciarone
+cadente
 caffa caffo
 cafona cafone
 cagna cane
@@ -253,6 +274,7 @@ ceca ceco
 cecena ceceno
 cecoslovacca cecoslovacco
 cecoslovacche cecoslovacco
+celebrato celebrare
 celerina celerino
 celiaca celiaco
 cenciosa cencioso
@@ -273,10 +295,12 @@ cilena cileno
 cinefila cinefilo
 cinesina cinesino
 cinica cinico
+citato citare
 civilizzatrice civilizzatore
 clandestina clandestino
 clandestine clandestino
 claustrofobica claustrofobico
+cliccato cliccare
 coadiutrice coadiutore
 coautrice coautore
 codarda codardo
@@ -284,22 +308,29 @@ coetanea coetaneo
 cofondatrice cofondatore
 cogliona coglione
 coinquilina coinquilino
+coinvolgente
 collaboratrice collaboratore
 colombiana colombiano
 colona colono
 colonizzatrice colonizzatore
+colorato colorare
 coltivatrice coltivatore
+combattuto combattere
 commediografa commediografo
 commentatrice commentatore
+commovente
 compaesana compaesano
 compagna compagno
+compiuto compiere
 compratrice compratore
+comprendente
 comprimaria comprimario
 comproprietaria comproprietario
 comunicatrice comunicatore
 concessionaria concessionario
 conciliatrice conciliatore
 concittadina concittadino
+confinante
 confusionaria confusionario
 congiunta congiunto
 coniglia coniglio
@@ -308,8 +339,10 @@ conoscitrice conoscitore
 conquistatrice conquistatore
 consanguinea consanguineo
 conservatrice conservatore
+consigliato consigliare
 consigliera consigliere
 consolatrice consolatore
+consolidato consolidare
 consumatrice consumatore
 consuocera consuocero
 contadina contadino
@@ -318,10 +351,13 @@ contagiosa contagioso
 contemporanea contemporaneo
 conterranea conterraneo
 contessa conte
+contestato contestare
 contestatrice contestatore
 continuatrice continuatore
 cooperatrice cooperatore
 coordinatrice coordinatore
+coperto coprire
+copiato copiare
 copiona copione
 coppiera coppiere
 coreana coreano
@@ -329,6 +365,7 @@ coreografa coreografo
 corinzia corinzio
 correa correo
 correttrice correttore
+corrotto
 corruttrice corruttore
 corteggiatrice corteggiatore
 cortigiana cortigiano
@@ -352,6 +389,7 @@ cuginetta cuginetto
 culona culone
 cultrice cultore
 cuoca cuoco
+curato curare
 curatrice curatore
 curda curdo
 curiosa curioso
@@ -361,23 +399,32 @@ danzatrice danzatore
 datrice datore
 dattilografa dattilografo
 debitrice debitore
+deciso
+decorato decorare
 decoratrice decoratore
+decrescente
 defunta defunto
 delatrice delatore
 delegata delegato
 delfina delfino
+delirante
+deludente
 democratica democratico
 demolitrice demolitore
 depravata depravato
+deprimente
 deputata deputato
+derivante
 dermatologa dermatologo
 destinataria destinatario
 detentrice detentore
 detenuta detenuto
+devastante
 devota devoto
 diabetica diabetico
 diaconessa diacono
 dietologa dietologo
+diffuso
 diletta diletto
 diplomata diplomato
 diplomatica diplomatico
@@ -385,8 +432,10 @@ direttora direttore
 direttrice direttore
 dirimpettaia dirimpettaio
 disadattata disadattato
+disarmante
 discepola discepolo
 discobola discobolo
+discordante
 disegnatrice disegnatore
 disgraziata disgraziato
 disillusa disilluso
@@ -394,11 +443,14 @@ dislessica dislessico
 disoccupata disoccupato
 disonesta disonesto
 dispensatrice dispensatore
+disperato
 dispersa disperso
 dissoluta dissoluto
+distratto
 distributrice distributore
 distruttrice distruttore
 diva divo
+divergente
 divoratrice divoratore
 divulgatrice divulgatore
 dodicesima dodicesimo
@@ -409,12 +461,15 @@ dominatrice dominatore
 dominicana dominicano
 donatrice donatore
 doppiatrice doppiatore
+dormente
 dorotea doroteo
+dottor dottore
 dottoranda dottorando
 dottoressa dottore
 drammaturga drammaturgo
 druda drudo
 duchessa duca
+eccitato eccitare
 economa economo
 ecuadoregna ecuadoregno
 ecuadoriana ecuadoriano
@@ -429,26 +484,34 @@ elefantessa elefante
 elettrice elettore
 elvetica elvetico
 ematologa ematologo
+emergente
 emigrata emigrato
 emissaria emissario
 emotiva emotivo
+emozionante
 emulatrice emulatore
 endocrinologa endocrinologo
 entomologa entomologo
+entusiasmante
 epidemiologa epidemiologo
 epilettica epilettico
+equilibrato
 erbivora erbivoro
 eretica eretico
 eritrea eritreo
 erogatrice erogatore
 eroina eroe
 erudita erudito
+esaltante
 esaminatrice esaminatore
 esecutrice esecutore
+esigente
+esistente
 esperta esperto
 esploratrice esploratore
 esportatrice esportatore
 espositrice espositore
+esteso
 estimatrice estimatore
 estranea estraneo
 estremiste estremista
@@ -468,6 +531,8 @@ fanatica fanatico
 fanciulla fanciullo
 fanciullina fanciullino
 fantina fantino
+fatta fare
+fatte fare
 fattona fattone
 fautrice fautore
 faziosa fazioso
@@ -476,6 +541,7 @@ feudataria feudatario
 fiancheggiatrice fiancheggiatore
 fidanzata fidanzato
 fidanzatina fidanzatino
+fidato fidare
 fifona fifone
 figlia figlio
 figliastra figliastro
@@ -487,21 +553,26 @@ filatelica filatelico
 filatrice filatore
 filosofa filosofo
 fioraia fioraio
+fiorente
 fiorentina fiorentino
 firmataria firmatario
 fissatrice fissatore
 fomentatrice fomentatore
 fondatrice fondatore
+fondente
 forestiera forestiero
 formatrice formatore
 fornaia fornaio
+fornito fornire
 fornitrice fornitore
 forsennata forsennato
 fortunella fortunello
 fotografa fotografo
 fotomodella fotomodello
+fottuto fottere
 franciosa francioso
 francofona francofono
+frequentato
 frequentatrice frequentatore
 friulana friulano
 friulane friulano
@@ -509,9 +580,12 @@ frustrata frustrato
 fruttivendola fruttivendolo
 fuggiasca fuggiasco
 fuggitiva fuggitivo
+fumante
 fumatrice fumatore
 funambola funambolo
+funzionante
 funzionaria funzionario
+fuorviante
 furba furbo
 furbacchiona furbacchione
 furlana furlano
@@ -525,6 +599,8 @@ gattina gattino
 gelatiera gelatiere
 gemella gemello
 genitrice genitore
+gentildonna
+gentiluomo
 geologa geologo
 georgiana georgiano
 gestrice gestore
@@ -553,8 +629,10 @@ gnoma gnomo
 gonza gonzo
 gottosa gottoso
 governatrice governatore
+gradito
 grafologa grafologo
 grassona grassone
+gratificante
 gregaria gregario
 grillina grillino
 grulla grullo
@@ -574,23 +652,30 @@ honduregna honduregno
 ideatrice ideatore
 iettatrice iettatore
 ignava ignavo
+illuminante
+illuminato illuminare
 illustratrice illustratore
+imbarazzato imbarazzare
 imbranata imbranato
 imbrogliona imbroglione
 imitatrice imitatore
 immigrata immigrato
 immunologa immunologo
+impegnato
 imperatrice imperatore
 impicciona impiccione
 impiegata impiegato
+imponente
 importatrice importatore
 impostora impostore
 imprenditrice imprenditore
 impresaria impresario
+impressionante
 imputata imputato
 incantatrice incantatore
 incaricata incaricato
 incendiaria incendiario
+incoraggiante
 incredula incredulo
 indagata indagato
 india indio
@@ -603,6 +688,8 @@ inetta inetto
 infanticide infanticida
 inferma infermo
 infermiera infermiere
+influente
+informato informare
 informatrice informatore
 infortunata infortunato
 ingannatrice ingannatore
@@ -618,7 +705,10 @@ innovatrice innovatore
 inquilina inquilino
 inseguitrice inseguitore
 insicura insicuro
+insistente
+integrante
 intenditrice intenditore
+interessato interessare
 interlocutrice interlocutore
 intermediaria intermediario
 intervistatrice intervistatore
@@ -626,6 +716,7 @@ intimiste intimista
 intrattenitrice intrattenitore
 introversa introverso
 intrusa intruso
+invadente
 invalida invalido
 inventrice inventore
 investigatrice investigatore
@@ -635,9 +726,13 @@ ipertesa iperteso
 ipertrofica ipertrofico
 irachena iracheno
 iraniana iraniano
+irritante
+irritato irritare
 islamica islamico
 isolana isolano
+isolato isolare
 ispettrice ispettore
+ispirato ispirare
 ispiratrice ispiratore
 israeliana israeliano
 israelite israelita
@@ -646,6 +741,7 @@ isteriche isterico
 istigatrice istigatore
 istintiva istintivo
 istitutrice istitutore
+istruito istruire
 istruttrice istruttore
 italiana italiano
 italoamericana italoamericano
@@ -663,6 +759,7 @@ ladra ladro
 ladrona ladrone
 ladruncola ladruncolo
 laica laico
+lanciato lanciare
 lanciatrice lanciatore
 latina latino
 latinoamericana latinoamericano
@@ -685,6 +782,7 @@ libica libico
 libraia libraio
 licantropa licantropo
 licenziataria licenziatario
+limitato limitare
 lituana lituano
 locandiera locandiere
 locataria locatario
@@ -705,11 +803,13 @@ maldiviana maldiviano
 malesiana malesiano
 malgascia malgascio
 maliana maliano
+mancante
 mangiatrice mangiatore
 mangiona mangione
 manipolatrice manipolatore
 manzoniana manzoniano
 maomettana maomettano
+marcato marcare
 marchesa marchese
 marchigiana marchigiano
 marescialla maresciallo
@@ -723,9 +823,11 @@ maturanda maturando
 mauritana mauritano
 mauriziana mauriziano
 mediatrice mediatore
+meglio bene
 menscevica menscevico
 mentitrice mentitore
 merciaia merciaio
+meritato meritare
 messaggera messaggero
 messicana messicano
 metallara metallaro
@@ -737,6 +839,8 @@ micetta micetto
 micia micio
 micina micino
 microbiologa microbiologo
+migliore buono
+migrante
 miliardaria miliardario
 milionaria milionario
 minchiona minchione
@@ -769,6 +873,7 @@ nanerottola nanerottolo
 napoletana napoletano
 narratrice narratore
 nascitura nascituro
+nascosto nascondere
 nativa nativo
 naufraga naufrago
 navigatrice navigatore
@@ -790,15 +895,19 @@ novellina novellino
 novizia novizio
 nunzia nunzio
 nuotatrice nuotatore
+obbligato obbligare
 obesa obeso
 obese obeso
 occhialuta occhialuto
+occupato occupare
+odiato odiare
 olimpionica olimpionico
 omonima omonimo
 oncologa oncologo
 onesta onesto
 onnivora onnivoro
 operaia operaio
+operante
 operatrice operatore
 oratrice oratore
 orchessa orco
@@ -842,12 +951,15 @@ patologa patologo
 patronessa patrono
 pattinatrice pattinatore
 peccatrice peccatore
+peggio male
+peggiore cattivo
 pellegrina pellegrino
 pensatrice pensatore
 pensionata pensionato
 pentastellata pentastellato
 perita perito
 permalosa permaloso
+persistente
 peruviana peruviano
 pescatrice pescatore
 pettegola pettegolo
@@ -872,9 +984,11 @@ politologa politologo
 poliziotta poliziotto
 pollastra pollastro
 popolana popolano
+popolato popolare
 porcella porcello
 porella porello
 pornodiva pornodivo
+portante
 portatrice portatore
 portinaia portinaio
 portoricana portoricano
@@ -887,10 +1001,13 @@ poverina poverino
 precettrice precettore
 preferita preferito
 prematura prematuro
+preoccupante
+preoccupato preoccupare
 preparatrice preparatore
 presentatrice presentatore
 presidentessa presidente
 presuntuosa presuntuoso
+prevalente
 primogenita primogenito
 principessa principe
 privata privato
@@ -903,13 +1020,17 @@ profumiera profumiere
 progenitrice progenitore
 programmatrice programmatore
 proletaria proletario
+promettente
 proprietaria proprietario
 prostituta prostituto
 protettrice protettore
+proveniente
 prozia prozio
 psicologa psicologo
 psicopatica psicopatico
 puledra puledro
+pulito
+pungente
 punitrice punitore
 purificatrice purificatore
 puritana puritano
@@ -917,6 +1038,13 @@ puritane puritano
 putta putto
 puzzona puzzone
 quacchera quacchero
+quanti quanto
+quegli quello
+quei quello
+quelli quello
+questi questo
+raccolto raccogliere
+raffigurante
 ragazza ragazzo
 ragazzetta ragazzetto
 ragazzina ragazzino
@@ -926,8 +1054,10 @@ ragioniera ragioniere
 rampolla rampollo
 rapinatrice rapinatore
 rapitrice rapitore
+rassicurante
 realizzatrice realizzatore
 reazionaria reazionario
+recante
 recidiva recidivo
 reclusa recluso
 redattrice redattore
@@ -935,6 +1065,7 @@ relatrice relatore
 religiosa religioso
 renziana renziano
 repubblicana repubblicano
+resistente
 restauratrice restauratore
 retrograda retrogrado
 revisioniste revisionista
@@ -942,9 +1073,15 @@ ricamatrice ricamatore
 ricattatrice ricattatore
 ricercatrice ricercatore
 ricettatrice ricettatore
+richiesto richiedere
+riconoscente
+ridotto ridurre
 riformatrice riformatore
 rifugiata rifugiato
+riguardante
+rilassante
 rilegatrice rilegatore
+rilevante
 rinnovatrice rinnovatore
 riproduttrice riproduttore
 ristoratrice ristoratore
@@ -965,6 +1102,7 @@ russa russo
 sabia sabio
 sacerdotessa sacerdote
 salentina salentino
+saliente
 saltatrice saltatore
 salvadoregna salvadoregno
 salvatrice salvatore
@@ -976,12 +1114,14 @@ sataniste satanista
 saudite saudita
 savoiarda savoiardo
 sbruffona sbruffone
+scadente
 scalatrice scalatore
 scapestrata scapestrato
 scema scemo
 sceneggiatrice sceneggiatore
 scenografa scenografo
 scettica scettico
+schiacciante
 schiacciatrice schiacciatore
 schiava schiavo
 schizzinosa schizzinoso
@@ -989,10 +1129,16 @@ sciagurata sciagurato
 sciamana sciamano
 sciatrice sciatore
 scienziata scienziato
+scintillante
 sciocca sciocco
+scioccante
 sciocche sciocco
 sciocchina sciocchino
 scolara scolaro
+scolpito scolpire
+sconsigliato sconsigliare
+scontato
+sconvolgente
 scopamica scopamico
 scopritrice scopritore
 scostumata scostumato
@@ -1000,11 +1146,14 @@ scrittrice scrittore
 scultrice scultore
 secchiona secchione
 sediziosa sedizioso
+seducente
 seduttrice seduttore
 segretaria segretario
+selezionato selezionare
 sempliciotta sempliciotto
 senatrice senatore
 serba serbo
+serrato
 serva servo
 sessantottina sessantottino
 sessuologa sessuologo
@@ -1030,9 +1179,11 @@ slesiana slesiano
 slovacca slovacco
 slovena sloveno
 smanettona smanettone
+smarrito smarrire
 soccorritrice soccorritore
 sociologa sociologo
 sociopatica sociopatico
+soddisfatto soddisfare
 sognatrice sognatore
 sola solo
 soldatessa soldato
@@ -1044,10 +1195,14 @@ sorda sordo
 sorde sordo
 soriana soriano
 sorniona sornione
+sorprendente
+sorpreso sorprendere
 sorrentina sorrentino
+sorridente
 sostenitrice sostenitore
 sostituta sostituto
 sottosegretaria sottosegretario
+sottostante
 sovietica sovietico
 sovrana sovrano
 sovvertitrice sovvertitore
@@ -1055,23 +1210,28 @@ spaccona spaccone
 spadaccina spadaccino
 specializzanda specializzando
 spendacciona spendaccione
+sperimentato sperimentare
 sperimentatrice sperimentatore
 spettatrice spettatore
 spezzina spezzino
 spilungona spilungone
 spiona spione
 spiritosa spiritoso
+splendente
 sporcacciona sporcaccione
 sposa sposo
 sposina sposino
 sprecona sprecone
 stampatrice stampatore
 stangona stangone
+stante
 stenografa stenografo
 stolta stolto
 storica storico
 stracciona straccione
 stregona stregone
+stressante
+stretto
 stronza stronzo
 strozzina strozzino
 studentessa studente
@@ -1085,6 +1245,7 @@ sultana sultano
 suocera suocero
 suonatrice suonatore
 superstiziosa superstizioso
+sviluppato sviluppare
 sviluppatrice sviluppatore
 tabaccaia tabaccaio
 tacchina tacchino
@@ -1094,12 +1255,15 @@ tapina tapino
 taumaturga taumaturgo
 tedesca tedesco
 telepatica telepatico
+temuto temere
+tendente
 tenerona tenerone
 tentatrice tentatore
 tenutaria tenutario
 teologa teologo
 terrona terrone
 terzogenita terzogenito
+teso
 tessitrice tessitore
 testarda testardo
 texana texano
@@ -1111,6 +1275,8 @@ timida timido
 tiratrice tiratore
 titina titino
 tizia tizio
+toccante
+tollerante
 tonta tonto
 tonte tonto
 topa topo
@@ -1119,6 +1285,8 @@ toscana toscano
 toscane toscano
 traditrice traditore
 traduttrice traduttore
+trafitto trafiggere
+travolgente
 trentina trentino
 trionfatrice trionfatore
 trisavola trisavolo
@@ -1131,6 +1299,7 @@ tuffatrice tuffatore
 tunisina tunisino
 turca turco
 tutrice tutore
+tutti tutto
 ubriaca ubriaco
 ubriacona ubriacone
 ucraina ucraino
@@ -1139,8 +1308,11 @@ ugonotta ugonotto
 ultima ultimo
 umana umano
 umbra umbro
+umiliante
 unificatrice unificatore
+unito unire
 uruguaiana uruguaiano
+uscente
 usuraia usuraio
 usurpatrice usurpatore
 utilizzatrice utilizzatore
@@ -1148,6 +1320,7 @@ vacanziera vacanziere
 vagabonda vagabondo
 valdostana valdostano
 valenciana valenciano
+valente
 valorosa valoroso
 valutatrice valutatore
 vanagloriosa vanaglorioso
@@ -1157,6 +1330,7 @@ vecchia vecchio
 vecchiaccia vecchiaccio
 vecchierella vecchierello
 vecchietta vecchietto
+vedente
 vedova vedovo
 vegana vegano
 vegliarda vegliardo
@@ -1167,19 +1341,25 @@ veneziana veneziano
 venezuelana venezuelano
 veterana veterano
 viaggiatrice viaggiatore
+vibrante
 viceregina viceré
 vichinga vichingo
 vicina vicino
+vietato vietare
 vigilessa vigile
 vigliacca vigliacco
 villana villano
 villane villano
+vincente
 vincitrice vincitore
+vincolante
 violenta violento
 virologa virologo
 virtuosa virtuoso
 viscontessa visconte
 visitatrice visitatore
+vissuto vivere
+viziato
 viziosa vizioso
 volenterosa volenteroso
 xenofoba xenofobo
@@ -1201,7 +1381,3 @@ zootecniche zootecnico
 zoppa zoppo
 zoppe zoppo
 zuccona zuccone
-abate
-badessa
-gentildonna
-gentiluomo

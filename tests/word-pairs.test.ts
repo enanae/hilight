@@ -1,6 +1,6 @@
 // @vitest-environment node
-// Two words for a man and a woman that differ only in the ending have one level, and unrelated ones a level each, in
-// every language (src/forms/word-pairs.ts), on the real tables of forms.
+// All forms of a word have one level, and so have two words for a man and a woman that differ only in the ending;
+// different words have a level each, in every language (src/forms/word-pairs.ts), on the real tables of forms.
 import { gunzipSync, strFromU8 } from 'fflate';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -9,6 +9,7 @@ import { lookUpForms } from '../src/forms/registry';
 import { followedByLevels, joinTables, parseFormTable, type FormTable } from '../src/forms/table';
 import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { NO_PAIRS, parseWordPairs, withWordPairs } from '../src/forms/word-pairs';
+import { loadGrammarLists } from '../src/text/grammar-lists';
 
 const ROOT = new URL('../', import.meta.url);
 const text = (path: string) => readFileSync(new URL(path, ROOT), 'utf8') as string;
@@ -30,6 +31,48 @@ const followed = (language: string, words: readonly string[]) => {
     return answer.candidates[0] ?? answer.self;
   });
 };
+
+describe('all forms of a word have one level', () => {
+  it.each([
+    ['en', ['written', 'wrote', 'writes'], 'write'],
+    ['en', ['better', 'best'], 'good'],
+    ['sv', ['skriven', 'skrivet', 'skrivna', 'skrev'], 'skriva'],
+    ['sv', ['större', 'störst', 'största'], 'stor'],
+    ['nb', ['bedre', 'best', 'beste'], 'god'],
+    ['da', ['flere', 'flest', 'fleste'], 'mange'],
+    ['nl', ['liever', 'liefst'], 'graag'],
+    ['de', ['geschlossen', 'geschlossene', 'geschlossenen', 'schließt'], 'schließen'],
+    ['de', ['mich', 'mir'], 'ich'],
+    ['es', ['gran', 'grandes'], 'grande'],
+    ['it', ['fatta', 'fatte'], 'fare'],
+    ['fr', ['meilleur', 'meilleure', 'meilleures'], 'bon'],
+    ['pt', ['melhor', 'melhores'], 'bom'],
+    ['pl', ['mnie', 'mi', 'mną'], 'ja'],
+    ['ru', ['мне', 'меня', 'мной'], 'я'],
+    ['ru', ['закрыта', 'закрыты', 'закрыл'], 'закрыть'],
+    ['uk', ['найбільший', 'найбільшого'], 'великий'],
+    ['fi', ['minut', 'minulle', 'minusta'], 'minä'],
+    ['tr', ['bana', 'beni', 'benden'], 'ben'],
+    ['tr', ['ona', 'onu'], 'o'],
+    ['hi', ['कर', 'करता'], 'करना'],
+    ['id', ['terendah'], 'rendah'],
+  ])('%s: %j have the level of %s', async (language, words, word) => {
+    await loadGrammarLists(language);
+    expect(new Set(followed(language, words))).toEqual(new Set([word]));
+  });
+
+  it.each([
+    ['en', ['developer', 'develop'], ['developer', 'develop']],
+    ['de', ['bekannt', 'bekannten', 'bekennen'], ['bekannt', 'bekannt', 'bekennen']],
+    ['fr', ['étonnante', 'étonner'], ['étonnant', 'étonner']],
+    ['ru', ['его', 'тома'], ['его', 'том']],
+    ['fi', ['vanhemmat', 'hän', 'he'], ['vanhempi', 'hän', 'he']],
+    ['nl', ['scholen'], ['school']],
+  ])('%s: %j are words of their own, %j', async (language, words, expected) => {
+    await loadGrammarLists(language);
+    expect(followed(language, words)).toEqual(expected);
+  });
+});
 
 describe('words for a man and a woman', () => {
   it.each(LANGUAGES)('each line of the %s list holds in its table', (language) => {

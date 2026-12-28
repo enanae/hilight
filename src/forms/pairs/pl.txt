@@ -22,6 +22,7 @@ amerykanka amerykanin
 analfabetka analfabeta
 analityczka analityk
 anarchistka anarchista
+angażować
 angielka anglik
 anglistka anglista
 anielica anioł
@@ -51,6 +52,9 @@ autorka autor
 autostopowiczka autostopowicz
 azjatka azjata
 badaczka badacz
+baran
+baranek
+bardziej bardzo
 barmanka barman
 baronessa baron
 basistka basista
@@ -68,6 +72,7 @@ biedaczka biedaczek
 biegaczka biegacz
 bileterka bileter
 biolożka biolog
+bity bić
 biznesmenka biznesmen
 bizneswoman biznesmen
 bliźniaczka bliźniak
@@ -102,7 +107,10 @@ chrześcijanka chrześcijanin
 chrześnica chrześniak
 chórzystka chórzysta
 chłopka chłop
+ci ty
+ciebie ty
 ciekawska ciekawski
+cię ty
 cudzoziemka cudzoziemiec
 cukierniczka cukiernik
 cwaniaczka cwaniak
@@ -111,22 +119,28 @@ czarnoskóra czarnoskóry
 czarnucha czarnuch
 czarodziejka czarodziej
 czarownica czarownik
+czego co
 czempionka czempion
 czeszka czech
 czternastolatka czternastolatek
 czterolatka czterolatek
 czytelniczka czytelnik
 członkini członek
+dany
 dawczyni dawca
 debilka debil
 debiutantka debiutant
+decydujący
 delegatka delegat
 denatka denat
+denerwować
 dentystka dentysta
 deputowana deputowany
 diablica diabeł
 didżejka didżej
 dobrodziejka dobrodziej
+dokonany dokonać
+dokonywać
 doktorantka doktorant
 doktorka doktor
 domatorka domator
@@ -148,6 +162,7 @@ działaczka działacz
 dziedziczka dziedzic
 dziennikarka dziennikarz
 dziesięciolatka dziesięciolatek
+dziewica
 dziewięciolatka dziewięciolatek
 dziewiętnastolatka dziewiętnastolatek
 dzikuska dzikus
@@ -156,6 +171,7 @@ edytorka edytor
 egipcjanka egipcjanin
 egoistka egoista
 ekonomistka ekonomista
+ekscytujący
 ekspedientka ekspedient
 ekspertka ekspert
 elegantka elegant
@@ -196,6 +212,7 @@ gangsterka gangster
 gimnazjalistka gimnazjalista
 gitarzystka gitarzysta
 gniada gniady
+go on
 golfistka golfista
 gorylica goryl
 gospodyni gospodarz
@@ -208,6 +225,8 @@ grzesznica grzesznik
 guwernantka guwerner
 góralka góral
 gówniara gówniarz
+gąsior
+gęś
 głucha głuchy
 głuchoniema głuchoniemy
 głuszyca głuszec
@@ -230,8 +249,10 @@ idealistka idealista
 idiotka idiota
 ignorantka ignorant
 ilustratorka ilustrator
+im oni
 imienniczka imiennik
 imigrantka imigrant
+imponujący
 imprezowiczka imprezowicz
 indianka indianin
 induska indus
@@ -244,17 +265,23 @@ inspektorka inspektor
 inspicjentka inspicjent
 instruktorka instruktor
 intelektualistka intelektualista
+interesować
+interesujący
 intrygantka intrygant
 iranka irańczyk
 irlandka irlandczyk
+irytujący
 jasnowidząca jasnowidzący
+jebany jebać
 jedenastolatka jedenastolatek
 jedynaczka jedynak
 jehowa jehowy
+jemu on
 jubilatka jubilat
 jubilerka jubiler
 juniorka junior
 jurorka juror
+ją ona
 kaczka kaczor
 kadetka kadet
 kajakarka kajakarz
@@ -270,14 +297,19 @@ kasjerka kasjer
 kaskaderka kaskader
 katechetka katecheta
 katoliczka katolik
+każdego każdy
 kelnerka kelner
 kierowniczka kierownik
 kilkulatka kilkulatek
+klacz
+klaczka
 klientka klient
 kochaniutka kochaniutki
 kochanka kochanek
+kochany
 kociara kociarz
 kocica kot
+kogut
 kolekcjonerka kolekcjoner
 koleżanka kolega
 kolumbijka kolumbijczyk
@@ -305,23 +337,27 @@ kosmonautka kosmonauta
 koszykarka koszykarz
 kotka kot
 kowbojka kowboj
+kończyć
 krajanka krajan
 krakowianka krakowianin
 krawcowa krawiec
 kretynka kretyn
 krewna krewny
 kryminalistka kryminalista
+kryty kryć
 krytyczka krytyk
 królewna królewicz
 królowa król
 księgowa księgowy
 księżna książę
+którego który
 kubanka kubańczyk
 kucharka kucharz
 kujonka kujon
 kulturystka kulturysta
 kuma kum
 kumpelka kumpel
+kura
 kuratorka kurator
 kurierka kurier
 kusicielka kusiciel
@@ -364,6 +400,7 @@ mediatorka mediator
 meksykanka meksykanin
 menedżerka menedżer
 mentorka mentor
+mi ja
 mieszczka mieszczuch
 mieszkanka mieszkaniec
 ministra minister
@@ -372,7 +409,9 @@ mistrzyni mistrz
 mistyczka mistyk
 miłośniczka miłośnik
 mleczarka mleczarz
+mnie ja
 mniszka mnich
+mną ja
 modelka model
 modnisia modniś
 moja mój
@@ -380,6 +419,7 @@ monarchini monarcha
 montażystka montażysta
 morderczyni morderca
 motocyklistka motocyklista
+mu on
 multiinstrumentalistka multiinstrumentalista
 murzynka murzyn
 muzułmanka muzułmanin
@@ -387,25 +427,38 @@ myślicielka myśliciel
 mówczyni mówca
 męczennica męczennik
 młoda młody
+młodszy młody
 młynarka młynarz
 mścicielka mściciel
+najwięcej dużo
+nam my
+nami my
 napastniczka napastnik
 narkomanka narkoman
 narratorka narrator
 narzeczona narzeczony
+nas my
 nastolatka nastolatek
 następczyni następca
 nauczycielka nauczyciel
 naukowczyni naukowiec
 nestorka nestor
+nich oni
 nieboszczka nieboszczyk
 niedźwiedzica niedźwiedź
+niego on
+niej ona
 niema niemy
 niemka niemiec
+niemu on
+niepokojący
 niewidoma niewidomy
 niewierząca niewierzący
 niewolnica niewolnik
 nieznajoma nieznajomy
+nimi oni
+niszczyć
+nią ona
 noblistka noblista
 norweżka norweg
 nowicjuszka nowicjusz
@@ -415,10 +468,16 @@ obserwatorka obserwator
 obywatelka obywatel
 ochotniczka ochotnik
 ochroniarka ochroniarz
+oddany
+oderwany oderwać
 odpowiedniczka odpowiednik
 odpowiedzialna odpowiedzialny
 odtwórczyni odtwórca
+ogier
+ogierek
+ograniczony
 ogrodniczka ogrodnik
+określony
 okulistka okulista
 olbrzymka olbrzym
 opatka opat
@@ -432,6 +491,10 @@ ortodontka ortodonta
 orędowniczka orędownik
 osiemnastolatka osiemnastolatek
 oszustka oszust
+otwarcie
+otwarty
+owca
+owieczka
 ośmiolatka ośmiolatek
 pacjentka pacjent
 pacyfistka pacyfista
@@ -456,6 +519,12 @@ perfekcjonistka perfekcjonista
 perkusistka perkusista
 peruwianka peruwiańczyk
 pesymistka pesymista
+pewne pewny
+pewnego pewny
+pewnej pewny
+pewnych pewny
+pewnym pewny
+pewną pewny
 pełnoletnia pełnoletni
 pełnomocniczka pełnomocnik
 pianistka pianista
@@ -477,6 +546,7 @@ pięściarka pięściarz
 piłkarka piłkarz
 plotkarka plotkarz
 pocieszycielka pocieszyciel
+podany podać
 podejrzana podejrzany
 podopieczna podopieczny
 podpalaczka podpalacz
@@ -507,12 +577,15 @@ powierniczka powiernik
 powieściopisarka powieściopisarz
 powinna powinien
 powódka powód
+pozbawiony
 pośredniczka pośrednik
+pożądany pożądać
 pracodawczyni pracodawca
 pracownica pracownik
 pracowniczka pracownik
 praczka pracz
 praktykantka praktykant
+prawiczek
 prawniczka prawnik
 prawnuczka prawnuk
 prekursorka prekursor
@@ -535,12 +608,20 @@ prymuska prymus
 przeciwniczka przeciwnik
 przedsiębiorczyni przedsiębiorca
 przedstawicielka przedstawiciel
+przegrana
+przegrany przegrać
 przeorysza przeor
+przerażający
 przestępczyni przestępca
 przewodnicząca przewodniczący
 przodkini przodek
+przygotowany przygotować
 przyjaciółka przyjaciel
+przyjęty przyjąć
+przystosowany przystosować
 przywódczyni przywódca
+przyzwyczajony przyzwyczaić
+psuć
 psycholożka psycholog
 psychopatka psychopata
 psychoterapeutka psychoterapeuta
@@ -577,7 +658,9 @@ romka rom
 ropucha ropuch
 rosjanka rosjanin
 rowerzystka rowerzysta
+rozczarowany rozczarować
 rozmówczyni rozmówca
+rozszerzony rozszerzyć
 rozwódka rozwodnik
 rumunka rumun
 rusinka rusin
@@ -604,18 +687,23 @@ serbka serb
 siatkarka siatkarz
 siedemnastolatka siedemnastolatek
 siedmiolatka siedmiolatek
+siedzący
 singielka singiel
 siłaczka siłacz
 skazana skazany
+skończony skończyć
 skrzypaczka skrzypek
 smoczyca smok
 snowboardzistka snowboardzista
+sobie siebie
+sobą siebie
 socjalistka socjalista
 socjolożka socjolog
 sojuszniczka sojusznik
 solenizantka solenizant
 solistka solista
 spadkobierczyni spadkobierca
+spalony spalić
 specjalistka specjalista
 sponsorka sponsor
 sportsmenka sportsmen
@@ -631,6 +719,7 @@ staruszka staruszek
 statystka statysta
 stażystka stażysta
 stewardesa steward
+stojący
 striptizerka striptizer
 strzelczyni strzelec
 strzyga strzyg
@@ -669,18 +758,24 @@ słowianka słowianin
 słuchaczka słuchacz
 tancerka tancerz
 tatarka tatar
+tego ten
+tej ten
 tekściarka tekściarz
 telefonistka telefonista
+temu ten
 tenisistka tenisista
 terapeutka terapeuta
 terrorystka terrorysta
 teściowa teść
 tkaczka tkacz
+tobie ty
+tobą ty
 topielica topielec
 towarzyszka towarzysz
 trenerka trener
 triumfatorka triumfator
 trucicielka truciciel
+trujący
 trzpiotka trzpiot
 trzydziestolatka trzydziestolatek
 trzylatka trzylatek
@@ -689,26 +784,38 @@ turczynka turek
 turystka turysta
 tułaczka tułacz
 twórczyni twórca
+tych ten
 tygrysica tygrys
+tym ten
+tymi ten
 tyranka tyran
+tę ten
 tłumaczka tłumacz
 tłuściocha tłuścioch
 uchodźczyni uchodźca
 uczennica uczeń
 uczestniczka uczestnik
+udany
 ukochana ukochany
 ukrainka ukrainiec
+ukryty ukryć
 ulicznica ulicznik
 ulubienica ulubieniec
 uparciucha uparciuch
 urzędniczka urzędnik
+ustawiony ustawić
+uszkodzony uszkodzić
 uwodzicielka uwodziciel
+uznany
 uzurpatorka uzurpator
 użytkowniczka użytkownik
 walijka walijczyk
+wam wy
+wami wy
 wampirzyca wampir
 wariatka wariat
 warszawianka warszawiak
+was wy
 wdowa wdowiec
 weganka weganin
 wegetarianka wegetarianin
@@ -724,6 +831,7 @@ wieśniaczka wieśniak
 wilczyca wilk
 wiolonczelistka wiolonczelista
 wizażystka wizażysta
+więcej dużo
 więźniarka więzień
 wnuczka wnuk
 wojowniczka wojownik
@@ -738,6 +846,9 @@ współlokatorka współlokator
 współmałżonka współmałżonek
 współpracowniczka współpracownik
 współzałożycielka współzałożyciel
+wszystkich wszyscy
+wszystkim wszyscy
+wszystkimi wszyscy
 wybawczyni wybawca
 wybawicielka wybawiciel
 wybranka wybranek
@@ -745,7 +856,9 @@ wychowanka wychowanek
 wychowawczyni wychowawca
 wydawczyni wydawca
 wykonawczyni wykonawca
+wykształcony wykształcić
 wykładowczyni wykładowca
+wymagający
 wynalazczyni wynalazca
 wysłanniczka wysłannik
 wyznawczyni wyznawca
@@ -754,28 +867,51 @@ władczyni władca
 właścicielka właściciel
 włoszka włoch
 youtuberka youtuber
+zaangażowany zaangażować
 zaawansowana zaawansowany
 zabójczyni zabójca
+zachwycony zachwycić
+zadziwiający
+zainteresowany zainteresować
+zajmujący
+zakazany zakazać
 zakochana zakochany
 zakonnica zakonnik
 zakładniczka zakładnik
+zamknięcie
+zamknięty zamknąć
+zamykać
 zapaśniczka zapaśnik
+zapomniany zapomnieć
 zarządczyni zarządca
+zaskoczony zaskoczyć
 zastępczyni zastępca
+zasłużony zasłużyć
+zawiedziony zawieść
 zawodniczka zawodnik
 zazdrośnica zazdrośnik
 założycielka założyciel
+zbliżony zbliżyć
 zbrodniarka zbrodniarz
+zdecydowany zdecydować
+zdenerwowany zdenerwować
 zdobywczyni zdobywca
 zdrajczyni zdrajca
+zepsuty zepsuć
 zielarka zielarz
 ziemianka ziemianin
+zjebany zjebać
 znachorka znachor
 znajoma znajomy
+zniszczony zniszczyć
+zrobiony zrobić
+zrównoważony zrównoważyć
+zwiększony zwiększyć
 zwolenniczka zwolennik
 zwyciężczyni zwycięzca
 złodziejka złodziej
 złośnica złośnik
+złożony
 ćpunka ćpun
 łodzianka łodzianin
 łowczyni łowczy
@@ -786,7 +922,9 @@ złośnica złośnik
 ślązaczka ślązak
 śpiewaczka śpiewak
 śpioszka śpioch
+śpiący
 świętoszka świętoszek
+żadnego żaden
 żartownisia żartowniś
 żebraczka żebrak
 żeglarka żeglarz
@@ -794,17 +932,3 @@ złośnica złośnik
 żołnierka żołnierz
 żydówka żyd
 żółwica żółw
-baran
-baranek
-dziewica
-gąsior
-gęś
-klacz
-klaczka
-kogut
-kura
-ogier
-ogierek
-owca
-owieczka
-prawiczek

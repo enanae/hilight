@@ -83,8 +83,8 @@ else HiLight is built from are listed in ../licences/README.txt.
 The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
 them in memory.
 
-Words for a man and a woman (src/forms/pairs/)
-   The pairs that Wiktionary names as each other's feminine and masculine, from the word data at https://kaikki.org
+Words that share a level (src/forms/pairs/)
+   Forms of a word, and the pairs that Wiktionary names as each other's feminine and masculine, from the word data at https://kaikki.org
    (December 2026), licence CC BY-SA 4.0. Changes: chosen and sorted by hand; the lists are shared under the same licence.
 
 Usual words of Italian spellings (src/forms/usual/it.txt)

@@ -33,6 +33,8 @@ Amtskollegin Amtskollege
 Analphabetin Analphabet
 Anarchistin Anarchist
 Anbieterin Anbieter
+Anchorman
+Anchorwoman
 Andersdenkende Andersdenkender
 Androidin Androide
 Anfängerin Anfänger
@@ -100,13 +102,19 @@ Babysitterin Babysitter
 Bademeisterin Bademeister
 Balletttänzerin Balletttänzer
 Bankerin Banker
+Bankkauffrau
+Bankkaufmann
 Barbarin Barbar
+Barfrau
 Barkeeperin Barkeeper
+Barmann
 Basketballerin Basketballer
 Basketballspielerin Basketballspieler
 Baskin Baske
 Bassistin Bassist
 Bauchrednerin Bauchredner
+Bauernsohn
+Bauerntochter
 Bauleiterin Bauleiter
 Bauunternehmerin Bauunternehmer
 Bayerin Bayer
@@ -160,11 +168,13 @@ Botschafterin Botschafter
 Boxerin Boxer
 Brandstifterin Brandstifter
 Brasilianerin Brasilianer
+Braut
 Brieffreundin Brieffreund
 Briefträgerin Briefträger
 Brillenträgerin Brillenträger
 Britin Brite
 Bronzemedaillengewinnerin Bronzemedaillengewinner
+Bräutigam
 Buchbinderin Buchbinder
 Buchhalterin Buchhalter
 Buchhändlerin Buchhändler
@@ -228,6 +238,8 @@ Diskuswerferin Diskuswerfer
 Dissidentin Dissident
 Doktorandin Doktorand
 Doktorin Doktor
+Doktormutter
+Doktorvater
 Dolmetscherin Dolmetscher
 Dominikanerin Dominikaner
 Dompteuse Dompteur
@@ -246,6 +258,8 @@ Durchreisende Durchreisender
 Dämonenjägerin Dämonenjäger
 Dänin Däne
 Düsseldorferin Düsseldorfer
+Edelfrau
+Edelmann
 Editorin Editor
 Ehegattin Ehegatte
 Ehepartnerin Ehepartner
@@ -300,7 +314,9 @@ Evolutionsbiologin Evolutionsbiologe
 Exfreundin Exfreund
 Expertin Experte
 Fabrikantin Fabrikant
+Fachfrau
 Fachinformatikerin Fachinformatiker
+Fachmann
 Fachärztin Facharzt
 Fahnenträgerin Fahnenträger
 Fahrradfahrerin Fahrradfahrer
@@ -313,6 +329,8 @@ Fechterin Fechter
 Feindin Feind
 Feministin Feminist
 Fernsehmoderatorin Fernsehmoderator
+Feuerwehrfrau
+Feuerwehrmann
 Filmemacherin Filmemacher
 Filmregisseurin Filmregisseur
 Finanzexpertin Finanzexperte
@@ -335,12 +353,16 @@ Französin Franzose
 Französischlehrerin Französischlehrer
 Frauenärztin Frauenarzt
 Freiburgerin Freiburger
+Freifrau
 Freigelassene Freigelassener
+Freiherr
 Freischaffende Freischaffender
 Freundin Freund
 Friedensstifterin Friedensstifter
 Friseurin Friseur
 Friseuse Friseur
+Frontfrau
+Frontmann
 Frontsängerin Frontsänger
 Fränkin Franke
 Frühaufsteherin Frühaufsteher
@@ -378,12 +400,15 @@ Generalgouverneurin Generalgouverneur
 Generalsekretärin Generalsekretär
 Genetikerin Genetiker
 Genossin Genosse
+Gentleman
 Geologin Geologe
 Geraerin Geraer
 Germanin Germane
 Gesandte Gesandter
 Geschichtslehrerin Geschichtslehrer
 Geschworene Geschworener
+Geschäftsfrau
+Geschäftsmann
 Geschäftspartnerin Geschäftspartner
 Gesellin Geselle
 Gesellschafterin Gesellschafter
@@ -429,7 +454,9 @@ Handlungsreisende Handlungsreisender
 Handwerkerin Handwerker
 Harfenistin Harfenist
 Harfenspielerin Harfenspieler
+Hauptfrau
 Hauptkonkurrentin Hauptkonkurrent
+Hauptmann
 Hauptzeugin Hauptzeuge
 Hausangestellte Hausangestellter
 Hausmeisterin Hausmeister
@@ -440,6 +467,7 @@ Heidin Heide
 Heilerin Heiler
 Heimatdichterin Heimatdichter
 Heldin Held
+Hengst
 Heranwachsende Heranwachsender
 Herausforderin Herausforderer
 Herausgeberin Herausgeber
@@ -461,6 +489,7 @@ Holländerin Holländer
 Holocaustleugnerin Holocaustleugner
 Holsteinerin Holsteiner
 Homöopathin Homöopath
+Hund
 Hutmacherin Hutmacher
 Hysterikerin Hysteriker
 Händlerin Händler
@@ -509,6 +538,10 @@ Kabarettistin Kabarettist
 Kaiserin Kaiser
 Kalifornierin Kalifornier
 Kameradin Kamerad
+Kamerafrau
+Kameramann
+Kammerfrau
+Kammerherr
 Kampfpilotin Kampfpilot
 Kampfrichterin Kampfrichter
 Kanadierin Kanadier
@@ -525,7 +558,11 @@ Kassiererin Kassierer
 Kassierin Kassier
 Katalanin Katalane
 Katholikin Katholik
+Kauffrau
+Kaufmann
+Kavalier
 Keeperin Keeper
+Keiler
 Kellnerin Kellner
 Kenianerin Kenianer
 Kennerin Kenner
@@ -543,6 +580,7 @@ Kletterin Kletterer
 Klientin Klient
 Klingonin Klingone
 Klägerin Kläger
+Knecht
 Koautorin Koautor
 Kollegin Kollege
 Kolumnistin Kolumnist
@@ -582,18 +620,28 @@ Kunstschaffende Kunstschaffender
 Kupplerin Kuppler
 Kuratorin Kurator
 Kurdin Kurde
+Kusine
 Kämpferin Kämpfer
 Kätzin Katze
 Käuferin Käufer
 Köchin Koch
 Kölnerin Kölner
 Königinnen Königin
+Königssohn
+Königstochter
 Künstlerin Künstler
 Küsterin Küster
 Laborantin Laborant
 Ladendiebin Ladendieb
+Lady
 Laiin Laie
+Landeshauptfrau
+Landeshauptmann
 Landesministerin Landesminister
+Landfrau
+Landmann
+Landsfrau
+Landsmann
 Landstreicherin Landstreicher
 Landwirtin Landwirt
 Langläuferin Langläufer
@@ -625,12 +673,14 @@ Literatin Literat
 Literaturwissenschaftlerin Literaturwissenschaftler
 Logopädin Logopäde
 Lokalmatadorin Lokalmatador
+Lord
 Lotsin Lotse
 Luxemburgerin Luxemburger
 Läuferin Läufer
 Löwin Löwe
 Lügnerin Lügner
 Macherin Macher
+Magd
 Magdeburgerin Magdeburger
 Magierin Magier
 Magistra Magister
@@ -670,6 +720,8 @@ Menschin Mensch
 Meteorologin Meteorologe
 Metzgerin Metzger
 Mieterin Mieter
+Milchfrau
+Milchmann
 Militärangehörige Militärangehöriger
 Milliardärin Milliardär
 Millionärin Millionär
@@ -680,9 +732,11 @@ Missionarin Missionar
 Mitarbeiterin Mitarbeiter
 Mitbewerberin Mitbewerber
 Mitbewohnerin Mitbewohner
+Mitbruder
 Mitbürgerin Mitbürger
 Mitgründerin Mitgründer
 Mitläuferin Mitläufer
+Mitschwester
 Mitschülerin Mitschüler
 Mitspielerin Mitspieler
 Mitstreiterin Mitstreiter
@@ -725,13 +779,17 @@ Nationaltorhüterin Nationaltorhüter
 Naturwissenschaftlerin Naturwissenschaftler
 Navigatorin Navigator
 Nebenbuhlerin Nebenbuhler
+Nebenfrau
 Nebenklägerin Nebenkläger
+Nebenmann
+Neffe
 Negerin Neger
 Netzaktivistin Netzaktivist
 Neuntklässlerin Neuntklässler
 Neurologin Neurologe
 Neuseeländerin Neuseeländer
 Newcomerin Newcomer
+Nichte
 Nichtraucherin Nichtraucher
 Niederländerin Niederländer
 Niederösterreicherin Niederösterreicher
@@ -750,6 +808,8 @@ Oberbürgermeisterin Oberbürgermeister
 Oberin Ober
 Oberschülerin Oberschüler
 Oberösterreicherin Oberösterreicher
+Obfrau
+Obmann
 Oligarchin Oligarch
 Olympiasiegerin Olympiasieger
 Olympionikin Olympionike
@@ -775,6 +835,8 @@ Partnerin Partner
 Passagierin Passagier
 Passdeutsche Passdeutscher
 Pastorin Pastor
+Patensohn
+Patentochter
 Patientin Patient
 Patin Pate
 Pazifistin Pazifist
@@ -784,9 +846,11 @@ Perserin Perser
 Personalerin Personaler
 Peruanerin Peruaner
 Petentin Petent
+Petze
 Pfadfinderin Pfadfinder
 Pfalzgräfin Pfalzgraf
 Pfarrerin Pfarrer
+Pferd
 Pferdezüchterin Pferdezüchter
 Pflegerin Pfleger
 Pfälzerin Pfälzer
@@ -897,6 +961,7 @@ Rächerin Rächer
 Rädelsführerin Rädelsführer
 Römerin Römer
 Rückkehrerin Rückkehrer
+Rüde
 Saarländerin Saarländer
 Sachbearbeiterin Sachbearbeiter
 Sachverständige Sachverständiger
@@ -914,9 +979,13 @@ Schiedsrichterin Schiedsrichter
 Schiffbrüchige Schiffbrüchiger
 Schirmherrin Schirmherr
 Schlafwandlerin Schlafwandler
+Schlagfrau
+Schlagmann
 Schlagzeugerin Schlagzeuger
 Schlumpfine Schlumpf
 Schmiedin Schmied
+Schneefrau
+Schneemann
 Schneiderin Schneider
 Schnitterin Schnitter
 Schnäppchenjägerin Schnäppchenjäger
@@ -926,7 +995,9 @@ Schriftgelehrte Schriftgelehrter
 Schriftleiterin Schriftleiter
 Schriftstellerin Schriftsteller
 Schulfreundin Schulfreund
+Schuljunge
 Schulleiterin Schulleiter
+Schulmädchen
 Schurkin Schurke
 Schutzheilige Schutzheiliger
 Schutzpatronin Schutzpatron
@@ -1012,6 +1083,7 @@ Stadtpräsidentin Stadtpräsident
 Stadträtin Stadtrat
 Stadtsprecherin Stadtsprecher
 Statistin Statist
+Stellung
 Stellvertreterin Stellvertreter
 Sterneköchin Sternekoch
 Stewardess Steward
@@ -1023,6 +1095,7 @@ Stripperin Stripper
 Strohwitwe Strohwitwer
 Studentin Student
 Studierende Studierender
+Stute
 Stuttgarterin Stuttgarter
 Stylistin Stylist
 Städterin Städter
@@ -1044,6 +1117,8 @@ Süddeutsche Süddeutscher
 Südkoreanerin Südkoreaner
 Südtirolerin Südtiroler
 Sünderin Sünder
+Tagesmutter
+Tagesvater
 Talkmasterin Talkmaster
 Taschendiebin Taschendieb
 Tatarin Tatar
@@ -1074,11 +1149,15 @@ Tischtennisspielerin Tischtennisspieler
 Titelverteidigerin Titelverteidiger
 Todfeindin Todfeind
 Tontechnikerin Tontechniker
+Torfrau
 Torhüterin Torhüter
+Tormann
 Torschützin Torschütze
 Touristin Tourist
 Tragödin Tragöde
 Trainerin Trainer
+Traumfrau
+Traummann
 Trauzeugin Trauzeuge
 Treuhänderin Treuhänder
 Triathletin Triathlet
@@ -1133,9 +1212,12 @@ Verräterin Verräter
 Verschwörungstheoretikerin Verschwörungstheoretiker
 Verteidigerin Verteidiger
 Verteidigungsministerin Verteidigungsminister
+Vertrauensfrau
+Vertrauensmann
 Vertreterin Vertreter
 Verwalterin Verwalter
 Veterinärin Veterinär
+Vetter
 Viertklässlerin Viertklässler
 Vietnamesin Vietnamese
 Violinistin Violinist
@@ -1171,6 +1253,7 @@ Wachhabende Wachhabender
 Wahlkämpferin Wahlkämpfer
 Wahrsagerin Wahrsager
 Waliserin Waliser
+Wallach
 Walliserin Walliser
 Wanderin Wanderer
 Weberin Weber
@@ -1188,6 +1271,7 @@ Westdeutsche Westdeutscher
 Westfälin Westfale
 Wettkämpferin Wettkämpfer
 Widersacherin Widersacher
+Wildsau
 Winzerin Winzer
 Wirtin Wirt
 Wirtschaftsinformatikerin Wirtschaftsinformatiker
@@ -1215,7 +1299,9 @@ Zeitzeugin Zeitzeuge
 Zeugin Zeuge
 Ziegenhirtin Ziegenhirt
 Zigeunerin Zigeuner
+Zimmerfrau
 Zimmergenossin Zimmergenosse
+Zimmermann
 Zionistin Zionist
 Zirkusdirektorin Zirkusdirektor
 Zivildienstleistende Zivildienstleistender
@@ -1232,6 +1318,421 @@ Zweiflerin Zweifler
 Zwergin Zwerg
 Zynikerin Zyniker
 Zürcherin Zürcher
+abgebrochen abbrechen
+abgegeben abgeben
+abgehoben abheben
+abgelehnt ablehnen
+abgerissen abreißen
+abgeschlossen abschließen
+ablehnend
+abweichend
+akzeptiert akzeptieren
+alle all
+allem all
+allen all
+aller all
+amtierend
+andere anderer
+anderem anderer
+anderen anderer
+anderes anderer
+androiden Androide
+androidinnen Androide
+anerkannt anerkennen
+anfallend
+angebracht
+angedacht andenken
+angegeben angeben
+angekündigt ankündigen
+angelegt anlegen
+angeschlossen anschließen
+angesehen
+angewandt anwenden
+angewendet anwenden
+anhaltend
+ansprechend
+anstehend
+arbeitend
+aufbauend
+aufbewahrt aufbewahren
+auffallend
+aufgebaut aufbauen
+aufgeführt aufführen
+aufgegeben aufgeben
+aufgelöst auflösen
+aufgenommen aufnehmen
+aufgeräumt aufräumen
+aufregend
+auftretend
+ausgefallen
+ausgeführt ausführen
+ausgemacht ausmachen
+ausgerichtet ausrichten
+ausgerüstet ausrüsten
+ausgestattet ausstatten
+ausgestorben aussterben
+ausgestrahlt ausstrahlen
+ausgewählt auswählen
+ausgezeichnet
+beantwortet beantworten
+bedeutend
+beeinflusst beeinflussen
+befreit befreien
+befreundet befreunden
+befriedigend
+befürchtet befürchten
+begeistert begeistern
+begründet begründen
+behandelt behandeln
+beherrscht beherrschen
+bekannt
+bekämpft bekämpfen
+belastend
+belegt belegen
+benommen benehmen
+beruhigend
+beschleunigt beschleunigen
+beschlossen beschließen
+beschrieben beschreiben
+beschränkt
+beschäftigt beschäftigen
+besessen
+besetzt besetzen
+besiedelt besiedeln
+bestanden bestehen
+bestimmt
+bestritten bestreiten
+beteiligt beteiligen
+betont betonen
+betrachtet betrachten
+betreffend
+betroffen betreffen
+bevorstehend
+bevorzugt bevorzugen
+bewegend
+bewegt bewegen
+bewirkt bewirken
+bewundert bewundern
+bezeichnend
+bezeichnet bezeichnen
+bezogen beziehen
+bildend
+bindend
+bleibend
+blendend
+blühend
+brennend
+dargestellt darstellen
+datiert datieren
+dauernd
+definiert definieren
+demonstriert demonstrieren
+denkend
+dich du
+dir du
+dominierend
+drohend
+durchbrochen durchbrechen
+durchgeführt durchführen
+durchzogen
+eingefallen einfallen
+eingefroren einfrieren
+eingeführt einführen
+eingehend
+eingelassen einlassen
+eingelegt einlegen
+eingeordnet einordnen
+eingeschränkt einschränken
+eingesetzt einsetzen
+eingestellt einstellen
+eingestuft einstufen
+einhergehend
+einiger einige
+einiges einige
+empfohlen empfehlen
+entdeckt entdecken
+entnommen entnehmen
+entschieden
+entschärft entschärfen
+entstanden entstehen
+entstehend
+entwickelt entwickeln
+erbaut erbauen
+ergreifend
+ergänzend
+erhitzt erhitzen
+erhoben erheben
+erhöht erhöhen
+erklärt erklären
+erlangt erlangen
+erlaubt erlauben
+erledigt erledigen
+erlegen
+ermordet ermorden
+ernährt ernähren
+errungen erringen
+erschienen erscheinen
+erstellt erstellen
+erwartend
+erwartet erwarten
+erwähnt erwähnen
+erzeugt erzeugen
+erzwungen erzwingen
+etabliert etablieren
+existierend
+fahrend
+fehlend
+festgelegt festlegen
+fliegend
+führend
+gebaut bauen
+gebildet
+gebracht bringen
+gebrannt brennen
+gebraten braten
+gebraucht brauchen
+gebrochen brechen
+gebührend
+gefasst
+gefeiert feiern
+gefordert fordern
+gefunden finden
+gefährdet gefährden
+gefährten Gefährte
+gefärbt färben
+gefördert fördern
+geführt führen
+gegeben geben
+gehalten halten
+gehandhabt handhaben
+gehoben
+gehängt hängen
+gehörend
+geimpft impfen
+gekennzeichnet kennzeichnen
+gekocht kochen
+gekonnt
+geladen laden
+gelassen
+gelegen
+gelernt lernen
+geliefert liefern
+gelogen lügen
+geltend
+gelöscht löschen
+gelöst lösen
+gemeldet melden
+gemessen messen
+gemischt mischen
+genannt nennen
+geneigt neigen
+generiert generieren
+genutzt nutzen
+gepflegt pflegen
+geprägt prägen
+gerecht
+gereinigt reinigen
+germanen Germane
+geschafft schaffen
+gescheitert scheitern
+geschickt
+geschieden
+geschlossen schließen
+geschmolzen schmelzen
+geschützt schützen
+gesellen Geselle
+gesondert
+gestaltet gestalten
+gestanden stehen
+gesteigert steigern
+gestellt stellen
+gesteuert steuern
+gestiegen steigen
+gestorben sterben
+gestreift streifen
+gestört stören
+getrennt trennen
+getrocknet trocknen
+getroffen treffen
+gewachsen wachsen
+gewagt wagen
+gewandt
+geweckt wecken
+gewesen sein
+gewohnt
+gewollt wollen
+gewonnen gewinnen
+geworden werden
+geworfen werfen
+gewählt wählen
+gewünscht wünschen
+gezeichnet zeichnen
+geändert ändern
+geöffnet öffnen
+grösser groß
+grössere groß
+grösserem groß
+grösseren groß
+grösserer groß
+grösseres groß
+grösste groß
+grössten groß
+grösster groß
+grösstes groß
+handelnd
+herausgegeben herausgeben
+hergestellt herstellen
+herrschend
+hervorgerufen hervorrufen
+hingenommen hinnehmen
+ihm er
+ihn er
+ihnen sie
+integriert integrieren
+kommend
+konstruiert konstruieren
+konzentriert
+laufend
+lauter laut
+lebend
+leitend
+leuchtend
+liebsten gern
+liegend
+manche manch
+manchem manch
+manchen manch
+mancher manch
+manches manch
+mangelnd
+mehr viel
+mehreren mehrere
+mehrerer mehrere
+meiste viel
+meisten viel
+mich ich
+mir ich
+mitgenommen
+mittlerer mittel
+nachfahren Nachfahre
+nachgewiesen nachweisen
+narren Narr
+orientiert orientieren
+passend
+produziert produzieren
+rasend
+rasiert rasieren
+reduziert reduzieren
+regierend
+registriert registrieren
+renoviert renovieren
+resultierend
+saniert sanieren
+schlechten schlecht
+schlechter schlecht
+simuliert simulieren
+sinkend
+sitzend
+solche solch
+solchem solch
+solchen solch
+solcher solch
+solches solch
+stabilisiert stabilisieren
+stammend
+stationiert stationieren
+stattfindend
+stehend
+steigend
+sterbend
+strahlend
+störend
+tragend
+treffend
+türken Türke
+umfasst umfassen
+umgebaut umbauen
+umgebend
+umgehend
+umgesetzt umsetzen
+uns wir
+unterlegen unterliegen
+unterstellt unterstellen
+unterteilt unterteilen
+verarbeitet verarbeiten
+verarscht verarschen
+verbessert verbessern
+verbleibend
+verblieben verbleiben
+verborgen verbergen
+verboten verbieten
+verbreitet verbreiten
+verbunden verbinden
+verdorben verderben
+verdrängt verdrängen
+verehrt verehren
+vereinigt vereinigen
+verfolgt verfolgen
+verfügt verfügen
+vergangen vergehen
+vergleichend
+vergnügt
+verheiratet verheiraten
+verhindert verhindern
+verkauft verkaufen
+verlaufend
+verlegt verlegen
+verletzt verletzen
+verliebt
+verliehen verleihen
+verloren verlieren
+vermieden vermeiden
+verpflichtet verpflichten
+verringert verringern
+verschmolzen verschmelzen
+verschuldet verschulden
+verschwendet verschwenden
+verschwunden verschwinden
+verständigt verständigen
+versunken versinken
+verteilt verteilen
+vertraut
+verwandt
+verwendet verwenden
+verwertet verwerten
+verziehen verzeihen
+verzogen
+verändert verändern
+veröffentlicht veröffentlichen
+vorangegangen vorangehen
+vorfahren Vorfahre
+vorgegangen vorgehen
+vorgenommen vornehmen
+vorgestellt vorstellen
+vorgezogen vorziehen
+vorhergesagt vorhersagen
+vorkommend
+vorliegend
+wachsend
+wechselnd
+weggelassen weglassen
+welche welcher
+welchem welcher
+welchen welcher
+welches welcher
+weniger wenig
+wenigsten wenig
+werdend
+wirkend
+zerbrochen zerbrechen
+zeugen Zeuge
+zugegeben zugeben
+zugelassen zulassen
+zugeordnet zuordnen
+zurückliegend
+zusammenfassend
+zusammenhängend
+zwingend
 Äbtissin Abt
 Äffin Affe
 Ägypterin Ägypter
@@ -1247,98 +1748,9 @@ Zürcherin Zürcher
 Überlebenskünstlerin Überlebenskünstler
 Überläuferin Überläufer
 Übersetzerin Übersetzer
-Anchorman
-Anchorwoman
-Bankkauffrau
-Bankkaufmann
-Barfrau
-Barmann
-Bauernsohn
-Bauerntochter
-Braut
-Bräutigam
-Doktormutter
-Doktorvater
-Edelfrau
-Edelmann
-Fachfrau
-Fachmann
-Feuerwehrfrau
-Feuerwehrmann
-Freifrau
-Freiherr
-Frontfrau
-Frontmann
-Gentleman
-Geschäftsfrau
-Geschäftsmann
-Hauptfrau
-Hauptmann
-Hengst
-Hund
-Kamerafrau
-Kameramann
-Kammerfrau
-Kammerherr
-Kauffrau
-Kaufmann
-Kavalier
-Keiler
-Knecht
-Kusine
-Königssohn
-Königstochter
-Lady
-Landeshauptfrau
-Landeshauptmann
-Landfrau
-Landmann
-Landsfrau
-Landsmann
-Lord
-Magd
-Milchfrau
-Milchmann
-Mitbruder
-Mitschwester
-Nebenfrau
-Nebenmann
-Neffe
-Nichte
-Obfrau
-Obmann
-Patensohn
-Patentochter
-Petze
-Pferd
-Rüde
-Schlagfrau
-Schlagmann
-Schneefrau
-Schneemann
-Schuljunge
-Schulmädchen
-Stute
-Tagesmutter
-Tagesvater
-Torfrau
-Tormann
-Traumfrau
-Traummann
-Vertrauensfrau
-Vertrauensmann
-Vetter
-Wallach
-Wildsau
-Zimmerfrau
-Zimmermann
-gefährten Gefährte
-gesellen Geselle
-nachfahren Nachfahre
-vorfahren Vorfahre
-zeugen Zeuge
-türken Türke
-narren Narr
-germanen Germane
-androiden Androide
-androidinnen Androide
+überdacht überdenken
+überlebt überleben
+überlegt
+überrascht überraschen
+übersetzt übersetzen
+überzeugend
