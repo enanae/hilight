@@ -49,8 +49,7 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       el.style.setProperty('--no', '0');
     };
     const down = (e: PointerEvent) => {
-      // A finger along the bar of where the word is met reads other places, it does not answer (R21 C).
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('button, .sort-bar.follows')) return;
+      if (e.pointerType === 'mouse' || (e.target as Element).closest('button')) return;
       if (!card.current) return;
       el = card.current;
       start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moving: false };

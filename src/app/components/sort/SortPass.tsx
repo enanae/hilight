@@ -6,8 +6,9 @@
  *
  * A swipe to the right is Known and one to the left is Unknown, each named on the card's corner while it is dragged. On a
  * phone Ignore sits beside Close in the bottom band and Undo, named with the last word, at the end of the title row. The
- * levels stay where they were from word to word, and when the definition is shown: on a phone the card grows upwards, and
- * in the column beside the book the definition opens under the levels, where its button was, so that no empty room parts card and levels.
+ * levels stay where they were from word to word, and when the definition is shown: on a phone its button stands above the
+ * levels and the card grows upwards, and in the column beside the book the button stands beside the word, where the
+ * definition then comes.
  */
 import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import type { JSX } from 'preact';
@@ -19,7 +20,7 @@ import { FrameSlot } from '../frame/FrameSlot';
 import { Icon } from '../Icon';
 import { LevelBand } from '../word-panel/LevelBand';
 import { longerWord, offersNotAWord } from './not-a-word';
-import { SortCard, SortDefinition, SortTranslation } from './SortCard';
+import { SortCard } from './SortCard';
 import { Key, outcomeName, ShortDefinition, SortedWord, TopLine } from './sort-parts';
 import { useCrowded } from './use-crowded';
 import { useSteadyHeight } from './use-steady-height';
@@ -27,7 +28,7 @@ import { useSwipe } from './use-swipe';
 
 interface Props {
   sort: Sort;
-  /** In the column beside the book, on a computer or an iPad: the levels follow the card, and the definition opens under them. */
+  /** In the column beside the book, on a computer or an iPad: the levels follow the card, and the button for the definition stands on it. */
   inColumn: boolean;
   /** Not a word (Chinese, Japanese): sort the longer word it was cut from in its place. */
   onLonger(longer: string): void;
@@ -49,6 +50,18 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   // The whole room above the answers takes the swipe, not the card alone, whose height follows its sentence.
   useSwipe(card, (side) => answerWord({ level: side === 'right' ? KNOWN : UNKNOWN }), at, body);
   const cameBack = useCameBack(at);
+  const showButton = (
+    <button
+      type="button"
+      class={`btn-secondary sort-show ${inColumn ? 'btn-small' : 'sort-wide'}`}
+      data-key={dataKey('show')}
+      aria-keyshortcuts={ACTION_KEYS.show}
+      onClick={() => setShownFor(shown ? null : item.word)}
+    >
+      {shown ? 'Hide the definition' : 'Show the definition'}
+      <Key>{keyLabel('show')}</Key>
+    </button>
+  );
   return (
     <>
       <div ref={body} class={crowded ? 'sort-body sort-pass crowded' : 'sort-body sort-pass'}>
@@ -56,22 +69,11 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
         {last && <LastWord key={last.word} item={last} lang={lang} given={given} />}
         <div class="sort-stack">
           {at + 1 < items.length && <div class="sort-card under" aria-hidden="true" />}
-          <SortCard key={item.word} item={item} lang={lang} cardRef={card} shown={shown && !inColumn} cameBack={cameBack} />
+          <SortCard key={item.word} item={item} lang={lang} cardRef={card} shown={shown} showButton={inColumn ? showButton : null} cameBack={cameBack} />
         </div>
       </div>
       <div class={inColumn ? 'sort-beside' : 'sort-band'}>
-        {!shown && (
-          <button type="button" class="btn-secondary sort-wide sort-show" data-key={dataKey('show')} aria-keyshortcuts={ACTION_KEYS.show} onClick={() => setShownFor(item.word)}>
-            Show the definition
-            <Key>{keyLabel('show')}</Key>
-          </button>
-        )}
-        {shown && inColumn && (
-          <div class="sort-under-levels">
-            <SortDefinition item={item} lang={lang} />
-            <SortTranslation item={item} lang={lang} />
-          </div>
-        )}
+        {!inColumn && showButton}
         <LevelBand current={null} label={`Level of ${item.word}`} asks onChoose={(level) => answerWord({ level })} />
         <SideAnswers key={item.word} item={item} lang={lang} onLonger={onLonger} />
       </div>

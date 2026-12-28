@@ -2,16 +2,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   answer,
+  cardSentences,
   carriedOn,
   replaceShown,
   SOURCES,
-  stretchCounts,
   cutOut,
   skipName,
   gettingHarder,
   knownOfLast,
   sourcesWithWords,
   startSort,
+  timesAhead,
   undo,
   wordsLeft,
   wordsOf,
@@ -38,7 +39,7 @@ function facts(over: Partial<Omit<PileFacts, 'counts'>> & { counts: Record<strin
   };
 }
 
-const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, stretches: stretchCounts([0.1]), readTo: 0.2 });
+const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, moreSentences: [] });
 
 function sortOf(...words: string[]): Sort {
   return startSort('es', 'book-1', 'came-back', words.map(item));
@@ -244,5 +245,23 @@ describe('ties in Sort go by the book, not the alphabet (Ane, 10 Dec)', () => {
     const facts = { counts, looked: () => 0, level: (): Level => UNKNOWN, outside: () => false, marked: [] };
     expect(wordsOf('coming-up', facts).map((c) => c.word)).toEqual(['mesa', 'zorro', 'abeja']);
     expect(wordsOf('before', facts).map((c) => c.word)).toEqual(['mesa', 'zorro', 'abeja']);
+  });
+});
+
+describe('the sentences and the count on a word’s card', () => {
+  const places = [0.1, 0.2, 0.3, 0.6, 0.9].map((at) => ({ at, sentence: `a ${at}` }));
+
+  it('begin with the last sentence read, and those further on in the book come after all that were read', () => {
+    expect(cardSentences(places, 0.3)).toEqual(['a 0.3', 'a 0.2', 'a 0.1', 'a 0.6', 'a 0.9']);
+    expect(cardSentences(places, 0)[0]).toBe('a 0.1');
+  });
+
+  it('say a sentence once, also when the word is in it twice, and are few however often the word is used', () => {
+    expect(cardSentences([{ at: 0.1, sentence: 'sí, sí' }, { at: 0.11, sentence: 'sí, sí' }], 1)).toEqual(['sí, sí']);
+    expect(cardSentences(Array.from({ length: 3000 }, (_, i) => ({ at: i / 3000, sentence: `${i}` })), 0.5)).toHaveLength(5);
+  });
+
+  it('say how many times the word comes again', () => {
+    expect([0, 1, 13].map(timesAhead)).toEqual(['Not used again in this book', '1 more time in this book', '13 more times in this book']);
   });
 });

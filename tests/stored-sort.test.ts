@@ -1,12 +1,12 @@
 // @vitest-environment node
 // A sort kept on the device is read back whole, also one an earlier version left half done: no answer is lost.
 import { describe, expect, it } from 'vitest';
-import { answer, startSort, stretchCounts, type Before, type SortItem } from '../src/pile/pile';
+import { answer, startSort, type Before, type SortItem } from '../src/pile/pile';
 import { storedSort } from '../src/pile/stored-sort';
 import { KNOWN, UNKNOWN } from '../src/types';
 
 const none: Before = { level: UNKNOWN, name: false, skip: false };
-const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, stretches: stretchCounts([0.1]), readTo: 0.2 });
+const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, moreSentences: [] });
 const WORDS = ['ratón', 'diente', 'Pérez', 'cola'];
 const started = () => startSort('es', 'libro', 'came-back', WORDS.map(item));
 const throughStorage = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
@@ -51,8 +51,19 @@ describe('a sort an earlier version kept', () => {
     expect(storedSort(earlier({ step: 'end', at: 4, answers: ['know', 'know', 'know', 'know'] }))).toEqual({ sort: null, unsaved: null });
   });
 
+  it('with the places of the line that stood on the card: its sentences are kept, and nothing else of it', () => {
+    const items = started().items.map(({ moreSentences: _, ...rest }) => ({
+      ...rest,
+      stretches: [1, 0, 1],
+      readTo: 0.5,
+      at: 0.1,
+      samples: [{ at: 0.1, sentence: rest.sentence }, { at: 0.9, sentence: 'Otra vez.' }],
+    }));
+    expect(storedSort(throughStorage({ ...started(), items })).sort?.items).toEqual(started().items.map((each) => ({ ...each, moreSentences: ['Otra vez.'] })));
+  });
+
   it('from before 22 December 2026, which held every place a word is met in', () => {
-    const items = started().items.map(({ stretches: _, ...rest }) => ({ ...rest, places: [0.1] }));
+    const items = started().items.map(({ moreSentences: _, ...rest }) => ({ ...rest, places: [0.1] }));
     expect(storedSort(earlier({ step: 'pass', at: 0, answers: [], items })).sort?.items).toEqual(started().items);
   });
 });

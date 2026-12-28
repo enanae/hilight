@@ -63,7 +63,6 @@ export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
   await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  // On the card's sentence: a finger along the book's bar over it reads other places instead (R21 C, SortBar.tsx).
   const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under) .sort-sentence') ?? document.querySelector('.sort-card:not(.under)')));
   await recordMoves(page);
   await fingerDrag(page, { x: card.x - 60, y: card.y }, 200, 110);

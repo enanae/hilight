@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 async function lineFor(word: string, definition: Definition): Promise<string> {
   vi.mocked(lookupWord).mockResolvedValue({ ok: true, entry: { word, definitions: [definition], sourceUrl: '', source: 'Wiktionary' } } as unknown as Awaited<ReturnType<typeof lookupWord>>);
-  const item = { word, sentence: null, stretches: [] } as unknown as Parameters<typeof ShortDefinition>[0]['item'];
+  const item = { word, sentence: null, moreSentences: [] } as unknown as Parameters<typeof ShortDefinition>[0]['item'];
   const { container } = render(<ShortDefinition item={item} lang="es" class="line" />);
   await waitFor(() => expect(container.textContent).not.toBe(''));
   return container.textContent!;

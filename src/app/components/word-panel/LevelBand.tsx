@@ -24,9 +24,10 @@ import { language, levels } from '../../state';
 import { reader } from '../../book-reader';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { useFollowFinger } from '../../level-row-slide';
-import { levelNamesFit, levelNamesShown } from '../../level-names';
+import { levelNamesLarge, levelNamesShown } from '../../level-names';
+import { LevelNamesFit } from './LevelNamesFit';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
 /** The arrow that gives a level where the row asks for one, as Sort's keys know it (sort-keys.ts). */
@@ -78,17 +79,21 @@ export function LevelBand({
   const sample = levelSample(lang);
   const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
-  const names = (asked ?? levelNamesShown()) && levelNamesFit(shown);
+  const wanted = asked ?? levelNamesShown();
+  const [fit, setFit] = useState(true);
+  const names = wanted && fit;
+  const written = shown.map((level) => level.name);
   const rowRef = useRef<HTMLDivElement>(null);
   useFollowFinger(rowRef);
   return (
     <div
-      class={names ? 'level-band level-band-samples level-band-names' : 'level-band level-band-samples'}
+      class={`level-band level-band-samples${names ? ` level-band-names${levelNamesLarge(shown) ? '' : ' level-band-names-small'}` : ''}`}
       role="group"
       aria-label={label}
       data-mark-side={vertical && !names ? markSide(lang) : undefined}
-      style={names ? { '--cells': row.length, '--longest-name': Math.max(...shown.map((level) => level.name.length)) } : undefined}
+      style={names ? { '--cells': row.length, '--longest-name': Math.max(...written.map((name) => name.length)) } : undefined}
     >
+      {wanted && <LevelNamesFit names={written} cells={row.length} onFit={setFit} />}
       <div ref={rowRef} class="level-band-row">
         {row.map((level, i) => {
           // Null is Ignore's slot.

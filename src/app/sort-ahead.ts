@@ -25,7 +25,6 @@ import { standsFor } from '../vocab/stands-for';
 import { sort } from './sort';
 import { cardLookup, type CardLookup } from './sort-lookup';
 import { splitAtWord, translateAround } from './sentence-help';
-import { shownSentence } from './components/sort/SortBar';
 
 /** How many cards ahead of the one shown (that one included) have their words looked up. */
 export const CARDS_AHEAD = 5;
@@ -97,8 +96,7 @@ export function startSortAhead(): () => void {
 async function translateInTurn(items: SortItem[], lang: string, still: () => boolean): Promise<void> {
   for (const item of items) {
     if (!still()) return;
-    const sentence = shownSentence(item);
-    const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
+    const around = item.sentence ? splitAtWord(item.sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
     if (around) await translateAround(around, lang).catch(() => null);
   }
 }

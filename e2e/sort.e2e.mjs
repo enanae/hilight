@@ -65,16 +65,21 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   // Undo goes back to the first word.
   await page.clickButton('Undo', { partial: true });
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
-  await page.waitFor(() => !document.querySelector('.sort-card:not(.under) :is(.sort-bar-ring, .sort-sentence *)[data-level="2"]'), { message: 'the word without the level that was taken back' });
+  await page.waitFor(() => !document.querySelector('.sort-card:not(.under) .sort-sentence [data-level="2"]'), { message: 'the word without the level that was taken back' });
 
-  // "Show the definition" stands above the levels: it goes when it is pressed, and the levels stay where they were.
+  // "Show the definition" stands above the levels: pressed, it stays under the finger and hides the definition again.
+  const show = await centre(page, 'Show the definition');
   await page.clickButton('Show the definition');
-  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition') && !document.querySelector('.sort-show'), { message: 'the definition under the word' });
-  assert.equal(await page.evaluate(() => document.querySelector('.sort-bar')), null, 'the bar gives way to the definition');
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'the definition beside the word' });
+  assert.deepEqual(await centre(page, 'Hide the definition'), show, 'the button stays where it was pressed');
+  await page.clickButton('Hide the definition');
+  await page.waitFor(() => !document.querySelector('.sort-definition'), { message: 'the definition hidden' });
+  await page.clickButton('Show the definition');
+  await page.waitFor(() => document.querySelector('.sort-definition'), { message: 'the definition again' });
   assert.deepEqual(await centre(page, 'Known'), before, 'the levels stay where they were');
   await shot(page, 'sort-definition');
   await page.clickButton('Learning', LEVELS);
-  await page.waitFor(() => document.querySelector('.sort-show'), { message: 'the next card, without its definition' });
+  await page.waitFor(() => !document.querySelector('.sort-definition'), { message: 'the next card, without its definition' });
   assert.deepEqual(await centre(page, 'Known'), before, 'and on the next card');
   // The word above the card answers as on the page (rule 1): held, its strip opens, and the level chosen is its level.
   const last = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-last .panel-word')));
@@ -162,7 +167,7 @@ const roomUnderCard = (page) => page.evaluate(() => document.querySelector('.lev
 /**
  * Beside the list on a computer the levels stand right under the card, with no empty room between them (Ane, 28 Dec), and
  * stay there for every word of the sort, also when a later word's sentence takes more lines than the first's (R21,
- * daniel-6: the answers moved from 317 to 342 px), and when the definition is shown, which opens under them.
+ * daniel-6: the answers moved from 317 to 342 px), and when the definition is shown, which comes beside the word.
  */
 export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   // The well-used reader in the full-size book, whose next pages' sentences differ in length (the R21 rig's).
@@ -176,8 +181,8 @@ export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   const where = await centre(page, 'Known');
   assert.ok((await roomUnderCard(page)) <= 24, 'no empty room between the card and the levels');
   await page.clickButton('Show the definition', { partial: true });
-  await page.waitFor(() => document.querySelector('.level-band ~ .sort-side-answers') && document.querySelector('.sort-definition'), { message: 'the definition' });
-  assert.ok(await page.evaluate(() => document.querySelector('.sort-definition').getBoundingClientRect().top > document.querySelector('.level-band-row').getBoundingClientRect().bottom), 'the definition is under the levels');
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'the definition beside the word' });
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-show')), null, 'in the place of its button');
   const lines = new Set();
   for (let i = 0; i < 19; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -385,10 +390,10 @@ export async function desktopSortWithKeys(ctx) {
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent !== w, { message: 'the next word' }, first);
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-beside button[data-key="Space"]').length), 1, 'one button shows the definition');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-card-head button[data-key="Space"]').length), 1, 'one button shows the definition');
   await page.key(' ');
-  await page.waitFor(() => document.querySelector('.sort-under-levels > .sort-definition'), { message: 'Space shows the definition, under the levels' });
-  await page.waitFor(() => document.querySelector('.sort-definition + .sort-translation'), { message: 'and the translation, under the definition' });
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space shows the definition, beside the word' });
+  await page.waitFor(() => document.querySelector('.sort-sentence + .sort-translation'), { message: 'and the translation, under the sentence' });
   const fontSize = (selector) => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), selector);
   if (await page.evaluate(() => document.querySelector('.sort-definition .practice-def-main'))) {
     assert.ok((await fontSize('.sort-definition .practice-def-main')) > (await fontSize('.sort-translation .sentence-translation-text, .sort-translation .hint')), 'the definition is larger than the translation');
@@ -402,7 +407,7 @@ export async function desktopSortWithKeys(ctx) {
   await page.close();
 }
 
-/** A finger drags across a card: from its word (not the bar under it, which a finger reads along: R21 C), `dx` sideways in a few steps, then lets go. */
+/** A finger drags across a card: from its word, `dx` sideways in a few steps, then lets go. */
 async function swipe(page, selector, dx) {
   const r = await page.evaluate((s) => {
     const card = window.__e2e.rect(document.querySelector(s));
@@ -472,7 +477,6 @@ export async function phoneSortCardSwipeThatDriftsStillAnswers(ctx) {
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const scrolled = () => page.evaluate(() => [...document.querySelectorAll('dialog.practice-content, dialog.practice-content *')].reduce((sum, e) => sum + e.scrollTop, 0));
   const before = await scrolled();
-  // From the word, above the bar of where it is met (a finger along the bar reads other places, R21 C).
   const r = await page.evaluate(() => ({ x: window.__e2e.rect(document.querySelector('.sort-card:not(.under)')).x, y: window.__e2e.rect(document.querySelector('.sort-card:not(.under) .sort-word')).y + 20 }));
   await page.touch('touchStart', [{ x: r.x - 60, y: r.y - 20 }]);
   for (let i = 1; i <= 8; i++) {
@@ -544,69 +548,34 @@ export async function phoneNotAWordInJapanese(ctx) {
 }
 
 /**
- * Where the word is met (R21 C, daniel-6, rosa-3): the book's bar with a bookmark at the reader's place and one row of
- * ticks, the shown sentence's place ringed; a finger along the bar brings the sentence from another place, and the card
- * does not answer or move.
+ * A card says how many times its word comes again in the book, and "Another sentence" shows the word's next sentence:
+ * the button stays under the finger, the levels where they were, and the word is not answered. After the last sentence
+ * the first comes again.
  */
-export async function phoneSortBarReadsOtherPlaces(ctx) {
+export async function phoneSortShowsAnotherSentence(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('5');
   await page.clickButton('Sort 5 words');
-  await onScreen(page, ['Show the definition'], 'the first card');
-  await page.settled({ atLeast: 300 });
-  const bar = await page.evaluate(() => {
-    const card = document.querySelector('.sort-card:not(.under)');
-    const el = card.querySelector('.sort-bar');
-    const box = el.getBoundingClientRect();
-    const ticks = [...el.querySelectorAll('.sort-bar-tick')].map((t) => t.getBoundingClientRect());
-    const ring = el.querySelector('.sort-bar-ring')?.getBoundingClientRect();
-    return {
-      word: card.querySelector('.sort-word').textContent,
-      sentence: card.querySelector('.sort-sentence').textContent,
-      height: box.height,
-      ticks: ticks.length,
-      // One row: every tick stands on the bar's middle, none above or below another.
-      oneRow: ticks.every((t) => Math.abs(t.top + t.height / 2 - (box.top + 20)) < 1),
-      ring: ring ? { x: ring.left + ring.width / 2 } : null,
-      bookmark: el.querySelector('.sort-bar-bookmark') !== null,
-      follows: el.classList.contains('follows'),
-      box: { left: box.left, width: box.width, y: box.top + 20 },
-    };
-  });
-  assert.ok(bar.ticks > 1, `ticks where the word is met (${bar.ticks})`);
-  assert.ok(bar.oneRow, 'one row of ticks');
-  assert.ok(bar.height <= 44, `the bar is one row high (${bar.height})`);
-  assert.ok(bar.ring, 'the shown sentence’s place is ringed');
-  assert.ok(bar.bookmark, 'a bookmark at the reader’s place');
-  assert.ok(bar.follows, 'the bar follows a finger');
-  await shot(page, 'sort-bar');
-
-  // Drag from the ring to the far end of the bar: the sentence follows, the ring moves, the card stays.
-  const answers = await centre(page, 'Known');
-  const from = bar.ring.x;
-  const to = from < bar.box.left + bar.box.width / 2 ? bar.box.left + bar.box.width - 4 : bar.box.left + 4;
-  await page.touch('touchStart', [{ x: from, y: bar.box.y }]);
-  for (let i = 1; i <= 8; i++) await page.touch('touchMove', [{ x: from + ((to - from) * i) / 8, y: bar.box.y }]);
-  await page.touch('touchEnd', []);
-  await page.settled({ atLeast: 200 });
-  const after = await page.evaluate(() => {
-    const card = document.querySelector('.sort-card:not(.under)');
-    const ring = card.querySelector('.sort-bar-ring').getBoundingClientRect();
-    return { word: card.querySelector('.sort-word').textContent, sentence: card.querySelector('.sort-sentence').textContent, ring: ring.left + ring.width / 2 };
-  });
-  assert.equal(after.word, bar.word, 'the card did not answer');
-  assert.notEqual(after.sentence, bar.sentence, 'the sentence from another place');
-  assert.ok(Math.abs(after.ring - to) < Math.abs(bar.ring.x - to), 'the ring followed the finger');
-  assert.deepEqual(await centre(page, 'Known'), answers, 'the answers stay where they were');
-  await shot(page, 'sort-bar-dragged');
-
-  // The card still answers after a drag. A reader's tap comes a moment after the drag: Chrome drops the click of a
-  // tap that lands within its double-tap time of the drag's end (on a busy machine, later than 500 ms).
-  await new Promise((r) => setTimeout(r, 1500));
-  await page.clickButton('Known', LEVELS);
-  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, bar.word);
+  await onScreen(page, ['Another sentence'], 'a word with more than one sentence');
+  const card = () => page.evaluate(() => ['.sort-word', '.sort-times-ahead', '.sort-sentence'].map((part) => document.querySelector(`.sort-card:not(.under) ${part}`).textContent));
+  const [word, times, first] = await card();
+  assert.match(times, /^\d+ more times? in this book$/);
+  const places = async () => [await centre(page, 'Another sentence'), await centre(page, 'Known')];
+  const before = await places();
+  const seen = [first];
+  for (let presses = 0; presses < 5; presses++) {
+    await page.clickButton('Another sentence');
+    await page.waitFor((s) => document.querySelector('.sort-card:not(.under) .sort-sentence').textContent !== s, { message: 'another sentence' }, seen.at(-1));
+    assert.deepEqual(await places(), before, 'the pressed button and the levels stay where they were');
+    const [sameWord, , sentence] = await card();
+    assert.equal(sameWord, word, 'the word is not answered');
+    if (sentence === first) break;
+    seen.push(sentence);
+  }
+  assert.equal((await card())[2], first, `the first sentence again after ${seen.length}`);
+  assert.equal(new Set(seen).size, seen.length, 'no sentence twice');
   await page.close();
 }
 

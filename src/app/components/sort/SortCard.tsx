@@ -1,14 +1,14 @@
 /**
- * The card of the word being sorted, only as tall as what it holds: the word, the bar of where it is met, and its
- * sentence. When the reader asks for the definition it takes the bar's place, right under the word as on the Vocabulary
- * word page and in the word panel, and the sentence's translation comes under the sentence, smaller and muted, so that
+ * The card of the word being sorted: the word, how many times it comes again in the book, one of its sentences and a
+ * button for another (number 23 of the design session on the line with black marks, Ane, 28 Dec 2026). The definition
+ * comes beside the word when the reader asks for it, and the translation under the sentence, smaller and muted, so that
  * the word's own definition is the one the eye finds first (Ane, 8 Dec). While the card is dragged it tilts, and the
  * level it is heading for shows on its corner, so that it needs no instruction.
  */
 import type { JSX, RefObject } from 'preact';
 import { useState } from 'preact/hooks';
 import { hasMeanings } from '../../../dictionary/meanings';
-import { shownWord, type SortItem } from '../../../pile/pile';
+import { shownWord, timesAhead, type SortItem } from '../../../pile/pile';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
@@ -22,7 +22,6 @@ import { downloadUnasked } from '../../translation-invite';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useCardDefinition } from './card-definition';
-import { SortBar, shownSentence, useOwnSentenceAfter } from './SortBar';
 import { CardSentence } from './sort-parts';
 
 interface Props {
@@ -31,12 +30,16 @@ interface Props {
   cardRef: RefObject<HTMLDivElement | null>;
   /** The reader asked for the definition. */
   shown: boolean;
+  /** The button that shows the definition, where it stands beside the word: the definition takes its place. */
+  showButton: JSX.Element | null;
   /** Brought back by Undo: it fades in where it was (motion round 7, 3C). */
   cameBack: boolean;
 }
 
-export function SortCard({ item, lang, cardRef, shown, cameBack }: Props): JSX.Element {
-  useOwnSentenceAfter(item);
+export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: Props): JSX.Element {
+  const sentences = [item.sentence, ...item.moreSentences];
+  const [turn, setTurn] = useState(0);
+  const sentence = sentences[turn % sentences.length]!;
   return (
     <div ref={cardRef} class={cameBack ? 'sort-card came-back' : 'sort-card'}>
       <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
@@ -47,21 +50,27 @@ export function SortCard({ item, lang, cardRef, shown, cameBack }: Props): JSX.E
         <Icon name="chevron-left" size={16} />
         {levelName(levels.value, UNKNOWN)}
       </span>
-      <div class="sort-word book-lang" lang={lang}>
-        {shownWord(item)}
+      <div class="sort-card-head">
+        <div class="sort-word book-lang" lang={lang}>
+          {shownWord(item)}
+        </div>
+        {shown ? <SortDefinition item={item} sentence={sentence} lang={lang} /> : showButton}
       </div>
-      {shown ? <SortDefinition item={item} lang={lang} /> : item.stretches.some((count) => count > 0) && <SortBar item={item} lang={lang} />}
-      <CardSentence item={item} lang={lang} />
-      {shown && <SortTranslation item={item} lang={lang} />}
+      {sentence && <p class="sort-times-ahead">{timesAhead(item.ahead)}</p>}
+      <CardSentence item={item} sentence={sentence} lang={lang} />
+      {shown && sentence && <SortTranslation sentence={sentence} lang={lang} />}
+      {sentences.length > 1 && (
+        <button type="button" class="btn-secondary btn-small sort-another" onClick={() => setTurn(turn + 1)}>
+          Another sentence
+        </button>
+      )}
     </div>
   );
 }
 
 /** The translation of the sentence on the card. */
-export function SortTranslation({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
-  const sentence = shownSentence(item);
+function SortTranslation({ sentence, lang }: { sentence: string; lang: string }): JSX.Element {
   const [needsDownload] = useState(() => downloadUnasked(lang));
-  if (!sentence) return null;
   return (
     <div class="sort-translation">
       <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />
@@ -73,8 +82,7 @@ export function SortTranslation({ item, lang }: { item: SortItem; lang: string }
  * The definition. The word's class in the sentence and the sentence's translation pick the one that fits; the
  * translation stands in when the dictionary has nothing.
  */
-export function SortDefinition({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
-  const sentence = shownSentence(item);
+function SortDefinition({ item, sentence, lang }: { item: SortItem; sentence: string | null; lang: string }): JSX.Element {
   const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
   const translations = useSentenceTranslations(around, lang);
   const [tries, setTries] = useState(0);

@@ -101,8 +101,7 @@
   display: flex;
   align-items: center;
   gap: var(--gap-rows);
-  min-height: 32px;
-  margin-bottom: var(--gap-groups);
+  margin-bottom: var(--gap-rows);
   font-size: 13px;
   color: var(--text-muted);
 }
@@ -164,9 +163,28 @@
 
 /* --- A word on a card --- */
 .sort-word {
-  margin: 0 0 var(--gap-parts);
   font: 600 var(--text-2xl) / 1.15 var(--font-book);
   overflow-wrap: anywhere;
+}
+/* The word with its definition beside it, or the button that brings it (in the column beside the book). */
+.sort-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-rows);
+  min-height: 40px;
+}
+.sort-card-head > .sort-word {
+  flex: none;
+  max-width: 60%;
+}
+.sort-card-head > .sort-show {
+  align-self: center;
+  margin-inline-start: auto;
+}
+.modal-body .sort-times-ahead {
+  margin: var(--gap-parts) 0 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
 }
 .modal-body .sort-sentence {
   margin: var(--gap-groups) 0 var(--gap-rows);
@@ -176,10 +194,12 @@
 
 /* --- The pass (SP4): a real flashcard raised from the sheet, as tall as what it holds, the next card's lower edge under
    it. The top one follows the finger. --- */
+/* Room for a sentence of three lines and its translation, so that the levels and "Another sentence" stay where they are. */
 .sort-stack {
   position: relative;
   display: flex;
   flex: 1 1 auto;
+  min-height: 18.25rem;
   margin-bottom: var(--gap-groups);
 }
 .sort-card {
@@ -248,14 +268,14 @@
 }
 
 /* --- A card with its definition (SP6) --- */
-/* The word's definition, once shown, sits right under the word (as on the Vocabulary word page and in the word panel):
-   its first sense in ink, a size up from the text, so it is what the eye finds first (Ane, 8 Dec). */
+/* The word's definition, once shown, sits beside the word: its first sense in ink, a size up from the text, so it is
+   what the eye finds first (Ane, 8 Dec). */
 .sort-definition {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: var(--gap-rows);
-  min-height: var(--target-min);
-  margin: var(--gap-parts) 0 var(--gap-parts);
+  min-width: 0;
   font-size: var(--text-base);
 }
 .sort-definition > * {
@@ -284,61 +304,11 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* Where the word is met (SortBar.tsx, R21 C): the book's progress bar, the read part shaded and a bookmark at the
-   reader's place, a tick where the word is met, taller where it is met more, the shown sentence's place ringed in the
-   word's colour. One row always; no words under it (Ane, 8 Dec: too much text). */
-.sort-bar {
-  position: relative;
-  height: 40px;
-  margin: var(--gap-parts) 0 4px;
-}
-.sort-bar.follows {
-  cursor: pointer;
-  /* A finger along the bar moves the ring; it does not scroll the card or swipe it. */
-  touch-action: none;
-}
-.sort-bar-track {
-  position: absolute;
-  inset: 16px 0 auto;
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--border);
-}
-.sort-bar-read {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: color-mix(in srgb, var(--text) 22%, var(--border));
-}
-.sort-bar-tick {
-  position: absolute;
-  top: 20px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--text);
-  transform: translate(-50%, -50%);
-}
-/* The shown sentence's place: a ring in the colour the word wears in the sentence (its level's line, tint or text,
-   made solid, as Known share's bar draws a level). */
-.sort-bar-ring {
-  position: absolute;
-  top: 20px;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border: 2px solid color-mix(in srgb, var(--level-band, var(--text)) 80%, var(--level-text, var(--text)));
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-/* The bookmark at the reader's place, standing on the bar, in ink. */
-.sort-bar-bookmark {
-  position: absolute;
-  top: 1px;
-  width: 10px;
-  height: 13px;
-  background: var(--text);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
-  transform: translateX(-50%);
+/* A button for another of the word's sentences, at the card's foot, so that it stays under the finger while the
+   sentences over it change. */
+.sort-another {
+  align-self: flex-end;
+  margin-top: auto;
 }
 .sort-outside {
   display: flex;
@@ -502,8 +472,7 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
-/* The levels stand right under the card, and stay there: the card has room for a sentence of three lines, and the
-   definition opens under the levels, in the place of its button. */
+/* The levels stand right under the card, and stay there. */
 .sort-lap-card {
   display: flex;
   flex-direction: column;
@@ -513,7 +482,7 @@
   overscroll-behavior: contain;
 }
 .sort-lap .sort-pass {
-  --sort-card-h: 13.5rem;
+  --sort-card-h: 17.5rem;
   display: grid;
   flex: none;
   grid-template: "top top" auto "last last" auto "card card" auto / minmax(0, 1fr) auto;
@@ -521,7 +490,6 @@
 }
 .sort-lap .sort-top {
   grid-area: top;
-  margin-bottom: var(--gap-rows);
 }
 .sort-lap .sort-last {
   grid-area: last;
@@ -534,6 +502,17 @@
 .sort-lap .sort-last-definition {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+@media (min-height: 720px) {
+  .sort-stack {
+    min-height: 17.5rem;
+  }
+}
+/* On a short screen the room goes to what the card holds: the button at its foot was under the levels. */
+@media (max-height: 640px) {
+  .sort-stack {
+    min-height: 0;
+  }
 }
 .sort-lap .sort-stack {
   grid-area: card;
@@ -552,25 +531,10 @@
 }
 .sort-beside {
   display: grid;
-  grid-template: "levels levels" auto "definition ignore" auto / minmax(0, 1fr) auto;
   gap: var(--gap-buttons);
-  align-items: start;
 }
-.sort-beside .level-band {
-  grid-area: levels;
-}
-.sort-beside :is(.sort-show, .sort-under-levels) {
-  grid-area: definition;
-}
-/* Ignore above Not a word, so that the definition keeps the width of its button. */
 .sort-beside .sort-side-answers {
-  grid-area: ignore;
-}
-.sort-beside .sort-side-answers > .frame-slot-marker {
-  flex-direction: column;
-}
-.sort-beside .sort-not-a-word {
-  grid-column: 1 / -1;
+  justify-self: end;
 }
 
 /* --- Practice's cards swipe as Sort's do, on a touch screen (story SP13); the buttons stay --- */
@@ -791,11 +755,8 @@
   padding: 4px 12px 4px 8px;
   color: var(--text);
 }
-.sort-pass .sort-word {
-  margin-bottom: var(--gap-rows);
-}
 .sort-pass .sort-sentence {
-  margin-bottom: 0;
+  margin-bottom: var(--gap-parts);
 }
 /* Too little room for the card (very large text, use-crowded.ts): the sheet is a page, and a card
    still too tall scrolls up and down under the finger. */

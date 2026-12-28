@@ -6,7 +6,7 @@
  * be saved, and the words still without a level are the sort to carry on with.
  */
 import { KNOWN, type Level } from '../types';
-import { SOURCES, startSort, stretchCounts, type Before, type Outcome, type Sort, type SortItem } from './pile';
+import { SOURCES, startSort, type Before, type Outcome, type Sort, type SortItem } from './pile';
 
 export interface StoredSort {
   /** The sort to carry on with, if any. */
@@ -73,11 +73,10 @@ function isOutcome(value: unknown): value is Outcome {
   return value === 'name' || value === 'skip' || (typeof value === 'object' && value !== null && Number.isInteger((value as { level?: unknown }).level));
 }
 
-/** A stored item, or null when it is none. One kept before 22 Dec 2026 holds every place it is met in instead of its stretches. */
+/** A stored item, or null when it is none. One kept before January 2027 has its other sentences in `samples`, or none. */
 function cleanItem(value: unknown): SortItem | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { places, ...item } = value as SortItem & { places?: number[] };
-  if (typeof item.word !== 'string') return null;
-  if (Array.isArray(item.stretches)) return item;
-  return Array.isArray(places) ? { ...item, stretches: stretchCounts(places) } : null;
+  const { word, met, ahead, looked, sentence, shown, moreSentences, samples = [] } = value as SortItem & { samples?: { sentence: string }[] };
+  if (typeof word !== 'string') return null;
+  return { word, met, ahead, looked, sentence, moreSentences: moreSentences ?? samples.map((sample) => sample.sentence).filter((other) => other !== sentence), ...(shown && { shown }) };
 }

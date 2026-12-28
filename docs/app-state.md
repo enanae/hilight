@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 390 things: 229 values in memory that screens follow, and 161 names on the device. They answer 24 questions.
+HiLight keeps 389 things: 228 values in memory that screens follow, and 161 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -140,7 +140,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader chosen in Settings?
 
 - **Kept in:** 41 values in memory and 43 names on the device.
-- **Changed in:** 25 files. **Read in:** 122 files.
+- **Changed in:** 25 files. **Read in:** 123 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -162,7 +162,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/reading-settings.ts#fontSize`: changed in 1 file, read in 8 files
 - `app/reading-settings.ts#lineSpacing`: changed in 1 file, read in 6 files
 - `app/reading-settings.ts#justify`: changed in 1 file, read in 6 files
-- `app/reading-settings.ts#levels`: changed in 4 files, read in 62 files
+- `app/reading-settings.ts#levels`: changed in 4 files, read in 63 files
 - `app/reading-settings.ts#showLastSeen`: changed in 0 files, read in 1 file
 - `app/reading-settings.ts#coverLearning`: changed in 1 file, read in 4 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 1 file, read in 3 files
@@ -254,7 +254,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader written about a word, and which phrases are saved?
 
 - **Kept in:** 2 values in memory and 3 names on the device.
-- **Changed in:** 6 files. **Read in:** 12 files.
+- **Changed in:** 6 files. **Read in:** 13 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab held the notes and phrases it had read as it opened. Words and practice answers were already told to the other tabs; notes and phrases were not.
 - **What a reader noticed:** A note written in one tab was written over from the other, and a backup saved there left out the newest phrases.
 - **Its one home:** The database holds them; src/other-tabs.ts tells the other tabs what was stored.
@@ -262,7 +262,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 <details><summary>Everything that holds it</summary>
 
 - `notes/store.ts#notesVersion`: changed in 2 files, read in 5 files
-- `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 7 files
+- `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 8 files
 - `hilight-note-left` on the device: named in `app/left-out-of-backup.ts`, `notes/note-left.ts`
 - `hilight-notes` on the device: named in `app/left-out-of-backup.ts`, `app/update-copy.ts`, `delete-everything.ts`, `notes/db.ts`, `notes/notes.ts`
 - `hilight-phrases` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `phrases/db.ts`, `phrases/store.ts`
@@ -337,7 +337,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader corrected about a word or a book?
 
 - **Kept in:** 6 values in memory and 8 names on the device.
-- **Changed in:** 7 files. **Read in:** 9 files.
+- **Changed in:** 7 files. **Read in:** 10 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each is read again just before it is stored, so nothing is lost. Corrections and phrase readings were followed by the other tabs already; the definition picked for a word and the title given to a book were shown there only when the tab was opened again.
 - **What a reader noticed:** A book renamed in one tab kept its old title in the other until it was reloaded.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -349,7 +349,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/form-tables.ts#formTablesOff`: changed in 2 files, read in 2 files
 - `app/forms-apart.ts#formsLeftVersion`: changed in 1 file, read in 1 file
 - `app/sense-picks.ts#picks`: changed in 1 file, read in 1 file
-- `vocab/not-for-me.ts#notForMeVersion`: changed in 1 file, read in 3 files
+- `vocab/not-for-me.ts#notForMeVersion`: changed in 1 file, read in 4 files
 - `hilight-analysers` on the device: named in `app/analysers.ts`, `app/backed-up-settings.ts`
 - `hilight-book-titles` on the device: named in `app/book-titles.ts`
 - `hilight-corrections` on the device: named in `app/backed-up-settings.ts`, `app/corrections.ts`
@@ -384,14 +384,14 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which level does a word have, and who gave it?
 
 - **Kept in:** 7 values in memory and 5 names on the device.
-- **Changed in:** 10 files. **Read in:** 31 files.
+- **Changed in:** 10 files. **Read in:** 34 files.
 - **Can two places disagree?** The database holds the words. Every tab is told what another tab stored.
 - **Its one home:** src/vocab/vocabulary.ts.
 
 <details><summary>Everything that holds it</summary>
 
 - `app/chapter-end.tsx#markedHere`: changed in 1 file, read in 1 file
-- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 24 files
+- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 27 files
 - `app/vocabulary-version.ts#settledVocabularyVersion`: changed in 1 file, read in 2 files
 - `app/word-levels.ts#removedLevelAt`: changed in 1 file, read in 2 files
 - `vocab/changes.ts#changesVersion`: changed in 1 file, read in 3 files
@@ -424,8 +424,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What is due for practice, and what is being practised or sorted?
 
-- **Kept in:** 16 values in memory and 4 names on the device.
-- **Changed in:** 10 files. **Read in:** 18 files.
+- **Kept in:** 15 values in memory and 4 names on the device.
+- **Changed in:** 9 files. **Read in:** 17 files.
 - **Can two places disagree?** The database holds each word’s record, and the tabs tell each other. What is chosen for one round lives in memory until the round is closed.
 - **Its one home:** src/practice/store.ts, src/app/warm-up.ts and src/app/sort.ts.
 
@@ -434,7 +434,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/components/practice/DefinitionsSheet.tsx#checking`: changed in 1 file, read in 1 file
 - `app/components/practice/PhraseDefinitionSheet.tsx#checking`: changed in 1 file, read in 1 file
 - `app/components/settings/PracticeStart.tsx#sampleLevel`: changed in 1 file, read in 2 files
-- `app/components/sort/SortBar.tsx#pickedPlace`: changed in 1 file, read in 1 file
 - `app/sort-first.tsx#titlePageShown`: changed in 1 file, read in 2 files
 - `app/sort.ts#sortOnly`: changed in 1 file, read in 1 file
 - `app/sort.ts#sortSitting`: changed in 1 file, read in 2 files

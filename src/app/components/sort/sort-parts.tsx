@@ -13,7 +13,6 @@ import { outcomeNow } from '../../sort';
 import { levels, vocabularyVersion } from '../../state';
 import { PanelWord } from '../vocab/PanelWord';
 import { useShortDefinition } from './card-definition';
-import { shownSentence } from './SortBar';
 import { FrameSlot } from '../frame/FrameSlot';
 import { undoLabel } from '../../message-words';
 import { SentenceText } from '../vocab/SentenceText';
@@ -59,9 +58,7 @@ export function TopLine({ count, done, last, onUndo }: { count: number; done: nu
 const matcher = (item: SortItem, lang: string) => (key: string) => standsFor(key, item.word, lang);
 
 /** The word's sentence wearing its level, whole when short, else the piece around it (D2). */
-export function CardSentence({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
-  // The sentence at the place picked on the bar, when one is (R21 C).
-  const sentence = shownSentence(item);
+export function CardSentence({ item, sentence, lang }: { item: SortItem; sentence: string | null; lang: string }): JSX.Element | null {
   if (!sentence) return null;
   const text = sentence.length > LONG_SENTENCE_CHARS ? pieceOf(sentence, lang, matcher(item, lang)) : sentence;
   return (

@@ -11,7 +11,7 @@ vi.mock('../src/vocab/vocabulary', async (actual) => {
   return { ...real, vocabulary: real.createVocabulary({ forms }) };
 });
 
-const item = (word: string) => ({ word, met: 1, ahead: 0, looked: 0, sentence: null, stretches: [], readTo: null });
+const item = (word: string) => ({ word, met: 1, ahead: 0, looked: 0, sentence: null, moreSentences: [] });
 
 // What a version before January 2027 left on the device, closed in the middle of a sort. The app reads it as it starts.
 localStorage.setItem(

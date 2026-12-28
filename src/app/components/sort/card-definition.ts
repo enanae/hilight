@@ -34,9 +34,10 @@ export function useShortDefinition(item: SortItem, lang: string): string {
 function useFittingEntry(item: SortItem, lang: string, sentence: string | null, tries = 0): LookupResult | null {
   const [result, setResult] = useState<LookupResult | null>(null);
   const { word, print } = cardLookup(lang, item);
+  // With another sentence of the same word, the definition stays until the one that fits that sentence is found.
+  useEffect(() => setResult(null), [word, lang, tries]);
   useEffect(() => {
     let live = true;
-    setResult(null);
     void lookupWord(lang, word, print)
       .then(async (found) => {
         const whole = withCompoundEntry(word, found);

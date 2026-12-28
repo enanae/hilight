@@ -36,7 +36,7 @@ export function GiveLevelCard({ sort }: { sort: Sort }): JSX.Element {
         <p class="give-count">
           {sort.at + 1} of {sort.items.length}
         </p>
-        <CardSentence item={item} lang={sort.language} />
+        <CardSentence item={item} sentence={item.sentence} lang={sort.language} />
         <p class="give-word">
           <b class="book-lang" lang={sort.language}>
             {shownWord(item)}

@@ -228,21 +228,10 @@ export interface Before {
 
 /** A word in a sort, with what its card shows. */
 export interface SortItem extends Candidate {
-  /** The sentence it was last met in before the reader's place, else its first; null when none was found. */
+  /** The sentence the card opens with (cardSentences); null when none was found. */
   sentence: string | null;
-  /**
-   * How many times it is met in each stretch of the bar (stretchCounts), and where the reader is, 0 to 1. Not every
-   * place: a sort is kept anew at each answer, and a common word is met thousands of times in a long book.
-   */
-  stretches: number[];
-  readTo: number | null;
-  /** Where the sentence shown is in the book, 0 to 1: its place is ringed on the bar. */
-  at?: number;
-  /**
-   * A sentence for each stretch of the bar where the word is met, in reading order, so that a finger along the bar
-   * reads the word in other places. Sorts kept from before have none: their bar shows, and does not follow.
-   */
-  samples?: PlaceSample[];
+  /** The sentences "Another sentence" shows after it, one at each press. */
+  moreSentences: string[];
   /**
    * The card's heading when it differs from the key: a name keeps its capital (Walter, not walter), and a form whose
    * dictionary form is known is headed with that form (miró: mirar), since the level is saved there.
@@ -250,25 +239,23 @@ export interface SortItem extends Candidate {
   shown?: string;
 }
 
-/** One place the word is met, with its sentence. */
-export interface PlaceSample {
-  at: number;
-  sentence: string;
+/** The most sentences a card has. A sort is kept anew at each answer, and a common word is met thousands of times in a long book. */
+const MOST_SENTENCES = 5;
+
+/**
+ * The sentences of a word's card, given its places in reading order and where the reader is (0 to 1): first those
+ * already read, the last one read before the others, then those further on. A sentence comes once.
+ */
+export function cardSentences(places: readonly { at: number; sentence: string }[], readTo: number): string[] {
+  const read = places.filter(({ at }) => at <= readTo).reverse();
+  const ahead = places.filter(({ at }) => at > readTo);
+  return [...new Set([...read, ...ahead].map(({ sentence }) => sentence))].slice(0, MOST_SENTENCES);
 }
 
-/** The bar of where a word is met is cut into this many stretches: a tick for each stretch the word is met in. */
-export const BAR_STRETCHES = 40;
-
-/** The stretch of the bar a place falls in. */
-export function stretchOf(place: number): number {
-  return Math.min(Math.max(0, Math.floor(place * BAR_STRETCHES)), BAR_STRETCHES - 1);
-}
-
-/** How many of the places fall in each stretch of the bar. */
-export function stretchCounts(places: readonly number[]): number[] {
-  const counts = new Array<number>(BAR_STRETCHES).fill(0);
-  for (const place of places) counts[stretchOf(place)]! += 1;
-  return counts;
+/** How often the reader will still meet the word in this book, as its card says it. */
+export function timesAhead(ahead: number): string {
+  if (ahead === 0) return 'Not used again in this book';
+  return `${ahead} more ${ahead === 1 ? 'time' : 'times'} in this book`;
 }
 
 /** The word as a card shows it. */

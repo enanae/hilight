@@ -13,7 +13,7 @@ import { readBook } from '../vocab/book-scan';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { ignoredInEveryForm, ignoreInEveryForm, stopIgnoringForms } from '../vocab/ignored-words';
 import { putBack, vocabulary } from '../vocab/vocabulary';
-import { answer, carriedOn, cutOut, roundTake, undo, sourcesWithWords, stretchCounts, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { answer, carriedOn, cutOut, roundTake, undo, sourcesWithWords, cardSentences, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { countsAround, type PilePlace } from '../pile/scan';
 import { storedSort, type StoredSort } from '../pile/stored-sort';
 import { charsPerPage } from './chapter-place';
@@ -349,21 +349,19 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
   const occurrencesOf = byWordStoodFor(occurrences, lang);
   return words.map((candidate) => {
     const mine = occurrencesOf.get(candidate.word) ?? [];
-    const read = mine.filter((o) => o.at <= readTo);
     const capital = writtenAs(candidate.word, mine.map((o) => o.sentence));
     // A word shown in lower case (rosa) takes a sentence where it is printed so, not one where it is a name (doña Rosa).
-    const fitting = (list: Occurrence[]) => (capital ? list : list.filter((o) => !o.capital));
-    const lastRead = fitting(read).at(-1) ?? fitting(mine)[0] ?? read.at(-1) ?? mine[0];
-    // The card's counts come from the same places as its strip, so the line and the dots agree.
-    const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
+    const inLowerCase = capital ? mine : mine.filter((o) => !o.capital);
+    const [sentence = null, ...moreSentences] = cardSentences(inLowerCase.length > 0 ? inLowerCase : mine, readTo);
+    // Counted from the same places as the sentences, so that the card never says fewer times than it has sentences.
+    const met = mine.filter((o) => o.at <= readTo).length;
+    const counted = mine.length > 0 ? { met, ahead: mine.length - met } : {};
     const shown = capital ?? cardHeading(lang, candidate.word);
     return {
       ...candidate,
       ...counted,
-      sentence: lastRead?.sentence ?? null,
-      stretches: stretchCounts(mine.map((o) => o.at)),
-      readTo,
-      ...(lastRead && { at: lastRead.at, samples: samplesOf(fitting(mine).length > 0 ? fitting(mine) : mine, lastRead) }),
+      sentence,
+      moreSentences,
       ...(shown && { shown }),
     };
   });
@@ -383,14 +381,6 @@ function byWordStoodFor(occurrences: readonly Occurrence[], lang: string): Map<s
     for (const list of lists) list.push(occurrence);
   }
   return grouped;
-}
-
-/** One sentence for each stretch of the bar the word is met in; in the stretch of the card's own sentence, that one. */
-export function samplesOf(occurrences: readonly Pick<Occurrence, 'at' | 'sentence'>[], own: Pick<Occurrence, 'at' | 'sentence'>): PlaceSample[] {
-  const byStretch = new Map<number, PlaceSample>();
-  for (const { at, sentence } of occurrences) if (!byStretch.has(stretchOf(at))) byStretch.set(stretchOf(at), { at, sentence });
-  byStretch.set(stretchOf(own.at), { at: own.at, sentence: own.sentence });
-  return [...byStretch.entries()].sort(([a], [b]) => a - b).map(([, sample]) => sample);
 }
 
 /** The next page's preview takes at least this many paragraphs, and this many characters, and at most this many paragraphs (SF2). */

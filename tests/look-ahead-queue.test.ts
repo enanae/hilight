@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLookAhead } from '../src/dictionary/look-ahead-queue';
 import type { LookupOutcome } from '../src/dictionary/fetch-ahead';
 import { CARDS_AHEAD, lookupsAhead, sentencesAhead } from '../src/app/sort-ahead';
-import { answer as answerCard, startSort, stretchCounts, type Before, type Sort, type SortItem, type SourceId } from '../src/pile/pile';
+import { answer as answerCard, startSort, type Before, type Sort, type SortItem, type SourceId } from '../src/pile/pile';
 import { UNKNOWN } from '../src/types';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -112,7 +112,7 @@ describe('look-ahead queue', () => {
   });
 });
 
-const item = (word: string): SortItem => ({ word, met: 1, ahead: 0, looked: 0, sentence: `Una ${word} aquí.`, stretches: stretchCounts([0.1]), readTo: 0.5 });
+const item = (word: string): SortItem => ({ word, met: 1, ahead: 0, looked: 0, sentence: `Una ${word} aquí.`, moreSentences: [] });
 
 const words = Array.from({ length: 9 }, (_, i) => `w${i}`);
 

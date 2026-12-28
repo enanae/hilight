@@ -100,7 +100,7 @@ export async function phoneSortCardsShowTheirDefinitionAtOnce(ctx) {
   const waits = [];
   const nextCard = [];
   for (let card = 0; card < 12; card++) {
-    const ok = await page.waitFor(() => document.querySelector('.sort-show') || /words sorted/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'a card' });
+    const ok = await page.waitFor(() => (document.querySelector('.sort-show') && !document.querySelector('.sort-definition')) || /words sorted/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'a card' });
     if (!ok || (await page.evaluate(() => /words sorted/.test(document.querySelector('.sort')?.innerText ?? '')))) break;
     await sleep(READ_MS);
     const start = Date.now();
