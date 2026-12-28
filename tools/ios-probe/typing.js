@@ -2,7 +2,7 @@
 // each step (Ane, 25 Dec 2026: after typing a level's name the page stayed enlarged and cut off, which Chrome never
 // does). The fields and the way to each are e2e/lib/text-fields.mjs. A new device for every field. A report's `faults`
 // must be empty: the workflow fails otherwise. Run with the iphone-probe workflow; `pack` es, es-side for a phone on
-// its side, or es-low for the fields low on the screen alone.
+// its side, es-low for the fields low on the screen alone, or es-new-list for the name of a new list ten times over.
 (() => {
   const STEP_KEY = 'hilight-probe-typing';
   const { fields: everyField, storeSomethingToRename } = window.__textFields;
@@ -12,11 +12,29 @@
   const onItsSide = pack === 'es-side';
   /** The fields low on the screen, whose place must end where the keyboard begins (use-out-of-sight.ts). */
   const LOW = ['search in Vocabulary', 'a note in Practice'];
-  const fields = pack === 'es-low' ? everyField.filter(({ name }) => LOW.includes(name)) : everyField;
+  /** The keyboard closed there after one letter, once (28 Dec 2026). */
+  const AGAIN_AND_AGAIN = "a new list's name";
+  const TIMES = 10;
+  const fields = fieldsOf(pack);
   const { sleep, post, until, report, openTheBook, take, emptyTheDevice, answerForWiktionary } = window.walk;
   const e2e = () => window.__e2e;
 
   answerForWiktionary();
+
+  function fieldsOf(pack) {
+    if (pack === 'es-low') return everyField.filter(({ name }) => LOW.includes(name));
+    if (pack === 'es-new-list') return Array(TIMES).fill(everyField.find(({ name }) => name === AGAIN_AND_AGAIN));
+    return everyField;
+  }
+
+  /** Each time the field loses the focus: what has it then, and the code that took it, when it was code of the page. */
+  function focusLostBy(field) {
+    const lost = [];
+    field.addEventListener('blur', ({ relatedTarget }) => {
+      lost.push({ to: relatedTarget?.className ?? null, pageHasFocus: document.hasFocus(), inPage: field.isConnected, code: new Error().stack.split('\n').slice(1, 6) });
+    });
+    return lost;
+  }
 
   async function typeIn({ name, field, book, way, bookWords }, number) {
     // Two words that an English keyboard would correct, and the space it corrects them at.
@@ -35,6 +53,7 @@
     if (lineInSight(input()) || document.activeElement !== input()) await window.hand.tap(input());
     await sleep(1500);
     await report(`${name}: tapped`, { letters: getComputedStyle(input()).fontSize });
+    const lost = focusLostBy(input());
     await window.hand.type(typed);
     // On a slow Mac the letters reach the page some seconds after the keys were pressed (28 Dec 2026).
     await until(() => input().value.includes(typed), 'the letters', 20000).catch(() => {});
@@ -44,6 +63,7 @@
     const hidden = !lineInSight(input());
     await report(`${name}: typed`, {
       value: input().value,
+      lost,
       faults: [
         ...(input().value.includes(typed) ? [] : [`the field holds "${input().value}"`]),
         ...(hidden ? [`the field is hidden: from ${Math.round(box.top)} to ${Math.round(box.bottom)}`] : []),

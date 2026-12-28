@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "Typing on an upright iPhone again: the run before got no machine from GitHub",
+  "why": "What closed the keyboard after one letter of a new list's name: that field ten times over, on two machines",
   "runs": [
-    { "probe": "typing.js", "pack": "es" }
+    { "probe": "typing.js", "pack": "es-new-list" },
+    { "probe": "typing.js", "pack": "es-new-list" }
   ]
 }
