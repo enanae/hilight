@@ -29,6 +29,8 @@ interface Place {
   lastPrinted?: string;
   /** The word before that one; undefined where a clause starts between them. */
   earlier?: string;
+  /** The sentence before it, as printed. */
+  before: string;
   startsSentence: boolean;
   /** Whether the sentence ends in a question mark. */
   asks: boolean;
@@ -48,6 +50,8 @@ interface Place {
 
 type Rule = readonly [holds: (place: Place) => boolean, wordClass: string];
 
+/** The part of the text before a word that is in its own clause. */
+const clauseOf = (before: string): string => before.split(/[,.!?;:]/u).at(-1) ?? '';
 const words = (text: string): ReadonlySet<string> => new Set(text.split(' '));
 const NO_WORDS: ReadonlySet<string> = new Set();
 const isIn = (set: ReadonlySet<string>, word: string | undefined): boolean => word !== undefined && set.has(word);
@@ -537,8 +541,14 @@ const EVEN_OR_SELF: readonly Rule[] = [
 ];
 /** Before Dutch "than": "groter [dan]", "meer [dan]", "anders [dan]"; elsewhere dan is "then". */
 const DUTCH_COMPARISON = /.{2}er$|^(?:meer|minder|anders|andere|liever|eerder)$/u;
+/** Further back in the clause only words that are sure to compare: "[meer] stemmen krijgen dan", "een [betere] keuze is dan". */
+const DUTCH_COMPARES = /(?<!\p{L})(?:meer|minder|liever|vaker|anders|betere?|hogere?|lagere?|grotere?|kleinere?|jongere?|oudere?|snellere?|sterkere?|zwaardere?|belangrijkere?)(?!\p{L})/iu;
+const DUTCH_NO_COMPARISON = words('er hier daar maar weer onder over zeker');
+const DUTCH_NOT_AFTER_THAN = words('ook wel niet toch maar');
+const isAfterComparison = ({ before, last, earlier }: Place): boolean =>
+  DUTCH_COMPARES.test(clauseOf(before)) || (last !== undefined && [last, earlier].some((word) => ends(DUTCH_COMPARISON, word) && !DUTCH_NO_COMPARISON.has(word!)));
 const DUTCH_THEN_OR_THAN: readonly Rule[] = [
-  [({ last, earlier, next }) => !isIn(words('ook wel niet toch maar'), next) && last !== undefined && [last, earlier].some((word) => ends(DUTCH_COMPARISON, word) && !isIn(words('er hier daar maar weer onder over zeker'), word)), 'conjunction'],
+  [(place) => isAfterComparison(place) && !place.endsClause && !isIn(DUTCH_NOT_AFTER_THAN, place.next), 'conjunction'],
   [() => true, 'adverb'],
 ];
 
@@ -583,12 +593,22 @@ const GERMAN_IN_ORDER_TO: readonly Rule[] = [
 ];
 
 /** "[Var] och en", "[var] tredje": each. */
-const SWEDISH_AFTER_EACH = words('sida dag sin sitt andra tredje fjärde femte');
+const SWEDISH_AFTER_EACH = words('sida dag sin sitt andra tredje fjärde femte sjätte sjunde åttonde nionde tionde fjortonde');
+/** "Och [var] är han nu", "vet inte [var] hon bor", "[var] och hur": where. "Was" has no other verb right after it or its subject. */
+const SWEDISH_AFTER_WHERE = new RegExp(
+  `^\\s+(?:${[
+    '(?:är|finns|ligger|bor|ska|skall|kommer)',
+    '(?:jag|du|han|hon|den|det|vi|ni|de|man)\\s+(?:är|var|har|hade|finns|fanns|ligger|låg|bor|bodde|befinner|befann|står|stod|ska|skall|skulle|kan|kunde|kommer|håller)',
+    'och\\s+(?:hur|när|varför)',
+  ].join('|')})(?!\\p{L})`,
+  'u',
+);
 /** Inside a clause Swedish var is "was, were": "hon [var] tvungen" showed "each". Right for 150 of 156 (UD Talbanken and PUD). */
 const SWEDISH_WAS: readonly Rule[] = [
   // "[Var] bor du?" (where); "[Var] du där?" (were).
   [({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb'],
   [({ next }) => isIn(SWEDISH_AFTER_EACH, next), 'determiner'],
+  [({ restOfClause }) => SWEDISH_AFTER_WHERE.test(restOfClause), 'adverb'],
   [({ last, next }) => last !== undefined && next !== 'som', VERB],
 ];
 
@@ -779,6 +799,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     last: plain(last),
     lastPrinted: last,
     earlier: plain(earlier),
+    before,
     startsSentence: SENTENCE_START.test(before),
     asks: ASKS.test(after),
     joinedToLast: /\p{L}-$/u.test(before),
