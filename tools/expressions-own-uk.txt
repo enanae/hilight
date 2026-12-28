@@ -15,7 +15,6 @@
 все добре	everything is fine
 дуже приємно	nice to meet you
 щиро дякую	thank you very much
-немає за що	you're welcome, don't mention it
 прошу пробачення	I beg your pardon, I am sorry
 на жаль	unfortunately
 на щастя	luckily, fortunately
@@ -94,7 +93,6 @@
 нічого собі	wow! well, well!
 ще б пак	of course! I should think so!
 отож-бо й воно	that is just it
-що ж	well then
 ну що ж	well then
 та ну	oh, come on; really?
 оце так	wow, now that is something
@@ -433,3 +431,10 @@
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 тримати себе в руках	to control yourself, to stay calm
 до кінця	to the end; completely
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+що ж	well then; what (що ж робити: what is to be done)
+що ж до	as for, as regards
+то є	^ that is, in other words
+немає за що	^ you're welcome, don't mention it
+у минулому році	last year
+в минулому році	last year

@@ -10,7 +10,7 @@ import { KEEP_CHANGES_DAYS } from '../../../vocab/changes';
 import { savedWordCount } from '../../../vocab/word-count';
 import { backupNotes } from '../../backup-settings';
 import { backupHolds, lastBackupLine, useNoteCount } from '../../backup-status';
-import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../../backup-reminder';
+import { countsText, copySavedVersion, lastCopySaved, savedChanges } from '../../backup-tally';
 import { titleOf } from '../../book-titles';
 import { reader } from '../../book-reader';
 import { countToForget, forgetRow, forgetWords, type WordsToForget } from '../../forget-words';
@@ -192,8 +192,8 @@ export function DeleteEverythingPage({ onGo }: GoesTo): JSX.Element {
 function lastBackupText(words: number | null, notes: number | null): string {
   const line = lastBackupLine();
   if (lastCopySaved() === undefined) return words === 0 ? line : 'You have not backed up yet, so you could not get anything back.';
-  const changed = changesSinceBackup();
-  const lost = changed === 0 ? `You can restore your ${backupHolds(notes)} from it.` : `The changes to ${wordsText(changed)} since then would be lost.`;
+  const changed = countsText(savedChanges());
+  const lost = changed === '' ? `You can restore your ${backupHolds(notes)} from it.` : `The changes to ${changed} since then would be lost.`;
   const leftOut = notes && !backupNotes.value ? ' Your notes are not included in backups now.' : '';
   return `${line} ${lost}${leftOut}`;
 }

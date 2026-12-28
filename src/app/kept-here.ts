@@ -8,7 +8,7 @@
  * (Ane, 10 Dec): a box on every visit.
  */
 import { readStored, writeStored } from '../storage';
-import { lastCopySaved } from './backup-reminder';
+import { lastCopySaved } from './backup-tally';
 import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from '../device-kind';
 import { currentPlace } from '../home-screen';
 import { BEFORE_A_LONG_BREAK, deletesAfterSevenDays, riskClues, whereWordsAre, whyBeforeALongBreak, type RiskClues } from './backup-risk';

@@ -177,7 +177,6 @@ gå tapt	to be lost
 gå en tur	to go for a walk
 gå på tur	to go for a walk, to go hiking
 gå i gang med	to start on
-gå under	to be destroyed; to sink
 en gang iblant	now and then
 en gang til	once more
 en stund	a while
@@ -312,7 +311,6 @@ spørre om	to ask about, to ask if
 stille spørsmål	to ask questions
 stille et spørsmål	to ask a question
 spille ingen rolle	not to matter
-sørge for	to make sure, to take care of
 stå for	to be responsible for; to stand for
 slå på	to turn on; to hit
 slå av	to turn off
@@ -326,7 +324,6 @@ snu seg	to turn round
 venne seg til	to get used to
 kle på seg	to get dressed
 kle av seg	to get undressed
-kose seg	to have a nice time
 undre seg over	to wonder about
 bekymre seg for	to worry about
 konsentrere seg om	to concentrate on
@@ -365,7 +362,6 @@ hver dag	every day
 når det kommer til	when it comes to
 et øyeblikk	a moment
 et stykke	a piece; some distance
-komme på	to think of, to remember; to arrive on
 komme på besøk	to come to visit
 være på besøk	to be visiting
 legge vekt på	to think something important, to stress
@@ -387,3 +383,34 @@ på toppen	at the top; on top of that, to make it even better or worse
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 interessere i #	to be interested in; to interest someone in
 interessere i *	to be interested in; to interest someone in
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+kose seg	to enjoy yourself, to have a nice time
+spor av	traces of, signs of
+gjette på	to guess, to guess at
+sett i forhold til	seen in relation to, compared with
+komme på	to think of, to remember; to come on
+være ute med #	to have something new out (a book, a record); to be done for, to be lost
+være ute med *	to have something new out (a book, a record); to be done for, to be lost
+gå under	to be destroyed, to sink; to go by (gå under navnet: to go by the name)
+ta mål av seg	to aim to, to set your mind on
+stå på	to stand on; to be on, to be written on; to keep at it
+stå på #	to stand on; to be on, to be written on; to keep at it
+utsette seg for	to expose yourself to
+henge seg på	to join in with, to follow
+i drift	in operation, running; adrift
+henge med #	to keep up; to hang out with
+alt for å	everything to (gjøre alt for å hjelpe: to do everything to help)
+alt for ikke å	everything not to (gjøre alt for ikke å falle: to do everything not to fall)
+enn så lenge	for now, so far
+knytte seg til	to be connected with; to become attached to
+ta opp	to bring up (a topic); to take up; to record
+gjøre seg	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
+gjøre seg *	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
+ikke en gang	not even
+en gang i blant	now and then
+nå en gang	simply, just
+ligge i #	to be in, to lie in; to consist in
+ligge i *	to be in, to lie in; to consist in
+føre til #	to lead to, to cause
+føre til *	to lead to, to cause
+sørge for	to make sure, to take care of; to provide

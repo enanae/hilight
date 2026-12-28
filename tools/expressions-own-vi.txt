@@ -122,7 +122,6 @@ không nên	should not
 không phải	not, it is not
 không phải là	it is not
 không thể nào	cannot possibly, impossible
-không được	must not, not allowed to; not (không được mời: not invited)
 không đời nào	no way, never
 kể từ khi	since
 liên quan đến	to be connected with, about
@@ -270,7 +269,6 @@ yêu nhau	to love each other, to be in love
 đi học	to go to school
 đi mua sắm	to go shopping
 đi ngủ	to go to bed
-đi qua	to go past, to go through
 đi theo	to follow
 điều gì	what, what thing
 điều gì đó	something
@@ -317,3 +315,8 @@ hàng ngày	every day; daily
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 còn nước còn tát	do not give up while there is still hope
 nãy giờ	from a moment ago until now
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+nữa là	let alone
+đi qua	to pass, to go past; to go through
+tới nơi tới chốn	thoroughly, properly
+không được	must not, not allowed to; cannot, not possible

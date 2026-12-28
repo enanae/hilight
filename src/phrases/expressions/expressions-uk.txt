@@ -24,6 +24,7 @@
 в майбутньому	in the future
 в межах	within, as part of
 в минулому	in the past
+в минулому році	last year
 в наш час	nowadays
 в основному	mainly
 в очах	in the eyes of
@@ -292,7 +293,7 @@
 нема диму без вогню	there's no smoke without fire
 нема за що	you're welcome
 нема лиха без добра	a blessing in disguise, something bad that has a good result.
-немає за що	you're welcome, don't mention it
+немає за що	^ you're welcome, don't mention it
 неозброєним оком	with the naked eye
 нехай щастить	^ good luck!
 новий рік	New Year
@@ -428,7 +429,7 @@
 тим часом	meanwhile
 то й що	so what?
 то тут, то там	here and there
-то є	this; Optionally used after a noun to introduce its definition or explanation.
+то є	^ that is, in other words
 того разу	that time
 тому що	because
 тримати себе в руках	to control yourself, to stay calm
@@ -453,6 +454,7 @@
 у межах	within, as part of
 у мене є	I have
 у минулому	in the past
+у минулому році	last year
 у напрямку	towards
 у наш час	nowadays
 у першу чергу	first of all, in the first place
@@ -503,7 +505,8 @@
 ще б пак	of course! I should think so!
 ще раз	once more, again
 щиро дякую	thank you very much
-що ж	well then
+що ж	well then; what (що ж робити: what is to be done)
+що ж до	as for, as regards
 що за біс	^ what the hell? (expression used for surprise)
 що завгодно	anything
 що стосується	as for, as regards

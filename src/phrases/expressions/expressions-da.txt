@@ -9,7 +9,7 @@ adskille sig	to differ
 af lave	messed up, upside down
 af og til	now and then
 af slagsen	of that kind
-af sted	going, off, literally out of or from (a) place.
+af sted	off, away
 af syne	out of sight
 affinde sig	to resign yourself, come to terms with, accept
 afgå ved døden	to die, pass away
@@ -26,12 +26,14 @@ alle tiders	^ great (expressing delight)
 alle til hobe	all together
 alt andet lige	all things being equal, ceteris paribus
 alt for	all too, way too, much too, far too
+alt for at	everything to (gøre alt for at hjælpe: to do everything to help)
+alt for ikke at	everything not to (gøre alt for ikke at falde: to do everything not to fall)
 andre boller på suppen	a new situation
 anstå sig	to be proper or suitable
 appellere til	to satisfy, please, make an impact (on someone)
 arbejde over	to work overtime
 arte sig	to behave
-bage på	hit on, flirt with, make advances to; have a crush on, crush on, be infatuated with
+bage på	to flirt with, to make advances to
 bakke op	to back up, to support
 bank under bordet	^ knock on wood (customarily accompanied by knocking on the underside of a table)
 banke under bordet	knock on wood
@@ -44,7 +46,7 @@ bekymre sig	to worry (be worried)
 bekymre sig om	to worry about, to care about
 beskæftige sig med	to work with, to deal with
 beslutte sig for	to decide on, to make up your mind to
-bestemme over	have authority over; be in charge of
+bestemme over	to be in charge of, to have a say over
 bestemme sig	to decide on a topic; to make up your mind
 bestemme sig for	to decide on, to make up your mind to
 bestræbe sig	to attempt, endeavour, strive
@@ -73,10 +75,10 @@ blive hængende	to be left hanging
 blive klar over	to realise
 blive nødt til	to have to
 blive syg	to fall ill
-blive til	become, turn into; come into existence; commence existing
+blive til	to become, to turn into; to come into existence
 blive til noget	to come to something
-blive ved	to persist, to keep (doing something)
-blive ved med	keep (doing something)
+blive ved	to keep on, to go on
+blive ved med	to keep on, to keep doing
 blive ved med at	to keep on
 blive vred	to get angry
 blive væk	to stay away; to get lost
@@ -142,7 +144,7 @@ det vil sige	i.e., that is, that is to say
 det vrimler med	it is swarming with
 dreje sig	to be a matter of
 dreje sig om	to be about
-drikke sig i hegnet	get drunk
+drikke sig i hegnet	to get very drunk
 du gamle	old friend, mate
 dukke op	to emerge, pop up
 dy sig	to restrain yourself, to help yourself
@@ -186,7 +188,7 @@ falde for	To fall in love with someone; To rapidly generate intense approval of 
 falde i god jord	to be well received
 falde i staver	to zone out
 falde i søvn	to fall asleep
-falde pladask for	fall head over heels for, become greatly enamored of
+falde pladask for	to fall head over heels for
 falde på plads	to fall into place
 falde tilbage på	to fall back on
 fanden tage mig	Intensifier.
@@ -194,13 +196,14 @@ fedte for	kiss the ass of, suck up to
 feje benene væk under	sweep the legs of somebody; overwhelm, seduce
 fiksere på	to fixate (on); to become obsessed (with)
 finde frem til	to find, to work out
-finde hoved eller hale	make sense (of)
+finde hoved eller hale	to make sense of something
 finde på	to make up; to think of
 finde på at	to take it into your head to
 finde sig i	to put up with
 finde sig til rette	to settle in
 finde sted	to take place
 finde ud af	to learn, to find out; to figure out; to understand how to
+findes på	to be found on, to be found at
 fiske i rørte vande	fish in troubled waters, to seek to take advantage of a chaotic situation
 fit for fight	fighting fit, ready to roll
 fjerne sig	to retreat, remove yourself (from a certain setting)
@@ -251,7 +254,7 @@ forelske sig	to fall in love
 forelske sig i	to fall in love with
 forestille sig	to imagine (something)
 forgribe sig	to infringe upon, trespass, (sexually) assault or violate
-forholde sig	to behave, conduct yourself; to be the case, how matters stand (det forholder sig)
+forholde sig	to deal with something, to take a view on it; to be the case; to behave
 forlade sig på	to rely on
 forlige sig	to become reconciled
 forlyste sig	to divert yourself, have your pleasure
@@ -343,10 +346,10 @@ give en kurv	to reject, to decline
 give indtryk af	to give the impression of
 give lov til	to allow
 give mening	to make sense
-give op	give up
+give op	to give up
 give plads til	to make room for
 give pokker i	not give a damn about, disregard
-give råt for usødet	be merciless in criticism or retort
+give råt for usødet	to give as good as you get, to answer sharply
 give sig af med	to engage in
 give sig hen	to give yourself over
 give sig i kast med	to take on
@@ -374,12 +377,12 @@ græde tørre tårer	not lose sleep over, not worry about
 gud forbyde	God forbid
 gud hjælpe mig	so help me God
 gud og hvermand	anyone; a bunch of different people
-gå ad helvede til	go poorly; go to hell, fuck off
+gå ad helvede til	to go very badly
 gå af	to resign; to go off, of a gun
 gå af led	to be dislocated (of a joint)
 gå efter	to go after, to aim for; to examine, to check
 gå en tur	to go for a walk
-gå fra snøvsen	go crazy
+gå fra snøvsen	to go crazy
 gå galt	to go wrong
 gå glip af	to miss out on
 gå i dørken	pass out, faint
@@ -391,7 +394,7 @@ gå i land	to disembark, go ashore; to resign (as a seaman)
 gå i opfyldelse	to come true
 gå i panik	to panic
 gå i rette med	to confront, to call out
-gå i seng	go to bed
+gå i seng	to go to bed
 gå i seng med	sleep with, have sex with
 gå i stykker	to break, to stop working
 gå i stå	to stall
@@ -401,16 +404,16 @@ gå med til	to agree to
 gå ned i vægt	to lose weight
 gå nedenom og hjem	to go bankrupt
 gå op for	to dawn on
-gå op i	to care about, to be interested in; to be a divisor of
-gå op i røg	go up in smoke; catch fire
-gå over	to pass, to stop (pain); to cross
+gå op i	to care about, to be interested in; to go up in (gå op i flammer: to go up in flames)
+gå op i røg	to go up in smoke
+gå over	to go over, to cross; to pass, to stop (pain, a feeling)
 gå over styr	to get out of hand
 gå på grund	to run aground; to fail; to lose
 gå på jagt efter	to go in search of
 gå sin egen vej	to go your own way
 gå tabt	to be lost
 gå til makronerne	to treat in a tough manner; to work in a zealous, thorough manner
-gå til spilde	go to waste
+gå til spilde	to go to waste
 gå ud fra	to assume
 gå ud på	to be about
 gå under	to sink, to go down, to go under (e.g. a ship); to drown
@@ -432,7 +435,7 @@ gøre indtryk på	to impress
 gøre klar til	to prepare for
 gøre krav på	claim for yourself; declare to be your own
 gøre kål på	to finish off
-gøre nar af	make fun of, ridicule
+gøre nar af	to make fun of
 gøre ondt	to hurt
 gøre op	to settle; to sum up
 gøre op med	to break with
@@ -458,7 +461,7 @@ handle om	to concern, to be about
 have at gøre med	to have to do with
 have brug for	need, require
 have bukserne på	to be in charge, in control, to wear the trousers
-have det	be in a certain state (e.g. emotionally, physically)
+have det	to be, to feel (have det dårligt: to feel ill)
 have det dårligt	to be ill, to feel bad
 have det godt	to be well
 have det svært	to have a hard time
@@ -504,7 +507,7 @@ hold kæft	^ shut up
 holde * for nar	to make fun of someone
 holde * på afstand	to keep someone at a distance
 holde * ud af	to keep someone out of
-holde af	care for, harbour positive feelings towards
+holde af	to be fond of, to like
 holde dampen oppe	to keep your spirits up
 holde fast	to hold on
 holde fast i	to hold on to
@@ -517,7 +520,7 @@ holde i hævd	to keep up, preserve, uphold, maintain
 holde igen	to hold back
 holde kontakten	to stay in touch
 holde mund	to be quiet, to shut up
-holde op	stop (doing something)
+holde op	to stop
 holde op med	to stop doing
 holde pause	to have a break
 holde på med	to be busy with
@@ -526,7 +529,7 @@ holde sig i skindet	to restrain yourself
 holde sig orienteret	to keep yourself informed
 holde sig til	to stick to
 holde sig væk	to keep away
-holde snor i	keep a tab on
+holde snor i	to keep track of, to keep under control
 holde stand	to hold out
 holde styr på	to keep track of
 holde ud	to stand, to bear
@@ -534,7 +537,7 @@ holde væk	to keep away
 holde øje med	to keep an eye on
 hulter til bulter	helter-skelter
 hurtig på aftrækkeren	quick to react
-huske på	keep in mind; remind
+huske på	to remember, to keep in mind
 hvad angår	with respect to, as regards
 hvad dælen	what
 hvad er klokken	what time is it?
@@ -557,7 +560,7 @@ hvor er toilettet	where is the toilet?
 hvor kragerne har vendt	the middle of nowhere
 hvor peberet gror	far away
 hygge sig	to have a good time, enjoy yourself
-hyppe sine egne kartofler	see to your own interests
+hyppe sine egne kartofler	to look after your own interests
 hytte sig	to seek shelter, watch out
 håret i postkassen	to wind up in a difficult situation
 hænge sammen	to connect, be connected; to interrelate, be related
@@ -579,7 +582,7 @@ i dag	today; currently, the present (as opposed to the past)
 i den lange ende	in a longer perspective; in the long run
 i det hele taget	at all; on the whole
 i det lange løb	in the long run
-i det mindste	Points out something good in an otherwise bad situation.
+i det mindste	at least
 i det omfang	to the extent (that)
 i det store og hele	by and large
 i dyre domme	expensively
@@ -611,7 +614,7 @@ i går	yesterday (the day before today)
 i hegnet	absurd, insane
 i henhold til	pursuant to
 i hobetal	in great numbers
-i hus	secured in a barn, stable or similar; secured, finished, successfully finalized
+i hus	secured, safely done
 i hvert fald	in any case, at any rate, anyhow
 i hænde	in/into somebody's possession
 i høj grad	to a great extent
@@ -625,7 +628,7 @@ i længden	in the long run
 i løbet af	during, in the course of
 i mands minde	for as long as anyone can remember
 i mangel af bedre	faute de mieux, for lack of a better alternative
-i medgang og modgang	in sickness and in health; in weal and woe; Commonly used in marital vows.
+i medgang og modgang	in good times and bad, for better or worse
 i mellemtiden	in the meantime
 i midten af	in the middle of
 i modsætning til	unlike, in contrast to
@@ -695,12 +698,12 @@ invitere med	to invite along
 ise til	to become covered in ice; to freeze to ice
 ja vist	yes indeed, certainly
 jo mere	the more (jo mere …, jo/des mere …: the more …, the more …)
-jokke i spinaten	put a foot wrong (see Thesaurus:make a mistake)
+jokke i spinaten	to put your foot in it, to make a mistake
 kalde på	to call for, to summon by shouting
 kamme over	to slip; to get out of control
-kaste håndklædet i ringen	throw in the towel
+kaste håndklædet i ringen	to throw in the towel, to give up
 kaste lys over	to shed light on
-kaste op	throw up, vomit, hurl, chuck up
+kaste op	to be sick, to throw up
 kaste perler for svin	cast pearls before swine
 kaste sig over	to throw yourself at
 ked af det	sad, upset; sorry
@@ -727,12 +730,12 @@ komme godt ud af det med	to get along well with
 komme hjem	to come home
 komme i betragtning	to be considered
 komme i gang	to get started, get going
-komme i klemme	get squeezed; to come into a pinch; to come into a sticky situation
+komme i klemme	to get stuck, to get trapped; to get into a tight spot
 komme i knibe	to get into trouble
 komme i kontakt med	to get in touch with
 komme i tanke om	to remember
 komme i vejen	to get in the way
-komme ind på	to touch upon
+komme ind på	to touch upon; to get into, to get on to
 komme ned på jorden	to come down to earth
 komme op at skændes	to start to argue
 komme overens med	to get along with
@@ -742,9 +745,9 @@ komme på banen	to get involved
 komme på ret køl	to get back on track
 komme på sporet af	to get onto the track of
 komme på tværs	to get in the way
-komme sammen	be together, be a couple, be an item
+komme sammen	to be going out together, to be a couple; to meet
 komme sig	to recover
-komme til at	to do by accident; to be going to
+komme til at	to be going to (du kommer til at savne det: you are going to miss it); to happen to, to do by accident
 komme til bunds i	to get to the bottom of
 komme til fornuft	to see reason
 komme til kort	to meet a problem which one cannot solve
@@ -753,7 +756,7 @@ komme til orde	to get a word in
 komme til sig selv	to come round, to regain consciousness
 komme til syne	to appear
 komme til udtryk	to be expressed, to show
-komme ud af skabet	come out of the closet (to tell others about a secret belief or preference)
+komme ud af skabet	to come out of the closet
 komme ud for	to run into; to suffer
 koncentrere sig om	to concentrate on
 konfirmere sig	to affirm the covenant of your baptism
@@ -803,7 +806,7 @@ lige så	just as
 ligge i luften	to be in the air
 ligge lige for	to be obvious
 ligge på lur	to lurk
-ligge på sinde	be important for someting
+ligge på sinde	to be important to someone
 ligge til grund for	to underlie
 ligge tungt	to weigh heavily
 lokummet brænder	shit hits the fan
@@ -811,12 +814,12 @@ lukke af	cast off, bind off
 lukke op	to open; to answer the door
 lukke sig	to shut yourself
 lytte til	to listen to
-lægge an på	hit on, flirt with
+lægge an på	to flirt with, to try to win over
 lægge beslag på	to take up
 lægge hovedet i blød	to rack your brain
 lægge mærke til	to notice
-lægge op til	to invite; to set the stage for
-lægge sig	to lie down
+lægge op til	to suggest, to plan for; to set the stage for
+lægge sig	to lie down; to settle
 lægge sig ud med	to quarrel with
 lægge sine kort på bordet	to put your cards on the table
 lægge skjul på	to hide (a feeling, a fact)
@@ -833,7 +836,7 @@ lønne sig	to pay off, be worthwhile
 løse sig	to solve itself, sort itself out
 mage til	identical to
 magen til	identical to
-male fanden på væggen	make a mountain out of a molehill, blow out of proportion (to expect or assume the worst)
+male fanden på væggen	to expect the worst, to paint a gloomy picture
 mange tak	^ thank you very much, thanks a lot
 mave sig	to bellycrawl
 med andre ord	in other words
@@ -861,15 +864,15 @@ melde ud	to resign, withdraw; to announce, proclaim
 mere eller mindre	more or less
 mere og mere	more and more
 midt i	in the middle of
-minde om	remind; to remind of; to be reminiscent of
+minde om	to remind of, to be like
 mindst lige så	at least as
-miste sig selv	lose yourself
+miste sig selv	to lose yourself
 mod uret	anticlockwise
 mon dog	^ Expression of scepticism.
 more sig	to have fun; to enjoy yourself
 mærke sig	to note, bear in mind (to observe something)
 mæske sig	to stuff yourself, gorge
-møde op	arrive (at some place), appear, attend
+møde op	to turn up, to show up
 ne bis in idem	ne bis in idem
 nedlade sig	to condescend, deign; to stoop to
 nedværdige sig	to stoop to (something); demean, lower yourself
@@ -921,7 +924,7 @@ over natten	overnight
 overgive sig	to surrender, capitulate, give in
 passe på	to beware of, to watch out for; to look out for, to guard
 per se	per se
-pleje omgang med	be in the company of
+pleje omgang med	to spend time with, to associate with
 poppe op	pop up
 prelle af	to bounce (off something)
 prøve kræfter med	to pit yourself against
@@ -947,7 +950,7 @@ på falderebet	at the last minute (e.g. before a lecture ends or before someone 
 på farten	on the move
 på fersk gerning	in flagrante delicto; red-handed; in the act of committing a misdeed.
 på forhånd	in advance
-på færde	only used in være på færde
+på færde	going on; the matter
 på gensyn	^ see you
 på grund af	because of, on account of, owing to
 på grund af at	because, on account of, owing to
@@ -1000,7 +1003,7 @@ rotte sig	to band together; to form a conspiracy; to gang up
 rotte sig sammen	gang up, conspire
 runde af	round off; finish (of conversation)
 ruste ned	to disarm (reduce the size of your own military forces)
-ryge og rejse	get lost
+ryge og rejse	to get lost, to go to hell (rude)
 rykke frem	to march (go to war; make military advances); to advance (in a queue)
 ryste ud af ærmet	To mention or produce quickly and easily.
 råde bod på	to make amends; to remedy something wrong or defective
@@ -1013,7 +1016,7 @@ røven i vandskorpen	being stuck in a tight corner; being in a critical situatio
 sande til	to sprinkle with sand; to strew (with) sand
 sandheden er ilde hørt	the truth hurts
 sat sapienti	^ enough said
-se * i øjnene	to face something
+se * i øjnene	to look in the eye; to face something
 se bort fra	to disregard
 se efter	to look after; to check
 se frem til	to look forward to
@@ -1037,7 +1040,7 @@ sige fra	to say no, to object
 sige op	to resign; to terminate
 sige til	to tell, to say to
 sige undskyld	to say sorry
-sikre sig	to ensure, make sure
+sikre sig	to secure, to get hold of; to make sure
 skabe sig	to fuss, make a scene (usually of children, otherwise highly pejorative)
 skalte og valte	to treat as you like
 skamme sig	to be ashamed
@@ -1052,7 +1055,7 @@ skille ud	to sort out, separate; to break away from (with the preposition fra)
 skodde til	to shutter
 skrive af	^ to copy manually
 skrive under	to sign
-skrue bissen på	be tough
+skrue bissen på	to get tough, to put on a stern face
 skrumpe ind	to shrink
 skyde ind	shoot into something; add money
 skynde sig	to hurry
@@ -1073,7 +1076,7 @@ slå fast	to establish, to state firmly
 slå ihjel	to kill
 slå op	to break up; to look up
 slå sig til tåls	acquiesce (to), accept
-slå til	to be enough; to hit; to accept
+slå til	to strike; to accept; to be enough
 smage til	to season by taste; to add an ingredient to taste
 smide ud	to throw out, discard
 sminke sig	to put on makeup, to apply cosmetics
@@ -1102,16 +1105,16 @@ stikke i brand	to set on fire
 stille et spørgsmål	to ask a question
 stille spørgsmål	to ask questions
 stirre sig blind på	to stare at something so long that you lose sight of what is important
-stole på	rely on; depend on, count on
+stole på	to trust, to rely on
 stort set	pretty much
-strække sig	to stretch (to extend your limbs)
+strække sig	to stretch, to stretch out; to extend
 stykke sammen	to piece together
 stykke ud	to parcel out
 styre sig	to restrain yourself
 styrke sig	to refresh, strengthen yourself (by eating or drinking)
 styrte sig	to jump
 stå af	to get off (a bus, a train)
-stå for	be responsible for; be an abbreviation of, stand for
+stå for	to be responsible for; to stand for
 stå for tur	to be next
 stå i mange år	to exist during many years
 stå i stampe	to be at a standstill
@@ -1156,7 +1159,7 @@ sætte fokus på	to draw attention to
 sætte grænser	to set limits
 sætte i bero	to suspend
 sætte i gang	to set going
-sætte ild til	set fire to, set on fire
+sætte ild til	to set fire to
 sætte lighedstegn mellem	to identify; to regard as identical or equivalent
 sætte ord på	to put into words
 sætte pris på	to appreciate
@@ -1199,10 +1202,10 @@ tage over	to take over
 tage pusten fra	to take someone's breath away
 tage på	to put on (clothes, weight); to go on, to go to
 tage på ferie	to go on holiday
-tage på vej	be offended
-tage sig af	mind, pay attention to; take care of, see to
+tage på vej	to make a fuss, to get upset
+tage sig af	to take care of; to pay attention to
 tage sig godt ud	to look good
-tage sig sammen	get your act together, pull yourself together, man up (unisexually, though)
+tage sig sammen	to pull yourself together
 tage sig tid til	to make time for
 tage sig til	occupy yourself with; fill your time with (some activity)
 tage sig ud	to appear, to seem
@@ -1213,14 +1216,14 @@ tage tilløb	to take a run-up
 tage tøj på	to get dressed
 tage udfordringen op	to take up the challenge
 tage udgangspunkt i	to start from
-tage vare på	care for; take responsibility for the welfare of or the fulfillment of
+tage vare på	to take care of, to look after
 tage ved lære	learn
 tage ved næsen	cheat and deceive
 tak for kaffe	^ An expression indicating surprise, astonishment or offence; oh my God.
 tak for mad	^ thanks for food
 takket være	thanks to
-tale frit fra leveren	speak honestly
-tale med to tunger	be false and unreliable
+tale frit fra leveren	to speak your mind
+tale med to tunger	to say one thing and mean another
 tale om	to talk about
 tale over	^ to say too much
 tale sammen	to talk to each other
@@ -1258,7 +1261,7 @@ til vogns	in a carriage
 tilkendegive sig	to reveal, expose (your identity)
 tillykke med fødselsdagen	^ happy birthday (good wishes for birthday)
 tilpasse sig	to adapt, adjust
-tilslutte sig	to agree to (some opinion, view), to support (some deal, treaty, law etc.)
+tilslutte sig	to join; to agree with, to support
 tisse på nogens sukkermad	piss in someone's cornflakes
 trin for trin	step by step
 tro om	think again (cf. have another think coming)
@@ -1266,10 +1269,10 @@ tro om igen	think again (cf. have another think coming)
 tro på	to believe in
 trods alt	in spite of everything, despite everything; after all
 træde i kraft	to come into force
-træde i spinaten	put a foot wrong (see Thesaurus:make a mistake)
+træde i spinaten	to put your foot in it, to make a mistake
 træde tilbage	to resign, step down
 træffe en beslutning	to make a decision
-trække det korteste strå	lose
+trække det korteste strå	to draw the short straw, to lose out
 trække fra	subtract
 trække sig	to withdraw, stand down, step down (give up a pursuit)
 trække sig tilbage	to withdraw, to retreat; to retire
@@ -1278,7 +1281,7 @@ træt af	tired of; fed up with
 tusind tak	thanks a million, thank you very much (greater gratitude than thank you)
 tvivle på	to doubt
 tyde på	to suggest; to serve as evidence for something
-tænde på	be turned on by, to be sexually aroused by
+tænde på	to be turned on by; to set fire to
 tænke efter	to ponder; to consider; to reflect on
 tænke i nye baner	to think in new ways
 tænke på	to think about
@@ -1303,7 +1306,7 @@ uden undtagelse	without exception
 uden videre	without more ado
 udmærke sig	to excel, stand out
 udsætte for	to subject to
-udvikle sig	to evolve
+udvikle sig	to develop
 unddrage sig	to evade, shirk
 under alle omstændigheder	in any case
 under fire øjne	in private (involving exactly two people)
@@ -1322,7 +1325,7 @@ vant til	used to; accustomed to
 vare sig	to beware of, to restrain yourself, to pay attention to
 vare ved	^ to persist, continue
 varme op	to warm up, to heat up
-vaske op	do the dishes
+vaske op	to do the washing-up
 vaske sine hænder	to wash your hands; to absolve yourself of guilt; to (successfully) evade consequences
 ved at	by (ved at læse: by reading); about to (han var ved at falde: he was about to fall)
 ved et uheld	by accident
@@ -1372,8 +1375,8 @@ være ligeglad	not to care
 være ligeglad med	not to care about
 være med til	to take part in, to help to
 være opmærksom på	to be aware of
-være på færde	be going on
-være på lakridserne	be energetic, determined and set to do your best.
+være på færde	to be going on
+være på lakridserne	to be quick and full of energy
 være på vej	to be on the way
 være stille	to be quiet
 være stolt af	to be proud of

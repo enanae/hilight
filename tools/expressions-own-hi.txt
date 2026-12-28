@@ -159,7 +159,6 @@
 पता होना	to know (आपको पता होना चाहिए: you should know)
 पहली बार	for the first time, the first time
 पहले से ही	already
-पहले ही	already
 पिछली बार	last time
 पिछले महीने	last month
 पिछले सप्ताह	last week
@@ -206,7 +205,6 @@
 सबसे ज्यादा	the most
 सबसे पहले	first of all, first
 सबसे बड़ा	the biggest
-साथ में	together
 साथ ही	also, as well as
 साफ करना	to clean
 सामना करना	to face
@@ -245,3 +243,14 @@
 कोई बात नहीं	never mind, it does not matter, no problem
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 शुरू होना	to start, to begin (फ़िल्म शुरू हुई: the film began)
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+किसी तरह की	some kind of, any kind of
+किसी तरह का	some kind of, any kind of
+किसी तरह के	some kind of, any kind of
+कभी भी	at any time, ever; never (कभी भी नहीं: never)
+न के बराबर	next to nothing, hardly any
+इसके साथ ही	at the same time, along with this
+पहले ही	already; just, only (दो दिन पहले ही: only two days ago)
+की तरफ से	from, on behalf of
+साथ में	with it, along with; together
+के पार	across; beyond, over

@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BACKUP_REMINDER_KEY, backupMade, countChanges } from '../src/app/backup-reminder';
+import { backupMade, countChanges } from '../src/app/backup-reminder';
+import { BACKUP_REMINDER_KEY } from '../src/app/backup-tally';
 import { keepStoredData, KEEP_DATA_NOTE_KEY, tellIfDataNotKept } from '../src/app/persist';
 import { answer, putAway, waitingRequests } from '../src/app/requests';
 
 afterEach(() => vi.unstubAllGlobals());
 
-const WHY_BACK_UP = 'Some of your words are not in a backup yet. With a backup, you can get them back if this computer is lost or breaks, or if the data in this browser is deleted.';
+const WHY_BACK_UP = 'Some of your words or phrases are not in a backup yet. With a backup, you can get them back if this computer is lost or breaks, or if the data in this browser is deleted.';
 
 const withStorage = (storage: unknown) => vi.stubGlobal('navigator', { storage });
 
@@ -83,7 +84,7 @@ describe('telling the reader when the browser did not promise to keep the data',
     withUserAgent(IPHONE);
     countChanges(3, () => true, backUp);
     tellIfDataNotKept(false, backUp);
-    expect(toast()?.message).toBe('Make a backup before you stay away from HiLight for more than a week. In Safari, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
+    expect(toast()?.message).toBe('Make a backup before you go more than a week without opening HiLight. In Safari, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
   });
 
   it('waits for a chapter end, and comes sooner only where the words are deleted after seven days', () => {

@@ -56,6 +56,7 @@
 इसके अलावा	besides this, in addition
 इसके बाद	after this, then
 इसके साथ	with this, along with this
+इसके साथ ही	at the same time, along with this
 इससे पहले	before this, before that
 इसी कारण	for this reason
 इसी तरह	in the same way, likewise
@@ -86,7 +87,7 @@
 कब तक	until when, how long
 कभी कभी	sometimes, from time to time
 कभी नहीं	never
-कभी भी	anytime
+कभी भी	at any time, ever; never (कभी भी नहीं: never)
 कभी-कभी	sometimes
 कम से कम	at least
 कल रात	last night; tomorrow night
@@ -103,6 +104,9 @@
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
 किसी को	someone, anyone
 किसी तरह	somehow; some kind of (किसी तरह का मज़ाक: some kind of joke)
+किसी तरह का	some kind of, any kind of
+किसी तरह की	some kind of, any kind of
+किसी तरह के	some kind of, any kind of
 किसी भी	any
 की अपेक्षा	compared with, than; requirement, expectation
 की आदत करना	to make a habit of
@@ -114,6 +118,7 @@
 की जरूरत है	is needed (मुझे मदद की जरूरत है: I need help)
 की ज़रूरत है	is needed (मुझे मदद की ज़रूरत है: I need help)
 की तरफ	towards
+की तरफ से	from, on behalf of
 की तरफ़	in the direction of, toward
 की तरह	like; in the manner of
 की तुलना में	compared to, than
@@ -156,7 +161,7 @@
 के निकट	near, close to
 के नीचे	under, below
 के परे	beyond, removed from; away from
-के पार	across (from one side to another)
+के पार	across; beyond, over
 के पास	to, near; used to say what someone has (उसके पास: he has, she has)
 के पीछे	behind
 के प्रति	towards (feelings or duty towards someone)
@@ -299,6 +304,7 @@
 धीरे धीरे	gradually; bit by bit
 धूम्रपान निषेध	no smoking
 ध्यान में रखना	to keep in mind
+न के बराबर	next to nothing, hardly any
 न केवल	not only
 न तो	neither (न तो … और न ही: neither … nor)
 नंगे पाँव	barefoot
@@ -318,7 +324,7 @@
 पहली बार	for the first time, the first time
 पहले से	already
 पहले से ही	already
-पहले ही	already
+पहले ही	already; just, only (दो दिन पहले ही: only two days ago)
 पिछली बार	last time
 पिछले महीने	last month
 पिछले सप्ताह	last week
@@ -425,7 +431,7 @@
 सहीफ़ा ख़्वाँ	Reader of Quran; A man of Qirat
 साँच को आँच नहीं	truth fears no trial
 सांच को आंच नहीं	The truth cannot be hidden forever.
-साथ में	together
+साथ में	with it, along with; together
 साथ ही	also, as well as
 साफ करना	to clean
 साम दाम दंड़ भेद	Negotiation, bribery, threats, and division—the four classical techniques for manipulation
