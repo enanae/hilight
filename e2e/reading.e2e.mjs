@@ -68,20 +68,17 @@ export async function uploadScreenThenBook(ctx) {
   }, { message: 'the upload screen with its "Open a book" button' });
   assert.ok(upload);
   await page.openBook(ctx.books.spanish);
-  await page.waitFor(() => window.__e2e.visible(document.querySelector('#footline .book-strip')), { timeout: 30_000, message: 'the bar drawn once the book is scanned' });
   const shown = await page.evaluate(() => ({
     upload: window.__e2e.visible(document.querySelector('#upload-area')),
     words: window.__e2e.words().length,
     text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
     toolbar: window.__e2e.button('Menu', '#footline') !== null && window.__e2e.visible(document.querySelector('.running-head-title')),
-    bar: window.__e2e.visible(document.querySelector('#footline .book-strip')),
     counts: window.__e2e.counts(),
   }));
   assert.equal(shown.upload, false, 'the upload screen is hidden once a book is open');
   assert.ok(shown.words > 100, `chapter 1 has word spans (${shown.words})`);
   assert.ok(shown.text, 'chapter 1 text is shown');
   assert.ok(shown.toolbar, 'the book\'s name and the footline are visible');
-  assert.ok(shown.bar, 'the bar of the book\'s words is visible');
   assert.ok(shown.counts.unknown > 100, `the unknown count is set (${shown.counts.unknown})`);
 }
 

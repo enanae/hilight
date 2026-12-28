@@ -138,9 +138,9 @@
   animation: none;
 }
 
-/* --- 6b. What arrives after the page is shown (the book's strip under its name, counted in the background) fades in
+/* --- 6b. What arrives after the page is shown (how much of the book is known, counted in the background) fades in
    where it appears, as a message does, rather than popping in --- */
-.book-strip.known-share-bar {
+.footline-levels-face {
   animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
 }
 

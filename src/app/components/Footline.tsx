@@ -1,8 +1,8 @@
 /**
  * The footline and the desk (stories R2 and R3): one bar at the bottom of the reading screen. At its start is the
  * book's name (Ane, 27 Dec 2026) over where the reader is (the chapter and what the reader chose to see of how far,
- * story RK2), and a press there opens Contents. At its end are "64% known" when it is asked for, the book's words in
- * their levels as a small strip (BookStrip.tsx), and ⋯, which opens the tools menu:
+ * story RK2), and a press there opens Contents. At its end are how much of the book the reader knows, a button
+ * of its own (BookLevels.tsx), and ⋯, which opens the tools menu:
  * the places that are not the page, a list of icons and words growing up from ⋯ (shared parts SP4). The menu lies over
  * the page (design rule 1); the footline stays in view and ⋯ turns into Close in the same spot, for the menu, and
  * for the Text card and every place in the column on a computer (Frame A, CF11).
@@ -12,19 +12,17 @@ import { closeSort, openSort } from '../sort';
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { knownShare } from '../../vocab/coverage';
-import { useBookCoverage } from '../book-coverage';
 import { closeBook } from '../open-book';
 import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { topStrip } from '../top-strip';
-import { BookStrip } from './BookStrip';
-import { ChapterOf, HowFar, KnownWords, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
+import { BookLevelsButton, BookLevelsPanel } from './BookLevels';
+import { ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
 import { HomeMark } from './HouseMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, bookKey, closeDialog, language, languageName, modal, openPractice, openVocabulary, panel } from '../state';
 import { columnPlace } from './frame/frame-place';
-import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
+import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
 import { bookFinished } from '../shelf';
 import { titlePageShown } from '../sort-first';
@@ -42,7 +40,6 @@ import { Icon, type IconName } from './Icon';
 import { useMediaQuery } from '../use-media';
 import { useKeyDown } from '../use-key-down';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
-import { useArrivesAfterWait } from '../use-arrives-after-wait';
 import { PLACE_NAMES } from '../place-names';
 
 interface Place {
@@ -105,9 +102,6 @@ function closeOver(): void {
   panel.value = null;
   textSheetOpen.value = false;
 }
-
-/** The strip of the book's words, which ⋯ is described by. */
-const STRIP_ID = 'book-strip';
 
 export function Footline() {
   const book = reader.book.value;
@@ -173,10 +167,9 @@ export function Footline() {
   // Vertical text on a phone turns whole pages: a round ‹ at the line's start turns to the next one (story VR8).
   // Not at the end of the book, where the bar says Finished and there is no next page to turn to.
   const paged = pagedScreen && reader.vertical?.value === true && opening.value === null && !pageCovered.value && !finishedHere();
-  // The strip is of the book on screen, not of one opening over it. In the narrow bar of a paged screen it waits until
-  // "Next page" has been pressed once and is only its arrow.
-  const settled = opening.value === null && !pageCovered.value;
-  const strip = topStrip.value === 'show' && settled && !(paged && !pageButtonUsed.value);
+  // How much is known is said of the book on screen, not of one opening over it. The narrow bar of a paged screen has no
+  // room for it.
+  const levelsShown = topStrip.value === 'show' && opening.value === null && !pageCovered.value && !paged;
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -188,9 +181,12 @@ export function Footline() {
     <div ref={root} id="footline" class={['footline', open && 'desk-open', paged && 'footline-paged'].filter(Boolean).join(' ')}>
       {paged && <PageButton />}
       {open && <ToolsMenu go={go} />}
-      {/* Two buttons fill the line: the book, which opens Contents, and ⋯, which is Close while something is open. */}
+      {levelsShown && !open && <BookLevelsPanel />}
+      {/* Its buttons fill the line: the book, which opens Contents, how much of it is known, and ⋯, which is Close while something is open. */}
       <div class="footline-row" dir={reader.rtl.value ? 'rtl' : undefined}>
         <BookButton title={title} />
+        {/* Keyed by the book, so that a new book's bar fills at once rather than growing from the last one's. */}
+        {levelsShown && <BookLevelsButton key={bookKey(book)} />}
         <button
           ref={button}
           type="button"
@@ -199,11 +195,10 @@ export function Footline() {
           aria-expanded={closes}
           aria-controls={open ? 'desk' : undefined}
           aria-label={closes ? 'Close' : 'Menu'}
-          aria-describedby={strip ? STRIP_ID : undefined}
           title={closes ? 'Close' : 'Open the menu'}
           onClick={toggle}
         >
-          <MenuButtonParts closes={closes} strip={strip} settled={settled} />
+          <MenuButtonParts closes={closes} />
         </button>
       </div>
       <AnalyserAnnouncer />
@@ -266,15 +261,10 @@ function BookButton({ title }: { title: string }): JSX.Element {
   );
 }
 
-/** What stands in ⋯'s button; `settled`: no other book is opening over this one. */
-function MenuButtonParts({ closes, strip, settled }: { closes: boolean; strip: boolean; settled: boolean }): JSX.Element {
-  const book = reader.book.value;
+/** What stands in ⋯'s button. */
+function MenuButtonParts({ closes }: { closes: boolean }): JSX.Element {
   return (
     <>
-      {/* How much the reader knows only when they asked for it while reading (story PG1); not while another book opens. */}
-      {bottomBarKnown.value === 'show' && settled && <KnownShare />}
-      {/* Keyed by the book, so that a new book's strip fills at once rather than growing from the last one's. */}
-      {book && strip && <BookStrip key={bookKey(book)} id={STRIP_ID} />}
       {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
       <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
       {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11). */}
@@ -421,26 +411,6 @@ function AnalyserAnnouncer() {
       {message}
     </span>
   );
-}
-
-/**
- * "64% known" (story RK2): how much of the book's text is known (study D1-A), counted by how often each word comes up (the Vocabulary panel's top line says so). Nothing until the book's words are counted:
- * the chapter's words would give another kind of number.
- */
-export function KnownShare(): JSX.Element | null {
-  const coverage = useBookCoverage();
-  // While the book is counted, its room is kept, hidden, and the share fades in there: before, it popped in beside
-  // the place a moment after the book showed (launch checklist F4, 20 Dec 2026).
-  const arrived = useArrivesAfterWait(!coverage);
-  if (!coverage) {
-    return (
-      <span class="footline-words footline-words-waiting" aria-hidden="true">
-        <span class="footline-known">0% known</span>
-      </span>
-    );
-  }
-  if (coverage.total === 0) return null;
-  return <KnownWords known={knownShare(coverage)} arrived={arrived} />;
 }
 
 /**

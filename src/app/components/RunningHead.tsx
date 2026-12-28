@@ -1,12 +1,16 @@
 /**
  * The top of the reading screen (stories R2 and R4): a house with the reader's books in it (Ane, 27 Dec 2026), and the
  * shelf it opens. A tap on the house slides down a row of the reader's books, which pushes the page down whole (design
- * rule 1: no reflow), each with how far they are, then an "Open a book" tile. First comes the Home tile, "Hi" in the
+ * rule 1: no reflow), each with how much of it they know, then an "Open a book" tile. First comes the Home tile, "Hi" in the
  * same house, as in the reader's menu (R21 D), which opens Home and keeps this book's place (DD7): the shelf is the one
  * door to other books. The book open now has an outline. A tap on the house again folds it away, and so do a click
  * outside, Escape and a tap on a word. The book's name is in the bottom bar (Footline.tsx).
  */
 import { readShare } from '../reader-place';
+import { knownShare, type Coverage } from '../../vocab/coverage';
+import { useShelfCoverage } from '../shelf-known';
+import { KnownWords } from './bottom-bar-parts';
+import { LevelBar, levelParts } from './LevelBar';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
@@ -183,7 +187,7 @@ function StarterTile({ book }: { book: StarterBook }) {
   );
 }
 
-/** A book on the shelf: its cover, how far through it the reader is (as the mockup: a percentage, no bar) and its author; a tap opens it where it was left. */
+/** A book on the shelf: its cover and how much of it the reader knows (Ane, 27 Dec 2026), and how far they have read for a pointer that rests on it; a tap opens it where it was left. */
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   // By the shelf id the open book is kept under: two copies of one book share a title and author (R22, graham-2).
@@ -193,14 +197,17 @@ function ShelfTile({ book }: { book: ShelfBook }) {
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start
   // page and the bottom bar agree.
   const done = shelfReadShare(book, isCurrent ? readShare.value : null);
-  const how = shelfFinished(book) ? 'Finished' : done === null ? null : readShareText(done);
+  const finished = shelfFinished(book);
+  const how = finished ? 'Finished' : done === null ? null : readShareText(done);
+  const place = [how, book.author].filter(Boolean).join(' · ');
+  const coverage = useShelfCoverage(book, isCurrent);
   return (
     <li>
       <button
         type="button"
         class={isCurrent ? 'shelf-tile current' : 'shelf-tile'}
         aria-current={isCurrent ? 'true' : undefined}
-        title={book.title}
+        title={place ? `${book.title}. ${place}` : book.title}
         onClick={() => {
           shelfOpen.value = false;
           if (!isCurrent) void openShelfBook(book);
@@ -213,12 +220,23 @@ function ShelfTile({ book }: { book: ShelfBook }) {
           size="shelf"
           languageName={shelfOfLanguages.value ? languageName(book.language) : undefined}
         />
+        {/* A book whose words have not been counted says how far the reader is in it instead. */}
+        {coverage !== null && <ShelfLevels coverage={coverage} />}
         <small class="shelf-tile-text">
-          {how}
-          {book.author && (how ? ` · ${book.author}` : book.author)}
+          {coverage === null ? place : finished && how}
           {note && <span class="shelf-tile-copy">{note}</span>}
         </small>
       </button>
     </li>
+  );
+}
+
+/** How much of a book the reader knows, under its cover; its room is kept while the count is looked up. */
+function ShelfLevels({ coverage }: { coverage: Coverage | undefined }) {
+  return (
+    <span class="shelf-tile-levels" style={coverage ? undefined : { visibility: 'hidden' }}>
+      <LevelBar parts={coverage ? levelParts(coverage) : []} />
+      <KnownWords known={coverage ? knownShare(coverage) : 0} />
+    </span>
   );
 }

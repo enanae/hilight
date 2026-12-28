@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { pressWord } from '../input-modality';
 import { definition, modal, undoUpdateChange, whatChangedOnScreen, updateChanges, updateChangesReady, updateChangesSeen, type UpdateChange } from '../state';
-import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
+import { whatChangedDue, whatChangedSeen } from '../what-changed';
 import { phrase } from '../phrase-selection';
 import { useUnasked } from '../unasked';
 import { FrameLastRow } from './frame/FrameParts';
@@ -18,13 +18,9 @@ const CHANGES = [
   { picture: <><Icon name="chevron-left" size="1em" class="text-arrow" /> Close <Icon name="chevron-right" size="1em" class="text-arrow" /></>, text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 
-/** The line for a reader who saw "64% known" in the bottom bar before story PG1. */
-const KNOWN_HIDDEN = { picture: <><b>2 pages left</b> · <MenuDots /></>, text: 'The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Page and text.' } as const;
-
 /** Every line the card showed is told: none of them shows again. */
 function seen(): void {
   if (whatChangedDue.peek()) whatChangedSeen();
-  if (knownHiddenToTell.peek()) knownHiddenSeen();
   updateChangesSeen();
 }
 
@@ -34,7 +30,7 @@ function seen(): void {
  * that its rows come together rather than one after another.
  */
 export function whatChangedShown(): boolean {
-  return (whatChangedDue.value || knownHiddenToTell.value || updateChanges.value.length > 0) && updateChangesReady.value && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
+  return (whatChangedDue.value || updateChanges.value.length > 0) && updateChangesReady.value && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
 }
 
 /** A change an update made to the reader's words: what it did, then Undo or its own button, until the card closes. */
@@ -77,7 +73,6 @@ export function WhatChanged() {
   useSheetCloses(card, close, { open: shown, firstFocus: back });
   if (!shown) return null;
   const due = whatChangedDue.value;
-  const knownHidden = knownHiddenToTell.value;
   return (
     <section ref={card} class="what-changed frame-sheet" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
       <div class="frame-head">
@@ -97,14 +92,6 @@ export function WhatChanged() {
             <span>{typeof change.text === 'function' ? change.text() : change.text}</span>
           </div>
         ))}
-        {knownHidden && (
-          <div class="what-changed-row">
-            <span class="what-changed-picture" aria-hidden="true">
-              {KNOWN_HIDDEN.picture}
-            </span>
-            <span>{KNOWN_HIDDEN.text}</span>
-          </div>
-        )}
       </div>
       <FrameLastRow closeRef={back} onClose={close} />
     </section>

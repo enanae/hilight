@@ -45,6 +45,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | Which words “Practise 7 words” takes in Vocabulary and at a chapter’s end, and what the button says | `src/app/practice-offer.ts` | `tests/practice-offer.test.ts`, `e2e/practice-offer.e2e.mjs` |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
+| How a book's words at each level are drawn and said, and that the shares add up to 100 | `src/app/components/LevelBar.tsx` | `tests/level-bar.test.tsx` |
+| From what share how much is known is shown while reading | `SHOWN_FROM_KNOWN` in `src/app/top-strip.ts` | `e2e/top-strip.e2e.mjs` |
 | Where the reader's place in the open book is, and how much of the story is read, for the cover, Home, Contents and the place saved: after a jump it is the place left, until a page is read on from there | `src/app/reader-place.ts`; the bottom bar counts the page on screen, `storyProgress` in `src/app/story-range.ts` | `tests/guards/one-place.test.ts`, `tests/toc-panel.test.tsx`, `tests/open-book.test.ts` |
 | How a percentage is written | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |

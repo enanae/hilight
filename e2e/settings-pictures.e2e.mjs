@@ -1,19 +1,19 @@
 /**
  * The pictures of the app in Settings and on the Help page look like the app they picture. Each is drawn with the app's own parts (page-picture.tsx,
- * bottom-bar-parts.tsx, BookStrip.tsx, FocusFill.tsx, the word panel's and the practice card's classes); this reads
+ * bottom-bar-parts.tsx, BookLevels.tsx, FocusFill.tsx, the word panel's and the practice card's classes); this reads
  * each part on the reading screen and in Settings and compares how the browser really draws them, so that a style that
  * reaches only one of the two is caught.
  *
  * E2E_SHOTS=<dir> also writes screenshots there; E2E_THEME=sepia|dark takes them in that colour scheme.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 const STORED = {
-  'hilight-bottom-bar-known': 'show',
   // The low panel covers its definition, so that its Show definition button can be compared.
   'hilight-word-sheet-definition': 'tap',
   'hilight-test-learning-words': 'on',
@@ -46,8 +46,8 @@ const edgesOf = (page, scope) =>
   }, scope);
 
 const saysOf = (page, selector) => page.evaluate((s) => document.querySelector(s)?.textContent ?? null, selector);
-/** "2 pages left in this chapter" and "Last page of this chapter" alike: what the bar says, without the book's own numbers. */
-const form = (says) => says?.replace(/Last page of|\d+ pages? left in/, 'N pages left in').replace(/\d+/g, 'N');
+/** "2 pages left in this chapter" and "Last page of this chapter" alike: what the bar says, without the book's own numbers, and "Under 1% of the book" at its start. */
+const form = (says) => says?.replace(/Last page of|\d+ pages? left in/, 'N pages left in').replace(/^Under (?=\d)/, '').replace(/\d+/g, 'N');
 
 const lookOfButton = (page, selector) =>
   page.evaluate((s) => {
@@ -69,6 +69,7 @@ async function openMarkedBook(ctx, size) {
   await page.evaluate((values) => Object.entries(values).forEach(([k, v]) => localStorage.setItem(k, v)), stored);
   await page.reload();
   await page.openBook(ctx.books.spanish);
+  await knowMuchOfTheBook(page, { except: ['casa', 'una'] });
   for (const [word, level] of [['casa', 'Learning'], ['una', 'Known']]) await page.markWord(word, level);
   await page.waitFor(() => document.querySelector('.reader-area .book-strip i[data-level="1"]') && document.querySelector('#footline .footline-known'), { timeout: 30_000, message: 'the book counted' });
   return page;
@@ -83,7 +84,7 @@ async function comparePagePictures(page, name) {
   // The card at the top shows the open book's own page, so it says the same words too.
   assert.deepEqual(await edgesOf(page, '.settings-book .book-card'), real, "the book card's top and bottom look like the reading screen's");
   assert.equal(await saysOf(page, '.book-card .footline-place'), await saysOf(page, '#footline .footline-place'), 'the card says where the reader is');
-  assert.equal(await saysOf(page, '.book-card .footline-words'), await saysOf(page, '#footline .footline-words'), 'the card says how much is known');
+  assert.equal(await saysOf(page, '.book-card .footline-known'), await saysOf(page, '#footline .footline-known'), 'the card says how much is known');
 
   // The drawings under the settings: the same look, with example numbers.
   const drawn = await page.evaluate(() => {

@@ -2,8 +2,7 @@
  * Launch checklist F4: nothing on a shown screen appears piece by piece. What is counted after the book shows keeps
  * its room and fades in there, or the whole part waits and arrives at once.
  *
- * - The footline's known share: its room is kept, hidden, from the frame the place beside it is written, so the place
- *   does not move when the share comes.
+ * - The footline's known share comes once the book is counted: the place beside it does not move for it.
  * - A chapter's end: drawn whole once the next chapter is found and its words are counted. Before, its title and
  *   main button came first and its cards and the button that shows the words popped in under them.
  *
@@ -11,6 +10,7 @@
  * filmstrip check.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 
 export const knownDefects = {};
 
@@ -21,7 +21,7 @@ const FILM = `(ms) => {
   const snap = () => {
     const root = window.__e2e?.root?.() ?? null;
     const place = document.querySelector('.footline-place');
-    const words = document.querySelector('.footline-words');
+    const words = document.querySelector('.footline-known');
     const end = root?.querySelector('.hl-chapter-end') ?? null;
     const parts = end
       ? [...end.querySelectorAll('.hl-end-title, .hl-end-card, .hl-end-toggle, .hl-end-open, .hl-end-lead, .hl-end-sub, .hl-end-previous')]
@@ -43,8 +43,6 @@ const FILM = `(ms) => {
 async function filmFirstOpen(ctx, book) {
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area .upload-browse'), { timeout: 30000, message: 'the start page' });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.evaluate(`(${FILM})(9000)`);
@@ -58,14 +56,17 @@ async function filmFirstOpen(ctx, book) {
 
 const show = (film) => film.map(([t, s]) => `${t} ms ${JSON.stringify(s)}`).join('\n');
 
-export async function footlineKnownShareKeepsItsRoom(ctx) {
-  const { film } = await filmFirstOpen(ctx, ctx.books.spanish);
+/** "62% known" comes a moment after the book: the reader's place, beside it, neither moves nor is cut for it. */
+export async function footlinePlaceStaysAsTheKnownShareComes(ctx) {
+  const { page } = await filmFirstOpen(ctx, ctx.books.spanish);
+  await knowMuchOfTheBook(page);
+  await page.evaluate(`(${FILM})(9000)`);
+  await page.waitFor(() => document.querySelector('.footline-known'), { timeout: 30_000, message: 'the known share' });
+  await page.settled({ atLeast: 500 });
+  const film = (await page.evaluate(() => window.__film)).map(([t, s]) => [t, JSON.parse(s)]);
   const written = film.filter(([, s]) => s.place !== null);
-  assert.ok(written.length > 0, `the place was never written:\n${show(film)}`);
-  for (const [t, s] of written) assert.ok(s.words !== null, `at ${t} ms the place was written with no room kept for the known share:\n${show(film)}`);
-  const widths = new Set(written.map(([, s]) => s.place));
-  assert.equal(widths.size, 1, `the place moved, or was cut differently, as the known share came:\n${show(film)}`);
-  assert.match(written.at(-1)[1].words, /^footline-words( hl-arrived)?$/, `the known share never came:\n${show(film)}`);
+  assert.ok(written.at(-1)?.[1].words, `the known share never came:\n${show(film)}`);
+  assert.equal(new Set(written.map(([, s]) => s.place)).size, 1, `the place moved, or was cut differently, as the known share came:\n${show(film)}`);
 }
 
 export async function chapterEndArrivesWhole(ctx) {
