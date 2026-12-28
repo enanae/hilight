@@ -17,6 +17,20 @@ To see today's numbers: `node tools/code-measures/measure.mjs`. It takes under a
 
 Long functions are only a warning sign. What we want is that each file has one job.
 
+## What your change adds
+
+Simplifying is part of every feature, and every change says how much complexity it adds and why (Ane, 28 December 2026). In the six days before, cleaning up took 166 choices out of the app, while everything else put 3,926 in.
+
+`node tools/code-measures/choices.mjs` compares your branch with the commit where it left `dev`, file by file, in a few seconds. Changes that are not committed yet are counted too.
+
+A choice is a place where the code can go two ways: an `if`, a `? :`, a loop, a `case`, a `catch`, a `&&`, a `||` or a `??`. The whole app is counted the same way on the Code cleanup page that Ane gets every day. Tests, tools and styles are not counted.
+
+Write the last line of the answer in the pull request. If the number went up, say in a sentence what the reader gets for it, and what you made simpler on the way. For example: "Choices: +3. Twelve came with the new letter sizes. Nine went, because the panel is now opened in one way instead of two."
+
+- **No test stops a pull request because of the number.** It is there to make us think before adding. The limit of 100 lines for a function was met by dividing functions, which made more files and nothing simpler.
+- **Dividing a function moves choices and does not remove them.** The number falls when two ways of doing something become one, when a case can no longer happen, or when nobody needs a setting.
+- **Don't write a choice in a harder way to hide it.** A plain `if` is better than a clever line that counts as nothing.
+
 ## Two numbers that differ from the plan
 
 - **From a merge to the full result.** The plan says 47 minutes at the start. That counted only the merges that got a run of their own. Most merges don't: when merges come close together, only the newest waiting one is run. Counted for every merge, it was 72 minutes.
