@@ -85,7 +85,7 @@ export interface GivenAnswer {
 
 /**
  * The answer the card shown was given, when Previous has gone back to it (Ane, 10 Dec: "what i picked should be
- * marked"): the card opens answered, the pick outlined and the right answer filled, or the answer shown and the button
+ * marked"): the card opens answered, a cross on a wrong pick and the right answer filled, or the answer shown and the button
  * pressed marked, and Next gives the same answer again.
  */
 export const GivenAnswerContext = createContext<GivenAnswer | null>(null);

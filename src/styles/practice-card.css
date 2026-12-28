@@ -215,7 +215,7 @@
 }
 /* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so
    the right one stands out at once with nothing moving. They stay readable (less faded than a greyed-out
-   button), so a reader can still compare all three; the wrong pick keeps full strength, struck through. */
+   button), so a reader can still compare all three; the wrong pick keeps full strength, with its cross. */
 .practice-choice:disabled:not(.right, .wrong) {
   opacity: 0.72;
 }
