@@ -497,3 +497,10 @@ do naga	until you have nothing on, naked
 inna rzecz	another matter, a different story
 inna sprawa	another matter, a different story
 o czasie	on time
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+w zasadzie	basically, in principle
+na miejsce	to the place, to the scene; in place of
+na ręce	on the hand; into the hands of
+z pozoru	seemingly, on the surface
+zrobić dobrze	to do good; to give sexual pleasure
+z głowy	over with, done (mam to z głowy: I have got it over with); from memory

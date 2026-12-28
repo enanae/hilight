@@ -244,3 +244,8 @@ zij het	^ albeit, although
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 in dier voege	in that way
 van de grond komen	to take off, to become successful
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+te weten	^ to wit
+te weten komen	to find out
+op weg helpen	to help to get started, to give a helping hand
+voor de bijl gaan	to be beaten; to give in

@@ -254,7 +254,6 @@ o yüzden	so, for that reason
 o zamana kadar	until then
 o zamandan beri	since then
 olan biten	what is happening, what has happened
-olmak üzere	about to be; including
 ortadan kaldırmak	to get rid of, to remove, to abolish
 oyun oynamak	to play a game; to trick someone
 para biriktirmek	to save money
@@ -345,3 +344,7 @@ tahmin etmek	to estimate, to guess, to predict
 # Definitions that opened with a bracket, written plainly (27 Dec 2026).
 cayır cayır	fiercely (of burning); scorching hot
 kazık kadar	huge, too grown up for that (of a person)
+# Added 28 Dec 2026: misread in sentences of news, encyclopedias and novels.
+en iyisi	the best one; it would be best to
+her an	at any moment; every moment
+olmak üzere	including; about to be

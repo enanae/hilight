@@ -163,7 +163,7 @@ au nombre de	numbering; among
 au pair	working for food and housing
 au passage	in passing, by the way
 au petit bonheur	haphazardly, without planning; in a shot-in-the-dark manner
-au pied	to heel!
+au pied	^ to heel!
 au pied du mur	cornered, up against the wall, up against it
 au pied levé	at a moment's notice, at the last minute, without preparation
 au plaisir	see you!
@@ -774,7 +774,7 @@ de coutume	ordinarily, usually
 de cœur	^ kindhearted; noble-hearted; favourite, beloved
 de dernière minute	last-minute
 de droit	^ de jure; by right, by rights; ex officio
-de face	full-face
+de face	from the front; head-on
 de facto	de facto
 de fait	de facto (according to actual practice)
 de façon que	in order to, so that
@@ -874,7 +874,7 @@ de prédilection	preferred
 de préférence	preferably, ideally
 de père en fils	from father to son
 de quel droit	by what right …?
-de quoi	What is necessary to
+de quoi	reason to, enough to (il y a de quoi rire: there is good reason to laugh); of what, about what
 de race	pedigree, purebred; (of horse) thoroughbred
 de renom	renowned
 de retour	back
@@ -1080,7 +1080,7 @@ en boucle	on a loop, on repeat, endlessly
 en bras de chemise	in your shirt sleeves, in shirt sleeves, casually dressed
 en bref	in short, in brief, in a nutshell
 en buste	half-length
-en béton	watertight, rock solid
+en béton	made of concrete; watertight, rock solid
 en cachette	secretly
 en cas de	in case of, in the event of
 en cascade	cascading
@@ -1169,7 +1169,7 @@ en forme	^ in form, on form; in the shape of
 en friche	without culture; simple-minded, uncultivated
 en froid	on bad terms (with)
 en gang	with a group of friends
-en garde	of a ready defensive position; of a state of heightened attention
+en garde	^ of a ready defensive position; of a state of heightened attention
 en garçon	like a boy or young man; like a bachelor
 en grande pompe	sumptuously, lavishly
 en gros	in bulk; in a nutshell, in summary, in short
@@ -1329,11 +1329,12 @@ en toute modestie	in all modesty, if I do say so myself
 en toutes lettres	in full, integrally, without resorting to abbreviations; not in figures
 en train de	in the middle of, in the process of (doing something)
 en travaux	under construction; under repair
-en travers	across (it)
+en travers	across; in the way
 en trombe	like a whirlwind, quickly and violently; brusquely
 en trompe-l'œil	deceptive, disingenuous
 en trop	in excess, left, extra, too much, too many; useless, disposable, unnecessary
 en tête	ahead; in the lead
+en tête à tête	alone together, one to one
 en un mot	in a word, in short, in a nutshell
 en un sens	in a way, kind of, sort of
 en un tournemain	in a flash, in a jiffy, in the twinkling of an eye
@@ -1715,6 +1716,8 @@ haut en couleur	interesting, colourful
 haut et fort	loud and clear, loudly
 haut la main	hands down, with flying colours, by a long shot
 haut sur cravate	prim, prim and proper, snooty, stuffy and haughty
+heure de pointe	rush hour
+heures de pointe	rush hour, the busiest hours
 hisser les voiles	to set sail, to depart, to sail away, to sail off into the sunset
 histoire de	just to, in order to
 horribile auditu	horribile auditu (horrible to hear)
@@ -2163,7 +2166,7 @@ numéroter ses abattis	to check how many limbs you have, either before a battle 
 octante et un	eighty-one
 oh là là	Expression of surprise.; Expression of sympathy or concern.
 oh non	oh no!
-on ne peut plus	very, extremely, most
+on ne peut plus	^ very, extremely, most
 opiner du bonnet	to nod in agreement, to nod in approval, to approve
 opiner du chef	to nod in agreement, to nod in approval, to approve
 ou bien	either (... or ...)
@@ -2250,12 +2253,13 @@ partir à la dérive	drift, go adrift
 partir à vau-l'eau	to go downhill, to go down the drain, to go awry, to go pear-shaped
 parvenir à ses fins	to get your way, to have your way, to achieve your goals, to achieve your ends
 pas de problème	^ no problem!
-pas de quoi	you're welcome
+pas de quoi	^ you're welcome
 pas de souci	no problem!
 pas de ça	none of that; stop that!
 pas du tout	not at all, not in the least, by no means
 pas encore	not yet
-pas mal	not badly (reasonably well)
+pas mal	not bad, quite well; quite a lot
+pas mal de	quite a lot of
 pas question	no way
 pas à pas	step by step
 passe de tête	header (a pass made with the head, in football)
@@ -2379,7 +2383,7 @@ pour bien faire	ideally
 pour cause de	on account of, due to, because of
 pour ce faire	with this aim in mind, to do this, in order to achieve this, to this end, to that end
 pour commencer	for starters, first of all, firstly, first
-pour de bon	actually, really
+pour de bon	for good; really
 pour finir	finally; eventually, after all
 pour l'amour de	for the sake of
 pour l'amour du ciel	for heaven's sake!
@@ -3077,7 +3081,7 @@ sur le compte de	on, up to, down to (someone or something); about
 sur le coup	instantly, right then and there, on the spot
 sur le dos de	at the expense of
 sur le fil	just in time, in the nick of time; by a narrow margin
-sur le fond	in substance, at bottom; contentwise; to the facts
+sur le fond	in substance, on the main point; on the facts (in a court)
 sur le moment	at the time
 sur le même pied	on an equal footing, on equal terms
 sur le papier	on paper, in theory
@@ -3283,7 +3287,7 @@ tresser des couronnes	to heap praise on, to sing the praises of, to glorify
 tresser des lauriers	to heap praise on, to sing the praises of, to glorify
 trier sur le volet	to handpick, to select carefully by strict criteria
 trop c'est trop	enough is enough!
-trop de	excessive, (an excess of)
+trop de	too much, too many
 trou normand	eau-de-vie, especially calvados, served as a middle course in a large meal
 trouver la mort	to lose your life; to die, especially when violent or accidental
 trouver le joint	to find the key to a problem or difficulty
@@ -3516,7 +3520,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à géométrie variable	variable-geometry
 à haute voix	aloud
 à hauteur d'homme	shoulder-high, at head height, at eye level
-à hauteur de	of up to, amounting to, for a sum of
+à hauteur de	level with; up to (a sum)
 à huis clos	in camera; behind closed doors
 à jamais	forever and ever, forevermore, forever
 à jeun	on an empty stomach
@@ -3611,6 +3615,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à la baisse	downwards
 à la barre	at the helm
 à la base	originally, at root
+à la base de	at the root of; at the bottom of
 à la belle étoile	out in the open, outdoors, under the stars
 à la bonne franquette	in a homely manner, without ceremony, informally
 à la bonne heure	at the right time; timely; opportunely; à propos

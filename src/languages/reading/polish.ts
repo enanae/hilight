@@ -8,7 +8,11 @@ export const POLISH = describeReading({
       // "broń w związku z tym incydentem" is in connection with this incident; "W związku z tym zawetowała" because of that.
       onlyAtStart: new Set(['w związku z tym']),
       // "w tym samym wieku": at the same age, not "thereby".
-      notAfter: { 'tym samym': new Set(['w', 'z', 'o', 'na', 'przy', 'po', 'nad', 'pod', 'przed']) },
+      notAfter: {
+        'tym samym': new Set(['w', 'z', 'o', 'na', 'przy', 'po', 'nad', 'pod', 'przed']),
+        // "doszło do rzeczy niesłychanej": something unheard of happened.
+        'do rzeczy': new Set(['doszło', 'dojść', 'dochodzi']),
+      },
     },
     verbs: {
       infinitive: /(?:ć|c)$/u,
