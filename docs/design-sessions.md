@@ -98,7 +98,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **The script:** right to left (Arabic), vertical (Japanese), a language without spaces, a long German word.
 - **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters. Draw a phone at the height that is left when Safari’s own bars are showing. On the start page, that showed that a button was hidden until the reader scrolled.
 - **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch.
-- **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text.
+- **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text. When something goes away, look at the space it leaves. In the session on Sort, two places had been kept empty so that the buttons would not move, and Ane saw a "weird blank space". Put what can go away at the edge, where the rest closes up without moving the buttons.
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
 - **What it says:** for every sentence and number, ask “How can the app know this?” and find the answer in the code. If it cannot, say only what it does know. A drawing of 28 December said “There is no backup” to a reader whose words Safari had deleted. The app could not know that, because its note about backups was deleted with the words. Ane was the first to ask.
