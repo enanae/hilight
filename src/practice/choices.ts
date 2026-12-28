@@ -8,6 +8,7 @@
  */
 import type { DictionaryEntry } from '../types';
 import { withoutExamples } from './without-examples';
+import { sharesMeaning } from './word-class';
 
 /** The sense a card shows a word by: its first (or its dictionary form's), never a "plural of" line; undefined without one. */
 function firstSense(entry: DictionaryEntry) {
@@ -85,6 +86,24 @@ function shapeOf(meaning: string): Shape {
   return /^(?:\(not\) )?to \p{Ll}/u.test(text) && !/^to (?:the|you|me|us|him|her|them|this|that|it|date)\b/u.test(text) ? 'action' : 'plain';
 }
 
+/** The words that open the English for a phrase that joins, places or counts others: "in front of", "every month", "as if", "must", "a lot of". */
+const SMALL_WORDS = new Set(
+  `about above according across after again against ago all almost along alongside already also although always among and any anyone anything
+  around as at away back because before behind besides between beyond both but by despite down during each either enough especially even every
+  everyone everything except few finally for forever from here how however if immediately in including inside instead into just later less like
+  many maybe more most mostly much near neither never no nobody none nor not nothing now nowhere of off often on once one only or other out
+  outside over per perhaps rather regarding regardless same several since so some someone something sometimes somewhat soon still such than that
+  then there therefore these this those though through throughout thus together too toward towards under unless until up usually very what
+  whatever when whenever where wherever whether which while who whoever whose why with within without yet
+  able are be bit can cannot could did do does few had has have is it little lot may might must number should was will would`.split(/\s+/u),
+);
+
+/** Whether a meaning opens with a small word: beside "taxi" and "happy new year", "every month" is the answer to a phrase of small words. */
+function opensSmall(meaning: string): boolean {
+  const first = /^(?:\(not\) )?(?:an? )?(\p{L}+)/u.exec(meaning)?.[1] ?? '';
+  return SMALL_WORDS.has(first) || first.endsWith('ly');
+}
+
 /** A number from a text, the same each time: picks and orders choices without chance. */
 function hash(text: string): number {
   let h = 2166136261;
@@ -94,9 +113,10 @@ function hash(text: string): number {
 
 /**
  * The three choices for an item: `right` and two others from `pool` that differ from it and from each other
- * (case aside), of its own shape first (a description in brackets beside descriptions), and never the right one
- * alone of its shape. Meanings in `avoid` (those of the round's other cards) are taken only when the pool has too few
- * others, so a card can't be answered by elimination (FS11). `seed` places them; `shownBefore` (how often the
+ * (case aside; "have to, must" and "must, have to" are one), of its own shape first (a description in brackets beside
+ * descriptions), then of small words where it is ("every month" beside "in front of"), and never the right one alone
+ * of its shape. Meanings in `avoid` (those of the round's other cards) are taken only when the pool has too few others,
+ * so a card can't be answered by elimination (FS11). `seed` places them; `shownBefore` (how often the
  * card was shown earlier in the session) moves the right one to a new place each time, and draws new wrong ones
  * when it can. Null when the pool has fewer than two such meanings, or none of the right one's shape.
  */
@@ -108,10 +128,11 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
   // brackets is the answer ("(marks the topic: as for)" for Japanese は), and beside two idioms, the one with a place
   // for other words is the grammar pattern ("while …" for 趁……的時候; break test 18 Dec 2026).
   const shape = shapeOf(right);
-  const order = (meaning: string) => (shapeOf(meaning) !== shape ? 2 : 0) + (avoid.has(meaning) ? 1 : 0);
+  const small = opensSmall(right);
+  const order = (meaning: string) => (shapeOf(meaning) !== shape ? 4 : 0) + (opensSmall(meaning) !== small ? 2 : 0) + (avoid.has(meaning) ? 1 : 0);
   for (const meaning of [...pool].sort((a, b) => order(a) - order(b) || hash(draw + a) - hash(draw + b))) {
     const key = meaning.toLowerCase();
-    if (seen.has(key)) continue;
+    if (seen.has(key) || others.some((other) => sharesMeaning(other, meaning))) continue;
     seen.add(key);
     others.push(meaning);
     if (others.length === 2) break;
