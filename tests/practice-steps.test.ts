@@ -126,11 +126,21 @@ describe('the next pages: nextPages and chapterPages are the one span the warm-u
 
 describe('choices at Recognise', () => {
   it('a short meaning: the first sense up to a semicolon, never cut in the middle', () => {
-    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house; home' }] })).toBe('house');
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house; home' }] }, 'en')).toBe('house');
     const text = 'to do, perform, execute, carry out (in Latin America sometimes with dative of the person, to make someone do)';
-    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] })).toBe(text);
-    expect(wholeMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] })).toBe(`${text}; to cause`);
-    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: 'plural of y', formOf: true }] })).toBeNull();
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] }, 'en')).toBe(text);
+    expect(wholeMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] }, 'en')).toBe(`${text}; to cause`);
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: 'plural of y', formOf: true }] }, 'en')).toBeNull();
+  });
+
+  it("a word's own example is left out, as it would show which meaning is the right one", () => {
+    const entry = (word: string, text: string) => ({ word, phonetic: '', definitions: [{ partOfSpeech: 'suffix', text }] });
+    const sou = entry('そう', 'looks, seems (忙しそう: looks busy)');
+    expect([shortMeaning(sou, 'ja'), wholeMeaning(sou, 'ja')]).toEqual(['looks, seems', 'looks, seems']);
+    expect(wholeMeaning(entry('vorm', 'in front of the; of the (Angst vorm Wolf: fear of the wolf)'), 'de')).toBe('in front of the; of the');
+    // What a bracket says about the meaning stays.
+    expect(wholeMeaning(entry('sie', 'you (polite, written Sie)'), 'de')).toBe('you (polite)');
+    expect(wholeMeaning(entry('naranja', 'orange (the fruit or the colour)'), 'es')).toBe('orange (the fruit or the colour)');
   });
 
   it('three different meanings, the same each time for a word, or none without two others', () => {

@@ -1,3 +1,6 @@
+/** "I hear that" where the same word is also an ending, "looks": そう (降るそうだ, 降りそうだ). */
+export const HELPER_NOT_ENDING = "auxiliary, not suffix";
+
 /**
  * The class of a Japanese word, from the part of speech its analyser gives its first piece, as Wiktionary names its
  * sections (see Token.wordClass). Both dictionaries are read: IPADIC (lindera) and UniDic (Sudachi), which differ in
@@ -34,6 +37,8 @@ export function japaneseWordClass(
 ): string | undefined {
   // UniDic's の that stands for a thing (赤いの "the red one"), a dependent noun in IPADIC: not the の of 私の "my".
   if (kind === "準体助詞") return "Noun";
+  // そう "I hear that" (降るそうだ): 特殊 in IPADIC, 助動詞語幹 in UniDic, which has the "looks" of 降りそう under 形状詞.
+  if (pos === "名詞" && (kind === "特殊" || kind === "助動詞語幹")) return HELPER_NOT_ENDING;
   if (pos === "名詞") return NOUN_KINDS[kind ?? ""] ?? "Noun";
   return pos ? TOP[pos] : undefined;
 }

@@ -7,27 +7,39 @@
  * Pure.
  */
 import type { DictionaryEntry } from '../types';
+import { withoutExamples } from './without-examples';
 
 /** The sense a card shows a word by: its first (or its dictionary form's), never a "plural of" line; undefined without one. */
 function firstSense(entry: DictionaryEntry) {
   return entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf);
 }
 
+/** The entry's first sense up to the first semicolon, examples and all; null when it has none. */
+export function firstGlossOf(entry: DictionaryEntry): string | null {
+  const sense = firstSense(entry);
+  return (sense && firstGloss(sense.text)) || null;
+}
+
+/** The first sense's definition without the examples that show the word itself; '' with none. */
+function askedBy(entry: DictionaryEntry, language: string): string {
+  const text = firstSense(entry)?.text.trim() ?? '';
+  return withoutExamples(text, { language, words: [entry.word], formOf: (word) => word });
+}
+
 /**
  * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon; null when it has
  * none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice-card.css).
  */
-export function shortMeaning(entry: DictionaryEntry): string | null {
-  const sense = firstSense(entry);
-  return (sense && firstGloss(sense.text)) || null;
+export function shortMeaning(entry: DictionaryEntry, language: string): string | null {
+  return firstGloss(askedBy(entry, language)) || null;
 }
 
 /**
  * The whole first sense, for a card that shows the definition as its question or under its sentence (Choose,
  * Produce): there is room for all of it there, so nothing is cut (Ane, 10 Dec). Null when it has none.
  */
-export function wholeMeaning(entry: DictionaryEntry): string | null {
-  return firstSense(entry)?.text.trim() || null;
+export function wholeMeaning(entry: DictionaryEntry, language: string): string | null {
+  return askedBy(entry, language) || null;
 }
 
 /**

@@ -388,3 +388,5 @@ pahemman kerran	badly, more than usual (of something bad)
 paikan päältä	from the place itself, on the spot
 siipiensä alle	under your wing, into your care
 siipiensä suojaan	under your wing, into your care
+# Added 28 Dec 2026: the commonest one, which was "well!" and "yes, right" word by word.
+no niin	all right then; well, well

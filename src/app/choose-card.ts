@@ -55,7 +55,7 @@ export async function findChooseCard(word: string, language: string, needs: Choo
     book: book.filter(fair),
     definitionOf: (w) => {
       const entry = entryOf(w);
-      return entry && shortMeaning(entry);
+      return entry && shortMeaning(entry, language);
     },
     classOf: (w) => classOfEntry(entryOf(w)),
     // The card's own word by the entry it is asked with (its sentence's sense first), any other by its kept entry.

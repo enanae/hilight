@@ -125,11 +125,11 @@ async function scan(language: string): Promise<Counts> {
   const counts: Counts = { words: entries.size, recognise: 0, recogniseAlsoRight: 0, recogniseShownAlsoRight: 0, recogniseShape: 0, choose: 0, chooseAlsoRight: 0, produceGivenAway: 0 };
   const pool = new Map<string, ClassedOption>();
   for (const [word, entry] of entries) {
-    const text = shortMeaning(entry);
+    const text = shortMeaning(entry, language);
     if (text) pool.set(word, { text, wordClass: entryClass(entry) });
   }
   for (const [word, entry] of entries) {
-    const meaning = shortMeaning(entry);
+    const meaning = shortMeaning(entry, language);
     if (!meaning) continue;
     const senses = sensesOf(entry);
     // Recognise: every wrong meaning ofClass lets stand beside the word, and the two drawn each of three showings.
@@ -159,11 +159,11 @@ async function scan(language: string): Promise<Counts> {
       problems.push(`${language} Recognise shape ${word} "${meaning}"`);
     }
     // Choose: the definition shown, and the two other words; a word fits the gap and the definition when one of its senses does.
-    const shown = wholeMeaning(entry);
+    const shown = wholeMeaning(entry, language);
     if (SHOW && BRIEF.has(word)) problems.push(`${language} first sense ${word}: ${entry.definitions[0]?.partOfSpeech} "${shown}"`);
     // Choose takes these options only where a grammar word has no form table of its kind (choose-card.ts).
     const unchanging = choosesIn(language) && (!choosesFromTables(language) || kindOfClass(entry.definitions[0]?.partOfSpeech) === 'other');
-    const others = !unchanging ? null : unchangingOptions(word, language, { own: [...entries.keys()], book: [], definitionOf: (w) => (entries.get(w) ? shortMeaning(entries.get(w)!) : null), sensesOf: (w) => (entries.get(w) ? sensesOf(entries.get(w)!) : []), classOf: (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null }, word, (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null);
+    const others = !unchanging ? null : unchangingOptions(word, language, { own: [...entries.keys()], book: [], definitionOf: (w) => (entries.get(w) ? shortMeaning(entries.get(w)!, language) : null), sensesOf: (w) => (entries.get(w) ? sensesOf(entries.get(w)!) : []), classOf: (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null }, word, (w) => entries.get(w)?.definitions[0]?.partOfSpeech ?? null);
     if (others && shown) {
       counts.choose++;
       const fitting = others.filter((other) => sensesOf(entries.get(other)!).some((sense) => alsoRight(sense, [shown])));
@@ -174,7 +174,7 @@ async function scan(language: string): Promise<Counts> {
     }
     // Produce: a definition that is only the word itself shows it whole (withHidden), the answer given away. Practice
     // asks such a word at Remember only (echoesWord, cardOf in use-session-cards.ts), so a card that still asks by it counts.
-    const remembersOnly = [shortMeaning(entry), shown].some((meaning) => meaning !== null && echoesWord(meaning, word));
+    const remembersOnly = [shortMeaning(entry, language), shown].some((meaning) => meaning !== null && echoesWord(meaning, word));
     if (shown && !remembersOnly && [...listed(shown)].every((part) => part === word.toLowerCase())) {
       counts.produceGivenAway++;
       problems.push(`${language} Produce ${word} "${shown}"`);

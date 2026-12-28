@@ -496,7 +496,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
     // The right word drops into the gap once a word is picked.
-    const meaning = <p class="practice-choose-meaning">{withHidden(wholeMeaning(result.entry) ?? word, [word])}</p>;
+    const meaning = <p class="practice-choose-meaning">{withHidden(wholeMeaning(result.entry, lang) ?? word, [word])}</p>;
     const choose = props.choose ?? null;
     if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
@@ -531,7 +531,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <div class="practice-meaning-row">
-              <p class="practice-meaning">{withHidden(wholeMeaning(result.entry) ?? word, [word])}</p>
+              <p class="practice-meaning">{withHidden(wholeMeaning(result.entry, lang) ?? word, [word])}</p>
               {checkButton(!shown, false)}
             </div>
             {/* Without the word above it, the card says what a fix did under its question. */}
