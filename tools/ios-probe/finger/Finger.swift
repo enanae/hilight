@@ -174,20 +174,19 @@ final class Finger: XCTestCase {
     guard press(["Add"], within: 15) else { return missing("Add") }
     Thread.sleep(forTimeInterval: 3)
     picture("after-add")
-    // The first press is lost now and then while the sheet is still on its way in.
-    for _ in 0..<3 where press(["Add"], within: 2) { Thread.sleep(forTimeInterval: 3) }
     Thread.sleep(forTimeInterval: 4)
     return Answer()
   }
 
+  /// The icon stands on the page of the Home Screen that iOS shows after "Add"; the Home button would leave that page.
   private func openFromHomeScreen(_ name: String) -> Answer {
-    XCUIDevice.shared.press(.home)
-    Thread.sleep(forTimeInterval: 2)
     let icon = screen.icons[name].firstMatch
-    guard icon.waitForExistence(timeout: 10) else {
-      return Answer(ok: false, error: "no icon \(name)", found: screen.icons.allElementsBoundByIndex.prefix(40).map(\.label))
-    }
-    icon.tap()
+    guard icon.waitForExistence(timeout: 30) else { return Answer(ok: false, error: "no icon \(name)") }
+    let place = icon.frame
+    guard screen.frame.contains(place) else { return Answer(ok: false, error: "the icon is on another page, at \(place)") }
+    point(place.midX, place.midY).tap()
+    Thread.sleep(forTimeInterval: 8)
+    picture("opened")
     return Answer()
   }
 
