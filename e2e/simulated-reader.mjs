@@ -30,7 +30,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { freePort, previewServer } from './lib/preview-server.mjs';
+import { previewServer } from './lib/preview-server.mjs';
 import { comingBack } from './simulated-reader/coming-back.mjs';
 import { ReaderDictionary } from './simulated-reader/dictionary.mjs';
 import { openExperimenterDoor, openReaderDoor } from './simulated-reader/doors.mjs';
@@ -98,7 +98,7 @@ function inReadersOrder(versions) {
 const servers = [];
 /** Serves the versions, and answers with their addresses. */
 async function serve(versions) {
-  for (const [, folder] of versions) servers.push(previewServer(invented ? invented.inBuild(folder) : resolve(folder), await freePort()));
+  for (const [, folder] of versions) servers.push(previewServer(invented ? invented.inBuild(folder) : resolve(folder)));
   await Promise.all(servers.map((server) => server.start()));
   return servers.map(({ url }) => url);
 }

@@ -11,6 +11,7 @@ runs:
       env:
         JOIN: ${{ inputs.join }}
       run: |
-        git fetch --quiet --filter=blob:none origin $JOIN
+        # A fetch can stand still for as long as it is allowed: done again after two minutes (checks.yml says how often).
+        timeout 120 git fetch --quiet --filter=blob:none origin $JOIN || git fetch --quiet --filter=blob:none origin $JOIN
         node tools/merge-line.mjs join $JOIN
         git log --oneline -6

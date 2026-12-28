@@ -36,7 +36,7 @@ import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
 import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
-import { freePort, previewServer, viteBin } from './lib/preview-server.mjs';
+import { previewServer, viteBin } from './lib/preview-server.mjs';
 import { noteUsedCode, sourceOf } from './lib/used-code.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
@@ -268,7 +268,7 @@ async function main() {
   if (!flags.has('--dist')) writeFormTables(join(outDir, 'e2e-forms'));
 
   if (USED_CODE) mkdirSync(USED_CODE, { recursive: true });
-  const server = previewServer(outDir, await freePort());
+  const server = previewServer(outDir);
   cleanups.push(() => server.stop());
   lastResorts.push(() => server.kill());
   await server.start();
