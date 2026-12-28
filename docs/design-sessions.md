@@ -91,6 +91,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
 - **What it says:** for every sentence and number, ask “How can the app know this?” and find the answer in the code. If it cannot, say only what it does know. A drawing of 28 December said “There is no backup” to a reader whose words Safari had deleted. The app could not know that, because its note about backups was deleted with the words. Ane was the first to ask.
+- **How it says it:** put every sentence in the drawing in a text file and run `node tools/wording/check-text.mjs` on it. Then read each one yourself against [`RULES.md`](../tools/wording/RULES.md), because the tool misses a lot. It passed “Safari can delete your 50 words”, though things do not act in our text. Send new sentences to the thread that checks sentences now, not when the design is built (Ane, 28 December).
 
 If the number of combinations is large, write a script that goes through them, and look at a sample of the pictures yourself.
 
@@ -265,7 +266,7 @@ A picture cannot show waiting, movement or how something feels under a thumb. Le
 | Does the key exist on other keyboards? | `node tools/keyboard-simulation.mjs --layouts` ([guide](keyboard-simulation.md)) | Do this before you suggest a key. |
 | Does every screen fit and reach? | `e2e/screens.mjs` with `--fit` or `--reach` | |
 | Does the drawing use the app's own sizes and icons? | `node tools/drawing-check.mjs drawing.html` ([guide](drawing-check.md)) | It cannot tell whether you chose the right one of them. |
-| Is the text plain and familiar? | `tools/wording/check-text.mjs` and [`interface-text.md`](interface-text.md) | New text is also read by the thread that checks sentences. |
+| Is the text plain and familiar? | `tools/wording/check-text.mjs` and [`interface-text.md`](interface-text.md) | Before readers see the drawing. New text is also read by the thread that checks sentences. |
 | Does it work in an iPhone's Safari? | [`iphone-probe.md`](iphone-probe.md) | The simulated device is Chromium. |
 | Did it get slower? | `node e2e/run.mjs --files=speed-budget.e2e.mjs` | For the finished build. |
 
@@ -310,6 +311,7 @@ Make the page work on an iPhone, since Ane often tries it there, and in dark, si
 - [ ] Settled choices are kept, and everything moved or removed is named.
 - [ ] The drawing uses only the app's sizes, colours, icons and parts.
 - [ ] I have tried every state in section 5, and looked at the pictures.
+- [ ] Every sentence in the drawing has been checked for what the app can know and against the rules for text.
 - [ ] The thumb reaches it, and a pressed button stays where it is.
 - [ ] The clutter count is within its limits, and I have tried to remove something.
 - [ ] The questions about trust, mental effort and colour that I chose have answers, from readers and from the app.
