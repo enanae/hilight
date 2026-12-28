@@ -498,8 +498,9 @@ const ABOUT_OR_IF: readonly Rule[] = [
   [({ last }) => isIn(words('selv även'), last), 'conjunction'],
   [({ next }) => isIn(SUBJECT_AFTER_IF, next), 'conjunction'],
   [({ last, next }) => (last === undefined || BEFORE_WHETHER.has(last)) && isIn(SUBJECT_OR_OBJECT, next), 'conjunction'],
-  [({ startsSentence }) => startsSentence, 'conjunction'],
 ];
+/** Swedish starts a sentence with om "if" ("[Om] klockan är fem"); Danish and Norwegian have hvis for that, and om is "about". */
+const SWEDISH_ABOUT_OR_IF: readonly Rule[] = [...ABOUT_OR_IF, [({ startsSentence }) => startsSentence, 'conjunction']];
 
 /** Words that follow "who, which, that" and not "as": helping verbs, subjects, prepositions and adverbs of its clause. */
 const AFTER_WHO = words(
@@ -534,7 +535,6 @@ const EVEN_OR_SELF: readonly Rule[] = [
 const DUTCH_COMPARISON = /.{2}er$|^(?:meer|minder|anders|andere|liever|eerder)$/u;
 const DUTCH_THEN_OR_THAN: readonly Rule[] = [
   [({ last, earlier, next }) => !isIn(words('ook wel niet toch maar'), next) && last !== undefined && [last, earlier].some((word) => ends(DUTCH_COMPARISON, word) && !isIn(words('er hier daar maar weer onder over zeker'), word)), 'conjunction'],
-  [({ last, next }) => last !== undefined && isIn(words('de het een ik jij jullie voorheen normaal vorig'), next), 'conjunction'],
   [() => true, 'adverb'],
 ];
 
@@ -542,7 +542,7 @@ const DUTCH_HOURS = words('één twee drie vier vijf zes zeven acht negen tien e
 /** Dutch om is "to" before an infinitive further on ("[om] te eten"), but "at" in "[om] acht uur" and "about" in "het gaat [om] geld". */
 const DUTCH_AT_OR_TO: readonly Rule[] = [
   [({ next, endsClause }) => (next === undefined && !endsClause) || isIn(DUTCH_HOURS, next), 'preposition'],
-  [({ last }) => isIn(words('gaat gaan ging gingen draait draaide vraagt vragen vroeg vroegen strijd geeft'), last), 'preposition'],
+  [({ last }) => isIn(words('gaat ging gingen draait draaide vraagt vragen vroeg vroegen strijd geeft'), last), 'preposition'],
 ];
 
 /** What follows German "when" where a clause starts: its subject, a day or a place ("[als] er kam", "[als] nach drei Tagen"). */
@@ -579,7 +579,7 @@ const GERMAN_IN_ORDER_TO: readonly Rule[] = [
 ];
 
 /** "[Var] och en", "[var] tredje": each. */
-const SWEDISH_AFTER_EACH = words('och sida dag sin sitt andra tredje fjärde femte');
+const SWEDISH_AFTER_EACH = words('sida dag sin sitt andra tredje fjärde femte');
 /** Inside a clause Swedish var is "was, were": "hon [var] tvungen" showed "each". Right for 150 of 156 (UD Talbanken and PUD). */
 const SWEDISH_WAS: readonly Rule[] = [
   // "[Var] bor du?" (where); "[Var] du där?" (were).
@@ -689,7 +689,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   nb: { om: ABOUT_OR_IF, som: WHO_OR_AS, selv: EVEN_OR_SELF, få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
   sv: {
     att: SWEDISH_TO_OR_THAT,
-    om: ABOUT_OR_IF,
+    om: SWEDISH_ABOUT_OR_IF,
     som: WHO_OR_AS,
     få: FEW_OR_GET,
     var: SWEDISH_WAS,
