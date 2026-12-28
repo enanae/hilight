@@ -66,7 +66,7 @@ import { withDrawnDashes } from './japanese-dashes';
 import { keepIdioms } from './japanese-idioms';
 import { keepKanaWords } from './japanese-kana-words';
 import { mendMisreadings } from './japanese-misreadings';
-import { withSuffixSenses } from './japanese-suffixes';
+import { withSensesInPlace } from './japanese-suffixes';
 import { japaneseWordClass } from './japanese-word-class';
 import { hasKanji } from '../furigana';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
@@ -391,7 +391,7 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
   }
   flushRun();
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
-  return withSuffixSenses(tokens);
+  return withSensesInPlace(tokens);
 }
 
 const HIRAGANA_ONLY = /^\p{Script=Hiragana}+$/u;

@@ -599,6 +599,7 @@ describe('fallback forms', () => {
   it('gives back the r of a Portuguese infinitive clipped before a joined pronoun (pegá-los, mantê-la)', () => {
     expect(fallbackForms('pt', 'pegá')).toEqual(['pegar']);
     expect(fallbackForms('pt', 'mantê')).toEqual(['manter']);
+    expect(fallbackForms('pt', 'encontramo')).toEqual(['encontramos']); // encontramo-nos
     expect(fallbackForms('pt', 'perseguí')).toEqual(['perseguir']);
     expect(fallbackForms('pt', 'compô')).toEqual(['compor']);
     expect(fallbackForms('pt', 'casa')).toEqual([]);

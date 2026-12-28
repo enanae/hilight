@@ -118,6 +118,17 @@ function formsOf(table: FormTable, word: string): string[] {
   return forms.length > 0 ? forms : [word];
 }
 
+/** Whether the language's table lists the spelling, as a dictionary form or a form of one. */
+export const isListed = (language: string, spelling: string): boolean => formTable(language)?.candidates(spelling) != null;
+
+/** Whether the language's table gives `verb` as a dictionary form of `form`, or they are the same word. */
+export function isFormOf(language: string, form: string, verb: string): boolean {
+  if (form === verb) return true;
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, form);
+  return answer?.candidates.includes(verb) === true || answer?.self === verb;
+}
+
 /**
  * What the language's table says about a word: its dictionary forms, or for
  * a genitive -s of a word in the table, that word's, or for a verb with

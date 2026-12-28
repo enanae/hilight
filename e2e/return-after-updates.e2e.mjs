@@ -56,6 +56,9 @@ async function returningReader(page, ctx, { fromBeforeTheNewScreen = false } = {
   await page.openBook(ctx.books.spanish);
   await page.waitForBook();
   await page.settled({ atLeast: 1500 });
+  // This visit's own one-time work ends with the phrases. On a busy machine it ended after the rows below were put, and
+  // noted the phrases as done, so the update had nothing left to change on the return (28 Dec 2026).
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-phrases-in-patterns') ?? '{}').es?.patterns != null, { timeout: 30_000, message: "the first visit's one-time work on the words and phrases" });
   const now = Date.now();
   const words = [
     { language: 'es', word: 'preguntaba', level: 1 },

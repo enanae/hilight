@@ -51,6 +51,7 @@ describe('the row in every language with verb tables (17 Dec)', () => {
     expect(formMeaning(found('Active', 'supine'))).toBe('done (supine)');
     expect(formMeaning(found('Active', 'present'))).toBeNull();
     expect(formMeaning(found('Passive', 'past'))).toBe('was done (past passive)');
+    expect(formMeaning(found('Past', 'passive'))).toBe('was done (past passive)'); // Finnish valittiin
     expect(formMeaning(found('Verb', 'past participle (har …)'))).toBe('done (past participle)');
     expect(formMeaning(found('Verb', '-ing form'))).toBe('doing (-ing form)');
     expect(formMeaning(found('Verb', 'he, she, it'))).toBeNull();
