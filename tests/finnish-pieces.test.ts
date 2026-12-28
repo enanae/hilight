@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setFormTable } from '../src/forms/registry';
-import { finnishSplit } from '../src/text/finnish-pieces';
+import { finnishSplit, finnishVerbEnding } from '../src/text/finnish-pieces';
 
-const FORMS: Record<string, string[]> = { talossa: ['talo'], on: ['olla'], voi: ['voida'], hauski: [], vanha: ['vanha'] };
+const FORMS: Record<string, string[]> = { talossa: ['talo'], on: ['olla'], voi: ['voida'], hauski: [], vanha: ['vanha'], maahan: ['maa'], onhan: ['olla'] };
 const table = { size: { pairs: 1, lemmas: 1 }, family: () => 0, formsOf: () => [], candidates: (key: string) => FORMS[key] ?? null };
 
 describe('the endings Finnish writes after a word (Ane, 18 Dec 2026)', () => {
@@ -24,5 +24,18 @@ describe('the endings Finnish writes after a word (Ane, 18 Dec 2026)', () => {
     expect(finnishSplit('hauskin', 'hauska')).toBeNull(); // "funniest", not hauska + -kin
     expect(finnishSplit('vanhan', 'vanha')).toBeNull(); // "of the old", not vanha + -han
     expect(finnishSplit('voimme', 'voida', 'Verb')).toBeNull(); // "we can"
+  });
+
+  it('reads "into" as the word\'s own form, not as "you know" (28 Dec 2026)', () => {
+    expect(finnishSplit('maahan', 'maa', 'Noun')).toBeNull();
+    expect(finnishSplit('maahankin', 'maa', 'Noun')).toEqual({ core: 'maahan', ends: [{ text: '-kin', meaning: 'too, also' }] });
+    expect(finnishSplit('onhan', 'olla', 'Verb')).toEqual({ core: 'on', ends: [{ text: '-han', meaning: 'you know' }] });
+  });
+
+  it('names the verb endings the table of forms lacks (28 Dec 2026)', () => {
+    expect(finnishVerbEnding('Käyttämättä', 'käyttää', 'Verb')).toEqual([{ text: 'käyttä', meaning: null }, { text: '-mättä', meaning: 'without doing' }]);
+    expect(finnishVerbEnding('kieltämiseksi', 'kieltäminen', 'Noun')?.[1]).toEqual({ text: '-miseksi', meaning: 'in order to do' });
+    expect(finnishVerbEnding('ihmiseksi', 'ihminen', 'Noun')).toBeNull(); // "into a human"
+    expect(finnishVerbEnding('välttämättä', 'välttämättä', 'Adverb')).toBeNull(); // "absolutely", a word of its own
   });
 });

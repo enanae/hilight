@@ -76,6 +76,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which Thai words are cut or joined otherwise than the word list's counts say, by the word beside them | `src/text/thai-words-told-apart.ts` | `tests/thai-words-told-apart.test.ts` |
 | What a Japanese word means after a number, as the end of a longer word, and before する (記録する “to record”) | `src/text/analysers/japanese-suffixes.ts` | `tests/japanese-suffixes.test.ts` |
 | Which pronouns stand after a Portuguese verb, and the letter the verb loses before them (comê-lo) | `src/text/portuguese-pronouns.ts` | `tests/portuguese-pronouns.test.ts` |
+| Finnish and Turkish verb endings the tables of forms lack: “without doing” (käyttämättä, beklemeden) | `src/text/finnish-pieces.ts`, `src/text/turkish-pieces.ts` | `tests/finnish-pieces.test.ts`, `tests/turkish-pieces.test.ts` |
+| Whether a word that can say “did” or “done” is the participle in its sentence (har åpnet) | `src/forms/past-or-participle.ts` | `tests/past-or-participle.test.ts` |
 | Which Chinese verbs printed apart are one word (见了面) | `src/text/analysers/chinese-split-words.ts` | `tests/chinese-split-words.test.ts` |
 
 ## Simpler, in numbers
