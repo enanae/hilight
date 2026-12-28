@@ -1,0 +1,98 @@
+/* === The choices for the word panel, under the panel they change (word-panel/own/ChangePanel.tsx) === */
+.change-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--panel-gutter) var(--space-5);
+  background: var(--desk);
+  border-top: 1px solid var(--separator);
+}
+/* On a computer: where the Text card stands (footline.css). */
+.change-panel-card {
+  --panel-gutter: var(--space-6);
+  position: fixed;
+  z-index: var(--z-popup);
+  inset-inline: auto 8px;
+  bottom: calc(var(--hl-foot-h) + 8px);
+  box-sizing: border-box;
+  width: 23rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.change-panel .try-label {
+  margin: 0 0 var(--space-2);
+}
+.change-panel-sizes,
+.change-panel-end {
+  display: flex;
+  gap: var(--gap-buttons);
+}
+.change-panel-size,
+.change-panel-end > button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.change-panel-choices > button {
+  padding-inline: var(--space-1);
+}
+.change-panel-letter-0 {
+  font-size: 13px;
+}
+.change-panel-letter-1 {
+  font-size: 16px;
+}
+.change-panel-letter-2 {
+  font-size: 20px;
+}
+.change-panel-letter-3 {
+  font-size: 24px;
+}
+.change-panel-letter-book {
+  font-family: var(--font-book);
+}
+
+/* --- The small drawing of a panel --- */
+.panel-picture {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 48px;
+  height: 56px;
+  padding: var(--space-2);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.panel-picture > *,
+.panel-picture-row > * {
+  flex: none;
+  height: 4px;
+  border-radius: 2px;
+}
+.panel-picture-word {
+  width: 60%;
+  background: var(--text);
+}
+.panel-picture-word-3 > .panel-picture-word {
+  width: 80%;
+  height: 8px;
+}
+.panel-picture-text {
+  height: 2px;
+  background: var(--text-muted);
+}
+.panel-picture-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.panel-picture-row > * {
+  flex: 1 1 0;
+  background: var(--text-muted);
+  opacity: 0.45;
+}

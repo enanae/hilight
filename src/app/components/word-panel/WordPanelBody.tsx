@@ -32,6 +32,7 @@ import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
 import { openChunk } from '../../open-word';
 import { savedPhraseAround } from '../../marked-phrase';
+import { ownArrangement } from '../../own-word-panel';
 import { LowLine, type LowName } from './LowLine';
 import { useHeadFacts } from './use-head-facts';
 import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
@@ -175,6 +176,8 @@ export function WordPanelBody(props: {
         name={name}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
         parts={parts}
+        own={ownArrangement(lang)}
+        senses={senses}
         asksHanja={hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null}
       />
     );

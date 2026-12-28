@@ -32,6 +32,18 @@ export const CHOSEN: Record<string, unknown> = {
   wordModeMoveOn: 'off',
   wordSheetDefinition: 'tap',
   readingHand: 'left',
+  wordPanel: {
+    all: {
+      wordSize: 2,
+      textSize: 1,
+      line: [{ id: 'word' }, { id: 'definition', place: 'below' }],
+      article: true,
+      form: false,
+      reading: true,
+      always: ['sentence'],
+      rows: [[{ id: 'levels', look: 'text' }], [{ id: 'moves', look: 'icon' }]],
+    },
+  },
   levelNames: 'names-chosen',
   practiceStartSteps: { '1': 'off' },
   practicePhrases: 'off',

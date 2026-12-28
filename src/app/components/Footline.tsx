@@ -41,6 +41,8 @@ import { useMediaQuery } from '../use-media';
 import { useKeyDown } from '../use-key-down';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 import { PLACE_NAMES } from '../place-names';
+import { beginChangingPanel, canChangePanel } from '../own-word-panel';
+import { openWordToChangePanel } from '../word-mode';
 
 interface Place {
   /** Its icon; the Home row wears "Hi" in a house in its place (HouseMark.tsx). */
@@ -49,7 +51,7 @@ interface Place {
   title: string;
   run(): void;
   /** Its key on a computer (shortcuts.ts), shown at the row's end: every place has one (Ane, 25 Dec 2026). */
-  key: string;
+  key?: string;
 }
 
 /**
@@ -82,6 +84,18 @@ export const MENU_GROUPS: readonly Place[][] = [
     { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
   ],
 ];
+
+/** Beside Text, only where the panel can be changed (own-word-panel.ts). It has no key while it is tried out. */
+const WORD_PANEL: Place = {
+  icon: 'word-cards',
+  name: 'Word panel',
+  title: 'Choose what is on the word panel',
+  run: () => {
+    if (openWordToChangePanel()) beginChangingPanel();
+  },
+};
+
+const menuGroups = (): readonly Place[][] => (canChangePanel() ? MENU_GROUPS.map((group) => (group[0]!.icon === 'text' ? [group[0]!, WORD_PANEL, ...group.slice(1)] : group)) : MENU_GROUPS);
 
 /**
  * Whether something the desk opened lies over the page now, so that the footline's button closes it. On a phone
@@ -215,7 +229,7 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
   const keys = pointsWithMouse();
   return (
     <nav id="desk" class={readingHand.value === 'left' || reader.rtl.value ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
-      {MENU_GROUPS.map((group, i) => (
+      {menuGroups().map((group, i) => (
         <Fragment key={group[0]!.name}>
           {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
           {group.map((place) => (
@@ -223,7 +237,7 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
               {place.icon === 'hi' ? <HomeMark class="desk-icon" /> : <Icon name={place.icon} size={22} class="desk-icon" />}
               <span class="desk-place-name">{place.name}</span>
               {/* The key is drawn from its attribute, so that the row's text stays its name. */}
-              {keys && <kbd aria-hidden="true" data-key={place.key} />}
+              {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}
             </button>
           ))}
         </Fragment>
