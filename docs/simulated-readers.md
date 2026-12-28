@@ -18,6 +18,7 @@ A simulated reader is a Claude agent that uses HiLight as one particular person 
    node e2e/simulated-reader.mjs --version one=/tmp/one --language es --setup iphone-15 --dictionary /tmp/es.json.gz --record /tmp/record-1
    ```
    It prints two addresses: the reader's, and one for you. The top of `e2e/simulated-reader.mjs` lists the choices, such as other devices, a date, or a reader with months of saved words.
+   The files for sentence translation and the voices for Listen are fetched from HiLight's own hosts when the reader asks for them, and kept in `e2e/.artifacts/reader-downloads`.
 4. **Start the reader** as a new agent. Give it who it is, what it wants to do, and the reader's address. Opening that address shows it everything it can do.
 5. **Stop the device** with Ctrl-C (or `kill` with the number of its process) when the reader is done. New dictionary answers are saved then, and the tool prints what the walk asked of the reader's thumb, fingers and eyes (see below).
 
