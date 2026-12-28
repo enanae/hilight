@@ -11,7 +11,7 @@ When Ane says something new, that wins over this page. Write it into this page i
 
 ## The short version
 
-1. Write down the reader's job, what is already decided, and what is good about the screen today. If a design that Ane has chosen already does the job, add nothing.
+1. Write down the reader's job, what is already decided, and what is good about the screen today.
 2. Draw 10 to 15 ideas that differ in kind, most of them from outside language apps.
 3. Narrow to 4 or 5, mix the best parts, then go wide once more from there.
 4. Draw with the app's own sizes, colours, icons and parts, on a picture of the real screen.
@@ -50,12 +50,7 @@ Few screens, few themes and few pictures keep a round quick. Fewer ideas do not.
 
 **List what is good today.** Those parts stay unless there is a reason to change them. What Ane has not commented on also stays. If a control has to move or go, say so plainly on the page, because Ane notices missing buttons.
 
-**Keep a working design that Ane has chosen.** Ane liked holding a thing on the word panel to change it and move it. Later sessions added a checklist that did the same job, and on 28 December Ane wrote: "it's obviously poor design to add more redundant stuff if we already have a working design". So before you look for ideas:
-
-- Ask whether the chosen design already answers the question. Try the reader's task with it, from beginning to end. If it works, say so and stop there.
-- Put "add nothing" among the numbered options every time, with the chosen design as it is.
-- Suggest a new part only for something the chosen design can't do, and write on the page what that is. "Another way to do the same thing" is not a reason.
-- If readers don't find or understand the chosen design, make it easier to find or understand first. Do not put a second way beside it.
+**Replace, rather than add.** You can change a design that already works, but then the new part takes the place of an old one. Do not put it beside the old one. Say on the page which part you replace and why the new one is better, and check that everything necessary the old part was used for can still be done, with the new part or with other parts. (Ane, 28 December: "you just have to replace rather than add".)
 
 **Write one sentence that the design will be judged by**, for example: "A reader who presses a word on the bus sees its definition and marks it with one thumb, without losing their place." If a drawing is lovely but does not help with that sentence, it is an answer to another question.
 
@@ -331,7 +326,7 @@ Make the page work on an iPhone, since Ane often tries it there, and in dark, si
 - [ ] It answers the sentence from section 2.
 - [ ] The wide set was wide: no two options look alike without their captions.
 - [ ] Settled choices are kept, and everything moved or removed is named.
-- [ ] A working design that Ane has chosen stays as it is, "add nothing" is one of the options, and the page says what each new part does that the chosen design can't.
+- [ ] No new part does the same job as one that is still there, and everything necessary that a replaced part was used for can still be done.
 - [ ] The drawing uses only the app's sizes, colours, icons and parts.
 - [ ] I have tried every state in section 5, and looked at the pictures.
 - [ ] Every sentence in the drawing has been checked for what the app can know and against the rules for text.
@@ -351,9 +346,8 @@ Read docs/design-sessions.md, docs/design-guidelines.md and docs/style-guide.md 
 The reader's job:
 The one sentence the design is judged by:
 Already decided, keep:
-Chosen by Ane and working (link), stays as it is:
-What it can't do, which is the only reason to add something:
 Good about today's screen, keep:
+If a part is replaced: which one, why the new one is better, and where each thing it was used for is done now:
 Tried before and turned down:
 What must fit (words, scripts, screens, levels):
 Questions about trust, mental effort and colour to answer (section 7):
