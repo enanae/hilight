@@ -418,7 +418,7 @@ const polishBefore26Dec = (today: Usual): Usual =>
     .set('powstanie', 'powstać')
     .set('tą', 'tą');
 
-/** The list is the same: it was then that the words for a man and a woman began to follow one rule (word-pairs.ts). */
+/** The list is the same: it was then that all forms of a word, and the words for a man and a woman, began to follow one rule (word-pairs.ts). */
 const asToday = (today: Usual): Usual => today;
 
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
@@ -460,19 +460,22 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
     before([...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
     before(DANISH_SINCE_2_5),
+    asToday,
   ],
-  nb: [(today) => before(NORWEGIAN_SINCE_24_DEC)(norwegianAt2_5(today)), norwegianAt2_5],
+  nb: [(today) => before(NORWEGIAN_SINCE_24_DEC)(norwegianAt2_5(today)), norwegianAt2_5, asToday],
   // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
   de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5), asToday],
   es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5, asToday],
-  fi: [before(FINNISH_SINCE_25_DEC)],
+  fi: [before(FINNISH_SINCE_25_DEC), asToday],
   tr: [
     (today) => new Map([...before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC])(today), ...TURKISH_IN_2_5]),
     (today) => new Map([...before(TURKISH_SINCE_26_DEC)(today), ...TURKISH_IN_2_5]),
+    asToday,
   ],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map(), before(HINDI_SINCE_2_5), asToday],
   en: [asToday],
+  id: [asToday],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */
@@ -500,8 +503,10 @@ const READ_OTHERWISE_SINCE: Readonly<Record<string, number>> = { tr: 2, fi: 1, a
 /** Whether participles followed their verb when the language's list had this number. */
 export const participlesUnderVerbsAt = (language: string, number: number): boolean => number >= (PARTICIPLES_UNDER_VERBS_SINCE[language] ?? 0);
 
-/** The number of the list from which on pairs such as "niño" and "niña" have one level, and unrelated ones a level each (word-pairs.ts). */
-const WORD_PAIRS_SINCE: Readonly<Record<string, number>> = { ar: 6, de: 3, en: 1, es: 3, fr: 3, hi: 3, it: 3, nl: 3, pl: 2, pt: 4, ru: 4, sv: 3, uk: 2 };
+/** The number of the list from which on words that share a level follow one of them: "niña" niño, "best" good (word-pairs.ts). */
+const WORD_PAIRS_SINCE: Readonly<Record<string, number>> = {
+  ar: 6, da: 4, de: 3, en: 1, es: 3, fi: 2, fr: 3, hi: 3, id: 1, it: 3, nb: 3, nl: 3, pl: 2, pt: 4, ru: 4, sv: 3, tr: 3, uk: 2,
+};
 
 /** Whether the language's pairs were followed when its list had this number. */
 export const wordPairsAt = (language: string, number: number): boolean => number >= (WORD_PAIRS_SINCE[language] ?? 0);

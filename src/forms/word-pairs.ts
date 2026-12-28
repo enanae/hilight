@@ -1,22 +1,30 @@
 /**
- * Words for a man and a woman, a male and a female: which of them have one level, and which a level each.
+ * Which words share a level, where the tables of forms (made from Wiktionary) do not settle it, and which have one each.
  *
- * Two that differ only in the ending have one level, in every language: Spanish "niño" and "niña", French "ami" and
- * "amie", Ukrainian "студент" and "студентка". A reader who knows one, and how the endings work, can work out the
- * other. Two that share no stem are different words with a level each: Hindi भाई "brother" and बहन "sister", and
- * likewise "boar" and "sow" or, with another word at the end, "Geschäftsmann" and "Geschäftsfrau" (Ane, 28 Dec 2026).
+ * All forms of one word have one level, in every language (Ane, 28 Dec 2026): "best" that of good, Swedish "skrivet"
+ * and "skrivna" (written) that of skriva, Russian "мне" (me) that of я, Spanish "gran" that of grande. The tables did
+ * it for some forms and not for others: a participle was a form of its verb, and the participle's own forms were not.
  *
- * The tables of forms, made from Wiktionary, did it one way for some words and the other way for others: "menina" was
- * a form of menino, "niña" a word of its own, and बहन was saved as भाई. The lists in src/forms/pairs/ name the words,
- * one on each line:
+ * So have two words for a man and a woman that differ only in the ending: Spanish "niño" and "niña", French "ami" and
+ * "amie", Ukrainian "студент" and "студентка". A reader who knows one, and how the endings work, can work out the other.
+ *
+ * Different words have a level each:
+ * - two for a man and a woman that share no stem, Hindi भाई "brother" and बहन "sister", and likewise "boar" and "sow"
+ *   or, with another word at the end, "Geschäftsmann" and "Geschäftsfrau";
+ * - a word made from another one, "develop" and "developer", and so an adjective that began as a participle and has a
+ *   definition of its own: German "bekannt" (known; bekennen is to confess), French "étonnant" (surprising);
+ * - pronouns for different persons, and "his", "her", "their". In a language whose nouns have no cases, "me" and "I" too.
+ *
+ * The lists in src/forms/pairs/ name the words, one on each line:
  *
  *   niña niño    niña has the level of niño, and so have the forms of niña
  *   बहन          बहन is a word of its own
  *
- * They were made from the pairs Wiktionary names, and gone through by hand. A word that usually has another definition
- * than its partner is not on them: "música" is music, not a woman musician. A few other words that a table saves under
- * an unrelated one stand alone there too: Hindi धरती "earth" was a form of धरना "to place". A list that is changed gets a new number,
- * as a list of usual words does (usual-lists.ts), so that the levels a reader has given stay as they are.
+ * They were made from what Wiktionary says of each word, and gone through by hand. A word that usually has another
+ * definition than its partner is not on them: "música" is music, not a woman musician. A few other words that a table
+ * saves under an unrelated one stand alone there too: Hindi धरती "earth" was a form of धरना "to place". A list that is
+ * changed gets a new number, as a list of usual words does (usual-lists.ts), so that the levels a reader has given stay
+ * as they are.
  */
 import { wordLists } from '../text/word-lists';
 import type { FormTable } from './table';
@@ -62,12 +70,14 @@ export function withWordPairs(table: FormTable, { partners, own }: WordPairs): F
   const formsWithLevelOf = new Map<string, string[]>();
   for (const [word, partner] of partners) formsWithLevelOf.set(partner, [...(formsWithLevelOf.get(partner) ?? []), word]);
   const first = (word: string, found: readonly string[]) => [word, ...found.filter((form) => form !== word)];
+  /** The word the lists give a word the level of: by its own line, or by that of the word it usually is ("skrivet": skriven, so skriva). */
+  const listed = (key: string, found: readonly string[] | null) => own.get(key) ?? partners.get(key) ?? partners.get(found?.[0]?.toLowerCase() ?? key);
   return {
     ...table,
+    isPaired: (key) => listed(key, table.candidates(key)) !== undefined,
     candidates(key) {
       const found = table.candidates(key);
-      const usual = found?.[0]?.toLowerCase() ?? key;
-      const word = own.get(key) ?? partners.get(key) ?? partners.get(usual);
+      const word = listed(key, found);
       if (word === undefined) return found;
       // A word with no other dictionary form, or that the table lacks, stays one of its own: a level saved under it is kept.
       return first(word, found?.length ? found : [key]);

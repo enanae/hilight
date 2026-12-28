@@ -6,9 +6,17 @@ emerita emeritus
 empress emperor
 goddess god
 heiress heir
+henchman
+henchwoman
 heroine hero
 hostess host
+least little
+less little
 lioness lion
+master
+mistress
+more much
+most much
 murderess murderer
 poetess poet
 priestess priest
@@ -19,7 +27,3 @@ stewardess steward
 tigress tiger
 tsarina tsar
 waitress waiter
-henchman
-henchwoman
-master
-mistress

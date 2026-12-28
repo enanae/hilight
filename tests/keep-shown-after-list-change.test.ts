@@ -136,25 +136,39 @@ describe('after participles moved under their verbs', () => {
   });
 });
 
-describe('after "niña" was put under niño', () => {
+/** The levels these words show after the update, where `saved` were given with the language's list of that number. */
+async function shownAfterUpdate(language: string, list: number, table: string, saved: Record<string, 1 | 2>, words: string[]) {
+  vi.resetModules();
+  await closeDatabases();
+  indexedDB = new IDBFactory();
+  localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ [language]: `2026-12-27T15:00:00.000Z list ${list}` }));
+  const parsed = parseFormTable(`#hilight-forms 1 lemma-edits\n${table}\n`);
+  const [db, { tableInUse, loadUsualForms }, { loadWordPairs }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
+    import('../src/vocab/db'),
+    import('../src/forms/usual'),
+    import('../src/forms/word-pairs'),
+    import('../src/forms/registry'),
+    import('../src/vocab/vocabulary'),
+    import('../src/app/keep-shown-levels'),
+  ]);
+  await db.putWords(Object.entries(saved).map(([word, level]) => ({ language, word, level })));
+  setFormTable(language, tableInUse(parsed, language, await loadUsualForms(language), await loadWordPairs(language)));
+  await vocabulary.load(language);
+  await keepShownLevels(language);
+  return words.map((word) => vocabulary.level(language, word));
+}
+
+describe('after words were put under another that has the same level', () => {
   it('the level given to niña stays on niña and its plural, and niño keeps its own', async () => {
-    vi.resetModules();
-    await closeDatabases();
-    indexedDB = new IDBFactory();
-    localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ es: '2026-12-27T15:00:00.000Z list 2' }));
-    const table = parseFormTable('#hilight-forms 1 lemma-edits\nniña 4s\nniño 4s\n');
-    const [db, { tableInUse, loadUsualForms }, { loadWordPairs }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
-      import('../src/vocab/db'),
-      import('../src/forms/usual'),
-      import('../src/forms/word-pairs'),
-      import('../src/forms/registry'),
-      import('../src/vocab/vocabulary'),
-      import('../src/app/keep-shown-levels'),
-    ]);
-    await db.putWords([{ language: 'es', word: 'niña', level: 1 }, { language: 'es', word: 'niño', level: 2 }]);
-    setFormTable('es', tableInUse(table, 'es', await loadUsualForms('es'), await loadWordPairs('es')));
-    await vocabulary.load('es');
-    await keepShownLevels('es');
-    expect(['niña', 'niñas', 'niño', 'niños'].map((word) => vocabulary.level('es', word))).toEqual([1, 1, 2, 2]);
+    expect(await shownAfterUpdate('es', 2, 'niña 4s\nniño 4s', { niña: 1, niño: 2 }, ['niña', 'niñas', 'niño', 'niños'])).toEqual([1, 1, 2, 2]);
+  });
+
+  it.each([
+    ['sv', 2, 'skriva\nskriven 5et 5na', { skriven: 1, skriva: 2 }, ['skrivet', 'skrivna', 'skriva']],
+    ['da', 3, 'planlagt 8e\nplanlægge', { planlagt: 1, planlægge: 2 }, ['planlagt', 'planlagte', 'planlægge']],
+    ['nb', 2, 'skutt 5e\nskyte', { skutt: 1, skyte: 2 }, ['skutt', 'skutte', 'skyte']],
+    ['fi', 1, 'varattu 7a\nvarata', { varattu: 1, varata: 2 }, ['varattu', 'varattua', 'varata']],
+  ] as const)('%s: the level given to a participle stays on its forms, and the verb keeps its own', async (language, list, table, saved, words) => {
+    expect(await shownAfterUpdate(language, list, table, saved, [...words])).toEqual([1, 1, 2]);
   });
 });

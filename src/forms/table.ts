@@ -56,6 +56,8 @@ export interface FormTable {
   readonly withoutUsual?: FormTable;
   /** The word a spelling usually is, as counted in real text (usual.ts); undefined where none was counted. */
   usualWord?(key: string): string | undefined;
+  /** Whether the list of words that share a level (word-pairs.ts) says which word this one follows; only in the table that levels follow. */
+  isPaired?(key: string): boolean;
   /** Set on a table that finds the words it does not list as version 2.5.0 did, for the levels given there (usual-lists.ts). */
   readonly asIn2_5?: true;
 }

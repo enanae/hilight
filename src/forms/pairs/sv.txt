@@ -1,77 +1,310 @@
+alla all
+angripen angripa
+anhållen anhålla
+animerad animera
+anlagd anlägga
+anmäld anmäla
+ansedd
+ansluten ansluta
+ansträngd anstränga
+anställd anställa
+antagen anta
 arbeterska arbetare
+arresterad arrestera
 asynja as
+automatiserad automatisera
+avancerad
+avbruten avbryta
+avliden avlida
+avsatt avsätta
+avsedd avse
+avskild
+avskuren skära
+avslagen
 bagerska bagare
 barnsköterska barnskötare
 baronessa baron
 bedragerska bedragare
+befordrad befordra
+begagnad
+begravd begrava
+begraven begrava
+begränsad begränsa
+bekymrad bekymra
+berömd
+beskriven beskriva
 beskyddarinna beskyddare
+beskärd
+beställd beställa
+bestämd bestämma
+besökt besöka
+betald betala
 beundrarinna beundrare
+beväpnad beväpna
+bjuden bjuda
 bloggerska bloggare
+bortglömd glömma
+bortkastad kasta
+bortskämd
+bosatt
+brunnen brinna
+bruten bryta
+bunden binda
+byggd bygga
+bytt byta
+bästa bra
+böjd böja
+civiliserad civilisera
 danserska dansare
 dansös dansare
+daterad datera
+dekorerad dekorera
+dina din
+distraherad distrahera
+ditt din
+dold dölja
+dragen dra
+driven driva
+drogad droga
+dränkt dränka
+dömd döma
+döpt döpa
+erbjuden erbjuda
+erkänd erkänna
+ersatt ersätta
 estländska estländare
 eurasiska eurasier
 filmskådespelerska filmskådespelare
+fixerad fixera
+fler många
+flera många
+flest många
+flesta många
+fortsatt fortsätta
+frusen frysa
+frälst frälsa
+fullbordad fullborda
+fulländad fullända
 furstinna furste
+fylld fylla
+fängslad fängsla
+fäst fästa
+fången få
+född föda
 följeslagerska följeslagare
+förankrad förankra
+förbjuden förbjuda
+förbrukad förbruka
+förent förena
+föreslagen föreslå
 föreståndarinna föreståndare
 författarinna författare
+förfluten
+förlovad förlova
+försedd förse
+förstörd förstöra
+försvunnen försvinna
 försäljerska försäljare
+försökt försöka
+förtryckt förtrycka
+förvånad förvåna
+genomförd genomföra
+genomtänkt
+given ge
+gjord göra
+godkänd godkänna
 grevinna greve
+grövsta grov
 gudinna gud
+gömd gömma
 hertiginna hertig
 hjältinna hjälte
+hjärntvättad hjärntvätta
 hyresvärdinna hyresvärd
+häktad häkta
+hängiven
+hårdare hård
+hårdast hård
+högst hög
+hörd höra
+ihågkommen komma
+inbjuden bjuda
+inblandad blanda
+inbyggd bygga
+indragen dra
+inget ingen
+ingången ingå
+inköpt köpa
+inloggad logga
+inriktad inrikta
+insatt
+inskränkt
+inslagen slå
+instängd stänga
+invigd inviga
+involverad involvera
 jazzsångerska jazzsångare
 judinna jude
+jämställd
 kenyanska kenyan
+klädd klä
+kokt koka
 konstnärinna konstnär
 konståkerska konståkare
+kränkt kränka
+kvalificerad kvalificera
+känd
 köpenhamnska köpenhamnare
+körd köra
 körsångerska körsångare
+lagd lägga
 landsmaninna landsman
 liberianska liberian
+lyckad
+längre lång
+längst lång
+längsta lång
 lärarinna lärare
+lärd
+läst läsa
+låst låsa
 lögnerska lögnare
+löpande
+löst lösa
 malaysiska malaysier
 massös massör
+mesta mycket
+mindre liten
+minst liten
+minsta liten
+misshandlad misshandla
+misstänkt misstänka
+mobbad mobba
 motspelerska motspelare
+märkt märka
 mästarinna mästare
+mätt
 målarinna målare
+namngiven namnge
+nedlagd lägga
+nedslagen
 negress neger
 nordirländska nordirländare
+närmare nära
+närmast nära
+nådd nå
+omhändertagen omhänderta
+omslagsflicka
+omslagspojke
+omtyckt
+omvänd omvända
 pakistanska pakistanier
 pianolärarinna pianolärare
 polynesiska polynesier
 popsångerska popsångare
 prinsessa prins
+prostituerad
 puertoricanska puertorican
+påstådd påstå
+riktad rikta
+road
 rocksångerska rocksångare
 romarinna romare
 romska rom
 rwandiska rwandier
 ryttarinna ryttare
+rökt röka
+rörd röra
+sagd säga
 samariska samarier
+satt sätta
 simmerska simmare
+sitt sin
+skapad skapa
 skidåkerska skidåkare
+skjuten skjuta
+skriven skriva
+skrämd skrämma
+skuren skära
+skänkt skänka
+skärpt
 skådespelerska skådespelare
+skött sköta
+sliten slita
+sluten sluta
+släckt släcka
+smaksatt smaksätta
 soulsångerska soulsångare
 spanjorska spanjor
+spridd sprida
+springflicka
+springpojke
+spänd spänna
+stekt steka
 storfurstinna storfurste
 studentska student
+stulen stjäla
+styrd styra
+ställd
+stängd stänga
+störd störa
+största stor
 sudanesiska sudanes
+sugen
 synderska syndare
+sysselsatt sysselsätta
+sämre dålig
+sämst dålig
+sämsta dålig
+såld sälja
+sökt
+tagen ta
+taggad
 tiggerska tiggare
+tillfångatagen tillfångata
+tillåten tillåta
 tjänarinna tjänare
 toka tok
+tryckt trycka
 turkmenska turkmen
+tyngsta tung
+täckt täcka
+tänkt tänka
 ugandiska ugandier
+underkänd underkänna
+underordnad
+undersökt undersöka
 uppasserska uppassare
+uppblåst blåsa
+uppbyggd bygga
+uppgiven
+upphöjd upphöja
+uppkopplad koppla
+upplagd
+upplyst upplysa
+uppsagd säga
+uppsatt sätta
+utebliven utebli
+utförd utföra
+utgiven utge
+utpekad peka
+utrustad utrusta
+uttryckt uttrycka
+vald välja
+välsignad välsigna
 väninna vän
 värdinna värd
 världsmästarinna världsmästare
+värre dålig
+värst dålig
+värsta dålig
+vårt vår
+yngsta ung
 zigenerska zigenare
-omslagsflicka
-omslagspojke
-springflicka
-springpojke
+äcklad äckla
+ägd äga
+äldsta gammal
+åtalad åtala
+återställd återställa
+övergiven överge
+överskattad överskatta

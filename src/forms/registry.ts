@@ -158,7 +158,8 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   const spelledWithYa = ya !== null ? table.candidates(ya) : null;
   if (ya !== null && spelledWithYa !== null) return { self: ya, candidates: spelledWithYa.length > 0 ? spelledWithYa : [ya], genitive: true };
   if (found !== null) {
-    const candidates = grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key);
+    // "мне" has the level of я by the list of words that share one (word-pairs.ts): neither a letter nor a word of its own there.
+    const candidates = table.isPaired?.(key) ? byCapital(found, language, word) : grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key);
     const counted = candidates[0] !== undefined && candidates[0] === table.usualWord?.(key);
     return { self: key, candidates, ...(counted && { counted: true as const }) };
   }
