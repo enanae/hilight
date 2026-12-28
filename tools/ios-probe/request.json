@@ -1,8 +1,7 @@
 {
   "branch": "claude/project-thread-i24vlb",
-  "why": "Typing in every field, upright and on its side, with all corrections of this branch",
+  "why": "Typing in every field on an upright iPhone, which got no machine; on its side it passed on the commit before",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es-side" }
+    { "probe": "typing.js", "pack": "es" }
   ]
 }
