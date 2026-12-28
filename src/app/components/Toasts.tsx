@@ -59,6 +59,13 @@ const PINNED_FOOTERS =
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
+/**
+ * What is opened over the page for a moment, and pressed all over: the ⋯ menu, and the small sheets (Text, the book's
+ * details, the Home Screen steps). Most messages wait while one is open (slip.ts); those that never wait, an error and
+ * changes that could not be saved, go above the whole of it, or wait too where the window has no room for them there.
+ */
+const OPENED_OVER_THE_PAGE = '#desk, .text-sheet.open';
+
 /** Whether a footer that scrolls with the book (Go on to … under a chapter's end) is in the window. */
 function bookFooterOnScreen(): boolean {
   for (const host of document.querySelectorAll('[data-chapter-rows]')) {
@@ -68,9 +75,9 @@ function bookFooterOnScreen(): boolean {
   return false;
 }
 
-/** Every element the toasts keep above, in the page and in the book. */
+/** Every element the toasts keep above, in the page and in the book; not the copy of a place seen going (leaving.ts). */
 function pinnedFooters(): Element[] {
-  const found = [...document.querySelectorAll(PINNED_FOOTERS)];
+  const found = [...document.querySelectorAll(`${PINNED_FOOTERS}, ${OPENED_OVER_THE_PAGE}`)].filter((footer) => !footer.closest('.leaving'));
   for (const host of document.querySelectorAll('[data-chapter-rows]')) found.push(...(host.shadowRoot?.querySelectorAll(PINNED_IN_BOOK) ?? []));
   return found;
 }
@@ -116,6 +123,10 @@ export function footerPlace(area: HTMLElement, bottom: number): { lift: number; 
         lift = window.innerHeight - r.top + FOOTER_GAP;
         under = footer;
         moved = true;
+        if (footer.matches(OPENED_OVER_THE_PAGE)) {
+          span = null;
+          continue;
+        }
         const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
         const c = column.getBoundingClientRect();
         span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
@@ -199,6 +210,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   void modal.value;
   void panel.value;
   void columnPlace.value;
+  void toastsAside.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
   const update = updateOffer.value;
@@ -241,6 +253,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       el.style.removeProperty('--footer-lift');
       el.style.removeProperty('left');
       el.style.removeProperty('right');
+      el.style.removeProperty('visibility');
       // Nothing to lift, or no footer to clear: no sizes are read, so that a render (a word marked) does not force a layout of the page.
       if (!el.firstElementChild || pinnedFooters().length === 0) return keepRoomAbove(null, 0);
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
@@ -249,6 +262,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       const footerTop = footer?.getBoundingClientRect().top ?? window.innerHeight;
       keepRoomAbove(lift > 0 ? footer : null, Math.max(el.offsetHeight, footerTop - (window.innerHeight - lift - el.offsetHeight)));
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
+      if (footer?.matches(OPENED_OVER_THE_PAGE) && lift + el.offsetHeight > window.innerHeight) el.style.visibility = 'hidden';
       if (lift > 0 && span) {
         el.style.left = `${Math.round(span.left)}px`;
         el.style.right = `${Math.round(window.innerWidth - span.right)}px`;
@@ -275,7 +289,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     // A place that slides in has its footer where it stays only once the slide ends. Only a place's own motion counts,
     // so that a button's hover fading does not make the page measure itself.
     const arrived = (event: Event) => {
-      if (event.target instanceof Element && event.target.matches('.frame, dialog')) place();
+      if (event.target instanceof Element && event.target.matches(`.frame, dialog, ${OPENED_OVER_THE_PAGE}`)) place();
     };
     document.addEventListener('animationend', arrived, true);
     document.addEventListener('transitionend', arrived, true);
