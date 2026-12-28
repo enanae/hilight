@@ -438,3 +438,33 @@
 немає за що	^ you're welcome, don't mention it
 у минулому році	last year
 в минулому році	last year
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+не можна	must not, it is not allowed; cannot
+поки що	for now, so far
+хоча би	at least
+точка зору	point of view
+позбавлення волі	imprisonment
+глухий кут	dead end
+здоровий глузд	common sense
+між іншим	by the way
+засоби масової інформації	the media
+воєнний стан	martial law
+заробітна плата	wages, pay
+особовий склад	personnel
+зараз же	at once
+двоюрідний брат	cousin (a man or boy)
+двоюрідна сестра	cousin (a woman or girl)
+державна зрада	treason
+наручний годинник	wristwatch
+навколишнє середовище	environment, nature
+по батькові	patronymic, the name taken from the name of the father
+так собі	so-so, not very good
+дитячий садок	nursery school, kindergarten
+медовий місяць	honeymoon
+сільське господарство	farming, agriculture
+крапка з комою	semicolon
+один до одного	to each other
+один від одного	from each other
+один на одного	at each other, on each other
+той самий	the same
+знову і знову	again and again

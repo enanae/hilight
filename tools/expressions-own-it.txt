@@ -303,3 +303,105 @@ a parte	apart from; separate, separately
 in disaccordo	in disagreement, at odds
 rapporto di forza	balance of power
 stato di grazia	state of grace; top form
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+fine settimana	weekend
+giro d'affari	turnover, total sales
+stato patrimoniale	balance sheet
+codice civile	civil code
+via libera	go-ahead, permission
+disegno di legge	bill (a planned law)
+disegni di legge	bills (planned laws)
+decreto legge	law passed by decree
+consiglio di amministrazione	board of directors
+consiglio d'amministrazione	board of directors
+amministratore delegato	managing director
+custodia cautelare	custody before trial
+conferenza stampa	press conference
+conferenze stampa	press conferences
+primo piano	first floor; close-up; foreground
+di primo piano	leading, very important
+in primo piano	in the foreground, at the centre of attention
+posta elettronica	email
+banca dati	database
+banche dati	databases
+resa dei conti	day of reckoning
+sala operatoria	operating theatre
+vigile urbano	local police officer
+vigili urbani	local police officers
+casa di cura	nursing home, private clinic
+rinvio a giudizio	committal for trial
+punto di vista	point of view
+punti di vista	points of view
+punto di riferimento	point of reference, landmark
+passo avanti	step forward
+conto corrente	current account
+conti correnti	current accounts
+sangue freddo	calm, self-control
+pista ciclabile	cycle path
+piste ciclabili	cycle paths
+via d'uscita	way out
+messa a punto	fine-tuning, adjustment
+quartier generale	headquarters
+parola d'ordine	password; watchword
+braccio di ferro	arm wrestling; test of strength
+colpo di scena	sudden turn of events
+colpi di scena	sudden turns of events
+colpo di stato	coup, overthrow of a government
+colpo di fulmine	love at first sight
+colpo d'occhio	glance; view
+previsioni del tempo	weather forecast
+fanalino di coda	the last one, the one at the bottom
+via di mezzo	middle way, compromise
+camera da letto	bedroom
+camere da letto	bedrooms
+camera d'albergo	hotel room
+occhiali da sole	sunglasses
+biglietto da visita	business card
+biglietti da visita	business cards
+macchina fotografica	camera
+macchine fotografiche	cameras
+macchina da scrivere	typewriter
+forze dell'ordine	police
+lista d'attesa	waiting list
+levata di scudi	outcry, strong protest
+diritto d'autore	copyright
+diritti d'autore	copyright, royalties
+borsa di studio	scholarship
+borse di studio	scholarships
+prima serata	prime time (on television)
+potere d'acquisto	purchasing power
+tabella di marcia	schedule
+colonna sonora	soundtrack
+colonne sonore	soundtracks
+aria condizionata	air conditioning
+carta di credito	credit card
+carte di credito	credit cards
+carta d'identità	identity card
+ferro da stiro	iron (for clothes)
+prima colazione	breakfast
+luna di miele	honeymoon
+mano d'opera	workers, labour
+messa in scena	staging; pretence
+messa in onda	broadcast
+opera d'arte	work of art
+opere d'arte	works of art
+ora di punta	rush hour
+ordine del giorno	agenda
+presa di posizione	stand, stated opinion
+presa in giro	joke at the expense of someone
+sedia a rotelle	wheelchair
+vigili del fuoco	fire brigade
+vigilia di natale	Christmas Eve
+tempo libero	free time
+terra di nessuno	no man's land
+diritti umani	human rights
+cassa integrazione	pay for workers who are laid off for a time
+capro espiatorio	scapegoat
+arma da fuoco	firearm
+armi da fuoco	firearms
+cintura di sicurezza	seat belt
+gioco di parole	play on words
+giochi di parole	plays on words
+pronto soccorso	accident and emergency department; first aid
+ragazza madre	single mother
+senso unico	one-way (of a street)

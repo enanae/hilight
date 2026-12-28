@@ -422,3 +422,121 @@ au bord	at the edge, by the side; on the verge
 de sorte	so that, in such a way that
 de la part	from, on behalf of
 se débarrasser	to get rid of
+# Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
+chemin de fer	railway
+chemins de fer	railways
+bande dessinée	comic book
+bandes dessinées	comic books
+match nul	draw (in sport)
+matchs nuls	draws (in sport)
+coupe du monde	World Cup
+siège social	head office
+cours d'eau	river, stream
+disque dur	hard drive
+disques durs	hard drives
+point de vue	point of view
+points de vue	points of view
+chef d'orchestre	conductor (of an orchestra)
+metteur en scène	director (of a play or film)
+metteurs en scène	directors (of plays or films)
+mise en scène	staging, direction (of a play or film)
+mise en place	setting up, introduction
+mise en service	bringing into use
+mise en examen	formal charge (in law)
+mise en œuvre	carrying out, putting into practice
+mise à jour	update
+mises à jour	updates
+prise de vue	shooting, shot (of a film)
+prises de vue	shots (of a film)
+prise de conscience	realisation, becoming aware
+prise de position	stand, stated opinion
+pièce de théâtre	play
+pièces de théâtre	plays
+chaîne de télévision	television channel
+chaînes de télévision	television channels
+grève de la faim	hunger strike
+chiffre d'affaires	turnover, total sales
+appel d'offres	call for tenders
+appels d'offres	calls for tenders
+homme d'affaires	businessman
+hommes d'affaires	business people
+affaires étrangères	foreign affairs
+juge d'instruction	examining magistrate
+droit d'auteur	copyright
+droits d'auteur	copyright, royalties
+droits de l'homme	human rights
+milieu de terrain	midfielder; midfield
+gardien de but	goalkeeper
+coup de pied	kick
+coups de pied	kicks
+coup de poing	punch
+coups de poing	punches
+coup de feu	gunshot
+coups de feu	gunshots
+coup d'état	coup, overthrow of a government
+coups d'état	coups
+coup de téléphone	phone call
+coups de téléphone	phone calls
+coup de main	helping hand
+coup d'œil	glance, quick look
+coup d'envoi	kick-off, start
+coup de soleil	sunburn
+coup de foudre	love at first sight
+premier plan	foreground; of great importance
+petite fille	little girl
+petit déjeuner	breakfast
+décalage horaire	time difference; jet lag
+fer à cheval	horseshoe
+bassin versant	river basin
+plan d'eau	lake, stretch of water
+eaux usées	waste water
+état des lieux	review of the situation; inventory of a rented home
+hôtel de ville	town hall
+salle de bain	bathroom
+salles de bain	bathrooms
+salle à manger	dining room
+station balnéaire	seaside resort
+stations balnéaires	seaside resorts
+vice de forme	legal flaw in the procedure
+population active	working population
+demi de mêlée	scrum half (in rugby)
+chef de file	leader
+bras droit	right-hand man, right-hand woman
+base de données	database
+bases de données	databases
+carte postale	postcard
+cartes postales	postcards
+carte bancaire	bank card
+cartes bancaires	bank cards
+pomme de terre	potato
+pommes de terre	potatoes
+fil de fer	wire
+arme à feu	firearm
+armes à feu	firearms
+feu d'artifice	firework display
+feux d'artifice	fireworks
+feu rouge	red light, traffic light
+tour de force	great achievement
+fait divers	short news story
+faits divers	short news stories
+grande surface	large supermarket
+grandes surfaces	large supermarkets
+lune de miel	honeymoon
+jeux de mots	plays on words
+jeu de mots	play on words
+lieu commun	commonplace, cliché
+lieux communs	commonplaces, clichés
+maison d'édition	publishing house
+maisons d'édition	publishing houses
+poids lourd	lorry; heavyweight
+poids lourds	lorries; heavyweights
+point commun	thing in common
+points communs	things in common
+sang froid	calm, self-control
+tiers monde	Third World
+vol à voile	gliding
+voie ferrée	railway line
+voies ferrées	railway lines
+quartier général	headquarters
+trou noir	black hole
+trous noirs	black holes
