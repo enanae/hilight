@@ -100,9 +100,9 @@ Compared with the older methods, it is described as more thorough than the first
 We tried it once, on 28 December 2026, on a phone-sized copy of HiLight with six known faults and three evaluators.
 
 - **They found 5 of the 6.** Two of the faults were met by all three evaluators, two by two of them, and one by only one. The sixth, a small wrong count, was missed. In [their own test](simulated-readers.md), simulated readers found 4 of these same six, but on an older version and in more visits, so this does not show which method is better.
-- **They also found ten problems that nobody had put in**, which others saw again. They were seen on the version with the faults, so look at each in a clean one first.
+- **They also found nine problems that nobody had put in**, which others saw again. They were seen on the version with the faults, so look at each in a clean one first.
 - **The checkers turned down both findings we had invented**, and one from an evaluator that was wrong. They saw the other 15 again, four of them only in part.
-- **The raters agreed almost too well.** All three gave the same number to 11 of the 14 problems, as copies of one model do. Use their numbers to put the list in order, and not as proof of how serious something is.
+- **The raters agreed almost too well.** All three gave the same number to 10 of the 14 problems, as copies of one model do. Use their numbers to put the list in order, and not as proof of how serious something is.
 - **All three evaluators knew something beforehand**, from the owner's messages and the project's instructions. None of it named a fault, but one line said that the app had been slow. The heuristics had also been written by someone who had read the list of faults.
 - **One evaluator stopped at card 15 of 19** when the device froze. Since then an agent can ask for a new device.
 - Asked whether a principle holds, they said "no" all 26 times, because one bad place was enough. The answers now say how far it holds. That has not been tried yet.
