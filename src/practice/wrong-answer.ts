@@ -39,6 +39,15 @@ export function wordDefined(entry: DictionaryEntry, asked: string): string {
   return sense.of ?? entry.lemma ?? entry.seeAlso ?? asked;
 }
 
+/** Text in brackets, also with another bracket inside. */
+const BRACKET = String.raw`\((?:[^()]|\([^()]*\))*\)`;
+
+/** All up to the first ";", or "," before a space, that stands outside brackets ("10,000" is one number), and then the rest. */
+const FIRST_LISTED = new RegExp(`^((?:${BRACKET}|[^,;]|,(?! ))+).*$`, 'su');
+
+/** The bracket at the end of a definition, which explains it. */
+const LAST_BRACKET = new RegExp(String.raw`(?<=\S)\s*${BRACKET}$`, 'u');
+
 /**
  * The first thing a definition lists, with a bracket that belongs to it: "kitchen, cooking" is "kitchen", and
  * "damn (rude), blast" is "damn (rude)". A definition for learners can be a sentence, which is not divided: "If something
@@ -46,23 +55,13 @@ export function wordDefined(entry: DictionaryEntry, asked: string): string {
  */
 export function firstListed(definition: string): string {
   if (/^(?:If|When) /u.test(definition)) return definition;
-  let depth = 0;
-  const end = [...definition].findIndex((c, i, all) => {
-    if (c === '(') depth++;
-    if (c === ')') depth--;
-    // "10,000" is one number: a comma in a list has a space after it.
-    return depth <= 0 && (c === ';' || (c === ',' && all[i + 1] === ' '));
-  });
-  return end < 0 ? definition.trim() : [...definition].slice(0, end).join('').trim();
+  return definition.replace(FIRST_LISTED, '$1').trim();
 }
 
 /** A phrase's definition as a sentence quotes it: without the full stop, or the place for other words, at its ends ("while …" is "while"). */
 export function phraseQuoted(definition: string): string {
   return definition.replace(/^[\s…]+|[\s….]+$/gu, '');
 }
-
-/** The bracket at the end of a definition, which explains it, also with another bracket inside. */
-const LAST_BRACKET = /(?<=\S)\s*\((?:[^()]|\([^()]*\))*\)$/u;
 
 /**
  * A definition of more than `most` letters as the first thing it lists, without the bracket at its end; one still too

@@ -1270,7 +1270,8 @@ const SCENES = [
         await pause(page, 200);
         if (kind === 'recognise') {
           if (!seen.has(kind)) await ctx.capture('practice-front');
-          await page.key('1');
+          // A wrong one, for its cross and the line over the answers: the word is cocina.
+          await page.key(await page.evaluate(() => String(1 + [...document.querySelectorAll('.practice-choice-text')].findIndex((c) => !c.textContent.startsWith('kitchen')))));
           await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right meaning' });
           if (!seen.has(kind)) await ctx.capture('practice-revealed');
           await page.key('Enter');
