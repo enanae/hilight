@@ -57,6 +57,7 @@ const ALONE: Record<string, string> = {
   た: 'past',
   たら: 'if; when',
   ない: 'not',
+  ないで: "please don't (忘れないで: please don't forget); without doing",
   ぬ: 'not',
   ん: 'not',
   ず: 'not; without doing',
@@ -137,6 +138,9 @@ export interface JapaneseEnding {
 
 const isTe = (piece: LinderaPiece): boolean => field(piece, 0) === '助詞' && (piece.surface === 'て' || piece.surface === 'で');
 
+/** Whether the piece is the past ending, printed た, or だ after ん and い (読んだ, 泳いだ), where IPADIC gives だ as its form. */
+const isPast = (piece: LinderaPiece): boolean => field(piece, 6) === 'た' || field(piece, 4) === '特殊・タ';
+
 /** Whether a う after this piece is a guess ("probably"), not "let's": after だ, です, た, or an adjective's -かろ. */
 function isGuessBefore(piece: LinderaPiece): boolean {
   const base = field(piece, 6) ?? '';
@@ -161,11 +165,13 @@ export function japaneseEndings(pieces: readonly LinderaPiece[], from: number): 
     }
     // A -て form at the end of the word joins it to what comes next (飲んで新聞を読む, 高くて重い).
     if (isTe(piece) && !next) {
-      out.push('て/JA');
+      // 忘れないで is "don't forget" or "without forgetting", not "not" and "and then".
+      if (piece.surface === 'で' && out.at(-1) === 'ない/JA') out[out.length - 1] = 'ないで/JA';
+      else out.push('て/JA');
       continue;
     }
     // た in its conditional form is たら (行ったら): "if, when"; ぬ printed ず (知らず) is "without".
-    if (base === 'た' && /^[たださ]ら$/u.test(piece.surface)) out.push('たら/JA');
+    if (isPast(piece)) out.push(/^[ただ]ら$/u.test(piece.surface) ? 'たら/JA' : 'た/JA');
     else if (base === 'べし' && piece.surface === 'べから' && next?.surface === 'ず') {
       out.push('べからず/JA');
       i++;

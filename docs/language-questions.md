@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 98 questions about a language, in 134 places in 77 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 98 questions about a language, in 135 places in 78 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -129,7 +129,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which older spellings should be read as today’s? Answered in `dictionaryForm.olderSpellings`. Also asked in no other place
 - How do names change their ending? Answered in `dictionaryForm.nameEndings`. Also asked in no other place
 - Which pronouns are written onto the end of a verb (dámelo)? Answered in `dictionaryForm.joinedPronouns`. Also asked in no other place
-- Is a printed word shown with the pieces written onto it? Not in the descriptions: The answer is a program for each language, and one function chooses it. Asked in `app/components/word-panel/joined-row.ts#joinedSplit`, `text/analysers/korean-endings.ts`, `text/analysers/japanese-endings.ts`, `text/analysers/chinese-endings.ts`
+- Is a printed word shown with the pieces written onto it? Not in the descriptions: The answer is a program for each language, and one function chooses it. Asked in `app/components/word-panel/joined-row.ts#joinedSplit`, `text/portuguese-pronouns.ts#pronounsAfterVerb`, `text/analysers/korean-endings.ts`, `text/analysers/japanese-endings.ts`, `text/analysers/chinese-endings.ts`
 - Are long words made by joining two (Haustür)? Answered in `dictionaryForm.joinedWords`. Also asked in no other place
 - Which particle belongs to a verb that stands apart from it (fängt … an)? Answered in `dictionaryForm.separateParticles`. Also asked in no other place
 - Can the last verb of a joined verb be looked up instead? Answered in `dictionaryForm.lastVerb`. Also asked in no other place
