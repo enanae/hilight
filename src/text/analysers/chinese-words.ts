@@ -206,6 +206,12 @@ function placedAs(word: string, at: { start: number; end: number }, run: readonl
   return place(word, pieces).map((item) => ({ ...item, start: item.start + at.start, end: item.end + at.start }));
 }
 
+/** The dictionary's entry for a word as printed, or null when it has none for the whole of it. */
+export function entryOf(word: string, tokenizer: LinderaTokenizer): LinderaPiece | null {
+  const [only, more] = placedAs(word, { start: 0, end: word.length }, [], tokenizer);
+  return only && !more && !only.piece.is_unknown ? only.piece : null;
+}
+
 /** A word lindera's dictionary lacks, as one piece with its entry from the current CC-CEDICT (see above); null when there is none. */
 function newWordPiece(word: string): LinderaPiece | null {
   const entry = newEntries.get(keyOf(word));
