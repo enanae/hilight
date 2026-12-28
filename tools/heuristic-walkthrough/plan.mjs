@@ -35,9 +35,11 @@ export function labelsOfApp(folder) {
   return new Set(sourceFiles(folder).flatMap((file) => labelsInSource(readFileSync(file, 'utf8'))));
 }
 
-/** A label of several words gives itself away in any case; a single word only when written as the label is. */
+const LONG_LABEL_WORDS = 3;
+
+/** A long label gives itself away in any case, a shorter one only when written as the label is. */
 function namesLabel(text, label) {
-  if (label.includes(' ')) return text.toLowerCase().includes(label.toLowerCase());
+  if (label.split(' ').length >= LONG_LABEL_WORDS) return text.toLowerCase().includes(label.toLowerCase());
   return new RegExp(`(?<=[a-z,] )${label.replace(/[^\w\s]/g, '\\$&')}\\b`).test(text);
 }
 
@@ -48,6 +50,6 @@ export function leadingWords(plan, labels = []) {
   return Object.entries(shown).flatMap(([place, text]) => [
     ...[...text.matchAll(LEADING)].map(([word]) => `${place}: "${word}" tells the evaluators what to expect`),
     ...[...text.matchAll(QUOTED)].map(([quote]) => `${place}: ${quote} may stand on the screen`),
-    ...[...labels].filter((label) => namesLabel(text, label)).map((label) => `${place}: "${label}" stands on a button or a heading`),
+    ...[...labels].filter((label) => !plan.product.startsWith(label) && namesLabel(text, label)).map((label) => `${place}: "${label}" stands on a button or a heading`),
   ]);
 }

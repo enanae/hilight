@@ -18,9 +18,12 @@ export function agentsOf(record, role) {
 
 export const answersOf = ({ entries }) => Object.fromEntries(entries.filter(({ kind }) => kind === 'answer').map((entry) => [entry.card, entry]));
 
-/** Every finding by its key, "evaluator-2/5". */
+const TAKEN_BACK = /^withdrawn\b/i;
+
+/** Every finding by its key, "evaluator-2/5": as it was last written, and without those taken back. */
 export function findingsOf(evaluators) {
-  return new Map(evaluators.flatMap(({ name, entries }) => entries.filter(({ kind }) => kind === 'finding').map((finding) => [`${name}/${finding.number}`, { by: name, ...finding }])));
+  const written = evaluators.flatMap(({ name, entries }) => entries.filter(({ kind }) => kind === 'finding').map((finding) => [`${name}/${finding.number}`, finding]));
+  return new Map([...new Map(written)].filter(([, { saw }]) => !TAKEN_BACK.test(saw)));
 }
 
 /** How many presses the evaluator made in the tasks, and at how many steps they wrote down first what they expected. */
@@ -43,7 +46,7 @@ const groupsFile = (record) => join(record, 'groups.json');
 /** A file to edit by hand, with every finding by itself. An earlier one is kept. */
 export function startGroups(record, findings) {
   if (existsSync(groupsFile(record))) return;
-  const groups = [...findings].map(([key, { where }]) => ({ title: where, findings: [key], decided: '' }));
+  const groups = [...findings].map(([key, { where }]) => ({ title: where, findings: [key], decided: '', leftOut: '' }));
   writeFileSync(groupsFile(record), `${JSON.stringify(groups, null, 1)}\n`);
 }
 
@@ -64,6 +67,9 @@ export function readGroups(record, findings) {
   if (faults.length) throw new Error(`groups.json: ${faults.join('; ')}`);
   return groups.map((group) => ({ ...group, key: group.findings[0].replace('/', '-'), finding: findings.get(group.findings[0]) }));
 }
+
+/** `leftOut` says why a group is not taken further, such as a choice that stands. The report names it all the same. */
+export const isTakenFurther = ({ leftOut }) => !leftOut;
 
 /** What the checker saw, and whether it was the same, by the group's key. */
 export function checksOf(record) {

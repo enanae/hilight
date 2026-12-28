@@ -23,13 +23,16 @@ function fromQuestions(questions) {
 
 const FINDING_GUIDE = `When something would get in the way of these users, write it down at once, as a finding:
 - where: the screen and the part of it
-- steps: every press from the first opening of the product to this point, as actions only ("press the second word"). Leave out what happened
+- steps: the shortest way there from the first opening of the product, every press, as actions only ("press the second
+  word of the page"), so that someone else can do it. Leave out what happened
 - saw: what the screen showed. Only what can be seen or read in the pictures
 - expected: what the users would have expected instead, and why they would
 - matters: what it costs them
 - against: the best reason to think that this is not a problem, or that you misread the picture
 - pictures: the paths of the pictures that show it
-One finding for each thing. If you meet the same thing again, do not write it twice. Leave out how to change it and how
+One finding for each thing. If you meet the same thing again, do not write it twice. If you find out that you were wrong
+or know more, send the whole finding again with "replaces": its number. "withdrawn" as the text of "saw" takes it back.
+Look at the picture after your last press before you write that something worked or did not. Leave out how to change it and how
 serious it is: others decide that. If you are unsure whether you read a picture right, zoom in before you write.`;
 
 /** The same words for everyone who gets a card, whatever their part. */

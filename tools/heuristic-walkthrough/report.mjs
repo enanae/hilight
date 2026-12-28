@@ -102,7 +102,8 @@ export function report(record, plan) {
   ].join('\n\n');
 }
 
-function whyNot({ check, severity }) {
+function whyNot({ check, severity, leftOut }) {
+  if (leftOut) return `left out: ${leftOut}`;
   if (!check) return 'nobody has tried to see it again';
   if (!wasSeenAgain(check)) return `not seen again: ${check.why}`;
   return severity === null ? 'not rated yet' : 'the raters did not think it a problem for these users';

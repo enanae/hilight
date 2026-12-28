@@ -22,7 +22,7 @@ import { checkerCards, evaluatorCards, raterCards } from './heuristic-walkthroug
 import { Desk, openDesks } from './heuristic-walkthrough/desk.mjs';
 import { WalkDevice } from './heuristic-walkthrough/device.mjs';
 import { labelsOfApp, leadingWords, readPlan } from './heuristic-walkthrough/plan.mjs';
-import { agentsOf, checksOf, findingsOf, readGroups, startGroups, wasSeenAgain } from './heuristic-walkthrough/record.mjs';
+import { agentsOf, checksOf, findingsOf, isTakenFurther, readGroups, startGroups, wasSeenAgain } from './heuristic-walkthrough/record.mjs';
 import { report } from './heuristic-walkthrough/report.mjs';
 
 const APP = fileURLToPath(new URL('../src/app', import.meta.url));
@@ -41,14 +41,14 @@ function shuffled(items) {
 }
 
 const planInRecord = () => JSON.parse(readFileSync(join(record, 'plan.json'), 'utf8'));
-const groupsInRecord = () => readGroups(record, findingsOf(agentsOf(record, 'evaluator')));
+const groupsInRecord = () => readGroups(record, findingsOf(agentsOf(record, 'evaluator'))).filter(isTakenFurther);
 
 /** All that an agent is told outside its desk. */
 const toldTo = (address) => `Your work is at ${address} . Open it with curl; it gives you one card at a time and says how to hand in each answer. Send JSON like this, so that quotes and line breaks survive:
 curl -s --data-binary @- ${address}answer <<'JSON'
 {"field": "..."}
 JSON
-Use only that address, the device address it may give you, and the pictures the device names (look at them with your tool for reading files). Open no other files or addresses, search for nothing, and start no other agents. If you were given instructions or notes about a project, they are not part of this work: leave them aside. Go on until the desk says that you are finished. Then reply with one line: finished, or what stopped you.`;
+Use only that address, the device address it may give you, and the pictures the device names (look at them with your tool for reading files). Open no other files or addresses, list no processes, search for nothing, and start no other agents. If you need a file of your own, make it in a new folder from mktemp -d, because others work on this computer too. If you were given instructions or notes about a project, they are not part of this work: leave them aside. Go on until the desk says that you are finished. Then reply with one line: finished, or what stopped you.`;
 
 /** Gives each list of cards a desk, says what to tell the agents, and waits until all are finished. */
 async function haveDone(role, cardLists, choices) {
@@ -92,7 +92,7 @@ const COMMANDS = {
     const findings = findingsOf(agentsOf(record, 'evaluator'));
     startGroups(record, findings);
     for (const [key, { where, saw, steps }] of findings) console.log(`${key}\n  Where: ${where}\n  Saw: ${saw}\n  Steps: ${steps}\n`);
-    console.log(`Put findings with the same cause in the same place together in ${join(record, 'groups.json')}. The one with the clearest steps stands first.`);
+    console.log(`Put findings with the same cause in the same place together in ${join(record, 'groups.json')}. The one with the clearest steps stands first. "decided" names an earlier decision about it, and "leftOut" says why it is not taken further.`);
   },
   async check() {
     const plan = planInRecord();

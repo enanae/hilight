@@ -17,14 +17,16 @@ export function faultsIn(given, form) {
   });
 }
 
+const STUCK_AFTER = 'two minutes';
+
 class Refusal extends Error {}
 
 const formShown = (form) => JSON.stringify(Object.fromEntries(Object.entries(form).map(([field, allowed]) => [field, Array.isArray(allowed) ? allowed.join(' / ') : allowed])), null, 1);
 
 export class Desk {
   /**
-   * @param {{ folder: string, cards: object[], device?: { address: string, atCard: (card: object) => Promise<void> } }} options
-   *   `device` is what the agent uses, told of each card; a rater has none.
+   * @param {{ folder: string, cards: object[], device?: { howToUse: string, atCard: (card: object) => Promise<void>, replace: () => Promise<void> } }} options
+   *   `device` is what the agent uses, told of each card and replaced when it is stuck; a rater has none.
    */
   constructor({ folder, cards, device }) {
     mkdirSync(folder, { recursive: true });
@@ -43,7 +45,7 @@ export class Desk {
   }
 
   keep(kind, entry) {
-    appendFileSync(this.file, `${JSON.stringify({ at: new Date().toISOString(), card: this.card.id, kind, ...entry })}\n`);
+    appendFileSync(this.file, `${JSON.stringify({ at: new Date().toISOString(), card: this.card?.id, kind, ...entry })}\n`);
   }
 
   take(given, form) {
@@ -57,7 +59,9 @@ export class Desk {
     const ways = [`/answer  ${formShown(this.card.answer)}`];
     if (this.card.steps) ways.unshift(`/before  ${formShown(FORMS.before)}`, `/after  ${formShown(FORMS.after)}`);
     if (this.takesFindings) ways.push(`/finding  ${formShown(FORMS.finding)}`, '/findings  (GET) what you have written down so far');
-    const device = this.device ? [`THE DEVICE: ${this.device.address} says how to use it.`, ''] : [];
+    ways.push('/correct  {"card": number of an earlier card, ...all its answers again}, when you find that an answer you gave was wrong');
+    if (this.device) ways.push(`/newdevice  {"what": "text: what you did last"}, only when the device has not answered for ${STUCK_AFTER}. The new one has nothing on it`);
+    const device = this.device ? [`THE DEVICE: ${this.device.howToUse}`, ''] : [];
     return [`Card ${this.at + 1} of ${this.cards.length}`, '', this.card.text, '', ...device, 'HAND IN with POST, as JSON:', ...ways].join('\n');
   }
 
@@ -83,10 +87,13 @@ export class Desk {
 
   finding(given) {
     if (!this.card || !this.takesFindings) throw new Refusal('This card takes no findings.');
-    const finding = { number: this.findings.length + 1, ...this.take(given, FORMS.finding) };
+    const replaced = given.replaces === undefined ? undefined : Number(given.replaces);
+    if (replaced !== undefined && !this.findings[replaced - 1]) throw new Refusal(`Not taken: there is no finding ${given.replaces}.`);
+    const number = replaced ?? this.findings.length + 1;
+    const finding = { number, ...this.take(given, FORMS.finding) };
     this.keep('finding', finding);
-    this.findings.push(finding);
-    return `Taken as number ${finding.number}.`;
+    this.findings[number - 1] = finding;
+    return `Taken as number ${number}.`;
   }
 
   listFindings() {
@@ -100,6 +107,22 @@ export class Desk {
     this.keep('answer', this.take(given, this.card.answer));
     await this.goOn();
     return this.read();
+  }
+
+  /** An earlier answer, given again. The record keeps both, and the last one counts. */
+  correct(given) {
+    const card = this.cards.slice(0, this.at)[Number(given.card) - 1];
+    if (!card) throw new Refusal('Not taken: "card" must be the number of a card you have answered.');
+    this.keep('answer', { ...this.take(given, card.answer), card: card.id });
+    return 'Taken in place of your earlier answer.';
+  }
+
+  async newDevice(given) {
+    if (!this.device) throw new Refusal('There is no device here.');
+    this.keep('stuck', this.take(given, { what: 'text' }));
+    await this.device.replace();
+    if (this.card) await this.device.atCard(this.card);
+    return 'There is a new device at the same address.';
   }
 
   async goOn() {
@@ -126,7 +149,7 @@ export function openDesks(desks, port) {
     const desk = desks.get(key);
     const reply = (status, text) => response.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' }).end(`${text}\n`);
     const get = { '': () => desk.read(), findings: () => desk.listFindings() };
-    const post = { before: (given) => desk.before(given), after: (given) => desk.after(given), finding: (given) => desk.finding(given), answer: (given) => desk.answer(given) };
+    const post = { before: (given) => desk.before(given), after: (given) => desk.after(given), finding: (given) => desk.finding(given), answer: (given) => desk.answer(given), correct: (given) => desk.correct(given), newdevice: (given) => desk.newDevice(given) };
     const answers = request.method === 'POST' ? post : get;
     if (!desk || !Object.hasOwn(answers, action)) return reply(404, 'There is nothing here.');
     try {
