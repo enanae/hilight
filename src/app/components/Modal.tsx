@@ -1,6 +1,5 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { usePageClickCloses } from '../page-click-closes';
 import { useBackCloses } from '../back-closes';
 import { findControl, firstChoice, focusReturn, markControl, type ControlMark } from '../focus';
 import { focusedByKeyboard, lastInput } from '../input-modality';
@@ -38,8 +37,6 @@ interface ModalProps {
    * (Practice, Ane 10 Dec), as Vocabulary is.
    */
   swipeCloses?: boolean;
-  /** In the column on a computer: a click on the book's page closes it (page-click-closes.ts). */
-  pageClickCloses?: boolean;
   /** In the column on a computer: its id, for the places the tests and the toasts look for (Practice, Sort). */
   columnId?: string;
   /** The place's name, under which a width dragged in the column is kept (Frame A); none: no edge to drag. */
@@ -72,7 +69,7 @@ let standInLeftAt = -Infinity;
  * button focused first shows no ring until a key is pressed. Opened by a key, focus starts on the place's first
  * choice instead (firstChoice in focus.ts), with its ring.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, backOnly = false, swipeCloses = true, pageClickCloses = false, columnId, place, slots = false, moves = true }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, backOnly = false, swipeCloses = true, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -81,7 +78,6 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   const [arrives] = useState(() => moves && performance.now() - standInLeftAt > 100);
   // On a phone, swipe down closes all the way to the book, also from a step inside (CF7).
   useSwipeDownToClose(dialog, onClose, swipeCloses);
-  usePageClickCloses(column && pageClickCloses, onClose);
   // A low sheet (Sort) can be pulled up to the full height, for focus.
   usePullUp(dialog, slots);
   // The phone's back: one history entry for the place, one more for a step inside it (CF8). Out of the place it goes

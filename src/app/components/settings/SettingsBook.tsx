@@ -100,7 +100,6 @@ export function SettingsBook(): JSX.Element {
       subtitle={page === 'edits' ? reader.book.value?.title : ABOUT_DEVICE.has(page) ? undefined : 'For all books'}
       class="settings-book"
       place="settings"
-      pageClickCloses
       // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3), or to the page it was opened from.
       back={isTab(page) ? null : { label: titleOf(INNER_PAGES[page]), onBack: () => go(INNER_PAGES[page]) }}
       bodyRef={body}

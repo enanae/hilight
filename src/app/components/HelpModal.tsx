@@ -349,7 +349,6 @@ export function HelpModal() {
       title={inner?.title ?? PLACE_NAMES.help}
       class="help-content"
       place="help"
-      pageClickCloses
       bodyRef={body}
       back={inner ? { label: PLACE_NAMES.help, onBack: () => setPage(inner.tab) } : null}
       onClose={() => (modal.value = null)}
