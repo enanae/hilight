@@ -67,5 +67,11 @@ export const DANISH = describeReading({
   wordPage: {
     articles: { one: byGender({ n: 'et', c: 'en' }), several: 'no' },
     prefixesAndEndings: { 'u-': 'not', 'gen-': 'again', '-løs': 'without', '-hed': '-ness', '-inde': 'woman' },
+    comparison: {
+      // The table often lacks smukkeste, beside smukkest.
+      superlative: [{ takenOff: 0, endings: wordSet('e') }],
+      bySpelling: { adverbs: /^(?:ofte|tit|længe|sent|tidligt|langt)$/u, comparative: /ere$/u, superlative: /est$/u },
+      little: wordSet('lidt få'),
+    },
   },
 });

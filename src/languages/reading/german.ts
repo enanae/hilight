@@ -61,5 +61,12 @@ export const GERMAN = describeReading({
     articles: { one: byGender({ m: 'der', f: 'die', n: 'das' }), several: byGender({ m: 'die', f: 'die', n: 'die' }) },
     prefixesAndEndings: { 'un-': 'not', 'zurück-': 'back', 'wieder-': 'again', 'vor-': 'before', 'nach-': 'after', 'aus-': 'out', 'mit-': 'with', 'über-': 'over', 'unter-': 'under', '-los': 'without', '-bar': '-able', '-heit': '-ness', '-keit': '-ness', '-chen': 'small', '-lein': 'small', '-in': 'woman', '-schaft': '-ship' },
     besideTheWord: 'plural',
+    comparison: {
+      comparative: [{ takenOff: 0, endings: wordSet('e en em er es') }],
+      // The table has "größten", of "am größten".
+      superlative: [{ takenOff: 2, endings: wordSet('e em er es') }],
+      little: wordSet('wenig'),
+      sameBeforeNoun: true,
+    },
   },
 });
