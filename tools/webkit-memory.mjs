@@ -56,7 +56,9 @@ async function main() {
   writeFileSync(path, JSON.stringify(backup));
 
   const browser = await playwright.webkit.launch();
-  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
+  // An iPhone uses the Piper voice in languages that Supertonic reads elsewhere (src/voice/voice-table.ts).
+  const phone = voice ? { userAgent: playwright.devices['iPhone 15'].userAgent } : {};
+  const context = await browser.newContext({ ...phone, viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
   if (!args.includes('--online')) await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
   if (translate) {
     // What the translation engine reports of its own memory (bergamot.worker.ts: started, translated, failed). Its

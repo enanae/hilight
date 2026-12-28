@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 390 things: 229 values in memory that screens follow, and 161 names on the device. They answer 24 questions.
+HiLight keeps 392 things: 230 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -254,7 +254,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader written about a word, and which phrases are saved?
 
 - **Kept in:** 2 values in memory and 3 names on the device.
-- **Changed in:** 6 files. **Read in:** 12 files.
+- **Changed in:** 6 files. **Read in:** 13 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab held the notes and phrases it had read as it opened. Words and practice answers were already told to the other tabs; notes and phrases were not.
 - **What a reader noticed:** A note written in one tab was written over from the other, and a backup saved there left out the newest phrases.
 - **Its one home:** The database holds them; src/other-tabs.ts tells the other tabs what was stored.
@@ -262,7 +262,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 <details><summary>Everything that holds it</summary>
 
 - `notes/store.ts#notesVersion`: changed in 2 files, read in 5 files
-- `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 7 files
+- `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 8 files
 - `hilight-note-left` on the device: named in `app/left-out-of-backup.ts`, `notes/note-left.ts`
 - `hilight-notes` on the device: named in `app/left-out-of-backup.ts`, `app/update-copy.ts`, `delete-everything.ts`, `notes/db.ts`, `notes/notes.ts`
 - `hilight-phrases` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `phrases/db.ts`, `phrases/store.ts`
@@ -337,7 +337,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader corrected about a word or a book?
 
 - **Kept in:** 6 values in memory and 8 names on the device.
-- **Changed in:** 7 files. **Read in:** 9 files.
+- **Changed in:** 7 files. **Read in:** 10 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each is read again just before it is stored, so nothing is lost. Corrections and phrase readings were followed by the other tabs already; the definition picked for a word and the title given to a book were shown there only when the tab was opened again.
 - **What a reader noticed:** A book renamed in one tab kept its old title in the other until it was reloaded.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -349,7 +349,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/form-tables.ts#formTablesOff`: changed in 2 files, read in 2 files
 - `app/forms-apart.ts#formsLeftVersion`: changed in 1 file, read in 1 file
 - `app/sense-picks.ts#picks`: changed in 1 file, read in 1 file
-- `vocab/not-for-me.ts#notForMeVersion`: changed in 1 file, read in 3 files
+- `vocab/not-for-me.ts#notForMeVersion`: changed in 1 file, read in 4 files
 - `hilight-analysers` on the device: named in `app/analysers.ts`, `app/backed-up-settings.ts`
 - `hilight-book-titles` on the device: named in `app/book-titles.ts`
 - `hilight-corrections` on the device: named in `app/backed-up-settings.ts`, `app/corrections.ts`

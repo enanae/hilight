@@ -65,7 +65,7 @@ Voices for reading aloud
     The list of stressed vowels in Ukrainian words, used with the Ukrainian voice, from Wiktionary through
       kaikki.org: CC BY-SA 4.0.
     Supertonic 3 (Supertone Inc., https://github.com/supertone-inc/supertonic), for Arabic, Finnish, Hindi, Italian,
-      Japanese and Korean: the model under the OpenRAIL-M licence, with its use restrictions, the code under MIT.
+      Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swedish and Ukrainian: the model under the OpenRAIL-M licence, with its use restrictions, the code under MIT.
 
 Fonts
   Literata, Eczar, Noto Sans Thai Looped, Noto Serif KR, SC and TC, Scheherazade New and Zen Old Mincho

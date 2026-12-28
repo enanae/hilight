@@ -49,6 +49,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-home-screen-invite': 'whether this device has offered adding HiLight to the Home Screen',
   'hilight-keep-data-note': 'whether this device has said that the browser may clear its words',
   'hilight-translation-invite': 'whether this device has offered the translation download',
+  'hilight-kept-voices': 'the languages whose newer voice this device’s reader did not want to download; each device downloads its own',
   'hilight-beginner-slip-shown': 'the languages this device has shown the note for beginners in',
   'hilight-new-to': 'the languages whose reader said on this device that they were new to them, which only hides that note',
   'hilight-chapter-end-seen': 'the chapter ends this device has opened, so that a reload shows them as they were',
