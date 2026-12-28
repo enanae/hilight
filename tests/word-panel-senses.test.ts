@@ -76,6 +76,21 @@ describe('the dictionary word whose meaning is shown, which gives the word in fo
     expect(meant('uk', bird, 'птаха', true, 'bird')).toBe('птаха');
   });
 
+  it('is the usual word where its line and the definition stand under one heading (puhuminen, "verbal noun of puhua", "talking")', () => {
+    const talking: DictionaryEntry = {
+      word: 'puhuminen',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'verbal noun of puhua', formOf: true, lemma: 'puhua', group: 0 },
+        { partOfSpeech: 'Noun', text: 'talking, speaking', group: 0 },
+      ],
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to speak', of: 'puhua' }],
+    };
+    expect(meant('fi', talking, 'puhua', true, 'talking, speaking')).toBe('puhua');
+    const underAnother = { ...talking, definitions: talking.definitions.map((d, group) => ({ ...d, group })) };
+    expect(meant('fi', underAnother, 'puhua', true, 'talking, speaking')).toBe('puhuminen');
+  });
+
   it('is the usual word of a marked spelling whose page does not name it (śpiewać, listed under zaśpiewać)', () => {
     const sing = entry('śpiewać', ['to sing']);
     expect(meant('pl', sing, 'zaśpiewać', true, 'to sing')).toBe('zaśpiewać');

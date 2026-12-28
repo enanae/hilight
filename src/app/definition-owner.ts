@@ -27,3 +27,9 @@ export const definitionsOfKey = (language: string, entry: DictionaryEntry, key: 
   ownedDefinitions(entry)
     .filter((one) => spellingKeyOf(one.owner, language) === key)
     .map((one) => one.text);
+
+/** Whether the definition stands under a heading of the entry that also says the word is a form of `key`, or made from it. */
+export function isUnderFormOf(language: string, entry: DictionaryEntry, text: string, key: string): boolean {
+  const headings = new Set(entry.definitions.filter((d) => d.formOf && d.lemma && spellingKeyOf(d.lemma, language) === key).map((d) => d.group));
+  return entry.definitions.some((d) => !d.formOf && d.text === text && d.group !== undefined && headings.has(d.group));
+}

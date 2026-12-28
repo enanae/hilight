@@ -14,7 +14,7 @@ import { isMadeFrom, isMadeFromVerb } from '../../../dictionary/arabic-word-clas
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
-import { definitionsOfKey } from '../../definition-owner';
+import { definitionsOfKey, isUnderFormOf } from '../../definition-owner';
 
 export interface Sense {
   text: string;
@@ -319,13 +319,16 @@ interface WordOnPage {
  * that a marked word does not turn Unknown because it is selected (Ane, 28 Dec 2026):
  *
  * - a definition that both words have says nothing: Ukrainian птаха is a form of птах "bird", and a noun of its own, "bird";
+ * - nor does one that the dictionary gives under the line that names the usual word: Finnish puhuminen is "verbal noun of
+ *   puhua", then "talking";
  * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
  *   shows the level of zaśpiewać, which its page does not name.
  */
 export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
   if (entry && shown) {
     const ofUsual = definitionsOfKey(language, entry, usual);
-    if (ofUsual.includes(shown.text) || (marked && ofUsual.length === 0)) return usual;
+    const tellsNothing = ofUsual.includes(shown.text) || isUnderFormOf(language, entry, shown.text, usual);
+    if (tellsNothing || (marked && ofUsual.length === 0)) return usual;
   }
   return shownLemma(entry, lookedUp, shown) ?? (isOwnMeaning(entry, shown) ? word : null);
 }
