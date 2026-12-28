@@ -10,7 +10,7 @@
  *   The footline says Finished.
  */
 import assert from 'node:assert/strict';
-import { bookIsCounted, knowMuchOfTheBook } from './lib/known-book.mjs';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
@@ -408,9 +408,7 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
-  // Counted after the reload too, as it is for anyone who has read to the end: three shares can take a second line.
-  await page.settled({ atLeast: 2500 });
-  await bookIsCounted(page);
+  await page.settled({ atLeast: 500 });
   await scrollToEnd(page);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle'), { message: 'the chapter end' });
   await page.settled({ atLeast: 300 });
@@ -431,6 +429,8 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   const before = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
+  // The book is counted about two seconds after it opens: its shares take a second line then, over Go on.
+  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-words-in-book .level-shares li').length === 3, { message: 'the book counted' });
   await page.settled({ atLeast: 300 });
   const after = await rectOf(page, '.hl-banner-row-end:not([hidden]) button');
   // What opened is seen from its top (Ane, 10 Dec: taller than the room above the button, its top was under the

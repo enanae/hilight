@@ -38,7 +38,7 @@ import { storyEdges, storyLastSection } from './story-range';
 import { whileWorking } from './while-working';
 import { signal, useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { nearScreen } from './near-screen';
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
@@ -282,17 +282,18 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
 
 /**
  * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
- * is counted, so that the cards under it do not move. The bar is filled from the left in every book, as the English
+ * is counted, and what is under it stays still when the shares take a line more than that. The bar is filled from the left in every book, as the English
  * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
  * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
  */
 function WordsInBook(): JSX.Element | null {
   vocabularyVersion.value;
   const coverage = openBookCoverage();
+  const card = useKeptStillBelow(coverage !== null);
   if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
   const parts = coverage ? levelParts(coverage) : [];
   return (
-    <div class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
+    <div ref={card} class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
       <p class="hl-end-head">Words in this book</p>
       <LevelBar parts={parts} dir="ltr" />
       <LevelShares parts={parts} />
@@ -458,6 +459,25 @@ function keepAt(element: HTMLElement, top: number): void {
   const scroller = scrollerOf(element);
   if (!scroller) return;
   scrollTo(scroller, scroller.scrollTop + element.getBoundingClientRect().top - top);
+}
+
+/**
+ * For a part whose text arrives later: when it does (`arrived`) and the part has another height, what is under it stays
+ * where it is on screen, so that a button there is not moved from under a finger. A part still under the screen is left.
+ */
+function useKeptStillBelow(arrived: boolean): RefObject<HTMLDivElement | null> {
+  const part = useRef<HTMLDivElement>(null);
+  const height = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const element = part.current;
+    const scroller = element && scrollerOf(element);
+    const before = height.current;
+    height.current = element?.offsetHeight ?? null;
+    if (!scroller || before === null) return;
+    const reached = element.getBoundingClientRect().top < scroller.getBoundingClientRect().bottom;
+    if (reached) scrollTo(scroller, scroller.scrollTop + element.offsetHeight - before);
+  }, [arrived]);
+  return part;
 }
 
 /**
