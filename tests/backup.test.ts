@@ -775,8 +775,8 @@ describe('after a restore, places and reading are named apart from settings (D-0
 
   it('names both bottom bar settings, each once', async () => {
     localStorage.setItem('hilight-bottom-bar', 'pages-left');
-    localStorage.setItem('hilight-bottom-bar-known', 'hide');
-    const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { bottomBar: 'chapter-of', bottomBarKnown: 'show' } });
+    localStorage.setItem('hilight-top-strip', 'show');
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { bottomBar: 'chapter-of', topStrip: 'hide' } });
     expect(summary.settingNames).toEqual(['the bottom bar', 'how much of the book you know in the bottom bar']);
   });
 

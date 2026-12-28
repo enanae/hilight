@@ -45,15 +45,15 @@ export const QUESTIONS = [
     kept: [
       'app/reading-settings.ts#fontSize', 'app/reading-settings.ts#lineSpacing', 'app/reading-settings.ts#justify', 'app/reading-settings.ts#levels', 'app/reading-settings.ts#showLastSeen',
       'app/reading-settings.ts#coverLearning', 'app/reading-settings.ts#chineseReadingStyle', 'app/reading-settings.ts#showsWordParts', 'app/reading-settings.ts#showsHanja', 'app/reading-settings.ts#theme',
-      'app/bottom-bar.ts#bottomBarShows', 'app/bottom-bar.ts#bottomBarKnown', 'app/top-strip.ts#topStrip', 'app/gesture-scheme.ts#gestureScheme', 'app/level-ring.ts#clickChangesLevel', 'app/mark-strength.ts#chosenStrongerMarks',
-      'app/mark-strength.ts#deviceWantsMoreContrast', 'app/read-past.ts#readPastKnown', 'app/word-mode.ts#stopAtKnown', 'app/word-mode.ts#moveAfterMark', 'app/word-sheet.ts#definitionShown', 'app/word-sheet.ts#readingHand',
+      'app/bottom-bar.ts#bottomBarShows', 'app/top-strip.ts#topStrip', 'app/gesture-scheme.ts#gestureScheme', 'app/level-ring.ts#clickChangesLevel', 'app/mark-strength.ts#chosenStrongerMarks',
+      'app/mark-strength.ts#deviceWantsMoreContrast', 'app/read-past.ts#readPastKnown', 'app/word-mode.ts#stopAtKnown', 'app/word-mode.ts#moveAfterMark', 'app/word-sheet.ts#definitionShown', 'app/word-sheet.ts#readingHand', 'app/own-word-panel.ts#arrangements', 'app/own-word-panel.ts#changingFrom',
       'app/backup-settings.ts#backupRemind', 'app/backup-settings.ts#backupNotes', 'app/backup-settings.ts#backupTimes', 'app/level-names.ts#kept', 'dictionary/settings.ts#fetchAheadSetting', 'app/sort.ts#sortSize',
       'practice/settings.ts#practicePhrases', 'practice/settings.ts#sessionSize', 'practice/settings.ts#sizePickedAt', 'practice/settings.ts#chosenStartSteps', 'practice/settings.ts#practiceMovesLevels',
       'practice/new-words.ts#newADay', 'practice/new-words.ts#pauseAbove',
       'sound/settings.ts#soundsOn', 'sound/settings.ts#vibrationOn', 'sound/settings.ts#readsAloud', 'sound/settings.ts#listenVoiceChoice', 'app/tips.ts#state',
       'hilight-text-size', 'hilight-font-size', 'hilight-line-spacing', 'hilight-justify', 'hilight-levels', 'hilight-mark-unknown', 'hilight-last-seen', 'hilight-test-learning-words', 'hilight-chinese-reading', 'hilight-word-parts',
-      'hilight-show-hanja', 'hilight-theme', 'hilight-bottom-bar', 'hilight-bottom-bar-known', 'hilight-top-strip', 'hilight-touch-gestures', 'hilight-tap-changes-level', 'hilight-marks-choice', 'hilight-stronger-marks',
-      'hilight-read-past-known', 'hilight-word-mode-all-words', 'hilight-word-mode-move-on', 'hilight-word-sheet-definition', 'hilight-reading-hand', 'hilight-backup-remind', 'hilight-backup-notes', 'hilight-backup-times',
+      'hilight-show-hanja', 'hilight-theme', 'hilight-bottom-bar', 'hilight-top-strip', 'hilight-touch-gestures', 'hilight-tap-changes-level', 'hilight-marks-choice', 'hilight-stronger-marks',
+      'hilight-read-past-known', 'hilight-word-mode-all-words', 'hilight-word-mode-move-on', 'hilight-word-sheet-definition', 'hilight-word-panel', 'hilight-reading-hand', 'hilight-backup-remind', 'hilight-backup-notes', 'hilight-backup-times',
       'hilight-level-names', 'hilight-fetch-ahead', 'hilight-sort-size', 'hilight-practice-phrases', 'hilight-practice-size', 'hilight-practice-size-picked', 'hilight-practice-start-steps', 'hilight-practice-moves-levels', 'hilight-new-words-a-day', 'hilight-new-words-pause-above',
       'hilight-sounds', 'hilight-vibration', 'hilight-read-aloud', 'hilight-listen-voice', 'hilight-tips', 'hilight-first-hint',
     ],
@@ -126,7 +126,7 @@ export const QUESTIONS = [
     ask: 'Which panel, sheet or dialog is open?',
     kept: [
       'app/what-is-open.ts#panel', 'app/what-is-open.ts#modal', 'app/what-is-open.ts#referenceOpen', 'app/what-is-open.ts#dialogStepBack', 'app/what-is-open.ts#settingsReturn', 'app/what-is-open.ts#vocabFilter',
-      'app/what-is-open.ts#practiceSource', 'app/what-is-open.ts#practiceRoundWords', 'app/what-is-open.ts#practiceAnswerHidden', 'app/light-surfaces.ts#deskOpen', 'app/light-surfaces.ts#shelfOpen', 'app/light-surfaces.ts#textSheetOpen',
+      'app/what-is-open.ts#practiceSource', 'app/what-is-open.ts#practiceRoundWords', 'app/what-is-open.ts#practiceAnswerHidden', 'app/light-surfaces.ts#deskOpen', 'app/light-surfaces.ts#bookLevelsOpen', 'app/light-surfaces.ts#shelfOpen', 'app/light-surfaces.ts#textSheetOpen',
       'app/light-surfaces.ts#bookAsReadOpen', 'app/light-surfaces.ts#homeScreenHowOpen', 'app/diary.ts#diarySitting', 'app/definition-card.ts#vocabularySeek', 'app/copies.ts#copyQuestion', 'app/copies.ts#changeShown', 'app/toasts.ts#changedList',
       'app/book-as-read.ts#choosingEdge', 'app/analyser-state.ts#analyserQuestion', 'app/analysers.ts#wordListQuestion', 'app/components/InkPill.tsx#openPill', 'app/components/practice/PracticeFrame.tsx#frameIsDialog',
       'app/components/frame/frame-place.ts#columnPlace', 'app/components/frame/frame-place.ts#frameCloseIsMain', 'app/components/vocab/PanelTapHint.tsx#closed', 'hilight-open',
@@ -139,7 +139,7 @@ export const QUESTIONS = [
   {
     ask: 'Which word or phrase card is open, and on which page?',
     kept: [
-      'app/definition-card.ts#definition', 'app/definition-card.ts#lastLooked', 'app/phrase-selection.ts#phrase', 'app/panel-state.ts#wordTab', 'app/panel-state.ts#panelStepBack', 'app/panel-state.ts#fixStep', 'app/panel-state.ts#definitionsFromFix',
+      'app/definition-card.ts#definition', 'app/definition-card.ts#lastLooked', 'app/phrase-selection.ts#phrase', 'app/panel-state.ts#wordTab', 'app/panel-state.ts#panelStepBack', 'app/panel-state.ts#fixStep', 'app/components/word-panel/own/opened-part.ts#opened', 'app/panel-state.ts#definitionsFromFix',
       'app/panel-state.ts#fixOpensOn', 'app/panel-state.ts#headerNote', 'app/panel-state.ts#recall', 'app/word-mode.ts#wordModeNote', 'app/context-word.ts#followedHere', 'app/level-ring.ts#levelRing', 'app/side-panel.ts#cardBeside', 'app/foot-margin.ts#lowPanelHeight', 'hilight-low-panel-height',
     ],
     agree: 'open',
@@ -224,7 +224,7 @@ export const QUESTIONS = [
     kept: [
       'app/toasts.ts#toasts', 'app/toasts.ts#actionToast', 'app/placed-message.ts#placedMessage', 'app/popup-undo.ts#popupUndo', 'app/announce.ts#pageSaid', 'app/announce.ts#sheetSaid', 'app/tips.ts#shownTip', 'app/slip.ts#tipInSlip', 'app/offers.ts#sheetOverSlip', 'app/offers.ts#updateOffer', 'app/requests.ts#waitingRequests',
       'app/assumed-line.tsx#assumedLine', 'app/diary.ts#lastTime', 'app/cover.ts#cover', 'app/cover.ts#coverLong', 'app/crash-guard.ts#unexpectedClose', 'app/crash-guard.ts#lightVisit', 'app/update-changes.ts#updateChanges', 'app/update-changes.ts#updateWork', 'app/update-changes.ts#updateChangesSettled', 'app/update-changes.ts#whatChangedOnScreen',
-      'app/what-changed.ts#due', 'app/what-changed.ts#knownHiddenDue', 'app/components/settings/ResetPages.tsx#asked', 'hilight-in-use', 'hilight-tab-',
+      'app/what-changed.ts#due', 'app/components/settings/ResetPages.tsx#asked', 'hilight-in-use', 'hilight-tab-',
     ],
     agree: 'one',
     how: 'Questions and offers wait their turn in src/app/requests.ts, and there is at most one message of each kind.',
@@ -236,7 +236,7 @@ export const QUESTIONS = [
     kept: [
       'app/vertical-foot.ts#readingOrderSeen', 'app/vertical-foot.ts#pageButtonUsed', 'app/components/HomeScreenMove.tsx#welcomePutAway', 'app/requests.ts#readSinceEnd', 'app/requests.ts#readThisVisit',
       'hilight-beginner-slip-shown', 'hilight-chapter-end-seen', 'hilight-hanja-asked', 'hilight-home-screen-invite', 'hilight-home-screen-note', 'hilight-keep-data-note', 'hilight-new-to', 'hilight-next-page-used', 'hilight-panel-tap-hint', 'hilight-read-since-end', 'hilight-sort-first-shown', 'hilight-told-kept-here',
-      'hilight-told-known-hidden', 'hilight-told-quieter-screen', 'hilight-translation-invite', 'hilight-version-seen', 'hilight-vertical-order-seen', 'hilight-last-visit',
+      'hilight-told-quieter-screen', 'hilight-translation-invite', 'hilight-version-seen', 'hilight-vertical-order-seen', 'hilight-last-visit',
     ],
     agree: 'one',
     how: 'Each is a note of its own that something was shown. A second tab can at worst show it once more.',

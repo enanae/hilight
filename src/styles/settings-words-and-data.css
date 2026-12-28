@@ -1,42 +1,5 @@
 /* === Settings: how you study, word corrections, your data === */
 
-/* --- How you study: Word by word traced --- */
-.trace {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-groups);
-}
-.trace-text {
-  margin: 0;
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  line-height: 2.6;
-}
-.trace-word {
-  position: relative;
-  display: inline-block;
-  line-height: 1.5;
-}
-.trace-dot {
-  position: absolute;
-  left: 50%;
-  bottom: -0.875rem;
-  width: 1rem;
-  height: 1rem;
-  margin-left: -0.5rem;
-  border-radius: 50%;
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1rem;
-  text-align: center;
-  color: var(--bg);
-  background: var(--text);
-}
-.trace-dot-known {
-  background: var(--text-muted);
-}
-
 /* --- Choices inside sentences: ink pills and their menus --- */
 .ink-sentence {
   position: relative;

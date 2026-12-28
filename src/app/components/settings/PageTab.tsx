@@ -11,7 +11,7 @@ import { SaidOnChange } from '../SaidOnChange';
 import { BottomBarPicture } from '../page-picture';
 import { TickRow } from './parts';
 import { topStrip } from '../../top-strip';
-import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';
+import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarShows } from '../../bottom-bar';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
@@ -29,7 +29,6 @@ export function PageTab(): JSX.Element {
       <EvenEdge />
       <BottomBarChoice />
       <KnownWhileReading />
-      <BookInColours />
     </div>
   );
 }
@@ -269,32 +268,16 @@ function BottomBarChoice(): JSX.Element {
 }
 
 /**
- * Whether the bottom bar also shows how much of the book is known (story PG1), a yes/no, so the one tick box. Under
- * it, the bar as it then looks.
+ * Whether the bottom bar shows how much of the book is known (top-strip.ts), a yes/no, so the one tick box. Under it,
+ * the bar as it then looks.
  */
 function KnownWhileReading(): JSX.Element {
   return (
     <div class="try-field try-card">
       <TickRow
-        label="Show how much of the book you know, in the bottom bar"
-        sample={<BottomBarPicture shows={bottomBarShows.value} known />}
-        checked={bottomBarKnown.value === 'show'}
-        onChange={(on) => (bottomBarKnown.value = on ? 'show' : 'hide')}
-      />
-    </div>
-  );
-}
-
-/**
- * Whether the bottom bar shows the whole book's words in their levels (top-strip.ts), a yes/no, so the one tick box.
- * Under it, the bar as it then looks.
- */
-function BookInColours(): JSX.Element {
-  return (
-    <div class="try-field try-card">
-      <TickRow
-        label="Show a small bar beside ⋯ with the words in the whole book at each of your levels"
-        sample={<BottomBarPicture shows={bottomBarShows.value} strip />}
+        label="Show how much of the book you know, beside ⋯"
+        hint="You see it once you know 40% of the words in the book."
+        sample={<BottomBarPicture shows={bottomBarShows.value} levels />}
         checked={topStrip.value === 'show'}
         onChange={(on) => (topStrip.value = on ? 'show' : 'hide')}
       />

@@ -11,6 +11,14 @@
     box-shadow: none;
     background: var(--desk);
   }
+  /* A page stays where it is while its card slides on and off it (motion.css 1b); once closed it waits below the
+     screen again (panel-frame.css), so that no message keeps clear of its last row (Toasts.tsx). */
+  .reader-area.reader-area ~ .vocab-panel.vocab-panel.frame {
+    transition: none;
+  }
+  .reader-area ~ .vocab-panel.frame.card-moving {
+    transform: none;
+  }
   /* The status bar shows the page's own background: the desk tone while Vocabulary is open. */
   html:has(#vocab-panel.open),
   html:has(#vocab-panel.open) body {

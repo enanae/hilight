@@ -11,15 +11,11 @@
   .known-share-bar i {
     background-color: var(--level-band);
   }
-  .book-strip.known-share-bar i,
-  .book-strip-big.known-share-bar i,
-  .book-strip-key-row > i {
+  .level-bar > i {
     background-color: var(--level-text);
   }
   /* The share still unknown, at the bar's end. */
-  .book-strip.known-share-bar::after,
-  .book-strip-big.known-share-bar::after,
-  .book-strip-key-row[data-level='0'] > i {
+  .level-bar::after {
     background: var(--unknown);
   }
   .joined-row > [aria-pressed='true'] .known-share-bar,

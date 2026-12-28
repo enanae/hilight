@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
-import { leaveAfterRemoval, stopLeaving } from '../../motion';
+import { leaveAfterRemoval, stopLeaving } from '../../leaving';
 import { chooseDirection, directionOf, type Direction } from '../book-direction';
 import { keepInView } from '../fit-in-view';
 import { focusReturn } from '../focus';

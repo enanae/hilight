@@ -1,5 +1,7 @@
 /** How long a finger is held still before it is a long press (gestures.ts). Its own module, so that the start page can use it without the reader. */
 export const LONG_PRESS_MS = 500;
+/** How far a press may move between down and up and still be a tap or click that closes a panel or a place, in px. */
+export const TAP_SLOP = 10;
 
 /** A press that becomes a long press when it lasts. */
 export interface Hold {

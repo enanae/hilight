@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { LAYOUTS } from '../tools/keyboard/strokes.mjs';
 import { ACTION_KEYS, SECOND_KEYS, arrowKeyOf, bothKeys, bothShortcuts, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
+import { PLAIN_BUTTONS } from '../src/app/components/word-panel/own/own-look';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -41,6 +42,12 @@ describe('action keys', () => {
     expect(isActionKey('d', 'known') && isActionKey('ArrowRight', 'known')).toBe(true);
     expect(isActionKey('d', 'notKnown') || isActionKey('a', 'next')).toBe(false);
     expect([bothKeys('notKnown'), bothShortcuts('notKnown')]).toEqual(['← or A', 'ArrowLeft A']);
+  });
+
+  it("gives the reader's own word panel its keys as aria-keyshortcuts lists them, with only a space between two", () => {
+    const keys = Object.values(PLAIN_BUTTONS).flatMap(({ key }) => key?.split(' ') ?? []);
+    expect(keys).toContain(SECOND_KEYS.lists);
+    expect(keys.filter((key) => !(Object.values(ACTION_KEYS) as string[]).includes(key))).toEqual([SECOND_KEYS.lists]);
   });
 
   it('is where every button and hint of an action takes its key from', () => {

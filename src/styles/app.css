@@ -32,12 +32,13 @@
 @import './shared-parts.css';
 @import './panel-tap-hint.css';
 @import './known-share.css';
+@import './level-bar.css';
 
 /* The reading screen: the house at its top, the footline, the word panel and what opens over the text. */
 @import './running-head.css';
 @import './house-mark.css';
 @import './footline.css';
-@import './book-strip.css';
+@import './book-levels.css';
 @import './page-room.css';
 @import './slip.css';
 @import './word-panel.css';
@@ -93,6 +94,8 @@
 
 /* The one frame of every panel and page, then, on a laptop, the book and the places as paper cards on the desk. */
 @import './panel-frame.css';
+@import './own-word-panel.css';
+@import './change-word-panel.css';
 @import './laptop-layers.css';
 
 /* The looks shared by many screens, which win over the files above: filled controls and the greyed-out look, the mark

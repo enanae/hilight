@@ -5,7 +5,7 @@ import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
 import { TOP_STRIP_KEY, isTopStrip } from './top-strip';
-import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, isBottomBarKnown, isBottomBarShows } from './bottom-bar';
+import { BOTTOM_BAR_KEY, isBottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, isFetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
@@ -30,6 +30,8 @@ import { LISTEN_VOICE_KEY, READ_ALOUD_KEY, SOUNDS_KEY, VIBRATION_KEY } from '../
 import { GESTURE_SCHEME_KEY, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { isStoredLevelNames, LEVEL_NAMES_KEY } from './level-names';
+import { WORD_PANEL_KEY } from './own-word-panel';
+import { mergeArrangements, readArrangements, type StoredArrangements } from '../word-panel/arrangement';
 import { READ_PAST_KEY } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -60,6 +62,14 @@ import {
   type BookPosition,
 } from './state';
 import { isObject, isText, isLanguage } from './backup-format';
+
+/** A panel that can be used, or nothing: a backup from another version may hold parts this one does not have. */
+function cleanWordPanel(value: unknown): unknown {
+  const clean = readArrangements(value);
+  return clean.all || clean.only ? clean : undefined;
+}
+
+const withRestoredPanels = (restored: unknown): string => JSON.stringify(mergeArrangements(readArrangements(readJson(WORD_PANEL_KEY)), restored as StoredArrangements));
 
 interface Setting {
   /** Its name in the file. */
@@ -319,6 +329,16 @@ export const SETTINGS: Setting[] = [
   { name: 'readingHand', said: 'the hand you read with', key: READING_HAND_KEY, format: 'text', clean: (v) => (v === 'right' || v === 'left' ? v : undefined) },
   { name: 'levelNames', said: 'the names on the level buttons', key: LEVEL_NAMES_KEY, format: 'text', clean: (v) => (isStoredLevelNames(v) ? v : undefined) },
   {
+    // A panel made here for a language that the backup has none for stays.
+    name: 'wordPanel',
+    said: 'your word panel',
+    key: WORD_PANEL_KEY,
+    format: 'json',
+    clean: cleanWordPanel,
+    merge: (v) => writeStored(WORD_PANEL_KEY, withRestoredPanels(v)),
+    wouldChange: (v) => withRestoredPanels(v) !== JSON.stringify(readArrangements(readJson(WORD_PANEL_KEY))),
+  },
+  {
     name: 'practiceStartSteps',
     said: 'how practice starts',
     key: START_STEPS_KEY,
@@ -344,15 +364,7 @@ export const SETTINGS: Setting[] = [
   { name: 'wordParts', said: 'the parts of long words', key: WORD_PARTS_KEY, format: 'text', clean: onOrOffIn },
   { name: 'showHanja', said: 'Hanja behind Korean words', key: SHOW_HANJA_KEY, format: 'text', clean: (v) => (v === 'yes' || v === 'no' ? v : undefined) },
   { name: 'bottomBar', said: 'the bottom bar', key: BOTTOM_BAR_KEY, format: 'text', clean: (v) => (isBottomBarShows(v) ? v : undefined) },
-  {
-    name: 'bottomBarKnown',
-    // Its own name, as Settings gives it: a change to both bottom bar settings is said as two (D-025).
-    said: 'how much of the book you know in the bottom bar',
-    key: BOTTOM_BAR_KNOWN_KEY,
-    format: 'text',
-    clean: (v) => (isBottomBarKnown(v) ? v : undefined),
-  },
-  { name: 'topStrip', said: 'the small bar beside ⋯ with the words in the book at each of your levels', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
+  { name: 'topStrip', said: 'how much of the book you know in the bottom bar', key: TOP_STRIP_KEY, format: 'text', clean: (v) => (isTopStrip(v) ? v : undefined) },
   { name: 'coverLearning', said: 'cover the definition of Learning words', key: COVER_LEARNING_KEY, format: 'text', clean: onOrOffIn },
   { name: 'strongerMarks', said: 'thicker underlines', key: STRONGER_MARKS_KEY, format: 'text', clean: onOrOffIn },
   { name: 'tapChangesLevel', said: 'when you click a word', key: TAP_CHANGES_LEVEL_KEY, format: 'text', clean: onOrOffIn },

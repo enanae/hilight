@@ -183,6 +183,14 @@ export function startWordMode(): boolean {
   return true;
 }
 
+/** Open a word so that its panel can be seen while it is changed: the one last open, or the first on the screen. False when the section has none. */
+export function openWordToChangePanel(): boolean {
+  const found = reader.firstStop('every');
+  if (!found) return false;
+  defineWord(found.span);
+  return true;
+}
+
 /**
  * Open a stop: a marked phrase whole, a word by its definition. At once when it is in view, or on a phone (the sheet
  * scrolls it into view); else scrolled to first. `onScreen`: whether any part of it shows. That is enough for the word

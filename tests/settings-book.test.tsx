@@ -215,11 +215,13 @@ describe('what the pages say after the simulated readers (S10)', () => {
     chosenStartSteps.value = {};
   });
 
-  it("says on Marking words that trying a mark marks the word in the reader's book", () => {
+  it('asks which words Next and Previous go to with a tick box alone, and marks no word of the book (27 Dec)', () => {
     requestSettingsPlace({ page: 'marking' });
     render(<SettingsBook />);
-    const status = [...dialog().querySelectorAll('[role="status"]')].map((el) => el.textContent).join(' ');
-    expect(status).toMatch(/Try it: mark .+\. This marks it in your book too\./);
+    const section = within(dialog()).getByRole('region', { name: 'Next and previous word' });
+    expect(within(section).getByRole('checkbox', { name: 'Next and Previous go to every word, Known words too' })).toBeTruthy();
+    expect(within(section).queryAllByRole('button')).toEqual([]);
+    expect(section.querySelector('[role="status"], .book-lang')).toBeNull();
   });
 });
 
