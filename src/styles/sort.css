@@ -170,12 +170,13 @@
 .sort-card-head {
   display: flex;
   align-items: baseline;
-  gap: var(--gap-rows);
+  gap: 0 var(--gap-rows);
+  /* Beside a long word there is no room for its definition: it comes under the word, which is not cut in two. */
+  flex-wrap: wrap;
   min-height: 40px;
 }
 .sort-card-head > .sort-word {
-  flex: none;
-  max-width: 60%;
+  max-width: 100%;
 }
 .sort-card-head > .sort-show {
   align-self: center;
@@ -194,12 +195,13 @@
 
 /* --- The pass (SP4): a real flashcard raised from the sheet, as tall as what it holds, the next card's lower edge under
    it. The top one follows the finger. --- */
-/* Room for a sentence of three lines and its translation, so that the levels and "Another sentence" stay where they are. */
+/* Room for a sentence of three lines and its translation, so that the levels and "Another sentence" stay where they are:
+   as much of it as the low sheet has, at three quarters of the screen, once the other parts have theirs (23rem). */
 .sort-stack {
   position: relative;
   display: flex;
   flex: 1 1 auto;
-  min-height: 18.25rem;
+  min-height: clamp(0rem, 75dvh - 23rem, 17.5rem);
   margin-bottom: var(--gap-groups);
 }
 .sort-card {
@@ -272,7 +274,7 @@
    what the eye finds first (Ane, 8 Dec). */
 .sort-definition {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 8rem;
   align-items: center;
   gap: var(--gap-rows);
   min-width: 0;
@@ -502,17 +504,6 @@
 .sort-lap .sort-last-definition {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-@media (min-height: 720px) {
-  .sort-stack {
-    min-height: 17.5rem;
-  }
-}
-/* On a short screen the room goes to what the card holds: the button at its foot was under the levels. */
-@media (max-height: 640px) {
-  .sort-stack {
-    min-height: 0;
-  }
 }
 .sort-lap .sort-stack {
   grid-area: card;
@@ -764,8 +755,12 @@
   --low-sheet-max: 100%;
 }
 .sort-pass.crowded .sort-card {
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-6);
   touch-action: pan-y;
+}
+/* The button stays under the finger when a longer sentence is what makes the card crowded. */
+.sort-pass.crowded .sort-another {
+  margin-inline-end: calc(var(--space-6) - var(--space-4));
 }
 /* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
 .frame-low.pulled-up .sort-pass {
