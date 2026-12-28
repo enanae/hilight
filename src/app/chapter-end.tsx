@@ -69,7 +69,7 @@ import { storiesReadSaid } from './starter-books';
 import { DefinitionText } from './components/BookPieces';
 import { levelSample } from '../levels/sample';
 import { shownForm } from '../vocab/shown-forms';
-import { practiseLabel, wordsNotPractisedToday } from './practice-offer';
+import { offerLabel, wordsNotPractisedToday } from './practice-offer';
 import { bookKey, language, levels, messageAt, modal, openPracticeRound, panel, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { MIN_WARM_UP, nextChapter, phraseIdOf, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
@@ -534,7 +534,7 @@ function PractiseMarked({ language: lang, words }: { language: string; words: re
   return (
     <button type="button" class="hl-end-button hl-end-practise" tabIndex={-1} onClick={whileWorking(() => openPracticeRound(offer.items, 'words'))}>
       <Icon name="practice" size={18} />
-      {practiseLabel(offer)}
+      {offerLabel(offer)}
     </button>
   );
 }

@@ -18,7 +18,7 @@ setting, empty state, aria label and site page against them.
 3. **Words never to use:**
    - "quiet" or "quieter" (reads as AI-written).
    - "meaning" for a definition: say "definition".
-   - "Say it" for the third practice step: say "Produce".
+   - "Say it", or "Recognise", "Remember", "Choose" and "Produce", for the steps of Practice: say what to do, as Practice does: "Pick the definition", "Remember the definition", "Pick the word", "Remember the word" (`src/practice/steps.ts`).
    - "line" for a level mark: say "highlight", "mark" or "underlined".
      ("line" for a line of text is fine.)
    - "Back" for undoing the last practice answer: say "Undo".

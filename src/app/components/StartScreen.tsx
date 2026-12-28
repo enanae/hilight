@@ -19,7 +19,7 @@ import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } 
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion, panel } from '../state';
-import { roundLabel } from '../practice-round';
+import { practiseLabel } from '../practice-round';
 import { DONE_FOR_TODAY, practiceToday } from '../practice-today';
 import { loadPractice } from '../../practice/store';
 import { BookCover } from './BookCover';
@@ -424,10 +424,10 @@ function PracticeRows() {
   return (
     <>
       <PracticeRow done={done} />
-      {round && (
-        <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round.words, 'home')}>
+      {round.length > 0 && (
+        <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round, 'home')}>
           <Icon name="play" size={22} />
-          <span class="start-row-label">{roundLabel(round, words + phrases > 0)}</span>
+          <span class="start-row-label">{practiseLabel(round.length, 'words', words + phrases > 0)}</span>
         </button>
       )}
     </>

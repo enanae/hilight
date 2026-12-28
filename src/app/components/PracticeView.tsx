@@ -44,8 +44,10 @@ import { CHOOSE_WORDS, type Source } from './practice/StartChoice';
 import { GivenAnswerContext, useHidesAnswer } from './practice/StepCard';
 import type { FindSentence } from './practice/card-parts';
 import type { Run } from './practice/run';
+import { StartWhenDone } from './practice/StartWhenDone';
+import { practiceToday } from '../practice-today';
 import { usePracticeItems } from './practice/use-practice-items';
-import { usePracticeRun } from './practice/use-practice-run';
+import { usePracticeRun, type NewSession } from './practice/use-practice-run';
 import { useSessionCards } from './practice/use-session-cards';
 import { PLACE_NAMES } from '../place-names';
 
@@ -80,8 +82,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     setChosenSource(chosen);
     rememberChoice(lang, chosen);
   };
-  // Choose words to practise (TP6): its page, over the start screen.
-  const [making, setMaking] = useState(false);
+  // Before a session: the start, everything there is to practise (once today is done, when the start is another page),
+  // or Choose words to practise (TP6).
+  const [page, setPage] = useState<'start' | 'choose' | 'make'>('start');
   const [run, setRun] = useState<Run | null>(null);
 
   const items = usePracticeItems({ lang, config, starts, ahead, now });
@@ -124,15 +127,24 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const session = keepSession(lang, made, items.builtIn);
     const chosen: Source = `session:${session.id}`;
     setSource(chosen);
-    setMaking(false);
-    round.start({ source: chosen, size: made.size, from: 'menu', items: items.sessionItems(session) });
+    begin({ source: chosen, size: made.size, items: items.sessionItems(session) });
+  }
+
+  /** Start a session from the menu; afterwards Practice opens on its start again. */
+  function begin(session: Omit<NewSession, 'from'>): void {
+    setPage('start');
+    round.start({ ...session, from: 'menu' });
   }
 
   const close = closePractice;
+  const done = practiceToday(lang, now()).done;
+  const pageBefore = page === 'make' && done ? 'choose' : 'start';
   const item = run?.session.queue[0];
   let body: JSX.Element;
-  if (making && !run) {
+  if (page === 'make' && !run) {
     body = <MakeSession config={config} levels={items.practisedLevels} lists={items.lists} lang={lang} available={(made) => items.sessionItems(made).length} onStart={startMade} />;
+  } else if (page === 'start' && done && !run) {
+    body = <StartWhenDone lang={lang} now={now} getReady={cards.getReady} onPractise={(words) => begin({ source: 'any', size: words.length, items: words })} onChoose={() => setPage('choose')} />;
   } else if (!run) {
     body = (
       <ChooseSession
@@ -141,13 +153,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         now={now}
         ahead={ahead}
         items={items}
+        done={done}
         source={source}
         onSource={setSource}
         paused={round.paused}
         onResume={round.resume}
         getReady={cards.getReady}
-        onStart={(chosen, size) => round.start({ source: chosen, size, from: 'menu', items: items.itemsOf(chosen) })}
-        onMake={() => setMaking(true)}
+        onStart={(chosen, size) => begin({ source: chosen, size, items: items.itemsOf(chosen) })}
+        onMake={() => setPage('make')}
         onClose={close}
       />
     );
@@ -176,10 +189,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   return (
     <PracticeFrame
-      title={run?.source === 'ahead' ? 'Warm-up' : making && !run ? CHOOSE_WORDS : PLACE_NAMES.practice}
+      title={run?.source === 'ahead' ? 'Warm-up' : page !== 'start' && !run ? CHOOSE_WORDS : PLACE_NAMES.practice}
       onClose={close}
       // Not at a session's end, whose own buttons lead on: to the book, or to more words (27 Dec 2026).
-      back={run && item !== undefined && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: round.toStart } : making && !run ? { label: PLACE_NAMES.practice, onBack: () => setMaking(false) } : null}
+      back={run && item !== undefined && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: round.toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
     >
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={round.back}>

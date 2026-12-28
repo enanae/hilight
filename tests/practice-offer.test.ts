@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 // "Practise 7 words" in Vocabulary and at a chapter's end: which words it takes, and what it says.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { practiseLabel, wordsNotPractisedToday, wordsToPractise } from '../src/app/practice-offer';
+import { offerLabel, wordsNotPractisedToday, wordsToPractise } from '../src/app/practice-offer';
 import { closeDialog, modal, openPracticeRound, openVocabulary, panel } from '../src/app/state';
 import { keepPaused, forgetPaused, type PausedRun } from '../src/practice/paused';
 import { DAY_MS, type PracticeRecord } from '../src/practice/schedule';
@@ -44,19 +44,19 @@ describe('which words the button takes', () => {
   });
 
   it('goes on with the rest of a round stopped halfway, while all of it is listed', () => {
-    const run: PausedRun = { session: { queue: ['tres', 'cuatro', 'uno'], answered: ['uno', 'dos'], missed: ['uno'], log: [{}, {}] } as never, source: 'any', from: 'book', levels: [], shownSteps: [], firstSteps: [], before: null, at: NOW - 1000 };
+    const run: PausedRun = { session: { queue: ['tres', 'cuatro', 'uno'], answered: ['uno', 'dos'], missed: ['uno'], log: [{}, {}] } as never, source: 'any', from: 'book', levels: [], firstSteps: [], before: null, at: NOW - 1000 };
     keepPaused('es', run);
     const offer = wordsToPractise('es', ['uno', 'dos', 'tres', 'cuatro'], NOW);
     expect(offer).toEqual({ items: ['tres', 'cuatro'], leftOver: true });
-    expect(practiseLabel(offer)).toBe('Practise the other 2 words');
+    expect(offerLabel(offer)).toBe('Practise the other 2 words');
     expect(wordsToPractise('es', ['uno', 'dos', 'tres'], NOW).leftOver).toBe(false);
   });
 });
 
 it('says how many come', () => {
-  expect(practiseLabel({ items: ['a'], leftOver: false })).toBe('Practise 1 word');
-  expect(practiseLabel({ items: ['a', 'b'], leftOver: false }, 'phrases')).toBe('Practise 2 phrases');
-  expect(practiseLabel({ items: ['a'], leftOver: true })).toBe('Practise the last word');
+  expect(offerLabel({ items: ['a'], leftOver: false })).toBe('Practise 1 word');
+  expect(offerLabel({ items: ['a', 'b'], leftOver: false }, 'phrases')).toBe('Practise 2 phrases');
+  expect(offerLabel({ items: ['a'], leftOver: true })).toBe('Practise the last word');
 });
 
 it('goes back to Vocabulary when Practice was opened there, and only then', () => {
