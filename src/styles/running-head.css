@@ -34,8 +34,7 @@
   width: 100%;
   height: var(--hl-head-h);
   --caret-room: 1.25em;
-  /* The house stands at the head's foot, near the page: in an app opened from the iPhone's Home Screen, iOS blurs the
-     top of the screen down to about 30 px, and the roof's tip starts there (--top-blur, base.css). */
+  /* The house stands at the head's foot, near the page. */
   padding: 0 var(--space-6) 2px;
   border: 0;
   background: var(--desk);

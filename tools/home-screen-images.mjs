@@ -156,9 +156,6 @@ const SCREENS = [
   { name: 'ipad-9-7', width: 768, height: 1024, ratio: 2, top: 20, bottom: 0, side: 0, landBottom: 0 },
 ];
 
-/** base.css's --top-blur in a Home Screen app on an iPhone or iPad, in CSS px. */
-const TOP_BLUR = 24;
-
 /** The built app, served at /hilight/ as on the site, without its scripts: what shows before they run. */
 function serveFrame() {
   const TYPES = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -179,12 +176,12 @@ function serveFrame() {
 const BOOK_WAS_OPEN = `try { localStorage.setItem('hilight-last-title', ' '); } catch (e) {}`;
 
 /**
- * After it loads: the band a Home Screen app leaves under the status bar (base.css sets it only in a Home Screen app
- * on iOS, which Chrome is not), and the frame without the book's name and the opening steps, which differ by book.
+ * After it loads: the frame without the book's name and the opening steps, which differ by book. It starts at the very
+ * top, as the reading screen does (--app-top, base.css).
  */
 const EMPTY_FRAME = `(() => {
   const style = document.createElement('style');
-  style.textContent = ':root { --top-blur: ${TOP_BLUR}px !important; } #boot-frame .boot-title, #boot-frame .boot-page > * { visibility: hidden !important; }';
+  style.textContent = '#boot-frame .boot-title, #boot-frame .boot-page > * { visibility: hidden !important; }';
   document.head.append(style);
   return document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
 })()`;

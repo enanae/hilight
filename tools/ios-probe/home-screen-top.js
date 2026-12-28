@@ -1,7 +1,8 @@
-// The top of the reading screen in an app opened from the iPhone's Home Screen, where iOS draws a blur of its own over
-// the page (base.css, --top-blur). The hand puts HiLight on the Home Screen from Safari and opens it there; then the
-// reading screen is pictured with each way of placing its top in LOOKS, cut out at full size (top-*.png). `pack` ends
-// in the colour scheme: es-light or es-dark. Run with the iphone-probe workflow.
+// The top of HiLight in an app opened from the iPhone's Home Screen, which iOS 27 blurs unless a fixed strip in one colour
+// lies at the top of the page (base.css, .blur-stopper). The hand puts HiLight on the Home Screen from Safari and opens it
+// there; then the reading screen and what opens over it are pictured, cut out at full size (top-*.png), and once more
+// without the strip, to see that iOS still blurs there and the strip is what stops it. `pack` ends in the colour scheme:
+// es-light or es-dark. Run with the iphone-probe workflow, on the Mac with iOS 27 ("mac": "xcode-27").
 (() => {
   const STEP_KEY = 'hilight-probe-home-screen-top';
   const PACK_KEY = 'hilight-probe-pack';
@@ -9,35 +10,20 @@
   /** The simulator draws some seconds behind the page. */
   const DRAWN_MS = 5000;
 
-  const band = (px) => `:root { --top-blur: ${px}px !important; }`;
-  const STRIP = '#probe-strip { position: fixed; inset: 0 0 auto; height: 12px; background: var(--desk); pointer-events: none; }';
-  const FIXED_HEAD = '.running-head-title { position: fixed; inset: 0 0 auto; }';
-  const LOOKS = {
-    'as-built': '',
-    'band-24': band(24),
-    'band-12': band(12),
-    'band-0': band(0),
-    'strip-band-24': band(24) + STRIP,
-    'strip-band-12': band(12) + STRIP,
-    'strip-over-band-0': band(0) + STRIP + '#probe-strip { z-index: 1; }',
-    'strip-under-band-0': band(0) + STRIP + '#probe-strip { z-index: -1; }',
-    'fixed-head-band-0': band(0) + FIXED_HEAD,
+  const e2e = () => window.__e2e;
+  const press = async (label, within) => (await until(() => e2e().button(label, within), label)).click();
+  const openPlace = async (name) => {
+    await press('Menu', '#footline');
+    await press(name, '#desk');
   };
 
   answerForWiktionary();
 
-  async function pictureEachLook() {
-    const strip = Object.assign(document.createElement('div'), { id: 'probe-strip' });
-    const style = document.createElement('style');
-    document.head.append(style);
-    document.body.prepend(strip);
-    for (const [name, css] of Object.entries(LOOKS)) {
-      style.textContent = css;
-      await sleep(DRAWN_MS);
-      const house = document.querySelector('.house-mark')?.getBoundingClientRect();
-      await post('/probe/report', { step: name, house: house && [house.top, house.bottom], safeTop: screen.height - innerHeight, scrolls: document.scrollingElement.scrollHeight > innerHeight, faults: [] });
-      await post(`/probe/shot?name=top-${name}`);
-    }
+  async function picture(name) {
+    await sleep(DRAWN_MS);
+    const house = document.querySelector('.house-mark')?.getBoundingClientRect();
+    await post('/probe/report', { step: name, house: house && [house.top, house.bottom], faults: [] });
+    await post(`/probe/shot?name=top-${name}`);
   }
 
   async function walkTheHomeScreenApp() {
@@ -48,9 +34,19 @@
       localStorage.setItem('hilight-first-hint', 'seen');
       return location.reload();
     }
+    await picture('start');
     await openTheBook('spanish');
     await until(() => document.querySelector('.house-mark'), 'the house');
-    await pictureEachLook();
+    await picture('reading');
+    for (const [place, selector] of [['Vocabulary', '#vocab-panel.open'], ['Settings', '.frame-page']]) {
+      await openPlace(place);
+      await until(() => document.querySelector(selector), place);
+      await picture(place.toLowerCase());
+      await press('Close', selector);
+    }
+    await picture('reading-again');
+    document.querySelector('.blur-stopper').remove();
+    await picture('without-the-strip');
     await post('/probe/report', { step: 'done', faults: [] });
     await window.hand.end();
   }

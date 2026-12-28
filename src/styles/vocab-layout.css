@@ -5,7 +5,8 @@
 @media (max-width: 600px), (max-height: 500px) {
   .reader-area.open ~ .vocab-panel.frame,
   .vocab-panel.frame {
-    top: 0;
+    /* Below the blur also over a book, whose own screen starts at the very top (--app-top, base.css). */
+    top: calc(var(--top-blur) - var(--app-top));
     border-width: 0;
     border-radius: 0;
     box-shadow: none;

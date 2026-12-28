@@ -22,7 +22,7 @@
   --frame-handle-h: 18px;
 }
 :root:has(.reader-area.open) {
-  --frame-top: calc(var(--top-blur, 0px) + 2rem);
+  --frame-top: calc(var(--app-top) + 2rem);
 }
 
 /* --- The parts --- */

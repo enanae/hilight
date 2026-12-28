@@ -135,17 +135,21 @@ export async function topStripStaysAndMovesWhenAWordIsIgnored(ctx) {
 }
 
 /**
- * In the Home Screen app iOS blurs the top of the page itself, so the app starts below a 24 px band (--top-blur,
- * base.css; the lowest sharp offset measured on iPhones with and without the Dynamic Island, PR 184). The blur fades
- * out about 30 px down, so the house starts there.
+ * In the Home Screen app iOS blurs the top of the page, so places with text there start below a 24 px band (--top-blur,
+ * base.css). The reading screen has only the house at its top, so it starts at the very top (Ane, 28 Dec 2026).
  */
-export async function theHouseStandsBelowTheHomeScreenBlur(ctx) {
+export async function theHouseStandsAtTheVeryTopAndTextBelowTheBlur(ctx) {
   const page = await ctx.newPage({ width: 390, height: 844 });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => document.documentElement.style.setProperty('--top-blur', '24px'));
+  const topOf = (selector) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top, selector);
+  assert.ok((await topOf('.app-header')) >= 24, 'the start page begins below the blur');
   await page.openBook(ctx.books.spanish);
   const house = await page.evaluate(() => document.querySelector('.house-mark').getBoundingClientRect().toJSON());
-  assert.ok(house.top >= 24 + 4 && house.bottom <= 24 + 32, `the house within the head, clear of the blur (${JSON.stringify(house)})`);
+  assert.ok(house.top >= 0 && house.bottom <= 32, `the house within a head at the very top (${JSON.stringify(house)})`);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .frame-title')?.getBoundingClientRect().height > 0, { message: 'Vocabulary' });
+  assert.ok((await topOf('#vocab-panel .frame-title')) >= 30, "Vocabulary's title is below the blur");
 }
 
 /** Draw a finger across the two words starting at the first "la" followed by "casa", as a reader saves a phrase. */
