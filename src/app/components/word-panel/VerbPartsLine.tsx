@@ -24,13 +24,13 @@ export function VerbPartsLine({ parts, lang, onOpen, class: extra }: { parts: Ve
     <>
       <span class="book-lang" lang={lang}>
         {text}
-      </span>
+      </span>{' '}
       <span class="word-panel-low-part-meaning">{says}</span>
     </>
   );
   const verb = (
     <>
-      <WordLink word={parts.verb} language={lang} onOpen={onOpen} />
+      <WordLink word={parts.verb} language={lang} onOpen={onOpen} />{' '}
       {parts.pronoun && (
         <span class="book-lang" lang={lang}>
           {parts.pronoun}
@@ -39,27 +39,26 @@ export function VerbPartsLine({ parts, lang, onOpen, class: extra }: { parts: Ve
     </>
   );
   const plus = <span class="word-panel-low-part-join">+</span>;
+  const look = 'word-panel-low-parts verb-parts' + (extra ? ` ${extra}` : '');
+  // A sentence, which goes on to the next line between any two words of it on a small phone.
+  if (parts.kind === 'form of')
+    return (
+      <p class={`${look} verb-parts-sentence`}>
+        {piece([parts.word, parts.pronoun].filter(Boolean).join(' '), `${FINISHED} form of`)} {verb}
+      </p>
+    );
   return (
-    <p class={'word-panel-low-parts verb-parts' + (extra ? ` ${extra}` : '')}>
-      {parts.kind === 'form of' ? (
-        <>
-          <span class="word-panel-low-part">{piece([parts.word, parts.pronoun].filter(Boolean).join(' '), `${FINISHED} form of`)}</span>
-          <span class="word-panel-low-part">{verb}</span>
-        </>
-      ) : (
-        <>
-          {parts.prefix && <span class="word-panel-low-part">{piece(parts.prefix, FINISHED)}</span>}
-          <span class="word-panel-low-part">
-            {parts.prefix && plus}
-            {verb}
-          </span>
-          {parts.yourself && (
-            <span class="word-panel-low-part">
-              {plus}
-              {piece(parts.yourself, 'yourself')}
-            </span>
-          )}
-        </>
+    <p class={look}>
+      {parts.prefix && <span class="word-panel-low-part">{piece(parts.prefix, FINISHED)}</span>}
+      <span class="word-panel-low-part">
+        {parts.prefix && plus}
+        {verb}
+      </span>
+      {parts.yourself && (
+        <span class="word-panel-low-part">
+          {plus}
+          {piece(parts.yourself, 'yourself')}
+        </span>
       )}
     </p>
   );

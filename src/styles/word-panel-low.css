@@ -236,6 +236,12 @@
   font: calc(17px * var(--book-lang-scale, 1)) var(--book-lang-family, var(--font-book));
   color: var(--text);
 }
+.verb-parts-sentence {
+  display: block;
+}
+.verb-parts .book-lang {
+  white-space: nowrap;
+}
 /* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
 .word-panel-low:has(.word-panel-low-actions-wrap),
 .word-panel-low:has(.word-panel-low-parts) {
