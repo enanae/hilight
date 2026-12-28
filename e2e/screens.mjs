@@ -37,16 +37,15 @@
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
+import { previewServer, viteBin } from './lib/preview-server.mjs';
 import { openCopies, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
@@ -63,7 +62,6 @@ const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
 // HILIGHT_BUILD_DIR lets several runs build side by side without overwriting each other's files.
 const BUILD = process.env.HILIGHT_BUILD_DIR || join(E2E, '.artifacts', 'build');
-const BASE = '/hilight/';
 const SCENE_TIMEOUT_MS = 180_000;
 /** The Chinese and Japanese language pack are large files: their download and start may take a while. */
 const ANALYSER_TIMEOUT_MS = 150_000;
@@ -131,48 +129,11 @@ const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
 // ─── Build and serve (as run.mjs does) ─────────────────────────────────
 
-function viteBin() {
-  const bin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
-  if (!existsSync(bin)) throw new Error('node_modules/vite is missing: run npm install first.');
-  return bin;
-}
-
 function build() {
   const started = Date.now();
   const result = spawnSync(process.execPath, [viteBin(), 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'warn'], { cwd: ROOT, encoding: 'utf8' });
   if (result.status !== 0) throw new Error(`vite build failed:\n${result.stdout}\n${result.stderr}`);
   console.log(`Built the app in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
-}
-
-function freePort() {
-  return new Promise((resolvePort, reject) => {
-    const server = createServer();
-    server.unref();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolvePort(port));
-    });
-  });
-}
-
-async function startPreview(port) {
-  const url = `http://127.0.0.1:${port}${BASE}`;
-  const child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', BUILD, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
-    cwd: ROOT,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let output = '';
-  child.stdout.on('data', (d) => (output += d));
-  child.stderr.on('data', (d) => (output += d));
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    if (child.exitCode !== null) throw new Error(`vite preview exited:\n${output}`);
-    if (await fetch(url).then((r) => r.ok, () => false)) break;
-    if (Date.now() > deadline) throw new Error(`vite preview did not answer at ${url}:\n${output}`);
-    await sleep(100);
-  }
-  return { url, origin: `http://127.0.0.1:${port}`, kill: () => child.exitCode === null && child.kill('SIGKILL'), stop: () => child.exitCode === null && child.kill('SIGTERM') };
 }
 
 function withTimeout(promise, ms, what) {
@@ -1939,7 +1900,8 @@ async function main() {
 
   try {
     if (!options.reuse || !existsSync(join(BUILD, 'index.html'))) build();
-    const server = await startPreview(await freePort());
+    const server = previewServer(BUILD);
+    await server.start();
     cleanups.push(async () => server.stop());
     process.on('exit', () => server.kill());
 
