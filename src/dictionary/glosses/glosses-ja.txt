@@ -1,7 +1,7 @@
 あっという間に	Adverb	in no time, in an instant
 あまりに	Adverb	too, so (much)
-いただける	Verb	to be able to receive (polite)
-うかがえる	Verb	can be seen, can be guessed (from signs)
+いただける	Verb	to be able to receive (polite); could you please (教えていただけますか: could you please tell me?)
+うかがえる	Verb	can be seen, can be guessed (from signs); also: to be able to ask, to be able to visit (humble)
 おうち	Noun	house, home
 おばあちゃん	Noun	grandma, granny
 お供え	Noun	offering (to a god or the dead)
@@ -22,7 +22,7 @@
 ほど遠い	Adjective	far from, nowhere near
 ほんとに	Adverb	really, truly
 もうすぐ	Adverb	soon
-もらえる	Verb	to be able to get, to be able to receive; could you (please do something)
+もらえる	Verb	to be able to get, to be able to receive; could you (手伝ってもらえる?: could you help me?)
 やっていける	Verb	to be able to get along, to be able to manage
 やれる	Verb	to be able to do
 アニータ	Proper noun	Anita (a first name)
@@ -175,7 +175,7 @@
 父さん	Noun	dad
 狩り用	Noun	for hunting
 生かせる	Verb	to be able to make good use of
-生きていける	Verb	to be able to live on
+生きていける	Verb	to be able to go on living, to be able to get by
 生み出せる	Verb	to be able to create, to be able to produce
 申し込める	Verb	to be able to apply
 疑える	Verb	to be able to doubt
@@ -208,7 +208,7 @@
 補える	Verb	to be able to make up for
 覆せる	Verb	to be able to overturn
 見つけ出せる	Verb	to be able to find
-見込める	Verb	can be expected
+見込める	Verb	can be expected (成長が見込める: growth can be expected)
 言い表せる	Verb	to be able to put into words
 許せる	Verb	to be able to forgive
 試せる	Verb	to be able to try out
@@ -242,7 +242,7 @@
 隠せる	Verb	to be able to hide
 雇える	Verb	to be able to employ
 離せる	Verb	to be able to let go of
-頂ける	Verb	to be able to receive (polite)
+頂ける	Verb	to be able to receive (polite); could you please (教えていただけますか: could you please tell me?)
 頑張れる	Verb	to be able to keep trying
 頼める	Verb	to be able to ask (somebody to do something)
 頼れる	Verb	to be able to rely on
