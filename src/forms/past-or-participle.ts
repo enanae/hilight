@@ -1,0 +1,47 @@
+/**
+ * Whether a word that can be a past tense and a past participle alike is the participle where it stands: Norwegian
+ * åpnet is "opened" in "hun åpnet døra" and "(has) opened" in "hun har åpnet døra", Dutch veranderde "changed" or "the
+ * changed (plan)". The form tables list both, the past first, so the panel said "did" for each of them (28 Dec 2026).
+ *
+ * It is the participle after "have", "be" or "become" in the same part of the sentence, right before one of them where
+ * the verb stands last ("die hij verloren heeft"), and between an article or a preposition and another word ("een
+ * veranderde wereld").
+ */
+import { grammarLists } from '../text/grammar-lists';
+import { verbFacts } from '../text/verbs';
+import { isFormOf } from './registry';
+
+const WORD = /[\p{L}\p{M}]+/gu;
+const lastPart = (before: string): string => before.split(/[,;:.!?()«»“”"–—]/u).at(-1)!;
+
+/** `before`, `after`: the text around the word in its sentence. */
+export function isParticipleHere(language: string, before: string, after: string): boolean {
+  const facts = verbFacts(language);
+  if (!facts?.verbSecond) return false;
+  const lists = grammarLists(language);
+  const helps = (word: string | undefined) => word !== undefined && facts.auxiliaries.some((verb) => isFormOf(language, word, verb));
+  const isSubject = (word: string | undefined) => word !== undefined && lists.has('subject', word);
+  const earlier = lastPart(before).toLowerCase().match(WORD) ?? [];
+  const last = earlier.at(-1);
+  const next = /^\s+([\p{L}\p{M}]+)/u.exec(after)?.[1]?.toLowerCase();
+  if (facts.verbLast && helps(next)) return true;
+  // Its own subject stands beside it: "da [ville] han", "at han [ønsket]", but "har han [ønsket]".
+  if (isSubject(next) || (isSubject(last) && !helps(earlier.at(-2)))) return false;
+  // Not "his": "Sein Sohn [erbaute] das Schloss", "van zijn materiaal". Right before it, zijn is "are".
+  if (helps(last) || earlier.some((word) => helps(word) && !lists.has('personal', word))) return true;
+  // A number between them is a year: "i 1999 [behandlet] retten".
+  return next !== undefined && last !== undefined && /\p{L}\s+$/u.test(before) && (lists.has('articles', last) || lists.has('prepositions', last));
+}
+
+const NAMED_PARTICIPLE = /^(?:past participle|supine)\b/u;
+/** The endings a participle takes before a noun: verkaufte(n), veranderde, valgte. */
+const AGREES = /^e[mnrs]?$/u;
+
+/** Whether the word can be its verb's past participle, by the names of the forms in the verb's tables, an ending before a noun included. */
+export function canBeParticiple(forms: readonly { form: string; label: string }[], word: string): boolean {
+  return forms.some(({ form, label }) => {
+    if (!NAMED_PARTICIPLE.test(label)) return false;
+    // Danish demonstreret is demonstrerede before a noun with "the".
+    return word === form || (word.startsWith(form) && AGREES.test(word.slice(form.length))) || (form.endsWith('et') && word === `${form.slice(0, -1)}de`);
+  });
+}
