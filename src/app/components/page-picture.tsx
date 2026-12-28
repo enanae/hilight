@@ -1,23 +1,26 @@
 /**
  * The top and the bottom of the reading screen, drawn small in Settings and Help with the screen's own parts and
- * styles (HouseMark.tsx, BookStrip.tsx, bottom-bar-parts.tsx, running-head.css, footline.css). Only room and size are set for the
+ * styles (HouseMark.tsx, LevelBar.tsx, bottom-bar-parts.tsx, running-head.css, footline.css). Only room and size are set for the
  * pictures (page-picture.css): colours, shapes and words come from the screen, so they follow it.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { KNOWN, UNKNOWN } from '../../types';
-import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
-import { openBookStripCoverage } from '../book-coverage';
+import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
+import { knownShare } from '../../vocab/coverage';
 import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { nextLevelOnPath } from '../level-order';
 import { shelf } from '../shelf';
 import { language } from '../state';
 import { topStrip } from '../top-strip';
-import { StripBar, stripParts, type Part } from './BookStrip';
-import { ChapterOf, HowFar, KnownWords, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
-import { KnownShare, Position } from './Footline';
+import { bookDirection, LevelsFace, shownCoverage } from './BookLevels';
+import { ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
+import { Position } from './Footline';
 import { BooksHouse } from './HouseMark';
+import { useMediaQuery } from '../use-media';
+import { PAGED_SCREEN } from '../vertical-foot';
 import { Icon } from './Icon';
+import { LevelBar, levelParts, type Part } from './LevelBar';
 import { houseHues } from './RunningHead';
 
 /** The example book's words: how much is Known, and how much is at the first level a mark gives. */
@@ -54,7 +57,7 @@ function PageHead({ hues = EXAMPLE_HUES }: { hues?: readonly number[] }): JSX.El
 }
 
 /** The bottom bar: the book's name over the reader's place (`children`), then what else is asked for, and ⋯. */
-function PageFoot({ title, lang, known, strip, rtl = false, children }: { title: string; lang?: string; known?: ComponentChildren; strip?: ComponentChildren; rtl?: boolean; children: ComponentChildren }): JSX.Element {
+function PageFoot({ title, lang, levels, rtl = false, children }: { title: string; lang?: string; levels?: ComponentChildren; rtl?: boolean; children: ComponentChildren }): JSX.Element {
   return (
     <span class="footline">
       <span class="footline-row" dir={rtl ? 'rtl' : undefined}>
@@ -63,9 +66,8 @@ function PageFoot({ title, lang, known, strip, rtl = false, children }: { title:
             {children}
           </NameAndPlace>
         </span>
+        {levels}
         <span class="footline-menu">
-          {known}
-          {strip}
           <span class="footline-end">
             <MenuDots />
           </span>
@@ -83,31 +85,29 @@ function ExamplePlace({ shows }: { shows: BottomBarShows }): JSX.Element {
   );
 }
 
-function ExampleKnown(): JSX.Element {
-  return <KnownWords known={EXAMPLE.known} />;
-}
-
-function ExampleStrip(): JSX.Element {
-  return <StripPicture parts={exampleParts()} />;
-}
-
-/** The strip in its place in the bar, with nothing under a pointer. */
-function StripPicture({ parts, dir }: { parts: readonly Part[]; dir?: 'rtl' | 'ltr' }): JSX.Element {
+/** How much of the book is known, in its place in the bar. */
+function LevelsPicture({ known, parts, dir }: { known: number; parts: readonly Part[]; dir?: 'rtl' | 'ltr' }): JSX.Element {
   return (
-    <span class="book-strip-place">
-      <StripBar class="book-strip" parts={parts} dir={dir} />
+    <span class="footline-levels">
+      <LevelsFace known={known}>
+        <LevelBar class="book-strip" parts={parts} dir={dir} />
+      </LevelsFace>
     </span>
   );
 }
 
+function ExampleLevels(): JSX.Element {
+  return <LevelsPicture known={EXAMPLE.known} parts={exampleParts()} />;
+}
+
 const EXAMPLE_TITLE = 'Your book';
 
-/** The bottom of a page: two lines of text, and the bottom bar with what it says; `known` and `strip`: with how much of the book is known, in a number and in colours. */
-export function BottomBarPicture({ shows, known = false, strip = false }: { shows: BottomBarShows; known?: boolean; strip?: boolean }): JSX.Element {
+/** The bottom of a page: two lines of text, and the bottom bar with what it says; `levels`: with how much of the book is known. */
+export function BottomBarPicture({ shows, levels = false }: { shows: BottomBarShows; levels?: boolean }): JSX.Element {
   return (
     <span class="page-picture" aria-hidden="true">
       <span class="page-picture-lines" />
-      <PageFoot title={EXAMPLE_TITLE} known={known && <ExampleKnown />} strip={strip && <ExampleStrip />}>
+      <PageFoot title={EXAMPLE_TITLE} levels={levels && <ExampleLevels />}>
         <ExamplePlace shows={shows} />
       </PageFoot>
     </span>
@@ -122,19 +122,20 @@ export function ScreenPicture({ title, lang, children }: { title: string; lang: 
       <div class="page-picture-text" lang={lang}>
         {children}
       </div>
-      <PageFoot title={title} lang={lang} known={bottomBarKnown.value === 'show' && <ExampleKnown />} strip={topStrip.value === 'show' && <ExampleStrip />}>
+      <PageFoot title={title} lang={lang} levels={topStrip.value === 'show' && <ExampleLevels />}>
         <ExamplePlace shows={bottomBarShows.value} />
       </PageFoot>
     </div>
   );
 }
 
-/** The open book's strip, once its words are counted. */
-function OpenBookStrip(): JSX.Element | null {
-  const coverage = openBookStripCoverage();
-  if (coverage === null || coverage.total === 0) return null;
-  const fromRight = reader.vertical?.value === true || reader.rtl.value;
-  return <StripPicture parts={stripParts(coverage)} dir={fromRight ? 'rtl' : 'ltr'} />;
+/** How much of the open book is known, as its bottom bar shows it. */
+function OpenBookLevels(): JSX.Element | null {
+  const shown = shownCoverage();
+  // As in the bar itself (Footline.tsx): no room beside "Next page".
+  const paged = useMediaQuery(PAGED_SCREEN) && reader.vertical?.value === true;
+  if (!shown || paged) return null;
+  return <LevelsPicture known={knownShare(shown.words)} parts={levelParts(shown.bar)} dir={bookDirection()} />;
 }
 
 /** The top of the reading screen as it is now, with the reader's own books in the house; an example without a book. */
@@ -156,8 +157,7 @@ export function OpenBookFoot({ shows }: { shows: BottomBarShows }): JSX.Element 
         title={book ? titleOf(book) : EXAMPLE_TITLE}
         lang={book ? language.value : undefined}
         rtl={book !== null && reader.rtl.value}
-        known={bottomBarKnown.value === 'show' && (book ? <KnownShare /> : <ExampleKnown />)}
-        strip={topStrip.value === 'show' && (book ? <OpenBookStrip /> : <ExampleStrip />)}
+        levels={topStrip.value === 'show' && (book ? <OpenBookLevels /> : <ExampleLevels />)}
       >
         {book ? <Position /> : <ExamplePlace shows={shows} />}
       </PageFoot>

@@ -82,6 +82,21 @@ export async function starterBookOpensAtOnce(ctx) {
   assert.match(title, /^Cuentos de Global Storybooks/);
 }
 
+/** A language picked while the reading app is still on its way: the page and the free book are in that language at once. */
+export async function theFreeBookIsInTheLanguagePickedOnASlowConnection(ctx) {
+  const page = await ctx.newPage();
+  const letGo = page.holdRequests('/book-language-');
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  assert.notEqual(await page.evaluate(() => document.querySelector('.start-book-name')?.lang), 'da', 'not Danish before the pick');
+  await page.choose('Language you are learning', 'da', { within: '.start-language' });
+  assert.equal(await page.evaluate(() => document.querySelector('.start-book-name')?.lang), 'da', 'the free book offered');
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
+  await letGo();
+  await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
+  await page.waitFor(() => window.__e2e.content().textContent.includes('Jeg kan lide at læse'), { message: 'the Danish book open' });
+}
+
 /** The first Tab on the start page goes to its one main button, which is last on the page (red team 21 Dec, L8). */
 export async function laptopTheFirstTabGoesToTheMainButton(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800 });

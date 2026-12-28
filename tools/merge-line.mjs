@@ -259,10 +259,16 @@ export class MergeLine {
     return [];
   }
 
+  /** A run that waits for this one takes them. Each label starts a run, and the one before took its pull request already: 55 waited on 27 Dec 2026. */
+  async anotherRunWaits() {
+    return (await this.request('GET', `actions/workflows/${LINE_WORKFLOW}/runs?status=pending&per_page=1`)).total_count > 0;
+  }
+
   /** Starts the line again for those that still wait. If GitHub refuses, they are sent back rather than left waiting. */
   async callNext() {
     const waiting = await this.waiting();
     if (waiting.length === 0) return this.log('Nothing waits in the line.');
+    if (await this.anotherRunWaits()) return this.log(`The next run takes ${numbers(waiting)}.`);
     try {
       await this.request('POST', `actions/workflows/${LINE_WORKFLOW}/dispatches`, { ref: 'dev' });
       this.log(`The line starts again for ${numbers(waiting)}.`);

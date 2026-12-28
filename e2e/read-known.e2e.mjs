@@ -6,6 +6,7 @@
  * and Your books says how much of the story is read.
  */
 import assert from 'node:assert/strict';
+import { knowMuchOfTheBook } from './lib/known-book.mjs';
 
 export const knownDefects = {};
 
@@ -13,7 +14,7 @@ export const knownDefects = {};
 const footline = (page) =>
   page.evaluate(() => ({
     place: document.querySelector('#footline .footline-place')?.innerText.trim() ?? '',
-    known: document.querySelector('#footline .footline-words')?.textContent ?? '',
+    known: document.querySelector('#footline .footline-known')?.textContent ?? '',
   }));
 
 /** Each Contents entry's name and note, Contents open. */
@@ -47,12 +48,10 @@ async function sortFiveKnown(page) {
 export async function phoneEveryNumberAgrees(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  // The bottom bar shows how much is known only when turned on (story PG1).
-  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
-  await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
-  await page.waitFor(() => document.querySelector('#footline .footline-known:not(.footline-words-waiting *)') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book scanned' });
+  await knowMuchOfTheBook(page);
+  await page.waitFor(() => document.querySelector('#footline .footline-known') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book scanned' });
 
   // RK2: the bottom bar says the pages left in the chapter, by default, and how much of the book's text is known.
   let foot = await footline(page);

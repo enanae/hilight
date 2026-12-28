@@ -1,10 +1,14 @@
 {
-  "branch": "claude/project-thread-ugoc2t",
-  "why": "Once more, as the last iPhone did not start: a phrase read aloud as the finger is lifted, after Start reading was pressed: Safari lets a page speak only after a press",
+  "branch": "claude/project-thread-8ur7yf",
+  "why": "Practice, Vocabulary, Settings, Home and a book opened and closed: only the card moves (PR 1606), in Safari and from the Home Screen, now that Safari no longer scrolls the page while its card comes",
   "runs": [
     {
-      "probe": "listen.js",
-      "pack": "es-phrase"
+      "probe": "cards-move.js",
+      "pack": "es"
+    },
+    {
+      "probe": "cards-move.js",
+      "pack": "es-home"
     }
   ]
 }

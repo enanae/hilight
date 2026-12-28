@@ -37,6 +37,7 @@ beforeEach(() => {
   localStorage.removeItem('hilight-book-text-lengths');
   shelf.value = [];
   language.value = 'es';
+  learningLanguage.value = 'es';
   learningAsked.value = false;
   toasts.value = [];
   vi.clearAllMocks();
@@ -76,6 +77,8 @@ describe('a new reader', () => {
     expect(screen.getByRole('menu', { name: 'Which language are you learning?' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'French' }));
     expect(changeLanguage).toHaveBeenCalledWith('fr');
+    // At once, not when the switch is done: it waits for the reading app on a slow connection (27 Dec 2026).
+    expect(screen.getByRole('button', { name: 'Language you are learning: French' })).toBeTruthy();
     expect(learningAsked.value).toBe(true);
   });
 
@@ -85,6 +88,7 @@ describe('a new reader', () => {
     onTestFinished(() => void Object.assign(LANGUAGE_SCORES, { en: measured }));
     Object.assign(LANGUAGE_SCORES, { en: { fit: LEAST_FIT - 1, misleading: MOST_MISLEADING, measured: '2026-12-17' } });
     language.value = 'en';
+    learningLanguage.value = 'en';
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByText('Still in beta, so some definitions may be wrong.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Language you are learning: / }));

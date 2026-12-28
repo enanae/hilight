@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'preact/hooks';
-import { WORD_PANEL, leaveAfterRemoval, stopLeaving } from '../../../motion';
+import { WORD_PANEL, leaveAfterRemoval, stopLeaving } from '../../../leaving';
 
 /** The name the word panel's leaving copy is kept under (motion.ts). */
 const LEAVING_PANEL = WORD_PANEL;

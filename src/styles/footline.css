@@ -149,15 +149,6 @@
   font-weight: 600;
 }
 
-/* "64% known" stands beside the book's strip, apart from the place (RK2). */
-.footline-words {
-  flex: none;
-}
-
-.footline-words-waiting {
-  visibility: hidden;
-}
-
 .footline-end {
   flex: none;
   min-width: 1.5em;
