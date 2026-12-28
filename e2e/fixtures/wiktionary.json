@@ -30,6 +30,7 @@
       ]
     },
     "niña": { "es": [{ "partOfSpeech": "Noun", "language": "Spanish", "definitions": [{ "definition": "girl", "examples": [] }] }] },
+    "меня": { "ru": [{ "partOfSpeech": "Pronoun", "language": "Russian", "definitions": [{ "definition": "genitive/accusative of <a href=\"/wiki/%D1%8F#Russian\" title=\"я\">я</a>: me", "examples": [] }] }] },
     "casa": {
       "es": [
         {

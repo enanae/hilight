@@ -86,3 +86,13 @@ export async function phoneALevelGivenToGirlIsBoysToo(ctx) {
   await page.waitFor(levels, { message: 'the page has both words' });
   assert.equal(await page.evaluate(levels), `${LEARNING},${LEARNING}`, 'niña and niños are Learning');
 }
+
+/** All forms of a word have one level (src/forms/word-pairs.ts), also of a pronoun: "me" and "to me" in Russian, before and while one is selected. */
+export async function phoneFormsOfAPronounHaveOneLevel(ctx) {
+  const page = await openBook(ctx, ctx.books.russianMe, 'ru');
+  await page.markWord('мне');
+  await page.waitFor((level) => window.__e2e.levelsOf('меня').every((shown) => shown === level), { message: 'меня is Learning, as мне is' }, LEARNING);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await staysLearningWhenSelected(page, 'меня', 1, 'me');
+}
