@@ -652,6 +652,8 @@ export function writeBooks(dir) {
     ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
     // Finished verbs: випила of пити, сховався of ховати with -ся, взяла of брати.
     ukrainianFinished: oneChapterBook('uk', 'Дощ', 'Бабуся варить чай, а кіт хоче пити. Оля випила молоко. Почався дощ, і кіт сховався під стіл. Увечері бабуся взяла книжку.'),
+    // A finished verb that is hardly used without się: rozejrzał się, of rozglądać się.
+    polishFinished: oneChapterBook('pl', 'Rozdział pierwszy', 'Anna rozejrzała się po domu.'),
     // A verb the table of forms lists under its partner, zaśpiewać, which its own page does not name.
     polishSinging: oneChapterBook('pl', 'Rozdział pierwszy', 'Anna lubi śpiewać. Jej brat nie chce śpiewać w domu.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),

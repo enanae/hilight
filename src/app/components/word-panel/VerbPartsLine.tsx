@@ -28,13 +28,22 @@ export function VerbPartsLine({ parts, lang, onOpen, class: extra }: { parts: Ve
       <span class="word-panel-low-part-meaning">{says}</span>
     </>
   );
-  const verb = <WordLink word={parts.verb} language={lang} onOpen={onOpen} />;
+  const verb = (
+    <>
+      <WordLink word={parts.verb} language={lang} onOpen={onOpen} />
+      {parts.pronoun && (
+        <span class="book-lang" lang={lang}>
+          {parts.pronoun}
+        </span>
+      )}
+    </>
+  );
   const plus = <span class="word-panel-low-part-join">+</span>;
   return (
     <p class={'word-panel-low-parts verb-parts' + (extra ? ` ${extra}` : '')}>
       {parts.kind === 'form of' ? (
         <>
-          <span class="word-panel-low-part">{piece(parts.word, `${FINISHED} form of`)}</span>
+          <span class="word-panel-low-part">{piece([parts.word, parts.pronoun].filter(Boolean).join(' '), `${FINISHED} form of`)}</span>
           <span class="word-panel-low-part">{verb}</span>
         </>
       ) : (

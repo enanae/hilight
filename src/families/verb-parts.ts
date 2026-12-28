@@ -7,23 +7,29 @@
  */
 import type { FamilyData } from './families';
 
+/** `verb`: the ongoing verb, as its page is named. `pronoun`: the się a Polish verb stands with. */
 export type VerbParts =
   /** Pieces that can be seen in the verb: "ви-" + "пити", "с-" + "ховати" + "-ся". */
-  | { kind: 'built'; prefix: string | null; verb: string; yourself: string | null }
+  | { kind: 'built'; prefix: string | null; verb: string; pronoun: string | null; yourself: string | null }
   /** A finished form that is not the ongoing verb with something before it: взяти of брати, початися of починатися. */
-  | { kind: 'form of'; word: string; verb: string };
+  | { kind: 'form of'; word: string; verb: string; pronoun: string | null };
+
+/** What is left of піти before іти: its prefix is по-, which cannot be seen in it. */
+const NO_PREFIX = 'п';
 
 export function verbParts(data: FamilyData, word: string): VerbParts | null {
   if (data.kind !== 'roots') return null;
-  const ongoing = data.finished?.[word];
-  if (ongoing && !word.endsWith(ongoing)) return { kind: 'form of', word, verb: ongoing };
+  const [ongoing, pronoun = null] = data.finished?.[word]?.split(' ') ?? [];
+  const prefix = ongoing && word.endsWith(ongoing) ? word.slice(0, -ongoing.length) : null;
+  if (ongoing && (prefix === null || prefix === NO_PREFIX)) return { kind: 'form of', word, verb: ongoing, pronoun };
   const whole = ongoing ?? word;
   const without = data.yourself?.[whole];
   if (!ongoing && !without) return null;
   return {
     kind: 'built',
-    prefix: ongoing ? `${word.slice(0, -ongoing.length)}-` : null,
+    prefix: prefix && `${prefix}-`,
     verb: without ?? whole,
+    pronoun,
     yourself: without ? `-${whole.slice(without.length)}` : null,
   };
 }

@@ -17,15 +17,15 @@ const LINES = {
 
 const lineIn = (page, place) => page.evaluate((selector) => document.querySelector(`${selector} .verb-parts`)?.innerText.replace(/\s+/g, ' ').trim() ?? null, place);
 
-async function openUkrainianBook(ctx, size) {
+async function openBookIn(ctx, language, book, size) {
   const page = await ctx.newPage({ ...size, formTables: 'real' });
   // The definitions come from the downloaded dictionary, as for a reader without internet.
   page.answerOutside((request) => (new URL(request.url).hostname === 'en.wiktionary.org' ? UNREACHABLE : null));
   await page.goto(ctx.appUrl);
-  await storeDictionary(page, 'uk');
+  await storeDictionary(page, language);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.ukrainianFinished, { timeout: 30_000 });
+  await page.openBook(book, { timeout: 30_000 });
   return page;
 }
 
@@ -41,7 +41,7 @@ async function picture(page, name) {
 }
 
 export async function phoneFinishedVerbSaysWhatItIsMadeOf(ctx) {
-  const page = await openUkrainianBook(ctx, { width: 393, height: 852, mobile: true });
+  const page = await openBookIn(ctx, 'uk', ctx.books.ukrainianFinished, { width: 393, height: 852, mobile: true });
   await page.markWord('пити');
   for (const [word, line] of Object.entries(LINES)) {
     await openCard(page, word);
@@ -63,7 +63,7 @@ export async function phoneFinishedVerbSaysWhatItIsMadeOf(ctx) {
 }
 
 export async function laptopFinishedVerbOnItsVocabularyPage(ctx) {
-  const page = await openUkrainianBook(ctx, { width: 1280, height: 800, mobile: false });
+  const page = await openBookIn(ctx, 'uk', ctx.books.ukrainianFinished, { width: 1280, height: 800, mobile: false });
   await openCard(page, 'сховався');
   await picture(page, 'laptop-card');
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
@@ -73,5 +73,14 @@ export async function laptopFinishedVerbOnItsVocabularyPage(ctx) {
   await picture(page, 'laptop-page');
   await page.clickButton('Open ховати', { within: '#vocab-panel .verb-parts' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-word')?.textContent === 'ховати' || null, { message: 'the page of ховати' });
+  await page.close();
+}
+
+export async function phonePolishFinishedVerbStandsWithItsPronoun(ctx) {
+  const page = await openBookIn(ctx, 'pl', ctx.books.polishFinished, { width: 320, height: 640, mobile: true });
+  await openCard(page, 'rozejrzała');
+  assert.equal(await lineIn(page, '.word-panel-low'), 'rozejrzeć się finished (perfective) form of rozglądać się');
+  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.word-panel-low-row').innerText), /imperfective/, 'the ongoing verb is told once');
+  await picture(page, 'panel-rozejrzała');
   await page.close();
 }

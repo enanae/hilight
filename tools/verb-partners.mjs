@@ -26,8 +26,24 @@ export const PARTNER_LANGUAGES = ['uk', 'ru', 'pl'];
 const LEFT_OUT = {
   uk: ['зазнати', 'чекнути', 'загнати'],
   ru: [],
-  pl: ['dojrzeć', 'poważyć'],
+  pl: ['dojrzeć', 'poważyć', 'rozmówić', 'pomówić', 'wrazić'],
 };
+
+/**
+ * The usual partner, where Wiktionary names a rare one or the one of another definition: przestraszyć goes with
+ * straszyć, not with the rare przestraszać, and узнать "to find out" with узнавать, not with знать "to know". Found by a
+ * second reader and by counting both verbs in novels (28 Dec 2026).
+ */
+const USUAL = {
+  uk: 'навчити:вчити навчитися:вчитися поділити:ділити розбудити:будити поїсти:їсти загинути:гинути послати:посилати',
+  ru: 'положить:класть покрыть:покрывать покрыться:покрываться связать:связывать узнать:узнавать послать:посылать прислать:присылать соблюсти:соблюдать пропитать:пропитывать прожить:проживать умыть:умывать умыться:умываться сдержать:сдерживать сжать:сжимать проклясть:проклинать навязать:навязывать обучить:обучать побудить:побуждать погрести:погребать налить:наливать вылить:выливать вытечь:вытекать стечь:стекать разорвать:разрывать содрать:сдирать',
+  pl: 'nauczyć:uczyć zakończyć:kończyć zbudzić:budzić przestraszyć:straszyć zgromadzić:gromadzić zablokować:blokować wyprostować:prostować skrzywić:krzywić spalić:palić rozdrażnić:drażnić skierować:kierować zastosować:stosować załadować:ładować zaparzyć:parzyć zaszczepić:szczepić zamaskować:maskować zaszyfrować:szyfrować schłodzić:chłodzić odizolować:izolować spaść:spadać skrócić:skracać wspiąć:wspinać powlec:powlekać zaprowadzić:zaprowadzać zaprzeczyć:zaprzeczać zawiązać:zawiązywać zadłużyć:zadłużać',
+};
+
+/** Polish verbs that stand with się at least 85 times in 100 (counted in 18 novels), so that the line shows them with it. */
+const WITH_SIE = new Set(
+  'odezwać uśmiechnąć dowiedzieć zgodzić zbliżyć rozlec zjawić ocknąć domyślić opamiętać rozejrzeć ożenić postarać rozejść przydać ozwać otrząsnąć pozbyć podziać rozpłakać ukłonić pojawić wymknąć wzdrygnąć zakochać odważyć przyjrzeć zorientować przyczynić przeżegnać rozpłynąć wedrzeć wspiąć osunąć zachcieć przedrzeć zaroić zżyć ukorzyć żachnąć spodobać zaopiekować potknąć rozsiąść zająknąć naradzić rozgadać wdać wzbić zapodziać zlitować przedostać rozbiec wyzbyć zakraść zaprzyjaźnić przyczaić wkraść wyspać zdrzemnąć doszukać'.split(' '),
+);
 
 /**
  * Verbs with -ся that say the reader does it to themselves, and nothing else in common use, checked by hand one by one.
@@ -35,8 +51,8 @@ const LEFT_OUT = {
  * them apart: "yourself" taken from them was wrong about three times in eight.
  */
 const YOURSELF = {
-  uk: 'одягатися роздягатися вдягатися переодягатися взуватися роззуватися митися умиватися вмиватися голитися бритися купатися ховатися захищатися рятуватися готуватися грітися зігріватися стримуватися тренуватися витиратися причісуватися зачісуватися заспокоюватися розважатися висловлюватися озброюватися',
-  ru: 'одеваться раздеваться переодеваться обуваться разуваться мыться умываться бриться купаться прятаться защищаться обороняться спасаться готовиться греться согреваться вытираться причёсываться успокаиваться сдерживаться тренироваться развлекаться выражаться наряжаться маскироваться кутаться закутываться пудриться накрываться освобождаться вооружаться',
+  uk: 'одягатися роздягатися вдягатися переодягатися взуватися роззуватися митися умиватися вмиватися голитися бритися ховатися захищатися рятуватися готуватися грітися зігріватися стримуватися тренуватися витиратися причісуватися зачісуватися заспокоюватися розважатися озброюватися',
+  ru: 'одеваться раздеваться переодеваться обуваться разуваться мыться умываться бриться прятаться защищаться обороняться спасаться готовиться греться согреваться вытираться причёсываться успокаиваться сдерживаться тренироваться развлекаться наряжаться маскироваться кутаться закутываться пудриться накрываться освобождаться вооружаться',
   pl: '',
 };
 
@@ -114,13 +130,15 @@ function partnerOf(word, verb, verbs) {
   return alike.find((partner) => word.endsWith(partner)) ?? alike[0] ?? candidates[0];
 }
 
-/** What the family file holds: each finished verb with its ongoing one, and each checked verb with -ся with its verb without, where the dictionary has both. */
+/** What the family file holds: each finished verb with its ongoing one (with się where Polish needs it), and each checked verb with -ся with its verb without, where the dictionary has both. */
 export async function verbPartners(language, input) {
   const verbs = await readVerbs(language, input);
+  const usual = new Map(USUAL[language].split(' ').map((pair) => pair.split(':')));
+  for (const [word, partner] of usual) if (verbs.get(partner)?.aspect !== 'ongoing') throw new Error(`${partner}, the usual partner of ${word}, is not an ongoing verb`);
   const finished = {};
   for (const [word, verb] of [...verbs].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const partner = verb.aspect === 'finished' && !LEFT_OUT[language].includes(word) ? partnerOf(word, verb, verbs) : undefined;
-    if (partner) finished[word] = partner;
+    const partner = verb.aspect === 'finished' && !LEFT_OUT[language].includes(word) ? (usual.get(word) ?? partnerOf(word, verb, verbs)) : undefined;
+    if (partner) finished[word] = language === 'pl' && WITH_SIE.has(word) ? `${partner} się` : partner;
   }
   const yourself = Object.fromEntries(
     YOURSELF[language]
