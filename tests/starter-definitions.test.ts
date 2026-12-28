@@ -7,7 +7,7 @@ import languageFiles from '../src/app/language-files.json';
 import { STARTER_BOOKS } from '../src/app/starter-books';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { lookupWord } from '../src/dictionary/lookup';
-import { setStarterPages } from '../src/dictionary/starter-definitions';
+import { isInStarterBook, setStarterPages } from '../src/dictionary/starter-definitions';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 
 vi.mock('../src/vocab/db', () => ({
@@ -68,5 +68,18 @@ describe('a word of the open starter book', () => {
     setStarterPages('uk', '# book x dictionary y format 1\n');
     await lookupWord('uk', 'сонце');
     expect(fetchMock).toHaveBeenCalled();
+  });
+});
+
+describe('whether a word is in the open starter book', () => {
+  afterEach(() => setStarterPages('en', null));
+
+  it('is so for a word it has a page for, and for one the dictionary is known to lack', async () => {
+    setStarterPages('en', '# format 1\nare\tVerb\tpresent of be\nzzz\t\n');
+    expect(await Promise.all(['are', 'zzz', 'elsewhere'].map((word) => isInStarterBook('en', word)))).toEqual([true, true, false]);
+  });
+
+  it('is never so while no starter book is open', async () => {
+    expect(await isInStarterBook('en', 'are')).toBe(false);
   });
 });

@@ -44,6 +44,13 @@ export async function starterSections(language: string, word: string): Promise<S
   return pages && lines ? sectionsFromLines([...lines], nameOnWiktionary(code) ?? '', code, pages.format) : null;
 }
 
+/** Whether the open starter book's file answers for the word. */
+export async function isInStarterBook(language: string, word: string): Promise<boolean> {
+  const code = primaryLanguage(language);
+  const pages = await opened.get(code);
+  return pages ? linesFor(pages, word, code) !== undefined : false;
+}
+
 /** The word with its first letter the other way: Воск for воск, воск for Воск. */
 export function withOtherCapital(word: string, language: string): string {
   const [first = '', ...rest] = word;

@@ -23,6 +23,7 @@ import { opensSentence } from './casing';
 import { missedLately, rememberMissed } from './missed-words';
 import { deviceSaysOffline, isOnline, lastConnectionFailure, onNetworkChange } from './network';
 import { remoteSwitches } from './remote-switches';
+import { isInStarterBook } from './starter-definitions';
 import { fetchAheadSetting } from './settings';
 
 /** What the page tells fetch-ahead; supplied by the app, which owns the reader. */
@@ -237,6 +238,20 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
   };
   const printedOfWord = (word: string): PrintedWord | undefined => printed.get(word) ?? after?.printed.get(word);
 
+  /** Look the word up as the panel will ask for it, `before` included: an Arabic verb after أَنْ is cached apart (arabic-vowels.ts). */
+  const lookUp = async (key: string, request: { signal?: AbortSignal; onRequest?: () => void } = {}): Promise<LookupOutcome> => {
+    const { language, word } = split(key);
+    const as = printedOfWord(word);
+    const result = await lookupWord(language, word, { ...request, background: true, ...(as && { printed: as.text, opening: as.opening, before: as.before }) });
+    if (result.ok) {
+      page.onEntry?.(language, word, result.entry);
+      return 'found';
+    }
+    if (result.reason !== 'not-found') return 'failed';
+    rememberMissed(key);
+    return 'missing';
+  };
+
   const fetchAhead: FetchAhead = createFetchAhead({
     clock,
     words: read,
@@ -248,25 +263,16 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       const as = printedOfWord(word);
       const print = as && { printed: as.text, opening: as.opening, before: as.before };
       const cached = await isLookupCached(language, word, print);
+      // A starter book's word is on the device: it costs no request, so all of the page's words are read, however many.
+      // Their dictionary forms are then known before the reader marks one ("are" is "be", as "is" is).
+      if (!cached && (await isInStarterBook(language, word))) return (await lookUp(key)) !== 'failed';
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
       if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true, ...print }).catch(() => {});
       const entry = cached ? peekLookup(language, word, print ?? {}) : null;
       if (entry) page.onEntry?.(language, word, entry);
       return cached;
     },
-    lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
-      const { language, word } = split(key);
-      const as = printedOfWord(word);
-      // As the panel will ask for it, before included: an Arabic verb after أَنْ is cached apart (arabic-vowels.ts).
-      const result = await lookupWord(language, word, { signal, background: true, onRequest, ...(as && { printed: as.text, opening: as.opening, before: as.before }) });
-      if (result.ok) {
-        page.onEntry?.(language, word, result.entry);
-        return 'found';
-      }
-      if (result.reason !== 'not-found') return 'failed';
-      rememberMissed(key);
-      return 'missing';
-    },
+    lookup: (key, signal, onRequest) => lookUp(key, { signal, onRequest }),
     conditions: () => ({ ...deviceConditions(), foreground: foregroundLookups() > 0 || page.yields?.() === true }),
   });
 
