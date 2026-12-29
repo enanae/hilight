@@ -1026,6 +1026,16 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(patternAt(words(['見えなく', '見える'], ['なる', 'なる']), 1, file('ja'))?.pattern.shown).toBe('〜なくなる');
   });
 
+  it('reads 一般 as "like" after a noun and before 的, not where it is "usually"', () => {
+    expect(patternAt(words(['鐵', '鐵'], ['一般', '一般'], ['的', '的']), 1, file('zh'))?.pattern.shown).toBe('……一般');
+    expect(patternAt(words(['他', '他'], ['一般', '一般'], ['不', '不'], ['吃', '吃']), 1, file('zh'))).toBeNull();
+  });
+
+  it('reads 麼 at the end as 嗎, not inside 甚麼 "what"', () => {
+    expect(patternAt(words(['抄', '抄'], ['下來', '下來'], ['麼', '麼']), 2, file('zh'))?.pattern.shown).toBe('……麼 (older 嗎)');
+    expect(patternAt(words(['在', '在'], ['做', '做'], ['甚', '甚'], ['麼', '麼']), 3, file('zh'))?.pattern.shown).not.toBe('……麼 (older 嗎)');
+  });
+
   it('keeps 〜のほか "besides" out of の他の "other"', () => {
     expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['他', '他'], ['の', 'の'], ['人', '人']), 2, file('ja'))?.pattern.shown).not.toBe('〜のほか');
     expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['ほか', 'ほか'], ['警察', '警察']), 2, file('ja'))?.pattern.shown).toBe('〜のほか');

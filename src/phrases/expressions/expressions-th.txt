@@ -38,7 +38,7 @@
 จะ เห็น ได้ ว่า	it can be seen that
 จาก นั้น	then, after that
 จาก นี้	from now (สองอาทิตย์จากนี้: two weeks from now)
-จำนวน มาก	many, a large number of
+จำนวน มาก	a lot of, many, a large number of
 จำเป็น ต้อง	to have to, to need to
 ชน แก้ว	^ cheers!
 ช่วง บ่าย	the afternoon, in the afternoon
@@ -134,7 +134,7 @@
 พวก คุณ	you; you all; you guys (plural)
 มัก จะ	often; frequently; usually
 มา ก่อน	before, in the past
-มา จาก	to come from
+มา จาก	to come from, to be from
 มา ถึง	to arrive
 มาก ขึ้น	more, increasingly
 มาก ขึ้น เรื่อย	more and more
@@ -205,9 +205,9 @@
 หมด เวลา	time's up
 หมายความ ว่า	to mean, it means that
 หยั่ม มา	^ an exclamation telling someone not to do something, roughly equivalent to "don't"
-หรือ ยัง	... or not; whether
+หรือ ยัง	yet, or not yet (ง่วงหรือยัง: are you sleepy yet?)
 หรือ เปล่า	or not? (at the end of a question)
-หรือ ไม่	or not (in a question)
+หรือ ไม่	or not; whether
 หรือ ไม่ ก็	or else
 หลังจาก ที่	after
 หลังจาก นี้	after this, from now on
@@ -226,7 +226,7 @@
 อยู่ ใกล้	to be near, near
 อย่าง ชัดเจน	clearly
 อย่าง ต่อเนื่อง	continuously, steadily
-อย่าง นั้น	like that, that way, of that sort
+อย่าง นั้น	like that, that way, that
 อย่าง นี้	like this, in this way
 อย่าง น้อย	at least, at worst
 อย่าง มาก	greatly, very much
@@ -331,7 +331,7 @@
 เวลา ที่	the time when, when
 เสีย จริง	really, so very much
 เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (of a king or queen)
-เหมือน กัน	also, as well, too, likewise
+เหมือน กัน	too, also, as well; the same
 เหมือน ว่า	as though; as if; like
 เหมือน เก่า	as before, same as before
 เหลือ ใจ	exceedingly, extremely, very
@@ -358,7 +358,7 @@
 โปรด ติดตาม ตอน ต่อไป	to be continued
 ใคร ก็ตาม	anyone, whoever
 ใคร ขาย ไข่ไก่	who sells chicken eggs?
-ใช่ ไหม	isn't it, is that right
+ใช่ ไหม	right, isn't it (at the end of a question)
 ใช้ประโยชน์ จาก	to make use of, to take advantage of
 ใน กรณี ที่	in case
 ใน กรณี นี้	in this case
