@@ -54,7 +54,7 @@ describe('choices of one shape', () => {
 
   it('tells a Chinese character that is a verb from one that is not', () => {
     expect(entryClass(entryOf('忘', sense('Han character', 'to forget')))).toBe('verb');
-    expect(entryClass(entryOf('忙', sense('Han character', 'busy')))).toBe('han character');
+    expect(entryClass(entryOf('鳥', sense('Han character', 'bird')))).toBe('noun');
   });
 });
 
