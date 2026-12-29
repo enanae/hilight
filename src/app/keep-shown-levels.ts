@@ -12,6 +12,7 @@
  * languages are gone through again when it is opened (forgetKeptShown).
  */
 import { readSittings, loadSittings } from '../diary/sittings';
+import { spellingsToCheck } from '../forms/checked-at-update';
 import { formTable } from '../forms/registry';
 import { followedByLevels, type FormTable } from '../forms/table';
 import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
@@ -127,7 +128,9 @@ export async function keepShownLevels(language: string): Promise<number> {
     return kept;
   }
   const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
-  const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, listOf(entry), saved);
+  const unlisted = await spellingsToCheck(language);
+  if (!unlisted) return 0;
+  const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, { list: listOf(entry), saved, unlisted });
   noteDone(language);
   return kept;
 }
@@ -148,9 +151,10 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
 /**
  * Words that followed another word with an earlier list of usual words. A spelling the reader has not met by itself is
  * kept too where the word it followed was marked with many others at once: the marks name that word, not the spelling.
- * So is a form of a word that has since been paired with another (forms/word-pairs.ts).
+ * So is a form of a word that has since been paired with another (forms/word-pairs.ts), and `unlisted` are the spellings
+ * that no table names as forms of such a word (forms/checked-at-update.ts).
  */
-async function keepFromEarlierList(language: string, table: FormTable, list: number, saved: ReadonlyMap<string, Level>): Promise<number> {
+async function keepFromEarlierList(language: string, table: FormTable, { list, saved, unlisted }: { list: number; saved: ReadonlyMap<string, Level>; unlisted: readonly string[] }): Promise<number> {
   const today = await loadUsualForms(language);
   const earlier = usualListAt(language, list, today);
   const base = table.withoutUsual!;
@@ -169,7 +173,7 @@ async function keepFromEarlierList(language: string, table: FormTable, list: num
     .flatMap((word) => storeSpellings(language, word))
     .flatMap((word) => tables.flatMap((either) => either.formsOf(word)))
     .map((form) => spellingKeyOf(form, language));
-  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked])) {
+  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked, ...unlisted])) {
     if (saved.has(word) || forms.readingOf(language, word) !== undefined) continue;
     const before = followed(word);
     const level = saved.get(before);
