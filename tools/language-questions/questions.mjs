@@ -134,6 +134,7 @@ export const AREAS = [
     area: 'Phrases and grammar',
     questions: [
       { ask: 'Which set phrases does it have?', staysOut: 'Its words stand in a file per language, and having the file is the answer.', answer: 'words', places: ['phrases/expressions.ts#files'], data: 'src/phrases/expressions', note: 'Korean’s stand among its grammar patterns (patterns-ko-phrases.txt), and many Chinese ones in the language pack.' },
+      { ask: 'Which set phrases do everyday sentences use most, to offer as wrong answers in Practice?', staysOut: 'Its phrases stand in a file per language, and having the file is the answer.', answer: 'words', places: ['practice/listed-phrases.ts#everyday'], data: 'src/practice/everyday-phrases' },
       { ask: 'Which grammar patterns are explained?', staysOut: 'Its words stand in a file per language, and having the file is the answer.', answer: 'words', places: ['phrases/grammar-patterns.ts#files', 'phrases/grammar-patterns.ts#intoName'], data: 'src/phrases/patterns' },
       { ask: 'How do its verbs work (endings, pronouns, helping verbs)?', goesIn: 'phrases.verbs', answer: 'words' },
       { ask: 'Can a set phrase be found when its first word changes form?', goesIn: 'phrases.expressionMatching', answer: 'setting', yes: ['es', 'fr', 'de', 'it', 'pt', 'ru', 'tr', 'pl', 'nl', 'sv', 'nb', 'da', 'fi'] },
