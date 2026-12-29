@@ -22,3 +22,6 @@
 싶다	Verb	to want to
 뭐하다	Adjective	to be awkward; 뭐해?: what are you doing?
 개봉하다	Verb	to be released (of a film); to open (a parcel)
+덩이	Noun	lump, chunk
+부리다	Verb	to show (욕심을 부리다: to be greedy); to make a person or an animal work
+호남	Noun	Honam, the south-west of Korea

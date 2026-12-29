@@ -6,6 +6,7 @@
 import { fallbackForms, longEndings } from './fallback-forms';
 import { nameCaseForms } from './name-cases';
 import { withoutParticle } from './korean-particles';
+import { mayBeKoreanParts } from './korean-parts';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
 import { joinedWordsOf } from '../languages/words';
 import { capitalisesNouns } from '../languages/writing';
@@ -171,8 +172,7 @@ const MIN_KOREAN_COMPOUND = 3;
  * other languages. A word with a particle is split without it. The second part is tried as written: Korean nouns do not inflect.
  */
 function koreanSplits(word: string): CompoundSplit[] {
-  const withoutIt = withoutParticle(word);
-  const stems = withoutIt.length > 0 ? withoutIt : [word];
+  const stems = [word, ...withoutParticle(word)];
   const ranked: { split: CompoundSplit; stem: number; rank: number; head: number }[] = [];
   for (const [index, stem] of stems.entries()) {
     const syllables = [...stem];
@@ -180,6 +180,7 @@ function koreanSplits(word: string): CompoundSplit[] {
     for (let at = 1; at < syllables.length; at++) {
       const first = syllables.slice(0, at).join('');
       const head = syllables.slice(at).join('');
+      if (!mayBeKoreanParts(first, head)) continue;
       const short = (at < KOREAN_NOUN ? 2 : 0) + (syllables.length - at < KOREAN_NOUN ? 1 : 0);
       ranked.push({ split: { first, heads: [head] }, stem: index, rank: short, head: syllables.length - at });
     }

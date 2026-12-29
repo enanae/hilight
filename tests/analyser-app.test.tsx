@@ -1,4 +1,4 @@
-import { meaningParts } from '../src/app/components/word-panel/senses';
+import { meaningParts } from '../src/dictionary/explanation';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, retryDefinition } from '../src/app/open-word';
