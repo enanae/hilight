@@ -41,7 +41,7 @@
   inset: -1px 0 -100vh;
   border-top: 1px solid var(--border);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--surface);
+  background: var(--panel-head);
   box-shadow: var(--shadow-up);
 }
 .word-panel-low-sheet[data-edge-moves] :is(.hl-popup-body, .word-panel-low) {

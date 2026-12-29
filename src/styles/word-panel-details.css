@@ -37,9 +37,6 @@
   opacity: 0;
   animation: hl-ph-show 1ms linear 200ms forwards;
 }
-:root[data-book-end-in-view] .footline-wait {
-  background: var(--desk-deep);
-}
 @media (prefers-reduced-motion: reduce) {
   .footline-wait {
     animation: hl-ph-show 1ms linear 200ms forwards !important;

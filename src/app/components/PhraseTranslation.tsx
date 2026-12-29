@@ -5,7 +5,7 @@ import { percentText } from '../../percent';
 import { noTranslationLine } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
-import { downloadAccepted } from '../translation-invite';
+import { downloadAccepted, downloadDeclined, type downloadUnasked } from '../translation-invite';
 import { SourceLabel } from './word-panel/PhraseDefinition';
 import type { DownloadBytes, DownloadProgress } from '../../downloads/file-store';
 import { DOWNLOAD_FAILURE_MESSAGES } from '../../translate/files';
@@ -27,7 +27,9 @@ export type State =
   | { kind: 'link' }
   /** The download of the translation files failed: the reason, a way to try again, and the link. */
   | { kind: 'failed'; message: string }
-  /** A phrase whose download the reader said No thanks to: why there is none (PD3), Download and the link. */
+  /** Needs a download that nobody asked for and the reader said No thanks to before: nothing is shown. */
+  | { kind: 'left out' }
+  /** The reader said No thanks to the download: why a phrase has no translation (PD3), Download and the link. */
   | { kind: 'declined'; downloadMb: number }
   /** A phrase on a device that is offline and has no translation ready: it is added when back online (PD3). */
   | { kind: 'offline' };
@@ -59,7 +61,7 @@ export const TRANSLATION_TOO_SLOW = 'Translating took too long, so HiLight stopp
  * download when it passes a quarter (25, 50, 75 %), then the translation, the question, or why there is none;
  * each as the sheet shows it.
  */
-export function translationSaid(state: State, quarter: { current: number }, from: string, to: string): string | null {
+export function translationSaid(state: State, quarter: { current: number }, from: string, to: string, noun: 'phrase' | 'sentence' = 'phrase'): string | null {
   if (state.kind === 'working') {
     if (state.progress === null) return null;
     const reached = Math.floor(state.progress * 4);
@@ -75,14 +77,52 @@ export function translationSaid(state: State, quarter: { current: number }, from
   if (state.kind === 'ask') return `Translating ${languageName(from)} into ${languageName(to)} on this device needs a one-time download.`;
   if (state.kind === 'failed') return state.message;
   if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
-  if (state.kind === 'declined' || state.kind === 'offline') return noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), false);
+  if (state.kind === 'declined' || state.kind === 'offline') return noun === 'phrase' ? waitingLine(state, from, false) : null;
   return null;
+}
+
+/** Why a phrase has no translation yet, after No thanks or offline. A sentence has only its buttons then. */
+function waitingLine(state: Extract<State, { kind: 'declined' | 'offline' }>, from: string, saved: boolean): string {
+  return noTranslationLine(state.kind === 'offline' ? state : { kind: 'download', mb: state.downloadMb }, languageName(from), saved);
 }
 
 /** Megabytes, with one decimal under 10. */
 function megabytes(bytes: number): string {
   const mb = bytes / 1e6;
   return mb < 10 ? mb.toFixed(1) : String(Math.round(mb));
+}
+
+/** The question before a translation that needs a download first, with the size of it. */
+function DownloadQuestion({ from, to, size, extra, onDownload, onNoThanks }: {
+  from: string;
+  to: string;
+  size: { downloadMb: number; memoryMb: number };
+  extra: ComponentChildren;
+  onDownload: ReturnType<typeof whileWorking>;
+  onNoThanks(): void;
+}) {
+  return (
+    <>
+      <p class="question-main">
+        To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
+      </p>
+      <div class="phrase-translation-actions">
+        <button type="button" class="btn-secondary" onClick={onDownload}>
+          Download and translate
+        </button>
+        <button type="button" class="btn btn-secondary btn-small" onClick={onNoThanks}>
+          No thanks
+        </button>
+        {extra}
+      </div>
+      {/* The size after the buttons: on a short phone the question and its buttons stay whole above the levels and
+          Close (the ergonomics round, PR 636, made that band taller); the size sits just under them. */}
+      <p class="question-detail">
+        The download is {size.downloadMb} MB. It stays on your device, so translating works offline after that. Translating uses about{' '}
+        {size.memoryMb} MB of memory.
+      </p>
+    </>
+  );
 }
 
 /**
@@ -109,7 +149,7 @@ export function PhraseTranslation({
   noneLine,
   onNone,
   onWorking,
-  startDownload = false,
+  needsDownload = 'offer',
 }: {
   text: string;
   /** For a phrase: the sentence it is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
@@ -140,10 +180,10 @@ export function PhraseTranslation({
    */
   onWorking?(progress: number | null): void;
   /**
-   * The reader already pressed Download (the low phrase panel, whose line named the download): it starts at once,
-   * with no second question (promise A-009).
+   * What to do when a download comes first: offer it, start it at once because the reader pressed Download already (the
+   * low phrase panel, whose line named the download, promise A-009), or show nothing (translation-invite.ts).
    */
-  startDownload?: boolean;
+  needsDownload?: ReturnType<typeof downloadUnasked>;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** Saved phrases waiting for a translation got one after the download made here (PD5). */
@@ -166,7 +206,7 @@ export function PhraseTranslation({
   // end (the translation, or why there is none). Emptied when the sheet closes, so nothing more is said after it.
   const quarter = useRef(-1);
   useEffect(() => {
-    const said = translationSaid(state, quarter, from, to);
+    const said = translationSaid(state, quarter, from, to, noun);
     if (said !== null) sheetSaid.value = said;
   }, [state]);
   useEffect(() => () => void (sheetSaid.value = ''), []);
@@ -191,7 +231,8 @@ export function PhraseTranslation({
       setState({ kind: 'offline' });
       return;
     }
-    if (typeof support === 'object' && !startDownload) {
+    if (support !== 'ready' && needsDownload === 'leave out') return setState({ kind: 'left out' });
+    if (typeof support === 'object' && needsDownload === 'offer') {
       setState({ kind: 'ask', downloadMb: support.downloadMb, memoryMb: support.memoryMb });
       return;
     }
@@ -265,30 +306,17 @@ export function PhraseTranslation({
         </p>
       )}
       {state.kind === 'ask' && (
-        <>
-          <p class="question-main">
-            To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
-          </p>
-          <div class="phrase-translation-actions">
-            <button type="button" class="btn-secondary" onClick={whileWorking(() => go(true))}>
-              Download and translate
-            </button>
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              onClick={() => setState(noun === 'phrase' ? { kind: 'declined', downloadMb: state.downloadMb } : { kind: 'link' })}
-            >
-              No thanks
-            </button>
-            {extra?.('ask')}
-          </div>
-          {/* The size after the buttons: on a short phone the question and its buttons stay whole above the levels and
-              Close (the ergonomics round, PR 636, made that band taller); the size sits just under them. */}
-          <p class="question-detail">
-            The download is {state.downloadMb} MB. It stays on your device, so translating works offline after that. Translating uses about{' '}
-            {state.memoryMb} MB of memory.
-          </p>
-        </>
+        <DownloadQuestion
+          from={from}
+          to={to}
+          size={state}
+          extra={extra?.('ask')}
+          onDownload={whileWorking(() => go(true))}
+          onNoThanks={() => {
+            downloadDeclined(from);
+            setState({ kind: 'declined', downloadMb: state.downloadMb });
+          }}
+        />
       )}
       {state.kind === 'done' && (
         <>
@@ -302,7 +330,7 @@ export function PhraseTranslation({
       )}
       {(state.kind === 'declined' || state.kind === 'offline') && (
         <>
-          <p class="hint">{noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), saved)}</p>
+          {noun === 'phrase' && <p class="hint">{waitingLine(state, from, saved)}</p>}
           <div class="phrase-translation-actions">
             {state.kind === 'declined' && (
               <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => go(true))}>

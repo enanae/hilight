@@ -188,7 +188,7 @@ export const QUESTIONS = [
     ask: 'What is due for practice, and what is being practised or sorted?',
     kept: [
       'practice/store.ts#practiceLoaded', 'practice/store.ts#practiceVersion', 'app/warm-up.ts#warmUpRequest', 'app/sort.ts#sortOnly', 'app/sort.ts#sortSitting', 'app/sort.ts#sortOnlyNote', 'app/sort.ts#roundAtEnd', 'app/sort.ts#sortStraight', 'app/sort.ts#sortedEarlier', 'app/sort.ts#readingStarted', 'app/sort.ts#sortTitle',
-      'app/sort-first.tsx#titlePageShown', 'app/components/sort/SortBar.tsx#pickedPlace', 'app/components/practice/DefinitionsSheet.tsx#checking', 'app/components/practice/PhraseDefinitionSheet.tsx#checking', 'app/components/settings/PracticeStart.tsx#sampleLevel',
+      'app/sort-first.tsx#titlePageShown', 'app/components/practice/DefinitionsSheet.tsx#checking', 'app/components/practice/PhraseDefinitionSheet.tsx#checking', 'app/components/settings/PracticeStart.tsx#sampleLevel',
       'hilight-practice', 'hilight-practice-phrase-records', 'hilight-practice-copied', 'hilight-title-page',
     ],
     agree: 'one',

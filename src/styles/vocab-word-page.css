@@ -553,7 +553,6 @@
 .vocab-panel.frame.showing-entry > .frame-last {
   position: relative;
   z-index: 22;
-  background: var(--layer-card);
 }
 /* Where the footline's Close stands for the panel's (a computer with a book open), there is no Close row to stop above. */
 @media (min-width: 600.02px) and (min-height: 500.02px) {

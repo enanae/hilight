@@ -117,7 +117,7 @@
   padding: 0;
   border: 0;
   border-top: 1px solid var(--separator);
-  background: var(--surface);
+  background: var(--panel-head);
   color: var(--text);
   font: inherit;
   font-size: calc(var(--text-base) * var(--own-text-scale, 1));

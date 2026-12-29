@@ -20,15 +20,11 @@
   }
   .joined-row > [aria-pressed='true'] .known-share-bar,
   .chapter-strip-row > i,
-  .chapter-strip-lens,
-  .sort-bar-read {
+  .chapter-strip-lens {
     background: var(--border);
   }
   .chapter-strip-row > i[data-read] {
     background: var(--text-muted);
-  }
-  .sort-bar-ring {
-    border: 2px solid var(--level-text, var(--text));
   }
   .book-cover {
     background: hsl(var(--cover-hue) 32% 82%);

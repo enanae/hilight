@@ -1,4 +1,4 @@
-/** The key's chip on Sort's Save button on a computer is drawn in the button's own text colour, so that it can be read. */
+/** The key's chip on Sort's black button on a computer is drawn in the button's own text colour, so that it can be read. */
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
@@ -14,15 +14,16 @@ async function openSpanish(ctx, size) {
   return page;
 }
 
-export async function desktopKeyChipOnSaveIsReadable(ctx) {
+export async function desktopKeyChipOnTheBlackButtonIsReadable(ctx) {
   const page = await openSpanish(ctx, DESKTOP);
   await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
-  await page.clickButton('In the next pages', { partial: true });
+  // A round of the most common words ends with "Start reading" in black.
+  await page.clickButton('Most common in this book', { partial: true });
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Know it'), { message: 'the first card' });
-  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']) await page.key(key);
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Review before saving'), { message: 'the check' });
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Show the definition'), { message: 'the first card' });
+  for (let i = 0; i < 20; i++) await page.key('ArrowRight');
+  await page.waitFor(() => document.querySelector('.sort-start-reading'), { message: 'the end of the round' });
   const chips = await page.evaluate(() =>
     // Its colours, whether or not this Chrome counts as having a mouse (the chip shows only with one).
     [...document.querySelectorAll('.sort .btn-primary .key-chip')].map((chip) => ({ chip: getComputedStyle(chip).color, button: getComputedStyle(chip.closest('.btn-primary')).color, text: chip.textContent })),

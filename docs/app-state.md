@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 392 things: 230 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
+HiLight keeps 391 things: 229 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -387,14 +387,14 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which level does a word have, and who gave it?
 
 - **Kept in:** 7 values in memory and 5 names on the device.
-- **Changed in:** 10 files. **Read in:** 31 files.
+- **Changed in:** 10 files. **Read in:** 33 files.
 - **Can two places disagree?** The database holds the words. Every tab is told what another tab stored.
 - **Its one home:** src/vocab/vocabulary.ts.
 
 <details><summary>Everything that holds it</summary>
 
 - `app/chapter-end.tsx#markedHere`: changed in 1 file, read in 1 file
-- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 24 files
+- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 26 files
 - `app/vocabulary-version.ts#settledVocabularyVersion`: changed in 1 file, read in 2 files
 - `app/word-levels.ts#removedLevelAt`: changed in 1 file, read in 2 files
 - `vocab/changes.ts#changesVersion`: changed in 1 file, read in 3 files
@@ -427,8 +427,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What is due for practice, and what is being practised or sorted?
 
-- **Kept in:** 16 values in memory and 4 names on the device.
-- **Changed in:** 10 files. **Read in:** 18 files.
+- **Kept in:** 15 values in memory and 4 names on the device.
+- **Changed in:** 9 files. **Read in:** 17 files.
 - **Can two places disagree?** The database holds each word’s record, and the tabs tell each other. What is chosen for one round lives in memory until the round is closed.
 - **Its one home:** src/practice/store.ts, src/app/warm-up.ts and src/app/sort.ts.
 
@@ -437,7 +437,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/components/practice/DefinitionsSheet.tsx#checking`: changed in 1 file, read in 1 file
 - `app/components/practice/PhraseDefinitionSheet.tsx#checking`: changed in 1 file, read in 1 file
 - `app/components/settings/PracticeStart.tsx#sampleLevel`: changed in 1 file, read in 2 files
-- `app/components/sort/SortBar.tsx#pickedPlace`: changed in 1 file, read in 1 file
 - `app/sort-first.tsx#titlePageShown`: changed in 1 file, read in 2 files
 - `app/sort.ts#sortOnly`: changed in 1 file, read in 1 file
 - `app/sort.ts#sortSitting`: changed in 1 file, read in 2 files

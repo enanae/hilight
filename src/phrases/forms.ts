@@ -205,7 +205,7 @@ function keptReadings(readings: Readings, each: (language: string, word: string,
   const of = (language: string): Map<string, string> => {
     let map = known.get(language);
     if (!map) {
-      known.set(language, (map = oneWordForms(readings.read(language))));
+      known.set(language, (map = oneWordForms(language, readings.read(language))));
       for (const [word, form] of map) if (form !== word) each(language, word, form);
     }
     return map;
@@ -484,7 +484,7 @@ export function createFormStore({
 
     learn(language, word, answer, keep = false) {
       // A word that shows another word's level stays with that word: looking it up never takes away the level it shows.
-      const form = oneWordForm(word, saved.showsLevelOf(language, word) ?? answer);
+      const form = oneWordForm(language, word, saved.showsLevelOf(language, word) ?? answer);
       forget(language);
       const map = of(language);
       if (form === word) {
@@ -524,7 +524,7 @@ export function createFormStore({
     readingOf: (language, word) => readAsOf(language).get(word),
 
     readAs(language, word, answer) {
-      const form = oneWordForm(word, answer);
+      const form = oneWordForm(language, word, answer);
       const earlier = readAsOf(language).get(word);
       if (earlier === form) return;
       forget(language);
@@ -543,8 +543,8 @@ export function createFormStore({
 }
 
 /** The dictionary form an entry gives for the word it was asked for: its lemma for an inflected form, else the form it was found under. */
-export function entryForm(word: string, entry: DictionaryEntry): string {
-  return oneWordForm(word, entry.lemma ?? entry.word ?? word);
+export function entryForm(language: string, word: string, entry: DictionaryEntry): string {
+  return oneWordForm(language, word, entry.lemma ?? entry.word ?? word);
 }
 
 /**
@@ -553,13 +553,9 @@ export function entryForm(word: string, entry: DictionaryEntry): string {
  * noun drage, then the verb dra). A sense the word has as itself is offered
  * only when it comes first.
  */
-export function entryForms(word: string, entry: DictionaryEntry): string[] {
-  const offered = [entryForm(word, entry)];
-  for (const definition of entry.definitions) {
-    const form = definition.formOf && definition.lemma && oneWordForm(word, definition.lemma);
-    if (form && !offered.includes(form)) offered.push(form);
-  }
-  return offered;
+export function entryForms(language: string, word: string, entry: DictionaryEntry): string[] {
+  const named = entry.definitions.flatMap(({ formOf, lemma }) => (formOf && lemma ? [oneWordForm(language, word, lemma)] : []));
+  return [...new Set([entryForm(language, word, entry), ...named])];
 }
 
 /** Where the spellings the reader reads as another word are kept. */
@@ -630,7 +626,7 @@ export function mergeReadings(restored: Record<string, Record<string, string>>):
 
 onRemembered((language, word, entry) => {
   // An inflected form's lemma is kept (the lemma cache holds the same answer, see lemmaOf in wiktionary.ts).
-  const learn = () => forms.learn(language, word, entryForm(word, entry), entry.lemma !== undefined && entry.word === word);
+  const learn = () => forms.learn(language, word, entryForm(language, word, entry), entry.lemma !== undefined && entry.word === word);
   // An answer nobody is waiting for (a word looked up ahead) is learnt in a pause between the reader's presses: it
   // may show many words of the page at a new level, and a press then would wait for it (see reader-pause.ts).
   if (foregroundLookups() > 0) learn();

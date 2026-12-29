@@ -3,16 +3,18 @@
  * happens as words are given a level, then which words Next and Previous go to.
  */
 import type { JSX } from 'preact';
-import { useId } from 'preact/hooks';
+import { useId, useState } from 'preact/hooks';
 import { UNKNOWN, type Level } from '../../../types';
 import { readerLevels } from '../../../levels/config';
-import { offPath } from '../../level-order';
+import { offPath, shownLevels } from '../../level-order';
 import { levels } from '../../state';
-import { chooseLevelNames, levelNamesFit, levelNamesShown } from '../../level-names';
+import { chooseLevelNames, levelNamesShown } from '../../level-names';
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { FocusFill } from '../FocusFill';
 import { LevelSample } from '../LevelSample';
+import { LevelNamesFit } from '../word-panel/LevelNamesFit';
+import { asSheet } from '../popup-place';
 import { BookSection, TickRow } from './parts';
 import { readPastKnown } from '../../read-past';
 
@@ -39,7 +41,11 @@ export function MarkingPage(): JSX.Element {
 /** Whether the level buttons show the levels' names, each choice with a drawing of its buttons (level-names.ts). */
 function LevelButtonsChoice(): JSX.Element {
   const id = useId();
+  const onButtons = shownLevels.value;
   const shown = readerLevels(levels.value).filter((level) => !offPath.value.has(level.id));
+  const [fit, setFit] = useState(true);
+  // On a computer Ignore shares the word panel's row (PanelControls.tsx).
+  const cells = asSheet() ? onButtons.length : onButtons.length + 1;
   const choices = [
     { names: true, label: 'With names' },
     { names: false, label: 'Without names' },
@@ -67,7 +73,12 @@ function LevelButtonsChoice(): JSX.Element {
           </button>
         ))}
       </div>
-      {levelNamesShown() && !levelNamesFit(shown) && <p class="try-hint">There are too many level names, or they are too long, to fit on the buttons.</p>}
+      {levelNamesShown() && (
+        <div class="level-names-room">
+          <LevelNamesFit names={onButtons.map((level) => level.name)} cells={cells} onFit={setFit} />
+        </div>
+      )}
+      {levelNamesShown() && !fit && <p class="try-hint">The level names are too many or too long to fit on the buttons in the word panel. To see them there, shorten the names or use fewer levels.</p>}
     </div>
   );
 }

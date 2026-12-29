@@ -156,7 +156,8 @@ describe('the launch pictures are the first frame of today’s app (launch check
       const colour = picture.at(middle, y);
       if (runs.at(-1) !== colour) runs.push(colour);
     }
-    expect(runs.slice(0, 3)).toEqual(['#000000', token(scheme, 'desk'), token(scheme, 'bg')]);
+    // The third is the thin soft line between the two (--edge).
+    expect([runs[0], runs[1], runs[3]]).toEqual(['#000000', token(scheme, 'desk'), token(scheme, 'bg')]);
     expect(runs.at(-1)).toBe(token(scheme, 'desk'));
   });
 });

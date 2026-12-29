@@ -16,19 +16,22 @@
  * above it. bandRows and withIgnore are kept for rows that still show names. The digit keys 1 to 6 follow the same
  * order (popup-keys.ts).
  */
-import { ACTION_KEYS } from '../../action-keys';
+import { ACTION_KEYS, dataKey } from '../../action-keys';
 import { displayLevel, type LevelDef } from '../../../levels/config';
-import type { Level } from '../../../types';
+import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
 import { language, levels } from '../../state';
 import { reader } from '../../book-reader';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { useFollowFinger } from '../../level-row-slide';
-import { levelNamesFit, levelNamesShown } from '../../level-names';
+import { levelNamesLarge, levelNamesShown } from '../../level-names';
+import { LevelNamesFit } from './LevelNamesFit';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
+/** The arrow that gives a level where the row asks for one, as Sort's keys know it (sort-keys.ts). */
+const ARROW_OF: ReadonlyMap<Level, string> = new Map([[UNKNOWN, dataKey('notKnown')], [KNOWN, dataKey('known')]]);
 
 /** Ignore at the band's end: a name, or a word in another language, is not counted and skipped when you step. */
 export interface BandIgnore {
@@ -49,6 +52,7 @@ export function LevelBand({
   disabled = false,
   ignore,
   names: asked,
+  asks = false,
 }: {
   current: number | null;
   label: string;
@@ -59,6 +63,11 @@ export function LevelBand({
   ignore?: BandIgnore | undefined;
   /** False where the reader's own word panel has the levels without names; else as Settings has it. */
   names?: boolean | undefined;
+  /**
+   * The row asks for the level of a word that is gone once it has one (Sort): no line under it names a chosen level, and
+   * ← and → press Unknown and Known, as they answer in Practice.
+   */
+  asks?: boolean;
 }) {
   const shown = shownLevels.value;
   const off = offPath.value;
@@ -70,17 +79,21 @@ export function LevelBand({
   const sample = levelSample(lang);
   const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
-  const names = (asked ?? levelNamesShown()) && levelNamesFit(shown);
+  const wanted = asked ?? levelNamesShown();
+  const [fit, setFit] = useState(true);
+  const names = wanted && fit;
+  const written = shown.map((level) => level.name);
   const rowRef = useRef<HTMLDivElement>(null);
   useFollowFinger(rowRef);
   return (
     <div
-      class={names ? 'level-band level-band-samples level-band-names' : 'level-band level-band-samples'}
+      class={`level-band level-band-samples${names ? ` level-band-names${levelNamesLarge(shown) ? '' : ' level-band-names-small'}` : ''}`}
       role="group"
       aria-label={label}
       data-mark-side={vertical && !names ? markSide(lang) : undefined}
-      style={names ? { '--cells': row.length, '--longest-name': Math.max(...shown.map((level) => level.name.length)) } : undefined}
+      style={names ? { '--cells': row.length, '--longest-name': Math.max(...written.map((name) => name.length)) } : undefined}
     >
+      {wanted && <LevelNamesFit names={written} cells={row.length} onFit={setFit} />}
       <div ref={rowRef} class="level-band-row">
         {row.map((level, i) => {
           // Null is Ignore's slot.
@@ -102,6 +115,7 @@ export function LevelBand({
               data-name={names ? undefined : level.name}
               data-slides=""
               aria-keyshortcuts={keys ? String(key) : undefined}
+              data-key={asks ? ARROW_OF.get(level.id) : undefined}
               disabled={disabled}
               onClick={() => onChoose(level.id)}
             >
@@ -119,7 +133,7 @@ export function LevelBand({
         })}
       </div>
       {/* The chosen level's name, and with the app's own levels what it is for. A space holds the line's height. */}
-      <ChosenLevelName current={current} class="level-band-chosen" />
+      {!asks && <ChosenLevelName current={current} class="level-band-chosen" />}
     </div>
   );
 }

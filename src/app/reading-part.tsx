@@ -16,7 +16,7 @@ import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
 import { language } from './state';
 import { watchForKnownWords } from './common-words-offer';
-import { saveAnswersFromLastVisit } from './sort';
+import { saveAnswersFromEarlierVersion } from './sort';
 import { startUseRecord } from './use-record';
 import { startDiary } from './diary';
 import { watchReading } from './reading-tracker';
@@ -61,7 +61,7 @@ export function startReading(): void {
   stopWorkOnClosedBooks(reader.book);
   // Words read past become Known, where the reader turned that on (R19 Q4).
   watchReadPast();
-  void saveAnswersFromLastVisit();
+  void saveAnswersFromEarlierVersion();
   // Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
   watchReadingTime(() => reader.book.peek() !== null);
 

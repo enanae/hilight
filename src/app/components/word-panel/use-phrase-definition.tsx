@@ -153,7 +153,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
         saved={saved}
         language={lang}
         compact
-        startDownload
+        needsDownload="start"
         onResize={onResize}
         onWorking={(now) => {
           if (now !== null) setFailure(null);
