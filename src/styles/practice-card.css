@@ -170,6 +170,10 @@
 .practice-card:not(.practice-card-held) > .practice-answer-room {
   min-height: var(--practice-answer-room);
 }
+/* What comes later, such as a hint, takes room from the answer, but never all of it: the card scrolls before that. */
+.practice-card-held > .practice-answer-room {
+  min-height: 4rem;
+}
 .practice-answer-unseen {
   visibility: hidden;
 }

@@ -73,13 +73,14 @@ import { PhraseTranslation } from '../PhraseTranslation';
 import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 
 interface Answers {
-  /** `picked`: the choice picked, on a card with choices to pick from. */
+  /** `picked`: the choice picked, on a card with choices to pick from; empty when the reader said "I don’t know". */
   onAnswer(correct: boolean, picked?: string): void;
   /** The answer is being shown: a page turns (sound-feedback.ts). */
   onShown(): void;
 }
 
-/** How the reader answered a card before going back to it with Previous: the choice picked, and whether it was right. */
+/** How the reader answered a card before going back to it with Previous: the choice picked
+ * (empty for "I don’t know"), and whether it was right. */
 export interface GivenAnswer {
   knew: boolean;
   picked?: string;
@@ -252,7 +253,7 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
       <div ref={card} class="practice-card">
         {children(picked !== null)}
       </div>
-      <ReasonLine reason={!picked || picked === right ? null : <WrongAnswerLine behind={behind?.get(picked)} picked={kind.lang ? 'word' : 'definition'} lang={lang} />} />
+      <ReasonLine reason={picked === null || picked === NOT_KNOWN || picked === right ? null : <WrongAnswerLine behind={behind?.get(picked)} picked={kind.lang ? 'word' : 'definition'} lang={lang} />} />
       {/* The answers in the bottom band, in the thumb's reach just above Next (shared parts SP5, drawing 13). */}
       <div class="practice-actions practice-actions-choices">
         <div class={`practice-choices${kind.lang ? ' practice-choice-words' : ''}`} role="group" aria-label={kind.question}>
@@ -492,8 +493,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       <p class="practice-note">{NO_DEFINITION}</p>
     );
   const inSentence = (blank: boolean) =>
-    // The word not found in its sentence leaves no gap: the sentence would show the answer, so it comes with it.
-    sentence && blank && !wordFound ? null : sentence ? (
+    sentence ? (
       <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? (askedForm?.hint ?? undefined) : undefined} />
     ) : (
       searched && <MissingSentenceLine word={word} lang={lang} level={level} blank={blank} />
@@ -572,7 +572,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
             </div>
             {/* Without the word above it, the card says what a fix did under its question. */}
             <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
-            {inSentence(!shown)}
+            {/* The word not found in its sentence leaves no gap: the sentence would show the answer, so it comes with it. */}
+            {(!sentence || wordFound) && inSentence(!shown)}
             {sentence && (shown || wordFound) && <SentenceHint sentence={sentence} lang={lang} translations={translations} answered={shown} />}
           </>
         )}
@@ -580,13 +581,9 @@ export function WordCard(props: WordCardProps): JSX.Element {
         answer={
           <>
             {(!wordFound || reading) && <Headword word={word} printed={printed} level={level} lang={lang} reading={reading} message={false} />}
+            {sentence && !wordFound && inSentence(false)}
             {parts}
-            {/* The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */}
-            {askedForm && (
-              <div class="practice-form-card">
-                <FormCard found={askedForm.found} printed={askedForm.printed} lang={lang} />
-              </div>
-            )}
+            {askedForm && <FormAsked form={askedForm} lang={lang} />}
           </>
         }
       />
@@ -615,6 +612,13 @@ export function WordCard(props: WordCardProps): JSX.Element {
     />
   );
 }
+
+/** The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */
+const FormAsked = ({ form, lang }: { form: NonNullable<ReturnType<typeof useAskedForm>>; lang: string }): JSX.Element => (
+  <div class="practice-form-card">
+    <FormCard found={form.found} printed={form.printed} lang={lang} />
+  </div>
+);
 
 /**
  * Produce's one hint (tense-hint round, Ane 10 Dec): under the sentence, a button that shows the whole sentence in

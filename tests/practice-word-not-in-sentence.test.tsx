@@ -2,6 +2,7 @@
 // Practice opened from Home with no language pack in use: "寝る" is not found in "妹は寝ている". The Produce card showed
 // that sentence whole, answer and all, and Show the word then showed nothing (simulated readers, 27 Dec 2026).
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { seen } from './helpers/seen-on-card';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WordCard } from '../src/app/components/practice/StepCard';
 import { practiceAnswerHidden } from '../src/app/state';
@@ -19,7 +20,7 @@ function produce(word: string, meaning: string, sentence: string, lang = 'ja') {
   );
 }
 
-const sentenceShown = () => document.querySelector('.practice-sentence')?.textContent ?? null;
+const sentenceShown = () => seen('.practice-sentence')?.textContent ?? null;
 
 describe('a Produce card whose word is not found in its sentence', () => {
   it('leaves the sentence out until the word is shown, then shows both', () => {

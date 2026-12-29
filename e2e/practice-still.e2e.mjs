@@ -37,6 +37,16 @@ function placesOf(parts) {
   return out;
 }
 
+/** In the page: why the first lines of the answer shown are out of sight, or null when they are seen. */
+function answerOutOfSight() {
+  const answer = document.querySelector('.practice-answer');
+  if (!answer) return null;
+  const card = answer.closest('.practice-card').getBoundingClientRect();
+  const room = answer.parentElement.getBoundingClientRect();
+  const seen = Math.min(room.bottom, card.bottom) - Math.max(room.top, card.top);
+  return seen >= Math.min(answer.scrollHeight, 60) - 1 ? null : `${Math.round(seen)} of ${answer.scrollHeight} px`;
+}
+
 /** What the card asks the reader to do. */
 const stepName = () => document.querySelector('.practice-task')?.textContent.trim() ?? '?';
 
@@ -72,6 +82,8 @@ async function cardsStayStill(page, { needs = [] } = {}) {
     }
     await settle(page, 400);
     const after = await page.evaluate(placesOf, PARTS);
+    const cut = await page.evaluate(answerOutOfSight);
+    assert.equal(cut, null, `the answer on the ${step} card is in sight (card ${n + 1}): ${cut}`);
     const moved = Object.keys(before)
       .filter((key) => key in after && !key.startsWith('.practice-actions button'))
       .filter((key) => Math.abs(before[key].top - after[key].top) > 1 || Math.abs(before[key].left - after[key].left) > 1)
