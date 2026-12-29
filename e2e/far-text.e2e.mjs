@@ -153,10 +153,7 @@ const firstWord = (page) =>
   page.evaluate(() => {
     const words = window.__e2e.words();
     const box = window.__e2e.scroller().getBoundingClientRect();
-    const index = words.findIndex((s) => {
-      const r = s.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
-    });
+    const index = words.findIndex(window.__e2e.isUncut);
     const word = words[index];
     const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
     return { index, text: word.textContent, lines: (word.getBoundingClientRect().top - box.top) / line };

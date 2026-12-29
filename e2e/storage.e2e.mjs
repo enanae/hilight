@@ -28,15 +28,12 @@ async function marginTap(page, side) {
 
 export const knownDefects = {};
 
-/** The first word of the page not more than half hidden at the top (the place the reader keeps), and where it stands. */
+/** The first word of the page that the top bar does not cut (the place the reader keeps), and where it stands. */
 function firstWordAtTheTop(page) {
   return page.evaluate(() => {
     const top = window.__e2e.scroller().getBoundingClientRect().top;
     const words = window.__e2e.words();
-    const index = words.findIndex((w) => {
-      const r = w.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > top;
-    });
+    const index = words.findIndex(window.__e2e.isUncut);
     const r = words[index].getBoundingClientRect();
     return { index, text: words[index].textContent, fromTop: r.top - top, height: r.height };
   });

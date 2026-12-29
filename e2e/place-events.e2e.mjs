@@ -17,15 +17,12 @@ const SIZES = {
   laptop: { width: 1440, height: 900, mobile: false },
 };
 
-/** The first word at least half on screen: its index among the section's words, its text and its distance from the top, in lines. */
+/** The first word that the top bar does not cut (a line it cuts is hidden, pale-lines.ts): its index among the section's words, its text and its distance from the top, in lines. */
 const firstWord = (page) =>
   page.evaluate(() => {
     const words = window.__e2e.words();
     const box = window.__e2e.scroller().getBoundingClientRect();
-    const word = words.find((s) => {
-      const r = s.getBoundingClientRect();
-      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
-    });
+    const word = words.find((s) => window.__e2e.isUncut(s) && s.getBoundingClientRect().top < box.bottom);
     const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
     return { index: words.indexOf(word), text: word.textContent, lines: (word.getBoundingClientRect().top - box.top) / line, section: window.__e2e.root()?.querySelector('[id]')?.id ?? null };
   });
