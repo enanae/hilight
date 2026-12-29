@@ -1,7 +1,7 @@
 /**
  * The word panel drawn from what the reader has put together (Ane, 27 Dec 2026): the parts stand in the reader's order,
  * what a button opens comes above the buttons so that none of them moves, and what is not on the panel is under
- * "More about this word". Only the dev website and these tests have it.
+ * "More about this word".
  */
 import assert from 'node:assert/strict';
 import { openCasa } from './low-sheet.e2e.mjs';
@@ -142,9 +142,9 @@ export async function theCardOnAComputerHasTheSameParts(ctx) {
   for (const name of ['Listen', 'More about this word', 'Next', 'Ignore', 'Close']) named(now, name);
 }
 
-/** From the menu in the book; `{}` is what is stored where nothing has been chosen yet. */
+/** From the menu in the book, where nothing has been chosen yet. */
 async function openChoices(ctx, settings = {}) {
-  const page = await openCasa(ctx, { ...settings, setup: "if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')" });
+  const page = await openCasa(ctx, settings);
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
   await page.clickButton('Menu');
@@ -204,7 +204,7 @@ export async function undoGivesBackThePanelFromBefore(ctx) {
 /** Ane, 29 Dec 2026: who already uses HiLight keeps the panel they have, until they change it themselves. */
 export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
   const choices = `localStorage.setItem('hilight-word-sheet-definition', 'tap')`;
-  const page = await openCasa(ctx, { formTables: 'real', setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
+  const page = await openCasa(ctx, { formTables: 'real', setup: choices });
   const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/\s*Definition loaded\.$/, ''));
   const isOwn = () => page.evaluate(() => document.querySelector('.hl-popup .own-panel, .hl-popup [data-panel-part]') !== null);
   // The article is written out once the tables of word forms have come.

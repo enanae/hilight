@@ -214,7 +214,7 @@ export async function everyMenuRowHasAKey(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openDesk();
   const chips = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((row) => row.querySelector('kbd')?.dataset.key ?? null));
-  assert.deepEqual(chips, ['V', 'L', 'S', 'A', 'T', 'G', 'B', ',', '?', 'H'], 'a key on every row');
+  assert.deepEqual(chips, ['V', 'L', 'S', 'A', 'E', 'T', 'G', 'B', ',', '?', 'H'], 'a key on every row');
 
   // From the open menu, as a reader who has just read the key there.
   await page.key('a');

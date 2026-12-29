@@ -17,6 +17,7 @@
  * Known by mistake can be put right where it happened (launch plan E10). After
  * a step to another line both go on from the word reached (Ane, 25 Dec 2026).
  */
+import { beginChangingPanel } from './own-word-panel';
 import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
 import { keptSetting, onOrOff } from '../kept-setting';
@@ -185,12 +186,13 @@ export function startWordMode(): boolean {
   return true;
 }
 
-/** Open a word so that its panel can be seen while it is changed: the one last open, or the first on the screen. False when the section has none. */
-export function openWordToChangePanel(): boolean {
+/** Open the word last open, or the first from the screen on, so that its panel can be seen while it is changed. */
+export function openPanelToChange(): void {
   const found = reader.firstStop('every');
-  if (!found) return false;
-  defineWord(found.span);
-  return true;
+  if (!found) return showNotice('There are no words to select here.', 'Go to a page with text, then choose Word panel in the menu again.');
+  bringIntoView(found.span, found.onScreen);
+  defineWord(found.span, 'arrange');
+  beginChangingPanel();
 }
 
 /**
@@ -200,9 +202,13 @@ export function openWordToChangePanel(): boolean {
  * to a line behind the footline, and the page stayed).
  */
 function open(span: HTMLElement, openedBy: OpenedBy, onScreen = false): void {
+  bringIntoView(span, onScreen);
+  openStop(span, openedBy);
+}
+
+function bringIntoView(span: HTMLElement, onScreen: boolean): void {
   const sheetScrolls = widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true;
   if (!sheetScrolls && !onScreen && !isWhollyOnScreen(span)) scrollTo(span);
-  openStop(span, openedBy);
 }
 
 function openStop(span: HTMLElement, openedBy: OpenedBy): void {
