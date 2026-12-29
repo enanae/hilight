@@ -424,7 +424,7 @@ function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMo
                 onClick={onMore}
               >
                 <span class="vb-node-word">{formatCount(rest)} more</span>
-                <span class="vb-node-gloss">{pressWord().toLowerCase()} to see them</span>
+                <span class="vb-node-gloss" lang="en">{pressWord().toLowerCase()} to see them</span>
               </button>
             </li>
           )}
@@ -488,7 +488,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
       {reading && <span class={'vb-node-reading' + ([...reading].length > 5 ? ' long' : '')}>{reading}</span>}
-      <span class="vb-node-gloss">{circleGloss(relative.g) || partsGloss(data, relative)}</span>
+      <span class="vb-node-gloss" lang="en">{circleGloss(relative.g) || partsGloss(data, relative)}</span>
     </button>
   );
 }
