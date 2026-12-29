@@ -189,7 +189,7 @@ all bluff and bluster	talking big but doing nothing
 all but	almost; all except
 all cats are beautiful	a supposed expansion of the acronym ACAB (“all cops are bastards”)
 all change	^ an announcement, heard especially on trains
-all cows eat grass	a mnemonic for the notes found on the spaces of the bass clef staff: A, C, E, G.
+all cows eat grass	a, C, E, G (words for remembering the notes in the spaces of the bass clef)
 all day	during the whole day
 all day long	the whole day
 all dressed	of potato chips: combining the flavours of barbecue, ketchup, and salt and vinegar
@@ -2887,7 +2887,7 @@ fight off	^ to succeed in defeating a challenge, or an attack
 fight one's guts out	to fight as hard as you can
 fight out	^ to settle through conflict
 fight the good fight	^ to battle or try to achieve something for a noble cause
-fight the tape	to make a trade contrary to the overall tendency of prices, i.e.
+fight the tape	to buy while prices fall, or sell while they rise
 fight to the death	^ to take part in a battle in which the winner is the sole survivor
 figure on	^ to account for or rely on a particular fact or notion; to calculate using a set of facts
 figure out	to understand, to work out, to find the answer to
@@ -3126,7 +3126,7 @@ for sport	^ for fun
 for sure	without doubt, certainly
 for that matter	^ as far as that is concerned
 for the ages	especially memorable and noteworthy; deserving to endure for a very long time
-for the asking	^ available for someone to have something just by asking for it, i.e.
+for the asking	^ free to anyone who asks for it
 for the benefit of	in order to help
 for the best	better in the end, though it seems bad now
 for the better	so that things improve
@@ -4980,8 +4980,8 @@ in waiting	^ awaiting something; ready for some occurrence
 in waves	with variable frequency; in large amounts spaced out
 in ways	^ to some extent; partially
 in weal and woe	in both prosperity and adversity; in good times and bad
-in what universe	how..
-in what world	^ how..
+in what universe	how could that ever be true
+in what world	^ how could that ever be true
 in wine	^ in a state of intoxication where the truth is more likely to emerge
 in with a chance	^ having a chance
 in with a shout	having a good chance; likely to succeed
@@ -6158,7 +6158,7 @@ no matter	it is not important; whatever
 no matter how	however much
 no matter that	^ it is unimportant that; it doesn't (didn't) matter that
 no matter what	whatever happens
-no means no	^ categorically no..
+no means no	^ when a person says no, you must stop
 no more	not any longer; nothing further
 no more no less	^ exactly; precisely
 no more than	only, at most
@@ -6767,7 +6767,7 @@ on trial	undergoing a trial in a court of law. (of a person)
 on twos	involving a separate drawing for every two frames of film
 on view	^ open to public inspection
 on watch	^ on duty as a guard or lookout; vigilant; alert
-on what planet	how..
+on what planet	how could that ever be true
 on wing	in flight
 on yer bike	go away! scram!
 on your own	alone; without help
@@ -9769,7 +9769,7 @@ to a large extent	mostly; usually or primarily
 to a lesser extent	occurring somewhat less
 to a man	^ including every person; without exception; unanimously
 to a nicety	to a fine point, with great exactness or accuracy
-to a tick	exactly; perfectly; to a T.
+to a tick	exactly, perfectly
 to a turn	^ to perfection
 to all appearances	so far as anyone can tell by observation; apparently
 to an extent	partly; in part
@@ -10663,7 +10663,7 @@ wonder of wonders	what a wonderful surprise
 woop woop	hooray; a place far from any town
 word for word	using exactly the same words
 word gets around	^ news, especially rumours, are quick to spread
-word is	^ allegedly; it is said (that)...
+word is	^ people say, it is said
 word is bond	I promise that it is true
 word to the wise	here is some good advice
 word up	^ I approve; I agree; hello

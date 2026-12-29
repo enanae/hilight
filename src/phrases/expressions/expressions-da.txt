@@ -1,4 +1,4 @@
-a cappella	a cappella (in the manner of a choir with no instrumental accompaniment)
+a cappella	a cappella, without instruments
 a conto	paid in advance based on an estimate, and then later corrected based on actual consumption
 a la carte	à la carte
 ad gangen	at a time
@@ -20,7 +20,7 @@ al landsens	all sorts of
 al ære værd	deserving full credit
 aldrig i livet	^ never ever! never in a million years!
 alfa og omega	alpha and omega
-alle gode gange tre	third time is the charm.
+alle gode gange tre	third time lucky
 alle og enhver	anyone; a bunch of different people; every single individual without exception
 alle tiders	^ great, wonderful
 alle til hobe	all together
@@ -193,7 +193,7 @@ falde i søvn	to fall asleep
 falde pladask for	to fall head over heels for
 falde på plads	to fall into place
 falde tilbage på	to fall back on
-fanden tage mig	Intensifier.
+fanden tage mig	I'll be damned, damn it (rude)
 fedte for	kiss the ass of, suck up to
 feje benene væk under	sweep the legs of somebody; overwhelm, seduce
 fiksere på	to fixate (on); to become obsessed (with)
@@ -329,7 +329,7 @@ følge op på	to follow up on
 følge trop	to follow suit
 følges ad	to go together, to keep each other company
 før eller siden	sooner or later
-først og fremmest	first and foremost; primarily, most importantly.
+først og fremmest	first of all, above all
 gad vide	I would like to know
 gad vidst	I would like to know
 gang på gang	time after time, again and again
@@ -415,7 +415,7 @@ gå på grund	to run aground; to fail; to lose
 gå på jagt efter	to go in search of
 gå sin egen vej	to go your own way
 gå tabt	to be lost
-gå til makronerne	to treat in a tough manner; to work in a zealous, thorough manner
+gå til makronerne	to go at it hard
 gå til spilde	to go to waste
 gå ud fra	to assume
 gå ud på	to be about
@@ -611,7 +611,7 @@ i færd med	in the process of
 i første omgang	initially
 i gang	going, under way, started
 i gang med	busy with
-i givet fald	if so, in that case.
+i givet fald	if so, in that case
 i god tid	in good time
 i grunden	basically
 i går	yesterday (the day before today)
@@ -667,7 +667,7 @@ i stedet for	instead of
 i stor stil	on a large scale
 i store træk	in broad outline
 i strid med	conflicting with, contrary to
-i så fald	if so, in that case.
+i så fald	if so, in that case
 i søvne	while sleeping
 i takt med	in step with; as
 i tide	in time, not too late
@@ -693,7 +693,7 @@ ind imellem	now and then, in between
 indbilde sig	to imagine
 indleve sig	to empathize with; to identify with
 indtil videre	for the time being, until further notice
-ingen ko på isen	the coast is clear; there is no cause for concern.
+ingen ko på isen	there is nothing to worry about
 ingen vej udenom	no way around
 ingen årsag	^ think nothing of it (said in response to thanks)
 interessere sig	to be interested
@@ -764,7 +764,7 @@ komme ud af skabet	to come out of the closet
 komme ud for	to run into; to suffer
 koncentrere sig om	to concentrate on
 konfirmere sig	to affirm the covenant of your baptism
-kors i røven	^ Expression of strong emotion.
+kors i røven	^ good grief (rude)
 kronen på værket	the perfect finish to a piece of work
 krudt i røven	to be highly energetic
 krumme sig	to curl up, cower
@@ -774,7 +774,7 @@ kvæge sig	to refresh
 kæde sammen	to connect, link up
 kærlig hilsen	Somewhat intimate way of ending an e-mail, letter or similar; yours truly
 købe ind	to do the shopping, to buy in
-køre på skinner	to proceed in an unproblematic manner
+køre på skinner	to go smoothly
 lade et ord falde	to randomly saying something important
 lade hånt om	to disregard
 lade sig gøre	to be possible
@@ -794,7 +794,7 @@ lave om på	change (something else)
 led og ked	sick and tired
 lede efter	to look for
 legitimere sig	to identify (yourself)
-let og elefant	Such that something is avoided.
+let og elefant	easily, without any trouble
 lettere sagt end gjort	easier said than done (easy to propose, but difficult to accomplish)
 leve op til	to live up to
 leve sig ind i	to empathise with
@@ -873,7 +873,7 @@ minde om	to remind of, to be like
 mindst lige så	at least as
 miste sig selv	to lose yourself
 mod uret	anticlockwise
-mon dog	^ Expression of scepticism.
+mon dog	^ I doubt it, I wonder
 more sig	to have fun; to enjoy yourself
 mærke sig	to note, bear in mind (to observe something)
 mæske sig	to stuff yourself, gorge
@@ -882,7 +882,7 @@ ne bis in idem	ne bis in idem
 nedlade sig	to condescend, deign; to stoop to
 nedværdige sig	to stoop to (something); demean, lower yourself
 nej tak	^ no thank you
-never mind	^ Never mind.
+never mind	^ never mind
 nikke en skalle	headbutt
 no homo	^ no homo
 no offense	^ no offence
@@ -1010,14 +1010,14 @@ runde af	round off; finish (of conversation)
 ruste ned	to disarm (reduce the size of your own military forces)
 ryge og rejse	to get lost, to go to hell (rude)
 rykke frem	to advance, to move forward
-ryste ud af ærmet	To mention or produce quickly and easily.
+ryste ud af ærmet	to come up with something quickly and easily
 råde bod på	to make amends; to remedy something wrong or defective
 råde over	to have at your disposal
 røde hunde	rubella, German measles; red dogs
 røgen letter	the smoke clears; a realisation that dawns
 rømme sig	to cough lightly (making sound with the throat to attract attention)
 røre i	to stir in
-røven i vandskorpen	being stuck in a tight corner; being in a critical situation.
+røven i vandskorpen	in a tight spot (rude)
 sande til	to sprinkle with sand; to strew (with) sand
 sandheden er ilde hørt	the truth hurts
 sat sapienti	^ enough said
@@ -1075,7 +1075,7 @@ slippe en vind	to fart
 slippe for	not to have to
 slippe løs	to let loose
 slippe væk	to escape
-sluge en kamel	accept a change or amend (to a proposal).
+sluge en kamel	to accept something you do not like
 slutte sig til	join
 slå fast	to establish, to state firmly
 slå ihjel	to kill
@@ -1101,7 +1101,7 @@ spille den af på	to give a handjob to
 spille en rolle	to play a part, to matter
 spis lige brød til	take it easy and slow down before overreacting; lower expectations to fit reality
 spise brød til	to hold your horses; to restrain yourself
-splitte mine bramsejl	Intensifier associated with pirate stereotypes.
+splitte mine bramsejl	shiver my timbers (a pirate's curse)
 spænde ben	to trip somebody up
 spørge om	to ask about, to ask if
 stadig væk	still
@@ -1228,7 +1228,7 @@ tage udgangspunkt i	to start from
 tage vare på	to take care of, to look after
 tage ved lære	learn
 tage ved næsen	cheat and deceive
-tak for kaffe	^ An expression indicating surprise, astonishment or offence; oh my God.
+tak for kaffe	^ well, I never!
 tak for mad	^ thanks for food
 takket være	thanks to
 tale frit fra leveren	to speak your mind

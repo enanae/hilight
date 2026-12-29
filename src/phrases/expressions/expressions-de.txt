@@ -46,7 +46,7 @@ alter schwede	wow, good heavens
 am anfang	at the beginning; at first
 am arsch	For non-idiomatic uses see am and Arsch
 am arsch vorbeigehen	to be of no interest at all (rude)
-am ball bleiben	To persist, to keep at something.
+am ball bleiben	to keep at something
 am besten	best, it is best to
 am boden zerstört sein	to be devastated
 am ende	at the end of; in the end
@@ -115,7 +115,7 @@ an rütteln	to shake, to rattle (to make a barrier or obstacle shake, attempting
 an sankt nimmerlein	when pigs fly, never
 an schaben	to scrape, chafe, fret
 an schnuppern	to smell, to nose, to sniff
-an sein	^ To be on, shortening of angeschaltet sein as well as of eingeschaltet sein
+an sein	^ to be on, to be switched on
 an sich	in itself, as such; actually
 an sich ziehen	to draw to yourself, to pull towards yourself; to attract
 an stelle von	instead of
@@ -361,7 +361,7 @@ aus dem konzept bringen	to put off, to put off your stride, to throw, to throw o
 aus dem kopf	by heart
 aus dem kreuz leiern	to get something out of someone by nagging
 aus dem nichts	out of nowhere, out of the blue
-aus dem off	without making yourself a distinguished person.
+aus dem off	off screen, unseen (of a voice in a film or on a stage)
 aus dem paulanergarten	being a story about the veracity of which doubt must be expressed: everyone clapped
 aus dem rahmen fallen	to be out of the ordinary
 aus dem ruder laufen	to get out of hand
@@ -437,7 +437,7 @@ besser spät als nie	better late than never
 besser stumm als dumm	In certain situations, it is smarter to not express your opinions
 bestehen auf	to insist on
 bestehen aus	to consist of
-billigend in kauf nehmen	to condone or permit in a reckless manner
+billigend in kauf nehmen	to accept that something bad may happen
 bis auf	except for; down to
 bis auf weiteres	until further notice
 bis bald	see you soon
@@ -656,7 +656,7 @@ einen rückzieher machen	to backpedal
 einen schlussstrich ziehen	to put an end to [with unter ‘a topic, discussion, etc.’]; to find emotional closure
 einen sitzen haben	to be tipsy
 einen strick drehen	to use something against someone in order to hurt them
-einen vogel haben	To have a screw loose; be nuts; be crazy, to have bats in your belfry
+einen vogel haben	to be crazy
 einen vogel zeigen	to make a cuckoo sign
 einen zahn zulegen	to hurry up
 einer sache rechnung tragen	to take something into account
@@ -714,7 +714,7 @@ frohes neues jahr	Happy New Year
 frohes schaffen	have a good day at work
 fröhliche weihnachten	merry Christmas
 früher oder später	sooner or later
-früher war mehr lametta	Things were better in the past.
+früher war mehr lametta	things were better in the old days (said as a joke)
 für alle fälle	just in case
 für ansetzen	to schedule, to set (a meeting, a procedure, an election)
 für aufkommen	to pay for; to compensate for, to carry the cost(s) of
@@ -1005,7 +1005,7 @@ in frage stellen	to question, to challenge, to cast doubt on
 in freier wildbahn	in the wild
 in gang setzen	to start, to set going
 in geraten	to get into, to fall into
-in gewisser weise	in a way, in a manner of speaking
+in gewisser weise	in a way
 in grenzen halten	to be limited in extent; to reduce the extent or scope of
 in gutem glauben	bona fide
 in hemdsärmeln	wearing only a shirt, without a vest etc.
@@ -1149,7 +1149,7 @@ mit den wimpern klimpern	to look pitifully (usually in order to plead for a favo
 mit den wölfen heulen	to follow the masses
 mit der zeit	over time, gradually
 mit der zeit gehen	to keep up with the times
-mit deutschem gruß	A way to close a note or letter.
+mit deutschem gruß	with a German greeting (the end of a letter in Nazi times)
 mit drin steckend	involved, complicit, complicitous
 mit einem körnchen salz	with a grain of salt
 mit einem mal	suddenly, all at once
@@ -1199,7 +1199,7 @@ mit schlafen	to sleep with; to have sex
 mit schäkern	to banter, to dally, to jest
 mit sich bringen	to entail, to implicate, to bring about
 mit sich reden lassen	to be open to reason
-mit sozialistischem gruß	A politically correct way to close a note or letter.
+mit sozialistischem gruß	with socialist greetings (the end of a letter in East Germany)
 mit spielen	to play with
 mit stand	as of
 mit streiten	to argue with
@@ -1267,7 +1267,7 @@ nichts da	no way!; out of the question
 nichts für ungut	no offence, no hard feelings
 nichts geht mehr	rien ne va plus, no more bets
 nichts gutes verheißen	to bode ill
-nichts zu suchen haben	to have no business.
+nichts zu suchen haben	to have no business being somewhere
 nie im leben	never in your life; never ever, not on your life
 nie und nimmer	never ever
 niet- und nagelfest	nailed down (as in: everything that wasn't nailed down)
@@ -1886,7 +1886,7 @@ sich niederlegen	to lie down
 sich niedersetzen	to sit down
 sich niederstrecken	to lie down
 sich normalisieren	to normalize
-sich nudeln	to twirl; to move in a flexible manner (in reference to noodles' softness)
+sich nudeln	to twist and turn
 sich näherkommen	to become closer (socially, with each other)
 sich nähern	to approach, to come near
 sich nähren	to feed on
@@ -2019,7 +2019,7 @@ sich verbiegen	to bend, become bent
 sich verbocken	to become stubborn
 sich verbreiten	to spread, circulate, go around
 sich verbrennen	to burn yourself, to suffer a burning
-sich verbrüdern	to fraternize (to associate with others in a brotherly or friendly manner)
+sich verbrüdern	to become close friends, to fraternise
 sich verbünden	to ally
 sich verbürgen	to guarantee
 sich verdoppeln	to double, redouble
@@ -2056,7 +2056,7 @@ sich verklemmen	to become jammed
 sich verklicken	to misclick (click erroneously)
 sich verknoten	to become knotted
 sich verkriechen	to creep away
-sich verkrümeln	to leave, to retreat, to remove yourself (usually in a quiet and unnoticeable manner)
+sich verkrümeln	to slip away, to go off quietly
 sich verkutzen	to choke (get food etc. into your windpipe)
 sich verkämpfen	to fight to exhaustion; to get stuck (in a fight)
 sich verkürzen	to shorten (become shorter)
@@ -2549,10 +2549,10 @@ zu zweit	in twos, the two of us (or them)
 zugrunde gehen	to perish; to collapse
 zum Ausdruck bringen	to express
 zum Einsatz kommen	to be used
-zum alten eisen zählen	to be outdated, obsolete
+zum alten eisen zählen	to be thought too old
 zum anlass nehmen	to use as an opportunity
 zum ausdruck bringen	to express
-zum ausdruck kommen	to be expressed.
+zum ausdruck kommen	to be expressed
 zum beispiel	for example, for instance
 zum besten geben	to perform, to regale, to offer (a song, story etc.)
 zum download stehen	to be available to download
@@ -2567,7 +2567,7 @@ zum opfer fallen	to be the victim of
 zum ritter schlagen	to knight (to confer a knighthood upon)
 zum saufüttern	in abundance, plentiful
 zum schluss	at the end, finally
-zum schluss kommen	to conclude.
+zum schluss kommen	to come to the end; to come to the conclusion
 zum steinerweichen	heartbreaking, heartrending, breathtaking
 zum teil	partly, in part
 zum teufel	the devil, the hell

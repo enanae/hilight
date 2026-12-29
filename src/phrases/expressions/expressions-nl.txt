@@ -129,7 +129,7 @@ dag moeder	^ an interjection indicating indignation
 dames gaan voor	ladies first
 dan wel	^ or, or else
 dat belooft	^ that bodes well!
-dat wil zeggen	that is to say, that is, i.e.
+dat wil zeggen	that is, that is to say
 de benen nemen	to run away, to make a run for it, to escape by running
 de bloemetjes buiten zetten	to celebrate lavishly, paint the town red
 de boot afhouden	to hold off, to stall, to play for time
@@ -140,7 +140,7 @@ de dans leiden	to call the shots, to call the tune
 de dans ontspringen	to get away scot-free, to get away with murder
 de das omdoen	to kill
 de degens kruisen	to cross swords (to quarrel or argue; to have a dispute)
-de dienst uitmaken	To be in charge.
+de dienst uitmaken	to be in charge
 de geest geven	to give up the ghost, to die or to cease to function
 de hele tijd	all the time
 de huid vol schelden	to scold or berate heavily; to swear at someone intensely
@@ -148,7 +148,7 @@ de knoop doorhakken	to make a decision
 de kroon spannen	to reign supreme, be the best or finest; to take the biscuit
 de kuierlatten nemen	to run away, to make a run for it, to escape by running
 de lading dekken	to be an appropriate description (for something)
-de lakens uitdelen	To be in charge.
+de lakens uitdelen	to be in charge
 de les lezen	to read (someone) the riot act, to reprimand
 de les spellen	to read (someone) the riot act, to reprimand
 de max	fantastic, the best
@@ -177,7 +177,7 @@ de spuigaten uitlopen	to not be acceptable, to be excessive
 de stoute schoenen aantrekken	to pluck up your courage, to gather up your courage
 de strijdbijl begraven	to bury the hatchet, to end hostilities
 de tijd nemen	to take your time
-de vermoorde onschuld spelen	To feign innocence in an indignant or shocked tone.
+de vermoorde onschuld spelen	to act as if you had done nothing wrong
 de voorkeur geven aan	to prefer
 de wet voorschrijven	to boss around
 de wubbes krijgen	to get irritated or worked up
@@ -242,12 +242,12 @@ een olifantshuid hebben	to have a thick skin, to be able to cope with criticism 
 een oor aannaaien	to screw (someone) over
 een open deur intrappen	to state the obvious; to preach to the choir
 een paar	a few, a couple of
-een plaats geven	To come to terms with something, to process it
+een plaats geven	to come to terms with something
 een poets bakken	to play a joke (on)
 een post pakken	receive a poor response or reception; get told off; get a beating; fall
 een rol spelen	to play a part, to matter
 een slaatje slaan	to profit from
-een slinger geven	To kickstart, give a major impulse to.
+een slinger geven	to give something a push
 een speld tussen krijgen	to be unclear, refutable or debatable; to get a word in edgewise
 een stap opzij zetten	to step down
 een straat te ver	going too far
@@ -315,7 +315,7 @@ gezond als een vis	healthy as a horse
 goed bezig	well done, keep it up
 goed van pas komen	to come in handy, to stand someone in good stead
 goed zo	^ well done!; doing well!
-goede bekomst	^ Good wishes addressed at all tablemates after a meal.
+goede bekomst	^ I hope you enjoyed the meal
 graag gedaan	^ you're welcome
 graag hebben	to like (a person)
 groeien als kool	to grow like a weed
@@ -364,7 +364,7 @@ het mis hebben	to be wrong
 het onderspit delven	to lose, be defeated
 het over hebben	to talk about (waar heb je het over?: what are you talking about?)
 het redden	to manage, to cope, to make it
-het rijk alleen hebben	To be home alone, to have your residence all for yourself.
+het rijk alleen hebben	to have the place to yourself
 het schip ingaan	to suffer a loss, to lose, to be scammed
 het spits afbijten	to begin, start
 het veld ruimen	to depart
@@ -412,7 +412,7 @@ in de hand houden	to control, to keep under control
 in de hens	on fire, ablaze, aflame
 in de kiem smoren	to nip in the bud
 in de kinderschoenen staan	to be in its infancy, to be in an early stage
-in de lappenmand zitten	To be ill.
+in de lappenmand zitten	to be ill
 in de loop van	during, in the course of
 in de luren leggen	to fool, to play a prank on, to trick
 in de maling nemen	to fool, deceive
@@ -420,7 +420,7 @@ in de nesten	in deep trouble, screwed
 in de pan hakken	to cut to pieces, to defeat utterly or mercilessly, to annihilate, to rout
 in de piepzak zitten	to worry, to fret, to be anxious
 in de put zitten	to be depressed, to be melancholic, to be downcast
-in de rats zitten	To worry; to be troubled.
+in de rats zitten	to be worried
 in de rede vallen	to interrupt, interpose
 in de regel	as a rule
 in de richting van	towards
@@ -491,7 +491,7 @@ in levenden lijve	in the flesh, in person
 in lichterlaaie	ablaze
 in naam der wet	in the name of the law
 in naam van	in the name of
-in nevelen gehuld	Obscure, shrouded in mystery; mysterious.
+in nevelen gehuld	mysterious, wrapped in mystery
 in orde	in order, all right
 in overweging nemen	to take into consideration
 in petto	in store
@@ -550,7 +550,7 @@ kort van stof	curt
 korte broek	shorts
 koste wat kost	at all costs
 krap bij kas	short of money
-krijg nou wat	^ Expression of surprise or amazement.
+krijg nou wat	^ well, I never!
 kwaad kunnen	to be (potentially) harmful
 kwaad met kwaad vergelden	to get back at someone, to give someone tit for tat
 kwijt raken	to lose
@@ -571,7 +571,7 @@ lekker puh	serves you right
 lelijk als de nacht	ugly as sin
 lieve help	^ heavens above, dear me, goodness gracious
 lijken op	to resemble, look like
-lik op stuk geven	To have an answer ready; to address something (or someone) promptly and decisively.
+lik op stuk geven	to hit back at once, to have an answer ready
 linea recta	directly, straightaway, in a straight line
 linksom of rechtsom	one way or another
 lood om oud ijzer	it makes no difference
@@ -590,7 +590,7 @@ met behulp van	with the help of, by means of
 met betrekking tot	concerning
 met de hulp van	with the help of
 met de klok mee	clockwise
-met de nek aankijken	To scorn, look down on, disregard.
+met de nek aankijken	to look down on somebody, to ignore somebody
 met de nek bezien	look down upon (somebody)
 met de paplepel ingegoten	learned at an early age
 met de poepers zitten	to be nervous, anxious or frightened
@@ -681,7 +681,7 @@ normaal gezien	normally (under normal conditions or circumstances; usually; most
 nota bene	take note
 nou eenmaal	that's just how it is
 nou en	^ so what (reply of indifference)
-nou ja	^ would you look at that!, well well well.
+nou ja	^ oh well, well
 nou nou	^ well, well
 nu eenmaal	just, as a matter of fact;
 nu en dan	now and then, occasionally
@@ -753,14 +753,14 @@ op die manier	in that way
 op dit moment	at the moment
 op een dag	one day
 op een drafje	easily; quickly and not very thoroughly
-op een houtje bijten	To have nothing to eat (due to poverty or famine).
+op een houtje bijten	to have nothing to eat
 op een kluitje	packed together, close to each other
 op een laag pitje	in a state of low intensity or urgency; on the back burner
 op eigen benen staan	to stand on your own two feet (to be independent and self-sufficient)
 op eigen houtje	on your own, without asking
 op en neer	up and down
 op glad ijs bevinden	to skate on thin ice
-op goed geluk	in a shot-in-the-dark manner
+op goed geluk	trusting to luck
 op grond van	on the grounds of, because of
 op handen	close at hand; imminent
 op het eerste gezicht	at first sight
@@ -787,7 +787,7 @@ op staande voet	on the spot, then and there
 op stang jagen	make angry; rile
 op stap	out; on the town
 op stel en sprong	immediately
-op sterven na dood	on your last legs, moribund, almost obsolete
+op sterven na dood	almost dead
 op straat	in the street
 op tijd	on time
 op tilt	gone haywire (behaving erratically or uncontrollably)
@@ -811,7 +811,7 @@ op zijn klompen aanvoelen	to easily understand, realise (come to the realisation
 op zijn lauweren rusten	to rest on your laurels
 op zijn minst gezegd	to say the least, to put it mildly
 op zijn nek krijgen	be bothered with
-op zijn paasbest	in your Sunday best, in a very tidy or decent manner
+op zijn paasbest	in your Sunday best
 op zijn plaat gaan	to fall on your face
 op zijn plaats	in place (at the place where something belongs)
 op zijn strepen staan	not give in; insist (possibly by using own's authority)
@@ -998,7 +998,7 @@ tussen de oren	between the ears (in your mind)
 uit de buurt	away, not nearby
 uit de doeken doen	to explain, to reveal, to outline
 uit de grond stampen	to rapidly build from scratch
-uit de hand lopen	To get out of hand.
+uit de hand lopen	to get out of hand
 uit de kast komen	to come out of the closet
 uit de kunst	excellent
 uit de lucht gegrepen	fictional, made up
@@ -1035,12 +1035,12 @@ van de gestampte pot	unpretentious, common, ordinary
 van de grond gaan	to have sex
 van de grond komen	to take off, to become successful
 van de koude grond	cultivated in the open air while rooted in the soil; amateurish; ill-considered; worthless
-van de leg	Not laying eggs due to stress, disease or some other factor.
+van de leg	upset, out of sorts
 van de oude stempel	of the old school, pertaining to an old-fashioned style or way of thinking
-van de partij	^ Present, involved.
+van de partij	^ there too, taking part
 van de week	this week
 van de weeromstuit	as a result; in response, promptly
-van de wijs	Distraught, confused or upset.
+van de wijs	confused, upset
 van den domme houden	to play dumb (feign stupidity or ignorance)
 van dien aard	such; of such a nature
 van dienst zijn	be on duty; take on a certain role
@@ -1056,7 +1056,7 @@ van jewelste	huge, a hell of a
 van kant maken	to kill
 van kleur	of colour, of colour
 van kleur veranderen	to change colour
-van lieverlee	Little by little; gradually; slowly.
+van lieverlee	little by little, gradually
 van likmevestje	of low quality or competence; worthless, good-for-nothing
 van lotje getikt	off your rocker
 van meet af aan	from the start; from the beginning; from the onset
@@ -1089,7 +1089,7 @@ vechten tegen de bierkaai	to put in effort in vain, to strive for a lost or impo
 veel beterschap	get well soon
 veel plezier	have fun, enjoy yourself
 veels te	way too
-ver van huis	In a difficult situation and far from reaching your goal; in a pickle.
+ver van huis	in trouble, far from what you wanted
 verdeel en heers	divide and conquer, divide and rule
 verkouden als een snip	strongly afflicted with a cold
 verliefd worden	to fall in love
@@ -1119,7 +1119,7 @@ voor elk wat wils	something for everyone (such that each person has something to
 voor elkaar krijgen	to manage, to get done (het voor elkaar krijgen om te: to manage to)
 voor geen meter	very poorly; not at all
 voor gek staan	to be humiliated, to be put in an awkward position
-voor het blok zetten	To put someone in an awkward or humiliating position.
+voor het blok zetten	to leave somebody with no choice
 voor het eerst	for the first time
 voor joker staan	to be humiliated, to be put in an awkward position
 voor lief nemen	to accept, put up with, tolerate; to take for granted

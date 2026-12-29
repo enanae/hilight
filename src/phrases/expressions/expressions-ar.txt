@@ -8,7 +8,7 @@
 أراك لاحقا	^ see you later (said to a man)
 أرضية ملائمة	breeding ground, fertile ground
 أريد أن	I want to
-أستغفر الله	astaghfirullah, I ask God for forgiveness; to do istighfar.
+أستغفر الله	I ask God for forgiveness
 أسطوانة مشروخة	broken record
 أصيب بجروح	to be wounded
 أضعف الإيمان	the least you can do to support a cause
@@ -19,7 +19,7 @@
 أكثر من	more than
 أكثر من اللازم	too much, more than needed
 أكرم من حاتم	extremely generous
-أكل الدهر عليه وشرب	To be worn out, aged, or rendered obsolete by the passage of time.
+أكل الدهر عليه وشرب	worn out, out of date, from another time
 ألا إن	truly, verily, surely
 أليس كذلك	^ isn't it?, isn't it so?
 أم لا	or not
@@ -106,7 +106,7 @@
 الله أعلم	God knows
 الله أكبر	God is greater; oh my God
 اللهم إلا	except perhaps, unless
-اللهم عجل لوليك الفرج	O God, hasten the reappearance for Your guardian [i.e. Muhammad al-Mahdi].
+اللهم عجل لوليك الفرج	O God, let the Mahdi return soon (a Shia prayer)
 المزيد من	more, more of
 المملكة المتحدة	the United Kingdom
 الهاتف المحمول	mobile phone
@@ -115,7 +115,7 @@
 انقلب على عقبيه	to turn on your heel, to turn tail
 بأبهى حلة	to the nines, to the hilt, at its best, at its finest
 بأي حال من الأحوال	in any way; with a negative: in no way
-بإذن الله	"If God permits", "by God's leave"; God willing.
+بإذن الله	God willing, if God allows it
 باسم الله	in the name of God
 بالإضافة إلى	in addition to
 بالإضافة إلى ذلك	in addition to that, besides
@@ -160,7 +160,7 @@
 بل و	moreover, furthermore, not only … but also
 بلا شك	without doubt, undoubtedly
 بلغ السيل الزبى	the matter has become unbearable, reached its limit; enough is enough
-بلغت القلوب الحناجر	felt extreme fear.
+بلغت القلوب الحناجر	everyone was terrified
 بما أن	because, since, as
 بما في ذلك	including
 بما فيها	including
@@ -190,7 +190,7 @@
 جيئة وذهابا	back and forth
 حاضرا وماضيا	then and now, now and in the past
 حاضرا ومستقبلا	now and in the future, at present and in the future, presently and in the future
-حبذا لو	^ how great would it be..
+حبذا لو	^ how good it would be if
 حتى الآن	so far; until now
 حتى اليوم	until today, still today
 حتى بعد	even after
@@ -232,7 +232,7 @@
 سبيل المثال	example (على سبيل المثال: for example)
 سرا وجهارا	secretly and openly
 سرا وعلنا	secretly and openly
-سرعان ما	soon, how quickly..!, before long; no sooner had he....than...
+سرعان ما	soon, before long
 سلام الله عليه	peace of God be upon him; a eulogy used after mentioning the names of holy persons
 سلسلة من	a series of
 سيارة أجرة	taxi
@@ -444,7 +444,7 @@
 كم عمر	how old
 كم من الوقت	how long
 كما أن	moreover; just as
-كما تدين تدان	As you sow, so shall you reap.
+كما تدين تدان	you will be treated as you treat others
 كما لو أن	as though, as if
 كما هو الحال	as is the case
 كما وكيفا	quantitatively and qualitatively
@@ -461,7 +461,7 @@
 لا توجد	there is no, there are no
 لا جدال في أن	there is no doubt that
 لا جرم	certainly, surely, no doubt, undoubtedly
-لا حبذا لو	^ how bad would it be..
+لا حبذا لو	^ how bad it would be if
 لا سمح الله	^ God forbid
 لا سيما	especially
 لا شك	there is no doubt, without doubt
@@ -624,7 +624,7 @@
 وسائل الإعلام	the media
 وسائل التواصل الاجتماعي	social media
 وضعت الحرب أوزارها	the war has ended
-وعليكم السلام	^ And upon you be peace.
+وعليكم السلام	^ peace be upon you too (the answer to السلام عليكم)
 وقع على عاتق	to fall on someone (as a duty), to be someone's responsibility
 وقف إطلاق النار	ceasefire
 ولا سيما	especially

@@ -249,7 +249,7 @@
 гол как сокол	absolutely poor (but crafty, resourceful, street-smart)
 головной убор	hat, something worn on the head
 господи боже	^ for God's sake, for Christ's sake, Jesus Christ, dear God, good lord
-град идёт	it’s hailing.
+град идёт	it is hailing
 грешным делом	I must admit, I must confess; I am sorry to say, much as I regret it
 грубо говоря	roughly speaking
 да здравствует	long live!, viva! (for a singular person or thing)
@@ -455,7 +455,7 @@
 как угодно	ad lib, at will, as it pleases; arbitrarily, randomly (without any order or purpose)
 какая жалость	what a pity
 какая сейчас погода	how's the weather?
-каким образом	how, in what way, in what manner
+каким образом	how, in what way
 какого фига	euphemistic form of како́го ху́я (kakóvo xúja)
 какого хрена	euphemistic form of како́го ху́я (kakóvo xúja)
 какого чёрта	why the hell; what the hell
@@ -472,7 +472,7 @@
 кто во что горазд	each in his own way
 кто угодно	anyone
 кто-нибудь здесь говорит по-английски	does anyone here speak English?
-курам на смех	Something ridiculous, silly, or completely unsatisfactory.
+курам на смех	ridiculous, a joke
 курение запрещено	no smoking
 лить как из ведра	to rain buckets
 лицом к лицу	face to face
@@ -568,7 +568,7 @@
 нашей эры	AD, of our era
 не айс	mediocre, so-so
 не ахти	mediocre, so-so
-не без основания	in a valid, well-founded, justified manner
+не без основания	with good reason
 не более	at most, no more than
 не в ладах	at odds (in disagreement, conflicting)
 не в своей тарелке	uncomfortable with something, under the weather; out of place
@@ -713,7 +713,7 @@
 по умолчанию	by default
 по утрам	in the mornings
 по часовой стрелке	clockwise
-по чесноку	honestly, fairly, in an honest/fair way/manner; being honest, being frank
+по чесноку	honestly, to be honest
 повесить язык на плечо	to be extremely tired
 повторение мать учения	practice makes perfect
 под башмаком	henpecked, pussywhipped (submissive to or dominated by your wife or other female partner)
@@ -730,7 +730,7 @@
 подводить итоги	to sum up
 подливать масло в огонь	to add fuel to the fire (worsen a conflict)
 подлить масло в огонь	to add fuel to the fire (worsen a conflict)
-подобным образом	similarly, in a like manner (in a similar style or manner)
+подобным образом	in the same way, similarly
 поезд ушёл	that ship has sailed; it's too late
 пожать плечами	to shrug
 пожимать плечами	to shrug
@@ -817,7 +817,7 @@
 просто так	just like that, for no reason
 против ветра	against the wind
 против часовой стрелки	anticlockwise, counter-clockwise
-проще говоря	in layman's terms; phrased simply, without jargon.
+проще говоря	to put it simply
 проще пареной репы	easy as pie
 проще простого	easy peasy
 пускать на самотёк	to leave unaddressed, to leave to chance, to leave (something) to take/run its course
@@ -919,7 +919,7 @@
 скорей всего	most likely
 скрести по сусекам	to scrape the bottom of the barrel
 слава богу	^ thank God!; thank goodness!
-слава роду	^ "glory to the [Slavic] race", a greeting used by Slavic neopagans and nationalists.
+слава роду	^ glory to our people (a greeting of some Slavic nationalists and followers of the old gods)
 сладких снов	^ sweet dreams
 следующим образом	as follows, thuswise, this way, in the following way
 слово в слово	word for word (in exactly the same words)
@@ -967,7 +967,7 @@
 так как	since, because
 так называемый	so-called (with or without any connotation)
 так себе	so-so, not very good
-так сказать	so to speak (in a manner of speaking)
+так сказать	so to speak
 так что	so, so that
 таким образом	thus, therefore, in this way
 такова жизнь	such is life
