@@ -786,7 +786,7 @@ function PhraseAnswer({ translation, source, note, children }: Pick<PhraseCardPr
   );
 }
 
-/** A saved phrase's card, labelled "Phrase", with one mark across its words; Produce blanks the whole phrase. */
+/** A saved phrase's card, labelled "Phrase", with one mark across its words; Produce blanks its own words. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
   // A phrase with no definition is practised from its sentence with a gap (PD7), decided as the card opens: a

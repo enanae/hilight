@@ -3,19 +3,24 @@
  * has saved one phrase, or one pattern, has no others of the kind to pick between, and a word met inside a fixed
  * expression ("mala suerte": bad luck) is asked by a phrase's meaning beside words.
  */
-import { loadExpressions, ALONE, MACHINE } from '../phrases/expressions';
+import { loadExpressions, ALONE, MACHINE, shown } from '../phrases/expressions';
 import { isSavedPattern } from '../phrases/chunks';
 import { loadPatterns, patternDefinition, patternWords } from '../phrases/grammar-patterns';
 import { practiceGloss } from './phrase-definition';
 import { PATTERN_CLASS, PHRASE_CLASS, type WordClass } from './word-class';
 import { phraseBehind, type DefinitionOption } from './wrong-answer';
 import { writtenWithoutSpaces } from '../languages/writing';
+import { wordLists } from '../text/word-lists';
 
 /** A longer one stands out among short ones. */
 const LONGEST = 40;
 
-/** Expressions of more words are mostly idioms, which are seen to be wrong ("to cut the Gordian knot"). */
-const MOST_WORDS = 2;
+/**
+ * The expressions offered: up to 150 of each language that everyday sentences use most, one on a line as the language's
+ * expressions file has it. Drawn from the whole file, a wrong answer was often odd or rude and so was seen to be wrong
+ * ("to pull out of your ass", "alla breve"; 29 Dec 2026).
+ */
+const everyday = wordLists(import.meta.glob('./everyday-phrases/*.txt', { query: '?raw', import: 'default' }), (text) => new Set(text.split('\n').filter(Boolean)));
 
 const asPrinted = (word: string) => word;
 
@@ -33,16 +38,16 @@ interface Listed {
  * by a machine, or doubtful for its words, is left out.
  */
 export async function listedPhraseOptions(language: string, most: number, inOrder: <T>(items: readonly T[]) => T[]): Promise<DefinitionOption[]> {
-  const [expressions, patterns] = await Promise.all([loadExpressions(language), loadPatterns(language)]);
+  const [expressions, patterns, offered] = await Promise.all([loadExpressions(language), loadPatterns(language), everyday.load(language)]);
   // Listed with a space between its words, also in Thai, which has none.
   const written = (name: string) => (writtenWithoutSpaces(language) ? name.replaceAll(' ', '') : name);
   const listed: Listed[] = [
-    ...[...expressions].filter(([, text]) => !text.startsWith(MACHINE) && !text.startsWith(ALONE)).map(([name, text]) => ({ name: written(name), words: name.split(' '), text, wordClass: PHRASE_CLASS })),
+    ...[...expressions].filter(([name, text]) => (!offered || offered.has(name)) && !text.startsWith(MACHINE) && !text.startsWith(ALONE)).map(([name, text]) => ({ name: written(shown(name)), words: name.split(' '), text, wordClass: PHRASE_CLASS })),
     ...patterns.map((pattern) => {
       const words = patternWords(pattern);
       return { name: pattern.shown, words, text: patternDefinition(pattern).text, wordClass: isSavedPattern({ words }) ? PATTERN_CLASS : PHRASE_CLASS };
     }),
-  ].filter(({ words, wordClass }) => wordClass === PATTERN_CLASS || words.length <= MOST_WORDS);
+  ];
   const some = (kind: WordClass): DefinitionOption[] => {
     const found: DefinitionOption[] = [];
     for (const { name, words, text } of inOrder(listed.filter(({ wordClass }) => wordClass === kind))) {

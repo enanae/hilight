@@ -23,7 +23,7 @@
  * as "door", which is no definition of dø, "to die", in Vocabulary.
  */
 import { typeRank, type WordTypes } from '../dictionary/word-types';
-import { fittingSense, grammarWordSense, type SentenceTranslations } from '../dictionary/sense-fit';
+import { fittingSense, grammarWordSense, isNameInSmallLetters, type SentenceTranslations } from '../dictionary/sense-fit';
 import { sameDefinition } from '../dictionary/wiktionary';
 import { isLetterName } from '../dictionary/letter-names';
 import { tableForm } from '../forms/registry';
@@ -239,7 +239,7 @@ function seenIn(met: readonly Encounter[], around: WordShown['around']): Seen {
 /** The definition that fits the word in its sentence; -1 where nothing in the sentence tells, or there is no sentence. */
 function fittingSentence(senses: readonly Sense[], { language, around, translations }: WordShown, entry: DictionaryEntry | null): number {
   if (!around) return -1;
-  const fitted = senses.length > 1 ? fittingSense(senses, translations ?? null, classAfterPronoun(around, language, entry)) : -1;
+  const fitted = senses.length > 1 ? fittingSense(senses, translations ?? null, classAfterPronoun(around, language, entry), around.word) : -1;
   // The verb beside "sie" says whether it is she, they or the polite you, more surely than the translation's
   // reading of a word it may leave unmarked (pronoun-person.ts); an object's sense the translation chose stays.
   const byVerb = fitted < 0 || isPersonSense(senses[fitted]) ? senseByVerb(senses, around, language) : -1;
@@ -257,8 +257,8 @@ function usualDefinition(senses: readonly Sense[], { language, word, around }: W
   if (grammar >= 0) return { at: grammar, settled: true };
   // A sense the dictionary gives only inside a phrase that does not stand here is not the first guess: Danish bakket
   // in "bakket ud" (backed out) is no "bakke op" (to back up), round 13 (phrase-senses.ts).
-  const outside = (sense: Sense) => !!around && senseOutsideItsPhrase(sense.text, around.sentence, around.word);
-  const free = senses[0] && outside(senses[0]) ? senses.findIndex((sense) => !outside(sense)) : -1;
+  const notHere = (sense: Sense) => isNameInSmallLetters(sense, around?.word) || (!!around && senseOutsideItsPhrase(sense.text, around.sentence, around.word));
+  const free = senses[0] && notHere(senses[0]) ? senses.findIndex((sense) => !notHere(sense)) : -1;
   return { at: free > 0 ? free : firstUsuallyMeant(senses), settled: false };
 }
 
