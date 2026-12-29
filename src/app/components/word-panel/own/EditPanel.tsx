@@ -13,7 +13,9 @@ import { asSheet } from '../../popup-place';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { AddList, type AddListProps } from './AddList';
 import { jiggle, noteStanding } from './moves-on-screen';
+import { atRest, chosenPart, openInEditor, type OpenInEditor } from './open-in-editor';
 import { PanelChoices } from './PanelChoices';
+import { PartSettings } from './PartSettings';
 
 type ListName = 'add' | 'choices';
 const TITLES: Record<ListName, string> = { add: 'Add', choices: 'Panel and text size' };
@@ -24,60 +26,77 @@ export interface EditPanelProps extends Omit<AddListProps, 'onChange'> {
 
 export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const beside = !asSheet();
-  // On a laptop there is room for the list beside the panel (Ane, 29 Dec 2026: "add should be open from the start").
-  const [open, setOpen] = useState<ListName | null>(beside ? 'add' : null);
-  const closeList = () => setOpen(null);
+  const now = openInEditor.value;
+  const list = now && 'list' in now ? now.list : null;
   const note = () => noteStanding(popup()!);
+  const show = (next: OpenInEditor | null) => {
+    if (chosenPart()) note();
+    openInEditor.value = next;
+  };
+  const close = () => show(atRest());
   const done = () => {
     note();
     endChangingPanel();
   };
   useEscapeCloses(true, done);
-  useEscapeCloses(open !== null && !beside, closeList);
+  useEscapeCloses(now !== null && !(beside && list === 'add'), close);
+  useLayoutEffect(() => {
+    openInEditor.value = atRest();
+    return () => void (openInEditor.value = null);
+  }, []);
   // Whatever closes the panel ends the editing with it.
   useEffect(() => endChangingPanel, []);
   // Nothing is tilted when the reader has dragged something already.
   useEffect(() => void (!hasChangedPanel() && jiggle()), []);
 
   const opener = (name: ListName) => (
-    <button type="button" class="edit-panel-open" aria-expanded={open === name} onClick={() => setOpen(open === name ? null : name)}>
+    <button type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
       {name === 'add' && <WordPanelIcon name="plus" />}
       {TITLES[name]}
     </button>
   );
+  const settings = now && 'part' in now && <PartSettings key={now.part} {...now} id={now.part} subject={add.subject} width={add.width} onChange={note} />;
   return (
-    <div class="edit-panel-bar" role="group" aria-label="Edit panel">
-      <button
-        type="button"
-        class="edit-panel-undo"
-        disabled={!hasChangedPanel()}
-        onClick={() => {
-          note();
-          undoPanelChange();
-        }}
-      >
-        Undo
-      </button>
-      {open && !beside ? (
-        <button type="button" onClick={closeList}>
-          <Icon name="chevron-left" />
-          Back
+    <div class="edit-panel-foot">
+      {!beside && settings}
+      <div class="edit-panel-bar" role="group" aria-label="Edit panel">
+        <button
+          type="button"
+          class="edit-panel-undo"
+          disabled={!hasChangedPanel()}
+          onClick={() => {
+            note();
+            undoPanelChange();
+          }}
+        >
+          Undo
         </button>
-      ) : (
-        <>
-          {opener('add')}
-          {opener('choices')}
-        </>
-      )}
-      <button type="button" class="edit-panel-done" onClick={done}>
-        Done
-      </button>
+        {now && !beside ? (
+          <button type="button" onClick={close}>
+            <Icon name="chevron-left" />
+            Back
+          </button>
+        ) : (
+          <>
+            {opener('add')}
+            {opener('choices')}
+          </>
+        )}
+        <button type="button" class="edit-panel-done" onClick={done}>
+          Done
+        </button>
+      </div>
       <OverPage>
         <div class="edit-panel-over">
-          <div class="edit-panel-dark" onClick={closeList} />
-          {open && (
-            <ListCard key={open} popup={popup} title={TITLES[open]} beside={beside}>
-              {open === 'add' ? <AddList {...add} onChange={note} /> : <PanelChoices language={add.subject.lang} />}
+          <div class="edit-panel-dark" onClick={close} />
+          {list && (
+            <ListCard key={list} popup={popup} title={TITLES[list]} beside={beside}>
+              {list === 'add' ? <AddList {...add} onChange={note} /> : <PanelChoices language={add.subject.lang} />}
+            </ListCard>
+          )}
+          {beside && settings && (
+            <ListCard key="settings" popup={popup} beside>
+              {settings}
             </ListCard>
           )}
         </div>
@@ -93,7 +112,7 @@ const CARD_WIDTH = 360;
 const ROW = 52;
 
 /** Over the story and clear of the panel: above it on a phone, beside it on a laptop. */
-function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | null; title: string; beside: boolean; children: JSX.Element }): JSX.Element {
+function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | null; title?: string; beside: boolean; children: JSX.Element }): JSX.Element {
   const card = useRef<HTMLElement>(null);
   const [place, setPlace] = useState<Record<string, string>>({});
   useLayoutEffect(() => {
@@ -106,7 +125,7 @@ function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | n
   }, []);
   return (
     <section ref={card} class="edit-panel-choices" aria-label={title} style={place}>
-      <h2>{title}</h2>
+      {title && <h2>{title}</h2>}
       {children}
     </section>
   );

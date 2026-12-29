@@ -209,9 +209,10 @@ export function PreviousWordButton({ vertical, rtl, keys, names = vertical }: { 
 }
 
 /** Close, with its key where a keyboard is likely, as the arrows show theirs (Ane, 18 Dec: "a hint of esc on the close button"). */
-export function CloseButton({ keys }: { keys: boolean }) {
+export function CloseButton({ keys, icon = false }: { keys: boolean; icon?: boolean }) {
   return (
     <button type="button" class="panel-nav-close" title={`Close (${ACTION_KEYS.close})`} aria-keyshortcuts={ACTION_KEYS.close} onClick={closePopup}>
+      {icon && <Icon name="close" />}
       Close
       {keys && (
         <kbd class="key-chip panel-nav-key" aria-hidden="true">

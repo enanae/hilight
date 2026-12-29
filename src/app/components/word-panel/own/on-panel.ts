@@ -5,6 +5,7 @@
 import type { DrawnArea, DrawnPanel, DrawnPart, DrawnRow } from '../../../../word-panel/places';
 import { areaOf, type AreaName, type Panel } from '../../../../word-panel/panel';
 import type { PartId } from '../../../../word-panel/parts';
+import { chosenPart } from './open-in-editor';
 
 export interface DrawnOnPanel {
   id: PartId;
@@ -12,8 +13,8 @@ export interface DrawnOnPanel {
   elements: HTMLElement[];
 }
 
-/** For the element that a part is drawn in. */
-export const drawnAs = (id: PartId, area: AreaName) => ({ 'data-panel-part': id, 'data-panel-area': area });
+/** For the element that a part is drawn in. The one whose settings are open has an outline. */
+export const drawnAs = (id: PartId, area: AreaName) => ({ 'data-panel-part': id, 'data-panel-area': area, 'data-panel-chosen': chosenPart() === id || undefined });
 
 /**
  * On the word's line a part can be several elements (a definition, and Try again after it), so they stand in a frame that

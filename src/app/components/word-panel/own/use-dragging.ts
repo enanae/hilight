@@ -16,6 +16,7 @@ import { meantBy, stripsFor, type Box, type Finger, type Meant, type Place, type
 import { canVibrate, vibrate, type Pattern } from '../../../../sound/vibration';
 import { beginChangingPanel, changePanel, isChangingPanel, panelToDraw } from '../../../own-word-panel';
 import { boxOf, drawingOf, elementsOf, partAt, partsDrawn, scrollingPart } from './on-panel';
+import { choosePart, chosenPart } from './open-in-editor';
 import { dragged, isGrasped, type Dragged } from './dragged';
 import { finishMoves, glide, noteStanding, shake, stopJiggle } from './moves-on-screen';
 
@@ -73,12 +74,12 @@ export interface Dragging {
   pressInList(id: PartId, event: PointerEvent): void;
 }
 
-/** `popup`: the element that holds the whole panel. `onEdit`: a part is pressed while the panel is edited, which does not do what the part does. */
-export function useDragging(popup: () => HTMLElement | null, onScreen: OnScreen, onEdit: (id: PartId) => void): Dragging {
+/** `popup`: the element that holds the whole panel. */
+export function useDragging(popup: () => HTMLElement | null, onScreen: OnScreen): Dragging {
   const latest = useRef(onScreen);
   latest.current = onScreen;
   const hands = useRef<Hands | null>(null);
-  hands.current ??= new Hands(popup, () => latest.current, onEdit);
+  hands.current ??= new Hands(popup, () => latest.current);
   useEffect(() => hands.current!.watch(), []);
   return { pressInList: (id, event) => hands.current!.pressInList(id, event) };
 }
@@ -93,7 +94,6 @@ class Hands {
   constructor(
     private readonly popup: () => HTMLElement | null,
     private readonly now: () => OnScreen,
-    private readonly onEdit: (id: PartId) => void,
   ) {}
 
   /** Listens to the panel until the returned function is called. */
@@ -118,7 +118,7 @@ class Hands {
   private down(event: PointerEvent): void {
     const { target } = event;
     this.swallowsClick = false;
-    if (!event.isPrimary || event.button !== 0 || !(target instanceof HTMLElement) || isField(target) || target.closest('.edit-panel-bar')) return;
+    if (!event.isPrimary || event.button !== 0 || !(target instanceof HTMLElement) || isField(target) || target.closest('.edit-panel-foot')) return;
     stopJiggle(this.popup()!);
     const part = partAt(target);
     const info = target.closest('.own-panel-info');
@@ -278,6 +278,7 @@ class Hands {
     // Something was moved, so the reader sees what else can be done, and how to take it back.
     beginChangingPanel();
     changePanel(language, changeFor(panelToDraw(language)!, kind, () => place.panel));
+    if (chosenPart()) choosePart(id);
   }
 
   private click(event: MouseEvent): void {
@@ -285,11 +286,16 @@ class Hands {
     const endsHold = this.swallowsClick && event.detail > 0;
     this.swallowsClick = false;
     const target = event.target as Element;
-    if (!endsHold && (!isChangingPanel() || target.closest('.edit-panel-bar, .own-panel-below'))) return;
+    if (!endsHold && (!isChangingPanel() || target.closest('.edit-panel-foot, .own-panel-below'))) return;
     event.preventDefault();
     event.stopPropagation();
-    const part = endsHold ? null : partAt(target);
-    if (part) this.onEdit(part.id);
+    if (endsHold) return;
+    // While the panel is edited, a press on a part opens its settings, and one beside all parts closes them.
+    const id = partAt(target)?.id ?? null;
+    const next = id === 'word' ? null : id;
+    if (next === chosenPart()) return;
+    noteStanding(this.popup()!);
+    choosePart(next);
   }
 
   private letGo(): void {

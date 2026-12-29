@@ -32,7 +32,7 @@ export function PartButton({ id, look, area, subject }: ButtonProps): JSX.Elemen
     case 'next':
       return <NextWordButton {...direction()} onNext={() => stepWord(1)} reaches={look !== 'icon' || direction().vertical ? <StepWord dir={1} /> : <span aria-hidden="true">Next</span>} />;
     case 'close':
-      return look === 'icon' ? <CloseIcon /> : <CloseButton keys={!asSheet()} />;
+      return look === 'icon' ? <CloseIcon /> : <CloseButton keys={!asSheet()} icon={look === 'both'} />;
     case 'listen':
     case 'times':
     case 'phraseTimes':

@@ -14,6 +14,8 @@ const JIGGLES = `${OURS}-jiggle`;
 interface Standing {
   popup: HTMLElement;
   box: DOMRect;
+  /** The settings at the foot of the panel, where they are open. */
+  settings: { element: HTMLElement; height: number } | null;
   parts: Map<PartId, DOMRect>;
   /** What was let go, and where it was held. */
   fallen: { id: PartId; from: DOMRect } | null;
@@ -23,7 +25,7 @@ let before: Standing | null = null;
 
 /** Called just before the panel is changed: where everything stands, for `glide` once it is drawn anew. */
 export function noteStanding(popup: HTMLElement, fallen: Standing['fallen'] = null): void {
-  before = { popup, box: popup.getBoundingClientRect(), parts: new Map(partsDrawn().map(({ id, elements }) => [id, boxOf(elements)])), fallen };
+  before = { popup, box: popup.getBoundingClientRect(), settings: settingsIn(popup), parts: new Map(partsDrawn().map(({ id, elements }) => [id, boxOf(elements)])), fallen };
 }
 
 /** Everything goes from where it stood to where it stands now, and the panel gets higher or lower with it. */
@@ -33,13 +35,14 @@ export function glide(): void {
   if (!was?.popup.isConnected) return;
   const { fallen, popup } = was;
   if (!reducedMotion()) {
+    const risen = rise(popup, was.settings);
     for (const { id, elements } of partsDrawn()) {
       const from = was.parts.get(id);
       if (!from || id === fallen?.id) continue;
       const to = boxOf(elements);
-      slide(elements, from.left - to.left, from.top - to.top);
+      slide(elements, from.left - to.left, from.top - to.top - risen);
     }
-    growFrom(popup, was.box);
+    growFrom(popup, was.box, risen);
   }
   if (fallen) fall(elementsOf(fallen.id), fallen.from);
 }
@@ -49,10 +52,39 @@ function slide(elements: readonly HTMLElement[], x: number, y: number): void {
   for (const one of elements) one.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], GLIDES);
 }
 
+function settingsIn(popup: HTMLElement): Standing['settings'] {
+  const element = popup.querySelector<HTMLElement>('.part-settings');
+  return element && { element, height: element.offsetHeight };
+}
+
+/**
+ * The panel rises together with the settings that are opened under it, and goes down with them; the bar at the foot stands
+ * still. Returns how far below its new place it begins, in px.
+ */
+function rise(popup: HTMLElement, was: Standing['settings']): number {
+  const now = settingsIn(popup);
+  const by = (now?.height ?? 0) - (was?.height ?? 0);
+  if (by === 0) return 0;
+  const bar = popup.querySelector<HTMLElement>('.edit-panel-bar');
+  popup.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], GLIDES);
+  bar?.animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], GLIDES);
+  if (!now && was) goDown(was.element, popup.querySelector('.edit-panel-foot') ?? popup);
+  return by;
+}
+
+/** What was closed is drawn until it is out of sight behind the bar. */
+function goDown(closed: HTMLElement, foot: Element): void {
+  closed.classList.add('part-settings-closed');
+  closed.inert = true;
+  foot.append(closed);
+  const leaves = closed.animate([{ opacity: 1 }, { opacity: 1 }], GLIDES);
+  leaves.onfinish = leaves.oncancel = () => closed.remove();
+}
+
 /** Only its upper edge moves: a sheet stands on the bottom of the screen, and a card grows upwards. */
-function growFrom(popup: HTMLElement, was: DOMRect): void {
+function growFrom(popup: HTMLElement, was: DOMRect, risen: number): void {
   const now = popup.getBoundingClientRect();
-  const higher = was.top - now.top;
+  const higher = was.top - now.top - risen;
   if (higher > 1) popup.animate([{ clipPath: `inset(${higher}px -20px -60px round 20px)` }, { clipPath: 'inset(0 -20px -60px round 20px)' }], GLIDES);
 }
 

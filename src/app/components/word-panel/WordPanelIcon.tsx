@@ -5,6 +5,8 @@ import { Icon, LineDrawing, type IconLook, type IconName } from '../Icon';
 const SHAPES = {
   // Add something to the word panel.
   plus: <path d="M12 5v14M5 12h14" />,
+  // Take something off it.
+  minus: <path d="M5 12h14" />,
   // Two sliders: changing what is on the word panel.
   'change-panel': (
     <>

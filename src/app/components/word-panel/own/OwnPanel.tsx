@@ -19,7 +19,7 @@ import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
 import { drawnAs, ON_LINE } from './on-panel';
-import { openedPart, togglePart } from './opened-part';
+import { openedPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull } from './PartInFull';
 import { ScrollsInPanel } from './ScrollsInPanel';
@@ -46,7 +46,7 @@ export function OwnPanel({ panel: arranged, subject: found, width: whole, bodyRe
   const itself = useRef<HTMLDivElement>(null);
   const popup = useCallback(() => itself.current?.closest<HTMLElement>('.hl-popup') ?? null, []);
   useLayoutEffect(glide);
-  const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width }, (id) => id === 'more' && togglePart('panel', id));
+  const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width });
   const letters = `own-panel own-letters-${panel.letters}`;
   const foot = footStart(panel);
   const rows = (some: Area['rows']) => <Rows rows={some} area="panel" subject={subject} letters={panel.letters} />;

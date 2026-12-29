@@ -288,7 +288,7 @@
   font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }
 .own-button svg,
-.own-close-icon svg {
+.own-panel-place .panel-nav-close svg {
   flex: none;
   width: 20px;
   height: 20px;
