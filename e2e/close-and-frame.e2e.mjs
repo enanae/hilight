@@ -108,7 +108,8 @@ export async function laptopEveryPlaceHasOneCloseWhereTheMenuWas(ctx) {
   await eachPlaceClosesWhereTheMenuWas(ctx, DESKTOP, 'laptop');
 }
 
-/** On a computer every place opens in the column on the right, below the book's name, with nothing dimmed (CF11). */
+/** On a computer every place opens in a column beside the book, with nothing dimmed (CF11): Contents on the left, over the corner
+ *  with the book's name (Ane, 29 Dec 2026), and the others on the right, over the menu's button. */
 export async function laptopEveryPlaceOpensInTheColumn(ctx) {
   const page = await openBook(ctx, DESKTOP);
   const problems = [];
@@ -120,10 +121,11 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
       const el = document.querySelector(sel);
       const r = el.getBoundingClientRect();
       const footline = document.querySelector('#footline').getBoundingClientRect();
-      return { right: Math.round(innerWidth - r.right), width: Math.round(r.width), aboveFootline: r.bottom <= footline.top + 1, modal: el.matches(':modal'), title: el.querySelector('.frame-title, .panel-title')?.textContent };
+      return { left: Math.round(r.left), right: Math.round(innerWidth - r.right), width: Math.round(r.width), aboveFootline: r.bottom <= footline.top + 1, modal: el.matches(':modal'), title: el.querySelector('.frame-title, .panel-title')?.textContent };
     }, shown);
-    // A card laid over the book's card, 12 px in from the screen's right edge (laptop-layers.css).
-    if (box.right !== 12) problems.push(`${name} is ${box.right} px from the right edge, not 12`);
+    // A card laid over the book's card, 12 px in from the screen's edge (column-side.css, laptop-layers.css).
+    const side = name === 'Contents' ? 'left' : 'right';
+    if (box[side] !== 12) problems.push(`${name} is ${box[side]} px from the ${side} edge, not 12`);
     if (!box.aboveFootline) problems.push(`${name} covers the footline`);
     if (box.modal) problems.push(`${name} is a modal dialog over a dimmed page`);
     const card = box.width;
@@ -133,7 +135,7 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
     await page.waitFor((sel) => !document.querySelector(sel), { message: `${name} closed` }, shown);
     await settle(page, 400);
   }
-  assert.deepEqual(problems, [], 'every place in the one column');
+  assert.deepEqual(problems, [], 'every place in its column');
   await page.close();
 }
 
