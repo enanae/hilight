@@ -100,6 +100,17 @@ export async function spaceTurnsThePageAfterContentsWasClosedWithTheMouse(ctx) {
     await page.settled({ atLeast: 300 });
     assert.equal(await page.evaluate(() => document.querySelector('#desk, #vocab-panel.open')), null, `the ${press} Space opens nothing`);
   }
+  // Also after another key: ← goes back a page and Space reads on.
+  await page.click(contents.x, contents.y);
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents again' });
+  await page.clickButton('Close');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Contents closed again' });
+  await page.key('ArrowLeft');
+  await page.settled({ atLeast: 500 });
+  const back = await place();
+  await page.key(' ');
+  await page.waitFor((was) => `${document.querySelector('#footline').textContent} ${Math.round(window.__e2e.scroller().scrollTop)}` !== was, { message: 'the page turned by Space after ←' }, back);
+  assert.equal(await page.evaluate(() => document.querySelector('#desk')), null, 'Space after ← opens nothing');
   await page.close();
 }
 

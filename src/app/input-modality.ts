@@ -34,8 +34,6 @@ export function lastInput(): 'keyboard' | 'pointer' {
 const TYPED_INTO = "textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'])";
 /** The element that carries data-focus-quiet now, if any. */
 let quiet: HTMLElement | null = null;
-/** The element that wore no ring when the key now down was pressed: the press itself brings the ring back. */
-let quietAtKeyPress: HTMLElement | null = null;
 
 /** The focused element, looking inside shadow roots. */
 function deepFocused(): Element | null {
@@ -62,11 +60,6 @@ function use(input: 'keyboard' | 'pointer'): void {
 }
 use(last);
 
-/** Whether the reader saw the focus ring on the target as they pressed the key now down. */
-export function showedRing(target: Element): boolean {
-  return target !== quietAtKeyPress && target.matches(':focus-visible');
-}
-
 /** Whether the reader walked to the target with Tab, or came back to the control they had walked to. */
 export function focusedByKeyboard(target: EventTarget | null): boolean {
   return target !== null && target === keyboardFocused;
@@ -77,7 +70,6 @@ export function focusedByKeyboard(target: EventTarget | null): boolean {
 window.addEventListener(
   'keydown',
   (event) => {
-    quietAtKeyPress = quiet;
     use('keyboard');
     tabbed = event.key === 'Tab';
     // Pressing the control that was tabbed to opens something: it is no longer a control the reader is walking along.

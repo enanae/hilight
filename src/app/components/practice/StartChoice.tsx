@@ -18,6 +18,7 @@ import { PickOne } from '../PickOne';
 import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
+import { firstChoice } from '../../focus';
 import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/PracticePage';
@@ -94,7 +95,10 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
   useEnterStarts(available > 0, onStart);
   const chosen = any && dueRow ? 'any' : source;
   // The warm-up is read a moment after Practice opens and is then the choice: the ring goes with it, since Enter starts it.
-  useLayoutEffect(() => document.activeElement?.closest('.practice-sources')?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true }), [chosen]);
+  useLayoutEffect(() => {
+    const row = document.activeElement?.closest('.practice-sources');
+    if (row) firstChoice(row)?.focus({ preventScroll: true });
+  }, [chosen]);
   return (
     <>
       {paused && (

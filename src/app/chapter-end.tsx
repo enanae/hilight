@@ -693,7 +693,7 @@ function ThisSitting({ section, practise = true }: { section: number; practise?:
         {keptHere()}
       </p>
       <div class="hl-diary-buttons">
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} onUndo={() => void (undoneHere.current = { ...sitting, words: [], bulk: [] })} />
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} onUndo={(undone) => void (undoneHere.current = undone ? { ...sitting, words: [], bulk: [] } : null)} />
       </div>
     </div>
   );

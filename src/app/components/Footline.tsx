@@ -13,6 +13,7 @@ import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeBook } from '../open-book';
+import { openText } from '../focus';
 import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { topStrip } from '../top-strip';
@@ -176,7 +177,12 @@ export function Footline() {
     );
   }
   const toggle = (event: MouseEvent) => {
-    if (closes) return closeOver();
+    if (closes) {
+      closeOver();
+      // Pressed with a pointer, the button does not keep the focus: Space, which turns the page, would open the menu.
+      if (event.detail > 0) openText()?.focus({ preventScroll: true });
+      return;
+    }
     // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
     focusFirst.current = event.detail === 0;
     deskOpen.value = true;

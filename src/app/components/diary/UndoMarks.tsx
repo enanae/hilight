@@ -36,8 +36,8 @@ export function UndoMarks({
   label?: string;
   /** Told whether the question is open (a hook, called on every render): the chapter end's other main buttons give way. */
   onAsking?(asking: boolean): void;
-  /** Told that the marks are about to be taken back. */
-  onUndo?(): void;
+  /** Told that the marks are about to be taken back (true), and when that failed (false). */
+  onUndo?(undone: boolean): void;
 }): JSX.Element | null {
   const c = LOOKS[look];
   const [asking, setAsking] = useState(false);
@@ -72,10 +72,11 @@ export function UndoMarks({
   if (allAtOnce.length > 0) named.push(`the ${formatCount(allAtOnce.length)} ${allAtOnce.length === 1 ? 'word' : 'words'} marked all at once`);
   const undo = async () => {
     setBusy(true);
-    onUndo?.();
+    onUndo?.(true);
     try {
       setDone(await undoSittingMarks(sitting.id));
     } catch {
+      onUndo?.(false);
       showError('Could not undo those marks. Please try again.');
     } finally {
       setBusy(false);

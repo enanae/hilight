@@ -13,7 +13,7 @@ import { markChapterKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { bookLevelsOpen, closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { openText } from './focus';
-import { focusedByKeyboard, showedRing } from './input-modality';
+import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
 import { shownLevels } from './level-order';
@@ -478,11 +478,11 @@ function onABar(target: Element | null): boolean {
 function pressesBarButton(event: KeyboardEvent): boolean {
   if (event.key !== 'Enter' && event.key !== ' ') return false;
   const target = event.target instanceof Element ? event.target : null;
-  return target !== null && isToolbarButton(target) && showedRing(target);
+  return target !== null && isToolbarButton(target) && target.matches(':focus-visible');
 }
 
-/** Keys the browser scrolls with, in the element that has focus, and Space, which turns the page. */
-const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', ' ']);
+/** Keys the browser scrolls with, in the element that has focus. */
+const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 /**
  * Page Down, the up and down arrows, Home and End scroll the book also while a button of its bars has focus, or
