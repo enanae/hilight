@@ -50,19 +50,17 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
         <Icon name="chevron-left" size={16} />
         {levelName(levels.value, UNKNOWN)}
       </span>
-      <div class="sort-card-head">
-        <div class="sort-word book-lang" lang={lang}>
-          {shownWord(item)}
+      <div class="sort-card-text">
+        <div class="sort-card-head">
+          <div class="sort-word book-lang" lang={lang}>
+            {shownWord(item)}
+          </div>
+          {shown ? <SortDefinition item={item} sentence={sentence} lang={lang} /> : showButton}
         </div>
-        {shown ? <SortDefinition item={item} sentence={sentence} lang={lang} /> : showButton}
+        {sentence && <p class="sort-times-ahead">{timesAhead(item.ahead)}</p>}
+        <CardSentence item={item} sentence={sentence} lang={lang} />
+        {shown && sentence && <SortTranslation key={sentence} sentence={sentence} lang={lang} />}
       </div>
-      {sentence && <p class="sort-times-ahead">{timesAhead(item.ahead)}</p>}
-      <CardSentence item={item} sentence={sentence} lang={lang} />
-      {sentence && (
-        <div class="sort-translation" data-sentence={sentence}>
-          {shown && <SortTranslation key={sentence} sentence={sentence} lang={lang} />}
-        </div>
-      )}
       {sentences.length > 1 && (
         <button type="button" class="btn-secondary btn-small sort-another" onClick={() => setTurn(turn + 1)}>
           Another sentence
@@ -75,7 +73,11 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
 /** The translation of the sentence on the card. */
 function SortTranslation({ sentence, lang }: { sentence: string; lang: string }): JSX.Element {
   const [needsDownload] = useState(() => downloadUnasked(lang));
-  return <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />;
+  return (
+    <div class="sort-translation">
+      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />
+    </div>
+  );
 }
 
 /**

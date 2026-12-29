@@ -1,13 +1,14 @@
 /**
- * The pass (story SP4, GR3; design 19 of "Not sure", Ane, 28 Dec 2026): one word at a time on a flashcard only as tall as
- * what it holds, the next card's edge showing under it. The levels are there from the start: one press gives the word its
+ * The pass (story SP4, GR3; design 19 of "Not sure", Ane, 28 Dec 2026): one word at a time on a flashcard, the next
+ * card's edge showing under it. Every card has the same height, and a long definition scrolls inside it, so that nothing
+ * around the words moves (Ane, 29 Dec 2026: "glitchy"). The levels are there from the start: one press gives the word its
  * level, saved at once, and the next word comes. The word just answered stands above the card with its definition, so
  * that every word is learned from, also one answered in a hurry. A reader who wants the definition first asks for it.
  *
  * A swipe to the right is Known and one to the left is Unknown, each named on the card's corner while it is dragged. On a
  * phone Ignore sits beside Close in the bottom band and Undo, named with the last word, at the end of the title row. The
  * levels stay where they were from word to word, and when the definition is shown: on a phone its button stands above the
- * levels and the card grows upwards, and in the column beside the book the button stands beside the word, where the
+ * levels, and in the column beside the book the button stands beside the word, where the
  * definition then comes.
  */
 import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
@@ -22,8 +23,6 @@ import { LevelBand } from '../word-panel/LevelBand';
 import { longerWord, offersNotAWord } from './not-a-word';
 import { SortCard } from './SortCard';
 import { Key, outcomeSaid, ShortDefinition, SortedWord, TopLine } from './sort-parts';
-import { useCrowded } from './use-crowded';
-import { useSteadyHeight } from './use-steady-height';
 import { useSwipe } from './use-swipe';
 
 interface Props {
@@ -44,8 +43,6 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   // The word whose definition was asked for: each card starts without it.
   const [shownFor, setShownFor] = useState<string | null>(null);
   const shown = shownFor === item.word;
-  useSteadyHeight(body, at);
-  const crowded = useCrowded(body, at);
   // The whole room above the answers takes the swipe, not the card alone, whose height follows its sentence.
   useSwipe(card, (side) => answerWord({ level: side === 'right' ? KNOWN : UNKNOWN }), at, body);
   const cameBack = useCameBack(at);
@@ -63,7 +60,7 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   );
   return (
     <>
-      <div ref={body} class={crowded ? 'sort-body sort-pass crowded' : 'sort-body sort-pass'}>
+      <div ref={body} class="sort-body sort-pass">
         {/* One dot alone says nothing, and a round of one word has nothing to undo. */}
         {items.length > 1 && <TopLine count={items.length} done={at} last={last ? `${shownWord(last)}: ${given}` : null} onUndo={undoAnswer} />}
         {last && <LastWord key={last.word} item={last} lang={lang} given={given} />}
