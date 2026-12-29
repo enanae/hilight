@@ -481,6 +481,16 @@ function pressesBarButton(event: KeyboardEvent): boolean {
   return target !== null && isToolbarButton(target) && target.matches(':focus-visible');
 }
 
+/**
+ * Enter on an answer to "Mark 45 words as Known?" at the chapter's end, while it is on screen: the browser presses it.
+ * The app moves focus there when the question is asked, also after a click, and Enter then opened a word instead of
+ * answering (29 Dec 2026).
+ */
+function answersMarkRest(event: KeyboardEvent): boolean {
+  const target = deepTarget(event);
+  return event.key === 'Enter' && target instanceof HTMLElement && target.matches('.hl-mark-rest-yes, .hl-mark-rest-keep') && reader.endControls(true).includes(target);
+}
+
 /** Keys the browser scrolls with, in the element that has focus. */
 const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
 
@@ -612,7 +622,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event) || isToolbarButton(event.target))) (deepTarget(event) as HTMLElement).blur();
-  if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event)) return;
+  if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event) || answersMarkRest(event)) return;
   sendScrollKeyToText(event);
   if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';

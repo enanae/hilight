@@ -40,13 +40,12 @@ export interface CardShown {
   right: string | null;
   /** What stands behind each wrong choice, for the line shown when it is picked. */
   behind?: BehindChoices;
-  /** At Choose: the card's sentence and answer, or null while it is looked for. */
-  choose?: ChooseCard | null;
-  /** At Recognise: its wrong choices are still read from this device, so the card waits for them. */
-  waiting?: true;
+  /** At Choose: the card's sentence and answer. */
+  choose?: ChooseCard;
   /**
-   * It may turn out to be Recognise or Remember: too few words are saved to be sure of two wrong choices. Until that is
-   * known the card names no step and keeps no room for three answers, so that it never turns into another card.
+   * The card may still become another kind: its definition, or the three answers to pick from, are looked for, and
+   * without them it becomes a card that asks for less (Produce at Choose, else Remember). Until then it does not say
+   * what to do, so that it never turns into another card while the reader looks at it.
    */
   undecided?: true;
 }
@@ -95,9 +94,6 @@ function echoesItself(lang: string, target: string, entry: DictionaryEntry): boo
 
 /** How long a session's first cards wait for the other words' definitions, as wrong choices, ms. */
 const ROUND_WAIT_MS = 2000;
-
-/** With this many saved words, two wrong choices of the word's own kind are as good as sure to be found. */
-const ENOUGH_FOR_CHOICES = 20;
 
 export function useSessionCards({ lang, config, starts, savedWords, allPhrases, run, sentenceFor, bookWordsFor, formsFor }: Needs): SessionCards {
   const redraw = useRedraw();
@@ -200,8 +196,8 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   /** Whether more wrong choices may be found in a moment: read from this device, or among the session's words being looked up. */
   const moreMayCome = (): boolean => wrongChoices.reading() || (justBegun && lookups.all().some(([, result]) => result === null));
 
-  /** A word's card at Recognise before its choices are found. */
-  const recogniseToCome = (): CardShown => ({ step: RECOGNISE, choices: null, right: null, ...(savedWords.length < ENOUGH_FOR_CHOICES && { undecided: true }) });
+  /** A card before what its step needs is found. */
+  const undecidedCard = (step: Step): CardShown => ({ step, choices: null, right: null, undecided: true });
 
   /** A Recognise card with its three meanings, or what stands in for it while there are too few. */
   function recogniseCard(target: string, meaning: string | null, result: LookupResult | null | undefined): CardShown {
@@ -222,7 +218,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const card = cardFrom(own) ?? cardFrom([...own, ...wrongChoices.listed()]);
     if (card) return card;
     // Too few wrong choices of its kind so far, while more may come: the card waits for them.
-    if (meaning && moreMayCome()) return { ...recogniseToCome(), waiting: true };
+    if (meaning && moreMayCome()) return undecidedCard(RECOGNISE);
     // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
     // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
     const gap = id !== null ? gapChoices(id, target) : null;
@@ -239,14 +235,14 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const id = phraseIdOf(target);
     const result = id === null ? lookups.resultOf(target) : undefined;
     const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : result?.ok ? shortMeaning(result.entry, lang) : null;
-    // Still looking up.
-    if (id === null && result === null) return step === RECOGNISE ? recogniseToCome() : { step, choices: null, right: null };
+    // Still looking up: only a card at Remember stays what it is, whatever is found.
+    if (id === null && result === null && step !== REMEMBER) return undecidedCard(step);
     // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.
     if (id === null && result?.ok && echoesItself(lang, target, result.entry)) return { step: REMEMBER, choices: null, right: null };
     if (step === RECOGNISE) return recogniseCard(target, meaning, result);
     if (step === CHOOSE) {
       const found = id === null && meaning && pathOf(target).includes(CHOOSE) ? chooseCards.cardOf(target, result) : null;
-      if (found === 'looking') return { step, choices: null, right: null, choose: null };
+      if (found === 'looking') return undecidedCard(step);
       if (found) {
         const others = found.others.map((other) => other.word);
         return { step, choices: placeRight(found.answer, others, target, shownBefore(target)), right: found.answer, choose: found, behind: new Map(found.others.map((other) => [other.word, other])) };

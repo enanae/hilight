@@ -138,13 +138,13 @@ describe('the family files', () => {
 });
 
 describe('the tree\'s layout', () => {
-  it('puts the relatives met first, and gives the last place to "N more" when the family is bigger than the tree', () => {
+  it('gives the last place to "N more" when the family is bigger than the tree', () => {
     const relatives = 'abcdefgh'.split('').map((word) => ({ word }));
-    const { circles, rest } = arrange(relatives, (word) => word === 'g');
-    expect(circles.map((r) => r.word)).toEqual(['g', 'a', 'b', 'c', 'd']);
-    expect(rest.map((r) => r.word)).toEqual(['e', 'f', 'h']);
+    const { circles, rest } = arrange(relatives);
+    expect(circles.map((r) => r.word)).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(rest.map((r) => r.word)).toEqual(['f', 'g', 'h']);
     expect(circles.length + 1).toBe(TREE_PLACES);
-    expect(arrange(relatives.slice(0, 6), () => false).rest).toEqual([]);
+    expect(arrange(relatives.slice(0, 6)).rest).toEqual([]);
   });
 
   it('places the circles around the middle, the first at the top, and draws each branch between the circles\' edges', () => {

@@ -110,19 +110,20 @@ it('says what to do only once it is known whether the card has choices, so that 
   await wait(20);
   const task = () => document.querySelector('.practice-task')?.textContent;
   expect(task()).toBe('');
-  expect(document.querySelector('.practice-actions-undecided')).toBeTruthy();
+  expect(document.querySelector('.practice-choices-waiting')).toBeTruthy();
   await wait(2100);
   expect(task()).toBe('Remember the definition');
-  expect(document.querySelector('.practice-actions-undecided')).toBeNull();
+  expect(document.querySelector('.practice-choices-waiting')).toBeNull();
 });
 
-it('says to pick the definition at once to a reader with many saved words, whose card is sure to get its choices', async () => {
+it('does not say what to do before a definition has come, however many words are saved', async () => {
   await vocabulary.set('es', Array.from({ length: 20 }, (_, i) => ({ word: `otra${i}`, level: 1 as const })));
   await openPractice();
   holding = () => true;
   await start();
   await wait(20);
-  expect(document.querySelector('.practice-task')?.textContent).toBe('Pick the definition');
-  expect(document.querySelector('.practice-actions-undecided')).toBeNull();
+  expect(document.querySelector('.practice-task')?.textContent).toBe('');
   for (const give of held.values()) give();
+  await wait(20);
+  expect(document.querySelector('.practice-task')?.textContent).toBe('Pick the definition');
 });
