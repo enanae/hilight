@@ -402,6 +402,27 @@ export async function laptopHelpClosedWhileComingInGoesBackFromWhereItIs(ctx) {
   await helpInterrupted(ctx, LAPTOP, 0);
 }
 
+/** Vocabulary stays in the page once closed, so no copy of it leaves: its own card turns round (29 Dec: it was gone in one frame). */
+export async function phoneVocabularyClosedWhileComingInGoesBackFromWhereItIs(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.evaluate(() => document.querySelector('.epub-scroller').focus({ preventScroll: true }));
+  const cardTop = () => {
+    const panel = document.querySelector('#vocab-panel.card-moving');
+    return panel ? { open: panel.classList.contains('open'), top: Math.round(panel.getBoundingClientRect().top) } : null;
+  };
+  const frames = await everyFrame(page, cardTop, async () => {
+    await page.key('v');
+    await page.waitFor(() => document.querySelector('#vocab-panel.open')?.getAnimations().some((move) => move.currentTime > 60), { interval: 10 });
+    await page.key('Escape');
+  });
+  await settle(page);
+  const lastOpen = frames.filter((f) => f?.open).at(-1);
+  const leaving = frames.filter((f) => f && !f.open);
+  assert.ok(lastOpen && leaving.length > 0, `Vocabulary closed while it came in goes back out, not at once: ${JSON.stringify(frames)}`);
+  assert.ok(leaving[0].top <= lastOpen.top + 30, `it goes back out from where it had got to (${lastOpen.top}): ${leaving[0].top}`);
+  await page.close();
+}
+
 /** On a laptop the book moves aside, and back, in the same frames as Settings comes in and goes, with its curve. */
 export async function laptopTheBookMovesWithThePlace(ctx) {
   const page = await openBook(ctx, LAPTOP, ctx.books.spanish);
