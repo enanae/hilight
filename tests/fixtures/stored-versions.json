@@ -1,17 +1,17 @@
 {
   "CHINESE_SPLITS_VERSION": {
-    "version": 3,
+    "version": 4,
     "digests": {
-      "zh": "62cfe37db48b"
+      "zh": "46f83aebabf9"
     }
   },
   "DEFINITIONS": {
-    "version": "wiktionary:29",
+    "version": "wiktionary:30",
     "digests": {
       "ar": "abfda29a77cc",
       "da": "2104c77a0bde",
       "de": "31f6adaf2c8c",
-      "en": "f6f1a3d81da5",
+      "en": "05a8329b5bae",
       "es": "0f892b9845e7",
       "fi": "8e5321ff3927",
       "fr": "bd1ef33e964e",

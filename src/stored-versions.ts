@@ -11,7 +11,7 @@
  */
 
 /** Raised with a change to how a dictionary's page is read or a word is looked up, or to the shape of an entry. */
-const DEFINITIONS = 29;
+const DEFINITIONS = 30;
 /** The oldest definitions still shown while a fresh copy is looked up in the background; older ones are deleted. */
 const OLDEST_DEFINITIONS_SHOWN = 6;
 
@@ -55,7 +55,7 @@ export const FOLD_VERSION = 3;
  */
 
 /** Chinese: where chinese-places.ts puts the words, and the word counts it uses (public/words/). */
-export const CHINESE_SPLITS_VERSION = 3;
+export const CHINESE_SPLITS_VERSION = 4;
 /** Japanese with IPADIC: the words japanese.ts makes. */
 export const IPADIC_SPLITS_VERSION = 5;
 /** Japanese with Sudachi: what sudachiPieces gives. */

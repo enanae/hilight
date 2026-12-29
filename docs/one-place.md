@@ -55,6 +55,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What is the definition and what is the explanation in brackets after it, on a short line and in a definition made of two words ("banana + leaf") | `src/dictionary/explanation.ts` | `tests/compound-entry.test.ts`, `tests/word-panel-senses.test.ts` |
 | Which pieces of a Korean word may be its parts, and what each means there | `src/dictionary/korean-parts.ts` | `tests/korean-parts.test.ts` |
 | Which page of the dictionary a word is read from, and when a word printed with a capital is a name before it is an ordinary word | `src/dictionary/ways-to-find.ts`, with the capital letters read in `src/dictionary/casing.ts` | `tests/book-names.test.ts`, `tests/casing.test.ts` |
+| Which names of people, places and firms are read as names in every language, and what is said of them | `src/dictionary/well-known-names.txt` | `tests/well-known-names.test.ts` |
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
 | When something stored on the device is out of date | `src/stored-versions.ts` | `tests/guards/stored-versions.test.ts`, `tests/guards/stored-definitions.test.ts` |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
