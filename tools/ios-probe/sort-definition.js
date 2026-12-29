@@ -72,7 +72,8 @@
     await press('12');
     await press('Sort 12 words');
     for (let now = await until(word, 'the first card'); now.length < 4; now = word()) {
-      pressKey('3');
+      // A press, not the key 3: Safari on an iPhone leaves no focus in the sort, where its keys are heard.
+      [...document.querySelectorAll('.sort-band .level-band button')].at(-1).click();
       await until(() => word() !== now, 'the next card');
     }
   }

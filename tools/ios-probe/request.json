@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-t35hid",
-  "why": "Film 'Show the definition' in Sort, slow and long, before and after the correction, with the recorder that waits for its start (Ane, 29 Dec)",
+  "why": "Film 'Show the definition' in Sort, slow and long, before and after the correction, answering the first cards by a press (Ane, 29 Dec)",
   "runs": [
     {
       "probe": "sort-definition.js",
