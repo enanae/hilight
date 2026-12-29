@@ -1,8 +1,8 @@
 /**
  * Making room for the Contents or Vocabulary column (story W1, Ane's pick 1B, 3 Dec 2026).
  *
- * Wider than a phone the column lies over the page's right margin. When that margin is narrower than the
- * column, the whole page slides left, once, to the middle of the room the column leaves, so that no line end
+ * Wider than a phone the column lies over a margin of the page, at the left or the right (column-side.css). When that margin is narrower than the
+ * column, the whole page slides away from it, once, to the middle of the room the column leaves, so that no line end
  * is covered. The page moves as one piece (a transform), so no line rewraps and the text keeps its size.
  * Closing the column slides the page back.
  */
@@ -55,7 +55,7 @@ export interface Room {
   textRight: number;
   /** The column's width; 0 when no column is open. */
   column: number;
-  /** The side the column opens on: the right, or the left in a right-to-left book on a computer (rtl-columns.css). */
+  /** The side the column opens on (column-side.css). */
   side?: 'left' | 'right';
 }
 
@@ -99,7 +99,7 @@ function openColumn(doc: Document): HTMLElement | null {
  * Settings, Practice) slide the page clear when the room allows, which saves rewrapping a long chapter; where sliding
  * cannot clear them, as on a tablet, the text rewraps beside them too (see clearsBySliding).
  */
-/** Which side the column is on: its middle left of the window's middle is the left (a right-to-left book on a computer). */
+/** Which side the column is on: its middle left of the window's middle is the left. */
 function columnSide(column: HTMLElement, doc: Document): 'left' | 'right' {
   const box = column.getBoundingClientRect();
   return box.left + box.width / 2 < doc.documentElement.clientWidth / 2 ? 'left' : 'right';

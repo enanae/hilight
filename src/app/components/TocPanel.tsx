@@ -18,6 +18,7 @@ import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';
 import { Icon } from './Icon';
+import { columnPlace } from './frame/frame-place';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { usePullUp, useSwipeDownToClose } from '../use-swipes';
@@ -37,7 +38,9 @@ const SMALL_TOC = 60;
  * current section.
  */
 export function TocPanel() {
-  const open = panel.value === 'toc';
+  // On a computer Contents is at one side of the book and the other places at the other (column-side.css): it goes while
+  // one of them is open, so that the book has room, and comes back after it.
+  const open = panel.value === 'toc' && columnPlace.value === null;
   const book = reader.book.value;
   const toc = book?.toc ?? [];
   // The entry last chosen here, or gone back to: several entries can share a section, and this tells them apart.
