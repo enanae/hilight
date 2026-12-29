@@ -9,6 +9,7 @@
 import type { DictionaryEntry } from '../types';
 import { meaningParts } from '../dictionary/explanation';
 import { withoutExamples } from './without-examples';
+import { primaryLanguage } from '../text/word-key';
 import { sharesMeaning } from './word-class';
 
 /** The sense a card shows a word by: its first (or its dictionary form's), never a "plural of" line; undefined without one. */
@@ -30,9 +31,34 @@ function askedBy(entry: DictionaryEntry, language: string, text: string): string
 /** The longest explanation in brackets a choice shows: "goat (animal)", but not "field (distinguished by there being harvests, no matter if …)". */
 const LONGEST_EXPLANATION = 40;
 
+/** The most letters a choice shows of a definition that is a list of words for the same thing. */
+const LONGEST_LIST = 60;
+
+/** The most words of one of them; a longer one explains the first: "giraffe, mammal of the genus Giraffa". */
+const LONGEST_IN_LIST = 4;
+
+const COMMA_OUTSIDE_BRACKETS = /,(?!(?:[^()]|\([^()]*\))*\))/u;
+
+/** A description and no list: "a typically multilayered, often round cake", but not "a chair, a piece of furniture …". */
+const ONE_DESCRIPTION = /^an? [^,(]*, (?!an? )/u;
+
+/** The words a definition begins with that fit in a choice, each whole: "to deceive, to cheat, to trick, …" keeps the first few. */
+function firstOfList(gloss: string): string {
+  if (ONE_DESCRIPTION.test(gloss)) return gloss;
+  const [first = '', ...others] = gloss.split(COMMA_OUTSIDE_BRACKETS);
+  let kept = first;
+  for (const other of others) {
+    if (other.trim().split(/\s+/u).length > LONGEST_IN_LIST || kept.length + other.length >= LONGEST_LIST) break;
+    kept += `,${other}`;
+  }
+  return kept;
+}
+
 /**
  * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon, without a long
- * explanation; null when it has none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice-card.css).
+ * explanation, and with only the first words of a long list; null when it has none. What an English word means is told
+ * in a sentence ("If you twist something, …"), so there it stays whole. A word or an explanation is never cut in the
+ * middle: the choice's button shortens it only when it runs out of room (practice-card.css).
  * Of a fixed expression only the meaning, without its name: for suerte in "¡Qué mala suerte!", "bad luck" and not
  * "mala suerte: bad luck", which shows by the word in it which choice is right.
  */
@@ -42,7 +68,8 @@ export function shortMeaning(entry: DictionaryEntry, language: string): string |
   const named = sense.expression ? `${sense.expression}: ` : '';
   const first = firstGloss(askedBy(entry, language, sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text));
   const { gloss, explanation } = meaningParts(first);
-  return (explanation.length > LONGEST_EXPLANATION ? gloss : first) || null;
+  const answer = explanation.length > LONGEST_EXPLANATION ? gloss : first;
+  return (answer.length > LONGEST_LIST && primaryLanguage(language) !== 'en' ? firstOfList(gloss) : answer) || null;
 }
 
 /**
