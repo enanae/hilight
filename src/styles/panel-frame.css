@@ -654,7 +654,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   .toc-panel.frame.frame-low,
   .modal.frame-modal.frame-page.frame-low {
     inset: auto 0 0 0;
-    height: auto;
+    height: var(--low-sheet-h, auto);
     max-height: var(--low-sheet-max);
     padding-top: 0;
     border: solid var(--border);
@@ -701,6 +701,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   .modal.frame-modal.frame-page.frame-low.pulled-up {
     position: fixed;
     inset: 0;
+    height: auto;
     max-height: none;
     padding-top: var(--top-blur, 0px);
     border: 0;

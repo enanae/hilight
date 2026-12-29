@@ -203,26 +203,24 @@
 
 /* --- The pass (SP4): a real flashcard raised from the sheet, the next card's lower edge under it. The top one follows
    the finger. --- */
-/* Every card of a sort has the same height, whatever is on it, so that neither the sheet nor the word moves from card to
-   card or when a definition comes (Ane, 29 Dec 2026: "glitchy"): as much as the low sheet has at three quarters of the
-   screen, once the other parts have theirs (19.75rem). Only where even the smallest does not fit, with very large text,
-   is it lower. */
+/* Every card of a sort has the same height, whatever is on it, so that the word does not move from card to card or when a
+   definition comes (Ane, 29 Dec 2026: "glitchy"). On a phone the sheet has a height of its own (below), and the card
+   grows to what the other parts leave. */
 .sort-pass {
-  --sort-card-h: clamp(16.25rem, 0.75 * var(--screen-h) - 19.75rem, 20rem);
+  --sort-card-h: 16.25rem;
   --sort-last-h: max(28px, 1.5rem);
   min-height: 0;
 }
 .sort-stack {
-  --sort-stack-h: var(--sort-card-h);
   position: relative;
   display: flex;
-  flex: 1 1 var(--sort-stack-h);
+  flex: 1 1 var(--sort-card-h);
   min-height: 0;
   margin-bottom: var(--gap-groups);
 }
-/* The first card reaches up to where the line for the last word will be. */
+/* The first card stands where the next ones will: the line for the last word has its room from the start. */
 .sort-top:not(:has(+ .sort-last)) + .sort-stack {
-  --sort-stack-h: calc(var(--sort-card-h) + var(--sort-last-h) + var(--gap-rows));
+  margin-top: calc(var(--sort-last-h) + var(--gap-rows));
 }
 .sort-card {
   --yes: 0;
@@ -254,6 +252,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  /* Its scroll bar runs beside the text, not over the last letters. */
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
   --fade-above: 0px;
   --fade-below: 0px;
 }
@@ -558,7 +559,7 @@
 }
 .sort-lap .sort-stack {
   grid-area: card;
-  height: var(--sort-stack-h);
+  height: var(--sort-card-h);
 }
 /* The list says how far the sort has come, so no dots beside it: the word just answered, with Undo at the end of its line. */
 .sort-list + .sort-lap-card .sort-pass {
@@ -783,9 +784,14 @@
 .sort-pass .sort-sentence {
   margin-bottom: var(--gap-parts);
 }
-/* The sheet is as tall as the card needs, also above three quarters of a small screen. */
-.modal.frame-low:has(.sort-pass) {
+/* On a phone the sheet is as tall for the list at the end as for the cards, so that nothing drops when the last word is
+   answered: about three quarters of the screen, and more of a small one, so that a card has room for its definition. */
+.modal.frame-low:has(.sort-pass, .sort-end) {
   --low-sheet-max: 100%;
+  --low-sheet-h: clamp(37.5rem, 75% + 1.5rem, 41rem);
+}
+.modal.frame-low:has(.sort-pass, .sort-end) > .frame-body {
+  flex: 1 1 auto;
 }
 
 /* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from

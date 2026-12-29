@@ -223,9 +223,10 @@ async function cardsStandStill(ctx, size, places) {
     await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word').textContent !== w, { message: 'the next card' }, now);
     await page.waitFor(() => document.querySelector('.sort-last-definition').textContent !== '', { message: 'the definition above the card' });
   }
-  // From the first answer on: the line for the word answered then stands above the card.
-  const pictures = (await page.evaluate(() => window.__pictures)).filter((picture) => picture.given !== '-');
-  assert.deepEqual([...new Set(pictures.map((picture) => placesOf(picture, places)))], [placesOf(pictures[0], places)], 'one place on every card');
+  const pictures = await page.evaluate(() => window.__pictures);
+  // The line for the word just answered is there from the first answer on.
+  const placed = (part) => pictures.map((picture) => picture[part]).filter((place) => part !== 'given' || place !== '-');
+  assert.deepEqual(places.map((part) => [part, ...new Set(placed(part))]), places.map((part) => [part, placed(part)[0]]), 'one place on every card, the first too');
   await page.close();
 }
 
@@ -253,6 +254,8 @@ export async function theListAtTheEndHasItsDefinitionsAtOnce(ctx) {
     };
     drawn.port2.postMessage(null);
   });
+  const sheetTop = () => page.evaluate(() => Math.round(document.querySelector('.modal[open]').getBoundingClientRect().top));
+  const top = await sheetTop();
   for (let left = 5; left > 0; left--) {
     await page.clickButton('Known', { within: '.sort-band' });
     if (left > 1) await page.waitFor(() => document.querySelector('.sort-last-definition')?.textContent, { message: 'the definition above the card' });
@@ -260,6 +263,7 @@ export async function theListAtTheEndHasItsDefinitionsAtOnce(ctx) {
   }
   await page.waitFor(() => window.__firstList, { message: 'the list at the end' });
   const first = await page.evaluate(() => window.__firstList);
+  assert.equal(await sheetTop(), top, 'the sheet is as tall for the list as for the cards');
   // The last word had no place above a next card, so its definition may still be looked for.
   assert.ok(first.slice(0, 4).every((text) => text !== ''), `definitions in the first picture: ${JSON.stringify(first)}`);
   await page.close();
