@@ -61,7 +61,7 @@ async function haveDone(role, cardLists, choices) {
     if (device) devices.push(device);
     // A key that cannot be guessed, so that nobody comes upon another's desk.
     desks.set(randomBytes(6).toString('hex'), new Desk({ folder, cards, device }));
-    await device?.atCard(cards[0], 1);
+    await device?.atCard(cards[0], 0);
   }
   const closeDevices = () => Promise.all(devices.map((device) => device.close()));
   process.once('SIGINT', () => closeDevices().then(() => process.exit(130)));

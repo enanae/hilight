@@ -80,3 +80,43 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'help closed' });
   assert.match((await active(page)).cls, /epub-scroller/, 'focus on the text after Help');
 }
+
+/**
+ * Contents closed with the mouse gives focus to the menu's button, with no ring: Space turns the page, and the next
+ * one too. It opened the menu, and the next one a place in it (walkthrough of 29 Dec 2026).
+ */
+export async function spaceTurnsThePageAfterContentsWasClosedWithTheMouse(ctx) {
+  const page = await open(ctx, { size: DESKTOP });
+  const contents = await page.evaluate(() => window.__e2e.rect(document.querySelector('#btn-contents')));
+  await page.click(contents.x, contents.y);
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
+  await page.clickButton('Close');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Contents closed' });
+  const place = () => page.evaluate(() => `${document.querySelector('#footline').textContent} ${Math.round(window.__e2e.scroller().scrollTop)}`);
+  for (const press of ['first', 'second']) {
+    const before = await place();
+    await page.key(' ');
+    await page.waitFor((was) => `${document.querySelector('#footline').textContent} ${Math.round(window.__e2e.scroller().scrollTop)}` !== was, { message: `the page turned by the ${press} Space` }, before);
+    await page.settled({ atLeast: 300 });
+    assert.equal(await page.evaluate(() => document.querySelector('#desk, #vocab-panel.open')), null, `the ${press} Space opens nothing`);
+  }
+  await page.close();
+}
+
+/** The letter that opens a place is not typed into its search (walkthrough of 29 Dec 2026). */
+export async function theLetterThatOpensThePlaceIsNotTypedIntoIt(ctx) {
+  const page = await open(ctx, { size: DESKTOP });
+  await page.markWord('casa');
+  await page.key('Escape');
+  await page.key('g');
+  await page.waitFor(() => document.querySelector('.diary-search'), { message: 'the Reading log with its search' });
+  // Without the tip above it, the search is the place's first control, and takes the focus.
+  await page.clickButton('Close tip');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.diary-search'), { message: 'the Reading log closed' });
+  await page.key('g');
+  await page.waitFor(() => document.activeElement?.matches('.diary-search, .diary-search input'), { message: 'the search has the focus' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => document.activeElement.value), '');
+  await page.close();
+}

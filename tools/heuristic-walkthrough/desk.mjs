@@ -121,14 +121,14 @@ export class Desk {
     if (!this.device) throw new Refusal('There is no device here.');
     this.keep('stuck', this.take(given, { what: 'text' }));
     await this.device.replace();
-    if (this.card) await this.device.atCard(this.card, this.at + 1);
+    if (this.card) await this.device.atCard(this.card, this.at);
     return 'There is a new device at the same address.';
   }
 
   async goOn() {
     this.at++;
     this.stepsOnCard = 0;
-    if (this.card) await this.device?.atCard(this.card, this.at + 1);
+    if (this.card) await this.device?.atCard(this.card, this.at);
     else this.finish();
   }
 }

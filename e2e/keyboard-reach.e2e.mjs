@@ -120,6 +120,24 @@ export async function vocabularyShowsTheLevelKeys(ctx) {
 }
 
 /**
+ * The warm-up for the next pages is read a moment after Practice opens and is then the choice Enter starts: the ring goes
+ * with it. It stayed on the words to practise today (walkthrough of 29 Dec 2026).
+ */
+export async function theRingInPracticeGoesWithTheChoice(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['Marta', 'casa', 'jardín', 'hermano', 'pequeña']) await page.markWord(word, 'Learning');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.key('l');
+  await page.waitFor(() => /Warm up/.test(document.querySelector('#practice-column .practice-start')?.textContent ?? ''), { message: 'the warm-up chosen' });
+  await page.settled({ atLeast: 300 });
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /^Warm up for the next pages/, 'the ring is on the choice that Enter starts');
+  await page.close();
+}
+
+/**
  * From the book to each place's task with keys alone (Ane, 17 Dec: "when i press l to practice i can't choose in the
  * menu with my keyboard directly"): a place opened by a key starts on its chosen choice, the arrows change it, and
  * Enter goes on with it. The comma opens Settings.
