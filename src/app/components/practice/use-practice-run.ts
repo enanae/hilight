@@ -127,9 +127,18 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
     cards.prepare(session.queue, sectionOf(goesOn.source));
   }
 
-  /** The card shown was answered at `shownStep`: `picked`, the choice taken where it had choices. */
+  /**
+   * The card shown was answered at `shownStep`: `picked`, the choice taken where it had choices. The same answer on a card
+   * Previous went back to goes on to the card after it, which was answered too if Previous passed it.
+   */
   function grade(shownStep: Step, correct: boolean, picked?: string): void {
     if (!run || item === undefined) return;
+    const again = given?.knew === correct && given.picked === picked ? takenBack.giveAgain() : null;
+    if (again) {
+      practiceAnswered(correct);
+      return moveOn(again.after, again.undo);
+    }
+    takenBack.forget();
     const { session } = run;
     // Read before the answer moves the item to another step, whose card may show another sentence.
     const left = cardsLeft(item, undos, cards.sentenceOf);
@@ -169,6 +178,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
 
   function skip(): void {
     if (!run || item === undefined) return;
+    takenBack.forget();
     const left = cardsLeft(item, undos, cards.sentenceOf);
     moveOn({ ...run, session: partedBySentence(skipCard(run.session), left, cards.sentenceOf) }, { run, record: null });
   }
@@ -176,9 +186,8 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
   /** The next card, or the round's end, marked here inside the reader's tap (an iPhone vibrates only inside one). */
   function moveOn(after: Run, undo: Undo): void {
     cards.lookups.applyHeldPicks();
-    takenBack.forget();
     setUndos([...undos, undo]);
-    setGiven(null);
+    setGiven(takenBack.givenNow());
     setRun(after);
     if (after.session.queue.length === 0 && after.session.answered.length > 0) practiceRoundDone();
   }
@@ -190,7 +199,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
    * keeps Close, back to the book it came from (Ane, 10 Dec).
    */
   function toStart(): void {
-    takenBack.giveAgain();
+    takenBack.giveAllAgain();
     setRun(null);
     setUndos([]);
     setGiven(null);
@@ -199,7 +208,7 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
 
   /**
    * Previous: the card before, with the record its answer replaced put back, shown as it was answered (Ane, 10 Dec:
-   * "what i picked should be marked"): Next gives that answer again, so nothing is counted twice. So does leaving.
+   * "what i picked should be marked"): Next gives that answer again, so nothing is counted twice (use-taken-back.ts).
    */
   function back(): void {
     const last = undos.at(-1);

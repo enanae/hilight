@@ -235,6 +235,38 @@ describe('Previous, and then leaving without another answer', () => {
     expect(answered()).toBe(2);
   });
 
+  it('goes on card by card with the answers given when the reader went back two cards', async () => {
+    await save(['casa', 'perro', 'gato']);
+    await openPractice();
+    await start();
+    await knowIt();
+    await knowIt();
+    const third = word();
+    const kept = { ...records('es') };
+    await press('Previous card');
+    const second = word();
+    await press('Previous card');
+    await press(/^(Next|Knew it)/);
+    expect(word()).toBe(second);
+    await press(/^(Next|Knew it)/);
+    expect(word()).toBe(third);
+    expect(answered()).toBe(2);
+    expect(records('es')).toEqual(kept);
+  });
+
+  it('keeps a level the reader chose on the card gone back to', async () => {
+    levels.value = THREE_LEVELS;
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    await openPractice((one) => `La ${one} es grande.`);
+    await start();
+    await knowIt();
+    await press(/^Back to /);
+    await act(async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+    await press('Practice');
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+  });
+
   it('counts only the new answer when the reader answers the card again', async () => {
     await save(['casa']);
     saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1 });
