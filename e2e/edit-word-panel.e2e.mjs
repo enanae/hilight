@@ -394,3 +394,16 @@ export async function aMouseDragsAtOnceAndFromTheListBesideThePanel(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'Escape ends the editing and leaves the panel open' });
 }
+
+/** Beside the panel there is no room on a tablet held upright, and the list covered the panel it changes (29 Dec 2026). */
+export async function onATabletTheListsStandClearOfThePanel(ctx) {
+  const page = await openPanel(ctx, { width: 820, height: 1180, mobile: true });
+  await edit(page);
+  for (const list of ['Add', 'Panel and text size']) {
+    if (list !== 'Add') await page.clickButton(list, { within: '.edit-panel-bar' });
+    await wait(page, 600);
+    const [panel, card] = await page.evaluate(() => ['.hl-popup', '.edit-panel-choices'].map((one) => document.querySelector(one).getBoundingClientRect().toJSON()));
+    assert.ok(card.top >= panel.bottom || card.bottom <= panel.top, `"${list}" covers the panel`);
+    assert.ok(card.height > 200 && card.left >= 0 && card.right <= 820 && card.top >= 0 && card.bottom <= 1180, `"${list}" can be seen whole`);
+  }
+}

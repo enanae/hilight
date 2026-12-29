@@ -52,10 +52,12 @@ export function WordPanelBody(props: {
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
   onHold?: (hasNewFoot?: boolean) => void;
-  /** The low view: whether its definition is covered, what its buttons do, and how it is drawn. Not given in the Fix step. */
-  low?: { covered: boolean; onShow(): void; onFix(): void; draw(shown: WordShown): JSX.Element };
+  /** The low view: whether its definition is covered, what its buttons do, and how it is drawn. Null in the Fix step. */
+  low: { covered: boolean; onShow(): void; onFix(): void; draw(shown: WordShown): JSX.Element } | null;
+  /** The Fix step, around what is opened in it. */
+  drawFix(opened: JSX.Element): JSX.Element;
 }) {
-  const { popup, result, onResize, onHold, low } = props;
+  const { popup, result, onResize, onHold, low, drawFix } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -96,7 +98,7 @@ export function WordPanelBody(props: {
     if (!inExpression || !low) return;
     drawGuessOutline(expression.firstSpan, expression.lastSpan);
     return clearGuessOutline;
-  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== undefined]);
+  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== null]);
   // Before the panel is painted: in an effect, the level row showed the spelling's own level for a frame or two after
   // Next word, then the word's it follows here (Ane's recording, 13 Dec 2026: "redonda" flashed New, then Learning).
   useLayoutEffect(() => {
@@ -187,7 +189,7 @@ export function WordPanelBody(props: {
   }
   switch (wordTab.value) {
     case 'meanings':
-      return (
+      return drawFix(
         <MeaningsView
           word={popup.word}
           entry={entry}
@@ -203,10 +205,10 @@ export function WordPanelBody(props: {
             ) : undefined
           }
           after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
-        />
+        />,
       );
     default:
-      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />;
+      return drawFix(<FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />);
   }
 }
 

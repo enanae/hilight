@@ -170,42 +170,49 @@ export function DefinitionPopup() {
         {!popup ? (
           // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
           <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={(hasNewFoot) => holdCard(panel, hasNewFoot)} bodyRef={body} width={placement?.width ?? window.innerWidth} />
-        ) : lowView ? (
-          // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
-          // page, which holds everything else (Ane, 10 Dec).
+        ) : (
+          // One body for both views, so that the word on the page keeps what the panel has found out about it when Fix
+          // opens and closes (context-word.ts): a level given after a pick in Fix went to another word (29 Dec 2026).
           <WordPanelBody
             popup={popup}
             result={result}
             onResize={placed.settle}
             onHold={(hasNewFoot) => holdCard(panel, hasNewFoot)}
-            low={{
-              covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
-              onShow: () => {
-                setTappedFor(popup.anchor);
-                if (recall.value?.anchor === popup.anchor) showRecalled();
-              },
-              // Fix picked: the effect on fixPicked opens the Fix step.
-              onFix: () => (wordTab.value = 'fix'),
-              draw: (shown) => <LowPanel here={{ shown, level: levelOf(popup.word) }} width={placement?.width ?? window.innerWidth} bodyRef={body} />,
-            }}
-          />
-        ) : (
-          // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
-          <PopupLayout
-            head={
-              <PanelHead
-                heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
-                say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
-                lang={language.value}
-                wordClass={headClass(popup, result)}
-              />
+            // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
+            // page, which holds everything else (Ane, 10 Dec).
+            low={
+              lowView
+                ? {
+                    covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
+                    onShow: () => {
+                      setTappedFor(popup.anchor);
+                      if (recall.value?.anchor === popup.anchor) showRecalled();
+                    },
+                    // Fix picked: the effect on fixPicked opens the Fix step.
+                    onFix: () => (wordTab.value = 'fix'),
+                    draw: (shown) => <LowPanel here={{ shown, level: levelOf(popup.word) }} width={placement?.width ?? window.innerWidth} bodyRef={body} />,
+                  }
+                : null
             }
-            corner={null}
-            bodyRef={body}
-            controls={<PanelControls {...levelOf(popup.word)} step={panelStep} />}
-          >
-            <WordPanelBody popup={popup} result={result} onResize={placed.settle} />
-          </PopupLayout>
+            // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
+            drawFix={(opened) => (
+              <PopupLayout
+                head={
+                  <PanelHead
+                    heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
+                    say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
+                    lang={language.value}
+                    wordClass={headClass(popup, result)}
+                  />
+                }
+                corner={null}
+                bodyRef={body}
+                controls={<PanelControls {...levelOf(popup.word)} step={panelStep} />}
+              >
+                {opened}
+              </PopupLayout>
+            )}
+          />
         )}
         {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
             finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}

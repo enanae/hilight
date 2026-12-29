@@ -117,7 +117,7 @@ const CARD_WIDTH = 360;
 /** On a phone the list leaves room for one more row on the panel, so that what is added covers nothing that was just pressed. */
 const ROW = 52;
 
-/** Over the story and clear of the panel: above it on a phone, beside it on a laptop. */
+/** Over the story and clear of the panel: above it on a phone, beside it on a laptop, above or below it on a tablet held upright. */
 function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | null; title?: string; beside: boolean; children: JSX.Element }): JSX.Element {
   const card = useRef<HTMLElement>(null);
   const [place, setPlace] = useState<Record<string, string>>({});
@@ -145,10 +145,21 @@ function abovePanel(panel: HTMLElement, { maxHeight }: Record<string, string>): 
 
 /** It stays where it opened while the panel grows, so that what was pressed in it stays under the pointer. */
 function besidePanel(panel: HTMLElement, card: HTMLElement, now: Record<string, string>): Record<string, string> {
-  if (now.top) return now;
   const { left, right, top } = panel.getBoundingClientRect();
   const { clientWidth, clientHeight } = document.documentElement;
   const fitsAfter = right + EDGE + CARD_WIDTH <= clientWidth - EDGE;
+  if (!fitsAfter && left - EDGE - CARD_WIDTH < EDGE) return overOrUnder(panel);
+  if (now.top) return now;
   const from = Math.max(EDGE, Math.min(top, clientHeight - EDGE - card.scrollHeight));
-  return { left: `${fitsAfter ? right + EDGE : Math.max(EDGE, left - EDGE - CARD_WIDTH)}px`, width: `${CARD_WIDTH}px`, top: `${from}px`, maxHeight: `${clientHeight - EDGE - from}px` };
+  return { left: `${fitsAfter ? right + EDGE : left - EDGE - CARD_WIDTH}px`, width: `${CARD_WIDTH}px`, top: `${from}px`, maxHeight: `${clientHeight - EDGE - from}px` };
+}
+
+/** On a tablet held upright neither side has the room, so the card stands where there is most of it, above or below the panel. */
+function overOrUnder(panel: HTMLElement): Record<string, string> {
+  const { left, top, bottom, width } = panel.getBoundingClientRect();
+  const { clientHeight } = document.documentElement;
+  const above = top - 2 * EDGE;
+  const below = clientHeight - bottom - 2 * EDGE;
+  const side: Record<string, string> = below >= above ? { top: `${bottom + EDGE}px` } : { bottom: `${clientHeight - top + EDGE}px` };
+  return { ...side, left: `${left}px`, width: `${width}px`, maxHeight: `${Math.max(above, below)}px` };
 }
