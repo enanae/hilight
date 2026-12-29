@@ -25,7 +25,7 @@ const formShown = (form) => JSON.stringify(Object.fromEntries(Object.entries(for
 
 export class Desk {
   /**
-   * @param {{ folder: string, cards: object[], device?: { howToUse: string, atCard: (card: object) => Promise<void>, replace: () => Promise<void> } }} options
+   * @param {{ folder: string, cards: object[], device?: { howToUse: string, atCard: (card: object, number: number) => Promise<void>, replace: () => Promise<void> } }} options
    *   `device` is what the agent uses, told of each card and replaced when it is stuck; a rater has none.
    */
   constructor({ folder, cards, device }) {
@@ -121,14 +121,14 @@ export class Desk {
     if (!this.device) throw new Refusal('There is no device here.');
     this.keep('stuck', this.take(given, { what: 'text' }));
     await this.device.replace();
-    if (this.card) await this.device.atCard(this.card);
+    if (this.card) await this.device.atCard(this.card, this.at + 1);
     return 'There is a new device at the same address.';
   }
 
   async goOn() {
     this.at++;
     this.stepsOnCard = 0;
-    if (this.card) await this.device?.atCard(this.card);
+    if (this.card) await this.device?.atCard(this.card, this.at + 1);
     else this.finish();
   }
 }
