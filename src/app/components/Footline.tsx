@@ -1,7 +1,7 @@
 /**
  * The footline and the desk (stories R2 and R3): one bar at the bottom of the reading screen. At its start is the
- * book's name, which opens Contents (Ane, 27 Dec 2026), over where the reader is (the chapter and what the reader chose
- * to see of how far, story RK2). At its end are how much of the book the reader knows, a button of its own
+ * book's name, over where the reader is (the chapter and what the reader chose to see of how far, story RK2); a press on
+ * either opens Contents (Ane, 27 and 29 Dec 2026). At its end are how much of the book the reader knows, a button of its own
  * (BookLevels.tsx), and ⋯. A press on ⋯, or anywhere on the bar but those two (Ane, 29 Dec 2026), opens the tools menu:
  * the places that are not the page, a list of icons and words growing up from ⋯ (shared parts SP4). The menu lies over
  * the page (design rule 1); the footline stays in view and ⋯ turns into Close in the same spot, for the menu, and
@@ -256,7 +256,7 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
   );
 }
 
-/** The book's name, at the bar's start: a press on it opens Contents. */
+/** The book's name, at the bar's start: a press on it, or on the line under it (footline.css), opens Contents. */
 function BookButton({ title }: { title: string }): JSX.Element {
   // With the menu or the Text card over the page, or Contents itself, a press on the book only closes it, as a press on
   // the page does; Vocabulary or a place in the column gives way to Contents.

@@ -98,8 +98,11 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.ok(sheet.top >= before.head.bottom - 0.5, `the sheet stays below the book's name (${sheet.top})`);
 }
 
-/** A press anywhere on the bar but on the book's name opens the menu, and a second press there closes it (Ane, 29 Dec 2026). */
-export async function theWholeBottomBarOpensTheMenu(ctx) {
+/**
+ * The corner with the book's name and the pages left opens Contents, out to the edges of the screen, and a press anywhere
+ * else on the bar opens the menu. A second press on the same spot closes it (Ane, 29 Dec 2026).
+ */
+export async function theBarsCornerOpensContentsAndTheRestTheMenu(ctx) {
   for (const size of [{ width: 375, height: 812, mobile: true }, { width: 1280, height: 800 }]) {
     const page = await ctx.newPage(size);
     await page.goto(ctx.appUrl);
@@ -110,19 +113,26 @@ export async function theWholeBottomBarOpensTheMenu(ctx) {
       const pages = document.querySelector('.footline-how').getBoundingClientRect();
       const middle = (bar.top + bar.bottom) / 2;
       return {
-        'the pages left': { x: pages.left + 20, y: pages.bottom - 4 },
-        'beside the name': { x: name.right + 12, y: (name.top + name.bottom) / 2 },
-        'the empty middle': { x: (name.right + bar.right) / 2, y: middle },
-        'the edge of the screen': { x: 3, y: middle },
+        'the name': { x: name.left + 20, y: (name.top + name.bottom) / 2, opens: '#toc-panel.open' },
+        'the pages left': { x: pages.left + 20, y: pages.bottom - 4, opens: '#toc-panel.open' },
+        'the end of the pages left': { x: pages.right - 2, y: pages.top + 2, opens: '#toc-panel.open' },
+        'the edge of the screen': { x: 3, y: middle, opens: '#toc-panel.open' },
+        'the foot of the screen': { x: pages.left + 20, y: bar.bottom - 1, opens: '#toc-panel.open' },
+        'beside the corner': { x: Math.max(name.right, pages.right) + 14, y: middle, opens: '#desk' },
+        'the end of the bar': { x: bar.right - 3, y: middle, opens: '#desk' },
       };
     });
-    for (const [spot, at] of Object.entries(spots)) {
+    const opened = () => page.evaluate(() => ['#toc-panel.open', '#desk'].filter((place) => document.querySelector(place)));
+    for (const [spot, { x, y, opens }] of Object.entries(spots)) {
       const where = `${size.width} px, ${spot}`;
-      await page.click(at.x, at.y);
-      await page.waitFor(() => document.querySelector('#desk'), { message: `the menu opened (${where})` });
-      assert.equal(await page.evaluate(() => document.querySelector('#toc-panel.open')), null, `Contents stays closed (${where})`);
-      await page.click(at.x, at.y);
-      await page.waitFor(() => document.querySelector('#desk') === null, { message: `the menu closed (${where})` });
+      await page.click(x, y);
+      await page.waitFor((place) => document.querySelector(place), { message: `${opens} opened (${where})` }, opens);
+      assert.deepEqual(await opened(), [opens], `nothing else opened (${where})`);
+      // Contents covers the bar on a phone and closes with its own button there.
+      if (opens !== '#desk' && size.mobile) await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
+      else await page.click(x, y);
+      await page.waitFor((place) => document.querySelector(place) === null, { message: `${opens} closed (${where})` }, opens);
+      await page.settled({ atLeast: 300 });
     }
     await page.close();
   }

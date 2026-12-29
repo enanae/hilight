@@ -43,10 +43,14 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-/* The book's name, over how far the reader is in it. They take the room that ⋯ and what is beside it leave. */
+/* The book's name, over how far the reader is in it: as wide as what they say, up to what ⋯ and what is beside it leave.
+   All of it, out to the screen's edges, is the button of Contents (Ane, 29 Dec 2026: "it should be this whole little
+   corner"). */
 .footline-book {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex: 1 1 0;
+  flex: 0 1 auto;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
@@ -72,13 +76,21 @@
   margin: calc(-1 * var(--face-room));
   padding: var(--face-room);
 }
-/* What a press or a pointer tints: lower than the button, so that it ends above the line under the name. */
+/* What a press or a pointer tints, behind the two lines: a little smaller than the corner that is pressed. */
 .footline-contents::before {
   content: '';
   position: absolute;
-  inset: calc(var(--face-room) - 2px) 0;
+  inset: 4px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 8px;
   z-index: -1;
   border-radius: var(--radius);
+}
+/* The corner itself, over the line under the name too. */
+.footline-contents::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 .footline-menu {
   display: flex;
@@ -89,16 +101,19 @@
   padding: 0 0 env(safe-area-inset-bottom, 0px);
   padding-inline: var(--space-3) 16px;
 }
-/* A press anywhere on the bar is a press on ⋯ (Ane, 29 Dec 2026), except on the name and on how much is known. */
+/* A press anywhere on the bar is a press on ⋯ (Ane, 29 Dec 2026), except on the book's corner and on how much is known. */
 .footline-menu::before {
   content: '';
   position: absolute;
   inset: 0;
 }
-.footline-row > .footline-levels,
-.footline-contents {
+.footline-row > .footline-levels {
   position: relative;
   z-index: 1;
+}
+/* What stands at the bar's end keeps its place, however short the name is. */
+.footline-book + * {
+  margin-inline-start: auto;
 }
 .footline-name {
   display: block;
