@@ -30,6 +30,7 @@ import { chapterPlace, pagesLeftOnScreen } from '../chapter-place';
 import { percentText } from '../../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
+import { wordListQuestion } from '../analysers';
 import { frameTitle, opening, type OpeningStep } from '../opening';
 import { pageCovered } from '../cover';
 import { pointsWithMouse } from '../input-modality';
@@ -385,7 +386,8 @@ function WaitLine(): JSX.Element | null {
   const open = opening.value;
   // Optional: the tests' stand-in readers have no busy.
   const busy = reader.busy?.value === true || open !== null;
-  if (!busy || open?.first === true || pageCovered.value) return null;
+  // While the page asks about the language pack, HiLight waits for the reader and not the other way round.
+  if (!busy || open?.first === true || pageCovered.value || wordListQuestion.value) return null;
   return (
     <span class="footline-wait" role="status" dir="ltr">
       <span class="hl-loading-spinner" aria-hidden="true" />
