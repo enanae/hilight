@@ -16,6 +16,7 @@ import { signal } from '@preact/signals';
 import { isSameDay } from '../days';
 import type { Level } from '../types';
 import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from './db';
+import { leaveForms } from './forms-left';
 import { putBack } from './put-back';
 import { connectionLost, isLostConnection } from '../storage';
 
@@ -147,7 +148,8 @@ export async function recordChange(
 ): Promise<string | null> {
   const words = before
     .map(({ word, level, changed }): WordChange => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }))
-    .filter((w) => w.before !== w.after);
+    // Of a word whose forms were joined, each form is kept: an undo gives every one of them its own level again.
+    .filter((w) => cause.kind === 'forms' || w.before !== w.after);
   if (words.length === 0) return null;
   for (const listener of [...keptListeners]) {
     try {
@@ -239,23 +241,33 @@ export interface UndoPlan {
   stay: number;
 }
 
+/** What an undo needs of a change. */
+export type UndoableChange = Pick<ChangeRecord, 'language' | 'cause' | 'words'>;
+
 /** What undoing a change would do now. */
-export async function planUndo(record: ChangeRecord, levels: LevelsHere): Promise<UndoPlan> {
-  await levels.load(record.language);
+export async function planUndo(change: UndoableChange, levels: LevelsHere): Promise<UndoPlan> {
+  await levels.load(change.language);
   const back: UndoPlan['back'] = [];
   let stay = 0;
-  for (const w of record.words) {
-    if (levels.level(record.language, w.word) === w.after) back.push(w.changed !== undefined ? { word: w.word, level: w.before, changed: w.changed } : { word: w.word, level: w.before });
+  for (const w of change.words) {
+    if (levels.level(change.language, w.word) === w.after) back.push(w.changed !== undefined ? { word: w.word, level: w.before, changed: w.changed } : { word: w.word, level: w.before });
     else stay++;
   }
   return { back, stay };
 }
 
-/** Undo a change: set back the words that still have its level, and take it off the list. Returns the rows that went back. */
-export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<{ word: string }[]> {
-  const { back } = await planUndo(record, levels);
+/** Set back the words that still have the level a change gave them. Returns the rows that went back. */
+export async function takeBackChange(change: UndoableChange, levels: LevelsHere): Promise<{ word: string }[]> {
+  const { back } = await planUndo(change, levels);
+  // Else the forms were joined again the next time the words are read.
+  if (change.cause.kind === 'forms') leaveForms(change.language, back.map(({ word }) => word));
   // On the very rows the change wrote (a form's own row too), each with its level and date before the change (putBack).
-  const changed = await putBack(levels, record.language, back);
+  return putBack(levels, change.language, back);
+}
+
+/** Undo a change: take it back, and off the list. Returns the rows that went back. */
+export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<{ word: string }[]> {
+  const changed = await takeBackChange(record, levels);
   await forgetChange(record.id);
   return changed;
 }

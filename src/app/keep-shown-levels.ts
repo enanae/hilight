@@ -22,6 +22,7 @@ import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
 import type { Level } from '../types';
+import { bookWordsOf } from '../vocab/db';
 import { storeSpellings } from '../vocab/level-forms';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { allEncounters } from './encounters';
@@ -128,8 +129,11 @@ export async function keepShownLevels(language: string): Promise<number> {
     return kept;
   }
   const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
-  const unlisted = await spellingsToCheck(language);
-  if (!unlisted) return 0;
+  const listed = await spellingsToCheck(language);
+  if (!listed) return 0;
+  // A failed read leaves the language for the next opening, as an unread list does.
+  const inBooks = [...(await bookWordsOf(language)).values()].flatMap((words) => [...words.keys()]);
+  const unlisted = [...listed, ...inBooks];
   const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, { list: listOf(entry), saved, unlisted });
   noteDone(language);
   return kept;
@@ -152,7 +156,8 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
  * Words that followed another word with an earlier list of usual words. A spelling the reader has not met by itself is
  * kept too where the word it followed was marked with many others at once: the marks name that word, not the spelling.
  * So is a form of a word that has since been paired with another (forms/word-pairs.ts), and `unlisted` are the spellings
- * that no table names as forms of such a word (forms/checked-at-update.ts).
+ * that no table names as forms of such a word: those HiLight lists (forms/checked-at-update.ts), and the words of the
+ * reader's books, as no list can hold every word a language makes: Turkish "uyandırıldığı" (that one was woken).
  */
 async function keepFromEarlierList(language: string, table: FormTable, { list, saved, unlisted }: { list: number; saved: ReadonlyMap<string, Level>; unlisted: readonly string[] }): Promise<number> {
   const today = await loadUsualForms(language);

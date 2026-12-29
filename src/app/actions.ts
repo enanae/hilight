@@ -6,8 +6,8 @@ import { formTable, onFormTable } from '../forms/registry';
 import type { Level, LevelMerge } from '../types';
 import { levelOf as levelDef } from '../levels/config';
 import { countSavedWords } from './home-screen-invite';
-import { undoSet, vocabulary } from '../vocab/vocabulary';
-import { forgetChange, recordChange } from '../vocab/changes';
+import { vocabulary } from '../vocab/vocabulary';
+import { forgetChange, recordChange, takeBackChange } from '../vocab/changes';
 import { bookHoldsBlock } from '../vocab/book-scan';
 import { moveRecords } from '../practice/store';
 import { analyserBookText } from '../text/analysers/index';
@@ -58,15 +58,15 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card, not over the
   // round.
   const onCard = matchingAt.current ?? (untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined);
-  const earlier = merged.map(({ word, earlier, earlierChanged }) => ({ word, level: earlier, ...(earlierChanged !== undefined && { changed: earlierChanged }) }));
-  const undo = undoSet(vocabulary, lang, earlier);
-  // Kept in Changes too, where it can be undone for 30 days.
   const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
-  const levelAfter = new Map(merged.map((m) => [m.word, m.level]));
-  const recorded = recordChange(lang, cause, earlier, (word) => levelAfter.get(word) ?? 0);
+  const levelAfter = new Map(merged.flatMap((m) => m.before.map(({ word }) => [word, m.level] as const)));
+  const before = merged.flatMap((m) => m.before);
+  // Kept in Changes too, where it can be undone for 30 days.
+  const recorded = recordChange(lang, cause, before, (word) => levelAfter.get(word) ?? 0);
   const takeBack = async () => {
-    const back = await undo();
+    const words = before.map(({ word, level, changed }) => ({ word, before: level, ...(changed !== undefined && { changed }), after: levelAfter.get(word)! }));
+    const back = await takeBackChange({ language: lang, cause, words }, vocabulary);
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;
