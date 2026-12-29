@@ -10,7 +10,7 @@ import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
 import { ChangePanel, useChangingEndsWith } from './word-panel/own/ChangePanel';
 import { LowPanel } from './word-panel/LowPanel';
-import type { LevelOfWord } from './word-panel/own/word-here';
+import type { LevelOfWord } from './word-panel/own/word-subject';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
@@ -169,7 +169,9 @@ export function DefinitionPopup() {
         <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
         {!popup ? (
           // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
-          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} />
+          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} width={placement?.width ?? window.innerWidth}>
+            {placement?.sheet && <ChangePanel language={language.value} />}
+          </PhraseSheet>
         ) : lowView ? (
           // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
           // page, which holds everything else (Ane, 10 Dec).
@@ -216,7 +218,7 @@ export function DefinitionPopup() {
         <LiveRegion text={popup ? wordSaid(result, slow) : phraseSaid(phrase!)} />
       </div>
       {/* Beside a card on a computer: under it they would push it over the word. */}
-      {popup && !placement?.sheet && <ChangePanel language={language.value} card />}
+      {!placement?.sheet && <ChangePanel language={language.value} card />}
     </>
   );
 }

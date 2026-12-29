@@ -1,9 +1,12 @@
 /* The panel of a phrase the reader has marked (Ane, 26 Dec 2026), a low panel like a word's: the phrase in its level's
    highlight, its definition, its sentence in English, and one row of buttons. The text follows the book's size. */
-.marked-phrase {
+.marked-phrase,
+.own-panel {
   --marked-text: max(var(--text-lg), calc(var(--panel-book-size, 18px) * 0.86));
   --marked-words: calc(max(17px, var(--panel-book-size, 18px) * 0.95) * var(--book-lang-scale, 1));
   --marked-lead: calc(var(--panel-book-size, 18px) * 1.15 * var(--book-lang-scale, 1));
+}
+.marked-phrase {
   flex-direction: column;
   align-items: stretch;
   gap: var(--gap-buttons);

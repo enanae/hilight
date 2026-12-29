@@ -22,7 +22,7 @@ describe('the panels to start from', () => {
   });
 
   it('leaves nothing out of Standard and Full: what is not on them is under More', () => {
-    const all = (Object.keys(PARTS) as PartId[]).filter((id) => id !== 'pattern').sort();
+    const all = (Object.keys(PARTS) as PartId[]).sort();
     expect(everythingOn(standard)).toEqual(all);
     expect(everythingOn(full)).toEqual(all);
   });

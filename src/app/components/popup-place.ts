@@ -444,10 +444,21 @@ export function fitted(bottom: number, most: number, needed: number): { top: num
 export function neededHeight(el: HTMLElement, inner: HTMLElement, cramped: boolean): number {
   const held = el.style.minHeight;
   if (held) el.style.minHeight = '';
-  const needed = cramped ? el.scrollHeight : el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
+  const needed = cramped ? el.scrollHeight : el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight + squeezedIn(inner);
   if (held) el.style.minHeight = held;
   // Whole pixels: a card grown by a fraction less than it needs scrolls its body by that fraction, and its buttons move.
   return Math.ceil(needed);
+}
+
+/** Marks a part inside the body that scrolls by itself, up to a height of its own, and gets lower in a popup with little room. */
+export const SCROLLS_ITSELF = 'data-scrolls-itself';
+
+/** How much lower such a part is than it would be with room enough. */
+function squeezedIn(inner: HTMLElement): number {
+  const part = inner.querySelector<HTMLElement>(`[${SCROLLS_ITSELF}]`);
+  if (!part) return 0;
+  const most = parseFloat(getComputedStyle(part).maxHeight) || Infinity;
+  return Math.max(0, Math.min(part.scrollHeight, most) - part.clientHeight);
 }
 
 /** The height of the popup's parts that do not scroll: its padding and border, its header, the lead under it and the controls under the body, and the body's own padding. */

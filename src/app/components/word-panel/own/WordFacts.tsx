@@ -3,11 +3,12 @@
  * most important of it. The word's page in Vocabulary has all of them in full. Nothing is fetched before the part is shown.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { familyOf } from '../../../../families/families';
 import { circleGloss } from '../../../../families/tree';
 import { countForms, fewForms, formCards } from '../../../../forms/few-forms';
 import type { LaidTable } from '../../../../forms/paradigm-layout';
+import type { PartId } from '../../../../word-panel/parts';
 import { readableHistory } from '../../../../dictionary/wiktionary-history';
 import { useFamiliesLoad } from '../../vocab/FamilyTree';
 import { useParadigms } from '../../vocab/use-paradigms';
@@ -16,6 +17,7 @@ import { tablesFor } from '../FormCard';
 import type { WordShown } from '../LowLine';
 
 export type FactId = 'forms' | 'family' | 'history';
+export const isFact = (id: PartId): id is FactId => id === 'forms' || id === 'family' || id === 'history';
 
 interface Fact {
   /** In a button, in place of its name. */
@@ -40,8 +42,6 @@ const NOTHING: Record<FactId, string> = {
 /** `asked`: the reader has pressed its button, so what was not found is said. Shown for every word, it leaves no line. */
 export function FactInFull({ id, shown, asked }: { id: FactId; shown: WordShown; asked: boolean }): JSX.Element | null {
   const found = FINDING[id](shown);
-  const { onResize } = shown.actions ?? {};
-  useEffect(() => onResize?.(), [found?.short]);
   if (found) return <>{found.full}</>;
   return asked ? <p class="own-panel-nothing">{found === null ? NOTHING[id] : 'Looking up…'}</p> : null;
 }

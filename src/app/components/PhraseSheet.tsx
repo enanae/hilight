@@ -7,7 +7,7 @@
  *   without a level, it is not saved (Ane, 4 Dec, in place of story M4): only a level the reader picks saves it.
  * - A Learning phrase opens with its translation covered when the test on Learning words is on.
  */
-import type { Ref } from 'preact';
+import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { phraseId, phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
@@ -29,10 +29,11 @@ import type { PhraseDefinition } from '../../phrases/db';
 import { useDictionaryEntry } from './word-panel/PhraseDefinition';
 import { PhraseLowLine } from './word-panel/LowLine';
 import { MarkedPhrasePanel } from './word-panel/MarkedPhrase';
+import { OwnPhrasePanel } from './word-panel/own/OwnPhrasePanel';
+import { definitionWaits, ownPanel } from '../own-word-panel';
 import { markedPhraseHere, type MarkedPhrase } from '../marked-phrase';
 import { marksMoveOn, namePhrase, rememberLevel, stepWord } from '../word-mode';
 import { fillInJustSaved } from '../../phrases/fill-in';
-import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../sound-feedback';
 import { patternDefinition, patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
@@ -53,12 +54,17 @@ export function PhraseSheet({
   onResize,
   onHold,
   bodyRef,
+  width,
+  children,
 }: {
   phrase: Phrase;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
   onHold?: () => void;
   bodyRef: Ref<HTMLDivElement>;
+  width: number;
+  /** What stands under the foot of a panel of the reader's own. */
+  children?: ComponentChildren;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
@@ -199,7 +205,7 @@ export function PhraseSheet({
   const places = usePhrasePlaces(reader.book.value, lang, phrase.sentence || single ? null : (row ?? (pattern ? patternRow(pattern, lang) : pageRow(phrase, lang))));
   const marked = useMarkedPhrase(phrase, pattern !== null || shownDefinition?.source === 'Dictionary', lang);
   const cover = {
-    covered: covered || (definitionShown.value === 'tap' && tappedFor !== key),
+    covered: covered || (definitionWaits(lang) && tappedFor !== key),
     onShow: () => {
       setTappedFor(key);
       if (covered) uncover();
@@ -214,58 +220,49 @@ export function PhraseSheet({
         const page = unsaved();
         if (page) openPhraseInVocabulary(page.text, page.id, page);
       });
+  // A sentence chosen whole is its own translation.
+  const sentence = phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null);
+  const level = {
+    marks: !single && ready,
+    onChoose: (chosen: Level) => give(chosen, marksMoveOn(chosen, row?.level ?? null)),
+    ignore: { onIgnore, forget: row && ready ? () => void forget() : undefined },
+  };
+  const shown = {
+    text,
+    lang,
+    row,
+    definition: shownDefinition,
+    looking: dictionary === 'looking' || !ready,
+    ...cover,
+    places,
+    onTranslated: heard,
+    onOwn: keepOwn,
+    onVocabulary,
+    onResize,
+    ...(onHold && { onHold }),
+  };
+  const ownPanelHere = ownPanel(lang);
+  if (ownPanelHere) {
+    const grammar = inPattern ?? (marked && pattern ? { name: pattern.shown, definition: '' } : null);
+    return (
+      <OwnPhrasePanel key={key} panel={ownPanelHere} width={width} bodyRef={bodyRef} phrase={{ ...shown, marked, sentence, pattern: marked ? null : shownPatternOf(), grammar, slots, level }}>
+        {children}
+      </OwnPhrasePanel>
+    );
+  }
   return (
     <PopupLayout
       head={null}
       corner={null}
       bodyRef={bodyRef}
       controls={
-        <PanelBand
-          level={row?.level ?? null}
-          marks={!single && ready}
-          label="Phrase level"
-          onChoose={(level) => give(level, marksMoveOn(level, row?.level ?? null))}
-          ignore={{ onIgnore, forget: row && ready ? () => void forget() : undefined }}
-        />
+        <PanelBand level={row?.level ?? null} label="Phrase level" {...level} />
       }
     >
       {marked ? (
-        <MarkedPhrasePanel
-          key={key}
-          phrase={marked}
-          row={row}
-          text={text}
-          lang={lang}
-          definition={shownDefinition}
-          looking={dictionary === 'looking' || !ready}
-          {...cover}
-          places={places}
-          onTranslated={heard}
-          onOwn={keepOwn}
-          onVocabulary={onVocabulary}
-          onResize={onResize}
-          {...(onHold && { onHold })}
-        />
+        <MarkedPhrasePanel key={key} phrase={marked} {...shown} />
       ) : (
-        <PhraseLowLine
-          text={text}
-          lang={lang}
-          definition={shownDefinition}
-          slots={slots}
-          pattern={shownPatternOf()}
-          inPattern={inPattern}
-          looking={dictionary === 'looking' || !ready}
-          saved={row !== null}
-          {...cover}
-          onTranslated={heard}
-          onOwn={keepOwn}
-          // A sentence chosen whole is its own translation: no Translate the sentence under it.
-          sentence={phrase.sentence ? null : phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : (row?.sentence ?? null)}
-          onVocabulary={onVocabulary}
-          times={places?.length ?? null}
-          onResize={onResize}
-          onHold={onHold}
-        />
+        <PhraseLowLine {...shown} slots={slots} pattern={shownPatternOf()} inPattern={inPattern} saved={row !== null} sentence={sentence} times={places?.length ?? null} />
       )}
     </PopupLayout>
   );

@@ -3,7 +3,7 @@ import { ownPanel } from '../../own-word-panel';
 import { PopupLayout } from '../PopupLayout';
 import { LowLine } from './LowLine';
 import { OwnPanel } from './own/OwnPanel';
-import type { WordHere } from './own/word-here';
+import { wordSubject, type WordHere } from './own/word-subject';
 import { PanelControls } from './PanelControls';
 
 /** A word's low panel: HiLight's own, or the one the reader has put together. `children` stand under its foot. */
@@ -11,7 +11,7 @@ export function LowPanel({ here, width, bodyRef, children }: { here: WordHere; w
   const own = ownPanel(here.shown.lang);
   if (own) {
     return (
-      <OwnPanel panel={own} here={here} width={width} bodyRef={bodyRef}>
+      <OwnPanel panel={own} subject={wordSubject(here)} width={width} bodyRef={bodyRef}>
         {children}
       </OwnPanel>
     );

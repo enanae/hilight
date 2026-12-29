@@ -31,6 +31,22 @@
   padding-inline: var(--space-4);
 }
 
+/* A phrase the reader has marked is as large as a word. */
+.word-panel-low-row > :is(.marked-phrase-line, .marked-phrase-parts) {
+  --marked-lead: calc(var(--low-word-size) * var(--own-word-scale, 1));
+  padding-inline-end: 0;
+}
+
+.own-panel > .phrase-low-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+/* Listen stands beside the card, not under it. */
+.own-panel .word-panel-low-row > .pattern-card {
+  flex: 1 1 0;
+}
+
 /* Other buttons on the word's line are as high as Listen, and at the end of the line level with the word. */
 .word-panel-low-line :is(.own-button, .own-close-icon, .panel-nav-close) {
   flex: none;
@@ -115,14 +131,17 @@
   flex-direction: column;
   overflow: hidden;
 }
-.word-panel-low.own-panel:has(> .own-panel-scrolls) {
+.word-panel-low.own-panel {
   flex: 0 1 auto;
   flex-direction: column;
   align-items: stretch;
   gap: var(--gap-buttons);
 }
-.own-panel:has(> .own-panel-scrolls) > :not(.own-panel-scrolls) {
+.word-panel-low.own-panel > :not(.own-panel-scrolls) {
   flex: none;
+}
+.word-panel-low.own-panel > .panel-button {
+  align-self: flex-start;
 }
 .own-panel-part {
   display: flex;

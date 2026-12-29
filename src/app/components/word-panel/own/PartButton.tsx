@@ -3,34 +3,30 @@ import type { AreaName } from '../../../../word-panel/panel';
 import type { ButtonLook, PartId } from '../../../../word-panel/parts';
 import { ACTION_KEYS } from '../../../action-keys';
 import { reader } from '../../../book-reader';
-import { beginChangingPanel } from '../../../own-word-panel';
 import { closePopup } from '../../../phrase-selection';
-import { stepWord, toggleName } from '../../../word-mode';
+import { stepWord } from '../../../word-mode';
 import { Icon } from '../../Icon';
 import { asSheet } from '../../popup-place';
-import { ListenButton, TimesInBook } from '../LowButtons';
-import { CloseButton, giveWordLevel, LevelRow, NextWordButton, PreviousWordButton, StepWord, useWordLevel } from '../PanelControls';
+import { CloseButton, NextWordButton, PreviousWordButton, StepWord } from '../PanelControls';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { openedPart, opensHere, togglePart } from './opened-part';
-import { PART_FACES, partName, type FacedPart } from './part-faces';
-import { FactInShort, type FactId } from './WordFacts';
-import { timesHere, type WordHere } from './word-here';
+import type { FacedPart } from './part-faces';
+import type { Subject } from './subject';
 
 interface ButtonProps<Id extends PartId = PartId> {
   id: Id;
   look: ButtonLook;
   area: AreaName;
-  here: WordHere;
+  subject: Subject;
 }
 
 /** A button of the reader's own word panel, wherever it stands. */
-export function PartButton({ id, look, area, here }: ButtonProps): JSX.Element | null {
-  const { actions, lang } = here.shown;
+export function PartButton({ id, look, area, subject }: ButtonProps): JSX.Element | null {
   switch (id) {
     case 'word':
       return null;
     case 'levels':
-      return <Levels named={look !== 'icon'} here={here} />;
+      return <div class="own-levels">{subject.levels(look !== 'icon')}</div>;
     case 'previous':
       return <PreviousWordButton {...direction()} names={look !== 'icon' || direction().vertical} />;
     case 'next':
@@ -38,11 +34,11 @@ export function PartButton({ id, look, area, here }: ButtonProps): JSX.Element |
     case 'close':
       return look === 'icon' ? <CloseIcon /> : <CloseButton keys={!asSheet()} />;
     case 'listen':
-      return actions ? <ListenButton say={actions.say} lang={lang} look={look} /> : null;
     case 'times':
-      return <TimesInBook times={timesHere() ?? 0} />;
+    case 'phraseTimes':
+      return subject.button(id, look);
     default:
-      return <FacedButton id={id} look={look} area={area} here={here} />;
+      return <FacedButton id={id} look={look} area={area} subject={subject} />;
   }
 }
 
@@ -50,15 +46,6 @@ const direction = () => {
   const vertical = reader.vertical?.value === true;
   return { vertical, rtl: !vertical && reader.rtl?.value === true, keys: !asSheet() };
 };
-
-function Levels({ named, here: { level } }: { named: boolean; here: WordHere }): JSX.Element {
-  const now = useWordLevel(level.word);
-  return (
-    <div class="own-levels">
-      <LevelRow level={now} marks={level.marks} noLevel={level.noLevel} onStopIgnoring={level.onStopIgnoring} label="Word level" onChoose={(chosen) => giveWordLevel(chosen, now)} names={named ? undefined : false} />
-    </div>
-  );
-}
 
 function CloseIcon(): JSX.Element {
   return (
@@ -68,16 +55,13 @@ function CloseIcon(): JSX.Element {
   );
 }
 
-function FacedButton({ id, look, area, here }: ButtonProps<FacedPart>): JSX.Element {
-  const { shown, level } = here;
-  const { icon, hides = 'Hide', key } = PART_FACES[id];
+function FacedButton({ id, look, area, subject }: ButtonProps<FacedPart>): JSX.Element {
+  const { name: label, icon, hides = 'Hide', key } = subject.face(id);
   const opens = opensHere(id);
   const isOpen = opens && openedPart(area) === id;
-  const label = partName(id, shown.lang);
   const press = () => {
-    if (!opens) return void ACTIONS[id]?.(here);
-    // Just before something opens, so that a laptop's card grows upwards and the button stays under the pointer.
-    if (!isOpen) shown.actions?.onHold?.();
+    if (!opens) return void subject.press[id]?.();
+    if (!isOpen) subject.onHold();
     togglePart(area, id);
   };
   return (
@@ -88,14 +72,14 @@ function FacedButton({ id, look, area, here }: ButtonProps<FacedPart>): JSX.Elem
       title={key ? `${label} (${key.replace(' ', ' or ')})` : label}
       aria-keyshortcuts={key}
       aria-expanded={opens ? isOpen : undefined}
-      disabled={id === 'ignore' && !level.marks}
+      disabled={subject.isOff(id)}
       onClick={(event) => {
         event.stopPropagation();
         press();
       }}
     >
       {look !== 'name' && <WordPanelIcon name={icon} />}
-      {look === 'short' && !isOpen ? <FactInShort id={id as FactId} shown={shown} name={label} /> : look !== 'icon' && <OwnWidth words={label} now={isOpen ? hides : label} />}
+      {look === 'short' && !isOpen && subject.inShort ? subject.inShort(id, label) : look !== 'icon' && <OwnWidth words={label} now={isOpen ? hides : label} />}
       {/* What only shows something about the word is no filled button: an arrow says that it opens here, and an arrow out that a page opens. */}
       {opens && id !== 'lists' && <Icon name={isOpen ? 'chevron-down' : 'chevron-up'} />}
       {id === 'vocabulary' && look !== 'icon' && <Icon name="out" />}
@@ -113,11 +97,3 @@ function OwnWidth({ words, now }: { words: string; now: string }): JSX.Element {
     </span>
   );
 }
-
-const ACTIONS: Partial<Record<FacedPart, (here: WordHere) => void>> = {
-  fix: ({ shown }) => shown.actions?.onFix?.(),
-  vocabulary: ({ shown }) => shown.onVocabulary(),
-  ignore: toggleName,
-  edit: beginChangingPanel,
-  definition: ({ shown }) => shown.onShow(),
-};

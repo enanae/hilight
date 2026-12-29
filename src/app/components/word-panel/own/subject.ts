@@ -1,0 +1,49 @@
+/**
+ * What the reader's own word panel is about: a word (word-subject.tsx) or a phrase (OwnPhrasePanel.tsx). The panel puts the
+ * parts where the reader wants them; the subject knows what each of them says and does.
+ */
+import type { ComponentChildren, JSX } from 'preact';
+import type { Area, Panel, Placed } from '../../../../word-panel/panel';
+import type { ButtonLook, Kind, PartId } from '../../../../word-panel/parts';
+import type { FacedPart, PartFace } from './part-faces';
+
+export interface Subject {
+  kind: Kind;
+  /** What tells this word or phrase from the next, so that nothing is carried over. */
+  name: string;
+  lang: string;
+  /** The definition waits for a press, and so does whatever has the answer in it. */
+  covered: boolean;
+  /** Whether the part has anything to say here. One that has not leaves its place to the others in its row. */
+  says(id: PartId): boolean;
+  /** The part written out with the word. `on`: whether another part is written out there too. */
+  onLine(id: PartId, on: (id: PartId) => boolean): JSX.Element | null;
+  /** Under the line, for what is written out with the word and too wide to stand beside it. */
+  underLine?(on: (id: PartId) => boolean): ComponentChildren;
+  /** Everything there is to read of the part. `asked`: the reader has pressed its button. */
+  inFull(id: PartId, asked: boolean): ComponentChildren;
+  face(id: FacedPart): PartFace;
+  /** What a button says in place of its name, for the look `short`. */
+  inShort?(id: PartId, name: string): JSX.Element;
+  /** A button drawn in a way of its own. */
+  button(id: PartId, look: ButtonLook): JSX.Element | null;
+  press: Partial<Record<FacedPart, () => void>>;
+  isOff(id: PartId): boolean;
+  levels(named: boolean): JSX.Element;
+  /** Offers that can come after the panel has opened, such as a download. */
+  offers: ComponentChildren;
+  onResize(): void;
+  /** Just before something opens, so that a laptop's card grows upwards and the button stays under the pointer. */
+  onHold(): void;
+}
+
+/** The panel as it is for this word or phrase. */
+export function saying(panel: Panel, { says }: Subject): Panel {
+  const heard = ({ id }: Placed) => says(id);
+  const of = ({ line, shown, rows }: Area): Area => ({
+    line: line.filter(heard),
+    shown: shown.filter(says),
+    rows: rows.map((row) => row.filter(heard)).filter((row) => row.length > 0),
+  });
+  return { ...panel, ...of(panel), more: of(panel.more) };
+}

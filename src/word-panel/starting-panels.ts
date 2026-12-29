@@ -22,7 +22,7 @@ const ARROWS = placed('icon', 'previous', 'next');
 const LAST = [...ARROWS, ...named('ignore', 'close')];
 
 /** What is there to read under More, in this order, and then the buttons. */
-const TO_READ: readonly PartId[] = ['wordParts', 'definitions', 'forms', 'family', 'history', 'sentence', 'examples', 'wordByWord', 'times', 'phraseTimes'];
+const TO_READ: readonly PartId[] = ['wordParts', 'definitions', 'forms', 'family', 'history', 'sentence', 'examples', 'wordByWord', 'times', 'phraseTimes', 'pattern'];
 const TO_PRESS: readonly (readonly PartId[])[] = [['note', 'lists', 'vocabulary'], ['fix', 'ignore', 'listen']];
 
 function withMore(area: Area): Panel {

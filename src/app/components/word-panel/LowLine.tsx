@@ -8,17 +8,14 @@ import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS, bothKeys, bothShortcuts } from '../../action-keys';
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { percentText } from '../../../percent';
+import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
-import { targetLanguage, translationLink } from '../../../translate/translator';
-import { translationShown, type ShownDefinition } from '../../../phrases/definition';
-import { noTranslationLine, shortLine } from '../../../phrases/why-none';
-import { fontSize, languageName } from '../../state';
+import type { ShownDefinition } from '../../../phrases/definition';
+import { fontSize } from '../../state';
 import { DefinitionText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
-import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
+import { usePhraseDefinition } from './use-phrase-definition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { retryDefinition } from '../../open-word';
 import { meaningParts } from '../../../dictionary/explanation';
@@ -477,15 +474,6 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
 }
 
 /**
- * What a phrase's line says while the download its Download button started runs: how much has arrived, then that it
- * translates. Before the first progress comes, the download is said to be starting, not "Translating…".
- */
-function downloadingLine(progress: number, arrived: boolean): string {
-  if (progress >= 0) return `Downloading: ${percentText(progress)}`;
-  return arrived ? 'Translating…' : 'Downloading…';
-}
-
-/**
  * A phrase's low line (as a word's, stories LP1 to LP7): the phrase in the book's face on its first line, its
  * definition under it with its source (PD1), each cut with an ellipsis. With no definition, the second line says
  * "No translation yet:" and why (PD3), and a row of buttons under it offers what can fix it: Download (which starts
@@ -522,75 +510,9 @@ export function PhraseLowLine(props: {
   /** The grammar pattern a phrase picked by hand is an instance of, said under its line: the phrase is saved as picked. */
   inPattern?: { name: string; definition: string } | null;
 }) {
-  const { text, lang, definition, slots = [], looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
+  const { text, lang, slots = [], covered, onShow, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const card = !covered && props.pattern ? props.pattern : null;
-  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence);
-  useEffect(() => {
-    if (made.kind === 'done') onTranslated(made.text);
-  }, [made]);
-  // Download pressed: the download starts at once and the translation follows, in the line itself (A-009).
-  const [fetching, setFetching] = useState(false);
-  // The download's progress, said in the line where "Offline translation" stood: 0 to 1 downloading, -1 translating
-  // (or not yet started), null not working. No second line comes and goes under it, so the panel keeps its height.
-  const [progress, setProgress] = useState<number | null>(null);
-  const downloaded = useRef(false);
-  // The translation made after that download: the line shows it at once, saved or not (Ane, 18 Dec: the line still
-  // named the download with the translation under it).
-  const [fetched, setFetched] = useState<string | null>(null);
-  // Why the download or its translation stopped: the line says it failed, the whole reason is its title, and Download
-  // is offered again (it went back to naming the download, as if nothing had been tried).
-  const [failure, setFailure] = useState<string | null>(null);
-  const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
-  const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
-  const [box, setBox] = useState<string | null>(null);
-  useEffect(() => {
-    setBox(null);
-    setFetching(false);
-    setProgress(null);
-    setFetched(null);
-    setFailure(null);
-    downloaded.current = false;
-  }, [text]);
-  const wentAway = useBackFromLink(() => setBox(''));
-  const working = fetching && progress !== null;
-  const standIn = working
-    ? downloadingLine(progress, downloaded.current)
-    : looking || made.kind === 'working'
-      ? 'Looking up…'
-      : failure !== null && reason?.kind === 'download'
-        ? 'Download failed. Try again.'
-        : reason
-          ? shortLine(reason, languageName(lang), saved)
-          : '';
-  // The whole line, with what happens next once saved, for the line's title and screen readers.
-  const whole =
-    failure !== null && !working && reason?.kind === 'download'
-      ? failure
-      : reason && !working && !looking && made.kind !== 'working'
-        ? noTranslationLine(reason, languageName(lang), saved)
-        : standIn;
-  const missing = shown === null && reason !== null;
-  // What a missing definition needs (PD3, PD4), unless the reader writes their own. While the download runs, its
-  // button stays where it was pressed, greyed out, so that the row and the panel keep their place; the line says how far it is.
-  const needs =
-    !covered && missing && box === null ? (
-      <span class="phrase-low-actions">
-        {reason.kind === 'download' && (
-          <button type="button" class="panel-button" aria-disabled={fetching} aria-busy={fetching} onClick={() => setFetching(true)}>
-            Download
-          </button>
-        )}
-        {reason.kind === 'none' && (
-          <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={wentAway}>
-            Google Translate
-            <Icon name="out" class="btn-arrow" />
-          </a>
-        )}
-        <button type="button" class="panel-button" onClick={() => setBox('')}>
-          Add a definition
-        </button>
-      </span>
-    ) : null;
+  const { onLine, needs, box, download, needsDownload } = usePhraseDefinition(props);
   return (
     <>
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
@@ -611,25 +533,7 @@ export function PhraseLowLine(props: {
             {text}
           </span>
           <ListenButton say={text} lang={lang} />
-          {covered ? (
-            <ShowDefinitionButton onShow={onShow} />
-          ) : shown ? (
-            // Where it comes from is said on the full panel, as for a word: the line holds the definition only.
-            <span class="word-panel-low-gloss word-panel-low-definition" dir="auto">
-              {shown.shown}
-            </span>
-          ) : (
-            <span class="word-panel-low-gloss word-panel-low-fact" title={whole || undefined} aria-label={whole || undefined}>
-              {working && reason ? (
-                // As wide as the line it replaces, so that the line stays beside the phrase or under it as it was.
-                <span class="phrase-low-progress" data-room={shortLine(reason, languageName(lang), saved)}>
-                  <span>{standIn}</span>
-                </span>
-              ) : (
-                standIn
-              )}
-            </span>
-          )}
+          {covered ? <ShowDefinitionButton onShow={onShow} /> : onLine}
         </div>
         )}
         </div>
@@ -641,54 +545,15 @@ export function PhraseLowLine(props: {
         </p>
       )}
       {!card && !covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
-      {!covered && box !== null ? (
-        <DefinitionBox
-          class="phrase-low-box"
-          buttonClass="panel-button"
-          initial={box}
-          // A phrase is saved only when a level is picked: the box says so before the reader writes (promise A-004).
-          placeholder={saved ? 'Your definition' : 'Your definition, saved when you pick a level'}
-          onDone={(own) => {
-            setBox(null);
-            onOwn(own);
-          }}
-          onLeave={() => setBox(null)}
-        />
-      ) : null}
+      {box}
       {/* What a missing definition needs comes first, right under the line, in the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
-      {(needs !== null || (sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
-        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
+      {(needs !== null || (sentence !== null && !needsDownload) || onVocabulary || times !== null) && (
+        <ActionRow actions={{ say: text, sentence: needsDownload ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
       )}
       {/* Drawn while the download runs, though it shows nothing: the progress is said in the line.
           Last, so that it parts nothing that stands 8 px under the line. */}
-      {!covered && fetching && missing && (
-        <div class="word-panel-low-translation phrase-low-download">
-          <PhraseTranslation
-            text={text}
-            sentence={sentence}
-            noun="phrase"
-            saved={saved}
-            language={lang}
-            compact
-            startDownload
-            onResize={onResize}
-            onWorking={(now) => {
-              if (now !== null) setFailure(null);
-              if (now !== null && now >= 0) downloaded.current = true;
-              setProgress(now);
-            }}
-            onTranslated={(translated) => {
-              setFetched(translated);
-              onTranslated(translated);
-            }}
-            onNone={(why) => {
-              setFailure(why ?? null);
-              setFetching(false);
-            }}
-          />
-        </div>
-      )}
+      {download}
     </>
   );
 }
@@ -702,7 +567,7 @@ export function PhraseLowLine(props: {
  * rows scroll in a box of their own: the panel stays low enough for the whole phrase to show above it, and Show the
  * whole phrase and the buttons under the rows stay in place (Ane, 17 Dec 2026).
  */
-function SlotWordLines({ slots, lang }: { slots: readonly SlotWord[]; lang: string }) {
+export function SlotWordLines({ slots, lang }: { slots: readonly SlotWord[]; lang: string }) {
   return (
     <div class="word-panel-low-slots">
       {slots.map((slot) => (

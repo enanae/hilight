@@ -8,7 +8,7 @@ import type { WordPanelIconName } from '../WordPanelIcon';
 /** The levels, the arrows and Close have a drawing of their own, and so has Listen, which shows how far its voice is. The word is no button. */
 export type FacedPart = Exclude<PartId, 'word' | 'levels' | 'previous' | 'next' | 'close' | 'listen'>;
 
-interface PartFace {
+export interface PartFace {
   name: string;
   icon: WordPanelIconName;
   /** What the button says while what it opened is open; else "Hide". */
@@ -49,4 +49,4 @@ function sentenceIn(language: string): string {
   return name === code ? PART_FACES.sentence.name : `Sentence in ${name}`;
 }
 
-export const partName = (id: FacedPart, language: string): string => (id === 'sentence' ? sentenceIn(language) : PART_FACES[id].name);
+export const faceOf = (id: FacedPart, language: string): PartFace => (id === 'sentence' ? { ...PART_FACES.sentence, name: sentenceIn(language) } : PART_FACES[id]);

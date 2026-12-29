@@ -6,7 +6,11 @@
 import { signal } from '@preact/signals';
 import type { AreaName } from '../../../../word-panel/panel';
 import { part, type PartId } from '../../../../word-panel/parts';
+import { shownPhrase } from '../../../definition-card';
 import { definition } from '../../../state';
+
+/** Where the open word or phrase stands on the page: the panel is about another one as soon as it is another place. */
+const openAt = (): DOMRect | null => definition.value?.anchor ?? shownPhrase()?.anchorRect ?? null;
 
 const NOTHING = { panel: null, more: null };
 
@@ -17,13 +21,13 @@ export const opensHere = (id: PartId): boolean => id === 'more' || id === 'lists
 
 export function openedPart(area: AreaName): PartId | null {
   const now = opened.value;
-  return now.at && now.at === definition.value?.anchor ? now[area] : null;
+  return now.at && now.at === openAt() ? now[area] : null;
 }
 
 /** Open the part in place of what was open there; pressed again, close it. More closes with all that is open under it. */
 export function togglePart(area: AreaName, id: PartId): void {
   const next = openedPart(area) === id ? null : id;
-  opened.value = { at: definition.value?.anchor ?? null, ...(area === 'panel' ? { panel: next, more: null } : { panel: openedPart('panel'), more: next }) };
+  opened.value = { at: openAt(), ...(area === 'panel' ? { panel: next, more: null } : { panel: openedPart('panel'), more: next }) };
 }
 
 export function closeParts(): void {

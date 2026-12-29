@@ -2,8 +2,8 @@
  * The panel of a phrase the reader has marked, opened from the page (Ane, 26 Dec 2026): it opens whole, so the panel
  * leads with the phrase and not with an offer to show it. The phrase with the word after it and its definition. Its
  * sentence in English, More examples and Word by word open in place. The sentence waits for its button, also after a
- * level is picked (Ane, 28 Dec 2026: "why does it always show the translation when i go back to the phrase"), unless the
- * reader has a panel that always shows it.
+ * level is picked (Ane, 28 Dec 2026: "why does it always show the translation when i go back to the phrase"). A reader's own
+ * panel is own/OwnPhrasePanel.tsx.
  *
  * A phrase with no definition shows each of its words with one, instead of a line that says there is none.
  */
@@ -14,8 +14,6 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { isRightToLeft } from '../../../languages/writing';
 import { ACTION_KEYS } from '../../action-keys';
 import { mainSense, partsOfPhrase, savedPattern, textOf, type MarkedPhrase } from '../../marked-phrase';
-import { lookIn } from '../../../word-panel/panel';
-import { ownPanel } from '../../own-word-panel';
 import { fontSize } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -71,9 +69,7 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
   const level = row?.level ?? null;
 
   const sentences = useMemo(() => [phrase.sentence], [phrase]);
-  const own = ownPanel(lang);
-  const alwaysInEnglish = own !== null && lookIn(own, 'sentence') === 'full';
-  const wantsEnglish = support === 'ready' && !covered && (alwaysInEnglish || open === 'sentence');
+  const wantsEnglish = support === 'ready' && !covered && open === 'sentence';
   const translated = useInEnglish(sentences, definition, lang, wantsEnglish);
   const english = wantsEnglish ? (translated.all[0] ?? null) : null;
   // Pressed for and not made here: the part that can say why, and try again.
@@ -126,7 +122,7 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
         ) : (
           waiting && <p class="marked-phrase-definition hl-wait-words">Looking up…</p>
         )}
-        {definition && english && (open === 'sentence' || !samePhrase(english.text, definition.shown)) && <SentenceInEnglish english={english} at={placeIn(phrase)} />}
+        {definition && english && <SentenceInEnglish english={english} at={placeIn(phrase)} />}
       </div>
       {showsExamples && <MoreExamples id={EXAMPLES_ID} examples={examples} english={examplesInEnglish.all} level={level} lang={lang} onResize={onResize} />}
       {(open === 'translate' || couldNotTranslate) && (
@@ -172,11 +168,9 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
             ) : (
               definition && (
                 <>
-                  {!alwaysInEnglish && (
-                    <div class="marked-phrase-translate">
-                      <OpensButton label="Translate the sentence" shortcut={ACTION_KEYS.translate} open={open === 'sentence'} busy={open === 'sentence' && translated.working} controls={POPUP_NAME_ID} hidden={support === null} onPress={() => toggle('sentence')} />
-                    </div>
-                  )}
+                  <div class="marked-phrase-translate">
+                    <OpensButton label="Translate the sentence" shortcut={ACTION_KEYS.translate} open={open === 'sentence'} busy={open === 'sentence' && translated.working} controls={POPUP_NAME_ID} hidden={support === null} onPress={() => toggle('sentence')} />
+                  </div>
                   {(examples === null || examples.length > 0) && (
                     <OpensButton label="More examples" open={open === 'examples'} busy={open === 'examples' && !showsExamples} controls={EXAMPLES_ID} hidden={support === null || examples === null} onPress={() => toggle('examples')} />
                   )}
@@ -227,13 +221,7 @@ function TranslateButton({ pressed, working, onPress }: { pressed: boolean; work
 }
 
 /** How far into its sentence the phrase stands, 0 to 1: its English stands about as far into the translation. */
-function placeIn({ sentence }: MarkedPhrase): number {
+export function placeIn({ sentence }: MarkedPhrase): number {
   const at = sentence.findIndex(({ own }) => own);
   return textOf(sentence.slice(0, at)).length / Math.max(1, textOf(sentence).length);
-}
-
-/** Whether the sentence says no more than the phrase: a reader's own phrase that is a whole sentence. */
-function samePhrase(a: string, b: string): boolean {
-  const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  return bare(a) === bare(b);
 }
