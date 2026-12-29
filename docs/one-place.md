@@ -28,7 +28,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
 | How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
 | How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
-| That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem") | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
+| That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem"; Vietnamese người yêu is one word) | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
 | Which downloaded voice reads each language | `CHOICES` and `ON_IPHONE` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |
 | Which words a downloaded voice makes ready before Listen is pressed, and which word it makes first | `sayAhead` in `src/voice/built-in-voice.ts`, `src/voice/speech-turns.ts` | `tests/voice-ahead.test.ts` |
@@ -40,10 +40,16 @@ A difference between two screens can be meant. Then the one file says so, with t
 | That a press beside the open card only closes it, and does not turn the page too | `src/app/press-closed-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | That a card on a computer leaves the whole sentence in view, for a word and a phrase | `sentenceRect` in `src/app/pressed-word.ts`, asked in `src/app/components/word-panel/place-panel.ts` | `e2e/card-rules.e2e.mjs` |
-| What a word panel the reader has put together can hold, and in what order it stands | `src/word-panel/arrangement.ts` | `tests/word-panel-arrangement.test.ts` |
-| The word panels a reader can start from | `src/word-panel/ready-made.ts` | `tests/word-panel-arrangement.test.ts` |
-| Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-arrangement.test.ts` |
-| What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
+| What a word panel the reader has put together can hold, in which looks, and how much room each needs | `src/word-panel/parts.ts`, `room.ts` | `tests/word-panel-moves.test.ts` |
+| Where a part on such a panel can go, and what happens when a row is full | `src/word-panel/moves.ts` | `tests/word-panel-moves.test.ts` |
+| Which place a finger means while it drags something on such a panel, and whether there is room there | `src/word-panel/places.ts` | `tests/word-panel-places.test.ts` |
+| What a change to the panel of a word does to the parts that only phrases have, and the other way round | `src/word-panel/both-kinds.ts` | `tests/word-panel-moves.test.ts` |
+| Which panels a reader keeps: in use, own, earlier, and saved with a name | `src/word-panel/stored-panels.ts` | `tests/word-panel-stored.test.ts` |
+| Which parts have something to say about a word, and what each says and does | `src/app/components/word-panel/own/word-subject.tsx` | `e2e/own-word-panel.e2e.mjs` |
+| The same about a phrase | `src/app/components/word-panel/own/OwnPhrasePanel.tsx` | `e2e/own-phrase-panel.e2e.mjs` |
+| The word panels a reader can start from | `src/word-panel/starting-panels.ts` | `tests/word-panel-stored.test.ts` |
+| Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-stored.test.ts` |
+| What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/components/vocab/step-back.ts` for where it leads and where its button stands, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
 | How a word's or a phrase's sentences are listed on its page, and which one is open at first | `src/app/components/vocab/SentenceList.tsx` | `e2e/vocabulary-page-rules.e2e.mjs` |
 | What every card in Practice has and does: Previous and one main button under it, F, the reader's own note | `src/app/components/practice/StepCard.tsx` | `tests/practice-card-rules.test.tsx` |
 | How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
@@ -82,6 +88,11 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What Practice says of a wrong answer that was picked: which word it belongs to, and how much of the definition is quoted | `src/practice/wrong-answer.ts`; the sentence: `src/app/components/practice/WrongAnswerLine.tsx` | `tests/practice-wrong-answer.test.tsx`, `e2e/practice-wrong-answer.e2e.mjs` |
 | Which definition Practice and Sort show for a word in its sentence, and which form of the word it is of (`printed`) | `entryForSentence` in `src/app/sentence-help.ts`, through `src/app/entry-for-card.ts`; for a word that shares the level of another (abuela, abuelo), `partnerEntry` there | `tests/practice-believable-choices.test.ts`, `tests/expressions.test.ts`, `e2e/practice-own-definition.e2e.mjs` |
 | What a Sort card looks its word up as | `src/app/sort-lookup.ts` | `tests/sort-lookup.test.ts` |
+| Which sentences a Sort card has and in what order, and how it says how often the word comes again | `cardSentences` and `timesAhead` in `src/pile/pile.ts` | `tests/pile.test.ts` |
+| Whether the names of the levels fit on the level buttons, on every screen that has them | `src/app/components/word-panel/LevelNamesFit.tsx`; who sees names at all, `src/app/level-names.ts` | `e2e/levels.e2e.mjs`, `tests/level-names.test.ts` |
+| Which words Sort offers first: those not sorted yet, then those a sort left Unknown, then the names of the book | `newWordsFirst` in `src/pile/pile.ts`; which words are names, `namesOfBook` in `src/text/book-names.ts` | `tests/pile.test.ts`, `e2e/sort.e2e.mjs` |
+| Which definition Sort gives for a word on its card, under "Set levels", in the line above the next card and in the list at the end, and how the form it is of is named ("va: goes, is going") | `src/app/components/sort/card-definition.ts` | `tests/sort-short-definition.test.tsx` |
+| Whether the download of the sentence translation is offered: once for each language, and not again after an answer anywhere; again by a card that translates unasked when an accepted download is not here in a later visit | `src/app/translation-invite.ts` | `tests/translation-invite.test.ts`, `tests/phrase-translation-question.test.tsx` |
 | How many right answers are left until a word is Known | `src/practice/until-known.ts` | `tests/until-known.test.ts` |
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |

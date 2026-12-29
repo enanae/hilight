@@ -22,8 +22,7 @@
   z-index: var(--z-menu);
   flex: none;
 }
-.running-head::before,
-.running-head::after {
+.running-head::before {
   transition: top var(--dur-panel) var(--ease-arrive);
 }
 
@@ -71,8 +70,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .reader-content-area,
-  .running-head::before,
-  .running-head::after {
+  .running-head::before {
     transition: none;
   }
 }

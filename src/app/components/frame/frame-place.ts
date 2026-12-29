@@ -6,6 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { shownBook } from '../../state';
+import { useMediaQuery } from '../../use-media';
 import { COMPUTER_SCREEN } from '../../../screen-size';
 
 /** A computer's screen: wider than a phone held either way (the vocabulary panel's line, vocab-layout.css). */
@@ -23,6 +24,11 @@ export function wideScreen(): boolean {
 /** Whether a place opened now goes in the column beside the book. */
 export function opensInColumn(): boolean {
   return shownBook.value !== null && wideScreen();
+}
+
+/** The same, followed while the window changes. */
+export function useInColumn(): boolean {
+  return useMediaQuery(COLUMN_QUERY) && shownBook.value !== null;
 }
 
 /** The dialog place (Settings, Help, the Diary, Practice, Sort) open in the column now, by its title; null when none. */

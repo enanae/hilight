@@ -18,7 +18,12 @@ export interface LaidCell {
   form: string;
   /** How often the form comes up in the book (0: not met). */
   met: number;
+  /** A verb's form for "he", or for "he, she, it": the person most often met in a story. */
+  isHe?: true;
 }
+
+/** The cells for "he" in a verb's table: pres.3s, Arabic past.3ms, Russian past.m, Hindi past.m.sg and fut.3s.m. */
+const HE = /\.(?:3s|3ms|3s\.m|m|m\.sg)$/;
 
 /** A card drawn as a grid: gender across the top, number down the side ("chico | chica" over "chicos | chicas"). */
 export interface LaidGrid {
@@ -344,7 +349,7 @@ export function layParadigm(tag: string, table: Paradigm, metCount: (form: strin
             const met = metCount(form);
             allForms.add(form);
             if (met > 0) metForms.add(form);
-            return [{ label, short, form, met }];
+            return [{ label, short, form, met, ...(paradigm.kind === 'verb' && HE.test(cell) && { isHe: true as const }) }];
           });
           const seen = new Set(cells.filter((c) => c.met > 0).map((c) => c.form)).size;
           return {

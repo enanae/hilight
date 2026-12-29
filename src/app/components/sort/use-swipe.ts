@@ -54,8 +54,7 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       el.style.setProperty('--no', '0');
     };
     const down = (e: PointerEvent) => {
-      // A finger along the bar of where the word is met reads other places, it does not answer (R21 C).
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('button, .sort-bar.follows')) return;
+      if (e.pointerType === 'mouse' || (e.target as Element).closest('button')) return;
       if (!card.current) return;
       el = card.current;
       start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moving: false, speed: new FingerSpeed() };
@@ -67,7 +66,7 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       const dy = e.clientY - start.y;
       if (!start.moving) {
         // Clearly up or down: not a swipe. A sideways swipe that drifts up or down a little is still one (Ane, 8 Dec:
-        // a swipe right for Know it scrolled the sheet instead), and from here the page does not scroll under it.
+        // a swipe right for Known scrolled the sheet instead), and from here the page does not scroll under it.
         const kind = sidewaysOrScroll(dx, dy, VERTICAL_SHARE);
         if (kind === 'undecided') return;
         if (kind === 'scroll') {

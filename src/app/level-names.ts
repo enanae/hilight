@@ -21,9 +21,9 @@ export type StoredLevelNames = 'names' | 'samples' | 'names-chosen' | 'samples-c
 export const NAMES_BELOW = 50;
 /** After this long without a visit, the names come back: the reader may have forgotten the colours. */
 export const NAMES_AGAIN_AFTER_MS = 60 * 24 * 60 * 60 * 1000;
-/** The most levels, and the longest name, whose names fit in one row on a phone. */
-const MOST_LEVELS = 3;
-const LONGEST_NAME = 9;
+/** The most levels, and the longest name, that a row on a phone has room for in letters as large as on "Aa". */
+const MOST_LARGE = 3;
+const LONGEST_LARGE = 9;
 
 export function isStoredLevelNames(value: unknown): value is StoredLevelNames {
   return value === 'names' || value === 'samples' || value === 'names-chosen' || value === 'samples-chosen';
@@ -39,7 +39,7 @@ export function keepLevelNames(value: StoredLevelNames): void {
   kept.value = value;
 }
 
-/** Whether the reader has names on the level buttons, where they fit (levelNamesFit). */
+/** Whether the reader has names on the level buttons, where they fit (LevelNamesFit.tsx). */
 export function levelNamesShown(): boolean {
   return kept.value === 'names' || kept.value === 'names-chosen';
 }
@@ -49,9 +49,12 @@ export function chooseLevelNames(names: boolean): void {
   keepLevelNames(names ? 'names-chosen' : 'samples-chosen');
 }
 
-/** Whether the names of these levels fit in the level row; a row with longer names, or more levels, shows "Aa". */
-export function levelNamesFit(shown: LevelConfig): boolean {
-  return shown.length <= MOST_LEVELS && shown.every((level) => level.name.length <= LONGEST_NAME);
+/**
+ * Whether the names of these levels are in large letters. More levels, or longer names, are in small ones, on two lines
+ * where a name has two words (number 23 of the design session on five levels, Ane, 28 Dec 2026).
+ */
+export function levelNamesLarge(shown: LevelConfig): boolean {
+  return shown.length <= MOST_LARGE && shown.every((level) => level.name.length <= LONGEST_LARGE);
 }
 
 /** At start: choose for a reader for whom nothing is chosen yet, and bring names back after a long time away. */

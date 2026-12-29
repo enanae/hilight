@@ -1,0 +1,91 @@
+/**
+ * A word panel the reader has put together (Ane, 27 Dec 2026: "i prefer something like arrange the panel yourself"): what
+ * is on it, where each thing stands and how it looks. What "More about this word" opens is arranged like the panel itself.
+ * How things get to their places is in moves.ts.
+ */
+import { isFor, part, type Kind, type Look, type PartId } from './parts';
+
+export interface Placed {
+  id: PartId;
+  look: Look;
+  /** On the word's line: at its right edge (`end`). In a row of icons alone, which does not fill the width: at its start or its end, else in its centre. */
+  side?: 'start' | 'end';
+}
+
+/** The sides of a row of icons, in order; undefined is its centre. */
+export const SIDES = ['start', undefined, 'end'] as const;
+
+/** The panel itself, or what More opens. */
+export interface Area {
+  /** The word's own line, in order. */
+  line: readonly Placed[];
+  /** What is shown for every word under that line, each in full. */
+  shown: readonly PartId[];
+  rows: readonly (readonly Placed[])[];
+}
+
+/** 0 small, 1 usual, 2 larger, 3 largest. */
+export type LetterSize = 0 | 1 | 2 | 3;
+
+export interface Panel extends Area {
+  letters: LetterSize;
+  /** What "More about this word" opens. */
+  more: Area;
+}
+
+export type AreaName = 'panel' | 'more';
+
+export interface RowPlace {
+  row: number;
+  column: number;
+}
+
+export const areaOf = (panel: Panel, name: AreaName): Area => (name === 'more' ? panel.more : panel);
+export const withArea = (panel: Panel, name: AreaName, area: Area): Panel => (name === 'more' ? { ...panel, more: area } : { ...panel, ...area });
+
+export function rowPlace(area: Area, id: PartId): RowPlace | null {
+  const row = area.rows.findIndex((placed) => placed.some((one) => one.id === id));
+  return row < 0 ? null : { row, column: area.rows[row]!.findIndex((one) => one.id === id) };
+}
+
+/** How the part looks there; null when it is not there. */
+export function lookIn(area: Area, id: PartId): Look | null {
+  if (area.shown.includes(id)) return 'full';
+  return [...area.line, ...area.rows.flat()].find((one) => one.id === id)?.look ?? null;
+}
+
+export const isIn = (area: Area, id: PartId): boolean => lookIn(area, id) !== null;
+
+/** The part of the panel where this stands. Nothing can be found under More when More itself is gone. */
+export function areaWith(panel: Panel, id: PartId): AreaName | null {
+  if (isIn(panel, id)) return 'panel';
+  return isIn(panel, 'more') && isIn(panel.more, id) ? 'more' : null;
+}
+
+/** What is shown in full stands alone in its row. */
+export const isFullRow = (row: readonly Placed[]): boolean => row[0]?.look === 'full';
+
+/** A row of icons alone does not fill the panel's width, so its icons have a side. */
+export const isLooseRow = (row: readonly Placed[]): boolean => row.every(({ id, look }) => look === 'icon' && !part(id).wideIcon);
+
+/** The rows on the panel's lighter foot begin with the first one that has the levels, the arrows or Close. */
+export function footStart(area: Area): number {
+  const first = area.rows.findIndex((row) => row.some(({ id }) => part(id).foot));
+  return first < 0 ? area.rows.length : first;
+}
+
+type Keeps = (id: PartId) => boolean;
+
+/** The same with only some of its parts. A row that has none left is gone. */
+export const areaOfOnly = ({ line, shown, rows }: Area, keeps: Keeps): Area => ({
+  line: line.filter(({ id }) => keeps(id)),
+  shown: shown.filter(keeps),
+  rows: rows.map((row) => row.filter(({ id }) => keeps(id))).filter((row) => row.length > 0),
+});
+export const panelOfOnly = (panel: Panel, keeps: Keeps): Panel => ({ ...panel, ...areaOfOnly(panel, keeps), more: areaOfOnly(panel.more, keeps) });
+
+/** What there is of the panel for a word, or for a phrase. */
+export const panelFor = (panel: Panel, kind: Kind): Panel => panelOfOnly(panel, (id) => isFor(id, kind));
+
+/** Whether the definition waits to be asked for: only where the panel has one, or nothing would be there to ask with. */
+export const isCovered = (panel: Panel, waits: boolean): boolean => waits && areaWith(panel, 'definition') !== null;

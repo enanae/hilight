@@ -2,9 +2,8 @@
  * The sorting pile: which words wait to be sorted, and one sort from its first pass to its end. Pure rules only; the
  * app keeps a sort and saves what it decides (src/app/sort.ts).
  *
- * A sort goes: the first pass, one word at a time, answered Know it, Not sure, A name or Not for me; the check, where
- * every answer can still be changed and nothing is saved before it; the Not sure cards, each given a level; the end,
- * where every word can still be changed, or the whole sort undone.
+ * A sort goes: one word at a time, each given a level or ignored and saved at once; then the end, where every word can
+ * still be changed, or the whole sort undone.
  */
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { Around } from './scan';
@@ -47,8 +46,16 @@ export interface PileFacts {
   marked: readonly string[];
   /** Only these words (one sitting's), when given. */
   only?: ReadonlySet<string>;
-  /** Words a sort has already given a level by hand: "Marked all at once" no longer offers them. */
+  /**
+   * Words a sort has already given a level by hand: "Marked all at once" no longer offers them, and the other sources
+   * offer those that are Unknown after all the rest, so that a reader is not asked the same words again the next day.
+   */
   sorted?: ReadonlySet<string>;
+  /**
+   * The book's names (Rahim, Khalai): offered after everything else, as they are nothing to learn (walkthrough, 29 Dec
+   * 2026: 3 of 12 cards). Never left out: capitals cannot always tell a name from a word (Ane, 28 Dec 2026).
+   */
+  names?: ReadonlySet<string>;
   /**
    * The dictionary form a word's level follows ("apareciesen" → "aparecer"): the forms of one word are one card, counted
    * together, since a level given to one is given to all. Each word is its own when not given.
@@ -114,6 +121,16 @@ const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 /** Whether the reader can sort a word here: not put outside the levels, and among the words asked for, if any. */
 const openIn = (facts: PileFacts) => (word: string) => !facts.outside(word) && (!facts.only || facts.only.has(word));
 
+/** The words the reader has not sorted yet, then those that a sort has left Unknown, then the book's names, each in the order they had. */
+function newWordsFirst(words: readonly string[], facts: PileFacts): string[] {
+  const familyOf = facts.family ?? ((word: string) => word);
+  const formsOf = (some: ReadonlySet<string> | undefined) => new Set([...(some ?? [])].map(familyOf));
+  const sorted = formsOf(facts.sorted);
+  const names = formsOf(facts.names);
+  const turn = (word: string) => (names.has(familyOf(word)) ? 2 : sorted.has(familyOf(word)) ? 1 : 0);
+  return [...words].sort((a, b) => turn(a) - turn(b));
+}
+
 /** The words a source offers, best first: one word per dictionary form (`families`: the book's, when worked out already). */
 export function wordsOf(source: SourceId, facts: PileFacts, families = familiesOf(facts, openIn(facts))): Candidate[] {
   const open = openIn(facts);
@@ -136,29 +153,25 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
     const seen = new Set<string>();
     return words.filter((w) => !seen.has(familyOf(w)) && seen.add(familyOf(w)));
   };
+  const offered = (words: readonly string[]) => newWordsFirst(words, facts).map(candidate);
   switch (source) {
     case 'tapped':
       return oncePerForm(facts.tapped ?? []).filter(open).map(candidate);
     case 'before':
       // Most used first, round after round, until the reader stops (Ane, 7 Dec: the next page's words in reading order,
       // once the 20 most used were sorted, read as rare words under "Most common"). The next page has its own source.
-      return all.filter(unknown).sort(byBook).map(candidate);
+      return offered(all.filter(unknown).sort(byBook));
     case 'came-back':
-      return all
-        // One sitting's words were all met in it: each counts, however few times, and its lookups come first.
-        .filter((w) => unknown(w) && counts(w).met >= (facts.only ? 1 : CAME_BACK_MIN))
-        .sort((a, b) => (facts.only ? looked(b) - looked(a) : 0) || counts(b).met - counts(a).met || byBook(a, b))
-        .map(candidate);
+      return offered(
+        all
+          // One sitting's words were all met in it: each counts, however few times, and its lookups come first.
+          .filter((w) => unknown(w) && counts(w).met >= (facts.only ? 1 : CAME_BACK_MIN))
+          .sort((a, b) => (facts.only ? looked(b) - looked(a) : 0) || counts(b).met - counts(a).met || byBook(a, b)),
+      );
     case 'looked-up':
-      return all
-        .filter((w) => unknown(w) && looked(w) >= LOOKED_UP_MIN)
-        .sort((a, b) => looked(b) - looked(a) || counts(b).met - counts(a).met || byBook(a, b))
-        .map(candidate);
+      return offered(all.filter((w) => unknown(w) && looked(w) >= LOOKED_UP_MIN).sort((a, b) => looked(b) - looked(a) || counts(b).met - counts(a).met || byBook(a, b)));
     case 'coming-up':
-      return all
-        .filter((w) => unknown(w) && counts(w).soon > 0)
-        .sort((a, b) => counts(b).soon - counts(a).soon || byBook(a, b))
-        .map(candidate);
+      return offered(all.filter((w) => unknown(w) && counts(w).soon > 0).sort((a, b) => counts(b).soon - counts(a).soon || byBook(a, b)));
     case 'marked': {
       // Most met first, as Came back most: the words that matter most to check.
       return oncePerForm([...new Set(facts.marked)])
@@ -192,20 +205,20 @@ export function roundTake(source: { id: SourceId; words: readonly unknown[] }, c
   return Math.min(roundSize(source.id, chosen), source.words.length);
 }
 
-/** In the last answers of a pass, at least this many of so many were Not sure: the words are getting harder. */
-export const HARDER = { unsure: 4, of: 6 } as const;
+/** When at least this many of the last answers of a round were levels below Known, the words are getting harder. */
+export const HARDER = { notKnown: 4, of: 6 } as const;
 
-/** The pass's last answers were mostly Not sure: the round end says the rest are best met in the book. */
-export function gettingHarder(sort: Pick<Sort, 'answers'>): boolean {
-  const last = sort.answers.slice(-HARDER.of);
-  return last.length >= HARDER.of && last.filter((a) => a === 'unsure').length >= HARDER.unsure;
+/**
+ * How many of a round's last words are Known, when so few are that the words are getting harder: the round's end says so,
+ * and that the others are easier to learn in the book. Else null.
+ */
+export function knownWhenHarder(outcomes: readonly Outcome[]): number | null {
+  const levels = outcomes.slice(-HARDER.of).flatMap((outcome) => (typeof outcome === 'object' ? [outcome.level] : []));
+  const known = levels.filter((level) => level === KNOWN).length;
+  return outcomes.length >= HARDER.of && levels.length - known >= HARDER.notKnown ? known : null;
 }
 
 // ─── One sort ────────────────────────────────────────────────────────
-
-/** An answer in the first pass. */
-export type Answer = 'know' | 'unsure' | 'name' | 'skip';
-export const ANSWERS: readonly Answer[] = ['know', 'unsure', 'name', 'skip'];
 
 /** Where a word ends up: a level, a name, or outside the levels (Not for me). */
 export type Outcome = { level: Level } | 'name' | 'skip';
@@ -221,21 +234,10 @@ export interface Before {
 
 /** A word in a sort, with what its card shows. */
 export interface SortItem extends Candidate {
-  /** The sentence it was last met in before the reader's place, else its first; null when none was found. */
+  /** The sentence the card opens with (cardSentences); null when none was found. */
   sentence: string | null;
-  /**
-   * How many times it is met in each stretch of the bar (stretchCounts), and where the reader is, 0 to 1. Not every
-   * place: a sort is kept anew at each answer, and a common word is met thousands of times in a long book.
-   */
-  stretches: number[];
-  readTo: number | null;
-  /** Where the sentence shown is in the book, 0 to 1: its place is ringed on the bar. */
-  at?: number;
-  /**
-   * A sentence for each stretch of the bar where the word is met, in reading order, so that a finger along the bar
-   * reads the word in other places. Sorts kept from before have none: their bar shows, and does not follow.
-   */
-  samples?: PlaceSample[];
+  /** The sentences "Another sentence" shows after it, one at each press. */
+  moreSentences: string[];
   /**
    * The card's heading when it differs from the key: a name keeps its capital (Walter, not walter), and a form whose
    * dictionary form is known is headed with that form (miró: mirar), since the level is saved there.
@@ -243,25 +245,23 @@ export interface SortItem extends Candidate {
   shown?: string;
 }
 
-/** One place the word is met, with its sentence. */
-export interface PlaceSample {
-  at: number;
-  sentence: string;
+/** The most sentences a card has. A sort is kept anew at each answer, and a common word is met thousands of times in a long book. */
+const MOST_SENTENCES = 5;
+
+/**
+ * The sentences of a word's card, given its places in reading order and where the reader is (0 to 1): first those
+ * already read, the last one read before the others, then those further on. A sentence comes once.
+ */
+export function cardSentences(places: readonly { at: number; sentence: string }[], readTo: number): string[] {
+  const read = places.filter(({ at }) => at <= readTo).reverse();
+  const ahead = places.filter(({ at }) => at > readTo);
+  return [...new Set([...read, ...ahead].map(({ sentence }) => sentence))].slice(0, MOST_SENTENCES);
 }
 
-/** The bar of where a word is met is cut into this many stretches: a tick for each stretch the word is met in. */
-export const BAR_STRETCHES = 40;
-
-/** The stretch of the bar a place falls in. */
-export function stretchOf(place: number): number {
-  return Math.min(Math.max(0, Math.floor(place * BAR_STRETCHES)), BAR_STRETCHES - 1);
-}
-
-/** How many of the places fall in each stretch of the bar. */
-export function stretchCounts(places: readonly number[]): number[] {
-  const counts = new Array<number>(BAR_STRETCHES).fill(0);
-  for (const place of places) counts[stretchOf(place)]! += 1;
-  return counts;
+/** How often the reader will still meet the word in this book, as its card says it. */
+export function timesAhead(ahead: number): string {
+  if (ahead === 0) return 'Not used again in this book';
+  return `${ahead} more ${ahead === 1 ? 'time' : 'times'} in this book`;
 }
 
 /** The word as a card shows it. */
@@ -288,7 +288,7 @@ export function writtenAs(word: string, sentences: readonly string[]): string | 
   return inside > 0 ? upper + word.slice(1) : undefined;
 }
 
-export type Step = 'pass' | 'check' | 'cards' | 'end';
+export type Step = 'pass' | 'end';
 
 export interface Sort {
   language: string;
@@ -296,46 +296,37 @@ export interface Sort {
   source: SourceId;
   items: SortItem[];
   step: Step;
-  /** The pass: the word shown now, and the answers given so far. */
+  /** The word shown now, and the answers given to those before it, each saved as it was given. */
   at: number;
-  answers: Answer[];
-  /** The Not sure cards: the card shown now, and the level each card was given. */
-  card: number;
-  cards: Outcome[];
-  /** What each word was before the sort, kept when the check is saved. */
+  answers: Outcome[];
+  /** What each answered word was before its answer, for Undo. */
   before: Record<string, Before>;
-  /** Where each word ended, once saved (the check, a card, a change at the end). */
-  saved: Record<string, Outcome>;
   /** Words taken out with Not a word (Chinese, Japanese): kept as Not for me, and called Not a word. */
   cut?: string[];
-  /** At the check, words given a level on their level strip other than Known: saved at that level instead (rule 1). */
-  levels?: Record<string, Level>;
 }
 
 export function startSort(language: string, book: string, source: SourceId, items: SortItem[]): Sort {
-  return { language, book, source, items, step: 'pass', at: 0, answers: [], card: 0, cards: [], before: {}, saved: {} };
+  return { language, book, source, items, step: 'pass', at: 0, answers: [], before: {} };
 }
 
-/**
- * A sort of the words a tap marked: no first pass, straight to a card per word, each given a level there. `before`
- * keeps what each word was, for Undo this sort at the end.
- */
-export function startLevelCards(language: string, book: string, items: SortItem[], before: Record<string, Before>): Sort {
-  return { ...startSort(language, book, 'tapped', items), step: 'cards', answers: items.map(() => 'unsure'), before };
-}
-
-/** The pass answered: on to the next word, or to the check after the last. */
-export function answer(sort: Sort, given: Answer): Sort {
-  if (sort.step !== 'pass' || sort.at >= sort.items.length) return sort;
-  const answers = [...sort.answers.slice(0, sort.at), given];
-  const at = sort.at + 1;
-  return { ...withoutCut(sort, sort.items[sort.at]!.word), answers, at, step: at >= sort.items.length ? 'check' : 'pass' };
-}
-
-/** The pass's word taken out with Not a word: it goes where Not for me goes, under its own name. */
-export function cutOut(sort: Sort): Sort {
+/** The word shown now, answered: on to the next word, or to the end after the last. `before`: what the word was. */
+export function answer(sort: Sort, given: Outcome, before: Before): Sort {
   const word = sort.items[sort.at]?.word;
-  const next = answer(sort, 'skip');
+  if (sort.step !== 'pass' || word === undefined) return sort;
+  const at = sort.at + 1;
+  return {
+    ...withoutCut(sort, word),
+    answers: [...sort.answers.slice(0, sort.at), given],
+    before: { ...sort.before, [word]: before },
+    at,
+    step: at >= sort.items.length ? 'end' : 'pass',
+  };
+}
+
+/** The word shown now, taken out with Not a word: it goes where Not for me goes, under its own name. */
+export function cutOut(sort: Sort, before: Before): Sort {
+  const word = sort.items[sort.at]?.word;
+  const next = answer(sort, 'skip', before);
   return next === sort || word === undefined ? sort : { ...next, cut: [...(next.cut ?? []), word] };
 }
 
@@ -348,183 +339,38 @@ export function skipName(sort: Sort, word: string): 'Not a word' | 'Ignored' {
   return sort.cut?.includes(word) ? 'Not a word' : 'Ignored';
 }
 
-/** A pass answer changed on the check screen. */
-export function changeAnswer(sort: Sort, index: number, given: Answer): Sort {
-  if (sort.step !== 'check' || index < 0 || index >= sort.items.length) return sort;
-  const answers = [...sort.answers];
-  answers[index] = given;
-  const word = sort.items[index]!.word;
-  const { [word]: _, ...levels } = sort.levels ?? {};
-  return { ...(given === 'skip' ? sort : withoutCut(sort, word)), answers, levels };
+/** The word shown now replaced by another (Not a word: the longer word it was cut from). */
+export function replaceShown(sort: Sort, item: SortItem): Sort {
+  if (sort.step !== 'pass') return sort;
+  return { ...sort, items: sort.items.map((each, i) => (i === sort.at ? item : each)) };
 }
 
-/**
- * A word's level chosen on its level strip at the check, as on the page (design rule 1): Unknown is Not sure (its card
- * comes next), Known is Know it, and any other level is saved as it is.
- */
-export function chooseLevelAtCheck(sort: Sort, index: number, level: Level): Sort {
-  const known = outcomeOf('know') as { level: Level };
-  const answered = changeAnswer(sort, index, level === UNKNOWN ? 'unsure' : 'know');
-  if (answered === sort || level === UNKNOWN || level === known.level) return answered;
-  return { ...answered, levels: { ...answered.levels, [sort.items[index]!.word]: level } };
-}
-
-/** Where the word at `index` goes at the check: its answer's outcome, or the level chosen on its strip. */
-export function outcomeAt(sort: Pick<Sort, 'items' | 'answers' | 'levels'>, index: number): Outcome {
-  const given = sort.answers[index] ?? 'unsure';
-  const level = sort.levels?.[sort.items[index]?.word ?? ''];
-  return given === 'know' && level !== undefined ? { level } : outcomeOf(given);
-}
-
-/** The pass's outcome of an answer: Know it is Known, Not sure stays unknown until its card. */
-export function outcomeOf(given: Answer): Outcome {
-  if (given === 'name') return 'name';
-  if (given === 'skip') return 'skip';
-  return { level: given === 'know' ? 2 : UNKNOWN };
-}
-
-/** The words answered Not sure, in order. */
-export function unsure(sort: Sort): SortItem[] {
-  return sort.items.filter((_, i) => sort.answers[i] === 'unsure');
-}
-
-/** How many of the pass's answers go where, for the check's line. */
-export function tally(sort: Sort): Record<Answer, number> {
-  const counts: Record<Answer, number> = { know: 0, unsure: 0, name: 0, skip: 0 };
-  for (const a of sort.answers) counts[a] += 1;
-  return counts;
-}
-
-/**
- * The check saved: the answers other than Not sure take effect (`before` keeps what each word was), and the sort
- * goes on to the cards, or to the end when none was Not sure. Returns the sort and what to save.
- */
-export function saveCheck(sort: Sort, before: Record<string, Before>): { sort: Sort; save: Record<string, Outcome> } {
-  const save: Record<string, Outcome> = {};
-  sort.items.forEach((item, i) => {
-    const a = sort.answers[i];
-    if (a !== undefined && a !== 'unsure') save[item.word] = outcomeAt(sort, i);
-  });
-  const step: Step = sort.answers.includes('unsure') ? 'cards' : 'end';
-  return { sort: { ...sort, step, card: 0, cards: [], before: { ...sort.before, ...before }, saved: { ...sort.saved, ...save } }, save };
-}
-
-/**
- * A sort closed during the pass or the check keeps what was answered (closing lost every Know it). In the pass, the
- * words answered are saved as Save on the check would save them, and the sort left half done holds the words not
- * reached yet, for Carry on. At the check every word is answered: closing saves it as Save does. Null when nothing was
- * answered.
- */
-export function keepAnswered(sort: Sort, before: Record<string, Before>): { sort: Sort | null; save: Record<string, Outcome> } | null {
-  if (sort.step === 'check') return saveCheck(sort, before);
+/** Undo, one word back: the sort at that word again, and the word whose answer is taken back; null with none to undo. */
+export function undo(sort: Sort): { sort: Sort; word: string } | null {
   if (sort.step !== 'pass' || sort.at === 0) return null;
-  const answered = saveCheck({ ...sort, items: sort.items.slice(0, sort.at), answers: sort.answers.slice(0, sort.at) }, before);
-  const rest = sort.items.slice(sort.at);
-  return { sort: rest.length > 0 ? { ...startSort(sort.language, sort.book, sort.source, rest), ...(sort.cut && { cut: sort.cut }) } : null, save: answered.save };
-}
-
-/** A Not sure card given its outcome: saved at once, and on to the next card, or the end after the last. */
-export function chooseCard(sort: Sort, outcome: Outcome): { sort: Sort; word: string } | null {
-  const cards = unsure(sort);
-  const item = cards[sort.card];
-  if (sort.step !== 'cards' || !item) return null;
-  const card = sort.card + 1;
-  const next: Sort = {
-    ...sort,
-    card,
-    cards: [...sort.cards.slice(0, sort.card), outcome],
-    saved: { ...sort.saved, [item.word]: outcome },
-    step: card >= cards.length ? 'end' : 'cards',
-  };
-  return { sort: next, word: item.word };
-}
-
-/** The pass's word at `index` replaced by another (Not a word: the longer word it was cut from). */
-export function replaceItem(sort: Sort, index: number, item: SortItem): Sort {
-  if (sort.step !== 'pass' || index < 0 || index >= sort.items.length) return sort;
-  const items = [...sort.items];
-  items[index] = item;
-  return { ...sort, items };
-}
-
-/** A word's outcome changed on the end page. */
-export function changeAtEnd(sort: Sort, word: string, outcome: Outcome): Sort {
-  if (sort.step !== 'end' || !sort.items.some((i) => i.word === word)) return sort;
-  return { ...sort, saved: { ...sort.saved, [word]: outcome } };
+  const at = sort.at - 1;
+  return { sort: { ...sort, at, answers: sort.answers.slice(0, at) }, word: sort.items[at]!.word };
 }
 
 /**
- * Undo, one step back: the last pass answer; from the check, the pass's last word; on a card, the card before (its
- * word goes back to what it was); on the first card, the check (the saved answers go back). Returns the sort and the
- * words whose saving is taken back.
+ * A sort closed half done, carried on. A word the reader has given another level since is that now, so that Undo puts
+ * back that level and not the one from before the sort.
  */
-export function undo(sort: Sort): { sort: Sort; restore: string[] } {
-  if (sort.step === 'pass') {
-    if (sort.at === 0) return { sort, restore: [] };
-    const at = sort.at - 1;
-    return { sort: { ...sort, at, answers: sort.answers.slice(0, at) }, restore: [] };
-  }
-  if (sort.step === 'check') {
-    const at = sort.items.length - 1;
-    return { sort: { ...sort, step: 'pass', at, answers: sort.answers.slice(0, at) }, restore: [] };
-  }
-  if (sort.step === 'cards' && sort.card > 0) {
-    const card = sort.card - 1;
-    const word = unsure(sort)[card]!.word;
-    const saved = { ...sort.saved };
-    delete saved[word];
-    return { sort: { ...sort, card, cards: sort.cards.slice(0, card), saved }, restore: [word] };
-  }
-  if (sort.step === 'cards') {
-    const restore = Object.keys(sort.saved);
-    return { sort: { ...sort, step: 'check', saved: {}, cards: [] }, restore };
-  }
-  return { sort, restore: [] };
+export function carriedOn(sort: Sort, now: (word: string) => Outcome, beforeOf: (word: string) => Before): Sort {
+  const before = { ...sort.before };
+  const answers = sort.answers.map((given, i) => {
+    const word = sort.items[i]!.word;
+    const current = now(word);
+    if (isSameOutcome(given, current)) return given;
+    before[word] = beforeOf(word);
+    return current;
+  });
+  return { ...sort, answers, before };
 }
 
-/** The outcome a word ended the sort with (unknown when it was never saved). */
-export function endOf(sort: Sort, word: string): Outcome {
-  return sort.saved[word] ?? { level: UNKNOWN };
+function isSameOutcome(a: Outcome, b: Outcome): boolean {
+  return typeof a === 'object' && typeof b === 'object' ? a.level === b.level : a === b;
 }
 
-/** How many words are left in a sort that was closed half done: the pass's, or the cards'. */
-export function wordsLeft(sort: Sort): number {
-  if (sort.step === 'pass') return sort.items.length - sort.at;
-  if (sort.step === 'check') return sort.items.length;
-  if (sort.step === 'cards') return unsure(sort).length - sort.card;
-  return 0;
-}
-
-/** A stored item, or null when it is none. One kept before 22 Dec 2026 holds every place it is met in instead of its stretches. */
-function cleanItem(value: unknown): SortItem | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const { places, ...item } = value as SortItem & { places?: number[] };
-  if (typeof item.word !== 'string') return null;
-  if (Array.isArray(item.stretches)) return item;
-  return Array.isArray(places) ? { ...item, stretches: stretchCounts(places) } : null;
-}
-
-/** A kept sort if it is well formed, else null. */
-export function cleanSort(value: unknown): Sort | null {
-  const s = value as Partial<Sort> | null;
-  if (typeof s !== 'object' || s === null || typeof s.language !== 'string' || typeof s.book !== 'string') return null;
-  if (!SOURCES.some((x) => x.id === s.source) || !Array.isArray(s.items) || s.items.length === 0) return null;
-  if (!['pass', 'check', 'cards', 'end'].includes(s.step as string)) return null;
-  const items = s.items.map(cleanItem).filter((item) => item !== null);
-  if (items.length !== s.items.length) return null;
-  const answers = Array.isArray(s.answers) ? s.answers.filter((a): a is Answer => ANSWERS.includes(a as Answer)) : [];
-  return {
-    language: s.language,
-    book: s.book,
-    source: s.source!,
-    items,
-    step: s.step!,
-    at: Number.isInteger(s.at) ? Math.min(Math.max(0, s.at!), items.length) : 0,
-    answers,
-    card: Number.isInteger(s.card) ? Math.max(0, s.card!) : 0,
-    cards: Array.isArray(s.cards) ? s.cards : [],
-    before: typeof s.before === 'object' && s.before !== null ? s.before : {},
-    saved: typeof s.saved === 'object' && s.saved !== null ? s.saved : {},
-    ...(Array.isArray(s.cut) && { cut: s.cut.filter((w): w is string => typeof w === 'string') }),
-  };
-}
+/** How many words are left in a sort that was closed half done. */
+export const wordsLeft = (sort: Sort): number => sort.items.length - sort.at;

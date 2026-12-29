@@ -342,7 +342,7 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
       }
       return false;
     }
-    // ← and → (or A and D), as Sort's Not sure and Know it (one key for one action everywhere, Ane 17 Dec); 1 and 2 as before.
+    // ← and → (or A and D), as Sort's Unknown and Known (one key for one action everywhere, Ane 17 Dec); 1 and 2 as before.
     if (isActionKey(key, 'notKnown') || isActionKey(key, 'known') || key === '1' || key === '2') {
       onAnswer(isActionKey(key, 'known') || key === '2');
       return true;

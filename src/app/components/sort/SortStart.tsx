@@ -53,8 +53,9 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
         {draft && (
           <div class="sort-box">
             <p>{carryLine(draft)}</p>
-            <button type="button" class="btn-primary sort-wide" onClick={onCarryOn}>
+            <button type="button" class="btn-primary sort-wide" data-key="Enter" aria-keyshortcuts="Enter" onClick={onCarryOn}>
               Carry on
+              <Key>Enter</Key>
               <Icon name="chevron-right" class="btn-arrow" />
             </button>
           </div>
@@ -118,8 +119,8 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
           <button
             type="button"
             class={`${draft ? 'btn-secondary' : 'btn-primary'} sort-wide sort-begin`}
-            data-key="Enter"
-            aria-keyshortcuts="Enter"
+            data-key={draft ? undefined : 'Enter'}
+            aria-keyshortcuts={draft ? undefined : 'Enter'}
             aria-busy={starting ? 'true' : undefined}
             onClick={() => {
               if (starting) return;
@@ -128,7 +129,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
             }}
           >
             {take === 1 ? 'Sort 1 word' : `Sort ${take} words`}
-            <Key>Enter</Key>
+            {!draft && <Key>Enter</Key>}
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
         </div>
@@ -138,7 +139,6 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
 }
 
 function carryLine(draft: Sort): string {
-  if (draft.step === 'check') return 'You stopped at the review, before anything was saved.';
   const left = wordsLeft(draft);
   return left === 1 ? 'You stopped with 1 word left.' : `You stopped with ${left} words left.`;
 }

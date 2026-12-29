@@ -3,13 +3,16 @@ import { Icon, LineDrawing, type IconLook, type IconName } from '../Icon';
 
 /** The icons that only the word panel uses, apart from Icon.tsx so that the start page does not load them. */
 const SHAPES = {
-  // Four squares, the last one a pencil: choosing what the word panel shows.
+  // Add something to the word panel.
+  plus: <path d="M12 5v14M5 12h14" />,
+  // Take something off it.
+  minus: <path d="M5 12h14" />,
+  // Two sliders: changing what is on the word panel.
   'change-panel': (
     <>
-      <rect x="3.25" y="3.25" width="7" height="7" rx="1.75" />
-      <rect x="3.25" y="13.75" width="7" height="7" rx="1.75" />
-      <rect x="13.75" y="13.75" width="7" height="7" rx="1.75" />
-      <path d="M13.7 10.3l.64-2.67 5.61-5.61a1.43 1.43 0 0 1 2.02 2.02l-5.61 5.61z" />
+      <path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20" />
+      <circle cx="16" cy="8" r="2.75" />
+      <circle cx="8" cy="16" r="2.75" />
     </>
   ),
   // An open eye: shows a definition that stays hidden until the reader has guessed.

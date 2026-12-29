@@ -46,7 +46,7 @@ export const QUESTIONS = [
       'app/reading-settings.ts#fontSize', 'app/reading-settings.ts#lineSpacing', 'app/reading-settings.ts#justify', 'app/reading-settings.ts#levels', 'app/reading-settings.ts#showLastSeen',
       'app/reading-settings.ts#coverLearning', 'app/reading-settings.ts#chineseReadingStyle', 'app/reading-settings.ts#showsWordParts', 'app/reading-settings.ts#showsHanja', 'app/reading-settings.ts#theme',
       'app/bottom-bar.ts#bottomBarShows', 'app/top-strip.ts#topStrip', 'app/gesture-scheme.ts#gestureScheme', 'app/level-ring.ts#clickChangesLevel', 'app/mark-strength.ts#chosenStrongerMarks',
-      'app/mark-strength.ts#deviceWantsMoreContrast', 'app/read-past.ts#readPastKnown', 'app/word-mode.ts#stopAtKnown', 'app/word-mode.ts#moveAfterMark', 'app/word-sheet.ts#definitionShown', 'app/word-sheet.ts#readingHand', 'app/own-word-panel.ts#arrangements', 'app/own-word-panel.ts#changingFrom',
+      'app/mark-strength.ts#deviceWantsMoreContrast', 'app/read-past.ts#readPastKnown', 'app/word-mode.ts#stopAtKnown', 'app/word-mode.ts#moveAfterMark', 'app/word-sheet.ts#definitionShown', 'app/word-sheet.ts#readingHand', 'app/own-word-panel.ts#panels', 'app/own-word-panel.ts#changes',
       'app/backup-settings.ts#backupRemind', 'app/backup-settings.ts#backupNotes', 'app/backup-settings.ts#backupTimes', 'app/level-names.ts#kept', 'dictionary/settings.ts#fetchAheadSetting', 'app/sort.ts#sortSize',
       'practice/settings.ts#practicePhrases', 'practice/settings.ts#sessionSize', 'practice/settings.ts#sizePickedAt', 'practice/settings.ts#chosenStartSteps', 'practice/settings.ts#practiceMovesLevels',
       'practice/new-words.ts#newADay', 'practice/new-words.ts#pauseAbove',
@@ -139,7 +139,7 @@ export const QUESTIONS = [
   {
     ask: 'Which word or phrase card is open, and on which page?',
     kept: [
-      'app/definition-card.ts#definition', 'app/definition-card.ts#lastLooked', 'app/phrase-selection.ts#phrase', 'app/panel-state.ts#wordTab', 'app/panel-state.ts#panelStepBack', 'app/panel-state.ts#fixStep', 'app/components/word-panel/own/opened-part.ts#opened', 'app/panel-state.ts#definitionsFromFix',
+      'app/definition-card.ts#definition', 'app/definition-card.ts#lastLooked', 'app/phrase-selection.ts#phrase', 'app/panel-state.ts#wordTab', 'app/panel-state.ts#panelStepBack', 'app/panel-state.ts#fixStep', 'app/components/word-panel/own/opened-part.ts#opened', 'app/components/word-panel/own/open-in-editor.ts#openInEditor', 'app/components/word-panel/own/dragged.ts#dragged', 'app/components/word-panel/own/dragged.ts#isGrasped', 'app/panel-state.ts#definitionsFromFix',
       'app/panel-state.ts#fixOpensOn', 'app/panel-state.ts#headerNote', 'app/panel-state.ts#recall', 'app/word-mode.ts#wordModeNote', 'app/context-word.ts#followedHere', 'app/level-ring.ts#levelRing', 'app/side-panel.ts#cardBeside', 'app/foot-margin.ts#lowPanelHeight', 'hilight-low-panel-height',
     ],
     agree: 'open',
@@ -188,7 +188,7 @@ export const QUESTIONS = [
     ask: 'What is due for practice, and what is being practised or sorted?',
     kept: [
       'practice/store.ts#practiceLoaded', 'practice/store.ts#practiceVersion', 'app/warm-up.ts#warmUpRequest', 'app/sort.ts#sortOnly', 'app/sort.ts#sortSitting', 'app/sort.ts#sortOnlyNote', 'app/sort.ts#roundAtEnd', 'app/sort.ts#sortStraight', 'app/sort.ts#sortedEarlier', 'app/sort.ts#readingStarted', 'app/sort.ts#sortTitle',
-      'app/sort-first.tsx#titlePageShown', 'app/components/sort/SortBar.tsx#pickedPlace', 'app/components/practice/DefinitionsSheet.tsx#checking', 'app/components/practice/PhraseDefinitionSheet.tsx#checking', 'app/components/settings/PracticeStart.tsx#sampleLevel',
+      'app/sort-first.tsx#titlePageShown', 'app/components/practice/DefinitionsSheet.tsx#checking', 'app/components/practice/PhraseDefinitionSheet.tsx#checking', 'app/components/settings/PracticeStart.tsx#sampleLevel',
       'hilight-practice', 'hilight-practice-phrase-records', 'hilight-practice-copied', 'hilight-title-page',
     ],
     agree: 'one',

@@ -86,10 +86,10 @@ describe('level names', () => {
     expect(names.levelNamesShown()).toBe(true);
   });
 
-  it('fit in a row of three short names only', async () => {
-    const { levelNamesFit } = await visit(null);
-    expect(levelNamesFit(row('Unknown', 'Learning', 'Known'))).toBe(true);
-    expect(levelNamesFit(row('Unknown', 'Learning', 'Nearly known'))).toBe(false);
-    expect(levelNamesFit(row('A', 'B', 'C', 'D'))).toBe(false);
+  it('are in large letters in a row of three short names only', async () => {
+    const { levelNamesLarge } = await visit(null);
+    expect(levelNamesLarge(row('Unknown', 'Learning', 'Known'))).toBe(true);
+    expect(levelNamesLarge(row('Unknown', 'Learning', 'Nearly known'))).toBe(false);
+    expect(levelNamesLarge(row('A', 'B', 'C', 'D'))).toBe(false);
   });
 });

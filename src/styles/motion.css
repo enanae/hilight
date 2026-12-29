@@ -172,11 +172,9 @@
   background: none;
   pointer-events: none;
 }
-/* A card at rest gets its round corners from two desk-toned pieces hung under the band: they would stay behind. */
+/* A card at rest gets its round corners from a piece hung under the band: it would stay behind. */
 .card-moving > .frame-head::before,
-.card-moving > .frame-head::after,
-.reader-area.card-moving > .running-head::before,
-.reader-area.card-moving > .running-head::after {
+.reader-area.card-moving > .running-head::before {
   display: none;
 }
 .reader-area.card-moving > .reader-content-area {

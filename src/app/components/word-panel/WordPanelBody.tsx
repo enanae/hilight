@@ -1,5 +1,6 @@
 import { opensSentence } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
+import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { KNOWN } from '../../../types';
@@ -32,8 +33,7 @@ import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
 import { openChunk } from '../../open-word';
 import { savedPhraseAround } from '../../marked-phrase';
-import { ownArrangement } from '../../own-word-panel';
-import { LowLine, type LowName } from './LowLine';
+import type { LowName, WordShown } from './LowLine';
 import { useHeadFacts } from './use-head-facts';
 import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
@@ -51,11 +51,13 @@ export function WordPanelBody(props: {
   result: LookupResult | null;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
-  /** The low line: whether its definition is covered, and what its buttons do. Not given in the Fix step. */
-  low?: { covered: boolean; onShow(): void; onFix(): void };
+  onHold?: (hasNewFoot?: boolean) => void;
+  /** The low view: whether its definition is covered, what its buttons do, and how it is drawn. Null in the Fix step. */
+  low: { covered: boolean; onShow(): void; onFix(): void; draw(shown: WordShown): JSX.Element } | null;
+  /** The Fix step, around what is opened in it. */
+  drawFix(opened: JSX.Element): JSX.Element;
 }) {
-  const { popup, result, onResize, onHold, low } = props;
+  const { popup, result, onResize, onHold, low, drawFix } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -96,7 +98,7 @@ export function WordPanelBody(props: {
     if (!inExpression || !low) return;
     drawGuessOutline(expression.firstSpan, expression.lastSpan);
     return clearGuessOutline;
-  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== undefined]);
+  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== null]);
   // Before the panel is painted: in an effect, the level row showed the spelling's own level for a frame or two after
   // Next word, then the word's it follows here (Ane's recording, 13 Dec 2026: "redonda" flashed New, then Learning).
   useLayoutEffect(() => {
@@ -165,32 +167,29 @@ export function WordPanelBody(props: {
     const sense = marked && inExpression ? own.sense : keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
-    return (
-      <LowLine
-        word={popup.joined ?? printed}
-        lang={lang}
-        facts={{ ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) }}
-        result={result}
-        sense={machine ? null : sense}
-        ownSense={inExpression ? own.sense : null}
-        marked={marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) }}
-        machine={machine}
-        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
-        covered={low.covered}
-        onShow={low.onShow}
-        onVocabulary={openCardInVocabulary}
-        name={name}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
-        parts={parts}
-        own={ownArrangement(lang)}
-        senses={senses}
-        asksHanja={hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null}
-      />
-    );
+    return low.draw({
+      word: popup.joined ?? printed,
+      lang,
+      facts: { ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) },
+      result,
+      sense: machine ? null : sense,
+      ownSense: inExpression ? own.sense : null,
+      marked: marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) },
+      machine,
+      expression: inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null,
+      covered: low.covered,
+      onShow: low.onShow,
+      onVocabulary: openCardInVocabulary,
+      name,
+      actions: { say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } },
+      parts,
+      senses,
+      asksHanja: hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null,
+    });
   }
   switch (wordTab.value) {
     case 'meanings':
-      return (
+      return drawFix(
         <MeaningsView
           word={popup.word}
           entry={entry}
@@ -206,10 +205,10 @@ export function WordPanelBody(props: {
             ) : undefined
           }
           after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
-        />
+        />,
       );
     default:
-      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />;
+      return drawFix(<FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />);
   }
 }
 

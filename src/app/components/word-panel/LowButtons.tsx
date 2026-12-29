@@ -3,7 +3,7 @@ import { ACTION_KEYS } from '../../action-keys';
 import { formatCount } from '../../format';
 import { listen, voiceWorking } from '../../listen';
 import { pressedFirst } from '../../while-working';
-import type { ButtonLook } from '../../../word-panel/arrangement';
+import type { ButtonLook } from '../../../word-panel/parts';
 import { Icon } from '../Icon';
 
 /** Listen, a round button beside the word: its own press, which does not open the page. */
@@ -25,7 +25,7 @@ export function ListenButton({ say, lang, look = 'icon' }: { say: string; lang: 
         void listen(say, lang);
       }}
     >
-      {look !== 'text' && <Icon name="listen" />}
+      {look !== 'name' && <Icon name="listen" />}
       {look !== 'icon' && <span>Listen</span>}
     </button>
   );

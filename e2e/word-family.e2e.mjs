@@ -118,7 +118,7 @@ export async function moreWordsComeInTheSameCirclesWithTheButtonUnderTheFinger(c
 }
 
 export async function everyCircleIsInSightInAShortWindow(ctx) {
-  for (const [width, height] of [[393, 852], [393, 740]]) {
+  for (const [width, height] of [[393, 852], [393, 740], [393, 659], [375, 628]]) {
     const page = await openFamily(ctx, { width, height });
     await showFamilyGroup(page, 'Not in this book');
     await page.settled({ atLeast: 300 });

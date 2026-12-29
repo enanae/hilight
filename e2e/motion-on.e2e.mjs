@@ -595,9 +595,15 @@ export async function phoneSortUndoFadesTheWordInWhereItWas(ctx) {
   await page.clickButton('Sort 5 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   await settle(page);
-  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  await page.clickButton('Know it');
-  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, first);
+  const answerOne = async () => {
+    const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+    await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
+    await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
+    return word;
+  };
+  // Two words: from the second word on, the word answered before stands above the card.
+  await answerOne();
+  const first = await answerOne();
   const box = () => {
     const r = document.querySelector('.sort-card:not(.under)').getBoundingClientRect();
     return [Math.round(r.left), Math.round(r.top)];

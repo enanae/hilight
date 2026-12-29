@@ -27,7 +27,7 @@ const pressFirst = (page, selectors) =>
     return Boolean(button);
   }, selectors);
 
-/** A round of Sort, answered Know it and Not sure in turn, each Not sure word then given Learning; returns how many words were given each level. */
+/** A round of Sort, marked Known and Learning in turn; returns how many words were given each level. */
 async function sortARound(page) {
   await page.openPlace('Sort words');
   await page.clickButton('In the next pages', { partial: true, within: '.sort' }).catch(() => {});
@@ -35,12 +35,7 @@ async function sortARound(page) {
   await page.clickButton('Sort 5 words', { within: '.sort' });
   for (let i = 0; i < 5; i++) {
     await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: `card ${i + 1}` });
-    await page.clickButton(i % 2 === 0 ? 'Know it' : 'Not sure', { within: '.sort' });
-    await settle(page);
-  }
-  await page.clickButton('Save, then sort 2', { within: '.sort' });
-  for (let i = 0; i < 2; i++) {
-    await page.clickButton('Learning', { within: '.sort', timeout: 15_000 });
+    await page.clickButton(i % 2 === 0 ? 'Known' : 'Learning', { within: '.sort-band, .sort-beside' });
     await settle(page);
   }
   await page.waitFor(() => document.querySelectorAll('.sort-end-row').length === 5, { message: 'the end of the sort' });

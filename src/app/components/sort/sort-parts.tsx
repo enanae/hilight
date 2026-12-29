@@ -1,17 +1,19 @@
 /**
  * Parts shared by the screens of a sort (stories SP4 to SP7): the top line with its dots and Undo, the word's
- * sentence and a short piece of it, the strip of where it is met, and the row of answers outside the levels.
+ * sentence, Ignore under the levels, and a word that has been sorted with its definition.
  */
 import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import { bookText } from '../../../text/script';
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
-import { shownWord, type Answer, type Outcome, type SortItem } from '../../../pile/pile';
-import { KNOWN } from '../../../types';
+import { shownWord, skipName, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { levelName } from '../LevelMark';
-import { levels } from '../../state';
-import { SortBar, shownSentence } from './SortBar';
+import { outcomeNow } from '../../sort';
+import { levels, vocabularyVersion } from '../../state';
+import { DefinitionText } from '../BookPieces';
+import { PanelWord } from '../vocab/PanelWord';
+import { useShortDefinition } from './card-definition';
 import { FrameSlot } from '../frame/FrameSlot';
 import { undoLabel } from '../../message-words';
 import { SentenceText } from '../vocab/SentenceText';
@@ -23,26 +25,13 @@ const PIECE_BEFORE = 3;
 const PIECE_WORDS = 7;
 
 /**
- * The top line: what this screen is and a dot per word; Undo, named with the word it takes back ("Undo de"), at the end
+ * The top line: a dot per word; Undo, named with the word it takes back ("Undo de"), at the end
  * of the frame's title row (GR3), near at hand and away from the thumb (D8). Greyed out until there is something to undo.
  */
-export function TopLine({
-  label,
-  count,
-  done,
-  last,
-  onUndo,
-}: {
-  label: string;
-  count: number;
-  done: number;
-  last: string | null;
-  onUndo: (() => void) | null;
-}): JSX.Element {
+export function TopLine({ count, done, last, onUndo }: { count: number; done: number; last: string | null; onUndo(): void }): JSX.Element {
   return (
     <div class="sort-top">
-      {label && <span class="sort-top-label">{label}</span>}
-      <span class="sort-dots" aria-label={`${Math.min(done, count)} of ${count} sorted`} role="img">
+      <span class="sort-dots" aria-label={`${done} of ${count} sorted`} role="img">
         {Array.from({ length: count }, (_, i) => (
           <i key={i} class={i < done ? 'done' : i === done ? 'now' : undefined} />
         ))}
@@ -56,10 +45,10 @@ export function TopLine({
           title={last ?? undefined}
           // Nothing to undo: gone, not greyed out (style guide, Close, Back, Undo), keeping its room so the title row
           // never moves; a greyed Undo was read as broken.
-          hidden={onUndo === null}
-          onClick={() => onUndo?.()}
+          hidden={last === null}
+          onClick={onUndo}
         >
-          {last && onUndo ? undoLabel(last) : 'Undo'}
+          {last ? undoLabel(last) : 'Undo'}
           <Key>{keyLabel('undo')}</Key>
         </button>
       </FrameSlot>
@@ -70,39 +59,13 @@ export function TopLine({
 const matcher = (item: SortItem, lang: string) => (key: string) => standsFor(key, item.word, lang);
 
 /** The word's sentence wearing its level, whole when short, else the piece around it (D2). */
-export function CardSentence({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
-  // The sentence at the place picked on the bar, when one is (R21 C).
-  const sentence = shownSentence(item);
+export function CardSentence({ item, sentence, lang }: { item: SortItem; sentence: string | null; lang: string }): JSX.Element | null {
   if (!sentence) return null;
   const text = sentence.length > LONG_SENTENCE_CHARS ? pieceOf(sentence, lang, matcher(item, lang)) : sentence;
   return (
     <p class="sort-sentence book-lang" {...bookText(lang)}>
       <SentenceText text={text} language={lang} matches={matcher(item, lang)} />
     </p>
-  );
-}
-
-/** The longest of the item's other sentences as a card would show it (whole, or the piece), when it is longer than its own. */
-export function longestPiece(item: SortItem, lang: string): string | null {
-  const shown = (sentence: string) => (sentence.length > LONG_SENTENCE_CHARS ? pieceOf(sentence, lang, matcher(item, lang)) : sentence);
-  const own = item.sentence ? shown(item.sentence).length : 0;
-  let longest: string | null = null;
-  for (const { sentence } of item.samples ?? []) {
-    const text = shown(sentence);
-    if (text.length > own && text.length > (longest?.length ?? 0)) longest = sentence;
-  }
-  return longest;
-}
-
-/** A short piece of the sentence around the word, the word in bold, for the check (D2). */
-export function Snippet({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
-  if (!item.sentence) return null;
-  const matches = matcher(item, lang);
-  const piece = pieceOf(item.sentence, lang, matches);
-  return (
-    <span class="sort-snippet book-lang" {...bookText(lang)}>
-      {tokenize(piece, lang).map((token, i) => (token.isWord && !token.isName && matches(wordKey(token, lang)) ? <b key={i}>{token.text}</b> : token.text))}
-    </span>
   );
 }
 
@@ -125,22 +88,6 @@ export function pieceOf(sentence: string, lang: string, matches: (key: string) =
     .map((t) => t.text)
     .join('');
   return `${first > 0 ? '…' : ''}${text}${last < tokens.length - 1 ? '…' : ''}`;
-}
-
-/**
- * The word in large type and the bar of where it is met in the book (R21 C: the ticks say how often and where; no line
- * of text repeats it, Ane 8 Dec). `children` (a Not sure card's definition, once asked for) go right under the word,
- * where the Vocabulary word page and the word panel put a definition. `live`: the card on top, whose bar a finger can
- * move along; the card under it and the unseen cards that keep the room only draw theirs.
- */
-export function WordHead({ item, lang, live = false, children }: { item: SortItem; lang: string; live?: boolean; children?: ComponentChildren }): JSX.Element {
-  return (
-    <>
-      <div class="sort-word">{shownWord(item)}</div>
-      {children}
-      {item.stretches.some((count) => count > 0) && <SortBar item={item} lang={lang} live={live} />}
-    </>
-  );
 }
 
 /**
@@ -171,20 +118,36 @@ export function Key({ children }: { children: string }): JSX.Element {
   );
 }
 
-/**
- * A pass answer's name after the pass, on the check screen and in the list beside the card: Know it is named by the
- * Known level's own name, as everywhere else (R18 Q8). One table: the two screens had a copy each, with "Known" typed
- * in, so a reader who renamed the level saw both names at once.
- */
-export function checkAnswerName(answer: Answer): string {
-  if (answer === 'know') return levelName(levels.value, KNOWN);
-  if (answer === 'unsure') return 'Not sure';
-  return 'Ignored';
-}
-
 /** An outcome's name: the level's own name, or "Ignored" (or "Not a word", for a word cut out). */
-export function outcomeName(outcome: Outcome, skip: string = 'Ignored'): string {
+function outcomeName(outcome: Outcome, skip: string): string {
   if (outcome === 'name') return 'Ignored';
   if (outcome === 'skip') return skip;
   return levelName(levels.value, outcome.level);
+}
+
+/** What a sorted word is now, in words: its level may have been changed since it was answered. */
+export function outcomeSaid(sort: Sort, word: string): string {
+  void vocabularyVersion.value;
+  return outcomeName(outcomeNow(sort.language, word), skipName(sort, word));
+}
+
+/** A word of the sort as it is now: wearing its level and answering as on the page, or dotted when ignored. */
+export function SortedWord({ item, lang, class: className }: { item: SortItem; lang: string; class: string }): JSX.Element {
+  void vocabularyVersion.value;
+  const outcome = outcomeNow(lang, item.word);
+  if (isIgnored(outcome)) return <span class={`${className} sort-ignored-word book-lang`}>{shownWord(item)}</span>;
+  return (
+    <PanelWord word={item.word} level={outcome.level} lang={lang} class={`${className} book-lang`}>
+      {shownWord(item)}
+    </PanelWord>
+  );
+}
+
+/** A sorted word's definition in a few words, beside it. */
+export function ShortDefinition({ item, lang, class: className }: { item: SortItem; lang: string; class: string }): JSX.Element {
+  return (
+    <span class={className}>
+      <DefinitionText text={useShortDefinition(item, lang)} word={item.word} lang={lang} />
+    </span>
+  );
 }

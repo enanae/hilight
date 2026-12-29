@@ -11,10 +11,9 @@ import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { smoothScroll } from '../../reader/axis';
-import { KNOWN, type Book, type Level } from '../../types';
+import { KNOWN, type Level } from '../../types';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { useCoverageOf } from '../book-coverage';
-import { titleOf } from '../book-titles';
 import { sittings } from '../diary';
 import { ActionMenu } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
@@ -40,6 +39,7 @@ import { notes } from '../../notes/notes';
 import { lastInput } from '../input-modality';
 import { PanelBottom } from './vocab/PanelBottom';
 import { useBarPlaces } from './vocab/use-bar-places';
+import { leadsToBook, useStepBack } from './vocab/step-back';
 import { useOpenPhrase } from './vocab/use-open-phrase';
 import { usePanelKeys } from './vocab/use-panel-keys';
 import { usePinnedWords } from './vocab/use-pinned-words';
@@ -64,9 +64,6 @@ import { MARKED_HOW } from './vocab/marked-filter';
 
 /** The fields among the words listed. Those on a word's own page need nothing: Safari shows them itself. */
 const FIELDS_IN_THE_LIST = '.vocab-search, .vt-list-edit input, .vt-phrase-missing .definition-box input';
-
-/** The way back to the open book from a word's or phrase's page: the book is named by its title. */
-const backToBook = (book: Book | null): string => `Back to ${book ? titleOf(book) : 'Book'}`;
 
 export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
@@ -184,19 +181,18 @@ export function VocabPanel(): JSX.Element {
   }
 
   const keyRows = showingPhrases ? [] : groups.slice(from, limit).map((group) => group.key);
-  // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
-  // (Ane, 9 Dec): "Back to list" led to a list they never opened.
-  const wordBackLabel = entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? backToBook(book) : 'Back to Vocabulary';
+  const wayIn = { words: entries, phrase: openPhrase?.text ?? null, wordFromBook: openedFromCard.current, phraseFromBook: phraseFromBook.current };
   /** One step back from the page shown, the same for its Back button, Escape and a phone's back gesture. */
   function goBack(): void {
     if (entries.length === 0) return closePhrasePage();
-    if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
+    if (leadsToBook(wayIn)) return void (panel.value = null);
     if (entries.length === 1) setCameBackTo(entries[0]!);
     stepBack();
   }
   const givePhraseLevel = openPhrase && ((level: Level) => void choosePhraseLevel(openPhrase, level, levelNameOf(level)));
 
   const close = () => (panel.value = null);
+  const wayBack = useStepBack(covered, wayIn, { book, language: lang, goBack });
   usePanelKeys({
     open,
     reviewing,
@@ -331,9 +327,10 @@ export function VocabPanel(): JSX.Element {
         folded={barsFolded}
         refilter={refilter}
       />
-      {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3). On a
-          computer with a book open the footline's Close does it (Frame A): the row is not drawn there (panel-frame.css). */}
-      <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />
+      {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3), unless
+          Back would go to the book, as Close does. On a computer with a book open the footline's Close does it (Frame A):
+          the row is not drawn there (panel-frame.css), and the step back is on the page. */}
+      <FrameLastRow onClose={close} back={wayBack.inLastRow} closeName="Close vocabulary" />
       {reviewing && chosenRows.length > 0 && (
         <ReviewSheet
           rows={chosenRows}
@@ -351,14 +348,13 @@ export function VocabPanel(): JSX.Element {
           onChoose={givePhraseLevel}
           onOpenWord={(word) => setEntries([word])}
           onForget={forgetOpenPhrase}
-          onBack={goBack}
           book={page.wordBook}
           chapterOf={page.wordChapterOf}
-          backLabel={phraseFromBook.current ? backToBook(book) : 'Back to Vocabulary'}
+          back={wayBack.onPage}
           onReadThere={page.readThere}
         />
       )}
-      {entryGroup && <WordPage group={entryGroup} lang={lang} book={book} splitting={splitting} page={page} pages={pages} backLabel={wordBackLabel} onBack={goBack} />}
+      {entryGroup && <WordPage group={entryGroup} lang={lang} book={book} splitting={splitting} page={page} pages={pages} back={wayBack.onPage} />}
       {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. With a word open beside
           the list (VT10) the edge sets that wider width, kept apart from the list's alone (vocab-layout.css --vt-wide). */}
       {wordBeside ? (

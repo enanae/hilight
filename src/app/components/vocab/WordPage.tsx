@@ -3,6 +3,7 @@ import { hasFamilies } from '../../../families/families';
 import { wordKeyOf } from '../../../text/word-key';
 import type { Book } from '../../../types';
 import { writtenWord, type WordGroup } from '../../../vocab/groups';
+import type { FrameBack } from '../frame/FrameParts';
 import { FamilyTree } from './FamilyTree';
 import type { useWordPageStack } from './use-word-page-stack';
 import type { WordPageData } from './use-word-page';
@@ -15,12 +16,12 @@ interface Props {
   splitting: number;
   page: WordPageData;
   pages: ReturnType<typeof useWordPageStack>;
-  backLabel: string;
-  onBack(): void;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
 }
 
 /** The page of the word shown last, with its family and history leading on to other words' pages. */
-export function WordPage({ group, lang, book, splitting, page, pages, backLabel, onBack }: Props): JSX.Element {
+export function WordPage({ group, lang, book, splitting, page, pages, back }: Props): JSX.Element {
   return (
     <WordSheet
       key={pages.entries.length > 1 ? group.key : 'word'}
@@ -52,8 +53,7 @@ export function WordPage({ group, lang, book, splitting, page, pages, backLabel,
           />
         ) : null
       }
-      backLabel={backLabel}
-      onBack={onBack}
+      back={back}
       onOpenWord={(word, definition) => pages.openLinked(word, 'history', definition)}
       shownDefinition={pages.shownDefinition}
       startTab={pages.startTab}
