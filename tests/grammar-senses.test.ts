@@ -105,6 +105,9 @@ describe('grammar senses', () => {
     expect(grammarSensesOf('ar', 'ومن')?.map((d) => d.text)).toEqual(['and from, of']);
     expect(grammarSensesOf('ar', 'فلم')?.map((d) => d.text)).toEqual(['so did not']);
     expect(grammarSensesOf('ar', 'وقت')).toBeNull();
+    useGrammarSenses('ar', 'حققت\tVerb\tto achieve\nله\tPreposition\tto him\n');
+    expect(grammarSensesOf('ar', 'وحققت')?.map((d) => d.text)).toEqual(['to achieve']);
+    expect(grammarSensesOf('ar', 'وله')?.map((d) => d.text)).toEqual(['and to him']);
     useGrammarSenses('ar', 'الذي\tPronoun\twho, which\n');
     expect(grammarSensesOf('ar', 'الذى')?.map((d) => d.text)).toEqual(['who, which']);
   });

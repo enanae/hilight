@@ -164,3 +164,13 @@ fila	Verb	he, she or it spun (a thread); slipped away
 signe	Noun	sign; also: he or she signs
 toussa	Verb	he, she or it coughed
 ensemble	Adverb	together; also: a set, a group
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+animatrice	Noun	host, presenter; group leader (woman)
+championne	Noun	champion (woman)
+conseillère	Noun	adviser, councillor (woman)
+joueuse	Noun	player (woman)
+meilleur	Adjective	better; best
+meilleur	Noun	best
+présentatrice	Noun	presenter (woman)
+présidente	Noun	president, chairwoman
+voisine	Noun	neighbour (woman)

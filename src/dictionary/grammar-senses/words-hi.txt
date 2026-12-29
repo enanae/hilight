@@ -354,3 +354,6 @@
 लेंगे	Verb	they will take, you will take
 लेंगे	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
 नमस्ते	Interjection	hello; goodbye
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+अधिकतर	Adverb	mostly, usually
+अधिकतर	Adjective	most

@@ -25,3 +25,57 @@
 덩이	Noun	lump, chunk
 부리다	Verb	to show (욕심을 부리다: to be greedy); to make a person or an animal work
 호남	Noun	Honam, the south-west of Korea
+이상	Noun	or more (10명 이상: 10 or more people); something strange or wrong
+편하다	Adjective	comfortable, convenient
+만큼	Noun	as much as, enough to
+바라보다	Verb	to look at, to gaze at
+떠올리다	Verb	to think of, to call to mind
+싫다	Adjective	to dislike, to hate
+사이	Noun	between; gap; relationship
+모양	Noun	shape, form
+뵈다	Verb	to see, to meet (somebody you respect)
+안도	Noun	relief
+라는	Determiner	called; that says
+또	Adverb	again, also
+조심스럽다	Adjective	careful, cautious
+계시다	Verb	to be, to stay (of somebody you respect)
+군인	Noun	soldier
+그위	Noun	above it, on top of it
+밑	Noun	bottom; under, below
+바라다	Verb	to hope, to wish
+훨씬	Adverb	much, far (better, more)
+참다	Verb	to bear, to hold back
+헤딩	Noun	header (in football)
+위하다	Verb	to do for the sake of (위해: for, in order to)
+절다	Verb	to limp; to be soaked (in sweat or salt)
+않다	Verb	ending that makes a verb negative (가지 않다: not to go)
+이다	Particle	to be
+세우다	Verb	to set up, to make (a plan); to stand something up; to stop (a car)
+푸르다	Adjective	blue, green
+살아가다	Verb	to live, to get by
+사장님	Noun	boss, head of a company
+당시	Noun	at that time, then
+싫증	Noun	boredom, being tired of something
+급히	Adverb	in a hurry
+사자	Noun	lion
+크리에이티브	Noun	creative
+어쩌다	Verb	to happen to, to end up; to do somehow
+꼭	Adverb	surely, without fail; tightly
+콱	Adverb	hard, tightly, with force
+생선구이	Noun	grilled fish
+웃기다	Verb	to make somebody laugh, to be funny
+조르다	Verb	to pester, to beg; to tighten
+알아채다	Verb	to notice, to sense
+터뜨리다	Verb	to burst; to burst into (tears, laughter)
+꽂다	Verb	to put in, to stick in
+정착하다	Verb	to settle down
+졸리다	Verb	to feel sleepy
+마법	Noun	magic
+태우다	Verb	to burn; to give somebody a ride
+발목	Noun	ankle
+속	Noun	inside
+케냐산	Proper noun	Mount Kenya; from Kenya
+맡다	Verb	to take charge of; to smell
+때문	Noun	because of, reason
+최대한	Adverb	as much as possible
+마다	Particle	every, each (때마다: every time)

@@ -190,3 +190,12 @@
 матусю	Noun	mummy (when you speak to her)
 бабусині	Adjective	granny's, belonging to granny
 воскоїда	Noun	of the honeyguide (a bird)
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+більше	Adverb	more
+більше	Adverb	(не … більше) no longer
+вище	Adverb	above
+вище	Adverb	higher
+найбільше	Adverb	most, most of all
+найчастіше	Adverb	most often
+швидше	Adverb	faster
+швидше	Adverb	rather, sooner

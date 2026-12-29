@@ -475,3 +475,9 @@ bellissima	Adjective	very beautiful
 venivano	Verb	they came; they were (venivano buttati: they were thrown)
 calmante	Adjective	calming; also: a medicine that calms
 punto	Noun	point; full stop; also: stung, pricked
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+signora	Noun	lady; Mrs, madam
+bambina	Noun	little girl
+compagna	Noun	partner, companion; classmate
+bufala	Noun	fake news, hoax; buffalo
+segretaria	Noun	secretary

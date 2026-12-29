@@ -7,6 +7,7 @@
  * Pure.
  */
 import type { DictionaryEntry } from '../types';
+import { meaningParts } from '../dictionary/explanation';
 import { withoutExamples } from './without-examples';
 import { sharesMeaning } from './word-class';
 
@@ -26,9 +27,12 @@ function askedBy(entry: DictionaryEntry, language: string, text: string): string
   return withoutExamples(text.trim(), { language, words: [entry.word], formOf: (word) => word });
 }
 
+/** The longest explanation in brackets a choice shows: "goat (animal)", but not "field (distinguished by there being harvests, no matter if …)". */
+const LONGEST_EXPLANATION = 40;
+
 /**
- * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon; null when it has
- * none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice-card.css).
+ * A short meaning from an entry, for a Recognise choice: its first sense up to the first semicolon, without a long
+ * explanation; null when it has none. It is never cut in the middle: the choice's button shortens it only when it runs out of room (practice-card.css).
  * Of a fixed expression only the meaning, without its name: for suerte in "¡Qué mala suerte!", "bad luck" and not
  * "mala suerte: bad luck", which shows by the word in it which choice is right.
  */
@@ -36,7 +40,9 @@ export function shortMeaning(entry: DictionaryEntry, language: string): string |
   const sense = firstSense(entry);
   if (!sense) return null;
   const named = sense.expression ? `${sense.expression}: ` : '';
-  return firstGloss(askedBy(entry, language, sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text)) || null;
+  const first = firstGloss(askedBy(entry, language, sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text));
+  const { gloss, explanation } = meaningParts(first);
+  return (explanation.length > LONGEST_EXPLANATION ? gloss : first) || null;
 }
 
 /**

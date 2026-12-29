@@ -14,8 +14,6 @@
 अत्यधिक	Adjective	extreme, excessive
 अत्यधिक	Adverb	very, extremely
 अद्भुत	Adjective	wonderful, amazing
-अधिकतर	Adverb	mostly, usually
-अधिकतर	Adjective	most
 अधिकांश	Adjective	most, the majority of
 अनामिका	ring
 अनुचित	Adjective	improper, unfair

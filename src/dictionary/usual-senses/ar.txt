@@ -2477,3 +2477,12 @@
 أثنى	Verb	to praise (أثنى على)
 جيني	Adjective	genetic
 ساحق	Adjective	crushing, overwhelming
+رف	Noun	shelf
+لحظ	Verb	to notice
+أسرع	Adjective	faster, fastest
+أسرع	Verb	to hurry, to speed up
+تدهور	Noun	decline, worsening
+تدهور	Verb	to get worse, to decline
+صمت	Noun	silence
+صمت	Verb	to be silent, to fall silent
+مهما	Pronoun	whatever, no matter what

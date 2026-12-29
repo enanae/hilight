@@ -49,8 +49,6 @@
 бік	Noun	side
 бік	Noun	direction
 білок	Noun	protein; egg white; white of the eye
-більше	Adverb	more
-більше	Adverb	(не … більше) no longer
 більшість	Noun	most, the majority
 вадити	Verb	to harm, to be bad for
 важко	Adverb	hard, difficult; it is hard
@@ -157,8 +155,6 @@
 вихід	Noun	release
 вихідний	Noun	day off (вихідні: weekend)
 вихідний	Adjective	outgoing; initial
-вище	Adverb	above
-вище	Adverb	higher
 виявити	Verb	to find, to discover; to show
 виявитися	Verb	to turn out (to be)
 виявлення	Noun	finding, detecting
@@ -650,10 +646,8 @@
 назва	Noun	name, title
 названий	Adjective	named, called
 назустріч	Adverb	towards (someone), to meet
-найбільше	Adverb	most, most of all
 найменше	Adverb	least
 найменше	Adverb	(щонайменше) at least
-найчастіше	Adverb	most often
 наказати	Verb	to order, to tell (to do)
 накласти	Verb	to put on
 накласти	Verb	to impose
@@ -1207,8 +1201,6 @@
 чужий	Adjective	someone else's
 чужий	Adjective	foreign, strange
 чутно	Adverb	can be heard, audible
-швидше	Adverb	faster
-швидше	Adverb	rather, sooner
 шкода	Adverb	it is a pity; sorry (for someone)
 шкода	Noun	damage, harm
 штука	Noun	thing; piece; thousand (money, informal)

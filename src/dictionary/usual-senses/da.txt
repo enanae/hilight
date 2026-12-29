@@ -258,7 +258,6 @@ fællesskab	Noun	community
 fænomen	Noun	phenomenon
 færre	Adjective	fewer
 færrest	Adjective	fewest
-færreste	Adjective	fewest (de færreste: very few people)
 fætter	Noun	cousin (male)
 føde	Verb	to give birth to
 føde	Noun	food
@@ -303,7 +302,6 @@ hed	Adjective	hot
 hedde	Verb	to be called
 hel	Adjective	whole
 helhed	Noun	whole
-helst	Adverb	preferably, most of all
 hen	Adverb	over, to (a place)
 hensyn	Noun	consideration (med hensyn til: with regard to)
 hente	Verb	to fetch, to pick up
@@ -498,7 +496,6 @@ minde	Noun	memory; memorial
 minde	Verb	to remind (minde om)
 mindes	Verb	to remember, to commemorate
 mindre	Adjective	smaller, less
-mindst	Adverb	least; at least
 mindste	Adjective	smallest, least
 miste	Verb	to lose
 moder	Noun	mother

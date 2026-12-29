@@ -188,3 +188,5 @@ wymieni	Verb	he, she or it will name, will list; will exchange
 macie	Verb	you have; also: mat
 staliśmy	Verb	we stood
 biega	Verb	he, she or it runs
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+przyjaciółka	Noun	friend (a woman)

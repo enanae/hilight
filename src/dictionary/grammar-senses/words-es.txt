@@ -185,3 +185,6 @@ gallinas	Noun	hens
 descubierto	Verb	discovered; also: open, uncovered
 naranja	Noun	orange (the fruit or the colour)
 gallina	Noun	hen, chicken
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+chica	Noun	girl
+presidenta	Noun	president (a woman)

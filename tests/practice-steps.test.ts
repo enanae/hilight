@@ -125,10 +125,12 @@ describe('the next pages: nextPages and chapterPages are the one span the warm-u
 });
 
 describe('choices at Recognise', () => {
-  it('a short meaning: the first sense up to a semicolon, never cut in the middle', () => {
+  it('a short meaning: the first sense up to a semicolon, never cut in the middle, and without a long explanation', () => {
     expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house; home' }] }, 'en')).toBe('house');
-    const text = 'to do, perform, execute, carry out (in Latin America sometimes with dative of the person, to make someone do)';
-    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] }, 'en')).toBe(text);
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'orange (the fruit or the colour)' }] }, 'en')).toBe('orange (the fruit or the colour)');
+    const words = 'to do, perform, execute, carry out';
+    const text = `${words} (in Latin America sometimes with dative of the person, to make someone do)`;
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] }, 'en')).toBe(words);
     expect(wholeMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: `${text}; to cause` }] }, 'en')).toBe(`${text}; to cause`);
     expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: 'plural of y', formOf: true }] }, 'en')).toBeNull();
   });

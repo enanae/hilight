@@ -750,7 +750,6 @@ sfogo	vent
 sfumatura	Noun	shade, nuance
 si	you
 sicuro	Adjective	safe; sure, certain
-signora	Noun	lady; Mrs, madam
 signore	Noun	gentleman; Mr, sir; lord
 signorina	miss
 silenzio	Noun	silence
@@ -911,7 +910,6 @@ affetto	affection
 tutelare	protect
 leader	leader
 romanzo	novel
-bambina	Noun	little girl
 campione	champion
 quasi	almost
 noto	well-known
@@ -954,7 +952,6 @@ eruttare	to erupt
 profumino	Noun	nice smell
 brutto	Adjective	ugly, bad, nasty
 testare	to test
-compagna	Noun	partner, companion; classmate
 compagno	Noun	companion, mate, partner
 vantare	Verb	to praise; to boast
 penna	pen
@@ -999,7 +996,6 @@ ricetta	Noun	recipe; prescription
 pranzo	Noun	lunch
 silenziare	Verb	to mute, to silence
 corriere	Noun	courier, delivery company
-bufala	Noun	fake news, hoax; buffalo
 fuso	Noun	fuso orario: time zone; spindle
 ricorrente	Adjective	recurring, that comes back regularly
 luminosità	Noun	brightness
@@ -1021,7 +1017,6 @@ hamburger	Noun	hamburger
 quarto	Noun	fourth; quarter
 valutazione	Noun	rating, assessment; valuation
 periodo	Noun	period, time
-segretaria	Noun	secretary
 autonoleggio	Noun	car hire, car hire company
 pollice	Noun	thumb; inch
 arena	Noun	arena

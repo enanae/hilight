@@ -133,7 +133,6 @@ cerdo	pig
 cerrar	Verb	to close, to shut
 cheque	check
 cheto	posh
-chica	Noun	girl
 chico	Noun	boy
 choque	shock
 chorizo	thief
@@ -612,7 +611,6 @@ presentar	Verb	to present, to introduce
 presente	Adjective	present
 presente	Noun	present
 presentimiento	feeling
-presidenta	Noun	president (a woman)
 preso	prisoner
 primario	primary
 primer	Adjective	first
