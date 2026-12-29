@@ -320,3 +320,68 @@
 # Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
 आपस में	with one another, among themselves
 वास्तव में	really, in fact
+रह जाना	to be left; to remain
+जैसे तैसे	somehow, with difficulty
+लगता है कि	it seems that
+कंधे उचकाना	to shrug your shoulders
+शादी करना	to marry, to get married
+प्यार करना	to love
+पसंद करना	to like
+पढ़ाई करना	to study
+फ़ोन करना	to phone
+फोन करना	to phone
+माफ़ करना	to forgive (माफ़ कीजिए: sorry)
+माफ करना	to forgive (माफ कीजिए: sorry)
+इंतज़ार करना	to wait
+मेहनत करना	to work hard
+दिखाई देना	to be seen, to be visible
+सुनाई देना	to be heard
+पैदा होना	to be born; to arise
+पैदा करना	to produce, to give rise to
+आराम करना	to rest
+ठीक करना	to repair, to put right
+ठीक होना	to be all right, to get well
+दर्द होना	to hurt
+अध्ययन करना	to study
+बरबाद करना	to ruin; to waste
+बर्बाद करना	to ruin; to waste
+अनुवाद करना	to translate
+भरोसा करना	to trust
+वादा करना	to promise
+इनकार करना	to refuse; to deny
+बर्ताव करना	to behave, to treat
+सैर करना	to go for a walk, to take a trip
+जाने देना	to let somebody go
+बारिश होना	to rain
+धोखा देना	to deceive, to cheat
+पार करना	to cross
+हड़ताल करना	to go on strike
+जल्दी करना	to hurry
+हमला करना	to attack
+कम करना	to reduce
+धूम्रपान करना	to smoke
+नफ़रत करना	to hate
+नफरत करना	to hate
+पीछा करना	to follow, to chase
+मौका देना	to give somebody a chance
+गलती करना	to make a mistake
+राज करना	to rule
+इकट्ठा करना	to collect
+साबित करना	to prove
+रवाना होना	to set off, to leave
+खत्म होना	to end, to run out
+बंद होना	to close; to stop
+प्रयोग करना	to use
+याद करना	to remember; to learn by heart; to miss
+याद आना	to come to mind; to be missed
+महसूस करना	to feel
+फ़ैसला करना	to decide
+फैसला करना	to decide
+तय करना	to decide, to settle
+तैयार होना	to be ready, to get ready
+खड़ा होना	to stand, to stand up
+मिलने आना	to come to see somebody
+जन्म लेना	to be born
+सांस लेना	to breathe
+साँस लेना	to breathe
+मना करना	to forbid; to refuse

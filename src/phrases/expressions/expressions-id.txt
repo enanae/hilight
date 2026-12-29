@@ -428,6 +428,7 @@ ke sana	there, to there
 ke sini	here, to here
 kebun binatang	zoo
 kecil hati	discouraged
+kedua belah pihak	both sides, both parties
 keesokan harinya	the next day
 kekuatan lunak	soft power (influence without force)
 keluar dari	to come out of, to leave
@@ -545,6 +546,7 @@ mengambil bagian	to take part
 mengambil keputusan	to make a decision
 mengambil langkah	to take steps
 menganggukkan kepala	to nod
+mengangkat bahu	to shrug your shoulders
 menggelengkan kepala	to shake your head
 menggosok gigi	to brush your teeth
 menghabiskan waktu	to spend time
@@ -642,7 +644,9 @@ pembelaan terpaksa	self-defence
 pemilihan umum	general election
 pemungutan suara	vote, voting
 pencakar langit	skyscraper
+pengisap debu	vacuum cleaner
 penuh dengan	full of
+penyedot debu	vacuum cleaner
 perang dingin	cold war
 perang dunia	world war
 perang saudara	civil war

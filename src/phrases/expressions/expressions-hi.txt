@@ -10,6 +10,8 @@
 अगले हफ्ते	next week
 अच्छी तरह	well, properly
 अच्छी तरह से	well, properly
+अध्ययन करना	to study
+अनुवाद करना	to translate
 अपने आप	by itself, automatically; on your own
 अपने आप को	yourself, himself, herself
 अब तक	so far, until now; ever
@@ -42,13 +44,17 @@
 आम तौर से	usually; generally
 आमतौर पर	usually
 आयुष्मान भव	may you live long
+आराम करना	to rest
 आराम से	comfortably; easily
 आस पास	nearby, around
 आस-पास	nearby, around
 आसानी से	easily
 आस्तीन का साँप	a snake in the grass
 इंक़िलाब ज़िंदाबाद	long live the revolution
+इंतज़ार करना	to wait
 इंतजार करना	to wait (for)
+इकट्ठा करना	to collect
+इनकार करना	to refuse; to deny
 इस तरह	like this, in this way, this kind of
 इस तरह के	this kind of, such
 इस प्रकार	in this way, thus
@@ -89,12 +95,14 @@
 और अधिक	more, even more
 और भी	even more; and also
 कंगाली में आटा गीला	when it rains, it pours
+कंधे उचकाना	to shrug your shoulders
 कई बार	many times, often
 कब तक	until when, how long
 कभी कभी	sometimes, from time to time
 कभी नहीं	never
 कभी भी	ever, at any time; (with नहीं) never
 कभी-कभी	sometimes
+कम करना	to reduce
 कम से कम	at least
 कल रात	last night; tomorrow night
 कल सुबह	tomorrow morning; yesterday morning
@@ -226,7 +234,9 @@
 क्या हुआ	what happened
 क्या हो रहा है	what is happening, what is going on
 क्यों नहीं	why not
+खड़ा होना	to stand, to stand up
 खत्म करना	to end, to finish
+खत्म होना	to end, to run out
 खरी खोटी सुनाना	to tell someone off, to give someone a piece of your mind
 ख़ास तौर पर	especially, particularly
 ख़ुदा ना ख़ास्ता	^ God forbid
@@ -239,6 +249,7 @@
 खास तौर पर	especially
 खुद को	yourself, himself, herself
 खोदा पहाड़ निकली चुहिया	much ado about nothing
+गलती करना	to make a mistake
 गागर में सागर भरना	to express much in a few words
 गुड मॉर्निंग	^ good morning
 गूँगे का गुड़ खाना	to feel something you cannot put into words
@@ -250,6 +261,7 @@
 चश्मदीद गवाह	eyewitness
 चुनाव क्षेत्र	constituency, voting district
 छोड़ देना	to leave, to give up; to let go
+जन्म लेना	to be born
 जन्म स्थान	birthplace
 जन्मदिन की बधाई	^ happy birthday!
 जन्मदिन की शुभकामनाएँ	^ happy birthday!
@@ -262,10 +274,12 @@
 जल-थल एक होना	of land to be submerged under water; of a deluge to set in
 जले पर नमक छिड़कना	to rub salt in the wound
 जल्द से जल्द	as soon as possible
+जल्दी करना	to hurry
 जल्दी से	quickly
 जवाब देना	to answer, to reply
 जहाँ कहीं	wherever, whithersoever
 जागृत हो जाना	to wake up, to awaken; to arise
+जाने देना	to let somebody go
 जी नहीं	no
 जी हाँ	yes
 जुग जुग जियो	^ May you live long!
@@ -273,6 +287,7 @@
 जैसी करनी वैसी भरनी	as you sow, so shall you reap
 जैसे कि	such as, like
 जैसे को तैसा	tit for tat
+जैसे तैसे	somehow, with difficulty
 जैसे ही	as soon as
 जो कि	which, who (जो कि चार बजे है: which is at four)
 जो कुछ	whatever, everything that
@@ -282,14 +297,18 @@
 झट से	quickly, fast; soon
 टाइम क्या है	what time is it?
 टिक टिक	^ tick tock (the sound of a clock)
+ठीक करना	to repair, to put right
 ठीक से	properly, well
+ठीक होना	to be all right, to get well
 ढंग से	in a … way (शानदार ढंग से: splendidly); properly
 ढाक के तीन पात	same old story, same old same old
 तब तक	until then, by then
 तब से	since then
+तय करना	to decide, to settle
 तरह-तरह का	versatile, various, diverse, multifarious
 ताकि वे	so that they
 तैयार करना	to prepare
+तैयार होना	to be ready, to get ready
 तो क्या हुआ	so what, what does it matter
 थल सेना	army
 थाली का बैगन होना	to be fickle or easily influenced; to keep switching sides
@@ -304,7 +323,9 @@
 दम बना रहे	^ may you live long (like as to give blessings to one below)
 दम भर	for a moment
 दम भर में	in the (space of) a moment
+दर्द होना	to hurt
 दस लाख	one million
+दिखाई देना	to be seen, to be visible
 दिन भर	all day, the whole day
 दिन में तारे देखना	to see stars; to be dazed after an unfortunate event
 दिल्ली चलो	^ on to Delhi! (a cry of the fight for independence)
@@ -319,7 +340,9 @@
 दोपहर का खाना	lunch
 धन्यवाद देना	to thank
 धीरे धीरे	gradually; bit by bit
+धूम्रपान करना	to smoke
 धूम्रपान निषेध	no smoking
+धोखा देना	to deceive, to cheat
 ध्यान देना	to pay attention
 ध्यान में रखना	to keep in mind
 न के बराबर	next to nothing, hardly any
@@ -328,6 +351,8 @@
 नंगे पाँव	barefoot
 नए वर्ष की शुभकामनाएँ	happy New Year
 नजर रखना	to keep an eye on
+नफरत करना	to hate
+नफ़रत करना	to hate
 नया साल	New Year
 नया साल मुबारक	Happy New Year
 नष्ट करना	to destroy
@@ -337,26 +362,33 @@
 नुक्कड़ नाटक	street theatre
 नौ दो ग्यारह होना	to run away
 पचड़े में पड़ना	to get embroiled in a muddle, to get involved in a mess
+पढ़ाई करना	to study
 पता चलना	to find out, to come to know (मुझे पता चला: I found out)
 पता नहीं	do not know, who knows
 पता लगाना	to find out, to trace
 पता होना	to know (आपको पता होना चाहिए: you should know)
 पल्ले नहीं पड़ना	to not to understand something; to go over your head
+पसंद करना	to like
 पहली बार	for the first time, the first time
 पहले से	already
 पहले से ही	already
 पहले ही	already; just, only (दो दिन पहले ही: only two days ago)
+पार करना	to cross
 पिछली बार	last time
 पिछले महीने	last month
 पिछले सप्ताह	last week
 पिछले साल	last year
 पिछले हफ्ते	last week
+पीछा करना	to follow, to chase
 पीठ पीछे	behind someone's back
 पूरा करना	to complete, to finish
 पूरा का पूरा	complete, entire, whole
 पूरी तरह	completely, fully
 पूरी तरह से	completely, fully
 पूर्ण बहुमत	absolute majority
+पैदा करना	to produce, to give rise to
+पैदा होना	to be born; to arise
+प्यार करना	to love
 प्यार में पड़ना	to fall in love
 प्यार हो जाना	to fall in love; to become besotted in love
 प्रति व्यक्ति	per person
@@ -364,17 +396,26 @@
 प्रदान करना	to give, to provide
 प्रधान मंत्री	prime minister
 प्रबंध निदेशक	managing director
+प्रयोग करना	to use
 प्रवेश करना	to enter
 प्रवेश निषेध	no entry, do not enter
 प्रवेश वर्जित	no entry, do not enter
 प्राप्त करना	to get, to receive; to gain
+फ़ैसला करना	to decide
+फ़ोन करना	to phone
 फिर कभी	ever again, another time
 फिर भी	even then, still, in spite of that
 फिर से	again
+फैसला करना	to decide
+फोन करना	to phone
 बंद करना	to stop; to close; to turn off
+बंद होना	to close; to stop
 बड़े पैमाने पर	on a large scale, widely
 बधाई हो	^ congratulations!
 बनाए रखना	to maintain, to keep up
+बरबाद करना	to ruin; to waste
+बर्ताव करना	to behave, to treat
+बर्बाद करना	to ruin; to waste
 बहुत कम	very little, very few
 बहुत कुछ	a lot, much
 बहुत ज्यादा	too much, very much
@@ -388,19 +429,26 @@
 बाप रे	^ dear me!
 बार बार	time and again, again and again
 बार-बार	again and again, repeatedly
+बारिश होना	to rain
 बाल बाँका न होना	not to be harmed in the slightest, to remain unscathed
 बाहर जाना	to go out
 बीच में आना	to intervene, interfere; to obstruct; to come in the middle
 भगवान की कृपा से	by the Grace of God (not necessarily in a religious context)
 भगवान न करे	^ God forbid
+भरोसा करना	to trust
 भाग लेना	to take part
 भूखे पेट	on an empty stomach
 भौ भौ	^ bow-wow, woof-woof; representing the sound of a dog barking
 मदद करना	to help
+मना करना	to forbid; to refuse
 मरता क्या न करता	desperate times call for desperate measures
+महसूस करना	to feel
 माता-पिता	parents
+माफ करना	to forgive (माफ कीजिए: sorry)
+माफ़ करना	to forgive (माफ़ कीजिए: sorry)
 माफ़ कीजिए	^ excuse me; (I am) sorry; forgive me (apology)
 मिच्छामि दुक्कड़म	Micchami Dukkadam; may all the evil that has been done by me be in vain
+मिलने आना	to come to see somebody
 मुख्य न्यायाधीश	chief justice
 मुख्य मंत्री	chief minister, head of a state government
 मुख्य रूप से	mainly
@@ -415,11 +463,15 @@
 मेरे लिए	for me
 मेरे साथ	with me
 मेरे हिसाब से	in my opinion
+मेहनत करना	to work hard
+मौका देना	to give somebody a chance
 यहाँ तक कि	even
 यहां तक कि	even
 या तो	either (या तो … या: either … or)
 या फिर	or else, or
 यात्रा करना	to travel
+याद आना	to come to mind; to be missed
+याद करना	to remember; to learn by heart; to miss
 याद दिलाना	to remind
 याद रखना	to remember
 यूँ ही	simply; by chance
@@ -427,9 +479,12 @@
 रक्षा करना	to protect, to defend
 रक्षाबंधन की शुभकामनाएँ	^ Happy Raksha Bandhan!
 रजत जयंती	silver jubilee, twenty-fifth anniversary
+रवाना होना	to set off, to leave
+रह जाना	to be left; to remain
 राई का पहाड़ बनाना	to make a big fuss about something small
 राखी की शुभकामनाएँ	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
 राखी मुबारक	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
+राज करना	to rule
 राज्य मंत्री	junior minister
 रात का खाना	dinner
 रात भर	all night
@@ -438,11 +493,13 @@
 रेल गाड़ी	train
 रेलवे स्टेशन	railway station
 रोटी-दाल से ख़ुश	having enough to live on
+लगता है कि	it seems that
 लागू करना	to put into effect, to apply
 लाल सलाम	^ hello! greetings!
 वन्दे मातरम्	Vande Mataram; the motto of India, meaning "I praise thee
 वसुधैव कुटुम्बकम्	Vasudhaiva Kutumbakam (a phrase from the Maha Upanishad, meaning "the world is a family")
 वस्तु रूप में	in-kind
+वादा करना	to promise
 वायु सेना	air force
 वालेकुम अस्सलाम	^ "And upon you be peace"; reply to सलाम अलैकुम (salām alaikum, “salaam alaikum”)
 वास्तव में	really, in fact
@@ -456,6 +513,7 @@
 वैसे भी	anyway, nevertheless
 शपथ ग्रहण	taking an oath of office
 शब बख़ैर	good night
+शादी करना	to marry, to get married
 शुभ क्रिस्मस	merry Christmas
 शुभ रात्रि	^ good night
 शुभ संध्या	^ good evening
@@ -481,25 +539,32 @@
 सलाम अलैकुम	^ peace be upon you (a Muslim greeting)
 सहीफ़ा ख़्वाँ	Reader of Quran; A man of Qirat
 साँच को आँच नहीं	truth fears no trial
+साँस लेना	to breathe
 सांच को आंच नहीं	the truth has nothing to fear
+सांस लेना	to breathe
 साथ में	with it, along with; together
 साथ ही	also, as well as
 साफ करना	to clean
 साफ़ करना	to clean
+साबित करना	to prove
 साम दाम दंड़ भेद	Negotiation, bribery, threats, and division—the four classical techniques for manipulation
 सामना करना	to face
 सीमा शुल्क	customs duty
+सुनाई देना	to be heard
 सुमड़ी में लेना	to steal
 सूचना प्रौद्योगिकी	information technology
 से परे	beyond
 से पहले	before
+सैर करना	to go for a walk, to take a trip
 सोलह आने सच	absolutely; completely correct
 सोशल मीडिया	social media
 स्पष्ट करना	to make clear, to explain
 स्पष्ट रूप से	clearly
 स्वर्ण जयंती	golden jubilee, fiftieth anniversary
 स्वीकार करना	to accept, to admit
+हड़ताल करना	to go on strike
 हम असर	contemporary, concurrent
+हमला करना	to attack
 हमेशा के लिए	forever
 हर कहीं	everywhere
 हर कोई	everyone (in general); people

@@ -227,3 +227,5 @@
 단서를 달다	add a condition to what you say	단서를|단서도 =달다
 -려던 참이다	be just about to (나가려던 참이었다: was just about to go out)	-려던=다 =참
 -지 그래	why don't you (먹지 그래: why don't you eat)	-지=다 그래|그래요|그래라
+마음에 들다	like, be to your liking (마음에 들어요: I like it)	마음에|맘에 =들다
+-은 바 있다	have (done) before (formal) (밝힌 바 있다: has already said)	-ㄴ=다 바|바가 =있다

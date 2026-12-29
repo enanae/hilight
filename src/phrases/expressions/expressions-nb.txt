@@ -159,6 +159,7 @@ avlede mistanken fra #	to divert suspicion from
 avlede mistanken fra *	to divert suspicion from
 avlede oppmerksomheten fra #	to divert attention from
 avlede oppmerksomheten fra *	to divert attention from
+avlegge ed	to take an oath
 avleire seg	to be deposited; to settle in layers
 avløse av #	to be relieved by; to be replaced by
 avløse av *	to be relieved by; to be replaced by
@@ -1095,6 +1096,7 @@ elefanten i rommet	the elephant in the room
 elektrisk støt	electric shock
 elge seg inn	to barge in
 elge seg innpå	to barge in on
+eller hva	or what; right? (at the end of a question)
 eller lignende	or the like; or similar
 elske * inntil døden	to love someone until death
 en anke mot #	an appeal against; a complaint against
@@ -2405,6 +2407,8 @@ gjøre reverens for *	to bow to; to pay homage to
 gjøre seg	to look good, to work well
 gjøre seg *	to look good, to work well; to make yourself understood, liked and so on (gjøre seg forstått: to make yourself understood)
 gjøre seg bort	to make a fool of yourself; to do badly
+gjøre seg ferdig	to finish what you are doing
+gjøre seg ferdig med	to finish with
 gjøre seg flid med #	to take great pains with
 gjøre seg fore med #	to take pains with
 gjøre seg gjeldende	to make itself felt; to stand out
@@ -2591,6 +2595,7 @@ gå * i blodet	to get into someone's blood
 gå * i næringen	to compete with someone
 gå * på klingen	to press someone hard
 gå * til hånde	to help someone
+gå an	to be possible, to be acceptable
 gå av #	to resign; to step down; to go off
 gå av bruk	to fall out of use
 gå av hengslene	to go to pieces; to come unhinged
@@ -3009,6 +3014,8 @@ ha leilighet til #	to have the opportunity to
 ha leilighet til *	to have the opportunity to
 ha lett for det	to be quick to learn; to find it easy
 ha lopper i blodet	to be restless; to be full of life
+ha lov	to be allowed
+ha lov til	to be allowed to (do something)
 ha lyst	to want to, to feel like it
 ha lyst på #	to want; to feel like
 ha lyst på *	to want; to feel like
