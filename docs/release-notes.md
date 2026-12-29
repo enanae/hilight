@@ -4,6 +4,62 @@ The newest release is at the top. The version is the one in `package.json`; the 
 
 A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
+## HiLight 2.6.0
+
+Released on 1 January 2027, with the changes from 25 to 31 December.
+
+### Practice
+
+- When you finish a round, you now see stairs up to Known, with one step for each right answer a word needs. You see each word go up a step if you knew it, or down if you missed it.
+
+![Before and after: the end of a round in Practice, now with words that go up the stairs to Known](release-pictures/2.6.0/practice-stairs.gif)
+
+- You can start Practice from Vocabulary and from the end of a chapter, with the words you marked there.
+- You can practise every word on a list you choose, also words that are Unknown or Known.
+- In Practice settings, you can choose how many new words you get each day, and when to pause new words because many others are due.
+- When there is nothing left to practise, you see “Done for today” and the first words for tomorrow.
+- If you pick a wrong answer, you now see which word that answer belongs to. The wrong answers for a phrase are now other phrases, so the right one is harder to guess.
+- On every card, you now see what to do, such as “Pick the definition”. You no longer see the names Recognise, Remember, Choose and Produce.
+- If a word is only in a heading or a short line in your book, you now see that line on the card. Before, you were told that the book had no sentence with the word.
+
+### Reading
+
+- You can now paste a text, such as a message, an article or song lyrics, and read it like a book. Choose Paste a text on Home. The three texts you opened last are kept.
+- At the top of the page, you now see a house with your latest books in it. Press it to go to Home or to another book. The name of the book is now at the bottom of the page. Press it to open Contents.
+
+![Before and after: the top of the page, now with a house and how much of each book you know](release-pictures/2.6.0/books-at-the-top.png)
+
+- You can see how much of a book you know at the end of each chapter and under your books. From 40% known, you also see it at the bottom of the page while you read.
+- When you open a phrase you have marked, you now see the whole phrase, with the definition and more examples from the book.
+- In the reading log, you can open a page where you once looked up many words and read it again with nothing marked. You can also compare how many words you looked up in each chapter of a book.
+- When you open Practice, Vocabulary or Settings on a phone, the page now slides in like a card on a table.
+- On a computer, you can press A and D instead of the left and right arrow keys when a word is open, in Practice and in Sort. You can also close Settings with a click on the book.
+- Many of the icons are new, so that it is easier to see what each button does.
+
+### Words and definitions
+
+- All the forms of a word now share one level, in every language where HiLight knows the forms. For example, “niño” and “niña” share a level in Spanish, and so do “ich” and “mich” in German. If you gave two forms different levels before, both levels are kept.
+- When you ignore a word, all the forms of the word are now ignored.
+- The most common definition is now shown first for many more everyday words, in 22 languages.
+- Many more phrases now have a definition in everyday words.
+- When you press a word such as “bigger”, you now also see that it means “more”. This works in ten languages.
+
+### Listening
+
+- On a computer or an Android phone, you can download a clearer voice for Finnish, Polish, Portuguese, Russian, Spanish, Swedish and Ukrainian. The download is about 160 MB. If you have already downloaded a voice, you can keep it.
+- On an iPhone or iPad, the voices for these languages are the same as before, except for Finnish. If you have not downloaded the Finnish voice before, you now hear the voice that is built into your phone.
+- When you press Listen again, the first voice now stops, so you no longer hear two voices at once.
+
+### Settings
+
+- Settings has a new order. How words are marked, what a press on a word does and the levels are now under Reading, and Study is now called Practice.
+
+### Keeping your words safe
+
+- If HiLight is closed while you add a backup, the rest of the backup is now added the next time you open HiLight.
+- After a backup, you now see how many words, phrases and notes have changed since. Before, only words were counted.
+- If you have HiLight open in two tabs, a change you make to settings, levels or notes in one tab is no longer lost in the other.
+
 ## HiLight 2.5.0
 
 Released on 27 December 2026, with the changes from 24 to 26 December.
