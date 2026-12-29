@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
 import { cover, coverLong } from './cover';
+import { watchDroppedFiles } from './dropped-files';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
@@ -86,24 +87,7 @@ export function App() {
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
   useEffect(startPageScrollReset, []);
 
-  // A file dropped anywhere in the window opens as if chosen. Dragged text and links are not files: left alone.
-  useEffect(() => {
-    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true;
-    const over = (event: DragEvent) => {
-      if (hasFiles(event)) event.preventDefault();
-    };
-    const drop = (event: DragEvent) => {
-      if (!hasFiles(event)) return;
-      event.preventDefault();
-      void openBookFiles([...(event.dataTransfer?.files ?? [])]);
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('drop', drop);
-    return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('drop', drop);
-    };
-  }, []);
+  useEffect(() => watchDroppedFiles((files) => void openBookFiles(files)), []);
 
   /** One file chooser for the start screen and the shelf's "Open a book". */
   const chooseBook = () => fileInput.current?.click();
