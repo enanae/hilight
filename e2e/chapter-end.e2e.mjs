@@ -207,6 +207,39 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   await page.close();
 }
 
+/**
+ * On a laptop, after a click on Mark them Known, Enter answers the question with the button that has focus: Leave them
+ * unknown at first, and Mark N Known after Shift+Tab. It opened the first word on the page instead (29 Dec 2026).
+ */
+export async function desktopEnterAnswersMarkThemKnown(ctx) {
+  const page = await openSpanish(ctx, DESKTOP);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn:not([disabled])'), { message: 'Mark them Known' });
+  await scrollToEnd(page);
+  const unknown = () => page.evaluate(() => window.__e2e.counts().unknown);
+  const before = await unknown();
+  const ask = async () => {
+    const button = await rectOf(page, '.hl-mark-rest-btn');
+    await page.click(button.x, button.y);
+    await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-keep')?.matches(':focus'), { message: 'Leave them unknown focused' });
+  };
+
+  await ask();
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'the question answered' });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup')), null, 'no word opened');
+  assert.equal(await unknown(), before, 'the words left unknown');
+
+  await ask();
+  await page.key('Tab', { shift: true });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes')?.matches(':focus'), { message: 'Mark N Known focused' });
+  await page.key('Enter');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message'), { message: 'the words marked' });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup')), null, 'no word opened');
+  assert.ok((await unknown()) < before, 'the words are Known');
+  await page.close();
+}
+
 /** The warm-up card: the next chapter's share known, its bar, how many words, the sizes and Warm up. */
 export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   const page = await openSpanish(ctx, PHONE);
