@@ -41,7 +41,6 @@ chặt	Adjective	tight, tightly
 chặt	Verb	to chop, to cut down
 chịu	Verb	to bear, to put up with
 chống	Verb	to fight against, to oppose
-chỗ	place
 chủ	owner
 chủ tịch	Noun	president, chairman
 chủ yếu	mainly
@@ -535,3 +534,5 @@ nguyên liệu	Noun	ingredient; raw material
 thoại	Noun	dialogue, speech; điện thoại: phone
 mỹ	Proper noun	America; beauty (in longer words)
 nga	Proper noun	Russia
+chỗ	Noun	place, spot; seat
+xin lỗi	Verb	to say sorry (Xin lỗi: I'm sorry, excuse me)

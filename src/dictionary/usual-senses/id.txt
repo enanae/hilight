@@ -1214,7 +1214,6 @@ seksual	Adjective	sexual
 sekutu	Noun	ally
 sel	Noun	cell
 selagi	Conjunction	while
-selama	Preposition	during, for (a length of time)
 selimut	Noun	blanket
 semacam	Noun	a kind of
 semalam	Noun	last night
@@ -2349,3 +2348,15 @@ mendakwa	Verb	to accuse, to charge (with a crime)
 mencalonkan	Verb	to nominate, to put forward as a candidate
 testimoni	Noun	testimony, statement; review (by a customer)
 histeris	Adjective	hysterical
+memiliki	Verb	to have, to own
+apa pun	Pronoun	anything, whatever; any
+pasti	Adverb	certainly, must; sure
+yakin	Adjective	sure, certain
+turun	Verb	to go down, to come down, to fall; to get off
+laki-laki	Noun	man, boy; male
+meninggalkan	Verb	to leave, to leave behind
+berangkat	Verb	to leave, to set off
+kesalahan	Noun	mistake, error; fault
+sungguh	Adverb	really, truly
+kemacetan	Noun	traffic jam
+kemungkinan	Noun	possibility, chance; probably

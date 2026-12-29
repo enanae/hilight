@@ -35,7 +35,7 @@ export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition
   return found;
 }
 
-/** Arabic, Danish, German, Spanish, Finnish, French, Hindi, Indonesian, Italian, Norwegian, Dutch, Polish, Portuguese, Russian, Swedish, Thai, Turkish, Ukrainian, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
+/** Every language but English has a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
 const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?raw', import: 'default' }), parseGrammarSenses, {
   ar: ['ar', 'words-ar'],
   da: ['da', 'words-da'],
@@ -46,6 +46,8 @@ const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?ra
   hi: ['hi', 'words-hi'],
   id: ['id', 'words-id'],
   it: ['it', 'words-it'],
+  ja: ['ja', 'words-ja'],
+  ko: ['ko', 'words-ko'],
   nb: ['nb', 'words-nb'],
   nl: ['nl', 'words-nl'],
   th: ['th', 'words-th'],

@@ -47,7 +47,6 @@ pasadas	Adjective	past, last
 incendio	Noun	fire (that burns something down)
 incendios	Noun	fires
 cerca	Adverb	near, close
-hace	Verb	does, makes; ago (hace un año: a year ago)
 novedades	Noun	news, new things
 vamos	Verb	we go, we are going; let's go
 haz	Verb	do, make (haz esto: do this)
@@ -188,3 +187,14 @@ gallina	Noun	hen, chicken
 # Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
 chica	Noun	girl
 presidenta	Noun	president (a woman)
+hecho	Verb	done, made
+hecho	Noun	fact; deed
+quisiera	Verb	would like (quisiera: I would like, he or she would like)
+deberes	Noun	homework; duties
+acostumbrado	Adjective	used to something, accustomed; usual
+viste	Verb	you saw; wears, dresses
+divertido	Adjective	fun, funny, amusing
+lamento	Verb	I am sorry, I regret (lo lamento: I am sorry)
+lamento	Noun	lament, wail
+varias	Determiner	several, various
+varios	Determiner	several, various

@@ -286,3 +286,39 @@ freundin	Noun	friend (a woman or girl), girlfriend
 freundinnen	Noun	friend (a woman or girl), girlfriend
 studierende	Noun	student
 vorgesetzte	Noun	boss
+darüber	Adverb	about it, about that; above it, over it
+dazu	Adverb	to it, for it; in addition
+dabei	Adverb	in doing so, at the same time; with it
+darum	Adverb	that's why, therefore; around it; about it
+euer	Determiner	your (speaking to several people)
+beschäftigt	Adjective	busy; employed
+anderes	Adjective	other, different; else
+stimmt	Verb	is right, is true (das stimmt: that's right)
+könnt	Verb	can (ihr könnt: you can)
+seid	Verb	are (ihr seid: you are)
+seid	Auxiliary	have (ihr seid gegangen: you have gone)
+warst	Verb	were (du warst: you were)
+warst	Auxiliary	had (du warst gegangen: you had gone)
+wart	Verb	were (ihr wart: you were)
+wart	Auxiliary	had (ihr wart gegangen: you had gone)
+jedes	Determiner	each, every
+bestimmt	Adverb	certainly, surely; certain
+gleiche	Adjective	same; equal
+gleichen	Adjective	same; equal
+gleicher	Adjective	same; equal
+gleiches	Adjective	same; equal
+gleichem	Adjective	same; equal
+entfernt	Adverb	away, far away; distant
+derjenige	Pronoun	the one (who)
+kleider	Noun	clothes; dresses
+behauptet	Verb	claims; claimed
+deine	Determiner	your
+deinen	Determiner	your
+deinem	Determiner	your
+deiner	Determiner	your
+deines	Determiner	your
+geschickt	Verb	sent
+geschickt	Adjective	skilful, clever
+gelassen	Verb	let, left
+gelassen	Adjective	calm
+gehört	Verb	belongs to; heard

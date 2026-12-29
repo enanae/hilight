@@ -1,7 +1,6 @@
 # Usual senses of fi words where Wiktionary lists another first (tools/build-usual-senses.py).
 aa	oh
 akka	bitch
-ala	industry
 alaikäinen	minor
 alainen	Adjective	under (someone's authority)
 allas	pool
@@ -88,7 +87,6 @@ kierrättää	recycle
 kiertää	Verb	to go round; to turn
 kiihkeä	intense
 kiimainen	horny
-kipeä	sore
 kiristys	blackmail
 kiristää	blackmail
 kita	jaws
@@ -246,7 +244,6 @@ riippua	Verb	to depend on; to hang
 riistää	deprive
 riisua	undress
 ristiriita	conflict
-rouva	lady
 saavuttaa	achieve
 sanonta	saying
 sataa	Verb	to rain (sataa lunta: it is snowing)
@@ -377,7 +374,7 @@ kauppa	Noun	shop, store; trade
 maali	Noun	goal; paint
 tehokas	Adjective	efficient, effective; powerful
 vappupäivä	Noun	May Day
-herra	Noun	gentleman; Mister; lord
+herra	Noun	Mr; gentleman; lord
 isä	Noun	father
 vaihtokurssi	Noun	exchange rate
 vastaanottaa	Verb	to receive, to accept
@@ -482,3 +479,33 @@ harjoittelu	Noun	work placement, training; practice
 merkki	Noun	sign, mark, character; brand
 seurata	Verb	to follow, to watch
 kertomus	Noun	story; report
+tehdä	Verb	to do, to make
+näyttää	Verb	to show; to look, to seem
+ihminen	Noun	person, human being
+melko	Adverb	quite, rather, fairly
+joten	Conjunction	so, therefore
+pystyä	Verb	to be able to, can
+vaikuttaa	Verb	to seem; to affect, to influence
+valmis	Adjective	ready; finished, done
+iloinen	Adjective	happy, glad, cheerful
+ajatus	Noun	thought, idea
+joukko	Noun	group, crowd; a number of
+ihana	Adjective	lovely, wonderful
+varmasti	Adverb	certainly, surely
+ala	Noun	field, line of work; area
+vaikeus	Noun	difficulty, trouble
+kääntää	Verb	to turn; to translate
+sade	Noun	rain
+kipeä	Adjective	sore, painful; ill
+yhteys	Noun	connection, contact, touch
+eräs	Determiner	a, a certain
+tuuli	Noun	wind; mood (hyvällä tuulella: in a good mood)
+vika	Noun	fault, problem (mikä on vialla?: what is wrong?)
+välittää	Verb	to care (en välitä: I don't care); to pass on
+vaivata	Verb	to bother, to trouble
+pyytää	Verb	to ask for, to request; to invite
+rouva	Noun	Mrs; lady, madam
+katsoa	Verb	to look, to watch
+ajaa	Verb	to drive; to ride; to chase
+kuva	Noun	picture, photo
+järki	Noun	sense, reason (siinä ei ole järkeä: it makes no sense)

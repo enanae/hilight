@@ -122,9 +122,9 @@
 कहाँ	Adverb	where
 कहां	Adverb	where
 कोई	Pronoun	someone, anyone
-कोई	Determiner	some, any
-कुछ	Pronoun	something, anything
-कुछ	Determiner	some, a few
+कोई	Determiner	some, any, a
+कुछ	Pronoun	something, some, anything
+कुछ	Determiner	some, a few; something
 सब	Pronoun	all, everyone, everything
 सभी	Pronoun	all, everyone
 हर	Determiner	every, each
@@ -134,7 +134,7 @@
 जिन	Pronoun	which, whom (plural)
 वही	Pronoun	the same, that very
 यही	Pronoun	this very, this same
-ऐसा	Adjective	such, like this
+ऐसा	Adjective	such, like this, like that
 ऐसे	Adverb	like this, in this way
 एक	Determiner	a, an
 एक	Numeral	one

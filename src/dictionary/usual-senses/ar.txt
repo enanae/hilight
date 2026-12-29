@@ -627,7 +627,6 @@
 جوهر	essence
 جوهرة	gem
 جيران	Noun	neighbours
-حادث	event
 حادثة	incident
 حاسب	computer
 حاشدة	massing
@@ -683,7 +682,6 @@
 حقبة	era
 حقد	hatred
 حقوقي	Adjective	of rights, legal
-حقيقة	fact
 حكام	ruler
 حكم	Noun	rule, government; judgement, sentence
 حكم	Verb	to rule, to govern; to judge, to sentence
@@ -745,7 +743,6 @@
 دراية	Noun	knowledge; (على دراية بـ) familiar with
 درج	drawer
 درجة	degree
-درس	study
 دعاية	propaganda
 دعم	Noun	support
 دعم	Verb	to support
@@ -1298,7 +1295,7 @@
 لمؤسسة	foundation
 لمطالب	demand
 لنشر	publishing
-لوحة	Noun	painting; board, sign, panel
+لوحة	Noun	painting; board, sign (لوحة المفاتيح: keyboard)
 لياقة	fitness
 ليرة	lira
 مؤثر	influencer
@@ -1526,7 +1523,6 @@
 موحد	Adjective	unified, united; uniform
 موضح	explained
 موطن	Noun	home, homeland
-موعد	date
 موقعه	website
 موقف	position
 موكب	parade
@@ -2486,3 +2482,20 @@
 صمت	Noun	silence
 صمت	Verb	to be silent, to fall silent
 مهما	Pronoun	whatever, no matter what
+حقا	Adverb	really, truly
+جمال	Noun	beauty
+حقيقة	Noun	truth, fact
+التلفاز	Noun	television, TV
+جامعة	Noun	university
+رسالة	Noun	letter, message
+علاقة	Noun	relationship, connection
+استمر	Verb	to continue, to go on, to keep on
+دعا	Verb	to invite; to call
+موعد	Noun	appointment, date
+صداقة	Noun	friendship
+موجود	Adjective	present, existing (هو موجود: he is here)
+موقع	Noun	site, website; place
+درس	study
+حادث	Noun	accident; incident
+قيادة	Noun	driving; leadership
+ضجة	Noun	noise, fuss

@@ -225,8 +225,7 @@ sürmek	Verb	to last; to drive; to put on, to spread; öne sürmek: to claim
 sürmek	Verb	to last; to drive; to put on, to spread; öne sürmek: to claim
 çıkmak	Verb	to go out, to come out
 çıkmak	Verb	to appear, to turn out
-çalışmak	Verb	to work
-çalışmak	Verb	to try to; to study
+çalışmak	Verb	to work; to study; to try (yapmaya çalışmak: to try to do)
 çalışma	Noun	work; study
 çıktı	Verb	went out, came out; appeared
 yaz	Noun	summer
@@ -261,14 +260,14 @@ sayısı	Noun	the number of
 serbest	Adjective	free
 serbest bırakmak	Verb	to set free
 umut	Noun	hope
-hak	Noun	right (something you are allowed to have or do)
+hak	Noun	right (something you are allowed to have or do); what you deserve
 hizmet	Noun	service
 kamu	Noun	the public
 kurum	Noun	institution, organisation
 kaybetmek	Verb	to lose
 tahmin	Noun	guess, forecast
 tedavi	Noun	treatment
-uzak	Adjective	far, distant
+uzak	Adjective	far, distant, away
 altın	Noun	gold
 ateş	Noun	fire
 ateş	Noun	fever
@@ -318,7 +317,7 @@ belirsiz	Adjective	uncertain, not clear
 bildirmek	Verb	to report, to tell
 dolu	Adjective	full
 emin	Adjective	sure
-gurur	Noun	pride
+gurur	Noun	pride (gurur duymak: to be proud)
 güç	Noun	power, strength
 güç	Adjective	difficult
 halk	Noun	the people, the public
@@ -543,7 +542,7 @@ aşama	Noun	stage, step
 aşık	Adjective	in love
 aşık	Noun	lover
 başarısızlık	Noun	failure
-başarısız	Adjective	unsuccessful
+başarısız	Adjective	unsuccessful, failed
 bedel	Noun	price, cost
 bozmak	Verb	to spoil, to break
 can	Noun	life, soul
@@ -645,7 +644,7 @@ yazık	Noun	a pity, a shame
 yazılı	Adjective	written
 yenmek	Verb	to beat, to defeat
 yenmek	Verb	to be eaten
-yurt	Noun	homeland; student residence
+yurt	Noun	homeland (yurt dışı: abroad); student residence
 yönelim	Noun	tendency, orientation
 yöneltmek	Verb	to direct, to aim (at); to ask (a question)
 yükseltmek	Verb	to raise
@@ -702,8 +701,7 @@ ince	Adjective	thin, slim; fine
 ayrı	Adjective	separate; different
 bey	Noun	gentleman; Mr (after a first name)
 hoca	Noun	teacher; hodja (Muslim teacher)
-tane	Noun	piece, item (iki tane: two of them)
-tane	Noun	grain, seed
+tane	Noun	piece, item (kaç tane: how many)
 et	Noun	meat
 karıştırmak	Verb	to mix, to stir; to confuse
 basit	Adjective	simple, easy
@@ -804,7 +802,7 @@ kaya	Noun	rock
 sonuç	Noun	result, outcome; conclusion
 soymak	Verb	to peel; to rob
 eşya	Noun	things, belongings; furniture
-sıkı	Adjective	tight; strict
+sıkı	Adjective	tight; hard (sıkı çalışmak: to work hard); strict
 kurtuluş	Noun	liberation; salvation
 girişimci	Noun	entrepreneur
 şirin	Adjective	cute, charming
@@ -863,7 +861,7 @@ herif	Noun	guy, fellow (impolite)
 av	Noun	hunting; prey
 yürürlük	Noun	force, effect (yürürlükte: in force)
 husus	Noun	matter, point
-sakınca	Noun	drawback, objection
+sakınca	Noun	objection, harm (sakıncası var mı?: do you mind?)
 doğurmak	Verb	to give birth to
 alay	Noun	mockery; regiment
 atış	Noun	shot; throw
@@ -1224,3 +1222,36 @@ kasmak	Verb	to tense, to flex (a muscle)
 kitli	Adjective	locked
 kalifiye	Adjective	qualified, skilled
 dedektif	Noun	detective
+gerek	Noun	need, necessity (gerek yok: there is no need)
+sahip	Noun	owner (sahip olmak: to have, to own)
+dışarı	Adverb	out, outside
+hemen	Adverb	right away, immediately
+yeterli	Adjective	enough, sufficient
+tavsiye	Noun	advice, recommendation
+dikkat	Noun	attention, care (dikkat et: be careful)
+kardeş	Noun	brother or sister
+aptal	Adjective	stupid, silly; a fool
+konuşma	Noun	speaking, talking; conversation; speech
+eğlenceli	Adjective	fun, enjoyable
+endişeli	Adjective	worried, anxious
+birleşik	Adjective	united, combined; joint
+acele	Noun	hurry, rush
+yeniden	Adverb	again
+yatmak	Verb	to go to bed; to lie down
+yoğun	Adjective	busy; heavy, intense; dense
+hatalı	Adjective	wrong, mistaken; faulty
+pişman	Adjective	sorry, full of regret (pişman olmak: to regret)
+korkunç	Adjective	terrible, awful; scary
+herkes	Pronoun	everyone, everybody
+eskiden	Adverb	in the past (eskiden giderdim: I used to go)
+sinirli	Adjective	angry; nervous
+sınav	Noun	exam, test
+kravat	Noun	tie, necktie
+ileri	Adverb	forward, ahead; further
+korkmak	Verb	to be afraid, to fear
+aramak	Verb	to look for; to call, to phone
+sevmek	Verb	to love, to like
+silah	Noun	weapon, gun
+şüphelenmek	Verb	to suspect; to doubt
+görünüş	Noun	appearance, look (görünüşe göre: apparently)
+zevk	Noun	pleasure, enjoyment; taste

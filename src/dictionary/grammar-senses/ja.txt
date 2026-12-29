@@ -267,7 +267,7 @@
 すべて	Noun	all, everything
 すべて	Adverb	all, entirely
 これら	Pronoun	these
-それら	Pronoun	those
+それら	Pronoun	they, those
 さらに	Adverb	further, even more; moreover
 もっと	Adverb	more
 ほとんど	Adverb	almost, nearly; mostly
@@ -309,7 +309,7 @@
 以上	Noun	more than, at least (a number); the above
 無い	Adjective	not there; without
 登場	Noun	appearance (on a stage, in a story, on the market)
-非常	Adjective	extreme; an emergency (非常に: very)
+非常	Adjective	great, extreme (非常に: very); emergency
 元	Noun	origin; before a title: former
 近く	Noun	the area near; near; soon
 最	Prefix	the most ... (最大: the biggest)
@@ -317,7 +317,6 @@
 前後	Noun	about (after a number); front and back
 多く	Noun	many; most
 ごと	Suffix	each, every (after a noun or a length of time)
-ビル	Noun	a building with several floors
 おかげ	Noun	thanks to, because of (something good)
 次第	Noun	depending on; as soon as
 余り	Adverb	too much; with a negative: not very

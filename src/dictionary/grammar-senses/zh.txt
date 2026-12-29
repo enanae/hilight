@@ -244,8 +244,8 @@
 为	Verb	to be, to act as (formal)
 為	Preposition	for
 為	Verb	to be, to act as (formal)
-为了	Preposition	for, in order to
-為了	Preposition	for, in order to
+为了	Preposition	in order to, for
+為了	Preposition	in order to, for
 甚至	Adverb	even
 里	Postposition	in, inside
 裡	Postposition	in, inside

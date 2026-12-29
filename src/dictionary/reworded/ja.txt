@@ -35,3 +35,6 @@
 ある	is, there is (a thing)	to be, there is (a thing)
 ござる	is, there is (very polite)	to be, there is (very polite)
 おる	is, there is (humble)	to be, there is (humble)
+それら	those	they, those
+非常	extreme; an emergency (非常に: very)	great, extreme (非常に: very); emergency
+ビル	a building with several floors	building (tall, with several floors)

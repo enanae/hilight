@@ -6,7 +6,6 @@ aceder	access
 acionista	shareholder
 acontecimento	happening
 acrescentar	add
-adorar	adore
 agrário	agrarian
 aguentar	hold
 ajoelhar	Verb	to kneel
@@ -43,7 +42,6 @@ babado	frill
 balança	scales
 baliza	goal
 barroco	baroque
-bastante	quite
 bicho	bug
 boa	good
 brincadeira	joke
@@ -567,3 +565,22 @@ partida	Noun	departure; match, game
 prestar	Verb	to provide, to give (help, a service); to be good, to be useful
 arranjar	Verb	to get; to repair; to arrange
 maduro	Adjective	ripe; mature
+quem	Pronoun	who, whom
+esperar	Verb	to hope; to wait (for); to expect
+bastante	Adverb	quite, rather; enough
+perguntar	Verb	to ask; to wonder (perguntar-se: to wonder)
+passar	Verb	to pass; to spend (time)
+único	Adjective	only; unique
+falta	Noun	lack; absence; fault
+adorar	Verb	to love, to adore
+usar	Verb	to use; to wear
+desculpar	Verb	to excuse, to forgive; to apologise (desculpar-se: to apologise)
+frase	Noun	sentence; phrase
+conhecer	Verb	to know; to meet
+próprio	Adjective	own; himself, itself
+confiar	Verb	to trust
+frequência	Noun	frequency (com que frequência: how often)
+motivo	Noun	reason, motive
+descobrir	Verb	to find out, to discover
+ensino	Noun	teaching, education
+foto	Noun	photo, picture

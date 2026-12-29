@@ -199,3 +199,35 @@
 найчастіше	Adverb	most often
 швидше	Adverb	faster
 швидше	Adverb	rather, sooner
+тому	Pronoun	that (to that)
+твоя	Determiner	your, yours
+твоє	Determiner	your, yours
+твої	Determiner	your, yours
+твою	Determiner	your, yours
+твого	Determiner	your, yours
+твоєї	Determiner	your, yours
+твоєму	Determiner	your, yours
+твоїм	Determiner	your, yours
+твоїх	Determiner	your, yours
+рада	Adjective	glad, happy
+рада	Noun	council; advice
+друга	Adjective	second
+друга	Noun	friend (of a friend)
+схоже	Adverb	it seems, it looks like; similar
+рації	Noun	right (мати рацію: to be right); radio set
+якісь	Determiner	some, any
+вина	Noun	guilt, fault; wine (of wine)
+мусив	Verb	he had to
+мусила	Verb	she had to
+мусить	Verb	must, has to
+мушу	Verb	I must, I have to
+шостій	Adjective	six o'clock (о шостій: at six); sixth
+уяви	Verb	imagine
+домашню	Adjective	home (домашнє завдання: homework); homemade
+домашнє	Adjective	home (домашнє завдання: homework); homemade
+засмучений	Adjective	upset, sad
+засмучена	Adjective	upset, sad
+зобов'язаний	Adjective	obliged (я зобов'язаний: I have to)
+зобов'язана	Adjective	obliged (я зобов'язана: I have to)
+вибачитися	Verb	to apologise
+зв'язатися	Verb	to get in touch, to contact
