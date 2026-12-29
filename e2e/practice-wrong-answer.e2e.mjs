@@ -59,9 +59,10 @@ async function cardWithLongDefinitions(page, ctx) {
 
 /** The place of every button and part of the card, and of the text in each answer. */
 const places = () =>
-  [...document.querySelectorAll('.practice-word, .practice-sentence, .practice-choice, .practice-choice-text, .practice-prev, .practice-next')].map((el) => {
+  [...document.querySelectorAll('.practice-word, .practice-sentence, .practice-choice, .practice-choice-text, .practice-prev, .practice-not-known, .practice-next')].map((el) => {
     const { left, top, width, height } = el.getBoundingClientRect();
-    return [el.className.replace(/ (right|wrong)$/, ''), ...[left, top, width, height].map(Math.round)].join(' ');
+    // Next comes in the place of "I don’t know".
+    return [el.className.replace(/ (right|wrong)$/, '').replace(/btn-(primary|secondary) practice-(next|not-known)/, 'on'), ...[left, top, width, height].map(Math.round)].join(' ');
   });
 
 /** How far, in px, the nearest corner of the letters in each answer is inside the round corner of its button. */

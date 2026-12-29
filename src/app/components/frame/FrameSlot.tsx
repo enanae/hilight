@@ -1,18 +1,27 @@
 /**
- * A place's own control drawn in its frame (Modal `slots`): at the title row's end (Sort's Undo) or before Close in the
- * last row (Sort's Ignore), so the frame keeps one title row and one bottom band (GR3). Where the frame has no such
- * room (the column on a computer, which has no last row) the control is drawn where the component stands.
+ * A place's own control drawn in its frame: at the title row's end (Sort's Undo; Modal `slots`) or, on a phone, before
+ * Close in the last row (Sort's Ignore; Vocabulary's Words | Phrases, Choose words, Find a word, Back up now: Ane,
+ * 29 Dec), so the frame keeps one title row and one bottom band (GR3). On a computer, whose places have no last row
+ * beside a book, the control is drawn where the component stands, as `inPlace` when it has another look there.
  *
  * Drawn into the slot with its own render (not preact/compat's createPortal, which would add its module to the main
  * chunk, as lazy.tsx notes): the controls take no context, only props and signals.
  */
 import { render, type ComponentChildren, type JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { wideScreen } from './frame-place';
 
-export function FrameSlot({ name, children }: { name: 'head-end' | 'last-start'; children: ComponentChildren }): JSX.Element {
+interface Props {
+  name: 'head-end' | 'last-start';
+  children: ComponentChildren;
+  inPlace?: ComponentChildren;
+}
+
+export function FrameSlot({ name, children, inPlace = children }: Props): JSX.Element {
   const marker = useRef<HTMLSpanElement>(null);
   const [slot, setSlot] = useState<Element | null>(null);
   useLayoutEffect(() => {
+    if (name === 'last-start' && wideScreen()) return;
     setSlot(marker.current?.closest('.frame')?.querySelector(`.frame-slot[data-slot="${name}"]`) ?? null);
   }, [name]);
   useLayoutEffect(() => {
@@ -21,7 +30,7 @@ export function FrameSlot({ name, children }: { name: 'head-end' | 'last-start';
   useLayoutEffect(() => (slot ? () => render(null, slot) : undefined), [slot]);
   return (
     <span ref={marker} class="frame-slot-marker">
-      {slot ? null : children}
+      {slot ? null : inPlace}
     </span>
   );
 }

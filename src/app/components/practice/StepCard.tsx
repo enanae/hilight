@@ -32,7 +32,7 @@ import { bookText } from '../../../text/script';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
-import { createContext, type ComponentChildren, type JSX } from 'preact';
+import { createContext, type ComponentChildren, type JSX, type RefObject } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SHOW_THE_DEFINITION, SHOW_THE_PHRASE, SHOW_THE_WORD } from '../../../practice/show-labels';
 import { wholeMeaning } from '../../../practice/choices';
@@ -57,6 +57,7 @@ import { ReasonLine } from '../ReasonLine';
 import type { BehindChoices } from '../../../practice/wrong-answer';
 import { WrongAnswerLine } from './WrongAnswerLine';
 import { useSwipe } from '../sort/use-swipe';
+import { useStillCard } from './use-still-card';
 import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { shownSense } from '../../../practice/word-class';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
@@ -72,13 +73,14 @@ import { PhraseTranslation } from '../PhraseTranslation';
 import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 
 interface Answers {
-  /** `picked`: the choice picked, on a card with choices to pick from. */
+  /** `picked`: the choice picked, on a card with choices to pick from; empty when the reader said "I don’t know". */
   onAnswer(correct: boolean, picked?: string): void;
   /** The answer is being shown: a page turns (sound-feedback.ts). */
   onShown(): void;
 }
 
-/** How the reader answered a card before going back to it with Previous: the choice picked, and whether it was right. */
+/** How the reader answered a card before going back to it with Previous: the choice picked
+ * (empty for "I don’t know"), and whether it was right. */
 export interface GivenAnswer {
   knew: boolean;
   picked?: string;
@@ -131,9 +133,10 @@ export function useCardKeys(handle: (key: string) => boolean): void {
 function useFixKey(): void {
   useCardKeys((key) => {
     if (!isActionKey(key, 'fix')) return false;
-    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button:not(.practice-check-later)');
+    // Its place is kept while it is not offered yet, and while the answer it belongs to is laid out unseen.
+    const button = [...document.querySelectorAll<HTMLButtonElement>('.practice-content .practice-check-button')].find((each) => getComputedStyle(each).visibility === 'visible');
     button?.click();
-    return button !== null;
+    return button !== undefined;
   });
 }
 
@@ -166,11 +169,15 @@ function AnswerButtons({ onAnswer, given }: Pick<Answers, 'onAnswer'> & { given:
 }
 
 /**
- * The room the card keeps for the answer (design rule 7): empty until the answer shows there, so that the card does
- * not move when it does. A tap anywhere on the card, or the band's main button, shows it.
+ * The room the card keeps for the answer (design rule 7): the answer is laid out there from the start, out of sight and
+ * reach, so that the card does not move when it shows. A tap anywhere on the card, or the band's main button, shows it.
  */
 function AnswerRoom({ shown, children }: { shown: boolean; children: ComponentChildren }): JSX.Element {
-  return <div class="practice-answer-room">{shown && <div class="practice-answer">{children}</div>}</div>;
+  return (
+    <div class="practice-answer-room">
+      <div class={shown ? 'practice-answer' : 'practice-answer-unseen'}>{children}</div>
+    </div>
+  );
 }
 
 /** The band before the answer shows (guidelines round GP4): its one main button, which says what it shows. */
@@ -185,17 +192,20 @@ function ShowButton({ hint, onShow }: { hint: string; onShow(): void }): JSX.Ele
   );
 }
 
-/** What a pick card asks for: the band's group label and the line before a pick, and the language of words to pick. */
+/** What a pick card asks for: the band's group label, and the language of words to pick. */
 interface PickKind {
   /** The group's name for a screen reader: "Which definition?" */
   question: string;
-  /** The line over the band before a pick: "Pick a definition first". */
-  reason: string;
   /** The language of the choices, when they are words of the book's language (Choose): set in the book's typeface. */
   lang?: string;
 }
 
-const RECOGNISE_PICK: PickKind = { question: 'Which definition?', reason: 'Pick a definition first' };
+const RECOGNISE_PICK: PickKind = { question: 'Which definition?' };
+
+/** What stands for a pick when the reader does not know (Ane, 29 Dec): the right answer shows, and the card is missed. */
+const NOT_KNOWN = '';
+/** "I don’t know" stands where the button of the card before was: a press this soon was meant for that one. */
+const TOO_SOON_MS = 500;
 
 /**
  * Three choices to pick from (Recognise: meanings; Choose: words); once one is picked, the right one and a wrong pick
@@ -204,7 +214,10 @@ const RECOGNISE_PICK: PickKind = { question: 'Which definition?', reason: 'Pick 
 function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, children }: Answers & { kind: PickKind; choices: readonly string[]; right: string; behind: BehindChoices | undefined; lang: string; children(picked: boolean): ComponentChildren }): JSX.Element {
   // Back on the card with Previous: the pick made before, if it is still among the choices.
   const given = useContext(GivenAnswerContext);
-  const [picked, setPicked] = useState<string | null>(() => (given?.picked !== undefined && choices.includes(given.picked) ? given.picked : null));
+  const [picked, setPicked] = useState<string | null>(() => (given?.picked !== undefined && (given.picked === NOT_KNOWN || choices.includes(given.picked)) ? given.picked : null));
+  const card = useRef<HTMLDivElement>(null);
+  useStillCard(card);
+  const drawnAt = useRef(performance.now());
   const next = useRef<HTMLButtonElement>(null);
   // At Choose the card asks for the word: the book beside it must not show it (F1).
   useHidesAnswer(kind.lang !== undefined && picked === null);
@@ -212,6 +225,9 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
     if (picked !== null) return;
     setPicked(choice);
     onShown();
+  };
+  const notKnown = () => {
+    if (performance.now() - drawnAt.current >= TOO_SOON_MS) pick(NOT_KNOWN);
   };
   useLayoutEffect(() => {
     if (picked !== null) next.current?.focus({ preventScroll: true });
@@ -222,6 +238,10 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
       pick(choices[n - 1]!);
       return true;
     }
+    if (picked === null && isActionKey(key, 'notKnown')) {
+      notKnown();
+      return true;
+    }
     if (picked !== null && (key === ' ' || key === 'Enter')) {
       onAnswer(picked === right, picked);
       return true;
@@ -230,10 +250,10 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
   });
   return (
     <>
-      <div class="practice-card">
+      <div ref={card} class="practice-card">
         {children(picked !== null)}
       </div>
-      <ReasonLine reason={picked === null ? kind.reason : picked === right ? null : <WrongAnswerLine behind={behind?.get(picked)} picked={kind.lang ? 'word' : 'definition'} lang={lang} />} />
+      <ReasonLine reason={picked === null || picked === NOT_KNOWN || picked === right ? null : <WrongAnswerLine behind={behind?.get(picked)} picked={kind.lang ? 'word' : 'definition'} lang={lang} />} />
       {/* The answers in the bottom band, in the thumb's reach just above Next (shared parts SP5, drawing 13). */}
       <div class="practice-actions practice-actions-choices">
         <div class={`practice-choices${kind.lang ? ' practice-choice-words' : ''}`} role="group" aria-label={kind.question}>
@@ -261,10 +281,16 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
           ))}
         </div>
         <PreviousCard />
-        <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => picked !== null && onAnswer(picked === right, picked)}>
-          Next <kbd>Enter</kbd>
-          <Icon name="chevron-right" class="btn-arrow" />
-        </button>
+        {picked === null ? (
+          <button key="not-known" type="button" class="btn-secondary practice-not-known" title={`Press ${bothKeys('notKnown')}`} aria-keyshortcuts={bothShortcuts('notKnown')} onClick={notKnown}>
+            I don’t know <kbd>{keyLabel('notKnown')}</kbd>
+          </button>
+        ) : (
+          <button key="next" ref={next} type="button" class="btn-primary practice-next" onClick={() => onAnswer(picked === right, picked)}>
+            Next <kbd>Enter</kbd>
+            <Icon name="chevron-right" class="btn-arrow" />
+          </button>
+        )}
       </div>
     </>
   );
@@ -275,9 +301,11 @@ const LookingUpLine = (): JSX.Element => <ReasonLine reason={<span class="hl-wai
 
 /** A Recognise card while its three definitions are looked for: the card as it will be, over a band that waits. */
 function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
+  const card = useRef<HTMLDivElement>(null);
+  useStillCard(card);
   return (
     <>
-      <div class="practice-card">{children}</div>
+      <div ref={card} class="practice-card">{children}</div>
       <WaitingBand />
     </>
   );
@@ -307,6 +335,8 @@ function WaitingBand(): JSX.Element {
   );
 }
 
+const NO_SWIPE_YET: RefObject<HTMLElement | null> = { current: null };
+
 /**
  * A card whose answer is recalled: the band holds only the button that shows the answer (a tap of the card does the
  * same); once the answer shows in the card, Did not know and Knew it take that button's place, so the reader says how
@@ -318,16 +348,9 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
   const given = useContext(GivenAnswerContext);
   const [shown, setShown] = useState(given !== null);
   useHidesAnswer(asksForWord && !shown);
-  const swipeCard = useRef<HTMLDivElement>(null);
-  useSwipe(swipeCard, (side) => onAnswer(side === 'right'), shown);
-  // What was shown comes into view: a long sentence must not leave it below the card's fold, where showing it seemed
-  // to do nothing (R22, Ruth). The word back in its sentence at Produce, else the answer under the line.
-  useEffect(() => {
-    if (!shown) return;
-    const card = swipeCard.current;
-    const shownPart = (asksForWord && card?.querySelector('.practice-mark')) || card?.querySelector('.practice-answer');
-    if (card && shownPart && card.scrollHeight > card.clientHeight) shownPart.scrollIntoView?.({ block: 'nearest' });
-  }, [shown]);
+  const card = useRef<HTMLDivElement>(null);
+  useStillCard(card);
+  useSwipe(shown ? card : NO_SWIPE_YET, (side) => onAnswer(side === 'right'), shown);
   const show = () => {
     if (shown) return;
     setShown(true);
@@ -352,8 +375,8 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
   return (
     <>
       {/* A tap anywhere on the card shows the answer. Once it shows, on a touch screen the card is also swiped (story
-          SP13), as in Sort: the swipe is bound only then (the ref is set only then). */}
-      <div ref={shown ? swipeCard : undefined} class="practice-card practice-swipe" onClick={show}>
+          SP13), as in Sort: the swipe is bound only then. */}
+      <div ref={card} class="practice-card practice-swipe" onClick={show}>
         {shown && (
           <>
             <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
@@ -470,8 +493,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       <p class="practice-note">{NO_DEFINITION}</p>
     );
   const inSentence = (blank: boolean) =>
-    // The word not found in its sentence leaves no gap: the sentence would show the answer, so it comes with it.
-    sentence && blank && !wordFound ? null : sentence ? (
+    sentence ? (
       <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? (askedForm?.hint ?? undefined) : undefined} />
     ) : (
       searched && <MissingSentenceLine word={word} lang={lang} level={level} blank={blank} />
@@ -505,25 +527,25 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </RecogniseWaiting>
     );
   }
-  // A Choose card always looks like one (R21 C): the sentence with its gap leads, the meaning small under it, and the
-  // three answers are words side by side, never the meanings' full-width rows of Recognise. While the word is still
+  // A Choose card always looks like one (R21 C): the definition it asks for leads, the sentence with its gap under it, and the
+  // three answers are words, never the meanings' full-width rows of Recognise. While the word is still
   // looked up it waits with the gap, never showing the word it asks for.
   if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
     // The right word drops into the gap once a word is picked.
-    const meaning = <p class="practice-choose-meaning">{askingFor(word, result.entry, lang)}</p>;
+    const meaning = <p class="practice-meaning">{askingFor(word, result.entry, lang)}</p>;
     const choose = props.choose ?? null;
     if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
-      <PickCard kind={{ question: 'Which word?', reason: 'Choose a word first', lang }} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={{ question: 'Which word?', lang }} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             {label}
-            <CardSentence text={choose.sentence} word={word} lang={lang} level={level} blank={!picked} printed={choose.answer} />
             <div class="practice-meaning-row">
               {meaning}
               {checkButton(!picked, true)}
             </div>
+            <CardSentence text={choose.sentence} word={word} lang={lang} level={level} blank={!picked} printed={choose.answer} />
             <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
           </>
         )}
@@ -550,7 +572,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
             </div>
             {/* Without the word above it, the card says what a fix did under its question. */}
             <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
-            {inSentence(!shown)}
+            {/* The word not found in its sentence leaves no gap: the sentence would show the answer, so it comes with it. */}
+            {(!sentence || wordFound) && inSentence(!shown)}
             {sentence && (shown || wordFound) && <SentenceHint sentence={sentence} lang={lang} translations={translations} answered={shown} />}
           </>
         )}
@@ -558,13 +581,9 @@ export function WordCard(props: WordCardProps): JSX.Element {
         answer={
           <>
             {(!wordFound || reading) && <Headword word={word} printed={printed} level={level} lang={lang} reading={reading} message={false} />}
+            {sentence && !wordFound && inSentence(false)}
             {parts}
-            {/* The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */}
-            {askedForm && (
-              <div class="practice-form-card">
-                <FormCard found={askedForm.found} printed={askedForm.printed} lang={lang} />
-              </div>
-            )}
+            {askedForm && <FormAsked form={askedForm} lang={lang} />}
           </>
         }
       />
@@ -593,6 +612,13 @@ export function WordCard(props: WordCardProps): JSX.Element {
     />
   );
 }
+
+/** The tense or grid the gap asked for, the answer picked out: the other forms show what a different person or tense would have been. */
+const FormAsked = ({ form, lang }: { form: NonNullable<ReturnType<typeof useAskedForm>>; lang: string }): JSX.Element => (
+  <div class="practice-form-card">
+    <FormCard found={form.found} printed={form.printed} lang={lang} />
+  </div>
+);
 
 /**
  * Produce's one hint (tense-hint round, Ane 10 Dec): under the sentence, a button that shows the whole sentence in
@@ -684,8 +710,8 @@ function ProduceWaiting({ children }: { children: ComponentChildren }): JSX.Elem
 }
 
 /**
- * A Choose card while its sentence and words are looked for: a grey sentence with the gap already in it, and the
- * meaning under it once known; the book beside it already blurred.
+ * A Choose card while its sentence and words are looked for: the definition once known, over a grey sentence with the
+ * gap already in it; the book beside it already blurred.
  */
 function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; children: ComponentChildren }): JSX.Element {
   useHidesAnswer(true);
@@ -693,10 +719,10 @@ function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; chi
     <>
       <div class="practice-card">
         {children}
+        {meaning}
         <p class="practice-sentence practice-choose-waiting hl-placeholder" aria-hidden="true">
           <span class="hl-ph-line" style={{ width: '34%' }} /> <span class="practice-blank" /> <span class="hl-ph-line" style={{ width: '28%' }} />
         </p>
-        {meaning}
       </div>
       <WaitingBand />
     </>
@@ -852,7 +878,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   // the right one drops into the gap.
   if (gap && step === RECOGNISE && props.choices && props.right) {
     return (
-      <PickCard kind={{ question: 'Which phrase?', reason: 'Pick a phrase first', lang }} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
+      <PickCard kind={{ question: 'Which phrase?', lang }} choices={props.choices} right={props.right} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             <p class="practice-kind">Phrase: fill in the gap</p>

@@ -4,6 +4,7 @@
 // card had no buttons at all while its words were looked for.
 import { act, cleanup, fireEvent, render } from '@testing-library/preact';
 import type { JSX } from 'preact';
+import { seenText } from './helpers/seen-on-card';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DefinitionsSheet, closeDefinitionCheck } from '../src/app/components/practice/DefinitionsSheet';
 import { PhraseDefinitionSheet, closePhraseDefinitionCheck } from '../src/app/components/practice/PhraseDefinitionSheet';
@@ -74,10 +75,10 @@ const withDefinition = all.filter(([, kind]) => kind.hasDefinition);
 const answeredByDefinition = all.filter(([, kind]) => kind.showsDefinitionAsAnswer);
 
 describe('every kind of card in Practice', () => {
-  it.each(all)('%s has Previous and one main button under it', async (_name, { card }) => {
+  it.each(all)('%s has Previous and one button that goes on under it', async (_name, { card }) => {
     await show(card);
     expect(document.querySelectorAll('.practice-actions .practice-prev')).toHaveLength(1);
-    expect(document.querySelectorAll('.practice-actions .btn-primary')).toHaveLength(1);
+    expect(document.querySelectorAll('.practice-actions > :is(.btn-primary, .practice-not-known)')).toHaveLength(1);
   });
 
   it.each(withDefinition)('%s opens its definition to check it with F, once the answer is shown', async (_name, { card }) => {
@@ -90,7 +91,7 @@ describe('every kind of card in Practice', () => {
   it.each(answeredByDefinition)("%s shows the reader's own note with the answer", async (_name, { card }) => {
     await notes.set('es', 'casa', NOTE);
     await show(card);
-    expect(document.body.textContent).not.toContain(NOTE);
+    expect(seenText()).not.toContain(NOTE);
     await answer();
     expect(document.querySelector('.practice-answer')?.textContent).toContain(NOTE);
   });

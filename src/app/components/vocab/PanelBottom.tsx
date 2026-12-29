@@ -9,6 +9,7 @@ import { ReasonLine } from '../ReasonLine';
 import { LevelFilter } from './LevelFilter';
 import { ListFilter } from './ListFilter';
 import type { Choosing } from './use-choosing';
+import { KindBesideClose } from './TopBars';
 import type { ListChoices } from './use-list-choices';
 
 interface Props {
@@ -19,9 +20,9 @@ interface Props {
   counts: ReadonlyMap<Level, number>;
   /** A page or a review lies over the list. */
   covered: boolean;
-  /** The search with Words / Phrases, where it sits by the thumb; null where it stands at the top. */
-  thumbBars: ComponentChildren | null;
-  /** Those bars are folded away while the list scrolls. */
+  /** The search, where it sits by the thumb; null where it stands at the top. */
+  thumbBar: ComponentChildren | null;
+  /** That search is folded away while the list scrolls. */
   folded: boolean;
   /** Changes what is listed, from its first page. */
   refilter(change: () => void): void;
@@ -46,8 +47,8 @@ function GiveLevel({ choosing, chosen }: { choosing: Choosing; chosen: ReadonlyS
   );
 }
 
-function Filters({ config, bookMode, choices, counts, thumbBars, folded, refilter }: Props): JSX.Element {
-  const { showingPhrases, order, filter, setFilter, readerLists, shownList, setListShown, setListEdit } = choices;
+function Filters({ config, bookMode, choices, counts, covered, thumbBar, folded, refilter }: Props): JSX.Element {
+  const { kind, setKind, showingPhrases, order, filter, setFilter, readerLists, shownList, setListShown, setListEdit } = choices;
   const showList = (id: string | null) =>
     refilter(() => {
       setListShown(id);
@@ -55,9 +56,10 @@ function Filters({ config, bookMode, choices, counts, thumbBars, folded, refilte
     });
   return (
     <>
-      {thumbBars && (
+      {thumbBar && !covered && <KindBesideClose kind={kind} onPick={(value) => refilter(() => setKind(value))} />}
+      {thumbBar && (
         <div class={folded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={folded}>
-          <div class="vt-thumb-bars-inner">{thumbBars}</div>
+          <div class="vt-thumb-bars-inner">{thumbBar}</div>
         </div>
       )}
       <LevelFilter

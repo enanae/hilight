@@ -9,7 +9,7 @@ import { formatCount } from '../../format';
 import { afterToday } from '../../practice-today';
 import { whileWorking } from '../../while-working';
 import { DoneToday } from './DoneToday';
-import { CHOOSE_WORDS } from './StartChoice';
+import { ChooseWords } from './StartChoice';
 import { useEnterStarts } from './use-enter-starts';
 import { useFirstCardAhead } from './use-first-card-ahead';
 import type { SessionCards } from './use-session-cards';
@@ -32,9 +32,7 @@ export function StartWhenDone({ lang, now, getReady, onPractise, onChoose }: Pro
     <>
       <DoneToday lang={lang} tomorrow={tomorrow} />
       <div class="practice-own-actions">
-        <button type="button" class="btn-secondary practice-make" onClick={onChoose}>
-          {CHOOSE_WORDS}
-        </button>
+        <ChooseWords onPress={onChoose} />
       </div>
       {(goOn || more.length > 0) && (
         <div class="practice-actions practice-start-actions">

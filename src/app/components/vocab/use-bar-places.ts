@@ -19,7 +19,7 @@ export function useBarPlaces({ open, listScroll, choosing, search }: Options) {
   // row and the choose bar stay above the list.
   const barsBeside = useMediaQuery(BARS_BESIDE_LIST);
   const inScroll = !barsBeside && !choosing;
-  // A phone held upright: search, ⋯ and Words / Phrases sit at the bottom above the levels, where a thumb reaches them;
+  // A phone held upright: search and ⋯ sit at the bottom above the levels, Words / Phrases beside Close, where a thumb reaches them;
   // at the top they were out of reach of the hand holding the phone (ergonomics round 3, 9 Dec, study C). The order
   // stays at the top of the list, as a pick-one row, and scrolls away with it.
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;

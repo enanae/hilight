@@ -119,20 +119,63 @@
   margin-bottom: 8px;
 }
 
-/* The card takes the room between the dots and the buttons, and scrolls inside when it needs more. */
+/* The card takes the room between the dots and the buttons. Its parts stand at its foot, just over the answers, with the
+   word large above its sentence (Ane, 29 Dec 2026, number 20); use-still-card.ts then holds them by the top, so that the
+   word never moves. A long sentence gives up its room first, then the answer; each scrolls in what it has. */
 .practice-card {
+  --practice-word-size: 2.25rem;
+  /* As much as three answers and the line over them take, so that the word stands as high whichever of the two bands
+     the card gets (e2e/practice-one-kind.e2e.mjs). */
+  --practice-answer-room: 202px;
   flex: 1 1 auto;
+  justify-content: safe flex-end;
   min-height: 0;
   overflow-y: auto;
   cursor: pointer;
 }
+.practice-card > * {
+  flex: none;
+}
+.practice-card > .practice-sentence {
+  flex: 0 1000 auto;
+  min-height: 1.6em;
+  overflow-y: auto;
+}
+.practice-card > .practice-sentence-cut {
+  box-shadow: 0 1px var(--border), 0 -1px var(--border);
+}
+.practice-card-held {
+  justify-content: flex-start;
+  padding-top: var(--held-top);
+}
+.practice-card-held > .practice-sentence {
+  flex: none;
+}
+@media (max-height: 700px) {
+  .practice-card {
+    --practice-word-size: var(--text-2xl);
+    --practice-answer-room: 104px;
+    gap: var(--gap-rows);
+  }
+}
 
-/* The room the card keeps for its answer (design rule 7), empty until it shows; the button that shows it is the
-   band's one main button (GP4). */
-.practice-answer-room {
-  min-height: 7.5rem;
-  padding-top: var(--space-4);
+/* The room the card keeps for its answer (design rule 7), where it is laid out unseen until it shows; the button that
+   shows it is the band's one main button (GP4). */
+.practice-card > .practice-answer-room {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   font-size: var(--text-xl);
+}
+.practice-card:not(.practice-card-held) > .practice-answer-room {
+  min-height: var(--practice-answer-room);
+}
+/* What comes later, such as a hint, takes room from the answer, but never all of it: the card scrolls before that. */
+.practice-card-held > .practice-answer-room {
+  min-height: 4rem;
+}
+.practice-answer-unseen {
+  visibility: hidden;
 }
 
 /* The answer, set like the word popup: the first definition at 18 px, the others smaller and muted under it. */
@@ -270,17 +313,10 @@
   text-align: center;
   overflow-wrap: normal;
 }
-/* Choose: the meaning, small, under the sentence with its gap (the sentence is the question). */
-.modal-body .practice-choose-meaning {
-  margin: var(--gap-parts) 0 0;
-  font-size: var(--text-base);
-  line-height: 1.35;
-  color: var(--text-muted);
-}
 .practice-choose-waiting .hl-ph-line {
   height: 0.8em;
 }
-.practice-actions > .practice-next {
+.practice-actions > :is(.practice-next, .practice-not-known) {
   flex: 1 1 0;
 }
 @media (hover: none), (pointer: coarse) {

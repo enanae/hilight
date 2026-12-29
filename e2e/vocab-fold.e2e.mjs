@@ -84,17 +84,17 @@ export async function onAPhoneSearchAndWordsPhrasesStayInTheThumbsReach(ctx) {
     };
     const band = document.querySelector('#vocab-panel > .vt-bottom');
     const levels = band.querySelector('.vt-level-row').getBoundingClientRect();
-    const parts = [...band.querySelectorAll('.vocab-search, .vt-kind > .place-tab')];
+    const parts = [band.querySelector('.vocab-search'), ...document.querySelectorAll('#vocab-panel > .frame-last .vt-kind > button')];
     return {
       viewport: { width: innerWidth, height: innerHeight },
-      parts: parts.map((el) => ({ name: el.getAttribute('placeholder') ?? el.textContent.trim(), box: box(el), aboveLevels: el.getBoundingClientRect().bottom <= levels.top + 1 })),
+      parts: parts.map((el) => ({ name: el.getAttribute('placeholder') ?? el.textContent.trim(), box: box(el), aboveLevels: el.getBoundingClientRect().bottom <= levels.top + 1, inLastRow: el.closest('.frame-last') !== null })),
       orderInList: !!document.querySelector('#vocab-panel .vocab-scroll .vt-orders'),
     };
   });
-  assert.equal(found.parts.length, 3, 'the search field, Words and Phrases are in the bottom band');
+  assert.equal(found.parts.length, 3, 'the search field is in the bottom band, Words and Phrases before Close');
   assert.ok(found.orderInList, 'the order row stays at the top of the list');
   for (const part of found.parts) {
-    assert.ok(part.aboveLevels, `${part.name}: above the level row`);
+    assert.ok(part.inLastRow || part.aboveLevels, `${part.name}: before Close or above the level row`);
     // A thumb's base is 34-68 mm away from what it presses easily (tools/thumb-model.mjs); the field is wide, so its
     // middle is checked, and each of Words and Phrases is easy for at least the hand on its side.
     const zones = ['right', 'left'].map((hand) => reachOf(part.box, found.viewport, hand).zone);
@@ -220,7 +220,7 @@ export async function onAPhoneTheBottomBarsFoldWhileScrollingDown(ctx) {
     await page.settled({ atLeast: 500 });
   };
   const shown = await measure();
-  assert.ok(shown.bars > 80, `the bars show at the top of the list (${shown.bars} px)`);
+  assert.ok(shown.bars >= 44, `the search shows at the top of the list (${shown.bars} px)`);
   await scrollTo(400);
   await scrollTo(800);
   const folded = await measure();
