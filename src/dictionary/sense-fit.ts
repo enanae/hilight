@@ -18,6 +18,7 @@ import { HELPER_NOT_ENDING } from '../text/analysers/japanese-word-class';
 import { sureClass } from '../text/sure-class';
 import { ANY_BUT_VERB, OBJECT_PRONOUN } from '../text/verb-or-noun';
 import { isMadeFrom } from './arabic-word-class';
+import { isProperNoun } from './head-facts';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
 
@@ -322,6 +323,10 @@ const VERB_SECTIONS: ReadonlySet<string> = new Set(['verb', 'auxiliary']);
 const ASKS = /^(?:\(?with\)? )?(?:what|how|why|which, what kind|who \(in a question)\b/u;
 const orNull = (places: number[]): number[] | null => (places.length > 0 ? places : null);
 
+/** Whether a sense is a name's while the word is printed with a small letter: Russian "в первом томе" is "volume", not Tom (29 Dec 2026). */
+export const isNameInSmallLetters = (sense: Pick<SenseLine, 'partOfSpeech'>, printed: string | undefined): boolean =>
+  /^\p{Ll}/u.test(printed ?? '') && isProperNoun(sense.partOfSpeech);
+
 /**
  * The sense that fits the word in its sentence; -1 when nothing tells.
  * When the language's analyser gave the word's class in this sentence (`wordClass`, see Token.wordClass), only the
@@ -337,10 +342,10 @@ const orNull = (places: number[]): number[] | null => (places.length > 0 ? place
  *    checked against the translation without it, when the words it adds there fit no sense.
  * 3. Only when the word's own words are not known: the whole translation, the sense sharing most words with it (F1).
  */
-export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
+export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null, printed?: string): number {
   // A letter's name is never the sense a sentence picks while there is another (letter-names.ts).
   // Nor is an editor's note on the word's use, when its words happen to be the translation's.
-  const usable = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note ? [] : [i]));
+  const usable = senses.flatMap((sense, i) => (isLetterName(sense.text) || sense.note || isNameInSmallLetters(sense, printed) ? [] : [i]));
   // A grammar word with HiLight's own short definitions is read by them alone: the translation or the word's class
   // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
   // time sense, English to "towards" (round 8, 14 Dec 2026).
