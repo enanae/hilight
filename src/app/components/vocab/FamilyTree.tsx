@@ -17,20 +17,22 @@
  *   ("ك ت ب, as in كَتَبَ to write"); every word is written with its vowels and
  *   the root's letters dark inside it, the letters the pattern adds pale.
  *
- * Relatives met in the open book come first with a solid edge; the others
- * have a dashed edge and no mark until they get a level. Every word answers
+ * Words the reader has read come first, then those later in the book (family-places.ts), with a solid edge; the
+ * others have a dashed edge and no mark until they get a level. Every word answers
  * as in the book (PanelWord): a hold opens the level strip.
  */
 import type { JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
 import { characterFacts, familyOf, isAffix, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { wordKeyOf } from '../../../text/word-key';
 import { readingOf } from '../../../text/word-reading';
+import { inReadingOrder, whereRead, withBookWords, type FirstPlace } from '../../../families/family-places';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
 import type { ParadigmTable } from '../../../forms/paradigms';
 import { useParadigms } from './use-paradigms';
-import { useLookup } from './meaning';
+import { useLookup, useRowGloss } from './meaning';
 import { lemmaOf } from '../word-panel/senses';
 import { keptHeadFacts } from '../../../dictionary/word-history';
 import { isArabicMark } from '../../../text/arabic-marks';
@@ -85,8 +87,10 @@ interface Props {
   book: Book | null;
   splitting: number;
   position: { sectionIndex: number; scrollFraction: number } | null;
-  /** Whether the reader has met a word: it is in the open book, or has a level. */
-  isMet: (word: string) => boolean;
+  /** The open book's words, by key; null without a book, or while it is read. */
+  bookWords: ReadonlyMap<string, unknown> | null;
+  /** Where the open book first has each of these words. */
+  placesOf: (words: readonly string[]) => (word: string) => FirstPlace | undefined;
   /** A word with the forms the panel knows of it, for its sentences. */
   groupOf: (word: string) => WordGroup;
   /** Opens a relative's page, on its definition the family file gives (the one that fits this family). */
@@ -109,7 +113,7 @@ interface Look {
 
 const NOTHING: Look = { word: null, more: false };
 
-export function FamilyTree({ data, word: shown, language, book, splitting, position, isMet, groupOf, onOpenEntry, definition = null }: Props): JSX.Element | null {
+export function FamilyTree({ data, word: shown, language, book, splitting, position, bookWords, placesOf, groupOf, onOpenEntry, definition = null }: Props): JSX.Element | null {
   const paradigms = useParadigms(language);
   const table = paradigms === 'loading' ? null : paradigms;
   const choices = table ? wordChoices(data, shown, table.lemmasOf(shown)) : [];
@@ -122,11 +126,12 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
   const word = chosenWord ?? (choices.length > 1 ? choices[likely]!.word : familyWord(data, shown, language, table, dictionaryForm));
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
-  const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
+  const hasLevel = (other: string) => vocabulary.level(language, wordKeyOf(other, language)) !== UNKNOWN;
+  const parts = familyParts(data, word, showsHanja.value === true, language, hasLevel);
   const ownFamily = familyFor(data, word, undefined, language);
   // A Korean word starts on the syllable the low word panel named ("관 as in 도서관"), so that the page goes on from
   // where the panel left off (walkthrough, root cause 5); a word with no family of its own on its first part with one.
-  const named = data.kind === 'syllables' ? sharedSyllable(data, word, (other) => vocabulary.level(language, other) !== UNKNOWN) : null;
+  const named = data.kind === 'syllables' ? sharedSyllable(data, word, hasLevel) : null;
   const namedPart = named ? (parts?.find((part) => part.family?.key === `${named.syllable}${named.hanja}`)?.family ?? null) : null;
   const firstPart = namedPart && namedPart.key !== ownFamily?.key ? namedPart : ownFamily ? null : (parts?.find((part) => part.family)?.family ?? null);
   const [part, setPart] = useState<PartChoice['family']>(firstPart);
@@ -139,19 +144,17 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
   const centre = trail.at(-1) ?? (part ? { word: part.word, syllable: part.syllable } : { word });
   // The entry's word is left out of a family grown from one of its parts: it is the word the reader is looking at.
   const found = familyFor(data, centre.word, centre.syllable, language);
-  const family = found && centre.word !== word ? { ...found, relatives: found.relatives.filter((r) => r.word !== word) } : found;
-  // Met words come first, but a word marked here keeps its circle: the circle a click set a level on stays under the
-  // pointer (R17: it jumped to the top of the ring). The order is kept for each centre while the tree is open.
-  const metThen = useRef(new Map<string, Set<string>>());
-  if (!family || family.relatives.length === 0) return <NoFamily text="No family is known for this word." />;
-  const centreKey = `${centre.word}\u0000${centre.syllable ?? ''}`;
-  let metAtFirst = metThen.current.get(centreKey);
-  if (!metAtFirst) {
-    metAtFirst = new Set(family.relatives.filter((r) => isMet(r.word)).map((r) => r.word));
-    metThen.current.set(centreKey, metAtFirst);
-  }
-  const seen = metAtFirst;
-  const { circles, rest } = arrange(family.relatives, (w) => seen.has(w));
+  const others = found && centre.word !== word ? { ...found, relatives: found.relatives.filter((r) => r.word !== word) } : found;
+  const family = useMemo(() => others && withBookWords(others, data, bookWords?.keys() ?? []), [others?.key, centre.word, word, data, bookWords]);
+  // Words read come first (family-places.ts), but a word marked here keeps its circle: the circle a click set a level on
+  // stays under the pointer (R17: it jumped to the top of the ring). So the order is found once for each family.
+  const { ordered, placeOf } = useMemo(() => {
+    const placeOf = placesOf(family?.relatives.map((r) => r.word) ?? []);
+    return { placeOf, ordered: family ? inReadingOrder(family, placeOf, hasLevel) : [] };
+  }, [family, placesOf]);
+  if (!family || ordered.length === 0) return <NoFamily text="No family is known for this word." />;
+  const isMet = (relative: string) => whereRead(placeOf(relative), hasLevel(relative)) !== 'elsewhere';
+  const { circles, rest } = arrange(ordered);
 
   const choosePart = (chosen: PartChoice['family']) => {
     setTrail([]);
@@ -488,9 +491,15 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
       {reading && <span class={'vb-node-reading' + ([...reading].length > 5 ? ' long' : '')}>{reading}</span>}
-      <span class="vb-node-gloss" lang="en">{circleGloss(relative.g) || partsGloss(data, relative)}</span>
+      <span class="vb-node-gloss" lang="en">{circleGloss(relative.g) || partsGloss(data, relative) || <LookedUpGloss language={language} word={relative.word} />}</span>
     </button>
   );
+}
+
+/** The dictionary's definition of a word of the book that the family file does not have (东区). */
+function LookedUpGloss({ language, word }: { language: string; word: string }): JSX.Element {
+  const place = useRef<HTMLSpanElement>(null);
+  return <span ref={place}>{circleGloss(useRowGloss(language, word, place))}</span>;
 }
 
 /**
@@ -750,7 +759,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         <span class="vb-tp-word book-lang" {...bookText(language)}>
           <MarkedWord word={word} shown={data.words[word]?.v} shared={family.kind === 'letters' ? family.shared : null} letters={family.kind === 'letters'} language={language} met />
         </span>
-        <span class="vb-tp-gloss">{data.words[word]?.g ?? ''}</span>
+        <span class="vb-tp-gloss">{data.words[word]?.g ?? <LookedUpGloss language={language} word={word} />}</span>
       </div>
       {/* A relative's parts as the low word panel and Practice show them: one split, one look (walkthrough, root cause 5). */}
       {lineParts && <WordPartsLine parts={{ kind: 'parts', parts: lineParts }} lang={language} class="vb-tp-parts" />}

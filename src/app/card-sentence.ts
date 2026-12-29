@@ -36,9 +36,8 @@ import { examplesInBook, type FormExamples, type SectionExample, type WordExampl
 import { levelForms } from '../vocab/level-forms';
 import { standsFor } from '../vocab/stands-for';
 import { reader } from './book-reader';
-import { readingOf } from './book-reading';
-import { sectionsReadToTheEnd } from './contents';
 import { lastEncounter, type Encounter } from './encounters';
+import { pagesRead, type Pages } from './pages-read';
 import { exampleAround } from './sentence';
 import { sortedIn } from './sort';
 import { bookSplitting } from './state';
@@ -47,22 +46,6 @@ import type { FormMet } from '../practice/form-rotation';
 
 /** How good a sentence is looked for: a whole one, one of the last resort, or the line the word stands in (word-examples.ts). */
 type Kind = 'examples' | 'lastResort' | 'lines';
-
-/** Some sections of the open book, by their number. */
-type Pages = (section: number) => boolean;
-
-/**
- * The pages of the open book the reader has read, the first to look in first: up to the section open now, then the
- * chapters further on that were read to their end. The one answer to what "the chapters you have read" are on a card: a
- * reader who had gone back to an earlier story was told that a word of the story just read was in none of them (heuristic
- * walkthrough, 28 Dec 2026).
- */
-function pagesRead(): Pages[] {
-  const now = reader.sectionIndex.peek();
-  const book = reader.book.peek();
-  const toTheEnd = book ? sectionsReadToTheEnd(book, new Set(readingOf(book).read)) : new Set<number>();
-  return [(section) => section <= now, (section) => toTheEnd.has(section)];
-}
 
 /** The pages read, then, for a warm-up, those up to the section it is for. */
 function pagesToLookIn(warmUpTo?: number): Pages[] {

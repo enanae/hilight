@@ -138,7 +138,7 @@ export function VocabPanel(): JSX.Element {
   }, [order, filter, showingPhrases]);
   // As in CorrectionSettings, which offers the search.
   const findNames = book !== null && suggestsNames(lang);
-  const page = useWordPage({ open, book, lang, entry, allGroups, bookWords, lemmas });
+  const page = useWordPage({ open, book, lang, entry, allGroups, read: index, lemmas });
   const { entryGroup } = page;
   const { openPhrase, showPhrase, forgetOpenPhrase } = useOpenPhrase(savedPhrases, sought, () => setEntries([]));
   /** Whether a word's or a phrase's page is open. */
