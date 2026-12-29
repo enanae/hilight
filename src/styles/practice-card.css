@@ -167,7 +167,7 @@
   overflow-y: auto;
   font-size: var(--text-xl);
 }
-.practice-card > .practice-answer-room:has(> .practice-answer-unseen) {
+.practice-card:not(.practice-card-held) > .practice-answer-room {
   min-height: var(--practice-answer-room);
 }
 .practice-answer-unseen {

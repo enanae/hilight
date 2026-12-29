@@ -33,7 +33,7 @@ function placeAtFoot(card: HTMLElement): void {
   if (sentence) showWholeLines(sentence);
   const first = [...card.children].find((part) => getComputedStyle(part).position !== 'absolute');
   if (!first) return;
-  card.style.setProperty('--held-top', `${Math.max(0, first.getBoundingClientRect().top - card.getBoundingClientRect().top)}px`);
+  card.style.setProperty('--held-top', `${Math.max(0, Math.floor(first.getBoundingClientRect().top - card.getBoundingClientRect().top))}px`);
   card.classList.add('practice-card-held');
 }
 
