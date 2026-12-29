@@ -10,7 +10,7 @@
  *
  * A changed list also needs a line in src/forms/usual-lists.ts: marks readers gave with the list before stay as they are.
  *
- * A language with several tables (Norwegian) gives them in the order of public/forms/index.json: they are read
+ * A language with several tables (Norwegian) gives them in the order of public/forms/tables.json: they are read
  * together, as the app reads them.
  *
  * Counts come from Universal Dependencies treebanks (https://universaldependencies.org), each token's form and lemma:

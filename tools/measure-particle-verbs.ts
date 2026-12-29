@@ -27,7 +27,7 @@ const [language, ...files] = args.filter((arg, i) => !arg.startsWith('--') && (e
 if (!language || files.length === 0) throw new Error('usage: measure-particle-verbs <lang> <file.conllu ...>');
 
 const read = (path: string) => new Uint8Array(readFileSync(path));
-const manifest = JSON.parse(strFromU8(read('public/forms/index.json'))) as FormsManifest;
+const manifest = JSON.parse(strFromU8(read('public/forms/tables.json'))) as FormsManifest;
 const tableFiles = manifest.languages[language]?.files ?? [];
 let usual = new Map<string, string>();
 try {

@@ -30,7 +30,7 @@ import { createVocabulary, putBack, undoSet, type Vocabulary } from '../src/voca
 
 const ROOT = new URL('../', import.meta.url);
 const bytes = (path: string): Uint8Array => new Uint8Array(readFileSync(new URL(path, ROOT)) as ArrayLike<number>);
-const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/index.json'))) as FormsManifest;
+const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/tables.json'))) as FormsManifest;
 
 const WORDS = 1200;
 const EARLY_MARKS = 25;

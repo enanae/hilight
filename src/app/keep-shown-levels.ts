@@ -21,6 +21,7 @@ import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
 import { spellingKeyOf } from '../text/word-key';
 import type { Level } from '../types';
+import { storeSpellings } from '../vocab/level-forms';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { allEncounters } from './encounters';
 import { keepWhatLookupsShowed, tableCameLater } from './first-table';
@@ -162,7 +163,12 @@ async function keepFromEarlierList(language: string, table: FormTable, list: num
   const newlyPaired = pairs === pairsToday ? [] : [...saved.keys()].filter((word) => pairsToday.partners.has(word));
   const named = new Set([...wordsMarkedTogether(language), ...newlyPaired]);
   let kept = 0;
-  const formsOfMarked = [...named].flatMap((word) => followedByLevels(table).formsOf(word));
+  // Forms by either table: "Hauptfrau", which has a level of its own now, is a form of "Hauptmann" only by the earlier one.
+  const tables = [table, tableThen].map(followedByLevels);
+  const formsOfMarked = [...named]
+    .flatMap((word) => storeSpellings(language, word))
+    .flatMap((word) => tables.flatMap((either) => either.formsOf(word)))
+    .map((form) => spellingKeyOf(form, language));
   for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked])) {
     if (saved.has(word) || forms.readingOf(language, word) !== undefined) continue;
     const before = followed(word);

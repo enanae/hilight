@@ -13,7 +13,7 @@ const TABLE = parseFormTable(['#hilight-forms 1 lemma-edits', `${BEFORE} 0${WORD
 const LIST = new Map([[WORD, NOW]]);
 const KEPT_SHOWN_KEY = 'hilight-levels-kept-shown';
 
-const sitting = (bulk: BulkMark[]): Sitting => ({ id: 's', language: 'ar', book: 'b', title: 'كتاب', start: 1, end: 2, startSection: 0, endSection: 0, words: [], bulk });
+const sitting = (bulk: BulkMark[], language = 'ar'): Sitting => ({ id: 's', language, book: 'b', title: 'كتاب', start: 1, end: 2, startSection: 0, endSection: 0, words: [], bulk });
 
 interface Reader {
   saved: Record<string, 1 | 2>;
@@ -136,15 +136,16 @@ describe('after participles moved under their verbs', () => {
   });
 });
 
-/** The levels these words show after the update, where `saved` were given with the language's list of that number. */
-async function shownAfterUpdate(language: string, list: number, table: string, saved: Record<string, 1 | 2>, words: string[]) {
+/** The levels these words show after the update, where `saved` were given with the language's list of that number, `markedTogether` with many others at once. */
+async function shownAfterUpdate(language: string, list: number, table: string, saved: Record<string, 1 | 2>, words: string[], markedTogether: string[] = []) {
   vi.resetModules();
   await closeDatabases();
   indexedDB = new IDBFactory();
   localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ [language]: `2026-12-27T15:00:00.000Z list ${list}` }));
   const parsed = parseFormTable(`#hilight-forms 1 lemma-edits\n${table}\n`);
-  const [db, { tableInUse, loadUsualForms }, { loadWordPairs }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
+  const [db, diary, { tableInUse, loadUsualForms }, { loadWordPairs }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
     import('../src/vocab/db'),
+    import('../src/diary/sittings'),
     import('../src/forms/usual'),
     import('../src/forms/word-pairs'),
     import('../src/forms/registry'),
@@ -152,6 +153,7 @@ async function shownAfterUpdate(language: string, list: number, table: string, s
     import('../src/app/keep-shown-levels'),
   ]);
   await db.putWords(Object.entries(saved).map(([word, level]) => ({ language, word, level })));
+  vi.spyOn(diary, 'readSittings').mockReturnValue([sitting([{ at: 1, level: 2, words: markedTogether }], language)]);
   setFormTable(language, tableInUse(parsed, language, await loadUsualForms(language), await loadWordPairs(language)));
   await vocabulary.load(language);
   await keepShownLevels(language);
@@ -170,5 +172,11 @@ describe('after words were put under another that has the same level', () => {
     ['fi', 1, 'varattu 7a\nvarata', { varattu: 1, varata: 2 }, ['varattu', 'varattua', 'varata']],
   ] as const)('%s: the level given to a participle stays on its forms, and the verb keeps its own', async (language, list, table, saved, words) => {
     expect(await shownAfterUpdate(language, list, table, saved, [...words])).toEqual([1, 1, 2]);
+  });
+});
+
+describe('after a word got a level of its own', () => {
+  it('Hauptfrau goes on showing the level of Hauptmann, which was marked with the rest of the chapter', async () => {
+    expect(await shownAfterUpdate('de', 2, 'Hauptmann 0hauptfrau 0hauptmann', { hauptmann: 2 }, ['hauptmann', 'hauptfrau'], ['hauptmann'])).toEqual([2, 2]);
   });
 });

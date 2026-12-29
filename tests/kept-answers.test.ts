@@ -122,7 +122,7 @@ it('answer for a word until the table is in use, without the dictionary forms be
 it('the kept list of tables is used when the server takes long to send its own', async () => {
   const { storage, entries } = device();
   const list = { format: 1, built: '', notice: '', languages: {} };
-  entries.set('http://test/forms/index.json', JSON.stringify(list));
+  entries.set('http://test/forms/tables.json', JSON.stringify(list));
   vi.useFakeTimers();
   const read = readManifest({ ...storage, fetch: () => new Promise(() => {}) });
   await vi.advanceTimersByTimeAsync(2000);
