@@ -44,14 +44,14 @@
 }
 .settings-rows.book-page-body {
   gap: 0;
-  padding: var(--space-2) var(--space-5) var(--space-7);
+  padding: var(--space-2) var(--space-6) var(--space-7);
 }
 .card-section {
   display: flex;
   flex-direction: column;
 }
 .card-section-title {
-  margin: var(--gap-groups) 0 var(--gap-rows) 16px;
+  margin: var(--gap-groups) 0 var(--gap-rows);
   font: var(--heading);
   color: var(--text);
 }
@@ -173,8 +173,8 @@ button.settings-row:focus-visible {
   padding-block: 8px;
   white-space: normal;
 }
-.settings-row-page > .settings-row-value:has(> .settings-level-samples) {
-  flex: none;
+.settings-row:has(.settings-level-samples) {
+  gap: var(--gap-rows);
 }
 
 /* The levels as the level row draws them: "Aa" in each level's mark. */

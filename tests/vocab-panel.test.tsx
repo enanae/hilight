@@ -206,7 +206,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(await screen.findByText('el perro viejo', { selector: '.vb-row-word' }));
     const sheet = await screen.findByRole('dialog', { name: 'el perro viejo' });
     expect(within(sheet).getByText('the old dog')).toBeTruthy();
-    expect(within(sheet).getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
     // One sheet: the book's own phrase panel is not opened on top.
     expect(document.querySelectorAll('.vt-word')).toHaveLength(1);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Known' }));

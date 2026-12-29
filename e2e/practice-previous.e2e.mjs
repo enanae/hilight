@@ -196,13 +196,12 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await answer(page);
   await bandOfTheCard(page);
   const row = await page.evaluate(() => [...document.querySelectorAll('.practice-content .frame-last button')].map((b) => b.textContent.trim()));
-  // Since 18 Dec (Ane): Close keeps its place on every step, and ‹ Practice stands just above it, so that once Back has
-  // gone back to the start, Close is not under the finger (it was ‹ Practice alone, where Close was).
-  assert.deepEqual(row, ['Practice', 'Close'], `the last row is ‹ Practice above Close: ${row}`);
+  // One row (Ane, 29 Dec, number 22): ‹ Practice before Close, which ends where it did (back-close.e2e.mjs).
+  assert.deepEqual(row, ['Practice', 'Close'], `the last row is ‹ Practice, then Close: ${row}`);
   const back = await box(page, '.practice-content .frame-last .frame-back');
   const close = await box(page, '.practice-content .frame-last .frame-close');
-  assert.deepEqual(close, closeOnStart, 'Close is where it was on the start page');
-  assert.ok(back.bottom <= close.top, '‹ Practice is above Close');
+  assert.deepEqual([close.top, close.right, close.bottom], [closeOnStart.top, closeOnStart.right, closeOnStart.bottom], 'Close is on the same row as on the start page');
+  assert.deepEqual([back.top, back.right + 16], [close.top, close.left], '‹ Practice is beside Close');
   await shot(page, 'session-back-to-practice');
   await page.clickButton('Practice', { within: '.practice-content .frame-last' });
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'back at the start' });

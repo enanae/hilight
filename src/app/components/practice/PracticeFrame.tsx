@@ -32,8 +32,8 @@ interface Props {
    */
   low?: boolean;
   /**
-   * While a session runs: back to Practice's start, to go on practising (Ane, 10 Dec). On a phone it takes the Close
-   * row, "‹ Practice", where Close was; Escape and the phone's back take the same step.
+   * In a session: back to Practice's start, to go on practising (Ane, 10 Dec). On a phone "‹ Practice" stands before
+   * Close; Escape and the phone's back take the same step.
    */
   back?: FrameBack | null;
 }
@@ -56,7 +56,6 @@ export function PracticeFrame({ title, onClose, children, columnClass, low = fal
       place={columnClass ? 'sort' : 'practice'}
       slots={low && !column}
       back={back}
-      backOnly
       // Practice is a whole place, closed with its own buttons (Ane, 10 Dec); Sort's low sheet keeps its handle.
       swipeCloses={low}
       onClose={onClose}

@@ -63,9 +63,6 @@
   padding: var(--space-1) var(--space-6) 8px;
   border-bottom: 0;
 }
-.vocab-panel > .vocab-header .frame-title {
-  font: 600 var(--text-xl) / 1.25 var(--font-book);
-}
 /* Words / Phrases: the tab look, sideways, in the title row (place-tabs.css .place-tabs-sideways). */
 .vt-kind-label {
   display: inline-grid;

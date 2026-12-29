@@ -30,8 +30,6 @@ interface ModalProps {
   bodyRef?: Ref<HTMLDivElement>;
   /** One step inside the place (a Settings page, a sitting of the Diary): the way back to where it was opened from. */
   back?: FrameBack | null;
-  /** The step back takes Close's row (FrameLastRow backOnly): a running Practice session. */
-  backOnly?: boolean;
   /**
    * A handle, and a swipe down that closes. False for a place that is a whole page, closed with its own buttons
    * (Practice, Ane 10 Dec), as Vocabulary is.
@@ -69,7 +67,7 @@ let standInLeftAt = -Infinity;
  * button focused first shows no ring until a key is pressed. Opened by a key, focus starts on the place's first
  * choice instead (firstChoice in focus.ts), with its ring.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, backOnly = false, swipeCloses = true, columnId, place, slots = false, moves = true }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, swipeCloses = true, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -191,7 +189,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
         {children}
       </div>
       {footer}
-      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} withSlot={slots} backOnly={backOnly} />}
+      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} withSlot={slots} />}
       {!column && <Toasts place="dialog" />}
       {/* Last, so that opening the place puts focus on its first control, not on the edge. */}
       {column && place && reading && <reading.PanelResizer panel={dialog} place={place} />}

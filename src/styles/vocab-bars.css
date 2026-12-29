@@ -32,11 +32,6 @@
   }
 }
 
-.vocab-panel > .vocab-header .frame-title,
-.vocab-scroll > .vocab-header .frame-title {
-  font-size: 1.25rem;
-}
-
 /* === A phone held upright: search, ⋯ and Words / Phrases at the bottom (ergonomics round 3, 9 Dec, study C) ===
    Above the level row, in the thumb's easy sweep; at the top they were out of reach of the hand holding the phone.
    Search first, so the keyboard opens right under it; Words / Phrases across the band's width, as under a word page's
