@@ -12,8 +12,8 @@
  */
 import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
+import { keepSwipeFromScrolling, sidewaysOrScroll } from '../sideways-swipe';
 import { isGrasped } from './components/word-panel/own/dragged';
-import { keepSwipeFromScrolling, sidewaysOrScroll } from './sideways-swipe';
 
 /** The cells that slide: the level buttons, with names on them or without. Ignore is no level and is not marked. */
 const CELL = ':scope > button[data-slides]:not(:disabled)';

@@ -32,6 +32,7 @@ import { Heading, headClass, headPhonetic } from './word-panel/PanelHeading';
 import { holdCard } from './word-panel/kept-card';
 import { usePanelMemory, type OpenPanel } from './word-panel/open-panel';
 import { usePanelPlace } from './word-panel/use-panel-place';
+import { useTopEdge } from './word-panel/use-top-edge';
 import { usePlaceForContent } from './word-panel/use-place-for-content';
 import { useSheetSpring } from './word-panel/use-sheet-spring';
 
@@ -107,6 +108,7 @@ export function DefinitionPopup() {
   };
   const placed = usePanelPlace(panel, { focusInside, setPlacement, close });
   const { settleSheet, keepWordClear } = useSheetSpring(panel, { reveal: placed.reveal, keepClear: placed.keepClear, setPose, close });
+  const followTopEdge = useTopEdge(panel);
   const { onPointerDown, onClickCapture } = useSheetDrag({ ...panel, ...memory, popup: popup !== null, drawnPose, setPose, settleSheet, reveal: placed.reveal });
 
   // On a phone or tablet, the back gesture closes the panel, as in an installed app (back-closes.ts).
@@ -138,7 +140,7 @@ export function DefinitionPopup() {
       : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
   // From the definitions Fix opened, the back gesture goes back to the Fix list first.
   useBackCloses(fixing && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
-  usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear, keepFoot });
+  usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear, keepFoot, followTopEdge });
 
   useOfflineNotice();
   useFetchAhead();

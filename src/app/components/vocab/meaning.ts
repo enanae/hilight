@@ -103,7 +103,7 @@ export function cutShort(text: string): string {
   return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
 }
 
-/** Background lookups for rows on screen at once: few, so that the dictionary is asked politely and taps go first. */
+/** Rows on screen looked up at once: few, so that the dictionary is asked politely and a word pressed is not kept waiting. */
 const ROW_LOOKUPS_AT_ONCE = 2;
 /** How long a row stays on screen before its meaning is looked up: rows flicked past are not looked up. */
 export const ROW_DWELL_MS = 400;
@@ -133,9 +133,8 @@ function pumpRowLookups(): void {
 }
 
 /**
- * The row's gloss: from the definitions this device keeps, else looked up in
- * the background once the row (`row`) is on screen. '' until known, or when
- * there is none.
+ * The row's gloss: from the definitions this device keeps, else looked up
+ * once the row (`row`) is on screen. '' until known, or when there is none.
  */
 export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
   // A pick changes the word everywhere at once (Ane, 10 Dec), also in a row already drawn.
@@ -164,7 +163,8 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
         // A panel closed meanwhile is inert: its rows are no longer read, whatever the observer last said.
         if (stale || !visible || row.current?.closest('[inert]') || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
         rowLookupsSpent++;
-        const looked = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
+        // Asked for by the reader, not ahead of need: the words of the page behind the list wait for these (29 Dec 2026).
+        const looked = await lookupWord(language, word, { signal: controller.signal }).catch(() => null);
         const found = looked && withCompoundEntry(word, looked);
         if (stale || !found) return;
         if (!found.ok && found.reason !== 'not-found') return tryAgainLater();

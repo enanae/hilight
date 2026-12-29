@@ -3,6 +3,7 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
+import { glideThrough } from '../glide';
 import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, nextLevel, type LevelConfig } from '../levels/config';
@@ -375,15 +376,15 @@ export interface Reader {
   leadControls(onScreen?: boolean): HTMLElement[];
   /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
-   * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
+   * stops at, in the part (chapter) that holds `from`.
    * Null at the part's end, or when `from` is not a word of the shown section.
    */
-  wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
+  wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): HTMLElement | null;
   /**
    * The same on the next (dir 1) or previous (dir -1) line, nearest along the line to `column` (else to `from`); in
    * vertical text a line is a column.
    */
-  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule, column?: HTMLElement): { span: HTMLElement; onScreen: boolean } | null;
+  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule, column?: HTMLElement): HTMLElement | null;
   /**
    * Past the end (dir 1) or start (dir -1) of the part that holds `from`: the
    * first (last) word to stop at in the next (previous) part of the section
@@ -750,10 +751,12 @@ export function createReader(options: ReaderOptions): Reader {
       if (!span) return;
       place.release();
       layOutBefore(span);
-      span.scrollIntoView?.({ block: 'center' });
-      // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
-      // where it landed, and Back to my place would let the place left go (R21, graham-7).
-      updateProgress();
+      glideThrough(open.screen.scroller, () => {
+        span.scrollIntoView?.({ block: 'center' });
+        // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
+        // where it landed, and Back to my place would let the place left go (R21, graham-7).
+        updateProgress();
+      });
       markFoundWord(open.screen.view.content, open.screen.scroller, span);
     },
 
@@ -768,9 +771,7 @@ export function createReader(options: ReaderOptions): Reader {
     pageForward: () => paging.forward(),
     pageBack: () => paging.back(),
 
-    placeInSection() {
-      return textFraction();
-    },
+    placeInSection: () => textFraction(),
 
     position: () => onScreenNow.position(),
     headedFor: () => onScreenNow.headedFor(),

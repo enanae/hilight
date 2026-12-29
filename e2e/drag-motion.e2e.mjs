@@ -1,5 +1,5 @@
 /**
- * Option B of the native-feel proposal (src/app/drag-motion.ts), on a phone: the word sheet gives a little past its
+ * Option B of the native-feel proposal (src/drag-motion.ts), on a phone: the word sheet gives a little past its
  * large height and springs back, a pull down on the definition at its top pulls the sheet down, a scroll that is
  * not such a pull stays a scroll, and Vocabulary stays where it is on a pull down: only its Close closes it.
  */

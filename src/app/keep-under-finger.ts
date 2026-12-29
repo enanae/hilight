@@ -12,6 +12,7 @@
  * there is nothing left below to scroll to. Then the panel gets room at its foot (`room`), just enough to scroll back
  * to where the button was. That room shrinks as the reader scrolls back up and is gone once it is no longer needed.
  */
+import { isGliding } from '../glide';
 
 /** How long after a press its change may still move the button: a render, a fetch from storage, an animation's start. */
 const WATCH_MS = 600;
@@ -35,9 +36,6 @@ interface Room {
   inline: string;
   base: number;
   px: number;
-  /** Where the scroll the room was made for ends, and where the scroller last was on its way there. */
-  target: number;
-  seen: number;
 }
 
 /** Extra room given at the foot of what a panel scrolls. */
@@ -60,16 +58,10 @@ function setRoom(scroller: HTMLElement, px: number): void {
 function onRoomScroll(event: Event): void {
   const scroller = event.currentTarget as HTMLElement;
   const room = rooms.get(scroller);
-  if (!room) return;
-  const at = scroller.scrollTop;
-  // On its way down to what the room was made for: the room is not in view yet, and still needed.
-  if (at >= room.seen && at < room.target - TOLERANCE_PX) {
-    room.seen = at;
-    return;
-  }
-  room.target = 0;
+  // On its way down to what the room was made for (glide.ts): the room is not in view yet, and still needed.
+  if (!room || isGliding(scroller)) return;
   const ownHeight = scroller.scrollHeight - room.px;
-  const needed = at + scroller.clientHeight - ownHeight;
+  const needed = scroller.scrollTop + scroller.clientHeight - ownHeight;
   if (needed < room.px - TOLERANCE_PX) setRoom(scroller, needed);
 }
 
@@ -82,12 +74,10 @@ export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTML
     // What had the room is gone from the panel, and its room with it (Practice's next card).
     if (!room?.box.isConnected) {
       scroller.removeEventListener('scroll', onRoomScroll);
-      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0, target: 0, seen: 0 };
+      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0 };
       rooms.set(scroller, room);
       scroller.addEventListener('scroll', onRoomScroll, { passive: true });
     }
-    room.target = top;
-    room.seen = scroller.scrollTop;
     setRoom(scroller, room.px + top - most);
     fillEmptySpace(scroller, room, top, view);
   }

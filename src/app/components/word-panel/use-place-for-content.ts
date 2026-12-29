@@ -6,7 +6,7 @@ import type { PanelPlace } from './use-panel-place';
 import { useMoreBelow } from './use-more-below';
 
 /** Places the panel again as what it holds changes: another tab, a part that comes or goes, a definition that arrives. */
-export function usePlaceForContent({ element, body, surface, placement, fixing, sheetHeight, lowFits, lowShown }: OpenPanel, { place, placeLatest }: PanelPlace, { waiting, keepWordClear, keepFoot }: { waiting: boolean; keepWordClear(): void; keepFoot(): void }): void {
+export function usePlaceForContent({ element, body, surface, placement, fixing, sheetHeight, lowFits, lowShown }: OpenPanel, { place, placeLatest }: PanelPlace, { waiting, keepWordClear, keepFoot, followTopEdge }: { waiting: boolean; keepWordClear(): void; keepFoot(): void; followTopEdge(): void }): void {
   // Each tab's sheet fits its own content (Ane, 6 Dec: a height grown on one tab stayed on the others). The tabs, the
   // levels and Close sit at the sheet's foot on the bottom of the screen, so they stay under the finger either way.
   const floorTab = useRef(wordTab.value);
@@ -47,6 +47,9 @@ export function usePlaceForContent({ element, body, surface, placement, fixing, 
   useMoreBelow(body, () => {
     if (asSheet() ? lowFits && sheetHeight === 'large' && !lowShown : fixing) placeLatest();
     else if (!asSheet()) keepFoot();
-    else if (lowShown) keepWordClear();
+    else if (lowShown) {
+      keepWordClear();
+      followTopEdge();
+    }
   });
 }

@@ -673,9 +673,6 @@ button.sort-list-row:focus-visible {
   position: relative;
   touch-action: pan-y;
 }
-.practice-card.practice-swipe:not(.dragging) {
-  transition: transform var(--dur-fast) var(--ease-arrive);
-}
 .practice-card.practice-swipe .sort-swipe-label {
   top: 0;
 }
@@ -964,14 +961,14 @@ button.sort-list-row:focus-visible {
   touch-action: pan-y;
 }
 /* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
-.frame-low.pulled-up .sort-pass {
+.frame-low:is(.pulled-up, .between-heights) .sort-pass {
   flex: 1 1 auto;
 }
-.frame-low.pulled-up .sort-pass .sort-stack {
+.frame-low:is(.pulled-up, .between-heights) .sort-pass .sort-stack {
   display: flex;
   flex: 1 1 auto;
 }
-.frame-low.pulled-up .sort-pass .sort-card:not(.under) {
+.frame-low:is(.pulled-up, .between-heights) .sort-pass .sort-card:not(.under) {
   flex: 1 1 auto;
   justify-content: center;
 }
