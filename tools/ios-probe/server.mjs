@@ -455,8 +455,6 @@ async function answer(request, response) {
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(site, 'index.html');
   let data = readFileSync(path);
   if (path.endsWith('.html')) {
-    // A name of their own for the updated version's launch pictures (openings.js): does iOS fetch them then?
-    if (packAsked.includes('named') && site === VERSIONS.now) data = data.toString().replaceAll(/(\/launch\/[\w-]+\.png)/g, '$1?new');
     data = data.toString().replace('</head>', `${SCRIPTS.map((src) => `<script src="/probe/${src}"></script>`).join('')}</head>`);
   }
   // Not no-store: a browser keeps no such page for Back, as it does HiLight's own (leave-and-return.js).
