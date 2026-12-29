@@ -228,7 +228,8 @@ export async function theWordPanelNamesNoLevel(ctx) {
   const shown = await page.evaluate(() => {
     const p = window.__e2e.popup();
     return {
-      name: p.querySelector('[class*="level-name"]')?.textContent ?? null,
+      // LevelNamesFit lays the names out unseen, to measure them: only a name the reader can see counts.
+      name: [...p.querySelectorAll('[class*="level-name"]')].find((el) => el.checkVisibility({ visibilityProperty: true }))?.textContent ?? null,
       bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
     };
   });
