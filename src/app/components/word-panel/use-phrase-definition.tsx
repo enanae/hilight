@@ -5,7 +5,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
-import { noTranslationLine, shortLine } from '../../../phrases/why-none';
+import { noTranslationLine, shortLine, type NoTranslation } from '../../../phrases/why-none';
 import { percentText } from '../../../percent';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { languageName } from '../../state';
@@ -62,7 +62,10 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
   // is offered again (it went back to naming the download, as if nothing had been tried).
   const [failure, setFailure] = useState<string | null>(null);
   const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
-  const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
+  const cannotTranslate = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
+  // Why the files, once downloaded, gave no translation either.
+  const [refused, setRefused] = useState<NoTranslation | null>(null);
+  const reason = refused ?? (made.kind === 'not-translated' ? made : cannotTranslate);
   const [box, setBox] = useState<string | null>(null);
   useEffect(() => {
     setBox(null);
@@ -70,6 +73,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
     setProgress(null);
     setFetched(null);
     setFailure(null);
+    setRefused(null);
     downloaded.current = false;
   }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
@@ -95,22 +99,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
   // button stays where it was pressed, greyed out, so that the row and the panel keep their place; the line says how far it is.
   const needs =
     !covered && missing && box === null ? (
-      <span class="phrase-low-actions">
-        {reason.kind === 'download' && (
-          <button type="button" class="panel-button" aria-disabled={fetching} aria-busy={fetching} onClick={() => setFetching(true)}>
-            Download
-          </button>
-        )}
-        {reason.kind === 'none' && (
-          <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={wentAway}>
-            Google Translate
-            <Icon name="out" class="btn-arrow" />
-          </a>
-        )}
-        <button type="button" class="panel-button" onClick={() => setBox('')}>
-          Add a definition
-        </button>
-      </span>
+      <WhatPhraseNeeds text={text} lang={lang} reason={reason} fetching={fetching} onDownload={() => setFetching(true)} onLink={wentAway} onOwn={() => setBox('')} />
     ) : null;
   const onLine = shown ? (
       // Where it comes from is said on the full panel, as for a word: the line holds the definition only.
@@ -165,8 +154,9 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
           onTranslated(translated);
         }}
         onNone={(why) => {
-          setFailure(why ?? null);
           setFetching(false);
+          if (why.kind === 'failed') setFailure(why.message);
+          else setRefused(why);
         }}
       />
     </div>
@@ -181,4 +171,26 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
 function downloadingLine(progress: number, arrived: boolean): string {
   if (progress >= 0) return `Downloading: ${percentText(progress)}`;
   return arrived ? 'Translating…' : 'Downloading…';
+}
+
+/** The buttons that can get a phrase its missing definition: Download, or Google Translate where nothing here can, and the reader's own. */
+function WhatPhraseNeeds({ text, lang, reason, fetching, onDownload, onLink, onOwn }: { text: string; lang: string; reason: NoTranslation; fetching: boolean; onDownload(): void; onLink(): void; onOwn(): void }) {
+  return (
+    <span class="phrase-low-actions">
+      {reason.kind === 'download' && (
+        <button type="button" class="panel-button" aria-disabled={fetching} aria-busy={fetching} onClick={onDownload}>
+          Download
+        </button>
+      )}
+      {(reason.kind === 'none' || reason.kind === 'not-translated') && (
+        <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={onLink}>
+          Google Translate
+          <Icon name="out" class="btn-arrow" />
+        </a>
+      )}
+      <button type="button" class="panel-button" onClick={onOwn}>
+        Add a definition
+      </button>
+    </span>
+  );
 }

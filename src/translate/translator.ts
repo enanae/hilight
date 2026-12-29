@@ -16,6 +16,7 @@ export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
 import { markedPieces, markedRun, markedSentence, markedWords, withoutTags, type SentencePiece } from './marked';
 import { asEngineReadsIt } from './model-text';
+import { hasLettersLeftFrom } from '../text/script';
 
 interface BrowserTranslator {
   translate(text: string): Promise<string>;
@@ -220,7 +221,8 @@ async function translateMarkedNew(key: string, marked: string, from: string, to:
   if (!modelBase() || (await browserSupport(from, to)) !== 'none') return null;
   const html = await (await onDevice()).translateOnDevice(marked, from, to, undefined, true);
   const words = markedWords(html);
-  const found = words === null ? null : { words, sentence: withoutTags(html), run: markedRun(html) };
+  // A word the engine left as it was says nothing of what it means: 沾了 inside its sentence came out as 沾了.
+  const found = words === null || hasLettersLeftFrom(from, words.join(' '), to) ? null : { words, sentence: withoutTags(html), run: markedRun(html) };
   wordParts.set(key, found);
   if (wordParts.size > TRANSLATED_MAX) wordParts.delete(wordParts.keys().next().value!);
   translationsVersion.value++;

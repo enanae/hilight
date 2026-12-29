@@ -27,6 +27,9 @@
 .footline-wait {
   position: absolute;
   inset: 0;
+  /* It may be longer than the line it covers. */
+  width: max-content;
+  min-width: 100%;
   display: flex;
   align-items: center;
   gap: var(--gap-parts);

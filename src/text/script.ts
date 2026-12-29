@@ -1,5 +1,5 @@
 /** Guessing a text's language from its writing system. */
-import { OFFERED } from '../languages/all';
+import { descriptionOf, OFFERED } from '../languages/all';
 import { known, type Alphabet } from '../languages/shape';
 import { isRightToLeft } from '../languages/writing';
 
@@ -45,6 +45,18 @@ function languageByOwnLetters(alphabet: Alphabet, letters: readonly string[]): s
     if (count > most && count >= letters.length * (own?.leastShare ?? 0)) [found, most] = [language, count];
   }
   return found?.code ?? null;
+}
+
+/**
+ * Whether a translation still has letters of the alphabet it was translated from: the engine left a word it does not
+ * know as it was, or wrote another of that alphabet's characters (Chinese 沾了 came out as 澾; Ane, 29 Dec 2026). Never
+ * where both languages are written in that alphabet, or the text is in the Latin one, where names and borrowed words
+ * are spelled the same.
+ */
+export function hasLettersLeftFrom(from: string, translation: string, to: string): boolean {
+  const alphabet = descriptionOf(from)?.writing?.alphabet;
+  const letters = LETTERS_OF.find(([name]) => name === alphabet)?.[1];
+  return letters !== undefined && descriptionOf(to)?.writing?.alphabet !== alphabet && letters.test(translation);
 }
 
 /**
