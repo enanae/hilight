@@ -401,7 +401,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await shot(page, 'book-end-start-page');
   const band = await page.evaluate(() => document.querySelector('.start-band').textContent.trim());
   assert.equal(band, 'Open a book');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.start-recent-list .upload-browse').length), 0, 'Open a book is offered once');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.home-covers .upload-browse').length), 0, 'Open a book is offered once');
   await page.close();
 }
 

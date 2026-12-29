@@ -93,18 +93,13 @@ export function aboutBackups(clues: RiskClues, everyWordInBackup: boolean): stri
 }
 
 /**
- * What stands on the start page's Backups card. `saved`: when the last backup was made, undefined with none; `changed`:
- * what has changed since.
+ * What stands on Home's Backups row. `atRisk`: so much has changed that losing it matters, where the browser deletes it
+ * after seven days; `saved`: when the last backup was made, undefined with none; `changed`: what has changed since.
  */
-export function cardSentence(clues: RiskClues, saved: number | undefined, changed: SavedCounts): string {
-  const none = saved === undefined;
-  if ((none || countsText(changed) !== '') && deletesAfterSevenDays(clues)) {
-    const beforeABreak = 'before you go more than a week without opening HiLight';
-    if (none) return `Make a backup ${beforeABreak}, so that you don’t lose your words.`;
-    return `${haveChanged(changed)} since your last backup. Make a new one ${beforeABreak}.`;
-  }
-  if (none) return `With a backup, you can get your words back if ${deviceHere(clues.device)} is lost or breaks.`;
-  return `Your last backup was ${daysAgoText(saved)}. ${sinceLastBackup(changed)}`;
+export function homeSentence(atRisk: boolean, saved: number | undefined, changed: SavedCounts): string {
+  const beforeABreak = 'before you go more than a week without opening HiLight';
+  if (saved === undefined) return atRisk ? `Make a backup ${beforeABreak}, so that you don’t lose your words.` : 'You have no backup yet.';
+  return atRisk ? `${haveChanged(changed)} since your last backup. Make a new one ${beforeABreak}.` : `Your last backup was ${daysAgoText(saved)}.`;
 }
 
 /** "Since then, 46 words and 1 phrase have changed.", or that everything counted is in the last backup. */

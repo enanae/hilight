@@ -14,7 +14,7 @@ export const timeouts = { phoneSaysWhichWordsComeNext: 240_000 };
 
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${process.env.E2E_THEME ?? 'light'}-${name}.png`) : null);
 const START = '.practice-content:is([open], .practice-column) .practice-make';
-const PRACTICE_ROW = '#upload-area .start-group-card[aria-label="Your words"]';
+const PRACTICE_ROW = '#upload-area .home-practise';
 
 /** A book with seven of its words marked, two more than the new words of one day, in the colours of E2E_THEME. */
 async function openWithWords(ctx, size) {
@@ -77,7 +77,7 @@ async function doneForToday(ctx, size, name) {
   await page.settled({ atLeast: 400 });
   await shot(page, `${name}-3-home`);
   // From Home, Continue reading opens the book again.
-  await page.clickButton('Practice', { within: '#upload-area', partial: true });
+  await page.clickButton('Done for today', { within: '#upload-area' });
   await page.waitFor((start) => document.querySelector(start), { message: "Practice's start over Home" }, START);
   await page.clickButton('Continue reading', { within: '.practice' });
   await page.waitForBook({ timeout: 15_000 });
@@ -106,11 +106,11 @@ export async function phoneHomeAndPracticeCountTheSame(ctx) {
   await page.key('Escape');
   await page.settled({ atLeast: 300 });
   await page.key('h');
-  const offered = await page.waitFor((row) => /phrase/.test(document.querySelector(row)?.textContent ?? '') && document.querySelector('.start-round').textContent.trim(), { message: 'Home counts the phrase' }, PRACTICE_ROW);
+  const offered = await page.waitFor((row) => /phrase/.test(document.querySelector(row)?.textContent ?? '') && document.querySelector('.home-practise').textContent.trim(), { message: 'Home counts the phrase' }, PRACTICE_ROW);
   assert.equal(offered, 'Practise 2 words and 1 phrase');
   await page.settled({ atLeast: 400 });
   await shot(page, 'phone-counts-1-home');
-  await page.clickButton('Practice', { within: '#upload-area' });
+  await page.clickButton('Choose words to practise', { within: '#upload-area' });
   await page.waitFor((start) => document.querySelector(start), { message: "Practice's start over Home" }, START);
   await chooseDueOrNew(page);
   await shot(page, 'phone-counts-2-practice');

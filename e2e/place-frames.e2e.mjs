@@ -111,7 +111,7 @@ export async function laptopWithoutABookKeepsAPlacesButtonOnItsPage(ctx) {
   await page.openDesk();
   await page.clickButton('Home', { within: '#desk' });
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'Home' });
-  await page.clickButton('Practice', { within: '#upload-area', partial: true });
+  await page.clickButton('Choose words to practise', { within: '#upload-area' });
   await page.waitFor(() => window.__e2e.button('Choose words to practise', '.modal'), { message: 'Practice open' });
   await page.settled();
   const where = await page.evaluate(() => {
