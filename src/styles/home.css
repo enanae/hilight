@@ -127,6 +127,11 @@
   font-weight: 600;
 }
 
+/* What is scrolled to (Tab from row to row) stops above the two buttons, not under them. */
+.upload-area {
+  scroll-padding-bottom: calc(96px + 2 * var(--space-5) + var(--gap-groups));
+}
+
 /* On with the book, and today's words. */
 .home-band {
   display: grid;

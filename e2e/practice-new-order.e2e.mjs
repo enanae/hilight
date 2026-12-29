@@ -88,9 +88,7 @@ export async function withNoBookOpenTheOrderStillComesFromTheReadersBooks(ctx) {
   const page = await saveTheWords(ctx);
   await page.key('h');
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
-  await page.clickButton('Practice', { within: '.start-row', partial: true }).catch(() =>
-    page.evaluate(() => [...document.querySelectorAll('.start-row')].find((b) => b.textContent.includes('Practice'))?.click()),
-  );
+  await page.clickButton('Choose words to practise', { within: '#upload-area', reveal: true });
   const order = await practiseInOrder(page);
   assert.deepEqual(order.slice(0, 5), BY_BOOK.slice(0, 5), 'the most frequent first, with no book open');
 }

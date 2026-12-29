@@ -399,7 +399,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   // The start page then offers the next book, not the finished one again (25 Dec 2026).
   await page.settled({ atLeast: 300 });
   await shot(page, 'book-end-start-page');
-  const band = await page.evaluate(() => document.querySelector('.start-band').textContent.trim());
+  const band = await page.evaluate(() => document.querySelector('.home-go').textContent.trim());
   assert.equal(band, 'Open a book');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.home-covers .upload-browse').length), 0, 'Open a book is offered once');
   await page.close();
