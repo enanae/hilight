@@ -5,7 +5,6 @@ import { hasFamilies } from '../../../../families/families';
 import { paradigmLanguage } from '../../../../forms/paradigms';
 import type { PartId } from '../../../../word-panel/parts';
 import { openBookWords } from '../../../book-words';
-import { beginChangingPanel } from '../../../own-word-panel';
 import { knownTranslation, targetLanguage } from '../../../../translate/translator';
 import { notes } from '../../../../notes/notes';
 import { textOf } from '../../../marked-phrase';
@@ -19,6 +18,7 @@ import { DefinitionOnLine, FormFacts, LateOffers, NameButton, onItsLine, PhraseH
 import { giveWordLevel, LevelRow, useWordLevel } from '../PanelControls';
 import { WordNote } from '../WordNote';
 import { WordPartsLine } from '../WordPartsLine';
+import { beginEditing } from './moves-on-screen';
 import { closeParts } from './opened-part';
 import { faceOf } from './part-faces';
 import type { Subject } from './subject';
@@ -60,7 +60,7 @@ export function wordSubject(here: WordHere): Subject {
       fix: () => actions?.onFix?.(),
       vocabulary: shown.onVocabulary,
       ignore: toggleName,
-      edit: beginChangingPanel,
+      edit: beginEditing,
       definition: shown.onShow,
     },
     isOff: (id) => id === 'ignore' && !level.marks,

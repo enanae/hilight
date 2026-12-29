@@ -14,7 +14,7 @@ const as = (look, ...ids) => ids.map((id) => ({ id, look }));
 
 const PANEL = {
   letters: 2,
-  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'vocabulary', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  line: [...as('line', 'word', 'definition', 'article'), { id: 'dictionaryForm', look: 'line', side: 'under' }, { id: 'vocabulary', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
   shown: [],
   rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
   more: { line: [], shown: ['definitions'], rows: [as('name', 'lists', 'fix')] },

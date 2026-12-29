@@ -20,7 +20,7 @@ const as = (look, ...ids) => ids.map((id) => ({ id, look }));
 
 const PANEL = {
   letters: 1,
-  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'edit', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  line: [...as('line', 'word', 'definition', 'article'), { id: 'dictionaryForm', look: 'line', side: 'under' }, { id: 'edit', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
   shown: ['definitions'],
   rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
   more: { line: [], shown: ['times'], rows: [as('name', 'lists', 'fix')] },
@@ -28,8 +28,8 @@ const PANEL = {
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTimeout(resolve, t)), ms);
 
-async function openPanel(ctx, settings = {}) {
-  const page = await openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: PANEL } }))})` });
+async function openPanel(ctx, settings = {}, panel = PANEL) {
+  const page = await openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: panel } }))})` });
   await wait(page, SETTLED_MS);
   return page;
 }
@@ -188,7 +188,7 @@ export async function aPressWhileEditingDoesNotDoWhatTheButtonDoes(ctx) {
 }
 
 /** The name above the open settings; null while none are open. */
-const settingsOf = (page) => page.evaluate(() => document.querySelector('.part-settings:not(.part-settings-closed) h2')?.textContent ?? null);
+const settingsOf = (page) => page.evaluate(() => document.querySelector('.part-settings:not(.own-leaves *) h2')?.textContent ?? null);
 
 async function pressPart(page, id) {
   const { x, y } = (await parts(page))[id];
@@ -200,7 +200,7 @@ async function pressPart(page, id) {
 async function press(page, name) {
   const where = () =>
     page.evaluate((start) => {
-      const all = [...document.querySelectorAll('.part-settings:not(.part-settings-closed) button, .edit-panel-choices button')].filter((one) => !one.closest('[inert]'));
+      const all = [...document.querySelectorAll('.part-settings:not(.own-leaves *) button, .edit-panel-choices button')].filter((one) => !one.closest('[inert]'));
       const box = all.find((one) => (one.ariaLabel ?? one.textContent.trim()).startsWith(start))?.getBoundingClientRect();
       return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
     }, name);
@@ -374,6 +374,72 @@ export async function aPressInTheListAddsAndTheNextOneTakesBack(ctx) {
   assert.deepEqual(await stored(page), PANEL, 'taken back');
   await page.clickButton('Back', { within: '.edit-panel-bar' });
   await page.waitFor(() => document.querySelector('.edit-panel-choices') === null, { message: 'the list is closed' });
+}
+
+/**
+ * Ane, 29 Dec 2026, about a word with no forms and no family: "difficulty scrolling to see if i added something". What is
+ * added is seen, also with nothing to say about this word, and the list says that it is there.
+ */
+export async function whatIsAddedIsSeenAlsoWithNothingToSay(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  await page.clickButton('Add', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  const inList = () =>
+    page.evaluate(() => {
+      const button = [...document.querySelectorAll('.edit-panel-choices button')].find((one) => one.textContent.includes('Word history'));
+      button.scrollIntoView({ block: 'center' });
+      const { left, top, width, height } = button.getBoundingClientRect();
+      return { x: left + width - 40, y: top + height / 2, isPressed: button.getAttribute('aria-pressed') };
+    });
+  const from = await inList();
+  const { definitions } = await parts(page);
+  await page.touch('touchStart', [from]);
+  await wait(page, HOLD_MS);
+  await page.moveFinger(steps(from, { x: 60, y: definitions.bottom }).slice(1));
+  assert.equal(await shown(page), 'row');
+  const held = await page.evaluate(() => (({ left, right }) => ({ left, right: innerWidth - right }))(document.querySelector('.own-held').getBoundingClientRect()));
+  assert.ok(held.left >= 0 && held.right >= 0, `all of the row is on the screen: ${JSON.stringify(held)}`);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => document.querySelector('.hl-popup [data-panel-part="history"]')?.textContent.includes('No history of this word was found.'), { message: 'the history is seen, though there is none' });
+  assert.equal((await inList()).isPressed, 'true', 'the list says that it is on the panel');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal((await parts(page)).history, undefined, 'it takes no room when reading');
+}
+
+/** Ane, 29 Dec 2026: up and down is for scrolling, also when all there is can be seen; what has rested under the finger is dragged. */
+export async function aFingerThatMovesUpOrDownLiftsNothing(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  const { definitions } = await parts(page);
+  const from = { x: definitions.x, y: definitions.y };
+  for (const by of [-60, 60]) {
+    await page.touch('touchStart', [from]);
+    await page.moveFinger(steps(from, { x: from.x + 4, y: from.y + by }).slice(1));
+    assert.equal(await isDragging(page), false, `nothing comes loose ${by} px away`);
+    await page.touch('touchEnd', []);
+  }
+  await wait(page, 700);
+  await page.touch('touchStart', [from]);
+  await wait(page, 400);
+  await page.moveFinger(steps(from, { x: from.x, y: from.y - 40 }).slice(1));
+  assert.ok(await isDragging(page), 'after a rest it is dragged up');
+  await page.touch('touchCancel', []);
+}
+
+/** A finger on something that can be moved could not scroll what is under the word (29 Dec 2026). */
+export async function whatIsLongScrollsUnderAFingerWhileEditing(ctx) {
+  const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'history', 'times', 'note'] };
+  const page = await openPanel(ctx, { height: 600, formTables: 'real' }, { ...PANEL, letters: 3, shown: [], more });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await edit(page);
+  const info = await page.evaluate(() => window.__e2e.rect(document.querySelector('.own-panel-info')));
+  const from = { x: info.x, y: info.y + 40 };
+  await page.dragFinger(steps(from, { x: from.x, y: from.y - 90 }));
+  await wait(page, SETTLED_MS);
+  assert.ok((await page.evaluate(() => document.querySelector('.own-panel-info').scrollTop)) > 40, 'it is scrolled');
+  assert.equal(await isDragging(page), false);
 }
 
 export async function aMouseDragsAtOnceAndFromTheListBesideThePanel(ctx) {

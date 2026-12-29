@@ -1,4 +1,5 @@
 /** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
+import { beginChangingPanel } from '../../../own-word-panel';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
 import { boxOf, elementsOf, partsDrawn } from './on-panel';
@@ -11,38 +12,76 @@ const LIT_MS = 900;
 const JIGGLE = { px: 2, mostDegrees: 2.5, delay: 250, lasts: 900, swings: 4 };
 const JIGGLES = `${OURS}-jiggle`;
 
+interface Layer {
+  element: HTMLElement;
+  box: DOMRect;
+}
+
 interface Standing {
   popup: HTMLElement;
   box: DOMRect;
-  /** The settings at the foot of the panel, where they are open. */
-  settings: { element: HTMLElement; height: number } | null;
+  /** What the panel is built of, from the levels down to the bar at its foot. */
+  layers: Map<string, Layer>;
   parts: Map<PartId, DOMRect>;
   /** What was let go, and where it was held. */
   fallen: { id: PartId; from: DOMRect } | null;
 }
 
+/** From the top down: buttons over the levels, the levels with the arrows, the settings and the bar. */
+const LAYERS = ['.hl-popup-controls.own-panel-rows', '.word-panel-controls-low', '.part-settings:not(.own-leaves *)', '.edit-panel-bar:not(.own-leaves *)'];
+
 let before: Standing | null = null;
 
 /** Called just before the panel is changed: where everything stands, for `glide` once it is drawn anew. */
-export function noteStanding(popup: HTMLElement, fallen: Standing['fallen'] = null): void {
-  before = { popup, box: popup.getBoundingClientRect(), settings: settingsIn(popup), parts: new Map(partsDrawn().map(({ id, elements }) => [id, boxOf(elements)])), fallen };
+export function noteStanding(fallen: Standing['fallen'] = null): void {
+  const popup = document.querySelector<HTMLElement>('.hl-popup');
+  if (!popup) return;
+  finishMoves(popup);
+  const noted = { popup, box: popup.getBoundingClientRect(), layers: layersOf(popup), parts: new Map(partsDrawn().map(({ id, elements }) => [id, boxOf(elements)])), fallen };
+  before = noted;
+  // Where nothing was drawn anew, the next change is not one from here.
+  requestAnimationFrame(() => requestAnimationFrame(() => void (before === noted && (before = null))));
 }
 
-/** Everything goes from where it stood to where it stands now, and the panel gets higher or lower with it. */
+/** Everything goes to its place while the panel is edited, from where it stood while reading. */
+export function beginEditing(): void {
+  noteStanding();
+  beginChangingPanel();
+}
+
+const layersOf = (popup: HTMLElement): Standing['layers'] =>
+  new Map(
+    LAYERS.flatMap((name) => {
+      const element = popup.querySelector<HTMLElement>(name);
+      return element ? [[name, { element, box: element.getBoundingClientRect() }]] : [];
+    }),
+  );
+
+/**
+ * Everything goes from where it stood to where it stands now. The panel moves as one piece with its upper edge, and only what
+ * does not keep its distance to that edge moves by itself: the levels when there is more or less over them, and a part that
+ * has changed place.
+ */
 export function glide(): void {
   const was = before;
   before = null;
   if (!was?.popup.isConnected) return;
   const { fallen, popup } = was;
   if (!reducedMotion()) {
-    const risen = rise(popup, was.settings);
-    for (const { id, elements } of partsDrawn()) {
+    const parts = partsDrawn();
+    const places = new Map(parts.map(({ id, elements }) => [id, boxOf(elements)]));
+    const layers = layersOf(popup);
+    const risen = was.box.top - popup.getBoundingClientRect().top;
+    // All is measured before anything is set going, since a box is measured where it is drawn.
+    if (Math.abs(risen) > 1) popup.animate([{ transform: `translateY(${risen}px)` }, { transform: 'none' }], GLIDES);
+    const withLayer = glideLayers(popup, was, layers, risen);
+    for (const { id, elements } of parts) {
       const from = was.parts.get(id);
       if (!from || id === fallen?.id) continue;
-      const to = boxOf(elements);
-      slide(elements, from.left - to.left, from.top - to.top - risen);
+      const to = places.get(id)!;
+      const layer = [...withLayer].find(([element]) => element.contains(elements[0]!))?.[1] ?? 0;
+      slide(elements, from.left - to.left, from.top - to.top - risen - layer);
     }
-    growFrom(popup, was.box, risen);
   }
   if (fallen) fall(elementsOf(fallen.id), fallen.from);
 }
@@ -52,40 +91,34 @@ function slide(elements: readonly HTMLElement[], x: number, y: number): void {
   for (const one of elements) one.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], GLIDES);
 }
 
-function settingsIn(popup: HTMLElement): Standing['settings'] {
-  const element = popup.querySelector<HTMLElement>('.part-settings');
-  return element && { element, height: element.offsetHeight };
+/** Returns how far each layer begins from its place, besides what the whole panel moves. On a phone what is new comes up from the edge under it, and what is closed goes down there. */
+function glideLayers(popup: HTMLElement, was: Standing, now: Standing['layers'], risen: number): Map<HTMLElement, number> {
+  const moves = new Map<HTMLElement, number>();
+  const isSheet = popup.classList.contains('hl-popup-sheet');
+  for (const [name, { element, box }] of now) {
+    const from = was.layers.get(name)?.box.top ?? (isSheet && name !== LAYERS[0] ? box.bottom : box.top + risen);
+    const by = from - box.top - risen;
+    moves.set(element, by);
+    slide([element], 0, by);
+  }
+  const closed = isSheet ? LAYERS.slice(2).filter((name) => was.layers.has(name) && !now.has(name)).map((name) => was.layers.get(name)!) : [];
+  if (closed.length > 0) goDown(popup, closed, risen);
+  return moves;
 }
 
-/**
- * The panel rises together with the settings that are opened under it, and goes down with them; the bar at the foot stands
- * still. Returns how far below its new place it begins, in px.
- */
-function rise(popup: HTMLElement, was: Standing['settings']): number {
-  const now = settingsIn(popup);
-  const by = (now?.height ?? 0) - (was?.height ?? 0);
-  if (by === 0) return 0;
-  const bar = popup.querySelector<HTMLElement>('.edit-panel-bar');
-  popup.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], GLIDES);
-  bar?.animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], GLIDES);
-  if (!now && was) goDown(was.element, popup.querySelector('.edit-panel-foot') ?? popup);
-  return by;
-}
-
-/** What was closed is drawn until it is out of sight behind the bar. */
-function goDown(closed: HTMLElement, foot: Element): void {
-  closed.classList.add('part-settings-closed');
-  closed.inert = true;
-  foot.append(closed);
-  const leaves = closed.animate([{ opacity: 1 }, { opacity: 1 }], GLIDES);
-  leaves.onfinish = leaves.oncancel = () => closed.remove();
-}
-
-/** Only its upper edge moves: a sheet stands on the bottom of the screen, and a card grows upwards. */
-function growFrom(popup: HTMLElement, was: DOMRect, risen: number): void {
-  const now = popup.getBoundingClientRect();
-  const higher = was.top - now.top - risen;
-  if (higher > 1) popup.animate([{ clipPath: `inset(${higher}px -20px -60px round 20px)` }, { clipPath: 'inset(0 -20px -60px round 20px)' }], GLIDES);
+/** What was closed is drawn until it is out of sight, behind the bar or under the edge of the screen. */
+function goDown(popup: HTMLElement, closed: readonly Layer[], risen: number): void {
+  const { top } = closed[0]!.box;
+  const height = closed.at(-1)!.box.bottom - top;
+  const leaves = document.createElement('div');
+  leaves.className = 'edit-panel-foot own-leaves';
+  leaves.inert = true;
+  // Where the panel is drawn now is where it begins, so what is closed begins where it stood.
+  leaves.style.top = `${top - popup.getBoundingClientRect().top}px`;
+  leaves.append(...closed.map(({ element }) => element));
+  popup.append(leaves);
+  const move = leaves.animate([{ transform: 'none' }, { transform: `translateY(${height + risen}px)` }], GLIDES);
+  move.onfinish = move.oncancel = () => leaves.remove();
 }
 
 /** It falls into its place from where it was held, gives a little, and is lit up for a moment. */

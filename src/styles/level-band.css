@@ -292,7 +292,8 @@
   white-space: nowrap;
   font-family: var(--book-lang-family);
   font-size: var(--text-lg);
-  line-height: 1;
+  /* As high as the letters that reach under the line, which would be cut off. */
+  line-height: 1.5;
 }
 
 /* "This is a name" among Here's actions: a button in the row, not the old popup's link. */

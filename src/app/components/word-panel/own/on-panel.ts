@@ -45,6 +45,19 @@ export function boxOf(elements: readonly HTMLElement[]): DOMRect {
 /** The part of the panel that scrolls, where there is one. */
 export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
 
+/** What the settings are open for is in sight above them (the panel's settings take room from what scrolls). */
+export function showChosenPart(popup: HTMLElement): void {
+  const scrolls = scrollingPart(popup);
+  const chosen = scrolls?.querySelector('[data-panel-chosen]');
+  if (!scrolls || !chosen) return;
+  const [box, part] = [scrolls.getBoundingClientRect(), chosen.getBoundingClientRect()];
+  if (part.top < box.top || part.height > box.height) scrolls.scrollTop += part.top - box.top;
+  else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
+}
+
+/** px. The button that says there is more to read covers this much at the foot of what scrolls. */
+const COVERED = 60;
+
 /** Where everything is now, in the order it is arranged. */
 export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {
   const parts = partsDrawn();

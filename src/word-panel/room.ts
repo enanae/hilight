@@ -27,8 +27,8 @@ const together = (widths: readonly number[]): number => widths.reduce((sum, widt
 
 export const fitsInRow = (row: readonly Placed[], letters: LetterSize, width: number): boolean => together(row.map((one) => widthInRow(one, letters))) <= width;
 
-/** The buttons on the word's line. What is written out with the word goes under it when there is no room beside it. */
-export const lineButtons = (area: Area): Placed[] => area.line.filter(({ look }) => isButton(look));
+/** The buttons on the word's line that need room beside the word. What is written out there goes to the next line when there is none, and the definition's icon takes less than its text would. */
+export const lineButtons = (area: Area): Placed[] => area.line.filter(({ id, look, side }) => isButton(look) && side !== 'under' && !(id === 'definition' && look === 'icon'));
 export const fitsOnLine = (buttons: readonly Placed[], letters: LetterSize, width: number): boolean => together(buttons.map((one) => widthOnLine(one, letters))) <= width - WORD;
 /** The same beside a word that is `word` px wide on the screen: a long one leaves less room than others. */
 export const fitsBesideWord = (buttons: readonly Placed[], letters: LetterSize, width: number, word: number): boolean => word + GAP + together(buttons.map((one) => widthOnLine(one, letters))) <= width;

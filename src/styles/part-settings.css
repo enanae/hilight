@@ -20,9 +20,8 @@
   color: var(--text);
   font-size: var(--text-base);
 }
-/* On a phone they are as high for every part, so that the panel above them stays where it is. Fewer rows are higher rows. */
+/* On a phone they are as high as their rows, which are the same as long as the settings of one part are open. */
 .edit-panel-foot > .part-settings {
-  height: 228px;
   padding: var(--space-3) var(--space-6) var(--space-4);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
@@ -32,10 +31,11 @@
   border-radius: 0;
   box-shadow: none;
 }
-.edit-panel-foot > .part-settings-closed {
+/* What was closed goes down behind the bar, or with it. */
+.own-leaves {
   position: absolute;
   z-index: -1;
-  inset: 0 0 auto;
+  inset-inline: 0;
 }
 .part-settings-title {
   flex: none;
@@ -78,7 +78,7 @@
 
 /* --- One choice in one frame --- */
 .part-looks {
-  flex: 1;
+  flex: none;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-lg);
@@ -211,11 +211,15 @@
   background: var(--fill);
 }
 
-/* --- The part whose settings are open: its outline touches neither a line nor what stands beside it --- */
+/* --- The part whose settings are open: its outline touches neither a line nor what stands beside it. Along a button it is inside, so no edge of the panel cuts it. --- */
 [data-panel-chosen]:not(.own-line-part),
 [data-panel-chosen].own-line-part > * {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+[data-panel-chosen]:not(.own-line-part),
+[data-panel-chosen].own-line-part > button {
+  outline-offset: -2px;
 }
 [data-panel-chosen].own-line-part > :not(button) {
   border-radius: var(--radius);

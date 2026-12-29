@@ -60,6 +60,13 @@ describe('where something is put down', () => {
     expect(strip).not.toBeNull();
   });
 
+  it('is under the word in the left half of the gap there, and a row of its own in the right half', () => {
+    const form = (x: number) => letGo('dictionaryForm', 'full', x, 50).place!;
+    expect(form(40).panel.line.at(-1)).toEqual({ id: 'dictionaryForm', look: 'line', side: 'under' });
+    expect(form(300).panel.shown).toEqual(['dictionaryForm']);
+    expect(form(40).box.right).toBeLessThan(form(300).box.right);
+  });
+
   it('gives the look the thing will have there', () => {
     const { place } = letGo('ignore', 'name', 350, 28);
     expect(place && place.panel.line.find(({ id }) => id === 'ignore')?.look).toBe(place?.look);

@@ -12,7 +12,8 @@ import { OverPage } from '../../OverPage';
 import { asSheet } from '../../popup-place';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { AddList, type AddListProps } from './AddList';
-import { jiggle, noteStanding } from './moves-on-screen';
+import { glide, jiggle, noteStanding } from './moves-on-screen';
+import { showChosenPart } from './on-panel';
 import { atRest, chosenPart, openInEditor, type OpenInEditor } from './open-in-editor';
 import { PanelChoices } from './PanelChoices';
 import { PanelName, savedName } from './PanelName';
@@ -30,18 +31,17 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const list = now && 'list' in now ? now.list : null;
   const { lang } = add.subject;
   const inList = {
-    add: () => <AddList {...add} onChange={note} />,
-    choices: () => <PanelChoices language={lang} said={(now as { said?: string }).said} onChange={note} />,
+    add: () => <AddList {...add} onChange={noteStanding} />,
+    choices: () => <PanelChoices language={lang} said={(now as { said?: string }).said} onChange={noteStanding} />,
     name: () => <PanelName language={lang} />,
   };
-  const note = () => noteStanding(popup()!);
   const show = (next: OpenInEditor | null) => {
-    if (chosenPart()) note();
+    if (chosenPart()) noteStanding();
     openInEditor.value = next;
   };
   const close = () => show(list === 'name' ? { list: 'choices' } : atRest());
   const done = () => {
-    note();
+    noteStanding();
     endChangingPanel();
   };
   useEscapeCloses(true, done);
@@ -50,18 +50,28 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
     openInEditor.value = atRest();
     return () => void (openInEditor.value = null);
   }, []);
+  // What is opened here draws only this anew.
+  // From one part to the next the settings do not get lower, so that what was pressed on the panel stays under the finger.
+  const settingsHeight = useRef(0);
+  useLayoutEffect(() => void (settingsHeight.current = popup()?.querySelector<HTMLElement>('.part-settings:not(.own-leaves *)')?.offsetHeight ?? 0));
+  const chosen = chosenPart();
+  useLayoutEffect(() => {
+    const panel = popup();
+    if (chosen && panel) showChosenPart(panel);
+  }, [chosen]);
+  useLayoutEffect(glide);
   // Whatever closes the panel ends the editing with it.
   useEffect(() => endChangingPanel, []);
   // Nothing is tilted when the reader has dragged something already.
   useEffect(() => void (!hasChangedPanel() && jiggle()), []);
 
   const opener = (name: keyof typeof TITLES) => (
-    <button type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
+    <button key={name} type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
       {name === 'add' && <WordPanelIcon name="plus" />}
       {TITLES[name]}
     </button>
   );
-  const settings = now && 'part' in now && <PartSettings key={now.part} {...now} id={now.part} subject={add.subject} width={add.width} onChange={note} />;
+  const settings = now && 'part' in now && <PartSettings key={now.part} {...now} id={now.part} subject={add.subject} width={add.width} least={beside ? 0 : settingsHeight.current} onChange={noteStanding} />;
   return (
     <div class="edit-panel-foot">
       {!beside && settings}
@@ -71,14 +81,14 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
           class="edit-panel-undo"
           disabled={!hasChangedPanel()}
           onClick={() => {
-            note();
+            noteStanding();
             undoPanelChange();
           }}
         >
           Undo
         </button>
         {now && !beside ? (
-          <button type="button" onClick={close}>
+          <button key="back" type="button" onClick={close}>
             <Icon name="chevron-left" />
             Back
           </button>
@@ -88,7 +98,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
             {opener('choices')}
           </>
         )}
-        <button type="button" class="edit-panel-done" onClick={done}>
+        <button key="done" type="button" class="edit-panel-done" onClick={done}>
           Done
         </button>
       </div>
@@ -111,6 +121,9 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   );
 }
 
+/** Only where something listens for a finger's moves from the start can a browser be asked not to scroll with it (use-dragging.ts asks once something is held). */
+const canBeHeldStill = (): void => {};
+
 /** px */
 const EDGE = 8;
 const CARD_WIDTH = 360;
@@ -130,7 +143,7 @@ function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | n
     return () => watcher.disconnect();
   }, []);
   return (
-    <section ref={card} class="edit-panel-choices" aria-label={title} style={place}>
+    <section ref={card} class="edit-panel-choices" aria-label={title} style={place} onTouchMove={canBeHeldStill}>
       {title && <h2>{title}</h2>}
       {children}
     </section>

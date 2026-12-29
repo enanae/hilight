@@ -30,7 +30,7 @@ export const PART_FACES: Readonly<Record<FacedPart, PartFace>> = {
   wordByWord: { name: 'Word by word', icon: 'word-by-word' },
   lists: { name: 'Add to a list', icon: 'lists', key: bothShortcuts('lists') },
   vocabulary: { name: 'Vocabulary page', icon: 'vocabulary', key: ACTION_KEYS.vocabulary },
-  fix: { name: 'Fix', icon: 'tab-fix', key: ACTION_KEYS.fix },
+  fix: { name: 'Fix this word', icon: 'tab-fix', key: ACTION_KEYS.fix },
   ignore: { name: 'Ignore word', icon: 'ignore', key: ACTION_KEYS.ignore },
   edit: { name: 'Edit panel', icon: 'change-panel' },
   definition: { name: 'Show definition', icon: 'show-definition' },

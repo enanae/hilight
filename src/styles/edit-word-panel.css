@@ -15,6 +15,10 @@
 .word-panel-edited {
   padding-bottom: 0;
 }
+/* The bar lies under them, and has the room for the iPhone's home bar. */
+.word-panel-edited.word-panel > .word-panel-controls {
+  padding-bottom: 0;
+}
 .word-panel-low-card .edit-panel-bar {
   padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -75,7 +79,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-rows);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-5) 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--radius-lg);
@@ -84,6 +88,17 @@
 }
 .edit-panel-choices > * {
   flex: none;
+}
+/* The card's lower edge: what goes on below it fades out there. At the end of the list it is the space under the last thing. */
+.edit-panel-choices::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: var(--space-6);
+  margin-top: calc(-1 * var(--gap-rows));
+  background: linear-gradient(to top, var(--desk), transparent);
+  pointer-events: none;
 }
 .edit-panel-choices > h2 {
   margin: 0;
@@ -249,6 +264,10 @@
 .word-panel-edited :is(.own-panel-place, .own-panel-part) {
   touch-action: none;
   cursor: grab;
+}
+/* A finger that moves up or down on what there is to read scrolls it; one that moves sideways, or has rested, drags. */
+.word-panel-edited .own-panel-info :is(.own-panel-place, .own-panel-part) {
+  touch-action: pan-y;
 }
 .word-panel-edited :is(.own-panel-place, .own-panel-part, .word-panel-low-line) * {
   cursor: grab;

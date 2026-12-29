@@ -5,7 +5,7 @@
  * Something dragged is the exception: the panel is kept as it stood on the screen, so that what the reader saw is what they get.
  */
 import type { Area, LetterSize, Panel, Placed } from './panel';
-import { isIn } from './panel';
+import { isIn, withCorner } from './panel';
 import { canBeInFull, canStandOnLine, canStandUnderMore, isPart, looksOf, type Look, type PartId } from './parts';
 import { putBack } from './moves';
 import { FIXED_PARTS, STARTING_NAMES, STARTING_PANELS, type StartingName } from './starting-panels';
@@ -187,6 +187,8 @@ function readPanel(value: unknown): Panel | null {
 
 const isLetterSize = (value: unknown): value is LetterSize => value === 0 || value === 1 || value === 2 || value === 3;
 
+const isSide = (value: unknown): value is NonNullable<Placed['side']> => value === 'start' || value === 'end' || value === 'under';
+
 /** Each part once, in a look it has, where it can stand. */
 function readArea(value: Record<string, unknown>, seen: Set<PartId>, allowed: (id: PartId) => boolean): Area {
   const isNew = (id: unknown): id is PartId => {
@@ -196,10 +198,10 @@ function readArea(value: Record<string, unknown>, seen: Set<PartId>, allowed: (i
   };
   const read = (one: unknown): Placed[] => {
     if (!isRecord(one) || !isLookOf(one.id, one.look) || !isNew(one.id)) return [];
-    return [{ id: one.id, look: one.look, ...((one.side === 'start' || one.side === 'end') && { side: one.side }) }];
+    return [{ id: one.id, look: one.look, ...(isSide(one.side) && { side: one.side }) }];
   };
   return {
-    line: listOf(value.line).filter((one) => isRecord(one) && isPart(one.id) && (one.id === 'word' || canStandOnLine(one.id))).flatMap(read),
+    line: withCorner(listOf(value.line).filter((one) => isRecord(one) && isPart(one.id) && (one.id === 'word' || canStandOnLine(one.id))).flatMap(read), 'under'),
     shown: listOf(value.shown).filter((id) => isPart(id) && canBeInFull(id)).filter(isNew),
     rows: listOf(value.rows).map((row) => listOf(row).flatMap(read)).filter((row) => row.length > 0),
   };
