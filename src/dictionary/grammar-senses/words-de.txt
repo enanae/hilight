@@ -277,3 +277,12 @@ spielen	Verb	to play; also: playing, games
 singen	Verb	to sing; also: singing
 schicken	Verb	to send; also: smart, stylish
 stock	Noun	stick; floor, storey (of a building)
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+abgeordnete	Noun	member of parliament
+angehörige	Noun	relative, member
+angeklagte	Noun	defendant
+beamte	Noun	official, civil servant
+freundin	Noun	friend (a woman or girl), girlfriend
+freundinnen	Noun	friend (a woman or girl), girlfriend
+studierende	Noun	student
+vorgesetzte	Noun	boss

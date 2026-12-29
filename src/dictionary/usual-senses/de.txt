@@ -1,6 +1,5 @@
 # Usual senses of de words where Wiktionary lists another first (tools/build-usual-senses.py).
 Abflug	departure
-Abgeordnete	Noun	member of parliament
 Abitur	Noun	final school exams (taken before university in Germany)
 Ablösung	replacement
 Absicherung	protection
@@ -10,8 +9,6 @@ Anerkennung	recognition
 Anfall	seizure
 Anforderung	requirement
 Angabe	information
-Angehörige	Noun	relative, member
-Angeklagte	Noun	defendant
 Angestellte	Noun	employee
 Anhang	attachment
 Anlage	plant
@@ -43,7 +40,6 @@ Bahn	railway
 Bank	Noun	bank (for money)
 Bank	Noun	bench
 Baustein	building
-Beamte	Noun	official, civil servant
 Bedingung	condition
 Bedürfnis	need
 Beeinflussung	influence
@@ -114,7 +110,6 @@ Folge	consequence
 Freiwillige	Noun	volunteer
 Fremde	Noun	stranger
 Fremdwort	Noun	foreign word, loanword
-Freundin	Noun	friend (a woman or girl), girlfriend
 Frisur	hairstyle
 Gang	gait
 Gastronomie	gastronomy
@@ -154,7 +149,6 @@ Holländer	dutch
 Hort	hoard
 Hülle	case
 Instanz	authority
-Jugendliche	Noun	young person, teenager
 Kasse	checkout
 Kasten	box
 Kern	core
@@ -232,7 +226,6 @@ Raum	room
 Rechtswissenschaft	Noun	law (as a subject)
 Redaktion	editorial staff
 Referent	speaker
-Reisende	Noun	traveller
 Reiz	appeal
 Replik	counterplea
 Riss	rift
@@ -276,7 +269,6 @@ Stock	floor
 Stoff	material
 Strecke	route
 Strom	electricity
-Studierende	Noun	student
 Stufe	stage
 Sturm	storm
 Störung	disorder
@@ -330,7 +322,6 @@ Vielfalt	diversity
 Vierer	foursome
 Visite	ward
 Vorgehen	procedure
-Vorgesetzte	Noun	boss
 Vorlage	template
 Vorsitzende	Noun	chair, chairperson
 Vorsprung	lead
@@ -745,3 +736,6 @@ reif	Adjective	ripe; mature
 reise	Noun	journey, trip
 aufgabe	Noun	task, job; exercise (at school)
 nagel	Noun	nail (of metal, or on a finger)
+Koffer	Noun	suitcase
+Jugendliche	Noun	young person, teenager
+Reisende	Noun	traveller

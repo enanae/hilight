@@ -186,3 +186,7 @@ høj	Adjective	high, tall; loud; also: a hill
 ret	Noun	right; court (of law); dish (of food); also: quite, rather
 vuggede	Verb	rocked, swayed
 dovne	Adjective	lazy
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+færreste	Adjective	fewest (de færreste: very few people)
+helst	Adverb	preferably, most of all
+mindst	Adverb	least; at least
