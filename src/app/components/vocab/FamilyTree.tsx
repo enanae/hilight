@@ -142,12 +142,14 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
   }, [word, data]);
 
   const centre = trail.at(-1) ?? (part ? { word: part.word, syllable: part.syllable } : { word });
-  // The entry's word is left out of a family grown from one of its parts: it is the word the reader is looking at.
   const found = familyFor(data, centre.word, centre.syllable, language);
-  const others = found && centre.word !== word ? { ...found, relatives: found.relatives.filter((r) => r.word !== word) } : found;
-  const family = useMemo(() => others && withBookWords(others, data, bookWords?.keys() ?? []), [others?.key, centre.word, word, data, bookWords]);
+  const family = useMemo(() => {
+    const all = found && withBookWords(found, data, bookWords?.keys() ?? []);
+    // The entry's word is left out of a family grown from one of its parts: it is the word the reader is looking at.
+    return all && centre.word !== word ? { ...all, relatives: all.relatives.filter((r) => r.word !== word) } : all;
+  }, [found?.key, centre.word, word, data, bookWords]);
   // Words read come first (family-places.ts), but a word marked here keeps its circle: the circle a click set a level on
-  // stays under the pointer (R17: it jumped to the top of the ring). So the order is found once for each family.
+  // stays under the pointer (R17: it jumped to the top of the ring), until the reader goes to another family.
   const { ordered, placeOf } = useMemo(() => {
     const placeOf = placesOf(family?.relatives.map((r) => r.word) ?? []);
     return { placeOf, ordered: family ? inReadingOrder(family, placeOf, hasLevel) : [] };
@@ -496,7 +498,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
   );
 }
 
-/** The dictionary's definition of a word of the book that the family file does not have (东区). */
+/** The dictionary's definition of a word the family file has none for: a word it does not have (东区), and most Norwegian ones. */
 function LookedUpGloss({ language, word }: { language: string; word: string }): JSX.Element {
   const place = useRef<HTMLSpanElement>(null);
   return <span ref={place}>{circleGloss(useRowGloss(language, word, place))}</span>;

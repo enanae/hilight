@@ -211,6 +211,15 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
     expect(relatives()).toEqual(['高校']);
   });
 
+  it("adds the book's own words with the character, but not the word whose page it is", () => {
+    const bookWords = new Map(['大学', '学校', '校庭'].map((word) => [word, 1]));
+    renderTree({ data: JAPANESE, word: '大学', language: 'ja', bookWords, placesOf: () => () => READ });
+    expect(relatives()).toEqual(['学校', '学ぶ']);
+    fireEvent.click(circle('学校'));
+    fireEvent.click(screen.getByRole('button', { name: 'All 校 words' }));
+    expect(relatives()).toEqual(['高校', '校庭']);
+  });
+
   it('gives a single character the family of the words written with it, and no parts row', () => {
     renderTree({ data: JAPANESE, word: '食', language: 'ja', placesOf: () => () => READ });
     expect(parts()).toEqual([]);

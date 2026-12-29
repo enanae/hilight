@@ -20,15 +20,20 @@ export type IsRead = (section: number, share: number) => boolean;
  */
 export function pagesRead(): Pages[] {
   const now = reader.sectionIndex.peek();
+  return [(section) => section <= now, readToTheEnd()];
+}
+
+/** The chapters read to their end, wherever the reader is now. */
+function readToTheEnd(): Pages {
   const book = reader.book.peek();
-  const toTheEnd = book ? sectionsReadToTheEnd(book, new Set(readingOf(book).read)) : new Set<number>();
-  return [(section) => section <= now, (section) => toTheEnd.has(section)];
+  const sections = book ? sectionsReadToTheEnd(book, new Set(readingOf(book).read)) : new Set<number>();
+  return (section) => sections.has(section);
 }
 
 /** The same pages, but of the section open now only those up to the end of the page on screen, as it is at this moment. */
 export function readUpToThisPage(): IsRead {
   const now = reader.sectionIndex.peek();
   const pageEnd = reader.screenSpan()?.to ?? reader.placeInSection();
-  const [, toTheEnd] = pagesRead();
-  return (section, share) => section < now || (section === now && share <= pageEnd) || toTheEnd!(section);
+  const isReadToTheEnd = readToTheEnd();
+  return (section, share) => section < now || (section === now && share <= pageEnd) || isReadToTheEnd(section);
 }

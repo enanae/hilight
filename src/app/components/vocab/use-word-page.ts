@@ -26,12 +26,11 @@ interface WordPageSource {
   allGroups: readonly WordGroup[];
   /** The open book's one read, or null while it is read. */
   read: BookRead | null;
-  lemmas: ReadonlyMap<string, string | null>;
 }
 
 export type WordPageData = ReturnType<typeof useWordPage>;
 
-export function useWordPage({ open, book, lang, entry, allGroups, read, lemmas }: WordPageSource) {
+export function useWordPage({ open, book, lang, entry, allGroups, read }: WordPageSource) {
   /** The row of a word as a link or the dictionary writes it (Schwester): its level is saved under its key. */
   const groupOf = (word: string): WordGroup => {
     const key = spellingKeyOf(word, lang);
@@ -50,12 +49,9 @@ export function useWordPage({ open, book, lang, entry, allGroups, read, lemmas }
   const placesOf = useCallback(
     (words: readonly string[]): ((word: string) => FirstPlace | undefined) => {
       if (!read || !isRead) return () => undefined;
-      const formsByLemma = new Map<string | null, string[]>();
-      for (const [form, lemma] of lemmas) formsByLemma.set(lemma, [...(formsByLemma.get(lemma) ?? []), form]);
-      const places = firstPlaces(read, words.map(keyOf), (word) => [word, ...levelForms.formsOf(lang, word), ...(formsByLemma.get(word) ?? [])], isRead);
+      const places = firstPlaces(read, words.map(keyOf), (word) => [word, ...levelForms.formsOf(lang, word)], isRead);
       return (word) => places.get(keyOf(word));
     },
-    // Not `lemmas`: a word marked on the Family page has its dictionary form fetched, and its circle would move.
     [read, isRead, lang],
   );
   // Each day's heading in Recent names the chapters read in the open book that day (VT3).
