@@ -63,7 +63,7 @@ async function startPage(ctx, size) {
   await toStartPage(page);
   await page.clickButton('See all books');
   await page.clickButton('More about La casa de los relojes', { within: '.home-books' });
-  await answers(ctx, page, 'Remove from recent books', '.home-books');
+  await answers(ctx, page, 'Remove from Home', '.home-books');
 }
 
 /**

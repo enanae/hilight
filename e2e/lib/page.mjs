@@ -637,7 +637,7 @@ export class Page {
   async removeFromRecentBooks(title) {
     if (!(await this.evaluate(() => document.querySelector('.home-books') !== null))) await this.clickButton('See all books');
     await this.clickButton(`More about ${title}`, { within: '.home-books' });
-    await this.clickButton('Remove from recent books', { within: '.home-books' });
+    await this.clickButton('Remove from Home', { within: '.home-books' });
   }
 
   async openPlace(name) {

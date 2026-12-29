@@ -72,7 +72,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
           <ComparisonLine compared={compared} shown={shown} />
         </span>
       </button>
-      <ActionMenu name={`More about ${book.title}`} actions={[{ label: 'Remove from recent books', icon: 'close', run: () => void removeFromShelf(book.id) }]} />
+      <ActionMenu name={`More about ${book.title}`} actions={[{ label: 'Remove from Home', icon: 'close', run: () => void removeFromShelf(book.id) }]} />
     </li>
   );
 }
@@ -82,7 +82,7 @@ interface RemovedRow {
   removed: ShelfBook;
 }
 
-/** The row of a book just removed: its title, "Removed", and Undo where its ⋯ was (MA4). */
+/** The row of a book just removed: that it was removed, and Undo where its ⋯ was (MA4). */
 function RemovedBook({ book }: { book: ShelfBook }) {
   const placed = messageAt('shelf-row', book.id);
   return (
@@ -90,10 +90,12 @@ function RemovedBook({ book }: { book: ShelfBook }) {
       <span class="start-recent-open">
         <BookCover title={book.title} author="" language={book.language} size="small" />
         <span class="start-recent-text">
-          <span class="start-book-name start-book-title" lang={book.language}>
-            {book.title}
+          <span>
+            <bdi class="start-book-title book-lang" lang={book.language}>
+              {book.title}
+            </bdi>{' '}
+            was removed from Home.
           </span>
-          <span class="start-book-meta">Removed</span>
         </span>
       </span>
       {placed?.undo && (

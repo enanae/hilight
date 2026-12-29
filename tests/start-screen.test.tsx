@@ -296,7 +296,7 @@ describe('a returning reader', () => {
   it('can take a book off the list', () => {
     render(<HomeBooks />);
     fireEvent.click(screen.getByRole('button', { name: 'More about Marianela' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from recent books' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from Home' }));
     expect(shelf.value.map((b) => b.id)).not.toContain('b');
   });
 });
