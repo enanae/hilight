@@ -162,7 +162,7 @@ export async function listsPickerOnACardAndOnAWordsPage(ctx) {
   const sheet = '.lists-picker';
   await closesEachWay(page, { open: () => page.clickButton('Add to your lists', { within: '.hl-popup' }), sheet, under: '.hl-popup:not(.leaving)', ways: NO_HANDLE });
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-back'), { message: 'the page of casa in Vocabulary' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word'), { message: 'the page of casa in Vocabulary' });
   await settle(page);
-  await closesEachWay(page, { open: () => page.clickButton('Add to a list', { within: '#vocab-panel' }), sheet, under: '#vocab-panel.open .vt-word-back', ways: NO_HANDLE });
+  await closesEachWay(page, { open: () => page.clickButton('Add to a list', { within: '#vocab-panel' }), sheet, under: '#vocab-panel.open .vt-word', ways: NO_HANDLE });
 }

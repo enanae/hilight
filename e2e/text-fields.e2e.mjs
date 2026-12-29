@@ -199,6 +199,11 @@ export async function phoneOnItsSideFieldsInVocabularysListAreSeenWhileTyping(ct
   assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in Vocabulary', "a list's name"]), [], 'the fields can be seen while they are typed in');
 }
 
+/** The search beside Close in the Reading log ends over the keyboard, and the title leaves it the room (29 Dec 2026). */
+export async function phoneOnItsSideTheReadingLogsSearchIsSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in the reading log']), [], 'the field can be seen while it is typed in');
+}
+
 /**
  * The definition of a phrase, written in the list, is seen whole above the keyboard (iPhone simulator, 28 Dec 2026: with
  * the row that offers to practise above it, the box ended 40 px behind the keyboard). Safari scrolls by itself only

@@ -1,0 +1,67 @@
+/** Where something can be put down on a word panel, asked of a small panel drawn by hand (src/word-panel/places.ts). */
+import { describe, expect, it } from 'vitest';
+import type { Panel } from '../src/word-panel/panel';
+import type { Look, PartId } from '../src/word-panel/parts';
+import { meantBy, stripsFor, type Box, type DrawnPanel } from '../src/word-panel/places';
+
+const box = (left: number, right: number, top: number, bottom: number): Box => ({ left, right, top, bottom });
+const as = (look: Look, ...ids: PartId[]) => ids.map((id) => ({ id, look }));
+
+const PANEL: Panel = {
+  letters: 1,
+  line: as('line', 'word', 'definition'),
+  shown: [],
+  rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
+  more: { line: [], shown: [], rows: [] },
+};
+
+const DRAWN: DrawnPanel = {
+  panel: {
+    box: box(0, 375, 0, 230),
+    line: { box: box(16, 359, 10, 46), parts: [{ id: 'word', box: box(16, 70, 10, 46) }, { id: 'definition', box: box(80, 160, 10, 46) }] },
+    shown: [],
+    rows: [
+      { box: box(16, 359, 56, 100), parts: [{ id: 'sentence', box: box(16, 184, 56, 100) }, { id: 'more', box: box(192, 359, 56, 100) }] },
+      { box: box(16, 359, 116, 160), parts: [{ id: 'levels', box: box(16, 359, 116, 160) }] },
+      { box: box(16, 359, 170, 214), parts: [{ id: 'previous', box: box(16, 70, 170, 214) }, { id: 'next', box: box(78, 180, 170, 214) }, { id: 'ignore', box: box(188, 268, 170, 214) }, { id: 'close', box: box(276, 359, 170, 214) }] },
+    ],
+  },
+  more: null,
+};
+
+const still = (one: Box): Box => one;
+
+function letGo(id: PartId, look: Look, x: number, y: number) {
+  const strips = stripsFor({ id, look, panel: PANEL, width: 343 }, DRAWN);
+  return meantBy(strips, { x, y }, null, still);
+}
+
+const rowsAfter = (id: PartId, look: Look, x: number, y: number) => letGo(id, look, x, y).place?.panel.rows.map((row) => row.map((one) => one.id));
+
+describe('where something is put down', () => {
+  it('is beside the button the finger is over: before its middle, or after it', () => {
+    expect(rowsAfter('ignore', 'name', 30, 78)?.[0]).toEqual(['ignore', 'sentence', 'more']);
+    expect(rowsAfter('ignore', 'name', 170, 78)?.[0]).toEqual(['sentence', 'ignore', 'more']);
+  });
+
+  it('is a row of its own between two rows', () => {
+    expect(rowsAfter('ignore', 'name', 180, 108)?.[1]).toEqual(['ignore']);
+  });
+
+  it('changes nothing where the thing stood', () => {
+    expect(letGo('ignore', 'name', 228, 192).place?.isHome).toBe(true);
+  });
+
+  it('is nowhere in a row without room, which is told apart from no row at all', () => {
+    const { strip, place } = letGo('sentence', 'name', 100, 192);
+    expect(place === null ? 'no room' : place.look).toBe('icon');
+    const levels = letGo('levels', 'name', 100, 28);
+    expect(levels.place === null || levels.place.kind === 'row').toBe(true);
+    expect(strip).not.toBeNull();
+  });
+
+  it('gives the look the thing will have there', () => {
+    const { place } = letGo('ignore', 'name', 350, 28);
+    expect(place && place.panel.line.find(({ id }) => id === 'ignore')?.look).toBe(place?.look);
+  });
+});

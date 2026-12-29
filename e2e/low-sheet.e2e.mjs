@@ -63,10 +63,11 @@ async function drag(page, x, y, dy, steps = 16) {
   await wait(page, 700);
 }
 
-export async function openCasa(ctx, { setup = null, ...settings } = {}) {
+export async function openCasa(ctx, { setup = null, otherBook = null, ...settings } = {}) {
   const page = await ctx.newPage(settings);
   if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
+  if (otherBook) await page.openBook(otherBook);
   await page.openBook(ctx.books.spanish);
   await tapWord(page, 'casa', 0);
   return page;
@@ -500,7 +501,7 @@ export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null && [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
   // It goes back where the reader came from (Ane, 9 Dec): the book, not a list they never opened.
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].some((b) => b.getAttribute('aria-label') === 'Back to Vocabulary')), false, 'no Back to Vocabulary');
-  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed, back in the book' });
 }
 
@@ -611,9 +612,9 @@ export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
   assert.equal(places.length, n, `as many sentences as the panel counted (${counted})`);
   const head = await page.evaluate(() => document.querySelector('#vocab-panel .vt-sheet-phrase .vt-word-top').textContent);
   assert.doesNotMatch(head, /Dictionary|Translation/, 'no source label by the definition');
-  const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back').textContent.trim());
-  assert.equal(back, 'El reloj de la montaña');
-  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
+  // Back would go where Close does, to the book: Close is there alone (Ane, 29 Dec).
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .frame-back')), null, 'no step back beside Close');
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open') === null, { message: 'Vocabulary closed, the book again' });
 }
 

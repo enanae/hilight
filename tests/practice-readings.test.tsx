@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { seen } from './helpers/seen-on-card';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PhraseCard, WordCard } from '../src/app/components/practice/StepCard';
 import { RECOGNISE, REMEMBER, PRODUCE, type Step } from '../src/practice/steps';
@@ -11,7 +12,7 @@ vi.mock('../src/text/word-reading', () => ({ readingOf: () => 'よみ' }));
 afterEach(cleanup);
 
 const found: LookupResult = { ok: true, entry: { word: '家', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house' }] } };
-const reading = () => document.querySelector('.practice-reading')?.textContent ?? null;
+const reading = () => seen('.practice-reading')?.textContent ?? null;
 const turnOver = () => act(() => void fireEvent.click(document.querySelector('.practice-card')!));
 
 function word(step: Step, sentence: string | null) {

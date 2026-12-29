@@ -54,20 +54,19 @@ export async function chooseOnAPhone(ctx) {
   const options = await oneChooseCard(page, ctx);
   assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-task').textContent), 'Pick the word');
-  // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
+  // What is asked about leads on every card (Ane, 29 Dec): the definition, then the sentence with its gap; the three words
   // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
   // The start only: the list of everyday definitions is still being improved ("to speak, to talk" since 26 Dec 2026).
-  assert.match(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), /^to speak\b/);
+  assert.match(await page.evaluate(() => document.querySelector('.practice-meaning').textContent), /^to speak\b/);
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
   const layout = await page.evaluate(() => ({
-    meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
+    sentenceUnder: document.querySelector('.practice-sentence').getBoundingClientRect().top >= document.querySelector('.practice-meaning').getBoundingClientRect().bottom - 1,
     tops: [...document.querySelectorAll('.practice-choice')].map((b) => Math.round(b.getBoundingClientRect().top)),
     oneLine: [...document.querySelectorAll('.practice-choice-text')].every((t) => t.getClientRects().length === 1),
   }));
   assert.ok(layout.oneLine, 'each word on one line');
-  assert.ok(layout.meaningUnder, 'the meaning under the sentence');
+  assert.ok(layout.sentenceUnder, 'the sentence under the definition');
   assert.equal(new Set(layout.tops).size, 3, `the three words stacked, one row each: ${layout.tops}`);
-  assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
   // A wrong pick: a cross on it, at full strength, and a line that says what the word is (Ane, 28 Dec); the right word is

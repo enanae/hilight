@@ -13,10 +13,10 @@
   --control: var(--paper);
 }
 /* The word panel's levels lie on paper in light: there a button takes the tone of a soft card. */
-:root[data-theme='light'] .word-panel > .word-panel-controls {
+:root[data-theme='light'] .word-panel > :is(.word-panel-controls, .edit-panel-foot) {
   --fill: var(--layer-card);
 }
 /* The level rows at the foot of Vocabulary and of a word's page are the paper's colour in all three. */
-.vocab-panel :is(.vt-word-last, .vt-bottom) .joined-row {
+.vocab-panel :is(.vt-word-last, .vt-bottom, .frame-last) .joined-row {
   background-color: var(--paper);
 }

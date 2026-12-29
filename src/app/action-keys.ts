@@ -31,7 +31,7 @@ export const ACTION_KEYS = {
   wholePhrase: 'W',
   /** Add the word to the reader's lists. */
   lists: '+',
-  /** Not sure yet, did not know (Sort's Unknown, Practice's Did not know). */
+  /** Not sure yet, did not know (Sort's Unknown, Practice's Did not know and I don’t know). */
   notKnown: 'ArrowLeft',
   /** Know it (Sort's Known, Practice's Knew it). */
   known: 'ArrowRight',

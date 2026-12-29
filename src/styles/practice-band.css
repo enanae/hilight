@@ -2,20 +2,15 @@
 
 /* The buttons at the bottom sit in a band of their own under a line, across the dialog's width. */
 .practice-content .modal-body {
-  --practice-pad: var(--space-8);
+  --practice-pad: var(--space-6);
 }
-/* The body's padding is the pad the bottom band reaches past, so the band meets the panel's edges also where the
-   frame sets a smaller pad (the laptop column, 16 px): no strips of paper beside or under it (R19). */
+/* The body's padding is the pad the bottom band reaches past, so the band meets the panel's edges at every
+   width: no strips of paper beside or under it (R19). */
 .practice-content > .modal-body {
   padding: var(--practice-pad);
   /* A choice brought into view (a keyboard's focus, a tap on a part showing above the bar) comes clear of the bar
      with Start that stays at the foot, not under it. */
   scroll-padding-bottom: calc(2 * var(--gap-to-edge) + var(--control-h) + var(--gap-groups) + env(safe-area-inset-bottom, 0px));
-}
-@media (max-width: 600px) {
-  .practice-content .modal-body {
-    --practice-pad: var(--space-6);
-  }
 }
 .practice-content .practice-actions {
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
@@ -64,11 +59,22 @@
 .practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
   padding-bottom: var(--practice-bar-foot);
 }
-/* The reason line (ReasonLine.tsx, shared-parts.css) at the foot of the card, on the line above the bar. Two rows of it
-   take their room from the card, which scrolls: on a small phone they ran into the first answer. */
+/* The reason line (ReasonLine.tsx, shared-parts.css) at the foot of the card, on the line above the bar. */
 .practice-content .reason-line {
   flex: none;
   margin: auto 0 0;
+}
+/* Under a card it has one height, whatever it says, so that the card keeps its own. Two rows stand on its foot. */
+.practice-card + .reason-line {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 32px;
+}
+@media (max-height: 700px) {
+  .practice-card + .reason-line {
+    height: 24px;
+  }
 }
 /* 4 px over the bar's line, inside the column's 16 px gap. */
 .practice-content .reason-line + .practice-actions {
@@ -250,7 +256,7 @@
 }
 
 /* The word's parts with the answer (word parts round, WP5): the low word panel's line, set under the definition. */
-.practice-answer .practice-parts {
+.practice-answer-room .practice-parts {
   margin-top: var(--gap-rows);
   padding-top: 0;
   font-size: var(--text-base);

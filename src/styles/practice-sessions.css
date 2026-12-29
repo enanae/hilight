@@ -40,6 +40,7 @@
 }
 /* As wide in the chosen row as in the others: wider there, the words broke onto one more line, and the rows moved when another was chosen. */
 .practice-sources > .practice-source :is(.practice-source-sample, .list-words) .level-mark {
+  margin-inline: 0;
   padding-inline: 4px;
   border-radius: var(--radius-sm);
 }
@@ -55,6 +56,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-rows);
+}
+/* Choose words is before Close, and nothing is left here. */
+.practice-own-actions:not(:has(button)) {
+  display: none;
 }
 .practice-own-actions > .btn-secondary {
   flex: 0 0 auto;

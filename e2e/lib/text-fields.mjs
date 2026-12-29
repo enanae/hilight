@@ -71,15 +71,23 @@ export const TEXT_FIELDS = [
     field: '.dictionary-link input',
     way: [{ place: 'Settings' }, { press: 'Language', within: '.book-tabs' }, { press: 'Dictionary: Wiktionary', within: '.modal', partial: true }, { press: 'your own dictionary service (one that returns JSON)', within: '.ink-menu', partial: true }],
   },
+  {
+    name: 'the name of a word panel',
+    component: 'components/word-panel/own/PanelName.tsx',
+    field: '.panel-name input',
+    way: [{ place: 'Word panel' }, { press: 'Panel and text size', within: '.edit-panel-bar' }, { press: 'Next panel', within: '.edit-panel-choices', partial: true }, { press: 'Next panel: Evening', within: '.edit-panel-choices' }, { press: 'Change the name', within: '.edit-panel-choices', partial: true }],
+  },
   { name: 'a text to paste', bookWords: true, component: 'components/PastePlace.tsx', field: '.paste-field', way: [{ place: 'Home' }, { press: 'Paste a text' }] },
 ];
 
 /**
- * What the walks start with, put on a new device before the app is loaded again: a list with a word, and a phrase
- * without a definition. Runs in the page.
+ * What the walks start with, put on a new device before the app is loaded again: a list with a word, a word
+ * panel with a name, and a phrase without a definition. Runs in the page.
  */
 export async function storeSomethingToRename() {
   localStorage.setItem('hilight-word-lists', JSON.stringify({ es: [{ id: 'animals', name: 'Animals', items: ['casa'], at: 1 }] }));
+  const evening = { letters: 1, line: [{ id: 'word', look: 'line' }, { id: 'definition', look: 'line' }], shown: [], rows: [[{ id: 'levels', look: 'name' }]], more: { line: [], shown: [], rows: [] } };
+  localStorage.setItem('hilight-word-panel', JSON.stringify({ saved: [{ name: 'Evening', panel: evening }] }));
   await new Promise((resolve, reject) => {
     const open = indexedDB.open('hilight-phrases', 1);
     open.onupgradeneeded = () => open.result.createObjectStore('phrases', { keyPath: ['language', 'id'] }).createIndex('by_language', 'language');

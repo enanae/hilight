@@ -4,7 +4,7 @@
    listing every definition with where it comes from. Nothing else on the card moves. */
 .practice-meaning-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--gap-rows);
 }
 .practice-meaning-row > :first-child {
@@ -34,7 +34,7 @@
   position: absolute;
   inset: calc((var(--control-h-small) - var(--target-min)) / 2);
 }
-.practice-answer .practice-check-button {
+.practice-answer-room .practice-check-button {
   margin-top: var(--gap-rows);
 }
 .practice-sheet-scrim {

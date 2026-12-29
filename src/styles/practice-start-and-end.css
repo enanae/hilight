@@ -14,7 +14,8 @@
   align-items: center;
   row-gap: var(--gap-parts);
   min-height: 56px;
-  padding: var(--space-4) var(--space-5);
+  /* The text 16 px inside the card, whose rows lie inside its track. */
+  padding: var(--space-4) calc(var(--space-6) - var(--track-inset));
 }
 /* A choice to press, so the device's face (style guide 6; Ane 14 Dec). */
 .practice-source-name {

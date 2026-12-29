@@ -6,12 +6,14 @@
  *
  * The cell under the finger wears `held`, and the row `sliding` once the finger has left the cell it came down on:
  * from then the browser's own :active look stays on the first cell, so the CSS hides it there (level-band.css).
- * A finger that starts up or down is the page's scroll, as before. Only a finger or a pen slides: a mouse points at
+ * A finger that starts up or down is the page's scroll, as before, and one that drags the levels to another place on the
+ * word panel picks none. Only a finger or a pen slides: a mouse points at
  * each cell, and its hover shows the name already.
  */
 import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { keepSwipeFromScrolling, sidewaysOrScroll } from '../sideways-swipe';
+import { isGrasped } from './components/word-panel/own/dragged';
 
 /** The cells that slide: the level buttons, with names on them or without. Ignore is no level and is not marked. */
 const CELL = ':scope > button[data-slides]:not(:disabled)';
@@ -65,6 +67,7 @@ export function followFinger(row: HTMLElement): () => void {
   };
   const move = (event: PointerEvent) => {
     if (!press || event.pointerId !== press.id) return;
+    if (isGrasped.value) return end();
     if (!press.sliding) {
       const kind = sidewaysOrScroll(event.clientX - press.x, event.clientY - press.y);
       if (kind === 'undecided') return;
@@ -87,7 +90,7 @@ export function followFinger(row: HTMLElement): () => void {
   };
   const up = (event: PointerEvent) => {
     if (!press || event.pointerId !== press.id) return;
-    const { sliding } = press;
+    const sliding = press.sliding && !isGrasped.value;
     const chosen = held;
     end();
     if (!sliding) return; // A tap or a hold that stayed on its cell: the browser's own click picks it.

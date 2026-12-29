@@ -45,12 +45,13 @@ async function openPageFromCard(page) {
 
 const title = (page) => page.evaluate(() => document.querySelector('#vocab-panel.open .vt-word-word')?.textContent ?? null);
 const back = {
-  'the Back button': (page) => page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back').click()),
+  // On a phone a page opened from the book has Close alone, which goes back to the book.
+  'the Back button': (page) => page.evaluate(() => (document.querySelector('#vocab-panel .frame-back') ?? document.querySelector('#vocab-panel .frame-close')).click()),
   Escape: (page) => page.key('Escape'),
   "the phone's back gesture": (page) => page.evaluate(() => history.back()),
 };
-/** The back gesture is a phone's, and Escape a computer's. */
-const waysBack = (device) => Object.entries(back).filter(([way]) => way !== (device === 'laptop' ? "the phone's back gesture" : 'Escape'));
+/** The Back button and the back gesture are a phone's. A computer has the list beside the page, no Back button, and Escape. */
+const waysBack = (device) => Object.entries(back).filter(([way]) => (way === 'Escape') === (device === 'laptop'));
 
 export async function aDigitGivesTheLevelOnEveryPage(ctx) {
   await onEveryPage(ctx, 'laptop', async (page) => {

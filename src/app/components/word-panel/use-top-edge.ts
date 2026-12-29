@@ -10,10 +10,13 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Spring } from '../../../drag-motion';
 import { GLIDE_PACE } from '../../../glide';
 import { canAnimate } from '../../../motion';
+import { isChangingPanel } from '../../own-word-panel';
 import type { OpenPanel } from './open-panel';
 
+/** The word's line; on a panel of the reader's own, with all that is read under it. */
+const LINE = '.word-panel-low.own-panel, .word-panel-low:not(.own-panel) .word-panel-low-line';
 /** What stands above the panel's first row of buttons, and so goes with the top edge. */
-const ABOVE_THE_BUTTONS = ':scope > .panel-message-line, :scope > .word-panel-state, .word-panel-low-line';
+const ABOVE_THE_BUTTONS = `:scope > .panel-message-line, :scope > .word-panel-state, ${LINE}`;
 /** Around the word's line, in px: room for what stands out of its box (a focus ring, the marks on letters). */
 const AROUND = 12;
 
@@ -23,7 +26,7 @@ const loweredLine = (px: number): Keyframe => ({ ...lowered(px), clipPath: `inse
 
 /** Returns what to call when the panel may have grown with no render of it. */
 export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): () => void {
-  /** The low panel's height when last seen, null while it is not one at rest. */
+  /** The low panel's height when last seen, null while it is not one at rest, or is being arranged (own/moves-on-screen.ts). */
   const height = useRef<number | null>(null);
   const spring = useRef<Spring | null>(null);
   const moves = useRef<Animation[]>([]);
@@ -37,11 +40,11 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
 
   const follow = () => {
     const el = element.current;
-    const atRest = el !== null && lowShown && placement?.sheet && !placement.overKeyboard && !pose && !('settling' in el.dataset);
+    const atRest = el !== null && lowShown && !isChangingPanel() && placement?.sheet && !placement.overKeyboard && !pose && !('settling' in el.dataset);
     const was = height.current;
     height.current = atRest ? el.getBoundingClientRect().height : null;
     if (height.current === null) return stop();
-    const line = el!.querySelector('.word-panel-low-line');
+    const line = el!.querySelector(LINE);
     if (was === null || Math.abs(height.current - was) < 0.5 || !line || !canAnimate(el!)) return;
     const { value, speed } = spring.current?.now() ?? { value: 0, speed: 0 };
     stop();

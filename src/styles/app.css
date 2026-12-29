@@ -95,7 +95,8 @@
 /* The one frame of every panel and page, then, on a laptop, the book and the places as paper cards on the desk. */
 @import './panel-frame.css';
 @import './own-word-panel.css';
-@import './change-word-panel.css';
+@import './edit-word-panel.css';
+@import './part-settings.css';
 @import './laptop-layers.css';
 @import './on-desk.css';
 

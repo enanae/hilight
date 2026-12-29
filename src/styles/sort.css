@@ -702,19 +702,9 @@
   flex: none;
   margin-inline-start: auto;
 }
-/* Ignore (and Not a word) beside Close: the same soft capsule, sized to its word. */
+/* Ignore (and Not a word) beside Close. */
 .frame-last .sort-side {
-  flex: none;
-  height: var(--control-h);
-  min-height: var(--control-h);
-  padding: 0 var(--space-6);
-  border: 0;
-  background-color: var(--fill);
-  color: var(--text);
   font-size: var(--text-lg);
-}
-.frame-last:has(.sort-side) > .frame-close {
-  flex: 1 1 0;
 }
 
 /* While dragged, the answer the card heads for sits half above its top corner, ink on a soft fill. */
