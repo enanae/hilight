@@ -8,7 +8,7 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
-import { FingerSpeed } from '../drag-motion';
+import { FingerSpeed } from '../../drag-motion';
 import { onPhraseSheet, stepWord } from '../word-mode';
 import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, sheetRelease, sheetStyle, SWIPE_PX, type SheetHeight, type SheetPlacement } from './popup-place';
 import { visibleArea } from '../visible-area';

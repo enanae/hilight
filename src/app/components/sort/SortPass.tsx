@@ -122,12 +122,11 @@ function SideAnswers({ item, lang, onLonger }: { item: SortItem; lang: string; o
   );
 }
 
-/** True while the card shown was brought back by Undo: the place in the sort went back since the last draw. */
+/** Whether the card shown was brought back by Undo: the place in the sort went back. Kept until the place changes, however often the card is drawn again. */
 function useCameBack(at: number): boolean {
-  const before = useRef(at);
-  const cameBack = at < before.current;
-  before.current = at;
-  return cameBack;
+  const shown = useRef({ at, cameBack: false });
+  if (shown.current.at !== at) shown.current = { at, cameBack: at < shown.current.at };
+  return shown.current.cameBack;
 }
 
 /** "好意 looks like part of a longer word": the longer word to sort instead, when the dictionary knows one, or take it out. */

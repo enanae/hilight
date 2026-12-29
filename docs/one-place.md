@@ -26,6 +26,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Rule | Decided in | Held by |
 |---|---|---|
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
+| How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
+| How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
 | That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem") | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
 | Which downloaded voice reads each language | `CHOICES` and `ON_IPHONE` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |

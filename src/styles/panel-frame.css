@@ -666,8 +666,15 @@
   .frame-page.frame-low.pulled-up:not(.vocab-panel) > .frame-head {
     min-height: 52px;
   }
-  .toc-panel.frame-low.pulled-up > .toc-list,
-  .modal.frame-low.pulled-up > .frame-body {
+  /* On its way between its own height and the page's, the height is the finger's (pull-up.ts). */
+  .toc-panel.frame.frame-low.between-heights,
+  .reader-area.open ~ .toc-panel.frame.frame-low.between-heights,
+  .reader-area.open ~ .toc-panel.frame.frame-low.between-heights[dir='rtl'],
+  .modal.frame-modal.frame-page.frame-low.between-heights {
+    max-height: none;
+  }
+  .toc-panel.frame-low:is(.pulled-up, .between-heights) > .toc-list,
+  .modal.frame-low:is(.pulled-up, .between-heights) > .frame-body {
     flex: 1 1 auto;
   }
 }

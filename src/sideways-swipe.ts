@@ -24,10 +24,14 @@ export function sidewaysOrScroll(dx: number, dy: number, lean = 1): 'undecided' 
   return Math.abs(dx) * lean >= Math.abs(dy) ? 'sideways' : 'scroll';
 }
 
-/** Cancel the touchmoves on `element` while `swiping()` says a sideways swipe is under way. Returns the way to stop. */
-export function keepSwipeFromScrolling(element: HTMLElement, swiping: () => boolean): () => void {
+/**
+ * Cancel the touchmoves on `element` while `swiping()` says a sideways swipe is under way. Something inside it that has
+ * the finger already (a phrase being selected) has cancelled them itself: then `taken` is told. Returns the way to stop.
+ */
+export function keepSwipeFromScrolling(element: HTMLElement, swiping: () => boolean, taken?: () => void): () => void {
   const hold = (event: TouchEvent) => {
-    if (event.cancelable && swiping()) event.preventDefault();
+    if (event.defaultPrevented) taken?.();
+    else if (event.cancelable && swiping()) event.preventDefault();
   };
   // Not passive: it cancels the touch's scrolling.
   element.addEventListener('touchmove', hold, { passive: false });

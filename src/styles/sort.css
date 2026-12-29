@@ -535,9 +535,6 @@
   position: relative;
   touch-action: pan-y;
 }
-.practice-card.practice-swipe:not(.dragging) {
-  transition: transform var(--dur-fast) var(--ease-arrive);
-}
 .practice-card.practice-swipe .sort-swipe-label {
   top: 0;
 }
@@ -763,10 +760,10 @@
   margin-inline-end: calc(var(--space-6) - var(--space-4));
 }
 /* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
-.frame-low.pulled-up .sort-pass {
+.frame-low:is(.pulled-up, .between-heights) .sort-pass {
   flex: 1 1 auto;
 }
-.frame-low.pulled-up .sort-pass .sort-card:not(.under) {
+.frame-low:is(.pulled-up, .between-heights) .sort-pass .sort-card:not(.under) {
   justify-content: center;
 }
 

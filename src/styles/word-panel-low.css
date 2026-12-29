@@ -27,6 +27,26 @@
   padding: 0 var(--panel-gutter);
   overflow: hidden;
 }
+/* Its top edge on the way to a new height (use-top-edge.ts): the panel's paper is a sheet of its own that moves behind
+   what the panel holds, long enough at its foot to reach the screen's edge wherever it is. */
+.word-panel-low-sheet[data-edge-moves] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.word-panel-low-sheet[data-edge-moves]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px 0 -100vh;
+  border-top: 1px solid var(--border);
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-up);
+}
+.word-panel-low-sheet[data-edge-moves] :is(.hl-popup-body, .word-panel-low) {
+  overflow: visible;
+}
 .word-panel-low {
   display: flex;
   align-items: center;

@@ -61,6 +61,8 @@ describe('a word\'s family tree', () => {
     expect(circle('deshacer').querySelector('b')?.textContent).toBe('hac');
     expect(circle('hacer').classList.contains('vb-node-centre')).toBe(true);
     expect(circle('rehacer').querySelector('.vb-node-gloss')?.textContent).toBe('to redo');
+    // The definition is English inside a section in the book's language: the browser divides long words by its rules.
+    expect(circle('rehacer').querySelector('.vb-node-gloss')?.getAttribute('lang')).toBe('en');
     // A relative not met and without a level wears no mark yet.
     expect(circle('deshacer').querySelector('.panel-word.vb-unmarked')).toBeTruthy();
   });
