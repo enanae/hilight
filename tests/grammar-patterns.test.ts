@@ -876,6 +876,17 @@ describe('Japanese patterns that look like plain words (29 Dec 2026)', () => {
   });
 });
 
+describe('Turkish kadar (29 Dec 2026)', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-tr.txt', 'utf8'));
+  const found = (...tokens: [string, string][]) => patternsIn(spaced(...tokens), file).map((at) => at.pattern.shown);
+
+  it('means "until" after a word in -a or -e, and "as … as" after any other', () => {
+    expect(found(['acıkana', 'acıkmak'], ['kadar', 'kadar'])).toEqual(['-a kadar']);
+    expect(found(['eve', 'ev'], ['kadar', 'kadar'])).toEqual(['-a kadar']);
+    expect(found(['senin', 'sen'], ['kadar', 'kadar'])).toEqual(['kadar']);
+  });
+});
+
 describe('Japanese set phrases (17 Dec)', () => {
   const ja = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
 

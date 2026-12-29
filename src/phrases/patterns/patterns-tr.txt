@@ -12,7 +12,8 @@ değil mi	isn't it? don't you? (güzel, değil mi? it's nice, isn't it?)	değil 
 -mek için	to, in order to (öğrenmek için: to learn)	-mek|-mak|-meye|-maya|-mesi|-ması|-mesini|-masını için
 -mış gibi	as if (hiçbir şey olmamış gibi: as if nothing had happened)	-mış|-miş|-muş|-müş|-mışçasına gibi
 gibi	like, as (bir çocuk gibi: like a child)	… gibi
-kadar	as … as, as much as; until (senin kadar uzun: as tall as you)	… kadar
+-a kadar	until, up to, as far as (sabaha kadar: until morning, eve kadar: as far as the house)	-ana|-ene|-aya|-eye|-ıya|-iye|-uya|-üye|-ına|-ine|-una|-üne|-lara|-lere|sabaha|akşama|eve|bugüne|güne|yaşa|saate kadar
+kadar	as … as, as much as (senin kadar uzun: as tall as you)	!-ana|!-ene|!-aya|!-eye|!-ıya|!-iye|!-uya|!-üye|!-ına|!-ine|!-una|!-üne|!-lara|!-lere|!sabaha|!akşama|!eve|!bugüne|!güne|!yaşa|!saate kadar
 #
 # A2
 -mek zorunda	have to, must (gitmek zorundayım: I have to go)	@MEK zorunda|zorundayım|zorundasın|zorundayız|zorundasınız|zorundalar|zorundaydım|zorundaydı|zorundadır =kalmak?

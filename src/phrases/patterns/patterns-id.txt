@@ -6,7 +6,7 @@
 # A1
 sudah + verb	already, has done (saya sudah makan: I have eaten)	sudah|udah !lah|!pasti|!tentu|!saatnya|!waktunya
 sedang + verb	is doing, are doing (saya sedang makan: I am eating)	!yang|!cukup|!ukuran|!tingkat|!kelas sedang me-|!mereka|!merah|!meja|!merek|!media|!mei|!mesin|!medan|!medis|!meter|!mewah|ber-|!beras|!beragam|!berapa|!berat|!berita|!bersih|!berani|makan|minum|tidur|duduk|pergi|mandi|main|di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam|apa
-akan + verb	will, is going to (saya akan pergi: I will go)	!tidak|!takkan|!karena|!sadar|!lupa|!percaya|!cinta|!-an akan !hal|!adanya
+akan + verb	will, is going to (saya akan pergi: I will go)	!tidak|!takkan|!karena|!sadar|!lupa|!percaya|!cinta akan !hal|!adanya
 belum + verb	not yet, has not done (saya belum makan: I have not eaten yet)	belum !lama|!tentu|!pernah|!lagi
 tidak + verb or adjective	not, does not (saya tidak tahu: I don't know)	tidak|tak|nggak|gak|enggak !hanya|!pernah|!lagi|!akan|!ada|!bisa|!dapat|!boleh|!usah|!perlu|!seperti|!hanyalah
 bukan + noun	is not, not (ini bukan buku saya: this is not my book)	bukan !hanya|!main|!saja|!berarti|!cuma|!sekadar
@@ -24,7 +24,7 @@ paling + adjective	the most (paling besar: the biggest)	paling !tidak|!sedikit|!
 ter- + adjective	the most (terbesar: the biggest)	terbesar|terkecil|terbaik|terburuk|tertinggi|terendah|terpanjang|terpendek|tercepat|terindah|tercantik|tertua|termuda|terbanyak|terkuat|terjauh|terdekat|terkaya|termurah|termahal|terpenting
 se- + adjective	equally, just as (sebesar rumah: as big as a house)	sebesar|sekecil|setinggi|serendah|secepat|sekuat|sebaik|seburuk|secantik|seindah|semahal|semurah|sekeras|sebanyak|setua|semuda !mungkin|!mana|!ini|!itu|!yang|!apa
 sama + adjective + nya	just as … as (sama besarnya: just as big)	sama -nya|!halnya|!lainnya|!artinya
-jangan + verb	don't (jangan lari: don't run)	jangan !sampai|!lupa|!pernah|!-kan|!lagi|!lah
+jangan + verb	don't (jangan lari: don't run)	jangan !sampai|!lupa|!pernah|!lagi|!lah
 jangan lupa	don't forget to	jangan lupa
 belum pernah	never yet, have never (saya belum pernah ke Bali: I have never been to Bali)	belum pernah
 tidak pernah	never (dia tidak pernah tidur: he never sleeps)	tidak|tak|nggak|gak pernah

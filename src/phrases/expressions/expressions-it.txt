@@ -1,4 +1,4 @@
-a babbo morto	after a long period of time, never; in a lazy, unwilling manner
+a babbo morto	who knows when, a long time from now
 a bella posta	on purpose, intentionally, deliberately
 a bestia	carelessly, poorly, roughly
 a bisdosso	bareback (without a saddle)
@@ -402,7 +402,7 @@ al contrario	on the contrary, contrariwise; backwards, back to front
 al coperto	under shelter, under cover
 al corrente	informed
 al cospetto di	In the presence of; before
-al dente	Firm to the bite, cooked just right.; Just right to the bite.
+al dente	cooked but still firm to the bite
 al dettaglio	of or by retail; retail
 al di fuori di	outside of
 al di là di	beyond
@@ -498,7 +498,7 @@ alla perfine	finally
 alla pescatora	served with seafood (typically of pasta)
 alla portata di	available to; accessible to
 alla puttanesca	served with tomatoes, olives, anchovies, garlic and capers; puttanesca
-alla raffaella	in the manner of Raphael
+alla raffaella	in the style of Raphael
 alla rinfusa	randomly, at random; higgledy-piggledy
 alla rovescia	upside down; inside out
 alla salute	cheers, to your health
@@ -824,7 +824,7 @@ costi quel che costi	whatever the cost, whatever it takes, no matter what
 così come	as well as, just as
 così cosà	so-so (neither well nor poorly)
 così così	so-so
-così e cosà	in this precise manner; just so, thus and so
+così e cosà	like this and like that
 così e così	just so, thus and so
 così sia	so be it
 creare un polverone	to make the fur fly; to cause a stir or make a fuss
@@ -1555,7 +1555,7 @@ in lontananza	in the distance
 in luogo di	in place of
 in malam partem	in malam partem
 in malo modo	rudely
-in maniche di camicia	in an informal, shirt-sleeve manner
+in maniche di camicia	in shirt sleeves
 in massa	en masse
 in materia	on the subject (of)
 in materia di	on the subject of, concerning
@@ -1900,7 +1900,7 @@ mordersi la lingua	to put your foot in your mouth
 mordersi le dita	to regret, repent; to regret, grieve
 mordersi le mani	to regret, repent; to regret, grieve
 mordi e fuggi	flying visit; here today, gone tomorrow
-more uxorio	as husband and wife; in a manner similar to a common-law marriage
+more uxorio	living together as husband and wife
 mostrare i denti	to make it clear that you are ready to react aggressively; to bare your teeth
 mostrare il dito medio	to give the finger
 muovere cielo e terra	to move heaven and earth
@@ -2000,7 +2000,7 @@ ora come ora	for the time being, at the moment
 ora di punta	rush hour
 ora o mai più	now or never
 ordine del giorno	agenda
-orza alla banda	Order to bring the tiller up to the bulwark, in order to put the bow into the wind.
+orza alla banda	turn hard into the wind! (an order on a ship)
 pan per focaccia	tit for tat equivalent retribution, an eye for an eye, returning exactly what you get
 papale papale	clearly, openly, directly, frankly; as a matter of fact, forthcomingly, truth to tell
 parare il colpo	to defend yourself from hazards, criticisms, etc.; to fend off difficulties

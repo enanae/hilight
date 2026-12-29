@@ -3035,7 +3035,7 @@ ha mye å si	to matter a lot; to count for a lot
 ha nervene i høyspenn	to be on edge
 ha nerver av stål	to have nerves of steel
 ha noe under topplokket	have something in your head, i.e. have brains; intelligence
-ha noen på si	To have a bit on the side, extramarital affair.
+ha noen på si	to have an affair
 ha null penger	to have no money
 ha omløp i hodet	to be quick on the uptake
 ha opp i halsen	to be fed up with
@@ -3785,7 +3785,7 @@ i minste laget	rather too small; on the small side
 i miskreditt	in disgrace; in disrepute
 i morgen	tomorrow
 i morgen den dag	tomorrow at the latest
-i morgen formiddag	tomorrow morning.
+i morgen formiddag	tomorrow morning
 i morgen tidlig	tomorrow morning
 i morges	this morning
 i motsetning til	in contrast to
@@ -4182,7 +4182,7 @@ ilske seg opp	to get worked up
 ilskne til #	to get angry
 importere fra #	to import from
 importere fra *	to import from
-in flagranti	in the act of committing a misdeed; red-handed.; while performing sexual activity.
+in flagranti	in the act, red-handed
 in situ	in situ
 informere om #	to inform about; to tell about
 informere om *	to inform about; to tell about
@@ -5422,7 +5422,7 @@ med unntak av	except for
 med unntak av #	except for; with the exception of
 med urette	wrongly; without reason
 med velberådd hu	deliberately; after careful thought
-med vennlig hilsen	With friendly greetings.
+med vennlig hilsen	kind regards
 med vilje	on purpose; deliberately
 med våpen i hånd	by force of arms
 med åpent sinn	with an open mind
@@ -5770,7 +5770,7 @@ overlate til #	to leave (something to someone), entrust to, hand over to
 overlate til *	to leave (something to someone), entrust to, hand over to
 overlate til seg selv	to leave to your own devices
 overlesse * med arbeid	to overload with work
-overleve seg selv	to outlive yourself; to become obsolete
+overleve seg selv	to become out of date
 overraske med #	to surprise with
 overta ansvaret for #	to take over responsibility for
 overta ansvaret for *	to take over responsibility for
@@ -5990,8 +5990,8 @@ på fallrepet	at the very end; in parting
 på fastende hjerte	on an empty stomach
 på felgen	on its rim; worn out; in a bad way
 på ferde	going on
-på fersk gjerning	In the act of committing a misdeed.
-på fersken	In the act of committing a misdeed.
+på fersk gjerning	in the act, red-handed
+på fersken	in the act, red-handed
 på flekken	on the spot; right away
 på flott	afloat
 på flyende flekken	on the spot; immediately
@@ -8175,7 +8175,7 @@ ta muter av *	to show who is boss
 ta mål av #	to size up
 ta mål av *	to size up
 ta mål av seg	to aim to, to set your mind on
-ta noen på ordet	To take someone at their word
+ta noen på ordet	to take somebody at their word
 ta notis av #	to take notice of
 ta nuven av #	to put someone in their place
 ta oksen ved hornene	to take the bull by the horns
@@ -9515,8 +9515,8 @@ ynke seg	to whimper; to moan
 ynkes over #	to pity; to feel sorry for
 yppe seg	to show off; to swagger
 ytre seg	to express yourself; to manifest itself
-à la	a la; in the style or manner of; resembling or inspired by
-à la grecque	in the Greek style or manner; after a Greek pattern
+à la	in the style of, like
+à la grecque	the Greek way
 à la mode	a la mode; fashionably, according to the latest fashion or current style; modern
 à poeng med	having the same number of points as; level on points with
 å absorbere væske	to absorb liquid

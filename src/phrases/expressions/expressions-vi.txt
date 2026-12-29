@@ -71,7 +71,7 @@ bằng không	otherwise; if not; else
 bằng mọi giá	at all costs
 bặt vô âm tín	missing; whereabouts unknown; complete radio silent
 bế quan toả cảng	to cut off a country from the outside world
-bế quan tỏa cảng	Traditional tone placement spelling of bế quan toả cảng.
+bế quan tỏa cảng	to close a country to foreign trade
 bỉ sắc tư phong	is rich in this is poor in that; (figurative) you cannot have it both ways
 bị bắt	to be arrested, to be caught
 bị bệnh	to be ill
@@ -125,7 +125,7 @@ chó ngáp phải ruồi	a dog who gets a fly in its mouth when it's yawning; no
 chôn nhau cắt rốn	where you were born; (the place) of your birth
 chù vù	swellingly
 chú mày	you, boy (addressing a younger or socially inferior male)
-chúc may mắn	Wish you well.; Good luck.
+chúc may mắn	good luck
 chúc mừng năm mới	^ Happy Lunar New Year!; Happy New Year!
 chúc mừng sinh nhật	^ happy birthday!
 chúng mình	we/us (inclusive)
@@ -160,7 +160,7 @@ chốc chốc	every short while, every moment
 chứ lị	of course, certainly
 chừng nào	when; how much more
 con dại cái mang	the child's mistakes fall on the parents
-con gái con đứa	what kind of girl that...
+con gái con đứa	what kind of girl does that (said with disapproval)
 con này	she/her, this gal we're talking about; I/me, a female who ain't afraid of no one
 cung hỉ phát tài	^ May you have a prosperous New Year!
 cà chớn	rude, sassy, insolent
@@ -171,7 +171,7 @@ cá mè một lứa	birds of a feather flock together
 các hạ	you
 cách đây	ago
 cái gì	something
-cái gọi là	that which is called...
+cái gọi là	what is called, the so-called
 cái nào	which one
 cái này	this
 cái này là gì	what is this?
@@ -348,7 +348,7 @@ hết thảy	each and every; all
 hết trơn	all; completely
 hết trơn hết trọi	all; completely; totally
 hết ý	excessively; mightily
-họa may	Traditional tone placement spelling of hoạ may.
+họa may	perhaps, with a little luck
 hốt nhiên	suddenly; all of a sudden; unexpectedly
 hồng nhan hoạ thuỷ	charming beauty who makes men fall and leads to disasters; dangerous woman; femme fatale
 hổm rày	"from then till now"; these days
@@ -365,7 +365,7 @@ khi và chỉ khi	when and only when; if and only if
 khi ấy	then; at that time
 khoẻ như voi	very healthy and strong
 khuynh gia bại sản	to lose all of your assets, wealth, and housing; to go pear-shaped
-khác máu tanh lòng	Different blood breeds fishy hearts.
+khác máu tanh lòng	people outside the family are never as close
 khác với	different from
 khò khò	^ zzz
 khôn xiết	indescribably, enormously
@@ -406,7 +406,7 @@ kì thực	actually; in reality
 kính coong	^ ding dong
 kính gửi	to, dear (at the start of a formal letter)
 kính lão đắc thọ	if you respect the elderly, you'll extend your lifespan
-kĩu kịt	^ Describes the squeak made by carrying a loaded carrying pole.
+kĩu kịt	^ creaking (of a carrying pole with a heavy load)
 kẻ hầu người hạ	servants
 kế đến	immediately after; after (that)
 kể ra	actually, in fact
@@ -498,7 +498,7 @@ mắt nhắm mắt mở	bleary-eyed; turning a blind eye
 mặc dù	although; though
 mặc dù vậy	in spite of that
 mặc tình	to your heart's content
-mặt búng ra sữa	baby-faced.
+mặt búng ra sữa	baby-faced, very young
 mặt khác	conversely; on the other hand; on the flipside
 mẹ nó	you, our child(ren)'s mom; she/her, your child(ren)'s mom
 mẹ tròn con vuông	round mother, squared baby
@@ -568,7 +568,7 @@ nghĩ về	to think about
 ngoài ra	besides; additionally; in addition
 ngoài việc	apart from
 ngoại trú	not inside a school or a hospital
-ngoảnh đi ngoảnh lại	Describes time passing in a flash.
+ngoảnh đi ngoảnh lại	before you know it, in no time
 ngàn trùng	impossibly; insurmountably
 ngàn xưa	from time immemorial; long ago
 ngày càng	more and more (as days go by)
@@ -599,7 +599,7 @@ nhà ngươi	thou, thee
 nhà quân	I; me; we; us
 nhân dịp	on the occasion of
 nhân tiện	incidentally; conveniently; by the way
-nhân định thắng thiên	Man's determination will conquer nature.
+nhân định thắng thiên	people can overcome nature if they are determined
 nhìn chằm chằm	to stare
 như cá gặp nước	to be in your element
 như gió	like the wind
@@ -616,7 +616,7 @@ nhất tiếu thiên kim	a beautiful woman's smile is extremely precious
 nhất tề	to a man; unanimously
 nhận được	to receive
 nhập gia tuỳ tục	when in Rome, do as the Romans do
-nhập gia tùy tục	Traditional tone placement spelling of nhập gia tuỳ tục.
+nhập gia tùy tục	when in Rome, do as the Romans do
 nhắm mắt nhắm mũi	irresponsibly
 nhồm nhoàm	^ nom nom nom
 nhớ lại	to remember, to think back
@@ -639,7 +639,7 @@ nôm na	in crude terms; in layman's terms; essentially; basically
 năm nay	this year
 năm sau	next year; a year later
 năm thì mười hoạ	very rarely, once in a blue moon
-năm thì mười họa	Traditional tone placement spelling of năm thì mười hoạ.
+năm thì mười họa	once in a blue moon, very rarely
 nơi nào	where, which place
 nơi nào đó	somewhere
 nơi nơi	everywhere
@@ -659,7 +659,7 @@ nứt đố đổ vách	to be loaded; to be filthy rich
 nửa chừng	half-done; unfinished; halfway (through)
 nửa vời	half-assedly
 nữa là	let alone
-oan gia ngõ hẹp	foes in a narrow alleyway.; much as you want to, you cannot avoid your foe.
+oan gia ngõ hẹp	you always run into the person you want to avoid
 oàm oạp	imitative of the sound of waves breaking on a hard object
 phi công trẻ	Young pilot; Bachelor
 phiên phiến	half-assedly
@@ -785,7 +785,7 @@ thấy chưa	^ you see?; I told you so!
 thấy mồ	very much
 thần nanh đỏ mỏ	kind of bird-like monster in Vietnamese folklore that pecks the dead
 thậm chí	even
-thậm thụt	in a roving and sneaky manner
+thậm thụt	in and out secretly
 thật không	really
 thật không may	unfortunately
 thật là	really, so; what a (thật là một truyện cười: what a joke)
@@ -797,11 +797,11 @@ thằng này	he/him, this guy we're talking about; I/me, a male who ain't afraid
 thẳng cánh	without restraint
 thẳng cẳng	still
 thẳng như ruột ngựa	straightforward; honest; blunt; without guile or hidden motives
-thẳng rẵng	still, often in an exhausted manner
+thẳng rẵng	flat out, stretched out
 thế là	and so, and then
 thế mà	but; however; yet; still; nevertheless; for all that
 thế nhưng	but then
-thế nào	how; what; in what manner; in what way; inevitably, somehow or other, one way or another
+thế nào	how, what; somehow, for sure
 thế này	like this
 thế thì	so; then; in that case
 thế à	^ really, truly
@@ -813,7 +813,7 @@ thực ra	actually; in fact; really
 thực sự	really, indeed, actually
 thực tế là	the fact is that
 ti chức	I
-tiến thoái lưỡng nan	it's difficult either to advance or to retreat.
+tiến thoái lưỡng nan	stuck, unable to go forward or back
 tiết kiệm tiền	to save money
 tiểu đệ	I
 tiện thể	while ... at it
@@ -890,9 +890,9 @@ tíu tít	persistently; bustlingly
 tò te	^ toot-toot
 tóm lại	to recapitulate, in conclusion; in brief, in summary, in short
 tóp tép	imitative of the sound your mouth made when munching food
-tùy theo	Traditional tone placement spelling of tuỳ theo.
-tùy thời	Traditional tone placement spelling of tuỳ thời.
-túc tắc	to be in an unhurried yet regular manner
+tùy theo	depending on
+tùy thời	depending on the situation
+túc tắc	slowly but steadily
 tơi bời	in tatters; raggedly
 tương hỗ	mutually; each other; one another
 tương thân tương ái	to be altruistic and charitable to each other, especially in times of crisis or disaster
@@ -991,7 +991,7 @@ xong phim	the movie has ended; I'm/we're screwed; I'm/we're done for
 xoành xoạch	continuously; constantly; often, esp. as if on a whim
 xuyên suốt	during; throughout
 xuất kì bất ý	when least expected, to catch somebody unawares
-xô bồ	grossly (in a disgusting manner), boorishly
+xô bồ	chaotic, all mixed up
 xơ xác	denuded; withered; bare; abject
 xưa kia	formerly; in the past
 xưa nay	since always
@@ -1007,14 +1007,14 @@ yêu nhau	to love each other, to be in love
 à ơi	^ a sound made when singing a baby to sleep
 á à	^ aha, sound made when being surprised by a sudden realization
 ác cái là	the risk is, the difficulty is (therefore unable to do the aforementioned thing)
-ác giả ác báo	what goes around comes around; you reap what you sow; as you sow, so shall you reap.
+ác giả ác báo	what goes around comes around
 ác một cái là	the risk is, the difficulty is (therefore unable to do the aforementioned thing)
 ác nhân sát đức	to act cruelly, brutally, without conscience
 ác như hùm	extremely cruel and brutal
 ái chà	^ oh, well, well
 ái dà	^ oh dear, oh
 ái khanh	"my dear courtier"; "my darling consort"; you
-âm cực dương hồi	At the end of yin, yang returns.; All things are difficult before they become easy.
+âm cực dương hồi	when things are at their worst, they begin to get better
 ây da	^ aiya, ouch, ugh
 ì oạp	imitative of the sound of waves breaking on a hard object
 ít khi	seldom, rarely
@@ -1030,11 +1030,11 @@ yêu nhau	to love each other, to be in love
 ăn chắc mặc bền	to prioritize durability and utility over luxury or aesthetics
 ăn miếng trả miếng	tit for tat
 ăn nhờ ở đậu	to live in someone else's house and rely on them for food and shelter
-ăn thùng uống vại	to consume food and drink in a coarse, unrefined, or immoderate manner
+ăn thùng uống vại	to eat and drink far too much
 ăn to nói lớn	to be straightforward, bold, and decisive in your conduct and speech
 ăn trắng mặc trơn	to live a life of leisure, comfort, and wealth
 ăn tàn phá hại	to be a ne'er-do-well or a parasite on your family or society
-ăn tục nói phét	to be unrefined, vulgar, and dishonest in your speech and conduct
+ăn tục nói phét	to be rude and boastful
 ăn xổi ở thì	short-sighted, lacking foresight; temporary, makeshift
 đa mưu túc trí	resourceful
 đa tạ	^ many thanks, thank you very much
