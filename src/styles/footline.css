@@ -72,6 +72,7 @@
   --face-room: 6px;
   align-self: flex-start;
   min-width: var(--target-min);
+  max-width: calc(100% + 2 * var(--face-room));
   margin: calc(-1 * var(--face-room));
   padding: var(--face-room);
 }
@@ -99,8 +100,7 @@
   inset: 0;
 }
 .footline-row > .footline-levels,
-.footline-contents,
-.footline-under-name {
+.footline-contents {
   position: relative;
   z-index: 1;
 }
@@ -114,9 +114,9 @@
 }
 /* It keeps its line's height with nothing in it, so that the name never moves. */
 .footline-under-name {
+  position: relative;
   display: flex;
   min-height: 1.4em;
-  pointer-events: none;
 }
 
 /* The bar is as wide as the screen and stands at its foot: the keyboard's ring goes inside it, clear of its edge, all

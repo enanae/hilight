@@ -62,13 +62,20 @@ export function BookName({ title, lang, id }: { title: string; lang?: string; id
   );
 }
 
-/** The book's name over how far the reader is in it: `children` is the second line. The name is not pressable here, but keeps the place of the button that opens Contents (Footline.tsx). */
-export function NameAndPlace({ children, ...book }: { title: string; lang?: string; id?: string; children?: ComponentChildren }): JSX.Element {
+/** The name where it cannot be pressed: it keeps the place of the button that opens Contents (Footline.tsx). */
+export function StillName(book: { title: string; lang?: string; id?: string }): JSX.Element {
+  return (
+    <span class="footline-contents">
+      <BookName {...book} />
+    </span>
+  );
+}
+
+/** The book's name over how far the reader is in it: `children` is the second line. */
+export function NameAndPlace({ name, children }: { name: JSX.Element; children?: ComponentChildren }): JSX.Element {
   return (
     <span class="footline-book">
-      <span class="footline-contents">
-        <BookName {...book} />
-      </span>
+      {name}
       <span class="footline-under-name">{children}</span>
     </span>
   );

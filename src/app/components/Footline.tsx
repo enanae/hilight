@@ -18,7 +18,7 @@ import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { topStrip } from '../top-strip';
 import { BookLevelsButton, BookLevelsPanel } from './BookLevels';
-import { BookName, ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
+import { BookName, ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook, StillName } from './bottom-bar-parts';
 import { HomeMark } from './HouseMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, bookKey, closeDialog, language, languageName, modal, openPractice, openVocabulary, panel } from '../state';
@@ -168,7 +168,7 @@ export function Footline() {
       <div ref={root} id="footline" class="footline">
         {opening.value?.first && (
           <div class="footline-row" dir="auto" aria-hidden="true">
-            <NameAndPlace id="book-title" title={title} lang={language.value} />
+            <NameAndPlace name={<StillName id="book-title" title={title} lang={language.value} />} />
           </div>
         )}
       </div>
@@ -205,13 +205,10 @@ export function Footline() {
       {levelsShown && !open && <BookLevelsPanel />}
       {/* ⋯, which is Close while something is open, takes every press on the line that the other two buttons do not (footline.css). */}
       <div class="footline-row" dir={reader.rtl.value ? 'rtl' : undefined}>
-        <span class="footline-book">
-          <BookButton title={title} />
-          <span class="footline-under-name">
-            <Position />
-            <WaitLine />
-          </span>
-        </span>
+        <NameAndPlace name={<BookButton title={title} />}>
+          <Position />
+          <WaitLine />
+        </NameAndPlace>
         {/* Keyed by the book, so that a new book's bar fills at once rather than growing from the last one's. */}
         {levelsShown && <BookLevelsButton key={bookKey(book)} />}
         <button
