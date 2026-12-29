@@ -47,7 +47,7 @@ import { whenReaderPauses } from '../reader-pause';
 import { formsWithLevelOf, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/tables-in-use';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { readStored, writeStored } from '../storage';
-import { spellingKeyOf } from '../text/word-key';
+import { oneWordForm, spellingKeyOf } from '../text/word-key';
 import type { DictionaryEntry } from '../types';
 
 export interface FormStore {
@@ -544,7 +544,7 @@ export function createFormStore({
 
 /** The dictionary form an entry gives for the word it was asked for: its lemma for an inflected form, else the form it was found under. */
 export function entryForm(word: string, entry: DictionaryEntry): string {
-  return entry.lemma ?? entry.word ?? word;
+  return oneWordForm(word, entry.lemma ?? entry.word ?? word);
 }
 
 /**
