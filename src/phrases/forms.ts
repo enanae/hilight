@@ -47,7 +47,7 @@ import { whenReaderPauses } from '../reader-pause';
 import { formsWithLevelOf, formTableSettled, onFormTable, tableAnswer, type TableAnswer } from '../forms/tables-in-use';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { readStored, writeStored } from '../storage';
-import { oneWordForm, spellingKeyOf } from '../text/word-key';
+import { oneWordForm, oneWordForms, spellingKeyOf } from '../text/word-key';
 import type { DictionaryEntry } from '../types';
 
 export interface FormStore {
@@ -205,7 +205,7 @@ function keptReadings(readings: Readings, each: (language: string, word: string,
   const of = (language: string): Map<string, string> => {
     let map = known.get(language);
     if (!map) {
-      known.set(language, (map = readings.read(language)));
+      known.set(language, (map = oneWordForms(readings.read(language))));
       for (const [word, form] of map) if (form !== word) each(language, word, form);
     }
     return map;
@@ -484,7 +484,7 @@ export function createFormStore({
 
     learn(language, word, answer, keep = false) {
       // A word that shows another word's level stays with that word: looking it up never takes away the level it shows.
-      const form = saved.showsLevelOf(language, word) ?? answer;
+      const form = oneWordForm(word, saved.showsLevelOf(language, word) ?? answer);
       forget(language);
       const map = of(language);
       if (form === word) {
@@ -523,7 +523,8 @@ export function createFormStore({
 
     readingOf: (language, word) => readAsOf(language).get(word),
 
-    readAs(language, word, form) {
+    readAs(language, word, answer) {
+      const form = oneWordForm(word, answer);
       const map = readAsOf(language);
       const earlier = map.get(word);
       if (earlier === form) return;
@@ -556,7 +557,8 @@ export function entryForm(word: string, entry: DictionaryEntry): string {
 export function entryForms(word: string, entry: DictionaryEntry): string[] {
   const offered = [entryForm(word, entry)];
   for (const definition of entry.definitions) {
-    if (definition.formOf && definition.lemma && !offered.includes(definition.lemma)) offered.push(definition.lemma);
+    const form = definition.formOf && definition.lemma && oneWordForm(word, definition.lemma);
+    if (form && !offered.includes(form)) offered.push(form);
   }
   return offered;
 }

@@ -219,6 +219,8 @@ def main():
         word named is no dictionary word here (Internet, written with a capital; प्रधानमंत्री for the two words प्रधान मंत्री),
         the page's own word is the dictionary word. Forms already known keep their words, so no level a reader has saved
         moves to another word, and a word with a page of its own (the surname शर्मा) is no form (29 Dec 2026).
+        Only the Polish table has been built with it so far. In Russian, Dutch, Hindi and German it hardly helped, and Turkish
+        got worse: count the words without a definition before and after when another table is built.
         """
         known = {form for form, words in lemmas_of.items() if dictionary_forms(words, lemmas)}
         filled = defaultdict(list)

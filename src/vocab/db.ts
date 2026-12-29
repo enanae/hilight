@@ -10,7 +10,7 @@ import { connectionLost, isQuotaError, onBeforeRetry, onConnectionLost, readStor
 import type { DictionaryEntry, VocabRow } from '../types';
 import type { KeptBookRead } from './book-read';
 import { slicePauses } from '../reader/slices';
-import { oneWordForm } from '../text/word-key';
+import { oneWordForms } from '../text/word-key';
 import { againWhenShown, endWhenPutAway, isPutAway } from '../put-away';
 
 interface LemmaRow {
@@ -518,9 +518,7 @@ export async function deleteWords(language: string, words: string[]): Promise<vo
 
 /** Cached dictionary forms: word -> lemma, or null when Wiktionary has no entry for the word. */
 export async function getLemmas(language: string): Promise<Map<string, string | null>> {
-  const lemmas = await getLemmasAsStored(language);
-  for (const [word, lemma] of lemmas) if (lemma !== null) lemmas.set(word, oneWordForm(word, lemma));
-  return lemmas;
+  return oneWordForms(await getLemmasAsStored(language));
 }
 
 /** The same as they were stored: until 2.5.0 some name several words ("so eine" for sonne). */

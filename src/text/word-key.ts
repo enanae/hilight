@@ -142,6 +142,10 @@ export function findByKey(text: string, wanted: string, language: string): { sta
  */
 export const oneWordForm = (word: string, form: string): string => (form.includes(' ') && !word.includes(' ') ? word : form);
 
+/** Kept dictionary forms by that rule: an earlier version kept phrases among them. */
+export const oneWordForms = <Form extends string | null>(kept: ReadonlyMap<string, Form>): Map<string, Form | string> =>
+  new Map(Array.from(kept, ([word, form]) => [word, form && oneWordForm(word, form)]));
+
 /** Whether two spellings are the same word in the language. */
 export function sameWord(a: string, b: string, language: string): boolean {
   return a === b || wordKeyOf(a, language) === wordKeyOf(b, language);
