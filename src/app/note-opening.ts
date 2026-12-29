@@ -10,7 +10,7 @@ import { reader } from './book-reader';
 
 /**
  * Put the word's previous lookup on the popup, then remember this one in its place. A word the panel went on to after a
- * mark (R18), or opened for a tip, is not a look-up: it does not go in the reading diary as looked up, nor become the
+ * mark (R18), or opened for a tip or to arrange the panel, is not a look-up: it does not go in the reading diary as looked up, nor become the
  * word's "last looked up" place, nor the word Vocabulary opens on (R21). One reached with Next or Previous goes in the
  * diary as looked up, but the look-up rate counts it as the panel going on (look-ups.ts).
  */

@@ -53,7 +53,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Word panel', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
   await shot(page, 'diary-desk');
   await page.clickButton('Reading log', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });

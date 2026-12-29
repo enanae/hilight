@@ -10,6 +10,7 @@ import { closeLightSurfaces, textSheetOpen } from '../src/app/light-surfaces';
 import { shelfRead } from '../src/app/shelf';
 import { handleKeydown, SHORTCUTS } from '../src/app/shortcuts';
 import { appLanguage, modal, panel } from '../src/app/state';
+import { openPanelToChange } from '../src/app/word-mode';
 import { sectionNoun } from '../src/reader/reader';
 import type { Book, TocItem } from '../src/types';
 
@@ -39,6 +40,7 @@ vi.mock('../src/app/book-reader', async () => {
   };
 });
 vi.mock('../src/app/open-book', () => ({ closeBook: vi.fn(), openShelfBook: vi.fn(async () => {}) }));
+vi.mock('../src/app/word-mode', async (original) => ({ ...(await original<typeof import('../src/app/word-mode')>()), openPanelToChange: vi.fn() }));
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
 
 // The mock's signals are writable; the real reader exposes them read-only.
@@ -169,7 +171,7 @@ describe('the desk (R3)', () => {
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Word panel', 'Contents', 'Reading log', 'Backups', 'Settings', 'Help', 'Home']);
     expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');
@@ -192,11 +194,12 @@ describe('the desk (R3)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     const menu = () => fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
-    /** What is open after `open`, everything closed again; Home opens nothing and closes the book instead. */
+    /** What is open after `open`, everything closed again; Home opens nothing and closes the book instead, and Word panel opens a word of the book. */
     const openedBy = (open: () => void) => {
       vi.mocked(closeBook).mockClear();
+      vi.mocked(openPanelToChange).mockClear();
       act(open);
-      const opened = { panel: panel.value, modal: modal.value, text: textSheetOpen.value, home: vi.mocked(closeBook).mock.calls.length };
+      const opened = { panel: panel.value, modal: modal.value, text: textSheetOpen.value, home: vi.mocked(closeBook).mock.calls.length, wordPanel: vi.mocked(openPanelToChange).mock.calls.length };
       act(() => {
         closeLightSurfaces();
         panel.value = null;

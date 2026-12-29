@@ -43,8 +43,7 @@ import { useMediaQuery } from '../use-media';
 import { useKeyDown } from '../use-key-down';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 import { PLACE_NAMES } from '../place-names';
-import { beginChangingPanel, canChangePanel } from '../own-word-panel';
-import { openWordToChangePanel } from '../word-mode';
+import { openPanelToChange } from '../word-mode';
 
 interface Place {
   /** Its icon; the Home row wears "Hi" in a house in its place (HouseMark.tsx). */
@@ -59,7 +58,7 @@ interface Place {
 /**
  * The tools menu (shared parts SP4, drawing 05; guidelines round GR5), in groups, the group nearest the thumb first: it
  * grows up from ⋯, so the first place is at the bottom. Vocabulary, Practice and Sort, the three that work on your
- * words (Ane, 8 Dec); Text and Contents; then Reading log, Backups, Settings and Help, and at the far end Home, the
+ * words (Ane, 8 Dec); Text, Word panel and Contents; then Reading log, Backups, Settings and Help, and at the far end Home, the
  * way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf under the house at
  * the top of the page (DD7). Practice opens its start page here; Vocabulary and a chapter's end start a round of the
  * words they show (practice-offer.ts).
@@ -73,6 +72,7 @@ export const MENU_GROUPS: readonly Place[][] = [
   ],
   [
     { icon: 'text', name: PLACE_NAMES.text, title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
+    { icon: 'word-cards', name: PLACE_NAMES.wordPanel, title: 'Choose what is on the word panel', run: openPanelToChange, key: 'E' },
     { icon: 'contents', name: PLACE_NAMES.contents, title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
@@ -86,18 +86,6 @@ export const MENU_GROUPS: readonly Place[][] = [
     { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
   ],
 ];
-
-/** Beside Text, only where the panel can be changed (own-word-panel.ts). It has no key while it is tried out. */
-const WORD_PANEL: Place = {
-  icon: 'word-cards',
-  name: 'Word panel',
-  title: 'Choose what is on the word panel',
-  run: () => {
-    if (openWordToChangePanel()) beginChangingPanel();
-  },
-};
-
-const menuGroups = (): readonly Place[][] => (canChangePanel() ? MENU_GROUPS.map((group) => (group[0]!.icon === 'text' ? [group[0]!, WORD_PANEL, ...group.slice(1)] : group)) : MENU_GROUPS);
 
 /**
  * Whether something the desk opened lies over the page now, so that the footline's button closes it. On a phone
@@ -239,7 +227,7 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
   const keys = pointsWithMouse();
   return (
     <nav id="desk" class={readingHand.value === 'left' || reader.rtl.value ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
-      {menuGroups().map((group, i) => (
+      {MENU_GROUPS.map((group, i) => (
         <Fragment key={group[0]!.name}>
           {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
           {group.map((place) => (

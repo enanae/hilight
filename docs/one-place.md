@@ -48,7 +48,6 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which parts have something to say about a word, and what each says and does | `src/app/components/word-panel/own/word-subject.tsx` | `e2e/own-word-panel.e2e.mjs` |
 | The same about a phrase | `src/app/components/word-panel/own/OwnPhrasePanel.tsx` | `e2e/own-phrase-panel.e2e.mjs` |
 | The word panels a reader can start from | `src/word-panel/starting-panels.ts` | `tests/word-panel-stored.test.ts` |
-| Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-stored.test.ts` |
 | What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
 | How a word's or a phrase's sentences are listed on its page, and which one is open at first | `src/app/components/vocab/SentenceList.tsx` | `e2e/vocabulary-page-rules.e2e.mjs` |
 | What every card in Practice has and does: Previous and one main button under it, F, the reader's own note | `src/app/components/practice/StepCard.tsx` | `tests/practice-card-rules.test.tsx` |

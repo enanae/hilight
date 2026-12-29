@@ -7,6 +7,7 @@ export const PLACE_NAMES = {
   practice: 'Practice',
   sort: 'Sort words',
   text: 'Text',
+  wordPanel: 'Word panel',
   contents: 'Contents',
   diary: 'Reading log',
   copies: 'Backups',

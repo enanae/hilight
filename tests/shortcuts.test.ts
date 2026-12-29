@@ -3,6 +3,9 @@ import { reader as mockedReader } from '../src/app/book-reader';
 import { markChapterKnown } from '../src/app/mark-chapter';
 import { closeBook } from '../src/app/open-book';
 import { handleKeydown } from '../src/app/shortcuts';
+import { defineWord } from '../src/app/open-word';
+import { endChangingPanel, isChangingPanel } from '../src/app/own-word-panel';
+import { toasts } from '../src/app/toasts';
 import { startWordMode } from '../src/app/word-mode';
 import { closeLightSurfaces, deskOpen, textSheetOpen } from '../src/app/light-surfaces';
 import { definition, modal, panel } from '../src/app/state';
@@ -349,6 +352,26 @@ describe('handleKeydown with a focused control', () => {
     expect(startWordMode).not.toHaveBeenCalled();
     press('Tab');
     expect(startWordMode).toHaveBeenCalledOnce();
+  });
+
+  describe('E, to arrange the word panel', () => {
+    const firstStop = (mockedReader as unknown as { firstStop: ReturnType<typeof vi.fn> }).firstStop;
+
+    afterEach(endChangingPanel);
+
+    it('opens a word that the reader did not ask for', () => {
+      const span = document.createElement('span');
+      firstStop.mockReturnValueOnce({ span, onScreen: true });
+      press('e');
+      expect(defineWord).toHaveBeenCalledWith(span, 'arrange');
+      expect(isChangingPanel()).toBe(true);
+    });
+
+    it('says so where there is no word', () => {
+      press('e');
+      expect(isChangingPanel()).toBe(false);
+      expect(toasts.value.at(-1)?.message).toBe('There are no words to select here.');
+    });
   });
 
   describe('at the end of a chapter', () => {
