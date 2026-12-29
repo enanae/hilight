@@ -1,10 +1,23 @@
 {
   "branch": "claude/project-thread-t35hid",
-  "why": "Film 'Show the definition' in Sort before and after the correction of its jump (Ane, 29 Dec)",
+  "why": "Film 'Show the definition' in Sort with cards of one height, and a long definition before and after (Ane, 29 Dec)",
   "runs": [
-    { "probe": "sort-definition.js", "pack": "es-slow", "app": "1e6279cf6155c9569b5aba535d6b369849a353fb" },
-    { "probe": "sort-definition.js", "pack": "es-slow" },
-    { "probe": "sort-definition.js", "pack": "es", "app": "1e6279cf6155c9569b5aba535d6b369849a353fb" },
-    { "probe": "sort-definition.js", "pack": "es" }
+    {
+      "probe": "sort-definition.js",
+      "pack": "es-slow"
+    },
+    {
+      "probe": "sort-definition.js",
+      "pack": "es"
+    },
+    {
+      "probe": "sort-definition.js",
+      "pack": "es-long"
+    },
+    {
+      "probe": "sort-definition.js",
+      "pack": "es-long",
+      "app": "1e6279cf6155c9569b5aba535d6b369849a353fb"
+    }
   ]
 }

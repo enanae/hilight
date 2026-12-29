@@ -1,9 +1,12 @@
 // "Show the definition" in Sort, filmed in the iPhone's own Safari at its own speed (Ane, 29 Dec 2026: "glitchy"): on the
 // first card of the Spanish test book that is no little grammar word, on a dark phone. Every place on the card is reported each time one moves.
-// The pack says when the answers come: es (at once) or es-slow (after 0.7 s, so that the wait is in the film).
+// The pack says when the answers come: es (at once), es-slow (after 0.7 s, so that the wait is in the film) or es-long
+// (at once, a definition of several lines).
 // Run with the iphone-probe workflow (docs/iphone-probe.md). Runs in the app's page.
 (() => {
-  const WAIT = new URLSearchParams(location.search).get('pack') === 'es-slow' ? 700 : 30;
+  const PACK = new URLSearchParams(location.search).get('pack');
+  const WAIT = PACK === 'es-slow' ? 700 : 30;
+  const DEFINITIONS = PACK === 'es-long' ? ['to carry a thing from one place to another over a long distance', 'to manage', 'to wear something'] : ['house'];
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
   const post = (path, data) => fetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) });
   const report = (step, extra = {}) => post('/probe/report', { step, ...extra });
@@ -33,7 +36,7 @@
     const url = new URL(asked.url ?? asked, location.href);
     if (url.hostname !== 'en.wiktionary.org') return realFetch(asked, options);
     if (!url.pathname.includes('/page/definition/')) return new Response('{}', { status: 404 });
-    return Response.json({ es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'house' }] }] });
+    return Response.json({ es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: DEFINITIONS.map((definition) => ({ definition })) }] });
   };
 
   const CARD = '.sort-card:not(.under)';
