@@ -30,6 +30,16 @@ zum	Preposition	to the
 zur	Preposition	to the
 vom	Preposition	from the, of the
 beim	Preposition	at the, while (doing)
+ans	Preposition	to the, on the
+durchs	Preposition	through the
+fürs	Preposition	for the
+hinterm	Preposition	behind the
+hinters	Preposition	behind the
+überm	Preposition	over the, above the
+übers	Preposition	over the, about the
+ums	Preposition	around the
+unterm	Preposition	under the
+unters	Preposition	under the
 und	Conjunction	and
 oder	Conjunction	or
 aber	Conjunction	but

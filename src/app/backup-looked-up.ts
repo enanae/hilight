@@ -4,7 +4,7 @@
 import { forms } from '../phrases/forms';
 import { cleanLookedUpForms, lookupsForSavedWords, lookupsToTake, type LookedUpForms } from '../phrases/looked-up';
 import type { VocabRow } from '../types';
-import { getLemmas, putLemmas } from '../vocab/db';
+import { getLemmas, getLemmasAsStored, putLemmas } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 
 /** The lookups on this device that a backup with these saved words takes, per language. A language is not read into memory for it (make-backup.ts, backupWordRows). */
@@ -17,7 +17,8 @@ export async function lookedUpFormsFor(rows: readonly VocabRow[]): Promise<Looke
   }
   const found: LookedUpForms = {};
   for (const [language, words] of saved) {
-    const lemmas = await getLemmas(language).catch(() => new Map<string, string | null>());
+    // As stored: a level still saved under a phrase finds its word again by it (levels-from-phrases.ts).
+    const lemmas = await getLemmasAsStored(language).catch(() => new Map<string, string | null>());
     if (lemmas.size === 0) continue;
     const known = { formWithoutLookups: forms.formWithoutLookups, levelWord: vocabulary.inMemory(language) ? vocabulary.levelWord : (_: string, word: string) => word };
     const lookups = lookupsForSavedWords(known, language, lemmas, words);

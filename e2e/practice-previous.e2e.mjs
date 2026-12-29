@@ -219,6 +219,39 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'Practice closed' });
 }
 
+/**
+ * Back to the last card from the session's end, and then ‹ Practice: the answer was lost, and Practice offered the word
+ * as not practised yet (29 Dec 2026; nine of ten simulated readers went this way).
+ */
+export async function phoneTheLastAnswerIsKeptAfterLookingAtItsCard(ctx) {
+  const page = await ctx.newPage({ gestures: 'ring' });
+  await startPractice(page, ctx);
+  const practised = () => page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('hilight-practice');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const read = open.result.transaction('words').objectStore('words').getAll();
+      read.onsuccess = () => {
+        open.result.close();
+        resolve(read.result.map(({ word, record }) => `${word} ${record.answers}`).sort());
+      };
+    };
+  }));
+  for (let i = 0; i < 12; i++) {
+    const kind = await page.waitFor(() => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-choice:not(:disabled), .practice-show') ? 'card' : null), { message: 'a card or the end' });
+    if (kind === 'end') break;
+    await answer(page);
+  }
+  const atTheEnd = await practised();
+  assert.equal(atTheEnd.length, 3, `three words practised: ${atTheEnd}`);
+  await page.evaluate(() => document.querySelector('.practice-end-actions .practice-prev').click());
+  await page.waitFor(() => document.querySelector('.practice-card'), { message: 'back on the last card' });
+  await page.clickButton('Practice', { within: '.practice-content .frame-last' });
+  await page.waitFor(() => !document.querySelector('.practice-card'), { message: 'the start of Practice' });
+  await settle(page);
+  assert.deepEqual(await practised(), atTheEnd, 'every answer is kept');
+}
+
 const MORE_NOUNS = {
   perro: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'dog', examples: [] }] }] },
   ventana: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'window', examples: [] }] }] },

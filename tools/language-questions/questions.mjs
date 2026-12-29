@@ -102,7 +102,7 @@ export const AREAS = [
       { ask: 'Which endings does a participle take, as an adjective does?', goesIn: 'dictionaryForm.declinedParticiples', answer: 'words' },
       { ask: 'Do the forms of a participle that agree with a noun belong to its verb?', goesIn: 'dictionaryForm.agreeingParticiples', answer: 'code' },
       { ask: 'Which older spellings should be read as today’s?', goesIn: 'dictionaryForm.olderSpellings', answer: 'words' },
-      { ask: 'How do names change their ending?', goesIn: 'dictionaryForm.nameEndings', answer: 'words' },
+      { ask: 'How do names change their ending?', goesIn: 'wordPage.nameEndings', answer: 'words' },
       { ask: 'Which pronouns are written onto the end of a verb (dámelo)?', goesIn: 'dictionaryForm.joinedPronouns', answer: 'words' },
       { ask: 'Is a printed word shown with the pieces written onto it?', staysOut: 'The answer is a program for each language, and one function chooses it.', answer: 'code', lists: ['app/components/word-panel/joined-row.ts#joinedSplit'], places: ['text/portuguese-pronouns.ts#pronounsAfterVerb'], own: { ko: ['text/analysers/korean-endings.ts'], ja: ['text/analysers/japanese-endings.ts'], zh: ['text/analysers/chinese-endings.ts'] } },
       { ask: 'Are long words made by joining two (Haustür)?', goesIn: 'dictionaryForm.joinedWords', answer: 'words' },

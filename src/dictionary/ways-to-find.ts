@@ -98,7 +98,7 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
   const pageOf = (form: string) => formLookup(language, form, template, limit, vowelled, false, { present }, pageReads);
   const [likeliest = word, ...others] = usual ? [usual, ...firstForms] : firstForms;
-  const steps = [[pageOf(likeliest)], [...others.slice(0, -1).map(pageOf), ...namesElsewhere(attempt)], others.slice(-1).map(pageOf)];
+  const steps = [[pageOf(likeliest)], [...namesWellKnown(attempt), ...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt)], others.slice(-1).map(pageOf)];
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const step of steps) {
     if (isMissing(result, signal)) result = await firstSettled(step, signal);
@@ -109,12 +109,10 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
 /** A capital letter of the Latin alphabet, as the names of the English part have. */
 const LATIN_CAPITAL = /^(?=\p{Lu})\p{Script=Latin}/u;
 
-/** The name in HiLight's own list, which costs no request; else in the English part of the dictionary. */
-function namesElsewhere(attempt: Attempt): FormLookup[] {
-  const { language, template, first } = attempt;
+/** The name in HiLight's own list, which costs no request: before the names it may be a case form of (Polish Emily is no Emil). */
+function namesWellKnown({ language, template, first }: Attempt): FormLookup[] {
   const name = first && !template ? wellKnownName(language, first.first) : null;
-  if (!first || !name) return namesInEnglish(attempt);
-  return [async () => ({ ok: true, entry: { word: first.first, phonetic: '', definitions: [name] } })];
+  return first && name ? [async () => ({ ok: true, entry: { word: first.first, phonetic: '', definitions: [name] } })] : [];
 }
 
 /**
@@ -123,7 +121,7 @@ function namesElsewhere(attempt: Attempt): FormLookup[] {
  * no name there keeps its own entry.
  */
 function namesInEnglish({ language, template, limit, first, firstForms }: Attempt): FormLookup[] {
-  if (template || !first || !isBookName(language, first.first)) return [];
+  if (template || !first || wellKnownName(language, first.first) || !isBookName(language, first.first)) return [];
   return firstForms.filter((form) => LATIN_CAPITAL.test(form)).map((name) => async (signal) => {
     const found = await formLookup('en', name, null, limit)(signal);
     const definitions = found.ok ? found.entry.definitions.filter((sense) => sense.partOfSpeech === 'Proper noun') : [];

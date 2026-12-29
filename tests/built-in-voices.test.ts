@@ -81,12 +81,12 @@ describe('the table of built-in voices', () => {
     expect(voiceLeftOut('nb')).toBeNull();
   });
 
-  it('reads Spanish with Supertonic, and with the smaller Piper voice on an iPhone', () => {
+  it.each([['es', 'es_ES-davefx-medium'], ['fi', 'fi_FI-harri-medium']])('reads %s with Supertonic, and with the smaller Piper voice on an iPhone, where a reader may have it already', (lang, piper) => {
     vi.stubEnv('VITE_VOICES', SITES);
-    expect(builtInVoice('es')?.engine).toBe('supertonic');
+    expect(builtInVoice(lang)?.engine).toBe('supertonic');
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
-    expect(builtInVoice('es')?.id).toBe('es_ES-davefx-medium');
-    expect(voiceLeftOut('es')).toBeNull();
+    expect(builtInVoice(lang)?.id).toBe(piper);
+    expect(voiceLeftOut(lang)).toBeNull();
   });
 
   it('has no voice for a site that is not listed', () => {

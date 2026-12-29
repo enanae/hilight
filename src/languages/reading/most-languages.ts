@@ -11,6 +11,7 @@ export const MOST_LANGUAGES_READING = {
     manyShortWords: 'no',
   },
   wordPage: {
+    nameEndings: 'not checked',
     besideTheWord: 'not checked',
     comparison: 'not checked',
     saidTwice: 'not checked',
