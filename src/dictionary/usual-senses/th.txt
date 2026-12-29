@@ -89,7 +89,6 @@
 จัด	arrange
 จันทร์	Proper noun	Monday; moon
 จับ	catch
-จำ	mind
 จำนำ	pledge
 จิงโจ้	kangaroo
 จืด	bland
@@ -221,7 +220,6 @@
 ผู้ช่วย	assistant
 ผู้ร้าย	villain
 ผู้เยาว์	minor
-ผู้ใหญ่	mature
 ฝักบัว	shower
 ฝาด	astringent
 พยาน	witness
@@ -266,7 +264,6 @@
 มีค่า	valuable
 มือถือ	mobile
 มือสอง	secondhand
-มื้อ	meal
 มเหสี	empress
 ม่วง	purple
 ยก	lift
@@ -376,7 +373,6 @@
 สามสิบเอ็ด	thirty-one
 สามสิบแปด	thirty-eight
 สารคดี	documentary
-สำคัญ	important
 สำนัก	bureau
 สิงโต	lion
 สิบ	ten
@@ -411,7 +407,6 @@
 หงุดหงิด	frustrated
 หน	time
 หนวด	antenna
-หนัง	movie
 หนี้	debt
 หน้าที่	duty
 หมด	all
@@ -523,7 +518,6 @@
 เหนียว	sticky
 เหมือน	like
 เหยื่อ	victim
-เหล็ก	steel
 เหล็กเส้น	rebar
 เหี่ยว	withered
 เอกราช	independence
@@ -550,7 +544,6 @@
 แอบ	secretly
 โกหก	lie
 โค้ก	coke
-โค้ง	curve
 โฆษก	spokesperson
 โฆษณา	advertisement
 โชคดี	fortunate
@@ -559,7 +552,6 @@
 โทรศัพท์	telephone
 โบ	bowed
 โบสถ์	church
-โปรด	please
 โลก	world
 โสม	ginseng
 ไก่	Noun	chicken
@@ -780,3 +772,35 @@
 สมควร	Verb	to deserve, to be suitable; should, ought to
 ประเทศไทย	Proper noun	Thailand
 จ้า	Adjective	a friendly word at the end of a sentence; bright, glaring
+หนัง	Noun	film, movie; skin, leather
+เปลี่ยน	Verb	to change
+แหวกว่าย	Verb	to swim
+เศษ	Noun	scrap, leftover piece
+รุก	Verb	to invade, to attack
+มื้อ	Noun	meal
+สะกิด	Verb	to poke, to nudge
+กับดัก	Noun	trap
+อินทรี	Noun	eagle
+มหัศจรรย์	Adjective	wonderful, amazing
+ทะลุ	Verb	to go through, to pierce
+รูปร่าง	Noun	shape, figure
+ผจญภัย	Verb	to have an adventure
+ผู้ใหญ่	Noun	adult
+โค้ง	Adjective	curved
+วัว	Noun	cow
+เก๋า	Noun	experienced, seasoned; grouper (a fish)
+เสมือน	Adjective	like, as if
+สำคัญ	Adjective	important
+โปรด	Verb	favourite; please
+เหล็ก	Noun	iron, steel
+กึกก้อง	Adverb	loudly, so that it echoes
+มากมาย	Adjective	many, a lot of
+ยิ่งนัก	Adverb	very, extremely
+จิก	Verb	to peck
+กระตือรือร้น	Adjective	eager, enthusiastic
+ยาน	Noun	vehicle, craft
+จำ	Verb	to remember
+เหนื่อย	Adjective	tired
+วิธีการ	Noun	method, way
+หยิบ	Verb	to pick up, to take
+หน้าจอ	Noun	screen
