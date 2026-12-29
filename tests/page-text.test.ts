@@ -19,6 +19,11 @@ describe('the text of the page for Home', () => {
     expect(pageTextFrom(content.querySelector('#first')!, 100)).toBe('漢字です');
   });
 
+  it('keeps the words of two lines of verse apart, and a word from its footnote mark', () => {
+    const content = page('<p><span id="first">una</span> noche<br>oscura<sup>21</sup> y fría</p>');
+    expect(pageTextFrom(content.querySelector('#first')!, 100)).toBe('una noche oscura 21 y fría');
+  });
+
   it('stops at the length asked for', () => {
     const content = page('<p><span id="first">uno</span> dos tres</p>');
     expect(pageTextFrom(content.querySelector('#first')!, 5)).toBe('uno d');

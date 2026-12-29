@@ -1,7 +1,7 @@
 /**
  * What can happen to words that are in no backup (Ane, 15 Dec: "the words being on the computer sounds very safe, but
- * i'm in safari and the words will be gone in a week"). The start page's Backups card says it in one short sentence
- * (cardSentence); the Backups page says where the words are and explains the rest (whereWordsAre, aboutBackups). Only
+ * i'm in safari and the words will be gone in a week"). Home's Backups row says it in one short sentence
+ * (homeSentence); the Backups page says where the words are and explains the rest (whereWordsAre, aboutBackups). Only
  * where the words will really be deleted is that said as a warning, with what the reader can do about it.
  *
  * - Safari, on a Mac or in an iPhone or iPad tab, deletes a site's stored data after seven days of use without a
@@ -14,7 +14,7 @@ import { signal } from '@preact/signals';
 import { deviceHere, deviceKindOf, type DeviceKind } from '../device-kind';
 import { currentPlace, type HomeScreenPlace } from '../home-screen';
 import { daysAgoText } from './days-ago';
-import { countsText, type SavedCounts } from './backup-tally';
+import { changesSinceBackup, countsText, type SavedCounts } from './backup-tally';
 import { backupNotes } from './backup-settings';
 
 /** Whether the browser promised to keep this site's data: undefined until it answered (persist.ts). */
@@ -54,7 +54,7 @@ export function deletesAfterSevenDays({ userAgent, place, device, standalone }: 
 }
 
 /** With this many saved words and no backup there is much to lose: the seven days are said in red. */
-export const MUCH_TO_LOSE = 100;
+const MUCH_TO_LOSE = 100;
 
 /**
  * The seven days, for the browsers that count them (deletesAfterSevenDays): first what to do, then why. "Open HiLight
@@ -91,6 +91,9 @@ export function aboutBackups(clues: RiskClues, everyWordInBackup: boolean): stri
   if (everyWordInBackup) return onceBackedUp(clues);
   return deletesAfterSevenDays(clues) ? whyBeforeALongBreak(clues) : whyBackUp(clues);
 }
+
+/** Whether many words are in no backup, in a browser that deletes them after seven days without a visit: Home then warns. */
+export const muchToLose = (clues: RiskClues): boolean => changesSinceBackup() >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
 
 /**
  * What stands on Home's Backups row. `atRisk`: so much has changed that losing it matters, where the browser deletes it

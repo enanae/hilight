@@ -285,19 +285,9 @@
       'words place';
   }
   .tools-menu-group {
-    grid-area: words;
     overflow: hidden;
     border-radius: var(--radius-lg);
     background: var(--paper);
-  }
-  .tools-menu-group:nth-child(2) {
-    grid-area: text;
-  }
-  .tools-menu-group:nth-child(3) {
-    grid-area: place;
-  }
-  .tools-menu-group:nth-child(4) {
-    grid-area: far;
   }
   .footline.desk-open::before {
     border-radius: 0;

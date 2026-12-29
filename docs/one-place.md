@@ -110,7 +110,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What a book is called, on every screen: the name the reader gave it, or the title found inside it, or its own | `src/app/book-titles.ts`; a book on the shelf is renamed with it | `tests/guards/one-place.test.ts`, `e2e/screens-agree-on-saved.e2e.mjs` |
 | Which phrases were saved in a reading session, for the Reading log and the chapter's end | `phrasesOf` in `src/app/diary.ts` | `e2e/screens-agree-on-saved.e2e.mjs` |
 | What changed since the last backup (words, phrases and notes), for Home, Backups, Settings and the reminder | counted in `src/app/saved-changes.ts`, kept and said by `src/app/backup-tally.ts` | `tests/saved-changes.test.ts` |
-| What Home says about the backups, and when it warns | `homeSentence` in `src/app/backup-risk.ts` | `tests/backup-risk.test.ts`, `tests/start-copies.test.tsx` |
+| What Home says about the backups, and when it warns | `homeSentence` and `muchToLose` in `src/app/backup-risk.ts` | `tests/backup-risk.test.ts`, `tests/start-copies.test.tsx` |
 | The text of the page where the reader stopped, which Home shows | kept with the place, `pageTextHere` in `src/app/reading-place.ts` | `tests/start-screen.test.tsx`, `tests/page-text.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |

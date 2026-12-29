@@ -10,31 +10,25 @@ import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { loadPractice } from '../../practice/store';
 import type { ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
-import { changesSinceBackup, copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
-import { deletesAfterSevenDays, homeSentence, MUCH_TO_LOSE, riskClues } from '../backup-risk';
+import { copySavedVersion, lastCopySaved, savedChanges } from '../backup-tally';
+import { homeSentence, muchToLose, riskClues } from '../backup-risk';
 import { COPY_MESSAGE, openCopies } from '../copies';
-import { bookToContinue } from '../last-book';
+import { bookToContinue, bookToGoOnWith } from '../last-book';
 import { openShelfBook } from '../later-actions';
 import { CHOOSE_WORDS, PASTE_PLACE_NAME, PLACE_NAMES } from '../place-names';
 import { practiseLabel } from '../practice-round';
 import { DONE_FOR_TODAY, practiceToday } from '../practice-today';
-import { howFar, shelf, shelfFinished, shelfOfLanguages } from '../shelf';
+import { howFar, shelf, shelfOfLanguages } from '../shelf';
 import { language, languageName, learningChosenAt, learningLanguage, modal, openPracticeRound, openVocabulary, panel, positionsOf, vocabularyVersion } from '../state';
 import { whileWorking } from '../while-working';
 import { BookCover, coverHue } from './BookCover';
 import { Icon, type IconName } from './Icon';
 import { PlacedMessage } from './PlacedMessage';
 
-/** The book Continue reading opens; null when there is none in the language picked, or the last one is finished. */
-function bookToRead(): ShelfBook | null {
-  const book = bookToContinue(shelf.value, learningLanguage.value, learningChosenAt.value);
-  return book === null || shelfFinished(book) ? null : book;
-}
-
 export function Home({ onBrowse }: { onBrowse(): void }): JSX.Element {
   useLanguageLoaded();
   const books = shelf.value;
-  const reading = bookToRead();
+  const reading = bookToGoOnWith(books, learningLanguage.value, learningChosenAt.value);
   const first = reading ?? bookToContinue(books, learningLanguage.value, learningChosenAt.value) ?? books[0]!;
   return (
     <div class="home">
@@ -122,14 +116,13 @@ function PlaceRow({ icon, label, controls, onClick }: { icon: IconName; label: s
 
 /**
  * The state of the reader's backups in a sentence (homeSentence), with Back up now beside it while there is none. In
- * red, with the button, from MUCH_TO_LOSE changes, only where the browser deletes them after seven days without a visit
- * (Ane, 15 Dec). No coloured dot: readers took one for a level's colour.
+ * red, with the button, when there is much to lose (muchToLose; Ane, 15 Dec). No coloured dot: readers took one for a level's colour.
  */
 function BackupsRow(): JSX.Element {
   void vocabularyVersion.value;
   void copySavedVersion.value;
   const saved = lastCopySaved();
-  const atRisk = changesSinceBackup() >= MUCH_TO_LOSE && deletesAfterSevenDays(riskClues());
+  const atRisk = muchToLose(riskClues());
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <div class={`home-backups${atRisk ? ' home-backups-risk' : ''}`}>
@@ -157,7 +150,7 @@ function BackupsRow(): JSX.Element {
  * button used to open the finished book again (first-hour readers, 25 Dec 2026).
  */
 export function HomeBand({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }): JSX.Element {
-  const book = bookToRead();
+  const book = bookToGoOnWith(shelf.value, learningLanguage.value, learningChosenAt.value);
   const label = book ? 'Continue reading' : 'Open a book';
   return (
     <div class="start-band home-band">
