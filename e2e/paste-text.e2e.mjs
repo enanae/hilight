@@ -90,7 +90,7 @@ export async function aShortTextInEnglishIsOpenedInEnglish(ctx) {
     const sides = (el) => [el.getBoundingClientRect().left, el.getBoundingClientRect().right].map(Math.round);
     return shown ? { said: shown.querySelector('.hl-assumed-message').textContent, line: sides(row), text: sides(window.__e2e.root().querySelector('#hilight-book p')) } : null;
   }, { message: 'the line that names the language' });
-  assert.equal(said, 'Opened the text in English, because it looks like English.');
+  assert.equal(said, 'The text was opened in English, because it looks like English.');
   assert.deepEqual(line, text, 'the line is as wide as the text');
   await page.close();
 }

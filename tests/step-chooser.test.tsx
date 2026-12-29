@@ -19,14 +19,14 @@ describe('the step chooser', () => {
     const learning = levels.value.find((level) => level.name === 'Learning')!;
     render(<PracticeStart level={learning} />);
     const cells = within(screen.getByRole('group', { name: 'Learning words start with' })).getAllByRole('button');
-    expect(cells.map((cell) => cell.textContent)).toEqual(['Picking the definition', 'Remembering the definition', 'Picking the word', 'Remembering the word', 'Not practised']);
+    expect(cells.map((cell) => cell.textContent)).toEqual(['Picking the definition', 'Remembering the definition', 'Picking the word', 'Remembering the word', 'Not in Practice']);
     const chosen = () => cells.filter((cell) => cell.getAttribute('aria-pressed') === 'true').map((cell) => cell.textContent);
     expect(chosen()).toEqual(['Picking the definition']);
     await act(() => void fireEvent.click(cells[2]!));
     expect(chosen()).toEqual(['Picking the word']);
     expect(sampleLevel.value).toBe(learning.id);
     await act(() => void fireEvent.click(cells[4]!));
-    expect(chosen()).toEqual(['Not practised']);
+    expect(chosen()).toEqual(['Not in Practice']);
     expect(screen.getByText(/^Learning words are also left out/)).toBeTruthy();
   });
 });
