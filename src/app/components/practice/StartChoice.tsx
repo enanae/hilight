@@ -23,12 +23,11 @@ import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/PracticePage';
 import { holdUnderFinger } from '../../keep-under-finger';
+import { FrameSlot } from '../frame/FrameSlot';
 import { useEnterStarts } from './use-enter-starts';
 
 /** The button to the page where the reader says which words, in which order and how many (TP6), and that page's name. */
 export const CHOOSE_WORDS = 'Choose words to practise';
-/** The same button on the page that already has that name, once today is done. */
-const CHOOSE_LEVEL_OR_LIST = 'Choose a level or a list';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases' | `session:${string}` | `list:${string}`;
 
@@ -37,6 +36,20 @@ export interface OwnRow {
   value: Source;
   label: ComponentChildren;
   detail?: ComponentChildren;
+}
+
+/** That button: "Choose words" before Close on a phone, else on the page with its whole name. */
+export function ChooseWords({ onPress }: { onPress(): void }): JSX.Element {
+  const button = (words: string) => (
+    <button type="button" class="btn btn-secondary practice-make" aria-label={CHOOSE_WORDS} onClick={onPress}>
+      {words}
+    </button>
+  );
+  return (
+    <FrameSlot name="last-start" inPlace={button(CHOOSE_WORDS)}>
+      {button('Choose words')}
+    </FrameSlot>
+  );
 }
 
 interface Props {
@@ -163,9 +176,10 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
       />}
       {(onMake || onRemove) && (
         <div class="practice-own-actions">
-          {onMake && (
+          {onMake && !afterDone && <ChooseWords onPress={onMake} />}
+          {onMake && afterDone && (
             <button type="button" class="btn-secondary practice-make" onClick={onMake}>
-              {afterDone ? CHOOSE_LEVEL_OR_LIST : CHOOSE_WORDS}
+              Choose a level or a list
             </button>
           )}
           {onRemove && (

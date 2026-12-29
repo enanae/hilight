@@ -182,7 +182,7 @@ export async function aListAndAKeptSessionArePractisedFromTheStartScreen(ctx) {
   await page.clickButton('Practice', { within: 'dialog.modal[open], .practice-column', partial: true });
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'back at the start screen' });
   // Words chosen on their page, kept on the start screen.
-  await page.clickButton('Choose words to practise', { within: '.practice' });
+  await page.clickButton('Choose words to practise', { within: '.practice-content' });
   await page.waitFor(() => document.querySelector('.practice-make-sentence'), { message: 'the page for choosing words' });
   await page.clickButton('Newest', { within: '.practice-make-first' });
   const sentence = await page.evaluate(() => document.querySelector('.practice-make-sentence').textContent);

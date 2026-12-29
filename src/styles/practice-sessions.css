@@ -57,6 +57,10 @@
   flex-wrap: wrap;
   gap: var(--gap-rows);
 }
+/* Choose words is before Close, and nothing is left here. */
+.practice-own-actions:not(:has(button)) {
+  display: none;
+}
 .practice-own-actions > .btn-secondary {
   flex: 0 0 auto;
 }

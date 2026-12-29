@@ -323,7 +323,7 @@ export function VocabPanel(): JSX.Element {
         choosing={choosing}
         counts={levelCounts}
         covered={covered || reviewing}
-        thumbBars={searchBelow ? [searchRow, kindRow] : null}
+        thumbBar={searchBelow && searchRow}
         folded={barsFolded}
         refilter={refilter}
       />
