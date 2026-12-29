@@ -1,14 +1,16 @@
 /* === Buttons on the desk tone, in light (Ane, 29 Dec 2026) ===
    A soft fill is hardly seen on the light desk, so what is pressed there is the colour of the paper. In sepia and dark
    the soft fill shows, and stays. A bar on the desk joins by being listed here. */
-:root[data-theme='light'] :is(.app-header, .frame-head, .frame-last, .place-tabs, .diary-nav, .vt-bottom, .vt-word-top, .vt-word-last, .practice-actions, .hl-popup.word-panel) {
+:root[data-theme='light'] :is(.app-header, .frame-head, .frame-last, .diary-nav, .vt-bottom, .vt-word-top, .vt-word-last, .practice-actions, .hl-popup.word-panel) {
   --fill: var(--paper);
   --fill-strong: color-mix(in srgb, var(--paper) 88%, rgb(110, 85, 30));
   --control: var(--paper);
 }
-/* There the stronger fill shows a press or the pointer on a white button; a chosen tab is plain paper. */
-:root[data-theme='light'] :is(.place-tabs, .vt-kind) {
+/* There the stronger fill shows a press or the pointer on a white button. A chosen tab has it too, as plain paper. */
+:root[data-theme='light'] .place-tabs {
+  --fill: var(--paper);
   --fill-strong: var(--paper);
+  --control: var(--paper);
 }
 /* The word panel's levels lie on paper in light: there a button takes the tone of a soft card. */
 :root[data-theme='light'] .word-panel > .word-panel-controls {
