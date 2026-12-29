@@ -14,7 +14,7 @@ import { shelf } from '../shelf';
 import { language } from '../state';
 import { topStrip } from '../top-strip';
 import { bookDirection, LevelsFace, shownCoverage } from './BookLevels';
-import { ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
+import { ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook, StillName } from './bottom-bar-parts';
 import { Position } from './Footline';
 import { BooksHouse } from './HouseMark';
 import { useMediaQuery } from '../use-media';
@@ -61,11 +61,9 @@ function PageFoot({ title, lang, levels, rtl = false, children }: { title: strin
   return (
     <span class="footline">
       <span class="footline-row" dir={rtl ? 'rtl' : undefined}>
-        <span class="footline-contents">
-          <NameAndPlace title={title} lang={lang}>
-            {children}
-          </NameAndPlace>
-        </span>
+        <NameAndPlace name={<StillName title={title} lang={lang} />}>
+          {children}
+        </NameAndPlace>
         {levels}
         <span class="footline-menu">
           <span class="footline-end">

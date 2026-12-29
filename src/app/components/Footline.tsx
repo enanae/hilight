@@ -1,8 +1,8 @@
 /**
  * The footline and the desk (stories R2 and R3): one bar at the bottom of the reading screen. At its start is the
- * book's name (Ane, 27 Dec 2026) over where the reader is (the chapter and what the reader chose to see of how far,
- * story RK2), and a press there opens Contents. At its end are how much of the book the reader knows, a button
- * of its own (BookLevels.tsx), and ⋯, which opens the tools menu:
+ * book's name, which opens Contents (Ane, 27 Dec 2026), over where the reader is (the chapter and what the reader chose
+ * to see of how far, story RK2). At its end are how much of the book the reader knows, a button of its own
+ * (BookLevels.tsx), and ⋯. A press on ⋯, or anywhere on the bar but those two (Ane, 29 Dec 2026), opens the tools menu:
  * the places that are not the page, a list of icons and words growing up from ⋯ (shared parts SP4). The menu lies over
  * the page (design rule 1); the footline stays in view and ⋯ turns into Close in the same spot, for the menu, and
  * for the Text card and every place in the column on a computer (Frame A, CF11).
@@ -18,7 +18,7 @@ import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { topStrip } from '../top-strip';
 import { BookLevelsButton, BookLevelsPanel } from './BookLevels';
-import { ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook } from './bottom-bar-parts';
+import { BookName, ChapterOf, HowFar, MenuDots, NameAndPlace, PagesLeft, ShareOfBook, StillName } from './bottom-bar-parts';
 import { HomeMark } from './HouseMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, bookKey, closeDialog, language, languageName, modal, openPractice, openVocabulary, panel } from '../state';
@@ -168,10 +168,7 @@ export function Footline() {
       <div ref={root} id="footline" class="footline">
         {opening.value?.first && (
           <div class="footline-row" dir="auto" aria-hidden="true">
-            {/* The class of the button that comes in its place, so that the name does not move when the book is open. */}
-            <span class="footline-contents">
-              <NameAndPlace id="book-title" title={title} lang={language.value} />
-            </span>
+            <NameAndPlace name={<StillName id="book-title" title={title} lang={language.value} />} />
           </div>
         )}
       </div>
@@ -206,9 +203,12 @@ export function Footline() {
       {paged && <PageButton />}
       {open && <ToolsMenu go={go} />}
       {levelsShown && !open && <BookLevelsPanel />}
-      {/* Its buttons fill the line: the book, which opens Contents, how much of it is known, and ⋯, which is Close while something is open. */}
+      {/* ⋯, which is Close while something is open, takes every press on the line that the other two buttons do not (footline.css). */}
       <div class="footline-row" dir={reader.rtl.value ? 'rtl' : undefined}>
-        <BookButton title={title} />
+        <NameAndPlace name={<BookButton title={title} />}>
+          <Position />
+          <WaitLine />
+        </NameAndPlace>
         {/* Keyed by the book, so that a new book's bar fills at once rather than growing from the last one's. */}
         {levelsShown && <BookLevelsButton key={bookKey(book)} />}
         <button
@@ -256,7 +256,7 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
   );
 }
 
-/** The book's name and the reader's place in it, at the bar's start: a press on them opens Contents. */
+/** The book's name, at the bar's start: a press on it opens Contents. */
 function BookButton({ title }: { title: string }): JSX.Element {
   // With the menu or the Text card over the page, or Contents itself, a press on the book only closes it, as a press on
   // the page does; Vocabulary or a place in the column gives way to Contents.
@@ -277,10 +277,7 @@ function BookButton({ title }: { title: string }): JSX.Element {
       <span class="visually-hidden" dir="ltr">
         {PLACE_NAMES.contents}:{' '}
       </span>
-      <NameAndPlace id="book-title" title={title} lang={language.value}>
-        <Position />
-        <WaitLine />
-      </NameAndPlace>
+      <BookName id="book-title" title={title} lang={language.value} />
     </button>
   );
 }

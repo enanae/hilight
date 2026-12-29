@@ -243,6 +243,12 @@ describe('the book in the bottom bar', () => {
     expect(panel.value).toBeNull();
   });
 
+  it('is the name alone: the pages left under it are not part of its button', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    expect(document.querySelector('.footline-place')!.closest('button')).toBeNull();
+  });
+
   it('only closes the menu when the menu is open', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
