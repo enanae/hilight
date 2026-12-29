@@ -134,6 +134,12 @@ describe('the pile (SP3)', () => {
     for (const source of ['before', 'came-back', 'looked-up', 'coming-up'] as const) expect(wordsOf(source, f).map((c) => c.word), source).toEqual(['diente', 'pie', 'ratón']);
   });
 
+  it('offers the names of the book last, after the words a sort has left Unknown', () => {
+    const counts = { rahim: { met: 9, soon: 1 }, ratón: { met: 7, soon: 1 }, pie: { met: 3, soon: 1 } };
+    const f = facts({ counts, looked: () => 2, sorted: new Set(['ratón']), names: new Set(['rahim']) });
+    for (const source of ['before', 'came-back', 'looked-up', 'coming-up'] as const) expect(wordsOf(source, f).map((c) => c.word), source).toEqual(['pie', 'ratón', 'rahim']);
+  });
+
   it('says the words are getting harder when 4 of the last 6 were given a level below Known (SF3)', () => {
     expect(knownWhenHarder([known, known, learning, unknown, known, learning, unknown])).toBe(2);
     expect(knownWhenHarder([unknown, unknown, unknown, unknown, known, known, known])).toBeNull();

@@ -52,6 +52,11 @@ export interface PileFacts {
    */
   sorted?: ReadonlySet<string>;
   /**
+   * The book's names (Rahim, Khalai): offered after everything else, as they are nothing to learn (walkthrough, 29 Dec
+   * 2026: 3 of 12 cards). Never left out: capitals cannot always tell a name from a word (Ane, 28 Dec 2026).
+   */
+  names?: ReadonlySet<string>;
+  /**
    * The dictionary form a word's level follows ("apareciesen" → "aparecer"): the forms of one word are one card, counted
    * together, since a level given to one is given to all. Each word is its own when not given.
    */
@@ -116,12 +121,14 @@ const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 /** Whether the reader can sort a word here: not put outside the levels, and among the words asked for, if any. */
 const openIn = (facts: PileFacts) => (word: string) => !facts.outside(word) && (!facts.only || facts.only.has(word));
 
-/** The words the reader has not sorted yet, then those that a sort has left Unknown, each in the order they had. */
-function sortedOnesLast(words: readonly string[], facts: PileFacts): string[] {
+/** The words the reader has not sorted yet, then those that a sort has left Unknown, then the book's names, each in the order they had. */
+function newWordsFirst(words: readonly string[], facts: PileFacts): string[] {
   const familyOf = facts.family ?? ((word: string) => word);
-  const sorted = new Set([...(facts.sorted ?? [])].map(familyOf));
-  const isSorted = (word: string) => sorted.has(familyOf(word));
-  return [...words.filter((word) => !isSorted(word)), ...words.filter(isSorted)];
+  const formsOf = (some: ReadonlySet<string> | undefined) => new Set([...(some ?? [])].map(familyOf));
+  const sorted = formsOf(facts.sorted);
+  const names = formsOf(facts.names);
+  const turn = (word: string) => (names.has(familyOf(word)) ? 2 : sorted.has(familyOf(word)) ? 1 : 0);
+  return [...words].sort((a, b) => turn(a) - turn(b));
 }
 
 /** The words a source offers, best first: one word per dictionary form (`families`: the book's, when worked out already). */
@@ -146,7 +153,7 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
     const seen = new Set<string>();
     return words.filter((w) => !seen.has(familyOf(w)) && seen.add(familyOf(w)));
   };
-  const offered = (words: readonly string[]) => sortedOnesLast(words, facts).map(candidate);
+  const offered = (words: readonly string[]) => newWordsFirst(words, facts).map(candidate);
   switch (source) {
     case 'tapped':
       return oncePerForm(facts.tapped ?? []).filter(open).map(candidate);

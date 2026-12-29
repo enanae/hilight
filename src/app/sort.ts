@@ -27,7 +27,9 @@ import { addName, ignoredInSort, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
 import { language, languagePackLoading, levels, modal, bookSplitting } from './state';
 import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
+import { listedWord } from './ordinary-word';
 import { PLACE_NAMES } from './place-names';
+import { namesOfBook } from '../text/book-names';
 
 const SORT_KEY = 'hilight-sort';
 export const SORT_SIZE_KEY = 'hilight-sort-size';
@@ -234,7 +236,7 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   if (!book) return null;
   const lang = language.peek();
   const id = bookIdOf(book);
-  const { sections } = await readBook({ book, language: lang, splitting: bookSplitting.peek() });
+  const { sections, capitals } = await readBook({ book, language: lang, splitting: bookSplitting.peek() });
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
   const facts: PileFacts = {
@@ -247,6 +249,8 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
     sorted: sortedIn(lang),
+    // A word the lists know is offered like any other, though a fable gives it a capital: Gallina, the hen of the story.
+    names: namesOfBook(capitals, (key) => listedWord(lang, key)),
     tapped: tappedIn(lang, id).map((mark) => mark.word),
   };
   return sourcesWithWords(facts);

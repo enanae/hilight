@@ -162,6 +162,23 @@ export async function desktopSortOpensBesideTheBook(ctx) {
   }
 }
 
+/** The book's names, which it uses more than most words, are not among the first words to sort (walkthrough, 29 Dec 2026: 3 of 12 cards were names). */
+export async function desktopSortOffersWordsBeforeNames(ctx) {
+  const page = await ctx.newPage(DESKTOP);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await openSort(page);
+  await page.clickButton('Most common in this book', { partial: true });
+  await page.clickButton('Sort 20 words', { partial: true });
+  await page.waitFor(() => document.querySelector('.sort-list'), { message: 'the words of the round' });
+  const words = await page.evaluate(() => [...document.querySelectorAll('.sort-list-word')].map((word) => word.textContent));
+  assert.equal(words.length, 20);
+  assert.deepEqual(words.filter((word) => /^(marta|tomás)$/i.test(word)), [], words.join(', '));
+  await page.close();
+}
+
 /** The px between the card's lower edge and the levels. */
 const roomUnderCard = (page) => page.evaluate(() => document.querySelector('.level-band-row').getBoundingClientRect().top - document.querySelector('.sort-card:not(.under)').getBoundingClientRect().bottom);
 
