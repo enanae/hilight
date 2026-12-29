@@ -270,38 +270,30 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
   );
 }
 
-/**
- * A Recognise card while its three definitions are looked for: the card as it will be, and the band already in the
- * shape of the three choices and a greyed Next, each choice a grey bar until they come. Before, the card stood in as a
- * recalled card whose button said "Show the definition" and then showed three choices to pick from (R23 tomas-4a);
- * now no button says what it will not do, and nothing in the band moves when the choices come. While it is undecided
- * whether there will be choices at all (use-session-cards.ts), the band keeps its room and shows neither.
- */
-function RecogniseWaiting({ children, undecided }: { children: ComponentChildren; undecided: boolean }): JSX.Element {
+/** A Recognise card while its three definitions are looked for: the card as it will be, over a band that waits. */
+function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
   return (
     <>
       <div class="practice-card">{children}</div>
-      <WaitingBand undecided={undecided} />
+      <WaitingBand />
     </>
   );
 }
 
-/** The band of a card whose choices are looked for. `undecided`: it keeps its room, and only Previous is shown. */
-function WaitingBand({ undecided }: { undecided: boolean }): JSX.Element {
+/**
+ * The band of a card whose three answers are looked for. They may not be found, and the card then has one button that
+ * shows its answer. So the band keeps the room of three answers and Next, and shows only Previous, which every band has.
+ */
+function WaitingBand(): JSX.Element {
   return (
     <>
-      <ReasonLine reason={null} />
-      <div class={`practice-actions practice-actions-choices${undecided ? ' practice-actions-undecided' : ''}`}>
+      <ReasonLine reason={<span class="hl-wait-words">Looking up…</span>} />
+      <div class="practice-actions practice-actions-choices">
         <div class="practice-choices practice-choices-waiting" aria-hidden="true">
-          {[62, 48, 55].map((width) => (
-            <span key={width} class="practice-choice-waiting hl-placeholder">
-              <span class="hl-ph-line" style={{ width: `${width}%` }} />
-            </span>
-          ))}
+          <span class="practice-choice-waiting" />
+          <span class="practice-choice-waiting" />
+          <span class="practice-choice-waiting" />
         </div>
-        <span class="visually-hidden" role="status">
-          Looking up…
-        </span>
         <PreviousCard />
         <button type="button" class="btn-primary practice-next" disabled>
           Next <kbd>Enter</kbd>
@@ -383,14 +375,12 @@ export interface WordCardProps extends Answers {
   level: Level;
   /** The step shown: Recognise only with choices, Choose only with a Choose card, Produce only with a meaning (see PracticeView). */
   step: Step;
-  /** At Recognise, still looked up: whether there will be choices is not known yet (CardShown.undecided). */
-  undecided?: true | undefined;
   result: LookupResult | null;
   /** The three meanings at Recognise, the three words at Choose. */
   choices: readonly string[] | null;
   right: string | null;
   behind?: BehindChoices | undefined;
-  /** At Choose: the card's sentence and answer, or null while they are looked for. */
+  /** At Choose, once found: the card's sentence and answer. */
   choose?: ChooseCard | null;
   findSentence: FindSentence;
   /** The language's name, for the hint at Produce ("Say the Spanish word to yourself"). */
@@ -501,12 +491,13 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
-  // Still looked up: the choices are on their way (use-session-cards.ts, cardOf, gives Recognise without them only then).
-  if (step === RECOGNISE && result === null) {
+  // The choices are still looked for (use-session-cards.ts, cardOf, gives Recognise without them only then). The reading
+  // comes with them: the card may still turn out to be Remember, where the reading is part of the answer.
+  if (step === RECOGNISE) {
     return (
-      <RecogniseWaiting undecided={props.undecided === true}>
+      <RecogniseWaiting>
         {label}
-        <Headword word={word} printed={printed} level={level} lang={lang} reading={reading} />
+        <Headword word={word} printed={printed} level={level} lang={lang} />
         {inSentence(false)}
       </RecogniseWaiting>
     );
@@ -713,8 +704,7 @@ function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; chi
         </p>
         {meaning}
       </div>
-      {/* Without a fair choice of words the card becomes a Produce card, which has one button. */}
-      <WaitingBand undecided />
+      <WaitingBand />
     </>
   );
 }
@@ -752,8 +742,6 @@ export interface PhraseCardProps extends Answers {
   /** The saved phrase, for the back of a card with no definition: "No translation yet", Get it and Add a definition (PD7). */
   row?: SavedPhrase | null;
   choices: readonly string[] | null;
-  /** Set at Recognise while the definitions to choose from are still read. */
-  waiting?: true | undefined;
   /** The right one of `choices`: its definition at Recognise, or the phrase itself when it is practised from a gap. */
   right?: string | null;
   behind?: BehindChoices | undefined;
@@ -822,13 +810,14 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     <>
       {label}
       <div class="practice-meaning-row">
-        {phrase(true)}
+        {phrase(props.choices !== null)}
         {checkButton(!picked)}
       </div>
       {inSentence(false)}
     </>
   );
-  if (props.waiting) return <RecogniseWaiting undecided={false}>{recognised(false)}</RecogniseWaiting>;
+  // Without choices they are still looked for, as in WordCard.
+  if (step === RECOGNISE && !props.choices) return <RecogniseWaiting>{recognised(false)}</RecogniseWaiting>;
   if (step === RECOGNISE && props.choices && translation) {
     return (
       <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right ?? translation} behind={props.behind} lang={lang} onAnswer={props.onAnswer} onShown={props.onShown}>
