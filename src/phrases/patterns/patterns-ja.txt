@@ -77,7 +77,7 @@
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
 # Not followed by を, へ or から, where 通り is a street (その通りを歩いた: walked along that street).
-〜通り	as …, just as …, in the way that …	!を|!が|!、|!で|!ある|!は|!な|!も|!この|!同じ|!ちょうど|!わざと <!は|!も 通り|とおり|どおり >!を|!へ|!から
+〜通り	as …, just as …, in the way that …	!を|!が|!、|!で|!ある|!は|!な|!も|!この|!同じ|!ちょうど|!わざと|!に <!は|!も 通り|とおり|どおり >!を|!へ|!から
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
 〜とか〜とか	things like … and …	… とか … とか
@@ -702,7 +702,7 @@
 鱧も一期、海老も一期	everyone lives just one life, whatever their place in the world	=鱧 =も =一期 =海老 =も =一期
 どうしようもない	there is no other way to deal with it; there is no other course of action	=どう =しよう =も =ない
 洋の東西を問わず	everywhere in the world	=洋 =の =東西 =を 問わず
-何でも	anything, everything; whatever one likes	=何 =でも
+何でも	anything, everything; whatever you like	=何 =でも
 下手をすると	if done badly; perhaps	=下手 =を =する =と
 # とばかり "as if to say" goes on with に (とばかりに); 友達とばかり遊んでいる is "plays only with friends".
 とばかり	as if to say	=と =ばかり >に

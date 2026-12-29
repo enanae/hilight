@@ -139,7 +139,7 @@ sich ergeben	to result, to arise; to surrender
 sich setzen	to sit down; to settle
 auf beruhen	to be based on
 auf basieren	to be based on
-für halten	to consider to be, to take for
+für halten	to think somebody or something is, to take for
 sich entwickeln	to develop, to grow (into)
 an grenzen	to border on
 an arbeiten	to work on
@@ -315,7 +315,7 @@ nichts für ungut	no offence, no hard feelings
 nun ja	well; oh well
 sag schnell	what's the word again?
 schon mal	ever, before; already
-sehr gerne	with pleasure, gladly; you're welcome
+sehr gerne	very much, gladly (ich würde sehr gerne kommen: I would love to come); you're welcome
 sich regen	to move, to stir
 sich röten	to turn red
 und zwar	namely, to be exact
@@ -365,9 +365,9 @@ sich gegen wehren	to defend yourself against, to fight back against
 sich hingeben	to give yourself up to, to devote yourself to
 sich hoffnungen machen	to get your hopes up, to hope
 sich kämmen	to comb your hair
-sich lassen	to be possible (es lässt sich machen: it can be done); to let yourself be
+sich lassen	to let yourself be, to have done to yourself; to be possible (es lässt sich machen: it can be done)
 sich letzen	^ to refresh yourself (old)
-sich machen	to do well, to come along nicely; to make for yourself
+sich machen	to make yourself; to make for yourself; to do well, to come along nicely
 sich nehmen	to take for yourself
 sich nennen	to call yourself, to be called
 sich präsentieren	to present yourself
@@ -491,7 +491,7 @@ fragen stellen	to ask questions
 eine entscheidung treffen	to make a decision
 spaß machen	to be fun
 platz machen	to make room
-schluss machen	to stop; to end a relationship
+schluss machen	to stop; to break up, to end a relationship
 sorgen machen	to worry
 sich sorgen	to worry
 hilfe leisten	to help
@@ -583,7 +583,7 @@ vor kurzem	recently
 in letzter zeit	lately, recently
 zur verfügung stellen	to make available, to provide
 gehören zu	to belong to, to be part of
-sich stellen	to go and stand; to face up to; to give yourself up
+sich stellen	to go and stand; to give yourself up; to face up to
 aus der welt	solved, out of the way; far away
 zu hause	at home
 auf jeden fall	definitely, in any case
@@ -627,7 +627,7 @@ wider besseres wissen	although you know better
 sich wagen	to dare to go
 den garaus machen	to kill, to finish off
 auf der leitung stehen	to be slow to understand
-am liebsten	best of all, most of all
+am liebsten	most of all, best of all
 in die tat umsetzen	to put into practice
 sich aus verabschieden	to leave, to withdraw from
 sich anziehen	to get dressed; to put on (clothes); to attract one another

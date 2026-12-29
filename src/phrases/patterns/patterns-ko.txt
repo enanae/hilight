@@ -30,11 +30,11 @@
 -으면 안 되다	must not	-면 안 =되다
 -아서는 안 되다	should not, must not	-서는|-선 안 =되다
 -기로 하다	decide to	-기로 =하다
--으려고 하다	intend to, want to, try to; be about to	-려고|-려=다 =하다
+-으려고 하다	to intend to, to want to, to try to; to be about to	-려고|-려=다 =하다
 -은 적이 있다	have (done) before	-ㄴ =적 =있다
 -은 적이 없다	have never (done)	-ㄴ =적 =없다
 -게 되다	come to (do), end up (doing)	-게=다 =되다
--아 보다	try (doing); have (done) before	@A =보다
+-아 보다	to try (doing); to have (done) before	@A =보다
 -아 주다	(do) for someone	@A =주다|=드리다
 # A question with -지 않았나 / -지 않은가 asks the listener to agree ("didn't I go and …, see?"), often in storytelling.
 -지 않았나	didn't (I) …?, isn't it …? (asking you to agree)	-지 않았나|않았나요|않았던가|않았는가|않은가|않던가
@@ -118,7 +118,7 @@
 -을 뿐만 아니라	not only … but also	-ㄹ=다 뿐만|뿐만은 =아니다
 뿐만 아니라	not only … but also	뿐만|뿐만은 =아니다
 -을 뿐이다	only, merely, just	-ㄹ=다 =뿐
--을 정도로	enough to, so ... that, to the point that	-ㄹ=다 정도로|정도였다|정도다|정도의|정도로는|정도는|정도까지
+-을 정도로	enough to, so much that, to the point that	-ㄹ=다 정도로|정도였다|정도다|정도의|정도로는|정도는|정도까지
 -을 만큼	as much as, enough to	-ㄹ=다|-ㄴ=다 =만큼
 -을 필요가 있다	need to	-ㄹ=다 필요가|필요는|필요도 =있다
 -을 필요가 없다	there is no need to	-ㄹ=다 필요가|필요는|필요도 =없다

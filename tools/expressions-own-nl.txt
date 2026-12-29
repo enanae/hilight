@@ -113,7 +113,7 @@ zich terugtrekken	to withdraw, to retreat
 zich aanpassen	to adapt
 zich redden	to manage, to get by
 zich verloven	to get engaged
-zich verslapen	to oversleep
+zich verslapen	to wake up too late
 zich onthouden	to abstain, to refrain
 zich verontschuldigen	to apologise
 zich vestigen	to settle
@@ -123,7 +123,7 @@ zich aansluiten	to join
 zich verplaatsen	to move, to travel
 zich baseren	to base yourself on
 zich beperken	to limit yourself to, to be limited to
-zich houden	to keep to, to stick to; to pretend (zich doof houden: to pretend not to hear)
+zich houden	to keep (zich stil houden: to keep quiet); to pretend (zich doof houden: to pretend you cannot hear)
 zich verdiepen	to become absorbed in, to go deeply into
 honger hebben	to be hungry
 dorst hebben	to be thirsty
@@ -173,7 +173,7 @@ boos worden	to get angry
 ziek worden	to fall ill
 al lang	for a long time already
 voor zover	as far as
-een aantal	a number of, several
+een aantal	a number of, some, several
 een stuk	a piece; a lot (een stuk beter: a lot better)
 een heleboel	a lot of
 elke keer	every time
@@ -191,7 +191,7 @@ met elkaar	with each other, together
 naar buiten	outside, out
 naar binnen	inside, in
 niet alleen	not only; not alone
-nog een keer	once more
+nog een keer	once more, again
 om die reden	for that reason
 onder leiding van	led by
 op dit moment	at the moment
@@ -247,13 +247,13 @@ op weg helpen	to help to get started, to give a helping hand
 voor de bijl gaan	to be beaten; to give in
 # Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
 tot aan	up to, until
-nog maar	only, still only
+nog maar	only; only just
 nog eens	once again; another
 alleen maar	only, just
 niet eens	not even (hij kon niet eens lopen: he could not even walk); disagreeing (het niet eens zijn: to disagree)
 nog niet eens	not even
 wel eens	sometimes, ever
-uit elkaar	apart
+uit elkaar	apart (uit elkaar gaan: to break up)
 bij elkaar	together
 door elkaar	mixed up, in a mess
 tot en met	up to and including
@@ -335,13 +335,13 @@ to go	to take away (of food)
 uit de buurt	away, not nearby
 in kaart brengen	to map, to get a clear picture of
 aan de hand	going on (wat is er aan de hand?: what is going on?)
-in orde	in order, all right
+in orde	all right, in order
 voor de boeg hebben	to have ahead of you
 van harte	from the heart; congratulations
 mijns inziens	in my opinion
 aan de lopende band	non-stop, all the time
 op eigen houtje	on your own, without asking
-het doen	to work (of a machine); to do it
+het doen	to do it; to work (of a machine)
 zich bezig houden	to be busy with something, to spend your time on it
 zich staande houden	to keep going, to manage in a hard situation
 zich afzijdig houden	to stay out of it, to keep out of things

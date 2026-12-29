@@ -78,7 +78,7 @@ tross alt	after all
 et par	a couple (of)
 så lenge	as long as, for now
 slik at	so that, with the result that
-for at	so that, in order that
+for at	so that; that, because (lei meg for at: sorry that)
 samtidig som	while, at the same time as
 ikke engang	not even
 slett ikke	not at all
@@ -92,7 +92,7 @@ i tillegg til	in addition to, besides
 som følge av	as a result of
 i hovedsak	mainly, mostly
 i forkant av	ahead of, before
-i ferd med å	in the process of
+i ferd med å	about to; in the middle of (i ferd med å lese: reading)
 på linje med	in line with
 i tråd med	in line with, in accordance with
 i strid med	in conflict with, contrary to
@@ -228,7 +228,7 @@ være i gang med	to be in the middle of
 være klar over	to be aware of
 være på vei	to be on the way
 være vant til	to be used to
-være lei av	to be tired of
+være lei av	to be tired of, to be fed up with
 være forelsket i	to be in love with
 være stolt av	to be proud of
 være stille	to be quiet
@@ -245,7 +245,7 @@ få lov	to be allowed
 få barn	to have a child
 få sove	to be able to sleep
 få til	to manage, to succeed in
-få nok av	to be fed up with
+få nok av	to have had enough of, to be fed up with
 late som	to pretend
 late som om	to pretend that
 late til	to seem
@@ -386,7 +386,7 @@ kose seg	to enjoy yourself, to have a nice time
 spor av	traces of, signs of
 gjette på	to guess, to guess at
 sett i forhold til	seen in relation to, compared with
-komme på	to think of, to remember; to come on
+komme på	to think of, to remember; to come to
 være ute med #	to have something new out (a book, a record); to be done for, to be lost
 være ute med *	to have something new out (a book, a record); to be done for, to be lost
 gå under	to be destroyed, to sink; to go by (gå under navnet: to go by the name)
@@ -406,8 +406,8 @@ gjøre seg *	to look good, to work well; to make yourself understood, liked and 
 ikke en gang	not even
 en gang i blant	now and then
 nå en gang	simply, just
-ligge i #	to be in, to lie in; to consist in
-ligge i *	to be in, to lie in; to consist in
+ligge i #	to lie in, to be in; to consist in
+ligge i *	to lie in, to be in; to consist in
 føre til #	to lead to, to cause
 føre til *	to lead to, to cause
 sørge for	to make sure, to take care of; to provide
@@ -445,7 +445,7 @@ i stedet for	instead of
 på grunn av	because of
 til stede	present, there
 en gang	once; one day, some time
-slå opp	to open; to look up; to break up
+slå opp	to look up (a word, a page); to break up; to open
 så langt	so far; as far as
 for øvrig	by the way; otherwise
 det vil si	that is, that is to say

@@ -213,7 +213,7 @@ zwrócić uwagę na	to pay attention to; to point out
 dawać sobie radę	to manage, to cope
 dać sobie radę	to manage, to cope
 dać znać	to let someone know
-dać się	to be possible; to let yourself be
+dać się	to let yourself be; to be possible (da się zrobić: it can be done)
 dawać się	to be possible; to let yourself be
 dać spokój	to leave alone, to stop bothering
 robić wrażenie	to make an impression
@@ -248,7 +248,7 @@ zakochać się	to fall in love
 zakochać się w	to fall in love with
 zawrzeć umowę	to make an agreement
 zawrzeć związek małżeński	to get married
-trzymać się	to hold on; to stay well
+trzymać się	to hold on to, to keep to; to stay well
 udawać się	to succeed, to work out; to go to
 nadawać się	to be suitable
 nadawać się do	to be suitable for
@@ -272,7 +272,7 @@ uczyć się	to learn, to study
 nauczyć się	to learn
 spotkać się	to meet
 spotkać się z	to meet, to meet with
-spotykać się z	to meet, to see regularly
+spotykać się z	to meet, to see regularly; to go out with
 zgadzać się	to agree
 zgadzać się z	to agree with
 zgodzić się	to agree
@@ -299,7 +299,7 @@ domyślać się	to guess
 domyślić się	to guess
 opiekować się	to look after
 zajmować się	to deal with; to look after
-zająć się	to deal with; to look after
+zająć się	to take care of, to deal with
 interesować się	to be interested in
 posługiwać się	to use
 przyzwyczaić się	to get used to
@@ -362,9 +362,9 @@ zmieniać się	to change
 rozwijać się	to develop
 rozpocząć się	to begin
 rozpoczynać się	to begin
-zacząć się	to begin
-zaczynać się	to begin
-skończyć się	to end
+zacząć się	to begin, to start
+zaczynać się	to begin, to start
+skończyć się	to end; to run out
 kończyć się	to end
 zakończyć się	to end
 zastanawiać się	to wonder, to think about
@@ -472,14 +472,14 @@ mimo to	however, nevertheless, nonetheless, notwithstanding
 mimo że	even though
 na zawsze	forever, for good, permanently
 rzucić okiem	to glance, to have a look, to take a look
-tak naprawdę	actually, in fact
+tak naprawdę	really, actually
 wraz z	along with, together with
 wziąć udział	to participate, to take part, to join in
 zgodnie z	according to, as per, in accordance with, in keeping with
 trzymać kciuki	to keep your fingers crossed
 polegać na	to consist in, to be based on; to rely on
 cieszyć się	to be happy, to be glad; to enjoy (cieszyć się popularnością: to be popular)
-udać się	to succeed, to work out (udało mi się: I managed it); to go (udać się do domu: to go home)
+udać się	to succeed, to manage (udało mi się: I managed it); to go (udać się do domu: to go home)
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 z urzędu	by law, appointed by the court (obrońca z urzędu: a public defender); from office
 w pierwszym rzędzie	in the front row; above all, first of all
@@ -513,7 +513,7 @@ poza tym	besides, apart from that
 dlaczego nie	^ why not
 chyba nie	probably not
 z góry	in advance; from above
-coś takiego	something like that
+coś takiego	such a thing, something like that
 nic takiego	nothing special
 co to jest	what is it
 w tym	in this; including (w tym dzieci: including children)
@@ -581,7 +581,7 @@ w razie	in case of
 ze względu na	because of, considering
 z uwagi na	because of, considering
 jeszcze raz	once more, again
-od razu	at once, straight away
+od razu	straight away, immediately
 do tyłu	backwards
 na szczęście	fortunately, luckily
 między innymi	among other things

@@ -7,7 +7,7 @@
 के मामले में	in the matter of, when it comes to
 के प्रति	towards (feelings or duty towards someone)
 के तहत	under (a law, a plan)
-अभी तक	so far, until now; (with नहीं) not yet
+अभी तक	so far, still; (with नहीं) not yet
 नजर रखना	to keep an eye on
 इंतजार करना	to wait (for)
 शुरू करना	to start, to begin
@@ -45,7 +45,7 @@
 आमतौर पर	usually
 आस पास	nearby, around
 आस-पास	nearby, around
-इस तरह	like this, in this way
+इस तरह	like this, in this way, this kind of
 इस तरह के	this kind of, such
 इस प्रकार	in this way, thus
 इस बार	this time
@@ -82,7 +82,7 @@
 कितनी बार	how many times, how often
 कितने बजे	what time, at what time
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
-किसी को	someone, anyone
+किसी को	someone, to someone; (with नहीं) nobody
 किसी भी	any
 की आवश्यकता है	is needed (मुझे मदद की आवश्यकता है: I need help)
 की ओर से	from; on behalf of
@@ -113,17 +113,17 @@
 के माध्यम से	through, by
 के योग्य	worthy of, fit for
 के संबंध में	regarding, about
-के समय	at the time of
+के समय	at the time of, during
 के समान	like, similar to
 के हिसाब से	according to
 कैसा है	how is, what is it like
 कैसे हैं	how are, how are you
 कोई और	someone else, something else; another
 कोई नहीं	nobody, no one
-कोई भी	any, anyone; with a negative: nobody
+कोई भी	anyone, any; (with नहीं) nobody, no
 कोशिश की	tried
-कौन सा	which
-कौन सी	which
+कौन सा	which, what
+कौन सी	which, what
 कौन से	which
 क्या मतलब	what does it mean
 क्या हुआ	what happened
@@ -141,18 +141,18 @@
 जो कुछ	whatever, everything that
 जो भी	whatever, whichever
 जोर से	loudly, hard
-ठीक से	properly
+ठीक से	properly, well
 तब से	since then
 ताकि वे	so that they
 थोड़ी देर	a little while
-थोड़ी सी	a little, slightly
+थोड़ी सी	a little, some
 दुनिया भर में	all over the world
 दो बार	twice
 दोपहर का खाना	lunch
 न केवल	not only
 न तो	neither (न तो … और न ही: neither … nor)
 नया साल	New Year
-नहीं तो	otherwise, if not
+नहीं तो	otherwise, or else
 निश्चित रूप से	certainly, definitely
 पता नहीं	do not know, who knows
 पता लगाना	to find out, to trace
@@ -169,7 +169,7 @@
 प्रधान मंत्री	prime minister
 प्राप्त करना	to get, to receive; to gain
 फिर कभी	ever again, another time
-बंद करना	to close; to turn off; to stop
+बंद करना	to stop; to close; to turn off
 बड़े पैमाने पर	on a large scale, widely
 बहुत कम	very little, very few
 बहुत कुछ	a lot, much
@@ -218,7 +218,7 @@
 हाल ही में	recently
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 के लिए	for; to, in order to
-के पास	to, near; used to say what someone has (उसके पास: he has, she has)
+के पास	used to say what someone has (उसके पास: he has, she has); near, to
 तब तक	until then, by then
 अब तक	so far, until now; ever
 ढंग से	in a … way (शानदार ढंग से: splendidly); properly
@@ -247,7 +247,7 @@
 किसी तरह की	some kind of, any kind of
 किसी तरह का	some kind of, any kind of
 किसी तरह के	some kind of, any kind of
-कभी भी	at any time, ever; never (कभी भी नहीं: never)
+कभी भी	ever, at any time; (with नहीं) never
 न के बराबर	next to nothing, hardly any
 इसके साथ ही	at the same time, along with this
 पहले ही	already; just, only (दो दिन पहले ही: only two days ago)
@@ -255,7 +255,7 @@
 साथ में	with it, along with; together
 के पार	across; beyond, over
 # Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
-में से	from among, out of
+में से	of, out of, from among
 आम आदमी	ordinary person, the common man
 गृह मंत्री	home minister, interior minister
 गृह मंत्रालय	home ministry, interior ministry
