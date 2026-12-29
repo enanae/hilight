@@ -1536,3 +1536,353 @@
 ปกปักษ์	Verb	to protect
 เย็นชื่น	Adjective	cool and refreshing
 ทำรัง	Verb	to build a nest
+แมรี่	Proper noun	Mary (a first name)
+บอสตัน	Proper noun	Boston (a city in the United States)
+ชิคาโก	Proper noun	Chicago (a city in the United States)
+จอห์น	Proper noun	John (a first name)
+คริส	Proper noun	Chris (a first name)
+แฮรี่	Proper noun	Harry (a first name)
+แฮร์รี่	Proper noun	Harry (a first name)
+พอตเตอร์	Proper noun	Potter (a surname)
+โดนัลด์	Proper noun	Donald (a first name)
+โรเบิร์ต	Proper noun	Robert (a first name)
+เคน	Proper noun	Ken (a first name)
+จอร์จ	Proper noun	George (a first name)
+จิม	Proper noun	Jim (a first name)
+โจ	Proper noun	Joe (a first name)
+แอนนา	Proper noun	Anna (a first name)
+เดวิด	Proper noun	David (a first name)
+เดวิส	Proper noun	Davis (a surname)
+เจมส์	Proper noun	James (a first name)
+สมิธ	Proper noun	Smith (a surname)
+ริชาร์ด	Proper noun	Richard (a first name)
+มาร์ติน	Proper noun	Martin (a first name)
+วอร์เรน	Proper noun	Warren (a surname)
+ซาร่าห์	Proper noun	Sarah (a first name)
+ซาร่า	Proper noun	Sara (a first name)
+โทมัส	Proper noun	Thomas (a first name)
+โรบินสัน	Proper noun	Robinson (a surname)
+แจ็ค	Proper noun	Jack (a first name)
+อัลเบิร์ต	Proper noun	Albert (a first name)
+มาริโอ	Proper noun	Mario (a first name)
+ไอน์สไตน์	Proper noun	Einstein (a surname)
+โรนัลโด	Proper noun	Ronaldo (a surname)
+เฮเลน	Proper noun	Helen (a first name)
+เอมิลี่	Proper noun	Emily (a first name)
+แอนดรูว์	Proper noun	Andrew (a first name)
+เคลเลอร์	Proper noun	Keller (a surname)
+ลินคอล์น	Proper noun	Lincoln (a surname)
+เนลสัน	Proper noun	Nelson (a surname)
+ฮาร์วาร์ด	Proper noun	Harvard (a university in the United States)
+เอเวอเรสต์	Proper noun	Everest (the highest mountain in the world)
+บูดาเปส	Proper noun	Budapest (the capital of Hungary)
+คุนหมิง	Proper noun	Kunming (a city in China)
+เบอร์มิงแฮม	Proper noun	Birmingham (a city in England)
+แนชวิลล์	Proper noun	Nashville (a city in the United States)
+ไนล์	Proper noun	the Nile (a river in Africa)
+สุลาเวสี	Proper noun	Sulawesi (an island of Indonesia)
+อินทนนท์	Proper noun	Inthanon (the highest mountain in Thailand)
+ลุมพินี	Proper noun	Lumphini (a park and district in Bangkok)
+ทวีปเอเชีย	Proper noun	Asia
+ไทยรัฐ	Proper noun	Thairath (a Thai newspaper)
+เดลินิวส์	Proper noun	Daily News (a Thai newspaper)
+เบร็กซิต	Proper noun	Brexit (Britain leaving the European Union)
+พิซซ่าฮัท	Proper noun	Pizza Hut (a chain of restaurants)
+เคเอฟซี	Proper noun	KFC (a chain of restaurants)
+เบอร์เกอร์คิง	Proper noun	Burger King (a chain of restaurants)
+เอไอเอส	Proper noun	AIS (a Thai phone company)
+ดีแทค	Proper noun	DTAC (a Thai phone company)
+บิ๊กซี	Proper noun	Big C (a chain of supermarkets)
+ซัมซุง	Proper noun	Samsung (a Korean company)
+โตโยต้า	Proper noun	Toyota (a Japanese company)
+กูเกิ้ล	Proper noun	Google (an internet company)
+ลาซาด้า	Proper noun	Lazada (an online shop)
+เมอร์เซเดส	Proper noun	Mercedes (a make of car)
+ซีเอ็นเอ็น	Proper noun	CNN (an American news channel)
+พรรคเดโมแครต	Proper noun	the Democratic Party (in the United States)
+องค์การสหประชาชาติ	Proper noun	the United Nations
+สภากาชาด	Proper noun	the Red Cross
+ซานต้า	Proper noun	Santa (Santa Claus)
+ทวีต	Noun	tweet, short message on Twitter
+เพลย์ลิสต์	Noun	playlist
+เพลย์ลิสท์	Noun	playlist
+ระดับเสียง	Noun	volume (how loud a sound is)
+การจราจร	Noun	traffic
+การจราจรติดขัด	Noun	traffic jam
+อัตราแลกเปลี่ยน	Noun	exchange rate
+ตั๋วรถไฟ	Noun	train ticket
+คำจำกัดความ	Noun	definition
+วันพุธ	Noun	Wednesday
+พฤหัส	Noun	Thursday (short for วันพฤหัสบดี)
+ไอเทม	Noun	item
+อีเวนต์	Noun	event
+อีเว้นท์	Noun	event
+อีเวนท์	Noun	event
+อิเวนต์	Noun	event
+อีเว้นต์	Noun	event
+ลิสต์	Noun	list
+เบอร์โทรศัพท์	Noun	phone number
+จดหมายอิเล็กทรอนิกส์	Noun	email
+ปลั๊กไฟ	Noun	plug, socket (for electricity)
+ข่าวพาดหัว	Noun	headline
+พาดหัวข่าว	Noun	headline
+ข่าวด่วน	Noun	breaking news
+ข่าวกีฬา	Noun	sports news
+ข่าวการเมือง	Noun	political news
+ข่าวท้องถิ่น	Noun	local news
+แร็ป	Noun	rap (music)
+แร็พ	Noun	rap (music)
+ร็อค	Noun	rock (music)
+ฮิปฮอป	Noun	hip hop (music)
+เพลงแจ๊ส	Noun	jazz
+เพลงลูกทุ่ง	Noun	Thai country music
+เพลงคลาสสิค	Noun	classical music
+หัวข้อเรื่อง	Noun	subject, title
+สถานีรถไฟ	Noun	railway station
+รีวิว	Noun	review (what somebody thinks of a product or a place)
+พระอาทิตย์	Noun	sun
+พระอาทิตย์ตกดิน	Noun	sunset
+ข้อกล่าวหา	Noun	accusation
+โหมด	Noun	mode, setting
+ช็อต	Noun	shot
+โพส	Noun	post (on social media)
+แอพ	Noun	app
+เสื้อหนาว	Noun	warm jacket, coat
+อาหารจีน	Noun	Chinese food
+อาหารค่ำ	Noun	dinner
+รายการอาหาร	Noun	menu
+รายการสินค้า	Noun	list of goods
+รถแท็กซี่	Noun	taxi
+รถสปอร์ต	Noun	sports car
+รูปี	Noun	rupee (the money of India)
+รูปีอินเดีย	Noun	Indian rupee (the money of India)
+ดอลลาร์แคนาดา	Noun	Canadian dollar
+เปโซ	Noun	peso (the money of Mexico and other countries)
+บุ๊ค	Noun	book (in names of products)
+อนุรักษ์นิยม	Noun	conservatism (keeping to old ways)
+นักสังคมนิยม	Noun	socialist
+นักโบราณคดี	Noun	archaeologist
+วิธีทำ	Noun	way to make something, recipe
+วันสุดท้าย	Noun	last day
+วันข้างหน้า	Noun	the days to come, the future
+ฟีด	Noun	feed (of news or posts)
+สีชมพู	Noun	pink
+สีน้ำเงิน	Noun	blue, dark blue
+เกมส์	Noun	game
+แมกนิจูด	Noun	magnitude (how strong an earthquake is)
+เฮอร์รีเคน	Noun	hurricane
+เอฟเอ็ม	Noun	FM (radio)
+เขตร้อน	Noun	the tropics
+ห้องโถง	Noun	hall
+ห้องอาบน้ำ	Noun	shower room, bathroom
+หนึ่งร้อย	Noun	one hundred
+สเตตัส	Noun	status (a short message on social media)
+ร้านขายของชำ	Noun	grocery shop
+มุขตลก	Noun	joke
+ผู้ติดตาม	Noun	follower
+ปริมาณน้ำฝน	Noun	amount of rain
+บริการสาธารณะ	Noun	public service
+ค่าบริการ	Noun	service charge
+แล็ปท็อป	Noun	laptop
+แล็ปท็อบ	Noun	laptop
+แคลอรี่	Noun	calorie
+แคนู	Noun	canoe
+แซนวิช	Noun	sandwich
+เบอเกอร์	Noun	burger
+สปาเก็ตตี้	Noun	spaghetti
+สเต็ก	Noun	steak
+เสต็ก	Noun	steak
+ช็อคโกแลต	Noun	chocolate
+ขนมปังฝรั่งเศส	Noun	French bread
+เนื้อหมู	Noun	pork
+น้ำแกง	Noun	soup, broth
+ไก่ย่าง	Noun	grilled chicken
+เสียงข้างมาก	Noun	majority
+เสียงรบกวน	Noun	noise (that disturbs you)
+เสียงเพลง	Noun	music, sound of a song
+เวอร์ชัน	Noun	version
+เวอร์ชั่น	Noun	version
+เซสชั่น	Noun	session
+แทร็ก	Noun	track (on an album)
+อัลบัม	Noun	album
+เวลามาตรฐาน	Noun	standard time
+เวลาทำงาน	Noun	working hours
+เวลาว่าง	Noun	free time
+เรื่องจริง	Noun	true story, the truth
+เรื่องไร้สาระ	Noun	nonsense
+เถ้าถ่าน	Noun	ashes
+เทศบาลเมือง	Noun	town council
+เชื้อเอชไอวี	Noun	HIV (the virus of AIDS)
+เจ้าหน้าที่ตำรวจ	Noun	police officer
+เงินอุดหนุน	Noun	subsidy, financial support
+อากรแสตมป์	Noun	stamp duty (a tax on documents)
+อัตราภาษี	Noun	tax rate
+หุ้นกู้	Noun	bond (a loan to a company)
+สิ่งกีดขวาง	Noun	obstacle
+สำนักสงฆ์	Noun	small temple, house for monks
+สำนักพิมพ์	Noun	publisher
+ร่างกฎหมาย	Noun	bill (a law that is not passed yet)
+บทลงโทษ	Noun	punishment
+มัธยมปลาย	Noun	upper secondary school
+มาตรฐานสากล	Noun	international standard
+ภาษาสากล	Noun	international language
+ยุคใหม่	Noun	modern times
+ภายในบ้าน	Noun	inside the house
+ภรรยาเก่า	Noun	former wife
+ลูกบุญธรรม	Noun	adopted child
+เด็กกำพร้า	Noun	orphan
+โรคเบาหวาน	Noun	diabetes
+โคโรนา	Noun	corona (โคโรนาไวรัส: the coronavirus)
+โคโรน่า	Noun	corona (โคโรน่าไวรัส: the coronavirus)
+ยูเอฟโอ	Noun	UFO (a flying object that nobody can explain)
+ไดอารี่	Noun	diary
+ไฟแช็ค	Noun	cigarette lighter
+ใบสมัคร	Noun	application form
+ตู้เซฟ	Noun	safe (for money)
+แขนขวา	Noun	right arm
+หน้าบ้าน	Noun	the front of the house
+สิ่งใหม่	Noun	something new
+รักแท้	Noun	true love
+ขั้วโลกเหนือ	Noun	the North Pole
+คนขี้ขลาด	Noun	coward
+คะแนนเต็ม	Noun	full marks
+ชาวโลก	Noun	the people of the world
+ความกรุณา	Noun	kindness
+การกุศล	Noun	charity
+การวางแผน	Noun	planning
+การรอคอย	Noun	waiting
+การนำ	Noun	leading, bringing
+การตอบรับ	Noun	reply, response
+การหลอก	Noun	tricking somebody
+การตาย	Noun	death, dying
+การจัดส่ง	Noun	delivery
+การใช้งาน	Noun	use
+การร้องเรียน	Noun	complaint
+การยุติ	Noun	ending, stopping
+การปะทะ	Noun	clash, fight
+การปลุก	Noun	waking somebody up
+พาร์ทไทม์	Noun	part-time work
+พาร์ทไทม์	Adjective	part-time
+อ่านหนังสือ	Verb	to read, to read a book
+เขียนหนังสือ	Verb	to write
+เขียนจดหมาย	Verb	to write a letter
+ส่งจดหมาย	Verb	to send a letter
+ตอบคำถาม	Verb	to answer a question
+บอกลา	Verb	to say goodbye
+ทานอาหาร	Verb	to eat, to have a meal
+ดูโทรทัศน์	Verb	to watch television
+แพร่กระจาย	Verb	to spread
+แก้ไขปัญหา	Verb	to solve a problem
+ปิดประตู	Verb	to close the door
+ปิดไฟ	Verb	to turn off the light
+เปิดไฟ	Verb	to turn on the light
+จองตั๋ว	Verb	to book a ticket
+ชงกาแฟ	Verb	to make coffee
+ตั้งนาฬิกาปลุก	Verb	to set an alarm clock
+ตั้งค่า	Verb	to set up, to change the settings
+ตรวจดู	Verb	to check, to look over
+ตรวจหา	Verb	to look for, to test for
+สั่งอาหาร	Verb	to order food
+ใช้เวลานาน	Verb	to take a long time
+ประสบความสำเร็จ	Verb	to succeed, to be successful
+ประสบอุบัติเหตุ	Verb	to have an accident
+เดินรถ	Verb	to run a bus or train service
+บอกชื่อ	Verb	to say the name of somebody or something
+รีเฟรช	Verb	to refresh (a page on a screen)
+ได้รับอนุญาต	Verb	to be allowed, to get permission
+ได้รับบาดเจ็บ	Verb	to be injured
+สับเปลี่ยน	Verb	to swap, to change places
+ตั้งข้อหา	Verb	to charge somebody with a crime
+ครบกำหนด	Verb	to be due, to reach the end of a set time
+เยี่ยมชม	Verb	to visit (a place)
+เปลี่ยนสี	Verb	to change colour
+เข้าสังคม	Verb	to spend time with other people
+อัพเดท	Verb	to update
+อัพเดต	Verb	to update
+สืบสวนสอบสวน	Verb	to investigate
+รั่วไหล	Verb	to leak
+ระดมทุน	Verb	to raise money
+มุ่งเน้น	Verb	to focus on
+ทำเครื่องหมาย	Verb	to mark, to put a sign on
+ฉายหนัง	Verb	to show a film
+คร่าชีวิต	Verb	to kill, to take lives
+แสดงความคิดเห็น	Verb	to give your opinion
+เสาะหา	Verb	to search for
+เสนอชื่อ	Verb	to nominate, to put somebody forward for a job or prize
+เลิกงาน	Verb	to finish work
+อดนอน	Verb	to go without sleep
+ส่งผ่าน	Verb	to pass on
+สิ้นอายุขัย	Verb	to die (at the end of a long life)
+ล่วงเกิน	Verb	to behave badly towards somebody
+รั้งท้าย	Verb	to be last
+รถชน	Verb	to have a car crash
+ยิงประตู	Verb	to score a goal, to shoot at goal
+มึนเมา	Verb	to be drunk
+เปล่งประกาย	Verb	to shine, to sparkle
+เปลืองเวลา	Verb	to waste time
+ประหยัดเวลา	Verb	to save time
+เลี้ยวซ้าย	Verb	to turn left
+เลี้ยวขวา	Verb	to turn right
+เพิ่มค่า	Verb	to add value
+แสดงละคร	Verb	to act in a play
+ใส่กุญแจ	Verb	to lock (with a padlock)
+ล้างจาน	Verb	to wash the dishes
+ลดน้ำหนัก	Verb	to lose weight
+ร่วงหล่น	Verb	to fall, to drop
+รีดผ้า	Verb	to iron clothes
+รับสินบน	Verb	to take a bribe
+รดน้ำต้นไม้	Verb	to water the plants
+ยั่วยุ	Verb	to provoke
+ผิดสัญญา	Verb	to break a promise, to break a contract
+ทำสำเร็จ	Verb	to succeed in doing something
+ติดยาเสพติด	Verb	to be addicted to drugs
+ติดคุก	Verb	to be in prison
+ตั้งใจฟัง	Verb	to listen carefully
+ดูดซับ	Verb	to absorb, to soak up
+ดำเนินต่อไป	Verb	to go on, to continue
+ช่วยดูแล	Verb	to help to look after
+คิดผิด	Verb	to be mistaken
+คิดถึงบ้าน	Verb	to be homesick
+คาดเดา	Verb	to guess
+ขาดเรียน	Verb	to miss school
+ขอแสดงความยินดี	Interjection	congratulations
+กั้นแบ่ง	Verb	to divide, to separate
+กลับหัว	Verb	to be upside down
+หลีกหนี	Verb	to escape, to avoid
+หลบซ่อน	Verb	to hide
+หย่ากัน	Verb	to get divorced (from each other)
+หาเช้ากินค่ำ	Verb	to live from hand to mouth
+สูดกลิ่น	Verb	to smell, to breathe in a smell
+เข้าขา	Verb	to work well together
+ระทม	Verb	to suffer, to be full of sorrow
+เงียบเสียง	Verb	to be quiet
+นำโชค	Adjective	lucky, bringing luck
+ห้าดาว	Adjective	five-star
+ยอดนิยม	Adjective	popular
+ประจำวัน	Adjective	daily
+รายสัปดาห์	Adjective	weekly
+น่าเศร้า	Adjective	sad
+น่าอัศจรรย์	Adjective	wonderful, amazing
+ร้อนแรง	Adjective	hot; fierce, passionate
+แปลกประหลาด	Adjective	strange
+ห่วยแตก	Adjective	terrible, rubbish (a bit rude)
+เต็มอิ่ม	Adjective	full, satisfied
+ระดับนานาชาติ	Adjective	international
+เมฆมาก	Adjective	very cloudy
+เที่ยงตรง	Adjective	exact, fair; exactly at noon
+ลักลั่น	Adjective	uneven, not the same for everybody
+พอประมาณ	Adjective	moderate, not too much
+ตอนเที่ยง	Adverb	at noon
+บ่ายโมง	Adverb	one o'clock in the afternoon
+ตีห้า	Adverb	five o'clock in the morning
+เหนือศีรษะ	Adverb	overhead, above your head
+โดยเฉพาะอย่างยิ่ง	Adverb	especially
+รวมทั้งหมด	Adverb	in total
+ทั้งวันทั้งคืน	Adverb	day and night
+สุดความสามารถ	Adverb	as well as you can
+กลางแดด	Adverb	in the sun
+รึเปล่า	Adverb	or not (at the end of a question; short for หรือเปล่า)
+เฮ้	Interjection	hey
+ฮัดเช้ย	Interjection	atishoo (the sound of a sneeze)
+ใช่มั๊ย	Interjection	right? (asking somebody to agree)
+มั๊ย	Particle	a word that ends a yes-or-no question (usually written ไหม)
