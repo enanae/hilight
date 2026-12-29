@@ -175,7 +175,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   // Next and Previous going to every word (M): named for a screen reader and the tests; the setting says it.
   const every = stopAtKnown.value;
   const back = <PreviousWordButton vertical={vertical} rtl={rtl} keys={keys} />;
-  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
+  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} vertical={vertical} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
   const close = <CloseButton keys={keys} />;
   // On a phone's sheet the row stands in two (ergonomics round, 9 Dec): Next word wide in the middle, where a right or a
   // left thumb sweeps without bending, ‹ at the end away from the holding thumb, and Close under them. Held in the left
@@ -191,12 +191,12 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   );
 }
 
-/** The word before, on an arrow; in vertical text the arrow points up the column and names the word. */
-export function PreviousWordButton({ vertical, rtl, keys }: { vertical: boolean; rtl: boolean; keys: boolean }) {
+/** The word before, on an arrow. In vertical text the arrow points up the column. `names`: it says the word it goes to. */
+export function PreviousWordButton({ vertical, rtl, keys, names = vertical }: { vertical: boolean; rtl: boolean; keys: boolean; names?: boolean }) {
   return (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title={`Previous word (${ACTION_KEYS.previous})`} aria-keyshortcuts={ACTION_KEYS.previous} onClick={() => stepWord(-1)}>
       <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
-      {vertical && <StepWord dir={-1} />}
+      {names && <StepWord dir={-1} />}
       {/* Its key, where a keyboard is likely (key chips hide on touch screens): readers with a mouse did not know
           N and P stepped, which only Help listed (ergonomics round, 9 Dec). */}
       {keys && (
@@ -209,9 +209,10 @@ export function PreviousWordButton({ vertical, rtl, keys }: { vertical: boolean;
 }
 
 /** Close, with its key where a keyboard is likely, as the arrows show theirs (Ane, 18 Dec: "a hint of esc on the close button"). */
-export function CloseButton({ keys }: { keys: boolean }) {
+export function CloseButton({ keys, icon = false }: { keys: boolean; icon?: boolean }) {
   return (
     <button type="button" class="panel-nav-close" title={`Close (${ACTION_KEYS.close})`} aria-keyshortcuts={ACTION_KEYS.close} onClick={closePopup}>
+      {icon && <Icon name="close" />}
       Close
       {keys && (
         <kbd class="key-chip panel-nav-key" aria-hidden="true">
@@ -225,11 +226,11 @@ export function CloseButton({ keys }: { keys: boolean }) {
 /**
  * Next word, as the word panel draws it: on a phone's sheet a wide button named "Next word" with its arrow, in the
  * middle of its row (.panel-nav-words); on a laptop's card the › arrow with its key, N. Give levels in Sort uses the
- * same button for its next word (Ane, 10 Dec: "same as in the word panel"). `reaches`: in vertical text, the word it
- * goes to, in place of the name, with the arrow pointing down; `dataKey`: the key a screen's own key handler presses it
+ * same button for its next word (Ane, 10 Dec: "same as in the word panel"). `reaches`: the word it
+ * goes to, in place of the name, as in vertical text, where the arrow points down; `dataKey`: the key a screen's own key handler presses it
  * for.
  */
-export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
+export function NextWordButton({ onNext, keys, rtl = false, vertical = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; vertical?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
   return (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title={`Next word (${ACTION_KEYS.next})`} aria-keyshortcuts={ACTION_KEYS.next} data-key={dataKey} onClick={onNext}>
       {keys && (
@@ -242,7 +243,7 @@ export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: 
           Next word
         </span>
       )}
-      <Icon name={reaches ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
+      <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
     </button>
   );
 }

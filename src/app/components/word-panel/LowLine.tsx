@@ -7,18 +7,15 @@
 import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS, bothKeys, bothShortcuts } from '../../action-keys';
-import { Fragment, type ComponentChildren, type JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { percentText } from '../../../percent';
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
-import { targetLanguage, translationLink } from '../../../translate/translator';
-import { translationShown, type ShownDefinition } from '../../../phrases/definition';
-import { noTranslationLine, shortLine } from '../../../phrases/why-none';
-import { fontSize, languageName } from '../../state';
+import type { ShownDefinition } from '../../../phrases/definition';
+import { fontSize } from '../../state';
 import { DefinitionText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
-import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
+import { usePhraseDefinition } from './use-phrase-definition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { retryDefinition } from '../../open-word';
 import { meaningParts } from '../../../dictionary/explanation';
@@ -39,10 +36,6 @@ import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
 import { NO_DEFINITION } from './LookupFailed';
 import { isRightToLeft } from '../../../languages/writing';
-import { definitionPlace, lineEnd, lineOrder, type LineButton, type LineSlot, type PanelArrangement } from '../../../word-panel/arrangement';
-import { ownFacts, ownSizes } from './own/own-look';
-import { OwnInfo } from './own/OwnInfo';
-import { SingleButton } from './own/SingleButton';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -76,7 +69,7 @@ export interface LowActions {
   onFix?: (() => void) | undefined;
   onResize(): void;
   /** Just before the translation opens: a laptop card keeps its box, so that it grows upwards and the button stays under the pointer. */
-  onHold?: (() => void) | undefined;
+  onHold?: ((hasNewFoot?: boolean) => void) | undefined;
   /** Lists (TP2): what goes on the reader's lists from here, a word's key, in the book's language. */
   lists?: { lang: string; item: string } | undefined;
 }
@@ -90,7 +83,8 @@ export type LowName =
   | { kind: 'run'; text: string; onName(): void }
   | { kind: 'name'; onTakeBack(): void };
 
-export function LowLine(props: {
+/** What the low panel shows of a word: HiLight's own (LowLine), and the reader's (own/OwnPanel.tsx). */
+export interface WordShown {
   /** The word as printed, in the book's language `lang`. */
   word: string;
   lang: string;
@@ -127,126 +121,179 @@ export function LowLine(props: {
   marked?: PhraseAround | null;
   /** The word's hanja, at a word that asks whether to show them. */
   asksHanja?: { word: string; hanja: string } | null;
-  /** The reader's own arrangement of the panel, which then has no row of buttons here: they stand with the levels. */
-  own?: PanelArrangement | null;
-  /** Every definition of the word, for the reader's own panel. */
+  /** Every definition of the word, which the reader's own panel can show. */
   senses?: readonly Sense[];
-}) {
-  const { asksHanja = null, word, lang, own = null, senses = [], result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, marked = null } = props;
-  const facts = own ? ownFacts(props.facts, own) : props.facts;
-  const expression = marked ? null : (props.expression ?? null);
-  // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
-  // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
-  // line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
-  // and Ane could not see that it means grounds (10 Dec 2026).
-  const ownDefinition = sense !== null || machine !== null || result?.ok === true;
-  const run = name?.kind === 'run' && !ownDefinition ? name.text : null;
-  const looking = result === null && sense === null;
-  const arrived = useArrivesAfterWait(looking);
-  // A grammar pattern is shown as one card under the word, filled in with this sentence (pattern panel round, 17 Dec):
-  // the card names the pattern and says what it means here. The line keeps the word's own definition beside the word:
-  // the card alone left 念 and 聽 in 念給誰聽 without theirs (Ane, 18 Dec 2026: "where's the translation for nian??").
-  // A fixed expression ("de repente") takes the same card (word panel family round, 17 Dec: 1B, 1.71 average of 17
-  // readers, none last; a line and a separate "Show the whole phrase" button came last for 8): one look for "this word
-  // is part of something bigger, which means this; press to open it".
-  const card = !covered && !name && expression ? (expression.pattern ?? expressionCard(expression, sense)) : null;
-  // Listen stands beside the word it says, as on the computer's word card (word panel focus group, 9 Dec); in a panel the
-  // reader has put together, any button can stand on the line.
-  const lineButton = ({ id, look }: LineButton) => actions && <SingleButton key={id} id={id} look={look} say={run ?? actions.say} onHold={actions.onHold} />;
-  // The line's parts, which stand in HiLight's own order or in the reader's (own-word-panel.ts).
-  const line: Record<Exclude<LineSlot, LineButton>, ComponentChildren> = {
-    // It names the sheet, as the heading of the full panel does.
-    word: (
-      <Fragment key="word">
-        {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
-        {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
-        <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
-          {run === null ? <WordReading word={word} reading={facts.reading} lang={lang} /> : run}
-          {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
-        </span>
-      </Fragment>
-    ),
-    form: run === null && <FormFacts key="form" facts={facts} lang={lang} showsBase={!card && !marked} />,
-    definition: (
-      <Fragment key="definition">
-        {run !== null ? (
-          // Short, so that the whole name and Ignore all of it fit beside it on a phone.
-          <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
-        ) : name?.kind === 'name' ? (
-          <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
-        ) : covered ? (
-          <ShowDefinitionButton onShow={onShow} />
-        ) : card ? (
-          ownSense && (
-            <span class="word-panel-low-gloss" dir="auto">
-              {lineText(result, ownSense, null, word, lang)}
-            </span>
-          )
-        ) : (
-          // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
-          <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
-            {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
-          </span>
-        )}
-        {/* The dictionary could not be reached or was too slow: the way to ask again, on the line that says so. */}
-        {run === null && !covered && !sense && !machine && result !== null && !result.ok && result.reason !== 'not-found' && <TryAgainButton />}
-      </Fragment>
-    ),
-  };
+}
+
+export function LowLine(shown: WordShown): JSX.Element {
+  const { word, lang, facts, onVocabulary, name, actions = null } = shown;
+  const { run } = onItsLine(shown);
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
-    <div class={own ? `word-panel-low ${ownSizes(own)}` : 'word-panel-low'} style={{ '--panel-book-size': `${fontSize.value}px` }}>
+    <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }}>
       <div class="word-panel-low-line">
-        {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
-        {/* A new row for each word (key): Safari kept the height a two-line definition had given the clamped definition
-            (display: -webkit-box) when the next word's fitted on one line beside the word, and the panel stayed tall with
-            an empty band under the line (Ane, 10 Dec, "la tía" then "el recibidor" on an iPhone). */}
-        <div key={word} class={own && definitionPlace(own) === 'below' ? 'word-panel-low-row own-definition-below' : 'word-panel-low-row'} dir={isRightToLeft(lang) ? 'rtl' : undefined}>
-          {lineOrder(own).map((slot) => (typeof slot === 'string' ? line[slot] : lineButton(slot)))}
-        </div>
-        {own && lineEnd(own).map(lineButton)}
+        <LineRow word={word} lang={lang}>
+          <WordOnLine shown={shown} />
+          {/* Beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
+          {actions && <ListenButton say={run ?? actions.say} lang={lang} />}
+          {run === null && <FormFacts facts={facts} lang={lang} showsBase={showsForm(shown)} />}
+          <DefinitionOnLine shown={shown} />
+        </LineRow>
         {/* With a row of buttons under the line, Open in Vocabulary ends that row and the line keeps its whole width for the
             definition (Ane, 10 Dec). */}
         {!actions && <OpenInVocabulary onPress={onVocabulary} />}
       </div>
-      {/* A single word's Ignore and Stop ignoring are beside the levels (R18 Q7); the line keeps the whole name's Ignore. */}
       {name?.kind === 'run' && <NameButton name={name} />}
-      {marked && !name && <MarkedPhraseCard around={marked} word={word} lang={lang} covered={covered} />}
-      {/* A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
-          meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec). */}
-      {card && expression && <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} tapped={word} onOpen={expression.onShow} />}
-      {!card && !covered && !name && expression?.slots && expression.slots.length > 0 && <SlotWordLines slots={expression.slots} lang={lang} />}
-      {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
-      {!card && !name && !covered && expression && (
-        <button
-          type="button"
-          class="panel-button word-panel-low-phrase-button"
-          title={`Show the whole phrase (${ACTION_KEYS.wholePhrase})`}
-          aria-keyshortcuts={ACTION_KEYS.wholePhrase}
-          onClick={(event) => {
-            event.stopPropagation();
-            expression.onShow();
-          }}
-        >
-          Show the whole phrase
-        </button>
-      )}
-      {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
-          dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
-      {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
-      {parts && (!name || name.kind === 'word') && !expression && !marked && <WordPartsLine parts={parts} lang={lang} />}
-      {/* Above the buttons, as a translation is: either can come after the panel has opened. */}
-      {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
-      {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
+      <PhraseHere shown={shown} />
+      {showsParts(shown) && <WordPartsLine parts={shown.parts!} lang={lang} />}
+      <LateOffers shown={shown} />
       {/* Last, right above the levels: what comes late stands above it, so that its buttons stay where they are. */}
-      {actions && !own && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
-      {actions && own && <OwnInfo own={own} word={word} lang={lang} senses={covered ? [] : senses} covered={covered} actions={actions} />}
+      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
 }
 
+/**
+ * The row the word stands in. A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4):
+ * the word at the right.
+ *
+ * A new row for each word (key): Safari kept the height a two-line definition had given the clamped definition
+ * (display: -webkit-box) when the next word's fitted on one line beside the word, and the panel stayed tall with
+ * an empty band under the line (Ane, 10 Dec, "la tía" then "el recibidor" on an iPhone).
+ */
+export function LineRow({ word, lang, children }: { word: string; lang: string; children: ComponentChildren }): JSX.Element {
+  return (
+    <div key={word} class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * What takes the word's or its definition's place on the line.
+ *
+ * `run`: a guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
+ * when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
+ * line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
+ * and Ane could not see that it means grounds (10 Dec 2026).
+ *
+ * `card`: a grammar pattern is shown as one card under the word, filled in with this sentence (pattern panel round, 17 Dec):
+ * the card names the pattern and says what it means here. The line keeps the word's own definition beside the word:
+ * the card alone left 念 and 聽 in 念給誰聽 without theirs (Ane, 18 Dec 2026: "where's the translation for nian??").
+ * A fixed expression ("de repente") takes the same card (word panel family round, 17 Dec: 1B, 1.71 average of 17
+ * readers, none last; a line and a separate "Show the whole phrase" button came last for 8): one look for "this word
+ * is part of something bigger, which means this; press to open it".
+ */
+export function onItsLine({ name, sense, machine, result, covered, marked, expression: offered }: WordShown): { run: string | null; expression: WordShown['expression']; card: ShownPattern | null } {
+  const ownDefinition = sense !== null || machine !== null || result?.ok === true;
+  const run = name?.kind === 'run' && !ownDefinition ? name.text : null;
+  const expression = marked ? null : (offered ?? null);
+  const card = !covered && !name && expression ? (expression.pattern ?? expressionCard(expression, sense)) : null;
+  return { run, expression, card };
+}
+
+/** The dictionary form after the word: a card of its phrase says it already. */
+export const showsForm = (shown: WordShown): boolean => !onItsLine(shown).card && !shown.marked;
+
+/**
+ * One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
+ * dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec).
+ * A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has.
+ */
+export const showsParts = ({ parts, name, expression, marked }: WordShown): boolean => !!parts && (!name || name.kind === 'word') && !expression && !marked;
+
+/** The word names the sheet, as the heading of the full panel does. */
+export function WordOnLine({ shown, article = true }: { shown: WordShown; article?: boolean }): JSX.Element {
+  const { word, lang, facts, name } = shown;
+  const { run } = onItsLine(shown);
+  return (
+    <>
+      {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
+      {article && run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
+      <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
+        {run === null ? <WordReading word={word} reading={facts.reading} lang={lang} /> : run}
+        {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
+      </span>
+    </>
+  );
+}
+
+/** The definition, or what the line says in its place. */
+export function DefinitionOnLine({ shown }: { shown: WordShown }): JSX.Element | null {
+  const { word, lang, result, sense, ownSense = null, machine, covered, onShow, name } = shown;
+  const { run, card } = onItsLine(shown);
+  const looking = result === null && sense === null;
+  const arrived = useArrivesAfterWait(looking);
+  // The dictionary could not be reached or was too slow: the way to ask again, on the line that says so.
+  const failed = run === null && !covered && !sense && !machine && result !== null && !result.ok && result.reason !== 'not-found';
+  return (
+    <>
+      {run !== null ? (
+        // Short, so that the whole name and Ignore all of it fit beside it on a phone.
+        <span class="word-panel-low-gloss word-panel-low-fact">Is it a name?</span>
+      ) : name?.kind === 'name' ? (
+        <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
+      ) : covered ? (
+        <ShowDefinitionButton onShow={onShow} />
+      ) : card ? (
+        ownSense && (
+          <span class="word-panel-low-gloss" dir="auto">
+            {lineText(result, ownSense, null, word, lang)}
+          </span>
+        )
+      ) : (
+        // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
+        <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
+          {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
+        </span>
+      )}
+      {failed && <TryAgainButton />}
+    </>
+  );
+}
+
+/** The phrase the word is in here: one the reader has marked, a grammar pattern or a fixed expression. */
+export function PhraseHere({ shown }: { shown: WordShown }): JSX.Element | null {
+  const { word, lang, covered, name, marked } = shown;
+  const { expression, card } = onItsLine(shown);
+  if (name) return null;
+  if (marked) return <MarkedPhraseCard around={marked} word={word} lang={lang} covered={covered} />;
+  // A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
+  // meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec).
+  if (card && expression) return <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} tapped={word} onOpen={expression.onShow} />;
+  if (covered || !expression) return null;
+  return (
+    <>
+      {expression.slots && expression.slots.length > 0 && <SlotWordLines slots={expression.slots} lang={lang} />}
+      {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
+      <button
+        type="button"
+        class="panel-button word-panel-low-phrase-button"
+        title={`Show the whole phrase (${ACTION_KEYS.wholePhrase})`}
+        aria-keyshortcuts={ACTION_KEYS.wholePhrase}
+        onClick={(event) => {
+          event.stopPropagation();
+          expression.onShow();
+        }}
+      >
+        Show the whole phrase
+      </button>
+    </>
+  );
+}
+
+/** What is offered once the word has been looked up, above the buttons as a translation is: it can come after the panel has opened. */
+export function LateOffers({ shown: { covered, sense, machine, result, lang, asksHanja, actions } }: { shown: WordShown }): JSX.Element {
+  return (
+    <>
+      {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
+      {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
+    </>
+  );
+}
+
 /** The word's dictionary form, and what a dictionary prints after it. */
-function FormFacts({ facts, lang, showsBase }: { facts: LowFacts; lang: string; showsBase: boolean }): JSX.Element {
+export function FormFacts({ facts, lang, showsBase }: { facts: LowFacts; lang: string; showsBase: boolean }): JSX.Element {
   return (
     <>
       {facts.base && showsBase && (
@@ -393,8 +440,8 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
   );
 }
 
-/** The line's name button, at its right end (NM2): its own press, which does not open the full panel. */
-function NameButton({ name }: { name: LowName }) {
+/** The whole name's Ignore; a single word's Ignore and Stop ignoring are beside the levels (R18 Q7). */
+export function NameButton({ name }: { name: LowName }) {
   const label = name.kind === 'name' ? 'Stop ignoring' : 'Ignore all of it';
   return (
     <button
@@ -427,15 +474,6 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
 }
 
 /**
- * What a phrase's line says while the download its Download button started runs: how much has arrived, then that it
- * translates. Before the first progress comes, the download is said to be starting, not "Translating…".
- */
-function downloadingLine(progress: number, arrived: boolean): string {
-  if (progress >= 0) return `Downloading: ${percentText(progress)}`;
-  return arrived ? 'Translating…' : 'Downloading…';
-}
-
-/**
  * A phrase's low line (as a word's, stories LP1 to LP7): the phrase in the book's face on its first line, its
  * definition under it with its source (PD1), each cut with an ellipsis. With no definition, the second line says
  * "No translation yet:" and why (PD3), and a row of buttons under it offers what can fix it: Download (which starts
@@ -464,7 +502,7 @@ export function PhraseLowLine(props: {
   onVocabulary: (() => void) | null;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
+  onHold?: (hasNewFoot?: boolean) => void;
   /** How many times the phrase is in the book; null until counted, or for none. */
   times?: number | null;
   /** A grammar pattern on the page, shown as its card in the line's place (pattern panel round, 17 Dec). */
@@ -472,75 +510,9 @@ export function PhraseLowLine(props: {
   /** The grammar pattern a phrase picked by hand is an instance of, said under its line: the phrase is saved as picked. */
   inPattern?: { name: string; definition: string } | null;
 }) {
-  const { text, lang, definition, slots = [], looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
+  const { text, lang, slots = [], covered, onShow, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const card = !covered && props.pattern ? props.pattern : null;
-  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence);
-  useEffect(() => {
-    if (made.kind === 'done') onTranslated(made.text);
-  }, [made]);
-  // Download pressed: the download starts at once and the translation follows, in the line itself (A-009).
-  const [fetching, setFetching] = useState(false);
-  // The download's progress, said in the line where "Offline translation" stood: 0 to 1 downloading, -1 translating
-  // (or not yet started), null not working. No second line comes and goes under it, so the panel keeps its height.
-  const [progress, setProgress] = useState<number | null>(null);
-  const downloaded = useRef(false);
-  // The translation made after that download: the line shows it at once, saved or not (Ane, 18 Dec: the line still
-  // named the download with the translation under it).
-  const [fetched, setFetched] = useState<string | null>(null);
-  // Why the download or its translation stopped: the line says it failed, the whole reason is its title, and Download
-  // is offered again (it went back to naming the download, as if nothing had been tried).
-  const [failure, setFailure] = useState<string | null>(null);
-  const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
-  const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
-  const [box, setBox] = useState<string | null>(null);
-  useEffect(() => {
-    setBox(null);
-    setFetching(false);
-    setProgress(null);
-    setFetched(null);
-    setFailure(null);
-    downloaded.current = false;
-  }, [text]);
-  const wentAway = useBackFromLink(() => setBox(''));
-  const working = fetching && progress !== null;
-  const standIn = working
-    ? downloadingLine(progress, downloaded.current)
-    : looking || made.kind === 'working'
-      ? 'Looking up…'
-      : failure !== null && reason?.kind === 'download'
-        ? 'Download failed. Try again.'
-        : reason
-          ? shortLine(reason, languageName(lang), saved)
-          : '';
-  // The whole line, with what happens next once saved, for the line's title and screen readers.
-  const whole =
-    failure !== null && !working && reason?.kind === 'download'
-      ? failure
-      : reason && !working && !looking && made.kind !== 'working'
-        ? noTranslationLine(reason, languageName(lang), saved)
-        : standIn;
-  const missing = shown === null && reason !== null;
-  // What a missing definition needs (PD3, PD4), unless the reader writes their own. While the download runs, its
-  // button stays where it was pressed, greyed out, so that the row and the panel keep their place; the line says how far it is.
-  const needs =
-    !covered && missing && box === null ? (
-      <span class="phrase-low-actions">
-        {reason.kind === 'download' && (
-          <button type="button" class="panel-button" aria-disabled={fetching} aria-busy={fetching} onClick={() => setFetching(true)}>
-            Download
-          </button>
-        )}
-        {reason.kind === 'none' && (
-          <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={wentAway}>
-            Google Translate
-            <Icon name="out" class="btn-arrow" />
-          </a>
-        )}
-        <button type="button" class="panel-button" onClick={() => setBox('')}>
-          Add a definition
-        </button>
-      </span>
-    ) : null;
+  const { onLine, needs, box, download, needsDownload } = usePhraseDefinition(props);
   return (
     <>
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
@@ -561,25 +533,7 @@ export function PhraseLowLine(props: {
             {text}
           </span>
           <ListenButton say={text} lang={lang} />
-          {covered ? (
-            <ShowDefinitionButton onShow={onShow} />
-          ) : shown ? (
-            // Where it comes from is said on the full panel, as for a word: the line holds the definition only.
-            <span class="word-panel-low-gloss word-panel-low-definition" dir="auto">
-              {shown.shown}
-            </span>
-          ) : (
-            <span class="word-panel-low-gloss word-panel-low-fact" title={whole || undefined} aria-label={whole || undefined}>
-              {working && reason ? (
-                // As wide as the line it replaces, so that the line stays beside the phrase or under it as it was.
-                <span class="phrase-low-progress" data-room={shortLine(reason, languageName(lang), saved)}>
-                  <span>{standIn}</span>
-                </span>
-              ) : (
-                standIn
-              )}
-            </span>
-          )}
+          {covered ? <ShowDefinitionButton onShow={onShow} /> : onLine}
         </div>
         )}
         </div>
@@ -591,54 +545,15 @@ export function PhraseLowLine(props: {
         </p>
       )}
       {!card && !covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
-      {!covered && box !== null ? (
-        <DefinitionBox
-          class="phrase-low-box"
-          buttonClass="panel-button"
-          initial={box}
-          // A phrase is saved only when a level is picked: the box says so before the reader writes (promise A-004).
-          placeholder={saved ? 'Your definition' : 'Your definition, saved when you pick a level'}
-          onDone={(own) => {
-            setBox(null);
-            onOwn(own);
-          }}
-          onLeave={() => setBox(null)}
-        />
-      ) : null}
+      {box}
       {/* What a missing definition needs comes first, right under the line, in the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
-      {(needs !== null || (sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
-        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
+      {(needs !== null || (sentence !== null && !needsDownload) || onVocabulary || times !== null) && (
+        <ActionRow actions={{ say: text, sentence: needsDownload ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
       )}
       {/* Drawn while the download runs, though it shows nothing: the progress is said in the line.
           Last, so that it parts nothing that stands 8 px under the line. */}
-      {!covered && fetching && missing && (
-        <div class="word-panel-low-translation phrase-low-download">
-          <PhraseTranslation
-            text={text}
-            sentence={sentence}
-            noun="phrase"
-            saved={saved}
-            language={lang}
-            compact
-            needsDownload="start"
-            onResize={onResize}
-            onWorking={(now) => {
-              if (now !== null) setFailure(null);
-              if (now !== null && now >= 0) downloaded.current = true;
-              setProgress(now);
-            }}
-            onTranslated={(translated) => {
-              setFetched(translated);
-              onTranslated(translated);
-            }}
-            onNone={(why) => {
-              setFailure(why ?? null);
-              setFetching(false);
-            }}
-          />
-        </div>
-      )}
+      {download}
     </>
   );
 }
@@ -652,7 +567,7 @@ export function PhraseLowLine(props: {
  * rows scroll in a box of their own: the panel stays low enough for the whole phrase to show above it, and Show the
  * whole phrase and the buttons under the rows stay in place (Ane, 17 Dec 2026).
  */
-function SlotWordLines({ slots, lang }: { slots: readonly SlotWord[]; lang: string }) {
+export function SlotWordLines({ slots, lang }: { slots: readonly SlotWord[]; lang: string }) {
   return (
     <div class="word-panel-low-slots">
       {slots.map((slot) => (

@@ -40,9 +40,15 @@ A difference between two screens can be meant. Then the one file says so, with t
 | That a press beside the open card only closes it, and does not turn the page too | `src/app/press-closed-panel.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | That a card on a computer leaves the whole sentence in view, for a word and a phrase | `sentenceRect` in `src/app/pressed-word.ts`, asked in `src/app/components/word-panel/place-panel.ts` | `e2e/card-rules.e2e.mjs` |
-| What a word panel the reader has put together can hold, and in what order it stands | `src/word-panel/arrangement.ts` | `tests/word-panel-arrangement.test.ts` |
-| The word panels a reader can start from | `src/word-panel/ready-made.ts` | `tests/word-panel-arrangement.test.ts` |
-| Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-arrangement.test.ts` |
+| What a word panel the reader has put together can hold, in which looks, and how much room each needs | `src/word-panel/parts.ts`, `room.ts` | `tests/word-panel-moves.test.ts` |
+| Where a part on such a panel can go, and what happens when a row is full | `src/word-panel/moves.ts` | `tests/word-panel-moves.test.ts` |
+| Which place a finger means while it drags something on such a panel, and whether there is room there | `src/word-panel/places.ts` | `tests/word-panel-places.test.ts` |
+| What a change to the panel of a word does to the parts that only phrases have, and the other way round | `src/word-panel/both-kinds.ts` | `tests/word-panel-moves.test.ts` |
+| Which panels a reader keeps: in use, own, earlier, and saved with a name | `src/word-panel/stored-panels.ts` | `tests/word-panel-stored.test.ts` |
+| Which parts have something to say about a word, and what each says and does | `src/app/components/word-panel/own/word-subject.tsx` | `e2e/own-word-panel.e2e.mjs` |
+| The same about a phrase | `src/app/components/word-panel/own/OwnPhrasePanel.tsx` | `e2e/own-phrase-panel.e2e.mjs` |
+| The word panels a reader can start from | `src/word-panel/starting-panels.ts` | `tests/word-panel-stored.test.ts` |
+| Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-stored.test.ts` |
 | What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/components/vocab/step-back.ts` for where it leads and where its button stands, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
 | How a word's or a phrase's sentences are listed on its page, and which one is open at first | `src/app/components/vocab/SentenceList.tsx` | `e2e/vocabulary-page-rules.e2e.mjs` |
 | What every card in Practice has and does: Previous and one main button under it, F, the reader's own note | `src/app/components/practice/StepCard.tsx` | `tests/practice-card-rules.test.tsx` |

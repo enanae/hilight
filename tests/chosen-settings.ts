@@ -1,3 +1,5 @@
+import { takeAway } from '../src/word-panel/moves';
+import { STARTING_PANELS } from '../src/word-panel/starting-panels';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 
 const BOOK = 'Cuentos\nAutora';
@@ -32,18 +34,7 @@ export const CHOSEN: Record<string, unknown> = {
   wordModeMoveOn: 'off',
   wordSheetDefinition: 'tap',
   readingHand: 'left',
-  wordPanel: {
-    all: {
-      wordSize: 2,
-      textSize: 1,
-      line: [{ id: 'word' }, { id: 'definition', place: 'below' }],
-      article: true,
-      form: false,
-      reading: true,
-      always: ['sentence'],
-      rows: [[{ id: 'levels', look: 'text' }], [{ id: 'moves', look: 'icon' }]],
-    },
-  },
+  wordPanel: { all: { now: takeAway(STARTING_PANELS.small, 'definition', 361) } },
   levelNames: 'names-chosen',
   practiceStartSteps: { '1': 'off' },
   practicePhrases: 'off',

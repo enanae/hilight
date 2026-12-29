@@ -10,26 +10,21 @@ export const knownDefects = {};
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 
+const as = (look, ...ids) => ids.map((id) => ({ id, look }));
+
 const PANEL = {
-  wordSize: 2,
-  textSize: 1,
-  line: [{ id: 'word' }, { id: 'definition', place: 'beside' }, { id: 'page', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
-  article: true,
-  form: true,
-  reading: true,
-  always: [],
-  rows: [
-    [{ id: 'sentence', look: 'text' }, { id: 'more', look: 'text' }],
-    [{ id: 'levels', look: 'text' }],
-    [{ id: 'moves', look: 'icon' }, { id: 'ignore', look: 'text' }, { id: 'close', look: 'text' }],
-  ],
+  letters: 2,
+  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'vocabulary', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  shown: [],
+  rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
+  more: { line: [], shown: ['definitions'], rows: [as('name', 'lists', 'fix')] },
 };
 
 /** Above the first line of the chapter, where no word is. */
 const EMPTY_PAPER = { x: 90, y: 50 };
 
 const openOwn = (ctx, panel, settings = {}, alsoStored = '') =>
-  openCasa(ctx, { ...settings, setup: `${alsoStored}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: panel }))})` });
+  openCasa(ctx, { ...settings, setup: `${alsoStored}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: panel } }))})` });
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTimeout(resolve, t)), ms);
 
@@ -104,7 +99,7 @@ export async function aPanelWithoutCloseIsClosedBesideIt(ctx) {
 }
 
 export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
-  const line = PANEL.line.map((part) => (part.id === 'definition' ? { ...part, place: 'asked' } : part));
+  const line = PANEL.line.map((part) => (part.id === 'definition' ? { ...part, look: 'name' } : part));
   const page = await openOwn(ctx, { ...PANEL, line });
   const shown = () => page.evaluate(() => window.__e2e.popup().textContent.includes('house'));
   assert.equal(await shown(), false, 'the definition waits');
@@ -112,10 +107,25 @@ export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
   await page.waitFor(() => window.__e2e.popup().textContent.includes('house'), { message: 'the definition' });
 }
 
+/** What has the answer in it waits too, wherever it stands, and nothing waits where no definition can be asked for. */
+export async function theAnswerWaitsWithTheDefinitionInARowToo(ctx) {
+  const rows = [...PANEL.rows.slice(0, 1), as('full', 'definitions'), ...PANEL.rows.slice(1)];
+  const waits = `localStorage.setItem('hilight-word-sheet-definition', 'tap');`;
+  const isRead = (page) => page.evaluate(() => /household/.test(window.__e2e.popup().innerText));
+  const covered = await openOwn(ctx, { ...PANEL, shown: [], rows }, {}, waits);
+  assert.equal(await isRead(covered), false);
+  await covered.clickButton('Show definition', { within: '.hl-popup' });
+  await covered.waitFor(() => /household/.test(window.__e2e.popup().innerText), { message: 'all definitions' });
+  await covered.close();
+  const line = PANEL.line.filter(({ id }) => id !== 'definition');
+  const without = await openCasa(ctx, { setup: `${waits}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: { ...PANEL, line, shown: ['definitions'] } } }))})` });
+  assert.equal(await isRead(without), true, 'nothing could uncover it');
+}
+
 export async function choicesInSettingsHoldWithAPanelOfTheReadersOwn(ctx) {
   const chosen = "localStorage.setItem('hilight-word-sheet-definition', 'tap'); localStorage.setItem('hilight-level-names', 'samples-chosen');";
-  const rows = [[{ id: 'more', look: 'text' }], ...PANEL.rows.slice(1)];
-  const page = await openOwn(ctx, { ...PANEL, always: ['sentence'], rows }, {}, chosen);
+  const rows = [as('name', 'more'), ...PANEL.rows.slice(1)];
+  const page = await openOwn(ctx, { ...PANEL, shown: ['sentence'], rows }, {}, chosen);
   named(await places(page), 'More about this word');
   const popupHas = (selector) => page.evaluate((s) => window.__e2e.popup().querySelector(s) !== null, selector);
   assert.equal(await page.evaluate(() => window.__e2e.popup().textContent.includes('house')), false, 'the definition waits');
@@ -139,62 +149,101 @@ async function openChoices(ctx, settings = {}) {
   await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
   await page.clickButton('Menu');
   await page.clickButton('Word panel');
-  await page.waitFor(() => document.querySelector('.change-panel') !== null, { message: 'the choices' });
+  await page.clickButton('Panel and text size', { within: '.edit-panel-bar' });
+  await page.waitFor(() => document.querySelector('.edit-panel-choices .panel-choices-steps') !== null, { message: 'the choices' });
   await wait(page, 500);
   return page;
 }
 
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-word-panel')));
-const choiceAt = async (page, name) => named(await places(page), name).top;
+const choiceShown = (page) => page.evaluate(() => document.querySelector('.panel-choices-steps b').textContent);
+
+/** Presses the arrow to the next panel until this one is shown. The arrow stays under the finger all the way. */
+async function goToPanel(page, name) {
+  const arrow = () => page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.panel-choices-steps button')].at(-1)));
+  const { x, y } = await arrow();
+  for (let press = 0; press < 5 && (await choiceShown(page)) !== name; press++) {
+    await page.click(x, y);
+    await wait(page, 500);
+    const now = await arrow();
+    assert.ok(Math.hypot(now.x - x, now.y - y) <= 1, `the arrow is where it was after ${await choiceShown(page)}`);
+  }
+  assert.equal(await choiceShown(page), name);
+}
 
 export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
   const page = await openChoices(ctx);
-  const before = await choiceAt(page, 'Full');
-  for (const name of ['Full', 'Small', 'Large letters', 'Standard']) {
-    await page.clickButton(name, { within: '.change-panel' });
-    await wait(page, 500);
+  const isWhole = async (name) => {
     const now = await places(page);
     assertNothingIsCutOrCovered(now);
-    const cell = now.buttons.find((button) => button.name.startsWith('Full'));
-    assert.ok(Math.abs(cell.top - before) <= 1, `the choices are where they were after ${name}`);
     assert.ok(now.panel.top >= 0, `all of the panel is on the screen with ${name}`);
+  };
+  for (const name of ['Full', 'Small']) {
+    await goToPanel(page, name);
+    await isWhole(name);
   }
-  assert.equal((await stored(page)).all.wordSize, 1, 'the standard one is kept');
-  await page.clickButton('Done', { within: '.change-panel' });
-  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.change-panel'), { message: 'the panel without the choices' });
+  await page.clickButton('Largest', { within: '.edit-panel-choices', partial: true });
+  await wait(page, 500);
+  await isWhole('the largest letters');
+  await goToPanel(page, 'Standard');
+  await isWhole('Standard');
+  assert.equal((await stored(page)).all.now.letters, 3, 'the size of the letters stays with another panel');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'the panel without the choices' });
   named(await places(page), 'More about this word');
 }
 
 export async function undoGivesBackThePanelFromBefore(ctx) {
   const page = await openChoices(ctx);
-  await page.clickButton('Small', { within: '.change-panel' });
-  await page.clickButton('Undo', { within: '.change-panel' });
+  await goToPanel(page, 'Full');
+  await page.clickButton('Undo', { within: '.edit-panel-bar' });
   await wait(page, 300);
   assert.deepEqual(await stored(page), {}, 'nothing is chosen, as before');
 }
 
+/** Ane, 29 Dec 2026: who already uses HiLight keeps the panel they have, until they change it themselves. */
+export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
+  const choices = `localStorage.setItem('hilight-word-sheet-definition', 'tap')`;
+  const page = await openCasa(ctx, { setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
+  const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/\s*Definition loaded\.$/, ''));
+  const isOwn = () => page.evaluate(() => document.querySelector('.hl-popup .own-panel, .hl-popup [data-panel-part]') !== null);
+  const before = await drawn();
+  assert.equal(await isOwn(), false);
+  assert.match(before, /Show definition/, 'what was chosen in Settings holds');
+  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.clickButton('Menu');
+  await page.clickButton('Word panel');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await page.key('Escape');
+  await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => /Show definition/.test(window.__e2e.popup()?.innerText ?? ''), { message: 'the panel of casa' });
+  assert.equal(await isOwn(), false, 'only looking at the editor changes nothing');
+  assert.equal(await drawn(), before);
+}
+
+/** The question is only there for those who have books in several languages. */
 export async function aPanelCanBeForOneLanguage(ctx) {
-  const page = await openChoices(ctx);
-  await page.clickButton('Only Spanish', { within: '.change-panel' });
-  await page.clickButton('Small', { within: '.change-panel' });
-  await wait(page, 300);
+  const page = await openChoices(ctx, { otherBook: ctx.books.german });
+  await page.clickButton('Only Spanish books', { within: '.edit-panel-choices' });
+  await goToPanel(page, 'Full');
   const kept = await stored(page);
   assert.ok(kept.only.es && kept.all === undefined, 'only for Spanish');
 }
 
 export async function theChoicesStandClearOfTheCardOnAComputer(ctx) {
   const page = await openChoices(ctx, LAPTOP);
-  await page.clickButton('Full', { within: '.change-panel' });
-  await wait(page, 500);
+  await goToPanel(page, 'Full');
   const now = await places(page);
   assertNothingIsCutOrCovered(now);
   assert.ok(now.panel.top >= 0, 'all of the card is on the screen');
-  const choices = await page.evaluate(() => window.__e2e.rect(document.querySelector('.change-panel')));
-  assert.ok(now.panel.right <= choices.x - choices.width / 2 || now.panel.bottom <= choices.y - choices.height / 2, 'the choices cover no part of it');
+  const choices = await page.evaluate(() => window.__e2e.rect(document.querySelector('.edit-panel-choices')));
+  assert.ok(now.panel.right <= choices.x - choices.width / 2 || now.panel.left >= choices.x + choices.width / 2, 'the choices cover no part of it');
 }
 
 export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
-  const page = await openOwn(ctx, { ...PANEL, always: ['times'] });
+  const page = await openOwn(ctx, { ...PANEL, shown: ['times'] });
   const said = await page.waitFor(() => /^(\d+) times in this book$/.exec(document.querySelector('.own-panel-times')?.textContent ?? '')?.[1] ?? null, { message: 'how often' });
   const inChapter = await page.evaluate(() => window.__e2e.words().filter((word) => word.textContent.toLowerCase() === 'casa').length);
   assert.ok(Number(said) >= inChapter && inChapter > 1, `${said} times in the book, ${inChapter} in this chapter`);
@@ -203,4 +252,49 @@ export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
   const capital = await page.wordRect('La', 0, { scroll: true });
   await page.longPress(capital.x, capital.y);
   await page.waitFor(() => /^\d+ times in this book$/.test(document.querySelector('.own-panel-times')?.textContent ?? ''), { message: 'how often “La” is in the book' });
+}
+
+export async function formsFamilyAndHistoryAreOpenedWithTheirButtons(ctx) {
+  const rows = [as('name', 'forms', 'family', 'history'), ...PANEL.rows];
+  const page = await openOwn(ctx, { ...PANEL, letters: 1, rows }, { formTables: 'real' });
+  const before = named(await places(page), 'Word family');
+  const read = async (name, expected) => {
+    await page.clickButton(name, { within: '.hl-popup' });
+    await page.waitFor((text) => (document.querySelector('.own-panel-info')?.textContent ?? '').includes(text), { message: `${name}: ${expected}` }, expected);
+    await wait(page, 300);
+    assert.ok(Math.abs(named(await places(page), 'Word family').top - before.top) <= 1, 'the buttons stay where they are');
+  };
+  await read('Word forms', 'casas');
+  await read('Word family', 'casero');
+  await read('Word history', 'No history of this word was found.');
+}
+
+export async function whatIsLongScrollsInThePanel(ctx) {
+  const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'], rows: [as('name', 'lists'), as('name', 'fix')] };
+  const page = await openOwn(ctx, { ...PANEL, letters: 3, shown: ['sentence'], more }, { formTables: 'real', height: 600 });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
+  for (let press = 0; press < 6; press++) {
+    if (!(await page.evaluate(() => document.querySelector('.own-panel-below') !== null))) break;
+    await page.clickButton('Scroll down to see the rest of the panel', { within: '.hl-popup' });
+    await wait(page, 400);
+  }
+  assert.equal(await page.evaluate(() => document.querySelector('.own-panel-below')), null, 'at the end the button is gone');
+  const end = await page.evaluate(() => [...document.querySelectorAll('.own-panel-info button')].at(-1).getBoundingClientRect().bottom - document.querySelector('.own-panel-info').getBoundingClientRect().bottom);
+  assert.ok(end <= 1, `the last button is whole at the end: ${end} px under the edge`);
+}
+
+export async function theWordStaysInSightInACardWithLittleRoom(ctx) {
+  const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'] };
+  const page = await openOwn(ctx, { ...PANEL, more }, { ...LAPTOP, formTables: 'real', height: 640 });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
+  await wait(page, 300);
+  const { body, card, info } = await page.evaluate(() => {
+    const at = (selector) => document.querySelector(selector);
+    return { body: at('.hl-popup-body').scrollHeight - at('.hl-popup-body').clientHeight, card: at('.hl-popup').getBoundingClientRect().bottom - innerHeight, info: at('.own-panel-info').clientHeight };
+  });
+  assert.ok(body <= 1, `only what is read under the word scrolls, not the whole card: ${body}`);
+  assert.ok(card <= 0, 'the card is whole in the window');
+  assert.ok(info >= 60, `there is room to read: ${info}`);
 }

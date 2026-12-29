@@ -41,7 +41,7 @@
   inset: -1px 0 -100vh;
   border-top: 1px solid var(--border);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--surface);
+  background: var(--panel-head);
   box-shadow: var(--shadow-up);
 }
 .word-panel-low-sheet[data-edge-moves] :is(.hl-popup-body, .word-panel-low) {
@@ -186,7 +186,7 @@
 }
 /* The word and its definition follow the reader's text size, never smaller than the panel's own (focus group, 9 Dec:
    at the largest sizes the book's words were bigger than the panel's). --panel-book-size is the book's size. */
-.word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss {
+.word-panel-low-sheet :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
   font-size: max(var(--text-lg), calc(var(--panel-book-size, 18px) - 2px));
 }
 /* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
@@ -202,7 +202,7 @@
 /* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. Its middle
    is the middle of the word's line, whatever the definition beside it wraps to (Ane, 10 Dec: centred on the whole
    row, it sat lower than the word once the definition took two lines). */
-.word-panel-low-row > .word-panel-low-listen {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-listen {
   flex: none;
   align-self: flex-start;
   margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
@@ -213,7 +213,7 @@
   padding: 0;
   justify-content: center;
 }
-.word-panel-low-row > .word-panel-low-listen svg {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-listen svg {
   width: 16px;
   height: 16px;
 }
@@ -350,11 +350,11 @@
 /* Translate the sentence, and Listen with HiLight's voice, while they work: a download fills the button from its start
    (--done), and work with no measure is a soft band that moves across it. Nothing else in the panel moves. */
 .word-panel-low-actions > .word-panel-low-working,
-.word-panel-low-row > .word-panel-low-working {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-working {
   background-image: linear-gradient(90deg, color-mix(in srgb, currentColor 18%, transparent) 0 var(--done, 0%), transparent var(--done, 0%));
 }
 .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
-.word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-working:not([style*='--done']) {
   background-image: linear-gradient(90deg, transparent 0, color-mix(in srgb, currentColor 18%, transparent) 50%, transparent 100%);
   background-size: 50% 100%;
   background-repeat: no-repeat;
@@ -370,7 +370,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .word-panel-low-actions > .word-panel-low-working:not([style*='--done']),
-    .word-panel-low-row > .word-panel-low-working:not([style*='--done']) {
+    :is(.word-panel-low-row, .own-line-part) > .word-panel-low-working:not([style*='--done']) {
     animation: none;
     background-size: 100% 100%;
   }
@@ -407,7 +407,7 @@
 }
 /* Show definition in the definition's place stands on the word's line as Listen does, not on the word's baseline,
    which put it 4 px lower and made the line 4 px taller while the definition was covered. */
-.word-panel-low-row > .word-panel-low-show {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-show {
   align-self: flex-start;
   margin-block: calc((var(--low-word-line) - var(--low-control-h)) / 2) 0;
 }
@@ -466,7 +466,7 @@
 }
 /* A guessed name of several words is cut with an ellipsis rather than pushing Name out of the line, once what follows
    it has given way. */
-.word-panel-low-row > .word-panel-low-word {
+:is(.word-panel-low-row, .own-line-part) > .word-panel-low-word {
   flex: none;
   max-width: 100%;
   min-width: 0;

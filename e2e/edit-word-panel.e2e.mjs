@@ -1,0 +1,409 @@
+/**
+ * The reader edits the word panel by dragging what is on it (Ane, 28 Dec 2026: "the holding on the panel works well on
+ * phone. let's use it"). Two promises are checked: what the reader is shown while dragging is what happens (29 Dec: "all this
+ * breaks user trust"), and a finger that scrolls or presses moves nothing by accident.
+ */
+import assert from 'node:assert/strict';
+import { openCasa } from './low-sheet.e2e.mjs';
+
+export const knownDefects = {};
+export const timeouts = { aThingStandsWhereItWasShown: 180_000, everyChoiceStaysUnderTheFingerAndIsSeenOnThePanel: 180_000 };
+
+const LAPTOP = { width: 1280, height: 800, mobile: false };
+const HOLD_MS = 620;
+/** What is pressed all the time takes longer to come loose. */
+const HOLD_OF_LEVELS_MS = 1000;
+/** Until everything has come to rest after a change. */
+const SETTLED_MS = 350;
+
+const as = (look, ...ids) => ids.map((id) => ({ id, look }));
+
+const PANEL = {
+  letters: 1,
+  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'edit', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  shown: ['definitions'],
+  rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
+  more: { line: [], shown: ['times'], rows: [as('name', 'lists', 'fix')] },
+};
+
+const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTimeout(resolve, t)), ms);
+
+async function openPanel(ctx, settings = {}) {
+  const page = await openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: PANEL } }))})` });
+  await wait(page, SETTLED_MS);
+  return page;
+}
+
+async function edit(page) {
+  await page.clickButton('Edit panel', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.edit-panel-bar') !== null, { message: 'the bar with Undo and Done' });
+  // The tilting that shows what can be moved is over.
+  await wait(page, 1300);
+}
+
+/** Where each part of the panel is, with its middle. */
+const parts = (page) =>
+  page.evaluate(() => {
+    const elementsOf = (frame) => (frame.classList.contains('own-line-part') ? [...frame.children] : [frame]);
+    return Object.fromEntries(
+      [...document.querySelectorAll('.hl-popup [data-panel-part]')].flatMap((frame) => {
+        const boxes = elementsOf(frame).map((one) => one.getBoundingClientRect()).filter(({ width }) => width > 0);
+        if (boxes.length === 0) return [];
+        const [left, top] = [Math.min(...boxes.map((one) => one.left)), Math.min(...boxes.map((one) => one.top))];
+        const [right, bottom] = [Math.max(...boxes.map((one) => one.right)), Math.max(...boxes.map((one) => one.bottom))];
+        return [[frame.dataset.panelPart, { left, right, top, bottom, x: (left + right) / 2, y: (top + bottom) / 2 }]];
+      }),
+    );
+  });
+
+const rowOf = (all, id) =>
+  Object.keys(all)
+    .filter((other) => all[other].top < all[id].y && all[other].bottom > all[id].y)
+    .sort((a, b) => all[a].left - all[b].left);
+
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-word-panel')).all.now);
+const isEdited = (page) => page.evaluate(() => document.querySelector('.edit-panel-bar') !== null);
+const isDragging = (page) => page.evaluate(() => document.querySelector('.own-held') !== null);
+
+/** What is shown at this moment: a line where the thing goes, that there is no room, or neither. */
+const shown = (page) =>
+  page.evaluate(() => {
+    const said = document.querySelector('.own-above-thumb');
+    if (said?.matches('.own-above-thumb-noRoom')) return 'no room';
+    if (!document.querySelector('.own-place-line')) return 'nothing';
+    return document.querySelector('.own-place-line-upright') ? 'beside' : 'row';
+  });
+
+const steps = (from, to, count = 6) => Array.from({ length: count + 1 }, (_, i) => ({ x: from.x + ((to.x - from.x) * i) / count, y: from.y + ((to.y - from.y) * i) / count }));
+
+export async function aThingThatWasHeldIsDraggedWhileReading(ctx) {
+  const page = await openPanel(ctx);
+  const before = await parts(page);
+  const [from, to] = [before.ignore, { x: before.sentence.left + 6, y: before.sentence.y }];
+  await page.touch('touchStart', [from]);
+  await wait(page, HOLD_MS);
+  await page.moveFinger(steps(from, to).slice(1));
+  assert.equal(await shown(page), 'beside', 'a line shows where it goes');
+  await page.touch('touchEnd', []);
+  await wait(page, SETTLED_MS);
+  const now = await parts(page);
+  assert.deepEqual(rowOf(now, 'ignore'), ['ignore', 'sentence', 'more'], 'it stands where the line was');
+  assert.ok(await isEdited(page), 'the reader sees Undo and Done');
+  await page.clickButton('Undo', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.deepEqual(await stored(page), PANEL, 'Undo gives back the panel as it was');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'the panel as when reading' });
+}
+
+/** A finger that slips a little before it rests had begun to pull the panel down, which then stayed there (code review, 29 Dec 2026). */
+export async function aFingerThatSlipsBeforeItRestsLeavesThePanelInPlace(ctx) {
+  const page = await openPanel(ctx);
+  const { definition } = await parts(page);
+  const place = () => page.evaluate(() => (({ top, bottom }) => [Math.round(top), Math.round(bottom), window.__e2e.popup().style.height])(window.__e2e.popup().getBoundingClientRect()));
+  const before = await place();
+  const at = { x: definition.x, y: definition.y };
+  await page.touch('touchStart', [at]);
+  await page.touch('touchMove', [{ x: at.x, y: at.y + 7 }]);
+  await wait(page, HOLD_MS);
+  // Away, and back to where it was.
+  for (const to of [...steps({ x: at.x, y: at.y + 7 }, { x: at.x + 60, y: at.y + 40 }), at]) await page.touch('touchMove', [to]);
+  await page.touch('touchEnd', []);
+  await wait(page, 600);
+  if (await isEdited(page)) await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, 600);
+  assert.deepEqual(await place(), before);
+}
+
+/** The levels have a slide of their own: a finger that moves from level to level picks the one it is let go on (29 Dec 2026). */
+export async function draggingTheLevelsPicksNoLevel(ctx) {
+  const page = await openPanel(ctx);
+  const { levels } = await parts(page);
+  const chosen = () => page.evaluate(() => document.querySelector('.hl-popup .level-band [aria-pressed="true"]').getAttribute('aria-label'));
+  const before = await chosen();
+  await page.touch('touchStart', [{ x: levels.x, y: levels.y }]);
+  await wait(page, HOLD_OF_LEVELS_MS);
+  for (const at of steps({ x: levels.x, y: levels.y }, { x: levels.right - 30, y: levels.top - 30 })) await page.touch('touchMove', [at]);
+  assert.ok(await isDragging(page));
+  await page.touch('touchEnd', []);
+  await wait(page, SETTLED_MS);
+  assert.ok(await isEdited(page));
+  assert.equal(await page.evaluate(() => document.querySelector('.part-settings')), null, 'nor does it open the settings');
+  assert.equal(await chosen(), before);
+}
+
+export async function aFingerThatMovesAtOnceDragsNothingWhileReading(ctx) {
+  const page = await openPanel(ctx);
+  const { ignore, more } = await parts(page);
+  await page.touch('touchStart', [ignore]);
+  await page.moveFinger(steps(ignore, more).slice(1));
+  assert.equal(await isDragging(page), false, 'nothing came loose');
+  await page.touch('touchEnd', []);
+  await wait(page, SETTLED_MS);
+  assert.deepEqual(await stored(page), PANEL);
+  assert.equal(await isEdited(page), false);
+}
+
+export async function aThingStandsWhereItWasShown(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  const before = await parts(page);
+  const [left, right] = [12, 363];
+  for (const id of ['ignore', 'listen', 'levels', 'definitions']) {
+    for (const over of ['word', 'definitions', 'sentence', 'levels', 'next']) {
+      for (const x of [left, (left + right) / 2, right]) {
+        const to = { x, y: before[over].y };
+        await page.touch('touchStart', [before[id]]);
+        await page.moveFinger(steps(before[id], to, 3).slice(1));
+        const promise = await shown(page);
+        await page.touch('touchEnd', []);
+        await wait(page, SETTLED_MS);
+        const what = `${id} let go over ${over} at ${x}`;
+        const isMoved = JSON.stringify(await stored(page)) !== JSON.stringify(PANEL);
+        assert.equal(isMoved, promise === 'beside' || promise === 'row', `${what}: ${promise} was shown`);
+        if (!isMoved) continue;
+        const now = await parts(page);
+        if (promise === 'row') assert.deepEqual(rowOf(now, id), [id], `${what}: a row of its own`);
+        else assert.notDeepEqual(rowOf(now, id), rowOf(before, id), `${what}: beside others`);
+        await page.clickButton('Undo', { within: '.edit-panel-bar' });
+        await wait(page, SETTLED_MS);
+      }
+    }
+  }
+}
+
+export async function aPressWhileEditingDoesNotDoWhatTheButtonDoes(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  const word = () => page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-word').textContent);
+  const { next, ignore, close, learning = null } = await parts(page);
+  assert.equal(learning, null);
+  for (const { x, y } of [next, ignore, close]) await page.click(x, y);
+  await wait(page, SETTLED_MS);
+  assert.equal(await word(), 'casa', 'the same word, not ignored, and the panel is open');
+  assert.ok(await isEdited(page));
+  await pressPart(page, 'more');
+  await press(page, 'Change what is under this button');
+  assert.ok(await page.evaluate(() => document.querySelector('.own-panel-more') !== null), 'what is under More, which can be arranged too');
+}
+
+/** The name above the open settings; null while none are open. */
+const settingsOf = (page) => page.evaluate(() => document.querySelector('.part-settings:not(.part-settings-closed) h2')?.textContent ?? null);
+
+async function pressPart(page, id) {
+  const { x, y } = (await parts(page))[id];
+  await page.click(x, y);
+  await wait(page, SETTLED_MS);
+}
+
+/** Presses a button of the settings or the open card by the start of its name, and returns how far it has then moved, in px. */
+async function press(page, name) {
+  const where = () =>
+    page.evaluate((start) => {
+      const all = [...document.querySelectorAll('.part-settings:not(.part-settings-closed) button, .edit-panel-choices button')].filter((one) => !one.closest('[inert]'));
+      const box = all.find((one) => (one.ariaLabel ?? one.textContent.trim()).startsWith(start))?.getBoundingClientRect();
+      return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+    }, name);
+  const before = await where();
+  assert.ok(before, `a button "${name}"`);
+  await page.click(before.x, before.y);
+  await wait(page, SETTLED_MS);
+  const after = await where();
+  return after && Math.hypot(after.x - before.x, after.y - before.y);
+}
+
+export async function aPressOpensTheSettingsAndOneBesideThemClosesThem(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  const undo = () => page.evaluate(() => document.querySelector('.edit-panel-undo').getBoundingClientRect().top);
+  const [undoAt, before] = [await undo(), await parts(page)];
+  await pressPart(page, 'sentence');
+  assert.equal(await settingsOf(page), 'Sentence in English');
+  const open = await parts(page);
+  await pressPart(page, 'close');
+  assert.equal(await settingsOf(page), 'Close', 'the settings of the next one stand in their place');
+  assert.deepEqual(await parts(page), open, 'and nothing on the panel has moved');
+  assert.equal(await undo(), undoAt, 'the bar stays where it was');
+  await page.click(200, 60);
+  await wait(page, SETTLED_MS);
+  assert.equal(await settingsOf(page), null, 'a press on the story closes them');
+  assert.ok(await isEdited(page), 'and only them');
+  assert.deepEqual(await parts(page), before);
+  await pressPart(page, 'ignore');
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal(await settingsOf(page), null);
+  assert.deepEqual(await stored(page), PANEL, 'nothing was changed');
+}
+
+const lookOn = (panel, id) => [panel, panel.more ?? { line: [], shown: [], rows: [] }].flatMap(({ line, shown, rows }) => [...line, ...rows.flat(), ...shown.map((one) => ({ id: one, look: 'full' }))]).find((one) => one.id === id)?.look;
+
+export async function everyChoiceStaysUnderTheFingerAndIsSeenOnThePanel(ctx) {
+  for (const size of [{}, LAPTOP]) {
+    const page = await openPanel(ctx, size);
+    await edit(page);
+    for (const id of Object.keys(await parts(page)).filter((one) => one !== 'word' && one !== 'times')) {
+      await pressPart(page, id);
+      const choices = await page.evaluate(() => [...document.querySelectorAll('.part-settings .part-look, .part-where > button')].map((one) => ({ name: one.ariaLabel ?? one.textContent.trim(), look: /part-look-(\w+)/.exec(one.className.replace('part-look ', ''))?.[1] ?? null })));
+      assert.ok(choices.length >= 2, `${id} has choices`);
+      for (const { name, look } of choices) {
+        const moved = await press(page, name);
+        assert.ok(moved !== null && moved <= 1, `${id}, ${name}: still under the finger, moved ${moved}`);
+        const now = await stored(page).catch(() => null);
+        if (look) assert.equal(lookOn(now, id), look, `${id} has the look that was pressed`);
+        else assert.equal(lookOn(now.more, id) !== undefined, name.startsWith('Only under'), `${id}: ${name}`);
+      }
+      if (choices.some(({ name }) => name === 'On the panel')) await press(page, 'On the panel');
+    }
+    await page.close?.();
+  }
+}
+
+export async function whatIsRemovedCanBePutBack(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  await pressPart(page, 'ignore');
+  await press(page, 'Remove');
+  assert.equal((await parts(page)).ignore, undefined, 'it is gone from the panel');
+  assert.equal(await settingsOf(page), 'Ignore word', 'and its settings are still there');
+  await press(page, 'Put it back');
+  assert.deepEqual(await stored(page), PANEL, 'it stands where it stood');
+  await press(page, 'Remove');
+  await page.clickButton('Undo', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.ok((await parts(page)).ignore, 'Undo gives it back too');
+}
+
+export async function settingsAreThoseOfWhatWasDraggedLast(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  await pressPart(page, 'close');
+  const { ignore, sentence } = await parts(page);
+  await page.touch('touchStart', [ignore]);
+  await page.moveFinger(steps(ignore, { x: sentence.left + 6, y: sentence.y }).slice(1));
+  assert.equal(await settingsOf(page), 'Close', 'nothing changes while it is held');
+  await page.touch('touchEnd', []);
+  await wait(page, SETTLED_MS);
+  assert.deepEqual(rowOf(await parts(page), 'ignore'), ['ignore', 'sentence', 'more']);
+  assert.equal(await settingsOf(page), 'Ignore word');
+}
+
+/** An outline that touches a line or what stands beside it looks careless (Ane, 29 Dec 2026: "lines overshoot the boundaries of the button"). */
+export async function theOutlineOfTheChosenOneTouchesNothingElse(ctx) {
+  for (const size of [{}, LAPTOP]) {
+    const page = await openPanel(ctx, size);
+    await edit(page);
+    for (const id of Object.keys(await parts(page)).filter((one) => one !== 'word')) {
+      await pressPart(page, id);
+      const outline = await page.evaluate(() => {
+        const frame = document.querySelector('.hl-popup [data-panel-chosen]');
+        const element = frame.classList.contains('own-line-part') ? frame.firstElementChild : frame;
+        const [box, style, drawn] = [element.getBoundingClientRect(), getComputedStyle(element), getComputedStyle(element, '::after')];
+        const out = (side) => (style.outlineStyle === 'none' ? -parseFloat(drawn[side]) : parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth));
+        return { left: box.left - out('left'), right: box.right + out('right'), top: box.top - out('top'), bottom: box.bottom + out('bottom') };
+      });
+      assert.ok(outline.left >= 0, `${id}: the outline is on the screen`);
+      for (const [other, box] of Object.entries(await parts(page))) {
+        const isApart = other === id || box.left >= outline.right || box.right <= outline.left || box.top >= outline.bottom || box.bottom <= outline.top;
+        assert.ok(isApart, `the outline of ${id} does not touch ${other}`);
+      }
+    }
+  }
+}
+
+const named = (page) => page.evaluate(() => document.querySelector('.panel-choices-steps b').textContent);
+
+export async function onePanelAtATimeAndOneWithAName(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  await page.clickButton('Panel and text size', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal(await named(page), 'Your own');
+  await press(page, 'Save');
+  await page.waitFor(() => document.activeElement?.matches('.panel-name input'), { message: 'the field for the name' });
+  await page.session.send('Input.insertText', { text: 'Evening' });
+  await press(page, 'Save');
+  assert.equal(await named(page), 'Evening');
+  for (const name of ['Small', 'Standard', 'Full', 'Evening']) {
+    assert.ok((await press(page, 'Next panel')) <= 1, 'the arrow stays under the finger');
+    assert.equal(await named(page), name);
+  }
+  assert.deepEqual(await stored(page), PANEL, 'the saved panel is as it was');
+  await press(page, 'Change the name');
+  await press(page, 'Delete Evening');
+  assert.equal(await named(page), 'Your own', 'the panel on the screen is still the same');
+  assert.deepEqual(await stored(page), PANEL);
+  await page.clickButton('Undo', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal(await named(page), 'Evening', 'Undo brings the name back');
+}
+
+/** The first change moved the whole card up 56 px, since the bar at its foot had not been counted (29 Dec 2026). */
+export async function theCardStaysWhereItIsOnALaptop(ctx) {
+  const page = await openPanel(ctx, LAPTOP);
+  const box = () => page.evaluate(() => (({ top, bottom }) => ({ top, bottom }))(window.__e2e.popup().getBoundingClientRect()));
+  const reading = await box();
+  await edit(page);
+  const isAtTop = async (what) => assert.ok(Math.abs((await box()).top - reading.top) <= 1, `${what}: ${reading.top}, now ${(await box()).top}`);
+  await isAtTop('the bar is added below');
+  await pressPart(page, 'ignore');
+  await press(page, 'Icon');
+  await isAtTop('a change that needs no more room moves nothing');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  await isAtTop('and so is taken away');
+  assert.ok(Math.abs((await box()).bottom - reading.bottom) <= 1, 'the card is as when reading');
+}
+
+export async function aPressInTheListAddsAndTheNextOneTakesBack(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  await page.clickButton('Add', { within: '.edit-panel-bar' });
+  await page.waitFor(() => document.querySelector('.edit-panel-choices') !== null, { message: 'the list' });
+  // The examples in it have come.
+  await wait(page, SETTLED_MS);
+  const top = () => page.evaluate(() => [...document.querySelectorAll('.edit-panel-choices button')].find((one) => one.textContent.includes('Vocabulary page')).getBoundingClientRect().top);
+  await page.evaluate(() => void (document.querySelector('.edit-panel-choices').scrollTop = 9999));
+  const before = await top();
+  await page.clickButton('Vocabulary page', { within: '.edit-panel-choices' });
+  await wait(page, SETTLED_MS);
+  assert.ok((await parts(page)).vocabulary, 'it is on the panel');
+  assert.ok(Math.abs((await top()) - before) <= 1, `the pressed button is still under the finger: ${before}, now ${await top()}`);
+  await page.clickButton('Vocabulary page', { within: '.edit-panel-choices' });
+  await wait(page, SETTLED_MS);
+  assert.deepEqual(await stored(page), PANEL, 'taken back');
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  await page.waitFor(() => document.querySelector('.edit-panel-choices') === null, { message: 'the list is closed' });
+}
+
+export async function aMouseDragsAtOnceAndFromTheListBesideThePanel(ctx) {
+  const page = await openPanel(ctx, LAPTOP);
+  const before = await parts(page);
+  await page.dragMouse(steps(before.ignore, { x: before.sentence.left + 6, y: before.sentence.y }));
+  await wait(page, SETTLED_MS);
+  assert.deepEqual(rowOf(await parts(page), 'ignore').slice(0, 2), ['ignore', 'sentence'], 'moved without holding first');
+  const list = await page.evaluate(() => {
+    const button = [...document.querySelectorAll('.edit-panel-choices button')].find((one) => one.textContent.includes('My note')).getBoundingClientRect();
+    return { x: button.left + button.width / 2, y: button.top + button.height / 2 };
+  });
+  const { levels } = await parts(page);
+  await page.dragMouse(steps(list, { x: levels.x, y: levels.bottom + 4 }));
+  await wait(page, SETTLED_MS);
+  const now = await parts(page);
+  assert.ok(now.note && now.note.top >= now.levels.bottom - 1 && now.note.bottom <= now.next.top + 1, 'the note stands under the levels');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'Escape ends the editing and leaves the panel open' });
+}
+
+/** Beside the panel there is no room on a tablet held upright, and the list covered the panel it changes (29 Dec 2026). */
+export async function onATabletTheListsStandClearOfThePanel(ctx) {
+  const page = await openPanel(ctx, { width: 820, height: 1180, mobile: true });
+  await edit(page);
+  for (const list of ['Add', 'Panel and text size']) {
+    if (list !== 'Add') await page.clickButton(list, { within: '.edit-panel-bar' });
+    await wait(page, 600);
+    const [panel, card] = await page.evaluate(() => ['.hl-popup', '.edit-panel-choices'].map((one) => document.querySelector(one).getBoundingClientRect().toJSON()));
+    assert.ok(card.top >= panel.bottom || card.bottom <= panel.top, `"${list}" covers the panel`);
+    assert.ok(card.height > 200 && card.left >= 0 && card.right <= 820 && card.top >= 0 && card.bottom <= 1180, `"${list}" can be seen whole`);
+  }
+}

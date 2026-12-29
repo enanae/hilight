@@ -11,7 +11,9 @@ import { reader } from '../book-reader';
 import { FingerSpeed } from '../../drag-motion';
 import { onPhraseSheet, stepWord } from '../word-mode';
 import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, sheetRelease, sheetStyle, SWIPE_PX, type SheetHeight, type SheetPlacement } from './popup-place';
+import { isChangingPanel } from '../own-word-panel';
 import { visibleArea } from '../visible-area';
+import { isGrasped } from './word-panel/own/dragged';
 
 /** A swipe that starts this close to the screen's side edge belongs to the phone (Android's Back), not to the panel. */
 const SIDE_EDGE_PX = 24;
@@ -95,7 +97,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
   /** Start a drag of the sheet at (x, y): from its top edge, the header, the low line, or (by a finger) the definition at its top. */
   const beginDrag = (id: number, x: number, y: number, t: number, onHandle: boolean, onLine = false): boolean => {
     const el = element.current;
-    if (!el || !placement?.sheet || placement.large === undefined) return false;
+    if (!el || !placement?.sheet || placement.large === undefined || isChangingPanel()) return false;
     const start = el.getBoundingClientRect().height;
     // A word's sheet shrinks down to its low height, and only then moves down.
     const low = Math.min(lowHeight.current || start, start);
@@ -131,6 +133,8 @@ export function useSheetDrag(ctx: SheetDragContext) {
   const moveDrag = (y: number, t: number) => {
     const d = drag.current;
     if (!d || placement?.large === undefined) return;
+    // The finger has rested on a part of the reader's own panel, and moves that part from now on: the sheet goes back.
+    if (isGrasped.value) return endDrag(true, d.startX, y, t);
     const dy = y - d.startY;
     if (!d.moved && Math.abs(dy) < DRAG_SLOP) return;
     if (!d.moved && d.id !== BODY_PULL) {
