@@ -11,6 +11,7 @@ const LAPTOP = { width: 1280, height: 800, mobile: false, motion: true };
 const LONG_BOOK = new URL('../public/starters/de.epub', import.meta.url).pathname;
 /** The most, in px, that the short glides and the sheet here move in one frame. A glide from two screens away takes larger steps. */
 const JUMP = 90;
+const FRAME_MS = 1000 / 60;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function openBook(ctx, size, setup = null) {
@@ -28,14 +29,20 @@ async function openBook(ctx, size, setup = null) {
   return page;
 }
 
-/** What `read` (run in the page) says after every frame drawn during `action` and a second after it. */
+/** What `read` (run in the page) says after every frame drawn during `action` and a second after it, and `at`, when each was drawn, in ms. */
 async function frames(page, read, action) {
-  await page.evaluate(`(() => { const read = ${read}; const seen = (window.__seen = []); const look = () => { if (window.__seen !== seen) return; seen.push(read()); requestAnimationFrame(() => setTimeout(look)); }; look(); })()`);
+  await page.evaluate(`(() => { const read = ${read}; const seen = (window.__seen = []); const look = () => { if (window.__seen !== seen) return; seen.push([document.timeline.currentTime, read()]); requestAnimationFrame(() => setTimeout(look)); }; look(); })()`);
   await action();
   await pause(1000);
-  return page.evaluate(() => { const seen = window.__seen; window.__seen = null; return seen; });
+  const drawn = await page.evaluate(() => { const seen = window.__seen; window.__seen = null; return seen; });
+  return { at: drawn.map(([at]) => at), seen: drawn.map(([, value]) => value) };
 }
-const steps = (values) => values.slice(1).map((value, i) => Math.abs(value - values[i]));
+
+/**
+ * The largest step from one picture to the next, in px for each frame of time that passed between them. A busy computer
+ * leaves out frames, and a movement that keeps its pace is then farther on in the next picture: that is no jump.
+ */
+const largestStep = (values, at) => Math.max(...values.slice(1).map((value, i) => Math.abs(value - values[i]) / Math.max(1, (at[i + 1] - at[i]) / FRAME_MS)));
 
 export async function laptopNextWordOutOfSightGlidesIntoSight(ctx) {
   const page = await openBook(ctx, LAPTOP);
@@ -46,11 +53,11 @@ export async function laptopNextWordOutOfSightGlidesIntoSight(ctx) {
   });
   await page.rightClick(at.x, at.y);
   await page.settled({ atLeast: 300 });
-  const seen = await frames(page, '() => window.__e2e.scroller().scrollTop', async () => {
+  const { seen, at: times } = await frames(page, '() => window.__e2e.scroller().scrollTop', async () => {
     for (let i = 0; i < 25; i++) await page.key('n');
   });
   assert.ok(seen.at(-1) - seen[0] > 100, `the page has moved (${seen[0]} to ${seen.at(-1)})`);
-  assert.ok(Math.max(...steps(seen)) < JUMP, `with no jump (largest step ${Math.max(...steps(seen))} px)`);
+  assert.ok(largestStep(seen, times) < JUMP, `with no jump (largest step ${largestStep(seen, times)} px)`);
 }
 
 export async function phoneSheetGrowsWithTheFinger(ctx) {
@@ -68,13 +75,13 @@ export async function phoneSheetGrowsWithTheFinger(ctx) {
     }
     await page.touch('touchEnd', []);
   };
-  const up = await frames(page, titleAt, pull(-120));
+  const { seen: up, at: upTimes } = await frames(page, titleAt, pull(-120));
   assert.ok(up.at(-1) < 30, `pulled up, it is a page (its title at ${up.at(-1)})`);
-  assert.ok(Math.max(...steps(up)) < JUMP, `with no jump (largest step ${Math.max(...steps(up))} px)`);
-  const down = await frames(page, titleAt, pull(120));
+  assert.ok(largestStep(up, upTimes) < JUMP, `with no jump (largest step ${largestStep(up, upTimes)} px)`);
+  const { seen: down, at: downTimes } = await frames(page, titleAt, pull(120));
   assert.ok(Math.abs(down.at(-1) - title.top) <= 1, 'pulled down, it is as tall as before');
-  assert.ok(Math.max(...steps(down)) < JUMP, `with no jump (largest step ${Math.max(...steps(down))} px)`);
-  const little = await frames(page, titleAt, pull(-30));
+  assert.ok(largestStep(down, downTimes) < JUMP, `with no jump (largest step ${largestStep(down, downTimes)} px)`);
+  const { seen: little } = await frames(page, titleAt, pull(-30));
   assert.ok(Math.abs(little.at(-1) - title.top) <= 1, 'pulled up a little, it goes back');
 }
 
@@ -85,11 +92,12 @@ export async function phonePanelEdgeGoesWithItsWords(ctx) {
   await page.settled({ atLeast: 600 });
   // What the panel shows of its top edge: its own while it rests, its paper's while it moves.
   const edgeAndButton = `() => { const panel = document.querySelector('.hl-popup[role=dialog]'); const moved = getComputedStyle(panel, '::before').transform; return [panel.getBoundingClientRect().top + (moved === 'none' ? 0 : new DOMMatrix(moved).m42), panel.querySelector('.panel-nav-next').getBoundingClientRect().top]; }`;
-  const seen = await frames(page, edgeAndButton, () =>
-    page.evaluate(() => document.querySelector('.word-panel-low-line').insertAdjacentHTML('beforeend', '<div id="more" style="height: 120px"></div>')));
+  const { seen, at: times } = await frames(page, edgeAndButton, () =>
+    // Put in as a frame begins: put in after one, it would be read before the app has been told of it and before it is drawn.
+    page.evaluate(() => requestAnimationFrame(() => document.querySelector('.word-panel-low-line').insertAdjacentHTML('beforeend', '<div id="more" style="height: 120px"></div>'))));
   const edge = seen.map(([top]) => top);
   assert.ok(edge[0] - edge.at(-1) > 40, `the panel has grown (${edge[0]} to ${edge.at(-1)})`);
-  assert.ok(Math.max(...steps(edge)) < 25, `with no jump (largest step ${Math.max(...steps(edge))} px)`);
+  assert.ok(largestStep(edge, times) < 25, `with no jump (largest step ${largestStep(edge, times)} px)`);
   assert.equal(new Set(seen.map(([, button]) => Math.round(button))).size, 1, 'the buttons stay where they are');
 }
 
@@ -102,7 +110,7 @@ export async function phoneOwnPanelGoesWithItsEdge(ctx) {
   await page.click(at.x, at.y);
   await page.settled({ atLeast: 600 });
   const look = `() => { const panel = document.querySelector('.hl-popup[role=dialog]'); const moved = getComputedStyle(panel, '::before').transform; const edge = panel.getBoundingClientRect().top + (moved === 'none' ? 0 : new DOMMatrix(moved).m42); const top = (one) => panel.querySelector(one)?.getBoundingClientRect().top ?? null; return { edge, line: top('.word-panel-low-line') - edge, more: top('.own-panel-more') === null ? null : top('.own-panel-more') - edge, button: Math.round(top('.panel-nav-next')) }; }`;
-  const seen = await frames(page, look, () => page.clickButton('More about this word', { within: '.hl-popup' }));
+  const { seen } = await frames(page, look, () => page.clickButton('More about this word', { within: '.hl-popup' }));
   const edge = seen.map((one) => one.edge);
   assert.ok(edge[0] - edge.at(-1) > 40, `the panel has grown (${edge[0]} to ${edge.at(-1)})`);
   assert.ok(new Set(edge.map(Math.round)).size > 4, 'it is seen on its way');
