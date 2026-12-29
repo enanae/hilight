@@ -99,6 +99,10 @@ export async function phonePanelEdgeGoesWithItsWords(ctx) {
   assert.ok(edge[0] - edge.at(-1) > 40, `the panel has grown (${edge[0]} to ${edge.at(-1)})`);
   assert.ok(largestStep(edge, times) < 25, `with no jump (largest step ${largestStep(edge, times)} px)`);
   assert.equal(new Set(seen.map(([, button]) => Math.round(button))).size, 1, 'the buttons stay where they are');
+  // Until the edge is up, the last lines of the definition are behind the buttons (Ane, 29 Dec 2026: "still quite glitchy").
+  const began = times[edge.findIndex((top) => Math.abs(top - edge[0]) > 1) - 1];
+  const late = edge.filter((_, i) => times[i] > began + 260).map((top) => Math.abs(top - edge.at(-1)));
+  assert.ok(Math.max(...late) < 5, `the definition can be read at once (${Math.max(...late)} px left after a quarter of a second)`);
 }
 
 /** What a button opens on a panel of the reader's own comes up with the edge, under the word's line and never behind it. */

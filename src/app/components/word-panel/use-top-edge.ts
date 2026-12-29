@@ -8,7 +8,7 @@
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Spring } from '../../../drag-motion';
-import { GLIDE_PACE } from '../../../glide';
+import { glidePace } from '../../../glide';
 import { canAnimate } from '../../../motion';
 import { isChangingPanel } from '../../own-word-panel';
 import type { OpenPanel } from './open-panel';
@@ -49,7 +49,8 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
     const { value, speed } = spring.current?.now() ?? { value: 0, speed: 0 };
     stop();
     // How far below its place the edge is drawn: where it was, or had got to.
-    const going = new Spring(value + height.current - was, 0, speed, GLIDE_PACE);
+    const below = value + height.current - was;
+    const going = new Spring(below, 0, speed, glidePace(below));
     const paper = going.frames(lowered);
     const options = { duration: going.duration };
     el!.dataset.edgeMoves = '';

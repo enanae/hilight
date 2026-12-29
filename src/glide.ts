@@ -9,8 +9,12 @@
  */
 import { reducedMotion, springShare } from './motion';
 
-/** How quickly the page settles, in 1/s: slower than a sheet (drag-motion.ts), so that the eyes can follow the lines. */
-export const GLIDE_PACE = 13;
+/** How quickly the page settles over a long way, in 1/s: slower than a sheet (drag-motion.ts), so that the eyes can follow the lines. */
+const LONG_PACE = 13;
+/** Over a short way it settles as quickly as a sheet: the lines are easily followed, and the reader waits for the next word. */
+const SHORT_PACE = 24;
+/** The longest short way, in px: about what the low word panel grows and shrinks by from word to word. */
+const SHORT_WAY = 240;
 /**
  * From farther away only the last of the way is shown, in screens: many screens rushing past cannot be followed. A
  * reader who has looked on for two screens still sees the page move all the way back to the word.
@@ -34,6 +38,9 @@ interface Glide {
 
 /** One at a time: there is one book on screen. */
 let glide: Glide | null = null;
+
+/** How quickly what moves `px` settles, in 1/s: the page, and the word panel's edge beside it. */
+export const glidePace = (px: number): number => (Math.abs(px) > SHORT_WAY ? LONG_PACE : SHORT_PACE);
 
 /** Whether `scroller` is being scrolled by the app now, and not by the reader. */
 export function isGliding(scroller: EventTarget | null): boolean {
@@ -75,6 +82,7 @@ export function glideThrough(scroller: HTMLElement, scroll: () => void, done: ()
 }
 
 function run(scroller: HTMLElement, start: number, to: number, startSpeed: number, done: () => void): void {
+  const pace = glidePace(to - start);
   let frame = 0;
   let from = start;
   let at = start;
@@ -110,7 +118,7 @@ function run(scroller: HTMLElement, start: number, to: number, startSpeed: numbe
       own.to += moved;
     }
     const way = own.to - from;
-    const share = springShare((now - began) / 1000, startSpeed / way, GLIDE_PACE);
+    const share = springShare((now - began) / 1000, startSpeed / way, pace);
     const next = from + way * share;
     own.speed = ((next - at) * 1000) / Math.max(1, now - last);
     last = now;
