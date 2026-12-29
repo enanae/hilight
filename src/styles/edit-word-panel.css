@@ -137,7 +137,7 @@
 }
 .edit-panel-buttons > .try-label {
   flex: 1 0 100%;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
 }
 .edit-panel-button {
   display: inline-flex;

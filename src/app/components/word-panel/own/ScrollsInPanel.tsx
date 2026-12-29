@@ -40,7 +40,7 @@ export function ScrollsInPanel({ onResize, children }: { onResize(): void; child
       </div>
       {hasMore && (
         <button type="button" class="own-panel-below" onClick={() => box.current?.scrollBy({ top: box.current.clientHeight - KEPT })}>
-          Scroll down to see the rest
+          Scroll down to see the rest of the panel
           <Icon name="chevron-down" />
         </button>
       )}

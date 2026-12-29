@@ -4,11 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { takeAway } from '../src/word-panel/moves';
 import { isIn } from '../src/word-panel/panel';
 import { STARTING_PANELS } from '../src/word-panel/starting-panels';
-import { choicesIn, isUnsaved, mergePanels, ownIn, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type StoredPanels } from '../src/word-panel/stored-panels';
+import { choicesIn, isUnsaved, mergePanels, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type StoredPanels } from '../src/word-panel/stored-panels';
 
 const { small, standard, full } = STARTING_PANELS;
 const mine = takeAway(standard, 'ignore', 369);
 const other = takeAway(full, 'forms', 369);
+/** The reader's own panels: the one kept while another is in use, and the one before it. */
+const ownIn = (stored: StoredPanels, language: string) => {
+  const kept = (from: string) => choicesIn(stored, language).find((one) => one.from === from && !one.isNow)?.panel ?? null;
+  return { own: kept('own'), earlier: kept('earlier') };
+};
 const again = (stored: StoredPanels) => readPanels(JSON.parse(JSON.stringify(stored)));
 
 describe('which panel is in use', () => {

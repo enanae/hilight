@@ -58,8 +58,8 @@ export function AddList({ subject, width, onChange, onPress }: AddListProps): JS
         </button>
       ))}
       {buttons.length > 0 && (
-        <div class="edit-panel-buttons" role="group" aria-label="More buttons">
-          {read.length > 0 && <p class="try-label">More buttons</p>}
+        <div class="edit-panel-buttons" role="group" aria-label="Buttons you can add">
+          {read.length > 0 && <p class="try-label">Buttons you can add</p>}
           {buttons.map((id) => (
             <button type="button" class="panel-button edit-panel-button" {...item(id)}>
               <WordPanelIcon name={iconOf(id, subject)} />

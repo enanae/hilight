@@ -222,7 +222,7 @@ export async function whatIsLongScrollsInThePanel(ctx) {
   await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
   for (let press = 0; press < 6; press++) {
     if (!(await page.evaluate(() => document.querySelector('.own-panel-below') !== null))) break;
-    await page.clickButton('Scroll down to see the rest', { within: '.hl-popup' });
+    await page.clickButton('Scroll down to see the rest of the panel', { within: '.hl-popup' });
     await wait(page, 400);
   }
   assert.equal(await page.evaluate(() => document.querySelector('.own-panel-below')), null, 'at the end the button is gone');

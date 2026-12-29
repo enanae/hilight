@@ -231,5 +231,5 @@
   pointer-events: none;
 }
 [data-panel-chosen].own-panel-part::after {
-  inset: 3px -8px;
+  inset: var(--space-1) calc(-1 * var(--space-4));
 }

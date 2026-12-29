@@ -37,11 +37,6 @@ const keptIn = (stored: StoredPanels, language: string): Kept | undefined => sto
 
 /** The panel in use for books in this language; null while the reader has chosen none. */
 export const panelIn = (stored: StoredPanels, language: string): Panel | null => keptIn(stored, language)?.now ?? null;
-/** The reader's own panel that waits while another is in use, and the one before it. */
-export const ownIn = (stored: StoredPanels, language: string): { own: Panel | null; earlier: Panel | null } => {
-  const { own = null, earlier = null } = keptIn(stored, language) ?? {};
-  return { own, earlier };
-};
 
 /** Whether this is a panel the reader has arranged and not given a name, so that it would be lost if another took its place. */
 export function isUnsaved(stored: StoredPanels, panel: Panel): boolean {

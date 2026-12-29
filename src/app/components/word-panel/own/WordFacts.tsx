@@ -35,7 +35,7 @@ const FINDING: Record<FactId, (shown: WordShown) => Found> = { forms: useForms, 
 
 const NOTHING: Record<FactId, string> = {
   forms: 'No other forms of this word were found.',
-  family: 'No related words were found for this word.',
+  family: 'No words in the same family were found.',
   history: 'No history of this word was found.',
 };
 

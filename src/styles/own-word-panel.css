@@ -199,7 +199,7 @@
   padding: 0;
 }
 .own-panel-forms > div + div {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
 }
 .own-panel-family,
 .own-panel-history {

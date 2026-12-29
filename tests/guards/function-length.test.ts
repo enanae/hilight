@@ -32,7 +32,6 @@ const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
   'src/downloads/file-store.ts createFileStore': 210,
   'src/app/components/PhraseSheet.tsx PhraseSheet': 186,
   'src/app/components/practice/SessionEnd.tsx SessionEnd': 166,
-  'src/app/components/word-panel/LowLine.tsx PhraseLowLine': 174,
   'src/app/components/practice/StepCard.tsx WordCard': 153,
   'src/phrases/store.ts createPhraseStore': 168,
   'src/dictionary/fetch-ahead.ts createFetchAhead': 159,
