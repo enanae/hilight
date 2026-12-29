@@ -82,7 +82,7 @@ describe('starting with a book stored from the last visit', () => {
     vi.mocked(loadBook).mockResolvedValue({ file: new File(['x'], 'book.epub'), name: 'book.epub', sectionIndex: 0, scrollFraction: 0 });
     vi.mocked(openEpub).mockResolvedValue(book('Cuentos de la selva'));
     expectLastBook();
-    expect(opening.value).toEqual({ title: 'Cuentos', step: 'unpack', first: true, file: { name: 'Cuentos', from: 'device', size: 0 } });
+    expect(opening.value).toEqual({ title: 'Cuentos', step: 'unpack', since: 0, first: true, file: { name: 'Cuentos', from: 'device', size: 0 } });
     await restoreLastBook();
     // Its place is kept: from unpacking straight to marking, with the file's name and size once it is read.
     expect(seen.opening).toEqual([{ title: 'Cuentos de la selva', step: 'mark', first: true, file: { name: 'book', from: 'device', size: 1 } }]);
@@ -188,6 +188,12 @@ describe("index.html's frame before the script", () => {
     localStorage.setItem(LAST_TITLE_KEY, 'Cuentos');
     paint();
     expect(band()).toEqual(['desk', '#f0e7d4']);
+  });
+
+  it('has letters enough for Safari to draw it before the script has come, none of them seen', () => {
+    paint();
+    expect(document.querySelector('.boot-letters')?.textContent?.length).toBeGreaterThan(200);
+    expect(readFileSync('src/styles/loading.css', 'utf8')).toMatch(/\.boot-letters\s*\{[^}]*color:\s*transparent/);
   });
 
   it("says the step the app's first screen says, so that nothing changes when the app takes over", () => {

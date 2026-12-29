@@ -232,7 +232,7 @@ export async function laptopWordListQuestionCoversTheBookUnderIt(ctx) {
   // The book asked about is the one opened now: the book before it does not come back while the language pack is fetched.
   await page.holdRequests('/sudachi/');
   await page.clickButton('Download and start reading', { within: '.word-list-question' });
-  await page.waitFor(() => document.querySelector('.hl-loading-overlay.first:not(.lifting) .hl-opening-steps'), { message: 'the loading page once answered' });
+  await page.waitFor(() => document.querySelector('.hl-loading-overlay.first .hl-opening-steps'), { message: 'the loading page once answered' });
 }
 
 /** The failure screen as the reader sees it (story O4). */

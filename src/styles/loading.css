@@ -10,6 +10,16 @@
   background: var(--bg);
 }
 
+/* Letters that make Safari draw this frame at once (index.html). See-through and not hidden: Safari doesn't count
+   letters with visibility: hidden, and drew nothing (tried in WebKit 2.52 with the script held back). */
+.boot-letters {
+  position: absolute;
+  color: transparent;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 #app:not(:empty) + #boot-frame,
 #boot-frame .boot-book,
 [data-boot='book'] #boot-frame .boot-header {
@@ -95,8 +105,8 @@
 /* === Loading Overlay ===
    While a section or a book loads, the veil dims the page on screen at once; the spinner and the
    step join it after 200 ms, so that a short wait shows only the dimming (ReaderArea.tsx, Waiting).
-   With no book on screen yet (.first) the title and the step show from the start, on the page's
-   own background. */
+   With no book on screen yet (.first) the loading page covers the place of the text, on the
+   page's own background. */
 .hl-loading-overlay {
   position: absolute;
   inset: 0;
@@ -125,11 +135,14 @@
   transition: none;
 }
 
-/* The loading page lifts off the finished page in one fade (cover.ts), as one screen replaces another (motion.css 4). */
-.hl-loading-overlay.first.lifting {
+/* The loading page says what is being done only once the wait is long enough to read it (cover.ts, STEPS_WAIT_MS). Its
+   place is kept, unseen, from the first frame. index.html's page has no script to count for it: an animation does. */
+:is(.hl-loading-overlay.first, .opening-before-reader .boot-page):not(.says-steps) > * {
+  visibility: hidden;
+}
+#boot-frame .boot-page > * {
   opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-panel) var(--ease-leave);
+  animation: hl-ph-show 1ms linear var(--opening-steps-shown) forwards !important;
 }
 
 /* A chapter or a kept book opening over the page already shown (motion round 8, 1C): the page is not dimmed, which

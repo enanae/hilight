@@ -223,7 +223,7 @@ export const QUESTIONS = [
     ask: 'What does the page tell the reader now?',
     kept: [
       'app/toasts.ts#toasts', 'app/toasts.ts#actionToast', 'app/placed-message.ts#placedMessage', 'app/popup-undo.ts#popupUndo', 'app/announce.ts#pageSaid', 'app/announce.ts#sheetSaid', 'app/tips.ts#shownTip', 'app/slip.ts#tipInSlip', 'app/offers.ts#sheetOverSlip', 'app/offers.ts#updateOffer', 'app/requests.ts#waitingRequests',
-      'app/assumed-line.tsx#assumedLine', 'app/diary.ts#lastTime', 'app/cover.ts#cover', 'app/cover.ts#coverLong', 'app/crash-guard.ts#unexpectedClose', 'app/crash-guard.ts#lightVisit', 'app/update-changes.ts#updateChanges', 'app/update-changes.ts#updateWork', 'app/update-changes.ts#updateChangesSettled', 'app/update-changes.ts#whatChangedOnScreen',
+      'app/assumed-line.tsx#assumedLine', 'app/diary.ts#lastTime', 'app/cover.ts#cover', 'app/crash-guard.ts#unexpectedClose', 'app/crash-guard.ts#lightVisit', 'app/update-changes.ts#updateChanges', 'app/update-changes.ts#updateWork', 'app/update-changes.ts#updateChangesSettled', 'app/update-changes.ts#whatChangedOnScreen',
       'app/what-changed.ts#due', 'app/components/settings/ResetPages.tsx#asked', 'hilight-in-use', 'hilight-tab-',
     ],
     agree: 'one',

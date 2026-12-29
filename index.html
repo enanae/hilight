@@ -169,6 +169,7 @@
        screen's header, or, when a book was open at the end of the last visit, the reading screen with
        that book's title. The script under it picks which; src/app/opening.ts keeps the title. -->
   <div id="boot-frame" aria-hidden="true">
+    <span class="boot-letters"></span>
     <div class="app-header boot-header"><span class="logo">HiLight</span></div>
     <div class="boot-book">
       <div class="boot-toolbar"></div>
@@ -193,6 +194,10 @@
       var colour = getComputedStyle(root).getPropertyValue(title === null ? '--bg' : '--desk').trim();
       var bars = document.querySelectorAll('meta[name="theme-color"]');
       for (var j = 0; colour && j < bars.length; j++) bars[j].setAttribute('content', colour);
+      // Safari draws nothing of a page that still waits for its script and has too few letters: between the launch
+      // picture and the app the screen was white (iPhone simulator, iOS 27.2). Nobody sees these letters (loading.css).
+      var letters = document.querySelector('#boot-frame .boot-letters');
+      letters.textContent = new Array(301).join('.');
       if (title === null) return;
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
