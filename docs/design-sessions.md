@@ -92,7 +92,7 @@ Go through the drawing several times, and look for one thing each time. It is ha
 2. **Compare the drawing with the app's own sizes.** Run `node tools/drawing-check.mjs drawing.html` ([guide](drawing-check.md)), once for each state you can open, and correct what it lists. On 28 December the word panel drawing turned out to have 15 letter sizes where the app has 5, and 14 button heights where the app has 3 main ones. Nobody had chosen them. They came from many rounds of moving things by a pixel.
 3. **Look at it small.** Make it as small as a stamp. What do you see first? Is that what the screen is for?
 4. **Look at it large.** At double size, are the spaces even? Is any word clipped, or any text outside its button? Do any lines almost meet?
-5. **Take things away.** Remove one part at a time and ask what the reader has lost. The word panel's settings went through nine rounds in which each problem was solved by adding something, and Ane found the result "too busy and crammed". The version with 3 things to press around the panel, instead of 12, was the one simulated readers found calmest.
+5. **Take things away.** Remove one part at a time and ask what the reader has lost. The word panel's settings went through nine rounds in which each problem was solved by adding something, and Ane found the result "too busy and crammed". The version with 3 things to press around the panel, instead of 12, was the one simulated readers found calmest. Before you take away a card, a line or a background colour, ask: What did it help the reader to see? What shows that now? On 29 December a drawing of the page for a word lost the card and had one white background instead. Ane noticed that the header and the content were no longer kept apart.
 6. **Look for exceptions.** Does any part behave differently from the others like it? Can the difference go?
 7. **Ask what is worth noticing.** Which one or two details show that somebody cared? If there are none, the drawing is not finished. If there are many, they compete. In a study of website pictures, simple pages that looked like others of their kind were rated the most beautiful, even when shown for a fraction of a second ([Tuch 2012](https://doi.org/10.1016/j.ijhcs.2012.06.003)).
 8. **Go through the check questions** in the [design guidelines](design-guidelines.md#the-check-questions), and the parts of the style guide that cover this screen.
@@ -105,7 +105,7 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **The reader:** a first visit with nothing saved; months of saved words; back after a break; 2 to 6 levels in their own colours.
 - **The script:** right to left (Arabic), vertical (Japanese), a language without spaces, a long German word.
 - **The screen:** 320 and 375 px phones, a large phone, a laptop with mouse and keyboard, the largest letters. Draw a phone at the height that is left when Safari’s own bars are showing. On the start page, that showed that a button was hidden until the reader scrolled.
-- **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch.
+- **The hand:** one thumb, left and right. Check the reach before Ane sees a phone sketch. Then ask: What is under the thumb during the press or the drag? Does the reader have to see or read anything there? Draw a thumb of real size on top of the drawing, first from the right and then from the left. It is about 2 cm wide, which is about 120 px on a phone of 390 px. On 29 December a drawing had the text “No room” on the part that the reader was dragging. Ane pointed out that the thumb would cover it most of the time.
 - **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text. When something goes away, look at the space it leaves. In the session on Sort, two places had been kept empty so that the buttons would not move, and Ane saw a "weird blank space". Put what can go away at the edge, where the rest closes up without moving the buttons.
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
@@ -336,11 +336,11 @@ Make the page work on an iPhone, since Ane often tries it there, and in dark, si
 - [ ] It answers the sentence from section 2.
 - [ ] The wide set was wide: no two options look alike without their captions.
 - [ ] Settled choices are kept, and everything moved or removed is named.
-- [ ] No new part does the same job as one that is still there, and everything necessary that a replaced part was used for can still be done.
+- [ ] No new part does the same job as one that is still there, and everything necessary that a replaced part was used for can still be done. If a card or a colour is gone, I can point to what shows the same thing now.
 - [ ] The drawing uses only the app's sizes, colours, icons and parts.
 - [ ] I have tried every state in section 5, and looked at the pictures.
 - [ ] Every sentence in the drawing has been checked for what the app can know and against the rules for text.
-- [ ] The thumb reaches it, and a pressed button stays where it is.
+- [ ] The thumb reaches it and covers nothing that the reader needs to see, and a pressed button stays where it is.
 - [ ] The clutter count is within its limits, and I have tried to remove something.
 - [ ] The questions about trust, mental effort and colour that I chose have answers, from readers and from the app.
 - [ ] Readers tried this version, and if it is about something that happens over time, they have gone through that time, with a long break in it. If it was changed afterwards, I say so.
