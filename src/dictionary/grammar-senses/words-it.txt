@@ -356,6 +356,7 @@ stirando	Verb	stretching; ironing
 affamato	Adjective	hungry, starving
 fatti	Verb	made, done; also: facts, events
 po	Adverb	a little, a bit (un po’)
+po	Proper noun	Po (a river in Italy)
 dirigono	Verb	they go, they head (si dirigono verso: they head towards); they lead, they direct
 persa	Adjective	lost; Persian
 determinate	Adjective	certain, particular; determined

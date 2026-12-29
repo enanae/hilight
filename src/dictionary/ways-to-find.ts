@@ -5,14 +5,14 @@
  * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
  */
 import { joinedWordsOf, otherSpellings, tableBeforeEndings } from '../languages/words';
-import { shortVowelsLeftOut } from '../languages/writing';
+import { capitalisesNouns, shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
 import { arabicLemmaByOneMark, arabicLemmaByVowels, type PrintedLemma } from './arabic-lemma';
 import { sectionsForPrint } from './arabic-vowels';
 import type { Casing } from './casing';
 import { nameForms } from './compounds';
 import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
-import { firstSettled, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
+import { firstSettled, type FormLookup, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
 import { nuktaSpelling } from './hindi-nukta';
 import { otherHindiSpellings } from './hindi-spelling';
 import { type EarlyAnswers, startLemmaEarly, tableFormLookup } from './lemma-definitions';
@@ -23,6 +23,9 @@ import { usualWordWithoutVowels } from './usual-lemma';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { straightApostrophes } from '../text/apostrophes';
+import { isBookName, isMostlyName } from '../text/book-names';
+import { tableForm } from '../forms/registry';
+import { printedNames } from './printed-names';
 
 /** A form asked for before the word itself: a German word printed with a capital inside a sentence, Haar for haar. */
 export interface FirstForm {
@@ -84,16 +87,35 @@ const nothingToTakeOff = ({ vowelled, otherForms }: Attempt) => vowelled !== nul
 const firstOf = (forms: readonly string[], { language, template, limit, signal }: Attempt): Promise<LookupResult> =>
   firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
 
-/** The word's own page: under the form it is printed in, or the usual word of one printed without its vowels. */
+/**
+ * The word's own page: under the form it is printed in, or the usual word of one printed without its vowels. The likeliest
+ * form is asked for alone, as it most often has a page, and the others at once.
+ */
 async function ownPage(attempt: Attempt): Promise<LookupResult> {
   const { language, word, vowelled, present, exact, template, limit, signal, firstForms, pageReads } = attempt;
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
-  let result: LookupResult = { ok: false, reason: 'not-found' };
-  for (const form of usual ? [usual, ...firstForms] : firstForms) {
-    result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present }, pageReads)], signal);
-    if (!isMissing(result, signal)) break;
-  }
-  return result;
+  const pageOf = (form: string) => formLookup(language, form, template, limit, vowelled, false, { present }, pageReads);
+  const [likeliest = word, ...others] = usual ? [usual, ...firstForms] : firstForms;
+  const result = await firstSettled([pageOf(likeliest)], signal);
+  if (!isMissing(result, signal)) return result;
+  return firstSettled([...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt), ...others.slice(-1).map(pageOf)], signal);
+}
+
+/** A capital letter of the Latin alphabet, as the names of the English part have. */
+const LATIN_CAPITAL = /^(?=\p{Lu})\p{Script=Latin}/u;
+
+/**
+ * A name of the open book that its language's part of the dictionary does not have is most often in the English part:
+ * Norwegian Boston was "to live + a tone", Italian Dan "damage" and French Ken a rude verb (29 Dec 2026). A word that is
+ * no name there keeps its own entry.
+ */
+function namesInEnglish({ language, template, limit, first, firstForms }: Attempt): FormLookup[] {
+  if (template || !first || !isBookName(language, first.first)) return [];
+  return firstForms.filter((form) => LATIN_CAPITAL.test(form)).map((name) => async (signal) => {
+    const found = await formLookup('en', name, null, limit)(signal);
+    const definitions = found.ok ? found.entry.definitions.filter((sense) => sense.partOfSpeech === 'Proper noun') : [];
+    return found.ok && definitions.length > 0 ? { ok: true, entry: { ...found.entry, definitions } } : { ok: false, reason: 'not-found' };
+  });
 }
 
 /**
@@ -334,8 +356,26 @@ function withStraightApostrophes(forms: readonly string[]): string[] {
   return [...new Set(forms.flatMap((form) => [straightApostrophes(form), form]))];
 }
 
-function ownForms({ word, first, names }: WordAsked): string[] {
-  return withStraightApostrophes(first && first.first !== word ? [first.first, ...(first.source === 'printed' ? names : []), word] : [word]);
+/**
+ * The names a word printed with a capital may be a form of. The table of forms tells the dictionary form of names that
+ * are words too, Finnish Tomille of Tom, though it has it for tom, a drum: only where the book prints the word more often
+ * so, as Polish Nowym is mostly "new", not the surname Nowy. None in German, where a capital does not show a name:
+ * Nachts would be "night" and not "at night".
+ */
+function namesInOtherCases(language: string, word: string, printed: string): string[] {
+  if (capitalisesNouns(language)) return [];
+  const inTable = isMostlyName(language, printed) ? tableForm(language, word) : null;
+  return [...nameForms(language, printed), ...(inTable === null ? [] : printedNames(language, inTable, printed))];
+}
+
+/**
+ * The forms whose pages are the word's own. A word printed as a name is one in another case before it is an ordinary
+ * word: Russian Франции is Франция "France", not франций "francium" (29 Dec 2026).
+ */
+function ownForms({ language, word, first, names }: WordAsked): string[] {
+  if (!first || first.first === word) return withStraightApostrophes([word]);
+  const others: Partial<Record<Casing, readonly string[]>> = { printed: names, capital: namesInOtherCases(language, word, first.first) };
+  return withStraightApostrophes([first.first, ...(others[first.source] ?? []), word]);
 }
 
 /** The word's other forms: the word without an ending, or without what is written onto it. */

@@ -231,3 +231,10 @@
 зобов'язана	Adjective	obliged (я зобов'язана: I have to)
 вибачитися	Verb	to apologise
 зв'язатися	Verb	to get in touch, to contact
+томом	Proper noun	Tom (з Томом: with Tom)
+томом	Noun	volume (a book)
+томі	Proper noun	Tom (a first name)
+томі	Noun	volume (a book)
+томе	Proper noun	Tom (calling him)
+мері	Proper noun	Mary (a first name)
+мері	Noun	mayor (of a town)
