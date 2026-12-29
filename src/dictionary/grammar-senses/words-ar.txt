@@ -859,7 +859,7 @@
 كتبها	Verb	he wrote it
 عائدة	Adjective	returning, coming back
 الارتباك	Noun	confusion, embarrassment
-بالحزن	Noun	sadness, grief
+بالحزن	Noun	with sadness, sadly
 المنصهر	Adjective	melted, molten
 ييأس	Verb	to despair, to give up hope
 شغوفة	Adjective	passionate, very fond

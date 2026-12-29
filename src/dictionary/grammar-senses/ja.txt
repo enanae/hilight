@@ -133,9 +133,9 @@
 わけ	Noun	reason (わけがない: it is not possible that)
 する	Verb	to do
 する	Verb	to make into, to choose
-いる	Verb	is, there is (a person or animal)
+いる	Verb	to be, there is (a person or animal)
 いる	Auxiliary	is ...ing (after て)
-ある	Verb	is, there is (a thing)
+ある	Verb	to be, there is (a thing)
 ある	Verb	to have
 ある	Determiner	a certain, one
 なる	Verb	to become, to get
@@ -167,8 +167,8 @@
 下さる	Verb	to give (to me, polite)
 いただく	Verb	to receive (polite)
 いただく	Verb	to eat, to drink (polite)
-ござる	Verb	is, there is (very polite)
-おる	Verb	is, there is (humble)
+ござる	Verb	to be, there is (very polite)
+おる	Verb	to be, there is (humble)
 私	Pronoun	I, me
 わたし	Pronoun	I, me
 僕	Pronoun	I, me (a man or boy)

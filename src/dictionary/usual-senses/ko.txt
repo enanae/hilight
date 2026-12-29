@@ -59,3 +59,23 @@
 급히	Adverb	in a hurry
 사자	Noun	lion
 크리에이티브	Noun	creative
+어쩌다	Verb	to happen to, to end up; to do somehow
+꼭	Adverb	surely, without fail; tightly
+콱	Adverb	hard, tightly, with force
+생선구이	Noun	grilled fish
+웃기다	Verb	to make somebody laugh, to be funny
+조르다	Verb	to pester, to beg; to tighten
+알아채다	Verb	to notice, to sense
+터뜨리다	Verb	to burst; to burst into (tears, laughter)
+꽂다	Verb	to put in, to stick in
+정착하다	Verb	to settle down
+졸리다	Verb	to feel sleepy
+마법	Noun	magic
+태우다	Verb	to burn; to give somebody a ride
+발목	Noun	ankle
+속	Noun	inside
+케냐산	Proper noun	Mount Kenya; from Kenya
+맡다	Verb	to take charge of; to smell
+때문	Noun	because of, reason
+최대한	Adverb	as much as possible
+마다	Particle	every, each (때마다: every time)

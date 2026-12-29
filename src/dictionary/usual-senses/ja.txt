@@ -497,7 +497,7 @@
 じっと	Adverb	still, without moving; hard, closely (じっと見る: to stare)
 青い	Adjective	blue; green, unripe
 前	Noun	before, ago; the front
-いける	Verb	to be able to go; to go well (してはいけない: must not do)
+いける	Verb	to be able to go; to go well (してはいけない: you must not do it)
 生ける	Verb	to arrange (flowers)
 そば	Noun	near, beside; soba noodles
 側	Noun	near, beside; side
