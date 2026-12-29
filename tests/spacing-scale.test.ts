@@ -60,7 +60,7 @@ const ON_PURPOSE: Record<string, number> = {
   'settings-book.css': 6,
   'settings-rows.css': 1,
   'settings-words-and-data.css': 2,
-  'start-screen.css': 11,
+  'start-screen.css': 10,
   'text-fields.css': 1,
   'vertical-text.css': 1,
 };

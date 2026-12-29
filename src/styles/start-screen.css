@@ -793,11 +793,18 @@ nav.start-group-card {
 }
 
 /* The "Hi" mark (SP4, SP6): a serif "Hi" on a drawn stroke of yellow highlighter. */
+/* "Hi" in a highlight with the round ends of a highlight in a book (Ane, 29 Dec, number 5): a band, and a half-ellipse at
+   each end of it. */
 .hi-mark {
+  --cap: 0.13em;
+  --band: 54%;
+  --at: 76%;
   display: inline-block;
-  padding: 0 7px 0 5px;
-  border-radius: 3px 8px 4px 9px;
-  background: linear-gradient(transparent 36%, var(--hi) 36%, var(--hi) 90%, transparent 90%);
+  padding: 0 0.24em 0 0.2em;
+  background:
+    radial-gradient(100% 55.56% at 100% 50%, var(--hi) 90%, transparent) 0 var(--at) / var(--cap) var(--band) no-repeat,
+    radial-gradient(100% 55.56% at 0 50%, var(--hi) 90%, transparent) 100% var(--at) / var(--cap) var(--band) no-repeat,
+    linear-gradient(var(--hi), var(--hi)) 50% var(--at) / calc(100% - 2 * var(--cap) + 2px) var(--band) no-repeat;
   font: 600 32px / 1.05 var(--font-book);
   letter-spacing: -0.5px;
   color: var(--text);

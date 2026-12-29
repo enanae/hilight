@@ -248,10 +248,10 @@
     content: '';
   }
   .tools-menu-group:nth-child(n + 2):not(:last-child) {
-    margin-bottom: 9px;
+    margin-bottom: var(--space-4);
   }
   .tools-menu-group:not(:last-child) > .desk-place:first-child::after {
-    bottom: -5px;
+    bottom: -4px;
     height: 1px;
     inset-inline: 14px;
   }
@@ -360,11 +360,11 @@
 }
 @media (max-width: 600px) {
   .desk-place {
-    gap: 14px;
+    gap: var(--gap-rows);
     padding-inline: 12px 6px;
   }
   .desk-place + .desk-place::after {
-    inset-inline: 48px 0;
+    inset-inline: 42px 0;
   }
 }
 /* With a mouse the rows are a little lower, as a computer's menus are. */
