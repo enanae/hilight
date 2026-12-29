@@ -176,7 +176,7 @@ describe('Listen', () => {
     deviceWith([deviceVoice(false)]);
     await listen('reven', 'nb');
     expect(spoken).toEqual([]);
-    expect(actionToast.value?.message).toBe('This device has no Norwegian voice. You can download the Piper Norwegian voice.');
+    expect(actionToast.value?.message).toBe('There is no Norwegian voice on this device. You can download the Piper Norwegian voice.');
     expect(actionToast.value?.detail).toMatch(/^\d+ MB\. It stays on this device and works offline\.$/);
     actionToast.value!.run();
     await vi.waitFor(() => expect(voice.play).toHaveBeenCalled());
@@ -262,7 +262,7 @@ describe('Listen', () => {
     readOpenedAloud('แมว', 'th');
     expect(toasts.value).toEqual([]);
     await listen('แมว', 'th');
-    expect(toasts.value.at(-1)?.message).toBe("This device has no Thai voice, so the word can't be read aloud.");
+    expect(toasts.value.at(-1)?.message).toBe("There is no Thai voice on this device, so the word can't be read aloud.");
     expect(spoken).toEqual([]);
   });
 

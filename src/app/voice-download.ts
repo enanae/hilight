@@ -40,7 +40,7 @@ export interface VoiceOffer {
 export function offerVoice({ lang, mb, deviceHasVoice, accepted, declined }: VoiceOffer): void {
   actionToast.value = {
     id: `${OFFER}-${lang}`,
-    message: deviceHasVoice ? `To use ${voiceNameOf(lang)}, download it once.` : `This device has no ${languageName(lang)} voice. You can download ${voiceNameOf(lang)}.`,
+    message: deviceHasVoice ? `To use ${voiceNameOf(lang)}, download it once.` : `There is no ${languageName(lang)} voice on this device. You can download ${voiceNameOf(lang)}.`,
     detail: `${mb} MB. It stays on this device and works offline.`,
     label: 'Download',
     answers: true,
