@@ -11,8 +11,8 @@ export const GERMAN = describe({
       words: ['Fuchs', 'Hund'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 92, misleading: 3, measured: '2026-12-24' },
-    phraseScore: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
+    definitionScore: { fit: 92, misleading: 4, measured: '2026-12-29' },
+    phraseScore: { right: 97.5, misleading: 2.5, missed: 3.3, grammar: true, measured: '2026-12-29' },
     formExample: ['ging', 'gehen'],
   },
   writing: {
