@@ -37,17 +37,6 @@
   .vocab-panel > .vocab-header.frame-head {
     padding-top: var(--space-1);
   }
-  /* A full page like Settings, Help, Practice and the Reading log, so the title row is theirs: the same height, room
-     above and title size, and the title does not jump between places (design check F-10). */
-  .vocab-scroll {
-    --vt-title-h: calc(52px + var(--frame-handle-h));
-  }
-  .vocab-scroll > .vocab-header.frame-head {
-    padding-top: var(--frame-handle-h);
-  }
-  .vocab-scroll > .vocab-header .frame-title {
-    font: 600 20px / 1.2 var(--font-book);
-  }
 }
 
 /* === Wherever the bars sit above the list, phone or computer (VT17): the title row stays, the rest scrolls away ===
@@ -66,9 +55,10 @@
   align-items: center;
   gap: var(--gap-buttons);
   box-sizing: border-box;
-  height: var(--vt-title-h, 64px);
+  /* As every place's title row, so the title does not jump between places (design check F-10). */
+  height: var(--vt-title-h, var(--title-row-h));
   margin: 0;
-  padding: 4px var(--space-6) 0;
+  padding: 0 var(--space-6);
   border-bottom: 0;
   background: var(--desk);
 }
@@ -76,7 +66,6 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font: 600 var(--text-xl) / 1.25 var(--font-book);
 }
 .vocab-scroll > .vocab-header + .vt-top {
   padding-top: 8px;
@@ -189,7 +178,7 @@
 }
 /* The day headings stick under the title row while it is in the list (not while choosing, when it is above it). */
 .vocab-scroll:has(> .vocab-header) .vt-day-head {
-  top: var(--vt-title-h, 64px);
+  top: var(--vt-title-h, var(--title-row-h));
 }
 
 /* === A wide computer (VT10): the list and the open word side by side ===
@@ -384,7 +373,7 @@
   background: var(--paper);
 }
 .vocab-panel .vt-day-head {
-  padding: var(--space-7) calc(var(--space-6) * 2) var(--space-3);
+  padding: var(--space-7) var(--space-6) var(--space-3);
   background: var(--paper);
 }
 .vocab-panel .vb-list {

@@ -432,7 +432,7 @@ function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, pl
               </p>
             )}
             <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--toc-row-pad) + ${depth * 16}px)` } : undefined}>
-              {hasChildren ? (
+              {hasChildren && (
                 <button
                   type="button"
                   class="toc-toggle"
@@ -442,8 +442,6 @@ function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, pl
                 >
                   <Icon name="chevron-right" size={16} />
                 </button>
-              ) : (
-                nested && <span class="toc-toggle" aria-hidden="true" />
               )}
               <button
                 type="button"

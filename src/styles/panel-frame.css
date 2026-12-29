@@ -18,8 +18,18 @@
   --frame-last-h: calc(var(--gap-to-edge) + var(--control-h) + var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
   --frame-w: var(--phone-width);
-  /* The handle's height; a page with no handle keeps its room above the title. */
   --frame-handle-h: 18px;
+  /* Every title: one size, which grows with the reader's letters, and on a phone the middle of its line at one height
+     from the top, with or without a grey line under it (Ane, 29 Dec). */
+  --title-size: 1.5rem;
+  --title-row-h: 56px;
+}
+@media (max-width: 600px) {
+  :root {
+    --title-size: min(1.75rem, 9vw);
+    --title-row-h: 70px;
+    --title-middle: 28px;
+  }
 }
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--app-top) + 2rem);
@@ -54,14 +64,14 @@
   align-items: center;
   gap: var(--gap-rows);
   box-sizing: border-box;
-  min-height: 56px;
+  min-height: var(--title-row-h);
   flex-shrink: 0;
   margin: 0;
   padding: 0 var(--space-5) 0 var(--space-6);
   color: var(--text);
   touch-action: none;
 }
-/* The title row (style guide part 7): the title in Literata 20, an optional grey line under it naming the book or
+/* The title row (style guide part 7): the title in Literata, an optional grey line under it naming the book or
    saying "For all books". */
 .frame-titles {
   display: flex;
@@ -74,7 +84,7 @@
 .frame-sheet .frame-title {
   min-width: 0;
   margin: 0;
-  font: 600 20px / 1.2 var(--font-book);
+  font: 600 var(--title-size) / 1.2 var(--font-book);
   color: var(--text);
 }
 .frame-subtitle {
@@ -190,7 +200,6 @@
   flex-direction: column;
 }
 .modal.frame-column > .frame-body {
-  --practice-pad: var(--space-6);
   position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -549,15 +558,16 @@
   .modal.frame-modal.frame-page:not(.frame-low) > .frame-handle {
     display: none;
   }
-  /* The title keeps the room the handle had above it, so nothing on the page moved and the title does not crowd the
-     top of the screen. */
-  .modal.frame-modal.frame-page:not(.frame-low) > .frame-head {
-    min-height: calc(52px + var(--frame-handle-h));
-    padding-top: var(--frame-handle-h);
+}
+/* The title's own line decides where it stands, and what is under it does not lift it. */
+@media (max-width: 600px) {
+  .frame-page > .frame-head .frame-titles,
+  .vocab-scroll > .vocab-header .frame-title {
+    align-self: flex-start;
+    padding-top: max(var(--space-3), calc(var(--title-middle) - 0.6 * var(--title-size)));
   }
-  .frame-page:not(.vocab-panel) > .frame-head {
-    min-height: 52px;
-    padding-top: 0;
+  .frame-page > .frame-head .frame-subtitle {
+    margin-top: var(--gap-parts);
   }
 }
 /* R19: a closed column (Contents, Vocabulary) parked past the screen's right edge casts no shadow onto the page. */
@@ -605,8 +615,9 @@
   }
   /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
   .frame-page.frame-low:not(.vocab-panel) > .frame-head {
+    /* Under the handle, which takes some of the height. */
+    --title-middle: 21px;
     min-height: var(--target-min);
-    padding-top: 0;
     border-bottom: 0;
   }
   /* The list takes what it needs, up to the room there is, and scrolls inside. */
@@ -645,9 +656,10 @@
   .frame-page.frame-low.pulled-up > .frame-handle {
     display: none;
   }
-  /* Without the handle, the title row keeps the height a page's title row has. */
+  /* Without the handle, the title row is a page's. */
   .frame-page.frame-low.pulled-up:not(.vocab-panel) > .frame-head {
-    min-height: 52px;
+    --title-middle: 28px;
+    min-height: var(--title-row-h);
   }
   /* On its way between its own height and the page's, the height is the finger's (pull-up.ts). */
   .toc-panel.frame.frame-low.between-heights,

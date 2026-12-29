@@ -160,7 +160,7 @@
    reader turns between tabs (design check F4, 17 Dec 2026). */
 .settings-book .frame-titles {
   justify-content: flex-start;
-  min-height: calc(20px * 1.2 + var(--text-sm) * 1.3);
+  min-height: calc(var(--title-size) * 1.2 + var(--text-sm) * 1.3);
 }
 
 /* After a correction of the book's language: whether the words marked in it go too (BookWordsQuestion.tsx). */

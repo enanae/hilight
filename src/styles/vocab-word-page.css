@@ -17,7 +17,8 @@
   z-index: 3;
 }
 .vt-word-head {
-  padding: 8px var(--space-6) 0;
+  /* The word's line at the height of the pages' titles. */
+  padding: 12px var(--space-6) 0;
 }
 /* The word, then "small · adjective" on the line under it (story IN2). */
 .vt-word-word {

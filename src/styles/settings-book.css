@@ -28,11 +28,6 @@
 .settings-book .modal-header > .toolbar-btn {
   margin-inline-start: auto;
 }
-.settings-book .modal-header h2 {
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  font-weight: 600;
-}
 .settings-book .modal-body {
   flex: 1;
   padding: 0;

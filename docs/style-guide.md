@@ -380,7 +380,7 @@ The placement register in the design synthesis has the full list, including what
   - **One thin soft line, 1 px, where one layer lies on another** (`--edge`; Ane, 29 Dec: a darker one was too harsh). Under a title it follows the paper's round top, corner and line drawn as one shape. It tells the title from what scrolls, together with the two tones, so neither is taken away alone (Ane, 29 Dec: "the cognitive division of the page into header and content").
   - Separators only between list rows, inset to the text.
   - No outlines round controls.
-- **Long lists** run full width.
+- **A long list (Contents)** runs the page's full width, with no card.
 - **Shadows:** short and close to the edge, never a long soft fade (Ane, 15 Dec: "more compact and short"). Only where one card lies on another, as real cards would cast it: the word panel or a sheet lying on the page (`--shadow-up`), a laptop card beside the book (`--shadow-panel-*`), and what floats, menus and toasts (`--shadow`). Each begins with the thin soft line. A bar at the foot of a page has that line alone (`--line-up`).
 - **Bars are solid,** never see-through glass.
 - **Edges are hard: nothing fades and nothing is blurred** (Ane, 15 Dec: "i prefer if the main visual aesthetic was kept crisp"). What scrolls is cut cleanly by the edge of its card, or goes under a solid bar; where a bar needs to show that the page goes on under it, it has a hairline, never a fade. The soft edges of 10 Dec (a 24 px fade wherever text scrolled past a card's edge) and the fade above the bands at the foot were removed for this. On a laptop, Practice hides the book beside it with plain paper while a card asks for the word, not a blur.
@@ -418,6 +418,7 @@ The placement register in the design synthesis has the full list, including what
 | 16 px | `--gap-groups` | between groups, a panel's or a page's edges (left, right, top), and in a list row between the icon or picture that starts it and its words |
 | 24 px | `--gap-sections` | between the sections of a long page |
 
+- **Everything begins 16 px inside whatever it lies on** (Ane, 29 Dec, number 9). So titles, headings, cards and wide buttons begin 16 px from the screen's edge, text in a card at 32 px, and text after an icon 40 px further in than the icon.
 - **To choose a step, ask what the two things are to each other:** parts of one thing, rows of one group, two groups, or two sections. The answer is the token. If none fits, the layout is unclear, not the table too short.
 - **Space between things uses only these steps.** Between groups is twice the space inside a group (design guideline 12), so the eye sees the groups without lines.
 - **Close is always a group of its own: 16 px under the thing above it,** whatever that is and wherever Close stands. So is the step back above it ("‹ Vocabulary"). No place sets its own space above Close.
@@ -614,7 +615,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 
 ### Title row and headings
 **Rule:**
-- Every place has the same title row: 56 px high, the title in Literata 20, with only the place's own switch (Vocabulary) or ⋯ beside it.
+- Every place has the same title row (`--title-row-h`, `--title-size` in panel-frame.css): on a phone 70 px high with the title in Literata 28, on a laptop 56 px high with Literata 24, and only the place's own switch (Vocabulary) or ⋯ beside it. On a phone the middle of the title is 28 px from the top on every page, with or without a grey line under it, and the title grows with the reader's letters (Ane, 29 Dec, number 9; it was 20 px, although part 6 said 28).
 - An optional grey line under the title names the book or says "For all books". Never a count, never the part's name.
 - Every place has the same title row and the same last row, Practice's sheet of definitions and What's new included (`frame-head`, `FrameLastRow`).
 - Every sheet closes in the same ways: Close, the phone's Back, Escape, and a swipe down where it has a handle. Each closes the sheet alone, never what is under it. A new sheet gets this from `useSheetCloses` (`use-sheet.ts`), and a menu from `useMenuCloses`; `tests/sheets-close-alike.test.ts` fails when a sheet goes its own way.
@@ -624,7 +625,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 
 ### Rows and grouped sections
 **Rule:**
-- Short groups of rows sit on rounded paper cards (12 px) on the desk tone; a long list (Vocabulary, Contents) runs full width.
+- Short groups of rows sit on rounded paper cards (12 px) on the paper; Vocabulary's words have a card for each day. Contents is one long list straight on the paper, as wide as the page (Ane, 29 Dec).
 - A row: label on the left, current value in grey on the right, shown as a picture where one fits (part 2.11). A › appears only when the row opens a page.
 - Rows are 50 px (`--row-h`), one line each, everywhere: Settings, Contents, Vocabulary, the word lists of the chapter end and of Practice, and menus. Hairlines between rows are inset to the text (16 px, or 54 px after an icon).
 - No dotted leaders, no Literata sentences or pills for interface text, no stats.
