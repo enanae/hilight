@@ -1,6 +1,6 @@
 /* Copies of your words (CopiesPlace.tsx, stories KW3-KW5): a desk place in the Settings look, inset cards on the desk. */
 .frame-page.copies-place > .frame-body.modal-body {
-  background: var(--desk);
+  background: var(--paper);
 }
 .copies-place .frame-body + .frame-last {
   border-top: none;

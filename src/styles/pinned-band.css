@@ -1,6 +1,6 @@
 /* === A band pinned at the foot of a scrolling page: one look everywhere (style guide 2.4, first-hour walk 9 Dec) ===
    The band stays in the thumb's reach while the page scrolls under it. It is a darker card lying on the page (--band-bg),
-   rounded at its top with the short shadow of a card on a card, as the reading screen's bottom bar (Ane, 15 Dec: where
+   rounded at its top with the thin soft line of a card on a card, as the reading screen's bottom bar (Ane, 15 Dec: where
    a band was the page's own colour, the edge between the page and the band did not show). What scrolls goes on under
    the card and shows round its corners. Edges are hard: no fade above the band. A band joins by being listed here and
    setting --band-bg (and --band-bottom when its page has padding at the foot). Loaded in the app and in the book.
@@ -21,6 +21,6 @@
   z-index: -1;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--band-bg);
-  box-shadow: var(--shadow-up);
+  box-shadow: var(--line-up);
   pointer-events: none;
 }

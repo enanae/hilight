@@ -1,5 +1,5 @@
 /* --- The footline: the book's name over where you are, the book's words, ⋯; the desk opens above it, over the page. ---
-   A darker card lying on the page's card, as the word panel does: rounded at its top, with the short shadow of a card
+   A darker card lying on the page's card, as the word panel does: rounded at its top, with the thin soft line of a card
    on a card, and the page going on under it (Ane, 15 Dec: "the bottom menu bar is a darker card lying on top of the
    light card of the text, not like the text is lying on top of the bottom bar"). Phone and laptop alike. The page's
    last lines are cut cleanly by its edge, with no fade.
@@ -21,18 +21,14 @@
   z-index: -1;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--foot-tone);
-  box-shadow: var(--shadow-up);
+  box-shadow: var(--line-up);
   pointer-events: none;
 }
 
-/* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */
-:root[data-book-end-in-view] .footline {
-  --foot-tone: var(--desk-deep);
-}
-/* On a phone that end is as wide as the screen, so it also shows round the card's corners. */
+/* On a phone the book's end is as wide as the screen, so its tone also shows round the card's corners. */
 @media (max-width: 600px) {
   :root[data-book-end-in-view] .footline {
-    background: var(--desk-deep);
+    background: var(--desk);
   }
 }
 

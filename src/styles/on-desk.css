@@ -1,0 +1,17 @@
+/* === Buttons on the desk tone, in light (Ane, 29 Dec 2026) ===
+   A soft fill is hardly seen on the light desk, so what is pressed there is the colour of the paper. In sepia and dark
+   the soft fill shows, and stays. A bar on the desk joins by being listed here. */
+:root[data-theme='light'] :is(.app-header, .frame-head, .frame-last, .place-tabs, .diary-nav, .vt-bottom, .vt-word-top, .vt-word-last, .practice-actions, .hl-popup.word-panel) {
+  --fill: var(--paper);
+  --fill-strong: var(--paper);
+  --control: var(--paper);
+}
+/* The word panel's levels lie on paper in light: there a button takes the tone of a soft card. */
+:root[data-theme='light'] .word-panel > .word-panel-controls {
+  --fill: var(--layer-card);
+  --fill-strong: var(--layer-card);
+}
+/* The level rows at the foot of Vocabulary and of a word's page are the paper's colour in all three. */
+.vocab-panel :is(.vt-word-last, .vt-bottom) .joined-row {
+  background-color: var(--paper);
+}
