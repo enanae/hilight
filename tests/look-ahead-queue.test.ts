@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createLookAhead } from '../src/dictionary/look-ahead-queue';
 import type { LookupOutcome } from '../src/dictionary/fetch-ahead';
 import { CARDS_AHEAD, lookupsAhead, sentencesAhead } from '../src/app/sort-ahead';
-import { startLevelCards, startSort, stretchCounts, type Answer, type Sort, type SortItem } from '../src/pile/pile';
+import { answer as answerCard, startSort, type Before, type Sort, type SortItem, type SourceId } from '../src/pile/pile';
+import { UNKNOWN } from '../src/types';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -111,40 +112,33 @@ describe('look-ahead queue', () => {
   });
 });
 
-const item = (word: string): SortItem => ({ word, met: 1, ahead: 0, looked: 0, sentence: `Una ${word} aquí.`, stretches: stretchCounts([0.1]), readTo: 0.5 });
+const item = (word: string): SortItem => ({ word, met: 1, ahead: 0, looked: 0, sentence: `Una ${word} aquí.`, moreSentences: [] });
 
-function passed(words: string[], answers: Answer[], step: Sort['step'] = 'pass'): Sort {
-  const sort = startSort('es', 'book', 'coming-up', words.map(item));
-  return { ...sort, answers, at: answers.length, step };
+const words = Array.from({ length: 9 }, (_, i) => `w${i}`);
+
+/** A sort with this many words answered. */
+function sortedTo(at: number, source: SourceId = 'coming-up'): Sort {
+  const none: Before = { level: UNKNOWN, name: false, skip: false };
+  return words.slice(0, at).reduce((sort) => answerCard(sort, { level: UNKNOWN }, none), startSort('es', 'book', source, words.map(item)));
 }
 
 describe('the words of a sort looked up ahead', () => {
   const wordsAhead = (sort: Sort | null) => lookupsAhead(sort).map(({ word }) => word);
 
-  it('during the pass: the words answered Not sure so far', () => {
-    expect(wordsAhead(passed(['casa', 'río', 'sol'], ['unsure', 'know']))).toEqual(['casa']);
+  it('are the card shown and the next few, and the sentences of the first two', () => {
+    expect(wordsAhead(sortedTo(3))).toEqual(words.slice(3, 3 + CARDS_AHEAD));
+    expect(sentencesAhead(sortedTo(3)).map((i) => i.word)).toEqual(['w3', 'w4']);
+    expect(wordsAhead(sortedTo(7))).toEqual(['w7', 'w8']);
   });
 
-  it('at the check: the words to sort next, the first few', () => {
-    const words = Array.from({ length: 9 }, (_, i) => `w${i}`);
-    expect(wordsAhead(passed(words, words.map(() => 'unsure'), 'check'))).toEqual(words.slice(0, CARDS_AHEAD));
+  it('for the words a tap marked: their cards and sentences too', () => {
+    expect(wordsAhead(sortedTo(0, 'tapped'))).toEqual(words.slice(0, CARDS_AHEAD));
+    expect(sentencesAhead(sortedTo(0, 'tapped')).map((i) => i.word)).toEqual(['w0', 'w1']);
   });
 
-  it('on the cards: the card shown and the next few', () => {
-    const words = Array.from({ length: 9 }, (_, i) => `w${i}`);
-    const sort = { ...passed(words, words.map(() => 'unsure'), 'cards'), card: 3 };
-    expect(wordsAhead(sort)).toEqual(words.slice(3, 3 + CARDS_AHEAD));
-    expect(sentencesAhead(sort).map((i) => i.word)).toEqual(['w3', 'w4']);
-  });
-
-  it('the words a tap marked: their cards, but no sentences to translate', () => {
-    const sort = startLevelCards('es', 'book', ['casa', 'río'].map(item), {});
-    expect(wordsAhead(sort)).toEqual(['casa', 'río']);
-    expect(sentencesAhead(sort)).toEqual([]);
-  });
-
-  it('nothing at the end, or with no sort', () => {
-    expect(wordsAhead(passed(['casa'], ['unsure'], 'end'))).toEqual([]);
+  it('are none at the end, or with no sort', () => {
+    expect(wordsAhead(sortedTo(9))).toEqual([]);
+    expect(sentencesAhead(sortedTo(9))).toEqual([]);
     expect(wordsAhead(null)).toEqual([]);
   });
 });

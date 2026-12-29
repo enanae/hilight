@@ -93,7 +93,7 @@ function lookUp(withFamilies) {
   </ul></div>
 </div>
 <p>Definitions come from Wiktionary. With each definition you also find the other forms of the word, a button to hear it and, in ${withFamilies} languages, the word family.</p>
-<p>To mark many words quickly, open the ⋯ menu and choose <b>Sort words</b>. You can go through the most common words in the book, or the words you read past without marking. You see one word at a time, in a sentence from the book, and choose <b>Know it</b> or <b>Not sure</b>.</p>`;
+<p>To mark many words quickly, open the ⋯ menu and choose <b>Sort words</b>. You can go through the most common words in the book, or the words you read past without marking. You see one word at a time, in a sentence from the book, and choose a level for it. Then you see the next word at once, and the word you just marked is shown above it, with the definition.</p>`;
 }
 
 function flashcards() {

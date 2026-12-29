@@ -6,15 +6,14 @@
    setting --band-bg (and --band-bottom when its page has padding at the foot). Loaded in the app and in the book.
    A band that is not pinned is left out of the list, never un-pinned by a later rule: its card is drawn with
    position: absolute, and on a band that is not positioned it spreads over the whole place and hides it (design check
-   17 Dec: the laptop Sort card showed only its buttons). Sort's answers beside the list on a laptop follow the card,
-   so they are not a pinned band. e2e/lib/escaped-cards.mjs finds a card that has escaped its band. */
-:is(.start-band, .practice-content .practice-actions, .practice-content .sort-band:not(:where(.sort-lap *)), .hl-book-end .hl-end-band) {
+   17 Dec: the laptop Sort card showed only its buttons). e2e/lib/escaped-cards.mjs finds a card that has escaped its band. */
+:is(.start-band, .practice-content .practice-actions, .practice-content .sort-band, .hl-book-end .hl-end-band) {
   position: sticky;
   bottom: var(--band-bottom, 0);
   z-index: 1;
   isolation: isolate;
 }
-:is(.start-band, .practice-content .practice-actions, .practice-content .sort-band:not(:where(.sort-lap *)), .hl-book-end .hl-end-band)::before {
+:is(.start-band, .practice-content .practice-actions, .practice-content .sort-band, .hl-book-end .hl-end-band)::before {
   content: '';
   position: absolute;
   inset: 0;

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { isFirstMark, tapResult } from '../src/app/tap-marks';
 import { cleanQuickMarks, dropChanged, mergeQuickMarks, noteQuickMark, QUICK_MARKS_KEY, waitingMarks, type QuickMark } from '../src/vocab/quick-marks';
-import { sourcesWithWords, startLevelCards, tappedDetail, wordsOf, type PileFacts, type SortItem } from '../src/pile/pile';
+import { sourcesWithWords, tappedDetail, wordsOf, type PileFacts } from '../src/pile/pile';
 import { UNKNOWN, type Level } from '../src/types';
 
 /** Five levels: Unknown, New, Seen, Almost, Known. */
@@ -110,14 +110,5 @@ describe('"Marked while reading" in Sort (QM6)', () => {
 
   it('names the reader\'s first level', () => {
     expect(tappedDetail('New')).toBe('Words you marked New while reading, still waiting for you to choose their level');
-  });
-
-  it('goes straight to a card per word, with no first pass', () => {
-    const items: SortItem[] = ['puerto', 'viento'].map((word) => ({ word, met: 0, ahead: 0, looked: 0, sentence: null, stretches: [], readTo: null }));
-    const sort = startLevelCards('es', 'Cuentos', items, { puerto: { level: 1, name: false, skip: false } });
-    expect(sort.step).toBe('cards');
-    expect(sort.source).toBe('tapped');
-    expect(sort.answers).toEqual(['unsure', 'unsure']);
-    expect(sort.before.puerto?.level).toBe(1);
   });
 });

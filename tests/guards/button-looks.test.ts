@@ -11,7 +11,7 @@ const { readFileSync, readdirSync } = await vi.importActual<{ readFileSync(path:
 const STYLES = 'src/styles';
 
 /** A selector that ends on a button: ".btn-primary", ".forget-button", ".panel-nav-back", ".hl-end-banner"... */
-const BUTTON = /\.[a-z-]*(btn|btn-(?!arrow)[a-z]+|button|ink-pill|-banner|practice-choice|sort-big|-back|-undo)\)*$/;
+const BUTTON = /\.[a-z-]*(btn|btn-(?!arrow)[a-z]+|button|ink-pill|-banner|practice-choice|-back|-undo)\)*$/;
 const WRITTEN_SIZE = /^\s*(min-height|height|border-radius):[^;]*?(?<![\w.-])(?!0)\d+px/;
 
 /** Each size a button's rule writes as a number, as "selector: line". */

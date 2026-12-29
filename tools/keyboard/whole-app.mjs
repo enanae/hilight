@@ -68,7 +68,7 @@ const STEPS = {
   wholePhrase: ['wholePhrase'], sentenceSelected: ['sentence'], fix: ['fix'], vocabulary: ['vocabulary'], lists: ['lists'],
   pickFirst: ['first', 'show'], pickSecond: ['second', 'show'], pickThird: ['third', 'show'],
   knewIt: ['show', 'knew'], didNotKnow: ['show', 'missed'], hint: ['translate'], previousCard: ['previous'],
-  knowIt: ['forward'], notSure: ['back'], ignoreInSort: ['ignore'], lookThenNotSure: ['show', 'back'], undo: ['undo'],
+  knowIt: ['forward'], notSure: ['learning'], ignoreInSort: ['ignore'], lookThenNotSure: ['show', 'learning'], undo: ['undo'],
   nextRow: ['down'], openRow: ['enter'], levelInList: ['learning'], back: ['close'],
 };
 
