@@ -14,7 +14,7 @@
 〜なくてはならない	must …, have to …	-なくて|-なくって は =なる|=いける
 〜てはならない	must not	-て|-で は =なる
 〜てはだめ	must not	-て|-で は =だめ|=駄目
-〜ばいい	should; it would be good if …	-ば|-たら|-だら =いい|=よい|=好い|=良い
+〜ばいい	should; it would be good if …; I wish … (〜ばいいのに)	-ば|-たら|-だら =いい|=よい|=好い|=良い
 〜たことがある	have (done) before, have ever (done)	-た|-だ こと|事 が|も|は? ある|あります|あった|ありました|あるか|ありますか
 〜たことがない	have never (done)	-た|-だ こと|事 が|は|も =ない|=無い
 〜ことがある	sometimes (does), there are times when	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない こと|事 が|も? =ある
@@ -49,17 +49,17 @@
 〜前に	before (doing)	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ 前|まえ に|は
 〜たあとで	after (doing)	-た|-だ あと|後 で?
 〜ますように	I hope …, may …: 届きますように may it reach you	-ます ように
-〜ように	so that …; like …	… !名|!人 よう|様 に
+〜ように	so that …, to …; like …, as …	… !名|!人 よう|様 に
 〜とき	when …, at the time …	!その|!この|!あの|!どの|!同じ|!ある|!或る とき|時
 〜かな	I wonder (if) …	… か な $
 〜たり〜たりする	do things like … and …	… たり|だり …,8 たり|だり
 〜ば〜ほど	the more … the more …	-ば … ほど
 〜ことに気がつく	notice that …, realise that …	… こと に =気がつく|=気付く|=気づく|=気が付く
 〜ことに決める	decide to …	… こと に|を =決める
-〜のに	although …, even though …; for (doing)	… のに
-〜のに (although)	although …, even though …; for doing, in order to	-る|-た|-い|-ない|だ|な の に
+〜のに	although …, even though …; for (doing); if only … (at the end of a sentence)	… のに
+〜のに (although)	although …, even though …; for doing, in order to; if only … (at the end of a sentence)	-る|-た|-い|-ない|だ|な の に
 気がつく	to notice, to realise; to come to (one's senses)	気 が =つく|=付く
-一緒に	together	一緒|いっしょ に
+一緒に	together, with	一緒|いっしょ に
 〜と一緒に	together with …	… と 一緒|いっしょ に
 ある日	one day	ある 日
 昔むかし	once upon a time, long, long ago	昔 むかし|昔
@@ -77,7 +77,7 @@
 〜そうになる	nearly (do), be about to	… そう に =なる
 仕方がない	it can't be helped; there is no choice	仕方|しかた が|も|の? =ない
 # Not followed by を, へ or から, where 通り is a street (その通りを歩いた: walked along that street).
-〜通り	as …, just as …, in the way that …	!を|!が|!、|!で|!ある 通り|とおり|どおり >!を|!へ|!から
+〜通り	as …, just as …, in the way that …	!を|!が|!、|!で|!ある|!は|!な|!も|!この|!同じ|!ちょうど|!わざと <!は|!も 通り|とおり|どおり >!を|!へ|!から
 〜にほかならない	is nothing but …	… に =外|=ほか =ない|=ならない
 〜以上は	since …, now that …	… 以上 は
 〜とか〜とか	things like … and …	… とか … とか
@@ -88,7 +88,7 @@
 〜どころか	far from …, let alone …	… どころか
 〜どころではない	far from …, no time for …	… どころ|所 で は? =ない|=ありません|=なかった
 〜たまま	(left) as it is, still (doing)	-た|-だ まま
-〜にもかかわらず	despite …, although …	… に も かかわらず|拘らず
+〜にもかかわらず	despite …, although …	… に も かかわらず|関わらず|拘らず
 〜からだ	it is because …	!いつ|!どこ|!何時|!して|!いて|!って|!んで|!きて|!みて|!て|!で から =だ|=です $
 〜ても	even if …, even though …	-て=る|-て=う|-て=く|-て=す|-て=つ|-て=い|-て=だ|-で=む|-で=ぶ|-で=ぬ|-で=ぐ|-で=る|-で=だ も
 〜とすれば	if we suppose …, if …	… と すれば|したら|すると
@@ -120,7 +120,7 @@
 〜ずに済む	get by without …	-ず に =済む|=すむ
 〜さえ〜ば	if only …, as long as …	さえ …3 -ば|-れば|-なければ
 〜そうだ (I hear)	I hear that, they say that	-る|-た|-い=い|-ない|だ|!-しまい|!-ちまい|!-じまい そう =だ|=です $
-〜ことはない	there is no need to	-る こと|事 は =ない
+〜ことはない	there is no need to; never (does)	-る こと|事 は =ない
 〜に及ばない	there is no need to	に 及ば|およば ない|ん|ぬ
 到底〜ない	cannot possibly, not … at all	到底|とうてい …4? -ない|-なかった|-ません|-ず|-ぬ|-ん|ない|なく|なかった
 少しも〜ない	not … at all	少しも|すこしも|ちっとも …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
@@ -273,7 +273,7 @@
 〜ということは	which means that …; the fact that …	… という こと|事 は
 〜あとは	after …; all that's left is …	… あと|後 は
 〜だけなら	if it is just …	… だけ なら
-〜にしたがって	in accordance with …; as …	… に =したがう|=従う
+〜にしたがって	following …, in line with …, obeying …; as …	… に =したがう|=従う
 〜に沿って	along …, in line with …	… に =沿う|=そう
 〜ものなら	if (it were) possible to …	… もの なら
 〜上に	in addition to …, on top of …	-い|-た|-る|な|である 上 に
@@ -447,7 +447,7 @@
 手に入れる	obtain	=手 =に =入れる
 地震雷火事親父	the four most feared things: earthquakes, thunder, fire and father	=地震 =雷 =火事 =親父
 でんごんをたのまれる	to be given a message for someone; to be charged with a message	=でんごん =を たのまれる
-誰でも	anyone, anybody	=誰 =でも
+誰でも	anyone, everyone, whoever	=誰 =でも
 瓜二つ	as alike as two peas in a pod, very similar (often of family members)	=瓜 =二つ
 失敗は成功の元	failure is a stepping stone to success	=失敗 =は =成功 =の =元
 失敗は成功の母	failure leads to success	=失敗 =は =成功 =の =母
@@ -702,7 +702,7 @@
 鱧も一期、海老も一期	everyone lives just one life, whatever their place in the world	=鱧 =も =一期 =海老 =も =一期
 どうしようもない	there is no other way to deal with it; there is no other course of action	=どう =しよう =も =ない
 洋の東西を問わず	everywhere in the world	=洋 =の =東西 =を 問わず
-何でも	anything; whatever one likes	=何 =でも
+何でも	anything, everything; whatever one likes	=何 =でも
 下手をすると	if done badly; perhaps	=下手 =を =する =と
 # とばかり "as if to say" goes on with に (とばかりに); 友達とばかり遊んでいる is "plays only with friends".
 とばかり	as if to say	=と =ばかり >に
@@ -1209,7 +1209,7 @@
 どの〜ても	no matter which …, whichever …	どの|どんな|何|誰|どこ|いつ|どれ|どう …4 -て|-で も
 〜ことなく	without …ing	… こと|事 なく|無く
 〜までに	by (a time), before …	… まで に >!も
-〜なくなる	can no longer …, stops …ing	-なく|なく =なる
+〜なくなる	no longer (does), can no longer …, stops …ing	-なく|なく|!少なく =なる
 〜でさえ	even …	… で さえ
 〜の中でも	among …, even among …	… の 中 で も
 まるで〜よう	just like …, as if …	まるで|ちょうど|あたかも …,8 よう|様 に|な|=だ|=です|で|よ
@@ -1429,7 +1429,8 @@
 たとえ〜ても	even if …, even supposing …	たとえ|例え|仮令 …,12 -ても|-でも|も
 滅多に〜ない	rarely, hardly ever	滅多|めった に …4? -ない|-ません|ない|ありません
 どうしても〜たい	want to … no matter what	どうしても …,8 -たい|-たかった|たい
-このように	in this way, like this	この|その|あの|どの よう に
+どのように	how, in what way	どの よう|様 に
+このように	in this way, like this	この|その|あの よう に
 文句を言う	to complain, grumble	文句 を =言う|=いう
 音を立てる	to make a sound	音 を =立てる|=たてる
 火の手が上がる	flames break out	火の手 が =上がる|=あがる

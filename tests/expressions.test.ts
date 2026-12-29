@@ -523,7 +523,7 @@ describe('expressions in Hindi, Vietnamese, Arabic and Thai (14 Dec)', () => {
     expect((await loadExpressions('vi')).get('có thể')).toMatch(/^can/);
     // Arabic connectives Wiktionary lacks, written for HiLight (tools/expressions-own-ar.txt).
     expect((await loadExpressions('ar')).get('من خلال')).toBe('through; by means of');
-    expect((await loadExpressions('ar')).get('من قبل')).toMatch(/^by/);
+    expect((await loadExpressions('ar')).get('من قبل')).toMatch(/^before, earlier; by/);
   });
 
   it('finds a Hindi postposition of two words, and an Arabic one in a fully vowelled book', () => {

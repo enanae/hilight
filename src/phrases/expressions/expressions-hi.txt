@@ -15,7 +15,7 @@
 अब तक	so far, until now; ever
 अब भी	still, even now
 अब से	from now on; from now (अब से दो घंटे: two hours from now)
-अभी तक	so far, until now; (with नहीं) not yet
+अभी तक	so far, still; (with नहीं) not yet
 अभी भी	still
 अलग अलग	separately; apart
 अल्लाहो अकबर	Allahu akbar
@@ -49,7 +49,7 @@
 आस्तीन का साँप	a snake in the grass
 इंक़िलाब ज़िंदाबाद	long live the revolution
 इंतजार करना	to wait (for)
-इस तरह	like this, in this way
+इस तरह	like this, in this way, this kind of
 इस तरह के	this kind of, such
 इस प्रकार	in this way, thus
 इस बार	this time
@@ -93,7 +93,7 @@
 कब तक	until when, how long
 कभी कभी	sometimes, from time to time
 कभी नहीं	never
-कभी भी	at any time, ever; never (कभी भी नहीं: never)
+कभी भी	ever, at any time; (with नहीं) never
 कभी-कभी	sometimes
 कम से कम	at least
 कल रात	last night; tomorrow night
@@ -108,7 +108,7 @@
 कितने बजे	what time, at what time
 कितने बजे हैं	what time is it?
 किस तरह	what kind of (किस तरह का संगीत: what kind of music); how, in what way
-किसी को	someone, anyone
+किसी को	someone, to someone; (with नहीं) nobody
 किसी तरह	somehow; some kind of (किसी तरह का मज़ाक: some kind of joke)
 किसी तरह का	some kind of, any kind of
 किसी तरह की	some kind of, any kind of
@@ -147,7 +147,7 @@
 के अतिरिक्त	besides, in addition to; except
 के अनुरूप	in accordance with, corresponding with
 के अनुसार	according to
-के अलावा	besides, in addition to, aside from
+के अलावा	besides, apart from, except
 के आगे	in front of, ahead of
 के आधार पर	on the basis of, based on
 के आसपास	around, near
@@ -168,7 +168,7 @@
 के नीचे	under, below
 के परे	beyond, removed from; away from
 के पार	across; beyond, over
-के पास	to, near; used to say what someone has (उसके पास: he has, she has)
+के पास	used to say what someone has (उसके पास: he has, she has); near, to
 के पीछे	behind
 के प्रति	towards (feelings or duty towards someone)
 के बग़ल में	near, about, around, next to (in the immediate neighbourhood of)
@@ -199,7 +199,7 @@
 के संग	together, with
 के संबंध में	regarding, about
 के समक्ष	in front of, before
-के समय	at the time of
+के समय	at the time of, during
 के समान	like, similar to
 के समीप	near
 के साथ	with
@@ -212,12 +212,12 @@
 कोई और	someone else, something else; another
 कोई नहीं	nobody, no one
 कोई बात नहीं	never mind, it does not matter, no problem
-कोई भी	any, anyone; with a negative: nobody
+कोई भी	anyone, any; (with नहीं) nobody, no
 कोशिश करना	to try
 कोशिश की	tried
 कौड़ी को तंग	steeped in poverty, destitute
-कौन सा	which
-कौन सी	which
+कौन सा	which, what
+कौन सी	which, what
 कौन से	which
 क्या बात है	amazing; good job
 क्या मतलब	what does it mean
@@ -282,7 +282,7 @@
 झट से	quickly, fast; soon
 टाइम क्या है	what time is it?
 टिक टिक	^ tick tock (the sound of a clock)
-ठीक से	properly
+ठीक से	properly, well
 ढंग से	in a … way (शानदार ढंग से: splendidly); properly
 ढाक के तीन पात	same old story, same old same old
 तब तक	until then, by then
@@ -294,7 +294,7 @@
 थल सेना	army
 थाली का बैगन होना	to be fickle or easily influenced; to keep switching sides
 थोड़ी देर	a little while
-थोड़ी सी	a little, slightly
+थोड़ी सी	a little, some
 दंड संहिता	penal code
 दफ़ा हो जा	^ get lost, go away (rude)
 दम के दम	for a moment
@@ -331,7 +331,7 @@
 नया साल	New Year
 नया साल मुबारक	Happy New Year
 नष्ट करना	to destroy
-नहीं तो	otherwise, if not
+नहीं तो	otherwise, or else
 निर्वाचन क्षेत्र	constituency, voting district
 निश्चित रूप से	certainly, definitely
 नुक्कड़ नाटक	street theatre
@@ -371,7 +371,7 @@
 फिर कभी	ever again, another time
 फिर भी	even then, still, in spite of that
 फिर से	again
-बंद करना	to close; to turn off; to stop
+बंद करना	to stop; to close; to turn off
 बड़े पैमाने पर	on a large scale, widely
 बधाई हो	^ congratulations!
 बनाए रखना	to maintain, to keep up
@@ -410,7 +410,7 @@
 मुझे माफ़ करो	I'm sorry (informal)
 मुझे माफ़ कीजिए	I'm sorry (formal)
 मुश्किल से	hardly, barely; with difficulty
-में से	from among, out of
+में से	of, out of, from among
 मेरे पास है	I have
 मेरे लिए	for me
 मेरे साथ	with me
@@ -526,6 +526,6 @@
 हिंदी की चिंदी करना	to find fault with every little thing
 हिंदी की चिंदी निकालना	to find fault with every small thing
 हिस्सा लेना	to take part
-हो जाना	to become; to occur, be done
+हो जाना	to become; to be done; to happen
 हो सकता है	can be, may be; maybe, it may be that
 होली की शुभकामनाएँ	^ Happy Holi! (an interjection commonly used on the festival of Holi to greet each other)
