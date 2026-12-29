@@ -101,6 +101,16 @@ describe('the definition shown for a word', () => {
     expect(entryShowing(vino, copa, parseWordTypes('copa noun verb')).definitions[0]!.text).toBe('glass');
   });
 
+  it('is no name for a word printed with a small letter: томе is "volume" in "в первом томе", Tom in "о Томе"', () => {
+    const tome: DictionaryEntry = { word: 'томе', phonetic: '', definitions: [{ partOfSpeech: 'Proper noun', text: 'Tom', ownSense: true }, { partOfSpeech: 'Noun', text: 'volume (a book)', ownSense: true }] };
+    const shownIn = (before: string, printed: string) => entryShowing(tome, { language: 'ru', word: 'томе', around: { sentence: `${before}${printed}.`, before, word: printed, after: '.' } }, null).definitions[0]!.text;
+    expect([shownIn('Об этом сказано в первом ', 'томе'), shownIn('Я думаю о ', 'Томе')]).toEqual(['volume (a book)', 'Tom']);
+    const plain = { ...tome, definitions: tome.definitions.map(({ partOfSpeech, text }) => ({ partOfSpeech, text })) };
+    expect(entryShowing(plain, { language: 'ru', word: 'томе', around: { sentence: 'в томе', before: 'в ', word: 'томе', after: '' } }, null).definitions[0]!.text).toBe('volume (a book)');
+    const nameOnly = { ...tome, definitions: tome.definitions.slice(0, 1) };
+    expect(entryShowing(nameOnly, { language: 'ru', word: 'томе', around: { sentence: 'в томе', before: 'в ', word: 'томе', after: '' } }, null).definitions[0]!.text).toBe('Tom');
+  });
+
   it('leaves the entry as it is where its first definition is the one shown', () => {
     expect(entryShowing(atama, word, null)).toBe(atama);
   });

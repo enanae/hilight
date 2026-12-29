@@ -84,7 +84,8 @@ cocina	Noun	kitchen, cooking; also: he, she or it cooks
 anda	Verb	he, she or it walks; also: come on!, go on!
 hijos	Noun	children, sons and daughters; sons
 zuum	Interjection	whoosh, the sound of something moving fast
-siria	Proper noun	Syria (a country in Western Asia); also: Syrian
+siria	Proper noun	Syria (a country in Western Asia)
+siria	Adjective	Syrian
 patricia	Proper noun	Patricia (a first name)
 refugiados	Noun	refugees
 refugiado	Noun	refugee
