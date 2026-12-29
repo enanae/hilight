@@ -13,12 +13,13 @@ import { oneWordForm } from '../src/text/word-key';
 
 describe('oneWordForm', () => {
   it.each([
-    ['sonne', 'so eine', 'sonne'],
-    ['vorm', 'vor and dem', 'vorm'],
-    ['ging', 'gehen', 'gehen'],
-    ['hà nội', 'Hà Nội', 'Hà Nội'],
-  ])('%s, for which the dictionary names %s, goes by %s', (word, form, expected) => {
-    expect(oneWordForm(word, form)).toBe(expected);
+    ['de', 'sonne', 'so eine', 'sonne'],
+    ['de', 'vorm', 'vor and dem', 'vorm'],
+    ['de', 'ging', 'gehen', 'gehen'],
+    ['vi', 'hà nội', 'Hà Nội', 'Hà Nội'],
+    ['vi', 'ny', 'người yêu', 'người yêu'],
+  ])('%s %s, for which the dictionary names %s, goes by %s', (language, word, form, expected) => {
+    expect(oneWordForm(language, word, form)).toBe(expected);
   });
 });
 
@@ -42,6 +43,14 @@ describe('levels saved under several words', () => {
     expect(await moveLevelsBackFromPhrases('de')).toBe(1);
     expect(vocabulary.saved('de').map(({ word, level }) => [word, level]).sort()).toEqual([['vorm', 2], ['zu hause', 1]]);
     expect(await moveLevelsBackFromPhrases('de')).toBe(0);
+  });
+
+  it('leaves the level of a Vietnamese word written with a space where the reader set it', async () => {
+    const { vocabulary } = await import('../src/vocab/vocabulary');
+    await putWords([{ language: 'vi', word: 'người yêu', level: 2 }]);
+    await putLemmas('vi', new Map([['ny', 'người yêu']]));
+    expect(await moveLevelsBackFromPhrases('vi')).toBe(0);
+    expect(vocabulary.saved('vi').map(({ word, level }) => [word, level])).toEqual([['người yêu', 2]]);
   });
 
   it('takes the place in Practice back with the level', async () => {
@@ -83,6 +92,6 @@ describe('a phrase kept as the word a spelling is read as', () => {
 
   it('is not offered as a dictionary form', () => {
     const entry = { word: 'vorm', definitions: [{ text: 'in front of the', formOf: true, lemma: 'vor and dem' }] } as unknown as DictionaryEntry;
-    expect(entryForms('vorm', entry)).toEqual(['vorm']);
+    expect(entryForms('de', 'vorm', entry)).toEqual(['vorm']);
   });
 });

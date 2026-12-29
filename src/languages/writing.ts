@@ -5,6 +5,9 @@ import { known, type BookFont, type SavedSpelling } from './shape';
 /** Whether the language is written without spaces between its words (Japanese, Chinese, Thai and its neighbours). */
 export const writtenWithoutSpaces = (language: string): boolean => descriptionOf(language)?.writing?.spacesBetweenWords === 'no';
 
+/** Whether one word may be written with spaces in it, as the syllables of Vietnamese người yêu are. */
+export const spacesInsideWords = (language: string): boolean => descriptionOf(language)?.words?.afterDividing === 'join syllables';
+
 /** Whether the language is written from right to left. */
 export const isRightToLeft = (language: string): boolean => descriptionOf(language)?.writing?.rightToLeft === 'yes';
 
