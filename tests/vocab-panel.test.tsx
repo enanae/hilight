@@ -23,7 +23,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
-    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() },
+    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, screenSpan: () => null, placeInSection: () => 0, revealWord: vi.fn() },
   };
 });
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));

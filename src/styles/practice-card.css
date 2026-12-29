@@ -203,14 +203,10 @@
 .practice-choice:disabled {
   cursor: default;
 }
-/* The three choices' places while their definitions are looked for (StepCard's RecogniseWaiting): the same rows, a grey
-   bar in each, so that nothing in the band moves when they come. */
-.practice-choice-waiting {
-  cursor: default;
-}
-/* Not known yet whether the card will have three answers or a button that shows its definition: the band keeps its room,
-   empty but for Previous, which every band has. The line for a screen reader stays. */
-.practice-actions-undecided > :not(.visually-hidden, .practice-prev) {
+/* The room of the three answers and Next while the answers are looked for (StepCard's WaitingBand), empty until they come. */
+.practice-choices-waiting,
+.practice-choices-waiting ~ .practice-next,
+.practice-show:disabled {
   visibility: hidden;
 }
 /* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so

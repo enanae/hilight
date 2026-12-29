@@ -78,8 +78,7 @@
 
 /* --- Every other button drawn with an outline: a fill instead (IN5) --- */
 .footline-end.footline-close,
-.practice-choice,
-.practice-choice-waiting {
+.practice-choice {
   border-color: transparent;
   background-color: var(--fill);
 }
@@ -136,8 +135,7 @@
 
 /* Capsules on a phone, the frame's last row, the word panel's arrows and Close, and the book's own buttons. The
    doubled classes win over the rules in book-theme.css and panel-frame.css, which come later or are more specific. */
-.practice-choice.practice-choice,
-.practice-choice-waiting.practice-choice-waiting {
+.practice-choice.practice-choice {
   /* A capsule while it holds one line; a taller one keeps the corners of a single line, or the first and last words of a
      definition of three lines touch its edge (28 Dec 2026). */
   border-radius: min(var(--button-corners), calc(var(--answer-h) / 2));
