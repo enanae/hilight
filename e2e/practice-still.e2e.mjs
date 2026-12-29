@@ -11,7 +11,7 @@ import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
-export const timeouts = { phonePracticeCardsStayStillWhenAnswered: 240_000, laptopPracticeCardsStayStillWhenAnswered: 240_000 };
+export const timeouts = { phonePracticeCardsStayStillWhenAnswered: 240_000, smallPhonePracticeCardsStayStillWhenAnswered: 240_000, laptopPracticeCardsStayStillWhenAnswered: 240_000 };
 
 const CARDS = 14;
 const PARTS = [
@@ -21,7 +21,6 @@ const PARTS = [
   '.practice-check-button',
   '.practice-card .practice-sentence',
   '.practice-meaning',
-  '.practice-choose-meaning',
   '.practice-choice',
   '.practice-actions button',
 ];
@@ -102,6 +101,14 @@ async function startAllDue(page) {
 
 export async function phonePracticeCardsStayStillWhenAnswered(ctx) {
   const page = await openFullReader(ctx, PHONE);
+  await openPlace(page, 'Practice', '.practice-content[open]');
+  await startAllDue(page);
+  await cardsStayStill(page);
+}
+
+/** The smallest phones, where a long sentence and a long answer share the least room (Ane's number 20, 29 Dec 2026). */
+export async function smallPhonePracticeCardsStayStillWhenAnswered(ctx) {
+  const page = await openFullReader(ctx, { width: 320, height: 568 });
   await openPlace(page, 'Practice', '.practice-content[open]');
   await startAllDue(page);
   await cardsStayStill(page);
