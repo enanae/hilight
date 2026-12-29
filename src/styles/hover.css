@@ -37,7 +37,7 @@
      hover is the pill behind its icon (place-tabs.css). Before this rule each screen listed its own controls, and
      every control drawn since (the menu's places, the word panel's buttons, steppers, Close) had no hover at all
      (hover audit, 8 Dec: 34 of 116 controls; tools/hover-audit.mjs). */
-  :where(button, [role='button'], summary, label:has(> input:is([type='radio'], [type='checkbox']))):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current], .footline-menu, .footline-levels, .running-head-title, .place-tab)):hover {
+  :where(button, [role='button'], summary, label:has(> input:is([type='radio'], [type='checkbox']))):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current], .footline-contents, .footline-menu, .footline-levels, .running-head-title, .place-tab)):hover {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }

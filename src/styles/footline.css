@@ -74,6 +74,13 @@
   min-width: var(--target-min);
   margin: calc(-1 * var(--face-room));
   padding: var(--face-room);
+}
+/* What a press or a pointer tints: lower than the button, so that it ends above the line under the name. */
+.footline-contents::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--face-room) - 2px) 0;
+  z-index: -1;
   border-radius: var(--radius);
 }
 .footline-menu {
@@ -134,7 +141,7 @@
   --face-room: 8px;
   border-radius: var(--radius);
 }
-.footline-contents:is(:active, .under-finger) {
+.footline-contents:is(:active, .under-finger)::before {
   background-color: var(--surface-hover-strong);
 }
 .footline-menu:is(:active, .under-finger) .footline-end-icon {
@@ -308,6 +315,9 @@
 @media (hover: hover) {
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
+  }
+  .footline-contents:hover::before {
+    background-color: var(--surface-hover-strong);
   }
   .footline-menu:hover .footline-end,
   .running-head-title:hover {

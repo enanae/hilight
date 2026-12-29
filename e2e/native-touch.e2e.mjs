@@ -273,19 +273,19 @@ export async function aButtonLooksPressedAsTheFingerLands(ctx) {
 
 /**
  * A press on the bottom bar tints a rounded face, never the square of ⋯'s button, which ends at the screen's edge
- * (Ane, 28 Dec 2026). The face of the book's name is its own button.
+ * (Ane, 28 Dec 2026). The face of the book's name is drawn behind it.
  */
 export async function theBottomBarTintsOnlyTheFaceOfThePressedButton(ctx) {
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.settled({ atLeast: 900 });
-  const look = (selector) =>
-    page.evaluate((found) => {
-      const { backgroundImage, backgroundColor, borderRadius } = getComputedStyle(document.querySelector(found));
+  const look = (selector, drawn = null) =>
+    page.evaluate((found, pseudo) => {
+      const { backgroundImage, backgroundColor, borderRadius } = getComputedStyle(document.querySelector(found), pseudo);
       return { tint: `${backgroundImage} ${backgroundColor}`, corners: parseFloat(borderRadius) };
-    }, selector);
-  const looks = async () => ({ dots: await look('#btn-desk .footline-end-icon'), dotsButton: await look('#btn-desk'), name: await look('#btn-contents') });
+    }, selector, drawn);
+  const looks = async () => ({ dots: await look('#btn-desk .footline-end-icon'), dotsButton: await look('#btn-desk'), name: await look('#btn-contents', '::before') });
   const before = await looks();
   for (const [button, face, others] of [['#btn-desk', 'dots', ['dotsButton', 'name']], ['#btn-contents', 'name', ['dots', 'dotsButton']]]) {
     const at = await page.evaluate((found) => window.__e2e.rect(document.querySelector(found)), button);
