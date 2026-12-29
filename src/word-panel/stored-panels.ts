@@ -1,0 +1,149 @@
+/**
+ * The word panels a reader keeps: the one in use for every book, those for the books in one language, and those saved with
+ * a name. A panel that comes with HiLight or has a name is never changed by moving things on it: that makes the reader's
+ * own panel. A panel is kept as it was arranged; what does not fit the screen or the letters gives way only when it is drawn.
+ */
+import type { Area, LetterSize, Panel, Placed } from './panel';
+import { isIn } from './panel';
+import { canStandOnLine, canStandUnderMore, isPart, looksOf, type Look, type PartId } from './parts';
+import { putBack } from './moves';
+import { FIXED_PARTS, STARTING_PANELS } from './starting-panels';
+
+export interface NamedPanel {
+  name: string;
+  panel: Panel;
+}
+
+interface Kept {
+  now: Panel;
+  /** The reader's own, while another one is in use. */
+  own?: Panel;
+  /** The own panel before this one, which a change to another panel took the place of. */
+  earlier?: Panel;
+}
+
+export interface StoredPanels {
+  all?: Kept;
+  only?: Readonly<Record<string, Kept>>;
+  saved?: readonly NamedPanel[];
+}
+
+export type PanelScope = 'all' | 'language';
+
+const isSame = (one: Panel, other: Panel): boolean => JSON.stringify({ ...one, letters: 0 }) === JSON.stringify({ ...other, letters: 0 });
+
+export const scopeIn = (stored: StoredPanels, language: string): PanelScope => (stored.only?.[language] ? 'language' : 'all');
+const keptIn = (stored: StoredPanels, language: string): Kept | undefined => stored.only?.[language] ?? stored.all;
+
+/** The panel in use for books in this language; null while the reader has chosen none. */
+export const panelIn = (stored: StoredPanels, language: string): Panel | null => keptIn(stored, language)?.now ?? null;
+/** The reader's own panel that waits while another is in use, and the one before it. */
+export const ownIn = (stored: StoredPanels, language: string): { own: Panel | null; earlier: Panel | null } => {
+  const { own = null, earlier = null } = keptIn(stored, language) ?? {};
+  return { own, earlier };
+};
+
+/** Whether this is a panel the reader has arranged and not given a name, so that it would be lost if another took its place. */
+export function isUnsaved(stored: StoredPanels, panel: Panel): boolean {
+  return ![...Object.values(STARTING_PANELS), ...(stored.saved ?? []).map((one) => one.panel)].some((known) => isSame(known, panel));
+}
+
+function withKept(stored: StoredPanels, language: string, kept: Kept): StoredPanels {
+  return scopeIn(stored, language) === 'language' ? { ...stored, only: { ...stored.only, [language]: kept } } : { ...stored, all: kept };
+}
+
+/** The reader has changed the panel. A change to a panel with a name or one from HiLight begins a new own panel. */
+export function withChange(stored: StoredPanels, language: string, panel: Panel): StoredPanels {
+  const { now, own, earlier } = keptIn(stored, language) ?? {};
+  const before = now && isUnsaved(stored, now) ? earlier : (own ?? earlier);
+  return withKept(stored, language, { now: panel, ...(before && { earlier: before }) });
+}
+
+/** The reader has chosen another panel. The letters keep their size, and an own panel waits. */
+export function withChoice(stored: StoredPanels, language: string, chosen: Panel): StoredPanels {
+  const kept = keptIn(stored, language);
+  const own = kept && isUnsaved(stored, kept.now) ? kept.now : kept?.own;
+  const now = { ...chosen, letters: kept?.now.letters ?? chosen.letters };
+  return withKept(stored, language, { now, ...(own && !isSame(own, now) && { own }), ...(kept?.earlier && !isSame(kept.earlier, now) && { earlier: kept.earlier }) });
+}
+
+export function withLetterSize(stored: StoredPanels, language: string, letters: LetterSize): StoredPanels {
+  const kept = keptIn(stored, language) ?? { now: STARTING_PANELS.standard };
+  return withKept(stored, language, { ...kept, now: { ...kept.now, letters } });
+}
+
+/** For the books in this language only, starting from what they have now; or as for all the others again. */
+export function withScope(stored: StoredPanels, language: string, scope: PanelScope): StoredPanels {
+  if (scope === scopeIn(stored, language)) return stored;
+  const { [language]: _dropped, ...only } = stored.only ?? {};
+  return { ...stored, only: scope === 'all' ? only : { ...only, [language]: stored.all ?? { now: STARTING_PANELS.standard } } };
+}
+
+/** Save the panel in use with a name. One that has the name already is replaced, and with `instead` the panel gets its new name. */
+export function withSaved(stored: StoredPanels, language: string, name: string, instead?: string): StoredPanels {
+  const kept = keptIn(stored, language);
+  if (!kept) return stored;
+  const saved = [...(stored.saved ?? []).filter((one) => one.name !== name && one.name !== instead), { name, panel: kept.now }];
+  return { ...stored, saved };
+}
+
+/** Delete a saved panel. Where it is in use it stays, as the reader's own. */
+export const withoutSaved = (stored: StoredPanels, name: string): StoredPanels => ({ ...stored, saved: (stored.saved ?? []).filter((one) => one.name !== name) });
+
+/** What was stored, without anything this version does not know, and with everything a panel must have. */
+export function readPanels(stored: unknown): StoredPanels {
+  if (!isRecord(stored)) return {};
+  const all = readKept(stored.all);
+  const only = Object.entries(isRecord(stored.only) ? stored.only : {}).flatMap(([language, value]) => {
+    const kept = readKept(value);
+    return kept ? [[language, kept] as const] : [];
+  });
+  const saved = (Array.isArray(stored.saved) ? stored.saved : []).flatMap((one: unknown): NamedPanel[] => {
+    const panel = isRecord(one) ? readPanel(one.panel) : null;
+    return panel && isRecord(one) && typeof one.name === 'string' && one.name !== '' ? [{ name: one.name, panel }] : [];
+  });
+  return { ...(all && { all }), ...(only.length > 0 && { only: Object.fromEntries(only) }), ...(saved.length > 0 && { saved }) };
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+function readKept(value: unknown): Kept | null {
+  if (!isRecord(value)) return null;
+  const now = readPanel(value.now);
+  const own = readPanel(value.own);
+  const earlier = readPanel(value.earlier);
+  return now && { now, ...(own && { own }), ...(earlier && { earlier }) };
+}
+
+const WIDE_ENOUGH = Infinity;
+
+function readPanel(value: unknown): Panel | null {
+  if (!isRecord(value) || !Array.isArray(value.rows) || !isRecord(value.more)) return null;
+  const seen = new Set<PartId>();
+  const area = readArea(value, seen, () => true);
+  const panel: Panel = { letters: isLetterSize(value.letters) ? value.letters : 1, ...area, more: readArea(value.more, seen, canStandUnderMore) };
+  return FIXED_PARTS.filter((id) => !isIn(panel, id)).reduce((whole, id) => putBack(whole, id, STARTING_PANELS.standard, WIDE_ENOUGH), panel);
+}
+
+const isLetterSize = (value: unknown): value is LetterSize => value === 0 || value === 1 || value === 2 || value === 3;
+
+/** Each part once, in a look it has, where it can stand. */
+function readArea(value: Record<string, unknown>, seen: Set<PartId>, allowed: (id: PartId) => boolean): Area {
+  const isNew = (id: unknown): id is PartId => {
+    if (!isPart(id) || seen.has(id) || !allowed(id)) return false;
+    seen.add(id);
+    return true;
+  };
+  const read = (one: unknown): Placed[] => {
+    if (!isRecord(one) || !isLookOf(one.id, one.look) || !isNew(one.id)) return [];
+    return [{ id: one.id, look: one.look, ...((one.side === 'start' || one.side === 'end') && { side: one.side }) }];
+  };
+  return {
+    line: listOf(value.line).filter((one) => isRecord(one) && isPart(one.id) && (one.id === 'word' || canStandOnLine(one.id))).flatMap(read),
+    shown: listOf(value.shown).filter((id) => isPart(id) && looksOf(id).includes('full')).filter(isNew),
+    rows: listOf(value.rows).map((row) => listOf(row).flatMap(read)).filter((row) => row.length > 0),
+  };
+}
+
+const isLookOf = (id: unknown, look: unknown): look is Look => isPart(id) && (id === 'word' ? look === 'line' : (looksOf(id) as readonly unknown[]).includes(look));
