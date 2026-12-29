@@ -121,8 +121,10 @@ export async function phoneSheetIsNeverLeftBetweenItsHeights(ctx) {
   assert.deepEqual(await sheetNow(page), first, 'a second finger lets the sheet go: it is back as it was');
 
   // Let go, and caught again by its title on the way: it follows the finger once, and stays open.
+  // It is held still where it was let go, so that a slow computer does not let it come to rest first.
+  await page.evaluate(() => addEventListener('touchend', () => setTimeout(() => document.querySelector('#toc-panel').getAnimations().forEach((move) => move.pause())), { once: true }));
   await finger(title, -60);
-  await pause(30);
+  await pause(50);
   const caught = await sheetNow(page);
   assert.equal(caught.between, true, 'still on its way when caught');
   await finger(caught.top + 30, 140);

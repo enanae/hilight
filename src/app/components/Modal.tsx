@@ -5,8 +5,7 @@ import { findControl, firstChoice, focusReturn, markControl, type ControlMark } 
 import { focusedByKeyboard, lastInput } from '../input-modality';
 import { readingPart } from '../reading-part-loader';
 import { dialogStepBack } from '../state';
-import { useSwipeDownToClose } from '../use-swipe-down';
-import { usePullUp } from '../pull-up';
+import { usePullUp, useSwipeDownToClose } from '../use-swipes';
 import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './frame/frame-place';
 import { leaveAfterRemoval, stopLeaving } from '../../leaving';
 import { pageArrives } from '../../page-card';

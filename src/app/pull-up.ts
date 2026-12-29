@@ -6,7 +6,6 @@
  * pulled towards, or back when it was pulled only a little (Ane, 29 Dec 2026; before, it became a page in one frame).
  * Only a sheet that shows its handle is pulled up: in the column beside the book (a tablet) a sheet stays as it is.
  */
-import { useEffect } from 'preact/hooks';
 import { FingerSpeed, springFrames } from '../drag-motion';
 import { canAnimate } from '../motion';
 
@@ -133,14 +132,6 @@ export function listenForPullUp(root: HTMLElement): () => void {
     up = false;
     rest();
   };
-}
-
-/** listenForPullUp for a component's box while it is mounted, or while `open`. */
-export function usePullUp(ref: { readonly current: HTMLElement | null }, open = true): void {
-  useEffect(() => {
-    const root = open ? ref.current : null;
-    return root ? listenForPullUp(root) : undefined;
-  }, [open]);
 }
 
 /** Whether `root` shows its handle: a low sheet on a phone, not a column beside the book. */

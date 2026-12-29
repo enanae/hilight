@@ -376,7 +376,7 @@ export interface Reader {
   leadControls(onScreen?: boolean): HTMLElement[];
   /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
-   * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
+   * stops at, in the part (chapter) that holds `from`.
    * Null at the part's end, or when `from` is not a word of the shown section.
    */
   wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): HTMLElement | null;
@@ -771,9 +771,7 @@ export function createReader(options: ReaderOptions): Reader {
     pageForward: () => paging.forward(),
     pageBack: () => paging.back(),
 
-    placeInSection() {
-      return textFraction();
-    },
+    placeInSection: () => textFraction(),
 
     position: () => onScreenNow.position(),
     headedFor: () => onScreenNow.headedFor(),

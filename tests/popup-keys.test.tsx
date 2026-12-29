@@ -26,7 +26,7 @@ vi.mock('../src/app/pressed-word', async (importOriginal) => {
     pressedWordRect: () => null,
     sentenceRect: () => null,
     pressedWordScroller: () => null,
-    scrollerOf: () => null,
+    scrollerOf: (span: HTMLElement) => span.closest('.epub-scroller'),
     wordPieces: (span: HTMLElement) => [span],
   };
 });
@@ -556,6 +556,11 @@ describe('moving in the word-by-word mode', () => {
     mocked.wordBeside.mockReturnValue(next);
     next.scrollIntoView = vi.fn();
     open();
+    const scroller = document.createElement('div');
+    scroller.className = 'epub-scroller';
+    next.replaceWith(scroller);
+    scroller.append(next);
+    next.getBoundingClientRect = () => new DOMRect(0, 900, 40, 20);
     press({ key: 'n', code: 'KeyN' });
     expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'auto' });
     expect(defineWord).toHaveBeenCalledWith(next, 'step');
