@@ -624,7 +624,8 @@
     background: var(--desk);
   }
   /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
-  .frame-page.frame-low:not(.vocab-panel) > .frame-head {
+  .frame-page.frame-low:not(.vocab-panel) > .frame-head,
+  .frame-sheet > .frame-head {
     /* Under the handle, which takes some of the height. */
     --title-middle: 21px;
     min-height: var(--target-min);
