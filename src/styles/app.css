@@ -55,6 +55,7 @@
 
 /* The start screen. */
 @import './start-screen.css';
+@import './home.css';
 @import './pinned-band.css';
 
 /* Vocabulary. */
@@ -108,7 +109,7 @@
 @import './motion.css';
 
 /* Last: in a right-to-left book on a computer, the places open on the left. */
-@import './rtl-columns.css';
+@import './column-side.css';
 
 /* After every rule it stands in for. */
 @import './old-browsers.css';

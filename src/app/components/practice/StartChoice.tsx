@@ -23,11 +23,9 @@ import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/PracticePage';
 import { holdUnderFinger } from '../../keep-under-finger';
+import { CHOOSE_WORDS } from '../../place-names';
 import { FrameSlot } from '../frame/FrameSlot';
 import { useEnterStarts } from './use-enter-starts';
-
-/** The button to the page where the reader says which words, in which order and how many (TP6), and that page's name. */
-export const CHOOSE_WORDS = 'Choose words to practise';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases' | `session:${string}` | `list:${string}`;
 

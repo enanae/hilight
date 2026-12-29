@@ -147,7 +147,7 @@ describe('the launch pictures are the first frame of today’s app (launch check
     return new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(block)?.[1];
   };
 
-  it.each(['light', 'dark'] as const)('in %s: the black status bar, the desk band, then the page; the desk again at the bottom', (scheme) => {
+  it.each(['light', 'dark'] as const)('in %s: the desk tone from the top of the screen, also behind the status bar, then the page; the desk again at the bottom', (scheme) => {
     // Before, the tool drew its own copy of the frame, which kept the look of before 15 Dec (design check 17 Dec, I1).
     const picture = decodePng(fs.readFileSync(`public/launch/iphone-16-portrait-${scheme}.png`) as Buffer);
     const middle = picture.width >> 1;
@@ -156,8 +156,8 @@ describe('the launch pictures are the first frame of today’s app (launch check
       const colour = picture.at(middle, y);
       if (runs.at(-1) !== colour) runs.push(colour);
     }
-    // The third is the thin soft line between the two (--edge).
-    expect([runs[0], runs[1], runs[3]]).toEqual(['#000000', token(scheme, 'desk'), token(scheme, 'bg')]);
+    // The second is the thin soft line between the two (--edge).
+    expect([runs[0], runs[2]]).toEqual([token(scheme, 'desk'), token(scheme, 'bg')]);
     expect(runs.at(-1)).toBe(token(scheme, 'desk'));
   });
 });

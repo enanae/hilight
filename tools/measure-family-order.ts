@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { bookText, bookWords } from './book-words';
 import { familyOf, lettersFamily, parseFamilies, type Family, type FamilyData } from '../src/families/families';
-import { firstPlaces, inReadingOrder, withBookWords } from '../src/families/family-places';
+import { firstPlaces, familyGroups, withBookWords } from '../src/families/family-places';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { languageParadigms } from '../src/forms/paradigms';
 import { wordKeyOf } from '../src/text/word-key';
@@ -71,7 +71,8 @@ for (const language of args) {
     if (all === 0) continue;
     const inBook = found.relatives.filter((r) => placeOf(r.word));
     const before = [...inBook, ...found.relatives.filter((r) => !placeOf(r.word))].slice(0, SHOWN).map((r) => r.word);
-    const after = inReadingOrder(family, placeOf, () => false).slice(0, SHOWN).map((r) => r.word);
+    const groups = familyGroups(family, placeOf, () => false);
+    const after = [...groups.read, ...groups.later, ...groups.elsewhere].slice(0, SHOWN).map((r) => r.word);
     const [was, now] = [before.filter(isRead).length, after.filter(isRead).length];
     totals.words++;
     totals.before += was;

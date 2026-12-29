@@ -1,6 +1,6 @@
 /** Which words of a family have been read, come later in the book, or are not in it, and their order on the Family page. */
 import { describe, expect, it } from 'vitest';
-import { firstPlaces, inReadingOrder, whereRead, withBookWords } from '../src/families/family-places';
+import { firstPlaces, familyGroups, whereRead, withBookWords } from '../src/families/family-places';
 import { BookRead } from '../src/vocab/book-read';
 
 function bookOf(sections: string[][]): BookRead {
@@ -64,11 +64,14 @@ describe('the words of a family', () => {
     expect(whereRead(undefined, false)).toBe('elsewhere');
   });
 
-  it('come as they were read, then those later in the book, then the others, most common first; in each, those that end with the shared part first', () => {
+  it('are those read, those later in the book and the others, most common first; in each, those that end with the shared part first', () => {
     const at = (section: number, isRead: boolean) => ({ section, share: 0, isRead });
     const places = new Map([['山区', at(2, true)], ['区别', at(0, true)], ['市区', at(1, true)], ['灾区', at(9, false)]]);
     const relatives = ['区域', '地区', '区别', '灾区', '山区', '市区', '社区'].map((word) => ({ word }));
-    const ordered = inReadingOrder({ relatives, shared: '区', key: '区' }, (word) => places.get(word), (word) => word === '社区');
-    expect(ordered.map((r) => r.word)).toEqual(['市区', '山区', '社区', '区别', '灾区', '地区', '区域']);
+    const groups = familyGroups({ relatives, shared: '区', key: '区' }, (word) => places.get(word), (word) => word === '社区');
+    const wordsOf = (group: { word: string }[]) => group.map((r) => r.word);
+    expect(wordsOf(groups.read)).toEqual(['市区', '山区', '社区', '区别']);
+    expect(wordsOf(groups.later)).toEqual(['灾区']);
+    expect(wordsOf(groups.elsewhere)).toEqual(['地区', '区域']);
   });
 });

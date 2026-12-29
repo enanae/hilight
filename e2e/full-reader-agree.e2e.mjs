@@ -124,9 +124,9 @@ async function readPractice(page) {
 /** The start page, reached from the book's name (the shelf, then Start page): "44% read" beside the book. */
 async function readStartPage(page) {
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('.start-recent-book') || null, { message: 'the start page with the recent books', timeout: 10_000 });
+  await page.waitFor(() => document.querySelector('.home-first') || null, { message: 'the start page with the recent books', timeout: 10_000 });
   await settle(page, 800);
-  const text = flat(await page.evaluate(() => document.querySelector('.start-recent-book')?.textContent ?? ''));
+  const text = flat(await page.evaluate(() => document.querySelector('.home-first')?.textContent ?? ''));
   return { read: text.match(/(\d+)% read/)?.[1] ?? null, text: text.slice(0, 200) };
 }
 
@@ -217,7 +217,7 @@ async function screensAgree(ctx, size) {
   const start = await readStartPage(page);
   differ('how far through the book: the bottom bar ("% of the book") and the start page ("% read")', bookShare, number(start.read));
   // Back to the book by its row in Recent books.
-  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-recent-open')));
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('.home-first')));
   await page.click(row.x, row.y);
   await settle(page, 1500);
   await page.waitForBook({ timeout: 30_000 });
@@ -318,7 +318,7 @@ export async function laptopBookPercentAgreesAndNeverGoesDown(ctx) {
   await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 30_000, message: 'the backup added' });
   await page.escapeOut({ message: 'Backups closed' });
   await settle(page, 600);
-  const startText = () => page.evaluate(() => [...document.querySelectorAll('.start-book, .start-current')].map((e) => e.textContent).join(' '));
+  const startText = () => page.evaluate(() => [...document.querySelectorAll('.home')].map((e) => e.textContent).join(' '));
   // Before the book is opened here its text was never measured: no guess from its files.
   const before = (await startText()).match(/(\d+)% read/)?.[1] ?? null;
   await page.clickButton('Continue reading', { timeout: 10_000 });

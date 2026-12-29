@@ -184,8 +184,16 @@
         var tab = JSON.parse(sessionStorage.getItem('hilight-tab-book')) || (history.state && history.state['hilight-tab-book']);
         title = tab ? tab.title : localStorage.getItem('hilight-last-title');
       } catch (e) {}
+      var root = document.documentElement;
+      if (title !== null) {
+        root.setAttribute('data-boot', 'book');
+        root.setAttribute('data-top', 'desk');
+      }
+      // The status bar in the colour of what lies under it, as src/app/theme.ts keeps it from then on.
+      var colour = getComputedStyle(root).getPropertyValue(title === null ? '--bg' : '--desk').trim();
+      var bars = document.querySelectorAll('meta[name="theme-color"]');
+      for (var j = 0; colour && j < bars.length; j++) bars[j].setAttribute('content', colour);
       if (title === null) return;
-      document.documentElement.setAttribute('data-boot', 'book');
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();

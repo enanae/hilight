@@ -1,5 +1,5 @@
 /* --- Room for the column (story W1, Ane's pick 1B): when Contents or Vocabulary would cover the ends of the lines,
-   the whole page slides left once, as one piece, so nothing rewraps (page-room.ts sets --hl-page-shift). --- */
+   the whole page slides away from it once, as one piece, so nothing rewraps (page-room.ts sets --hl-page-shift). --- */
 /* Read by the element they are set on, and by nothing inside it. Registered as not inherited, a change of the shift
    (at each move of a dragged column edge) restyles that one element, not every word of the chapter under it. */
 @property --hl-page-shift {
@@ -31,6 +31,15 @@
 /* Aside as the column comes in, with its time and curve. */
 .book-host[style*='--hl-page-shift'] {
   transition: translate var(--dur-panel) var(--ease-arrive);
+}
+/* A page moved right reaches past the window's right edge, by its empty margin alone: nothing there to scroll to, so no
+   scroll bar, until the page is back. */
+.epub-scroller:not([data-writing='vertical-rl']) {
+  transition: overflow-x var(--dur-leave) step-end allow-discrete;
+}
+.epub-scroller:has(> .book-host[style*='--hl-page-shift']) {
+  overflow-x: hidden;
+  transition: none;
 }
 /* While a column's edge is dragged the page moves with the pointer, not 0.3 s behind it. */
 :root.resizing-panel .book-host,

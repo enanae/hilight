@@ -93,8 +93,7 @@
 
 /* The panel's scrollbars: thin, in the colour of its lines, so that a mouse user's scrollbar does not read as a grey bar
    beside the words. */
-.vocab-scroll,
-.vb-tpanel {
+.vocab-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-control) transparent;
 }
@@ -291,67 +290,11 @@
 .vb-met {
   font-weight: 600;
 }
-.vb-link {
-  min-height: var(--target-min);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  font-size: var(--text-base);
-  text-decoration: none;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-/* Plain ink text (blue is the focus ring only, open points P5); the line comes with the pointer or the keyboard's focus. */
-.vb-link:hover,
-.vb-link:focus-visible {
-  text-decoration: underline;
-}
-.vb-step-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--target-min);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  cursor: pointer;
-}
 .vb-hint {
   margin: var(--gap-rows) 0 0;
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* The family tree's key (story GT6): a dark dot for a word met, a pale ring for one new to you, in ink. */
-.vb-circle-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-parts) var(--gap-groups);
-  margin: var(--gap-rows) 0 0;
-  font-size: var(--text-base);
-  color: var(--text);
-}
-.vb-circle-key > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-rows);
-}
-.vb-key-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text);
-}
-.vb-key-ring {
-  box-sizing: border-box;
-  border: 1.75px solid var(--text);
-  background: none;
-  opacity: 0.45;
-}
-
 /* --- The entry --- */
 .vb-entry-meaning {
   margin: var(--gap-parts) 0 var(--gap-groups);

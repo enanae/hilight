@@ -13,7 +13,7 @@
  * A Sino-Korean word gets the syllable it shares with another word, with that word's definition (미술관: 관, as in
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
-import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
+import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type Family, type FamilyData, type RootsData, type SyllablesData } from './families';
 import { prefixesAndEndingsOf } from '../languages/reading/word-page';
 
 export interface WordPart {
@@ -243,4 +243,12 @@ function characterParts(data: CharactersData, word: string): PartChoice[] | null
       under: [reading, meaning].filter(Boolean).join(' · ') || null,
       family: syllables.has(character) ? { key: character, word, syllable: character } : null,
     }));
+}
+
+/**
+ * The other parts of a word of the family, without the one the family shares, as the row of that word's own page shows
+ * them (familyParts): 城 "city" of 城区 in the family of 区. Those the row says nothing of are left out.
+ */
+export function otherParts(family: Pick<Family, 'key'>, ...ofWord: Parameters<typeof familyParts>): PartChoice[] {
+  return (familyParts(...ofWord) ?? []).filter((part) => part.under !== null && part.family?.key !== family.key);
 }

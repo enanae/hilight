@@ -64,6 +64,8 @@ export interface ShelfBook {
   progress?: number;
   /** How far through the book's story the reader was, 0..1, as the bottom bar says it; absent until measured. */
   story?: number;
+  /** The text of the page where the reader stopped, from its first word on, for Home; absent before it was kept. */
+  pageText?: string;
   /** When the reader last had the book open: when they opened it, or closed it if they have since. In milliseconds since 1970. */
   openedAt: number;
   /**
@@ -84,7 +86,7 @@ export interface BookStart {
 }
 
 /** What a shelf entry keeps when the book is opened again (saveBook rewrites the rest). */
-const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted'] as const;
+const KEPT_ON_REOPENING = ['firstOpenedAt', 'start', 'pasted', 'pageText'] as const;
 
 /**
  * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it; for a book last
@@ -1025,12 +1027,11 @@ function isLegacyBook(value: unknown): value is LegacyBook {
  * Remember where the reader is in the open book, and how far through its text and its story (when known); does
  * nothing when no book is open.
  */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null, textOffset?: number, bookId?: string): Promise<void> {
-  const place = { sectionIndex, scrollFraction, progress, story, textOffset, bookId };
+export async function saveBookPosition(place: PlaceOnShelf): Promise<void> {
   if (isPutAway()) {
     // No time to read the shelf before the page is frozen: the next page puts the place on it. Only with its book named,
     // as another may be open by then.
-    if (bookId !== undefined) writeStored(PLACE_LEFT_KEY, JSON.stringify(place));
+    if (place.bookId !== undefined) writeStored(PLACE_LEFT_KEY, JSON.stringify(place));
     return;
   }
   await storePlaceLeft();
@@ -1040,12 +1041,15 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
 /** The place to put on the shelf, from a page that was put away before it could: kept in localStorage, which needs no wait. */
 const PLACE_LEFT_KEY = 'hilight-place-left';
 
-interface PlaceOnShelf {
+export interface PlaceOnShelf {
   sectionIndex: number;
   scrollFraction: number;
+  /** How far through the book's text, and through its story; null while that is not known. */
   progress: number | null;
-  story: number | null;
+  story?: number | null;
   textOffset?: number;
+  /** The text of the page there (ShelfBook.pageText); absent when the page there is not shown. */
+  pageText?: string;
   bookId?: string;
 }
 
@@ -1070,7 +1074,7 @@ async function putPlaceLeft(): Promise<void> {
   if (readStored(PLACE_LEFT_KEY) === text) writeStored(PLACE_LEFT_KEY, JSON.stringify({ ...left, onShelf: true }));
 }
 
-async function writeBookPosition({ sectionIndex, scrollFraction, progress, story, textOffset, bookId }: PlaceOnShelf): Promise<void> {
+async function writeBookPosition({ sectionIndex, scrollFraction, progress, story = null, textOffset, pageText, bookId }: PlaceOnShelf): Promise<void> {
   await changeBooks(async (store, firstMadeAt) => {
     const [open, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
     // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
@@ -1083,8 +1087,10 @@ async function writeBookPosition({ sectionIndex, scrollFraction, progress, story
             if (b.id !== id || openedSince(b, firstMadeAt)) return b;
             // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
             // is how far, when it is not known here yet (the text still being measured): it was the old place's.
-            const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
-            return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
+            const samePlace = b.sectionIndex === sectionIndex && b.textOffset === textOffset;
+            const text = pageText ?? (samePlace ? b.pageText : undefined);
+            const { textOffset: _, progress: _progress, story: _story, pageText: _pageText, ...rest } = b;
+            return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }), ...(text ? { pageText: text } : {}) };
           }),
           SHELF,
         ),

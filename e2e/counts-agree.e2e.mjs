@@ -51,7 +51,7 @@ async function readSome(page) {
 /** To the start page, with no book open. */
 async function toStartPage(page) {
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home') || null, { message: 'the start page' });
   await page.settled({ atLeast: 300 });
 }
 
@@ -101,10 +101,13 @@ async function readVocabulary(page) {
   return { listed: Number(all.search.match(/Search ([\d,]+) Spanish words?/)?.[1].replace(/,/g, '') ?? NaN), buttons: { Learning: count('Learning'), Known: count('Known') }, totals, found };
 }
 
-/** Back up now on the start page: how many words its message says the file holds. */
+/** Back up now from Home, beside Backups until there is a backup and then in Backups: how many words its message says the file holds. */
 async function backupCount(page) {
-  await page.clickButton('Back up now', { within: '.start-copies' });
+  const onHome = await page.evaluate(() => window.__e2e.button('Back up now', '.home-backups') !== null);
+  if (!onHome) await page.clickButton('Backups', { within: '.home-backups', partial: true, reveal: true });
+  await page.clickButton('Back up now', { reveal: true });
   const said = await page.waitFor(() => document.body.innerText.match(/holds ([\d,]+) words?/)?.[1] ?? null, { message: 'the backup message' });
+  if (!onHome) await page.escapeOut();
   return Number(said.replace(/,/g, ''));
 }
 
@@ -113,7 +116,7 @@ async function backupCount(page) {
  * with All chosen (the due ones only). The start screen shows no count of the words due since TP7.
  */
 async function practiceDue(page) {
-  await page.clickButton('Practice', { within: '#upload-area' });
+  await page.clickButton('Choose words to practise', { within: '#upload-area', reveal: true });
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'Practice' });
   await page.clickButton('5', { within: '.practice-size' });
   const five = await page.evaluate(() => document.querySelector('.practice-start')?.textContent.trim() ?? '');
@@ -150,7 +153,7 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
     return window.__e2e.givePractice({ es: { perro: { box: 1, due: now - day }, preguntaba: { box: 2, due: now + day } } });
   }, DAY);
   await page.reload();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home') || null, { message: 'the start page' });
   await page.settled({ atLeast: 500 });
 
   const problems = [];
@@ -221,17 +224,17 @@ export async function thePickedLanguageSticksAndContinueReadingOpensItsBook(ctx)
   await page.waitForBook();
   await readSome(page);
   await toStartPage(page);
-  const pill = () => page.evaluate(() => document.querySelector('#upload-area [aria-label^="Language you are learning"]')?.getAttribute('aria-label') ?? '');
+  const pill = () => page.evaluate(() => document.querySelector('.app-header [aria-label^="Language you are learning"]')?.getAttribute('aria-label') ?? '');
   assert.match(await pill(), /Spanish/);
-  await page.choose('Language you are learning', 'fr', { within: '#upload-area' });
+  await page.choose('Language you are learning', 'fr', { within: '.app-header' });
   await page.settled({ atLeast: 500 });
   assert.match(await pill(), /French/);
   // The menu lists the reader's own languages first, the one chosen last at the top and marked, then a band and the
   // rest in the app's order (R23 nina-1).
-  await page.evaluate(() => document.querySelector('#upload-area [aria-label^="Language you are learning"]').click());
+  await page.evaluate(() => document.querySelector('.app-header [aria-label^="Language you are learning"]').click());
   const menu = await page.waitFor(
     () => {
-      const box = document.querySelector('#upload-area .ink-menu');
+      const box = document.querySelector('.app-header .ink-menu');
       if (!box) return null;
       const rows = [...box.querySelectorAll('.ink-menu-option, .ink-menu-gap')].map((el) => (el.classList.contains('ink-menu-gap') ? '|' : el.dataset.value + (el.getAttribute('aria-checked') === 'true' ? '*' : '')));
       const chosen = box.querySelector('[aria-checked="true"]').getBoundingClientRect();
@@ -244,10 +247,10 @@ export async function thePickedLanguageSticksAndContinueReadingOpensItsBook(ctx)
   assert.equal(menu.inView, true, 'the chosen language is in view');
   await page.key('Escape');
   // No French book: Continue reading does not open the Spanish one.
-  assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Continue reading')), false, 'no Continue reading for a language with no book');
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim().startsWith('Continue reading'))), false, 'no Continue reading for a language with no book');
   // Opened again: still French.
   await page.reload();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home') || null, { message: 'the start page' });
   await page.settled({ atLeast: 500 });
   assert.match(await pill(), /French/, 'the language picked stays after the app is opened again');
   await page.close();

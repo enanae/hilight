@@ -41,7 +41,7 @@ import { PracticeFrame } from './practice/PracticeFrame';
 import { PreviousCardAction, PreviousCardName } from './practice/PreviousCard';
 import { RoundEnd } from './practice/RoundEnd';
 import { SessionCard } from './practice/SessionCard';
-import { CHOOSE_WORDS, type Source } from './practice/StartChoice';
+import type { Source } from './practice/StartChoice';
 import { GivenAnswerContext, useHidesAnswer } from './practice/StepCard';
 import type { FindSentence } from './practice/card-parts';
 import type { Run } from './practice/run';
@@ -50,7 +50,7 @@ import { practiceToday } from '../practice-today';
 import { usePracticeItems } from './practice/use-practice-items';
 import { usePracticeRun, type NewSession } from './practice/use-practice-run';
 import { useSessionCards } from './practice/use-session-cards';
-import { PLACE_NAMES } from '../place-names';
+import { CHOOSE_WORDS, PLACE_NAMES } from '../place-names';
 
 interface Props {
   /** The time, injectable for tests. */

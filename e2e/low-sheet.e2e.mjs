@@ -5,6 +5,7 @@
  * the line; the state line after a mark grows the sheet upwards only; held in the left hand, ‹ moves to the right end.
  */
 import assert from 'node:assert/strict';
+import { wordsOfFamily } from './lib/word-family.mjs';
 import { closeSettings, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
 export const knownDefects = {};
@@ -478,8 +479,7 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await page.waitFor(() => [...document.querySelectorAll('#vocab-panel [role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page' });
   await page.clickButton('Family', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts') != null, { message: 'the parts above the tree' });
-  const relatives = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
-  assert.deepEqual((await relatives()).sort(), ['casar', 'casita']);
+  assert.deepEqual((await wordsOfFamily(page)).sort(), ['casar', 'casita']);
   const sa = await page.evaluate(() => {
     const cell = [...document.querySelectorAll('#vocab-panel .vb-parts > button')].find((b) => b.textContent.startsWith('sa'));
     cell.scrollIntoView({ block: 'center' });
@@ -488,7 +488,7 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   });
   await page.click(sa.x, sa.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
-  assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
+  assert.deepEqual((await wordsOfFamily(page)).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {

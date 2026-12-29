@@ -131,8 +131,9 @@ export async function phoneEveryNumberAgrees(ctx) {
 
   // RK1/RK2: Your books says how much of the story is read, never "Finished" partway.
   await page.moreBooks();
-  const shelf = await page.waitFor(() => [...document.querySelectorAll('.start-book, .shelf-book, [class*="book-tile"]')].map((b) => b.textContent).find((t) => t.includes('El reloj')) ?? null, {
-    message: 'the book on the start page',
+  await page.clickButton('See all books');
+  const shelf = await page.waitFor(() => [...document.querySelectorAll('.start-book')].map((b) => b.textContent).find((t) => t.includes('El reloj')) ?? null, {
+    message: 'the book in the list of books',
   });
   assert.match(shelf, /\d+% read/, `the start page says how much is read (${shelf})`);
   assert.doesNotMatch(shelf, /Finished/);

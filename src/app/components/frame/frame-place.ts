@@ -1,7 +1,7 @@
 /**
  * Where a place opens (round E, Frame A, locked 6 Dec 2026). On a computer with a book open, every place (Contents,
- * Vocabulary, Practice, Sort, Settings, Help, the Diary) opens in one column on the right, beside the book, and the
- * footline's button, where ⋯ was, is its Close. Anywhere else (a phone, or no book open) a place is a page of the
+ * Vocabulary, Practice, Sort, Settings, Help, the Diary) opens in a column beside the book: Contents over the corner with the
+ * book's name, the others over ⋯ (column-side.css). The footline's button, where ⋯ was, is its Close. Anywhere else (a phone, or no book open) a place is a page of the
  * frame that ends in its own Close row.
  */
 import { signal } from '@preact/signals';

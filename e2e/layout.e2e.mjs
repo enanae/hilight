@@ -425,7 +425,7 @@ export async function desktopSpreadTurnTakesAFingerAfterTheMouse(ctx) {
   await page.close();
 }
 
-/** Story VR11 (after V5): on a computer a two-page spread of about 20 columns in the middle; Contents steps it left. */
+/** Story VR11 (after V5): on a computer a two-page spread of about 20 columns in the middle; Contents, at the left, steps it right. */
 export async function desktopVerticalTextIsATwoPageSpread(ctx) {
   const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
   const block = () =>
@@ -458,11 +458,11 @@ export async function desktopVerticalTextIsATwoPageSpread(ctx) {
     () => {
       const box = window.__e2e.scroller().getBoundingClientRect();
       const column = document.querySelector('.toc-panel.open').getBoundingClientRect();
-      return box.right <= column.left && !window.__e2e.scroller().getAnimations().length && { right: box.right, column: column.left };
+      return box.left >= column.right && !window.__e2e.scroller().getAnimations().length && { left: box.left, column: column.right };
     },
-    { message: 'the block stepped left of the column' },
+    { message: 'the block stepped clear of the column' },
   );
-  assert.ok(open.right <= open.column, `the block ends at ${open.right}, the column starts at ${open.column}`);
+  assert.ok(open.left >= open.column, `the block starts at ${open.left}, the column ends at ${open.column}`);
   const host = await page.evaluate(() => getComputedStyle(window.__e2e.scroller().querySelector('.book-host')).translate);
   assert.equal(host, 'none', 'the page in the block does not move as well');
 

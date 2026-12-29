@@ -1459,7 +1459,7 @@ const SCENES = [
       // The start page is behind the shelf's "Home" tile now (no Close book on the desk).
       await page.moreBooks();
       ctx.current = null;
-      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go'), { message: 'the start page with Continue reading' });
       await pause(page, 300);
       await ctx.capture('start-returning');
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
@@ -1495,7 +1495,7 @@ const SCENES = [
       if (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null)) await page.clickButton('Close', { within: '#footline' }).catch(() => {});
       await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel closed' });
       await pause(page, 300);
-      const practiceRow = await startRow('Practice');
+      const practiceRow = await startRow('Choose words to practise');
       await pause(page, 200);
       await page.click(practiceRow.x, practiceRow.y);
       await page.waitFor(() => document.querySelector('.practice-content[open], dialog[open]'), { message: 'Practice open' });

@@ -3,7 +3,7 @@
  * elsewhere what a backup is for, with no warning (26 Dec 2026).
  */
 import { describe, expect, it } from 'vitest';
-import { aboutBackups, cardSentence, deletesAfterSevenDays, isSafari, onceBackedUp, whereWordsAre, whyBackUp, whyBeforeALongBreak, type RiskClues } from '../src/app/backup-risk';
+import { aboutBackups, deletesAfterSevenDays, homeSentence, isSafari, onceBackedUp, whereWordsAre, whyBackUp, whyBeforeALongBreak, type RiskClues } from '../src/app/backup-risk';
 
 const words = (n: number) => ({ words: n, phrases: 0, notes: 0 });
 
@@ -53,15 +53,11 @@ describe('the risk to words in no backup', () => {
   });
 
   it('says it in one short sentence on the start page', () => {
-    const phone = clues({ userAgent: IPHONE_SAFARI, place: 'ios-browser', device: 'iPhone' });
-    const firefox = clues({ userAgent: WINDOWS_FIREFOX, device: 'Windows computer' });
     const nineDaysAgo = Date.now() - 9 * 86_400_000;
-    expect(cardSentence(phone, undefined, words(12))).toBe('Make a backup before you go more than a week without opening HiLight, so that you don’t lose your words.');
-    expect(cardSentence(phone, nineDaysAgo, words(46))).toBe('46 words have changed since your last backup. Make a new one before you go more than a week without opening HiLight.');
-    expect(cardSentence(phone, nineDaysAgo, words(0))).toBe('Your last backup was 9 days ago. All your words, phrases and notes are in it.');
-    expect(cardSentence(firefox, undefined, words(12))).toBe('With a backup, you can get your words back if this computer is lost or breaks.');
-    expect(cardSentence(firefox, nineDaysAgo, words(1))).toBe('Your last backup was 9 days ago. Since then, 1 word has changed.');
-    expect(cardSentence(firefox, nineDaysAgo, { words: 3, phrases: 2, notes: 1 })).toBe('Your last backup was 9 days ago. Since then, 3 words, 2 phrases and 1 note have changed.');
+    expect(homeSentence(true, undefined, words(120))).toBe('Make a backup before you go more than a week without opening HiLight, so that you don’t lose your words.');
+    expect(homeSentence(true, nineDaysAgo, words(146))).toBe('146 words have changed since your last backup. Make a new one before you go more than a week without opening HiLight.');
+    expect(homeSentence(false, undefined, words(12))).toBe('You have no backup yet.');
+    expect(homeSentence(false, nineDaysAgo, words(12))).toBe('Your last backup was 9 days ago.');
   });
 
   it('explains the rest on the Backups page', () => {

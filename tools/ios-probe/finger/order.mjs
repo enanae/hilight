@@ -40,13 +40,17 @@ export function handIn(folder) {
     return JSON.parse(readFileSync(answer, 'utf8'));
   }
 
+  /** Gives the order once those before it are done; resolves with its answer. */
+  const ask = (order) => (last = last.then(() => give(order)));
+
   const answers = new Map();
   let asked = 0;
   return {
-    /** Takes the order and gives its number at once. */
+    ask,
+    /** For the page, which asks for the answer later: Safari gives up a request that waits long. Takes the order and gives its number at once. */
     take(order) {
       const mine = (asked += 1);
-      last = last.then(() => give(order)).then((answer) => answers.set(mine, answer));
+      void ask(order).then((answer) => answers.set(mine, answer));
       return { number: mine };
     },
     /** The answer to that order, once there is one. */

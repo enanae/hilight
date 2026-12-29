@@ -614,8 +614,8 @@
 }
 
 /* === The returning reader's start page (shared parts SP4, drawing 01): grouped rows on cards, as Settings ===
-   "I am learning …", Your books as rows with their covers and a thin line of how far, then Open a book; Vocabulary
-   and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
+   the rows of Home's places, and of the whole list of books, with their covers and a thin line of how far. The book
+   being read, the covers and the two buttons at the foot are in home.css. */
 .start-group-title {
   margin: 0 0 var(--gap-rows) 16px;
   font: var(--heading);
@@ -640,34 +640,31 @@
   background: var(--separator);
   pointer-events: none;
 }
-.start-books .start-recent-list {
+.home-books .start-recent-list {
   margin: 0;
 }
-nav.start-group-card {
-  margin-bottom: 0;
-}
-.start-books .start-recent-book {
+.home-books .start-recent-book {
   padding-inline: 16px 4px;
 }
-.start-books .start-recent-book + .start-recent-book {
+.home-books .start-recent-book + .start-recent-book {
   border-top: 0;
 }
-.start-books .start-recent-text {
+.home-books .start-recent-text {
   flex: 1;
 }
-.start-books .start-recent-text .start-progress-bar {
+.home-books .start-recent-text .start-progress-bar {
   height: 3px;
   margin-top: var(--gap-rows);
   background: var(--fill-strong);
 }
 /* How far, as the book's chapters with those read filled (R21 B), where the bar was. */
-.start-books .start-recent-text .start-strip {
+.home-books .start-recent-text .start-strip {
   display: block;
 }
-.start-books .start-recent-text .start-strip .chapter-strip {
+.home-books .start-recent-text .start-strip .chapter-strip {
   margin-top: var(--gap-rows);
 }
-.start-books .start-recent-text .start-progress-bar > span {
+.home-books .start-recent-text .start-progress-bar > span {
   background: var(--text);
 }
 .start-row {
@@ -686,28 +683,9 @@ nav.start-group-card {
   cursor: pointer;
 }
 
-/* The round's row (practice-round.ts) can run to two lines on a phone: room above and below them, as in iOS lists. */
-.start-round {
-  padding-block: 12px;
-}
 .start-row-label {
   flex: 1;
   min-width: 0;
-}
-/* "Done for today" at the end of Practice's row, and its card filled green. */
-.start-row-note {
-  flex: none;
-  color: var(--ink2);
-  font-size: 15px;
-}
-.start-row .icon-practice-done {
-  stroke: var(--known);
-}
-.start-row .icon-practice-done > rect {
-  fill: var(--known);
-}
-.start-row .icon-practice-done > path:last-child {
-  stroke: var(--paper);
 }
 .start-row .row-go {
   flex: none;
@@ -736,9 +714,6 @@ nav.start-group-card {
     padding-inline: var(--space-6);
   }
 }
-.start-current {
-  margin: 0;
-}
 /* The band is the last thing on the page and meets the foot of the screen even when the page has scrolled to its end:
    a pinned band holds to the foot only inside the box it is in, and its card is drawn square at the bottom to meet the
    screen's edge, so any space under it showed as a straight cut with page under it (Ane, 18 Dec). The page's own
@@ -754,50 +729,18 @@ nav.start-group-card {
   margin-bottom: auto;
 }
 
-/* Backups (GS2): what is kept where, with Back up now beside it. */
-.start-copies {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--gap-parts);
-  width: 100%;
-}
-.start-copies-title {
-  font: var(--heading);
-  color: var(--text);
-}
-.start-copies-text {
-  font-size: var(--text-base);
-  line-height: 1.45;
-  color: var(--text);
-}
-.start-copies-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
-  margin-top: var(--gap-rows);
-}
-/* Many words that the browser deletes after a week, in no backup (Ane, 15 Dec): in the warning colour, with the alert icon. */
-.start-copies-risk {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--gap-parts);
-  font-size: var(--text-base);
-  line-height: 1.45;
-  font-weight: 600;
-  color: var(--danger);
-}
-.start-copies-risk .icon {
-  flex: none;
-  margin-top: 1px;
-}
-
-/* The "Hi" mark (SP4, SP6): a serif "Hi" on a drawn stroke of yellow highlighter. */
+/* The "Hi" mark (SP4, SP6): "Hi" in a highlight with the round ends of a highlight in a book (Ane, 29 Dec, number 5): a band, and a half-ellipse at
+   each end of it. */
 .hi-mark {
+  --cap: 0.13em;
+  --band: 54%;
+  --at: 76%;
   display: inline-block;
-  padding: 0 7px 0 5px;
-  border-radius: 3px 8px 4px 9px;
-  background: linear-gradient(transparent 36%, var(--hi) 36%, var(--hi) 90%, transparent 90%);
+  padding: 0 0.24em 0 0.2em;
+  background:
+    radial-gradient(100% 55.56% at 100% 50%, var(--hi) 90%, transparent) 0 var(--at) / var(--cap) var(--band) no-repeat,
+    radial-gradient(100% 55.56% at 0 50%, var(--hi) 90%, transparent) 100% var(--at) / var(--cap) var(--band) no-repeat,
+    linear-gradient(var(--hi), var(--hi)) 50% var(--at) / calc(100% - 2 * var(--cap) + 2px) var(--band) no-repeat;
   font: 600 32px / 1.05 var(--font-book);
   letter-spacing: -0.5px;
   color: var(--text);
