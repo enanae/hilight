@@ -191,7 +191,7 @@ như vậy	Adverb	like that, so
 như thế	Adverb	like that, so
 cái	Classifier	used to count things
 cái	Noun	thing
-con	Classifier	used to count animals and some things
+con	Classifier	used to count animals and some things; child
 con	Noun	child
 chiếc	Classifier	used to count vehicles and single things
 cuốn	Classifier	used to count books

@@ -584,3 +584,4 @@ motivo	Noun	reason, motive
 descobrir	Verb	to find out, to discover
 ensino	Noun	teaching, education
 foto	Noun	photo, picture
+encerrar	Verb	to close, to end; to contain

@@ -474,6 +474,8 @@ export interface ReflexivePronoun {
   doubled?: true;
   /** Reflexive only before lo, la, li, le or ne: Italian "se ne andò" ("se" alone is "if", "ce" alone "there"). */
   pairedOnly?: true;
+  /** Not reflexive right before one of these: French "s'il" is "if he". */
+  notBefore?: ReadonlySet<string>;
 }
 
 export interface ReflexiveFacts {
@@ -742,6 +744,8 @@ export interface Comparison {
 export interface WordPage {
   /** How names change in their cases: an ending, then what the name may end in instead, most likely first ("-": nothing). Longer endings go first. */
   nameEndings: Answer<readonly string[]>;
+  /** The small words written after a hyphen on any word, which the dictionary has without them: Ukrainian послухай-но "just listen". */
+  smallWordsAfterHyphen: Answer<readonly string[]>;
   /**
    * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
    * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.

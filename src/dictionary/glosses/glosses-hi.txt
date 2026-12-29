@@ -1,252 +1,899 @@
+अंजान	Adjective	unknown; unaware
+अंतरंग	Adjective	intimate, close
+अंतरात्मा	Noun	conscience
+अंतराष्ट्रीय	Adjective	international
+अंतर्दृष्टि	Noun	insight
+अंदरूनी	Adjective	inner, internal
 अंपायर	Noun	umpire
+अंबेडकर	Proper noun	Ambedkar (a surname)
+अकबर	Proper noun	Akbar (a Mughal emperor)
+अकाउंट	Noun	account
+अगुवाई	Noun	leadership
+अजित	Proper noun	Ajit (a first name)
 अज्ञातवास	Noun	living in hiding
+अज्ञानता	Noun	ignorance
+अटैक	Noun	attack
+अथॉरिटी	Noun	authority
 अधिकाधिक	Adjective	more and more
 अध्यात्म	Noun	spirituality
 अध्यापन	Noun	teaching
+अनपेक्षित	Adjective	unexpected
+अनवरत	Adverb	without stopping
+अनीता	Proper noun	Anita (a first name)
+अनुकरणीय	Adjective	worth following as an example
 अनुप्रयोग	Noun	application, use
+अनुराधा	Proper noun	Anuradha (a first name)
+अनुसूचित	Adjective	listed by law (अनुसूचित जाति: Scheduled Caste, a group protected by law)
 अनेकों	Adjective	many, several
+अन्तरात्मा	Noun	conscience
+अपडेट	Noun	update
+अपनों	Pronoun	your own people, family and friends
 अपलोड	Noun	upload
+अपौइंटमेंट	Noun	appointment
 अप्रेल	Noun	April
+अफ़गानिस्तान	Proper noun	Afghanistan
 अफ्रीका	Noun	Africa
+अबकी	Adverb	this time
 अबतक	Adverb	so far, until now
+अबसे	Adverb	from now on
+अमरनाथ	Proper noun	Amarnath (a Hindu holy cave in Kashmir)
+अम्बेडकर	Proper noun	Ambedkar (a surname)
+अलर्ट	Noun	alert
 अवतरित	Adjective	come down to earth, descended
 अवस्थित	Adjective	located
 अविश्वसनीय	Adjective	unbelievable, incredible
+अवॉर्ड	Noun	award
+अष्टमी	Noun	eighth day of the lunar fortnight
+आंटी	Noun	aunt, a polite word for an older woman
+आइंस्टीन	Proper noun	Einstein (a surname)
+आइटम	Noun	item
+आइडिया	Noun	idea
+आईआईटी	Proper noun	IIT (a group of technical universities in India)
+आईएएस	Proper noun	IAS (the highest government service in India)
+आईटी	Noun	IT (work with computers)
+आईडी	Noun	ID
+आईपीएल	Proper noun	IPL (a cricket league in India)
+आईपीएस	Proper noun	IPS (the highest police service in India)
+आईसीसी	Proper noun	ICC (the international cricket council)
+आउटपुट	Noun	output
+आक्सीजन	Noun	oxygen
 आजकल	Adverb	nowadays, these days
+आतंकियों	Noun	terrorists
+आतंकी	Noun	terrorist
+आधारशिला	Noun	foundation stone
+आध्यात्मिकता	Noun	spirituality
 आनलाइन	Adjective	online
 आनुवंशिक	Adjective	genetic
+आपमें	Pronoun	in you
 आपराधिक	Adjective	criminal
+आपरेशन	Noun	operation
+आपसे	Pronoun	from you, to you (polite)
+आमजन	Noun	ordinary people
 आमतौर	Adverb	usually (आमतौर पर)
+आमने	Adverb	face to face (आमने-सामने: face to face)
+आमिर	Proper noun	Aamir (a first name)
 आयताकार	Adjective	rectangular
 आयरन	Noun	iron
+आयरिश	Adjective	Irish
+आयुर्वेदिक	Adjective	of traditional Indian medicine
+आयोवा	Proper noun	Iowa (a state in the United States)
+आरएसएस	Proper noun	RSS (a Hindu organisation in India)
+आराध्य	Adjective	worshipped
+आर्किटेक्ट	Noun	architect
 आर्ट	Noun	art
+आर्डर	Noun	order
+आर्थर	Proper noun	Arthur (a first name)
+आलोचनात्मक	Adjective	critical
 आसपास	Adverb	nearby, around
 इंगित	Adjective	pointed out, indicated
+इंग्लैड	Proper noun	England
 इंजीनियरिंग	Noun	engineering
+इंजेक्शन	Noun	injection
 इंटरनेशनल	Adjective	international
+इंटेलिजेंस	Noun	intelligence
 इंडियन	Adjective	Indian
+इंडेक्स	Noun	index
+इंसानियत	Noun	humanity, kindness
+इंस्टाग्राम	Proper noun	Instagram (a social network)
 इंस्टिट्यूट	Noun	institute
 इंस्टीट्यूट	Noun	institute
+इक्विटी	Noun	equity
+इग्नोर	Verb	to ignore (इग्नोर करना: to ignore)
+इच्छानुसार	Adverb	as you wish
+इज़राइल	Proper noun	Israel
+इज़रायल	Proper noun	Israel
+इज़्ज़तदार	Adjective	respected
+इत्तफ़ाक़	Noun	coincidence
+इत्तेफ़ाक	Noun	coincidence
+इनकम	Noun	income
+इनपुट	Noun	input
+इनामी	Adjective	with a prize or reward
 इन्हे	Particle	him, her, them (nearby)
+इब्राहिम	Proper noun	Ibrahim (a first name)
+इमरजेंसी	Noun	emergency
+इमरान	Proper noun	Imran (a first name)
+इमेज	Noun	image
+इर्द	Adverb	around (इर्द-गिर्द: all around)
+इलेक्ट्रिक	Adjective	electric
+इलेक्ट्रॉनिक	Adjective	electronic
+इलेक्ट्रॉनिक्स	Noun	electronics
 इलेक्शन	Noun	election
+इल्ज़ाम	Noun	accusation
 इवेंट	Noun	event
 इसमे	Particle	in this
 इस्लामिक	Adjective	Islamic
+ईनाम	Noun	prize, reward
+ईमानदारी	Noun	honesty
 ईश्वरीय	Adjective	divine
 ईसापूर्व	Adverb	BC, before Christ
+ईस्ट	Noun	east
 ईस्वी	Adverb	AD (of a year)
+उइघुर	Adjective	Uyghur
+उत्तरप्रदेश	Proper noun	Uttar Pradesh (a state in India)
 उत्तरार्ध	Noun	second half
 उत्तीर्ण	Adjective	passed (an exam)
+उत्पादित	Adjective	produced
 उत्सर्जित	Adjective	emitted
+उदयपुर	Proper noun	Udaipur (a city in India)
 उद्धार	Noun	rescue, salvation
+उद्धृत	Adjective	quoted
 उनपर	Particle	on him, on her, on them
+उन्ही	Pronoun	those very people, them and nobody else
 उन्हीं	Particle	those very (people)
 उन्हे	Particle	him, her, them
 उन्होने	Particle	he, she, they (before a past verb)
 उन्होनें	Particle	he, she, they (before a past verb)
 उपत्यका	Noun	valley
+उपद्रव	Noun	riot, disturbance
 उपनगरीय	Adjective	suburban
 उपनिषद	Noun	Upanishad (ancient Hindu text)
 उपनिषदों	Noun	the Upanishads (ancient Hindu texts)
+उपमुख्यमंत्री	Noun	deputy chief minister of a state
+उपयोगकर्ता	Noun	user
 उपर	Postposition	above, on top
 उपरोक्त	Adjective	mentioned above
+उपलक्ष्य	Noun	occasion (के उपलक्ष्य में: to mark an occasion)
 उपाख्यानों	Noun	anecdotes, tales
+उबासी	Noun	yawn
+उभार	Noun	bulge; rise
+उमेश	Proper noun	Umesh (a first name)
 उर्जा	Noun	energy
 उसपर	Particle	on him, on her, on that
+एंकर	Noun	presenter on TV
+एंटरटेनमेंट	Noun	entertainment
+एंट्री	Noun	entry
 एकदिवसीय	Adjective	one-day (cricket match)
+एकसाथ	Adverb	together, at the same time
+एकाउंट	Noun	account
+एकाग्रता	Noun	concentration
+एकेडमी	Noun	academy
 एक्ट	Noun	act (law)
+एक्टर	Noun	actor
+एक्टिंग	Noun	acting
+एक्टिव	Adjective	active
+एक्ट्रेस	Noun	actress
+एक्शन	Noun	action
+एक्सचेंज	Noun	exchange
+एक्सप्रेस	Noun	express train
+एक्सप्रेसवे	Noun	motorway
+एक्सेस	Noun	access
 एक्स्चेंज	Noun	exchange
+एक्स्ट्रा	Adjective	extra
 एक्स्प्रेसवे	Noun	expressway, motorway
 एचआईवी	Noun	HIV
+एजुकेशन	Noun	education
+एजेंडा	Noun	agenda
+एजेंडे	Noun	agenda
+एडमिशन	Noun	admission
+एडिटर	Noun	editor
+एड्रेस	Noun	address
+एथलीट	Noun	athlete
 एथलेटिक	Adjective	athletic
 एथलेटिक्स	Noun	athletics
+एनकाउंटर	Noun	shoot-out between the police and suspects
+एनजीओ	Noun	NGO, charity
+एनर्जी	Noun	energy
+एप	Noun	app
 एपिसोड	Noun	episode
+एप्प	Noun	app
+एप्पल	Proper noun	Apple (a company)
+एप्लिकेशन	Noun	application
+एप्लीकेशन	Noun	application
+एफआईआर	Noun	FIR (the first report of a crime to the police)
+एमिली	Proper noun	Emily (a first name)
+एम्पायर	Noun	empire (एम्पायर स्टेट बिल्डिंग: the Empire State Building)
+एयरपोर्ट	Noun	airport
+एयरलाइंस	Noun	airline
+एरिया	Noun	area
+एलईडी	Noun	LED (a kind of light)
+एलिस	Proper noun	Alice (a first name)
 एवम	Conjunction	and
 एवम्	Conjunction	and
+एशियन	Adjective	Asian
+एसिड	Noun	acid
+एसी	Noun	air conditioning
 एस्टेट	Noun	estate
+ऐक्सीडेंट	Noun	accident
+ऐड	Noun	advert
+ऐमिली	Proper noun	Emily (a first name)
+ऐलिस	Proper noun	Alice (a first name)
+ऐश्वर्या	Proper noun	Aishwarya (a first name)
+ऑडियो	Noun	audio
+ऑडिशन	Noun	audition
 ऑनलाइन	Adjective	online
+ऑनलाईन	Adjective	online
+ऑपरेटर	Noun	operator
+ऑपरेशन	Noun	operation
+ऑपेरा	Noun	opera
+ऑफर	Noun	offer
+ऑफलाइन	Adjective	offline
+ऑफिसर	Noun	officer
+ऑयल	Noun	oil
+ऑरेंज	Adjective	orange
+ऑर्डर	Noun	order (of food or goods)
 ऑस्कर	Noun	Oscar
+ओके	Interjection	OK
 ओपन	Adjective	open
+ओलिंपिक	Noun	the Olympics
 ओवर	Noun	over (six balls in cricket)
 ओवरों	Noun	overs (in cricket)
+ओह	Interjection	oh
 औपचारिकता	Noun	formality
+औरों	Pronoun	others, other people
 औऱ	Conjunction	and
+कंटेंट	Noun	content
+कंट्री	Noun	country
+कंट्रोल	Noun	control
+कंठशोथ	Noun	sore throat, laryngitis
+कंडक्टर	Noun	conductor (on a bus)
+कंडोम	Noun	condom
+कटु	Adjective	bitter
 कत्थक	Noun	Kathak (a classical Indian dance)
+कथाकार	Noun	storyteller
+कनेक्ट	Verb	to connect (कनेक्ट करना: to connect)
 कनेक्शन	Noun	connection
 कप	Noun	cup
+कपट	Noun	deceit
+कपटपूर्ण	Adjective	dishonest, meant to deceive
 कप्तानी	Noun	captaincy
+कबसे	Adverb	since when, for how long
+कभार	Adverb	from time to time (कभी-कभार: once in a while)
+कमांड	Noun	command
+कमांडर	Noun	commander
+कमांडो	Noun	commando
 कमिटी	Noun	committee
+कमीज़	Noun	shirt
+कमीज़ें	Noun	shirts
+कम्पनियाँ	Noun	companies
+कम्युनिटी	Noun	community
+कम्युनिस्ट	Noun	communist
+कम्यूनिकेशन	Noun	communication
+कम्यूनिटी	Noun	community
+करंट	Noun	electric current
+करनाटक	Proper noun	Karnataka (a state in the south of India)
 करियर	Noun	career
+करीं	Verb	did, with feminine plural things (usually written कीं)
+कर्फ्यू	Noun	curfew
 कर्मकांड	Noun	religious ritual
+कलयुग	Noun	the present age, the last of four ages in Hindu belief
+कलर	Noun	colour
+कलेक्टर	Noun	head of the administration of a district
 कलेक्शन	Noun	collection
+कल्चर	Noun	culture
+कल्याणकारी	Adjective	for people's welfare
+कवर	Noun	cover
+कवरेज	Noun	coverage
+क़रीबी	Adjective	close, near
+कांस्टेबल	Noun	constable
 कांस्य	Noun	bronze
 काउंटर	Noun	counter
 काउंटी	Noun	county
 काउंसिल	Noun	council
+कागज़ी	Adjective	made of paper; only on paper
 कारागृह	Noun	prison
+कार्बोहाइड्रेट	Noun	carbohydrate
 कार्यभारी	Adjective	in charge, acting
 कार्यरत	Adjective	working, employed
+कार्लोस	Proper noun	Carlos (a first name)
+कालोनी	Noun	colony; housing estate
 काष्ठ	Noun	wood
+किंग	Noun	king
 किक	Noun	kick
 किट	Noun	kit
+किडनी	Noun	kidney
 किलोवाट	Noun	kilowatt
+किशोरावस्था	Noun	teenage years
+किसकी	Pronoun	whose
+किसके	Pronoun	whose
+किसलिए	Adverb	why, what for
+किससे	Pronoun	from whom, with whom
 किस्मत	Noun	luck, fate
 कुली	Noun	porter
 कुलीन	Adjective	noble, from a high-born family
+कुशलतापूर्वक	Adverb	with skill
+कूटशब्द	Noun	password
+कूल	Adjective	cool
 कृषियोग्य	Adjective	suitable for farming
+केट	Proper noun	Kate (a first name)
+केदारनाथ	Proper noun	Kedarnath (a Hindu temple in the Himalayas)
 केबल	Noun	cable
+केयर	Noun	care
+केस	Noun	case
+कैंप	Noun	camp
+कैंपस	Noun	campus
+कैंपेन	Noun	campaign
+कैंसिल	Adjective	cancelled
+कैच	Noun	catch
+कैडर	Noun	trained members of a party or service
 कैदियों	Noun	prisoners
+कैनसल	Adjective	cancelled
 कैप	Noun	cap
+कैप्टन	Noun	captain
 कैबिनेट	Noun	cabinet (of ministers)
+कैम्प	Noun	camp
+कैरल	Proper noun	Carol (a first name)
 कैरियर	Noun	career
+कैलाश	Proper noun	Kailash (a first name; a holy mountain)
 कैलेंडर	Noun	calendar
+कैल्शियम	Noun	calcium
+कैश	Noun	cash
+कॉन्फ्रेंस	Noun	conference
+कॉन्सर्ट	Noun	concert
+कॉपियाँ	Noun	copies; exercise books
 कॉपी	Noun	copy, exercise book
+कॉपीराईट	Noun	copyright
+कॉमन	Adjective	common
+कॉमर्स	Noun	commerce
+कॉरपोरेशन	Noun	corporation
+कॉर्पोरेट	Adjective	corporate
 कॉल	Noun	call
+कॉलम	Noun	column
 कॉलेज	Noun	college
+कॉलेजों	Noun	colleges
+कॉलोनी	Noun	housing estate; colony
 कोच	Noun	coach
+कोचिंग	Noun	coaching, extra lessons
+कोड	Noun	code
+कोमा	Noun	coma
+कोरोना	Noun	coronavirus
 कोर्स	Noun	course
+कोल्ड	Adjective	cold
+कोविड	Noun	Covid
+कोहली	Proper noun	Kohli (a surname)
+क्यूट	Adjective	cute
 क्रमश	Adverb	in order, gradually
+क्राइम	Noun	crime
+क्राउन	Noun	crown
+क्रियान्वयन	Noun	putting into practice
+क्रियान्वित	Adjective	carried out, put into practice
+क्रिस	Proper noun	Chris (a first name)
+क्रू	Noun	crew
+क्रूज़	Noun	cruise
+क्रेडिट	Noun	credit
+क्रैश	Noun	crash
+क्लाइंट	Noun	client
+क्लासरूम	Noun	classroom
+क्लासिक	Adjective	classic
+क्लिंटन	Proper noun	Clinton (a surname)
 क्लिक	Noun	click
+क्लिनिक	Noun	clinic
+क्लिप	Noun	clip
+क्लीनिक	Noun	clinic
+क्वार्टर	Noun	staff housing; quarter
+क्वालिटी	Noun	quality
+क्वीन	Noun	queen
 क्षेत्ररक्षक	Noun	fielder (cricket)
+खंडित	Adjective	broken
 खड़ीबोली	Noun	Khari Boli (the dialect that standard Hindi is based on)
+खन्ना	Proper noun	Khanna (a surname)
 खरीददारी	Noun	shopping
+खर्चे	Noun	expenses
+खलीफ़ा	Noun	caliph
 खलीफाओं	Noun	caliphs
+ख़राबी	Noun	fault, defect
+ख़ुशियाँ	Noun	joys, happiness
+ख़ुशियों	Noun	joys, happiness
+खात्मा	Noun	end
+खान	Proper noun	Khan (a surname)
 खानपान	Noun	food and drink
 खिताब	Noun	title, award
+खिलवाड़	Noun	playing about with something serious
+खुशकिसमत	Adjective	lucky
+खुशखबर	Noun	good news
+खुशमिज़ाज	Adjective	cheerful
+खुशियां	Noun	joys, happiness
+गड़बड़ी	Noun	disorder, something wrong
+गणेशजी	Proper noun	Ganesha (a Hindu god)
+गद्दारी	Noun	betrayal, treason
 गद्यात्मक	Adjective	in prose
+गन	Noun	gun
+गर्ल	Noun	girl
+गर्ल्स	Noun	girls
 गवर्नर	Noun	governor
+गांधीजी	Proper noun	Gandhi (said with respect)
 गारंटी	Noun	guarantee
+गार्ड	Noun	guard
+गार्डन	Noun	garden
+गिफ्ट	Noun	gift
+गियर	Noun	gear
+गिर्द	Adverb	around (इर्द-गिर्द: all around)
 गुंबद	Noun	dome
+गुप्ता	Proper noun	Gupta (a surname)
+गुरुजी	Noun	teacher (polite)
+गुरुदेव	Noun	teacher (said with great respect)
+गुरूजी	Noun	teacher (polite)
 गुरूवार	Noun	Thursday
+गूढ़	Adjective	deep, hard to understand
 गेंदबाजी	Noun	bowling (cricket)
 गेट	Noun	gate
 गेटवे	Noun	gateway
+गेम्स	Noun	games
+गेस्ट	Noun	guest
+गैंग	Noun	gang
+गैंगरेप	Noun	gang rape
+गैलरी	Noun	gallery
+गैलीलियो	Proper noun	Galileo (an Italian scientist)
+गॉड	Noun	God
+गोत्र	Noun	clan
+गोल्ड	Noun	gold
+गोल्डन	Adjective	golden
 गोल्फ	Noun	golf
+गोल्फ़	Noun	golf
+ग्रसित	Adjective	suffering from something
+ग्राउंड	Noun	ground, sports field
+ग्राफ	Noun	graph
 ग्रिड	Noun	grid
+ग्रीन	Adjective	green
 ग्रीनहाउस	Noun	greenhouse
+ग्रीष्मकालीन	Adjective	summer (of the summer)
 ग्रुप	Noun	group
+ग्रेजुएट	Noun	graduate
 ग्रेट	Adjective	great
 ग्रेड	Noun	grade
+ग्रोथ	Noun	growth
 ग्लेशियर	Noun	glacier
 ग्लोबल	Adjective	global
 घटक	Noun	component
 घटकों	Noun	components
+घटनाक्रम	Noun	course of events
 घोर	Adjective	extreme, terrible
+चंगुल	Noun	claws, grip
+चंगेज़	Proper noun	Genghis (चंगेज़ ख़ान: Genghis Khan, a Mongol ruler)
+चढ़ाव	Noun	rise, slope upwards
+चतुर्थी	Noun	fourth day of the lunar fortnight
+चर्चे	Noun	talk, rumours
+चांस	Noun	chance
+चार्ज	Noun	charge
+चार्ट	Noun	chart
+चार्ली	Proper noun	Charlie (a first name)
+चार्ल्स	Proper noun	Charles (a first name)
 चालित	Adjective	powered, driven
+चिकन	Noun	chicken
 चिट्ठा	Noun	blog
 चिट्ठे	Noun	blogs
 चिट्ठों	Noun	blogs
+चिप	Noun	chip
+चीफ	Noun	chief
+चुटकुलें	Noun	jokes
+चुनावी	Adjective	about an election, for an election
+चुनौतीपूर्ण	Adjective	challenging
+चुस्त	Adjective	active, quick; tight (of clothes)
+चेंज	Noun	change
+चेकिंग	Noun	check, inspection
+चेन	Noun	chain
 चेयरमैन	Noun	chairman
 चैंपियन	Noun	champion
 चैंपियनशिप	Noun	championship
 चैनल	Noun	channel
 चैनलों	Noun	channels
+चैलेंज	Noun	challenge
+चॉपस्टिक्स	Noun	chopsticks
+छापेमारी	Noun	raid by the police
+छुटकारा	Noun	getting rid of something, release
+छेड़खानी	Noun	harassment
 जगत	Noun	world
 जताई	Verb	expressed, showed (past of जताना)
+जनजातीय	Adjective	tribal
+जनमानस	Noun	what people in general think and feel
 जनसँख्या	Noun	population
+जनसभा	Noun	public meeting
+जनहित	Noun	public interest
+जन्माष्टमी	Noun	Krishna's birthday (a Hindu festival)
 जबतक	Conjunction	until, as long as
+जबरन	Adverb	by force
 जबर्दस्त	Adjective	tremendous, forceful
+जबाब	Noun	answer
 जरिए	Postposition	through, by means of
 जलोढ़	Adjective	alluvial, left by a river
+जवाबदेही	Noun	being answerable for something
+जवाबी	Adjective	in reply, in return
+जस्टिस	Noun	judge (as a title)
+ज़रूरतमंद	Adjective	in need
+ज़रूरतमंदों	Noun	people in need
+ज़िलाधिकारी	Noun	head of the administration of a district
+जागीर	Noun	estate, land given by a ruler
+जागृति	Noun	awakening, awareness
+जाग्रत	Adjective	awake, aware
+जादुई	Adjective	magical
+जानबूझ	Adverb	on purpose (जानबूझकर: on purpose)
+जार्ज	Proper noun	George (a first name)
+जालंधर	Proper noun	Jalandhar (a city in India)
 जालस्थल	Noun	website
+जितेन्द्र	Proper noun	Jitendra (a first name)
+जिम	Proper noun	Jim (a first name)
+जिलाध्यक्ष	Noun	head of a party in a district
 जिसपर	Particle	on which
 जिसमे	Particle	in which
+जिहादी	Noun	jihadist
+जींस	Noun	jeans
+जीएसटी	Noun	GST (a tax on goods and services)
+जीडीपी	Noun	GDP (the value of everything made in a country in a year)
+जीप	Noun	jeep
+जुड़ाव	Noun	attachment, connection
+जूनियर	Adjective	junior
+जूरी	Noun	jury
+जेट	Noun	jet
+जेन	Proper noun	Jane (a first name)
+जेम्स	Proper noun	James (a first name)
+जेरी	Proper noun	Jerry (a first name)
+जैक	Proper noun	Jack (a first name)
+जैम	Noun	jam
 जैविक	Adjective	biological, organic
+जैसलमेर	Proper noun	Jaisalmer (a city in India)
 जैसेकि	Conjunction	such as, as if
+जॉगिंग	Noun	jogging
+जॉनसन	Proper noun	Johnson (a surname)
+जॉब	Noun	job
+जॉर्ज	Proper noun	George (a first name)
+जोक	Noun	joke
 जोकि	Particle	who, which
 ज्यामितीय	Adjective	geometric
+ज्यों	Adverb	as, just as
 टच	Noun	touch
+टर्की	Noun	turkey (a bird)
 टर्मिनस	Noun	terminus
+टाइगर	Noun	tiger
+टाइट	Adjective	tight
+टाइटल	Noun	title
 टाइप	Noun	type
+टाई	Noun	tie (worn around the neck)
 टाउन	Noun	town
+टाटा	Proper noun	Tata (a surname and an Indian company)
+टायर	Noun	tyre
+टारगेट	Noun	target
+टावर	Noun	tower
+टिपण्णी	Noun	comment
+टिप्स	Noun	tips, advice
+टिम	Proper noun	Tim (a first name)
+टीचर्स	Noun	teachers
+टीबी	Noun	TB, tuberculosis
+टूर	Noun	tour
 टूल	Noun	tool
+टेंशन	Noun	stress, worry
 टेक्नोलॉजी	Noun	technology
+टेक्सास	Proper noun	Texas (a state in the United States)
 टेक्स्ट	Noun	text
+टेप	Noun	tape
+टेरेसा	Proper noun	Teresa (a first name)
+टेलर	Noun	tailor
+टेलीकॉम	Noun	telecommunications
+टेलीग्राम	Noun	telegram
 टेलीविजन	Noun	television
 टेस्ट	Noun	test
+टैग	Noun	tag
+टैलेंट	Noun	talent
+टॉप	Adjective	top
+टॉम	Proper noun	Tom (a first name)
+टॉयलेट	Noun	toilet
+टोनी	Proper noun	Tony (a first name)
+टोल	Noun	toll
+टौम	Proper noun	Tom (a first name)
 ट्यूब	Noun	tube
 ट्यूमर	Noun	tumour
+ट्रस्ट	Noun	trust
+ट्रांसपोर्ट	Noun	transport
+ट्रांसफर	Noun	transfer
+ट्राफ़िक	Noun	traffic
+ट्रायल	Noun	trial
+ट्रिगर	Noun	trigger
+ट्रिप	Noun	trip
+ट्रेंड	Noun	trend
+ट्रेडिंग	Noun	trading
+ट्रेनिंग	Noun	training
+ट्रेलर	Noun	trailer
 ट्रैक	Noun	track
+ट्रैफ़िक	Noun	traffic
 ट्रॉफी	Noun	trophy
+ट्विटर	Proper noun	Twitter (a social network)
+डकैती	Noun	robbery
+डाँवाडोल	Adjective	unsteady
+डांस	Noun	dance
+डांसर	Noun	dancer
 डाइऑक्साइड	Noun	dioxide
+डान्स	Noun	dance
+डायमंड	Noun	diamond
+डायरेक्ट	Adjective	direct
 डायरेक्टर	Noun	director
+डायल	Noun	dial
+डायलॉग	Noun	dialogue
+डार्क	Adjective	dark
 डालफिन	Noun	dolphin
+डिक	Proper noun	Dick (a first name)
+डिक्शनरी	Noun	dictionary
 डिग्री	Noun	degree
 डिज़ाइन	Noun	design
 डिजाइन	Noun	design
+डिजाइनर	Noun	designer
+डिनर	Noun	dinner
 डिपार्टमेंट	Noun	department
+डिपो	Noun	depot
+डिप्रेशन	Noun	depression
+डिप्लोमा	Noun	diploma
+डिफेंस	Noun	defence
+डिबेट	Noun	debate
+डिलीट	Verb	to delete (डिलीट करना: to delete)
+डिलीवरी	Noun	delivery
+डिवाइस	Noun	device
+डिवीजन	Noun	division
+डिश	Noun	dish
 डिस्क	Noun	disc
+डिस्ट्रिक्ट	Noun	district
+डिस्प्ले	Noun	display
+डीएनए	Noun	DNA
+डीजे	Noun	DJ
 डीबेट	Noun	debate
+डीलर	Noun	dealer
+डेंगू	Noun	dengue fever
+डेंग्यू	Noun	dengue fever
 डेनिश	Adjective	Danish
+डेब्यू	Noun	debut
 डेमोक्रेट	Noun	Democrat
 डेमोक्रेटिक	Adjective	Democratic
+डेयरी	Noun	dairy
+डेली	Adverb	daily
+डेवलपमेंट	Noun	development
+डेवलपर्स	Noun	developers
+डेविड	Proper noun	David (a first name)
+डेस्क	Noun	desk
 डेस्कटॉप	Noun	desktop
+डैम	Noun	dam
+डॉग	Noun	dog
+डोनाल्ड	Proper noun	Donald (a first name)
 ड्यूटी	Noun	duty
+ड्रग	Noun	drug
+ड्रग्स	Noun	drugs
+ड्राइंग	Noun	drawing
 ड्राइव	Noun	drive
 ड्राइवर	Noun	driver
+ड्राइविंग	Noun	driving
+ड्राईवर	Noun	driver
+ड्राफ्ट	Noun	draft
+ड्रीम	Noun	dream
+ड्रेस	Noun	dress
+ड्रैगन	Noun	dragon
+तंतु	Noun	fibre, thread
+तत्पश्चात	Adverb	after that
 तथाकथित	Adjective	so-called
+तन्हा	Adjective	lonely, alone
+तन्हाई	Noun	loneliness, being alone
 तपस्या	Noun	religious austerity, penance
 तबतक	Adverb	until then, by then
+तबसे	Adverb	since then
+तब्दील	Adjective	changed (तब्दील करना: to change)
+तमिलनाडु	Proper noun	Tamil Nadu (a state in India)
+तहकीकात	Noun	investigation, inquiry
+तहस	Adjective	ruined (तहस-नहस करना: to destroy)
+तांडव	Noun	Shiva's wild dance; destruction
+तांत्रिक	Noun	a person who practises tantra
+ताईवान	Proper noun	Taiwan
+ताऊजी	Noun	uncle, your father's older brother (polite)
+ताजमहल	Proper noun	Taj Mahal (a tomb in Agra, India)
+तात्पर्य	Noun	meaning, intention
+तालिबान	Proper noun	the Taliban
 तीव्र	Adjective	intense, fast
+तुझसे	Pronoun	from you, to you
+तुम्हीं	Pronoun	you yourself, only you
+तुष्टिकरण	Noun	appeasement
+तूफानी	Adjective	stormy
+तृतीया	Noun	third day of the lunar fortnight
 तेज़ी	Noun	speed, quickness
 तेजी	Noun	speed, quickness
+तेलंगना	Proper noun	Telangana (a state in the south of India)
+तैवान	Proper noun	Taiwan
+थलग	Adjective	apart (अलग-थलग: cut off from others)
 थीम	Noun	theme
+थ्योरी	Noun	theory
+दंडित	Adjective	punished
 दरबारी	Adjective	of the royal court
+दर्जनों	Adjective	dozens of
 दलदली	Adjective	marshy, swampy
+दलाई	Noun	Dalai (दलाई लामा: the Dalai Lama)
+दशमी	Noun	tenth day of the lunar fortnight
+दादाजी	Noun	grandfather, your father's father (polite)
+दायरा	Noun	circle; scope, range
+दायरे	Noun	circle; scope, range
+दारोगा	Noun	police inspector
+दिमाग़ी	Adjective	mental
+दिवालिया	Adjective	bankrupt
+दीमक	Noun	termite
+दीवानी	Adjective	crazy about somebody or something; civil (in law)
+दीवालिया	Adjective	bankrupt
+दुनियाभर	Noun	the whole world (दुनियाभर में: all over the world)
 दुरूपयोग	Noun	misuse
+दुर्भाग्यपूर्ण	Adjective	unfortunate
 दुसरे	Adjective	other, second
+दूरसंचार	Noun	telecommunications
+दूषित	Adjective	polluted, contaminated
 देखरेख	Noun	care, supervision
+देशप्रेमी	Noun	patriot
 देशभर	Adverb	all over the country
+देशवासियों	Noun	people of the country
+द्रौपदी	Proper noun	Draupadi (a queen in the Mahabharata)
 द्वितीयक	Adjective	secondary
+धनहीन	Adjective	poor, without money
+धरम	Noun	religion; duty
+धर्मांतरण	Noun	conversion to another religion
 धारण	Noun	holding, wearing (धारण करना: to wear, to take on)
+धुलाई	Noun	washing
+धूमधाम	Noun	great show and celebration
+ध्येय	Noun	aim, goal
 नकल	Noun	copy, imitation
+नक्सलवाद	Noun	Maoist rebellion in India
+नक्सलियों	Noun	Maoist rebels in India
+नक्सली	Noun	Maoist rebel in India
+नग्न	Adjective	naked
+नज़दीकी	Adjective	nearby; close
+नन	Noun	nun
+नर्क	Noun	hell
+नर्म	Adjective	soft
+नर्सरी	Noun	nursery
+नर्सिंग	Noun	nursing
+नवमी	Noun	ninth day of the lunar fortnight
 नवीनतम	Adjective	latest, newest
+नहस	Adjective	ruined (तहस-नहस करना: to destroy)
+नाइट	Noun	night
+नाज़ी	Noun	Nazi
 नाटकीय	Adjective	dramatic
+नाट्य	Noun	drama, theatre
 नामित	Adjective	named, nominated
+नारद	Proper noun	Narada (a wise man in Hindu stories)
+नालंदा	Proper noun	Nalanda (an old seat of learning in India)
+निकाय	Noun	body, organisation
+निकायों	Noun	bodies, organisations
 निति	Noun	policy
+नितिन	Proper noun	Nitin (a first name)
 निधन	Noun	death (respectful)
 निभाई	Verb	carried out, played (a role); past of निभाना
 निभाने	Verb	to carry out, to play (a role)
 निभाया	Verb	carried out, played (a role); past of निभाना
+निमित्त	Noun	cause, reason
+निराकरण	Noun	solving (of a problem)
+निराशाजनक	Adjective	disappointing
+निर्दलीय	Adjective	independent, of no party
 निर्देशिका	Noun	directory
 निर्देशित	Adjective	directed
+निर्मला	Proper noun	Nirmala (a first name)
+निर्मूलन	Noun	getting rid of something completely
+निर्वहन	Noun	carrying out (of a duty)
+निशुल्क	Adjective	free of charge
+निश्छल	Adjective	sincere, honest
 निषिद्ध	Adjective	forbidden
+नीतीश	Proper noun	Nitish (a first name)
+नूडल	Noun	noodle
 नेट	Noun	net, the internet
+नेटवर्किंग	Noun	networking
+नेताजी	Noun	leader (said with respect)
+नेवी	Noun	navy
 नेशनल	Adjective	national
+नैनीताल	Proper noun	Nainital (a town in India)
+नैपकिन	Noun	napkin
+नॉर्थ	Noun	north
+नोटिफिकेशन	Noun	notification
 नोबेल	Noun	Nobel (prize)
 न्यायधीश	Noun	judge
 न्यायधीशों	Noun	judges
+न्यायमूर्ति	Noun	judge (as a title)
+न्यू	Proper noun	New (न्यू यॉर्क: New York)
+न्यूटन	Proper noun	Newton (a surname)
+पंचमी	Noun	fifth day of the lunar fortnight
+पंचर	Noun	puncture, flat tyre
 पच्चीकारी	Noun	inlay work, mosaic
+पटकथा	Noun	script of a film
+पटाखे	Noun	firecrackers
+पटाखों	Noun	firecrackers
+पटियाला	Proper noun	Patiala (a city in India)
 पड़ाव	Noun	stop, stage of a journey
 पत्रकारिता	Noun	journalism
+पद्मश्री	Noun	Padma Shri (an honour given by the government of India)
 पद्य	Noun	verse, poetry
 पनदुब्बी	Noun	submarine
+पब्लिक	Noun	the public
+परफेक्ट	Adjective	perfect
+परलोक	Noun	the next world, life after death
 परिवेश	Noun	surroundings, environment
 परिषद्	Noun	council
 परिष्कृत	Adjective	refined, sophisticated
+परीक्षार्थियों	Noun	people taking an exam
+परोक्ष	Adjective	indirect
+पर्दाफाश	Noun	exposing (of a secret or crime)
+पर्दे	Noun	curtains; screen
+पर्सनल	Adjective	personal
+पांचवे	Adjective	fifth
+पांडा	Noun	panda
+पाइप	Noun	pipe
+पाइपलाइन	Noun	pipeline
 पाएंगे	Verb	will find, will get, will be able to
 पाचक	Adjective	digestive
+पारभासी	Adjective	letting some light through, translucent
+पार्किंग	Noun	parking
+पार्ट	Noun	part
 पार्टनर	Noun	partner
+पार्श्व	Noun	side; background
 पावर	Noun	power
+पासवर्ड	Noun	password
+पिंक	Adjective	pink
+पिकनिक	Noun	picnic
+पिकासो	Proper noun	Picasso (a surname)
 पिच	Noun	pitch
+पितरों	Noun	ancestors
+पिताजी	Noun	father (polite)
+पिन	Noun	pin
+पियानिस्ट	Noun	pianist
+पीएचडी	Noun	PhD
+पीटर	Proper noun	Peter (a first name)
+पीड़िता	Noun	victim (a woman)
+पुतिन	Proper noun	Putin (a surname)
+पुनर्वास	Noun	rehabilitation, new housing for people who had to move
 पुरातनतम	Adjective	oldest, most ancient
 पुरूष	Noun	man
 पुरूषों	Noun	men
+पुष्पा	Proper noun	Pushpa (a first name)
+पूँजीवादी	Adjective	capitalist
 पूर्णत	Adverb	completely, fully
 पूर्णतया	Adverb	completely, fully
+पूर्वाभास	Noun	feeling that something will happen
+पूल	Noun	pool
+पेंट	Noun	paint
+पेंटिंग	Noun	painting
+पेट्रोलियम	Noun	petroleum
+पेनसिल	Noun	pencil
+पेनसिलें	Noun	pencils
 पेनाल्टी	Noun	penalty
+पेपर	Noun	paper; exam
+पेमेंट	Noun	payment
+पैक	Noun	pack
+पैकेज	Noun	package
 पैटर्न	Noun	pattern
+पैड	Noun	pad
+पैन	Noun	pan
 पैनल	Noun	panel
+पैरवी	Noun	speaking for somebody, especially in court
+पैरिस	Proper noun	Paris (the capital of France)
 पैलेस	Noun	palace
+पैसेंजर	Noun	passenger
 पॉइंट	Noun	point
+पॉजिटिव	Adjective	positive
+पॉल	Proper noun	Paul (a first name)
+पॉलिटिक्स	Noun	politics
+पॉलिसी	Noun	policy
 पॉवर	Noun	power
+पोकर	Noun	poker (a card game)
 पोजीशन	Noun	position
 पोर्टल	Noun	portal
+पोर्न	Noun	porn
+पोलियो	Noun	polio
 पोस्टर	Noun	poster
 पौत्र	Noun	grandson
+प्रकरण	Noun	affair, case; chapter
+प्रकोष्ठ	Noun	section of an organisation; room
+प्रक्षेपित	Adjective	launched; projected
+प्रखंड	Noun	block, part of a district
 प्रजाति	Noun	species
 प्रजातियाँ	Noun	species (more than one)
 प्रजातियों	Noun	species (more than one)
+प्रतिनिधिमंडल	Noun	delegation
+प्रतिभागियों	Noun	participants
+प्रतिभागी	Noun	participant
 प्रतिरक्षा	Noun	immunity
 प्रतिष्ठित	Adjective	respected, prestigious
 प्रत्याशित	Adjective	expected
@@ -255,222 +902,902 @@
 प्रदूषक	Noun	pollutant
 प्रदूषकों	Noun	pollutants
 प्रदूषित	Adjective	polluted
+प्रदेशाध्यक्ष	Noun	head of a party in a state
+प्रबुद्ध	Adjective	enlightened, educated
+प्रभार	Noun	charge, responsibility
+प्रमाणपत्र	Noun	certificate
+प्रमोशन	Noun	promotion
 प्रयोक्ता	Noun	user
 प्रवाहित	Adjective	flowing
+प्रवृति	Noun	tendency
 प्रवेशद्वार	Noun	entrance
+प्रशिक्षु	Noun	trainee
 प्रस्तावित	Adjective	proposed
+प्राइमरी	Adjective	primary
+प्राइवेट	Adjective	private
 प्राचीनकाल	Noun	ancient times
 प्राचीनतम	Adjective	oldest, most ancient
+प्राणायाम	Noun	breathing exercises in yoga
+प्रायश्चित	Noun	making up for a sin, penance
+प्रायोजित	Adjective	sponsored
 प्रारूप	Noun	format, draft
+प्रिंट	Noun	print
+प्रिंसिपल	Noun	head of a school or college
+प्रियंका	Proper noun	Priyanka (a first name)
+प्रिये	Noun	my dear
+प्रीमियम	Noun	premium
 प्रीमियर	Noun	premier (head of a government); premiere (first showing)
+प्रूफ	Noun	proof
+प्रेग्नेंट	Adjective	pregnant
+प्रेमचंद	Proper noun	Premchand (a Hindi and Urdu writer)
+प्रेमपूर्वक	Adverb	with love
+प्रेशर	Noun	pressure
+प्रेषित	Adjective	sent
 प्रेसिडेंट	Noun	president
+प्रैक्टिस	Noun	practice
+प्रॉडक्ट	Noun	product
+प्रॉपर्टी	Noun	property
+प्रॉब्लम	Noun	problem
+प्रोजेक्ट	Noun	project
+प्रोटेक्शन	Noun	protection
+प्रोटेस्ट	Noun	protest
+प्रोटोकॉल	Noun	protocol
+प्रोडक्ट	Noun	product
+प्रोडक्शन	Noun	production
 प्रोफ़ेसर	Noun	professor
+प्रोफाइल	Noun	profile
+प्रोफेशनल	Adjective	professional
 प्रोफेसर	Noun	professor
+प्रोसेसर	Noun	processor (of a computer)
+प्लस	Noun	plus
 प्लांट	Noun	plant, factory
 प्लान	Noun	plan
+प्लानिंग	Noun	planning
 प्लास्टिक	Noun	plastic
+प्लेटफार्म	Noun	platform
+प्लेटफॉर्म	Noun	platform
+प्लेन	Noun	plane
+प्लेयर	Noun	player
+प्लॉट	Noun	plot
+प्वाइंट	Noun	point
 फंड	Noun	fund
+फंडिंग	Noun	funding
+फटकार	Noun	scolding
+फर्म	Noun	firm, company
+फ़र्निचर	Noun	furniture
+फ़र्नीचर	Noun	furniture
 फ़ायदेमंद	Adjective	beneficial, useful
 फ़िर	Adverb	then, again
+फ़िल्टर	Noun	filter
+फ़ूड	Noun	food
 फ़ेंकना	Verb	to throw
+फ़ेल	Adjective	failed (फ़ेल होना: to fail)
 फ़ेस्टिवल	Noun	festival
+फ़ोर्क	Noun	fork
+फ़ोल्डर	Noun	folder
+फ़्रेंच	Adjective	French
+फ़्लेवर	Noun	flavour
 फाइनल	Noun	final
+फाइलें	Noun	files
 फाउंडेशन	Noun	foundation
+फादर	Noun	father
+फायदेमंद	Adjective	useful, good for somebody
+फायर	Noun	fire
+फायरिंग	Noun	shooting, gunfire
+फार्म	Noun	farm; form (to fill in)
+फास्ट	Adjective	fast
+फिक्स	Adjective	fixed
+फिट	Adjective	fit
+फिटनेस	Noun	fitness
+फिरसे	Adverb	again
+फीचर	Noun	feature
 फीट	Noun	feet (measure of length)
 फीड	Noun	feed
+फील्ड	Noun	field
 फुट	Noun	foot (measure of length)
+फुटबॉल	Noun	football
 फुटेज	Noun	footage
+फुट‍बॉल	Noun	football
+फुल	Adjective	full
+फेक	Adjective	fake
+फेडरेशन	Noun	federation
+फेमस	Adjective	famous
+फेयर	Adjective	fair
+फेल	Adjective	failed (फेल होना: to fail)
+फेवरेट	Adjective	favourite
+फैक्ट्री	Noun	factory
+फैन	Noun	fan
+फैन्स	Noun	fans
+फैमिली	Noun	family
 फॉंट	Noun	font
+फॉन्ट	Noun	font
+फॉर्म	Noun	form (to fill in)
+फॉर्मेट	Noun	format
+फॉलो	Verb	to follow (फॉलो करना: to follow)
+फोकस	Noun	focus
+फोटोग्राफी	Noun	photography
+फोरम	Noun	forum
+फोर्स	Noun	force
+फ्रंट	Noun	front
+फ्री	Adjective	free
+फ्रीडम	Noun	freedom
 फ्रेंच	Adjective	French
+फ्रेंड	Noun	friend
+फ्रेंड्स	Noun	friends
+फ्रेम	Noun	frame
+फ्रॉड	Noun	fraud
+फ्लाइट	Noun	flight
+फ्लू	Noun	flu
+फ्लैश	Noun	flash
+बंदूकें	Noun	guns
+बकबक	Noun	chatter, idle talk
+बक्सर	Proper noun	Buxar (a city in India)
 बगल	Postposition	beside; side
 बडा़	Adjective	big
 बढ़त	Noun	lead, growth
+बदबूदार	Adjective	smelly
+बदसलूकी	Noun	bad behaviour towards somebody
+बयां	Noun	description (बयां करना: to express)
+बर्थ	Noun	berth, bed on a train
+बर्थडे	Noun	birthday
+बर्मा	Proper noun	Burma (now called Myanmar)
+बर्मी	Adjective	Burmese
+बलोचिस्तान	Proper noun	Balochistan (a region of Pakistan)
+बल्ब	Noun	light bulb
 बल्लेबाजी	Noun	batting (cricket)
+बशर्ते	Conjunction	provided that, on condition that
+बसपा	Proper noun	BSP (a political party in India)
+बहरहाल	Adverb	anyway, in any case
+बहाली	Noun	return to an earlier state or job
 बहुधा	Adverb	often
+बहुल	Adjective	with a lot of something, mostly
 बाँटा	Verb	divided, shared out (past of बाँटना)
+बांड	Noun	bond
+बाइबल	Noun	Bible
 बागडोर	Noun	reins, control
+बाग़ी	Noun	rebel
+बाधक	Adjective	in the way, blocking
 बाधित	Adjective	blocked, disrupted
+बाबाजी	Noun	holy man (polite)
+बाबूजी	Noun	father; sir (polite)
+बायो	Noun	short text about yourself
+बारबरा	Proper noun	Barbara (a first name)
+बारीकियां	Noun	details
+बार्सेलोना	Proper noun	Barcelona (a city in Spain)
+बालदार	Adjective	hairy
+बावर्ची	Noun	cook
+बास्टन	Proper noun	Boston (a city in the United States)
+बास्‍केटबॉल	Noun	basketball
+बिज़नस	Noun	business
+बिज़नेस	Noun	business
+बिज़ी	Adjective	busy
+बिलासपुर	Proper noun	Bilaspur (a city in India)
 बिलियन	Noun	billion
+बिल्डर	Noun	builder
+बिल्डिंग	Noun	building
+बीएड	Noun	BEd (a degree for teachers)
+बीटल	Noun	beetle
+बीफ	Noun	beef
+बीबीसी	Proper noun	the BBC
+बीसीसीआई	Proper noun	BCCI (the cricket board of India)
+बुकिंग	Noun	booking
+बुलेट	Noun	bullet
+बेड	Noun	bed
+बेडरूम	Noun	bedroom
+बेनाम	Adjective	without a name
+बेबी	Noun	baby
+बेरहमी	Noun	cruelty
 बेरोजगारी	Noun	unemployment
+बेलगाम	Adjective	out of control
+बेल्ट	Noun	belt
+बेवफाई	Noun	unfaithfulness
+बेसिक	Adjective	basic
 बेसिन	Noun	basin
+बेस्ट	Adjective	best
+बेहोशी	Noun	being unconscious, a faint
+बैंकिंग	Noun	banking
+बैंगलोर	Proper noun	Bangalore (a city in India)
 बैंड	Noun	band
+बैकअप	Noun	backup
+बैक्टीरिया	Noun	bacteria
+बैच	Noun	batch, group
 बैट	Noun	bat
+बैन	Noun	ban
+बैनर	Noun	banner
+बैरल	Noun	barrel
+बैलेंस	Noun	balance
 बॉक्स	Noun	box
+बॉक्सर	Noun	boxer
 बॉडी	Noun	body
+बॉन्ड	Noun	bond
+बॉय	Noun	boy
+बॉर्डर	Noun	border
 बॉल	Noun	ball
 बॉस	Noun	boss
+बॉस्टन	Proper noun	Boston (a city in the United States)
+बोगी	Noun	carriage of a train
+बोनस	Noun	bonus
+बोलबाला	Noun	dominance, great influence
+बोल्ट	Noun	bolt
+बोल्ड	Adjective	bold
+बोस्टन	Proper noun	Boston (a city in the United States)
 बौद्धिक	Adjective	intellectual
+ब्यूटी	Noun	beauty
+ब्रश	Noun	brush
+ब्रह्मचर्य	Noun	living without sex, for religious reasons
+ब्रांच	Noun	branch
 ब्रांड	Noun	brand
+ब्राउज़र	Noun	browser (for the internet)
 ब्राउसर	Noun	browser
+ब्राज़ीली	Adjective	Brazilian
+ब्रायन	Proper noun	Brian (a first name)
+ब्रिगेड	Noun	brigade
+ब्रिज	Noun	bridge; bridge (a card game)
+ब्रिटिशों	Noun	British people
 ब्रितानी	Adjective	British
+ब्रेक	Noun	break; brake
+ब्रेड	Noun	bread
+ब्रेन	Noun	brain
+ब्लड	Noun	blood
+ब्लास्ट	Noun	blast, explosion
+ब्लू	Adjective	blue
+ब्लैक	Adjective	black
+ब्लैकमेल	Noun	blackmail
 ब्लॉक	Noun	block
 ब्लॉग	Noun	blog
 ब्लॉग्स	Noun	blogs
+भरपाई	Noun	making up for a loss
 भव्य	Adjective	grand, magnificent
+भाईजान	Noun	dear brother
+भाईयों	Noun	brothers
+भाईसाहब	Noun	brother, sir (polite)
+भागलपुर	Proper noun	Bhagalpur (a city in India)
 भागीदारी	Noun	participation, partnership
+भाजपा	Proper noun	BJP (a political party in India)
+भावार्थ	Noun	general meaning
 भाषी	Adjective	speaking (a language)
+भुखमरी	Noun	starvation
+भूतपूर्व	Adjective	former
+मंजिला	Adjective	with a certain number of floors
 मकबरा	Noun	tomb, mausoleum
 मकबरे	Noun	tomb, mausoleum
+मज़बूती	Noun	strength, firmness
 मज़ाक	Noun	joke
+मज़ाकिया	Adjective	funny
 मजाक	Noun	joke
+मजिस्ट्रेट	Noun	magistrate
+मतली	Noun	nausea
+मदरसे	Noun	Islamic schools
+मदरसों	Noun	Islamic schools
 मध्यकालीन	Adjective	medieval
+मध्यप्रदेश	Proper noun	Madhya Pradesh (a state in India)
 मध्ययुगीन	Adjective	medieval
 मनोरंजक	Adjective	entertaining
+मप्र	Proper noun	Madhya Pradesh (a state in India)
+मर्डर	Noun	murder
 मसौदा	Noun	draft (of a text)
 मसौदे	Noun	draft (of a text)
+महंत	Noun	head priest of a temple
 महत्ता	Noun	importance
+महत्वहीन	Adjective	unimportant
 महाकवि	Noun	great poet
 महाकाव्य	Noun	epic (long poem)
+महाजन	Noun	moneylender
 महानगरीय	Adjective	metropolitan
+महानता	Noun	greatness
+महानायक	Noun	great hero
 महापालिका	Noun	city council
+महापुरुष	Noun	great man
 महापुरुषों	Noun	great men
+महामंत्री	Noun	general secretary
+महासंघ	Noun	federation
+महासभा	Noun	general assembly
 महोत्सव	Noun	festival
+माइंड	Noun	mind
+माइकल	Proper noun	Michael (a first name)
+माइक्रो	Adjective	micro, very small
+माइक्रोसॉफ्ट	Proper noun	Microsoft
+माउस	Noun	mouse (of a computer)
+माताजी	Noun	mother (polite)
+माधुरी	Proper noun	Madhuri (a first name)
 माधुर्य	Noun	sweetness
 मानकीकृत	Adjective	standardised
 मान्य	Adjective	valid, accepted
+मामाजी	Noun	uncle, your mother's brother (polite)
+मार्क	Proper noun	Mark (a first name)
+मार्केटिंग	Noun	marketing
+मार्टिन	Proper noun	Martin (a first name)
+मिडिल	Adjective	middle
+मिनिस्टर	Noun	minister
+मिनी	Adjective	mini, small
+मिर्ची	Noun	chilli
+मिलिट्री	Noun	military
 मिलियन	Noun	million
 मिशन	Noun	mission
+मिशनरी	Noun	missionary
+मिश्रा	Proper noun	Mishra (a surname)
 मिश्रित	Adjective	mixed
 मीटिंग	Noun	meeting
+मुआवज़ा	Noun	compensation
+मुआवजे	Noun	compensation
 मुगलों	Noun	the Mughals
+मुझपर	Pronoun	on me
+मुझमें	Pronoun	in me
 मुट्ठीभर	Adjective	a handful of
+मुठ्ठी	Noun	fist; handful
 मुद्रक	Noun	printer (person or company)
+मुसलाधार	Adjective	pouring, very heavy (of rain)
+मूड	Noun	mood
+मूषक	Noun	mouse, rat
+मूसलाधार	Adjective	pouring, very heavy (of rain)
+मॅरी	Proper noun	Mary (a first name)
+मेंबर	Noun	member
+मेकअप	Noun	make-up
+मेगा	Adjective	mega, very big
 मेगावाट	Noun	megawatt
 मेजबानी	Noun	hosting
+मेजर	Noun	major (in the army)
+मेडम	Noun	madam
+मेडल	Noun	medal
 मेडिकल	Adjective	medical
+मेडिसिन	Noun	medicine
+मेड्रिड	Proper noun	Madrid (the capital of Spain)
+मेधावी	Adjective	very clever
+मेमोरियल	Noun	memorial
+मेमोरी	Noun	memory
+मेरिट	Noun	merit
 मैक्सिको	Noun	Mexico
+मैग्नीशियम	Noun	magnesium
 मैदानी	Adjective	relating to the plains
 मैन	Noun	man
+मैनुअल	Noun	manual
+मैनेजमेंट	Noun	management
+मैरी	Proper noun	Mary (a first name)
 मैसेज	Noun	message
+मॉडर्न	Adjective	modern
 मॉडल	Noun	model
 मॉडलिंग	Noun	modelling
+मॉली	Proper noun	Molly (a first name)
+मोदीजी	Proper noun	Modi (a politician, said with respect)
+मोनिका	Proper noun	Monica (a first name)
 मोनोऑक्साइड	Noun	monoxide
+मोबाईल	Noun	mobile phone
+मौलिकता	Noun	originality
+म्यांमार	Proper noun	Myanmar
+म्यानमार	Proper noun	Myanmar
+म्युज़ियम	Noun	museum
+म्यूजिक	Noun	music
 म्यूजियम	Noun	museum
+म्यूरियल	Proper noun	Muriel (a first name)
 यानि	Conjunction	that is, in other words
 यापन	Noun	spending or passing (time or your life)
+याहू	Proper noun	Yahoo (a company)
+युक्रेनी	Adjective	Ukrainian
+युगांडा	Proper noun	Uganda
+यूके	Proper noun	the UK
+यूज़	Noun	use (यूज़ करना: to use)
+यूज़र	Noun	user
+यूथ	Noun	young people
+यूनाइटेड	Adjective	united (in names: यूनाइटेड स्टेट्स, the United States)
+यूनिट	Noun	unit
 यूनियन	Noun	union
+यूरिया	Noun	urea (a fertiliser)
 यूरोपियन	Adjective	European
+येमेन	Proper noun	Yemen
+येरुशलयिम	Proper noun	Jerusalem
+यॉर्क	Proper noun	York (न्यू यॉर्क: New York)
+योगासन	Noun	yoga position
+योनी	Noun	vagina
+रखरखाव	Noun	maintenance, looking after something
 रचनाकार	Noun	author, creator of a work
+रजिस्ट्रेशन	Noun	registration
+रडार	Noun	radar
+रबर	Noun	rubber
+रमेश	Proper noun	Ramesh (a first name)
+रहस्यमयी	Adjective	mysterious
 रहित	Adjective	without, free from
+राइट	Noun	right
+राउंड	Noun	round
+राकेश	Proper noun	Rakesh (a first name)
+राजकीय	Adjective	of the state, official
+राजपरिवार	Noun	royal family
+राजभवन	Noun	official home of the governor of a state
 राजसी	Adjective	royal, majestic
+राजू	Proper noun	Raju (a first name)
+राजेंद्र	Proper noun	Rajendra (a first name)
+राजेन्द्र	Proper noun	Rajendra (a first name)
+राज्यमंत्री	Noun	junior minister
 राज्यसभा	Noun	the Rajya Sabha (upper house of India's parliament)
+रातभर	Adverb	all night
+राधिका	Proper noun	Radhika (a first name)
+रामू	Proper noun	Ramu (a first name)
+रायपुर	Proper noun	Raipur (a city in India)
+राशिचक्र	Noun	zodiac
+राष्ट्रध्वज	Noun	national flag
 रासायनिक	Adjective	chemical
+रिंग	Noun	ring
+रिकवरी	Noun	recovery
+रिकॉर्डिंग	Noun	recording
+रिक्वेस्ट	Noun	request
+रिचार्ज	Noun	topping up (a phone)
+रिज़र्व	Noun	reserve
+रिटर्न	Noun	return
+रिटायर	Adjective	retired
 रिपब्लिकन	Adjective	Republican
+रिपोर्टिंग	Noun	reporting
+रिपोर्ट्स	Noun	reports
+रिमोट	Noun	remote control
+रियल	Adjective	real
+रियलिटी	Noun	reality
 रिलीज	Noun	release
+रिलीज़	Noun	release (of a film or product)
+रिव्यू	Noun	review
 रिसर्च	Noun	research
 रीडर	Noun	reader
+रीडिंग	Noun	reading
 रुप	Noun	form, shape
+रूट	Noun	route
+रूपी	Adjective	in the form of
+रेंज	Noun	range
 रेखाचित्र	Noun	sketch, drawing
 रेगिस्तानी	Adjective	desert, relating to deserts
+रेटिंग	Noun	rating
+रेड	Noun	raid; red
 रेतीले	Adjective	sandy
+रेनकोट	Noun	raincoat
+रेप	Noun	rape
 रेस	Noun	race
+रेसिपी	Noun	recipe
+रैंक	Noun	rank
+रैंकिंग	Noun	ranking
+रैकेट	Noun	racket; illegal business
 रैपर	Noun	rapper
 रैली	Noun	rally
+रॉबर्ट	Proper noun	Robert (a first name)
+रॉबिन	Proper noun	Robin (a first name)
+रॉयल	Adjective	royal
+रोजाने	Adverb	every day
 रोमन	Adjective	Roman
+रोमांटिक	Adjective	romantic
+रोमांस	Noun	romance
+रोमानियाई	Adjective	Romanian
+रोमैंटिक	Adjective	romantic
+रोष	Noun	anger
+रोहन	Proper noun	Rohan (a first name)
+रोहित	Proper noun	Rohit (a first name)
+लंच	Noun	lunch
+लंबित	Adjective	pending, not yet decided
+लकी	Adjective	lucky
 लक्षित	Adjective	targeted
 लगाव	Noun	attachment, fondness
+लन्च	Noun	lunch
+लम्हे	Noun	moment, moments
+लम्हों	Noun	moments
 लाइट	Noun	light
+लाइफ	Noun	life
 लाइव	Adjective	live (broadcast)
+लामा	Noun	lama (a Buddhist teacher)
 लालकिले	Noun	the Red Fort (in Delhi)
 लिंक	Noun	link
+लिंकन	Proper noun	Lincoln (a surname)
+लिंडा	Proper noun	Linda (a first name)
+लिपस्टिक	Noun	lipstick
+लिबरल	Adjective	liberal
+लिहाज	Noun	respect, consideration (इस लिहाज से: from this point of view)
+लीडर	Noun	leader
+लीवर	Noun	liver
+लुइस	Proper noun	Louis (a first name)
+लूटमार	Noun	looting, robbery
+लूसी	Proper noun	Lucy (a first name)
 लेक	Noun	lake
+लेजर	Noun	laser
+लेटर	Noun	letter
+लेडी	Noun	lady
+लेनदेन	Noun	payment, dealings with money
+लेबल	Noun	label
+लेवल	Noun	level
+लैंडिंग	Noun	landing
 लैटिन	Noun	Latin
+लैपटॉप	Noun	laptop
+लॉक	Noun	lock
+लॉजिक	Noun	logic
+लॉटरी	Noun	lottery
+लॉन्च	Noun	launch (लॉन्च करना: to launch)
+लॉर्ड	Noun	lord
+लॉलीपॉप	Noun	lollipop
+लोकल	Adjective	local
+लोकसंख्या	Noun	population
+लोकेशन	Noun	location
+लोड	Noun	load
+लौरी	Proper noun	Laurie (a first name)
+वक्तव्य	Noun	statement
 वजन	Noun	weight
+वधू	Noun	bride
+वनडे	Noun	one-day match (in cricket)
+वफ़ादारी	Noun	loyalty
 वरन	Conjunction	but rather
 वर्गीकृत	Adjective	classified
+वर्जिन	Noun	virgin
+वर्ड	Noun	word
 वर्ल्ड	Noun	world
 वर्षीय	Adjective	years old (after a number)
+वस्तुतः	Adverb	in fact, really
+वाइफ	Noun	wife
+वाइरस	Noun	virus
+वाक्यांश	Noun	phrase
+वाम	Adjective	left
+वामपंथ	Noun	the political left
+वायरल	Adjective	viral
+वायरलेस	Adjective	wireless
+वायरस	Noun	virus
+वायलिन	Noun	violin
+वारंटी	Noun	warranty
+वार्ड	Noun	ward
 वार्मिंग	Noun	warming
 वाले	Particle	the one who, the ones who (like -er in reader)
 वालों	Particle	the ones who (like -ers in readers)
 वाशिंगटन	Noun	Washington
+विंग	Noun	wing
+विंडोज	Proper noun	Windows (a computer system)
 विकेट	Noun	wicket (cricket)
+विगत	Adjective	past, last
+विघटित	Adjective	broken up, dissolved
+विचलित	Adjective	upset, disturbed
+विजन	Noun	vision
+विजिट	Noun	visit
 विडियो	Noun	video
+वित्तमंत्री	Noun	finance minister
+विदाई	Noun	farewell
 विधायी	Adjective	legislative
+विधिवत	Adverb	properly, by the rules
+विन्यास	Noun	arrangement, layout
+विपत्तिजनक	Adjective	disastrous
 विरूद्ध	Postposition	against
+विलुप्त	Adjective	extinct
+विवेकी	Adjective	sensible, wise
+विशेषाधिकार	Noun	privilege
 विश्वसनीय	Adjective	reliable, trustworthy
+विश्वसनीयता	Noun	being trustworthy
+विस्थापित	Adjective	forced to leave home, displaced
 वीं	Particle	-th (after a number)
+वीरेंद्र	Proper noun	Virendra (a first name)
+वीरेन्द्र	Proper noun	Virendra (a first name)
+वृंदावन	Proper noun	Vrindavan (a town in India)
+वृक्षारोपण	Noun	planting of trees
 वृहत	Adjective	large, extensive
 वृहद	Adjective	large, extensive
 वें	Particle	-th (after a number)
+वेज	Adjective	vegetarian
+वेतनमान	Noun	pay scale
 वेब	Noun	the web (internet)
+वेस्ट	Noun	west
+वेस्टइंडीज	Proper noun	West Indies
+वैट	Noun	VAT (a tax)
 वैधानिक	Adjective	legal, constitutional
+वैन	Noun	van
+वैष्णव	Noun	worshipper of Vishnu
+वॉयस	Noun	voice
+वॉल्यूम	Noun	volume
 वोट	Noun	vote
+वोटर	Noun	voter
 वोटिंग	Noun	voting
+वोटों	Noun	votes
+वोल्टेज	Noun	voltage
+व्यतीत	Adjective	spent, passed (of time)
+व्यवसायिक	Adjective	commercial; professional
 व्यापारिक	Adjective	commercial, relating to trade
+व्हाइट	Adjective	white
+व्हाट्सएप	Proper noun	WhatsApp (a messaging app)
+शंकराचार्य	Noun	Shankaracharya (a title of Hindu religious leaders)
 शटल	Noun	shuttle
+शरारती	Adjective	naughty
+शरिया	Noun	Islamic law
+शर्ट	Noun	shirt
+शर्मिंदा	Adjective	ashamed, embarrassed
 शहरीकरण	Noun	urbanisation
+शाकारी	Adjective	vegetarian
+शापिंग	Noun	shopping
+शासकीय	Adjective	of the government, official
+शिफ़्ट	Noun	shift
+शिया	Noun	Shia (a follower of one branch of Islam)
+शिलान्यास	Noun	laying the first stone of a building
+शिवजी	Proper noun	Shiva (a Hindu god)
+शिवसेना	Proper noun	Shiv Sena (a political party in India)
+शिवाजी	Proper noun	Shivaji (a king of the Marathas in the 17th century)
+शीट	Noun	sheet
 शील्ड	Noun	shield
+शुक्ला	Proper noun	Shukla (a surname)
+शुगर	Noun	sugar; diabetes
+शुद्धता	Noun	purity
 शुभारंभ	Noun	beginning, launch
 शुरु	Noun	beginning (शुरु करना: to start)
 शुरूआत	Noun	beginning
 शुरूआती	Adjective	early, initial
+शूट	Noun	filming; shoot
+शेड	Noun	shed; shade of colour
+शेड्यूल	Noun	schedule
+शेयर	Noun	share (of a company; शेयर करना: to share)
+शेयरों	Noun	shares (of a company)
 शॉट	Noun	shot
+शॉप	Noun	shop
+शॉपिंग	Noun	shopping
+शॉर्ट	Adjective	short
+शौकिया	Adjective	amateur, done as a hobby
+श्रीकृष्ण	Proper noun	Krishna (a Hindu god)
+श्रीराम	Proper noun	Rama (a Hindu god)
 श्रृंखला	Noun	series, chain
 श्रृंखलाओं	Noun	series, chains
 श्रृंगार	Noun	adornment, make-up
 संकलित	Adjective	compiled, collected
+संकेतक	Noun	indicator
 संगीतमय	Adjective	musical
 संघटक	Noun	component, ingredient
 संघात्मक	Adjective	federal
 संचालन	Noun	operation, management
 संचालित	Adjective	operated, run
 संचिका	Noun	file
+संजीव	Proper noun	Sanjeev (a first name)
+संज्ञान	Noun	notice, awareness (संज्ञान लेना: to take official notice)
+संडे	Noun	Sunday
+संतोषजनक	Adjective	satisfactory
+संदीप	Proper noun	Sandeep (a first name)
+संपादित	Adjective	edited
 संरक्षक	Noun	patron, protector
 संवत्	Noun	year (in the Hindu calendar)
+सउदी	Adjective	Saudi
+सचिन	Proper noun	Sachin (a first name)
+सतीश	Proper noun	Satish (a first name)
+सत्यता	Noun	truth
+सत्संग	Noun	meeting to sing and hear religious teaching
+सदस्यीय	Adjective	with a certain number of members
+सपा	Proper noun	SP (a political party in India)
+सपोर्ट	Noun	support
+सप्लाई	Noun	supply
 सफलतापूर्वक	Adverb	successfully
+सफाया	Noun	wiping out
+सबका	Pronoun	everybody's
+सबकी	Pronoun	everybody's
 सबकुछ	Particle	everything
 सबके	Particle	everyone's
+सबने	Pronoun	everybody
+सब्सिडी	Noun	subsidy
+समझदारी	Noun	good sense
+समता	Noun	equality
 सममितीय	Adjective	symmetrical
+समाजसेवी	Noun	a person who does social work
+समाजिक	Adjective	social
+समाहित	Adjective	included, contained
+समुचित	Adjective	proper, suitable
+सम्भाल	Noun	care, looking after something
+सम्मलेन	Noun	conference
+सरेंडर	Noun	surrender
+सरोकार	Noun	concern, connection
+सर्किट	Noun	circuit
 सर्च	Noun	search
 सर्जरी	Noun	surgery
+सर्जिकल	Adjective	surgical
+सर्टिफिकेट	Noun	certificate
+सर्वशक्तिमान	Adjective	all-powerful, almighty
 सर्वे	Noun	survey
+सर्वोत्कृष्ट	Adjective	best, most excellent
+सलामती	Noun	safety, well-being
 सवारी	Noun	ride, passenger
+सशक्तिकरण	Noun	giving people more power over their lives
+सहकारिता	Noun	cooperation
+सहभागिता	Noun	taking part
 सहिष्णुता	Noun	tolerance
+साइंस	Noun	science
+साइज़	Noun	size
 साइट	Noun	site, website
+साइटों	Noun	sites, websites
 साइड	Noun	side
+साइन	Noun	signature; sign
+साइबर	Adjective	cyber, on the internet
+साईट	Noun	site, website
+साउंड	Noun	sound
+साउथ	Noun	south
 साक्षरता	Noun	literacy
+साक्षात	Adverb	in person, before your eyes
+सापेक्षवाद	Noun	theory of relativity
 सामंत	Noun	feudal lord
 सामंतों	Noun	feudal lords
 सामान्यत	Adverb	usually, generally
 सामान्यतया	Adverb	generally, usually
 साहित्यकार	Noun	writer, literary author
+साहित्यकारों	Noun	writers of literature
+साहेब	Noun	sir
+सिंगर	Noun	singer
 सिंगल	Adjective	single
 सिक्यूरिटी	Noun	security
+सिक्योरिटी	Noun	security
+सिगनल	Noun	signal
+सिग्नल	Noun	signal
 सिटी	Noun	city
+सिन्हा	Proper noun	Sinha (a surname)
+सिम	Noun	SIM card
+सिलेंडर	Noun	cylinder
+सिल्वर	Noun	silver
+सिवा	Postposition	except, apart from
 सिवाय	Postposition	except, apart from
 सिविल	Adjective	civil
+सिस्टर	Noun	sister
+सीईओ	Noun	CEO, head of a company
+सीएम	Noun	chief minister of a state
+सीक्रेट	Noun	secret
 सीजन	Noun	season
+सीडी	Noun	CD
 सीन	Noun	scene
+सीनियर	Adjective	senior
+सीबीआई	Proper noun	CBI (the national police for serious crimes in India)
+सीमेंट	Noun	cement
+सीरियल	Noun	TV series
 सीरीज	Noun	series
+सीरीज़	Noun	series
+सीसीटीवी	Noun	CCTV, security camera
+सुचारू	Adjective	smooth, running well
+सुधीर	Proper noun	Sudhir (a first name)
+सुनियोजित	Adjective	well planned
+सुनीता	Proper noun	Sunita (a first name)
+सुनील	Proper noun	Sunil (a first name)
+सुपर	Adjective	super
+सुपरस्टार	Noun	superstar
+सुपरहिट	Noun	big hit (of a film or song)
 सुप्रसिद्ध	Adjective	well-known, famous
 सुप्रीम	Adjective	supreme
+सुभाष	Proper noun	Subhash (a first name)
 सुलेखन	Noun	calligraphy
 सुश्री	Particle	Ms
+सुसाइड	Noun	suicide
 सूक्ष्म	Adjective	tiny, subtle
+सूचकांक	Noun	index (a number for comparing prices or amounts over time)
+सूज़न	Proper noun	Susan (a first name)
+सूट	Noun	suit
+सूप	Noun	soup
+सेंचुरी	Noun	century (in cricket, a hundred runs)
 सेंटर	Noun	centre
+सेंट्रल	Adjective	central
+सेंसर	Noun	sensor; censor
 सेकंड	Noun	second (unit of time)
+सेकेंड	Noun	second
+सेक्टर	Noun	sector
+सेक्युलर	Adjective	secular
 सेक्रेटरी	Noun	secretary
 सेक्शन	Noun	section
+सेक्सी	Adjective	sexy
 सेट	Noun	set
+सेनानी	Noun	fighter, soldier
 सेनेट	Noun	senate
 सेनेटर	Noun	senator
+सेमीफाइनल	Noun	semi-final
+सेलिब्रिटी	Noun	celebrity
+सेल्स	Noun	sales
+सेल्सियस	Noun	Celsius
 सेशन	Noun	session
+सैंकड़ों	Adjective	hundreds of
+सैंडविच	Noun	sandwich
+सैकड़ों	Adjective	hundreds of
+सैटेलाइट	Noun	satellite
+सैम	Proper noun	Sam (a first name)
+सैलरी	Noun	salary
+सैली	Proper noun	Sally (a first name)
+सोनिया	Proper noun	Sonia (a first name)
+सोनू	Proper noun	Sonu (a first name)
+सोफे	Noun	sofas
+सोर्स	Noun	source
 सोलर	Adjective	solar
 सोशल	Adjective	social
+सोसाइटी	Noun	society; housing association
+सोसायटी	Noun	society; housing association
+स्काई	Noun	sky
+स्किल	Noun	skill
+स्कीइंग	Noun	skiing
+स्कीम	Noun	scheme
+स्केटिंग	Noun	skating
+स्केल	Noun	scale; ruler
+स्कैन	Noun	scan
+स्कैनर	Noun	scanner
 स्कॉटिश	Adjective	Scottish
 स्कोर	Noun	score
+स्टंट	Noun	stunt
+स्टडी	Noun	study
 स्टाइल	Noun	style
+स्टाफ़	Noun	staff
+स्टार्ट	Noun	start (स्टार्ट करना: to start)
+स्टील	Noun	steel
 स्टूडियो	Noun	studio
+स्टूडेंट	Noun	student
+स्टूडेंट्स	Noun	students
 स्टेज	Noun	stage
 स्टेट	Noun	state
+स्टेला	Proper noun	Stella (a first name)
+स्टैंड	Noun	stand
+स्टैंडर्ड	Noun	standard
+स्टैम्प	Noun	stamp
+स्टॉप	Noun	stop
 स्टोर	Noun	store
+स्टोरी	Noun	story
+स्ट्राइक	Noun	strike
+स्ट्रीट	Noun	street
+स्ट्रोक	Noun	stroke
+स्तरीय	Adjective	of a certain level (उच्च स्तरीय: high-level)
 स्थानांतरित	Adjective	transferred, moved
+स्पा	Noun	spa
 स्पीकर	Noun	speaker
+स्पीच	Noun	speech
+स्पीड	Noun	speed
+स्पेक्ट्रम	Noun	spectrum
+स्पेनिश	Adjective	Spanish
+स्पेशल	Adjective	special
+स्पेस	Noun	space
+स्पोर्ट्स	Noun	sports
+स्प्रे	Noun	spray
+स्मार्ट	Adjective	smart
+स्मिथ	Proper noun	Smith (a surname)
+स्मॉग	Noun	smog
+स्लिम	Adjective	slim
 स्वरुप	Noun	form, nature
+स्वर्णिम	Adjective	golden
+स्वाभिमान	Noun	self-respect
+स्वामीजी	Noun	religious teacher (polite)
+स्विच	Noun	switch
+स्विजरलैंड	Proper noun	Switzerland
+स्विस	Adjective	Swiss
+स्वीट	Adjective	sweet
+स्वीडिश	Adjective	Swedish
+स्वेटर	Noun	jumper, sweater
+हँसमुख	Adjective	cheerful
+हनुमानजी	Proper noun	Hanuman (a Hindu god)
+हममें	Pronoun	in us, among us
+हमलोग	Pronoun	we
+हमसे	Pronoun	from us, to us
+हरफनमौला	Noun	all-rounder, a person who is good at many things
+हरासत	Noun	custody, being held by the police
+हरिद्वार	Proper noun	Haridwar (a city in India)
+हरीश	Proper noun	Harish (a first name)
+हस्पताल	Noun	hospital
+हाइवे	Noun	motorway, main road
+हाईकोर्ट	Noun	high court
+हाईवे	Noun	motorway, main road
+हाजी	Noun	a Muslim who has been to Mecca
 हाफ	Adjective	half
+हार्ट	Noun	heart
+हार्ड	Adjective	hard
 हार्डवेयर	Noun	hardware
+हार्मोन	Noun	hormone
+हालचाल	Noun	how somebody is (हालचाल पूछना: to ask how somebody is)
+हावी	Adjective	dominant, having the upper hand
+हिचकिचाहट	Noun	hesitation
 हिट	Noun	hit
+हिटलर	Proper noun	Hitler (a surname)
 हिमनद	Noun	glacier
 हिमालयी	Adjective	Himalayan
+हिस्ट्री	Noun	history
+हुक	Noun	hook
+हुमायून	Proper noun	Humayun (a Mughal emperor)
+हें	Verb	they are, we are, you are (usually written हैं)
+हेड	Noun	head
+हेनरी	Proper noun	Henry (a first name)
+हेरोइन	Noun	heroin (a drug)
+हेलमेट	Noun	helmet
+हेलेन	Proper noun	Helen (a first name)
+हेल्थ	Noun	health
+हेल्प	Noun	help
+हेल्लो	Interjection	hello
+हैंड	Noun	hand
+हैंडबैग	Noun	handbag
+हैंडल	Noun	handle
+हैक	Noun	hack (हैक करना: to hack)
+हैप्पी	Adjective	happy
+हैरिस	Proper noun	Harris (a surname)
+हैरी	Proper noun	Harry (a first name)
+हैलो	Interjection	hello
+हॉट	Adjective	hot
 हॉल	Noun	hall
+हॉस्पिटल	Noun	hospital
+होटेल	Noun	hotel
+होठों	Noun	lips
+होनोलूलू	Proper noun	Honolulu (a city in Hawaii)
+होमवर्क	Noun	homework
+होलिका	Proper noun	Holika (a demon in the story behind the festival of Holi)
+होस्ट	Noun	host
+होस्टिंग	Noun	hosting

@@ -586,3 +586,6 @@ de repente	suddenly
 de vez em quando	from time to time, now and then
 de esquerda	left-wing
 de direita	right-wing
+sem fins lucrativos	non-profit
+aspirador de pó	vacuum cleaner
+chegar lá	to get there, to succeed

@@ -920,3 +920,4 @@
 весело	Adverb	cheerfully; it is fun
 сторона	Noun	side; direction
 пожалуй	Adverb	perhaps, I think
+мясной	Adjective	meat, made of meat (мясной суп: meat soup)
