@@ -6,7 +6,9 @@
  *
  * - "* + *" or "* ~ *": the same elements are ":not(:first-child)" (wrap it in :where() to keep the weight);
  * - a :has() inside :not() whose argument goes on to a sibling ("+" or "~"): say "not chosen" the positive way;
- * - a :has() with no element before it, at the start of a selector: name the elements it is asked of.
+ * - a :has() with no element before it, at the start of a selector: name the elements it is asked of;
+ * - a :has() that decides about every element under it (".a:has(.b) *"): give .a a class instead (29 Dec 2026: opening a
+ *   word took three times as long).
  */
 import { describe, expect, it } from 'vitest';
 
@@ -64,6 +66,7 @@ export function costlyForStyleChanges(selector: string): string | null {
   if (/\*\s*[+~]\s*\*/.test(selector)) return '"* + *" or "* ~ *"';
   if (notArguments(selector).some((argument) => argument.includes(':has(') && /\)\s*[+~]/.test(argument))) return ':has() inside :not() going on to a sibling';
   if (/^:has\(/.test(selector)) return 'a :has() with no element before it';
+  if (/:has\(.*\)\s.*(?<![\w)\]-])\*$/.test(selector)) return 'a :has() that decides about every element under it';
   return null;
 }
 
@@ -72,6 +75,9 @@ describe('style rules', () => {
     expect(costlyForStyleChanges('.a > * + *')).not.toBeNull();
     expect(costlyForStyleChanges('.r > button:not(:is(.on, :has(> input:checked)) + *)')).not.toBeNull();
     expect(costlyForStyleChanges(':has(.x) ~ .y')).not.toBeNull();
+    expect(costlyForStyleChanges('.a:has(.b) :is(.c, .d) *')).not.toBeNull();
+    expect(costlyForStyleChanges('.a:has(.b) .c')).toBeNull();
+    expect(costlyForStyleChanges('.a:has(> .b + *)')).toBeNull();
     expect(costlyForStyleChanges('.a > :where(:not(:first-child))')).toBeNull();
     expect(costlyForStyleChanges('.x:not(:has(.y)) .z')).toBeNull();
   });
