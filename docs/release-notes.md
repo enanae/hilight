@@ -38,7 +38,7 @@ Released on 1 January 2027, with the changes from 25 to 31 December.
 
 ### Words and definitions
 
-- All the forms of a word now share one level, in every language where HiLight knows the forms. For example, *niño* and *niña* share a level in Spanish, and so do *ich* and *mich* in German. If you gave two forms of a word different levels before, the word usually gets the level you set last. Pairs such as *niño* and *niña* keep both levels.
+- All the forms of a word now share one level, in every language where HiLight knows the forms. For example, *niño* and *niña* share a level in Spanish, and so do *ich* and *mich* in German. If you gave two forms of a word different levels before, the word now usually has the level you set last. For pairs such as *niño* and *niña*, both of the levels you set before this version are kept.
 - A few words in Vietnamese and Chinese that were split before are now shown as one word, such as *một cách* in Vietnamese. If you marked the parts before, the whole word is Unknown until you choose a level for it.
 - When you ignore a word, all the forms of the word are now ignored.
 - The most common definition is now shown first for many more everyday words, in 22 languages.
