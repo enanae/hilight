@@ -513,4 +513,4 @@ disposta	Adjective	willing, ready
 parti	Noun	parts; area (da queste parti: around here)
 parti	Verb	you leave
 averci	Verb	to have (averci fame: to be hungry)
-CEO	Noun	chief executive officer, the head of a company
+ceo	Noun	chief executive officer, the head of a company

@@ -188,4 +188,4 @@ habitué	Noun	a regular (at a café or shop)
 envers	Noun	back, wrong side
 vieil	Adjective	old (un vieil homme: an old man)
 démarche	Noun	step, procedure (faire les démarches: to do the paperwork); way of walking
-Galles	Noun	Wales (le pays de Galles: Wales)
+galles	Noun	Wales (le pays de Galles: Wales)
