@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { meaningParts, shownLemma, wordOfMeaning, wordSenses } from '../src/app/components/word-panel/senses';
+import { shownLemma, wordOfMeaning, wordSenses } from '../src/app/components/word-panel/senses';
+import { meaningParts } from '../src/dictionary/explanation';
 import type { DictionaryEntry } from '../src/types';
 
 describe('meaningParts', () => {

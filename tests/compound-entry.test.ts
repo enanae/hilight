@@ -14,6 +14,12 @@ describe('a compound defined by its parts', () => {
     });
   });
 
+  it("leaves out the explanations in brackets, and keeps a bracket that is part of the meaning", () => {
+    const read = (first: string, last: string) => compoundEntry('x', [entry('a', first), entry('b', last)])?.definitions[0]?.text;
+    expect(read('banana (fruit or tree)', 'leaf (part of a plant), sheet')).toBe('banana + leaf');
+    expect(read('water', 'to fly (here)')).toBe('water + to fly (here)');
+  });
+
   it('is none when a part has no meaning', () => {
     expect(compoundEntry('x', [entry('a', 'one'), { word: 'b', phonetic: '', definitions: [] }])).toBeNull();
   });

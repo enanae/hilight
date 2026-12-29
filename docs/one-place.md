@@ -52,6 +52,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How many words were looked up for every 100 read in a chapter | `chapterRates` in `src/diary/look-ups.ts` | `tests/progress.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
 | What is downloaded, when, and what works without internet: [`downloads.md`](downloads.md) | `src/downloads/` fetches, checks, stores and removes. `src/app/download-state.ts` says how far a download is | `tests/guards/one-place.test.ts` |
+| What is the definition and what is the explanation in brackets after it, on a short line and in a definition made of two words ("banana + leaf") | `src/dictionary/explanation.ts` | `tests/compound-entry.test.ts`, `tests/word-panel-senses.test.ts` |
+| Which pieces of a Korean word may be its parts, and what each means there | `src/dictionary/korean-parts.ts` | `tests/korean-parts.test.ts` |
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
 | When something stored on the device is out of date | `src/stored-versions.ts` | `tests/guards/stored-versions.test.ts`, `tests/guards/stored-definitions.test.ts` |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |

@@ -11,7 +11,7 @@ import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { definitionsPicked } from '../../picked-definition';
-import { isMeaningBracket } from '../word-panel/senses';
+import { isMeaningBracket } from '../../../dictionary/explanation';
 import { closestText } from '../../closest-text';
 import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '../../shown-definition';
 import { defineGroups, flatSenses } from './define-groups';
