@@ -29,6 +29,7 @@ import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
 import { pageAnswer, wiktionaryAnswer } from '../../e2e/lib/network.mjs';
 import { storeSomethingToRename, TEXT_FIELDS } from '../../e2e/lib/text-fields.mjs';
 import { handIn } from './finger/order.mjs';
+import { openingsIn } from './openings.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -50,6 +51,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
 /** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
 const theHand = handIn(join(out, 'finger'));
+/** Openings from the Home Screen, held step by step (openings.js). */
+const openings = openingsIn(out, {
+  hand: theHand,
+  serve: (version) => (dist = VERSIONS[version]),
+  report: (report) => {
+    console.log(`REPORT ${JSON.stringify(report)}`);
+    appendFileSync(join(out, 'report.jsonl'), `${JSON.stringify(report)}\n`);
+  },
+});
 const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
@@ -356,6 +366,16 @@ async function answer(request, response) {
     dist = folder;
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ build: buildOf(folder) }));
   }
+  if (url.pathname === '/probe/appearance') {
+    await openings.appearance(url.searchParams.get('look'));
+    return response.writeHead(204).end();
+  }
+  if (url.pathname === '/probe/openings') {
+    response.writeHead(204).end();
+    const updated = [1, 2, 3].map((n) => ({ name: `updated-${n}`, version: 'now' }));
+    void openings.walk(existsSync(VERSIONS.before) ? [{ name: 'installed', version: 'before' }, ...updated] : [{ name: 'installed', version: 'now' }]);
+    return;
+  }
   if (url.pathname === '/probe/close-safari') {
     response.writeHead(204).end();
     void closeAndReopenSafari(url.searchParams.get('address') ?? `http://localhost:${port}/hilight/`);
@@ -426,6 +446,7 @@ async function answer(request, response) {
   }
   if (url.pathname === '/hilight/') noteOpened(`http://localhost:${request.socket.localPort}${request.url}`);
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
+  await openings.letThrough(url.pathname);
   const site = request.socket.localPort === besidePort ? VERSIONS.now : dist;
   let path = normalize(join(site, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
   if (!path.startsWith(site)) return response.writeHead(403).end();
@@ -434,6 +455,8 @@ async function answer(request, response) {
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(site, 'index.html');
   let data = readFileSync(path);
   if (path.endsWith('.html')) {
+    // A name of their own for the updated version's launch pictures (openings.js): does iOS fetch them then?
+    if (packAsked.includes('named') && site === VERSIONS.now) data = data.toString().replaceAll(/(\/launch\/[\w-]+\.png)/g, '$1?new');
     data = data.toString().replace('</head>', `${SCRIPTS.map((src) => `<script src="/probe/${src}"></script>`).join('')}</head>`);
   }
   // Not no-store: a browser keeps no such page for Back, as it does HiLight's own (leave-and-return.js).

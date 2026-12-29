@@ -71,7 +71,8 @@ export function App() {
   const hasBook = shownBook.value !== null || opening.value !== null || openFailure.value !== null;
   const welcome = useHomeScreenWelcome();
   const reading = readingPart.value;
-  useEffect(() => {
+  // Before the screen is drawn, so that the band behind the status bar changes in the same frame (theme.ts).
+  useLayoutEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
   // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
