@@ -126,6 +126,29 @@ export async function phoneLongDefinitionMovesTheLinesOnce(ctx) {
   noWaitShown(pictures);
 }
 
+/** A card scrolled to the end of a long definition flies off as it was, not from its top. */
+export async function phoneAScrolledCardFliesOffAsItWas(ctx) {
+  const page = await openCard(ctx, SMALL_PHONE, { definitions: LONG, wait: 0 });
+  await page.clickButton('Show the definition');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .practice-def-main'), { message: 'the definition' });
+  const at = await page.evaluate(() => {
+    const text = document.querySelector('.sort-card:not(.under) .sort-card-text');
+    text.scrollTop = 40;
+    new MutationObserver((changes) => {
+      const copy = changes.flatMap(({ addedNodes }) => [...addedNodes]).find((node) => node.classList?.contains('sort-card'));
+      if (copy) window.__copyScrolled ??= copy.querySelector('.sort-card-text').scrollTop;
+    }).observe(document.querySelector('.sort-stack'), { childList: true });
+    return { ...window.__e2e.rect(text), scrolled: text.scrollTop };
+  });
+  assert.equal(at.scrolled, 40, 'the text of the card scrolls');
+  await page.touch('touchStart', [{ x: at.x - 60, y: at.y }]);
+  for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x: at.x - 60 + 30 * i, y: at.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__copyScrolled !== undefined, { message: 'the card sent off' });
+  assert.equal(await page.evaluate(() => window.__copyScrolled), 40, 'the card flies off as it was scrolled');
+  await page.close();
+}
+
 export async function phoneNoDefinitionMovesTheLinesOnceAtMost(ctx) {
   onlyTheLinesMovedOnce(await picturesOfShowing(await openCard(ctx, PHONE, { definitions: null, wait: 0 }), 'phone-none'));
 }

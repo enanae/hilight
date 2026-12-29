@@ -43,7 +43,7 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   // The word whose definition was asked for: each card starts without it.
   const [shownFor, setShownFor] = useState<string | null>(null);
   const shown = shownFor === item.word;
-  // The whole room above the answers takes the swipe, not the card alone, whose height follows its sentence.
+  // The whole room above the answers takes the swipe, not the card alone: a swipe may start beside or under it.
   useSwipe(card, (side) => answerWord({ level: side === 'right' ? KNOWN : UNKNOWN }), at, body);
   const cameBack = useCameBack(at);
   const showButton = (

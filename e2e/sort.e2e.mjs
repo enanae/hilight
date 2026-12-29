@@ -684,4 +684,8 @@ export async function phoneVeryLargeTextShowsTheSentence(ctx) {
   }));
   assert.ok(at.sentence.top + 48 < at.answers, `the sentence starts above the answers (${at.sentence.top}, answers from ${at.answers})`);
   assert.ok(at.sentence.bottom <= at.answers || at.scrolls === 'pan-y', `a longer one can be scrolled to (${JSON.stringify(at)})`);
+  await page.evaluate(() => [...document.querySelectorAll('.sort-band .level-band button')].at(-1).click());
+  await page.waitFor(() => document.querySelector('.sort-last'), { message: 'the line for the word answered' });
+  const line = await page.evaluate(() => ({ foot: document.querySelector('.sort-last-word').getBoundingClientRect().bottom, card: document.querySelector('.sort-stack').getBoundingClientRect().top }));
+  assert.ok(line.foot <= line.card, `the word answered stands clear of the card (${JSON.stringify(line)})`);
 }

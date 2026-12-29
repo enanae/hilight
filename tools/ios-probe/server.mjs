@@ -233,8 +233,10 @@ async function closeAndReopenSafari(address) {
 
 const FILM = join(out, 'film.mov');
 let camera = null;
+/** Answers once the simulator says that it films ("Recording started"): on a busy Mac that takes ten seconds. */
 function startFilm() {
-  camera = spawn('xcrun', ['simctl', 'io', 'booted', 'recordVideo', '--codec=h264', '--force', FILM], { stdio: 'inherit' });
+  camera = spawn('xcrun', ['simctl', 'io', 'booted', 'recordVideo', '--codec=h264', '--force', FILM]);
+  return new Promise((filming) => camera.stderr.on('data', (said) => /started/i.test(said) && filming()));
 }
 /** Ends the film and writes each picture of it that differs from the one before, named by its time. */
 async function picturesOfFilm(name) {
@@ -439,9 +441,9 @@ async function answer(request, response) {
     }
     return response.writeHead(204).end();
   }
-  // A film of the simulator's screen: ?start, then ?name=, answered once its pictures are in the folder (film-pictures.swift).
+  // A film of the simulator's screen: ?start, answered once it films, then ?name=, answered once its pictures are in the folder (film-pictures.swift).
   if (url.pathname === '/probe/film') {
-    if (url.searchParams.has('start')) startFilm();
+    if (url.searchParams.has('start')) await startFilm();
     else await picturesOfFilm((url.searchParams.get('name') ?? 'film').replace(/[^\w-]/g, '')).catch((error) => console.log(`FILM FAILED: ${error.message}`));
     return response.writeHead(204).end();
   }

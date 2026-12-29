@@ -83,7 +83,7 @@
     // The simulator draws seconds behind the page: it is let catch up before and after the press.
     await sleep(10000);
     await post('/probe/film?start');
-    await sleep(6000);
+    await sleep(2000);
     const moves = movesFor(3000);
     await press('Show the definition');
     await report('shown', { word: word(), moves: await moves, definition: find('.sort-definition')?.textContent });

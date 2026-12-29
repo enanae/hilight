@@ -1,7 +1,7 @@
 /**
  * Keeps a box from shrinking from card to card, so that the answers under it stay under the pointer (Ane's
- * press-in-place rule). Beside the list on a computer the answers follow the card; a shorter sentence on the next card
- * would otherwise lift them away from the pointer that just pressed one (R17 finding F3).
+ * press-in-place rule): a shorter sentence on the next card would otherwise lift them away from the pointer that just
+ * pressed one (R17 finding F3).
  */
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
