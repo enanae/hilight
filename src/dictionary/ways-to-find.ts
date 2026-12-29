@@ -13,8 +13,7 @@ import type { Casing } from './casing';
 import { nameForms } from './compounds';
 import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
 import { firstSettled, type FormLookup, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
-import { nuktaSpelling } from './hindi-nukta';
-import { otherHindiSpellings } from './hindi-spelling';
+import { hindiSpellings } from './hindi-spelling';
 import { type EarlyAnswers, startLemmaEarly, tableFormLookup } from './lemma-definitions';
 import type { Limit } from '../limiter';
 import { hasNameCases } from './name-cases';
@@ -130,16 +129,18 @@ function namesInEnglish({ language, template, limit, first, firstForms }: Attemp
 }
 
 /**
- * Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts). Or in the other of two spellings:
- * मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
+ * Printed without the nukta Wiktionary spells it with, or misspelt: रकम is रक़म, मदत is मदद (hindi-nukta.ts). Or in
+ * another spelling: मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts). That spelling may be a form without a page of its own
+ * (कब्जे is क़ब्ज़े, of क़ब्ज़ा). After the table of forms, which knows कारें as "cars" where a spelling can only be guessed at.
  */
 const otherHindiSpelling: Way = {
   when: (attempt, soFar) => missing(attempt, soFar) && otherSpellings(attempt.language) === 'without nukta',
   async find(attempt) {
-    const { word, signal } = attempt;
+    const { language, word, signal } = attempt;
     let result: LookupResult | null = null;
-    for (const spelled of [await nuktaSpelling(word), ...otherHindiSpellings(word)]) {
-      if (spelled && (!result || isMissing(result, signal))) result = await firstOf([spelled], attempt);
+    for (const spelled of await hindiSpellings(word)) {
+      const forms = new Set([spelled, tableForm(language, spelled) ?? spelled]);
+      if (!result || isMissing(result, signal)) result = await firstOf([...forms], attempt);
     }
     return result;
   },
@@ -339,7 +340,6 @@ const nameElsewhere: Way = {
 
 /** The ways to find a word that its own page did not settle, in the order they are tried. */
 const WAYS: readonly Way[] = [
-  otherHindiSpelling,
   nounWithMy,
   arabicVerbWithItsVowels,
   shorterFormsWithTheirVowels,
@@ -352,6 +352,7 @@ const WAYS: readonly Way[] = [
   ownDefinitions,
   verbWithPronouns,
   tableOfForms,
+  otherHindiSpelling,
   nameWithCases,
   withoutItsVowels,
   wiktionarySearch,

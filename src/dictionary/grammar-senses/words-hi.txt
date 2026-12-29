@@ -381,3 +381,5 @@
 अरब	Noun	billion; Arab
 तरफ़	Noun	side, direction, way
 नफ़रत	Noun	hatred (नफ़रत करना: to hate)
+आंखें	Noun	eyes
+आंखों	Noun	eyes

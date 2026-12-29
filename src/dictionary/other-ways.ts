@@ -11,7 +11,7 @@ import type { Limit } from '../limiter';
 import { entryFrom, lemmaDefinitionsOfItsKind } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';
-import { otherHindiSpellings } from './hindi-spelling';
+import { hindiSpellings } from './hindi-spelling';
 import { fetchBySearch } from './wiktionary-lookup';
 import { glossEntry } from './word-glosses';
 import { otherSpellings, joinedWordsOf } from '../languages/words';
@@ -100,7 +100,7 @@ export async function ownGlosses(language: string, word: string): Promise<Lookup
   // Swedish compounds (vælgermøder is vælgermøde "election meeting"), so there its shorter forms are looked for too.
   const compound = joinedWordsOf(language)?.mostlyMissingFromTable && word.length >= SHORTEST_COMPOUND;
   const shorter = compound || shortVowelsLeftOut(language) ? fallbackForms(language, word) : [];
-  const spelledOtherwise = otherSpellings(language) === 'without nukta' ? otherHindiSpellings(word) : [];
+  const spelledOtherwise = otherSpellings(language) === 'without nukta' ? await hindiSpellings(word) : [];
   const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter, ...spelledOtherwise]);
   return entry ? { ok: true, entry } : null;
 }

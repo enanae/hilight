@@ -42,8 +42,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  * - Ukrainian: about 300 common words Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
  *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
  * - Russian: the opening of a fairy tale (жила-была "once upon a time there lived"), in our own words (27 Dec 2026).
- * - Hindi: about 480 common words Wiktionary lacks, many of them taken from English (संचालन "management", कॉलेज "college"),
- *   in our own words (25 Dec 2026).
+ * - Hindi: about 1,800 common words and names Wiktionary lacks, many of them taken from English (संचालन "management",
+ *   कॉलेज "college"), in our own words (25 and 29 Dec 2026).
  * - Turkish: about 150 common words Wiktionary lacks, many of them borrowed (forvet "forward", yaklaşım "approach"), in
  *   our own words (25 Dec 2026).
  * - Vietnamese: abbreviations and borrowed words of news (km, TP HCM, virus), in our own words (25 Dec 2026).
