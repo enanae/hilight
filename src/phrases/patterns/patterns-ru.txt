@@ -5,7 +5,7 @@
 @INF	-ать|-ять|-еть|-ить|-оть|-уть|-ыть|-ти|-чь|-ться|-тись|-чься|есть|сесть|класть|упасть|красть|попасть|пасть|прочесть|счесть|съесть|надоесть|расти|ползти
 быть + infinitive (future)	will (be doing)	буду|будешь|будет|будем|будете|будут …2? @INF
 начать + infinitive	start to, begin to	=начать|начинать …2? @INF
-стать + infinitive	start to, begin to	=стать …2? @INF
+стать + infinitive	to start to, to begin to (он стал читать: he began to read); after не, did not or would not (он не стал ждать: he did not wait)	=стать …2? @INF
 перестать + infinitive	stop (doing)	=перестать|переставать …2? @INF
 продолжать + infinitive	keep (doing), go on (doing)	=продолжать …2? @INF
 пытаться + infinitive	try to	=пытаться|попытаться …2? @INF

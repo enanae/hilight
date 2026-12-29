@@ -1527,7 +1527,7 @@ for alle pengene	with all your heart; through and through
 for alle tilfellers skyld	just in case
 for alltid	forever
 for alt i verden	for the world; not at any price
-for at	so that, in order that
+for at	so that; that, because (lei meg for at: sorry that)
 for bare livet	for dear life
 for den del	for that matter; as such
 for den saks skyld	for that matter
@@ -1969,8 +1969,8 @@ få mot til å	to find the courage to
 få mulighet til å	to get the chance to
 få mål for seg	to get the words out
 få ned på papiret	to get down on paper
-få nok av	to be fed up with
-få nok av #	to have enough of; to get tired of
+få nok av	to have had enough of, to be fed up with
+få nok av #	to have enough of; to be fed up with
 få opp dampen	to get up steam; to step up the pace
 få opp i halsen	to have something come up in your throat
 få opp stimen	to get up steam; to step up the pace
@@ -3627,7 +3627,7 @@ i femte veggen	up in the air
 i femtenårsalderen	at about fifteen
 i femårsalderen	at about five
 i ferd med	about to, in the middle of
-i ferd med å	in the process of
+i ferd med å	about to; in the middle of (i ferd med å lese: reading)
 i fjor	last year
 i fjæresteinene	on the foreshore; at low tide
 i fleng	in great numbers; at random
@@ -4663,7 +4663,7 @@ komme opp til doms	to come before the court
 komme over #	to come across; to get over
 komme over kneika	to get over the hump; to get through the worst
 komme over terskelen	to overcome your reluctance; to take the plunge
-komme på	to think of, to remember; to come on
+komme på	to think of, to remember; to come to
 komme på #	to think of; to remember
 komme på besøk	to come to visit
 komme på bygda	to go on parish relief; to become the talk of the village
@@ -5000,7 +5000,7 @@ legge på seg	to put on weight
 legge på svøm	to start swimming
 legge ryggen til #	to shoulder; to bear the burden of
 legge sammen to og to	to put two and two together
-legge seg	to lie down; to go to bed; to die down
+legge seg	to go to bed, to lie down; to die down
 legge seg * på hjertet	to take to heart
 legge seg * på sinne	to bear in mind; to take to heart
 legge seg bakpå	to play defensively
@@ -5125,8 +5125,8 @@ ligge for #	to come naturally to; to suit
 ligge for anker	to lie at anchor
 ligge for døden	to be dying; to be on your deathbed
 ligge for fefot	to lie fallow; to be neglected
-ligge i #	to be in, to lie in; to consist in
-ligge i *	to be in, to lie in; to consist in
+ligge i #	to lie in, to be in; to consist in
+ligge i *	to lie in, to be in; to consist in
 ligge i kortene	to be on the cards; to be expected
 ligge i lufta	to be in the air
 ligge i ryggmargen	to be second nature
@@ -5166,7 +5166,7 @@ ligne ut	to equalize; to even out
 like bort i hogget	nearly; almost
 like for like	like for like
 like om hjørnet	just around the corner
-like seg	to enjoy yourself; to be happy
+like seg	to enjoy yourself, to be happy somewhere
 like så	just as
 like ved #	close to; near
 likestille med #	to put on an equal footing with
@@ -7206,7 +7206,7 @@ slå ned på #	to crack down on
 slå ned som et lyn	to come like a bolt from the blue
 slå om #	to change; to turn suddenly
 slå om seg med #	to be lavish with; to throw around
-slå opp	to open; to look up; to break up
+slå opp	to look up (a word, a page); to break up; to open
 slå opp latterdøra	to burst out laughing
 slå papir rundt #	to wrap paper around
 slå papir rundt *	to wrap paper around
@@ -9232,7 +9232,7 @@ være knipen på #	to be stingy with
 være knipen på *	to be stingy with
 være kultur for #	to be a tradition for
 være kåt i munnen	to be saucy or flippant in your speech
-være lei av	to be tired of
+være lei av	to be tired of, to be fed up with
 være lei av #	to be tired of; to be fed up with
 være lei av *	to be tired of; to be fed up with
 være lei for #	to be sorry about
@@ -9244,7 +9244,7 @@ være luft for #	to be ignored by; to be invisible to
 være luft for *	to be ignored by; to be invisible to
 være mann for #	to be up to; to be able to handle
 være mann for sin hatt	to be able to stand up for yourself
-være med	to take part; to be included; to come along
+være med	to be with, to come along; to take part, to be included
 være med barn	to be pregnant
 være med på	to participate in
 være med på #	to take part in; to go along with

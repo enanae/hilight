@@ -106,7 +106,7 @@ de + infinitive (if)	if (de haberlo sabido: if I had known)	^ de|De haber|haberl
 como + subjunctive (if)	if, as a warning (como no vengas, me enfado: if you don't come, I'll be angry)	^ como no …
 quien + verb	whoever, he who (quien mucho abarca, poco aprieta: whoever grasps at too much holds little)	^ quien|quienes|Quien|Quienes …
 dar por + participle	consider done, give up as (lo dio por perdido: he gave it up for lost)	=dar por @PART
-llevar + participle	have done so far (llevo leídas cien páginas: I have read a hundred pages so far)	=llevar @PARTS
+llevar + participle	have done so far (llevo leídas cien páginas: I have read a hundred pages so far)	=llevar >!puesto|!puesta|!puestos|!puestas|!demasiado|!demasiada @PARTS
 tener + participle	have done, have settled (tengo pensado ir: I have it in mind to go)	=tener pensado|previsto|entendido|decidido|planeado|asumido
 #
 # C2

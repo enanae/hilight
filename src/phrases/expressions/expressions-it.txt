@@ -431,7 +431,7 @@ al rallentatore	in slow motion
 al riverso	on the contrary
 al sacco	packed and eaten away from home; on the go
 al sangue	rare (cooked very lightly)
-al sicuro	in a protected state or place; free from any dangers; safe
+al sicuro	safe, in a safe place
 al solito	ordinarily, usually
 al tempo stesso	at the same time, together, at once, simultaneously
 al verde	broke, skint
@@ -621,7 +621,7 @@ avere fretta	to be in a hurry
 avere il tempo contato	your days are numbered
 avere in animo	to intend or plan
 avere in cuore	to intend
-avere intenzione di	to intend to
+avere intenzione di	to intend to, to plan to
 avere l'impressione	to have the feeling
 avere la lingua lunga	to be very talkative; to talk too much; to be a windbag or chatterbox
 avere la meglio	to prevail; to get the best of
@@ -640,7 +640,7 @@ avere ragione	to be right
 avere senso	to make sense
 avere sete	to be thirsty
 avere sonno	to be sleepy
-avere successo	to be successful
+avere successo	to be successful, to succeed
 avere torto	to be wrong
 avere voglia	to feel like it, to want to
 avere voglia di	to feel like, to want to
@@ -857,7 +857,7 @@ da incasso	built-in (appliance, piece of furniture, etc.)
 da incubo	nightmarish
 da manuale	textbook (having the characteristics of some class of phenomenon)
 da morire	incredibly, terribly, extremely, a lot
-da nessuna parte	nowhere
+da nessuna parte	nowhere, not anywhere
 da pari a pari	as equals; on equal terms
 da parte	aside
 da parte di	by, from; on the part of
@@ -875,7 +875,7 @@ da quattro soldi	two-bit
 da remoto	remote
 da sempre	always, for as long as anyone can remember
 da sera	evening; worn for soirées, formal nighttime events, etc.
-da solo	by yourself, on your own
+da solo	alone; by yourself, on your own
 da tagliarsi col coltello	dense, thick
 da tasca	pocket; suitable to be carried around in your pocket
 da tempo	for a long time; long
@@ -1030,7 +1030,7 @@ di moda	fashionable
 di nascosto	secretly, in secret, covertly, furtively
 di netto	with a clean cut; with a quick, brusque transition; all of a sudden
 di nicchia	marginal; secondary; niche
-di nome	in name; having a particular name; by the name of; called
+di nome	called, by the name of; in name
 di norma	usually, normally, as a rule
 di notte	at night, by night
 di nulla	you're welcome, don't mention it, no problem
@@ -1204,7 +1204,7 @@ far rizzare i capelli	to curl someone's hair, to frighten; to make somebody's ha
 far sì che	to ensure that; to make sure that
 far vedere	to show
 fare a gara	to strive to end up better or higher-ranked than others; to compete; to outdo; to one up
-fare a meno	to do without
+fare a meno	to do without (non poter fare a meno di: to be unable to help)
 fare a meno di	to do without
 fare a ruffa raffa	to fight for possession of something
 fare a scaricabarile	to pass the buck; to play the blame game
@@ -1288,7 +1288,7 @@ fare tardi	to be late
 fare un buco nell'acqua	to do something useless; to fail in an enterprise
 fare un giro	to go for a walk or a ride
 fare un punto	to score a point; to make a point (both senses)
-fare un salto	to visit for a short time; to jump
+fare un salto	to jump; to drop by, to visit for a short time
 fare una domanda	to ask a question
 fare una passeggiata	to go for a walk
 fare una testa così	to talk at length and excitedly; to rave
@@ -1340,7 +1340,7 @@ finché avrò fiato	as long as I live; so long as I can breathe
 finché non	until
 fine settimana	weekend
 finire per	to end up doing something
-fino a	up to; until
+fino a	until; up to, as far as
 fino a prova contraria	until proven otherwise
 fino a quando	until; as long as
 fino al collo	up to your eyes, knee-deep
@@ -1524,7 +1524,7 @@ in flagrante	in the act
 in flagranza	in the act, red-handed
 in flagranza di reato	in the act, red-handed
 in folle	in neutral (of the engine of a car etc.)
-in fondo	at the bottom, at the end; after all
+in fondo	at the bottom, at the end; deep down, after all
 in fondo a	at the end of, at the bottom of
 in forma	in shape, fit
 in formissima	in great shape
@@ -1986,7 +1986,7 @@ occhio per occhio	an eye for an eye equivalent retribution, tit for tat, returni
 occuparsi di	to deal with, to take care of
 oggi a otto	in 7 days; a week today
 oggi a quindici	in 14 days; two weeks today
-ogni giorno	daily (every day)
+ogni giorno	every day
 ogni tanto	occasionally, sometimes
 ogni volta che	every time that
 oltre a	in addition to, beyond
@@ -2031,12 +2031,12 @@ per alzata di mano	by show of hands
 per amore di	for the sake of
 per bocca	by mouth; by the word
 per carità	please!; you've got to be joking!
-per caso	by chance
+per caso	by chance (per caso conosci Tom?: do you happen to know Tom?)
 per cento	percent
 per conto di	on behalf of
 per converso	conversely
 per così dire	so to speak
-per cui	so, therefore; for which
+per cui	for which, why; so, therefore
 per davvero	for real; seriously
 per definizione	by definition (both senses)
 per di più	what is more, moreover, furthermore, besides
@@ -2089,7 +2089,7 @@ per quanto	as far as, as much as, however much; as long as
 per quanto concerne	as regards, as for
 per quanto riguarda	as regards, as for, as far as … is concerned
 per quanto si sa	as far as you know
-per questo	for this reason; for that reason; for this; this is why
+per questo	for this, for that; this is why
 per questo motivo	for this reason
 per sbaglio	mistakenly, by mistake, in error, wrongly
 per scaramanzia	for good luck
@@ -2482,7 +2482,7 @@ sul piede di guerra	on a war footing
 sul posto	at the appointed place; on the spot, on site, at the scene
 sul punto di	about to, on the point of
 sul sentiero di guerra	looking for a fight
-sul serio	seriously; really, indeed
+sul serio	seriously; really
 sull'orlo di	on the brink of
 sulla base di	on the basis of; according to, depending on, because of
 sulla bocca di	broadly known and discussed; on the lips of

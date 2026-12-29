@@ -1077,3 +1077,23 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(patternAt(listed, 0, file('en'))?.pattern.shown).toBe('the + adjective');
   });
 });
+
+describe('patterns that everyday sentences do not mean (29 Dec 2026)', () => {
+  const file = (language: string) => parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
+  const cases: [language: string, at: number, words: [string, string][], shown: string | undefined][] = [
+    // "I don't think that", not "only".
+    ['fr', 0, [['ne', 'ne'], ['pense', 'penser'], ['pas', 'pas'], ['que', 'que']], 'ne … pas'],
+    ['fr', 0, [['ne', 'ne'], ['reste', 'rester'], ['que', 'que']], 'ne … que'],
+    ['de', 0, [['darauf', 'darauf'], ['dass', 'dass']], 'darauf, dass'],
+    ['de', 0, [['so', 'so'], ['kalt', 'kalt'], ['dass', 'dass']], 'so …, dass'],
+    ['de', 0, [['so', 'so'], ['dass', 'dass'], ['er', 'er']], 'so dass'],
+    ['nl', 0, [['lijkt', 'lijken'], ['te', 'te'], ['werken', 'werken']], 'lijken te + verb'],
+    // "Is learning", not "by learning".
+    ['da', 1, [['er', 'være'], ['ved', 've'], ['at', 'at'], ['lære', 'lære']], 'være ved at + verb'],
+    ['tr', 1, [['ne', 'ne'], ['kadar', 'kadar'], ['zor', 'zor']], undefined],
+    ['sv', 0, [['var', 'vara'], ['starkare', 'stark'], ['än', 'än']], undefined],
+    ['sv', 0, [['vad', 'vad'], ['du', 'du'], ['än', 'än']], 'vad … än'],
+    ['fi', 0, [['ole', 'olla'], ['olemassa', 'olemassa']], 'olla olemassa'],
+  ];
+  it.each(cases)('%s: at word %i of %j: %s', (language, at, words, shown) => expect(patternAt(spaced(...words), at, file(language))?.pattern.shown).toBe(shown));
+});

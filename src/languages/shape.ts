@@ -662,8 +662,16 @@ export interface NotThisPhrase {
   verbAfterPreposition?: { preposition?: string; ending: RegExp };
   /** The polite "you", where nouns have a capital, today (German) or in older books (Danish before 1948). */
   politeYou?: string;
-  /** A joined verb's particle stands at the end of its clause: "Ich lese mir selbst vor" is vorlesen, not sich lesen. */
-  particleEndsClause?: true;
+  /**
+   * A verb's form that is another verb's past unless one of these stands earlier in its clause: Swedish "hon satt på
+   * mattan" is sat on the mat (sitta), "har satt på" has turned on (sätta på).
+   */
+  formOnlyAfter?: Readonly<Record<string, Readonly<Record<string, ReadonlySet<string>>>>>;
+  /**
+   * A joined verb's particle stands at the end of its clause: "Ich lese mir selbst vor" is vorlesen, not sich lesen. The
+   * words that, as conjunctions do, begin the next one: "hört auf zu lachen" stops laughing (aufhören).
+   */
+  particleEndsClause?: ReadonlySet<string>;
   /** Printed words that are mostly meant as they stand: Dutch "aan het doen" is doing, not the idiom het doen, "to work". */
   mostlyLiteral?: RegExp;
 }

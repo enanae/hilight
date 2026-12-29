@@ -57,6 +57,8 @@ export const DANISH = describeReading({
           interesse ansvar ansvaret bevis garanti argument grundlag stedet sørge sørger sørgede sørget
           beskyldes beskyldt anklaget dømt sigtet tiltalt mistænkt straffet kritiseret
         `),
+        // "jeg ved at du er her": I know that you are here.
+        'ved at': wordSet('jeg du han hun vi i de man alle ingen nogen hvem er var været være'),
         // "et hold af efterforskere" is a team, "et tag på Violvej" a roof, "blev fundet på en skråning" was found on.
         'holde af': new Set(['et']),
         'tage på': new Set(['et']),

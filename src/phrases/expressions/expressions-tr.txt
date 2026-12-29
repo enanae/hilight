@@ -158,7 +158,7 @@ bir zamanlar	once, in the past
 bir çok	many
 bir çırpıda	in one fell swoop, in one stroke, at once, quickly
 bir ölçüde	to some extent
-bir şekilde	in a way (adil bir şekilde: fairly); somehow
+bir şekilde	somehow; in a certain way (sessiz bir şekilde: quietly)
 bir şey	something; In question and negative sentences; anything
 bir şey değil	^ it’s nothing, you’re welcome
 bir şeyler	something
@@ -192,7 +192,7 @@ bu sayede	thanks to this
 bu sebeple	for this reason, therefore, hence; as a result, thus, consequently
 bu sefer	this time
 bu sırada	meanwhile
-bu yüzden	that is why, therefore
+bu yüzden	so, that is why
 bu şekilde	in this way
 bugünden itibaren	from today
 bugüne kadar	until today
@@ -416,7 +416,7 @@ her şeyden önce	above all, first of all
 her şeye rağmen	in spite of everything
 herhangi bir	any
 herhangi bir şey	anything
-herhangi biri	anyone; any one of them
+herhangi biri	anyone, anybody; any one of them
 herkes hata yapar	Everyone makes mistakes, to err is human
 hizmet etmek	to serve
 hiç bir şey	nothing, not anything
@@ -437,12 +437,12 @@ hoş geldiniz	^ welcome
 hoşuna gitmek	to please, to be liked (hoşuma gitti: I liked it)
 hızlı hızlı	swiftly; very quickly
 iddia etmek	to claim
-ifade etmek	to express, to say
+ifade etmek	to express; to mean
 ihtiyacı var	needs, is in need of
 ihtiyaç duymak	to need
 iki büklüm	bent double
 ikide bir	again and again, all the time
-ikna etmek	to persuade
+ikna etmek	to persuade, to convince
 ilk bakışta	at first glance
 ilk başta	at first
 ilk defa	for the first time
@@ -469,7 +469,7 @@ izbandut gibi	burly, hulking, strapping (man); intimidating
 iç içe	one inside the other, close together
 için için	inwardly, secretly
 iğne atsan yere düşmez	packed with people, so crowded that you cannot move
-iş yapmak	to do business, to work
+iş yapmak	to do a job, to work; to do business
 işaret etmek	to point, to point out
 işaret parmağı	index finger
 işe yaramak	to be useful, to work
@@ -528,7 +528,7 @@ kırık plak gibi	constantly repeating (saying the same thing over and over agai
 kısa bir süre sonra	a short time later
 kısa bir süre önce	a short while ago
 kısa süre içinde	shortly, soon
-kısa sürede	in a short time
+kısa sürede	soon, in a short time (en kısa sürede: as soon as possible)
 kısa yoldan	by the shortest way, directly
 kısa zamanda	in a short time
 kıt kanaat	with barely enough to live on
@@ -537,7 +537,7 @@ laf olsun diye	just for the sake of conversation, randomly or without a clear or
 lanet olsun	damn it (rude)
 mal mal	stupidly, annoyingly, aimlessly, blankly
 mal mülk	possessions, property
-memnun oldum	nice to meet you, pleased to meet you (abbreviated)
+memnun oldum	I am glad; nice to meet you
 merak etme	don't worry
 mide bulantısı	nausea
 mücadele etmek	to fight, to struggle
@@ -816,9 +816,9 @@ ziyaret etmek	to visit
 şaka yollu	jokingly, as a joke
 şehadet şerbetini içmek	to die as a martyr
 şerbet gibi	good, calm (weather)
-şimdiye kadar	until now, up to now
+şimdiye kadar	until now, so far; ever
 şu an	now, at the moment
-şu ana kadar	until now
+şu ana kadar	until now, so far; ever
 şu anda	now, right now
 şu andan itibaren	from now on, henceforth
 şu sıralar	these days

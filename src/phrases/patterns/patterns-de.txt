@@ -53,7 +53,7 @@ wäre + participle	would have gone, would have come; after wenn: if (one) had go
 ist … worden	has been done (the passive in the perfect)	bin|bist|ist|sind|seid …12? @PART worden $
 war … worden	had been done (the passive in the past perfect)	war|warst|waren|wart …12? @PART worden $
 haben … zu + infinitive	have to (do)	habe|hast|hat|haben|habt|hatte|hattest|hatten|hattet …3? zu @V $
-sein … zu + infinitive	can be done, must be done (das ist nicht zu ändern: that can't be changed)	bin|bist|ist|sind|seid|war|warst|waren|wart …3? zu @V $
+sein … zu + infinitive	can be done, must be done (das ist nicht zu ändern: that cannot be changed; das ist schwer zu sagen: that is hard to say)	bin|bist|ist|sind|seid|war|warst|waren|wart nicht|leicht|schwer|kaum|nirgends|nirgendwo|noch|nur|einfach|gut|schlecht|schwierig|unbedingt|nie|niemals|immer|auch|deutlich|klar|voneinander|besser|nichts|niemand|viel? nicht|leicht|schwer|kaum|nirgends|nirgendwo|noch|nur|einfach|gut|schlecht|schwierig|unbedingt|nie|niemals|immer|auch|deutlich|klar|voneinander|besser|nichts|niemand|viel? zu @V $
 nicht … sondern	not … but (er kam nicht heute, sondern gestern: he came not today but yesterday)	nicht …,8 sondern >!auch
 nicht nur … sondern auch	not only … but also	nicht nur …,10 sondern auch?
 sowohl … als auch	both … and	sowohl …4 als|wie auch
@@ -66,7 +66,8 @@ je … desto	the more … the more	je …,6 desto|umso|um
 als ob	as if (the verb after it is often in the subjunctive: als ob er schliefe, as if he were asleep)	als ob|wenn …12? hätte|hättest|hätten|hättet|wäre|wärst|wären|wärt|wärest|würde|würdest|würden|würdet|-te|-ten $
 ohne dass	without (something happening)	ohne …,1? dass|daß
 anstatt dass	instead of (something happening)	anstatt|statt …,1? dass|daß
-so dass	so that, with the result that	so …,1? dass|daß
+so dass	so that, with the result that	so dass|daß …?
+so …, dass	so much that (so kalt, dass: so cold that)	so …,1 dass|daß
 #
 # The same, where the clause puts its verbs at the end (after dass, weil, wenn, or in a clause with a comma before it)
 participle + haben	has done, have done (the perfect, with the verbs at the end: weil er es gesagt hat)	@PART habe|hab|hast|hat|haben|habt $
@@ -91,4 +92,5 @@ es gilt … zu	what matters is to, the task is to (es gilt, Zeit zu sparen: the 
 #
 # C2
 reported speech	says that … (er sagte, er sei krank: he said he was ill)	=sagen|=erklären|=betonen|=meinen|=behaupten|=berichten|=erzählen …,8 sei|seien|habe|werde|könne|müsse|solle|wolle|dürfe|gebe
-dadurch, dass	by doing, because (dadurch, dass er half: by helping)	dadurch|damit|davon|darauf|daran|darüber|deshalb …,1? dass
+dadurch, dass	by doing, because (dadurch, dass er half: by helping)	dadurch|deshalb …,1? dass
+darauf, dass	that, the fact that (ich warte darauf, dass er kommt: I am waiting for him to come)	darauf|davon|daran|damit|darüber|dafür|dagegen|dazu|darum|darin …,2? dass

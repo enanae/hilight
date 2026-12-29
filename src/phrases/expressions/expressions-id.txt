@@ -5,7 +5,7 @@ ab initio	from the beginning
 acuh tak acuh	indifferent
 ad hominem	against the person instead of what they say
 ada apa	what's the matter?
-ada yang	there are some who; is there anyone who
+ada yang	there is somebody who, there is something that (tidak ada yang: nobody, nothing)
 adik laki-laki	younger brother
 adik perempuan	younger sister
 adu lengan	arm wrestling; a contest of strength
@@ -199,7 +199,7 @@ dalam hal ini	in this case
 dalam hati	to yourself, silently
 dalam hidup	in life
 dalam jangka panjang	in the long term
-dalam keadaan	in a state of
+dalam keadaan	in a certain state (dalam keadaan baik: in good condition)
 dalam negeri	domestic, within the country
 dalam perjalanan	on the way
 dalam rangka	as part of; for the purpose of
@@ -274,7 +274,7 @@ di samping	beside, next to; besides
 di samping itu	besides that, in addition
 di sana	over there
 di satu sisi	on the one hand
-di sebelah	beside, next to; to (di sebelah timur: to the east)
+di sebelah	next to, beside; on the side (di sebelah kiri: on the left)
 di seberang	across from, on the other side of
 di sekeliling	around
 di sekitar	around

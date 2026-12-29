@@ -56,7 +56,7 @@ am herd stehen	to cook, to prepare food
 am hungertuch nagen	to be poor and starving
 am laufenden band	incessantly
 am leben	alive
-am liebsten	best of all, most of all
+am liebsten	most of all, best of all
 am längeren hebel sitzen	to be in a dominant or more powerful position, to have the upper hand
 am offenen herzen	open-heart (in the context of medical operations)
 am rad drehen	to go crazy
@@ -448,7 +448,7 @@ bis dauern	^ to take time, to take a while
 bis in die puppen	until all hours, late into the night
 bis jetzt	so far, until now
 bis später	see you later
-bis zu	until; up to, as far as
+bis zu	up to, as far as; until
 bis zum getno	endlessly, until you are sick of it
 bitte schön	don't mention it, not at all, you're welcome; would you like?, here you are, thank you
 bitten um	to ask for
@@ -728,7 +728,7 @@ für eintreten	to advocate, to support, to stand for, to champion
 für entscheiden	to decide on, to choose
 für geradestehen	to take responsibility for
 für haften	to be liable for
-für halten	to consider to be, to take for
+für halten	to think somebody or something is, to take for
 für immer	forever, indefinitely
 für passen	to suit, to be suitable for or
 für plädieren	to advocate, to make a case
@@ -1258,7 +1258,7 @@ nicht einmal	not even
 nicht im geringsten	not in the least
 nicht mehr	no longer, not any more
 nicht so recht	not really, not quite
-nicht wahr	right?; is it?; is it not?
+nicht wahr	isn't it?, aren't you?, right?
 nicht zuletzt	not least
 nicht zutreffend	not applicable (abbreviation: n. z.)
 nichts als	nothing but
@@ -1332,14 +1332,14 @@ schade schokolade	too bad, so sad
 schalten und walten	to have free rein
 schimpfen wie ein rohrspatz	to rant and rave
 schlecht und recht	not so good, so-so, barely sufficient, done with difficulty
-schluss machen	to stop; to end a relationship
+schluss machen	to stop; to break up, to end a relationship
 schon mal	ever, before; already
 schon wieder	again, yet again
 schuld sein	to be at fault
 schwer in mode	all the rage
 schwitzen wie ein schwein	to sweat like a pig
 schön und gut	well and good
-sehr gerne	with pleasure, gladly; you're welcome
+sehr gerne	very much, gladly (ich würde sehr gerne kommen: I would love to come); you're welcome
 sei's drum	whatever, never mind, so be it
 seinen augen nicht trauen	to not believe your eyes
 seinen grund haben in	to be due to, have its reason in
@@ -1413,7 +1413,7 @@ sich anfühlen	to feel
 sich angewöhnen	to get into the habit of
 sich anhalten	to hold tight, to hold on to something or someone
 sich anhängen	to cling; to hold tightly
-sich anhören	to sound
+sich anhören	to listen to; to sound (es hört sich gut an: it sounds good)
 sich anklammern	to cling, to clinch
 sich anlagern	to be taken up
 sich anlullen	to pee yourself
@@ -1824,7 +1824,7 @@ sich kämmen	to comb your hair
 sich kümmern um	to take care of, to look after
 sich küssen	to kiss (each other)
 sich langweilen	to be bored, to feel bored
-sich lassen	to be possible (es lässt sich machen: it can be done); to let yourself be
+sich lassen	to let yourself be, to have done to yourself; to be possible (es lässt sich machen: it can be done)
 sich legen	to lie down; to die down, to calm down
 sich leisten	to afford
 sich lesen	to read (to give off a certain impression while being read; of a text)
@@ -1840,7 +1840,7 @@ sich loseisen	to get away, to disconnect (from a situation, often your own socia
 sich lustig machen	to make fun of
 sich längen	to become longer
 sich lösen	to come loose
-sich machen	to do well, to come along nicely; to make for yourself
+sich machen	to make yourself; to make for yourself; to do well, to come along nicely
 sich matschen	to splash, to trudge, to crawl (to noisily move through mud or similar wet terrain)
 sich mausern	to lose old feathers and grow new ones; to grow into something better
 sich mehren	to increase
@@ -1963,7 +1963,7 @@ sich starkmachen	to support, advocate for
 sich stauen	to accumulate, to build up, to get backed up
 sich stehlen	to skulk, to move secretly
 sich steigern	to increase, to get better or stronger
-sich stellen	to go and stand; to face up to; to give yourself up
+sich stellen	to go and stand; to give yourself up; to face up to
 sich stemmen	to push, to brace yourself (against an obstacle or opposing force)
 sich stiefeln	to put on boots
 sich strafbar machen	to commit an offence, to break the law
@@ -2259,7 +2259,7 @@ so etwas	this kind of thing, suchlike
 so etwas wie	something like, a kind of
 so gedacht	meant to be like this
 so gut sein	to be so kind (as to), to be good enough (to)
-so gut wie	almost, as good as; pretty much
+so gut wie	as good as, almost; as well as
 so lala	so-so
 so oder so	one way or another, either way
 so schnell wie möglich	as quickly as possible
@@ -2511,7 +2511,7 @@ zu ende	finished, through
 zu ende bringen	to finish
 zu ende gehen	to come to an end
 zu etwas kommen	to get something done; to be successful, to reach a goal
-zu fuß	on foot, afoot (walking or running); able to walk (some distance), mobile
+zu fuß	on foot
 zu füßen	at the feet of
 zu gesicht bekommen	to set eyes on
 zu grabe tragen	to bury; to give up, to bury, to write off (e.g., an idea, a wish, etc.)
