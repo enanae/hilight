@@ -26,7 +26,7 @@ const met = new Map<string, string[]>();
 export function formChoices(language: string, word: string, printed: string, entry: DictionaryEntry | null): FormChoices | null {
   const plain = normalizeWord(printed, language);
   const key = `${language}\n${plain}`;
-  const fromEntry = entry ? entryForms(word, entry).map((form) => spellingKeyOf(form, language)) : [];
+  const fromEntry = entry ? entryForms(language, word, entry).map((form) => spellingKeyOf(form, language)) : [];
   let offered = onePerWord(language, [...fromEntry, ...forms.candidates(language, plain)].filter(Boolean));
   const before = met.get(key);
   if (offered.length > 1 && hasWord(language, offered, plain)) met.set(key, offered);

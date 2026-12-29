@@ -221,7 +221,7 @@ describe('the popup\'s dictionary forms', () => {
       ],
       lemma: 'drage',
     };
-    expect(entryForms('dragen', dragen)).toEqual(['drage', 'dra']);
+    expect(entryForms('nb', 'dragen', dragen)).toEqual(['drage', 'dra']);
     const era = {
       word: 'era',
       phonetic: '',
@@ -230,9 +230,9 @@ describe('the popup\'s dictionary forms', () => {
         { partOfSpeech: 'Verb', text: 'first/third-person singular imperfect indicative of ser', formOf: true as const, lemma: 'ser' },
       ],
     };
-    expect(entryForms('era', era)).toEqual(['era', 'ser']);
+    expect(entryForms('es', 'era', era)).toEqual(['era', 'ser']);
     // An entry cached before the lines kept their word offers its one form.
-    expect(entryForms('casas', { word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true }], lemma: 'casa' })).toEqual(['casa']);
+    expect(entryForms('es', 'casas', { word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true }], lemma: 'casa' })).toEqual(['casa']);
   });
 });
 

@@ -105,7 +105,7 @@ onRemembered((language, word, entry) => {
   // is the noun: the entry put together from both pages does (casing.ts, bothCasings).
   if (!capitalisesNouns(language) || word !== word.toLocaleLowerCase(language)) return;
   noteCapital(language, entry.word);
-  noteCapital(language, entryForm(word, entry));
+  noteCapital(language, entryForm(language, word, entry));
 });
 
 /**

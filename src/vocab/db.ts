@@ -518,7 +518,7 @@ export async function deleteWords(language: string, words: string[]): Promise<vo
 
 /** Cached dictionary forms: word -> lemma, or null when Wiktionary has no entry for the word. */
 export async function getLemmas(language: string): Promise<Map<string, string | null>> {
-  return oneWordForms(await getLemmasAsStored(language));
+  return oneWordForms(language, await getLemmasAsStored(language));
 }
 
 /** The same as they were stored: until 2.5.0 some name several words ("so eine" for sonne). */
