@@ -7,13 +7,19 @@
  */
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { keepSwipeFromScrolling, sidewaysOrScroll } from '../../sideways-swipe';
+import { FingerSpeed } from '../../../drag-motion';
+import { copyOnTop, sendOff, swingBack } from '../../../swipe-release';
+import { canAnimate } from '../../../motion';
+import { keepSwipeFromScrolling, sidewaysOrScroll } from '../../../sideways-swipe';
 
 /** A flick this fast (px per ms) and this long answers however short it is. */
 const FLICK_SPEED = 0.6;
 const FLICK_MIN_PX = 30;
 /** A move this many times longer up or down than sideways is not a swipe (a swipe may drift, Ane 8 Dec). */
 const VERTICAL_SHARE = 1.5;
+
+/** The card `dx` px from its place: it leans the way it goes. */
+const leaning = (dx: number): Keyframe & { transform: string } => ({ transform: `translateX(${dx}px) rotate(${dx / 20}deg)` });
 
 export function decideSwipe(dx: number, dy: number, ms: number, width: number): 'right' | 'left' | null {
   if (dx === 0 || Math.abs(dy) > Math.abs(dx) * VERTICAL_SHARE) return null;
@@ -36,7 +42,7 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
     const over = area?.current ?? card.current;
     if (!over) return;
     let el: HTMLElement = card.current ?? over;
-    let start: { id: number; x: number; y: number; t: number; moving: boolean } | null = null;
+    let start: { id: number; x: number; y: number; t: number; moving: boolean; speed: FingerSpeed } | null = null;
     // When the last drag ended: the click a drag ends with is not a tap (a practice card turns over on a tap).
     let dragEnded = -Infinity;
     const afterDrag = (click: MouseEvent) => {
@@ -53,7 +59,8 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       if (e.pointerType === 'mouse' || (e.target as Element).closest('button, .sort-bar.follows')) return;
       if (!card.current) return;
       el = card.current;
-      start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moving: false };
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moving: false, speed: new FingerSpeed() };
+      start.speed.add(e.clientX, e.timeStamp);
     };
     const move = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
@@ -72,20 +79,28 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
         over.setPointerCapture(e.pointerId);
         el.classList.add('dragging');
       }
+      start.speed.add(e.clientX, e.timeStamp);
       const third = el.offsetWidth / 3 || 1;
-      el.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+      el.style.transform = leaning(dx).transform;
       el.style.setProperty('--yes', String(Math.max(0, Math.min(1, dx / third))));
       el.style.setProperty('--no', String(Math.max(0, Math.min(1, -dx / third))));
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
-      const { x, y, t, moving } = start;
+      const { x, y, t, moving, speed } = start;
       start = null;
       if (!moving) return;
-      const side = decideSwipe(e.clientX - x, e.clientY - y, performance.now() - t, el.offsetWidth);
+      const dx = e.clientX - x;
+      const side = decideSwipe(dx, e.clientY - y, performance.now() - t, el.offsetWidth);
+      const letGoAt = speed.at(e.clientX, e.timeStamp);
       dragEnded = performance.now();
+      // The copy keeps the answer shown in its corner, which goes from the card.
+      el.style.transform = '';
+      const sent = side && canAnimate(el) ? copyOnTop(el) : null;
       reset();
+      if (sent) sendOff(sent, dx, letGoAt, leaning, () => sent.remove());
       if (side) answer.current(side);
+      else swingBack(el, dx, letGoAt, leaning);
     };
     const cancel = () => {
       start = null;

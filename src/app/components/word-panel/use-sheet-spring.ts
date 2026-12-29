@@ -1,6 +1,6 @@
 /** The phone's sheet going from one height to another, or away, on a spring; and its height once it stands still. */
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { springFrames } from '../../drag-motion';
+import { springFrames } from '../../../drag-motion';
 import { lowPanelDrawn } from '../../foot-margin';
 import { fixStep, wordTab } from '../../panel-state';
 import { GAP, hasOnlyUsualParts, lowDefinitionGrowth, lowPanelShape, reducedMotion, stateHeight, type SheetHeight } from '../popup-place';

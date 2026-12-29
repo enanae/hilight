@@ -12,6 +12,7 @@ import { scrollAxis, smoothScroll, wheelScrollsInside } from './axis';
 import { motionEase, motionMs, motionToken } from '../motion';
 import { createReadersWord } from './readers-word';
 import { notePageTurn } from './page-turns';
+import { listenForTurns } from '../swipe-to-turn';
 
 /** Runs of ink this close are one column. */
 const TOUCHING_PX = 2;
@@ -348,34 +349,6 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     }, SETTLE_MS);
   }
 
-  // A finger across the columns turns the page; along them it is the word gestures' (a selection, a hold). Touch
-  // events, not pointer events: the browser cancels a pointer it pans with, but always ends a touch.
-  let swipe: { x: number; y: number } | null = null;
-  const onDown = (event: TouchEvent) => {
-    const touch = event.touches.length === 1 ? event.touches[0] : undefined;
-    swipe = touch ? { x: touch.clientX, y: touch.clientY } : null;
-  };
-  // A swipe across is the page's own: not a pan, and not the browser's "back" (Chrome goes back a page on a sideways
-  // swipe over a page that does not scroll sideways).
-  const onMove = (event: TouchEvent) => {
-    const touch = event.touches[0];
-    if (!swipe || !touch || event.touches.length > 1) return;
-    const dx = touch.clientX - swipe.x;
-    if (Math.abs(dx) > Math.abs(touch.clientY - swipe.y) && event.cancelable) event.preventDefault();
-  };
-  const onUp = (event: TouchEvent) => {
-    const touch = event.changedTouches[0];
-    const from = swipe;
-    swipe = null;
-    if (!from || !touch || event.type === 'touchcancel') return;
-    const dx = touch.clientX - from.x;
-    const dy = touch.clientY - from.y;
-    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
-    // Left to right brings the next page in from the left (4C).
-    if (dx > 0) pages.forward();
-    else pages.back();
-  };
-
   // A mouse wheel turns the spread, one page a turn, whichever way it rolls (down or left goes forward).
   let wheelAt = 0;
   let wheelSum = 0;
@@ -398,10 +371,6 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   resized?.observe(scroller);
   scroller.addEventListener('scroll', onScroll, { passive: true });
   scroller.addEventListener('wheel', onWheel, { passive: false, capture: true });
-  scroller.addEventListener('touchstart', onDown, { passive: true });
-  scroller.addEventListener('touchmove', onMove, { passive: false });
-  scroller.addEventListener('touchend', onUp, { passive: true });
-  scroller.addEventListener('touchcancel', onUp, { passive: true });
 
   const pages: VerticalPages = {
     forward() {
@@ -455,19 +424,24 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       clearTimeout(settle);
       place.stop();
       resized?.disconnect();
+      stopTurns();
       scroller.removeEventListener('scroll', onScroll);
       scroller.removeEventListener('wheel', onWheel, { capture: true });
-      scroller.removeEventListener('touchstart', onDown);
       rule.remove();
       delete scroller.dataset.spread;
-      scroller.removeEventListener('touchmove', onMove);
-      scroller.removeEventListener('touchend', onUp);
-      scroller.removeEventListener('touchcancel', onUp);
       scroller.style.removeProperty('--hl-page-hide-left');
       scroller.style.removeProperty('--hl-page-hide-right');
       delete scroller.dataset.pages;
     },
   };
   measure();
+  // A finger across the columns turns the page, which goes with it; along them it is the word gestures' (a selection,
+  // a hold). A page that goes to the right brings the next one in from the left (4C).
+  const stopTurns = listenForTurns(scroller, {
+    page: () => scroller,
+    canTurn: (way) => (way === 'right' ? page < starts.length - 1 : page > 0),
+    turn: (way) => (way === 'right' ? pages.forward() : pages.back()),
+    far: SWIPE_PX,
+  });
   return pages;
 }

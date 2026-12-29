@@ -5,7 +5,7 @@
  * browser's own animation engine (Element.animate), so the motion does not wait on the app's script.
  */
 
-import { springShare } from '../motion';
+import { springShare } from './motion';
 
 /** How quickly the spring settles, in 1/s: about 95 % of the way in 0.2 s from rest, as the sheet did before. */
 const OMEGA = 24;

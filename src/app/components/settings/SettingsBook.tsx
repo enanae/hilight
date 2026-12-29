@@ -27,7 +27,7 @@ import { ReadingPage } from './ReadingPage';
 import { DeleteEverythingPage, ResetPage, resetWordsTitle, ResetWordsPage } from './ResetPages';
 import { StoragePage } from './StoragePage';
 import { TryOnPage } from './TryOnPage';
-import { useSwipeToTurn } from './use-swipe-to-turn';
+import { listenForTurns, type Way } from '../../../swipe-to-turn';
 import { PLACE_NAMES } from '../../place-names';
 
 const TABS: readonly PlaceTab<SettingsTab>[] = [
@@ -63,6 +63,9 @@ const ABOUT_DEVICE = new Set<SettingsPage>(['data', 'move', 'restore', 'backup-o
 /** Whether `inner` is opened from `outer`. */
 const isInside = (inner: SettingsPage, outer: SettingsPage): boolean => !isTab(inner) && INNER_PAGES[inner] === outer;
 
+/** Where a sideways swipe is the element's own (a slide on the book card, a drag, typing). */
+const OWN_SWIPES = '.book-card, .level-handle, input, textarea, select, .ink-menu, .level-ring';
+
 export function SettingsBook(): JSX.Element {
   const [place, setPlace] = useState<{ page: SettingsPage; turn: 1 | -1 | 0 }>(() => ({ page: takeSettingsPlace().page, turn: 0 }));
   const body = useRef<HTMLDivElement>(null);
@@ -82,15 +85,25 @@ export function SettingsBook(): JSX.Element {
     body.current?.scrollTo?.({ top: leftAt.get(page) ?? 0 });
     leftAt.delete(page);
   }, [page]);
-  const turnedTo = (by: 1 | -1) => (isTab(page) ? turnedTab(page, by) : null);
-  useSwipeToTurn(
-    body,
-    (by) => turnedTo(by) !== null,
-    (by) => {
-      const to = turnedTo(by);
-      if (to) go(to);
-    },
-  );
+  // A page that goes left brings the next one, as a finger turns a page.
+  const turnedTo = (way: Way) => (isTab(page) ? turnedTab(page, way === 'left' ? 1 : -1) : null);
+  const swiped = useRef({ turnedTo, go });
+  swiped.current = { turnedTo, go };
+  useLayoutEffect(() => {
+    const element = body.current;
+    return element
+      ? listenForTurns(element, {
+          page: () => element.querySelector<HTMLElement>(':scope > .book-page'),
+          canTurn: (way) => swiped.current.turnedTo(way) !== null,
+          turn(way) {
+            const to = swiped.current.turnedTo(way);
+            if (to) swiped.current.go(to);
+          },
+          far: 60,
+          ownSwipes: OWN_SWIPES,
+        })
+      : undefined;
+  }, []);
 
   return (
     <Modal

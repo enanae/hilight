@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { FingerSpeed, springFrames } from '../src/app/drag-motion';
+import { FingerSpeed, springFrames } from '../src/drag-motion';
 import { springShare } from '../src/motion';
 
 describe('the spring after a release', () => {

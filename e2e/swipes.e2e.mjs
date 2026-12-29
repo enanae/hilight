@@ -1,5 +1,5 @@
 /**
- * Sideways swipes on things the page can also scroll past (src/app/sideways-swipe.ts): a Sort card, a Practice card,
+ * Sideways swipes on things the page can also scroll past (src/sideways-swipe.ts): a Sort card, a Practice card,
  * the message line and a page of Settings. Ane, 8 Dec: a swipe right on a Sort card scrolled instead. Safari on an
  * iPhone starts a scroll when a sideways swipe drifts up or down, unless the swipe cancels the touch's moves; Chrome,
  * which runs these tests, does not, so each test checks both what the swipe did and that, once it was sideways, every

@@ -8,7 +8,9 @@
  * change, a timer runs out), and each drawing calls swipeAway anew. A swipe kept in the call's closure was forgotten
  * at the next drawing, and the message stayed where the finger left it, pushed aside and faded.
  */
-import { sidewaysOrScroll } from '../sideways-swipe';
+import { FingerSpeed } from '../../drag-motion';
+import { sendOff, swingBack } from '../../swipe-release';
+import { sidewaysOrScroll } from '../../sideways-swipe';
 
 const FLICK_PX_PER_MS = 0.6;
 
@@ -18,7 +20,11 @@ interface Swipe {
   t: number;
   id: number;
   sideways: boolean;
+  speed: FingerSpeed;
 }
+
+/** The message `dx` px from its place: the farther it is, the fainter. */
+const paling = (width: number) => (dx: number) => ({ transform: `translateX(${dx}px)`, opacity: String(Math.max(0.2, 1 - Math.abs(dx) / width)) });
 
 const swipes = new WeakMap<Element, Swipe>();
 
@@ -26,14 +32,13 @@ export function swipeAway(onGone: () => void) {
   const reset = (el: HTMLElement) => {
     el.style.removeProperty('transform');
     el.style.removeProperty('opacity');
-    el.style.removeProperty('transition');
     swipes.delete(el);
   };
 
   return {
     onPointerDown: (event: PointerEvent) => {
       if (event.button !== 0) return;
-      swipes.set(event.currentTarget as Element, { x: event.clientX, y: event.clientY, t: event.timeStamp, id: event.pointerId, sideways: false });
+      swipes.set(event.currentTarget as Element, { x: event.clientX, y: event.clientY, t: event.timeStamp, id: event.pointerId, sideways: false, speed: new FingerSpeed() });
     },
     onPointerMove: (event: PointerEvent) => {
       const el = event.currentTarget as HTMLElement;
@@ -48,10 +53,9 @@ export function swipeAway(onGone: () => void) {
         if (kind === 'scroll') return void swipes.delete(el);
         from.sideways = true;
         el.setPointerCapture?.(event.pointerId);
-        el.style.transition = 'none';
       }
-      el.style.transform = `translateX(${dx}px)`;
-      el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / el.offsetWidth));
+      from.speed.add(event.clientX, event.timeStamp);
+      Object.assign(el.style, paling(el.offsetWidth)(dx));
     },
     // Once sideways, the move is the swipe's alone: Safari on an iPhone would otherwise scroll the page under it.
     onTouchMove: (event: TouchEvent) => {
@@ -65,11 +69,13 @@ export function swipeAway(onGone: () => void) {
       const dx = event.clientX - from.x;
       const speed = Math.abs(dx) / Math.max(1, event.timeStamp - from.t);
       const gone = Math.abs(dx) > el.offsetWidth / 3 || speed > FLICK_PX_PER_MS;
+      const letGoAt = from.speed.at(event.clientX, event.timeStamp);
       reset(el);
       // The click that ends the swipe comes after this: it is stopped by the mark below.
       el.dataset.swiped = '';
       setTimeout(() => delete el.dataset.swiped, 0);
-      if (gone) onGone();
+      if (gone) sendOff(el, dx, letGoAt, paling(el.offsetWidth), onGone);
+      else swingBack(el, dx, letGoAt, paling(el.offsetWidth));
     },
     onPointerCancel: (event: PointerEvent) => reset(event.currentTarget as HTMLElement),
     // A swipe that started on a button must not also press it.
