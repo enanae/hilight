@@ -11,8 +11,11 @@ import { reducedMotion, springShare } from './motion';
 
 /** How quickly the page settles, in 1/s: slower than a sheet (drag-motion.ts), so that the eyes can follow the lines. */
 export const GLIDE_PACE = 13;
-/** From farther away only the last of the way is shown, in screens: whole screens rushing past cannot be read or followed. */
-const MOST_SCREENS = 0.8;
+/**
+ * From farther away only the last of the way is shown, in screens: many screens rushing past cannot be followed. A
+ * reader who has looked on for two screens still sees the page move all the way back to the word.
+ */
+const MOST_SCREENS = 2.5;
 /** This close to its end, in px, the page is there. */
 const REST_PX = 0.5;
 /** The page moved this much, in px, by something else on the way: text above it was laid out anew. */

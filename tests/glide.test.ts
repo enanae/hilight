@@ -77,7 +77,7 @@ describe('the book scrolled by the app (glide.ts)', () => {
   it('shows only the last of a long way', () => {
     const box = page();
     glideThrough(box, () => (box.scrollTop = 10_000));
-    expect(box.scrollTop).toBe(10_000 - 0.8 * SCREEN);
+    expect(box.scrollTop).toBe(10_000 - 2.5 * SCREEN);
   });
 
   it('stays where it has got to when the reader takes over', () => {
