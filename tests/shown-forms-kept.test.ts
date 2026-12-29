@@ -23,6 +23,14 @@ describe('the spelling a saved word is shown in', () => {
     expect(shownForm('ar', 'كتب')).toBe('كَتَبَ');
   });
 
+  it('is not lost when another tab kept the spelling of another word', () => {
+    rememberShownForm('ar', 'كتب', 'كَتَبَ');
+    localStorage.setItem(SHOWN_FORMS_KEY, JSON.stringify({ ar: { كتب: 'كَتَبَ', درس: 'دَرَسَ' } }));
+    window.dispatchEvent(new StorageEvent('storage', { key: SHOWN_FORMS_KEY }));
+    rememberShownForm('ar', 'ولد', 'وَلَد');
+    expect(['كتب', 'درس', 'ولد'].map((word) => storedShownForm('ar', word))).toEqual(['كَتَبَ', 'دَرَسَ', 'وَلَد']);
+  });
+
   it("is a German noun's capital, and the first one met stays", () => {
     rememberNounCapital('de', 'löwe', 'Löwe');
     rememberNounCapital('de', 'löwe', 'LÖWE');

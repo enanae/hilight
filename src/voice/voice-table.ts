@@ -33,8 +33,6 @@ const voices = table.voices as Record<string, VoiceEntry>;
 const languages = table.languages as Record<string, string>;
 /** The smaller voice of some languages, for an iPhone or iPad. */
 const onIPhone = table.onIPhone as Record<string, string>;
-/** The voice a language had before its present one, where that is not the one for an iPhone. */
-const earlier = table.earlier as Record<string, string>;
 
 /** Memory while speaking, per engine, the engine and espeak-ng's data included. */
 const MEMORY_MB: Record<VoiceEngine, number> = { piper: 250, supertonic: 450 };
@@ -63,7 +61,7 @@ export function builtInVoice(lang: string): BuiltInVoice | null {
  */
 export function earlierVoice(lang: string): BuiltInVoice | null {
   const language = primaryLanguage(lang);
-  return builtInVoice(language)?.engine === 'supertonic' ? voiceFrom(earlier[language] ?? onIPhone[language]) : null;
+  return builtInVoice(language)?.engine === 'supertonic' ? voiceFrom(onIPhone[language]) : null;
 }
 
 function voiceFrom(id: string | undefined): BuiltInVoice | null {
