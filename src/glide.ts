@@ -10,7 +10,7 @@
 import { reducedMotion, springShare } from './motion';
 
 /** How quickly the page settles, in 1/s: slower than a sheet (drag-motion.ts), so that the eyes can follow the lines. */
-const OMEGA = 13;
+export const GLIDE_PACE = 13;
 /** From farther away only the last of the way is shown, in screens: whole screens rushing past cannot be read or followed. */
 const MOST_SCREENS = 0.8;
 /** This close to its end, in px, the page is there. */
@@ -107,7 +107,7 @@ function run(scroller: HTMLElement, start: number, to: number, startSpeed: numbe
       own.to += moved;
     }
     const way = own.to - from;
-    const share = springShare((now - began) / 1000, startSpeed / way, OMEGA);
+    const share = springShare((now - began) / 1000, startSpeed / way, GLIDE_PACE);
     const next = from + way * share;
     own.speed = ((next - at) * 1000) / Math.max(1, now - last);
     last = now;

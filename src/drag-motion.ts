@@ -9,8 +9,8 @@ import { springShare } from './motion';
 
 /** How quickly the spring settles, in 1/s: about 95 % of the way in 0.2 s from rest, as the sheet did before. */
 const OMEGA = 24;
-/** The frames sampled per second of motion. */
-const FRAMES_PER_SECOND = 60;
+/** The time between two of its frames, in s. */
+const STEP = 1 / 60;
 /** The spring ends when it is this close to where it goes, in px. */
 const REST_PX = 0.5;
 /** The longest a settle may take, whatever the distance. */
@@ -32,25 +32,55 @@ export class FingerSpeed {
   }
 }
 
-/**
- * The frames of a spring from `from` to `to` (one number, such as a height or an offset in px), starting at `speed`
- * px per ms in the direction of increasing value. `frame` turns each value into a keyframe. With `until`, the
- * motion stops at that share of the way (a box leaving the screen need not be followed to its last pixel).
- */
-export function springFrames(from: number, to: number, speed: number, frame: (value: number) => Keyframe, until = 1): { frames: Keyframe[]; duration: number } {
-  const distance = to - from;
-  if (Math.abs(distance) < REST_PX) return { frames: [frame(from), frame(to)], duration: 0 };
-  // The finger's speed in shares of the way per second, positive towards `to`.
-  const shareSpeed = (speed * 1000) / distance;
-  const values: number[] = [];
-  const step = 1 / FRAMES_PER_SECOND;
-  let seconds = 0;
-  for (; seconds * 1000 < LONGEST_MS; seconds += step) {
-    const share = springShare(seconds, shareSpeed, OMEGA);
-    values.push(from + distance * share);
-    if (share >= until || Math.abs(distance) * (1 - share) < REST_PX) break;
+/** A move from `from` to `to`, in px, that starts at `speed` px per ms in the direction of increasing value and does not overshoot. */
+export class Spring {
+  /** In ms. */
+  readonly duration: number;
+  private readonly began = performance.now();
+
+  /** With `until`, it ends at that share of the way (a box leaving the screen need not be followed to its last pixel). */
+  constructor(
+    private readonly from: number,
+    private readonly to: number,
+    private readonly speed = 0,
+    private readonly omega = OMEGA,
+    until = 1,
+  ) {
+    const distance = Math.abs(to - from);
+    let seconds = 0;
+    if (distance >= REST_PX) {
+      for (seconds = STEP; seconds * 1000 < LONGEST_MS; seconds += STEP) {
+        const share = this.share(seconds);
+        if (share >= until || distance * (1 - share) < REST_PX) break;
+      }
+    }
+    this.duration = seconds * 1000;
   }
-  values.push(to);
-  const duration = Math.max(seconds, step) * 1000;
-  return { frames: values.map((value, i) => ({ ...frame(value), offset: Math.min(1, (i * step * 1000) / duration) })), duration };
+
+  private share(seconds: number): number {
+    // The speed in shares of the way per second, positive towards `to`.
+    return springShare(seconds, (this.speed * 1000) / (this.to - this.from), this.omega);
+  }
+
+  private at(ms: number): number {
+    return ms >= this.duration ? this.to : this.from + (this.to - this.from) * this.share(ms / 1000);
+  }
+
+  /** Where it has got to, and how fast it goes. */
+  now(): { value: number; speed: number } {
+    const ms = performance.now() - this.began;
+    return { value: this.at(ms), speed: this.at(ms + 1) - this.at(ms) };
+  }
+
+  /** Each of its values turned into a keyframe by `frame`. */
+  frames(frame: (value: number) => Keyframe): Keyframe[] {
+    const count = Math.max(1, Math.round(this.duration / 1000 / STEP));
+    return Array.from({ length: count + 1 }, (_, i) => ({ ...frame(i === count ? this.to : this.at((i * this.duration) / count)), offset: i / count }));
+  }
+}
+
+/** The frames of a Spring at a sheet's pace, and how long it takes. */
+export function springFrames(from: number, to: number, speed: number, frame: (value: number) => Keyframe, until = 1): { frames: Keyframe[]; duration: number } {
+  const spring = new Spring(from, to, speed, OMEGA, until);
+  return { frames: spring.frames(frame), duration: spring.duration };
 }
