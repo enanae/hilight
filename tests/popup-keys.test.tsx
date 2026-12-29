@@ -105,8 +105,8 @@ beforeEach(async () => {
   await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
   pressed = wordSpan('casa');
   next = wordSpan('perro');
-  mocked.wordBeside.mockReturnValue({ span: next, onScreen: true });
-  mocked.wordOnLine.mockReturnValue({ span: next, onScreen: true });
+  mocked.wordBeside.mockReturnValue(next);
+  mocked.wordOnLine.mockReturnValue(next);
   mocked.rtl.value = false;
   mocked.vertical.value = false;
   document.addEventListener('keydown', handleKeydown);
@@ -376,7 +376,7 @@ describe('moving in the word-by-word mode', () => {
     const after = wordSpan('tarde');
     open();
     // Next passes over a known word: the reader finds "tarde", beyond it.
-    mocked.wordBeside.mockReturnValue({ span: after, onScreen: true });
+    mocked.wordBeside.mockReturnValue(after);
     press({ key: 'n', code: 'KeyN' });
     expect(defineWord).toHaveBeenLastCalledWith(after, 'step');
     pressed = after;
@@ -392,7 +392,7 @@ describe('moving in the word-by-word mode', () => {
     open();
     press({ key: 'n', code: 'KeyN' });
     pressed = next;
-    mocked.wordBeside.mockReturnValue({ span: third, onScreen: true });
+    mocked.wordBeside.mockReturnValue(third);
     press({ key: 'n', code: 'KeyN' });
     pressed = third;
     press({ key: 'p', code: 'KeyP' });
@@ -412,7 +412,7 @@ describe('moving in the word-by-word mode', () => {
     // A step along the text first: its way back is forgotten too.
     press({ key: 'n', code: 'KeyN' });
     pressed = next;
-    mocked.wordOnLine.mockReturnValue({ span: below, onScreen: true });
+    mocked.wordOnLine.mockReturnValue(below);
     press({ key, code: key });
     pressed = below;
     mocked.wordBeside.mockClear();
@@ -553,7 +553,7 @@ describe('moving in the word-by-word mode', () => {
   });
 
   it('scrolls the line of a next word that is not on screen to the middle, and opens it at once without closing the definition (R9)', () => {
-    mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
+    mocked.wordBeside.mockReturnValue(next);
     next.scrollIntoView = vi.fn();
     open();
     press({ key: 'n', code: 'KeyN' });

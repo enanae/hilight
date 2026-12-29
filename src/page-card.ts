@@ -34,7 +34,7 @@ const up = (px: number): Keyframe => down(-px);
 type Spring = (frame: (px: number) => Keyframe) => { frames: Keyframe[]; duration: number };
 
 /** A box drawn for the length of a move only: nothing presses or reads it. */
-function standIn(box: HTMLElement): HTMLElement {
+export function standIn(box: HTMLElement): HTMLElement {
   box.removeAttribute('id');
   box.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
   box.setAttribute('aria-hidden', 'true');

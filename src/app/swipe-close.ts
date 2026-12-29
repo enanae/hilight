@@ -8,7 +8,7 @@
  * a row of filters) does nothing.
  */
 import { FingerSpeed, springFrames } from '../drag-motion';
-import { showsHandle } from './pull-up';
+import { BETWEEN, showsHandle } from './pull-up';
 import { canAnimate } from '../motion';
 import { isWholePage, PageCard } from '../page-card';
 
@@ -56,6 +56,7 @@ function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boo
 function swipesDown(root: HTMLElement): boolean {
   // A place's page on a phone has no handle drawn (style guide 2.10), and its title closes it. A low sheet pulled up
   // into one comes back to its own height first, as on an iPhone (pull-up.ts).
+  if (root.classList.contains(BETWEEN)) return false;
   return showsHandle(root) || isPhonePage(root);
 }
 

@@ -251,13 +251,13 @@ export function stepWord(dir: 1 | -1): void {
   if (dir === -1 && goBackToWordJustLeft()) return;
   step(dir, (from) => {
     const found = wordAfterCard(from, dir);
-    if (found && dir === 1) rememberStep(from, found.span);
+    if (found && dir === 1) rememberStep(from, found);
     return found;
   });
 }
 
 /** The word a step along the text reaches from `from`, past the other words of a guessed name with the same card. */
-function wordAfterCard(from: HTMLElement, dir: 1 | -1): ReturnType<typeof reader.wordBeside> {
+function wordAfterCard(from: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const popup = definition.value;
   const printed = popup?.context?.printed;
   const guessed = printed !== undefined && definitionFound(popup?.result ?? null) === false && !isIgnoredHere(language.value, printed, popup!.word);
@@ -319,7 +319,7 @@ export function wordAStepReaches(dir: 1 | -1): string | null {
   if (!from) return null;
   const last = trail.at(-1);
   const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
-  const span = justLeft ?? wordAfterCard(from, dir)?.span ?? null;
+  const span = justLeft ?? wordAfterCard(from, dir);
   return span ? wordText(span) : null;
 }
 
@@ -355,13 +355,13 @@ export function stepLine(dir: 1 | -1): void {
   step(dir, (from) => {
     const column = lineStep?.reached === from && lineStep.column.isConnected ? lineStep.column : from;
     const found = reader.wordOnLine(from, dir, stepRule.value, column);
-    if (found) lineStep = { reached: firstPiece(found.span), column };
+    if (found) lineStep = { reached: firstPiece(found), column };
     return found;
   });
 }
 
 /** Go on from the stop in focus to the one `find` reaches from it, or to the chapter's start or end when there is none. */
-function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null, openedBy: OpenedBy = 'step'): void {
+function step(dir: 1 | -1, find: (from: HTMLElement) => HTMLElement | null, openedBy: OpenedBy = 'step'): void {
   const from = stepFrom(dir);
   if (!from) return;
   if (crossing && dir === -1) {
@@ -373,7 +373,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   const found = find(from);
   if (found) {
     tipDone('word-by-word');
-    open(found.span, openedBy);
+    open(found, openedBy);
     return;
   }
   // A step down from the last line, or up from the first, with words still after or before it on that line goes nowhere.
@@ -503,8 +503,8 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
   const passOver = (span: HTMLElement) => level === KNOWN && rule !== 'every' && span.dataset.word === marked.dataset.word && !placeInChunk(span);
   step(1, (from) => {
     let found = reader.wordBeside(from, 1, rule);
-    while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, rule);
-    if (found) rememberStep(from, found.span);
+    while (found && passOver(found)) found = reader.wordBeside(found, 1, rule);
+    if (found) rememberStep(from, found);
     return found;
   }, 'move-on');
 }
@@ -538,8 +538,8 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   }
   const found = reader.wordBeside(span, 1, stepRule.value);
   if (found) {
-    rememberStep(span, found.span);
-    open(found.span, 'move-on');
+    rememberStep(span, found);
+    open(found, 'move-on');
   }
   // The last word of the chapter was a name: the chapter is over.
   else finishChapter(span);
@@ -610,7 +610,7 @@ export function namePhrase(): void {
   const span = place ? spanAt(place) : null;
   if (!span) return;
   const found = reader.wordBeside(span, 1, stepRule.value);
-  if (found) open(found.span, 'move-on');
+  if (found) open(found, 'move-on');
   else defineWord(span);
 }
 

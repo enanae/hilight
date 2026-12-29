@@ -442,6 +442,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     canTurn: (way) => (way === 'right' ? page < starts.length - 1 : page > 0),
     turn: (way) => (way === 'right' ? pages.forward() : pages.back()),
     far: SWIPE_PX,
+    lean: 1,
   });
   return pages;
 }

@@ -8,8 +8,7 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { FingerSpeed } from '../../../drag-motion';
-import { copyOnTop, sendOff, swingBack } from '../../../swipe-release';
-import { canAnimate } from '../../../motion';
+import { sendCopyOff, swingBack } from '../../../swipe-release';
 import { keepSwipeFromScrolling, sidewaysOrScroll } from '../../../sideways-swipe';
 
 /** A flick this fast (px per ms) and this long answers however short it is. */
@@ -96,9 +95,8 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       dragEnded = performance.now();
       // The copy keeps the answer shown in its corner, which goes from the card.
       el.style.transform = '';
-      const sent = side && canAnimate(el) ? copyOnTop(el) : null;
+      if (side) sendCopyOff(el, dx, letGoAt, leaning);
       reset();
-      if (sent) sendOff(sent, dx, letGoAt, leaning, () => sent.remove());
       if (side) answer.current(side);
       else swingBack(el, dx, letGoAt, leaning);
     };

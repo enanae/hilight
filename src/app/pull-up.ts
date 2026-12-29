@@ -13,7 +13,7 @@ import { canAnimate } from '../motion';
 /** The class a sheet wears while pulled up. */
 export const PULLED_UP = 'pulled-up';
 /** The class it wears on its way between its two heights (panel-frame.css). */
-const BETWEEN = 'between-heights';
+export const BETWEEN = 'between-heights';
 /** How far a finger moves the sheet for it to go on to its other height; from less it goes back, even as a flick (style guide 2.13). */
 const PULL_PX = 40;
 /** A move shorter than this has not chosen a direction yet. */
@@ -68,8 +68,22 @@ export function listenForPullUp(root: HTMLElement): () => void {
     return up ? heights.page : heights.low;
   };
 
+  /** On to the height it goes to, or back, from where it was let go. */
+  const settle = (speed: number) => {
+    if (!canAnimate(root)) return rest();
+    const { low, page } = heights;
+    const height = root.getBoundingClientRect().height;
+    const to = up ? page : low;
+    const { frames, duration } = springFrames(height, to, speed, (px) => ({ height: `${Math.min(page, Math.max(low, px))}px` }));
+    drawAt(to);
+    settling = root.animate(frames, { duration });
+    settling.onfinish = rest;
+  };
+
   const onStart = (event: TouchEvent) => {
     const touch = event.touches[0];
+    // A second finger: the sheet is let go.
+    if (press?.from != null) settle(0);
     press = null;
     if (event.touches.length !== 1 || !touch || !(event.target instanceof Element)) return;
     if (!event.target.closest('.frame-handle, .frame-head') || !(up || showsHandle(root))) return;
@@ -101,14 +115,8 @@ export function listenForPullUp(root: HTMLElement): () => void {
     // Upwards, as the height grows.
     const speed = touch ? -ended.speed.at(touch.clientY, event.timeStamp) : 0;
     const height = root.getBoundingClientRect().height;
-    const { low, page } = heights;
-    if (event.type !== 'touchcancel' && (up ? page - height : height - low) >= PULL_PX) up = !up;
-    if (!canAnimate(root)) return rest();
-    const to = up ? page : low;
-    const { frames, duration } = springFrames(height, to, speed, (px) => ({ height: `${Math.min(page, Math.max(low, px))}px` }));
-    drawAt(to);
-    settling = root.animate(frames, { duration });
-    settling.onfinish = rest;
+    if (event.type !== 'touchcancel' && (up ? heights.page - height : height - heights.low) >= PULL_PX) up = !up;
+    settle(speed);
   };
 
   root.addEventListener('touchstart', onStart, { passive: true });

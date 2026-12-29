@@ -379,12 +379,12 @@ export interface Reader {
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
    */
-  wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
+  wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): HTMLElement | null;
   /**
    * The same on the next (dir 1) or previous (dir -1) line, nearest along the line to `column` (else to `from`); in
    * vertical text a line is a column.
    */
-  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule, column?: HTMLElement): { span: HTMLElement; onScreen: boolean } | null;
+  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule, column?: HTMLElement): HTMLElement | null;
   /**
    * Past the end (dir 1) or start (dir -1) of the part that holds `from`: the
    * first (last) word to stop at in the next (previous) part of the section

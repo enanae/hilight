@@ -641,13 +641,12 @@ describe('a section that holds two chapters', () => {
     // The known "beta" is passed over; "Two" begins Chapter 2, so Chapter 1 ends after "beta".
     expect(reader.wordBeside(span('alpha'), 1)).toBeNull();
     // "One" is above the screen.
-    expect(reader.wordBeside(span('alpha'), -1)).toEqual({ span: span('One'), onScreen: false });
-    expect(reader.wordBeside(span('Two'), 1)?.onScreen).toBe(false);
-    expect(reader.wordBeside(span('One'), 1)).toEqual({ span: span('alpha'), onScreen: true });
-    expect(reader.wordBeside(span('Two'), 1)).toEqual({ span: span('gamma'), onScreen: false });
+    expect(reader.wordBeside(span('alpha'), -1)).toBe(span('One'));
+    expect(reader.wordBeside(span('One'), 1)).toBe(span('alpha'));
+    expect(reader.wordBeside(span('Two'), 1)).toBe(span('gamma'));
     expect(reader.wordBeside(span('Two'), -1)).toBeNull();
     // With known words included, as "Stop at known words too" switches.
-    expect(reader.wordBeside(span('alpha'), 1, 'every')?.span).toBe(span('beta'));
+    expect(reader.wordBeside(span('alpha'), 1, 'every')).toBe(span('beta'));
     // A span that is not a word of the shown section.
     expect(reader.wordBeside(document.createElement('span'), 1)).toBeNull();
   });
@@ -666,13 +665,13 @@ describe('a section that holds two chapters', () => {
     // One: line 0. alpha beta: line 1. Two: line 2. gamma delta: line 3.
     const place: Record<string, [number, number]> = { One: [0, 0], alpha: [0, 20], beta: [100, 20], Two: [0, 40], gamma: [0, 60], delta: [100, 60] };
     for (const s of wordSpans(content())) vi.spyOn(s, 'getBoundingClientRect').mockReturnValue(new DOMRect(place[s.textContent!]![0], place[s.textContent!]![1], 30, 10));
-    expect(reader.wordOnLine(span('One'), 1)?.span).toBe(span('alpha'));
-    expect(reader.wordOnLine(span('beta'), -1)?.span).toBe(span('One'));
+    expect(reader.wordOnLine(span('One'), 1)).toBe(span('alpha'));
+    expect(reader.wordOnLine(span('beta'), -1)).toBe(span('One'));
     // Chapter 1 ends after beta.
     expect(reader.wordOnLine(span('beta'), 1)).toBeNull();
-    expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('gamma'));
+    expect(reader.wordOnLine(span('Two'), 1)).toBe(span('gamma'));
     // Nearest to the word the steps began at, when it is given.
-    expect(reader.wordOnLine(span('Two'), 1, 'not-known', span('beta'))?.span).toBe(span('delta'));
+    expect(reader.wordOnLine(span('Two'), 1, 'not-known', span('beta'))).toBe(span('delta'));
   });
 
   it('takes a word broken over two lines as on the line where it begins, and passes over words that are not shown', async () => {
@@ -684,10 +683,10 @@ describe('a section that holds two chapters', () => {
       delta: [new DOMRect(40, 60, 30, 10)],
     };
     for (const s of wordSpans(content())) vi.spyOn(s, 'getClientRects').mockReturnValue((boxes[s.textContent!] ?? []) as unknown as DOMRectList);
-    expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('delta'));
+    expect(reader.wordOnLine(span('Two'), 1)).toBe(span('delta'));
     boxes.gamma = [];
     vi.spyOn(span('gamma'), 'getClientRects').mockReturnValue([] as unknown as DOMRectList);
-    expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('delta'));
+    expect(reader.wordOnLine(span('Two'), 1)).toBe(span('delta'));
   });
 
   it('starts at the word the panel was closed on while it is on screen, or at the next one to stop at', async () => {

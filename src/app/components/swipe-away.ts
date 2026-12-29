@@ -9,7 +9,7 @@
  * at the next drawing, and the message stayed where the finger left it, pushed aside and faded.
  */
 import { FingerSpeed } from '../../drag-motion';
-import { sendOff, swingBack } from '../../swipe-release';
+import { sendCopyOff, swingBack } from '../../swipe-release';
 import { sidewaysOrScroll } from '../../sideways-swipe';
 
 const FLICK_PX_PER_MS = 0.6;
@@ -74,8 +74,10 @@ export function swipeAway(onGone: () => void) {
       // The click that ends the swipe comes after this: it is stopped by the mark below.
       el.dataset.swiped = '';
       setTimeout(() => delete el.dataset.swiped, 0);
-      if (gone) sendOff(el, dx, letGoAt, paling(el.offsetWidth), onGone);
-      else swingBack(el, dx, letGoAt, paling(el.offsetWidth));
+      if (!gone) return swingBack(el, dx, letGoAt, paling(el.offsetWidth));
+      // Put away at once: a message that comes meanwhile is not the one that was swiped.
+      sendCopyOff(el, dx, letGoAt, paling(el.offsetWidth));
+      onGone();
     },
     onPointerCancel: (event: PointerEvent) => reset(event.currentTarget as HTMLElement),
     // A swipe that started on a button must not also press it.

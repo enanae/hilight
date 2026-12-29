@@ -100,6 +100,8 @@ export function SettingsBook(): JSX.Element {
             if (to) swiped.current.go(to);
           },
           far: 60,
+          // Twice as far sideways as up or down, so that a scroll is never a turn.
+          lean: 1 / 2,
           ownSwipes: OWN_SWIPES,
         })
       : undefined;

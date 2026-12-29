@@ -5,6 +5,7 @@
  */
 import { springFrames } from './drag-motion';
 import { canAnimate } from './motion';
+import { standIn } from './page-card';
 
 /** How the swiped thing is drawn `dx` px from its place. */
 export type Swiped = (dx: number) => Keyframe;
@@ -30,25 +31,23 @@ export function sendOff(element: HTMLElement, dx: number, speed: number, drawn: 
   const going = element.animate(frames, { duration, fill: 'forwards' });
   going.onfinish = () => {
     gone();
-    // The same box may hold the next message or page: it is not to stay off the side.
+    // The same box may hold the next page: it is not to stay off the side.
     requestAnimationFrame(() => going.cancel());
   };
   return going;
 }
 
 /**
- * A copy of `card`, to be sent off while the next card is already in its place: the reader's next press or swipe waits
- * for nothing. Nothing can press the copy or read it. Made before the card changes.
+ * As sendOff, with a copy of `card`: what comes after it can be in its place at once, and the reader's next press or
+ * swipe waits for nothing. Called before the card changes, with the card in its place.
  */
-export function copyOnTop(card: HTMLElement): HTMLElement {
+export function sendCopyOff(card: HTMLElement, dx: number, speed: number, drawn: Swiped): void {
+  if (!canAnimate(card)) return;
+  const copy = standIn(card.cloneNode(true) as HTMLElement);
   const place = card.getBoundingClientRect();
-  const copy = card.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
-  copy.setAttribute('aria-hidden', 'true');
-  copy.inert = true;
   Object.assign(copy.style, { position: 'absolute', inset: '0 auto auto 0', width: `${place.width}px`, height: `${place.height}px`, margin: '0', zIndex: '2' });
   card.after(copy);
   const laid = copy.getBoundingClientRect();
   Object.assign(copy.style, { left: `${place.left - laid.left}px`, top: `${place.top - laid.top}px` });
-  return copy;
+  sendOff(copy, dx, speed, drawn, () => copy.remove());
 }

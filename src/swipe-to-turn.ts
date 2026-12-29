@@ -23,6 +23,8 @@ export interface Turning {
   /** Whether a page comes when this one goes that way. */
   canTurn(way: Way): boolean;
   turn(way: Way): void;
+  /** How far up or down a swipe may drift for each px sideways (sideways-swipe.ts). */
+  lean: number;
   /** How far sideways a finger turns the page, in px. */
   far: number;
   /** Where a sideways swipe is the thing's own under the finger. */
@@ -59,8 +61,7 @@ export function listenForTurns(element: HTMLElement, turning: Turning): () => vo
     if (!press || press.id !== event.pointerId) return;
     const dx = event.clientX - press.x;
     if (!press.sideways) {
-      // A turn wants a clearly sideways move (twice as far sideways as up or down), so that a scroll is never one.
-      const kind = sidewaysOrScroll(dx, event.clientY - press.y, 1 / 2);
+      const kind = sidewaysOrScroll(dx, event.clientY - press.y, turning.lean);
       if (kind === 'scroll') press = null;
       if (kind !== 'sideways' || !press) return;
       press.sideways = true;
@@ -78,7 +79,7 @@ export function listenForTurns(element: HTMLElement, turning: Turning): () => vo
     const dx = event.clientX - ended.x;
     const dy = event.clientY - ended.y;
     const way = wayOf(dx);
-    const turns = Math.abs(dx) >= turning.far && Math.abs(dx) > 2 * Math.abs(dy) && turning.canTurn(way);
+    const turns = Math.abs(dx) >= turning.far && Math.abs(dx) * turning.lean > Math.abs(dy) && turning.canTurn(way);
     const speed = ended.speed.at(event.clientX, event.timeStamp);
     const page = ended.page;
     if (!page) return void (turns && turning.turn(way));

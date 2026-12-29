@@ -91,3 +91,80 @@ export async function phonePanelEdgeGoesWithItsWords(ctx) {
   assert.ok(Math.max(...steps(edge)) < 25, `with no jump (largest step ${Math.max(...steps(edge))} px)`);
   assert.equal(new Set(seen.map(([, button]) => Math.round(button))).size, 1, 'the buttons stay where they are');
 }
+
+const sheetNow = (page) =>
+  page.evaluate(() => {
+    const sheet = document.querySelector('#toc-panel');
+    return { top: Math.round(sheet.getBoundingClientRect().top), between: sheet.classList.contains('between-heights'), open: sheet.classList.contains('open') };
+  });
+
+export async function phoneSheetIsNeverLeftBetweenItsHeights(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.openPlace('Contents');
+  await page.settled({ atLeast: 500 });
+  const first = await sheetNow(page);
+  const finger = async (from, by, up = true) => {
+    await page.touch('touchStart', [{ x: 100, y: from }]);
+    for (let i = 1; i <= 8; i++) {
+      await pause(16);
+      await page.touch('touchMove', [{ x: 100, y: from + (by * i) / 8 }]);
+    }
+    if (up) await page.touch('touchEnd', []);
+  };
+  const title = first.top + 30;
+  await finger(title, -100, false);
+  await pause(50);
+  assert.equal((await sheetNow(page)).between, true, 'on its way');
+  await page.touch('touchStart', [{ x: 100, y: title - 100 }, { x: 250, y: title - 90 }]);
+  await page.touch('touchEnd', []);
+  await page.settled({ atLeast: 700 });
+  assert.deepEqual(await sheetNow(page), first, 'a second finger lets the sheet go: it is back as it was');
+
+  // Let go, and caught again by its title on the way: it follows the finger once, and stays open.
+  await finger(title, -60);
+  await pause(30);
+  const caught = await sheetNow(page);
+  assert.equal(caught.between, true, 'still on its way when caught');
+  await finger(caught.top + 30, 140);
+  await page.settled({ atLeast: 700 });
+  assert.deepEqual(await sheetNow(page), first, 'pulled down, it is at its own height and still open');
+}
+
+export async function laptopSpaceTurnsThePageWhileItGlides(ctx) {
+  const page = await openBook(ctx, LAPTOP);
+  const top = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  const at = await page.evaluate(() => {
+    const words = window.__e2e.words();
+    window.__e2e.scroller().scrollTop = 0;
+    return window.__e2e.rect(words.filter((word) => { const { top, bottom } = word.getBoundingClientRect(); return top > 200 && bottom < innerHeight - 60; }).at(-1));
+  });
+  await page.rightClick(at.x, at.y);
+  await page.settled({ atLeast: 300 });
+  // Next word until the page has started to move, then Close and Space at once.
+  for (let i = 0; i < 25 && (await top()) === 0; i++) await page.key('n');
+  await page.key('Escape');
+  const before = await top();
+  await page.key(' ');
+  await page.settled({ atLeast: 1200 });
+  assert.ok((await top()) - before > 400, `Space has gone a screen on (${before} to ${await top()})`);
+}
+
+export async function phoneSwipedMessageIsPutAwayAtOnce(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.key('k');
+  await page.settled({ atLeast: 500 });
+  const line = await page.evaluate(() => window.__e2e.rect(document.querySelector('.message-line')));
+  await page.evaluate(() => {
+    window.__drawn = [];
+    addEventListener('pointerup', () => requestAnimationFrame(() => requestAnimationFrame(() => (window.__drawn = [...document.querySelectorAll('.message-line')].map((message) => `${message.inert ? 'leaving' : 'there'}: ${message.innerText}`)))), { once: true });
+  });
+  await page.touch('touchStart', [{ x: line.x - 60, y: line.y }]);
+  for (let i = 1; i <= 8; i++) await page.touch('touchMove', [{ x: line.x - 60 + i * 22, y: line.y }]);
+  await page.touch('touchEnd', []);
+  await pause(60);
+  const [leaving, ...others] = await page.evaluate(() => window.__drawn);
+  assert.match(leaving, /^leaving: /, 'its picture is still on its way');
+  assert.ok(others.every((other) => other.startsWith('there: ') && other.slice(7) !== leaving.slice(9)), `and the message itself is not there, though the next one may be (${others})`);
+  await pause(700);
+  assert.equal(await page.evaluate(() => document.querySelector('.message-line[inert]') === null), true, 'and then that is gone too');
+}

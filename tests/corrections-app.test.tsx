@@ -189,7 +189,7 @@ describe('The Fix tab', () => {
     language.value = 'en';
     const [albus, said] = page('<p><span class="hl-word" data-word="albus">Albus</span> <span class="hl-word" data-word="said">said</span></p>');
     // Not the chapter's last word: past that, the panel closes (Ane, 10 Dec).
-    vi.spyOn(reader, 'wordBeside').mockReturnValue({ span: said!, onScreen: true });
+    vi.spyOn(reader, 'wordBeside').mockReturnValue(said!);
     const popup = await open(albus!);
     // Beside the levels (R18 Q7).
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
@@ -226,7 +226,7 @@ describe('The Fix tab', () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope, said] = page('<p><span class="hl-word" data-word="hope">Hope</span> <span class="hl-word" data-word="said">said</span></p>');
-    vi.spyOn(reader, 'wordBeside').mockReturnValue({ span: said!, onScreen: true });
+    vi.spyOn(reader, 'wordBeside').mockReturnValue(said!);
     render(<DefinitionPopup />);
     act(() => defineWord(hope!));
     const dialog = await screen.findByRole('dialog');
