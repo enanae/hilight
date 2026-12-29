@@ -51,7 +51,6 @@ export const MOST_LANGUAGES = {
     agreeingParticiples: 'not checked',
     lastVerb: 'not checked',
     genitiveS: 'not checked',
-    nameEndings: 'not checked',
   },
   definitions: {
     adjectives: 'not checked',

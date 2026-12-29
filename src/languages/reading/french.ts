@@ -21,7 +21,7 @@ export const FRENCH = describeReading({
         // The counted list had "lui-même" (an emphatic pronoun, no reflexive) and lacked "te".
         pronouns: {
           se: third(),
-          "s'": third(),
+          "s'": { ...third(), notBefore: new Set(['il', 'ils']) },
           me: person('1s', 'je'),
           "m'": person('1s', 'je'),
           te: person('2s', 'tu'),

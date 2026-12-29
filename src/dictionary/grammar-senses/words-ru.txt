@@ -209,3 +209,4 @@
 томом	Noun	Tom (с Томом: with Tom); volume (of a book)
 томе	Proper noun	Tom (о Томе: about Tom)
 томе	Noun	volume (a book)
+все-таки	Adverb	still, all the same

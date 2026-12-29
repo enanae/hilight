@@ -191,6 +191,7 @@ armas de fogo	firearms
 arrastar os pés	to shuffle (to walk without picking up your feet)
 arrastar pela lama	to drag through the mud (tarnish someone's reputation)
 arrebentado a cabeça	irresponsible, frivolous, wasteful
+aspirador de pó	vacuum cleaner
 assim como	as well as (and in addition)
 assim como assim	willy-nilly
 assim que	as soon as
@@ -297,6 +298,7 @@ cesta básica	basic food basket
 chamar a atenção	to draw attention, to attract attention; to tell off
 chegar a	to arrive at, to get to, to reach; to go as far as
 chegar atrasado	to be late
+chegar lá	to get there, to succeed
 cheirar a esturro	to smell a rat, to seem suspicious
 cheirar-se a esturro	to smell a rat, to seem suspicious
 chora mais	cry harder
@@ -1425,6 +1427,7 @@ sem comentários	no comment (refusal to relay any further information)
 sem dúvida	without doubt, certainly
 sem eira nem beira	destitute; penniless (extremely poor)
 sem falta	without fail
+sem fins lucrativos	non-profit
 sem fio	wireless (communicating without wired connections)
 sem fios	wireless
 sem futuro	with no future, hopeless; unprepared, irresponsible
