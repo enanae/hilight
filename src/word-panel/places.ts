@@ -7,7 +7,7 @@
  * 29 Dec 2026: "all this breaks user trust and makes the app feel unpredictable").
  */
 import { canStandOnLine, canStandUnderMore, isButton, looksOf, type Look, type PartId } from './parts';
-import { areaOf, isLooseRow, lookIn, rowPlace, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
+import { areaOf, isLooseRow, lookIn, rowPlace, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
 import { areaWithout, move, type Spot } from './moves';
 import { asItFits, fitsBesideWord, fitsOnLine, lineButtons } from './room';
 
@@ -207,8 +207,6 @@ function across({ box }: DrawnArea, y: number, half: number, spot: Spot, look: L
   const line = { left: start + width * from, right: start + width * to, top: y - LINE / 2, bottom: y + LINE / 2, scrolls };
   return { kind: 'row', box: line, half, x: middle(line), spot, look, mates: NOBODY, span: [line.left, line.right] };
 }
-
-const SIDES = ['start', undefined, 'end'] as const;
 
 /** A row of its own. An icon does not fill it, so there it also gets a side. */
 function rowOfItsOwn({ id, look, drawn }: Setting, y: number, half: number, spot: Spot & { on: 'shown' | 'newRow' }, scrolls = false): Wanted[] {

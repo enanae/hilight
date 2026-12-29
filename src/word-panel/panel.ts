@@ -12,6 +12,9 @@ export interface Placed {
   side?: 'start' | 'end';
 }
 
+/** The sides of a row of icons, in order; undefined is its centre. */
+export const SIDES = ['start', undefined, 'end'] as const;
+
 /** The panel itself, or what More opens. */
 export interface Area {
   /** The word's own line, in order. */
@@ -71,12 +74,18 @@ export function footStart(area: Area): number {
   return first < 0 ? area.rows.length : first;
 }
 
+type Keeps = (id: PartId) => boolean;
+
+/** The same with only some of its parts. A row that has none left is gone. */
+export const areaOfOnly = ({ line, shown, rows }: Area, keeps: Keeps): Area => ({
+  line: line.filter(({ id }) => keeps(id)),
+  shown: shown.filter(keeps),
+  rows: rows.map((row) => row.filter(({ id }) => keeps(id))).filter((row) => row.length > 0),
+});
+export const panelOfOnly = (panel: Panel, keeps: Keeps): Panel => ({ ...panel, ...areaOfOnly(panel, keeps), more: areaOfOnly(panel.more, keeps) });
+
 /** What there is of the panel for a word, or for a phrase. */
-export function panelFor(panel: Panel, kind: Kind): Panel {
-  const of = ({ line, shown, rows }: Area): Area => ({
-    line: line.filter(({ id }) => isFor(id, kind)),
-    shown: shown.filter((id) => isFor(id, kind)),
-    rows: rows.map((row) => row.filter(({ id }) => isFor(id, kind))).filter((row) => row.length > 0),
-  });
-  return { ...panel, ...of(panel), more: of(panel.more) };
-}
+export const panelFor = (panel: Panel, kind: Kind): Panel => panelOfOnly(panel, (id) => isFor(id, kind));
+
+/** Whether the definition waits to be asked for: only where the panel has one, or nothing would be there to ask with. */
+export const isCovered = (panel: Panel, waits: boolean): boolean => waits && areaWith(panel, 'definition') !== null;

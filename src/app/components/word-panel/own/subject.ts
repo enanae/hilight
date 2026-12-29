@@ -3,7 +3,7 @@
  * parts where the reader wants them; the subject knows what each of them says and does.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import type { Area, Panel, Placed } from '../../../../word-panel/panel';
+import { isFullRow, panelOfOnly, type Panel } from '../../../../word-panel/panel';
 import type { ButtonLook, Kind, PartId } from '../../../../word-panel/parts';
 import type { FacedPart, PartFace } from './part-faces';
 
@@ -40,12 +40,11 @@ export interface Subject {
 }
 
 /** The panel as it is for this word or phrase. */
-export function saying(panel: Panel, { says }: Subject): Panel {
-  const heard = ({ id }: Placed) => says(id);
-  const of = ({ line, shown, rows }: Area): Area => ({
-    line: line.filter(heard),
-    shown: shown.filter(says),
-    rows: rows.map((row) => row.filter(heard)).filter((row) => row.length > 0),
-  });
-  return { ...panel, ...of(panel), more: of(panel.more) };
+export function saying(panel: Panel, { says, covered }: Subject): Panel {
+  const here = panelOfOnly(panel, says);
+  if (!covered) return here;
+  return { ...here, shown: here.shown.filter((id) => !HAS_THE_ANSWER.includes(id)), rows: here.rows.filter((row) => !isFullRow(row) || !HAS_THE_ANSWER.includes(row[0]!.id)) };
 }
+
+/** What has the answer in it waits with a covered definition, until the reader opens it. */
+const HAS_THE_ANSWER: readonly PartId[] = ['sentence', 'definitions', 'examples', 'wordByWord'];

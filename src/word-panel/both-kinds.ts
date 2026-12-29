@@ -3,7 +3,7 @@
  * only for phrases, so those keep their place beside the neighbours they had.
  */
 import { isFor, type Kind } from './parts';
-import { isLooseRow, panelFor, rowPlace, type Area, type Panel, type Placed } from './panel';
+import { isLooseRow, panelFor, rowPlace, SIDES, type Area, type Panel, type Placed } from './panel';
 
 /** Change the panel as it is for one of the two. `change` gets the panel without what is only for the other. */
 export function changeFor(panel: Panel, kind: Kind, change: (panel: Panel) => Panel): Panel {
@@ -46,8 +46,6 @@ function besideNeighbour(rows: Placed[][], before: Area['rows'], placed: Placed,
   const below = before.slice(index + 1).flat().map(place).find((one) => one !== null)?.row ?? rows.length;
   return [...rows.slice(0, below), [placed], ...rows.slice(below)];
 }
-
-const SIDES = ['start', undefined, 'end'];
 
 /** In a row of icons, an unseen one gives way to one that was just moved past it. */
 function givingWay(row: readonly Placed[], unseen: (placed: Placed) => boolean): Placed[] {

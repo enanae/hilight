@@ -22,7 +22,7 @@ import { WordPartsLine } from '../WordPartsLine';
 import { closeParts } from './opened-part';
 import { faceOf } from './part-faces';
 import type { Subject } from './subject';
-import { FactInFull, FactInShort, FactSample, isFact } from './WordFacts';
+import { FactInFull, FactInShort, FactSample, isFact, type FactId } from './WordFacts';
 
 /** What the level buttons need: whether the word takes a level, and why where it takes none. */
 export interface LevelOfWord {
@@ -45,11 +45,11 @@ export function wordSubject(here: WordHere): Subject {
     name: word,
     lang,
     covered: shown.covered,
-    says: (id) => SAYS[id]?.(shown) ?? true,
+    says: (id) => READ[id]?.isHere?.(shown) ?? true,
     onLine: (id, on) => onLine(id, on, shown),
     underLine: (on) => on('wordParts') && showsParts(shown) && <WordPartsLine parts={shown.parts!} lang={lang} />,
-    inFull: (id, asked) => (isFact(id) ? <FactInFull id={id} shown={shown} asked={asked} /> : IN_FULL[id]?.(shown)),
-    sample: (id) => (isFact(id) ? <FactSample id={id} shown={shown} /> : SAMPLES[id]?.(shown)),
+    inFull: (id, asked) => READ[id]?.full(shown, asked),
+    sample: (id) => READ[id]?.sample(shown),
     face: (id) => faceOf(id, lang),
     inShort: (id, name) => (isFact(id) ? <FactInShort id={id} shown={shown} name={name} /> : <span>{name}</span>),
     button(id, look) {
@@ -83,19 +83,6 @@ export function wordSubject(here: WordHere): Subject {
  */
 const timesHere = (): number | null => openBookWords()?.get(definition.value?.word ?? '') ?? null;
 
-/** A part that is not here always has something to say. While the word is looked up, its definitions keep their place. */
-const SAYS: Partial<Record<PartId, (shown: WordShown) => boolean>> = {
-  sentence: ({ actions }) => (actions?.sentence ?? null) !== null,
-  definitions: ({ senses = [], result }) => senses.length > 0 || result === null,
-  inPhrase: ({ marked, expression, name }) => !name && !!(marked ?? expression),
-  wordParts: ({ parts }) => !!parts,
-  article: ({ facts }) => !!facts.article,
-  dictionaryForm: ({ facts }) => !!(facts.base || facts.plural || facts.after),
-  times: () => timesHere() !== null,
-  forms: ({ lang }) => paradigmLanguage(lang) !== null,
-  family: ({ lang }) => hasFamilies(lang),
-};
-
 function onLine(id: PartId, on: (id: PartId) => boolean, shown: WordShown): JSX.Element | null {
   if (id === 'definition') return <DefinitionOnLine shown={shown} />;
   if (id === 'word') return <WordOnLine shown={shown} article={on('article')} />;
@@ -104,34 +91,74 @@ function onLine(id: PartId, on: (id: PartId) => boolean, shown: WordShown): JSX.
   return id === 'times' ? <Times /> : null;
 }
 
-const IN_FULL: Partial<Record<PartId, (shown: WordShown) => ComponentChildren>> = {
-  sentence: ({ actions }) => actions?.sentence && <PhraseTranslation text={actions.sentence} noun="sentence" onResize={actions.onResize} compact />,
-  definitions: (shown) => <Definitions shown={shown} />,
-  note: ({ actions }) => actions?.lists && <WordNote key={actions.lists.item} word={actions.lists.item} language={actions.lists.lang} />,
-  lists: ({ actions }) => actions?.lists && <ListsPicker lang={actions.lists.lang} item={actions.lists.item} onResize={actions.onResize} onClose={closeParts} />,
-  inPhrase: (shown) => <PhraseHere shown={shown} />,
-  definition: (shown) => <DefinitionOnLine shown={shown} />,
-  article: ({ facts, word, lang }) => (
-    <span class="book-lang" lang={lang}>
-      {facts.article} {facts.base ?? word}
-    </span>
-  ),
-  dictionaryForm: ({ facts, lang }) => <FormFacts facts={facts} lang={lang} showsBase />,
-  wordParts: ({ parts, lang }) => parts && <WordPartsLine parts={parts} lang={lang} />,
-  times: () => <Times />,
-};
+/** A part that can be read. */
+interface Read {
+  /** Whether it has anything to say about this word; absent where it always has. */
+  isHere?(shown: WordShown): boolean;
+  full(shown: WordShown, asked: boolean): ComponentChildren;
+  /** A line of it, for the list of what can be added. */
+  sample(shown: WordShown): ComponentChildren;
+}
 
-/** The sentence is not translated only to be an example here, as that may ask for a download. */
-const SAMPLES: Partial<Record<PartId, (shown: WordShown) => ComponentChildren>> = {
-  sentence: ({ actions, lang }) => actions?.sentence && knownTranslation(actions.sentence, lang, targetLanguage(lang)),
-  definitions: ({ senses = [] }) => senses.map(({ text }) => text).join('; '),
-  definition: ({ senses = [] }) => senses[0]?.text,
-  note: ({ actions }) => actions?.lists && notes.get(actions.lists.lang, actions.lists.item),
-  inPhrase: ({ marked, expression }) => (marked ? textOf(marked.phrase.line) : expression?.text),
-  article: ({ facts }) => facts.article,
-  dictionaryForm: ({ facts }) => facts.base ?? facts.plural ?? facts.after,
-  wordParts: ({ parts }) => (parts?.kind === 'parts' ? parts.parts.map(({ text, meaning }) => text || meaning).join(' + ') : null),
-  times: () => <Times />,
+const fact = (id: FactId, isHere?: Read['isHere']): Read => ({
+  ...(isHere && { isHere }),
+  full: (shown, asked) => <FactInFull id={id} shown={shown} asked={asked} />,
+  sample: (shown) => <FactSample id={id} shown={shown} />,
+});
+
+const READ: Partial<Record<PartId, Read>> = {
+  sentence: {
+    isHere: ({ actions }) => (actions?.sentence ?? null) !== null,
+    full: ({ actions }) => actions?.sentence && <PhraseTranslation text={actions.sentence} noun="sentence" onResize={actions.onResize} compact />,
+    // It is not translated only to be an example here, as that may ask for a download.
+    sample: ({ actions, lang }) => actions?.sentence && knownTranslation(actions.sentence, lang, targetLanguage(lang)),
+  },
+  definitions: {
+    // While the word is looked up, they keep their place.
+    isHere: ({ senses = [], result }) => senses.length > 0 || result === null,
+    full: (shown) => <Definitions shown={shown} />,
+    sample: ({ senses = [] }) => senses.map(({ text }) => text).join('; '),
+  },
+  definition: {
+    full: (shown) => <DefinitionOnLine shown={shown} />,
+    sample: ({ senses = [] }) => senses[0]?.text,
+  },
+  note: {
+    full: ({ actions }) => actions?.lists && <WordNote key={actions.lists.item} word={actions.lists.item} language={actions.lists.lang} />,
+    sample: ({ actions }) => actions?.lists && notes.get(actions.lists.lang, actions.lists.item),
+  },
+  lists: {
+    full: ({ actions }) => actions?.lists && <ListsPicker lang={actions.lists.lang} item={actions.lists.item} onResize={actions.onResize} onClose={closeParts} />,
+    sample: () => null,
+  },
+  inPhrase: {
+    isHere: ({ marked, expression, name }) => !name && !!(marked ?? expression),
+    full: (shown) => <PhraseHere shown={shown} />,
+    sample: ({ marked, expression }) => (marked ? textOf(marked.phrase.line) : expression?.text),
+  },
+  article: {
+    isHere: ({ facts }) => !!facts.article,
+    full: ({ facts, word, lang }) => (
+      <span class="book-lang" lang={lang}>
+        {facts.article} {facts.base ?? word}
+      </span>
+    ),
+    sample: ({ facts }) => facts.article,
+  },
+  dictionaryForm: {
+    isHere: ({ facts }) => !!(facts.base || facts.plural || facts.after),
+    full: ({ facts, lang }) => <FormFacts facts={facts} lang={lang} showsBase />,
+    sample: ({ facts }) => facts.base ?? facts.plural ?? facts.after,
+  },
+  wordParts: {
+    isHere: ({ parts }) => !!parts,
+    full: ({ parts, lang }) => parts && <WordPartsLine parts={parts} lang={lang} />,
+    sample: ({ parts }) => (parts?.kind === 'parts' ? parts.parts.map(({ text, meaning }) => text || meaning).join(' + ') : null),
+  },
+  times: { isHere: () => timesHere() !== null, full: () => <Times />, sample: () => <Times /> },
+  forms: fact('forms', ({ lang }) => paradigmLanguage(lang) !== null),
+  family: fact('family', ({ lang }) => hasFamilies(lang)),
+  history: fact('history'),
 };
 
 function Times(): JSX.Element | null {

@@ -85,11 +85,6 @@
   border-radius: 50%;
   background: var(--fill);
 }
-.own-panel-row > .own-button-shows:not(.own-button-icon) {
-  justify-content: space-between;
-  padding-inline: var(--space-1);
-  text-align: start;
-}
 
 /* --- What is read under it --- */
 /* It scrolls when there is much of it, so that the panel leaves the text its room and every button stays in sight. */
@@ -207,10 +202,6 @@
   flex-wrap: wrap;
   gap: 0 var(--gap-groups);
   list-style: none;
-}
-.own-panel-more.own-panel-rows {
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--separator);
 }
 
 /* --- The rows of buttons --- */

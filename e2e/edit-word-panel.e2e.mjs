@@ -96,6 +96,25 @@ export async function aThingThatWasHeldIsDraggedWhileReading(ctx) {
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'the panel as when reading' });
 }
 
+/** A finger that slips a little before it rests had begun to pull the panel down, which then stayed there (code review, 29 Dec 2026). */
+export async function aFingerThatSlipsBeforeItRestsLeavesThePanelInPlace(ctx) {
+  const page = await openPanel(ctx);
+  const { definition } = await parts(page);
+  const place = () => page.evaluate(() => (({ top, bottom }) => [Math.round(top), Math.round(bottom), window.__e2e.popup().style.height])(window.__e2e.popup().getBoundingClientRect()));
+  const before = await place();
+  const at = { x: definition.x, y: definition.y };
+  await page.touch('touchStart', [at]);
+  await page.touch('touchMove', [{ x: at.x, y: at.y + 7 }]);
+  await wait(page, HOLD_MS);
+  // Away, and back to where it was.
+  for (const to of [...steps({ x: at.x, y: at.y + 7 }, { x: at.x + 60, y: at.y + 40 }), at]) await page.touch('touchMove', [to]);
+  await page.touch('touchEnd', []);
+  await wait(page, 600);
+  if (await isEdited(page)) await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, 600);
+  assert.deepEqual(await place(), before);
+}
+
 /** The levels have a slide of their own: a finger that moves from level to level picks the one it is let go on (29 Dec 2026). */
 export async function draggingTheLevelsPicksNoLevel(ctx) {
   const page = await openPanel(ctx);

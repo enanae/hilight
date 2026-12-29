@@ -2,6 +2,7 @@
  * The word panels a reader keeps: the one in use for every book, those for the books in one language, and those saved with
  * a name. A panel that comes with HiLight or has a name is never changed by moving things on it: that makes the reader's
  * own panel. A panel is kept as it was arranged; what does not fit the screen or the letters gives way only when it is drawn.
+ * Something dragged is the exception: the panel is kept as it stood on the screen, so that what the reader saw is what they get.
  */
 import type { Area, LetterSize, Panel, Placed } from './panel';
 import { isIn } from './panel';
@@ -43,6 +44,16 @@ export function isUnsaved(stored: StoredPanels, panel: Panel): boolean {
   return ![...Object.values(STARTING_PANELS), ...(stored.saved ?? []).map((one) => one.panel)].some((known) => isSame(known, panel));
 }
 
+/** Whether the panel in use is the reader's own, and not the one before it, which can be chosen again. */
+const isOwnInUse = (stored: StoredPanels, { now, earlier }: Kept): boolean => isUnsaved(stored, now) && !(earlier && isSame(now, earlier));
+
+/** An own panel waits only while another one is in use. Where the panel in use has become the reader's own itself, as its name went to another one, the one that waits is the earlier one. */
+function settled(stored: StoredPanels): StoredPanels {
+  const settle = (kept: Kept): Kept => (kept.own && isOwnInUse(stored, kept) ? { now: kept.now, ...(!isSame(kept.own, kept.now) && { earlier: kept.own }) } : kept);
+  const only = stored.only && Object.fromEntries(Object.entries(stored.only).map(([language, kept]) => [language, settle(kept)]));
+  return { ...stored, ...(stored.all && { all: settle(stored.all) }), ...(only && { only }) };
+}
+
 /** One of the panels a reader can choose. Those that come with HiLight and those the reader has saved have a name. */
 export interface Choice {
   from: StartingName | 'own' | 'earlier' | 'saved';
@@ -71,17 +82,16 @@ function withKept(stored: StoredPanels, language: string, kept: Kept): StoredPan
 
 /** The reader has changed the panel. A change to a panel with a name or one from HiLight begins a new own panel. */
 export function withChange(stored: StoredPanels, language: string, panel: Panel): StoredPanels {
-  const { now, own, earlier } = keptIn(stored, language) ?? {};
-  const isOwn = now && isUnsaved(stored, now) && !(earlier && isSame(now, earlier));
-  const before = isOwn ? earlier : (own ?? (now && earlier && isSame(now, earlier) ? undefined : earlier));
+  const kept = keptIn(stored, language);
+  const { now, own, earlier } = kept ?? {};
+  const before = kept && isOwnInUse(stored, kept) ? earlier : (own ?? (now && earlier && isSame(now, earlier) ? undefined : earlier));
   return withKept(stored, language, { now: panel, ...(before && { earlier: before }) });
 }
 
 /** The reader has chosen another panel. The letters keep their size, and an own panel waits. */
 export function withChoice(stored: StoredPanels, language: string, chosen: Panel): StoredPanels {
   const kept = keptIn(stored, language);
-  const isOwn = kept && isUnsaved(stored, kept.now) && !(kept.earlier && isSame(kept.now, kept.earlier));
-  const own = isOwn ? kept.now : kept?.own;
+  const own = kept && isOwnInUse(stored, kept) ? kept.now : kept?.own;
   const now = { ...chosen, letters: kept?.now.letters ?? chosen.letters };
   return withKept(stored, language, { now, ...(own && !isSame(own, now) && { own }), ...(kept?.earlier && { earlier: kept.earlier }) });
 }
@@ -106,24 +116,22 @@ export function withSaved(stored: StoredPanels, language: string, name: string, 
   const kept = keptIn(stored, language);
   if (!kept) return stored;
   const saved = [...(stored.saved ?? []).filter((one) => one.name !== name && one.name !== instead), { name, panel: kept.now }];
-  return { ...stored, saved };
+  return settled({ ...stored, saved });
 }
 
 /** Delete a saved panel. Where it is in use it stays, as the reader's own, and an own panel that waits there becomes the earlier one. */
 export function withoutSaved(stored: StoredPanels, name: string): StoredPanels {
   const deleted = stored.saved?.find((one) => one.name === name);
   if (!deleted) return stored;
-  const released = ({ own, ...kept }: Kept): Kept => (own && !isSame(kept.now, deleted.panel) ? { ...kept, own } : { ...kept, ...(own && { earlier: own }) });
-  const only = Object.fromEntries(Object.entries(stored.only ?? {}).map(([language, kept]) => [language, released(kept)]));
-  return { ...stored, ...(stored.all && { all: released(stored.all) }), ...(stored.only && { only }), saved: stored.saved!.filter((one) => one !== deleted) };
+  return settled({ ...stored, saved: stored.saved!.filter((one) => one !== deleted) });
 }
 
 /** What is stored after a backup is restored: its panels, and those made here that it has nothing in place of. */
 export function mergePanels(stored: StoredPanels, restored: StoredPanels): StoredPanels {
   const only = { ...stored.only, ...restored.only };
-  const names = new Set(restored.saved?.map(({ name }) => name));
-  const saved = [...(stored.saved ?? []).filter(({ name }) => !names.has(name)), ...(restored.saved ?? [])];
-  return { ...stored, ...restored, ...(Object.keys(only).length > 0 && { only }), ...(saved.length > 0 && { saved }) };
+  const isRestored = (here: NamedPanel) => restored.saved?.some(({ name, panel }) => name === here.name || isSame(panel, here.panel)) ?? false;
+  const saved = [...(stored.saved ?? []).filter((here) => !isRestored(here)), ...(restored.saved ?? [])];
+  return settled({ ...stored, ...restored, ...(Object.keys(only).length > 0 && { only }), ...(saved.length > 0 && { saved }) });
 }
 
 /** What was stored, without anything this version does not know, and with everything a panel must have. */
@@ -138,7 +146,19 @@ export function readPanels(stored: unknown): StoredPanels {
     const panel = isRecord(one) ? readPanel(one.panel) : null;
     return panel && isRecord(one) && typeof one.name === 'string' && one.name !== '' ? [{ name: one.name, panel }] : [];
   });
-  return { ...(all && { all }), ...(only.length > 0 && { only: Object.fromEntries(only) }), ...(saved.length > 0 && { saved }) };
+  return settled({ ...(all && { all }), ...(only.length > 0 && { only: Object.fromEntries(only) }), ...(saved.length > 0 && { saved }) });
+}
+
+/**
+ * How they are stored. Of a panel that comes with HiLight only its name and the size of its letters are written, so that a
+ * reader who uses it gets what a later version improves on it.
+ */
+export function writePanels({ all, only, saved }: StoredPanels): string {
+  const written = ({ now, ...kept }: Kept) => {
+    const from = STARTING_NAMES.find((name) => isSame(STARTING_PANELS[name], now));
+    return { ...kept, now: from ? { from, letters: now.letters } : now };
+  };
+  return JSON.stringify({ all: all && written(all), only: only && Object.fromEntries(Object.entries(only).map(([language, kept]) => [language, written(kept)])), saved });
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -155,7 +175,10 @@ function readKept(value: unknown): Kept | null {
 const WIDE_ENOUGH = Infinity;
 
 function readPanel(value: unknown): Panel | null {
-  if (!isRecord(value) || !Array.isArray(value.rows) || !isRecord(value.more)) return null;
+  if (!isRecord(value)) return null;
+  const from = STARTING_NAMES.find((name) => name === value.from);
+  if (from) return { ...STARTING_PANELS[from], letters: isLetterSize(value.letters) ? value.letters : 1 };
+  if (!Array.isArray(value.rows) || !isRecord(value.more)) return null;
   const seen = new Set<PartId>();
   const area = readArea(value, seen, () => true);
   const panel: Panel = { letters: isLetterSize(value.letters) ? value.letters : 1, ...area, more: readArea(value.more, seen, canStandUnderMore) };

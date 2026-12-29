@@ -5,7 +5,7 @@
  */
 import type { JSX, Ref } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { footStart, isFullRow, isIn, isLooseRow, lookIn, panelFor, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
+import { footStart, isFullRow, isLooseRow, lookIn, panelFor, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
 import { withLetters } from '../../../../word-panel/moves';
 import { widthInRow } from '../../../../word-panel/room';
 import { isButton, type PartId } from '../../../../word-panel/parts';
@@ -37,9 +37,7 @@ export interface OwnPanelPlace {
 /** px along each side of the panel: --panel-gutter. */
 const GUTTER = 16;
 
-export function OwnPanel({ panel: arranged, subject: found, width: whole, bodyRef }: OwnPanelPlace & { subject: Subject }): JSX.Element {
-  // Without the definition on the panel there is nothing that covers it, and nothing to uncover it with.
-  const subject = { ...found, covered: found.covered && (isIn(arranged, 'definition') || isIn(arranged.more, 'definition')) };
+export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: OwnPanelPlace & { subject: Subject }): JSX.Element {
   const width = whole - 2 * GUTTER;
   const fitted = withLetters(panelFor(arranged, subject.kind), arranged.letters, width);
   const panel = saying(fitted, subject);
@@ -118,22 +116,18 @@ function Line({ line, subject }: { line: readonly Placed[]; subject: Subject }):
 
 const Written = ({ id, on, subject }: { id: PartId; on: (id: PartId) => boolean; subject: Subject }): JSX.Element | null => subject.onLine(id, on);
 
-/** What has the answer in it waits with a covered definition, unless the reader has opened it. */
-const HAS_THE_ANSWER: readonly PartId[] = ['sentence', 'definitions', 'examples', 'wordByWord'];
-
 /** What is read under the line: what is always shown, then what a button has opened. */
 function ToRead({ panel, subject }: { panel: Panel; subject: Subject }): JSX.Element | null {
   const opened = openedPart('panel');
-  const always = panel.shown.filter((id) => !subject.covered || !HAS_THE_ANSWER.includes(id));
   const more = opened === 'more' ? panel.more : null;
   const extra = opened !== null && opened !== 'more' && lookIn(panel, opened) !== 'full' ? [opened] : [];
-  const isEmpty = always.length + extra.length === 0 && !more;
+  const isEmpty = panel.shown.length + extra.length === 0 && !more;
   useEffect(subject.onResize, [isEmpty]);
   if (isEmpty) return null;
   const inFull = (area: AreaName) => (id: PartId) => <PartInFull key={id} id={id} area={area} subject={subject} asked={id === opened} />;
   return (
     <ScrollsInPanel onResize={subject.onResize}>
-      {always.map(inFull('panel'))}
+      {panel.shown.map(inFull('panel'))}
       {/* What a button has opened stands there for now only, and is no part to move. */}
       {extra.map((id) => (
         <PartInFull key={id} id={id} subject={subject} asked />
@@ -174,8 +168,6 @@ function Rows({ rows, ...place }: RowsPlace & { rows: Area['rows'] }): JSX.Eleme
     </>
   );
 }
-
-const SIDES = ['start', undefined, 'end'] as const;
 
 /** Icons alone do not fill a row: they stand at its start, in its centre and at its end, as the reader has put them. */
 function Row({ row, dir, ...place }: RowsPlace & { row: readonly Placed[]; dir: 'rtl' | undefined }): JSX.Element {

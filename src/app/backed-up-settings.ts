@@ -31,7 +31,7 @@ import { GESTURE_SCHEME_KEY, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { isStoredLevelNames, LEVEL_NAMES_KEY } from './level-names';
 import { WORD_PANEL_KEY } from './own-word-panel';
-import { mergePanels, readPanels, type StoredPanels } from '../word-panel/stored-panels';
+import { mergePanels, readPanels, writePanels, type StoredPanels } from '../word-panel/stored-panels';
 import { READ_PAST_KEY } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -69,7 +69,7 @@ function cleanWordPanel(value: unknown): unknown {
   return Object.keys(clean).length > 0 ? clean : undefined;
 }
 
-const withRestoredPanels = (restored: unknown): string => JSON.stringify(mergePanels(readPanels(readJson(WORD_PANEL_KEY)), restored as StoredPanels));
+const withRestoredPanels = (restored: unknown): string => writePanels(mergePanels(readPanels(readJson(WORD_PANEL_KEY)), restored as StoredPanels));
 
 interface Setting {
   /** Its name in the file. */
@@ -336,7 +336,7 @@ export const SETTINGS: Setting[] = [
     format: 'json',
     clean: cleanWordPanel,
     merge: (v) => writeStored(WORD_PANEL_KEY, withRestoredPanels(v)),
-    wouldChange: (v) => withRestoredPanels(v) !== JSON.stringify(readPanels(readJson(WORD_PANEL_KEY))),
+    wouldChange: (v) => withRestoredPanels(v) !== writePanels(readPanels(readJson(WORD_PANEL_KEY))),
   },
   {
     name: 'practiceStartSteps',

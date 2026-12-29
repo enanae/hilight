@@ -31,6 +31,7 @@ import { PhraseLowLine } from './word-panel/LowLine';
 import { MarkedPhrasePanel } from './word-panel/MarkedPhrase';
 import { OwnPhrasePanel } from './word-panel/own/OwnPhrasePanel';
 import { definitionWaits, panelToDraw } from '../own-word-panel';
+import { isCovered } from '../../word-panel/panel';
 import { markedPhraseHere, type MarkedPhrase } from '../marked-phrase';
 import { marksMoveOn, namePhrase, rememberLevel, stepWord } from '../word-mode';
 import { fillInJustSaved } from '../../phrases/fill-in';
@@ -62,7 +63,6 @@ export function PhraseSheet({
   onHold?: (hasNewFoot?: boolean) => void;
   bodyRef: Ref<HTMLDivElement>;
   width: number;
-  /** What stands under the foot of a panel of the reader's own. */
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
@@ -243,7 +243,7 @@ export function PhraseSheet({
   if (ownPanelHere) {
     const grammar = inPattern ?? (marked && pattern ? { name: pattern.shown, definition: '' } : null);
     return (
-      <OwnPhrasePanel key={key} panel={ownPanelHere} width={width} bodyRef={bodyRef} phrase={{ ...shown, marked, sentence, pattern: marked ? null : shownPatternOf(), grammar, slots, level }} />
+      <OwnPhrasePanel key={key} panel={ownPanelHere} width={width} bodyRef={bodyRef} phrase={{ ...shown, covered: isCovered(ownPanelHere, shown.covered), marked, sentence, pattern: marked ? null : shownPatternOf(), grammar, slots, level }} />
     );
   }
   return (

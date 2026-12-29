@@ -80,6 +80,9 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 <details><summary>Everything that holds it</summary>
 
 - `app/components/word-panel/own/opened-part.ts#opened`: changed in 1 file, read in 1 file
+- `app/components/word-panel/own/open-in-editor.ts#openInEditor`: changed in 5 files, read in 3 files
+- `app/components/word-panel/own/dragged.ts#dragged`: changed in 1 file, read in 2 files
+- `app/components/word-panel/own/dragged.ts#isGrasped`: changed in 1 file, read in 3 files
 - `app/context-word.ts#followedHere`: changed in 1 file, read in 1 file
 - `app/definition-card.ts#definition`: changed in 7 files, read in 26 files
 - `app/definition-card.ts#lastLooked`: changed in 5 files, read in 6 files
@@ -157,7 +160,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/mark-strength.ts#chosenStrongerMarks`: changed in 1 file, read in 2 files
 - `app/mark-strength.ts#deviceWantsMoreContrast`: changed in 1 file, read in 1 file
 - `app/own-word-panel.ts#panels`: changed in 1 file, read in 1 file
-- `app/own-word-panel.ts#changingFrom`: changed in 1 file, read in 1 file
+- `app/own-word-panel.ts#changes`: changed in 1 file, read in 1 file
 - `app/read-past.ts#readPastKnown`: changed in 1 file, read in 2 files
 - `app/reading-settings.ts#fontSize`: changed in 1 file, read in 9 files
 - `app/reading-settings.ts#lineSpacing`: changed in 1 file, read in 6 files

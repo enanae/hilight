@@ -59,6 +59,15 @@ export function OwnPhrasePanel({ phrase, ...place }: { phrase: PhraseShown } & O
   return <OwnPanel {...place} subject={usePhraseSubject(phrase)} />;
 }
 
+/** A part of a phrase that can be read. */
+interface Read {
+  /** Whether it has anything to say about this phrase. */
+  isHere: boolean;
+  full(): ComponentChildren;
+  /** A line of it, for the list of what can be added. */
+  sample: ComponentChildren;
+}
+
 function usePhraseSubject(phrase: PhraseShown): Subject {
   const { text, lang, row, marked, covered, places, sentence, grammar, slots, level, onVocabulary, onResize } = phrase;
   const found = usePhraseDefinition({ ...phrase, saved: row !== null });
@@ -71,42 +80,38 @@ function usePhraseSubject(phrase: PhraseShown): Subject {
   const definition = covered ? <ShowDefinitionButton onShow={phrase.onShow} /> : found.shown && row && savedPattern(row) ? <Definition text={mainSense(found.shown.shown)} /> : found.onLine;
   const patternName = grammar && <PatternName {...grammar} lang={lang} />;
 
-  const saysSomething: Partial<Record<PartId, boolean>> = {
-    definition: !card && !standIn,
-    sentence: sentence !== null && !found.needsDownload,
-    examples: row !== null && (examples === null || examples.length > 0),
-    wordByWord: !card && (marked !== null || slots.length > 0),
-    phraseTimes: times > 0,
-    pattern: grammar !== null && !card,
-  };
-  const reads: Partial<Record<PartId, () => ComponentChildren>> = {
-    definition: () => definition,
-    sentence: () => sentence && <Sentence sentence={sentence} marked={marked} definition={found.shown} lang={lang} onResize={onResize} />,
-    examples: () => <Examples examples={examples} definition={found.shown} level={row?.level ?? null} lang={lang} onResize={onResize} />,
-    wordByWord: () => (marked ? <WordButtons name={textOf(marked.line)} words={marked.words} lang={lang} /> : <SlotWordLines slots={slots} lang={lang} />),
-    phraseTimes: () => <span class="own-panel-times">{timesSaid(times)}</span>,
-    pattern: () => patternName,
-  };
-  const samples: Partial<Record<PartId, ComponentChildren>> = {
-    definition: found.shown && mainSense(found.shown.shown),
-    sentence: sentence && knownTranslation(sentence, lang, targetLanguage(lang)),
-    examples: examples?.[0] && textOf(examples[0]),
-    wordByWord: (marked ? marked.words.map(({ printed }) => printed) : slots.map(({ word }) => word)).join(', '),
-    phraseTimes: timesSaid(times),
-    pattern: grammar?.name,
+  const read: Partial<Record<PartId, Read>> = {
+    definition: { isHere: !card && !standIn, full: () => definition, sample: found.shown && mainSense(found.shown.shown) },
+    sentence: {
+      isHere: sentence !== null && !found.needsDownload,
+      full: () => sentence && <Sentence sentence={sentence} marked={marked} definition={found.shown} lang={lang} onResize={onResize} />,
+      sample: sentence && knownTranslation(sentence, lang, targetLanguage(lang)),
+    },
+    examples: {
+      isHere: row !== null && (examples === null || examples.length > 0),
+      full: () => <Examples examples={examples} definition={found.shown} level={row?.level ?? null} lang={lang} onResize={onResize} />,
+      sample: examples?.[0] && textOf(examples[0]),
+    },
+    wordByWord: {
+      isHere: !card && (marked !== null || slots.length > 0),
+      full: () => (marked ? <WordButtons name={textOf(marked.line)} words={marked.words} lang={lang} /> : <SlotWordLines slots={slots} lang={lang} />),
+      sample: (marked ? marked.words.map(({ printed }) => printed) : slots.map(({ word }) => word)).join(', '),
+    },
+    phraseTimes: { isHere: times > 0, full: () => <span class="own-panel-times">{timesSaid(times)}</span>, sample: timesSaid(times) },
+    pattern: { isHere: grammar !== null && !card, full: () => patternName, sample: grammar?.name },
   };
   return {
     kind: 'phrase',
     name: text,
     lang,
     covered,
-    says: (id) => saysSomething[id] ?? true,
+    says: (id) => read[id]?.isHere ?? true,
     onLine(id) {
       if (id === 'word') return <PhraseItself phrase={phrase} card={card} standsIn={standIn} />;
       return id === 'definition' ? definition : id === 'phraseTimes' ? <TimesInBook times={times} /> : id === 'pattern' ? patternName : null;
     },
-    inFull: (id) => reads[id]?.(),
-    sample: (id) => samples[id],
+    inFull: (id) => read[id]?.full(),
+    sample: (id) => read[id]?.sample,
     face(id) {
       const face = faceOf(id, lang);
       if (id === 'more') return { ...face, name: 'More about this phrase' };

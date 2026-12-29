@@ -10,7 +10,7 @@ import type { LetterSize, Panel } from '../word-panel/panel';
 import { lookIn } from '../word-panel/panel';
 import { isButton } from '../word-panel/parts';
 import { STARTING_PANELS } from '../word-panel/starting-panels';
-import { choicesIn, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type Choice, type PanelScope, type StoredPanels } from '../word-panel/stored-panels';
+import { choicesIn, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, writePanels, type Choice, type PanelScope, type StoredPanels } from '../word-panel/stored-panels';
 import { keptSetting, onceChosen } from '../kept-setting';
 import { readStored } from '../storage';
 import { definitionShown } from './word-sheet';
@@ -28,7 +28,7 @@ const panels = keptSetting<StoredPanels>(
   WORD_PANEL_KEY,
   onceChosen({
     read: (stored) => readPanels(parsed(stored)),
-    write: (value) => JSON.stringify(value),
+    write: writePanels,
   }),
 );
 

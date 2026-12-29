@@ -3,7 +3,7 @@
  * full takes nothing more, and what is put there as a button becomes an icon if only the icon fits.
  */
 import { canStandUnderMore, isButton, part, PARTS, type Look, type PartId } from './parts';
-import { areaOf, areaWith, isFullRow, isIn, isLooseRow, lookIn, rowPlace, withArea, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
+import { areaOf, areaOfOnly, areaWith, isFullRow, isIn, isLooseRow, lookIn, panelOfOnly, rowPlace, SIDES, withArea, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
 import { asItFits, fitsInRow, fitsOnLine, lineButtons } from './room';
 
 /** A place on the panel, counted without the part that is moved. */
@@ -27,16 +27,10 @@ function insert<T>(list: readonly T[], index: number, item: T): T[] {
 
 const placedAs = (id: PartId, look: Look, side: Placed['side']): Placed => ({ id, look, ...(side && { side }) });
 
-export const areaWithout = ({ line, shown, rows }: Area, id: PartId): Area => ({
-  line: line.filter((one) => one.id !== id),
-  shown: shown.filter((one) => one !== id),
-  rows: rows.map((row) => row.filter((one) => one.id !== id)).filter((row) => row.length > 0),
-});
+export const areaWithout = (area: Area, id: PartId): Area => areaOfOnly(area, (one) => one !== id);
 
 /** The panel without this part, wherever it stood. */
-export const without = (panel: Panel, id: PartId): Panel => ({ ...panel, ...areaWithout(panel, id), more: areaWithout(panel.more, id) });
-
-const SIDES = ['start', undefined, 'end'] as const;
+export const without = (panel: Panel, id: PartId): Panel => panelOfOnly(panel, (one) => one !== id);
 
 /** Sides only count in rows of icons, and there they never cross: what stands first is never further to the right. */
 function tidyRow(row: readonly Placed[]): Placed[] {

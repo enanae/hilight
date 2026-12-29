@@ -132,9 +132,9 @@ export function useSheetDrag(ctx: SheetDragContext) {
   /** Move the dragged sheet with the finger at `y`. */
   const moveDrag = (y: number, t: number) => {
     const d = drag.current;
-    // The finger has rested on a part of the reader's own panel, and moves that part.
-    if (isGrasped.value) drag.current = null;
-    if (!d || isGrasped.value || placement?.large === undefined) return;
+    if (!d || placement?.large === undefined) return;
+    // The finger has rested on a part of the reader's own panel, and moves that part from now on: the sheet goes back.
+    if (isGrasped.value) return endDrag(true, d.startX, y, t);
     const dy = y - d.startY;
     if (!d.moved && Math.abs(dy) < DRAG_SLOP) return;
     if (!d.moved && d.id !== BODY_PULL) {

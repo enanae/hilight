@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { takeAway } from '../src/word-panel/moves';
 import { isIn } from '../src/word-panel/panel';
 import { STARTING_PANELS } from '../src/word-panel/starting-panels';
-import { choicesIn, isUnsaved, mergePanels, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type StoredPanels } from '../src/word-panel/stored-panels';
+import { choicesIn, isUnsaved, mergePanels, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, writePanels, type StoredPanels } from '../src/word-panel/stored-panels';
 
 const { small, standard, full } = STARTING_PANELS;
 const mine = takeAway(standard, 'ignore', 369);
@@ -14,7 +14,7 @@ const ownIn = (stored: StoredPanels, language: string) => {
   const kept = (from: string) => choicesIn(stored, language).find((one) => one.from === from && !one.isNow)?.panel ?? null;
   return { own: kept('own'), earlier: kept('earlier') };
 };
-const again = (stored: StoredPanels) => readPanels(JSON.parse(JSON.stringify(stored)));
+const again = (stored: StoredPanels) => readPanels(JSON.parse(writePanels(stored)));
 
 describe('which panel is in use', () => {
   it('is none until the reader chooses one', () => {
@@ -150,7 +150,36 @@ describe('a panel that is stored and read again', () => {
   });
 });
 
+describe('a panel that comes with HiLight', () => {
+  it('is stored by its name, so that a reader who uses it gets what a later version improves', () => {
+    const stored = withLetterSize(withChoice({}, 'es', small), 'es', 3);
+    expect(JSON.parse(writePanels(stored))).toEqual({ all: { now: { from: 'small', letters: 3 } } });
+    expect(panelIn(again(stored), 'es')).toEqual({ ...small, letters: 3 });
+  });
+});
+
+describe('the panel in use', () => {
+  const oneInUse = (stored: StoredPanels, language: string) => choicesIn(stored, language).filter(({ isNow }) => isNow).map(({ panel }) => panel);
+
+  it('can always be found among the panels to choose between, and none that waits is lost', () => {
+    const unknown = readPanels({ all: { now: other, own: mine } });
+    expect(oneInUse(unknown, 'es')).toEqual([other]);
+    expect(ownIn(unknown, 'es').earlier).toEqual(mine);
+
+    const novels = withSaved(withChange({}, 'es', mine), 'es', 'Novels');
+    const inUse: StoredPanels = { ...novels, all: { now: mine, own: takeAway(small, 'listen', 369) }, only: { fr: { now: other } } };
+    const replaced = withSaved(inUse, 'fr', 'Novels');
+    expect(oneInUse(replaced, 'es')).toEqual([mine]);
+    expect(oneInUse(mergePanels(inUse, { saved: [{ name: 'Novels', panel: other }] }), 'es')).toEqual([mine]);
+  });
+});
+
 describe('panels from a backup', () => {
+  it('with another name since then come once, or the arrow would stop at the first of the two', () => {
+    const named = (name: string) => withSaved(withChange({}, 'es', mine), 'es', name);
+    expect(mergePanels(named('B'), named('A')).saved?.map(({ name }) => name)).toEqual(['A']);
+  });
+
   it('come in place of those with the same name or language, and the others stay', () => {
     const here = withSaved(withSaved({ all: { now: mine }, only: { fr: { now: small } } }, 'es', 'Novels'), 'es', 'Short stories');
     const backup: StoredPanels = { all: { now: full }, only: { ko: { now: small } }, saved: [{ name: 'Novels', panel: other }] };

@@ -107,6 +107,21 @@ export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
   await page.waitFor(() => window.__e2e.popup().textContent.includes('house'), { message: 'the definition' });
 }
 
+/** What has the answer in it waits too, wherever it stands, and nothing waits where no definition can be asked for. */
+export async function theAnswerWaitsWithTheDefinitionInARowToo(ctx) {
+  const rows = [...PANEL.rows.slice(0, 1), as('full', 'definitions'), ...PANEL.rows.slice(1)];
+  const waits = `localStorage.setItem('hilight-word-sheet-definition', 'tap');`;
+  const isRead = (page) => page.evaluate(() => /household/.test(window.__e2e.popup().innerText));
+  const covered = await openOwn(ctx, { ...PANEL, shown: [], rows }, {}, waits);
+  assert.equal(await isRead(covered), false);
+  await covered.clickButton('Show definition', { within: '.hl-popup' });
+  await covered.waitFor(() => /household/.test(window.__e2e.popup().innerText), { message: 'all definitions' });
+  await covered.close();
+  const line = PANEL.line.filter(({ id }) => id !== 'definition');
+  const without = await openCasa(ctx, { setup: `${waits}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: { ...PANEL, line, shown: ['definitions'] } } }))})` });
+  assert.equal(await isRead(without), true, 'nothing could uncover it');
+}
+
 export async function choicesInSettingsHoldWithAPanelOfTheReadersOwn(ctx) {
   const chosen = "localStorage.setItem('hilight-word-sheet-definition', 'tap'); localStorage.setItem('hilight-level-names', 'samples-chosen');";
   const rows = [as('name', 'more'), ...PANEL.rows.slice(1)];
