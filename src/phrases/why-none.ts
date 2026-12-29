@@ -41,7 +41,7 @@ function noTranslatorWhere(): string {
 const megabytes = (mb: number) => `${Math.max(1, Math.round(mb))} MB`;
 
 /** Why no definition can be made here now, as the end of a sentence. */
-function whyNone(kind: Exclude<NoTranslation['kind'], 'download'>, languageName: string): string {
+function whyNone(kind: NoTranslation['kind'], languageName: string): string {
   if (kind === 'offline') return 'you are offline';
   if (kind === 'not-translated') return 'this phrase could not be translated on this device';
   return `there is no translator for ${languageName} ${noTranslatorWhere()}`;
@@ -73,8 +73,7 @@ export function noTranslationLine(reason: NoTranslation, languageName: string, s
   return why;
 }
 
-/** Get it found nothing at all (PD6): neither the dictionary nor a translator for the language here. */
-export function nothingFoundLine(languageName: string): string {
-  const where = noTranslatorWhere();
-  return `This is not in the dictionary, and there is no translator for ${languageName} ${where}.`;
+/** Get it found nothing at all (PD6): no dictionary entry, and no translation for this reason. */
+export function nothingFoundLine(reason: NoTranslation, languageName: string): string {
+  return `This is not in the dictionary, and ${whyNone(reason.kind, languageName)}.`;
 }

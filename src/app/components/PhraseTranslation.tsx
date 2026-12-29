@@ -76,7 +76,7 @@ export function translationSaid(state: State, quarter: { current: number }, from
   if (state.kind === 'done') return state.text;
   if (state.kind === 'ask') return `Translating ${languageName(from)} into ${languageName(to)} on this device needs a one-time download.`;
   if (state.kind === 'failed') return state.message;
-  if (state.kind === 'link' && state.why.kind === 'not-translated') return 'This phrase could not be translated on this device.';
+  if (state.kind === 'link' && state.why.kind === 'not-translated') return noTranslationLine(state.why, languageName(from), false);
   if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
   if (state.kind === 'declined' || state.kind === 'offline') return noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), false);
   return null;
@@ -132,10 +132,10 @@ export function PhraseTranslation({
   extra?(kind: State['kind']): ComponentChildren;
   /** The book's language, when not the open book's (a saved phrase of another language). */
   language?: string;
-  /** What a phrase's sheet says when this device has no translator, in place of the panel's line. */
-  noneLine?: string;
-  /** Hears that no translation came: none can be made here, the reader said No thanks, or it failed (with why). */
-  onNone?(failure?: string): void;
+  /** What a phrase's sheet says when nothing here can translate it, in place of the panel's line. */
+  noneLine?(why: NoTranslation): string;
+  /** Hears that no translation came, and why: none can be made here, the reader said No thanks, or it failed. */
+  onNone?(why: NoTranslation | { kind: 'failed'; message: string }): void;
   /**
    * The button that asked for the translation shows its progress (the low word panel, word panel check 8 Dec): then
    * no line says "Translating..." or the download's progress, and the panel keeps its height. Hears 0 to 1 while
@@ -163,7 +163,9 @@ export function PhraseTranslation({
   }, [state]);
   useEffect(() => () => onWorking?.(null), []);
   useEffect(() => {
-    if (state.kind === 'link' || state.kind === 'declined' || state.kind === 'failed' || state.kind === 'offline') onNone?.(state.kind === 'failed' ? state.message : undefined);
+    if (state.kind === 'link') onNone?.(state.why);
+    else if (state.kind === 'declined') onNone?.({ kind: 'download', mb: state.downloadMb });
+    else if (state.kind === 'failed' || state.kind === 'offline') onNone?.(state);
   }, [state.kind]);
   // Said through the sheet's live region (DefinitionPopup.tsx): the download's progress at most every quarter, and the
   // end (the translation, or why there is none). Emptied when the sheet closes, so nothing more is said after it.
@@ -332,7 +334,7 @@ export function PhraseTranslation({
       {state.kind === 'link' && (
         <>
           <p class="hint">
-            {noun === 'phrase' ? (noneLine ?? noTranslationLine(state.why, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
+            {noun === 'phrase' ? (noneLine?.(state.why) ?? noTranslationLine(state.why, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
           </p>
           <div class="phrase-translation-actions">
             {link}

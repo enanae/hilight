@@ -134,7 +134,7 @@ export function PhraseDefinitionLine({
             noun="phrase"
             saved
             labelled
-            noneLine={nothingFoundLine(languageName(row.language))}
+            noneLine={(why) => nothingFoundLine(why, languageName(row.language))}
             onResize={onResize ?? (() => {})}
             onTranslated={(translation) => void keep(row, { definition: null, translation })}
             onNone={() => setNothing(true)}

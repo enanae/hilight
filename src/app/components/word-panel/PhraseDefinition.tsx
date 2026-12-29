@@ -25,10 +25,9 @@ export type LineTranslation = { kind: 'working' } | { kind: 'done'; text: string
 
 /**
  * The phrase's translation when this device can make one without a download; null text: none wanted.
- * `sentence`: the sentence the phrase is in, whose translation the phrase's is read off where it can be
- * (translate-phrase.ts). `asked`: changes when this device may have become able to translate.
+ * `sentence`: the sentence the phrase is in, whose translation the phrase's is read off where it can be (translate-phrase.ts).
  */
-export function useLineTranslation(text: string | null, lang: string, sentence: string | null = null, asked = 0): LineTranslation {
+export function useLineTranslation(text: string | null, lang: string, sentence: string | null = null): LineTranslation {
   const [state, setState] = useState<LineTranslation>({ kind: text === null ? 'none' : 'working' });
   useEffect(() => {
     if (text === null) return setState({ kind: 'none' });
@@ -49,7 +48,7 @@ export function useLineTranslation(text: string | null, lang: string, sentence: 
       }
     })();
     return () => void (current = false);
-  }, [text, lang, sentence, asked]);
+  }, [text, lang, sentence]);
   return state;
 }
 

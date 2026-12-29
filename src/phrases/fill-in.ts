@@ -61,9 +61,14 @@ async function fillInOne(row: SavedPhrase, canTranslate: boolean): Promise<'offl
 /** Forget the kept translations that are none: 澾 for 沾了, saved before 30 Dec 2026, was shown as its definition. */
 async function dropUntranslated(language: string): Promise<void> {
   const to = targetLanguage(language);
-  for (const row of phraseStore.list(language)) {
-    if (row.translation && hasLettersLeftFrom(language, row.translation, to)) await phraseStore.put({ ...row, translation: null });
-  }
+  const isUntranslated = (text: string | null | undefined) => !!text && hasLettersLeftFrom(language, text, to);
+  const kept = phraseStore.list(language).flatMap((row): [string, SavedPhrase][] => {
+    const { formTranslation, ...rest } = row;
+    const [phrase, form] = [isUntranslated(row.translation), isUntranslated(formTranslation?.text)];
+    if (!phrase && !form) return [];
+    return [[row.id, { ...rest, ...(formTranslation && !form && { formTranslation }), translation: phrase ? null : row.translation }]];
+  });
+  await phraseStore.restore(language, kept);
 }
 
 async function fillInNow(language: string): Promise<number> {

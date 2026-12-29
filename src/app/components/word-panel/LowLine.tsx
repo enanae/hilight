@@ -496,8 +496,7 @@ export function PhraseLowLine(props: {
 }) {
   const { text, lang, definition, slots = [], looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const card = !covered && props.pattern ? props.pattern : null;
-  const [asked, setAsked] = useState(0);
-  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence, asked);
+  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang, sentence);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
   }, [made]);
@@ -515,7 +514,9 @@ export function PhraseLowLine(props: {
   const [failure, setFailure] = useState<string | null>(null);
   const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
   const cannotTranslate = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
-  const reason: NoTranslation | null = made.kind === 'not-translated' ? made : cannotTranslate;
+  // Why the files, once downloaded, gave no translation either.
+  const [refused, setRefused] = useState<NoTranslation | null>(null);
+  const reason = refused ?? (made.kind === 'not-translated' ? made : cannotTranslate);
   const [box, setBox] = useState<string | null>(null);
   useEffect(() => {
     setBox(null);
@@ -523,6 +524,7 @@ export function PhraseLowLine(props: {
     setProgress(null);
     setFetched(null);
     setFailure(null);
+    setRefused(null);
     downloaded.current = false;
   }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
@@ -642,10 +644,9 @@ export function PhraseLowLine(props: {
               onTranslated(translated);
             }}
             onNone={(why) => {
-              setFailure(why ?? null);
               setFetching(false);
-              // Downloaded, and still no translation: the line asks again, to say why.
-              if (why === undefined) setAsked(asked + 1);
+              if (why.kind === 'failed') setFailure(why.message);
+              else setRefused(why);
             }}
           />
         </div>

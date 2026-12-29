@@ -24,6 +24,8 @@ const route = vi.hoisted(() => ({
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
   knownTranslation: () => null,
+  TranslationDownloadError: class extends Error {},
+  stopTranslationDownload: async () => {},
 }));
 vi.mock('../src/translate/translator', () => route);
 
@@ -176,6 +178,19 @@ describe('the phrase sheet', () => {
     await screen.findByText('No definition found');
     expect(screen.getByText('Google Translate')).toBeTruthy();
     expect(screen.queryByText('澾')).toBeNull();
+  });
+
+  it('says so too when the translation has just been downloaded, and keeps the other ways to a definition', async () => {
+    language.value = 'zh';
+    route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    route.translate.mockImplementation(async () => '澾');
+    onTestFinished(() => void route.translate.mockImplementation(async (text: string) => `[${text}]`));
+    open(0, 1, '也跟着沾了光。');
+    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+    await screen.findByText('No definition found');
+    expect(screen.getByText('Google Translate')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
   });
 
   it('says so to a screen reader when the phrase was cut at 12 words or at the end of the paragraph', async () => {
