@@ -10,26 +10,21 @@ export const knownDefects = {};
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 
+const as = (look, ...ids) => ids.map((id) => ({ id, look }));
+
 const PANEL = {
-  wordSize: 2,
-  textSize: 1,
-  line: [{ id: 'word' }, { id: 'definition', place: 'beside' }, { id: 'page', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
-  article: true,
-  form: true,
-  reading: true,
-  always: [],
-  rows: [
-    [{ id: 'sentence', look: 'text' }, { id: 'more', look: 'text' }],
-    [{ id: 'levels', look: 'text' }],
-    [{ id: 'moves', look: 'icon' }, { id: 'ignore', look: 'text' }, { id: 'close', look: 'text' }],
-  ],
+  letters: 2,
+  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'vocabulary', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  shown: [],
+  rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
+  more: { line: [], shown: ['definitions'], rows: [as('name', 'lists', 'fix')] },
 };
 
 /** Above the first line of the chapter, where no word is. */
 const EMPTY_PAPER = { x: 90, y: 50 };
 
 const openOwn = (ctx, panel, settings = {}, alsoStored = '') =>
-  openCasa(ctx, { ...settings, setup: `${alsoStored}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: panel }))})` });
+  openCasa(ctx, { ...settings, setup: `${alsoStored}localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: panel } }))})` });
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTimeout(resolve, t)), ms);
 
@@ -104,7 +99,7 @@ export async function aPanelWithoutCloseIsClosedBesideIt(ctx) {
 }
 
 export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
-  const line = PANEL.line.map((part) => (part.id === 'definition' ? { ...part, place: 'asked' } : part));
+  const line = PANEL.line.map((part) => (part.id === 'definition' ? { ...part, look: 'name' } : part));
   const page = await openOwn(ctx, { ...PANEL, line });
   const shown = () => page.evaluate(() => window.__e2e.popup().textContent.includes('house'));
   assert.equal(await shown(), false, 'the definition waits');
@@ -114,8 +109,8 @@ export async function theDefinitionWaitsUntilItIsAskedFor(ctx) {
 
 export async function choicesInSettingsHoldWithAPanelOfTheReadersOwn(ctx) {
   const chosen = "localStorage.setItem('hilight-word-sheet-definition', 'tap'); localStorage.setItem('hilight-level-names', 'samples-chosen');";
-  const rows = [[{ id: 'more', look: 'text' }], ...PANEL.rows.slice(1)];
-  const page = await openOwn(ctx, { ...PANEL, always: ['sentence'], rows }, {}, chosen);
+  const rows = [as('name', 'more'), ...PANEL.rows.slice(1)];
+  const page = await openOwn(ctx, { ...PANEL, shown: ['sentence'], rows }, {}, chosen);
   named(await places(page), 'More about this word');
   const popupHas = (selector) => page.evaluate((s) => window.__e2e.popup().querySelector(s) !== null, selector);
   assert.equal(await page.evaluate(() => window.__e2e.popup().textContent.includes('house')), false, 'the definition waits');
@@ -150,7 +145,7 @@ const choiceAt = async (page, name) => named(await places(page), name).top;
 export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
   const page = await openChoices(ctx);
   const before = await choiceAt(page, 'Full');
-  for (const name of ['Full', 'Small', 'Large letters', 'Standard']) {
+  for (const name of ['Full', 'Small', 'Largest', 'Standard']) {
     await page.clickButton(name, { within: '.change-panel' });
     await wait(page, 500);
     const now = await places(page);
@@ -159,7 +154,7 @@ export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
     assert.ok(Math.abs(cell.top - before) <= 1, `the choices are where they were after ${name}`);
     assert.ok(now.panel.top >= 0, `all of the panel is on the screen with ${name}`);
   }
-  assert.equal((await stored(page)).all.wordSize, 1, 'the standard one is kept');
+  assert.equal((await stored(page)).all.now.letters, 3, 'the size of the letters stays with another panel');
   await page.clickButton('Done', { within: '.change-panel' });
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.change-panel'), { message: 'the panel without the choices' });
   named(await places(page), 'More about this word');
@@ -194,7 +189,7 @@ export async function theChoicesStandClearOfTheCardOnAComputer(ctx) {
 }
 
 export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
-  const page = await openOwn(ctx, { ...PANEL, always: ['times'] });
+  const page = await openOwn(ctx, { ...PANEL, shown: ['times'] });
   const said = await page.waitFor(() => /^(\d+) times in this book$/.exec(document.querySelector('.own-panel-times')?.textContent ?? '')?.[1] ?? null, { message: 'how often' });
   const inChapter = await page.evaluate(() => window.__e2e.words().filter((word) => word.textContent.toLowerCase() === 'casa').length);
   assert.ok(Number(said) >= inChapter && inChapter > 1, `${said} times in the book, ${inChapter} in this chapter`);

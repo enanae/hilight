@@ -26,12 +26,10 @@
 .change-panel .try-label {
   margin: 0 0 var(--space-2);
 }
-.change-panel-sizes,
 .change-panel-end {
   display: flex;
   gap: var(--gap-buttons);
 }
-.change-panel-size,
 .change-panel-end > button {
   flex: 1 1 0;
   min-width: 0;
@@ -50,9 +48,6 @@
 }
 .change-panel-letter-3 {
   font-size: 24px;
-}
-.change-panel-letter-book {
-  font-family: var(--font-book);
 }
 
 /* --- The small drawing of a panel --- */
@@ -78,10 +73,6 @@
 .panel-picture-word {
   width: 60%;
   background: var(--text);
-}
-.panel-picture-word-3 > .panel-picture-word {
-  width: 80%;
-  height: 8px;
 }
 .panel-picture-text {
   height: 2px;

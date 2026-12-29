@@ -5,7 +5,7 @@
  */
 import type { Area, LetterSize, Panel, Placed } from './panel';
 import { isIn } from './panel';
-import { canStandOnLine, canStandUnderMore, isPart, looksOf, type Look, type PartId } from './parts';
+import { canBeInFull, canStandOnLine, canStandUnderMore, isPart, looksOf, type Look, type PartId } from './parts';
 import { putBack } from './moves';
 import { FIXED_PARTS, STARTING_PANELS } from './starting-panels';
 
@@ -90,6 +90,14 @@ export function withSaved(stored: StoredPanels, language: string, name: string, 
 /** Delete a saved panel. Where it is in use it stays, as the reader's own. */
 export const withoutSaved = (stored: StoredPanels, name: string): StoredPanels => ({ ...stored, saved: (stored.saved ?? []).filter((one) => one.name !== name) });
 
+/** What is stored after a backup is restored: its panels, and those made here that it has nothing in place of. */
+export function mergePanels(stored: StoredPanels, restored: StoredPanels): StoredPanels {
+  const only = { ...stored.only, ...restored.only };
+  const names = new Set(restored.saved?.map(({ name }) => name));
+  const saved = [...(stored.saved ?? []).filter(({ name }) => !names.has(name)), ...(restored.saved ?? [])];
+  return { ...stored, ...restored, ...(Object.keys(only).length > 0 && { only }), ...(saved.length > 0 && { saved }) };
+}
+
 /** What was stored, without anything this version does not know, and with everything a panel must have. */
 export function readPanels(stored: unknown): StoredPanels {
   if (!isRecord(stored)) return {};
@@ -141,9 +149,9 @@ function readArea(value: Record<string, unknown>, seen: Set<PartId>, allowed: (i
   };
   return {
     line: listOf(value.line).filter((one) => isRecord(one) && isPart(one.id) && (one.id === 'word' || canStandOnLine(one.id))).flatMap(read),
-    shown: listOf(value.shown).filter((id) => isPart(id) && looksOf(id).includes('full')).filter(isNew),
+    shown: listOf(value.shown).filter((id) => isPart(id) && canBeInFull(id)).filter(isNew),
     rows: listOf(value.rows).map((row) => listOf(row).flatMap(read)).filter((row) => row.length > 0),
   };
 }
 
-const isLookOf = (id: unknown, look: unknown): look is Look => isPart(id) && (id === 'word' ? look === 'line' : (looksOf(id) as readonly unknown[]).includes(look));
+const isLookOf = (id: unknown, look: unknown): look is Look => isPart(id) && (id === 'word' ? look === 'line' : look === 'full' ? canBeInFull(id) : (looksOf(id) as readonly unknown[]).includes(look));

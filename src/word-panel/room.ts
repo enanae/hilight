@@ -15,7 +15,7 @@ const ICON_ON_LINE = 36;
 const WIDE_ICON_ON_LINE: Partial<Record<PartId, number>> = { vocabulary: 55, times: 52, phraseTimes: 52 };
 
 /** The least width of this in a row. What is shown in full, or written out with the word, never shares a row; the definition does. */
-function widthInRow({ id, look }: Placed, letters: LetterSize): number {
+export function widthInRow({ id, look }: Placed, letters: LetterSize): number {
   if (!isButton(look)) return id === 'definition' && look === 'line' ? DEFINITION * GROWTH[letters] : Infinity;
   const { buttons, wideIcon } = part(id);
   return (buttons[look] ?? Infinity) * (look === 'icon' && !wideIcon ? 1 : GROWTH[letters]);

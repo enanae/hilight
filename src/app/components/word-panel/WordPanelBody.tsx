@@ -1,5 +1,6 @@
 import { opensSentence } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
+import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { KNOWN } from '../../../types';
@@ -32,8 +33,7 @@ import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
 import { openChunk } from '../../open-word';
 import { savedPhraseAround } from '../../marked-phrase';
-import { ownArrangement } from '../../own-word-panel';
-import { LowLine, type LowName } from './LowLine';
+import type { LowName, WordShown } from './LowLine';
 import { useHeadFacts } from './use-head-facts';
 import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
@@ -52,8 +52,8 @@ export function WordPanelBody(props: {
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
   onHold?: () => void;
-  /** The low line: whether its definition is covered, and what its buttons do. Not given in the Fix step. */
-  low?: { covered: boolean; onShow(): void; onFix(): void };
+  /** The low view: whether its definition is covered, what its buttons do, and how it is drawn. Not given in the Fix step. */
+  low?: { covered: boolean; onShow(): void; onFix(): void; draw(shown: WordShown): JSX.Element };
 }) {
   const { popup, result, onResize, onHold, low } = props;
   const lang = language.value;
@@ -165,28 +165,25 @@ export function WordPanelBody(props: {
     const sense = marked && inExpression ? own.sense : keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
-    return (
-      <LowLine
-        word={popup.joined ?? printed}
-        lang={lang}
-        facts={{ ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) }}
-        result={result}
-        sense={machine ? null : sense}
-        ownSense={inExpression ? own.sense : null}
-        marked={marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) }}
-        machine={machine}
-        expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
-        covered={low.covered}
-        onShow={low.onShow}
-        onVocabulary={openCardInVocabulary}
-        name={name}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
-        parts={parts}
-        own={ownArrangement(lang)}
-        senses={senses}
-        asksHanja={hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null}
-      />
-    );
+    return low.draw({
+      word: popup.joined ?? printed,
+      lang,
+      facts: { ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) },
+      result,
+      sense: machine ? null : sense,
+      ownSense: inExpression ? own.sense : null,
+      marked: marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) },
+      machine,
+      expression: inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null,
+      covered: low.covered,
+      onShow: low.onShow,
+      onVocabulary: openCardInVocabulary,
+      name,
+      actions: { say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } },
+      parts,
+      senses,
+      asksHanja: hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null,
+    });
   }
   switch (wordTab.value) {
     case 'meanings':

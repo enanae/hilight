@@ -46,7 +46,7 @@ export const QUESTIONS = [
       'app/reading-settings.ts#fontSize', 'app/reading-settings.ts#lineSpacing', 'app/reading-settings.ts#justify', 'app/reading-settings.ts#levels', 'app/reading-settings.ts#showLastSeen',
       'app/reading-settings.ts#coverLearning', 'app/reading-settings.ts#chineseReadingStyle', 'app/reading-settings.ts#showsWordParts', 'app/reading-settings.ts#showsHanja', 'app/reading-settings.ts#theme',
       'app/bottom-bar.ts#bottomBarShows', 'app/top-strip.ts#topStrip', 'app/gesture-scheme.ts#gestureScheme', 'app/level-ring.ts#clickChangesLevel', 'app/mark-strength.ts#chosenStrongerMarks',
-      'app/mark-strength.ts#deviceWantsMoreContrast', 'app/read-past.ts#readPastKnown', 'app/word-mode.ts#stopAtKnown', 'app/word-mode.ts#moveAfterMark', 'app/word-sheet.ts#definitionShown', 'app/word-sheet.ts#readingHand', 'app/own-word-panel.ts#arrangements', 'app/own-word-panel.ts#changingFrom',
+      'app/mark-strength.ts#deviceWantsMoreContrast', 'app/read-past.ts#readPastKnown', 'app/word-mode.ts#stopAtKnown', 'app/word-mode.ts#moveAfterMark', 'app/word-sheet.ts#definitionShown', 'app/word-sheet.ts#readingHand', 'app/own-word-panel.ts#panels', 'app/own-word-panel.ts#changingFrom',
       'app/backup-settings.ts#backupRemind', 'app/backup-settings.ts#backupNotes', 'app/backup-settings.ts#backupTimes', 'app/level-names.ts#kept', 'dictionary/settings.ts#fetchAheadSetting', 'app/sort.ts#sortSize',
       'practice/settings.ts#practicePhrases', 'practice/settings.ts#sessionSize', 'practice/settings.ts#sizePickedAt', 'practice/settings.ts#chosenStartSteps', 'practice/settings.ts#practiceMovesLevels',
       'practice/new-words.ts#newADay', 'practice/new-words.ts#pauseAbove',

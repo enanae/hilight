@@ -31,7 +31,7 @@ import { GESTURE_SCHEME_KEY, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
 import { isStoredLevelNames, LEVEL_NAMES_KEY } from './level-names';
 import { WORD_PANEL_KEY } from './own-word-panel';
-import { mergeArrangements, readArrangements, type StoredArrangements } from '../word-panel/arrangement';
+import { mergePanels, readPanels, type StoredPanels } from '../word-panel/stored-panels';
 import { READ_PAST_KEY } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -63,13 +63,13 @@ import {
 } from './state';
 import { isObject, isText, isLanguage } from './backup-format';
 
-/** A panel that can be used, or nothing: a backup from another version may hold parts this one does not have. */
+/** Panels that can be used, or nothing: a backup from another version may hold parts this one does not have. */
 function cleanWordPanel(value: unknown): unknown {
-  const clean = readArrangements(value);
-  return clean.all || clean.only ? clean : undefined;
+  const clean = readPanels(value);
+  return Object.keys(clean).length > 0 ? clean : undefined;
 }
 
-const withRestoredPanels = (restored: unknown): string => JSON.stringify(mergeArrangements(readArrangements(readJson(WORD_PANEL_KEY)), restored as StoredArrangements));
+const withRestoredPanels = (restored: unknown): string => JSON.stringify(mergePanels(readPanels(readJson(WORD_PANEL_KEY)), restored as StoredPanels));
 
 interface Setting {
   /** Its name in the file. */
@@ -336,7 +336,7 @@ export const SETTINGS: Setting[] = [
     format: 'json',
     clean: cleanWordPanel,
     merge: (v) => writeStored(WORD_PANEL_KEY, withRestoredPanels(v)),
-    wouldChange: (v) => withRestoredPanels(v) !== JSON.stringify(readArrangements(readJson(WORD_PANEL_KEY))),
+    wouldChange: (v) => withRestoredPanels(v) !== JSON.stringify(readPanels(readJson(WORD_PANEL_KEY))),
   },
   {
     name: 'practiceStartSteps',

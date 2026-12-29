@@ -9,7 +9,8 @@ import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
 import { ChangePanel, useChangingEndsWith } from './word-panel/own/ChangePanel';
-import { LowControls } from './word-panel/own/LowControls';
+import { LowPanel } from './word-panel/LowPanel';
+import type { LevelOfWord } from './word-panel/own/word-here';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
@@ -172,33 +173,26 @@ export function DefinitionPopup() {
         ) : lowView ? (
           // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
           // page, which holds everything else (Ane, 10 Dec).
-          <PopupLayout
-            head={null}
-            corner={null}
-            bodyRef={body}
-            controls={
-              <>
-                <LowControls word={popup.word} say={popup.printed ?? popup.context?.printed.trim() ?? popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} onHold={() => holdCard(panel)} />
-                {placement?.sheet && <ChangePanel language={language.value} />}
-              </>
-            }
-          >
-            <WordPanelBody
-              popup={popup}
-              result={result}
-              onResize={placed.settle}
-              onHold={() => holdCard(panel)}
-              low={{
-                covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
-                onShow: () => {
-                  setTappedFor(popup.anchor);
-                  if (recall.value?.anchor === popup.anchor) showRecalled();
-                },
-                // Fix picked: the effect on fixPicked opens the Fix step.
-                onFix: () => (wordTab.value = 'fix'),
-              }}
-            />
-          </PopupLayout>
+          <WordPanelBody
+            popup={popup}
+            result={result}
+            onResize={placed.settle}
+            onHold={() => holdCard(panel)}
+            low={{
+              covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
+              onShow: () => {
+                setTappedFor(popup.anchor);
+                if (recall.value?.anchor === popup.anchor) showRecalled();
+              },
+              // Fix picked: the effect on fixPicked opens the Fix step.
+              onFix: () => (wordTab.value = 'fix'),
+              draw: (shown) => (
+                <LowPanel here={{ shown, level: levelOf(popup.word) }} width={placement?.width ?? window.innerWidth} bodyRef={body}>
+                  {placement?.sheet && <ChangePanel language={language.value} />}
+                </LowPanel>
+              ),
+            }}
+          />
         ) : (
           // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
           <PopupLayout
@@ -212,7 +206,7 @@ export function DefinitionPopup() {
             }
             corner={null}
             bodyRef={body}
-            controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} step={panelStep} />}
+            controls={<PanelControls {...levelOf(popup.word)} step={panelStep} />}
           >
             <WordPanelBody popup={popup} result={result} onResize={placed.settle} />
           </PopupLayout>
@@ -226,6 +220,8 @@ export function DefinitionPopup() {
     </>
   );
 }
+
+const levelOf = (word: string): LevelOfWord => ({ word, marks: wordMarks(word), noLevel: whyNoLevel(word), onStopIgnoring: ignoredHere(word) ? toggleName : null });
 
 /** Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport. */
 function placedStyle(anchor: DOMRect, placement: SheetPlacement | null, sheetHeight: SheetHeight, pose: SheetPose | null): Record<string, string | number> {

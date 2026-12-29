@@ -75,6 +75,8 @@ export function looksOf(id: PartId): Look[] {
   return [...(Object.keys(buttons) as ButtonLook[]), ...(reads && id !== 'definition' ? (['full'] as const) : []), ...(onLine ? (['line'] as const) : [])];
 }
 
+/** Under More, and between things shown in full, the definition stands as they do, though it is not offered as a look of its own. */
+export const canBeInFull = (id: PartId): boolean => part(id).reads === true;
 export const isButton = (look: Look): look is ButtonLook => look !== 'line' && look !== 'full';
 export const canStandOnLine = (id: PartId): boolean => !part(id).fixed;
 /** What can stand under "More about this word". Without More and Close there, the reader always finds the way back. */

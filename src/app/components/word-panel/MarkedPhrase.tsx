@@ -14,7 +14,8 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { isRightToLeft } from '../../../languages/writing';
 import { ACTION_KEYS } from '../../action-keys';
 import { mainSense, partsOfPhrase, savedPattern, textOf, type MarkedPhrase } from '../../marked-phrase';
-import { ownArrangement } from '../../own-word-panel';
+import { lookIn } from '../../../word-panel/panel';
+import { ownPanel } from '../../own-word-panel';
 import { fontSize } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -70,7 +71,8 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
   const level = row?.level ?? null;
 
   const sentences = useMemo(() => [phrase.sentence], [phrase]);
-  const alwaysInEnglish = ownArrangement(lang)?.always.includes('sentence') === true;
+  const own = ownPanel(lang);
+  const alwaysInEnglish = own !== null && lookIn(own, 'sentence') === 'full';
   const wantsEnglish = support === 'ready' && !covered && (alwaysInEnglish || open === 'sentence');
   const translated = useInEnglish(sentences, definition, lang, wantsEnglish);
   const english = wantsEnglish ? (translated.all[0] ?? null) : null;
