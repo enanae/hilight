@@ -92,7 +92,8 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
   }
 
   function secondButton(): EndButton | null {
-    if (aheadDone) return { label: 'Practise more', onPress: onToStart };
+    // From Practice's start, ‹ Practice in the last row leads there already.
+    if (aheadDone) return run.from === 'menu' ? null : { label: 'Practise more', onPress: onToStart };
     if (moreCount === 0 || !goOn) return null;
     const name = `Practise ${formatCount(moreCount)} more`;
     // Under "Done for today", tomorrow's words are shown already.
@@ -117,9 +118,6 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
       wordsIn={warmUp ? null : lang}
       main={mainButton()}
       second={secondButton()}
-      // From Practice's start the cards had ‹ Practice under their buttons, and the end has not: with the second button
-      // in that place, the main one stands where Next was pressed. A round from the book had only Close there.
-      secondUnderMain={run.from === 'menu'}
       onLevel={(row, level) => void chooseLevel(lang, row.item, level)}
     />
   );

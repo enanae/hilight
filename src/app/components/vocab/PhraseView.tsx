@@ -4,7 +4,7 @@
  * its definition (or why it has none, with Get it) and "Your level for this phrase"; the reader's note is at the top
  * of Context. Two file tabs
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
- * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
+ * (each of its words wearing its own mark; a tap opens the word). Under it stands the level row.
  */
 import { titleNow } from '../../book-titles';
 import { useStartAgain } from '../../use-start-again';
@@ -18,6 +18,7 @@ import { offerUndo } from '../../popup-undo';
 import type { Book, Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
+import type { FrameBack } from '../frame/FrameParts';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
 import { shownRow } from '../../../phrases/dictionary-form';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -50,12 +51,11 @@ export function PhraseView(props: {
   onOpenWord(word: string): void;
   /** Null for a phrase not saved yet: nothing to forget. */
   onForget: (() => void) | null;
-  onBack(): void;
   /** The book whose sentences Context lists: the open one, or the one read from the shelf. */
   book: Book | null;
   chapterOf: ChapterNamer | null;
-  /** The last row's label: Back to the book when the phrase was opened from the book (Ane, 10 Dec). */
-  backLabel?: string;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   /** Opens the book at a place of the phrase, as Open in book does for a word's sentence. */
   onReadThere(place: Place): void;
 }): JSX.Element {
@@ -73,8 +73,7 @@ export function PhraseView(props: {
       onTab={(next) => setTab(next)}
       tabsLabel="About this phrase"
       noun="phrase"
-      backLabel={props.backLabel ?? 'Back to Vocabulary'}
-      onBack={props.onBack}
+      back={props.back}
     >
       {tab === 'context' ? (
         <>

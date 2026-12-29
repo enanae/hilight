@@ -40,8 +40,8 @@ const buttons = (page) => page.evaluate(() => [...document.querySelectorAll('.pr
 
 /** The ways on, once today is done and two words are left. */
 const LEFT_TODAY = [
-  { text: 'Continue reading', main: true },
   { text: 'Practise 2 more', main: false },
+  { text: 'Continue reading', main: true },
 ];
 const tomorrow = (page) => page.evaluate(() => [...document.querySelectorAll('.practice-tomorrow .level-mark')].map((word) => word.textContent));
 
@@ -158,7 +158,7 @@ export async function phoneSaysWhichWordsComeNext(ctx) {
   await shot(page, 'phone-many-2-end');
   assert.match(await page.evaluate(() => document.querySelector('.practice-end-title').textContent), /practised today$/);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-done')), null, 'no tick while words wait');
-  const [main, more] = await buttons(page);
+  const [more, main] = await buttons(page);
   assert.deepEqual(main, { text: 'Continue reading', main: true });
   assert.match(more.text, /^Practise 5 more/);
   await page.clickButton('Close', { within: '.practice-content' });

@@ -3,6 +3,7 @@
  * sentences, Other forms as a conjugation table, History only for a word with a history, Back to list (no stepping to
  * the words before and after it: Ane, 8 Dec).
  */
+import { backTo } from '../src/app/components/frame/FrameParts';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
@@ -71,8 +72,7 @@ function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | 
       chapterOf={null}
       onReadThere={() => {}}
       family={null}
-      backLabel="Back to list"
-      onBack={() => {}}
+      back={null}
       onOpenWord={() => {}}
       {...props}
     />,
@@ -201,13 +201,13 @@ describe('a word that is two dictionary words in the Forms tab', () => {
 });
 
 describe('the last row', () => {
-  it('holds Back to list alone: no stepping to the words before and after it in the list', () => {
+  it('holds the step back alone, where the frame has no Close row: no stepping to the words before and after it in the list', () => {
     const onBack = vi.fn();
-    sheet({ book: null, onBack });
+    sheet({ book: null, back: backTo('list', onBack) });
     // No line under the "Aa" samples: the chosen cell shows the level (Ane, 10 Dec, as on the low panel).
     expect(document.querySelector('.level-band-chosen')).toBeNull();
     expect(screen.queryByRole('button', { name: /^(Previous|Next) word/ })).toBeNull();
-    expect([...document.querySelectorAll('.vt-word-nav button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Back to list']);
+    expect([...document.querySelectorAll('.vt-word-last > button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Back to list']);
     fireEvent.click(screen.getByRole('button', { name: 'Back to list' }));
     expect(onBack).toHaveBeenCalled();
   });

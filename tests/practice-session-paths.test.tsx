@@ -408,7 +408,7 @@ describe('a warm-up started from Practice', () => {
     };
   }
 
-  it('is chosen first when the pages ahead have enough words, ends with Continue reading, and Practise more goes back to the start', async () => {
+  it('is chosen first when the pages ahead have enough words, ends with Continue reading, and ‹ Practice goes back to the start', async () => {
     await save(['rabo', 'regalo', 'bigote']);
     ahead.current = await nextChapter(book('El rabo, el regalo y el bigote.'), 'es', 0);
     await openPractice();
@@ -417,7 +417,8 @@ describe('a warm-up started from Practice', () => {
     for (let i = 0; i < 3; i++) await knowIt();
     expect(screen.getByText('Done for today')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Continue reading' })).toBeTruthy();
-    await press('Practise more');
+    expect(screen.queryByRole('button', { name: 'Practise more' })).toBeNull();
+    await press('Practice');
     // Practice's start again: nothing is left to choose from, but the reader can still choose words.
     expect(screen.getByRole('button', { name: 'Choose words to practise' })).toBeTruthy();
   });
@@ -463,8 +464,9 @@ describe('once nothing is left for today', () => {
     await knowIt();
     expect(calendar()).toBeTruthy();
     expect(screen.getByText('Done for today')).toBeTruthy();
-    // The only ways on are the book and Close.
-    expect(screen.queryByRole('button', { name: /^Practi[cs]e/ })).toBeNull();
+    // No more words to practise: the ways on are the book, Close and ‹ Practice, which stays where it was on the cards.
+    expect(screen.queryByRole('button', { name: /^Practi[cs]e \d/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Practice' }).className).toContain('frame-back');
     await press('Continue reading');
     expect(modal.value).toBeNull();
   });

@@ -100,15 +100,13 @@
   outline: none;
 }
 
-/* The last row: one full-width Close, and one step inside a place "‹ <place>" in a row of its own just above it, 16 px
-   apart as the word panel's ‹ Next word and Close are (Ane, 18 Dec: Back pressed must never leave Close under the finger;
-   it was CF3's "‹ <place> | Close" split). */
+/* The last row: Close, and one step inside a place "‹ <place>" before it, as wide as its text (Ane, 29 Dec, number 22).
+   Close is a group of its own (style guide part 4): 16 px from what it shares the row with. */
 .frame-last {
   display: flex;
-  flex-wrap: wrap;
   flex: none;
   align-items: center;
-  gap: var(--gap-buttons);
+  gap: var(--gap-groups);
   box-sizing: border-box;
   min-height: var(--frame-last-h);
   margin: 0;
@@ -125,17 +123,29 @@
   background-color: var(--fill);
   color: var(--text);
 }
-.frame-close {
-  flex: 3 1 0;
+.frame-last > .frame-close {
+  position: relative;
+  flex: 1 1 0;
   min-width: max-content;
 }
-.frame-last > .frame-back {
-  flex: 1 1 100%;
-  justify-content: center;
-  min-width: 0;
+/* A thumb that lands under Close, at the very foot of the screen, presses it too. */
+.frame-last > .frame-close::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(-1 * (var(--frame-last-foot) + env(safe-area-inset-bottom, 0px)));
 }
-.frame-last-split {
-  row-gap: var(--gap-groups);
+.frame-last > .frame-back {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: var(--space-5) var(--space-6);
+}
+/* Settings and Help keep Back in a row of its own above Close (Ane, 29 Dec). */
+:is(.settings-book, .help-content:not(.diary-content)) > .frame-last {
+  flex-wrap: wrap;
+}
+:is(.settings-book, .help-content:not(.diary-content)) > .frame-last > .frame-back {
+  flex-basis: 100%;
+  justify-content: center;
 }
 .frame-back {
   gap: var(--gap-parts);

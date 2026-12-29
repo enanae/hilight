@@ -153,9 +153,9 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await settle(page, 400);
-  // The word's sheet ends with ‹ Vocabulary alone: no stepping to the words before and after it (Ane, 8 Dec).
-  const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-word-nav button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
-  assert.deepEqual(row, ['Back to Vocabulary'], "the word's last row");
+  // The last row holds ‹ Vocabulary and Close: no stepping to the words before and after it (Ane, 8 Dec).
+  const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel :is(.vt-word-last > button, .frame-last button)')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
+  assert.deepEqual(row, ['Back to Vocabulary', 'Close vocabulary'], "the word's last row");
 
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => document.querySelector('#vocab-panel.open:not(.showing-entry)'), { message: 'back: the list again, the panel open' });

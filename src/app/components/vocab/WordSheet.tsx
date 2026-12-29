@@ -6,8 +6,8 @@
  * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
  * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
  * as one list under its chapters), Forms (a conjugation table where the language has one, seen forms wearing their
- * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
- * row is Back to list.
+ * highlight), Family (the tree) and Origin (the word's history, only when it has one). Under
+ * the tabs stands the level row.
  */
 import { useStartAgain } from '../../use-start-again';
 import { ListsPicker } from '../ListsPicker';
@@ -20,6 +20,7 @@ import { useContext, useMemo, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { definitionsPicked, pickDefinition } from '../../picked-definition';
+import type { FrameBack } from '../frame/FrameParts';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
@@ -79,9 +80,8 @@ interface Props {
    * it belongs to), or null where the language has no family data (story Q7): then there is no Family tab.
    */
   family: ((definition: string | null) => ComponentChildren) | null;
-  /** "Back to list", or "Back to hacer" for a relative opened from a family. */
-  backLabel: string;
-  onBack(): void;
+  /** The step back drawn on the page, where the frame has no last row for it. */
+  back: FrameBack | null;
   /**
    * Opens another word's page over this one: a part of the word or one of its characters, from its history, on the
    * definition the link was drawn with (bajo "under" in debajo).
@@ -174,8 +174,7 @@ export function WordSheet(props: Props): JSX.Element {
       empty={history === null ? WAITING_TABS : undefined}
       tabsLabel="About this word"
       noun="word"
-      backLabel={props.backLabel}
-      onBack={props.onBack}
+      back={props.back}
     >
       {tab === 'define' && <DefineTab word={written} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
       {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={written} onOpen={() => setTab('family')} />}

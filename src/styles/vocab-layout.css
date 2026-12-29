@@ -199,9 +199,6 @@
     border-left: 1px solid var(--border-control);
     border-radius: 0;
   }
-  .vocab-panel.side-by-side .vt-word-nav {
-    display: none;
-  }
 }
 /* Where the word's sentences are, chapter by chapter (WordSheet.tsx ChapterBars). */
 .vt-chapters {

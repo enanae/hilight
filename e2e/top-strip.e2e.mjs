@@ -149,7 +149,13 @@ export async function theHouseStandsAtTheVeryTopAndTextBelowTheBlur(ctx) {
   assert.ok(house.top >= 0 && house.bottom <= 32, `the house within a head at the very top (${JSON.stringify(house)})`);
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .frame-title')?.getBoundingClientRect().height > 0, { message: 'Vocabulary' });
-  assert.ok((await topOf('#vocab-panel .frame-title')) >= 30, "Vocabulary's title is below the blur");
+  // The title's letters: its box begins higher, with the space over them inside it.
+  const letters = await page.evaluate(() => {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('#vocab-panel .frame-title'));
+    return range.getBoundingClientRect().top;
+  });
+  assert.ok(letters >= 30, `Vocabulary's title at ${letters} is below the blur`);
 }
 
 export async function theStartPageLiesStillUnderABookThatLeavesInTheHomeScreenApp(ctx) {

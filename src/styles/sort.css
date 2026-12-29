@@ -713,9 +713,6 @@
   color: var(--text);
   font-size: var(--text-lg);
 }
-.frame-last:has(.sort-side) > .frame-close {
-  flex: 1 1 0;
-}
 
 /* While dragged, the answer the card heads for sits half above its top corner, ink on a soft fill. */
 .sort-pass .sort-swipe-label {
