@@ -1,5 +1,6 @@
 /** How the reader follows its scroller: scrolling, a change of size, and a mouse wheel over vertical text. */
 import { effect } from '@preact/signals-core';
+import { isGliding } from '../glide';
 import { scrollAxis, wheelScrollsInside } from './axis';
 
 /** How far one line of a mouse wheel scrolls vertical text. */
@@ -104,7 +105,8 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch, text:
     lastOffset = axis().offset(scroller);
     frame ||= requestAnimationFrame(() => {
       frame = 0;
-      watch.onScrolled();
+      // The places the app takes the page through are not read: only where it comes to rest counts (glide.ts).
+      if (!isGliding(scroller)) watch.onScrolled();
     });
     clearTimeout(noteTimer);
     noteTimer = setTimeout(() => {
