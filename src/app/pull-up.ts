@@ -14,10 +14,8 @@ import { canAnimate } from '../motion';
 export const PULLED_UP = 'pulled-up';
 /** The class it wears on its way between its two heights (panel-frame.css). */
 const BETWEEN = 'between-heights';
-/** How far a finger moves the sheet for it to go on to its other height. */
+/** How far a finger moves the sheet for it to go on to its other height; from less it goes back, even as a flick (style guide 2.13). */
 const PULL_PX = 40;
-/** A release this fast, in px per ms, goes on from a shorter pull, as a flick. */
-const FLICK_SPEED = 0.5;
 /** A move shorter than this has not chosen a direction yet. */
 const SLOP_PX = 8;
 
@@ -25,11 +23,6 @@ const SLOP_PX = 8;
 interface Heights {
   low: number;
   page: number;
-}
-
-/** Whether a sheet let go `pulled` px towards its other height, at `speed` px per ms that way, goes on to it. */
-export function goesOn(pulled: number, speed: number): boolean {
-  return pulled >= PULL_PX || (speed > FLICK_SPEED && pulled >= SLOP_PX);
 }
 
 /** Measured by drawing `root` as each for a moment, before the next frame; it is left as the low sheet. */
@@ -109,7 +102,7 @@ export function listenForPullUp(root: HTMLElement): () => void {
     const speed = touch ? -ended.speed.at(touch.clientY, event.timeStamp) : 0;
     const height = root.getBoundingClientRect().height;
     const { low, page } = heights;
-    if (event.type !== 'touchcancel' && (up ? goesOn(page - height, -speed) : goesOn(height - low, speed))) up = !up;
+    if (event.type !== 'touchcancel' && (up ? page - height : height - low) >= PULL_PX) up = !up;
     if (!canAnimate(root)) return rest();
     const to = up ? page : low;
     const { frames, duration } = springFrames(height, to, speed, (px) => ({ height: `${Math.min(page, Math.max(low, px))}px` }));
