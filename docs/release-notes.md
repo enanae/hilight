@@ -48,7 +48,7 @@ Released on 1 January 2027, with the changes from 25 to 31 December.
 ### Listening
 
 - On a computer or an Android phone, you can download a clearer voice for Finnish, Polish, Portuguese, Russian, Spanish, Swedish and Ukrainian. The download is about 160 MB. If you have already downloaded a voice, you can keep it.
-- On an iPhone or iPad, the voices for these languages are the same as before, except for Finnish. If you have not downloaded the Finnish voice before, you now hear the voice that is built into your phone.
+- On an iPhone or iPad, the voices for these languages are the same as before.
 - When you tap or click Listen again, the first voice is now stopped, so you no longer hear two voices at once.
 
 ### Settings
