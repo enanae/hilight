@@ -177,12 +177,15 @@ export async function smallPhoneALongDefinitionFadesOutWhereItGoesOn(ctx) {
 
 export async function phoneTheNextWordIsOnTheCardUnderneath(ctx) {
   const page = await openCard(ctx, PHONE, { definitions: SHORT, wait: 0 });
-  const textOf = (card) => page.evaluate((selector) => ['.sort-word', '.sort-times-ahead', '.sort-sentence'].map((part) => document.querySelector(`${selector} ${part}`)?.textContent), card);
+  const textOf = (card) => page.evaluate((selector) => ['.sort-word', '.sort-times-ahead', '.sort-sentence'].map((name) => {
+    const part = document.querySelector(`${selector} ${name}`);
+    return part && [part.textContent, Math.round(part.getBoundingClientRect().top)];
+  }), card);
   const under = await textOf('.sort-card.under');
   assert.ok(under[0], 'a word on the card underneath');
   await page.clickButton('Known', { within: '.sort-band' });
-  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the word that was underneath' }, under[0]);
-  assert.deepEqual(await textOf('.sort-card:not(.under)'), under, 'the card is as it was underneath');
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the word that was underneath' }, under[0][0]);
+  assert.deepEqual(await textOf('.sort-card:not(.under)'), under, 'the text is the same, and where it was underneath');
   await page.close();
 }
 
