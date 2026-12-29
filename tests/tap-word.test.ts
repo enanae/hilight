@@ -72,7 +72,7 @@ const opened = () => definition.value?.word ?? null;
 
 /** Mark the open word Learning with the panel going on, to the word `key`. */
 function markAndMoveOnTo(key: string): void {
-  vi.mocked(reader.wordBeside).mockReturnValueOnce({ span: inText(key), onScreen: true });
+  vi.mocked(reader.wordBeside).mockReturnValueOnce(inText(key));
   markWith(1, true, 'button');
 }
 

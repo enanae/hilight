@@ -19,6 +19,9 @@ afterEach(() => {
   showsHanja.value = null;
 });
 
+/** A place on a page already read. */
+const READ = { section: 0, share: 0, isRead: true };
+
 function renderTree(props: Partial<Parameters<typeof FamilyTree>[0]> = {}) {
   const onOpenEntry = vi.fn();
   render(
@@ -29,7 +32,8 @@ function renderTree(props: Partial<Parameters<typeof FamilyTree>[0]> = {}) {
       book={null}
       splitting={0}
       position={null}
-      isMet={(word) => word === 'rehacer'}
+      bookWords={null}
+      placesOf={() => (word) => (word === 'rehacer' ? READ : undefined)}
       groupOf={(word) => ({ key: word, words: [{ word, level: 0 }] })}
       onOpenEntry={onOpenEntry}
       {...props}
@@ -61,6 +65,8 @@ describe('a word\'s family tree', () => {
     expect(circle('deshacer').querySelector('b')?.textContent).toBe('hac');
     expect(circle('hacer').classList.contains('vb-node-centre')).toBe(true);
     expect(circle('rehacer').querySelector('.vb-node-gloss')?.textContent).toBe('to redo');
+    // The definition is English inside a section in the book's language: the browser divides long words by its rules.
+    expect(circle('rehacer').querySelector('.vb-node-gloss')?.getAttribute('lang')).toBe('en');
     // A relative not met and without a level wears no mark yet.
     expect(circle('deshacer').querySelector('.panel-word.vb-unmarked')).toBeTruthy();
   });
@@ -85,7 +91,7 @@ describe('a word\'s family tree', () => {
 
   it('gives the last circle of a big family to "N more", which lists the rest in the panel', () => {
     const big: RootsData = { ...SPANISH, families: { hacer: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] } };
-    renderTree({ data: big, isMet: () => false });
+    renderTree({ data: big, placesOf: () => () => undefined });
     expect(document.querySelectorAll('.vb-tree-relatives .vb-node')).toHaveLength(6);
     fireEvent.click(screen.getByRole('button', { name: /^2 more/ }));
     const chips = [...panel().querySelectorAll('.vb-chip')].map((chip) => chip.textContent);
@@ -103,7 +109,7 @@ describe('a word\'s family tree', () => {
 describe('a Korean family tree', () => {
   it('shows each word\'s Hanja to a reader who reads them, and leads through a relative\'s other syllable to that family, with a trail back', () => {
     showsHanja.value = true;
-    renderTree({ data: KOREAN, word: '학교', language: 'ko', isMet: () => true });
+    renderTree({ data: KOREAN, word: '학교', language: 'ko', placesOf: () => () => READ });
     expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('학 學');
     expect(circle('학생').querySelector('.vb-node-hanja')?.textContent).toBe('學生');
     expect(circle('학생').querySelector('.vb-node-hanja b')?.textContent).toBe('學');
@@ -121,7 +127,7 @@ describe('a Korean family tree', () => {
 
 describe("a Korean tree for a reader who doesn't read hanja", () => {
   it('shows no hanja in the circles', () => {
-    renderTree({ data: KOREAN, word: '학교', language: 'ko', isMet: () => true });
+    renderTree({ data: KOREAN, word: '학교', language: 'ko', placesOf: () => () => READ });
     expect(circle('학생').querySelector('.vb-node-hanja')).toBeNull();
   });
 });
@@ -138,7 +144,7 @@ describe('the parts above the tree (WP3)', () => {
   });
 
   it('grows the family from a chosen Korean syllable, and leaves the word itself out', () => {
-    renderTree({ data: KOREAN, word: '학생', language: 'ko', isMet: () => true });
+    renderTree({ data: KOREAN, word: '학생', language: 'ko', placesOf: () => () => READ });
     // No hanja for a reader who has not said they read them, and no example while the reader has none.
     expect(parts().map((part) => part.textContent)).toEqual(['학', '생']);
     expect(parts()[0]!.getAttribute('aria-pressed')).toBe('true');
@@ -155,7 +161,7 @@ describe('the parts above the tree (WP3)', () => {
 
 describe('an Arabic family tree (WF5)', () => {
   it('sets the root over the tree, not as a row to pick from, and draws its letters dark inside each word with its vowels', () => {
-    renderTree({ data: ARABIC, word: 'كتاب', language: 'ar', isMet: () => true });
+    renderTree({ data: ARABIC, word: 'كتاب', language: 'ar', placesOf: () => () => READ });
     expect(document.querySelector('.vb-parts')).toBeNull();
     expect(document.querySelector('.vb-root-letters')?.textContent).toBe('ك ت ب');
     expect(document.querySelector('.vb-root-as')?.textContent).toBe('Root, as in كَتَبَ to write');
@@ -167,7 +173,7 @@ describe('an Arabic family tree (WF5)', () => {
   });
 
   it("shows a tapped relative with its vowels, and no 'built from' line", () => {
-    renderTree({ data: ARABIC, word: 'كتاب', language: 'ar', isMet: () => true });
+    renderTree({ data: ARABIC, word: 'كتاب', language: 'ar', placesOf: () => () => READ });
     fireEvent.click(circle('كَاتِب'));
     expect(panel().querySelector('.vb-tp-word')?.textContent).toBe('كَاتِب');
     expect(panel().querySelector('.vb-tp-gloss')?.textContent).toBe('writer');
@@ -180,7 +186,7 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
   const relatives = () => [...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent);
 
   it("offers the word's characters, each with its reading in the word and a meaning only where one fits", () => {
-    renderTree({ data: JAPANESE, word: '学校', language: 'ja', isMet: () => true });
+    renderTree({ data: JAPANESE, word: '学校', language: 'ja', placesOf: () => () => READ });
     expect(parts().map((part) => part.textContent)).toEqual(['学がっ · learning', '校こう']);
     expect(parts()[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(relatives()).toEqual(['大学', '学ぶ']);
@@ -189,7 +195,7 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
   });
 
   it('writes each word\'s reading in its circle, and says what the family shares', () => {
-    renderTree({ data: JAPANESE, word: '学校', language: 'ja', isMet: () => true });
+    renderTree({ data: JAPANESE, word: '学校', language: 'ja', placesOf: () => () => READ });
     expect(circle('大学').querySelector('.vb-node-reading')?.textContent).toBe('だいがく');
     expect(circle('大学').querySelector('.vb-node-word b')?.textContent).toBe('学');
     expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('学 がっ');
@@ -197,7 +203,7 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
   });
 
   it("leads through a relative's other character to that family", () => {
-    renderTree({ data: JAPANESE, word: '大学', language: 'ja', isMet: () => true });
+    renderTree({ data: JAPANESE, word: '大学', language: 'ja', placesOf: () => () => READ });
     fireEvent.click(circle('学校'));
     expect(panel().querySelector('.vb-tp-how')?.textContent).toContain('学 がっ "learning" + 校 こう');
     fireEvent.click(screen.getByRole('button', { name: 'All 校 words' }));
@@ -205,8 +211,17 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
     expect(relatives()).toEqual(['高校']);
   });
 
+  it("adds the book's own words with the character, but not the word whose page it is", () => {
+    const bookWords = new Map(['大学', '学校', '校庭'].map((word) => [word, 1]));
+    renderTree({ data: JAPANESE, word: '大学', language: 'ja', bookWords, placesOf: () => () => READ });
+    expect(relatives()).toEqual(['学校', '学ぶ']);
+    fireEvent.click(circle('学校'));
+    fireEvent.click(screen.getByRole('button', { name: 'All 校 words' }));
+    expect(relatives()).toEqual(['高校', '校庭']);
+  });
+
   it('gives a single character the family of the words written with it, and no parts row', () => {
-    renderTree({ data: JAPANESE, word: '食', language: 'ja', isMet: () => true });
+    renderTree({ data: JAPANESE, word: '食', language: 'ja', placesOf: () => () => READ });
     expect(parts()).toEqual([]);
     expect(relatives()).toEqual(['食べる', '食事']);
     expect(panel().querySelector('.vb-tp-note')?.textContent).toBe('Every word here is written with 食.');

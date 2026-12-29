@@ -7,8 +7,8 @@
  * up): the swipe starts from what does not scroll, the handle, the title or the last row. A sideways move (a slider,
  * a row of filters) does nothing.
  */
-import { FingerSpeed, springFrames } from './drag-motion';
-import { PULLED_UP, showsHandle } from './pull-up';
+import { FingerSpeed, springFrames } from '../drag-motion';
+import { BETWEEN, showsHandle } from './pull-up';
 import { canAnimate } from '../motion';
 import { isWholePage, PageCard } from '../page-card';
 
@@ -54,9 +54,10 @@ function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boo
  * scrolled on an iPad (R21, stefan-4).
  */
 function swipesDown(root: HTMLElement): boolean {
-  // A page on a phone has no handle drawn (style guide 2.10), and its title closes it: a place's page, or a low sheet
-  // pulled up into one, whose title brings it back down (pull-up.ts).
-  return root.classList.contains(PULLED_UP) || showsHandle(root) || isPhonePage(root);
+  // A place's page on a phone has no handle drawn (style guide 2.10), and its title closes it. A low sheet pulled up
+  // into one comes back to its own height first, as on an iPhone (pull-up.ts).
+  if (root.classList.contains(BETWEEN)) return false;
+  return showsHandle(root) || isPhonePage(root);
 }
 
 /** A place opened as a whole page over the book on a phone (Modal.tsx gives it a handle, hidden there). */
@@ -146,11 +147,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     const touch = event.changedTouches?.[0];
     const speed = touch ? ended.speed.at(touch.clientY, event.timeStamp) : 0;
     const closes = event.type !== 'touchcancel' && swipeCloses(ended.down, speed);
-    // A low sheet pulled all the way up (pull-up.ts) comes back down to its own height first, as on an iPhone.
-    if (closes && root.classList.contains(PULLED_UP)) {
-      root.classList.remove(PULLED_UP);
-      rest();
-    } else if (closes) leave(ended.down, speed);
+    if (closes) leave(ended.down, speed);
     else springBack(ended.down, speed);
   }
 

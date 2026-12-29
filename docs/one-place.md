@@ -26,6 +26,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Rule | Decided in | Held by |
 |---|---|---|
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
+| How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
+| How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
 | That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem"; Vietnamese người yêu is one word) | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
 | Which downloaded voice reads each language | `CHOICES` and `ON_IPHONE` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |
@@ -63,7 +65,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `toggleName` in `src/app/word-mode.ts`: by its own sentence, `src/app/name-guess.ts`; when it begins the sentence, by the whole book, `mostlyNames` in `src/text/book-names.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
-| Which pages count as read for the sentence on a card in Practice | `pagesRead` in `src/app/card-sentence.ts` | `tests/card-sentence-read.test.ts` |
+| Which pages of the open book count as read: for the sentence on a card in Practice, and for the words on the Family page | `src/app/pages-read.ts` | `tests/card-sentence-read.test.ts`, `tests/pages-read.test.ts` |
+| Which words of a family the reader has read, which come later in the book, and which are not in it, and in what order they are shown | `src/families/family-places.ts` | `tests/family-places.test.ts` |
 | Which language a book or a pasted text is read in | `src/app/choose-book-language.ts` | `tests/language.test.ts` |
 | Which words “Practise 7 words” takes in Vocabulary and at a chapter’s end, and what the button says | `src/app/practice-offer.ts` | `tests/practice-offer.test.ts`, `e2e/practice-offer.e2e.mjs` |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |

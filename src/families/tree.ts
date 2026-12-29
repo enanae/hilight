@@ -49,14 +49,9 @@ export function branch(to: Place): { from: Place; to: Place } {
   };
 }
 
-/**
- * The relatives in the order the tree shows them, those met first (each part
- * keeps the file's order, most common first), cut into the circles and the
- * rest listed under "N more".
- */
-export function arrange(relatives: readonly Relative[], isMet: (word: string) => boolean): { circles: Relative[]; rest: Relative[] } {
-  const ordered = [...relatives.filter((r) => isMet(r.word)), ...relatives.filter((r) => !isMet(r.word))];
-  if (ordered.length <= TREE_PLACES) return { circles: ordered, rest: [] };
+/** The relatives, in the order they are shown (family-places.ts), cut into the circles and the rest listed under "N more". */
+export function arrange(ordered: readonly Relative[]): { circles: Relative[]; rest: Relative[] } {
+  if (ordered.length <= TREE_PLACES) return { circles: [...ordered], rest: [] };
   return { circles: ordered.slice(0, TREE_PLACES - 1), rest: ordered.slice(TREE_PLACES - 1) };
 }
 

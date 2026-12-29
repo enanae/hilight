@@ -36,7 +36,7 @@ function word(step: Step, sentence: string | null) {
   );
 }
 
-function phrase(step: Step, sentence: string | null) {
+function phrase(step: Step, sentence: string | null, choices = step === RECOGNISE ? ['go home', 'eat', 'sleep'] : null) {
   render(
     <PhraseCard
       lang="ja"
@@ -46,7 +46,7 @@ function phrase(step: Step, sentence: string | null) {
       translation="go home"
       sentence={sentence}
       note={null}
-      choices={step === RECOGNISE ? ['go home', 'eat', 'sleep'] : null}
+      choices={choices}
       languageName="Japanese"
       onAnswer={() => {}}
       onShown={() => {}}
@@ -67,6 +67,14 @@ describe('readings on a turned-over card (FS9)', () => {
     expect(reading()).toBeNull();
     await turnOver();
     expect(reading()).toBe(' · よみ');
+  });
+
+  it('Recognise, while its answers are looked for: not yet, since the card may turn out to be Remember', () => {
+    word(RECOGNISE, null);
+    expect(reading()).toBeNull();
+    cleanup();
+    phrase(RECOGNISE, null, null);
+    expect(reading()).toBeNull();
   });
 
   it('a phrase at Recognise, Remember and Say it', async () => {

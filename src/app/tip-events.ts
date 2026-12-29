@@ -23,7 +23,7 @@ let inARow = 0;
 const now = (): number => (typeof performance === 'undefined' ? Date.now() : performance.now());
 
 /** The word beside another on the page (Reader.wordBeside), by the rule of which words it stops at. */
-type WordBeside = (from: HTMLElement, dir: 1 | -1, rule: StopRule) => { span: HTMLElement } | null;
+type WordBeside = (from: HTMLElement, dir: 1 | -1, rule: StopRule) => HTMLElement | null;
 
 /** A word was opened by a tap or a click on the page. */
 export function wordOpenedByTap(span: HTMLElement, wordBeside: WordBeside): void {
@@ -34,9 +34,9 @@ export function wordOpenedByTap(span: HTMLElement, wordBeside: WordBeside): void
     inARow = 0;
     return;
   }
-  const beside = [wordBeside(before.span, 1, 'every')?.span, wordBeside(before.span, -1, 'every')?.span];
+  const beside = [wordBeside(before.span, 1, 'every'), wordBeside(before.span, -1, 'every')];
   if (at - before.at <= NEIGHBOURS_MS && beside.includes(span)) offerTip('neighbours');
-  inARow = wordBeside(before.span, 1, 'not-known')?.span === span ? inARow + 1 : 0;
+  inARow = wordBeside(before.span, 1, 'not-known') === span ? inARow + 1 : 0;
   if (inARow >= TAPS_IN_A_ROW) {
     inARow = 0;
     offerTip('next-word-by-tap');

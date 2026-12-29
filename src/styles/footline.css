@@ -37,6 +37,7 @@
 }
 
 .footline-row {
+  position: relative;
   container-type: inline-size;
   display: flex;
   align-items: stretch;
@@ -46,13 +47,19 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-/* Its two buttons fill it, so that no press between them is lost: the book takes the room ⋯ and what is beside it leave. */
+/* The book's name, over how far the reader is in it. They take the room that ⋯ and what is beside it leave. */
+.footline-book {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 16px var(--space-2);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  line-height: 1.4;
+}
 .footline-contents,
 .footline-menu {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-rows);
-  padding: 0 16px env(safe-area-inset-bottom, 0px);
   border: 0;
   background: none;
   color: inherit;
@@ -60,27 +67,45 @@
   text-align: start;
   cursor: pointer;
 }
+/* The name's button is the name with a little room round it for the finger, which moves nothing. */
 .footline-contents {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-inline-end: var(--space-2);
+  --face-room: 6px;
+  align-self: flex-start;
+  min-width: var(--target-min);
+  max-width: calc(100% + 2 * var(--face-room));
+  margin: calc(-1 * var(--face-room));
+  padding: var(--face-room);
+}
+/* What a press or a pointer tints: lower than the button, so that it ends above the line under the name. */
+.footline-contents::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--face-room) - 2px) 0;
+  z-index: -1;
+  border-radius: var(--radius);
 }
 .footline-menu {
+  display: flex;
   flex: none;
+  align-items: center;
   justify-content: flex-end;
   min-width: var(--target-min);
-  padding-inline-start: var(--space-3);
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  padding-inline: var(--space-3) 16px;
 }
-
-/* The book's name, over how far the reader is in it. */
-.footline-book {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.4;
+/* A press anywhere on the bar is a press on ⋯ (Ane, 29 Dec 2026), except on the name and on how much is known. */
+.footline-menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.footline-row > .footline-levels,
+.footline-contents {
+  position: relative;
+  z-index: 1;
 }
 .footline-name {
+  display: block;
   overflow: hidden;
   color: var(--text);
   font-weight: 600;
@@ -109,17 +134,17 @@
   white-space: nowrap;
 }
 
-/* Each button fills its share of the bar, a square that ends at the screen's edge and at the card's rounded corner: a
-   press tints the rounded face in it instead (Ane, 28 Dec 2026: "ugly square highlight at the bottom"). The levels'
-   button has a face of its own (book-levels.css), and so has Close. The shadow widens the face; nothing moves. */
-:is(.footline-book, .footline-end-icon) {
-  --face-room: 6px;
-  border-radius: var(--radius);
-}
+/* ⋯'s button is a square that ends at the screen's edge and at the card's rounded corner: a press tints the rounded
+   face in it instead (Ane, 28 Dec 2026: "ugly square highlight at the bottom"). The levels' button has a face of its
+   own (book-levels.css), and so has Close. The shadow widens the face; nothing moves. */
 .footline-end-icon {
   --face-room: 8px;
+  border-radius: var(--radius);
 }
-:is(.footline-contents, .footline-menu):is(:active, .under-finger) :is(.footline-book, .footline-end-icon) {
+.footline-contents:is(:active, .under-finger)::before {
+  background-color: var(--surface-hover-strong);
+}
+.footline-menu:is(:active, .under-finger) .footline-end-icon {
   background-color: var(--surface-hover-strong);
   box-shadow: 0 0 0 var(--face-room) var(--surface-hover-strong);
 }
@@ -154,7 +179,7 @@
   .footline-under-name {
     font-size: 0.9em;
   }
-  .footline-contents {
+  .footline-book {
     padding-inline-end: 0;
   }
   .footline-menu {
@@ -291,8 +316,10 @@
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
   }
+  .footline-contents:hover::before {
+    background-color: var(--surface-hover-strong);
+  }
   .footline-menu:hover .footline-end,
-  .footline-contents:hover .footline-place,
   .running-head-title:hover {
     color: var(--text);
   }

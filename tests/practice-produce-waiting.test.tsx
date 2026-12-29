@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// A Produce card whose definition is still looked up waits as a Produce card: it never shows the word it asks for, and
-// it does not turn from Remember's card into Produce's once the definition comes (Ane, 10 Dec).
+// A Produce card whose definition is still looked up never shows the word it asks for (Ane, 10 Dec), nor the sentence with
+// its gap: without a definition it becomes Remember's card, and no card turns into another while the reader looks at it.
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WordCard } from '../src/app/components/practice/StepCard';
@@ -36,13 +36,14 @@ function produce(result: LookupResult | null) {
 }
 
 describe('a Produce card still looked up', () => {
-  it('hides the word, holds the definition\'s place and offers Show the word, greyed out', () => {
+  it('hides the word and its sentence, says that it is looked up, and keeps the place of the button', () => {
     produce(null);
     expect(document.querySelector('.practice-word')).toBeNull();
+    expect(document.querySelector('.practice-sentence')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Show the definition/);
     const show = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Show the word');
     expect(show?.disabled).toBe(true);
-    expect(document.querySelector('.practice-meaning')).not.toBeNull();
+    expect(document.querySelector('.reason-line')!.textContent).toBe('Looking up…');
     expect(practiceAnswerHidden.value).toBe(true);
   });
 

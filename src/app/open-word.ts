@@ -1,5 +1,6 @@
 /** Opening a word's definition, or the sheet of the saved phrase it is in, and looking the word up. */
 import { effect, untracked } from '@preact/signals';
+import { rectAtRest } from '../glide';
 import { lookupWord } from '../dictionary/lookup';
 import { peekLookup, printedForLookup } from '../dictionary/cached-lookup';
 import { learnParticleVerb } from './particle-verbs';
@@ -102,7 +103,7 @@ export function defineWord(span: HTMLElement, openedBy: OpenedBy = 'reader'): vo
   // A word opened closes the phrase that was open, and its outline with it.
   // Read before anything on the page changes, while its layout is still the one drawn: read after, it would
   // lay the whole chapter out again in the middle of opening the panel.
-  const anchor = span.getBoundingClientRect();
+  const anchor = rectAtRest(span);
   const shown = phrase.peek();
   if (shown) closePhrase();
   const pieces = wordPieces(span);
