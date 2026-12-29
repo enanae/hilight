@@ -22,6 +22,7 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'phrases.pronounForSeveral': 'ar da en es fi fr hi id it ja ko nb pl pt ru sv th tr uk vi zh',
   'dictionaryForm.genitiveS': 'ar de es fi fr hi id it ja ko nl pl pt ru th tr uk vi zh',
   'wordPage.nameEndings': 'ar da de en es fi fr hi id it ja ko nb nl pt sv th tr vi zh',
+  'wordPage.smallWordsAfterHyphen': 'ar da de en es fi fr hi id it ja ko nb nl pl pt sv th tr vi zh',
   'wordPage.historyThroughCharacters': 'ar da de en es fi fr hi id it nb nl pl pt ru sv th tr uk vi',
   'wordPage.familyWordsForYou': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk zh',
   'dictionaryForm.askedForAForm': 'ar en es fr hi it ja pl pt ru th uk vi zh',

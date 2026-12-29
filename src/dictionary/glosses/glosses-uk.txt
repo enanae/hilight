@@ -1,12 +1,24 @@
 аварійно-рятувальний	Adjective	emergency rescue
+автограф	Noun	autograph
+автомеханік	Noun	car mechanic
 ага	Interjection	aha, yeah
 адміністрування	Noun	administration
+азіат	Noun	a person from Asia
 акаунт	Noun	account (online)
 акредитація	Noun	accreditation
 актуальність	Noun	relevance, being topical
+акумулятор	Noun	battery
+алекс	Proper noun	Alex (a first name)
+алкоголік	Noun	alcoholic
+алібі	Noun	alibi
+амбіційний	Adjective	ambitious
+амеба	Noun	amoeba
 амінь	Interjection	amen
 аналог	Noun	equivalent, counterpart
 анансі	Proper noun	Anansi (a clever spider in African stories)
+анархія	Noun	anarchy
+анорексія	Noun	anorexia
+антарктика	Proper noun	the Antarctic
 антилопа	Noun	antelope
 антитерористичний	Adjective	anti-terrorist
 антракт	Noun	interval (in a theatre)
@@ -16,60 +28,116 @@
 аніто	Proper noun	Anita (a first name, when you speak to her)
 анітою	Proper noun	with Anita, by Anita (a first name)
 апійо	Proper noun	Apiyo (a first name)
+арбалет	Noun	crossbow
 арештант	Noun	prisoner, person under arrest
 аристократ	Noun	aristocrat
+арктика	Proper noun	the Arctic
 асоціювати	Verb	to associate
 асоціюватися	Verb	to be associated
 аспірант	Noun	PhD student
+аспірантка	Noun	doctoral student (a woman)
+атиповий	Adjective	untypical
+атлетичний	Adjective	athletic
 аудит	Noun	audit
+аудіокнижка	Noun	audiobook
 аукціон	Noun	auction
 бабусин	Adjective	granny's, belonging to granny
 бабусина	Adjective	granny's
 бабусиної	Adjective	of granny's
 бабусину	Adjective	granny's
+бабця	Noun	granny
+баг	Noun	bug (in a computer program)
+багатообіцяючий	Adjective	promising
+байкал	Proper noun	Baikal (a lake in Siberia)
+барометр	Noun	barometer
 бастурма	Noun	basturma (spiced dried beef)
 бджолиний	Adjective	of bees (бджолиний стільник: honeycomb)
 бджолиного	Adjective	of bees (бджолиного стільника: of the honeycomb)
+бедуїн	Noun	Bedouin (a member of a desert people)
 безплатно	Adverb	free, for free
+безпроблемно	Adverb	without any problems
+безхатченко	Noun	a homeless person
+бейдж	Noun	badge
+бейсбольний	Adjective	baseball (of baseball)
 бекон	Noun	bacon
+бен	Proper noun	Ben (a first name)
+бенедикт	Proper noun	Benedict (a first name)
+бетті	Proper noun	Betty (a first name)
+бетховен	Proper noun	Beethoven (a surname)
 блокпост	Noun	checkpoint
 блокування	Noun	blocking
+блудниця	Noun	sinful woman
 бормотати	Verb	to mutter
+боулінг	Noun	bowling
 браво	Interjection	bravo
+брат-близнюк	Noun	twin brother
+браян	Proper noun	Brian (a first name)
 брезентовий	Adjective	tarpaulin, canvas
 бризки	Noun	splashes, spray
+бродвей	Proper noun	Broadway (a street in New York)
+броколі	Noun	broccoli
+брюки	Noun	trousers
+будь-ласка	Adverb	please (usually written будь ласка)
 буйвол	Noun	buffalo
 букусу	Proper noun	Bukusu (a language of Kenya)
+бургер	Noun	burger
 буркнути	Verb	to mutter, to grumble
+буркотливий	Adjective	grumpy
+бутеброд	Noun	open sandwich
 біблійний	Adjective	biblical
+білл	Proper noun	Bill (a first name)
+білявка	Noun	blonde (a woman)
+білінгв	Noun	a person who speaks two languages
+бітлз	Proper noun	the Beatles (a British band)
+вагнер	Proper noun	Wagner (a surname)
 важливіше	Adverb	more important
 валізка	Noun	small suitcase
+валійський	Adjective	Welsh
 вангарі	Proper noun	Wangari (a first name)
+ванільний	Adjective	vanilla (of vanilla)
 вау	Interjection	wow
 вебсайт	Noun	website
 вебсторінка	Noun	web page
+веган	Noun	vegan
+веганка	Noun	vegan (a woman)
+вегетаріанський	Adjective	vegetarian
+ведмедик	Noun	teddy bear, little bear
 вектор	Noun	vector; direction
 великопісний	Adjective	Lenten, of Lent
+велоцираптор	Noun	velociraptor (a dinosaur)
 верхів'я	Noun	top (of a tree); upper part of a river
 вето	Noun	veto
+вжалити	Verb	to sting
 виблискувати	Verb	to sparkle, to shine
 вивішувати	Verb	to hang out, to put up
 вигорання	Noun	burnout
+вигулювати	Verb	to take (a dog) for a walk
+вигуляти	Verb	to take (a dog) for a walk
 видалення	Noun	removal, deleting
 викашляла	Verb	she coughed up
 викладання	Noun	teaching (a subject)
+викрадач	Noun	thief, kidnapper
 викрикнути	Verb	to shout out
 викрикувати	Verb	to shout
 викриття	Noun	exposing (a crime, a lie)
+викрутитися	Verb	to get out of a difficult situation
+випендрюватися	Verb	to show off (informal)
 випускний	Adjective	final, graduation
 випускник	Noun	graduate, school leaver
+високомірно	Adverb	in an arrogant way
 вистрілити	Verb	to shoot, to fire
 виступаючий	Adjective	speaking; the speaker
 витанцьовувати	Verb	to dance about
+вищербити	Verb	to chip (a tooth or a cup)
 включно	Adverb	inclusive, including
+вкоротити	Verb	to shorten
 вкрити	Verb	to cover
 вкритий	Adjective	covered
+вкусити	Verb	to bite
 вкушу	Verb	I will bite
+вмощуватися	Verb	to settle down comfortably
+водоплавний	Adjective	water (водоплавні птахи: water birds)
+вольт	Noun	volt
 воротаркою	Noun	as a goalkeeper (said of a girl or a woman)
 воскоїд	Noun	honeyguide (a bird)
 воскоїду	Noun	to the honeyguide (a bird)
@@ -77,21 +145,28 @@
 воскресіння	Noun	resurrection
 вояк	Noun	soldier, fighter
 воістину	Adverb	truly
+впевнитися	Verb	to make sure
 впиратися	Verb	to push against; to resist
 вписати	Verb	to write in, to enter
 вподобання	Noun	preference, taste; like (online)
 вправляння	Noun	practising, exercise
+впіймати	Verb	to catch
 враз	Adverb	suddenly, at once
 врахування	Noun	taking into account
 врегулювання	Noun	settlement (of a dispute), regulation
 врегулювати	Verb	to settle, to regulate
 врешті-решт	Adverb	in the end, finally
+всиновити	Verb	to adopt (a child)
+всиновлення	Noun	adoption (of a child)
 вслід	Adverb	after, following behind
+всього-на-всього	Adverb	only, just
 всяк	Adverb	everyone (old-fashioned); in any way
 всіляко	Adverb	in every way
+втопитися	Verb	to drown
 втриматися	Verb	to stay (on), to hold back
 втрьох	Adverb	the three together
 втішав	Verb	he comforted
+втішати	Verb	to comfort
 вугільний	Adjective	coal
 вузенькими	Adjective	narrow
 вузлик	Noun	small knot; bundle
@@ -99,72 +174,167 @@
 вчергове	Adverb	once again
 вчинення	Noun	committing (a crime)
 вшанування	Noun	honouring (someone's memory)
+вщипнути	Verb	to pinch
+вівальді	Proper noun	Vivaldi (a surname)
+відгул	Noun	time off work
+віджатися	Verb	to do press-ups
+віджиматися	Verb	to do press-ups
 відколи	Conjunction	since (the time when)
+відлити	Verb	to pour off; to have a pee (a bit rude)
+відпити	Verb	to take a sip
+відсидіти	Verb	to serve time in prison; to sit through
 відсторонення	Noun	removal (from a post), suspension
+відімкнути	Verb	to unlock
 військово	Adverb	military (as in military-political)
+вікенд	Noun	weekend
 віковий	Adjective	age (as in age group); centuries-old
 віконечко	Noun	small window
 галасувати	Verb	to be noisy, to shout
 галицький	Adjective	Galician, of Halychyna
+гамлет	Proper noun	Hamlet (a play by Shakespeare, and the hero of the play)
+гамірливий	Adjective	noisy
 ганок	Noun	porch
+ганс	Proper noun	Hans (a first name)
+гарвард	Proper noun	Harvard (a university in the United States)
+гаррі	Proper noun	Harry (a first name)
+гастроном	Noun	food shop
+гексан	Noun	hexane (a chemical)
+гемінгвей	Proper noun	Hemingway (a surname)
+гендальф	Proper noun	Gandalf (the wizard in The Lord of the Rings)
 генеруючий	Adjective	generating
 генпрокуратура	Noun	prosecutor general's office
 генпрокурор	Noun	prosecutor general
+генрі	Proper noun	Henry (a first name)
+гокінг	Proper noun	Hawking (a surname)
+голандець	Noun	Dutchman, Dutch person
+голандський	Adjective	Dutch
+голкіпер	Noun	goalkeeper
+голосок	Noun	little voice
+голівуд	Proper noun	Hollywood (a part of Los Angeles)
+гомеопатія	Noun	homeopathy
+гопник	Noun	young thug
+горбачов	Proper noun	Gorbachev (a surname)
 городник	Noun	vegetable gardener
 господи	Interjection	oh Lord, good Lord
 господь	Noun	the Lord, God
+гран-прі	Noun	grand prix
 граничний	Adjective	extreme, maximum, boundary
 грант	Noun	grant
+грація	Noun	grace
+грейс	Proper noun	Grace (a first name)
 грунт	Noun	soil, ground
 гудіння	Noun	buzzing, humming
 гул	Noun	hum, rumble, roar
 гучно	Adverb	loudly
+гучніше	Adverb	louder
 гімназія	Noun	grammar school (secondary school)
 гінгіле	Proper noun	Gingile (a first name)
+гінді	Noun	Hindi (a language)
+гіпнотизувати	Verb	to hypnotise
+дальтонік	Noun	a person who is colour-blind
+данієла	Proper noun	Daniela (a first name)
+дарвін	Proper noun	Darwin (a surname)
+дачник	Noun	a person who has a summer cottage
+два-три	Numeral	two or three
+двомісний	Adjective	double, for two people
 двірник	Noun	street cleaner, caretaker; windscreen wiper
+девід	Proper noun	David (a first name)
 декларування	Noun	declaring (income, property)
 деколи	Adverb	sometimes
+дельтаплан	Noun	hang-glider
 депозит	Noun	deposit
+депортувати	Verb	to deport
 держак	Noun	handle (of a tool)
 десантник	Noun	paratrooper
 десяток	Noun	ten, about ten; (plural десятки) dozens
 детальніше	Adverb	in more detail
 детектив	Noun	detective; detective story
 детектор	Noun	detector
+джейкоб	Proper noun	Jacob (a first name)
+джейн	Proper noun	Jane (a first name)
+джек	Proper noun	Jack (a first name)
+джексон	Proper noun	Jackson (a surname)
+джексони	Proper noun	the Jacksons (a family)
+дженні	Proper noun	Jenny (a first name)
+дженніфер	Proper noun	Jennifer (a first name)
+джентельмен	Noun	gentleman
+джессіка	Proper noun	Jessica (a first name)
+джим	Proper noun	Jim (a first name)
+джо	Proper noun	Joe (a first name)
+джон	Proper noun	John (a first name)
+джордж	Proper noun	George (a first name)
+джіу-джитсу	Noun	jiu-jitsu (a Japanese way of fighting)
 дзвіночок	Noun	small bell
 дирекція	Noun	management, head office
 дискомфорт	Noun	discomfort
 дитинко	Noun	dear child, baby (when you speak to a child)
 диякон	Noun	deacon
 доведення	Noun	proof, proving
+довечеряти	Verb	to finish dinner
+довідатися	Verb	to find out
+доглянути	Verb	to look after
 додача	Noun	addition; (на додачу) in addition
+додзвонитися	Verb	to get through by phone
+докінз	Proper noun	Dawkins (a surname)
 долинала	Verb	she or it could be heard from far away
+домовласник	Noun	homeowner
+дональд	Proper noun	Donald (a first name)
 доопрацювання	Noun	finishing, improving (a draft)
 доопрацювати	Verb	to finish, to improve (a draft)
+дописати	Verb	to finish writing
 допитливість	Noun	curiosity
+доплатити	Verb	to pay extra
 доповідач	Noun	speaker, person giving a report
 допоки	Conjunction	while, until
 доречі	Adverb	by the way
 дорівнювати	Verb	to equal
+досконало	Adverb	perfectly
+доснідати	Verb	to finish breakfast
 достовірність	Noun	reliability, truth
 дочитати	Verb	to finish reading
+дошкульний	Adjective	painful, cutting
+драматизувати	Verb	to exaggerate how bad something is
+дратуючий	Adjective	annoying
 дриблінгом	Noun	with dribbling (running with the ball)
+дригом	Adverb	with your legs in the air (догори дригом: upside down)
 дружно	Adverb	as friends, all together
+друкарський	Adjective	printing (друкарська помилка: a typing mistake)
 дрібничка	Noun	trifle, small thing
 дублікат	Noun	duplicate
 духовно	Adverb	spiritually
 дюйм	Noun	inch
+ді-джей	Noun	DJ (a person who plays music at parties)
+діджей	Noun	DJ (a person who plays music at parties)
+дідуган	Noun	old man
 дільничний	Adjective	local, district (as in district police officer)
 діючий	Adjective	current, in force; working
+еге	Interjection	yes, uh-huh
+егоїстка	Noun	selfish woman
+едісон	Proper noun	Edison (a surname)
+ейзенхауер	Proper noun	Eisenhower (a surname)
+експортер	Noun	exporter
 експресія	Noun	expression, expressiveness
+екстраординарний	Adjective	extraordinary
+ексцентричний	Adjective	eccentric
 електроенергія	Noun	electricity
+електропоїзд	Noun	electric train
+еллен	Proper noun	Ellen (a first name)
+ельбрус	Proper noun	Elbrus (a mountain in the Caucasus)
+еліс	Proper noun	Alice (a first name)
 еліта	Noun	elite
+емма	Proper noun	Emma (a first name)
+емілі	Proper noun	Emily (a first name)
 енергооб'єкт	Noun	power facility
+енергійний	Adjective	energetic
 ентузіазм	Noun	enthusiasm
+ерік	Proper noun	Eric (a first name)
+ескалатор	Noun	escalator
 ескіз	Noun	sketch
+естер	Proper noun	Esther (a first name)
 ех	Interjection	oh, ah (regret)
 жалко	Adverb	it is a pity
 жалюзі	Noun	blinds (on a window)
+жасмін	Noun	jasmine
 жахати	Verb	to horrify, to frighten
 жебрали	Verb	they begged
 жив-був	Verb	once upon a time there lived (at the start of a fairy tale)
@@ -176,34 +346,57 @@
 жирафа	Noun	giraffe
 житлово	Adverb	housing (as in housing and utilities)
 житлово-комунальний	Adjective	housing and utilities
+життєстійкий	Adjective	tough, able to live through a lot
 жовто	Adverb	yellow (as in yellow-and-blue)
+жонатий	Adjective	married (of a man)
+з'їздити	Verb	to make a trip somewhere and back
+з'їхати	Verb	to drive down; to move out
 з-за	Preposition	from behind; because of
 з-поміж	Preposition	from among
 забарвлення	Noun	colouring, colour
+забаритися	Verb	to be late, to stay away too long
 заблукати	Verb	to get lost
+забобонний	Adjective	superstitious
 забудова	Noun	building development, buildings
 забудовник	Noun	property developer, builder
 забудовування	Noun	building up (an area)
 забігти	Verb	to run in, to drop in
+зав'язати	Verb	to tie
+заважкий	Adjective	too heavy; too hard
+заважко	Adverb	too hard, too heavy
 завантаження	Noun	download; loading
+зависати	Verb	to freeze (of a computer); to hang out (informal)
+зависнути	Verb	to freeze (of a computer); to hang in the air
+завузький	Adjective	too narrow
 завідувач	Noun	head, manager (of a department)
 завіз	Verb	he took, he drove (somebody somewhere)
+загавкати	Verb	to start barking
+загадати	Verb	to make (a wish); to set (a riddle)
+загальновідомо	Adverb	it is well known
 загальноосвітній	Adjective	general (of a school), general education
 загасив	Verb	he put out (a fire)
 загнати	Verb	to drive in, to chase into
 заговорити	Verb	to start talking, to speak
+загорнути	Verb	to wrap
 загорітися	Verb	to catch fire, to light up
+загоїтися	Verb	to heal
 задзвеніти	Verb	to start ringing
+задзвонити	Verb	to ring, to start ringing
 задихатися	Verb	to gasp for breath, to suffocate
+задорого	Adverb	at too high a price
 задіяти	Verb	to put to use, to involve
+зажди	Verb	wait (said to one person)
+закашляти	Verb	to start coughing
 заквітчати	Verb	to decorate with flowers
 закидати	Verb	to throw (many things) at; to pelt; to reproach
 закликальник	Noun	tout, a person who calls out to find customers
 закликальники	Noun	touts, people who call out to find customers
 закликання	Noun	calling out, calling to people
+заклинання	Noun	spell (magic words)
 заклопотаних	Adjective	busy
 закоротка	Adjective	too short
 закоротке	Adjective	too short
+закоханий	Adjective	in love
 закріплення	Noun	fixing, strengthening
 закутати	Verb	to wrap up
 залученість	Noun	involvement, engagement
@@ -211,23 +404,43 @@
 залік	Noun	pass (in a test); credit
 залітали	Verb	they flew in
 зама	Proper noun	Zama (a first name)
+замаленький	Adjective	too small
 замахати	Verb	to start waving
+заморитися	Verb	to get tired
+заморочуватися	Verb	to worry too much, to go to a lot of trouble
+заміжня	Adjective	married (of a woman)
 замітала	Verb	she swept (the floor)
 заміщення	Noun	replacement, substitution
+занизький	Adjective	too low
 занизькі	Adjective	too low
+заноза	Noun	splinter
+заніміти	Verb	to go numb
+запанікувати	Verb	to panic
+записничок	Noun	small notebook
 заповідник	Noun	nature reserve
 запросто	Adverb	easily, without any trouble
+запротестувати	Verb	to protest
 запуск	Noun	launch, start
+запізно	Adverb	too late
 зарано	Adverb	too early
+зарезервувати	Verb	to reserve, to book
 зарплатня	Noun	pay, wages
+зарядка	Noun	charger; morning exercises
 зарізати	Verb	to kill with a knife, to slaughter
 засвоєння	Noun	learning, absorbing, taking in
 заскочити	Verb	to drop in; to jump in; to catch (unawares)
 заслухати	Verb	to hear (a report)
+засолодкий	Adjective	too sweet
 заспівати	Verb	to start singing, to sing
+заставка	Noun	screen saver; opening titles of a programme
+застарий	Adjective	too old
 застебнути	Verb	to fasten, to button up
+застрелити	Verb	to shoot dead
+застібнути	Verb	to do up (a button or zip)
 засудження	Noun	condemnation; conviction
+засяяти	Verb	to begin to shine
 затанцювати	Verb	to start dancing
+затекти	Verb	to go numb; to leak in
 затихнути	Verb	to fall silent, to die down
 затримання	Noun	arrest, detention
 заховала	Verb	she hid (something)
@@ -235,135 +448,269 @@
 захована	Adjective	hidden
 заховати	Verb	to hide (something)
 заховатися	Verb	to hide, to hide yourself
+захолодно	Adverb	too cold
+зацвісти	Verb	to come into bloom
+зачесатися	Verb	to comb your hair; to start itching
 зачитати	Verb	to read out
+зашвидко	Adverb	too fast
+зашнурувати	Verb	to lace up
 защіпнути	Verb	to fasten, to clip shut
 заїхати	Verb	to drop in (by car), to drive in
 збалансувати	Verb	to balance
+збанкрутіти	Verb	to go bankrupt
 збирання	Noun	collecting, gathering
 зближення	Noun	coming closer
 збоку	Adverb	from the side, at the side
 збудник	Noun	germ, cause (of a disease)
+збігати	Verb	to run (somewhere and back)
 зведення	Noun	building, construction; reduction
 звелів	Verb	he ordered, he told (somebody to do something)
 звечоріло	Verb	evening came
 звичний	Adjective	usual, familiar
 зворот	Noun	turn; back (of a page); phrase
 звучання	Noun	sound, sounding
+зглянутися	Verb	to take pity
+згодувати	Verb	to feed something to somebody
+згубитися	Verb	to get lost
 здалеку	Adverb	from far away
+здихатися	Verb	to get rid of something
+здрімнути	Verb	to take a nap
 здував	Verb	he or it blew away
+зеландія	Proper noun	Zealand (Нова Зеландія: New Zealand)
+зиркнути	Verb	to glance
 злазити	Verb	to climb down, to get off
 зливовий	Adjective	torrential (rain)
 злізти	Verb	to climb down, to get off
 зліпити	Verb	to shape, to model (from clay or wax)
 злісний	Adjective	spiteful, malicious
 злісно	Adverb	angrily, spitefully
+змарнувати	Verb	to waste
+змерзнути	Verb	to get cold
 знаходження	Noun	finding; being (somewhere)
 значок	Noun	badge; icon, sign
+знервований	Adjective	nervous, upset
 знехотя	Adverb	unwillingly, reluctantly
 знову-таки	Adverb	again, once again
+знудити	Verb	to make sick (мене знудило: I was sick)
+знітитися	Verb	to become embarrassed
+зомліти	Verb	to faint
 зразу	Adverb	at once, straight away
 зранку	Adverb	in the morning
 зригнула	Verb	she burped, she brought up (food)
+зтемніти	Verb	to get dark
 зулусів	Noun	of the Zulus (a people of South Africa)
+зім'яти	Verb	to crumple
 зімбегвіре	Proper noun	Simbegwire (a first name)
+кабукі	Noun	kabuki (Japanese theatre)
+кабільський	Adjective	Kabyle
 кадр	Noun	frame, shot (of a film)
 калай	Proper noun	Khalai (a first name)
 каняди	Proper noun	of Kanyada (a name)
+канібал	Noun	cannibal
+капелюшок	Noun	small hat
 капюшон	Noun	hood
+карен	Proper noun	Karen (a first name)
+карлтон	Proper noun	Carlton (a surname)
 картатий	Adjective	checked (pattern)
+картер	Proper noun	Carter (a surname)
 картинка	Noun	picture
+каскадер	Noun	stuntman, stuntwoman
+католичка	Noun	Catholic (a woman)
+кафетерій	Noun	cafeteria
+кафеїн	Noun	caffeine
+качалка	Noun	gym (informal); rolling pin
 кваліфікаційний	Adjective	qualification, qualifying
+квідич	Noun	Quidditch (a game in the Harry Potter books)
+кевін	Proper noun	Kevin (a first name)
+кейт	Proper noun	Kate (a first name)
+кен	Proper noun	Ken (a first name)
+кепка	Noun	cap
 кепку	Noun	cap
 кийок	Noun	stick, club, baton
+китаї	Proper noun	in China (Китай: China)
 класний	Adjective	great, cool (informal); class, classroom
 класно	Adverb	great, cool (informal)
+клаус	Proper noun	Klaus (Санта Клаус: Santa Claus)
 клерк	Noun	clerk
+клонування	Noun	cloning
 клопотання	Noun	petition, request (to a court)
 клубочком	Adverb	in a ball (скрутився клубочком: curled up in a ball)
 клік	Noun	click
+клінгонський	Adjective	Klingon (of a people in Star Trek)
 кліше	Noun	cliché
+кобе	Proper noun	Kobe (a city in Japan)
 кобра	Noun	cobra
+кого-небудь	Pronoun	somebody, anybody
 кодування	Noun	coding, encoding
+кока-кола	Noun	Coca-Cola
 колектор	Noun	collector; main pipe
 кольпортувати	Verb	to distribute (leaflets, papers)
+командний	Adjective	team (of a team)
+комедійний	Adjective	comedy, comic
+компакт	Noun	compact disc
+компакт-диск	Noun	compact disc
 компас	Noun	compass
 компромісний	Adjective	compromise
+кому-небудь	Pronoun	to somebody, to anybody
 комуналка	Noun	household bills (informal); shared flat
 комунікативний	Adjective	communicative, of communication
+комфортабельний	Adjective	comfortable
+конгресмен	Noun	member of the American Congress
 конкурсний	Adjective	competition, by competition
+консерватор	Noun	conservative
+контактний	Adjective	contact (контактні лінзи: contact lenses)
+контейнер	Noun	container
 контингент	Noun	contingent, group
+конфіденціальний	Adjective	confidential
 кооперація	Noun	cooperation
 координата	Noun	coordinate
 координатор	Noun	coordinator
 коректно	Adverb	correctly; politely
 корекція	Noun	correction, adjustment
 короче	Adverb	in short (informal)
+корпоратив	Noun	office party
 корпоративний	Adjective	corporate, of a company
 корупційний	Adjective	corruption, corrupt
 котельня	Noun	boiler house
+крадійка	Noun	thief (a woman)
+кредитка	Noun	credit card (informal)
 кредитування	Noun	lending, giving credit
 кримінал	Noun	crime, the criminal world
 крихітка	Noun	little one; crumb
+кровоточити	Verb	to bleed
+кросворд	Noun	crossword
+крякати	Verb	to quack
+крілик	Noun	rabbit
 кріплення	Noun	fastening, fixing
+крістофер	Proper noun	Christopher (a first name)
+ку-ку	Interjection	cuckoo; peekaboo
 кубометр	Noun	cubic metre
+кудрявий	Adjective	curly
 кульмінація	Noun	climax, high point
 культурологія	Noun	cultural studies
+кунгфу	Noun	kung fu (a Chinese way of fighting)
 купка	Noun	small pile, small group
+курдистан	Proper noun	Kurdistan (a region where Kurds live)
+курильщик	Noun	smoker
+куховарити	Verb	to cook
 кучер	Noun	coachman, driver of a carriage
+кушетка	Noun	couch
+кюрі	Proper noun	Curie (a surname)
+кюсю	Proper noun	Kyushu (an island of Japan)
+кімчі	Noun	kimchi (Korean pickled cabbage)
+ла-манш	Proper noun	the English Channel
+ладнати	Verb	to get on (with somebody); to repair
+лайкнути	Verb	to like (on social media)
 ланка	Noun	link (in a chain); unit
+лаура	Proper noun	Laura (a first name)
+леді	Noun	lady
+лейкемія	Noun	leukaemia
+лейла	Proper noun	Leila (a first name)
+леннон	Proper noun	Lennon (a surname)
+лептоп	Noun	laptop
+лесбійський	Adjective	lesbian
 листочок	Noun	small leaf; small sheet of paper
 листуватися	Verb	to write to each other
+лисіти	Verb	to go bald
+лихослів'я	Noun	bad language
 лиш	Particle	only, just
 лишень	Particle	only, just
 ложечка	Noun	teaspoon, small spoon
+локшинний	Adjective	noodle (of noodles)
 лол	Interjection	LOL (laughing out loud)
 лопатка	Noun	small shovel, spatula; shoulder blade
+лорд	Noun	lord
+лоскотки	Noun	tickling
+лотерейний	Adjective	lottery (of a lottery)
 луо	Proper noun	Luo (a language of Kenya)
+луїза	Proper noun	Louisa (a first name)
+луїс	Proper noun	Louis (a first name)
+люсі	Proper noun	Lucy (a first name)
 лідерство	Noun	leadership
 лідирувати	Verb	to lead, to be in the lead
+ліжечко	Noun	little bed, cot
 лізинг	Noun	leasing
+лінда	Proper noun	Linda (a first name)
 ліниво	Adverb	lazily
+лінкольн	Proper noun	Lincoln (a surname)
 лісник	Noun	forest ranger, forester
 лічильник	Noun	meter (for gas, water, power), counter
 маатаї	Proper noun	Maathai (a surname)
+магдалена	Proper noun	Magdalena (a first name)
 магозве	Proper noun	Magozwe (a first name)
+маджонг	Noun	mah-jong (a game)
+мадонна	Proper noun	Madonna (an American singer; the mother of Jesus)
+майк	Proper noun	Mike (a first name)
+майкл	Proper noun	Michael (a first name)
+макдональдс	Proper noun	McDonald's (a chain of fast-food restaurants)
+макрос	Noun	macro (in a computer program)
 малювання	Noun	drawing, painting
 маніок	Noun	cassava (a root that is eaten)
 маніоку	Noun	of cassava (a root that is eaten)
+маніпулятивний	Adjective	manipulative
+маніпулятор	Noun	a person who uses other people
+манія	Noun	obsession, mania
+маргарин	Noun	margarine
+марк	Proper noun	Mark (a first name)
+марнування	Noun	waste
+марійка	Proper noun	Mariika, Mary (a first name)
+маріо	Proper noun	Mario (a first name)
 матеріально-технічний	Adjective	of materials and equipment
 мачете	Noun	machete, large knife
 машинально	Adverb	automatically, without thinking
 медик	Noun	medical worker, medic
 медіа	Noun	media
 меморіал	Noun	memorial
+метровий	Adjective	one metre long
 метушня	Noun	bustle, fuss
 миготіти	Verb	to flicker, to flash
 милість	Noun	mercy, favour, grace
 мирно	Adverb	peacefully
 мляво	Adverb	weakly, sluggishly
+мобільник	Noun	mobile phone
 мозаїка	Noun	mosaic
 моментально	Adverb	instantly
 монографія	Noun	academic book on one subject
+монополія	Noun	monopoly
 монстр	Noun	monster
 мораль	Noun	morals, morality; moral (of a story)
+мордочка	Noun	little face (of an animal)
+морозильний	Adjective	freezing (морозильна камера: a freezer)
 моторошно	Adverb	eerily, it is creepy
+моцарт	Proper noun	Mozart (a surname)
+мрійник	Noun	dreamer
+мугикати	Verb	to hum
 мудрішим	Adjective	wiser
 мужик	Noun	man, bloke (informal)
 музично	Adverb	musically
 мутант	Noun	mutant
+мяу	Interjection	miaow
+мікстура	Noun	liquid medicine
 мінеральний	Adjective	mineral
 мінус	Noun	minus; disadvantage
+міс	Noun	Miss
 місцина	Noun	place, spot
+місіс	Noun	Mrs
 мішечок	Noun	small bag, pouch
 н'ямі	Proper noun	Nyame (the sky god in stories from Ghana)
 набрання	Noun	(набрання чинності: coming into force)
 набуття	Noun	acquiring, gaining
 навари	Verb	cook! (a command)
+навернутися	Verb	to turn to a new religion; to well up (of tears)
 навик	Noun	skill
+навпочіпки	Adverb	squatting down
+навпростець	Adverb	straight across, by the shortest way
+наврядчи	Adverb	hardly, it is unlikely (usually written навряд чи)
 навстіж	Adverb	wide open
+навсібіч	Adverb	in all directions
 навчально	Adverb	educational (as in educational and training)
+навшпиньках	Adverb	on tiptoe
+навідати	Verb	to visit, to call on somebody
+навідатися	Verb	to drop in, to pay a visit
 навідував	Verb	he visited
 навіки	Adverb	for ever
+навістити	Verb	to visit
+навіщати	Verb	to visit
 наглядовий	Adjective	supervisory
 нагородження	Noun	award ceremony, giving an award
 надвечір	Adverb	towards evening
@@ -371,6 +718,7 @@
 надкусив	Verb	he took a bite of
 надрокористувач	Noun	holder of a mining licence
 нажаль	Adverb	unfortunately
+назбирати	Verb	to gather a lot of, to pick a lot of
 наймолодшим	Adjective	youngest
 найперше	Adverb	first of all
 найулюбленіша	Adjective	favourite, best loved
@@ -379,91 +727,158 @@
 накладення	Noun	imposing (a fine, a ban); laying on
 наліво	Adverb	to the left
 намацати	Verb	to find by touch
+наоко	Adverb	by eye, roughly
 наостанок	Adverb	finally, at the end
 наперед	Adverb	in advance; forward
 написання	Noun	writing; spelling
 наповнення	Noun	content, filling
 наполовину	Adverb	half, by half
+наполягти	Verb	to insist
 направо	Adverb	to the right
 напрацювання	Noun	work done so far, results
 напрацювати	Verb	to work out, to build up
+напрокат	Adverb	for hire (взяти напрокат: to rent)
 нараховувати	Verb	to number, to count; to credit (money)
 нарахування	Noun	calculating, adding (of pay, points)
 нардеп	Noun	MP (member of parliament)
 насадження	Noun	plants, plantings; imposing (ideas on people)
+насварити	Verb	to tell somebody off
+насваритися	Verb	to scold; to quarrel
+насмерть	Adverb	to death
+наставити	Verb	to point (a weapon) at somebody
 наставник	Noun	mentor, tutor
 настання	Noun	coming, arrival (of a time)
 настоянка	Noun	tincture, herbal liquor
+насупитися	Verb	to frown
 насінинка	Noun	small seed
 насінинки	Noun	small seeds, of a small seed
 натура	Noun	nature, character; (з натури) from life
+нафарбуватися	Verb	to put on make-up
 національно	Adverb	national, nationally
+начисто	Adverb	completely, clean
 нгеде	Proper noun	Ngede (a name)
 невдоволений	Adjective	dissatisfied, displeased
 невиконання	Noun	failure to do (what was required)
+негарний	Adjective	not beautiful, ugly; bad
 негатив	Noun	negative; negative feelings
 неголосно	Adverb	not loudly, in a low voice
 недаремно	Adverb	not for nothing, with good reason
 недарма	Adverb	not for nothing, for good reason
 недобре	Adverb	not well, badly; it is not good
 недобрий	Adjective	bad, unkind
+недолюблювати	Verb	to dislike
 недопущення	Noun	preventing, not allowing
 недоїдки	Noun	leftovers, scraps of food
+незаміжня	Adjective	unmarried (of a woman)
+незастрахований	Adjective	not insured
 незважаючи	Preposition	despite (незважаючи на)
+нездатний	Adjective	unable
+нездужати	Verb	to feel ill
 незручний	Adjective	uncomfortable; awkward
 незручно	Adverb	uncomfortable, awkward; it is awkward
+некурящий	Adjective	non-smoking
+нелегальний	Adjective	illegal
+нелегально	Adverb	illegally
 нелегко	Adverb	it is not easy; with difficulty
 ненажера	Noun	glutton, greedy eater
+ненормальний	Adjective	crazy, abnormal
+ненсі	Proper noun	Nancy (a first name)
 необов'язково	Adverb	not necessarily, it is not required
+неорганізований	Adjective	disorganised
+неохайний	Adjective	untidy
+неочікувано	Adverb	unexpectedly
+непарний	Adjective	odd (of a number)
 непевно	Adverb	uncertainly, unsteadily
+непопулярний	Adjective	unpopular
+неправий	Adjective	wrong, mistaken
+непрямий	Adjective	indirect
+нерозголошення	Noun	keeping a secret, confidentiality
+нерівноправний	Adjective	unequal
+несвіжий	Adjective	not fresh, stale
+нескладно	Adverb	easily, without difficulty
+несміливий	Adjective	shy
 несміливо	Adverb	shyly, timidly
+несмішний	Adjective	unfunny
 несуттєвий	Adjective	unimportant, minor
+нетерпимий	Adjective	intolerant
+нетолерантний	Adjective	intolerant
+нецікавий	Adjective	boring, dull
+нецікаво	Adverb	not interesting (мені нецікаво: I'm not interested)
 новачок	Noun	beginner, newcomer
 новинний	Adjective	news, of news
 новоприбулий	Adjective	newly arrived
 нозібеле	Proper noun	Nozibele (a first name)
+нокаут	Noun	knockout
 номінація	Noun	nomination, category (for an award)
+носовичок	Noun	handkerchief
 носіння	Noun	wearing; carrying
 нотаріальний	Adjective	notary's, certified by a notary
 нотка	Noun	note, hint (of a feeling)
+ну-мо	Interjection	come on, let's
+нью-йорк	Proper noun	New York (a city in the United States)
+нявчати	Verb	to miaow
 нянька	Noun	nanny
 няр-каняда	Proper noun	Nyar-Kanyada (a name)
 няр-каняди	Proper noun	of Nyar-Kanyada (a name)
 няр-канядою	Proper noun	with Nyar-Kanyada (a name)
 няр-каняду	Proper noun	Nyar-Kanyada (a name)
+ніколь	Proper noun	Nicole (a first name)
+ніксон	Proper noun	Nixon (a surname)
 об'єктивність	Noun	objectivity
+обама	Proper noun	Obama (a surname)
 обгортки	Noun	wrappers, of a wrapper
 облдержадміністрація	Noun	regional state administration
+облишити	Verb	to leave alone, to stop doing something
 облрада	Noun	regional council
 облік	Noun	records, keeping count; accounting
 обняли	Verb	they hugged
 обнялись	Verb	they hugged
+обпектися	Verb	to burn yourself
 обрання	Noun	election (to a post), choosing
 обробка	Noun	processing, treatment
+обсесивно-компульсивний	Adjective	obsessive-compulsive
+обходити	Verb	to walk round; to avoid
 обхід	Noun	round (of a doctor, a guard); way round
 обшарпану	Adjective	shabby, worn
+огрядний	Adjective	stout
 одержання	Noun	receiving
+однаковісенько	Adverb	exactly the same
+однолітки	Noun	people of the same age
+одностайність	Noun	full agreement
 одонго	Proper noun	Odongo (a first name)
 одужання	Noun	recovery (from an illness)
 одітий	Adjective	dressed
 озватися	Verb	to answer, to speak up
 ой	Interjection	oh, oops, ow
+ой-ой-ой	Interjection	oh dear
+океанаріум	Noun	aquarium (a building)
 окинути	Verb	(поглядом) to look over
+окуліст	Noun	eye doctor
 онлайн	Adverb	online
 оновлювати	Verb	to update, to renew
+онучка	Noun	granddaughter
+опадати	Verb	to fall (of leaves)
+опектися	Verb	to burn yourself
 оповідач	Noun	narrator, storyteller
 опрацювання	Noun	working through, processing
+опція	Noun	option
 опіка	Noun	care, guardianship
 ордер	Noun	warrant
+орендний	Adjective	rent (of rent)
 орендувати	Verb	to rent
 оригінал	Noun	original
+оріґамі	Noun	origami, paper folding
 освоєння	Noun	mastering; settling (new land)
 освячення	Noun	blessing, consecration
 освітленість	Noun	amount of light
 оселився	Verb	he settled, he went to live
 оселятися	Verb	to settle, to go to live
 осліп	Verb	he went blind
+осліпнути	Verb	to go blind
+остерігатися	Verb	to beware of
+остогидіти	Verb	to become hateful, to bore somebody to death
 острівок	Noun	small island; stand (in a shop)
+ось-ось	Adverb	any moment now
 осінньо-зимовий	Adjective	autumn and winter
 отак	Particle	like this, just like that
 ото	Particle	that, there (adds emphasis)
@@ -472,58 +887,113 @@
 оформлення	Noun	design; paperwork, registration
 охоплення	Noun	coverage, reach
 охоронний	Adjective	security, protective
+ошукати	Verb	to cheat, to deceive
 пакт	Noun	pact
+пакістан	Proper noun	Pakistan
 пальма	Noun	palm tree
 папа	Noun	the Pope; dad
 парамедик	Noun	paramedic
+парочка	Noun	a couple, a pair
+пасивно-агресивний	Adjective	passive-aggressive
 пастор	Noun	pastor
 патрульний	Adjective	patrol (as in patrol police)
 патрулювати	Verb	to patrol
+патрік	Proper noun	Patrick (a first name)
 паче	Adverb	more; as if (old or literary)
+паяльник	Noun	soldering iron
 пекучим	Adjective	burning, very hot
 пенальті	Noun	penalty (in football)
 пенсійний	Adjective	pension
 пергамент	Noun	parchment
+перебірливий	Adjective	fussy, hard to please
+перев'язати	Verb	to bandage; to tie up
+перевтомитися	Verb	to get too tired
 переголосування	Noun	second vote
+передарувати	Verb	to give away (a present you were given)
+пережовувати	Verb	to chew well
 перезавантаження	Noun	restart, reboot
+перезавантажити	Verb	to restart (a computer)
+перекид	Noun	somersault
 перекидати	Verb	to knock over; to throw over
+переключити	Verb	to switch
 перекриття	Noun	blocking; ceiling, floor (between storeys)
+перекусити	Verb	to have a snack
 перекуску	Noun	snack
+перелізти	Verb	to climb over
 переліт	Noun	flight
 перелітаючи	Verb	flying across, flying from place to place
 переночувати	Verb	to spend the night
+переодягатися	Verb	to change your clothes
+переодягнений	Adjective	dressed up; in other clothes
+переодягнути	Verb	to change somebody's clothes
+переодягнутися	Verb	to change your clothes
 перепитувати	Verb	to ask again
+перепливти	Verb	to swim across, to cross (by boat)
+перепочити	Verb	to have a rest
+переспати	Verb	to spend the night; to sleep with somebody
+перестаратися	Verb	to overdo it, to try too hard
+перетравити	Verb	to digest
 переїзд	Noun	move (to a new home); level crossing
+переїсти	Verb	to eat too much
+перука	Noun	wig
+перфекціоніст	Noun	perfectionist
+першокурсниця	Noun	first-year student (a woman)
+песик	Noun	little dog
+печенька	Noun	biscuit
+пихатий	Adjective	arrogant
 пластик	Noun	plastic
 пластиковий	Adjective	plastic
+пластмасовий	Adjective	plastic
 платник	Noun	payer (as in taxpayer)
+плигати	Verb	to jump
+плигнути	Verb	to jump
+плювання	Noun	spitting
 плюс	Noun	plus; advantage
+плюшевий	Adjective	soft, plush (плюшевий ведмедик: a teddy bear)
 по-англійському	Adverb	in English
 по-вашому	Adverb	in your opinion, your way
 по-німецькому	Adverb	in German
 по-російському	Adverb	in Russian
 по-українському	Adverb	in Ukrainian
 побажати	Verb	to wish
+побалакати	Verb	to have a chat
+поблажка	Noun	special treatment, leniency
+побратися	Verb	to get married (to each other)
+побути	Verb	to stay for a while, to be somewhere for a while
 побутувати	Verb	to exist, to be common
 побіжно	Adverb	in passing, briefly
 побільше	Adverb	a bit more
 повалення	Noun	overthrow
+повеселитися	Verb	to have fun
 повинно	Adjective	should, must (it should ...)
 повноцінно	Adverb	fully, properly
+поворухнутися	Verb	to move slightly
 погашення	Noun	paying off (a debt)
 погладити	Verb	to stroke, to pat; to iron
+погладшати	Verb	to put on weight
 погодження	Noun	approval, agreement
+погодинно	Adverb	by the hour
 погойдувалася	Verb	she or it swayed, rocked
+поголити	Verb	to shave
+поголитися	Verb	to have a shave
+поголовний	Adjective	general, for everybody
 погоня	Noun	chase, pursuit
 пограбування	Noun	robbery
+пограбувати	Verb	to rob
 пограти	Verb	to play (for a while)
 подавати	Verb	to give, to hand, to serve; to submit
 подаватися	Verb	to be served, to be given; to head for
 подалі	Adverb	further away
 подаруноком	Noun	as a present, with a present
 подача	Noun	serving, supply; serve (in tennis)
+подихати	Verb	to breathe for a while
+подоїти	Verb	to milk
+подружитися	Verb	to make friends
+подітися	Verb	to go, to disappear to (куди він подівся?: where has he gone?)
 поетичний	Adjective	poetic
 пожалкує	Verb	he or she will be sorry
+пожити	Verb	to live for a while
+пожувати	Verb	to chew
 позаду	Adverb	behind
 позамітай	Verb	sweep! (a command)
 позитив	Noun	good feelings, positive side
@@ -531,39 +1001,78 @@
 позувати	Verb	to pose
 позіхнути	Verb	to yawn
 показово	Adverb	for show; telling
+покаятися	Verb	to repent
+покер	Noun	poker (a card game)
 поклик	Noun	call
+поклястися	Verb	to swear, to promise
+покохати	Verb	to fall in love with
 покоївка	Noun	maid, chambermaid
+покупатися	Verb	to have a swim, to have a bath
+покурити	Verb	to have a smoke
+покуштувати	Verb	to taste, to try (food)
+покінчити	Verb	to put an end to something
+поладити	Verb	to get on, to come to an agreement
 полити	Verb	to water, to pour over
+поличка	Noun	shelf
+полишити	Verb	to leave behind, to give up
+поломаний	Adjective	broken
 поломка	Noun	breakdown, fault
 полудень	Noun	noon, midday
+полуднати	Verb	to have an afternoon snack
 полюбити	Verb	to come to love, to fall in love with
 полюбляти	Verb	to like, to be fond of
 полізти	Verb	to climb, to crawl; to reach (into)
+помолвлений	Adjective	engaged (to be married)
+помішати	Verb	to stir
+понизити	Verb	to lower; to demote
 поновлення	Noun	renewal, reinstatement
 поодинці	Adverb	one by one, alone
+поп-музика	Noun	pop music
 попери	Verb	wash the clothes! (a command)
+попити	Verb	to have a drink
 поплавати	Verb	to have a swim
+попоїсти	Verb	to eat well, to have a good meal
 поправити	Verb	to correct; to straighten, to adjust
 поправка	Noun	amendment, correction
+попрактикуватися	Verb	to practise
 попрацювати	Verb	to work (for a while)
+попрохати	Verb	to ask for something
+попіклуватися	Verb	to take care of
+поремонтувати	Verb	to repair
 поринути	Verb	to plunge into, to be absorbed in
 порода	Noun	breed; rock
 порпався	Verb	he dug about, he rummaged
 портфоліо	Noun	portfolio
+поручитися	Verb	to vouch for somebody
 порівну	Adverb	equally, in equal parts
+порізати	Verb	to cut
 посадити	Verb	to seat; to plant; to put (in prison)
+посипати	Verb	to sprinkle
+послизнутися	Verb	to slip
+постарішати	Verb	to grow old
 постели	Verb	make the bed! (a command)
 постелила	Verb	she made the bed, she spread out
 постити	Verb	to post (online); to fast
 постукати	Verb	to knock
 поступити	Verb	to enter (a university); to act
+потанцювати	Verb	to dance for a while
 потекла	Verb	she or it flowed, ran
 потекли	Verb	they flowed, they ran
 потемніти	Verb	to get dark
+потоваришувати	Verb	to become friends
 потомилися	Verb	they got tired
+потонути	Verb	to sink; to drown
+потренуватися	Verb	to practise
+поттер	Proper noun	Potter (a surname)
+потурбувати	Verb	to disturb, to bother
+потурбуватися	Verb	to take care of something, to see to something
 похапцем	Adverb	hurriedly, in haste
 похилий	Adjective	elderly (людина похилого віку); sloping
 походити	Verb	to come from, to originate; to walk around
+поцупити	Verb	to steal, to pinch
+почесати	Verb	to scratch
+почитати	Verb	to read for a while
+почому	Adverb	how much does it cost?
 пошив	Verb	he sewed
 поєдинок	Noun	fight, duel, match
 правка	Noun	correction, edit
@@ -571,45 +1080,81 @@
 прання	Noun	washing, laundry
 предметний	Adjective	subject, of an object
 презентувати	Verb	to present
+презирати	Verb	to despise
 прес	Noun	press; stomach muscles
 пресвятий	Adjective	most holy
 прецедент	Noun	precedent
 прибирання	Noun	cleaning, tidying up
 прибуття	Noun	arrival
+привітливий	Adjective	friendly, welcoming
+пригальмувати	Verb	to slow down, to brake
+приглядати	Verb	to look after, to keep an eye on
+пригорнути	Verb	to hug, to hold close
 пригортаючи	Verb	hugging, holding close
 придбання	Noun	purchase, buying
+придурок	Noun	idiot (rude)
 призер	Noun	prize-winner
 прикласти	Verb	to put to, to apply
 прикол	Noun	joke, funny thing (informal)
 прикольно	Adverb	cool, funny (informal)
+прикрутити	Verb	to screw on; to turn down
 прилавок	Noun	counter (in a shop)
 примружив	Verb	he half closed (his eyes)
+примружитися	Verb	to half close your eyes
 приміром	Adverb	for example
 приналежність	Noun	belonging, membership
+припаркований	Adjective	parked
+припаркувати	Verb	to park
+припаркуватися	Verb	to park, to park your car
 припасти	Verb	to fall (on a date); to press up to
+приревнувати	Verb	to become jealous
 природно	Adverb	naturally, of course
 прирівнювати	Verb	to equate, to treat as equal
 присвоєння	Noun	awarding (a title); taking for yourself
+прислуга	Noun	servants
+приснитися	Verb	to appear in a dream
+притримати	Verb	to hold back, to hold in place
+притулитися	Verb	to lean against, to snuggle up to
+притулятися	Verb	to lean against
 притягнення	Noun	bringing (to justice), holding responsible
 прихід	Noun	arrival, coming; parish
+приший	Verb	sew it on (said to one person)
 пришиємо	Verb	we will sew on
 пробачення	Noun	forgiveness; (прошу пробачення: I am sorry)
+пробка	Noun	cork; traffic jam
 пробратися	Verb	to make your way through, to sneak in
+пробути	Verb	to stay (for a certain time)
 провадження	Noun	proceedings (in court); carrying out
+провалити	Verb	to fail (an exam)
+провалитися	Verb	to fall through; to fail
+проводжати	Verb	to see somebody off, to walk with somebody
+проворний	Adjective	quick, nimble
 проговорити	Verb	to say, to utter; to talk (for some time)
+продиктувати	Verb	to dictate
 продюсер	Noun	producer
 проектування	Noun	design (of buildings, machines)
 прокат	Noun	rental; showing (of a film)
+проколоти	Verb	to pierce
+проконсультуватися	Verb	to ask for advice
 прокралася	Verb	she crept, she slipped in without being seen
+пролетіти	Verb	to fly past
+пролітати	Verb	to fly past
 промисловець	Noun	industrialist
+проміняти	Verb	to exchange
 пронизувати	Verb	to pierce, to run through
 пропасти	Verb	to disappear, to be lost
 пропихались	Verb	they pushed their way through
+прополоти	Verb	to weed
+пропорційно	Adverb	in proportion
 пропрацювати	Verb	to work (for some time)
 проса	Noun	of millet (a grain)
 просвітництво	Noun	education, the Enlightenment
 просиділи	Verb	they sat (for a long time)
 проспала	Verb	she overslept
+проспати	Verb	to oversleep; to sleep for a certain time
+простудитися	Verb	to catch a cold
+протерти	Verb	to wipe
+протирічити	Verb	to contradict
 професіонал	Noun	professional
 профільний	Adjective	specialised; relevant (committee, ministry)
 прочитання	Noun	reading, interpretation
@@ -619,8 +1164,12 @@
 проінформувати	Verb	to inform
 проїжджий	Adjective	passing (traveller); (частина) roadway
 проїхати	Verb	to drive through, to drive past
+прусія	Proper noun	Prussia (an old German state)
 прутиків	Noun	of twigs, of thin sticks
 публічність	Noun	publicity, being public
+пудінг	Noun	pudding
+пухленький	Adjective	chubby
+піаніст	Noun	pianist
 півгодини	Noun	half an hour
 південно	Adverb	south (as in south-eastern)
 південно-заходом	Noun	south-west
@@ -638,28 +1187,48 @@
 північно-сході	Noun	in the north-east
 півроку	Adverb	half a year
 півтори	Adverb	one and a half
+під'єднати	Verb	to connect
 підбігає	Verb	he, she or it runs up to
 підбігти	Verb	to run up to
+підвезти	Verb	to give somebody a lift
+підгнилий	Adjective	partly rotten
+підзабути	Verb	to partly forget
 підкинути	Verb	to throw up; to give a lift; to slip in
 підкладка	Noun	lining; pad
+підкликати	Verb	to call over
 підлість	Noun	meanness, a mean act
+підмести	Verb	to sweep
 піднесення	Noun	rise, upswing; high spirits
 підпілля	Noun	underground (secret resistance)
 підривання	Noun	undermining; blowing up
+підробити	Verb	to forge, to fake
+підслухати	Verb	to overhear
+підслуховувати	Verb	to listen in secret
 підстраховувати	Verb	to back up, to be there just in case
 підстрибувати	Verb	to jump up and down, to bounce
 підстрибуючи	Verb	jumping up and down, hopping
+підстригти	Verb	to cut (hair or nails)
+підстригтися	Verb	to have your hair cut
 підшити	Verb	to sew on, to mend with a needle
+пікап	Noun	pick-up truck
+пікассо	Proper noun	Picasso (a surname)
 пір'їн	Noun	of feathers
+пісенька	Noun	little song
+пітер	Proper noun	Peter (a first name)
 рагім	Proper noun	Rahim (a first name)
 рагіма	Proper noun	of Rahim (a first name)
 рагімові	Proper noun	to Rahim (a first name)
+радар	Noun	radar
+радіоактивність	Noun	radioactivity
 радіомовлення	Noun	radio broadcasting
 райдержадміністрація	Noun	district state administration
 рано-вранці	Adverb	early in the morning
+расист	Noun	racist
 раунд	Noun	round (in a contest, of talks)
 реагування	Noun	reaction, responding
 реалізовувати	Verb	to carry out, to put into practice
+реаліст	Noun	realist
+реалістка	Noun	realist (a woman)
 реалія	Noun	fact of life, reality
 реанімувати	Verb	to revive, to resuscitate
 регламент	Noun	rules of procedure; time limit
@@ -667,6 +1236,8 @@
 редагування	Noun	editing
 редакційний	Adjective	editorial
 редакція	Noun	editors, editorial office; version (of a text)
+резонно	Adverb	reasonably
+рейн	Proper noun	the Rhine (a river)
 ректор	Noun	head of a university
 реліз	Noun	release
 респондент	Noun	person who answers a survey
@@ -674,85 +1245,132 @@
 реструктуризація	Noun	restructuring
 рецензія	Noun	review (of a book or film)
 ридання	Noun	sobbing
+ризикнути	Verb	to take a risk
 рисунок	Noun	drawing, picture; figure (in a book)
+роберт	Proper noun	Robert (a first name)
 рогатка	Noun	slingshot, catapult
+розбещений	Adjective	spoilt; immoral
+розбігтися	Verb	to run in different directions
 розв'язок	Noun	solution, answer
 розведення	Noun	breeding; diluting; moving apart
+розголошення	Noun	giving away (a secret)
 розгублено	Adverb	in confusion
+роззявити	Verb	to open wide (your mouth)
 розкланятися	Verb	to bow, to take a bow
 розкрадання	Noun	theft, embezzlement
 розлом	Noun	break, crack; fault (in rock)
+розлюбити	Verb	to stop loving
 розмальований	Adjective	painted, decorated
+розміняти	Verb	to change (money)
 рознощик	Noun	street seller, pedlar
 рознощики	Noun	street sellers, pedlars
 рознощиків	Noun	of street sellers, of pedlars
 розпис	Noun	wall painting, decorative painting
+розплакатися	Verb	to burst into tears
 розплющувати	Verb	to open (the eyes)
 розправ	Verb	spread out! straighten! (a command)
 розпростертих	Adjective	spread out, outstretched
 розпушувала	Verb	she loosened (the soil)
+розридатися	Verb	to burst into sobs
 розробник	Noun	developer
+розрядитися	Verb	to run out (of a battery)
+розсилка	Noun	mailing list, newsletter
 розстелити	Verb	to spread out
 розстріл	Noun	execution by shooting, shooting
 розтанув	Verb	he or it melted
+розтанути	Verb	to melt
 розтопленого	Adjective	melted
+розтікатися	Verb	to spread (of a liquid)
 розхиталися	Verb	they began to sway, they came loose
 розхитувати	Verb	to rock, to shake loose
+розштовхати	Verb	to push aside
+рок-зірка	Noun	rock star
+рок-співак	Noun	rock singer
+романський	Adjective	Romance (of languages)
 рубрика	Noun	section, column (in a newspaper)
 різнокольоровий	Adjective	many-coloured
+ріо	Proper noun	Rio (Ріо-де-Жанейро: Rio de Janeiro)
 ріст	Noun	growth; height (of a person)
+річард	Proper noun	Richard (a first name)
 саджанці	Noun	seedlings, young plants
 сакіма	Proper noun	Sakima (a first name)
 сакіми	Proper noun	of Sakima (a first name)
 сакімо	Proper noun	Sakima (a first name, when you speak to him)
 сакіму	Proper noun	Sakima (a first name)
 сакімі	Proper noun	to Sakima (a first name)
+сам-один	Adjective	all alone
 самовар	Noun	samovar (metal urn for making tea)
+самовідданість	Noun	devotion
 самодопомога	Noun	self-help
 самолюбство	Noun	pride, self-esteem
+санта	Proper noun	Santa (Санта Клаус: Santa Claus)
 свавілля	Noun	arbitrary rule, lawlessness
 свинар	Noun	pig farmer
 святвечір	Noun	Christmas Eve
 священик	Noun	priest
+сейф	Noun	safe (for money)
 секонд	Noun	second-hand shop
 секретаріат	Noun	secretariat
 сексизм	Noun	sexism
+сексолог	Noun	sexologist
 семінарія	Noun	seminary
 серйозність	Noun	seriousness
+сигналізація	Noun	alarm
 силовик	Noun	member of the security forces
 синьо	Adverb	blue (as in blue-and-yellow)
 системно	Adverb	in a systematic way
 скакала	Verb	she jumped, she hopped
+скачка	Noun	race (of horses)
 сквер	Noun	small park, square
 складання	Noun	putting together; taking (an exam)
 складник	Noun	component, ingredient
 склепіння	Noun	vault, arched ceiling
+склероз	Noun	memory loss (informal); sclerosis
 скликання	Noun	convening (of a parliament), term of parliament
+скотитися	Verb	to roll down
+скотт	Proper noun	Scott (a first name)
 скрикнути	Verb	to cry out
+скрипнути	Verb	to creak
+скрипт	Noun	script
+скрипучий	Adjective	creaky
 скрутився	Verb	he or it curled up
 скріншот	Noun	screenshot
+скупатися	Verb	to have a swim, to have a bath
+скутер	Noun	scooter
 скінчивши	Verb	having finished
+скінчити	Verb	to finish
 слабо	Adverb	weakly; badly
 слинка	Noun	saliva (потекла слинка: his mouth watered)
 слухавка	Noun	telephone receiver
 смачно	Adverb	tasty; with pleasure (of eating)
 смикнути	Verb	to tug, to pull
 смирення	Noun	humility
+смс	Noun	text message
+сміт	Proper noun	Smith (a surname)
+смішити	Verb	to make somebody laugh
 солідний	Adjective	solid, respectable; considerable
+сонячно	Adverb	sunny
 сорт	Noun	kind, variety; grade
+софа	Noun	sofa
+софі	Proper noun	Sophie (a first name)
 соціолог	Noun	sociologist
+соціопат	Noun	sociopath
 спад	Noun	fall, decline
 спадати	Verb	to fall, to drop; (на думку) to come to mind
 спасти	Verb	to save, to rescue
 спекотніше	Adjective	hotter
+спектакль	Noun	play, show
 спереду	Adverb	in front, at the front
 спецназ	Noun	special forces
 спецпризначенець	Noun	special forces officer
 спецпідрозділ	Noun	special unit (of the police or army)
 спецслужба	Noun	secret service, security service
+сплавлятися	Verb	to go down a river by boat
 сплюнула	Verb	she spat
+сповідатися	Verb	to confess (to a priest)
 сповідувати	Verb	to follow (a faith), to profess
 споглядати	Verb	to watch, to contemplate
+спокушати	Verb	to tempt, to seduce
 справжність	Noun	authenticity, being real
 спрацьовувати	Verb	to work, to be triggered
 спрацювати	Verb	to work, to be triggered
@@ -765,9 +1383,12 @@
 старенький	Adjective	old (said fondly)
 старець	Noun	old man; elder
 стартап	Noun	start-up (company)
+старшокласник	Noun	older pupil at school
 статура	Noun	build, figure (of a person)
+стегозавр	Noun	stegosaurus (a dinosaur)
 стейкхолдер	Noun	stakeholder
 стемніло	Verb	it got dark
+стемніти	Verb	to get dark
 стерлінгів	Noun	(фунт стерлінгів) sterling, British money
 стиглих	Adjective	ripe
 стиглі	Adjective	ripe
@@ -775,9 +1396,14 @@
 стильово	Adverb	in terms of style, stylistically
 стимулювання	Noun	encouraging, stimulation
 стиха	Adverb	quietly, softly
+стоянка	Noun	car park
+страус	Noun	ostrich
+страховка	Noun	insurance
+стресовий	Adjective	stressful, stress (of stress)
 строковий	Adjective	fixed-term; (строкова служба: compulsory military service)
 стрілецький	Adjective	rifle, shooting
 стягнення	Noun	penalty; collecting (a debt)
+стівен	Proper noun	Stephen (a first name)
 стікер	Noun	sticker
 суджук	Noun	sujuk (spicy dried sausage)
 супер	Adverb	super, great
@@ -787,28 +1413,52 @@
 схованки	Noun	hiding places, of a hiding place; hide-and-seek
 сховок	Noun	hiding place
 сходження	Noun	climb, ascent
+сьогодняшній	Adjective	of today
+сюзен	Proper noun	Susan (a first name)
+сюрчання	Noun	chirping
 сіссі	Proper noun	Cissy (a first name)
 табурет	Noun	stool
 табуретка	Noun	stool
+таджикський	Adjective	Tajik
+тайфун	Noun	typhoon
+танцівниця	Noun	dancer (a woman)
+тарабарщина	Noun	gibberish
+тасманія	Proper noun	Tasmania (an island of Australia)
+тачка	Noun	wheelbarrow; car (informal)
 теза	Noun	thesis, point (in an argument)
+теквондо	Noun	taekwondo (a Korean way of fighting)
+текіла	Noun	tequila
 телеграф	Noun	telegraph
+телезірка	Noun	TV star
+телепередача	Noun	television programme
+телепрограма	Noun	television programme
+телешоу	Noun	TV show
 тематика	Noun	subject matter, topics
 темно	Adverb	dark, it is dark
+темнішати	Verb	to get darker
 тент	Noun	awning, tent roof
+теорема	Noun	theorem
+теревенити	Verb	to chat, to gossip
 термінал	Noun	terminal
 тестувальник	Noun	tester
 техногенний	Adjective	caused by people and machines (of disasters)
 тинялася	Verb	she wandered about
+тихше	Adverb	quieter
 тихіше	Adverb	more quietly; hush
+ток-шоу	Noun	talk show
 толерантно	Adverb	with tolerance
 тома	Proper noun	of Tom (a first name)
 томас	Proper noun	Thomas (a first name)
 томаса	Proper noun	of Thomas (a first name)
 томасові	Proper noun	to Thomas (a first name)
 тон	Noun	tone
+тоненький	Adjective	very thin
+тоні	Proper noun	Tony (a first name)
 топ	Noun	top (clothing; top places in a list)
 торгово-промисловий	Adjective	commercial and industrial
+торнадо	Noun	tornado
 травичко	Noun	grass (when you speak to it)
+травоядний	Adjective	plant-eating
 транспортування	Noun	transport, transporting
 трансфер	Noun	transfer
 трафік	Noun	traffic (online)
@@ -816,22 +1466,34 @@
 тремтячий	Adjective	trembling, shaking
 тремтіння	Noun	trembling, shaking
 тренд	Noun	trend
+три-чотири	Numeral	three or four
 тримання	Noun	holding, keeping
 троє	Numeral	three (people or things)
+трудоголік	Noun	workaholic
 тужся	Verb	push! (a command, to a woman giving birth)
+тусити	Verb	to hang out, to party
 тут-таки	Adverb	right here; right away
 тяга	Noun	pull, traction; craving
 тільки-но	Adverb	just now; as soon as
 тінгі	Proper noun	Tingi (a first name)
+уважати	Verb	to consider, to think
+увести	Verb	to lead in; to enter (data)
 увірватися	Verb	to burst in, to break in
+увічливий	Adjective	polite
 угалі	Noun	ugali, a stiff maize porridge
+угнати	Verb	to steal (a car)
+уголос	Adverb	out loud, aloud
 угрупування	Noun	group, grouping
 угу	Interjection	uh-huh, yes
 удалині	Adverb	in the distance, far away
+ударник	Noun	drummer; hard worker
+удачливий	Adjective	lucky
 удвічі	Adverb	twice, by half
+ужалити	Verb	to sting
 узгодження	Noun	agreeing, coordination
 укладення	Noun	signing, concluding (a contract)
 уклін	Noun	bow (bending forward)
+укорінений	Adjective	deeply rooted
 укріплення	Noun	strengthening; fortification
 унаслідок	Preposition	as a result of
 унизу	Adverb	below, at the bottom, downstairs
@@ -839,45 +1501,118 @@
 уперед	Adverb	forward, ahead
 упередженість	Noun	bias, prejudice
 уперше	Adverb	for the first time
+управляти	Verb	to manage, to control
+упізнати	Verb	to recognise
+упіймати	Verb	to catch
+уразливий	Adjective	easily hurt, vulnerable
 урахування	Noun	taking into account
 усе-таки	Adverb	still, all the same, after all
+усередину	Adverb	inside, into the middle
 усередині	Preposition	inside
 утім	Conjunction	however, but
 ухилення	Noun	avoiding, evasion (of tax, service)
+ушкодити	Verb	to damage, to injure
+ущипнути	Verb	to pinch
+фадль	Proper noun	Fadl (a first name)
+фаділ	Proper noun	Fadil (a first name)
 фанат	Noun	fan (of a team, a singer)
 фантом	Noun	phantom
+фбр	Proper noun	the FBI (the national police of the United States)
+фе	Interjection	yuck
 фейсбук	Noun	Facebook
 фельдшер	Noun	paramedic, doctor's assistant
+фокусник	Noun	magician
+фома	Proper noun	Thomas (a first name)
 фон	Noun	background
+фондовий	Adjective	stock (фондовий ринок: the stock market)
 формат	Noun	format
 форматування	Noun	formatting
 форс-мажорний	Adjective	force majeure, beyond anyone's control
 форт	Noun	fort
+фотоальбом	Noun	photo album
+фотокамера	Noun	camera
+фоторобот	Noun	picture of a wanted person made from descriptions
 фотосесія	Noun	photo shoot
+франческа	Proper noun	Francesca (a first name)
+фред	Proper noun	Fred (a first name)
+френк	Proper noun	Frank (a first name)
+фрідріх	Proper noun	Friedrich (a first name)
+філіп	Proper noun	Philip (a first name)
+філіпінський	Adjective	Philippine
+ха-ха	Interjection	ha ha
 хамон	Noun	jamón (Spanish cured ham)
+харвард	Proper noun	Harvard (a university in the United States)
+хатина	Noun	small house
+хатинка	Noun	little house
 хатині	Noun	in the hut; to the hut
 хатню	Adjective	of the house (хатню роботу: housework)
+хатній	Adjective	home, house (of the house)
+хвалько	Noun	show-off
+хватка	Noun	grip
+хвилька	Noun	moment; small wave
+хелен	Proper noun	Helen (a first name)
+хлопчина	Noun	lad, boy
+хмарно	Adverb	cloudy
+хокінг	Proper noun	Hawking (a surname)
+холоднувато	Adverb	a bit cold
+хорхе	Proper noun	Jorge (a first name)
 хрипло	Adverb	hoarsely
+хропти	Verb	to snore
+хропіння	Noun	snoring
+хрумтіти	Verb	to crunch
+хустинка	Noun	handkerchief, small scarf
+хутчіш	Adverb	quicker, hurry up
+хілтон	Proper noun	Hilton (a surname)
+хінді	Noun	Hindi (a language)
+хіпі	Noun	hippie
 цвітіння	Noun	blossoming, bloom
+цезар	Proper noun	Caesar (a Roman ruler)
 цент	Noun	cent
+цигарковий	Adjective	cigarette (of cigarettes)
+цидулка	Noun	short note
+цькування	Noun	bullying
 чари	Noun	magic, spell; charm
+чарльз	Proper noun	Charles (a first name)
+чарочка	Noun	a small glass (of strong drink)
 челендж	Noun	challenge
+чеширський	Adjective	Cheshire (Чеширський кіт: the Cheshire Cat)
 чимдуж	Adverb	as fast as you can, with all your strength
+чого-небудь	Pronoun	something, anything
 чорнильний	Adjective	ink, of ink
 чорно	Adverb	black (as in black-and-white)
+чіпси	Noun	crisps
 чітік-чітік-чітік	Interjection	a sound made to call hens
+шарм	Noun	charm
+шахраювати	Verb	to cheat
+швидкісний	Adjective	high-speed
+шеф-кухар	Noun	head chef
+ширінька	Noun	fly (the opening in trousers)
+шкурка	Noun	skin, peel
+шкутильгати	Verb	to limp
 шляпа	Noun	hat (Russian word)
+шнапс	Noun	schnapps (a strong drink)
+шопенгауер	Proper noun	Schopenhauer (a surname)
+шредінгер	Proper noun	Schrödinger (a surname)
 щораз	Adverb	every time; more and more
+щічка	Noun	cheek
 юма	Proper noun	Juma (a first name)
 ютуб	Noun	YouTube
+яскраво-жовтий	Adjective	bright yellow
+яскраво-червоний	Adjective	bright red
 єврокомісія	Noun	European Commission
+і-а	Interjection	hee-haw (the sound of a donkey)
 ідеально	Adverb	perfectly
+імейл	Noun	email
+іммігрант	Noun	immigrant
+імпульсивний	Adjective	impulsive
+іміграція	Noun	immigration
 інакшість	Noun	being different, otherness
 інвестування	Noun	investing
 інноваційність	Noun	innovativeness
 інстаграм	Noun	Instagram
 інтервенція	Noun	intervention
+інтерлінгва	Noun	Interlingua (a planned language)
 інтернат	Noun	boarding school; care home
 інтернет	Noun	internet
 іскорка	Noun	small spark
-і-а	Interjection	hee-haw (the sound of a donkey)
+ієн	Proper noun	Ian (a first name)

@@ -39,7 +39,7 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  *   (24 Dec 2026).
  * - Indonesian: about 1,500 common words Wiktionary lacks, most of them verbs built with me-, ber- and -kan
  *   (menentukan "to decide"), in our own words (24 Dec 2026).
- * - Ukrainian: about 300 common words Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
+ * - Ukrainian: about 1,600 common words and names Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
  *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
  * - Russian: the opening of a fairy tale (жила-была "once upon a time there lived"), in our own words (27 Dec 2026).
  * - Hindi: about 1,800 common words and names Wiktionary lacks, many of them taken from English (संचालन "management",
