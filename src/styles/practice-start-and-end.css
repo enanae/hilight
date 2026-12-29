@@ -5,6 +5,9 @@
    The card is a joined column like any other: its rows sit inside the track with the track's corner less the inset,
    so the chosen row's outline follows the card's rounded corners (Ane, 10 Dec: a square frame clipped by a
    round card looked unfinished). */
+.practice-sources.practice-sources {
+  background-color: var(--layer-card);
+}
 .practice-sources > .practice-source {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

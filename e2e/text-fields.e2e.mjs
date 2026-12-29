@@ -272,12 +272,14 @@ async function whileTypedIn(page, field) {
       if (box.left - ring < edge.left || box.right + ring > edge.right) cutBy.push(around.className);
     }
     return {
-      look: { backgroundColor, borderColor, borderRadius, boxShadow, outline, outlineOffset },
+      look: { borderColor, borderRadius, boxShadow, outline, outlineOffset },
       // A field of one line; a note is as high as its lines, and a search field keeps room for its clear button.
       line: element.tagName === 'INPUT' ? { minHeight, paddingBlock } : null,
       end: element.type === 'search' ? null : paddingInlineEnd,
       corrected: element.getAttribute('autocorrect') !== 'off',
       cutBy,
+      backgroundColor,
+      onTheDesk: element.closest('.vt-bottom, .frame-last, .word-panel') !== null,
     };
   }, field);
 }
@@ -286,7 +288,12 @@ async function everyFieldLooksAlike(ctx, screen) {
   const fields = await atEveryField(ctx, screen, whileTypedIn);
   const ofBookWords = TEXT_FIELDS.filter(({ bookWords }) => bookWords).map(({ name }) => name);
   const [first] = Object.values(fields).filter(({ line, end }) => line && end);
-  for (const [name, { look, line, end, corrected, cutBy }] of Object.entries(fields)) {
+  // On the desk tone in light a field is paper white, as the buttons there; on paper it has a soft fill (on-desk.css).
+  const fillOf = (desk) => Object.values(fields).find(({ onTheDesk }) => onTheDesk === desk)?.backgroundColor;
+  const [onDesk, onPaper] = [fillOf(true), fillOf(false)];
+  assert.notEqual(onDesk, onPaper, 'a field on the desk has a colour of its own');
+  for (const [name, { look, line, end, corrected, cutBy, backgroundColor, onTheDesk }] of Object.entries(fields)) {
+    assert.equal(backgroundColor, onTheDesk ? onDesk : onPaper, `${name}: the colour of a field on the ${onTheDesk ? 'desk' : 'paper'}`);
     assert.deepEqual(look, first.look, `${name}: the look every field has`);
     if (line) assert.deepEqual(line, first.line, `${name}: as high as every field`);
     if (end) assert.equal(end, first.end, `${name}: as much room beside the text as in every field`);
