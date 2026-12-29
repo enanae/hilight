@@ -3,7 +3,7 @@
  * the reader does with a finger, a mouse or a scroll, and what makes the words be drawn again. Everything started here
  * is stopped by the function that mountScreen returns.
  */
-import type { ReadonlySignal } from '@preact/signals-core';
+import { effect, type ReadonlySignal } from '@preact/signals-core';
 import type { Level } from '../types';
 import { forwardEdge } from './axis';
 import { buildChapterRows } from './chapter-rows';
@@ -14,6 +14,7 @@ import type { LongLayout } from './long-layout';
 import type { OpenSection } from './open-section';
 import type { PagePlace } from './page-place';
 import type { Paging } from './paging';
+import { createPaleLines } from './pale-lines';
 import type { Reader, ReaderElements, ReaderOptions } from './reader';
 import { watchScreenShape, watchWidth } from './screen-shape';
 import { keepScrollInRange } from './scroll-range';
@@ -26,7 +27,7 @@ import type { createWordSteps } from './word-steps';
 
 export interface ScreenHost extends Pick<ReturnType<typeof createSectionMoves>, 'step' | 'stepPart'> {
   options: ReaderOptions;
-  reader: Pick<Reader, 'cycle' | 'nextSection' | 'pageForward' | 'pageBack'>;
+  reader: Pick<Reader, 'cycle' | 'marking' | 'nextSection' | 'pageForward' | 'pageBack'>;
   open: OpenSection;
   rtl: ReadonlySignal<boolean>;
   vertical: ReadonlySignal<boolean>;
@@ -134,16 +135,25 @@ function listenForGestures({ options, reader, rtl, vertical, steps, followLink }
 }
 
 /** Follow the screen's shape and the reader's scrolling. */
-function followScreen({ options, vertical, paging, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
+function followScreen({ options, reader, vertical, paging, place, part, updateProgress }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop[] {
+  const words = () => part.words().spans;
+  const firstWord = () => place.firstVisibleWord(words());
+  const paleLines = createPaleLines({ scroller, content: view.content, vertical: () => vertical.peek(), words, firstWord });
   return [
+    paleLines.stop,
+    // A chapter's lines are found from its words, so they are looked for once all are marked.
+    effect(() => {
+      if (!reader.marking.value) requestAnimationFrame(paleLines.follow);
+    }),
     // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
     // pages once the screen shows.
     watchScreenShape(scroller, () => paging.verticalPages()?.measure(), () => paging.start()),
     watchScroller(scroller, {
       vertical: () => vertical.value,
-      firstWord: () => place.firstVisibleWord(part.words().spans),
+      firstWord,
       ...(options.inFocus && { inFocus: options.inFocus }),
       onScrolled: () => {
+        paleLines.follow();
         updateProgress();
         part.update();
       },
