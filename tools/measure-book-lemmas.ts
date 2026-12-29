@@ -30,7 +30,7 @@ const listed = wrongAt >= 0 ? Number(args[wrongAt + 1]) : 30;
 const [language = '', ...files] = args.filter((arg, i) => !arg.startsWith('--') && (wrongAt < 0 || i !== wrongAt + 1));
 
 const read = (path: string) => new Uint8Array(readFileSync(path));
-const manifest = JSON.parse(strFromU8(read('public/forms/index.json'))) as FormsManifest;
+const manifest = JSON.parse(strFromU8(read('public/forms/tables.json'))) as FormsManifest;
 let usual = new Map<string, string>();
 try {
   usual = new Map(parseUsualForms(readFileSync(`src/forms/usual/${language}.txt`, 'utf8')));

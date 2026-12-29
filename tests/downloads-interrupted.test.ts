@@ -180,7 +180,7 @@ describe('word forms', () => {
 
   beforeEach(() => {
     const file = { path: 'forms.es.txt.gz', bytes: FORMS.length, sha256: sha256(FORMS).slice(0, 16), forms: 1, pairs: 1, lemmas: 1, source: '', licence: '', licenceUrl: '', credit: '', changes: '' };
-    device.site.set('/forms/index.json', strToU8(JSON.stringify({ format: 1, built: '', notice: '', languages: { es: { files: [file] } } })));
+    device.site.set('/forms/tables.json', strToU8(JSON.stringify({ format: 1, built: '', notice: '', languages: { es: { files: [file] } } })));
     device.site.set(`forms.es.txt.gz?v=${file.sha256}`, FORMS);
   });
 

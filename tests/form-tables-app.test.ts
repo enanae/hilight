@@ -39,7 +39,7 @@ class MemoryCache {
     return [...this.entries.keys()].map((url) => new Request(url));
   }
   tableFiles(): string[] {
-    return [...this.entries.keys()].filter((url) => !url.endsWith('index.json')).sort();
+    return [...this.entries.keys()].filter((url) => !url.endsWith('tables.json')).sort();
   }
 }
 
@@ -93,7 +93,7 @@ async function server() {
       state.requests.push(url);
       if (state.offline) throw new TypeError('Failed to fetch');
       const path = new URL(url).pathname.split('/').pop()!;
-      if (path === 'index.json') return new Response(JSON.stringify(manifest));
+      if (path === 'tables.json') return new Response(JSON.stringify(manifest));
       if (path === state.fail) return new Response('', { status: 503 });
       const bytes = files.get(path);
       if (!bytes) return new Response('', { status: 404 });
@@ -173,7 +173,7 @@ describe('downloading a table', () => {
     state.requests = [];
     expect(await readManifest(storage)).toEqual(manifest);
     expect(await loadTableTexts(storage, files, { download: false })).toEqual([SPANISH]);
-    expect(state.requests).toEqual([`${BASE}index.json`]);
+    expect(state.requests).toEqual([`${BASE}tables.json`]);
     await removeTableFiles(storage, files);
     expect(cache.tableFiles()).toEqual([]);
     expect(await storedBytes(storage, files)).toBe(0);
@@ -195,6 +195,13 @@ describe('downloading a table', () => {
     const { storage, state } = await server();
     state.offline = true;
     expect(await readManifest(storage)).toBeNull();
+  });
+
+  it('goes by the list version 2.5.0 kept, when offline just after the update', async () => {
+    const { manifest, storage, cache, state } = await server();
+    await cache.put(`${BASE}index.json`, new Response(JSON.stringify(manifest)));
+    state.offline = true;
+    expect(await readManifest(storage)).toEqual(manifest);
   });
 });
 

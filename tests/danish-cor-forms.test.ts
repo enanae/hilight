@@ -24,7 +24,7 @@ describe("Danish forms from COR, after Wiktionary's table (18 Dec 2026)", () => 
   });
 
   it('is listed after Wiktionary in the index the app downloads', () => {
-    const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8'));
+    const index = JSON.parse(readFileSync('public/forms/tables.json', 'utf8'));
     expect(index.languages.da.files.map((f: { path: string }) => f.path)).toEqual(['forms.da.txt.gz', 'forms.da.cor.txt.gz']);
   });
 });

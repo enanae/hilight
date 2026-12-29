@@ -26,7 +26,7 @@
  *      ("мочь", saved from "могу", is not then read as a form of смочь);
  *  (c) what a lookup of this very word gave (the lemma cache, or this session's lookups);
  *  (d) the table's own first candidate (for Norwegian the Wiktionary table
- *      comes before the word bank's, see public/forms/index.json, so the first
+ *      comes before the word bank's, see public/forms/tables.json, so the first
  *      candidate is the Wiktionary table's where it knows the word).
  * A word the table does not know is itself.
  *

@@ -14,7 +14,7 @@ import { loadGrammarLists } from '../src/text/grammar-lists';
 
 const ROOT = new URL('../', import.meta.url);
 const text = (path: string) => readFileSync(new URL(path, ROOT), 'utf8') as string;
-const MANIFEST = JSON.parse(text('public/forms/index.json')) as FormsManifest;
+const MANIFEST = JSON.parse(text('public/forms/tables.json')) as FormsManifest;
 const LANGUAGES = readdirSync(new URL('src/forms/pairs/', ROOT)).map((file) => file.slice(0, -'.txt'.length));
 
 const pairsOf = (language: string) => parseWordPairs(text(`src/forms/pairs/${language}.txt`));

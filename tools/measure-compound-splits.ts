@@ -22,7 +22,7 @@ const listWrong = process.argv.includes('--wrong');
 const limit = Number(limitArg ?? 100000);
 
 const read = (path: string) => new Uint8Array(readFileSync(path));
-const manifest = JSON.parse(strFromU8(read('public/forms/index.json'))) as FormsManifest;
+const manifest = JSON.parse(strFromU8(read('public/forms/tables.json'))) as FormsManifest;
 setFormTable(
   LANGUAGE,
   joinTables(manifest.languages[LANGUAGE]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(`public/forms/${file.path}`)))))),
