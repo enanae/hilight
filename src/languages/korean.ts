@@ -11,8 +11,8 @@ export const KOREAN = describe({
       words: ['여우', '개'],
       letters: '가',
     },
-    definitionScore: { fit: 81, misleading: 5, measured: '2026-12-16' },
-    phraseScore: { right: 89, misleading: 5, missed: 2.75, grammar: true, measured: '2026-12-17' },
+    definitionScore: { fit: 91, misleading: 4, measured: '2026-12-29' },
+    phraseScore: { right: 95, misleading: 0, missed: 3.3, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     bookFont: { family: 'Noto Serif KR', sample: '한' },

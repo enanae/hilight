@@ -42,7 +42,9 @@ describe('which languages are promised expression and grammar help', () => {
     expect(hasPhraseHelp('xx')).toBe(false);
   });
 
-  it('promises it today in Spanish, Korean and Russian', () => {
-    expect(Object.keys(PHRASE_HELP_SCORES).filter(hasPhraseHelp)).toEqual(['es', 'ko', 'ru']);
+  it('promises it today in the fifteen languages that pass', () => {
+    expect(Object.keys(PHRASE_HELP_SCORES).filter(hasPhraseHelp)).toEqual([
+      ...['en', 'es', 'de', 'it', 'pt', 'ko', 'ar', 'ru', 'hi', 'th', 'vi', 'id', 'nl', 'da', 'fi'],
+    ]);
   });
 });

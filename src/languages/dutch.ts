@@ -11,8 +11,8 @@ export const DUTCH = describe({
       words: ['vos', 'hond'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 96, misleading: 1, measured: '2026-12-24' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 93, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 100, misleading: 0, missed: 3.3, grammar: true, measured: '2026-12-29' },
     formExample: ['ging', 'gaan'],
   },
   writing: {

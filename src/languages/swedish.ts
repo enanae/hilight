@@ -12,8 +12,8 @@ export const SWEDISH = describe({
       wordsInSentence: ['räven', 'hunden'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 94, misleading: 3, measured: '2026-12-24' },
-    phraseScore: { right: 91, misleading: 9, missed: 5, grammar: true, measured: '2026-12-16' },
+    definitionScore: { fit: 95, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 92.5, misleading: 7.5, missed: 1.1, grammar: true, measured: '2026-12-29' },
     formExample: ['gick', 'gå'],
   },
   writing: {

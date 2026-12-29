@@ -12,8 +12,8 @@ export const RUSSIAN = describe({
       wordsInSentence: ['лиса', 'собаку'],
       letters: 'Аа',
     },
-    definitionScore: { fit: 89, misleading: 4, measured: '2026-12-24' },
-    phraseScore: { right: 99, misleading: 1, missed: 4, grammar: true, measured: '2026-12-15' },
+    definitionScore: { fit: 93, misleading: 3, measured: '2026-12-29' },
+    phraseScore: { right: 95, misleading: 5, missed: 4.3, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },

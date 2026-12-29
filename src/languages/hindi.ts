@@ -13,8 +13,8 @@ export const HINDI = describe({
       letters: 'क',
     },
     // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
-    definitionScore: { fit: 85, misleading: 2, measured: '2026-12-16' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 86, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 100, misleading: 0, missed: 3.3, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     bookFont: { family: 'Eczar', sample: 'क' },

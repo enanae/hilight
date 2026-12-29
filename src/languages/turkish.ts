@@ -12,8 +12,8 @@ export const TURKISH = describe({
       wordsInSentence: ['tilki', 'köpeğin'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 88, misleading: 3, measured: '2026-12-15' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 94, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 92.5, misleading: 2.5, missed: 5.4, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     savedSpelling: { caseLocale: 'tr' },
