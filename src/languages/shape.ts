@@ -236,9 +236,6 @@ export interface OlderSpellings {
   commonToday?: ReadonlySet<string>;
 }
 
-/** An ending, and what the name may end in instead, most likely first ('' for nothing). Longer endings go first. */
-export type NameEnding = readonly [ending: string, ...endings: string[]];
-
 /** The endings of one kind of participle, and the ending of its first form, which the table lists. */
 export interface ParticipleKind {
   /** What stands before the ending ("нн" of построенные). */
@@ -386,8 +383,6 @@ export interface DictionaryForm {
    * English writes it with an apostrophe ("grandmother's"), and its table has none of those either.
    */
   genitiveS: Answer<'in the table' | 'not in the table' | 'after an apostrophe'>;
-  /** How names change in their cases; longer endings go first. */
-  nameEndings: Answer<readonly NameEnding[]>;
 }
 
 /** When a word that is "the" or "her, them" is the article (text/degree-words.ts). */
@@ -745,6 +740,8 @@ export interface Comparison {
 }
 
 export interface WordPage {
+  /** How names change in their cases: an ending, then what the name may end in instead, most likely first ("-": nothing). Longer endings go first. */
+  nameEndings: Answer<readonly string[]>;
   /**
    * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
    * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.
