@@ -51,7 +51,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Who has such a panel: only the dev website for now | `src/app/own-word-panel.ts` | `tests/word-panel-stored.test.ts` |
 | What every page of a word or a phrase in Vocabulary does: its keys, the way back, and the card it came from | `goBack` in `src/app/components/VocabPanel.tsx`, `src/app/components/vocab/step-back.ts` for where it leads and where its button stands, `src/app/word-in-vocabulary.ts` for the card | `e2e/vocabulary-page-rules.e2e.mjs` |
 | How a word's or a phrase's sentences are listed on its page, and which one is open at first | `src/app/components/vocab/SentenceList.tsx` | `e2e/vocabulary-page-rules.e2e.mjs` |
-| What every card in Practice has and does: Previous and one main button under it, F, the reader's own note | `src/app/components/practice/StepCard.tsx` | `tests/practice-card-rules.test.tsx` |
+| Where the parts of a Practice card stand, and that the word stays where it is while the card is answered | `src/app/components/practice/use-still-card.ts`, sizes in `src/styles/practice-card.css` | `e2e/practice-still.e2e.mjs`, `e2e/practice-one-kind.e2e.mjs` |
+| What every card in Practice has and does: Previous and one button that goes on under it, F, the reader's own note | `src/app/components/practice/StepCard.tsx` | `tests/practice-card-rules.test.tsx` |
 | How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
 | Whether a level goes on to the next word, for a word and a phrase | `marksMoveOn` in `src/app/word-mode.ts` | `e2e/card-rules.e2e.mjs` |
 | What Escape closes: the last thing opened, and nothing under it | `src/app/escape.ts`, and `src/app/shortcuts.ts` once only a whole place or the word card is open | `tests/sheets-close-alike.test.ts`, `e2e/sheets-close-alike.e2e.mjs` |

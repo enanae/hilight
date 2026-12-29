@@ -100,3 +100,24 @@ export async function laptopVocabularyShowsItsFrameAndKeepsItsPlace(ctx) {
 export async function laptopContentsShowsItsFrameAndKeepsItsPlace(ctx) {
   keptItsPlace('contents', await framedWhileItsCodeIsHeld(ctx, LAPTOP, 'contents'));
 }
+
+/** On a computer with no book open a place's own buttons stay on its page, as beside a book: only a phone puts one beside Close. */
+export async function laptopWithoutABookKeepsAPlacesButtonOnItsPage(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('casa');
+  await page.key('Escape');
+  await page.openDesk();
+  await page.clickButton('Home', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'Home' });
+  await page.clickButton('Practice', { within: '#upload-area', partial: true });
+  await page.waitFor(() => window.__e2e.button('Choose words to practise', '.modal'), { message: 'Practice open' });
+  await page.settled();
+  const where = await page.evaluate(() => {
+    const button = window.__e2e.button('Choose words to practise', '.modal');
+    return { onThePage: button.closest('.frame-body') !== null, last: [...document.querySelectorAll('.modal .frame-last button')].map((b) => b.textContent.trim()) };
+  });
+  assert.deepEqual(where, { onThePage: true, last: ['Close'] });
+  await page.close();
+}

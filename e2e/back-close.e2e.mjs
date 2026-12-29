@@ -1,7 +1,7 @@
 /**
  * Pressing Back must never close the place by mistake (Ane, 18 Dec, "Back just above Close"). Since 29 Dec (number 22)
- * the step back stands before Close in one row, so Close lies where Back was once the step has gone back. A second press
- * there, right after the first, closes nothing (press-guard.ts); a press after that closes. In Settings Back is in a row
+ * the step back stands before Close in one row, so Close, or another button of the place, lies where Back was once the step
+ * has gone back. A second press there, right after the first, does nothing (press-guard.ts). In Settings Back is in a row
  * of its own above Close. On a phone: a Settings page, a word's page in Vocabulary, and a running Practice session.
  */
 import assert from 'node:assert/strict';
@@ -34,8 +34,8 @@ async function stepInAndBack(page, place, stepIn, back, wentBack, where = 'befor
   await page.waitFor(wentBack, { message: `${place}: back` });
   await settle(page, 500);
   assert.deepEqual(await box(page, close), before, `${place}: Close in the same place after going back`);
-  if (where === 'above') return;
-  await page.click(backBox.x + backBox.w / 2, backBox.y + backBox.h / 2);
+  const again = await box(page, close);
+  await page.click(again.x + again.w / 2, again.y + again.h / 2);
   await page.waitFor((sel) => ![...document.querySelectorAll(sel)].some((e) => e.checkVisibility()), { message: `${place}: Close closes a moment later` }, place.replace('#vocab-panel', '#vocab-panel.open'));
 }
 
@@ -56,7 +56,7 @@ export async function vocabularyBackPressedTwiceClosesNothing(ctx) {
   );
 }
 
-export async function settingsBackLeavesNoCloseUnderTheFinger(ctx) {
+export async function settingsBackPressedTwiceClosesNothing(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.modal .frame-close'), { message: 'Settings open' });

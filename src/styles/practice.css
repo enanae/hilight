@@ -57,9 +57,9 @@
 
 .practice-word {
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-2xl) * var(--book-lang-scale, 1));
+  font-size: calc(var(--practice-word-size) * var(--book-lang-scale, 1));
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--text);
   overflow-wrap: anywhere;
 }
