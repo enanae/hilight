@@ -10,7 +10,6 @@
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
 import type { JSX } from 'preact';
-import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeBook } from '../open-book';
 import { openText } from '../focus';
@@ -59,7 +58,7 @@ interface Place {
 /**
  * The tools menu (shared parts SP4, drawing 05; guidelines round GR5), in groups, the group nearest the thumb first: it
  * grows up from ⋯, so the first place is at the bottom. Vocabulary, Practice and Sort, the three that work on your
- * words (Ane, 8 Dec); Text and Contents; then Reading log, Backups, Settings and Help, and at the far end Home, the
+ * words (Ane, 8 Dec); Text and Contents; then Reading log, Backups and Settings, then Help, and at the far end Home, the
  * way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf under the house at
  * the top of the page (DD7). Practice opens its start page here; Vocabulary and a chapter's end start a round of the
  * words they show (practice-offer.ts).
@@ -81,6 +80,8 @@ export const MENU_GROUPS: readonly Place[][] = [
     // Named as the place it opens is titled (GR5).
     { icon: 'copies', name: PLACE_NAMES.copies, title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
     { icon: 'settings', name: PLACE_NAMES.settings, title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
+  ],
+  [
     { icon: 'help', name: PLACE_NAMES.help, title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
     // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
     { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
@@ -239,9 +240,8 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
   const keys = pointsWithMouse();
   return (
     <nav id="desk" class={readingHand.value === 'left' || reader.rtl.value ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
-      {menuGroups().map((group, i) => (
-        <Fragment key={group[0]!.name}>
-          {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
+      {menuGroups().map((group) => (
+        <div key={group[0]!.name} class="tools-menu-group">
           {group.map((place) => (
             <button key={place.icon} type="button" class="desk-place" title={place.title} aria-keyshortcuts={place.key} onClick={go(place)}>
               {place.icon === 'hi' ? <HomeMark class="desk-icon" /> : <Icon name={place.icon} size={22} class="desk-icon" />}
@@ -250,7 +250,7 @@ function ToolsMenu({ go }: { go(place: Place): () => void }): JSX.Element {
               {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}
             </button>
           ))}
-        </Fragment>
+        </div>
       ))}
     </nav>
   );

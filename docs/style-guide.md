@@ -647,7 +647,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Menus
 **Rule:**
 - One floating list shape for every menu: 50 px rows (`--row-h`), groups split by an 8 px band, 12 px corners, the one shadow.
-- **A menu of places** (the tools menu) grows up from the bottom bar's ⋯, and ⋯ turns into Close in the same spot. Vocabulary and Practice sit nearest the thumb, Help at the far end. Each row is an icon, then the word. It mirrors to the left with the left-handed setting. On laptop each row shows its key.
+- **A menu of places** (the tools menu) grows up from the bottom bar's ⋯, on the bar's own desk tone, and ⋯ turns into Close in the same spot. On a phone it is as wide as the screen, in two columns of white groups, so that all ten places are within the thumb's reach; on a laptop it is one column, its groups parted by a line (Ane, 29 Dec, number 14). Vocabulary and Practice sit nearest the thumb, Help at the far end. Each row is an icon, then the word. It mirrors to the left with the left-handed setting. On laptop each row shows its key.
 - **A menu of actions** on one thing (Vocabulary's ⋯: Choose several, Back up now) puts the word first and the icon after. Its ⋯ sits away from Close.
 - No drawn desk objects. The start page is the home: the "Hi" mark, "I am learning Spanish", "Continue reading" alone in the bottom band (the book is the first row just above), Your books as rows with real covers and a thin reading-progress line, "Open an epub", Vocabulary and Practice as rows. No version number.
 
