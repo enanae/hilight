@@ -66,8 +66,7 @@ function phrasesInPractice(language: string, config: LevelConfig, starts: Readon
     .list(language)
     .map(({ id, level }) => ({ item: phraseItem(id), level }))
     .filter(({ item, level }) => comesInPractice(config, starts, level, recordOf(item)))
-    .map(({ item }) => item)
-    .reverse();
+    .map(({ item }) => item);
 }
 
 /** Words in the order they were marked, the newest first. */
