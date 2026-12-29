@@ -148,8 +148,89 @@
 :is(.edit-panel-read, .edit-panel-button)[aria-pressed='true'] {
   box-shadow: inset 0 0 0 2px var(--text);
 }
-.panel-choices > button {
-  padding-inline: var(--space-1);
+/* --- Panel and text size: one panel at a time --- */
+.panel-choices-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+.panel-choices-steps > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.panel-choices-steps b {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.panel-choices-dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.panel-choices-dots > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.45;
+}
+.panel-choices-dots > .on {
+  background: var(--text);
+  opacity: 1;
+}
+.panel-choices-round,
+.panel-choices-name,
+.panel-name-delete {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-parts);
+  min-height: var(--control-h);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-choices-round {
+  width: var(--control-h);
+  padding: 0;
+}
+.panel-choices-name {
+  margin: var(--space-4) auto 0;
+}
+.panel-choices-letters {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 172px);
+  align-items: center;
+  gap: var(--gap-rows);
+  margin-top: var(--space-4);
+}
+.edit-panel-choices .panel-choices-letters > .try-label {
+  margin: 0;
+}
+.panel-choices-said {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.panel-choices-said:empty {
+  display: none;
+}
+.panel-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.panel-name > * {
+  overflow-wrap: anywhere;
 }
 .panel-choices-letter-0 {
   font-size: 13px;
@@ -326,42 +407,4 @@
   .own-held-lifted {
     animation: none;
   }
-}
-
-/* --- The small drawing of a panel --- */
-.panel-picture {
-  order: -1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  box-sizing: border-box;
-  width: 48px;
-  height: 56px;
-  padding: var(--space-2);
-  border-radius: 6px;
-  background: var(--surface);
-}
-.panel-picture > *,
-.panel-picture-row > * {
-  flex: none;
-  height: 4px;
-  border-radius: 2px;
-}
-.panel-picture-word {
-  width: 60%;
-  background: var(--text);
-}
-.panel-picture-text {
-  height: 2px;
-  background: var(--text-muted);
-}
-.panel-picture-row {
-  display: flex;
-  gap: var(--space-2);
-}
-.panel-picture-row > * {
-  flex: 1 1 0;
-  background: var(--text-muted);
-  opacity: 0.45;
 }

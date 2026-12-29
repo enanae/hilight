@@ -72,7 +72,7 @@ export function wordSubject(here: WordHere): Subject {
       </>
     ),
     onResize: () => actions?.onResize(),
-    onHold: () => actions?.onHold?.(),
+    onHold: (hasNewFoot) => actions?.onHold?.(hasNewFoot),
   };
 }
 

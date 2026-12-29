@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { takeAway } from '../src/word-panel/moves';
 import { isIn } from '../src/word-panel/panel';
 import { STARTING_PANELS } from '../src/word-panel/starting-panels';
-import { isUnsaved, mergePanels, ownIn, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type StoredPanels } from '../src/word-panel/stored-panels';
+import { choicesIn, isUnsaved, mergePanels, ownIn, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type StoredPanels } from '../src/word-panel/stored-panels';
 
 const { small, standard, full } = STARTING_PANELS;
 const mine = takeAway(standard, 'ignore', 369);
@@ -21,8 +21,13 @@ describe('which panel is in use', () => {
     expect(panelIn(all, 'da')).toEqual(small);
     const spanish = withChoice(withScope(all, 'es', 'language'), 'es', full);
     expect([panelIn(spanish, 'es'), panelIn(spanish, 'da')]).toEqual([full, small]);
-    expect(panelIn(withScope(spanish, 'es', 'all'), 'es')).toEqual(small);
-    expect(scopeIn(withScope(spanish, 'es', 'all'), 'es')).toBe('all');
+  });
+
+  it('is used in all books when the reader says so, and the own panel it takes the place of is kept', () => {
+    const spanish = withChoice(withScope(withChange({}, 'es', mine), 'es', 'language'), 'es', full);
+    const all = withScope(spanish, 'es', 'all');
+    expect([panelIn(all, 'es'), panelIn(all, 'da'), scopeIn(all, 'es')]).toEqual([full, full, 'all']);
+    expect(ownIn(all, 'da').earlier).toEqual(mine);
   });
 
   it('keeps the size of the letters when another panel is chosen', () => {
@@ -73,6 +78,36 @@ describe('panels with a name', () => {
     const deleted = withoutSaved(saved, 'For novels');
     expect(panelIn(deleted, 'es')).toEqual(mine);
     expect(isUnsaved(deleted, mine)).toBe(true);
+  });
+});
+
+describe('the panels to choose between', () => {
+  const names = (stored: StoredPanels) => choicesIn(stored, 'es').map(({ from, name }) => name ?? from);
+  const now = (stored: StoredPanels) => choicesIn(stored, 'es').findIndex(({ isNow }) => isNow);
+  const everything = withChange(withChoice(withSaved(withChange({}, 'es', mine), 'es', 'For novels'), 'es', full), 'es', other);
+  const all = withChange(withChoice(everything, 'es', small), 'es', takeAway(small, 'close', 369));
+
+  it('are those from HiLight at first, with the one that is suggested in use', () => {
+    expect([names({}), now({})]).toEqual([['small', 'standard', 'full'], 1]);
+  });
+
+  it('are all found by going from one to the next, and none is lost on the way', () => {
+    const order = ['small', 'standard', 'full', 'own', 'earlier', 'For novels'];
+    let stored = all;
+    for (let step = 0; step < 2 * order.length; step++) {
+      expect(names(stored)).toEqual(order);
+      const at = now(stored);
+      stored = withChoice(stored, 'es', choicesIn(stored, 'es')[(at + 1) % order.length]!.panel);
+      expect(now(stored)).toBe((at + 1) % order.length);
+    }
+  });
+
+  it('still have the own panel that waited, when the saved one in use is deleted', () => {
+    const onSaved = withChoice(all, 'es', mine);
+    const { own } = ownIn(onSaved, 'es');
+    const deleted = withoutSaved(onSaved, 'For novels');
+    expect(names(deleted)).toEqual(['small', 'standard', 'full', 'own', 'earlier']);
+    expect([panelIn(deleted, 'es'), ownIn(deleted, 'es').earlier]).toEqual([mine, own]);
   });
 });
 

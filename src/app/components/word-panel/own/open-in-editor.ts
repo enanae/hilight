@@ -4,9 +4,11 @@ import { asSheet } from '../../popup-place';
 import type { Panel } from '../../../../word-panel/panel';
 import type { PartId } from '../../../../word-panel/parts';
 
+export type ListName = 'add' | 'choices' | 'name';
+
 export type OpenInEditor =
-  /** What can be added, or the ready-made panels. */
-  | { list: 'add' | 'choices' }
+  /** What can be added, the panels to choose between, or the name of the one in use. `said`: what was just done, until something else is. */
+  | { list: ListName; said?: string }
   /** The settings of one part. `removedFrom`: the panel from before the part was removed in them, which can still be taken back there. */
   | { part: PartId; removedFrom?: Panel };
 

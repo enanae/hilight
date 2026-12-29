@@ -69,7 +69,7 @@ export interface LowActions {
   onFix?: (() => void) | undefined;
   onResize(): void;
   /** Just before the translation opens: a laptop card keeps its box, so that it grows upwards and the button stays under the pointer. */
-  onHold?: (() => void) | undefined;
+  onHold?: ((hasNewFoot?: boolean) => void) | undefined;
   /** Lists (TP2): what goes on the reader's lists from here, a word's key, in the book's language. */
   lists?: { lang: string; item: string } | undefined;
 }
@@ -502,7 +502,7 @@ export function PhraseLowLine(props: {
   onVocabulary: (() => void) | null;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
+  onHold?: (hasNewFoot?: boolean) => void;
   /** How many times the phrase is in the book; null until counted, or for none. */
   times?: number | null;
   /** A grammar pattern on the page, shown as its card in the line's place (pattern panel round, 17 Dec). */

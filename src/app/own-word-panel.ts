@@ -10,7 +10,7 @@ import type { LetterSize, Panel } from '../word-panel/panel';
 import { lookIn } from '../word-panel/panel';
 import { isButton } from '../word-panel/parts';
 import { STARTING_PANELS } from '../word-panel/starting-panels';
-import { panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withScope, type PanelScope, type StoredPanels } from '../word-panel/stored-panels';
+import { choicesIn, panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withoutSaved, withSaved, withScope, type Choice, type PanelScope, type StoredPanels } from '../word-panel/stored-panels';
 import { keptSetting, onceChosen } from '../kept-setting';
 import { readStored } from '../storage';
 import { definitionShown } from './word-sheet';
@@ -68,6 +68,12 @@ export const panelToDraw = (language: string): Panel | null => ownPanel(language
 
 export const panelScope = (language: string): PanelScope => scopeIn(panels.value, language);
 
+/** Every panel the reader can choose, HiLight's first. */
+export const panelChoices = (language: string): Choice[] => choicesIn(panels.value, language);
+
+/** The other languages whose books have a panel of their own. */
+export const languagesWithOwnPanel = (language: string): string[] => Object.keys(panels.value.only ?? {}).filter((other) => other !== language);
+
 function keep(next: StoredPanels): void {
   if (changes.value) changes.value = [...changes.value, panels.peek()];
   panels.value = next;
@@ -81,6 +87,11 @@ export const choosePanel = (language: string, panel: Panel): void => keep(withCh
 export const chooseLetterSize = (language: string, letters: LetterSize): void => keep(withLetterSize(panels.peek(), language, letters));
 
 export const choosePanelScope = (language: string, scope: PanelScope): void => keep(withScope(panels.peek(), language, scope));
+
+/** Save the panel in use with a name; `instead`: the name it had. */
+export const savePanel = (language: string, name: string, instead?: string): void => keep(withSaved(panels.peek(), language, name, instead));
+
+export const deleteSavedPanel = (name: string): void => keep(withoutSaved(panels.peek(), name));
 
 export const hasChangedPanel = (): boolean => (changes.value?.length ?? 0) > 0;
 

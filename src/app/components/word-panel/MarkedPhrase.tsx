@@ -50,7 +50,7 @@ export interface MarkedPhraseProps {
   onVocabulary: (() => void) | null;
   onResize(): void;
   /** Just before the panel grows at the reader's press (see LowActions). */
-  onHold?: () => void;
+  onHold?: (hasNewFoot?: boolean) => void;
 }
 
 export function MarkedPhrasePanel(props: MarkedPhraseProps) {

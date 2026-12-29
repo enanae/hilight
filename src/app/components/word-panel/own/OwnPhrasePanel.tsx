@@ -52,7 +52,7 @@ export interface PhraseShown {
   onTranslated(text: string): void;
   onOwn(text: string): void;
   onResize(): void;
-  onHold?: (() => void) | undefined;
+  onHold?: ((hasNewFoot?: boolean) => void) | undefined;
 }
 
 export function OwnPhrasePanel({ phrase, ...place }: { phrase: PhraseShown } & OwnPanelPlace): JSX.Element {
@@ -131,7 +131,7 @@ function usePhraseSubject(phrase: PhraseShown): Subject {
       </>
     ),
     onResize,
-    onHold: () => phrase.onHold?.(),
+    onHold: (hasNewFoot) => phrase.onHold?.(hasNewFoot),
   };
 }
 

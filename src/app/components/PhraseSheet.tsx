@@ -59,7 +59,7 @@ export function PhraseSheet({
   phrase: Phrase;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
+  onHold?: (hasNewFoot?: boolean) => void;
   bodyRef: Ref<HTMLDivElement>;
   width: number;
   /** What stands under the foot of a panel of the reader's own. */

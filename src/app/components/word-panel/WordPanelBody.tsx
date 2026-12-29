@@ -51,7 +51,7 @@ export function WordPanelBody(props: {
   result: LookupResult | null;
   onResize(): void;
   /** Just before the sentence's translation opens (see LowActions). */
-  onHold?: () => void;
+  onHold?: (hasNewFoot?: boolean) => void;
   /** The low view: whether its definition is covered, what its buttons do, and how it is drawn. Not given in the Fix step. */
   low?: { covered: boolean; onShow(): void; onFix(): void; draw(shown: WordShown): JSX.Element };
 }) {

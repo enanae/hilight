@@ -45,6 +45,7 @@ export function OwnPanel({ panel: arranged, subject: found, width: whole, bodyRe
   const panel = saying(fitted, subject);
   const itself = useRef<HTMLDivElement>(null);
   const popup = useCallback(() => itself.current?.closest<HTMLElement>('.hl-popup') ?? null, []);
+  useCardStaysWhileEdited(subject);
   useLayoutEffect(glide);
   const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width });
   const letters = `own-panel own-letters-${panel.letters}`;
@@ -75,6 +76,18 @@ export function OwnPanel({ panel: arranged, subject: found, width: whole, bodyRe
       </div>
     </PopupLayout>
   );
+}
+
+/** On a laptop the bar with Undo and Done is added below everything else, and goes from there again: nothing above it moves. */
+function useCardStaysWhileEdited({ onHold, onResize }: Subject): void {
+  const isEdited = isChangingPanel();
+  const was = useRef(isEdited);
+  useLayoutEffect(() => {
+    if (was.current === isEdited) return;
+    was.current = isEdited;
+    onHold(true);
+    onResize();
+  }, [isEdited]);
 }
 
 function Line({ line, subject }: { line: readonly Placed[]; subject: Subject }): JSX.Element {

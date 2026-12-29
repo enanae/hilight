@@ -15,10 +15,10 @@ import { AddList, type AddListProps } from './AddList';
 import { jiggle, noteStanding } from './moves-on-screen';
 import { atRest, chosenPart, openInEditor, type OpenInEditor } from './open-in-editor';
 import { PanelChoices } from './PanelChoices';
+import { PanelName, savedName } from './PanelName';
 import { PartSettings } from './PartSettings';
 
-type ListName = 'add' | 'choices';
-const TITLES: Record<ListName, string> = { add: 'Add', choices: 'Panel and text size' };
+const TITLES = { add: 'Add', choices: 'Panel and text size' };
 
 export interface EditPanelProps extends Omit<AddListProps, 'onChange'> {
   popup(): HTMLElement | null;
@@ -28,12 +28,18 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const beside = !asSheet();
   const now = openInEditor.value;
   const list = now && 'list' in now ? now.list : null;
+  const { lang } = add.subject;
+  const inList = {
+    add: () => <AddList {...add} onChange={note} />,
+    choices: () => <PanelChoices language={lang} said={(now as { said?: string }).said} onChange={note} />,
+    name: () => <PanelName language={lang} />,
+  };
   const note = () => noteStanding(popup()!);
   const show = (next: OpenInEditor | null) => {
     if (chosenPart()) note();
     openInEditor.value = next;
   };
-  const close = () => show(atRest());
+  const close = () => show(list === 'name' ? { list: 'choices' } : atRest());
   const done = () => {
     note();
     endChangingPanel();
@@ -49,7 +55,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   // Nothing is tilted when the reader has dragged something already.
   useEffect(() => void (!hasChangedPanel() && jiggle()), []);
 
-  const opener = (name: ListName) => (
+  const opener = (name: keyof typeof TITLES) => (
     <button type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
       {name === 'add' && <WordPanelIcon name="plus" />}
       {TITLES[name]}
@@ -90,8 +96,8 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
         <div class="edit-panel-over">
           <div class="edit-panel-dark" onClick={close} />
           {list && (
-            <ListCard key={list} popup={popup} title={TITLES[list]} beside={beside}>
-              {list === 'add' ? <AddList {...add} onChange={note} /> : <PanelChoices language={add.subject.lang} />}
+            <ListCard key={list} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside}>
+              {inList[list]()}
             </ListCard>
           )}
           {beside && settings && (

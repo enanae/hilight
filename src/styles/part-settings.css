@@ -210,12 +210,22 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
-/* What has no shape of its own. */
-[data-panel-chosen].own-line-part > :not(button),
-[data-panel-chosen]:is(.own-panel-part, :has(> .own-button-shows, > .own-panel-part)) {
+[data-panel-chosen].own-line-part > :not(button) {
   border-radius: var(--radius);
 }
-/* Lines run above and below it. */
-[data-panel-chosen].own-panel-part {
-  outline-offset: -3px;
+/* What has no shape of its own stands close to the lines above and below it, and has room only to the sides. */
+[data-panel-chosen]:is(.own-panel-part, :has(> .own-button-shows, > .own-panel-part)) {
+  position: relative;
+  outline: none;
+}
+[data-panel-chosen]:is(.own-panel-part, :has(> .own-button-shows, > .own-panel-part))::after {
+  content: '';
+  position: absolute;
+  inset: 1px -4px;
+  border: 2px solid var(--text);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+[data-panel-chosen].own-panel-part::after {
+  inset: 3px -8px;
 }

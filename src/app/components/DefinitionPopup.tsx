@@ -167,7 +167,7 @@ export function DefinitionPopup() {
         <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
         {!popup ? (
           // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
-          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} width={placement?.width ?? window.innerWidth} />
+          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={(hasNewFoot) => holdCard(panel, hasNewFoot)} bodyRef={body} width={placement?.width ?? window.innerWidth} />
         ) : lowView ? (
           // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
           // page, which holds everything else (Ane, 10 Dec).
@@ -175,7 +175,7 @@ export function DefinitionPopup() {
             popup={popup}
             result={result}
             onResize={placed.settle}
-            onHold={() => holdCard(panel)}
+            onHold={(hasNewFoot) => holdCard(panel, hasNewFoot)}
             low={{
               covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionWaits(language.value) && tappedFor !== popup.anchor),
               onShow: () => {

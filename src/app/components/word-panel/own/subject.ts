@@ -36,7 +36,7 @@ export interface Subject {
   offers: ComponentChildren;
   onResize(): void;
   /** Just before something opens, so that a laptop's card grows upwards and the button stays under the pointer. */
-  onHold(): void;
+  onHold(hasNewFoot?: boolean): void;
 }
 
 /** The panel as it is for this word or phrase. */

@@ -73,12 +73,23 @@ export function noteDrawnCard(panel: OpenPanel): void {
 /**
  * Translate the sentence pressed on a laptop card: the card keeps its box, as after Next, so that it grows upwards
  * for the translation (the book scrolling the word up when the card is under it) and the button stays under the
- * pointer (press in place).
+ * pointer (press in place). `hasNewFoot`: something was added or taken away below everything else, and the card gets
+ * longer or shorter there instead (the bar while the panel is edited).
  */
-export function holdCard({ surface, element, placement, memory }: OpenPanel): void {
+export function holdCard({ surface, element, placement, memory }: OpenPanel, hasNewFoot = false): void {
   const el = element.current;
   if (!surface || !el || asSheet() || surface.vertical || !placement || placement.sheet) return;
-  memory.keptCard.current = { anchor: surface.anchor, box: el.getBoundingClientRect(), cramped: placement.cramped ?? false, opened: true };
+  memory.keptCard.current = { anchor: surface.anchor, box: hasNewFoot ? boxOfContent(el) : el.getBoundingClientRect(), cramped: placement.cramped ?? false, opened: true };
+}
+
+/** From where the card's top is now, as tall as what it holds, and moved up by what there is no room for below. */
+function boxOfContent(el: HTMLElement): DOMRect {
+  const { minHeight, maxHeight } = el.style;
+  el.style.minHeight = el.style.maxHeight = '';
+  const { left, top, width, height } = el.getBoundingClientRect();
+  Object.assign(el.style, { minHeight, maxHeight });
+  const { bottom } = roomBetweenBars(visibleArea());
+  return new DOMRect(left, Math.min(top, bottom - GAP - height), width, height);
 }
 
 /** How far the book can scroll up with the word still in sight below the book's name. */
