@@ -1074,23 +1074,28 @@ async function putPlaceLeft(): Promise<void> {
   if (readStored(PLACE_LEFT_KEY) === text) writeStored(PLACE_LEFT_KEY, JSON.stringify({ ...left, onShelf: true }));
 }
 
-async function writeBookPosition({ sectionIndex, scrollFraction, progress, story = null, textOffset, pageText, bookId }: PlaceOnShelf): Promise<void> {
+/** A shelf book with the reader's place in it. */
+export function leftAt(book: ShelfBook, { sectionIndex, scrollFraction, progress, story = null, textOffset, pageText }: PlaceOnShelf): ShelfBook {
+  // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
+  // is how far, when it is not known here yet (the text still being measured): it was the old place's.
+  const samePlace = book.sectionIndex === sectionIndex && book.textOffset === textOffset;
+  const text = pageText ?? (samePlace ? book.pageText : undefined);
+  const { textOffset: _, progress: _progress, story: _story, pageText: _pageText, ...rest } = book;
+  return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }), ...(text ? { pageText: text } : {}) };
+}
+
+async function writeBookPosition(place: PlaceOnShelf): Promise<void> {
   await changeBooks(async (store, firstMadeAt) => {
     const [open, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
     // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
     // opened is not on the shelf yet, and its place went onto that other copy.
-    const id = bookId ?? open;
+    const id = place.bookId ?? open;
     if (typeof id === 'string' && Array.isArray(shelf)) {
       queued(
         store.put(
           shelf.map((b) => {
             if (b.id !== id || openedSince(b, firstMadeAt)) return b;
-            // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So
-            // is how far, when it is not known here yet (the text still being measured): it was the old place's.
-            const samePlace = b.sectionIndex === sectionIndex && b.textOffset === textOffset;
-            const text = pageText ?? (samePlace ? b.pageText : undefined);
-            const { textOffset: _, progress: _progress, story: _story, pageText: _pageText, ...rest } = b;
-            return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }), ...(text ? { pageText: text } : {}) };
+            return leftAt(b, place);
           }),
           SHELF,
         ),

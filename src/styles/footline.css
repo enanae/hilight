@@ -226,7 +226,7 @@
   flex-direction: column-reverse;
   width: 236px;
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
-  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h, 0px) - 16px);
+  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h) - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px 0;
