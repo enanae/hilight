@@ -33,6 +33,15 @@ async function theTopLineIsWholeOrGone(ctx, size) {
   const overTheLine = (await strips(page)).filter(({ under }) => under > 10);
   assert.ok(overTheLine.every(({ opacity }) => opacity === '0'), `a line that is not cut is dark at rest (${JSON.stringify(overTheLine)})`);
 
+  await cutTheTopLine(page, 0);
+  const atATouch = await page.evaluate(() => {
+    const opacities = () => [...document.querySelectorAll('.pale-line')].map((strip) => getComputedStyle(strip).opacity).join(' ');
+    const before = opacities();
+    for (const type of ['touchstart', 'touchend']) window.__e2e.scroller().dispatchEvent(new TouchEvent(type));
+    return { before, after: opacities() };
+  });
+  assert.equal(atATouch.after, atATouch.before, 'a touch that does not move the page changes no line');
+
   await cutTheTopLine(page, 0.3);
   const [gone] = await strips(page);
   assert.equal(gone.opacity, '1', 'a line that is cut is gone');
@@ -42,6 +51,18 @@ async function theTopLineIsWholeOrGone(ctx, size) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'a word open' });
   const top = await page.evaluate(() => window.__e2e.openWord().getBoundingClientRect().top - window.__e2e.scroller().getBoundingClientRect().top);
   assert.ok(top > gone.under - 5, `Next starts at a word the reader sees (${top} px under the bar)`);
+
+  // To the word before it, in the line that is gone: the page glides there, and the line is shown on the way.
+  const lowest = page.evaluate(async () => {
+    let lowest = 0;
+    for (const end = performance.now() + 900; performance.now() < end; await new Promise(requestAnimationFrame)) {
+      const edge = window.__e2e.scroller().getBoundingClientRect().top;
+      for (const strip of document.querySelectorAll('.pale-line')) if (strip.style.opacity === '1') lowest = Math.max(lowest, strip.getBoundingClientRect().top - edge);
+    }
+    return lowest;
+  });
+  await page.key('ArrowLeft');
+  assert.ok((await lowest) < 5, `no line on the page is hidden while it glides (${await lowest} px under the bar)`);
   await page.close();
 }
 

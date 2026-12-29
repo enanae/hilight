@@ -18,8 +18,6 @@ const GONE_AT = 0.15;
 const UNDER_PX = 3;
 /** The line that gets paler, and the one before it, which is gone and not yet wholly under the bar. */
 const STRIPS = 2;
-/** The page stands still once it has not moved for this long. */
-const STILL_MS = 120;
 /** A word this far from the bar is no longer a place to go on searching from. */
 const FAR_PX = 600;
 /** Words whose tops are less apart than this are on the same line. */
@@ -53,8 +51,12 @@ interface Page {
 }
 
 export interface PaleLines {
-  /** The page has moved, or its words have been marked. */
-  follow(): void;
+  /** The page has moved, by the reader or by the app: once a frame. */
+  moved(): void;
+  /** The page has not moved for a moment. */
+  rested(): void;
+  /** The words of the section have been found: its lines are known from now on. */
+  wordsChanged(): void;
   stop(): void;
 }
 
@@ -72,7 +74,7 @@ export function createPaleLines({ scroller, content, vertical, words, firstWord 
   const strips = Array.from({ length: STRIPS }, () => addStrip(scroller));
   let last: { word: HTMLElement; at: number } | null = null;
   let fingerDown = false;
-  let stillTimer: ReturnType<typeof setTimeout> | undefined;
+  let still = true;
 
   /** Where in the words to start the search: the word found last if it is still near the bar. */
   function startOfSearch(all: readonly HTMLElement[], edge: number): number {
@@ -97,7 +99,7 @@ export function createPaleLines({ scroller, content, vertical, words, firstWord 
     return lines;
   }
 
-  function draw(goneOf: typeof shareGone, still: boolean): void {
+  function draw(goneOf: typeof shareGone): void {
     const edge = scroller.getBoundingClientRect().top;
     const from = scroller.scrollTop;
     const lines = vertical() || from <= 0 ? [] : linesAt(edge);
@@ -115,27 +117,31 @@ export function createPaleLines({ scroller, content, vertical, words, firstWord 
     });
   }
 
-  function follow(): void {
-    draw(shareGone, false);
-    clearTimeout(stillTimer);
-    stillTimer = setTimeout(() => {
-      if (!fingerDown) draw(shareGoneAtRest, true);
-    }, STILL_MS);
+  /** No finger holds the page: it stays where it is, and no line is left half pale. */
+  function settle(): void {
+    if (still && !fingerDown) draw(shareGoneAtRest);
   }
 
   const onTouch = (event: TouchEvent) => {
     fingerDown = event.touches.length > 0;
-    if (!fingerDown) follow();
+    settle();
   };
   const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
   for (const type of touches) scroller.addEventListener(type, onTouch, { passive: true });
-  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(follow);
+  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(settle);
   for (const box of [scroller, content]) resized?.observe(box);
 
   return {
-    follow,
+    moved() {
+      still = false;
+      draw(shareGone);
+    },
+    rested() {
+      still = true;
+      settle();
+    },
+    wordsChanged: settle,
     stop() {
-      clearTimeout(stillTimer);
       resized?.disconnect();
       for (const type of touches) scroller.removeEventListener(type, onTouch);
       for (const strip of strips) strip.remove();

@@ -143,7 +143,7 @@ function followScreen({ options, reader, vertical, paging, place, part, updatePr
     paleLines.stop,
     // A chapter's lines are found from its words, so they are looked for once all are marked.
     effect(() => {
-      if (!reader.marking.value) requestAnimationFrame(paleLines.follow);
+      if (!reader.marking.value) requestAnimationFrame(paleLines.wordsChanged);
     }),
     // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
     // pages once the screen shows.
@@ -153,11 +153,15 @@ function followScreen({ options, reader, vertical, paging, place, part, updatePr
       firstWord,
       ...(options.inFocus && { inFocus: options.inFocus }),
       onScrolled: () => {
-        paleLines.follow();
         updateProgress();
         part.update();
       },
-      onRested: place.scrollRested,
+      // After what reads the page in the same frame: moving the strips changes the layout.
+      onMoved: paleLines.moved,
+      onRested: () => {
+        place.scrollRested();
+        paleLines.rested();
+      },
       onPressed: place.holdWhileMarking,
     }, view.content),
   ];

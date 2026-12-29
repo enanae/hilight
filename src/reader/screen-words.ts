@@ -110,7 +110,12 @@ function wordNearTheTop(screen: Screen, spans: HTMLElement[], box: DOMRect, befo
     if (steps >= FIRST_WORD_STEPS) return null;
     index--;
   }
-  return before(spans[index]!) ? null : index;
+  // On from a line that the top edge cuts, which the hit test finds first.
+  for (let steps = 0; index < spans.length && before(spans[index]!); steps++) {
+    if (steps >= FIRST_WORD_STEPS) return null;
+    index++;
+  }
+  return index < spans.length ? index : null;
 }
 
 /** The runs on screen and a screen's worth either side, as a range [from, to): marked before the section is drawn. */
