@@ -98,7 +98,7 @@
 .part-looks-levels {
   grid-auto-flow: row;
 }
-.part-looks-row:has(.part-look-short + *) {
+.part-looks-short-and-text {
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
 .part-where {
@@ -218,11 +218,11 @@
   border-radius: var(--radius);
 }
 /* What has no shape of its own stands close to the lines above and below it, and has room only to the sides. */
-[data-panel-chosen]:is(.own-panel-part, :has(> .own-button-shows, > .own-panel-part)) {
+[data-panel-chosen]:is(.own-panel-part, .own-panel-look-line, .own-panel-look-short) {
   position: relative;
   outline: none;
 }
-[data-panel-chosen]:is(.own-panel-part, :has(> .own-button-shows, > .own-panel-part))::after {
+[data-panel-chosen]:is(.own-panel-part, .own-panel-look-line, .own-panel-look-short)::after {
   content: '';
   position: absolute;
   inset: 1px -4px;

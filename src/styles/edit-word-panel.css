@@ -12,7 +12,7 @@
   background: var(--desk);
   box-shadow: var(--shadow-up);
 }
-.hl-popup:has(.edit-panel-bar) {
+.word-panel-edited {
   padding-bottom: 0;
 }
 .word-panel-low-card .edit-panel-bar {
@@ -246,11 +246,11 @@
 }
 
 /* --- On the panel --- */
-.hl-popup:has(.edit-panel-bar) :is(.own-panel-place, .own-panel-part) {
+.word-panel-edited :is(.own-panel-place, .own-panel-part) {
   touch-action: none;
   cursor: grab;
 }
-.hl-popup:has(.edit-panel-bar) :is(.own-panel-place, .own-panel-part, .word-panel-low-line) * {
+.word-panel-edited :is(.own-panel-place, .own-panel-part, .word-panel-low-line) * {
   cursor: grab;
 }
 /* A finger rests on it, and it comes loose. */

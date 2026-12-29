@@ -115,13 +115,14 @@ function Looks({ id, now, area, subject, isOff, onChoose }: LooksProps): JSX.Ele
     );
   const short = buttons.filter((look) => look === 'short');
   const named = buttons.filter((look) => look !== 'short');
+  const hasText = looks.length > buttons.length;
   return (
     <div class="part-looks" role="group" aria-label="How it looks" inert={isOff}>
       {named.length > 0 && <div class={`part-looks-row part-looks-${id === 'levels' ? 'levels' : named.length}`}>{named.map(asButton)}</div>}
-      {(short.length > 0 || looks.length > buttons.length) && (
-        <div class="part-looks-row">
+      {(short.length > 0 || hasText) && (
+        <div class={short.length > 0 && hasText ? 'part-looks-row part-looks-short-and-text' : 'part-looks-row'}>
           {short.map(asButton)}
-          {looks.length > buttons.length &&
+          {hasText &&
             cell(
               asText,
               'Show the text, with no button',

@@ -203,7 +203,7 @@ function InRow({ placed, area, subject, letters }: RowsPlace & { placed: Placed 
   const { id, look } = placed;
   const isText = id === 'definition' && (look === 'line' || !subject.covered);
   return (
-    <div {...drawnAs(id, area)} class={`own-panel-place own-panel-place-${id} own-panel-look-${look}`} style={{ minWidth: `${widthInRow(placed, letters)}px` }}>
+    <div {...drawnAs(id, area)} class={`own-panel-place own-panel-place-${id} own-panel-look-${isText ? 'line' : look}`} style={{ minWidth: `${widthInRow(placed, letters)}px` }}>
       {isText ? <PartInFull id={id} subject={subject} /> : isButton(look) && <PartButton id={id} look={look} area={area} subject={subject} />}
     </div>
   );

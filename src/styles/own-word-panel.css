@@ -222,7 +222,7 @@
 .hl-popup-controls.own-panel-rows {
   padding: 0 var(--panel-gutter) var(--space-4);
 }
-.own-panel-row-place:not(:has(*)) {
+.own-panel-row-place:empty {
   display: none;
 }
 .own-panel-row {

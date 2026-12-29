@@ -135,25 +135,43 @@ async function openChoices(ctx, settings = {}) {
   await page.clickButton('Menu');
   await page.clickButton('Word panel');
   await page.clickButton('Panel and text size', { within: '.edit-panel-bar' });
-  await page.waitFor(() => document.querySelector('.edit-panel-choices .panel-choices') !== null, { message: 'the choices' });
+  await page.waitFor(() => document.querySelector('.edit-panel-choices .panel-choices-steps') !== null, { message: 'the choices' });
   await wait(page, 500);
   return page;
 }
 
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-word-panel')));
-const choiceAt = (page, name) => page.evaluate((said) => [...document.querySelectorAll('.edit-panel-choices button')].find((button) => button.textContent.startsWith(said)).getBoundingClientRect().top, name);
+const choiceShown = (page) => page.evaluate(() => document.querySelector('.panel-choices-steps b').textContent);
+
+/** Presses the arrow to the next panel until this one is shown. The arrow stays under the finger all the way. */
+async function goToPanel(page, name) {
+  const arrow = () => page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.panel-choices-steps button')].at(-1)));
+  const { x, y } = await arrow();
+  for (let press = 0; press < 5 && (await choiceShown(page)) !== name; press++) {
+    await page.click(x, y);
+    await wait(page, 500);
+    const now = await arrow();
+    assert.ok(Math.hypot(now.x - x, now.y - y) <= 1, `the arrow is where it was after ${await choiceShown(page)}`);
+  }
+  assert.equal(await choiceShown(page), name);
+}
 
 export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
   const page = await openChoices(ctx);
-  const before = await choiceAt(page, 'Full');
-  for (const name of ['Full', 'Small', 'Largest', 'Standard']) {
-    await page.clickButton(name, { within: '.edit-panel-choices' });
-    await wait(page, 500);
+  const isWhole = async (name) => {
     const now = await places(page);
     assertNothingIsCutOrCovered(now);
-    assert.ok(Math.abs((await choiceAt(page, 'Full')) - before) <= 1, `the choices are where they were after ${name}`);
     assert.ok(now.panel.top >= 0, `all of the panel is on the screen with ${name}`);
+  };
+  for (const name of ['Full', 'Small']) {
+    await goToPanel(page, name);
+    await isWhole(name);
   }
+  await page.clickButton('Largest', { within: '.edit-panel-choices', partial: true });
+  await wait(page, 500);
+  await isWhole('the largest letters');
+  await goToPanel(page, 'Standard');
+  await isWhole('Standard');
   assert.equal((await stored(page)).all.now.letters, 3, 'the size of the letters stays with another panel');
   await page.clickButton('Done', { within: '.edit-panel-bar' });
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'the panel without the choices' });
@@ -162,25 +180,24 @@ export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
 
 export async function undoGivesBackThePanelFromBefore(ctx) {
   const page = await openChoices(ctx);
-  await page.clickButton('Small', { within: '.edit-panel-choices' });
+  await goToPanel(page, 'Full');
   await page.clickButton('Undo', { within: '.edit-panel-bar' });
   await wait(page, 300);
   assert.deepEqual(await stored(page), {}, 'nothing is chosen, as before');
 }
 
+/** The question is only there for those who have books in several languages. */
 export async function aPanelCanBeForOneLanguage(ctx) {
-  const page = await openChoices(ctx);
-  await page.clickButton('Only Spanish', { within: '.edit-panel-choices' });
-  await page.clickButton('Small', { within: '.edit-panel-choices' });
-  await wait(page, 300);
+  const page = await openChoices(ctx, { otherBook: ctx.books.german });
+  await page.clickButton('Only Spanish books', { within: '.edit-panel-choices' });
+  await goToPanel(page, 'Full');
   const kept = await stored(page);
   assert.ok(kept.only.es && kept.all === undefined, 'only for Spanish');
 }
 
 export async function theChoicesStandClearOfTheCardOnAComputer(ctx) {
   const page = await openChoices(ctx, LAPTOP);
-  await page.clickButton('Full', { within: '.edit-panel-choices' });
-  await wait(page, 500);
+  await goToPanel(page, 'Full');
   const now = await places(page);
   assertNothingIsCutOrCovered(now);
   assert.ok(now.panel.top >= 0, 'all of the card is on the screen');

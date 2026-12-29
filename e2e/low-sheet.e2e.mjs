@@ -63,10 +63,11 @@ async function drag(page, x, y, dy, steps = 16) {
   await wait(page, 700);
 }
 
-export async function openCasa(ctx, { setup = null, ...settings } = {}) {
+export async function openCasa(ctx, { setup = null, otherBook = null, ...settings } = {}) {
   const page = await ctx.newPage(settings);
   if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
+  if (otherBook) await page.openBook(otherBook);
   await page.openBook(ctx.books.spanish);
   await tapWord(page, 'casa', 0);
   return page;
