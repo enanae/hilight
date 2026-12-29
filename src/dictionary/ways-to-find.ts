@@ -89,16 +89,20 @@ const firstOf = (forms: readonly string[], { language, template, limit, signal }
 
 /**
  * The word's own page: under the form it is printed in, or the usual word of one printed without its vowels. The likeliest
- * form is asked for alone, as it most often has a page, and the others at once.
+ * form is asked for alone, as it most often has a page, then the names it may be together, and the ordinary word last: a
+ * word looked up ahead of the reader is to cost few requests at once.
  */
 async function ownPage(attempt: Attempt): Promise<LookupResult> {
   const { language, word, vowelled, present, exact, template, limit, signal, firstForms, pageReads } = attempt;
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
   const pageOf = (form: string) => formLookup(language, form, template, limit, vowelled, false, { present }, pageReads);
   const [likeliest = word, ...others] = usual ? [usual, ...firstForms] : firstForms;
-  const result = await firstSettled([pageOf(likeliest)], signal);
-  if (!isMissing(result, signal)) return result;
-  return firstSettled([...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt), ...others.slice(-1).map(pageOf)], signal);
+  const steps = [[pageOf(likeliest)], [...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt)], others.slice(-1).map(pageOf)];
+  let result: LookupResult = { ok: false, reason: 'not-found' };
+  for (const step of steps) {
+    if (isMissing(result, signal)) result = await firstSettled(step, signal);
+  }
+  return result;
 }
 
 /** A capital letter of the Latin alphabet, as the names of the English part have. */
