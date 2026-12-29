@@ -83,7 +83,8 @@ régime	Noun	diet; bunch (of bananas); regime
 balance	Noun	scales, balance
 balance	Verb	he, she or it swings, balances; throws away
 petit	Adjective	small, little
-manche	Noun	handle; sleeve
+manche	Noun	sleeve; handle (le manche)
+manche	Proper noun	the English Channel (la Manche)
 agrandit	Verb	he, she or it makes bigger, made bigger
 grandit	Verb	he, she or it grows, grew
 monnaie	Noun	change (coins); currency

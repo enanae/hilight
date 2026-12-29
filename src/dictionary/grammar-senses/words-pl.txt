@@ -223,3 +223,5 @@ zrobiony	Adjective	made, done
 zrobiona	Adjective	made, done
 prawdopodobnie	Adverb	probably
 dosyć	Adverb	quite; enough (mam dosyć: I've had enough)
+panie	Noun	sir (calling a man); ladies
+nowym	Adjective	new

@@ -7,6 +7,7 @@ import { forgetCompounds } from '../src/dictionary/compound-parts';
 import { lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { withLayers } from '../src/dictionary/definition-layers';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 
 vi.mock('../src/vocab/db', () => ({
@@ -93,6 +94,15 @@ describe('looking up one of the book names', () => {
   const fetchMock = vi.fn<typeof fetch>();
   const PAGES: Record<string, unknown> = {
     baba: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'drool' }] }] },
+    ken: { es: [{ partOfSpeech: 'Verb', language: 'Spanish', definitions: [{ definition: 'to know' }] }] },
+    Ken: {
+      en: [
+        { partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'A male given name' }] },
+        { partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'a doll' }] },
+      ],
+    },
+    франций: { ru: [{ partOfSpeech: 'Noun', language: 'Russian', definitions: [{ definition: 'francium' }] }] },
+    Франция: { ru: [{ partOfSpeech: 'Proper noun', language: 'Russian', definitions: [{ definition: 'France' }] }] },
     Dios: { es: [{ partOfSpeech: 'Proper noun', language: 'Spanish', definitions: [{ definition: 'God' }] }] },
   };
   beforeEach(() => {
@@ -108,7 +118,7 @@ describe('looking up one of the book names', () => {
     forgetMisses();
     forgetCompounds();
     forgetRemembered();
-    setBookNames('es', { names: new Set(['baba', 'dios']), mostly: new Set(['rosa']) });
+    setBookNames('es', { names: new Set(['baba', 'dios', 'ken']), mostly: new Set(['rosa']) });
   });
   afterEach(() => setBookNames(null, null));
 
@@ -129,6 +139,22 @@ describe('looking up one of the book names', () => {
   it('shows the name\'s own page when it has one', async () => {
     const result = await lookupWord('es', 'dios', { printed: 'Dios', opening: true });
     expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['God']);
+  });
+
+  it('gives a name without a page in its language the name\'s lines of the English part', async () => {
+    const result = await lookupWord('es', 'ken', { printed: 'Ken', opening: true });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['A male given name']);
+  });
+
+  it('asks for the dictionary form of a name in another case before the ordinary word: "of France" is no "francium"', async () => {
+    const result = await lookupWord('ru', 'франции', { printed: 'Франции', opening: false });
+    expect(result.ok && result.entry.word).toBe('Франция');
+  });
+
+  it('puts HiLight\'s own definition of the name before the word its letters spell', () => {
+    useGrammarSenses('es', 'dios\tNoun\ta god\ndios\tProper noun\tGod (the one)');
+    const entry = { word: 'Dios', phonetic: '', definitions: [{ partOfSpeech: 'Proper noun', text: 'God' }] };
+    expect(withLayers('es', 'dios', entry, false).definitions.map((d) => d.text)).toEqual(['God (the one)', 'a god', 'God']);
   });
 
   it('leaves the same word in lower case an ordinary word', async () => {

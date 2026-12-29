@@ -207,3 +207,5 @@
 сильнее	Adverb	stronger, more strongly
 повезло	Verb	was lucky (мне повезло: I was lucky)
 томом	Noun	Tom (с Томом: with Tom); volume (of a book)
+томе	Proper noun	Tom (о Томе: about Tom)
+томе	Noun	volume (a book)

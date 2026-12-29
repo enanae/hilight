@@ -201,3 +201,5 @@ glæder	Verb	pleases; looks forward (glæder sig: looks forward to something)
 findes	Verb	exists, is found (der findes: there is)
 ondt	Noun	pain (det gør ondt: it hurts); evil
 flydende	Adjective	fluent; liquid, floating
+herren	Noun	the gentleman, the man
+herren	Proper noun	the Lord (God)

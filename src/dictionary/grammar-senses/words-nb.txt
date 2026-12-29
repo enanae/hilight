@@ -178,3 +178,4 @@ uleste	Adjective	unread
 inni	Preposition	in, inside
 upopularitet	Noun	unpopularity
 høres	Verb	sounds (det høres bra ut: it sounds good); is heard
+tim	Proper noun	Tim (a first name)
