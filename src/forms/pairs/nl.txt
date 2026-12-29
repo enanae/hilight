@@ -97,6 +97,7 @@ diëtiste diëtist
 docente docent
 doelman
 doelvrouw
+doeners doener
 doffer
 doorlopend
 dorpsgenote dorpsgenoot
@@ -321,6 +322,7 @@ samengesteld samenstellen
 samenhangend
 samenwerkend
 schaatsster schaatser
+scharrelaars scharrelaar
 schilderes schilder
 schitterend
 schokkend
@@ -335,6 +337,7 @@ skiester skiër
 slagman
 slagvrouw
 slavin slaaf
+slijper
 sociologe socioloog
 soedanese soedanees
 somalische somaliër
@@ -343,8 +346,10 @@ speelster speler
 spionne spion
 spreekster spreker
 sprekend
+springer
 stagiaire stagiair
 stammoeder
+stampers stamper
 stamvader
 stemactrice stemacteur
 stewardess steward

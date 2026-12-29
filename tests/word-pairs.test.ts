@@ -65,6 +65,10 @@ describe('all forms of a word have one level', () => {
   it.each([
     ['en', ['developer', 'develop'], ['developer', 'develop']],
     ['de', ['bekannt', 'bekannten', 'bekennen'], ['bekannt', 'bekannt', 'bekennen']],
+    // The dictionary calls these "agent noun of fahren", "verbal noun of anziehen".
+    ['de', ['Fahrerin', 'Fahrern', 'Lehrerinnen', 'Anzüge', 'fährt'], ['Fahrer', 'Fahrer', 'Lehrer', 'Anzug', 'fahren']],
+    ['sv', ['pressningen', 'liggaren', 'pressade'], ['pressning', 'liggare', 'pressa']],
+    ['en', ['drawers', 'drew'], ['drawer', 'draw']],
     ['fr', ['étonnante', 'étonner'], ['étonnant', 'étonner']],
     ['ru', ['его', 'тома'], ['его', 'том']],
     ['fi', ['vanhemmat', 'hän', 'he'], ['vanhempi', 'hän', 'he']],

@@ -12,7 +12,9 @@
  * - two for a man and a woman that share no stem, Hindi भाई "brother" and बहन "sister", and likewise "boar" and "sow"
  *   or, with another word at the end, "Geschäftsmann" and "Geschäftsfrau";
  * - a word made from another one, "develop" and "developer", and so an adjective that began as a participle and has a
- *   definition of its own: German "bekannt" (known; bekennen is to confess), French "étonnant" (surprising);
+ *   definition of its own: German "bekannt" (known; bekennen is to confess), French "étonnant" (surprising). The tables
+ *   have a noun under its verb where Wiktionary calls it "agent noun of" or "verbal noun of" the verb: "drawer" under
+ *   draw, German "Fahrer" (driver) under fahren, "Anzug" (suit) under anziehen;
  * - pronouns for different persons, and "his", "her", "their". In a language whose nouns have no cases, "me" and "I" too.
  *
  * The lists in src/forms/pairs/ name the words, one on each line:

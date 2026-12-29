@@ -1,12 +1,81 @@
+Abbesteller
+Abblitzer
+Abbrecherin Abbrecher
+Abbrecherinnen Abbrecher
+Abbrechern Abbrecher
+Abbrechers Abbrecher
 Abenteuerin Abenteurer
 Abenteurerin Abenteurer
+Abernter
+Abfahrer
+Abfasserin Abfasser
+Abfasserinnen Abfasser
+Abfragerin Abfrager
+Abfragerinnen Abfrager
+Abgeher
 Abgeordnete Abgeordneter
 Abgesandte Abgesandter
+Abheberin Abheber
+Abheberinnen Abheber
+Abholerin Abholer
+Abholerinnen Abholer
+Abhörerin Abhörer
+Abhörerinnen Abhörer
 Abiturientin Abiturient
+Abklärers Abklärer
+Ablader
+Ableiter
+Abmäherin Abmäher
+Abmäherinnen Abmäher
+Abnager
 Abnehmerin Abnehmer
 Abonnentin Abonnent
+Abonniererin Abonnierer
+Abonniererinnen Abonnierer
+Abputzerin Abputzer
+Abputzerinnen Abputzer
+Abreißerin Abreißer
+Abreißerinnen Abreißer
+Abreißers Abreißer
+Abräumerin Abräumer
+Abräumerinnen Abräumer
+Abräumern Abräumer
+Abräumers Abräumer
+Absagers Absager
+Abschießerin Abschießer
+Abschießerinnen Abschießer
+Abschleiferin Abschleifer
+Abschleiferinnen Abschleifer
+Abschließerin Abschließer
+Abschließerinnen Abschließer
+Abschneiderin Abschneider
+Abschneiderinnen Abschneider
+Abschneidern Abschneider
+Abschneiders Abschneider
+Abschöpfungen Abschöpfung
 Absenderin Absender
+Absicherern Absicherer
+Absicherers Absicherer
+Absicherin Absicherer
+Absicherinnen Absicherer
+Abspieler
+Abspringerin Abspringer
+Abspringerinnen Abspringer
+Abspringern Abspringer
+Abspringers Abspringer
+Abstoßer
+Absucherin Absucher
+Absucherinnen Absucher
+Absuchers Absucher
 Abwehrspielerin Abwehrspieler
+Abweicherin Abweicher
+Abweicherinnen Abweicher
+Abweichers Abweicher
+Abwürger
+Abzeichner
+Abzähler
+Abzäuner
+Abänderer
 Achtklässlerin Achtklässler
 Adjutantin Adjutant
 Admiralin Admiral
@@ -19,6 +88,7 @@ Ahnin Ahn
 Akademikerin Akademiker
 Akrobatin Akrobat
 Akteurin Akteur
+Aktivierer
 Aktivistin Aktivist
 Albanerin Albaner
 Algerierin Algerier
@@ -32,34 +102,101 @@ Amerikanerin Amerikaner
 Amtskollegin Amtskollege
 Analphabetin Analphabet
 Anarchistin Anarchist
+Anbeterin Anbeter
+Anbeterinnen Anbeter
 Anbieterin Anbieter
 Anchorman
 Anchorwoman
 Andersdenkende Andersdenkender
 Androidin Androide
+Anforderern Anforderer
+Anforderers Anforderer
+Anforderin Anforderer
+Anforderinnen Anforderer
 Anfängerin Anfänger
+Anfängern Anfänger
+Anfängers Anfänger
 Anführerin Anführer
 Angehörige Angehöriger
 Angeklagte Angeklagter
+Anglerin Angler
+Anglerinnen Angler
+Anglern Angler
+Anglers Angler
 Anglistin Anglist
+Anhalterin Anhalter
+Anhalterinnen Anhalter
+Anhaltern Anhalter
+Anhalters Anhalter
+Anheber
 Anhängerin Anhänger
+Animierers Animierer
 Anklagende Anklagender
+Ankleber
 Anklägerin Ankläger
+Ankäuferin Ankäufer
+Ankäuferinnen Ankäufer
+Ankäufern Ankäufer
+Ankäufers Ankäufer
+Ankündigerin Ankündiger
+Ankündigerinnen Ankündiger
 Anlegerin Anleger
+Anleiterin Anleiter
+Anleiterinnen Anleiter
+Anliegerin Anlieger
+Anliegerinnen Anlieger
+Anonymisierer
 Anruferin Anrufer
+Anscheißer
+Anschießer
+Anschleicherin Anschleicher
+Anschleicherinnen Anschleicher
+Anschließerin Anschließer
+Anschließerinnen Anschließer
+Anschwärzerin Anschwärzer
+Anschwärzerinnen Anschwärzer
+Ansiedlerin Ansiedler
+Ansiedlerinnen Ansiedler
+Anspieler
+Anspornerin Ansporner
+Anspornerinnen Ansporner
+Anstachlerin Anstachler
+Anstachlerinnen Anstachler
+Anstifterin Anstifter
+Anstifterinnen Anstifter
+Anstiftern Anstifter
+Anstifters Anstifter
+Anstoßer
+Ansucherin Ansucher
+Ansucherinnen Ansucher
+Ansuchers Ansucher
 Anthropologin Anthropologe
 Antifaschistin Antifaschist
 Antiquarin Antiquar
 Antiquitätenhändlerin Antiquitätenhändler
 Antisemitin Antisemit
 Anwenderin Anwender
+Anwenderinnen Anwender
 Anwohnerin Anwohner
 Anwältin Anwalt
+Anwärmer
 Anwärterin Anwärter
+Anzieher
+Anzuge Anzug
+Anzuges Anzug
+Anzugs Anzug
+Anzähler
+Anzüge Anzug
+Anzügen Anzug
 Apothekerin Apotheker
+Applaudeur
+Applaudierer
+Applausklatscher
 Araberin Araber
 Arbeitende Arbeitender
 Arbeiterin Arbeiter
+Arbeitern Arbeiter
+Arbeiters Arbeiter
 Arbeitgeberin Arbeitgeber
 Arbeitnehmerin Arbeitnehmer
 Arbeitskollegin Arbeitskollege
@@ -79,27 +216,110 @@ Asylantin Asylant
 Asylbewerberin Asylbewerber
 Atheistin Atheist
 Athletin Athlet
+Atmern Atmer
+Atmers Atmer
+Atomisierer
 Attentäterin Attentäter
+Aufbauscherin Aufbauscher
+Aufbauscherinnen Aufbauscher
+Aufbewahrer
+Aufbieterin Aufbieter
+Aufbieterinnen Aufbieter
+Aufbleiber
+Aufforderern Aufforderer
+Aufforderers Aufforderer
+Aufforderin Aufforderer
+Aufforderinnen Aufforderer
+Aufgeherin Aufgeher
+Aufgeherinnen Aufgeher
+Aufgehern Aufgeher
+Aufgehers Aufgeher
+Aufheber
+Aufholer
+Aufkündiger
+Auflader
+Aufmacher
+Aufplusterer
+Aufsagers Aufsager
+Aufschießer
+Aufschließerin Aufschließer
+Aufschließerinnen Aufschließer
+Aufschneiderin Aufschneider
+Aufschneiderinnen Aufschneider
+Aufschneiders Aufschneider
 Aufseherin Aufseher
+Aufspielerin Aufspieler
+Aufspielerinnen Aufspieler
 Aufsteigerin Aufsteiger
+Aufstoßer
 Aufständische Aufständischer
+Aufsucherin Aufsucher
+Aufsucherinnen Aufsucher
+Aufsuchers Aufsucher
 Auftragsmörderin Auftragsmörder
+Aufwuchse Aufwuchs
+Aufwuchsen Aufwuchs
+Aufwuchses Aufwuchs
+Aufwärmer
+Aufzeichner
+Aufzählerin Aufzähler
+Aufzählerinnen Aufzähler
 Augenärztin Augenarzt
 Augsburgerin Augsburger
 Ausbilderin Ausbilder
+Ausbildnerin Ausbildner
+Ausbildnerinnen Ausbildner
+Ausbildnern Ausbildner
+Ausbildners Ausbildner
+Ausbrecherin Ausbrecher
+Ausbrecherinnen Ausbrecher
+Ausbrechers Ausbrecher
+Ausdrückerin Ausdrücker
+Ausdrückerinnen Ausdrücker
+Ausfragerin Ausfrager
+Ausfragerinnen Ausfrager
+Ausgeher
+Ausheberin Ausheber
+Ausheberinnen Ausheber
+Auskundschafter
+Auslader
+Auslagerin Auslagerer
+Auslagerinnen Auslagerer
 Ausländerin Ausländer
+Ausparker
+Auspresserin Auspresser
+Auspresserinnen Auspresser
+Ausquetscherin Ausquetscher
+Ausquetscherinnen Ausquetscher
 Ausreisserin Ausreisser
+Ausscheider
+Ausschließerin Ausschließer
+Ausschließerinnen Ausschließer
+Ausspionierungen Ausspionierung
+Ausspähers Ausspäher
 Aussteigerin Aussteiger
+Ausstoßer
+Aussucherin Aussucher
+Aussucherinnen Aussucher
+Aussuchers Aussucher
 Austauschschülerin Austauschschüler
 Austauschstudentin Austauschstudent
+Austeilerin Austeiler
+Austeilerinnen Austeiler
 Australierin Australier
+Auswringerin Auswringer
+Auswringerinnen Auswringer
+Auszeichner
 Auszubildende Auszubildender
 Autofahrerin Autofahrer
+Automatisierer
 Automechanikerin Automechaniker
 Autorin Autor
 Azubine Azubi
 Babysitterin Babysitter
 Bademeisterin Bademeister
+Bagatellisiererin Bagatellisierer
+Bagatellisiererinnen Bagatellisierer
 Balletttänzerin Balletttänzer
 Bankerin Banker
 Bankkauffrau
@@ -121,20 +341,93 @@ Bayerin Bayer
 Beachvolleyballerin Beachvolleyballer
 Beamte Beamter
 Beamtin Beamter
+Bearbeiterin Bearbeiter
+Bearbeiterinnen Bearbeiter
+Bearbeitern Bearbeiter
+Bearbeiters Bearbeiter
 Bedienerin Bediener
 Bedienstete Bediensteter
+Befragerin Befrager
+Befragerinnen Befrager
+Beförderern Beförderer
+Beförderers Beförderer
+Beförderin Beförderer
+Beförderinnen Beförderer
+Befürworterin Befürworter
+Befürworterinnen Befürworter
+Befürwortern Befürworter
+Befürworters Befürworter
+Begeisterer
 Begleiterin Begleiter
+Begrüßerin Begrüßer
+Begrüßerinnen Begrüßer
+Begünstigerin Begünstiger
+Begünstigerinnen Begünstiger
+Beheberin Beheber
+Beheberinnen Beheber
 Beherrscherin Beherrscher
+Beifallklatscher
+Beileger
+Beispringerin Beispringer
+Beispringerinnen Beispringer
+Bekunderin Bekunder
+Bekunderinnen Bekunder
+Belader
 Belgierin Belgier
+Belächler
 Benutzerin Benutzer
 Beobachterin Beobachter
+Beraterin Berater
+Beraterinnen Berater
+Beratern Berater
+Beraters Berater
 Berichterstatterin Berichterstatter
+Berichtigerin Berichtiger
+Berichtigerinnen Berichtiger
 Berlinerin Berliner
 Bernadette Bernd
 Bernauerin Bernauer
 Bernerin Berner
+Beschauer
+Bescheißer
+Beschießer
+Beschlagnahme
+Beschließerin Beschließer
+Beschließerinnen Beschließer
+Beschmiererin Beschmierer
+Beschmiererinnen Beschmierer
+Beschmutzerin Beschmutzer
+Beschmutzerinnen Beschmutzer
+Beschmutzern Beschmutzer
+Beschmutzers Beschmutzer
+Beschreiberin Beschreiber
+Beschreiberinnen Beschreiber
+Beschreibers Beschreiber
+Beschwichtigerin Beschwichtiger
+Beschwichtigerinnen Beschwichtiger
+Beschäftigerin Beschäftiger
+Beschäftigerinnen Beschäftiger
+Besichtigerin Besichtiger
+Besichtigerinnen Besichtiger
+Besiedlerin Besiedler
+Besiedlerinnen Besiedler
+Besiegerin Besieger
+Besiegerinnen Besieger
 Besitzerin Besitzer
+Besitzern Besitzer
+Besitzers Besitzer
+Bestatterin Bestatter
+Bestatterinnen Bestatter
+Bestattern Bestatter
+Bestatters Bestatter
+Bestellerin Besteller
+Bestellerinnen Besteller
+Bestellern Besteller
+Bestellers Besteller
 Besucherin Besucher
+Beterin Beter
+Beterinnen Beter
+Beters Beter
 Betreiberin Betreiber
 Betreuerin Betreuer
 Betriebsleiterin Betriebsleiter
@@ -142,10 +435,32 @@ Betriebsrätin Betriebsrat
 Betriebswirtin Betriebswirt
 Betrügerin Betrüger
 Bettlerin Bettler
+Beurkunder
+Beurteiler
 Bevollmächtigte Bevollmächtigter
+Bewahrerin Bewahrer
+Bewahrerinnen Bewahrer
+Bewahrern Bewahrer
+Bewahrers Bewahrer
+Beweihräucherer
 Bewerberin Bewerber
+Bewerter
+Bewohnerin Bewohner
+Bewohnerinnen Bewohner
+Bewohnern Bewohner
+Bewohners Bewohner
 Bewunderin Bewunderer
+Bezeichnerin Bezeichner
+Bezeichnerinnen Bezeichner
+Bezeugerin Bezeuger
+Bezeugerinnen Bezeuger
 Bezieherin Bezieher
+Bezieherinnen Bezieher
+Bezweifelung
+Bezwingerin Bezwinger
+Bezwingerinnen Bezwinger
+Bezwingern Bezwinger
+Bezwingers Bezwinger
 Biathletin Biathlet
 Bibliothekarin Bibliothekar
 Bielefelderin Bielefelder
@@ -158,17 +473,34 @@ Biolehrerin Biolehrer
 Biologielehrerin Biologielehrer
 Biologin Biologe
 Bischöfin Bischof
+Blendern Blender
+Blenders Blender
+Blockiererin Blockierer
+Blockiererinnen Blockierer
+Bloßlegerin Bloßleger
+Bloßlegerinnen Bloßleger
+Bloßstellerin Bloßsteller
+Bloßstellerinnen Bloßsteller
 Blumenhändlerin Blumenhändler
 Blumenverkäuferin Blumenverkäufer
+Blutern Bluter
+Bluters Bluter
 Blutsverwandte Blutsverwandter
 Bodybuilderin Bodybuilder
+Bohrern Bohrer
+Bohrers Bohrer
 Bosnierin Bosnier
 Botanikerin Botaniker
 Botschafterin Botschafter
 Boxerin Boxer
 Brandstifterin Brandstifter
 Brasilianerin Brasilianer
+Brater
 Braut
+Bremserin Bremser
+Bremserinnen Bremser
+Bremsern Bremser
+Bremsers Bremser
 Brieffreundin Brieffreund
 Briefträgerin Briefträger
 Brillenträgerin Brillenträger
@@ -178,6 +510,7 @@ Bräutigam
 Buchbinderin Buchbinder
 Buchhalterin Buchhalter
 Buchhändlerin Buchhändler
+Buchstabierer
 Bulgarin Bulgare
 Bundeskanzlerin Bundeskanzler
 Bundesministerin Bundesminister
@@ -213,62 +546,137 @@ Christin Christ
 Coachin Coach
 Coiffeuse Coiffeur
 Comiczeichnerin Comiczeichner
+Computerisierer
 Cousine Cousin
 Dachdeckerin Dachdecker
+Darbieterin Darbieter
+Darbieterinnen Darbieter
 Datenschutzbeauftragte Datenschutzbeauftragter
 Dauphine Dauphin
+Deaktivierer
 Dealerin Dealer
 Debütantin Debütant
+Deklarierer
+Dementierer
+Demilitarisierer
 Demokratin Demokrat
 Demonstrantin Demonstrant
 Denkerin Denker
 Denunziantin Denunziant
+Denunziererin Denunzierer
+Denunziererinnen Denunzierer
+Deponierer
 Dermatologin Dermatologe
+Desensibilisierer
+Destillierer
+Determinierer
+Detonierer
 Deutschlehrerin Deutschlehrer
 Deutschtürkin Deutschtürke
 Dichterin Dichter
 Diebin Dieb
+Dienerin Diener
+Dienerinnen Diener
+Dienern Diener
+Dieners Diener
 Diensthabende Diensthabender
+Diffamiererin Diffamierer
+Diffamiererinnen Diffamierer
 Diktatorin Diktator
 Dilettantin Dilettant
 Direktorin Direktor
 Direktrice Direktor
 Dirigentin Dirigent
+Diskreditiererin Diskreditierer
+Diskreditiererinnen Diskreditierer
+Diskriminierer
 Diskuswerferin Diskuswerfer
+Diskutiererin Diskutierer
+Diskutiererinnen Diskutierer
+Disponierer
 Dissidentin Dissident
+Dividierer
 Doktorandin Doktorand
 Doktorin Doktor
 Doktormutter
 Doktorvater
 Dolmetscherin Dolmetscher
+Domestizierer
+Dominierer
 Dominikanerin Dominikaner
 Dompteuse Dompteur
 Doppelagentin Doppelagent
 Doppelgängerin Doppelgänger
 Dorfbewohnerin Dorfbewohner
 Dortmunderin Dortmunder
+Dosierer
 Drachin Drache
 Dramatikerin Dramatiker
+Dramatisiererin Dramatisierer
+Dramatisiererinnen Dramatisierer
 Dramaturgin Dramaturg
 Draufgängerin Draufgänger
 Dreispringerin Dreispringer
 Drittklässlerin Drittklässler
 Drogendealerin Drogendealer
+Druckern Drucker
+Druckers Drucker
+Dränglerin Drängler
+Dränglerinnen Drängler
+Dränglern Drängler
+Dränglers Drängler
+Durchnager
 Durchreisende Durchreisender
+Durchsagers Durchsager
+Durchspieler
 Dämonenjägerin Dämonenjäger
+Dämonisiererin Dämonisierer
+Dämonisiererinnen Dämonisierer
 Dänin Däne
 Düsseldorferin Düsseldorfer
 Edelfrau
 Edelmann
 Editorin Editor
+Egalisierer
+Ehebrecherin Ehebrecher
+Ehebrecherinnen Ehebrecher
 Ehegattin Ehegatte
 Ehepartnerin Ehepartner
 Eigentümerin Eigentümer
+Einbrecherin Einbrecher
+Einbrecherinnen Einbrecher
+Einbrechern Einbrecher
+Einbrechers Einbrecher
+Einfasser
+Einfärberin Einfärber
+Einfärberinnen Einfärber
+Einfärbers Einfärber
 Eingeborene Eingeborener
+Einheber
 Einheimische Einheimischer
+Einholer
+Einkalkulierer
+Einkochers Einkocher
 Einkäuferin Einkäufer
+Einkäuferinnen Einkäufer
+Einlader
+Einlagerer
+Einleiter
+Einmachers Einmacher
+Einparker
+Einreißerin Einreißer
+Einreißerinnen Einreißer
+Einreißers Einreißer
+Einschließer
 Einsiedlerin Einsiedler
+Einspieler
+Einspringer
+Einteiler
+Einwechselungen Einwechselung
+Einwechslungen Einwechslung
+Einweckers Einwecker
 Einwohnerin Einwohner
+Einzäuner
 Eisbärin Eisbär
 Eiskunstläuferin Eiskunstläufer
 Eisläuferin Eisläufer
@@ -277,12 +685,30 @@ Eisverkäuferin Eisverkäufer
 Elektrikerin Elektriker
 Elfin Elf
 Empfängerin Empfänger
+Emporheber
 Endokrinologin Endokrinologe
 Engelmacherin Engelmacher
 Englischlehrerin Englischlehrer
 Engländerin Engländer
 Enkelin Enkel
+Entfärberin Entfärber
+Entfärberinnen Entfärber
 Entführerin Entführer
+Entführern Entführer
+Entführers Entführer
+Entheber
+Entlader
+Entmilitarisierer
+Entreißerin Entreißer
+Entreißerinnen Entreißer
+Entreißers Entreißer
+Entscheider
+Entschleuniger
+Entschließer
+Entschärfer
+Entwerfer
+Entwertern Entwerter
+Entwerters Entwerter
 Entwicklerin Entwickler
 Epidemiologin Epidemiologe
 Epileptikerin Epileptiker
@@ -290,17 +716,33 @@ Erbin Erbe
 Erblasserin Erblasser
 Erdenbürgerin Erdenbürger
 Eremitin Eremit
+Erfasser
 Erfinderin Erfinder
 Erfurterin Erfurter
 Ergotherapeutin Ergotherapeut
+Ergründung
+Erheber
+Erklärer
+Erkunder
 Ermittlerin Ermittler
+Ernter
 Erpresserin Erpresser
+Erringer
+Erschießer
+Erschleicher
+Erschließerin Erschließer
+Erschließerinnen Erschließer
 Ersthelferin Ersthelfer
 Erstklässlerin Erstklässler
+Erteilerin Erteiler
+Erteilerinnen Erteiler
+Erwärmer
 Erzeugerin Erzeuger
 Erzfeindin Erzfeind
 Erzherzogin Erzherzog
 Erzieherin Erzieher
+Erziehern Erzieher
+Erziehers Erzieher
 Erziehungsberechtigte Erziehungsberechtigter
 Erzrivalin Erzrivale
 Erzählerin Erzähler
@@ -308,6 +750,7 @@ Eselin Esel
 Essayistin Essayist
 Estin Este
 Ethnologin Ethnologe
+Etymologisierer
 Europameisterin Europameister
 Europäerin Europäer
 Evolutionsbiologin Evolutionsbiologe
@@ -318,17 +761,35 @@ Fachfrau
 Fachinformatikerin Fachinformatiker
 Fachmann
 Fachärztin Facharzt
+Fahnderin Fahnder
+Fahnderinnen Fahnder
+Fahndern Fahnder
+Fahnders Fahnder
 Fahnenträgerin Fahnenträger
+Fahrerin Fahrer
+Fahrerinnen Fahrer
+Fahrern Fahrer
+Fahrers Fahrer
 Fahrradfahrerin Fahrradfahrer
 Falknerin Falkner
 Falschspielerin Falschspieler
+Falschspielerinnen Falschspieler
 Familienangehörige Familienangehöriger
 Faschistin Faschist
 Favoritin Favorit
 Fechterin Fechter
+Fegerin Feger
+Fegerinnen Feger
+Fegern Feger
+Fegers Feger
+Feilbieterin Feilbieter
+Feilbieterinnen Feilbieter
+Feilhalter
 Feindin Feind
 Feministin Feminist
 Fernsehmoderatorin Fernsehmoderator
+Fertigmachers Fertigmacher
+Festhalter
 Feuerwehrfrau
 Feuerwehrmann
 Filmemacherin Filmemacher
@@ -343,10 +804,19 @@ Floristin Florist
 Flugbegleiterin Flugbegleiter
 Flötenspielerin Flötenspieler
 Flötistin Flötist
+Forderern Forderer
+Forderers Forderer
+Forderin Forderer
+Forderinnen Forderer
+Formalisierer
 Forschende Forschender
 Forscherin Forscher
+Forschern Forscher
+Forschers Forscher
 Forschungsministerin Forschungsminister
 Forschungsreisende Forschungsreisender
+Fortgeher
+Fortschleifer
 Fotografin Fotograf
 Frankfurterin Frankfurter
 Französin Franzose
@@ -354,9 +824,17 @@ Französischlehrerin Französischlehrer
 Frauenärztin Frauenarzt
 Freiburgerin Freiburger
 Freifrau
+Freigeber
 Freigelassene Freigelassener
+Freihalter
 Freiherr
 Freischaffende Freischaffender
+Fremdgeherin Fremdgeher
+Fremdgeherinnen Fremdgeher
+Fremdgehern Fremdgeher
+Fremdgehers Fremdgeher
+Fressern Fresser
+Fressers Fresser
 Freundin Freund
 Friedensstifterin Friedensstifter
 Friseurin Friseur
@@ -368,9 +846,15 @@ Fränkin Franke
 Frühaufsteherin Frühaufsteher
 Frühgeborene Frühgeborener
 Frührentnerin Frührentner
+Furzerin Furzer
+Furzerinnen Furzer
+Furzern Furzer
+Furzers Furzer
 Fussballerin Fussballer
 Fussballspielerin Fussballspieler
 Fälscherin Fälscher
+Färberin Färber
+Färberinnen Färber
 Förderin Förderer
 Försterin Förster
 Füchsin Fuchs
@@ -378,6 +862,7 @@ Führerin Führer
 Fünftklässlerin Fünftklässler
 Fürsprecherin Fürsprecher
 Fürstin Fürst
+Gafferinnen Gaffer
 Gastgeberin Gastgeber
 Gastschülerin Gastschüler
 Gattin Gatte
@@ -385,9 +870,12 @@ Geberin Geber
 Gebieterin Gebieter
 Geburtshelferin Geburtshelfer
 Gefreite Gefreiter
+Gefährder
 Gefährtin Gefährte
 Gefängniswärterin Gefängniswärter
 Gegenspielerin Gegenspieler
+Gegenzeichnerin Gegenzeichner
+Gegenzeichnerinnen Gegenzeichner
 Gegnerin Gegner
 Gehilfin Gehilfe
 Geigerin Geiger
@@ -399,6 +887,8 @@ Generaldirektorin Generaldirektor
 Generalgouverneurin Generalgouverneur
 Generalsekretärin Generalsekretär
 Genetikerin Genetiker
+Genierern Genierer
+Genierers Genierer
 Genossin Genosse
 Gentleman
 Geologin Geologe
@@ -415,10 +905,16 @@ Gesellschafterin Gesellschafter
 Gespielin Gespiele
 Gesprächspartnerin Gesprächspartner
 Gestalterin Gestalter
+Gestalterinnen Gestalter
 Gestaltwandlerin Gestaltwandler
+Gestatter
 Gesundheitsexpertin Gesundheitsexperte
 Gesundheitsministerin Gesundheitsminister
 Gevatterin Gevatter
+Gewinnerin Gewinner
+Gewinnerinnen Gewinner
+Gewinnern Gewinner
+Gewinners Gewinner
 Ghostwriterin Ghostwriter
 Gitarristin Gitarrist
 Glasbläserin Glasbläser
@@ -434,15 +930,24 @@ Grossmeisterin Grossmeister
 Grossstädterin Grossstädter
 Grundschülerin Grundschüler
 Gräfin Graf
+Gröler
 Gründerin Gründer
 Gymnasiastin Gymnasiast
 Gynäkologin Gynäkologe
 Gärtnerin Gärtner
 Gästin Gast
+Gönnerin Gönner
+Gönnerinnen Gönner
+Gönnern Gönner
+Gönners Gönner
 Göttin Gott
 Hackerin Hacker
 Hairstylistin Hairstylist
 Halbfinalistin Halbfinalist
+Halbiererin Halbierer
+Halbiererinnen Halbierer
+Halbierern Halbierer
+Halbierers Halbierer
 Halbjüdin Halbjude
 Hallenserin Hallenser
 Hamburgerin Hamburger
@@ -459,31 +964,70 @@ Hauptkonkurrentin Hauptkonkurrent
 Hauptmann
 Hauptzeugin Hauptzeuge
 Hausangestellte Hausangestellter
+Haushalter
 Hausmeisterin Hausmeister
 Hausärztin Hausarzt
 Hautärztin Hautarzt
+Hehlern Hehler
+Hehlers Hehler
 Heidelbergerin Heidelberger
 Heidin Heide
 Heilerin Heiler
+Heilern Heiler
+Heilers Heiler
 Heimatdichterin Heimatdichter
+Heimsucherin Heimsucher
+Heimsucherinnen Heimsucher
+Heimzahlern Heimzahler
+Heimzahlers Heimzahler
 Heldin Held
+Helferin Helfer
+Helferinnen Helfer
+Helfern Helfer
+Helfers Helfer
+Hemmern Hemmer
+Hemmers Hemmer
 Hengst
 Heranwachsende Heranwachsender
 Herausforderin Herausforderer
 Herausgeberin Herausgeber
+Herausheber
+Herausputzer
+Herausreißerin Herausreißer
+Herausreißerinnen Herausreißer
+Herausreißers Herausreißer
+Herbeiführerin Herbeiführer
+Herbeiführerinnen Herbeiführer
+Herbeiruferin Herbeirufer
+Herbeiruferinnen Herbeirufer
+Herleiter
+Heroisierer
 Herrin Herr
+Herrscherin Herrscher
+Herrscherinnen Herrscher
+Herrschern Herrscher
+Herrschers Herrscher
 Herstellerin Hersteller
+Herstellern Hersteller
+Herstellers Hersteller
+Herumfahrer
+Herunterspieler
+Hervorruferin Hervorrufer
+Hervorruferinnen Hervorrufer
 Herzogin Herzog
 Hessin Hesse
 Heuchlerin Heuchler
 Hexe Hexer
+Hinreißer
 Hinterbliebene Hinterbliebener
 Hinterbänklerin Hinterbänkler
+Hinterleger
 Hirschkuh Hirsch
 Hirtin Hirte
 Historikerin Historiker
 Hobbyfotografin Hobbyfotograf
 Hochschullehrerin Hochschullehrer
+Hochspieler
 Hochspringerin Hochspringer
 Holländerin Holländer
 Holocaustleugnerin Holocaustleugner
@@ -494,14 +1038,22 @@ Hutmacherin Hutmacher
 Hysterikerin Hysteriker
 Händlerin Händler
 Häsin Hase
+Höhner
 Hörerin Hörer
+Hüpfern Hüpfer
+Hüpfers Hüpfer
 Hürdenläuferin Hürdenläufer
 Hüterin Hüter
+Idealisierer
 Ideologin Ideologe
 Idiotin Idiot
+Idolisierer
+Imitierer
 Imkerin Imker
 Immigrantin Immigrant
+Impfers Impfer
 Impfgegnerin Impfgegner
+Inaktivierer
 Inderin Inder
 Indianerin Indianer
 Indigene Indigener
@@ -513,15 +1065,19 @@ Ingenieurin Ingenieur
 Inhaberin Inhaber
 Innenministerin Innenminister
 Insassin Insasse
+Inserierer
 Insolvenzverwalterin Insolvenzverwalter
 Inspektorin Inspektor
+Instrumentalisierer
 Insulanerin Insulaner
+Internationalisierer
 Interpretin Interpret
 Intrigantin Intrigant
 Irakerin Iraker
 Irin Ire
 Islamistin Islamist
 Isländerin Isländer
+Isolierers Isolierer
 Israelin Israeli
 Jamaikanerin Jamaikaner
 Japanerin Japaner
@@ -535,8 +1091,10 @@ Juwelierin Juwelier
 Jägerin Jäger
 Jüdin Jude
 Kabarettistin Kabarettist
+Kacker
 Kaiserin Kaiser
 Kalifornierin Kalifornier
+Kalkulierer
 Kameradin Kamerad
 Kamerafrau
 Kameramann
@@ -550,6 +1108,8 @@ Kantorin Kantor
 Kanzlerin Kanzler
 Kapellmeisterin Kapellmeister
 Kapitänin Kapitän
+Kaprizierer
+Kaputtmachers Kaputtmacher
 Kardiologin Kardiologe
 Karikaturistin Karikaturist
 Kasachin Kasache
@@ -562,14 +1122,19 @@ Kauffrau
 Kaufmann
 Kavalier
 Keeperin Keeper
+Kehrern Kehrer
+Kehrers Kehrer
 Keiler
 Kellnerin Kellner
 Kenianerin Kenianer
 Kennerin Kenner
+Kennzeichner
 Ketzerin Ketzer
 Kielerin Kieler
 Killerin Killer
 Kinderärztin Kinderarzt
+Kitzlern Kitzler
+Kitzlers Kitzler
 Klarinettistin Klarinettist
 Klassenkameradin Klassenkamerad
 Klassensprecherin Klassensprecher
@@ -579,21 +1144,34 @@ Klempnerin Klempner
 Kletterin Kletterer
 Klientin Klient
 Klingonin Klingone
+Klopfern Klopfer
+Klopfers Klopfer
 Klägerin Kläger
+Knackern Knacker
+Knackers Knacker
 Knecht
 Koautorin Koautor
+Kochern Kocher
+Kochers Kocher
 Kollegin Kollege
+Kolonisierer
+Kolportierer
 Kolumnistin Kolumnist
 Komikerin Komiker
 Kommilitonin Kommilitone
+Kommissioniererinnen Kommissionierer
 Kommunistin Kommunist
 Komplizin Komplize
 Komponistin Komponist
 Komödiantin Komödiant
 Konkurrentin Konkurrent
+Konstruiererin Konstruierer
+Konstruiererinnen Konstruierer
 Konsulin Konsul
 Konsumentin Konsument
 Konzertmeisterin Konzertmeister
+Konzipiererin Konzipierer
+Konzipiererinnen Konzipierer
 Koproduzentin Koproduzent
 Koreanerin Koreaner
 Korrespondentin Korrespondent
@@ -606,12 +1184,16 @@ Kriegsberichterstatterin Kriegsberichterstatter
 Kriegsministerin Kriegsminister
 Kriegsverbrecherin Kriegsverbrecher
 Kritikerin Kritiker
+Kritisierer
 Kroatin Kroate
 Kronprinzessin Kronprinz
 Krämerin Krämer
 Kugelstosserin Kugelstosser
 Kundin Kunde
 Kundschafterin Kundschafter
+Kundschaftern Kundschafter
+Kundschafters Kundschafter
+Kunft
 Kunsthandwerkerin Kunsthandwerker
 Kunsthändlerin Kunsthändler
 Kunstmalerin Kunstmaler
@@ -620,15 +1202,22 @@ Kunstschaffende Kunstschaffender
 Kupplerin Kuppler
 Kuratorin Kurator
 Kurdin Kurde
+Kurzschließer
 Kusine
 Kämpferin Kämpfer
+Kämpfern Kämpfer
+Kämpfers Kämpfer
 Kätzin Katze
 Käuferin Käufer
+Käufern Käufer
+Käufers Käufer
 Köchin Koch
 Kölnerin Kölner
 Königinnen Königin
 Königssohn
 Königstochter
+Könner
+Kündiger
 Künstlerin Künstler
 Küsterin Küster
 Laborantin Laborant
@@ -653,17 +1242,30 @@ Lebensgefährtin Lebensgefährte
 Lebenskünstlerin Lebenskünstler
 Lebenspartnerin Lebenspartner
 Lehrende Lehrender
+Lehrerin Lehrer
+Lehrerinnen Lehrer
+Lehrern Lehrer
+Lehrers Lehrer
 Lehrmeisterin Lehrmeister
 Leichtathletin Leichtathlet
 Leidensgenossin Leidensgenosse
+Leidtragender
+Leistender
 Leiterin Leiter
 Leopardin Leopard
 Lernende Lernender
+Lernerin Lerner
+Lernerinnen Lerner
+Lernern Lerner
+Lerners Lerner
 Leserin Leser
+Lesern Leser
+Lesers Leser
 Lettin Lette
 Leugnerin Leugner
 Libanesin Libanese
 Libera Libero
+Liberalisierer
 Liebhaberin Liebhaber
 Liedermacherin Liedermacher
 Lieferantin Lieferant
@@ -675,6 +1277,8 @@ Logopädin Logopäde
 Lokalmatadorin Lokalmatador
 Lord
 Lotsin Lotse
+Lutschern Lutscher
+Lutschers Lutscher
 Luxemburgerin Luxemburger
 Läuferin Läufer
 Löwin Löwe
@@ -692,6 +1296,7 @@ Managerin Manager
 Mannheimerin Mannheimer
 Mannschaftsführerin Mannschaftsführer
 Mannschaftskapitänin Mannschaftskapitän
+Marginalisierer
 Marketenderin Marketender
 Markgräfin Markgraf
 Marokkanerin Marokkaner
@@ -704,6 +1309,7 @@ Mathematikerin Mathematiker
 Mathematiklehrerin Mathematiklehrer
 Matrosin Matrose
 Maurin Maure
+Maßhalter
 Mechanikerin Mechaniker
 Medaillengewinnerin Medaillengewinner
 Mediatorin Mediator
@@ -717,11 +1323,14 @@ Melkerin Melker
 Menschenfreundin Menschenfreund
 Menschenrechtsaktivistin Menschenrechtsaktivist
 Menschin Mensch
+Mesmerisierer
 Meteorologin Meteorologe
 Metzgerin Metzger
+Meuchler
 Mieterin Mieter
 Milchfrau
 Milchmann
+Militarisierer
 Militärangehörige Militärangehöriger
 Milliardärin Milliardär
 Millionärin Millionär
@@ -734,6 +1343,8 @@ Mitbewerberin Mitbewerber
 Mitbewohnerin Mitbewohner
 Mitbruder
 Mitbürgerin Mitbürger
+Mitessern Mitesser
+Mitessers Mitesser
 Mitgründerin Mitgründer
 Mitläuferin Mitläufer
 Mitschwester
@@ -741,6 +1352,8 @@ Mitschülerin Mitschüler
 Mitspielerin Mitspieler
 Mitstreiterin Mitstreiter
 Mitstudentin Mitstudent
+Mitteilerin Mitteiler
+Mitteilerinnen Mitteiler
 Mitwisserin Mitwisser
 Moderatorin Moderator
 Mohrin Mohr
@@ -761,17 +1374,28 @@ Mörderin Mörder
 Müllerin Müller
 Münchnerin Münchner
 Münsteranerin Münsteraner
+Münzerin Münzer
+Münzerinnen Münzer
+Münzern Münzer
+Münzers Münzer
 Nachahmerin Nachahmer
+Nachahmern Nachahmer
+Nachahmers Nachahmer
 Nachbarin Nachbar
+Nachbesteller
 Nachfahrin Nachfahre
 Nachfolgerin Nachfolger
 Nachhilfelehrerin Nachhilfelehrer
+Nachholer
 Nachkommin Nachkomme
 Nachrichtensprecherin Nachrichtensprecher
+Nachsteller
 Nachtschwärmerin Nachtschwärmer
 Nachtwandlerin Nachtwandler
 Nachwuchssportlerin Nachwuchssportler
 Nachzüglerin Nachzügler
+Nachäfferin Nachäffer
+Nachäfferinnen Nachäffer
 Nationalistin Nationalist
 Nationalsozialistin Nationalsozialist
 Nationalspielerin Nationalspieler
@@ -792,6 +1416,10 @@ Newcomerin Newcomer
 Nichte
 Nichtraucherin Nichtraucher
 Niederländerin Niederländer
+Niedermacherin Niedermacher
+Niedermacherinnen Niedermacher
+Niedermachers Niedermacher
+Niederreißer
 Niederösterreicherin Niederösterreicher
 Nigerianerin Nigerianer
 Nixe Nix
@@ -803,6 +1431,8 @@ Notärztin Notarzt
 Nutzerin Nutzer
 Nutzniesserin Nutzniesser
 Närrin Narr
+Nörglern Nörgler
+Nörglers Nörgler
 Oberaufseherin Oberaufseher
 Oberbürgermeisterin Oberbürgermeister
 Oberin Ober
@@ -810,6 +1440,9 @@ Oberschülerin Oberschüler
 Oberösterreicherin Oberösterreicher
 Obfrau
 Obmann
+Offenhalter
+Offenlasser
+Offenleger
 Oligarchin Oligarch
 Olympiasiegerin Olympiasieger
 Olympionikin Olympionike
@@ -829,6 +1462,7 @@ Osteuropäerin Osteuropäer
 Ostfriesin Ostfriese
 Palästinenserin Palästinenser
 Pariserin Pariser
+Parker
 Parlamentarierin Parlamentarier
 Parteifreundin Parteifreund
 Partnerin Partner
@@ -841,6 +1475,8 @@ Patientin Patient
 Patin Pate
 Pazifistin Pazifist
 Peinigerin Peiniger
+Peinigern Peiniger
+Peinigers Peiniger
 Pensionärin Pensionär
 Perserin Perser
 Personalerin Personaler
@@ -852,7 +1488,9 @@ Pfalzgräfin Pfalzgraf
 Pfarrerin Pfarrer
 Pferd
 Pferdezüchterin Pferdezüchter
+Pflanzer
 Pflegerin Pfleger
+Pfropfer
 Pfälzerin Pfälzer
 Philanthropin Philanthrop
 Philologin Philologe
@@ -864,6 +1502,12 @@ Pianistin Pianist
 Pilotin Pilot
 Pionierin Pionier
 Piratin Pirat
+Plauderin Plauderer
+Plauderinnen Plauderer
+Plünderern Plünderer
+Plünderers Plünderer
+Plünderin Plünderer
+Plünderinnen Plünderer
 Podcasterin Podcaster
 Poetin Poet
 Polin Pole
@@ -879,6 +1523,7 @@ Portugiesin Portugiese
 Poserin Poser
 Praktikantin Praktikant
 Predigerin Prediger
+Preisgeber
 Premierministerin Premierminister
 Preussin Preusse
 Priesterin Priester
@@ -894,8 +1539,10 @@ Protagonistin Protagonist
 Protestantin Protestant
 Protokollantin Protokollant
 Provokateurin Provokateur
+Prädisponierer
 Präsidentin Präsident
 Präsidentschaftskandidatin Präsidentschaftskandidat
+Prügler
 Psychiaterin Psychiater
 Psychologin Psychologe
 Psychopathin Psychopath
@@ -903,10 +1550,16 @@ Psychotherapeutin Psychotherapeut
 Publizistin Publizist
 Punkerin Punker
 Puppenspielerin Puppenspieler
+Putzern Putzer
+Putzers Putzer
+Pächterin Pächter
+Pächterinnen Pächter
+Pächters Pächter
 Pädagogin Pädagoge
 Päpstin Papst
 Qualifikantin Qualifikant
 Quereinsteigerin Quereinsteiger
+Querschießer
 Querulantin Querulant
 Rabbinerin Rabbiner
 Radfahrerin Radfahrer
@@ -915,8 +1568,15 @@ Radsportlerin Radsportler
 Rassistin Rassist
 Ratgeberin Ratgeber
 Raucherin Raucher
+Rauchern Raucher
+Rauchers Raucher
+Reaktivierer
 Rebellin Rebell
 Rechnerin Rechner
+Rechnerinnen Rechner
+Rechthaberin Rechthaber
+Rechthaberinnen Rechthaber
+Rechthabers Rechthaber
 Rechtsanwältin Rechtsanwalt
 Rechtsextremistin Rechtsextremist
 Rechtsgelehrte Rechtsgelehrter
@@ -933,9 +1593,17 @@ Regisseurin Regisseur
 Reiseführerin Reiseführer
 Reisende Reisender
 Reiterin Reiter
+Rekonstruiererin Rekonstruierer
+Rekonstruiererinnen Rekonstruierer
 Rekordhalterin Rekordhalter
 Rektorin Rektor
+Relativierer
+Rennerin Renner
+Rennerinnen Renner
+Rennern Renner
+Renners Renner
 Rentnerin Rentner
+Reparierer
 Reporterin Reporter
 Republiken Republik
 Retterin Retter
@@ -954,17 +1622,30 @@ Romanschriftstellerin Romanschriftsteller
 Romantikerin Romantiker
 Romni Rom
 Rostockerin Rostocker
+Ruderern Ruderer
+Ruderers Ruderer
+Ruderin Ruderer
+Ruderinnen Ruderer
+Rumschmeißerin Rumschmeißer
+Rumschmeißerinnen Rumschmeißer
+Rumschmeißers Rumschmeißer
 Rumänin Rumäne
+Runterwürger
 Russin Russe
 Russlanddeutsche Russlanddeutscher
 Rächerin Rächer
 Rädelsführerin Rädelsführer
 Römerin Römer
 Rückkehrerin Rückkehrer
+Rückwärtsfahrer
 Rüde
 Saarländerin Saarländer
 Sachbearbeiterin Sachbearbeiter
 Sachverständige Sachverständiger
+Saldiererin Saldierer
+Saldiererinnen Saldierer
+Saldierern Saldierer
+Saldierers Saldierer
 Salzburgerin Salzburger
 Samin Same
 Sammlerin Sammler
@@ -975,15 +1656,44 @@ Schaffnerin Schaffner
 Scharfschützin Scharfschütze
 Schaulustige Schaulustiger
 Schauspielerin Schauspieler
+Schenker
+Schieberin Schieber
+Schieberinnen Schieber
+Schiebern Schieber
+Schiebers Schieber
 Schiedsrichterin Schiedsrichter
+Schießer
 Schiffbrüchige Schiffbrüchiger
+Schildererin Schilderer
+Schildererinnen Schilderer
+Schilderern Schilderer
+Schilderers Schilderer
 Schirmherrin Schirmherr
 Schlafwandlerin Schlafwandler
 Schlagfrau
 Schlagmann
 Schlagzeugerin Schlagzeuger
+Schlechtmacherin Schlechtmacher
+Schlechtmacherinnen Schlechtmacher
+Schlechtmachers Schlechtmacher
+Schlechtreder
+Schlemmerin Schlemmer
+Schlemmerinnen Schlemmer
+Schleuserin Schleuser
+Schleuserinnen Schleuser
+Schleusern Schleuser
+Schleusers Schleuser
+Schluckerin Schlucker
+Schluckerinnen Schlucker
+Schluckern Schlucker
+Schluckers Schlucker
 Schlumpfine Schlumpf
 Schmiedin Schmied
+Schnackern Schnacker
+Schnackers Schnacker
+Schnarcherin Schnarcher
+Schnarcherinnen Schnarcher
+Schnarchers Schnarcher
 Schneefrau
 Schneemann
 Schneiderin Schneider
@@ -998,18 +1708,34 @@ Schulfreundin Schulfreund
 Schuljunge
 Schulleiterin Schulleiter
 Schulmädchen
+Schulungen Schulung
+Schummler
 Schurkin Schurke
 Schutzheilige Schutzheiliger
 Schutzpatronin Schutzpatron
+Schwafler
+Schwarzbrenner
 Schwedin Schwede
 Schweizerin Schweizer
+Schwenker
 Schwimmerin Schwimmer
 Schwindlerin Schwindler
+Schwunde Schwund
+Schwunden Schwund
+Schwundes Schwund
+Schwunds Schwund
 Schwäbin Schwabe
 Schwägerin Schwager
+Schwärmerin Schwärmer
+Schwärmerinnen Schwärmer
+Schwärmern Schwärmer
+Schwärmers Schwärmer
 Schwätzerin Schwätzer
 Schäferhündin Schäferhund
 Schäferin Schäfer
+Schönfärberin Schönfärber
+Schönfärberinnen Schönfärber
+Schönfärbers Schönfärber
 Schönheitsköniginnen Schönheitskönigin
 Schülerin Schüler
 Schützerin Schützer
@@ -1028,11 +1754,21 @@ Senatorin Senator
 Seniorin Senior
 Sennerin Senner
 Sennin Senn
+Sensibilisierer
 Serbin Serbe
 Serienmörderin Serienmörder
+Setzern Setzer
+Setzers Setzer
 Showmasterin Showmaster
 Sicherheitsexpertin Sicherheitsexperte
+Siederin Sieder
+Siederinnen Sieder
+Sieders Sieder
 Siedlerin Siedler
+Siegerin Sieger
+Siegerinnen Sieger
+Siegern Sieger
+Siegers Sieger
 Silbermedaillengewinnerin Silbermedaillengewinner
 Sitznachbarin Sitznachbar
 Sizilianerin Sizilianer
@@ -1054,9 +1790,16 @@ Sozialarbeiterin Sozialarbeiter
 Sozialistin Sozialist
 Soziologin Soziologe
 Spanierin Spanier
+Sparerin Sparer
+Sparerinnen Sparer
+Sparers Sparer
 Speerwerferin Speerwerfer
+Speisungen Speisung
 Spenderin Spender
+Spendierer
 Spielerin Spieler
+Spielern Spieler
+Spielers Spieler
 Spielgefährtin Spielgefährte
 Spielleiterin Spielleiter
 Spielverderberin Spielverderber
@@ -1082,11 +1825,18 @@ Stabhochspringerin Stabhochspringer
 Stadtpräsidentin Stadtpräsident
 Stadträtin Stadtrat
 Stadtsprecherin Stadtsprecher
+Stapfer
 Statistin Statist
+Steigerin Steiger
+Steigerinnen Steiger
+Steigers Steiger
 Stellung
 Stellvertreterin Stellvertreter
 Sterneköchin Sternekoch
 Stewardess Steward
+Stimulierer
+Stopfer
+Stoßer
 Straftäterin Straftäter
 Strafverteidigerin Strafverteidiger
 Strassenbahnfahrerin Strassenbahnfahrer
@@ -1100,6 +1850,7 @@ Stuttgarterin Stuttgarter
 Stylistin Stylist
 Städterin Städter
 Ständerätin Ständerat
+Stöhner
 Störchin Storch
 Stürmerin Stürmer
 Sudanesin Sudanese
@@ -1108,6 +1859,8 @@ Sympathisantin Sympathisant
 Synchronsprecherin Synchronsprecher
 Syrerin Syrer
 Sächsin Sachse
+Säern Säer
+Säers Säer
 Sängerin Sänger
 Säuferin Säufer
 Söldnerin Söldner
@@ -1117,6 +1870,10 @@ Süddeutsche Süddeutscher
 Südkoreanerin Südkoreaner
 Südtirolerin Südtiroler
 Sünderin Sünder
+Süßholzrasplerin Süßholzraspler
+Süßholzrasplerinnen Süßholzraspler
+Süßholzrasplern Süßholzraspler
+Süßholzrasplers Süßholzraspler
 Tagesmutter
 Tagesvater
 Talkmasterin Talkmaster
@@ -1128,6 +1885,8 @@ Teamkollegin Teamkollege
 Technikerin Techniker
 Teilhaberin Teilhaber
 Teilnehmerin Teilnehmer
+Teilnehmern Teilnehmer
+Teilnehmers Teilnehmer
 Teilrepubliken Teilrepublik
 Tellerwäscherin Tellerwäscher
 Tennisspielerin Tennisspieler
@@ -1153,9 +1912,18 @@ Torfrau
 Torhüterin Torhüter
 Tormann
 Torschützin Torschütze
+Totschießer
 Touristin Tourist
 Tragödin Tragöde
 Trainerin Trainer
+Transponiererin Transponierer
+Transponiererinnen Transponierer
+Transponierern Transponierer
+Transponierers Transponierer
+Transportiererin Transportierer
+Transportiererinnen Transportierer
+Transportierern Transportierer
+Transportierers Transportierer
 Traumfrau
 Traummann
 Trauzeugin Trauzeuge
@@ -1165,29 +1933,117 @@ Trickbetrügerin Trickbetrüger
 Trickdiebin Trickdieb
 Trommlerin Trommler
 Truthenne Truthuhn
+Trägerinnen Träger
 Tschechin Tscheche
+Tschicker
 Tunesierin Tunesier
 Turnerin Turner
 Tänzerin Tänzer
+Tänzern Tänzer
+Tänzers Tänzer
 Täterin Täter
 Törin Tor
 Türkin Türke
 Türsteherin Türsteher
 Uhrmacherin Uhrmacher
 Ukrainerin Ukrainer
+Umbilder
+Umblicker
+Umblätterers Umblätterer
+Umbringers Umbringer
+Umbuchers Umbucher
+Umdisponierer
+Umdrehers Umdreher
+Umerzieherin Umerzieher
+Umerzieherinnen Umerzieher
+Umerziehern Umerzieher
+Umerziehers Umerzieher
+Umfahrers Umfahrer
+Umfallerin Umfaller
+Umfallerinnen Umfaller
+Umfallers Umfaller
+Umformerin Umformer
+Umformerinnen Umformer
+Umformers Umformer
+Umformulierers Umformulierer
+Umfrieders Umfrieder
+Umfärbers Umfärber
+Umgarners Umgarner
+Umgebers Umgeber
+Umgeherin Umgeher
+Umgeherinnen Umgeher
+Umgehers Umgeher
+Umgewöhners Umgewöhner
+Umhauers Umhauer
+Umhergehers Umhergeher
+Umherziehern Umherzieher
+Umherziehers Umherzieher
+Umhüllerin Umhüller
+Umhüllerinnen Umhüller
+Umhüllers Umhüller
+Umkehrerin Umkehrer
+Umkehrerinnen Umkehrer
+Umkehrers Umkehrer
+Umkippers Umkipper
+Umklammerers Umklammerer
+Umklappers Umklapper
+Umkreisers Umkreiser
+Umkremplers Umkrempler
+Umkristallisierers Umkristallisierer
+Umleger
+Umleiter
+Ummanteler
+Umparker
+Umpflanzer
+Umpoler
+Umrüsters Umrüster
+Umschalter
+Umschauer
+Umschichter
+Umschiffers Umschiffer
+Umschließerin Umschließer
+Umschließerinnen Umschließer
+Umschmelzer
+Umschreiber
+Umschulder
+Umschuler
 Umsiedlerin Umsiedler
+Umsteigerin Umsteiger
+Umsteigerinnen Umsteiger
+Umsteigern Umsteiger
+Umsteigers Umsteiger
+Umstoßer
+Umverteilerin Umverteiler
+Umverteilerinnen Umverteiler
 Umweltschützerin Umweltschützer
+Umzäuner
+Umänderern Umänderer
+Umänderers Umänderer
+Umänderin Umänderer
+Umänderinnen Umänderer
 Ungarin Ungar
 Uniformierte Uniformierter
 Universalgelehrte Universalgelehrter
 Unruhestifterin Unruhestifter
 Unterhändlerin Unterhändler
 Unternehmerin Unternehmer
+Unterstützerin Unterstützer
+Unterstützerinnen Unterstützer
+Unterstützers Unterstützer
 Untersuchungsrichterin Untersuchungsrichter
+Untertaucherin Untertaucher
+Untertaucherinnen Untertaucher
+Untertauchern Untertaucher
+Untertauchers Untertaucher
+Unterzeichnerin Unterzeichner
+Unterzeichnerinnen Unterzeichner
+Unterzeichnern Unterzeichner
+Unterzeichners Unterzeichner
 Urahnin Urahn
 Urenkelin Urenkel
 Urlauberin Urlauber
 Urologin Urologe
+Urteiler
 Usbekin Usbeke
 Vampirin Vampir
 Veganerin Veganer
@@ -1195,27 +2051,211 @@ Vegetarierin Vegetarier
 Velofahrerin Velofahrer
 Venezianerin Venezianer
 Venezolanerin Venezolaner
+Verachtfacher
 Veranstalterin Veranstalter
+Verbarrikadierern Verbarrikadierer
+Verbarrikadierers Verbarrikadierer
 Verbraucherin Verbraucher
 Verbrecherin Verbrecher
+Verbreiters Verbreiter
+Verbrennern Verbrenner
+Verbrenners Verbrenner
+Verderberin Verderber
+Verderberinnen Verderber
+Verderbern Verderber
+Verderbers Verderber
+Verdopplerin Verdoppler
+Verdopplerinnen Verdoppler
+Verdopplern Verdoppler
+Verdopplers Verdoppler
+Verdreifacherin Verdreifacher
+Verdreifacherinnen Verdreifacher
+Verdreifachern Verdreifacher
+Verdreifachers Verdreifacher
 Verehrerin Verehrer
 Verfasserin Verfasser
 Verfolgerin Verfolger
+Verführerin Verführer
+Verführerinnen Verführer
+Verführern Verführer
+Verführers Verführer
+Verfünffacher
+Vergrämer
+Verheber
+Verhehlerin Verhehler
+Verhehlerinnen Verhehler
+Verhehlers Verhehler
+Verhöhnerin Verhöhner
+Verhöhnerinnen Verhöhner
+Verhöhnern Verhöhner
+Verhöhners Verhöhner
+Verhökerern Verhökerer
+Verhökerers Verhökerer
+Verhökerin Verhökerer
+Verhökerinnen Verhökerer
+Verkalkulierer
+Verkehres Verkehr
+Verkehrs Verkehr
 Verkehrsministerin Verkehrsminister
+Verkosterin Verkoster
+Verkosterinnen Verkoster
+Verkosters Verkoster
 Verkäuferin Verkäufer
+Verkünder
+Verkündigerin Verkündiger
+Verkündigerinnen Verkündiger
+Verlader
+Verleihers Verleiher
 Verliererin Verlierer
+Verlierern Verlierer
+Verlierers Verlierer
 Verlobte Verlobter
+Vermeider
 Vermieterin Vermieter
 Vermittlerin Vermittler
+Vermittlerinnen Vermittler
 Vermögensverwalterin Vermögensverwalter
+Verneunfacher
+Verramschern Verramscher
+Verramschers Verramscher
 Verräterin Verräter
+Verrührers Verrührer
+Versammlerin Versammler
+Versammlerinnen Versammler
+Versammlern Versammler
+Versammlers Versammler
+Verschafferin Verschaffer
+Verschafferinnen Verschaffer
+Verschalern Verschaler
+Verschalers Verschaler
+Verschandelern Verschandeler
+Verschandelers Verschandeler
+Verschanzern Verschanzer
+Verschanzers Verschanzer
+Verscherbelerin Verscherbeler
+Verscherbelerinnen Verscherbeler
+Verscherbelern Verscherbeler
+Verscherbelers Verscherbeler
+Verscheucherin Verscheucher
+Verscheucherinnen Verscheucher
+Verscheuchern Verscheucher
+Verscheuchers Verscheucher
+Verschiffern Verschiffer
+Verschiffers Verschiffer
+Verschlafern Verschlafer
+Verschlafers Verschlafer
+Verschlechterern Verschlechterer
+Verschlechterers Verschlechterer
+Verschlechterin Verschlechterer
+Verschlechterinnen Verschlechterer
+Verschließerin Verschließer
+Verschließerinnen Verschließer
+Verschlimmerern Verschlimmerer
+Verschlimmerers Verschlimmerer
+Verschlimmerin Verschlimmerer
+Verschlimmerinnen Verschlimmerer
+Verschmäherin Verschmäher
+Verschmäherinnen Verschmäher
+Verschmähern Verschmäher
+Verschmähers Verschmäher
+Verschnürerin Verschnürer
+Verschnürerinnen Verschnürer
+Verschnürern Verschnürer
+Verschnürers Verschnürer
+Verschoner
+Verschreiber
+Verschränkers Verschränker
+Verschweigers Verschweiger
 Verschwörungstheoretikerin Verschwörungstheoretiker
+Verschönerern Verschönerer
+Verschönerers Verschönerer
+Verschönerin Verschönerer
+Verschönerinnen Verschönerer
+Versechsfacher
+Versenderin Versender
+Versenderinnen Versender
+Versendern Versender
+Versenders Versender
+Versengers Versenger
+Versenkerin Versenker
+Versenkerinnen Versenker
+Versenkern Versenker
+Versenkers Versenker
+Verseucherin Verseucher
+Verseucherinnen Verseucher
+Verseuchern Verseucher
+Verseuchers Verseucher
+Versiebenfachers Versiebenfacher
+Versilberer
+Versklaver
+Versohler
+Versorger
+Verspeiserin Verspeiser
+Verspeiserinnen Verspeiser
+Verspeisern Verspeiser
+Verspeisers Verspeiser
+Versperrern Versperrer
+Versperrers Versperrer
+Verspielerin Verspieler
+Verspielerinnen Verspieler
+Verspielern Verspieler
+Verspielers Verspieler
+Verspotterin Verspotter
+Verspotterinnen Verspotter
+Verspottern Verspotter
+Verspotters Verspotter
+Verspröderin Verspröder
+Verspröderinnen Verspröder
+Versprödern Verspröder
+Verspröders Verspröder
+Versteherin Versteher
+Versteherinnen Versteher
+Verstehern Versteher
+Verstehers Versteher
+Versteigerer
+Verstoßer
+Versäuferin Versäufer
+Versäuferinnen Versäufer
+Versäufern Versäufer
+Versäufers Versäufer
+Versäumerin Versäumer
+Versäumerinnen Versäumer
+Versäumern Versäumer
+Versäumers Versäumer
+Versöhnerin Versöhner
+Versöhnerinnen Versöhner
+Versöhners Versöhner
 Verteidigerin Verteidiger
 Verteidigungsministerin Verteidigungsminister
+Verteilerin Verteiler
+Verteilerinnen Verteiler
+Verteilern Verteiler
+Verteilers Verteiler
+Vertiefungen Vertiefung
 Vertrauensfrau
 Vertrauensmann
 Vertreterin Vertreter
+Verurteiler
+Vervielfacherin Vervielfacher
+Vervielfacherinnen Vervielfacher
+Vervielfachern Vervielfacher
+Vervielfachers Vervielfacher
+Vervierfacherin Vervierfacher
+Vervierfacherinnen Vervierfacher
+Vervierfachern Vervierfacher
+Vervierfachers Vervierfacher
+Verwahrer
 Verwalterin Verwalter
+Verwarnungen Verwarnung
+Verwringer
+Verwöhner
+Verzehnfacher
+Verzieher
+Verzäuner
+Veränderern Veränderer
+Veränderers Veränderer
+Veränderin Veränderer
+Veränderinnen Veränderer
 Veterinärin Veterinär
 Vetter
 Viertklässlerin Viertklässler
@@ -1239,8 +2279,14 @@ Vollidiotin Vollidiot
 Vollstreckerin Vollstrecker
 Volontärin Volontär
 Vorarlbergerin Vorarlberger
+Vorbeifahrer
+Vorbesteller
 Vordenkerin Vordenker
 Vorfahrin Vorfahre
+Vorführerin Vorführer
+Vorführerinnen Vorführer
+Vorführern Vorführer
+Vorführers Vorführer
 Vorgesetzte Vorgesetzter
 Vorgängerin Vorgänger
 Vorkämpferin Vorkämpfer
@@ -1249,6 +2295,7 @@ Vorsitzende Vorsitzender
 Vorstandsvorsitzende Vorstandsvorsitzender
 Vorsteherin Vorsteher
 Vorständin Vorstand
+Vorzieher
 Wachhabende Wachhabender
 Wahlkämpferin Wahlkämpfer
 Wahrsagerin Wahrsager
@@ -1256,10 +2303,28 @@ Waliserin Waliser
 Wallach
 Walliserin Walliser
 Wanderin Wanderer
+Warner
 Weberin Weber
+Weckern Wecker
+Weckers Wecker
+Wegbeförderinnen Wegbeförderer
 Wegbereiterin Wegbereiter
 Weggefährtin Weggefährte
+Weggeher
+Wegräumerin Wegräumer
+Wegräumerinnen Wegräumer
+Wegschießer
+Wegschleifer
+Wegschmeißerin Wegschmeißer
+Wegschmeißerinnen Wegschmeißer
+Wegschmeißers Wegschmeißer
+Wegwerferin Wegwerfer
+Wegwerferinnen Wegwerfer
 Weissrussin Weissrusse
+Weitergeberin Weitergeber
+Weitergeberinnen Weitergeber
+Weiterleiter
+Weitersagers Weitersager
 Weitspringerin Weitspringer
 Weltbürgerin Weltbürger
 Weltenbummlerin Weltenbummler
@@ -1270,13 +2335,20 @@ Werferin Werfer
 Westdeutsche Westdeutscher
 Westfälin Westfale
 Wettkämpferin Wettkämpfer
+Wicklern Wickler
+Wicklers Wickler
 Widersacherin Widersacher
+Wiederholer
 Wildsau
 Winzerin Winzer
 Wirtin Wirt
 Wirtschaftsinformatikerin Wirtschaftsinformatiker
 Wirtschaftsministerin Wirtschaftsminister
 Wirtschaftswissenschaftlerin Wirtschaftswissenschaftler
+Wischerin Wischer
+Wischerinnen Wischer
+Wischern Wischer
+Wischers Wischer
 Wissenschafterin Wissenschafter
 Wissenschaftlerin Wissenschaftler
 Witwe Witwer
@@ -1284,18 +2356,40 @@ Wohltäterin Wohltäter
 Wählerin Wähler
 Wärterin Wärter
 Wölfin Wolf
+Würgern Würger
+Würgers Würger
 Würzburgerin Würzburger
 YouTuberin YouTuber
 Youtuberin Youtuber
+Zahlern Zahler
+Zahlers Zahler
 Zahnarzthelferin Zahnarzthelfer
 Zahnärztin Zahnarzt
+Zapfer
 Zarin Zar
+Zauberern Zauberer
+Zauberers Zauberer
 Zauberin Zauberer
 Zauberkünstlerin Zauberkünstler
+Zauderer
+Zecherin Zecher
+Zecherinnen Zecher
+Zechern Zecher
+Zechers Zecher
 Zehntklässlerin Zehntklässler
 Zeichnerin Zeichner
 Zeitreisende Zeitreisender
 Zeitzeugin Zeitzeuge
+Zerdrücker
+Zernager
+Zerquetscherin Zerquetscher
+Zerquetscherinnen Zerquetscher
+Zerrungen Zerrung
+Zerschießer
+Zerschmeißerin Zerschmeißer
+Zerschmeißerinnen Zerschmeißer
+Zerschmeißers Zerschmeißer
+Zerstörerinnen Zerstörer
 Zeugin Zeuge
 Ziegenhirtin Ziegenhirt
 Zigeunerin Zigeuner
@@ -1310,13 +2404,36 @@ Zoologin Zoologe
 Zuckerbäckerin Zuckerbäcker
 Zugbegleiterin Zugbegleiter
 Zuhälterin Zuhälter
+Zuhältern Zuhälter
+Zuhälters Zuhälter
 Zuhörerin Zuhörer
+Zulieferin Zulieferer
+Zulieferinnen Zulieferer
+Zurückforderern Zurückforderer
+Zurückforderers Zurückforderer
+Zurückforderin Zurückforderer
+Zurückforderinnen Zurückforderer
+Zurückholer
+Zurückkehrer
+Zurücksteller
+Zusagers Zusager
 Zuschauerin Zuschauer
 Zustellerin Zusteller
+Zuteilerin Zuteiler
+Zuteilerinnen Zuteiler
 Zwangsarbeiterin Zwangsarbeiter
 Zweiflerin Zweifler
+Zweiflerinnen Zweifler
 Zwergin Zwerg
 Zynikerin Zyniker
+Zählerin Zähler
+Zählerinnen Zähler
+Zählern Zähler
+Zählers Zähler
+Zögerern Zögerer
+Zögerers Zögerer
+Zögerin Zögerer
+Zögerinnen Zögerer
 Zürcherin Zürcher
 abgebrochen abbrechen
 abgegeben abgeben
@@ -1743,11 +2860,39 @@ zwingend
 Ökonomin Ökonom
 Österreicherin Österreicher
 Übeltäterin Übeltäter
+Überbringerin Überbringer
+Überbringerinnen Überbringer
 Überfliegerin Überflieger
+Überführungen Überführung
+Überholer
 Überlebende Überlebender
 Überlebenskünstlerin Überlebenskünstler
 Überläuferin Überläufer
+Übermittlerin Übermittler
+Übermittlerinnen Übermittler
 Übersetzerin Übersetzer
+Übersiedlerin Übersiedler
+Übersiedlerinnen Übersiedler
+Überspringer
+Überwechslers Überwechsler
+Überweiserin Überweiser
+Überweiserinnen Überweiser
+Überweisers Überweiser
+Überwinders Überwinder
+Überwinterers Überwinterer
+Überwältiger
+Überzeugerin Überzeuger
+Überzeugerinnen Überzeuger
+Überzeugern Überzeuger
+Überzeugers Überzeuger
+Überziehern Überzieher
+Überziehers Überzieher
+Überzuge Überzug
+Überzuges Überzug
+Überzugs Überzug
+Überzüge Überzug
+Überzügen Überzug
+Übriglassers Übriglasser
 überdacht überdenken
 überlebt überleben
 überlegt
