@@ -12,12 +12,12 @@
  *
  * Usage: node tools/kiwi-model.mjs [destination folder]
  */
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { downloadChecked } from './lib/download.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const list = JSON.parse(readFileSync(join(root, 'src/text/analysers/kiwi-files.json'), 'utf8'));
@@ -37,11 +37,7 @@ if (missing.length === 0) {
   process.exit(0);
 }
 
-const response = await fetch(ARCHIVE.url);
-if (!response.ok) throw new Error(`Download failed: HTTP ${response.status}`);
-const bytes = Buffer.from(await response.arrayBuffer());
-const digest = createHash('sha256').update(bytes).digest('hex');
-if (digest !== ARCHIVE.sha256) throw new Error(`Unexpected archive: SHA-256 ${digest}, wanted ${ARCHIVE.sha256}`);
+const bytes = await downloadChecked(ARCHIVE.url, ARCHIVE.sha256);
 
 const work = mkdtempSync(join(tmpdir(), 'kiwi-model-'));
 try {
