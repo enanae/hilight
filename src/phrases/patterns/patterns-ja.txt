@@ -104,7 +104,7 @@
 〜として	as …, in the role of …	!はっ|!ほっ|!ぞっ|!ぎょっ|!むっ|!はっと|!ほっと|!ぞっと|!ぎょっと|!むっと として
 # Added 17 Dec 2026, round 2 (Sōseki): patterns a learner meets often in novels.
 〜に相違ない	must be, surely	… に は? 相違 =ない
-〜ものだ	used to (do); (it is) natural that; how …!	-た|-る|-い|-ない もの|もん だ|です|だった|でした|だろう|でしょう
+〜ものだ	it is something (素晴らしいものです: it is something wonderful); it is only natural; you used to (do something), looking back; how wonderful, how sad (said with feeling)	-た|-る|-い|-ない もの|もん だ|です|だった|でした|だろう|でしょう
 〜ものか	as if I would! (I never will)	-る|-い|-ない|-た もの|もん か $
 〜くらいなら	rather than (do that), if it comes to	-る|-ない くらい|ぐらい なら
 〜がいい	may as well, had better	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|-ない が =いい|=よい
@@ -178,7 +178,7 @@
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
 〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
-お〜になる (polite)	does … (polite, about someone else): お帰りになる goes home, お考えになる thinks	お|御|ご|お-|ご-|!お金|!お茶|!お湯|!お腹|!ご飯|!お客|!お客さん|!お母さん|!お父さん|!お兄さん|!お姉さん|!お前|!お嫁|!ご主人|!お世話|!ご馳走|!お手本|!お手伝い|!お友達|!お家|!おばさん|!おじさん|!おばあさん|!おじいさん|!お嬢さん|!お姫様|!お兄ちゃん|!お姉ちゃん|!お母様|!お父様|!お嫁さん …1? に =なる
+お〜になる (polite)	does … (polite, about someone else): お帰りになる goes home, お考えになる thinks	お|御|ご|お-|ご-|!おそい|!おそらく|!おとな|!おなじ|!おなか|!おおぜい|!おおい|!おおきな|!おもしろい|!おいしい|!おかしい|!おばけ|!おれ|!おまえ|!おかげ|!-そう|!お金|!お茶|!お湯|!お腹|!ご飯|!お客|!お客さん|!お母さん|!お父さん|!お兄さん|!お姉さん|!お前|!お嫁|!ご主人|!お世話|!ご馳走|!お手本|!お手伝い|!お友達|!お家|!おばさん|!おじさん|!おばあさん|!おじいさん|!お嬢さん|!お姫様|!お兄ちゃん|!お姉ちゃん|!お母様|!お父様|!お嫁さん …1? に =なる
 〜になる	becomes …, turns into …	… に =なる|=成る
 〜にする	decides on …, makes it …; (after a describing word) acts …: 親切にする be kind	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
 〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
@@ -203,7 +203,7 @@
 〜一方だ	keeps (getting more …), only goes one way	-る 一方 だ|です|である
 〜んだから	since … (after all), because …	… ん|の だ|です から
 〜というもの (ever since)	ever since: それからというもの ever since then	それから|あれから|あの日から という もの
-〜もん	because … (casual, often pleading)	… もん|もの $
+〜もん	because … (casual, often pleading)	… もん $
 〜ことだ	the thing to do is …, (you) should …	-る|-ない こと だ $
 〜おきに	every other …, at intervals of …	… おき|置き に
 〜ごとに	every …, each time …	… ごと|毎 に
@@ -268,7 +268,7 @@
 〜というか	or rather, I mean	… という か
 〜ともなく	without meaning to, absent-mindedly	… とも なく|なし
 〜から言うと	speaking from …, in terms of …	… から =いう|=言う と|ば|て
-〜にかかっている	depends on …	!目|!顔|!肩|!額|!気 に =かかる
+〜にかかっている	depends on …	!目|!顔|!肩|!額|!気|!病気|!風邪|!かぜ|!医者|!壁|!橋|!空|!足|!手|!首 に =かかる|!かかり|!かかりず|!かかりにくい|!-しまう|!-しまった|!-しまって|!-しまい
 〜というのは	what is called …, the thing about … is	… という の は
 〜ということは	which means that …; the fact that …	… という こと|事 は
 〜あとは	after …; all that's left is …	… あと|後 は
@@ -1164,12 +1164,12 @@
 目を皿にする	to open one's eyes wide	=目 =を =皿 =に =する
 前門の虎、後門の狼	danger in front and behind; between a rock and a hard place	=前門 =の =虎 =後門 =の =狼
 三者三様	every person has their own way of thinking and doing things; to each his own	=三 =者 =三様
-〜たところで	even if you did …; at the point when …	-た|-だ ところ|所 で
+〜たところで	just when, or even if (一週間経ったところで: just when a week had passed, 謝ったところで: even if you apologise)	-た|-だ ところ|所 で
 〜に見える	looks …, seems …	… に =見える|=みえる
 〜のであれば	if (it is the case that) …	… の であれば|なら
 〜た上で	after (doing) …; once … has been done	-た|-だ 上|うえ で
 〜に関して	about …, regarding …	… に関して|に関する|に関し|に関しては|に関しても
-〜において	in, at (a place, time or field) …	… において|における|においては|においても
+〜において	in, at (a place, time or field) …	!所|!ところ|!机|!棚|!床|!手元|!横|!そば において|における|においては|においても
 〜ずつ	each, at a time: 一つずつ one at a time	… ずつ
 〜程度	about, around (an amount); to the degree of …	… 程度
 〜にこだわる	be particular about …, fuss over …	… に =こだわる
@@ -1187,7 +1187,7 @@
 〜と同様に	like …, in the same way as …	… と 同様 に|の|だ
 〜のではないか	isn't it …?, maybe …, I think …	… の|ん で は ない|なかろう|ないでしょう|ありません か|でしょう
 〜にあたって	when (starting) …, on the occasion of …	… に あたって|当たって|あたり|当たり
-〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ に は
+〜には (in order to)	to (do) …, in order to …: 書くには to write	-る|-う|-く|-す|-つ|-ぬ|-ぶ|-む|-ぐ|!よう|!近く|!ちかく|!遠く|!とおく|!多く|!おおく|!早く|!ほう|!いつ|!一つ|!ひとつ|!ふたつ|!やつ|!ぜんぶ|!うち に は
 〜そうだ (looks)	looks …, seems about to …: 雨が降りそうだ it looks like rain	!も|!は|!が|!こう|!ああ|!そう そう だ|です|な|に|だった|でした
 〜がきっかけで	triggered by …, … led to it	… が|を きっかけ で|に|と
 〜とは別に	apart from …, separately from …	… と は 別 に
@@ -1417,7 +1417,7 @@
 あまりの〜に	because of the sheer …: あまりの衝撃に from the sheer shock	あまり の …2 に
 どうしたら	what should I do, how can we …	どう し たら|ば
 なんてことだ	what a thing!, oh no!	なんて こと|事 だ|です
-〜もの (sentence end)	because, after all (spoken, at the end): 入れませんものね because you can't get in, after all	-ん|-ない|-だ|-い|-る|-た もの|もん ね|な? $
+〜もの (sentence end)	because, after all (spoken, at the end): 入れませんものね because you can't get in, after all	-ん|-ない|だ|です|-だ もの|もん ね|な? $
 〜って言う	is called …, they say …	… って =言う|=いう
 いびきをかく	to snore	いびき|鼾 を =かく
 〜というのか	what on earth …?, is it …?	… という の か $

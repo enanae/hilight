@@ -6,7 +6,11 @@
 # Before -아야 하다: 안녕하시기야 하지만 "(she) is well enough, but" is this one, though it ends in 야 too.
 # "@A" is the -아/-어 form of a verb, by its last syllable: 먹어, 가, 알려져, 놓여, 바꿔 (counted on eight books'
 # -아 있다, -아 주다...). Not 다, 자, 나, 며: 먹다, 먹자, 먹나 (보다), 웃으며.
-@A	-어=다|-해=다|-아=다|-져=다|-려=다|-여=다|-서=다|-가=다|-혀=다|-겨=다|-쳐=다|-워=다|-와=다|-러=다|-내=다|-켜=다|-돼=다|-라=다|-차=다|-떠=다|-써=다|-봐=다|-춰=다|-꿔=다|-사=다|-래=다|-타=다|-눠=다|-뎌=다|-애=다|-셔=다|-껴=다|-둬=다|-줘=다|-개=다|-쭤=다|-빼=다|-파=다|-펴=다|-커=다|-숴=다|-대=다|-싸=다|-꺼=다|-뤄=다|-채=다|-놔=다|-벼=다|-텨=다|-짜=다|-패=다|-터=다|-재=다|-매=다|-떼=다|-너=다|-깨=다|-따=다|-태=다|-봬=다|-쏴=다|-좌=다
+# -서, -가 and -러 only of a verb that ends so (일어서, 나가, 흘러): not 화나서 왔다 "came because I was angry", 보다가 나갔다 "left
+# while watching" or 만나러 가다 "go to meet".
+@A	-어=다|-해=다|-아=다|-져=다|-려=다|-여=다|-서=서다|-가=가다|-혀=다|-겨=다|-쳐=다|-워=다|-와=다|-러=르다|-내=다|-켜=다|-돼=다|-라=다|-차=다|-떠=다|-써=다|-봐=다|-춰=다|-꿔=다|-사=다|-래=다|-타=다|-눠=다|-뎌=다|-애=다|-셔=다|-껴=다|-둬=다|-줘=다|-개=다|-쭤=다|-빼=다|-파=다|-펴=다|-커=다|-숴=다|-대=다|-싸=다|-꺼=다|-뤄=다|-채=다|-놔=다|-벼=다|-텨=다|-짜=다|-패=다|-터=다|-재=다|-매=다|-떼=다|-너=다|-깨=다|-따=다|-태=다|-봬=다|-쏴=다|-좌=다|!-길래|!-느라
+# Before 오다, 가다 and 나가다: not the first half of a verb written apart (돌아 오다 "to return", 들어 가다 "to go in").
+@APART	<!돌아|!들어|!올라|!내려|!따라|!찾아|!걸어|!뛰어|!다녀|!데려|!건너|!나|!넘어|!지나|!다가|!고르러|!들르러|!치르러
 -기는 하다	(does) indeed, (does) all right, but	-기는=다|-기야=다|-긴=다 =하다
 -아야 하다	must, have to	-야=다 =하다
 -아야 되다	must, have to	-야=다 =되다
@@ -43,14 +47,15 @@
 -은 후에	after (doing)	-ㄴ=다 후에|후|후로|후에야|후에는|다음에|다음|뒤에|뒤|뒤로|뒤에야|뒤에는|뒤였다
 -는 동안	while	-ㄴ=다 =동안
 -는 사이	while	-ㄴ=다 사이|사이에|사이에는|사이에도|사이로
--으면 좋겠다	I wish, I hope	-면 =좋다
+# 좋다 itself says "is good if" (보면 좋은 영화), not a wish.
+-으면 좋겠다	I wish, I hope	-면 =좋다|!좋은|!좋냐|!좋나|!좋고|!좋지|!좋지만|!좋아|!좋아요|!좋음|!좋네|!좋네요|!좋습니다|!좋을듯|!좋은데|!좋다고
 -아 있다	be (done), be in a state of (doing)	@A =있다
 -지 못하다	cannot, fail to	-지|-지도|-지는|-진|-지가|-지조차 =못하다
 -게 하다	make (someone) do, let (someone) do	-게=다 =하다
--러 가다	go to do, go and do	-러=다 =가다
--러 오다	come to (do), come and (do)	-러=다 =오다
--아 오다	have been (doing), (do) up to now	@A =오다
--아 가다	go on (doing), keep (doing)	@A =가다
+-러 가다	go to do, go and do	-러=다|!흘러|!굴러|!불러|!둘러|!서둘러|!눌러|!들러|!질러|!찔러 =가다
+-러 오다	come to (do), come and (do)	-러=다|!흘러|!굴러|!불러|!둘러|!서둘러|!눌러|!들러|!질러|!찔러 =오다
+-아 오다	have been (doing), (do) up to now	@A @APART =오다
+-아 가다	go on (doing), keep (doing)	@A @APART =가다
 -아 버리다	(do) completely, end up (doing)	@A =버리다
 -고 말다	end up (doing)	-고 =말다
 -아 놓다	(do) and leave it so, (do) in advance	@A =놓다
@@ -101,14 +106,14 @@
 -아야만 하다	must, have to (and nothing else will do)	-야만=다 =하다
 -아 내다	(do) all the way through, manage to (do)	@A =내다
 -아 대다	keep (doing), (do) over and over	@A =대다
--아 나가다	go on (doing), keep (doing)	@A =나가다
+-아 나가다	go on (doing), keep (doing)	@A @APART =나가다
 -아 달라고 하다	ask (someone) to (do) for one	@A 달라고|달라는|달라|달라며|달라면서|달라니|달란다|달랬다|달라던
 -기도 하다	also (does), even (does), (does) at times	-기도=다 =하다
 -기 위해	in order to, so as to	-기=다 =위하다
 -기를 바라다	hope that, wish that	-기를=다|-길=다 =바라다
 # -는지 "whether" written apart (잘하는 지 알아보다), which -은 지 "since" would otherwise take: it never follows -는.
 -는지	whether, what, how	-는=다 지
--은 지	since (something happened), (it has been ...) since	-ㄴ=다 지|지가|지도|지는
+-은 지	since (something happened), (it has been ...) since	-ㄴ=다|!-는 지|지가|지도|지는
 # 뿐만 아니라 "not only … but also" is not -을 뿐이다 "only".
 -을 뿐만 아니라	not only … but also	-ㄹ=다 뿐만|뿐만은 =아니다
 뿐만 아니라	not only … but also	뿐만|뿐만은 =아니다
@@ -198,7 +203,7 @@
 -을 나위가 없다	there is no need to, could not be better (더할 나위 없다: it could not be better)	-ㄹ=다 =나위 …? =없다
 -을 법하다	be likely to, could well (그럴 법하다: that could well be)	-ㄹ=다 =법
 -을 지경이다	to the point of, nearly (죽을 지경이다: I could die)	-ㄹ=다 =지경
--는 마당에	when things are already so, now that (떠나는 마당에: now that we are leaving)	-는=다|-ㄴ=다 마당에|마당인데|마당이니|마당이니까|마당이라
+-는 마당에	when things are already so, now that (떠나는 마당에: now that we are leaving)	-는=다|!있는|-ㄴ=다 마당에|마당인데|마당이니|마당이니까|마당이라
 -는 탓에	because of, through the fault of (늦게 일어난 탓에: because I got up late)	-는=다|-ㄴ=다 =탓
 -은 나머지	so much that, as a result of too much (너무 놀란 나머지: so shocked that)	-ㄴ=다 =나머지
 -는 가운데	while, amid (비가 오는 가운데: while it was raining)	-는=다|-ㄴ=다 =가운데

@@ -175,6 +175,25 @@ describe('Korean patterns that look alike but say the opposite', () => {
     expect(found(['가는', '가다'], ['데', '데'])).toEqual(['-는 데']);
   });
 
+  it('takes -서, -가 and -러 before 보다, 있다 or 가다 only from a verb that ends so (29 Dec 2026)', () => {
+    expect(found(['없어서', '없다'], ['봤는데', '보다'])).not.toContain('-아 보다');
+    expect(found(['할수가', '하다'], ['있지', '있다'])).not.toContain('-아 있다');
+    expect(found(['만나러', '만나다'], ['갑니다', '가다'])).toEqual(['-러 가다']);
+    expect(found(['일어서', '일어서다'], ['있었다', '있다'])).toEqual(['-아 있다']);
+    expect(found(['흘러', '흐르다'], ['갔다', '가다'])).toContain('-아 가다');
+    expect(found(['먹어', '먹다'], ['보세요', '보다'])).toEqual(['-아 보다']);
+  });
+
+  it('reads a verb written apart (돌아 오다 "to return") as no "keep (doing)"', () => {
+    expect(found(['돌아', '돌다'], ['왔다', '오다'])).not.toContain('-아 오다');
+    expect(found(['살아', '살다'], ['온', '오다'])).toEqual(['-아 오다']);
+  });
+
+  it('reads 좋다 after -면 as a wish only where it is one', () => {
+    expect(found(['왔으면', '오다'], ['좋겠어요', '좋다'])).toEqual(['-으면 좋겠다']);
+    expect(found(['보면', '보다'], ['좋은', '좋다'])).not.toContain('-으면 좋겠다');
+  });
+
   it('reads 사이 after a verb as "while", and 사이 after a noun as itself', () => {
     expect(found(['감탄하는', '감탄하다'], ['사이', '사이'])).toEqual(['-는 사이']);
     expect(found(['자는', '자다'], ['사이에', '사이'])).toEqual(['-는 사이']);
@@ -833,6 +852,27 @@ describe('a Chinese verb said twice (17 Dec 2026)', () => {
   it('is not found when the second word differs, or for a laugh', () => {
     expect(patternsIn(words(['搓'], ['了'], ['手']), twice)).toHaveLength(0);
     expect(patternsIn(words(['哈'], ['哈']), twice)).toHaveLength(0);
+  });
+});
+
+describe('Japanese patterns that look like plain words (29 Dec 2026)', () => {
+  const file = parsePatterns(readFileSync('src/phrases/patterns/patterns-ja.txt', 'utf8'));
+  const found = (...tokens: [string, string][]) => patternsIn(words(...tokens), file).map((at) => at.pattern.shown);
+
+  it('reads にかかる as "depends on", not as falling ill', () => {
+    expect(found(['努力', '努力'], ['に', 'に'], ['かかっている', 'かかる'])).toContain('〜にかかっている');
+    expect(found(['病気', '病気'], ['に', 'に'], ['かかっている', 'かかる'])).not.toContain('〜にかかっている');
+  });
+
+  it('reads もの as "because, after all" only where a clause is explained, not after a plain "thing that …"', () => {
+    expect(found(['知らない', '知る'], ['もの', 'もの'])).toContain('〜もの (sentence end)');
+    expect(found(['した', 'する'], ['もの', 'もの'])).not.toContain('〜もの (sentence end)');
+    expect(found(['した', 'する'], ['もの', 'もの'])).not.toContain('〜もん');
+  });
+
+  it('reads には after a verb as "in order to", not after よう', () => {
+    expect(found(['治す', '治す'], ['に', 'に'], ['は', 'は'])).toContain('〜には (in order to)');
+    expect(found(['よう', 'よう'], ['に', 'に'], ['は', 'は'])).not.toContain('〜には (in order to)');
   });
 });
 
