@@ -186,6 +186,28 @@ export async function undoGivesBackThePanelFromBefore(ctx) {
   assert.deepEqual(await stored(page), {}, 'nothing is chosen, as before');
 }
 
+/** Ane, 29 Dec 2026: who already uses HiLight keeps the panel they have, until they change it themselves. */
+export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
+  const choices = `localStorage.setItem('hilight-word-sheet-definition', 'tap')`;
+  const page = await openCasa(ctx, { setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
+  const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/\s*Definition loaded\.$/, ''));
+  const isOwn = () => page.evaluate(() => document.querySelector('.hl-popup .own-panel, .hl-popup [data-panel-part]') !== null);
+  const before = await drawn();
+  assert.equal(await isOwn(), false);
+  assert.match(before, /Show definition/, 'what was chosen in Settings holds');
+  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.clickButton('Menu');
+  await page.clickButton('Word panel');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await page.key('Escape');
+  await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => /Show definition/.test(window.__e2e.popup()?.innerText ?? ''), { message: 'the panel of casa' });
+  assert.equal(await isOwn(), false, 'only looking at the editor changes nothing');
+  assert.equal(await drawn(), before);
+}
+
 /** The question is only there for those who have books in several languages. */
 export async function aPanelCanBeForOneLanguage(ctx) {
   const page = await openChoices(ctx, { otherBook: ctx.books.german });

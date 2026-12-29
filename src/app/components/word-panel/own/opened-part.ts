@@ -19,6 +19,9 @@ const opened = signal<Readonly<Record<AreaName, PartId | null>> & { at: DOMRect 
 /** A button for one of these shows something in the panel. The definition is shown in its own button's place. */
 export const opensHere = (id: PartId): boolean => id === 'more' || id === 'lists' || (part(id).reads === true && id !== 'definition');
 
+/** Whether its button is drawn as text with an arrow, without a shape of its own: a press shows something on the panel to read. */
+export const isPlainButton = (id: PartId): boolean => opensHere(id) && id !== 'lists';
+
 export function openedPart(area: AreaName): PartId | null {
   const now = opened.value;
   return now.at && now.at === openAt() ? now[area] : null;

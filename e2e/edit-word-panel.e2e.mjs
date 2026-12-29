@@ -11,6 +11,8 @@ export const timeouts = { aThingStandsWhereItWasShown: 180_000, everyChoiceStays
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 const HOLD_MS = 620;
+/** What is pressed all the time takes longer to come loose. */
+const HOLD_OF_LEVELS_MS = 1000;
 /** Until everything has come to rest after a change. */
 const SETTLED_MS = 350;
 
@@ -92,6 +94,23 @@ export async function aThingThatWasHeldIsDraggedWhileReading(ctx) {
   assert.deepEqual(await stored(page), PANEL, 'Undo gives back the panel as it was');
   await page.clickButton('Done', { within: '.edit-panel-bar' });
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'the panel as when reading' });
+}
+
+/** The levels have a slide of their own: a finger that moves from level to level picks the one it is let go on (29 Dec 2026). */
+export async function draggingTheLevelsPicksNoLevel(ctx) {
+  const page = await openPanel(ctx);
+  const { levels } = await parts(page);
+  const chosen = () => page.evaluate(() => document.querySelector('.hl-popup .level-band [aria-pressed="true"]').getAttribute('aria-label'));
+  const before = await chosen();
+  await page.touch('touchStart', [{ x: levels.x, y: levels.y }]);
+  await wait(page, HOLD_OF_LEVELS_MS);
+  for (const at of steps({ x: levels.x, y: levels.y }, { x: levels.right - 30, y: levels.top - 30 })) await page.touch('touchMove', [at]);
+  assert.ok(await isDragging(page));
+  await page.touch('touchEnd', []);
+  await wait(page, SETTLED_MS);
+  assert.ok(await isEdited(page));
+  assert.equal(await page.evaluate(() => document.querySelector('.part-settings')), null, 'nor does it open the settings');
+  assert.equal(await chosen(), before);
 }
 
 export async function aFingerThatMovesAtOnceDragsNothingWhileReading(ctx) {

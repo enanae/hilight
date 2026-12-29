@@ -9,7 +9,7 @@ import { Icon } from '../../Icon';
 import { asSheet } from '../../popup-place';
 import { CloseButton, NextWordButton, PreviousWordButton, StepWord } from '../PanelControls';
 import { WordPanelIcon } from '../WordPanelIcon';
-import { openedPart, opensHere, togglePart } from './opened-part';
+import { isPlainButton, openedPart, opensHere, togglePart } from './opened-part';
 import type { FacedPart } from './part-faces';
 import type { Subject } from './subject';
 
@@ -67,7 +67,7 @@ function FacedButton({ id, look, area, subject }: ButtonProps<FacedPart>): JSX.E
   return (
     <button
       type="button"
-      class={`panel-button own-button own-button-${look}${opens && id !== 'lists' ? ' own-button-shows' : ''}`}
+      class={`panel-button own-button own-button-${look}${isPlainButton(id) ? ' own-button-shows' : ''}`}
       aria-label={label}
       title={key ? `${label} (${key.replace(' ', ' or ')})` : label}
       aria-keyshortcuts={key}

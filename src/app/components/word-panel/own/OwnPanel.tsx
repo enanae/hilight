@@ -19,7 +19,7 @@ import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
 import { drawnAs, ON_LINE } from './on-panel';
-import { openedPart } from './opened-part';
+import { isPlainButton, openedPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull } from './PartInFull';
 import { ScrollsInPanel } from './ScrollsInPanel';
@@ -203,7 +203,7 @@ function InRow({ placed, area, subject, letters }: RowsPlace & { placed: Placed 
   const { id, look } = placed;
   const isText = id === 'definition' && (look === 'line' || !subject.covered);
   return (
-    <div {...drawnAs(id, area)} class={`own-panel-place own-panel-place-${id} own-panel-look-${isText ? 'line' : look}`} style={{ minWidth: `${widthInRow(placed, letters)}px` }}>
+    <div {...drawnAs(id, area)} class={`own-panel-place own-panel-place-${id} own-panel-look-${look}${isText || isPlainButton(id) ? ' own-panel-place-plain' : ''}`} style={{ minWidth: `${widthInRow(placed, letters)}px` }}>
       {isText ? <PartInFull id={id} subject={subject} /> : isButton(look) && <PartButton id={id} look={look} area={area} subject={subject} />}
     </div>
   );
