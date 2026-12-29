@@ -525,8 +525,7 @@ export function createFormStore({
 
     readAs(language, word, answer) {
       const form = oneWordForm(word, answer);
-      const map = readAsOf(language);
-      const earlier = map.get(word);
+      const earlier = readAsOf(language).get(word);
       if (earlier === form) return;
       forget(language);
       if (earlier !== undefined) reverse.get(language)?.get(earlier)?.delete(word);
