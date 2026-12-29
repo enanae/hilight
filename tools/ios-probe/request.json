@@ -1,9 +1,39 @@
 {
-  "branch": "claude/project-thread-mb8da7",
-  "why": "Version 2.6.0: three parts of the release branch's check, two of which lost their Mac and one of which stopped as the keyboard did not open",
+  "branch": "claude/project-thread-sbrtps",
+  "why": "What is on the screen at each step as HiLight is opened from the Home Screen, before and after the correction, and whether iOS replaces a launch picture",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es-side" },
-    { "probe": "safari-walk.js", "pack": "es-reading" }
+    {
+      "probe": "openings.js",
+      "pack": "es-dark-nosw",
+      "from": "9b4473a7d91b691d0cbe7a1ca36923d731ace535",
+      "mac": "xcode-27"
+    },
+    {
+      "probe": "openings.js",
+      "pack": "es-dark-nosw-named",
+      "from": "9b4473a7d91b691d0cbe7a1ca36923d731ace535",
+      "mac": "xcode-27"
+    },
+    {
+      "probe": "openings.js",
+      "pack": "es-dark-nosw",
+      "app": "91c813b79517e44ca73e0e325c1a0fcf803941b5",
+      "mac": "xcode-27"
+    },
+    {
+      "probe": "openings.js",
+      "pack": "es-light-nosw",
+      "app": "91c813b79517e44ca73e0e325c1a0fcf803941b5",
+      "mac": "xcode-27"
+    },
+    {
+      "probe": "openings.js",
+      "pack": "es-light-nosw",
+      "mac": "xcode-27"
+    },
+    {
+      "probe": "openings.js",
+      "pack": "es-dark-nosw"
+    }
   ]
 }
