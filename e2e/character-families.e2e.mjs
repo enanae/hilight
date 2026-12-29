@@ -1,12 +1,12 @@
 /**
  * Chinese and Japanese character families on the Family tab (story WF6): a word's characters as a pick-one row, each
- * with its reading in the word; the tree of the words written with the chosen character, each with its reading; and
- * under the tree what the family shares. The family files are the real ones (public/families/zh.json.gz, ja.json.gz),
+ * with its reading in the word, and the words written with the chosen character in circles, each with its reading. The family files are the real ones (public/families/zh.json.gz, ja.json.gz),
  * built from Wiktionary by tools/build-character-families.mjs.
  *
  * CHARACTER_FAMILY_SHOTS=<folder> keeps a screenshot of each tree; E2E_THEME=light|sepia|dark picks the colours.
  */
 import assert from 'node:assert/strict';
+import { showFamilyGroup } from './lib/word-family.mjs';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
 
 export const knownDefects = {};
@@ -51,8 +51,6 @@ const familyTab = (page) =>
         bold: node.querySelector('.vb-node-word b')?.textContent ?? null,
         reading: node.querySelector('.vb-node-reading')?.textContent ?? null,
       })),
-      shared: family.querySelector('.vb-tp-shared')?.textContent ?? null,
-      note: family.querySelector('.vb-tp-note')?.textContent ?? '',
       inside: [...family.querySelectorAll('.vb-node')].every((node) => {
         const r = node.getBoundingClientRect();
         return r.left >= box.left - 1 && r.right <= box.right + 1;
@@ -83,6 +81,8 @@ async function openFamily(page, word, { laptop = false } = {}) {
   await page.waitFor(() => (window.__e2e.popup() ?? document).querySelector('.vb-tree-relatives .vb-node') != null || document.querySelector('.vb-tree-relatives .vb-node') != null, {
     message: 'the family tree',
   });
+  // The group with words of the family list, whatever the book has.
+  await showFamilyGroup(page, 'Not in this book');
   await wait(page, 400);
   return familyTab(page);
 }
@@ -102,7 +102,6 @@ function checkLibrary(tab) {
     assert.equal(relative.bold, chosen, `${relative.word}: the shared character in bold`);
     assert.match(relative.reading ?? '', /^[\p{Script=Hiragana}ー]+$/u, `${relative.word}: its reading in kana`);
   }
-  assert.match(tab.note, new RegExp(`^Every word here is written with ${chosen}`, 'u'));
   assert.ok(tab.inside, 'every circle inside the panel');
   assert.ok(tab.partsFit, 'every character button fits its reading and meaning');
 }
@@ -121,7 +120,7 @@ export async function aPhoneShowsAJapaneseWordsCharactersAndTheirFamilies(ctx) {
   });
   await wait(page, 300);
   await page.click(last.x, last.y);
-  await wait(page, 400);
+  await showFamilyGroup(page, 'Not in this book');
   const after = await familyTab(page);
   assert.equal(after.parts.at(-1).pressed, 'true', '館 chosen');
   assert.ok(after.relatives.some((r) => r.word === '美術館' || r.word === '博物館'), `museums share 館: ${after.relatives.map((r) => r.word)}`);

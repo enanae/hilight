@@ -107,8 +107,8 @@ export async function aChineseCharactersWordPageReadsAsItsUsualSense(ctx) {
   assert.ok(!asked.includes('河粉'), `no page fetched for 河粉: ${asked}`);
 
   await page.clickButton('Family', { within: '#vocab-panel .vt-tabs' });
-  const note = await page.waitFor(() => document.querySelector('#vocab-panel .vb-tp-note')?.textContent || null, { message: 'what the family shares' });
-  assert.match(note, /means "river"/, note);
+  const note = await page.waitFor(() => document.querySelector('#vocab-panel .vb-family-note')?.textContent || null, { message: 'what the family shares' });
+  assert.match(note, /^Words written with 河, "river"\.$/, note);
   await shot(page, 'zh-river-family');
 
   await page.clickButton('Origin', { within: '#vocab-panel .vt-tabs' });

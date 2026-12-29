@@ -33,7 +33,7 @@
   padding: 0;
   border: 1.2px solid var(--text);
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--text);
   font-family: inherit;
   text-align: center;
@@ -42,9 +42,7 @@
 .vb-node-centre {
   border-width: 2px;
 }
-/* A word not met yet, and "N more": a thin plain edge and lighter words. Not dashed: a dashed edge means only "greyed
-   out" (round B), and these are live. */
-.vb-node-unmet,
+/* "N more": a thin plain edge and lighter words. Not dashed: a dashed edge means only "greyed out" (round B). */
 .vb-node-more {
   border-width: 1px;
   border-color: var(--border-control);
@@ -66,6 +64,19 @@
 .vb-node-word.longer {
   font-size: calc(11px * var(--book-lang-scale, 1));
   letter-spacing: -0.01em;
+}
+/* Four characters over their reading, in the narrow top of the circle. */
+.vb-node-word.four {
+  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
+}
+/* A long word on two lines, divided between two of its parts ("des-/componer"): its level's mark on both. */
+.vb-node-word.divided {
+  font-size: calc(var(--text-sm) * var(--book-lang-scale, 1));
+  line-height: 1.3;
+}
+.vb-node-word.divided .level-mark {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .vb-node-centre .vb-node-word {
   font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
@@ -102,7 +113,7 @@
    the round edge still leaves room. */
 .vb-node-gloss {
   display: -webkit-box;
-  max-width: 80%;
+  max-width: 82%;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -111,10 +122,26 @@
   overflow-wrap: anywhere;
   hyphens: auto;
 }
+.vb-node-gloss.small {
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+/* A definition still to be looked up keeps its line, which also tells when the circle is in view. */
+.vb-node .vb-looked-up {
+  display: flex;
+  width: 100%;
+  min-height: 1.2em;
+  justify-content: center;
+}
 /* A reading takes most of the circle's width, and a long one (びじゅつかん, túshūguǎn) a smaller size, so that it is read
    whole rather than cut short. */
 .vb-node-reading {
   max-width: 88%;
+  margin-top: var(--gap-parts);
+}
+/* A little higher than the middle, so that the last line of a definition stays inside the round edge. */
+.vb-node:has(.vb-node-reading):not(.vb-node-centre) {
+  padding-bottom: 8px;
 }
 .vb-node-reading.long {
   font-size: calc(var(--text-sm) * 0.85);
@@ -123,156 +150,124 @@
 .vb-node-hanja b {
   color: var(--text);
 }
-/* A relative not met, with no level of its own: no mark until it gets one. */
-.panel-word.vb-unmarked {
-  text-decoration: none;
-  background: none;
-  color: inherit;
-}
-.vb-trail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gap-parts);
-  margin: 0 0 var(--gap-parts);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-/* Always there, at one height, so that nothing below it moves when a relative is tapped. */
-.vb-tpanel {
+/* What stands above the circles: the word's parts, or what the family shares. A word pressed below is shown on a card in
+   the same place, so the room for the card is always kept and nothing below moves. */
+.vb-family-top {
   position: relative;
-  box-sizing: border-box;
-  height: 248px;
-  margin-top: var(--gap-parts);
-  padding: var(--space-4);
-  padding-bottom: calc(var(--target-min) + var(--space-6));
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  min-height: 100px;
+  margin-bottom: var(--gap-parts);
 }
-.vb-tp-label {
-  margin: 0 0 var(--gap-parts);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.vb-tp-shared {
-  margin: 0 0 var(--gap-parts);
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  line-height: 1.2;
-}
-/* The shared character's reading, after it, smaller and lighter. */
-.vb-tp-reading {
-  font-size: 0.6em;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-.vb-tp-note {
+.vb-family-note {
   margin: 0;
+  padding-top: var(--space-8);
   font-size: var(--text-base);
-  line-height: 1.45;
-}
-.vb-tp-back {
-  display: block;
-  margin: 0 0 var(--gap-parts);
-}
-.vb-tp-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--gap-rows);
-}
-.vb-tp-word {
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
-}
-.vb-tp-gloss {
-  overflow: hidden;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  text-align: right;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.vb-tp-how {
-  margin: var(--gap-parts) 0 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-.vb-tp-how b {
-  color: var(--text);
-}
-.vb-tp-syllable {
-  margin-right: var(--gap-rows);
-}
-.vb-tp-sentence {
-  margin: var(--gap-parts) 0 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
-  line-height: 1.45;
-}
-/* Pinned to the panel's foot, so that the arrows never move (design rule 2). */
-.vb-tp-foot {
-  position: absolute;
-  right: var(--space-4);
-  bottom: var(--space-4);
-  left: var(--space-4);
-  display: grid;
-  grid-template-columns: var(--target-min) 1fr var(--target-min) auto;
-  align-items: center;
-  gap: var(--gap-parts);
-}
-.vb-tp-foot .vb-step-btn {
-  width: var(--target-min);
-}
-.vb-tp-where {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
   text-align: center;
 }
-.vb-tp-open {
-  min-height: var(--target-min);
+.vb-family-note .book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
 }
-.vb-chips {
+.vb-family-card {
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) 0 auto;
+  z-index: 3;
+  box-sizing: border-box;
+  min-height: calc(100% + var(--space-4));
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--layer-card);
+  font-size: var(--text-base);
+}
+.vb-family-card p {
+  margin: 0;
+}
+.vb-family-card .book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+}
+/* Beside the cross, whose 44 px are in the card's corner. */
+.vb-family-card-word {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-inline-end: var(--target-min);
+}
+.vb-family-card-word .book-lang {
+  flex: none;
+  white-space: nowrap;
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
+}
+.vb-family-card-sentence {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
+  line-height: 1.4;
+}
+/* Beside the button to the word's page, in the other corner. */
+.vb-family-card-where {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gap-parts);
-  margin: var(--gap-parts) 0 0;
-  padding: 0;
-  list-style: none;
+  align-items: baseline;
+  column-gap: var(--space-6);
+  min-height: 32px;
+  padding-inline-end: calc(2.5 * var(--target-min));
 }
-.vb-chip {
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
-}
-/* A word not met yet: lighter words on no fill; its edge stays plain, as a dashed one means "greyed out" (round B). */
-.vb-chip-unmet {
-  background: none;
+.vb-family-card-place {
   color: var(--text-muted);
+  font-size: var(--text-sm);
 }
-/* The "N more" list grows the box, so the page's own scroll shows all of it: never a scrolling box inside the
-   scrolling page (Ane, 10 Dec, pasaría's family). A long list shows FIRST_CHIPS words and "Show N more" (FamilyTree). */
-.vb-tpanel:has(.vb-chips) {
-  height: auto;
-  min-height: 248px;
-  padding-bottom: var(--space-4);
+.vb-family-card-close {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text);
 }
-.vb-tpanel .vb-show-chips {
-  margin-top: var(--gap-rows);
+.vb-family-card .vb-family-card-open {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  bottom: var(--space-4);
+  min-height: 32px;
+  padding-block: var(--space-2);
+  background: var(--paper);
+}
+/* Which of the family's words: at the bottom of the page, in thumb reach, also while the circles scroll behind it. */
+.vb-family-groups {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6));
+  z-index: 2;
+  margin-bottom: calc(-1 * var(--space-4));
+  padding: var(--space-4) 0;
+  background: var(--paper);
+}
+.vb-family-groups button {
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+}
+
+/* In a window as short as an iPhone's with Safari's bars, every circle stays in sight: less room above them, where the
+   card may then lie over the edge of the upper two, above their words. */
+@media (max-height: 700px) {
+  .vt-word-page:has(.vb-family-top) {
+    padding-top: var(--space-4);
+  }
+  .vb-family-top {
+    min-height: 72px;
+    margin-bottom: 0;
+  }
+  .vb-family-card {
+    inset-block-start: calc(-1 * var(--space-2));
+    padding-block: var(--space-2);
+  }
 }
 
 /* An entry hides the list but keeps it, scrolled where it was; a layout that gives the list a display of its own

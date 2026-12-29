@@ -67,19 +67,19 @@ export function whereRead(place: FirstPlace | undefined, hasLevel: boolean): Whe
 }
 
 /**
- * The family's words in the order they are shown: by where the reader stands with them; then those that end with what
- * the family shares, which name a kind of it (西区, 山区: districts), before those that begin with it (区别, "difference");
- * then as they come in the book, and those it does not have in the file's order, most common first.
+ * The family's words by where the reader stands with them, each group in the order it is shown: first those that end with
+ * what the family shares, which name a kind of it (西区, 山区: districts), before those that begin with it (区别,
+ * "difference"); then as they come in the book, and those it does not have in the file's order, most common first.
  */
-export function inReadingOrder({ relatives, shared, key }: Pick<Family, 'relatives' | 'shared' | 'key'>, placeOf: (word: string) => FirstPlace | undefined, hasLevel: (word: string) => boolean): Relative[] {
+export function familyGroups({ relatives, shared, key }: Pick<Family, 'relatives' | 'shared' | 'key'>, placeOf: (word: string) => FirstPlace | undefined, hasLevel: (word: string) => boolean): Record<WhereRead, Relative[]> {
   const isKind = (word: string) => shared !== null && !isAffix(key) && word.endsWith(shared);
-  const ORDER: readonly WhereRead[] = ['read', 'later', 'elsewhere'];
   const ranked = relatives.map((relative) => {
     const place = placeOf(relative.word);
-    const rank = [ORDER.indexOf(whereRead(place, hasLevel(relative.word))), Number(!isKind(relative.word)), place?.section ?? Infinity, place?.share ?? 0];
-    return { relative, rank };
+    return { relative, where: whereRead(place, hasLevel(relative.word)), rank: [Number(!isKind(relative.word)), place?.section ?? Infinity, place?.share ?? 0] };
   });
-  return ranked.sort((a, b) => firstDifference(a.rank, b.rank)).map(({ relative }) => relative);
+  ranked.sort((a, b) => firstDifference(a.rank, b.rank));
+  const wordsOf = (where: WhereRead) => ranked.filter((one) => one.where === where).map(({ relative }) => relative);
+  return { read: wordsOf('read'), later: wordsOf('later'), elsewhere: wordsOf('elsewhere') };
 }
 
 /** Below 0 when `a` comes first: by the first number in which the two differ. */
