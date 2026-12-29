@@ -20,7 +20,7 @@
 import { onceEach, siteText, type FetchFile } from '../../downloads/site-lists';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
-import { commonCharacters, namesAmong } from './chinese-names';
+import { commonCharacters, dotsBeside, namesAmong, namesBesideDots } from './chinese-names';
 import { keptApart } from './chinese-apart';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
@@ -174,10 +174,12 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
   return withNames(text, out, tokenizer);
 }
 
-/** The pieces of a run with each name written in single characters made one piece (chinese-names.ts). */
+/** The pieces of a run with each name written in single characters, or beside the dot of a foreign name, made one piece (chinese-names.ts). */
 function withNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
-  const single = pieces.map((item) => (item.end - item.start === 1 ? keyOf(text.slice(item.start, item.end)) : null));
-  const found = namesAmong(single, common);
+  const keys = pieces.map((item) => keyOf(text.slice(item.start, item.end)));
+  const besideDots = namesBesideDots(keys, dotsBeside(text, pieces[0]!.start, pieces.at(-1)!.end));
+  const single = keys.map((key, i) => (key.length === 1 && !besideDots.some(([from, to]) => from <= i && i < to) ? key : null));
+  const found = [...besideDots, ...namesAmong(single, common)].sort((a, b) => a[0] - b[0]);
   if (found.length === 0) return pieces;
   const out: Placed[] = [];
   let next = 0;

@@ -65,6 +65,17 @@ describe('names found in the book (Chinese splitting, 8 Dec 2026)', () => {
     expect(split('在韩浜村')).not.toContain('韩浜村');
   });
 
+  it('keeps the parts of a foreign name beside its dot whole, also where they hold everyday words (full review, 29 Dec 2026)', () => {
+    setBookNames([]);
+    expect(split('海莉‧歐欽加積極奔走')).toEqual(['海莉', '歐欽加', '積極', '奔走']);
+    expect(split('伊森‧法蘭區曼是律師')).toEqual(['伊森', '法蘭區曼', '是', '律師']);
+    expect(split('克里斯‧強森曾任')).toEqual(['克里斯', '強森', '曾', '任']);
+    expect(split('關於強尼·卡森')).toEqual(['關於', '強尼', '卡森']);
+    expect(split('他的哥哥约翰·史密斯')).toContain('哥哥');
+    expect(split('很強')).toEqual(['很', '強']);
+    expect(nameGloss('強森')).toBe('a foreign name, written as it sounds');
+  });
+
   it('takes the common characters from the counts: 的 is one, 薇 is not', () => {
     const common = commonCharacters(chineseWords()!);
     expect(common.has('的')).toBe(true);

@@ -122,6 +122,37 @@ export function spelledNames(single: readonly (string | null)[]): [number, numbe
   return out;
 }
 
+/** The dot between the parts of a foreign name: 海莉‧歐欽加 "Hayley Ohchinga". */
+const NAME_DOT = /[‧·・•]/u;
+/**
+ * More characters foreign names are spelled with, in Simplified spelling. Each is also an everyday word (加 "add") or is
+ * used so in Taiwan only (强森 "Johnson"), and is read as part of a name only beside the dot between its parts.
+ */
+const SPELLING_BESIDE_DOT = new Set([...SPELLING, ...'加可多里西米钦强平区理天大高雪白立士茂蓓崔寇柴庞裴卓叶菈萝妲帝岗芳芙梦思欣珍瑞金文申甫历杭柳切钵果']);
+/** The longest part of a foreign name that is made one word. */
+const LONGEST_PART = 6;
+
+/** Whether the text from `start` to `end` has the dot of a foreign name before it, and after it, with a Chinese character beyond the dot. */
+export function dotsBeside(text: string, start: number, end: number): { before: boolean; after: boolean } {
+  const isDot = (at: number, beyond: number) => NAME_DOT.test(text[at] ?? '') && /\p{Script=Han}/u.test(text[beyond] ?? '');
+  return { before: isDot(start - 1, start - 2), after: isDot(end, end + 1) };
+}
+
+/**
+ * The parts of a foreign name beside its dot, which were cut into characters or everyday words (法蘭 "flange", 強 "strong";
+ * full review, 29 Dec 2026): the [from, to) ranges, over the keys of a run's words. A part that is one word already is left.
+ */
+export function namesBesideDots(words: readonly string[], { before, after }: { before: boolean; after: boolean }): [number, number][] {
+  // 哥哥 "brother" before a name is no part of it, though 哥 spells one (哥倫布 "Columbus").
+  const spelled = (word: string | undefined) => word !== undefined && !/^(.)\1$/u.test(word) && [...word].every((character) => SPELLING_BESIDE_DOT.has(character));
+  const fits = (from: number, to: number) => words.slice(from, to).join('').length <= LONGEST_PART;
+  let to = 0;
+  while (before && spelled(words[to]) && fits(0, to + 1)) to++;
+  let from = words.length;
+  while (after && from > to && spelled(words[from - 1]) && fits(from - 1, words.length)) from--;
+  return ([[0, to], [from, words.length]] as [number, number][]).filter(([start, end]) => end - start > 1);
+}
+
 /**
  * Family names a person's name starts with, most used first, in Simplified spelling. Those that begin many other words
  * (高 "tall", 白 "white", 方, 石, 万, 文, 金, 于) are left out.
@@ -179,5 +210,5 @@ export function nameGloss(word: string): string | undefined {
   const characters = Array.from(keyOf(word));
   if (characters.length < SHORTEST) return undefined;
   if (FAMILY_NAMES.has(characters[0]!) && characters.length <= LONGEST_PERSON) return "probably a person's name";
-  return characters.every((character) => SPELLING.has(character)) ? 'a foreign name, written as it sounds' : undefined;
+  return characters.every((character) => SPELLING_BESIDE_DOT.has(character)) ? 'a foreign name, written as it sounds' : undefined;
 }
