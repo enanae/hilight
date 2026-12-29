@@ -4,7 +4,7 @@
  */
 import { useRef } from 'preact/hooks';
 import { phraseStore } from '../../../phrases/store';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import type { FindSentence } from './card-parts';
 import type { CardSources } from './use-session-cards';
 import { useProduceSentences, type ProduceSentences } from './use-produce-sentences';

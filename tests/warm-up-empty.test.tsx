@@ -8,6 +8,7 @@ import { language, levels, modal } from '../src/app/state';
 import { nextChapter, type PagesAhead } from '../src/app/warm-up';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import type { Book } from '../src/types';
+import { loadPractice } from '../src/practice/store';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 const ahead = vi.hoisted(() => ({ current: null as PagesAhead | null }));
@@ -51,6 +52,7 @@ function book(text: string): Book {
 }
 
 beforeEach(async () => {
+  await loadPractice();
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
 });

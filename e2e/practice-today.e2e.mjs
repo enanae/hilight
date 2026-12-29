@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, openFullReader, openPlace } from './lib/full-reader.mjs';
+import { slide } from './lib/open-counting-lookups.mjs';
 import { answerToTheEnd } from './lib/practice-session.mjs';
 import { chooseDueOrNew, DUE_OR_NEW } from './lib/practice-start.mjs';
 
@@ -92,6 +93,35 @@ export async function phoneDoneForToday(ctx) {
 
 export async function laptopDoneForToday(ctx) {
   await doneForToday(ctx, LAPTOP, 'laptop');
+}
+
+/** Home and Practice count the same words and phrases (28 Dec 2026: Home said "Practise 2 words", and Practice had 3). */
+export async function phoneHomeAndPracticeCountTheSame(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['casa', 'ventana']) await page.markWord(word);
+  await page.escapeOut();
+  await slide(page, 'que', 2);
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the next word' });
+  await page.key('Escape');
+  await page.settled({ atLeast: 300 });
+  await page.key('h');
+  const offered = await page.waitFor((row) => /phrase/.test(document.querySelector(row)?.textContent ?? '') && document.querySelector('.start-round').textContent.trim(), { message: 'Home counts the phrase' }, PRACTICE_ROW);
+  assert.equal(offered, 'Practise 2 words and 1 phrase');
+  await page.settled({ atLeast: 400 });
+  await shot(page, 'phone-counts-1-home');
+  await page.clickButton('Practice', { within: '#upload-area' });
+  await page.waitFor((start) => document.querySelector(start), { message: "Practice's start over Home" }, START);
+  await chooseDueOrNew(page);
+  await shot(page, 'phone-counts-2-practice');
+  const start = await page.evaluate(() => ({
+    button: document.querySelector('.practice-start').textContent.trim(),
+    shown: [...document.querySelectorAll('.practice-source')].find((row) => row.querySelector('.practice-source-sample')).querySelectorAll('.practice-source-sample').length,
+  }));
+  assert.deepEqual(start, { button: 'Start with 3 words and phrases', shown: 3 });
+  await page.close();
 }
 
 /** Many words are due: no tick after a round. Choosing how many shows as many of the warm-up's words, under a still finger. */

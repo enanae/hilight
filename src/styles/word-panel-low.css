@@ -97,7 +97,7 @@
 .word-panel-low-fact {
   color: var(--text-muted);
 }
-/* A phrase's download progress takes the room of the line it replaced ("Download needed (37 MB)"), so the line
+/* A phrase's download progress takes the room of the line it replaced ("Offline translation, 37 MB"), so the line
    neither moves from beside the phrase to under it nor back while the download runs (Ane, 18 Dec). */
 .phrase-low-progress {
   display: inline-grid;
