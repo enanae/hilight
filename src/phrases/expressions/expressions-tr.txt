@@ -419,6 +419,9 @@ herhangi bir şey	anything
 herhangi biri	anyone; any one of them
 herkes hata yapar	Everyone makes mistakes, to err is human
 hizmet etmek	to serve
+hiç bir şey	nothing, not anything
+hiç bir yerde	nowhere, not anywhere
+hiç bir zaman	never
 hiç de	not at all
 hiç değilse	at least
 hiç kimse	nobody, not a single person
