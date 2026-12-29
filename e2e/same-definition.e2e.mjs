@@ -163,11 +163,11 @@ export async function phoneAnIdiomPickedIn240IsNotShownForItsWordElsewhere(ctx) 
       await bringPicks(page);
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sense-picks'))), picks);
       await page.openBook(ctx.books.spanishIdiom);
-      await openOnPage(page, 'cabeza', 'To follow orders');
+      await openOnPage(page, 'cabeza', 'to lower your head');
       await page.key('Escape');
       await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel closed' });
       await openOnPage(page, 'cabeza', 'head', 1);
-      assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /follow orders/);
+      assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /follow orders|lower your head/);
       await page.clickButton('Learning', { within: '.hl-popup' });
       assert.match(await rowInVocabulary(page, 'cabeza'), /head/);
       await page.close();
