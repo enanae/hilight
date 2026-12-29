@@ -33,6 +33,11 @@ class Lexicon {
     }
     return number;
   }
+
+  /** The word's number, or undefined when the book does not have it. */
+  find(word: string): number | undefined {
+    return this.numbers.get(word);
+  }
 }
 
 /** Some of a book's words, chosen by BookRead.wordsWhere: a mark at each chosen word's number. */
@@ -245,6 +250,16 @@ export class BookRead {
     for (let i = 0; i < words.length; i++) {
       if (matches(words[i]!)) chosen[i] = 1;
       if (i % WORDS_ASKED_AT_ONCE === 0) await pause();
+    }
+    return chosen;
+  }
+
+  /** These words of the book, by key, for blocksHolding: at once, as none of the others is asked about. */
+  chosen(words: Iterable<string>): ChosenWords {
+    const chosen = new Uint8Array(this.lexicon.words.length);
+    for (const word of words) {
+      const number = this.lexicon.find(word);
+      if (number !== undefined) chosen[number] = 1;
     }
     return chosen;
   }

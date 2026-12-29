@@ -1,13 +1,17 @@
 /** What a word's or a phrase's page needs besides the word: the book its sentences come from, its family, the words met. */
-import { useMemo } from 'preact/hooks';
+import { useCallback, useMemo } from 'preact/hooks';
+import { firstPlaces, type FirstPlace } from '../../../families/family-places';
 import type { Book } from '../../../types';
-import { spellingKeyOf } from '../../../text/word-key';
+import { spellingKeyOf, wordKeyOf } from '../../../text/word-key';
+import type { BookRead } from '../../../vocab/book-read';
 import type { WordGroup } from '../../../vocab/groups';
+import { levelForms } from '../../../vocab/level-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { bookReading } from '../../book-reading';
 import { chapterNamer } from '../../chapter-names';
 import { measuredChapters } from '../../chapter-place';
+import { readUpToThisPage } from '../../pages-read';
 import { openStory } from '../../story-range';
 import { useFamiliesLoad } from './FamilyTree';
 import { openInBook, type Place } from './open-in-book';
@@ -20,35 +24,36 @@ interface WordPageSource {
   /** The word whose page is open, or null. */
   entry: string | null;
   allGroups: readonly WordGroup[];
-  bookWords: ReadonlyMap<string, unknown> | null;
-  lemmas: ReadonlyMap<string, string | null>;
+  /** The open book's one read, or null while it is read. */
+  read: BookRead | null;
 }
 
 export type WordPageData = ReturnType<typeof useWordPage>;
 
-export function useWordPage({ open, book, lang, entry, allGroups, bookWords, lemmas }: WordPageSource) {
+export function useWordPage({ open, book, lang, entry, allGroups, read }: WordPageSource) {
   /** The row of a word as a link or the dictionary writes it (Schwester): its level is saved under its key. */
   const groupOf = (word: string): WordGroup => {
     const key = spellingKeyOf(word, lang);
     const listed = allGroups.find((group) => group.key === key);
     return listed ?? { key, words: [{ word: key, level: vocabulary.level(lang, key) }], ...(key !== word && { asWritten: word }) };
   };
+  // A family file writes a word as Wiktionary does (German Haus); the reader's words are kept by key (haus).
+  const keyOf = (word: string) => wordKeyOf(word, lang);
   const entryGroup = entry === null ? null : groupOf(entry);
   // Where the reader is, for the Family tab: read once for each word's page, not at each render of the list.
   const position = useMemo(() => (book && entry !== null ? reader.position() : null), [book, entry]);
   const families = useFamiliesLoad(lang);
-  // The words the reader has met: those of the open book (by the forms they show too), and every saved word.
-  const met = useMemo(() => {
-    const seen = new Set<string>();
-    for (const word of bookWords?.keys() ?? []) {
-      seen.add(word);
-      seen.add(vocabulary.levelWord(lang, word));
-      const lemma = lemmas.get(word);
-      if (lemma) seen.add(lemma);
-    }
-    return seen;
-  }, [bookWords, lemmas, lang]);
-  const isMet = (word: string) => met.has(word) || vocabulary.level(lang, word) !== 0;
+  // How far the reader has read, for the words of the Family tab: as the page on screen stood when the word's page opened.
+  const isRead = useMemo(() => (book && entry !== null ? readUpToThisPage() : null), [book, entry]);
+  /** Where the open book first has each of a family's words, in any of their forms. Nothing while it is read, or without a book. */
+  const placesOf = useCallback(
+    (words: readonly string[]): ((word: string) => FirstPlace | undefined) => {
+      if (!read || !isRead) return () => undefined;
+      const places = firstPlaces(read, words.map(keyOf), (word) => [word, ...levelForms.formsOf(lang, word)], isRead);
+      return (word) => places.get(keyOf(word));
+    },
+    [read, isRead, lang],
+  );
   // Each day's heading in Recent names the chapters read in the open book that day (VT3).
   const lengths = reader.sectionLengths.value;
   const story = openStory.value;
@@ -65,5 +70,5 @@ export function useWordPage({ open, book, lang, entry, allGroups, bookWords, lem
     openInBook(occurrence, book, shelfRead);
   }
 
-  return { entryGroup, position, families, isMet, groupOf, chapterOf, wordBook, wordChapterOf, findingBook: !book && shelfRead?.reading === true, readThere };
+  return { entryGroup, position, families, bookWords: read?.words ?? null, placesOf, groupOf, chapterOf, wordBook, wordChapterOf, findingBook: !book && shelfRead?.reading === true, readThere };
 }

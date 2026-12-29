@@ -43,8 +43,8 @@ export function WordPage({ group, lang, book, splitting, page, pages, backLabel,
             book={book}
             splitting={splitting}
             position={page.position}
-            // A family file writes a word as Wiktionary does (German Haus); the reader's words are kept by key (haus).
-            isMet={(word) => page.isMet(wordKeyOf(word, lang))}
+            bookWords={page.bookWords}
+            placesOf={page.placesOf}
             groupOf={(word) => page.groupOf(wordKeyOf(word, lang))}
             onOpenEntry={(word, definition) => pages.openLinked(wordKeyOf(word, lang), 'family', definition)}
           />
