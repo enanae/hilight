@@ -38,6 +38,25 @@ describe('the text of a choice', () => {
   });
 });
 
+describe('a long definition in a choice', () => {
+  const shown = (text: string, language = 'nl') => shortMeaning(entryOf('x', sense('Noun', text)), language);
+
+  it('is the word alone where the rest explains it', () => {
+    expect(shown('a chair, a piece of furniture used for sitting, normally portable and having four legs')).toBe('a chair');
+    expect(shown('neighbourhood, quarter (a part of a town or a city with its people)')).toBe('neighbourhood, quarter');
+  });
+
+  it('is the first few of many words for the same thing, each of them whole', () => {
+    expect(shown('to crush, to squash, to crack, to press (down, hard), to push, to squeeze, to mash')).toBe('to crush, to squash, to crack, to press (down, hard)');
+  });
+
+  it('stays whole where it is one description, or a sentence that explains an English word', () => {
+    const cake = 'a typically multilayered, often round cake with fillings of all kinds';
+    const twist = 'if you twist something, you turn one part of it and hold the other part';
+    expect([shown(cake), shown(twist, 'en')]).toEqual([cake, twist]);
+  });
+});
+
 describe('choices of one shape', () => {
   it('sets what a verb means beside what other verbs mean', () => {
     expect(threeChoices('to hug', ['soon', 'behind', 'to eat', 'to sleep'], 'abrazar')?.sort()).toEqual(['to eat', 'to hug', 'to sleep']);
