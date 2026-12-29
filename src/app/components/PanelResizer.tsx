@@ -21,7 +21,7 @@ const KEY_STEPS: Readonly<Record<string, number>> = { ArrowLeft: KEY_STEP_PX, Ar
 
 /**
  * Which way widens the column: +1 when it sits at the right (the pointer moving left widens it), -1 at the left, as in a
- * right-to-left book on a computer (rtl-columns.css), where its edge is the right one and moving right widens it.
+ * right-to-left book on a computer (column-side.css), where its edge is the right one and moving right widens it.
  */
 function widening(): 1 | -1 {
   return document.documentElement.dataset.bookDir === 'rtl' ? -1 : 1;
