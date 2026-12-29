@@ -43,7 +43,10 @@ Released on 1 January 2027, with the changes from 25 to 31 December.
 - A few words in Vietnamese and Chinese that were split before are now shown as one word, such as *một cách* in Vietnamese. If you marked the parts before, the whole word is Unknown until you choose a level for it.
 - When you ignore a word, all the forms of the word are now ignored.
 - The most common definition is now shown first for many more everyday words, in 22 languages.
+- Many more words now have a definition in Hindi, Polish and Ukrainian, and some more in Japanese and Thai. Some names and rarer words still have none. In Hindi, you now also see the definition of a word that is spelled in another common way, such as *बुखार* for *बुख़ार* (fever).
+- About 690 well-known names, such as *Potter* and *Boston*, are now shown as names when they are in the middle of a sentence. Before, you could see the definition of an ordinary word with the same spelling.
 - Many more phrases now have a definition in everyday words.
+- About 150 more everyday phrases are now found in Turkish and Hindi, such as *nefret etmek* (to hate) in Turkish. In Chinese, Danish, Dutch, Norwegian and Swedish, some words that are not a phrase are no longer marked as one.
 - When you tap or click a word such as *bigger*, you now also see that it means more. This works in ten languages.
 
 ### Listening
