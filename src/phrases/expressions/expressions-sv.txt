@@ -34,7 +34,7 @@ avsvära sig	to (solemnly) renounce (a faith or allegiance or the like), to abju
 avsäga sig	to renounce, to relinquish, to disclaim
 avteckna sig	to be outlined (against something), become apparent, take form
 backa upp	to reverse a vehicle uphill or towards something
-backa ur	to be cautious and withdraw from an agreement or something prearranged
+backa ur	to back out
 bak och fram	backwards, back to front (in the direction opposite to the intended one)
 bakom flötet	stupid, somewhat lacking in intelligence
 bakom kulisserna	behind the scenes
@@ -121,7 +121,7 @@ blåsa upp	to inflate, to blow up; to get windy
 bo tillsammans	to live together
 bocka av	to check off, to tick off
 bocka sig	to bow (to bend yourself as a gesture of respect or deference)
-boka om	to rebook (often to change a booking, e.g. to reschedule)
+boka om	to change a booking
 borga för	to act as a guarantee for (that), to greatly increase the likelihood (that)
 bortse från	to disregard, to neglect; not to include something in your deliberations
 bortsett från	aside from, apart from (with the exception of)
@@ -369,7 +369,7 @@ friska upp	to refresh
 friskriva sig	to waive
 frottera sig	to rub shoulders, rub elbows
 frysa fast	to freeze fast, to get stuck in ice
-frysa ut	to ostracize (socially)
+frysa ut	to leave somebody out, to stop speaking to somebody
 fråga ut	to question, to quiz
 från och med	from, starting from
 från topp till tå	from top to toe
@@ -478,7 +478,7 @@ förbaske mig	bloody well, sure as heck (in truth, emphasizing a statement)
 förbereda sig	to prepare, to get ready
 förbereda sig på	to prepare for
 förbinda sig	to pledge (solemn promise)
-förbryta sig	to transgress
+förbryta sig	to do wrong, to break the law
 förbättra sig	to improve yourself, to make yourself better; get better
 fördela sig	to be spread, to be divided
 före detta	former, ex-
@@ -497,7 +497,7 @@ förhålla sig	to relate (to); to be, to stand (of how things are)
 förirra sig	to get lost (become lost), go astray
 förkovra sig	to improve, educate
 förkyla sig	to catch a cold
-förköpa sig	to overpay
+förköpa sig	to spend too much
 förlita sig på	to rely on
 förlora greppet	to lose your grip
 förlora på	to lose out, to lose (lose by doing something or from something, have to your detriment)
@@ -505,18 +505,18 @@ förlora sig	to get lost, to lose yourself
 förlora sig i	to lose yourself in
 förlora tråden	to lose the thread
 förlova sig	to get engaged (to agree to marry)
-förläsa sig	to overread (read excessively)
-förpuppa sig	to pupate
+förläsa sig	to read or study too much
+förpuppa sig	to become a pupa (of an insect)
 förr eller senare	sooner or later
 förr i tiden	in the past, in the old days
-förskansa sig	to ensconce
-försova sig	to oversleep
+förskansa sig	to barricade yourself, to take cover
+försova sig	to wake up too late
 först och främst	first of all, first and foremost (most importantly)
 först till kvarn	first come, first served
 förstå sig på	to understand, to have a good grasp of, to get
 försynda sig	to wrong, to transgress, to sin
 försöka sig på	to try your hand at
-förta sig	to overexert (yourself)
+förta sig	to tire yourself out
 förtro sig	to confide in
 förundra sig	to become surprised and start to wonder
 förvilla sig	to get lost, to lose your way
@@ -524,7 +524,7 @@ förvissa sig	to make sure
 förvänta sig	to expect
 förälska sig	to fall in love
 förändra sig	to change
-föräta sig	to overeat
+föräta sig	to eat too much
 gammal i gamet	experienced
 gasen i botten	pedal to the metal (max speed or intensity), step on it
 gassa sig	to bask
@@ -592,7 +592,7 @@ gräma sig	to fret (often over a mistake)
 gränsa till	border on
 gräva sin egen grav	to dig your own grave
 gräva ut	to excavate (for archaeological purposes), to dig, to dig out
-gråt och tandagnisslan	weeping and wailing and gnashing of teeth
+gråt och tandagnisslan	great sorrow and despair
 gråta ut	to cry without holding back your tears until you are done crying
 grön av avund	green with envy
 gul och blå	black and blue
@@ -782,7 +782,7 @@ hej hopp	^ hi, hi there
 hej och hå	^ hey ho
 hej svejs	^ hi; bye
 hej vilt	wildly, freely
-heja på	to greet by saying "hej"
+heja på	to say hello to; to cheer for
 hejsan hoppsan	^ A greeting; "hidy howdy"
 hejsan svejsan	^ hi there
 hela tiden	all the time
@@ -874,7 +874,7 @@ hålla koll på	to keep track of, to keep an eye on
 hålla käften	to shut up (rude)
 hålla med	to agree (with)
 hålla mun	to keep quiet, to shut up
-hålla någon på halster	keep someone on tenterhooks
+hålla någon på halster	to keep somebody waiting nervously
 hålla någon sällskap	to keep someone company
 hålla på	to be doing, to be up to; to be in the process of
 hålla på att	to be about to; to be in the middle of
@@ -1177,7 +1177,7 @@ knappa in	to enter information (e.g. into a computer) by pushing buttons or keys
 knip käft	^ shut up
 knip näbb	^ shut your gob!
 knorra sig	to curl (move in a curve or curl up)
-knyckla till	to crumple up
+knyckla till	to crumple
 knyta an till	to connect with
 knyta näven	to clench your fist
 knyta näven i fickan	to be angry without showing it
@@ -1225,15 +1225,15 @@ komma ut	to come out, to be published
 komma åt	to touch; to get at something
 komma över	to get over; to come by, to obtain
 komma överens	to agree; to get on with someone
-koppla av	to uncouple; to relax
+koppla av	to relax; to disconnect
 koppla ifrån	switch off
 koppla på	switch on
 koppla upp	connect (to the Internet)
-korka upp	to uncork
+korka upp	to open a bottle
 korsa sig	to cross yourself (make the sign of the cross)
 korsa över	cross out (mark with an X as an indication of erroneousness)
 kosta på	to pay for (to someone, of something); to grant yourself
-koxad till taket	coked up; wired to the gills
+koxad till taket	high on cocaine
 krama om	to hug
 krulla sig	to curl (become curly), to curl up
 krusa för	to suck up (to)
@@ -1293,7 +1293,7 @@ leva kvar	to live on, to survive
 leva på	to live on, to live off
 leva rullan	to live it up
 leva sig in	to vividly imagine, to immerse yourself or become immersed, to empathize
-leva sig in i	to empathise with
+leva sig in i	to imagine yourself in, to feel what somebody feels
 leva som man lär	to practice what you preach
 leva tillsammans	to live together
 leva upp	to liven up, to come alive; to come back to life
@@ -1475,8 +1475,8 @@ mer eller mindre	more or less
 mer och mer	more and more
 meritera sig	to make yourself more qualified, like above
 milt sagt	to say the least
-missminna sig	to misremember
-missräkna sig	to misjudge, miscalculate
+missminna sig	to remember wrongly
+missräkna sig	to judge wrongly, to make a mistake in your sums
 missta sig	to be mistaken
 mitt i	in the middle of
 mitt i prick	right where intended (of something aimed), in the bullseye
@@ -1494,7 +1494,7 @@ motsätta sig	to oppose
 mums filibabba	^ yum, yummy
 muntra upp	to cheer up (someone)
 mura för	to brick up (close with bricks)
-mura in	to immure (put within a (brick, stone, etc.) wall)
+mura in	to wall in
 mutatis mutandis	mutatis mutandis (having changed what needs to be changed)
 mynna i	to lead to and open up into, to issue into
 mäkta med	to be able to manage
@@ -1506,7 +1506,7 @@ måla fan på väggen	to assume the worst is going to happen
 måna om	to care for, to look after
 måttet är rågat	I've had enough, enough is enough
 möblera om	to rearrange furniture (in a room, house, or the like); to rearrange
-natti natti	nighty night
+natti natti	night-night
 nedlåta sig	to deign, stoop
 nej tack	^ no, thanks, no thank you
 nicka till	to nod off; to briefly fall asleep, in particular while sitting upright
@@ -1543,7 +1543,7 @@ och därmed basta	^ end of discussion, and that's final, period (I'm not willing
 och hör sen	^ and that's that!
 och liknande	and the like, etc.
 och så vidare	and so on, et cetera, and so forth
-oka av	to unyoke (to release from a yoke)
+oka av	to take the yoke off
 om det kniper	in a pinch
 om en stund	in a while
 om igen	again, over again
@@ -1563,7 +1563,7 @@ pacta sunt servanda	pacta sunt servanda; agreements must be kept
 pang på rödbetan	straight (down) to it, directly, without ado
 pappa betalar	dad pays
 para sig	to mate, breed
-parasitera på	to parasitize
+parasitera på	to live off others
 passa in	to fit in
 passa på	to seize an opportunity; to watch; to monitor
 passa sig	to watch out; to be suitable, to be proper
@@ -1644,7 +1644,7 @@ på högkant	resting on one of its smaller edges (so that the height is greater 
 på jakt efter	looking for
 på kanelen	drunk (intoxicated)
 på kort sikt	in the short term
-på krigsstigen	on the warpath
+på krigsstigen	looking for a fight
 på krita	on credit or with an agreement to pay later
 på kuppen	as an additional consequence, in the process, along the way
 på känn	by feel (intuition)
@@ -1774,7 +1774,7 @@ röra sig om	to be a matter of, to be about (det rör sig om: it is about)
 röra upp	to stir up
 rösta med fötterna	vote with your feet
 sacka efter	to (start to) lag behind (physically or more abstractly)
-sadla om	to resaddle; to switch (to a new, different career or other enterprise)
+sadla om	to change career
 saken är biff	it is settled, it is as good as done
 saker och ting	things in general
 sakna mening	to make no sense
@@ -1856,7 +1856,7 @@ skriva in	book; to enter into a register; enrol (someone)
 skriva ner	to write down
 skriva om	to rewrite; to write about
 skriva på	to sign; to write on
-skriva under	to undersign
+skriva under	to sign
 skriva upp	to write down; to put up a price
 skriva ut	to print, to print out; to prescribe
 skrynkla sig	to wrinkle up, to scrunch up
@@ -2034,7 +2034,7 @@ stegra sig	to rear up (of a horse (or another quadruped))
 stick i stäv	straight against (the bow of a ship); straight against, contrary
 stick och brinn	^ get lost, fuck off
 sticka under stol med	to try to hide
-sticka upp	to be insubordinate; to stick up (from something, or into something)
+sticka upp	to stick up; to be cheeky
 sticka ut	to protrude; to stick out; to be conspicuous; to stand out
 stiga av	alight, get off
 stiga i graderna	to rise through the ranks, to rise in the ranks
@@ -2393,8 +2393,8 @@ titta på	to look at, to watch
 titta ut	to look out
 titulera sig	to call (yourself – use as a title for yourself)
 tjenis penis	^ hiya (a rude rhyme between friends)
-tjuta med ulvarna	thoughtlessly agree with the majority’s criticism; run with the pack
-tjuta med vargarna	thoughtlessly agree with the majority’s criticism; run with the pack
+tjuta med ulvarna	to go along with the crowd
+tjuta med vargarna	to go along with the crowd
 torka sig	to wipe yourself
 torka ut	to become completely dry; to dry up, to dry out, to wither
 torr bakom öronen	dry behind the ears
@@ -2632,8 +2632,8 @@ växa samman	to grow together
 växa upp	to grow up
 vårda sig	to take care (of yourself)
 yes box	^ sure thing; yes
-yla med ulvarna	thoughtlessly agree with the majority’s criticism; run with the pack
-yla med vargarna	thoughtlessly agree with the majority’s criticism; run with the pack
+yla med ulvarna	to go along with the crowd
+yla med vargarna	to go along with the crowd
 yppa sig	to come forth, appear, present itself, arise, turn up
 yttra sig	to speak, to give an opinion; to show itself
 zooma in	zoom in
@@ -2665,7 +2665,7 @@ zooma ut	zoom out
 återhämta sig	to recover
 öga för öga	eye for an eye
 öga mot öga	face-to-face; eye-to-eye
-ömka sig	to bemoan
+ömka sig	to feel sorry for yourself
 ömma för	to feel for, to take pity on (feel affection towards (and support) someone)
 öva in	rehearse
 över hela linjen	across the board
@@ -2673,5 +2673,5 @@ zooma ut	zoom out
 över lag	on the whole
 över min döda kropp	over my dead body
 överens om	agreed on
-överila sig	to act rashly
+överila sig	to act too quickly
 överlämna sig	to give yourself up, to surrender

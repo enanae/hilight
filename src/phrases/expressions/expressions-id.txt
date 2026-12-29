@@ -309,7 +309,7 @@ en profil	seen from the side (of a portrait)
 en route	on the way
 enam belas	sixteen
 enam puluh	sixty
-faktor persekutuan terbesar	greatest common divisor
+faktor persekutuan terbesar	the largest number that divides them all (in mathematics)
 gelap gulita	pitch dark
 geleng kepala	to shake your head
 gempa bumi	earthquake
@@ -354,7 +354,7 @@ in casu	in this case
 in de mode	in fashion
 in situ	in the original place
 ingat akan	to remember
-isi hati	inmost feelings
+isi hati	what is in your heart, your deepest feelings
 istirahat di tempat	at ease (a command)
 itulah mengapa	that is why
 itulah sebabnya	that is why

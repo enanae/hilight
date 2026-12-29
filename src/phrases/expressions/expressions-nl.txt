@@ -52,7 +52,7 @@ achter slot en grendel	locked up
 acte de présence geven	to be present, show up
 ad libitum	ad libitum, at your pleasure, impromptu
 ad nauseam	ad nauseam
-adel verplicht	noblesse oblige
+adel verplicht	a high position brings duties
 af en toe	now and then, sometimes
 afscheid nemen	to say goodbye
 afscheid nemen van	to say goodbye to
@@ -64,7 +64,7 @@ al sinds	ever since
 alle hens aan dek	^ all hands on deck
 alle registers opentrekken	to pull out all the stops
 alle zeilen bijzetten	to pull out all the stops
-alleen de rozijnen uitpikken	to cherrypick
+alleen de rozijnen uitpikken	to take only the best bits
 alleen maar	only, just
 aller tijden	of all time, ever
 als blikken konden doden	if looks could kill
@@ -125,7 +125,7 @@ chocola maken van	to interpret correctly, to figure out
 computer zegt nee	computer says no
 coûte que coûte	at all costs
 dag in dag uit	day after day
-dag moeder	^ an interjection indicating indignation
+dag moeder	^ well, I never!
 dames gaan voor	ladies first
 dan wel	^ or, or else
 dat belooft	^ that bodes well!
@@ -143,7 +143,7 @@ de degens kruisen	to cross swords (to quarrel or argue; to have a dispute)
 de dienst uitmaken	to be in charge
 de geest geven	to give up the ghost, to die or to cease to function
 de hele tijd	all the time
-de huid vol schelden	to scold or berate heavily; to swear at someone intensely
+de huid vol schelden	to swear at somebody, to call somebody every name you can think of
 de knoop doorhakken	to make a decision
 de kroon spannen	to reign supreme, be the best or finest; to take the biscuit
 de kuierlatten nemen	to run away, to make a run for it, to escape by running
@@ -885,8 +885,8 @@ steeds meer	more and more
 steeds minder	less and less
 steeds weer	over and over again, repeatedly
 sterker nog	what is more, in fact
-stinken als een beer	to stink like a polecat
-stinken als een bunzing	to stink like a polecat
+stinken als een beer	to stink badly
+stinken als een bunzing	to stink badly
 stoffelijk overschot	mortal remains, body
 strikt genomen	strictly speaking
 stuk voor stuk	one by one, each in turn
@@ -980,7 +980,7 @@ tot genoegen	^ see you!
 tot heden	to date
 tot het gaatje gaan	to go all the way, to give your all
 tot het meubilair behoren	to be part of the furniture
-tot in den treure	ad nauseam
+tot in den treure	over and over again
 tot kijk	^ goodbye
 tot moes slaan	to beat to a pulp
 tot morgen	see you tomorrow
@@ -1005,7 +1005,7 @@ uit de lucht gegrepen	fictional, made up
 uit de oude doos	from times of old, old school
 uit de tijd komen	to die
 uit de voeten maken	to scram, flee
-uit de war	disentangled
+uit de war	untangled
 uit de weg ruimen	to remove or eliminate, to clear, to take out
 uit den boze	strongly disallowed, out of bounds, out of the question, completely wrong
 uit elkaar	apart
@@ -1071,7 +1071,7 @@ van regeringswege	by the ruling government
 van repliek dienen	to reply or retort to
 van rijkswege	by the state (under a monarchy)
 van slag	upset, disturbed
-van slechten huize	of lowly or ignoble stock
+van slechten huize	from a bad family
 van staatswege	by the state
 van stadswege	by the city council
 van stal halen	to trot out, to drag out
@@ -1153,7 +1153,7 @@ wel eens	sometimes, ever
 wel thuis	^ get home safely
 wijd en zijd	widely, (almost) everywhere, far and wide
 willens en wetens	on purpose, deliberately, knowingly
-zand erover	let bygones be bygones
+zand erover	let us forget about it
 ze zien vliegen	to be delusional, to see things
 zeven even	office worker absenteeism, sinecurism
 zich aankleden	to get dressed
@@ -1206,7 +1206,7 @@ zich verheugen op	to look forward to
 zich verloven	to get engaged
 zich verontschuldigen	to apologise
 zich verplaatsen	to move, to travel
-zich verslapen	to oversleep
+zich verslapen	to wake up too late
 zich verspreiden	to spread
 zich verstoppen	to hide
 zich vervelen	to be bored

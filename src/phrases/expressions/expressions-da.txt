@@ -141,7 +141,7 @@ det lader til	it seems
 det må siges	it must be said
 det ser ud til	it seems
 det spiller ingen rolle	it does not matter
-det tynde øl	^ inessential or subordinate person or things
+det tynde øl	^ the less important people or things
 det vil sige	i.e., that is, that is to say
 det vrimler med	it is swarming with
 dreje sig	to be a matter of
@@ -196,7 +196,7 @@ falde tilbage på	to fall back on
 fanden tage mig	I'll be damned, damn it (rude)
 fedte for	kiss the ass of, suck up to
 feje benene væk under	sweep the legs of somebody; overwhelm, seduce
-fiksere på	to fixate (on); to become obsessed (with)
+fiksere på	to think of nothing else, to be fixed on
 finde frem til	to find, to work out
 finde hoved eller hale	to make sense of something
 finde på	to make up; to think of
@@ -262,7 +262,7 @@ forlige sig	to become reconciled
 forlyste sig	to divert yourself, have your pleasure
 forlæse sig	to misread (due to overreading)
 formulere sig	to phrase your thoughts
-forpuppe sig	to pupate
+forpuppe sig	to become a pupa (of an insect)
 forsikre sig	to make sure
 forstille sig	to pretend, feign
 forstå sig på	to know about
@@ -368,7 +368,7 @@ glæde sig til	to look forward to
 glædelig jul	^ Merry Christmas
 god bedring	get well soon
 god eftermiddag	^ good afternoon
-god formiddag	^ good forenoon; used after early morning (see god morgen), between 10 a.m. and 12 p.m.
+god formiddag	^ good morning (from about 10 to 12)
 god jul	Merry Christmas
 god vind	^ may you find success in your pursuits
 godt gået	well done
@@ -492,7 +492,7 @@ have vanskeligt ved	to find it hard to
 hej hej	^ bye
 held i uheld	blessing in disguise
 held og lykke	good luck
-hele pivtøjet	the whole shebang; everything
+hele pivtøjet	the whole lot, everything
 hele tiden	all the time
 heller ikke	not either, neither
 hellere end gerne	very much; very gladly
@@ -504,7 +504,7 @@ henvende sig	to contact
 henvise til	to refer (to)
 her og nu	here and now
 her til morgen	this morning
-himle med øjnene	to turn your eyes upwards in a show of dismissiveness
+himle med øjnene	to roll your eyes
 hjælpes ad	to help each other
 hobe op	to heap up; to mount up, pile up
 hold kæft	^ shut up
@@ -589,7 +589,7 @@ i det lange løb	in the long run
 i det mindste	at least
 i det omfang	to the extent (that)
 i det store og hele	by and large
-i dyre domme	expensively
+i dyre domme	at a very high price
 i ellevte time	at the eleventh hour
 i en håndevending	in no time
 i en nøddeskal	in a nutshell
@@ -797,7 +797,7 @@ legitimere sig	to identify (yourself)
 let og elefant	easily, without any trouble
 lettere sagt end gjort	easier said than done (easy to propose, but difficult to accomplish)
 leve op til	to live up to
-leve sig ind i	to empathise with
+leve sig ind i	to imagine yourself in, to feel what somebody feels
 leve ud	to fulfill or give vent to your desires or needs; to live out
 lide af	suffer from
 lidt af	a bit of, something of a
@@ -843,7 +843,7 @@ mage til	identical to
 magen til	identical to
 male fanden på væggen	to expect the worst, to paint a gloomy picture
 mange tak	^ thank you very much, thanks a lot
-mave sig	to bellycrawl
+mave sig	to crawl on your stomach
 med andre ord	in other words
 med baggrund i	based on
 med barn	pregnant
@@ -872,14 +872,14 @@ midt i	in the middle of
 minde om	to remind of, to be like
 mindst lige så	at least as
 miste sig selv	to lose yourself
-mod uret	anticlockwise
+mod uret	anticlockwise, the opposite way to a clock
 mon dog	^ I doubt it, I wonder
 more sig	to have fun; to enjoy yourself
 mærke sig	to note, bear in mind (to observe something)
 mæske sig	to stuff yourself, gorge
 møde op	to turn up, to show up
 ne bis in idem	ne bis in idem
-nedlade sig	to condescend, deign; to stoop to
+nedlade sig	to do something you think is beneath you
 nedværdige sig	to stoop to (something); demean, lower yourself
 nej tak	^ no thank you
 never mind	^ never mind
@@ -892,7 +892,7 @@ noget af en	something of a, quite a
 noget andet	something else
 nogle gange	sometimes
 nok en gang	once again
-non bis in idem	ne bis in idem
+non bis in idem	nobody is tried twice for the same thing (in law)
 nu og da	now and then
 nu til dags	nowadays
 nyde godt af	to benefit from
@@ -967,7 +967,7 @@ på jagt efter	in search of
 på klem	ajar, slightly open
 på kommando	on command; of conscious volition
 på kort sigt	in the short term
-på kryds og tværs	crisscross (in all directions)
+på kryds og tværs	in all directions, here and there
 på lang sigt	in the long term
 på længere sigt	in the longer run
 på må og få	arbitrarily, randomly, inconsistently, not adhering to any thought-out scheme
@@ -1027,7 +1027,7 @@ se efter	to look after; to check
 se frem til	to look forward to
 se igennem fingre med	to turn a blind eye to
 se lyst på	to be optimistic about
-se mørkt på	to look pessimistically on
+se mørkt på	to see little hope in
 se på	to look at, to watch
 se sig for	to watch out
 se sig nødsaget til	to find yourself forced to
@@ -1254,7 +1254,7 @@ til hobe	in the phrase alle til hobe (“altogether”)
 til hver en tid	at any time
 til højre	to the right, on the right
 til lands	on land
-til måde	placated; acceptable, good enough
+til måde	good enough; pleased
 til og med	even; up to and including
 til salg	for sale
 til sidst	in the end, at last

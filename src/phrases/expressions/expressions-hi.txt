@@ -1,4 +1,4 @@
-अंगारा हो जाना	for your face to redden from anger; to become upset, angry
+अंगारा हो जाना	to go red with anger
 अंतरिक्ष यात्री	astronaut
 अंतरिक्ष यान	spacecraft
 अंधेर नगरी चौपट राजा	a kangaroo court
@@ -241,7 +241,7 @@
 खोदा पहाड़ निकली चुहिया	much ado about nothing
 गागर में सागर भरना	to express much in a few words
 गुड मॉर्निंग	^ good morning
-गूँगे का गुड़ खाना	to experience feelings inexpressible in words
+गूँगे का गुड़ खाना	to feel something you cannot put into words
 गृह मंत्रालय	home ministry, interior ministry
 गृह मंत्री	home minister, interior minister
 घी के दिए जलाना	extravagant celebrations; to express great joy or success
@@ -335,7 +335,7 @@
 निर्वाचन क्षेत्र	constituency, voting district
 निश्चित रूप से	certainly, definitely
 नुक्कड़ नाटक	street theatre
-नौ दो ग्यारह होना	colloq. to slip quietly away; to take to your heels
+नौ दो ग्यारह होना	to run away
 पचड़े में पड़ना	to get embroiled in a muddle, to get involved in a mess
 पता चलना	to find out, to come to know (मुझे पता चला: I found out)
 पता नहीं	do not know, who knows
@@ -427,7 +427,7 @@
 रक्षा करना	to protect, to defend
 रक्षाबंधन की शुभकामनाएँ	^ Happy Raksha Bandhan!
 रजत जयंती	silver jubilee, twenty-fifth anniversary
-राई का पहाड़ बनाना	to make a mountain out of a molehill
+राई का पहाड़ बनाना	to make a big fuss about something small
 राखी की शुभकामनाएँ	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
 राखी मुबारक	^ Happy Rakhi! (an interjection commonly used on the festival of Rakhi to greet each other)
 राज्य मंत्री	junior minister
@@ -478,7 +478,7 @@
 समय क्या है	what time is it (what is the time of day?)
 समाप्त करना	to end, to finish
 समुद्र तल	sea level; seabed
-सलाम अलैकुम	^ salaam alaikum (Muslim greeting)
+सलाम अलैकुम	^ peace be upon you (a Muslim greeting)
 सहीफ़ा ख़्वाँ	Reader of Quran; A man of Qirat
 साँच को आँच नहीं	truth fears no trial
 सांच को आंच नहीं	the truth has nothing to fear
@@ -511,7 +511,7 @@
 हर हर महादेव	praise to Shiva!
 हरि बोल	^ interjection usually used during prayers, time of distress
 हरि ॐ	^ Hari Om; Hindu mantra; phrase used as a greeting
-हल्के से लेना	to take sneakily; to steal
+हल्के से लेना	to take lightly, without being serious about it
 हवाई अड्डा	airport
 हवाई अड्डे	airports; airport (हवाई अड्डे पर: at the airport)
 हवाई जहाज	aeroplane
