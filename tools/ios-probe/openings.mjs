@@ -10,6 +10,8 @@ import { join } from 'node:path';
 
 /** The simulator draws some seconds behind the page. */
 const DRAWN_MS = 6000;
+/** A hosted Mac can stand still for half a minute. */
+const LONGEST_STEP_MS = 60_000;
 const FINISHED_MS = 15_000;
 const LINE = 100_000;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -23,14 +25,18 @@ const HELD = [
 
 const run = (command, ...args) =>
   new Promise((done) => {
-    execFile(command, args, { encoding: 'utf8', timeout: 90_000 }, (error, out) => done(error ? null : out));
+    execFile(command, args, { encoding: 'utf8', timeout: 90_000 }, (error, out) => {
+      if (error) console.log(`FAILED ${command} ${args.join(' ')}: ${error.message}`);
+      done(error ? '' : out);
+    });
   });
 
 export function openingsIn(out, { hand, serve, report }) {
-  const doors = HELD.map(({ step, file }) => ({ step, file, held: null }));
+  const doors = HELD.map(({ step, file }) => ({ step, file, held: null, asked: null }));
 
   function hold(door) {
     let open;
+    door.asked = new Promise((done) => (door.ask = done));
     door.held = new Promise((done) => (open = done));
     door.open = () => {
       door.held = null;
@@ -42,7 +48,7 @@ export function openingsIn(out, { hand, serve, report }) {
 
   /** Closes HiLight as an app of its own: iOS runs those of the Home Screen in an app with "web" in its name. */
   async function closeHomeScreenApp() {
-    const running = (await run('xcrun', 'simctl', 'spawn', 'booted', 'launchctl', 'list')) ?? '';
+    const running = await run('xcrun', 'simctl', 'spawn', 'booted', 'launchctl', 'list');
     const apps = [...running.matchAll(/UIKitApplication:([\w.-]+)/g)].map(([, name]) => name);
     console.log(`RUNNING ${apps.join(' ')}`);
     for (const app of apps.filter((name) => /web/i.test(name))) await run('xcrun', 'simctl', 'terminate', 'booted', app);
@@ -51,20 +57,17 @@ export function openingsIn(out, { hand, serve, report }) {
   async function openFromIcon() {
     await closeHomeScreenApp();
     await wait(3000);
-    const answer = await hand.take({ action: 'open-icon' });
-    for (let turns = 0; turns < 1800; turns++, await wait(100)) {
-      const given = hand.answerTo(answer.number);
-      if (!given) continue;
-      if (!given.ok) throw new Error(given.error);
-      return;
-    }
-    throw new Error('the icon was not pressed');
+    const answer = await hand.ask({ action: 'open-icon' });
+    if (!answer.ok) throw new Error(answer.error);
   }
 
   async function pictures(name) {
     doors.forEach(hold);
     await openFromIcon();
     for (const door of doors) {
+      // Asked for its file, the phone has come to this step: without that, HiLight was only brought back to the front.
+      const reached = await Promise.race([door.asked.then(() => true), wait(LONGEST_STEP_MS)]);
+      if (!reached) throw new Error(`${name}: the phone never asked for the file of ${door.step}`);
       await wait(DRAWN_MS);
       await picture(`${name}-${door.step}`);
       door.open();
@@ -102,6 +105,7 @@ export function openingsIn(out, { hand, serve, report }) {
         await pictures(name);
         await film(name);
       }
+      await hand.ask({ action: 'end' });
       report({ step: 'done', faults: [] });
     } catch (error) {
       await picture('stopped');
@@ -114,6 +118,10 @@ export function openingsIn(out, { hand, serve, report }) {
     /** The phone's own light or dark, by which iOS picks a launch picture. */
     appearance: (look) => run('xcrun', 'simctl', 'ui', 'booted', 'appearance', look),
     /** Resolves when the file may be sent. */
-    letThrough: async (path) => doors.find(({ file }) => file.test(path))?.held,
+    letThrough: async (path) => {
+      const door = doors.find(({ file }) => file.test(path));
+      door?.ask?.();
+      await door?.held;
+    },
   };
 }
