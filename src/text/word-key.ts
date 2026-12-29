@@ -135,6 +135,17 @@ export function findByKey(text: string, wanted: string, language: string): { sta
   return at < 0 ? null : { start: starts[at]!, end: ends[at + target.length - 1]! };
 }
 
+/**
+ * The dictionary form a word goes by: the word itself where the dictionary names several words. German "sonne" is also
+ * short for "so eine", and vorm for "vor dem": no book prints those as one word, so Sonne was listed as "so eine" and the
+ * level of vorm was moved where nothing showed it (29 Dec 2026).
+ */
+export const oneWordForm = (word: string, form: string): string => (form.includes(' ') && !word.includes(' ') ? word : form);
+
+/** Kept dictionary forms by that rule: an earlier version kept phrases among them. */
+export const oneWordForms = <Form extends string | null>(kept: ReadonlyMap<string, Form>): Map<string, Form | string> =>
+  new Map(Array.from(kept, ([word, form]) => [word, form && oneWordForm(word, form)]));
+
 /** Whether two spellings are the same word in the language. */
 export function sameWord(a: string, b: string, language: string): boolean {
   return a === b || wordKeyOf(a, language) === wordKeyOf(b, language);

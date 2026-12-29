@@ -108,7 +108,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which endings does a participle take, as an adjective does? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ● |
 | Do the forms of a participle that agree with a noun belong to its verb? | own steps | ? | ? | ● | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? |
 | Which older spellings should be read as today’s? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? |
-| How do names change their ending? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+| How do names change their ending? | words | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? | ? |
 | Which pronouns are written onto the end of a verb (dámelo)? | words | ? | ● | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | Is a printed word shown with the pieces written onto it? | own steps |  | ● |  |  | ● | ● | ● | ● | ● | ● |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |
 | Are long words made by joining two (Haustür)? | words | ? | ? | ? | ● | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● |
@@ -127,7 +127,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which endings does a participle take, as an adjective does? Answered in `dictionaryForm.declinedParticiples`. Also asked in no other place
 - Do the forms of a participle that agree with a noun belong to its verb? Answered in `dictionaryForm.agreeingParticiples`. Also asked in no other place
 - Which older spellings should be read as today’s? Answered in `dictionaryForm.olderSpellings`. Also asked in no other place
-- How do names change their ending? Answered in `dictionaryForm.nameEndings`. Also asked in no other place
+- How do names change their ending? Answered in `wordPage.nameEndings`. Also asked in no other place
 - Which pronouns are written onto the end of a verb (dámelo)? Answered in `dictionaryForm.joinedPronouns`. Also asked in no other place
 - Is a printed word shown with the pieces written onto it? Not in the descriptions: The answer is a program for each language, and one function chooses it. Asked in `app/components/word-panel/joined-row.ts#joinedSplit`, `text/portuguese-pronouns.ts#pronounsAfterVerb`, `text/analysers/korean-endings.ts`, `text/analysers/japanese-endings.ts`, `text/analysers/chinese-endings.ts`
 - Are long words made by joining two (Haustür)? Answered in `dictionaryForm.joinedWords`. Also asked in no other place
@@ -275,7 +275,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Does Project Gutenberg have too few books in it? | setting |  |  |  |  |  |  | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |  |  |  |  |  |  |
 | Which sentence and words show how it looks in Settings? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | How many definitions fit, and how many mislead? | measured | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| How well are set phrases and grammar marked? | measured | ? | ● | ● | ● | ● | ● | ● | ● | ● | ? | ● | ? | ? | ? | ● | ? | ? | ? | ? | ● | ● | ● | ● |
+| How well are set phrases and grammar marked? | measured | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 
 <details><summary>Where the code asks, and which field of the descriptions has the answer</summary>
 
