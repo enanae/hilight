@@ -180,3 +180,29 @@ describe('after a word got a level of its own', () => {
     expect(await shownAfterUpdate('de', 2, 'Hauptmann 0hauptfrau 0hauptmann', { hauptmann: 2 }, ['hauptmann', 'hauptfrau'], ['hauptmann'])).toEqual([2, 2]);
   });
 });
+
+describe('after an update that finds words by their endings otherwise', () => {
+  it('"hatırlatıyor", which no table lists, keeps the level hatırlamak was given with the rest of a chapter', async () => {
+    vi.resetModules();
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ tr: '2026-12-27T15:00:00.000Z list 1' }));
+    const table = parseFormTable('#hilight-forms 1 lemma-edits\nhatırlamak 7tmak\n');
+    const [db, diary, { tableInUse, loadUsualForms }, { loadWordPairs }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
+      import('../src/vocab/db'),
+      import('../src/diary/sittings'),
+      import('../src/forms/usual'),
+      import('../src/forms/word-pairs'),
+      import('../src/forms/registry'),
+      import('../src/vocab/vocabulary'),
+      import('../src/app/keep-shown-levels'),
+    ]);
+    await db.putWords([{ language: 'tr', word: 'hatırlamak', level: 2 }]);
+    vi.spyOn(diary, 'readSittings').mockReturnValue([sitting([{ at: 1, level: 2, words: ['hatırlamak'] }], 'tr')]);
+    setFormTable('tr', tableInUse(table, 'tr', await loadUsualForms('tr'), await loadWordPairs('tr')));
+    await vocabulary.load('tr');
+    expect(vocabulary.level('tr', 'hatırlatıyor')).toBe(0);
+    await keepShownLevels('tr');
+    expect(vocabulary.level('tr', 'hatırlatıyor')).toBe(2);
+  });
+});
