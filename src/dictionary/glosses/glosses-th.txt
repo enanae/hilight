@@ -1534,3 +1534,5 @@
 เปิดเทอม	Verb	to start a new school term
 นิ่วหน้า	Verb	to frown
 ปกปักษ์	Verb	to protect
+เย็นชื่น	Adjective	cool and refreshing
+ทำรัง	Verb	to build a nest

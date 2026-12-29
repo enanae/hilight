@@ -29,6 +29,14 @@ describe('Vietnamese words of more than one syllable', () => {
     expect(words('Em là học sinh trường trung học.')).toEqual(['Em', 'là', 'học sinh', 'trường trung học']);
   });
 
+  it('joins the rarer of two words that share a syllable: "có hạn" is limited, and "hạn hán" drought', () => {
+    expect(words('trên mặt đất có hạn hán')).toEqual(['trên', 'mặt đất', 'có', 'hạn hán']);
+  });
+
+  it('has everyday words that Wiktionary lacks', () => {
+    expect(words('Không ai bị thương khi việc đó xảy ra.')).toEqual(['Không ai', 'bị thương', 'khi', 'việc', 'đó', 'xảy ra']);
+  });
+
   it('keeps the text exactly, and saves the word in lower case', () => {
     const text = 'Cô giáo đi xe đạp đến trường học.';
     const tokens = tokenize(text, 'vi');
