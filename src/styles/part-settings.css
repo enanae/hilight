@@ -181,6 +181,10 @@
   text-wrap: balance;
   white-space: normal;
 }
+/* In dark colours paper is almost as dark as the frame it lies in. */
+:root[data-theme='dark'] .part-looks .part-look-button > button {
+  background: color-mix(in srgb, var(--paper) 84%, var(--text));
+}
 /* The arrow says what a press on the panel does, which is not chosen here. */
 .part-look-button .own-button > svg:last-child:not(:first-child) {
   display: none;
