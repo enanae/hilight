@@ -6,8 +6,8 @@
 # expression<TAB>definition. Written without vowel marks, as the page is matched.
 من خلال	through; by means of
 في حين	while; whereas
-على الرغم من	despite; in spite of
-بالرغم من	despite; in spite of
+على الرغم من	despite, in spite of; although
+بالرغم من	despite, in spite of; although
 رغم أن	although
 بالإضافة إلى	in addition to
 إلى جانب	alongside; besides
@@ -29,7 +29,7 @@
 ما زال	still (is, does)
 لا يزال	still (is, does)
 لا تزال	still (is, does)
-لم يعد	no longer
+لم يعد	no longer, not any more
 أكثر من	more than
 أقل من	less than
 بعد ذلك	after that; then
@@ -38,7 +38,7 @@
 كما أن	moreover; just as
 على حساب	at the expense of
 # Added 17 Dec 2026: common ones that Arabic teachers found unmarked on new news text.
-من أجل	for, in order to (من أجل السلام: for peace)
+من أجل	for, for the sake of (من أجل السلام: for peace); in order to
 إضافة إلى ذلك	in addition to that, besides
 بالإضافة إلى ذلك	in addition to that, besides
 العديد من	many, a number of
@@ -258,7 +258,7 @@
 في أي وقت	at any time, whenever; at what time
 في الأصل	originally
 في الحقيقة	in fact, actually
-في الخارج	abroad
+في الخارج	outside, out; abroad
 في السابق	before, in the past
 في السنوات الأخيرة	in recent years
 في الغالب	mostly, usually
@@ -312,7 +312,7 @@
 لا بد من	it is necessary to, must (كان لا بد من: had to)
 لا توجد	there is no, there are no
 لا سيما	especially
-لا شك	there is no doubt, without doubt
+لا شك	no doubt, surely, there is no doubt
 لا شيء	nothing
 لا يمكن	cannot, it is not possible
 لا يوجد	there is no, there are no
@@ -320,7 +320,7 @@
 لفترة طويلة	for a long time
 لقطة شاشة	screenshot
 للمرة الأولى	for the first time
-لم تعد	no longer (لم تعد تهديدًا: is no longer a threat)
+لم تعد	no longer, not any more (لم تعد تهديدًا: is no longer a threat)
 لو سمحت	please
 ليس فقط	not only
 ليس لدي	I do not have
@@ -415,7 +415,7 @@
 في ظل	under, amid, in view of
 حيث إن	since, because
 يؤدي إلى	leads to
-من قبل	by (whoever does it); before
+من قبل	before, earlier; by (whoever does it)
 # Added 28 Dec 2026: definitions that were notes from a dictionary.
 إن شاء الله	^ God willing
 البحر يحب الزيادة	the more, the better

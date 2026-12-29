@@ -119,7 +119,7 @@
 باسم الله	in the name of God
 بالإضافة إلى	in addition to
 بالإضافة إلى ذلك	in addition to that, besides
-بالرغم من	despite; in spite of
+بالرغم من	despite, in spite of; although
 بالقرب من	near, close to
 بالنسبة إلى	as for; regarding
 بالنسبة ل	for, as for
@@ -280,11 +280,11 @@
 على أساس	on the basis of, based on
 على أي حال	anyway, anyhow, at any rate
 على إثر	following on, immediately after
-على الأرجح	most likely
+على الأرجح	probably, most likely
 على الأقل	at least
 على الإطلاق	at all; ever (أغرب تجربة على الإطلاق: the strangest experience ever)
 على الإنترنت	on the internet, online
-على الرغم من	despite; in spite of
+على الرغم من	despite, in spite of; although
 على الرغم من أن	although, even though
 على الرغم من ذلك	even so, despite that
 على الشيوع	in common, possessed jointly
@@ -356,7 +356,7 @@
 في البداية	at first, in the beginning
 في البين	in the meantime, meanwhile
 في الحقيقة	in fact, actually
-في الخارج	abroad
+في الخارج	outside, out; abroad
 في السابق	before, in the past
 في السنوات الأخيرة	in recent years
 في الغالب	mostly, usually
@@ -454,7 +454,7 @@
 لأول مرة	for the first time
 لا أحد	nobody, no one
 لا بأس	it is not a problem, it is all right, it can't hurt; a rather large, quite a few
-لا بد	It is necessary; must, inevitably
+لا بد	must; it is necessary; surely
 لا بد أن	must, there must be
 لا بد من	it is necessary to, must (كان لا بد من: had to)
 لا تزال	still (is, does)
@@ -464,7 +464,7 @@
 لا حبذا لو	^ how bad it would be if
 لا سمح الله	^ God forbid
 لا سيما	especially
-لا شك	there is no doubt, without doubt
+لا شك	no doubt, surely, there is no doubt
 لا شيء	nothing
 لا غير	only, just, nothing besides that, nothing more, nothing else, merely
 لا فض فوك	How well you've spoken!, well said
@@ -489,8 +489,8 @@
 للحيطان آذان وللشوارع ألسنة	walls have ears
 للمرة الأولى	for the first time
 لله في خلقه شؤون	God works in mysterious ways
-لم تعد	no longer (لم تعد تهديدًا: is no longer a threat)
-لم يعد	no longer
+لم تعد	no longer, not any more (لم تعد تهديدًا: is no longer a threat)
+لم يعد	no longer, not any more
 له كل المجد	all glory be to him (said after the name of Christ)
 لو سمحت	please
 ليت شعري	I wish I knew
@@ -545,7 +545,7 @@
 مما أدى إلى	which led to, resulting in
 مما يجعل	which makes
 مما يعني	which means
-من أجل	for, in order to (من أجل السلام: for peace)
+من أجل	for, for the sake of (من أجل السلام: for peace); in order to
 من أصل	out of (ثلاث نقاط من أصل أربع: three points out of four); of … origin (من أصل كوري: of Korean origin)
 من أين	where from, from where
 من الآن فصاعدا	henceforth, from now on, hereafter
@@ -584,7 +584,7 @@
 من عدمه	or not
 من غير	not (من غير الواضح: it is unclear); without
 من فضلك	please (“interjection to make commands polite”)
-من قبل	by (whoever does it); before
+من قبل	before, earlier; by (whoever does it)
 من ناحية	on the one hand; in terms of
 من ناحية أخرى	on the other hand
 من هنا	from here

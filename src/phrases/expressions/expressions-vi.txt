@@ -17,7 +17,7 @@ ba ba ấp bóng	doing something that is futile and pointless
 ba chân bốn cẳng	at full tilt; at maximum speed; in a flash; on the double; like a bat out of hell
 ba que xỏ lá	dishonest and nasty
 bang bang	without caring about your environment or surrounding
-bao giờ	when, how long until; ever, at some unspecified time
+bao giờ	ever; when; (with đừng, chưa or không) never
 bao lâu	how long
 bao nhiêu	how many?; how much?
 bao xa	how far
@@ -47,7 +47,7 @@ bĩ cực thái lai	it is always darkest before the dawn; just wait; bad luck wi
 bản thân	self, yourself
 bảo trọng	^ be safe; take care
 bất chợt	suddenly; unexpectedly; all of a sudden
-bất cứ	any; whatever
+bất cứ	any
 bất cứ ai	anyone
 bất cứ thứ gì	anything
 bất cứ điều gì	anything
@@ -101,7 +101,7 @@ chiếu lệ	just for form, without care
 chiếu theo	according to; based on; in light of
 chiều nay	this afternoon
 cho dù	even though; although; even if
-cho nên	therefore; hence; consequently
+cho nên	so, therefore
 cho rồi	just so that I/we can forget about this and move on
 cho tới khi	until
 cho xem	to show
@@ -110,7 +110,7 @@ cho đến khi	until
 cho đến nay	until now
 chung quy	in the end, all things considered
 chuyện gì	what, what matter
-chuyện này	this matter
+chuyện này	this, this matter
 chà bá	huge
 chàng hảng	in bow-legged
 chào buổi sáng	good morning
@@ -153,7 +153,7 @@ chễm chệ	impressively; majestically; imposingly
 chỉ còn	only, all that is left (chỉ còn gốc: only the stumps are left)
 chỉ có	only, there is only
 chỉ cần	only need, as long as
-chỉ là	to be only, only
+chỉ là	only, just, to be only
 chỉ trong	in just, within only
 chịu trách nhiệm	to take responsibility, to be responsible
 chốc chốc	every short while, every moment
@@ -191,7 +191,7 @@ có liên quan đến	connected with, to do with
 có lẽ	maybe; perhaps; probably; possibly
 có nghĩa là	to mean
 có người	someone, there are people who
-có phải	is it true that, is it
+có phải	is it, is it true that (at the start of a question)
 có phải là	is it true that, is it
 có thể	can, may; possibly
 có vẻ như	it seems that
@@ -208,7 +208,7 @@ công cha nghĩa mẹ	parents' kindness; parental affection
 công thành danh toại	merits accomplished, fame/honour achieved
 cùng một	the same
 cùng nhau	together
-cùng với	along with; together with; alongside; in company with
+cùng với	with, along with, together with
 cút đi	^ get out of here, beat it
 cũng có thể	may also, could also
 cũng không	also not, not either
@@ -280,7 +280,7 @@ gì vậy	what, what is it
 gì đó	something
 gạn đục khơi trong	separate the wheat from the chaff
 gần như	almost, nearly
-gần đây	recently; nearby
+gần đây	recently, lately; nearby
 gần đây nhất	most recently
 gần đó	near there
 gần đất xa trời	to have one foot in the grave; to be dying; to be close to death
@@ -330,7 +330,7 @@ hơn là	rather than
 hơn nhiều	much more
 hơn nữa	moreover, besides
 hạ hồi phân giải	that will be explained in more detail later
-hầu hết	nearly all; almost all; most
+hầu hết	most, almost all
 hầu như	almost, nearly
 hằng ngày	every day; daily
 hẳn nhiên	certainly; surely; of course
@@ -388,7 +388,7 @@ không nên	should not
 không phải	not, it is not
 không phải là	it is not
 không sao	^ no problem
-không thể	cannot; impossible
+không thể	cannot, to be unable to; impossible
 không thể nào	cannot possibly, impossible
 không ít lần	many times, more than once
 không được	must not, not allowed to; cannot, not possible
@@ -410,7 +410,7 @@ kĩu kịt	^ creaking (of a carrying pole with a heavy load)
 kẻ hầu người hạ	servants
 kế đến	immediately after; after (that)
 kể ra	actually, in fact
-kể từ	as from; since
+kể từ	since, from
 kể từ khi	since
 kịp lúc	in time, at the right moment
 la liệt	in disarray
@@ -428,7 +428,7 @@ luôn thể	at the same time (for convenience); immediately after
 luống cuống	clumsy due to loss of cool or self-control
 làm gì	what to do, doing what
 làm lại	to do again
-làm sao	why; how; so
+làm sao	how; why
 làm thế nào	how
 làm ơn làm phước	for God's sake; for the love of God
 làm ơn mắc oán	benefactors often get hatred from beneficiaries; no good deed goes unpunished
@@ -442,7 +442,7 @@ lí nhí	in small voice; mumbly
 lót dạ	decently enough that you stop feeling hungry
 lôi thôi	carelessly (in the appearance or the way things are organized)
 lùi lũi	without fanfare, with no further ado
-lúc nào	when; at any time
+lúc nào	when, at any time; (with cũng) always
 lúc nào cũng	always
 lúc này	now, at this moment
 lúc đó	then; at that time; at that moment
@@ -505,7 +505,7 @@ mẹ tròn con vuông	round mother, squared baby
 mệt quá	^ I'm so tired; I'm exhausted
 mọi chuyện	everything, all that happens
 mọi lúc	every time; previously
-mọi người	everybody; everyone; guys; you guys; y'all
+mọi người	everyone, everybody; people
 mọi thứ	everything
 mồn một	clearly, distinctly
 mỗi khi	whenever
@@ -536,7 +536,7 @@ một trong những	one of
 một trăm	one hundred
 một trời một vực	extremely starkly
 một tỉ	billion; milliard (10⁹)
-một ít	a little, a few
+một ít	a little, some, a few
 một điều	one thing
 mới đây	recently; lately; not long ago
 mới đầu	at first; initially; originally
@@ -604,7 +604,7 @@ nhìn chằm chằm	to stare
 như cá gặp nước	to be in your element
 như gió	like the wind
 như sau	as follows
-như thế	so, like that
+như thế	like that, so
 như thế nào	how
 như thế này	like this
 như thể	as if
@@ -1084,7 +1084,7 @@ yêu nhau	to love each other, to be in love
 đưa đến	to take to, to bring to
 đường đường chính chính	just and dignified
 được cái	the good thing is, fortunately
-được không	is that all right; can you, may I (at the end of a question)
+được không	can you, may I; is that all right (at the end of a question)
 đại loại	generally speaking; basically
 đại để	for the most part; generally
 đất chật người đông	packed like sardines; overcrowding
@@ -1099,7 +1099,7 @@ yêu nhau	to love each other, to be in love
 đến nơi đến chốn	very thoroughly, without half-assing
 đến tận	right up to
 đến tận răng	thoroughly
-đến từ	to come from
+đến từ	to come from, to be from
 đều đặn	regularly; steadily
 để cho	so that, for; to let
 để lại	to leave behind
@@ -1129,8 +1129,8 @@ yêu nhau	to love each other, to be in love
 ở giữa	in the middle, between
 ở ngoài	outside
 ở nhà	at home
-ở trong	inside
-ở trên	above, on
+ở trong	in, inside
+ở trên	on, above
 ở đâu	where (is it being/doing/happening?)
 ở đây	here
 ở đó	there

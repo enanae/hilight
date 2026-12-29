@@ -3,13 +3,13 @@
 faire face à	to face, to deal with, to cope with
 faire l'objet de	to be the subject of
 fil rouge	common thread
-avoir lieu	to take place
+avoir lieu	to take place, to happen
 avoir l'air	to seem, to look
 # Added 15 Dec 2026: expressions a Universal Dependencies treebank marks as fixed (relation "fixed"), or that
 # readers missed in held-out novels, and that the list lacked (grammar words alone were left out of it).
 d'ailleurs	besides, moreover; incidentally
 d'accord	OK, agreed; in agreement
-d'où	hence; from where
+d'où	from where, where from; hence
 d'entre	of, among (d'entre eux: of them)
 aussi bien	as well, just as well
 et puis	and then; and besides
@@ -34,7 +34,7 @@ faire cercle	to form a circle
 # Added 15 Dec 2026: phrases missed in held-out text (fifth round).
 s'en douter	to suspect as much
 au lieu de	instead of
-çà et là	here and there
+çà et là	here and there, hither and thither
 qu'importe	what does it matter
 c'est que	the thing is, it is that
 # Added 15 Dec 2026: phrases missed in held-out text (sixth round, 50 sentences per language).
@@ -148,7 +148,7 @@ se mettre au lit	to go to bed
 # Added 16 Dec 2026: phrases judges marked missed in novels (rounds 7-8).
 faire semblant de	to pretend to
 malheur à	woe to
-il faut que	it is necessary that, (someone) must
+il faut que	it is necessary that, have to (il faut que je parte: I have to go)
 il fallait que	it was necessary that, (someone) had to
 # Added 16 Dec 2026: phrases judges marked missed in novels (round 9).
 se garder de	to take care not to
@@ -187,7 +187,7 @@ un max	loads, a lot
 avoir la tête ailleurs	to have your mind elsewhere
 est-ce que	at the start of a question (est-ce que tu viens ?: are you coming?)
 s'offrir en spectacle	to make a spectacle of yourself
-se mettre	to put yourself, to sit or stand (somewhere); to get into
+se mettre	to start (se mettre à pleurer: to start crying); to put yourself, to sit or stand somewhere
 par exemple	for example, for instance
 un grand nombre de	a large number of, many
 bon nombre de	a good many, quite a few
@@ -209,7 +209,7 @@ avoir hâte	to look forward to, to be eager
 avoir hâte de	to look forward to, to be eager to
 avoir le temps	to have time
 avoir l'habitude de	to be used to, to usually do
-avoir l'intention de	to intend to
+avoir l'intention de	to intend to, to mean to
 avoir du mal à	to find it hard to
 avoir confiance en	to trust
 avoir le droit de	to be allowed to
@@ -307,7 +307,7 @@ plus tard	later
 quelqu'un d'autre	someone else
 tout au long de	throughout, during the whole of
 une fois que	once, as soon as
-un peu de	a little
+un peu de	a little, some
 arrêter de	to stop doing something
 avoir beau	to do something in vain (j'ai beau essayer: however hard I try)
 cesser de	to stop doing something
@@ -317,7 +317,7 @@ faire plaisir à	to please, to make someone happy
 finir par	to end up doing something
 sans que	without (sans que personne le sache: without anyone knowing)
 se tromper de	to get the wrong (se tromper de porte: to go to the wrong door)
-être en train de	to be in the middle of doing something
+être en train de	to be in the middle of (il est en train de manger: he is eating)
 avoir chaud	to be hot
 avoir froid	to be cold
 avoir honte	to be ashamed, to feel ashamed
@@ -357,7 +357,7 @@ pas mal de	quite a lot of
 on ne peut plus	^ very, extremely, most
 en tête à tête	alone together, one to one
 trop de	too much, too many
-de quoi	reason to, enough to (il y a de quoi rire: there is good reason to laugh); of what, about what
+de quoi	about what, of what; enough to, reason to (il y a de quoi rire: there is good reason to laugh)
 à hauteur de	level with; up to (a sum)
 en garde	^ of a ready defensive position; of a state of heightened attention
 # Added 28 Dec 2026, the phrase before a shortened de or que, as in à cause d’une erreur, where the whole phrase is not found.
@@ -371,7 +371,7 @@ au sein	within, inside
 en tant	as (en tant qu'ami: as a friend)
 jusqu'à ce	until
 en matière	when it comes to, as regards
-à partir	from, starting from; based on
+à partir	from, starting from; to leave (prêt à partir: ready to leave)
 un grand nombre	a large number of, many
 un certain nombre	a number of, several
 c'est ainsi	that is how; that is the way it is
@@ -522,7 +522,7 @@ lune de miel	honeymoon
 jeux de mots	plays on words
 jeu de mots	play on words
 lieu commun	commonplace, cliché
-lieux communs	commonplaces, clichés
+lieux communs	things everybody says, clichés
 maison d'édition	publishing house
 maisons d'édition	publishing houses
 poids lourd	lorry; heavyweight
@@ -605,7 +605,7 @@ n'importe quoi	anything; nonsense
 tomber en ruine	to fall into ruin
 au profit de	for the benefit of, in favour of
 se mettre à	to start (se mettre à rire: to start laughing)
-tant que	as long as
+tant que	as long as, while; as much as
 de premier plan	leading, major
 un jour	one day, some day
 mettre à profit	to make good use of

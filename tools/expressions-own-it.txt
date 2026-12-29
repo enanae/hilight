@@ -28,7 +28,7 @@ fin da	ever since, from
 di tempo in tempo	from time to time
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
 un po'	a bit, a little
-per cui	so, therefore; for which
+per cui	for which, why; so, therefore
 ci siamo	here we are; that's it
 far parte	to be part (of)
 tenere conto	to take into account
@@ -136,10 +136,10 @@ avere fretta	to be in a hurry
 avere freddo	to be cold (a person)
 avere caldo	to be hot (a person)
 avere bisogno	to need help, to be in need
-avere intenzione di	to intend to
+avere intenzione di	to intend to, to plan to
 avere voglia	to feel like it, to want to
 avere a che fare con	to have to do with
-avere successo	to be successful
+avere successo	to be successful, to succeed
 avere fiducia	to trust
 avere fortuna	to be lucky
 avere senso	to make sense
@@ -184,7 +184,7 @@ fare l'amore	to make love
 fare amicizia	to make friends
 fare fronte a	to face, to deal with
 fare fatica	to find it hard
-fare un salto	to visit for a short time; to jump
+fare un salto	to jump; to drop by, to visit for a short time
 fare a meno di	to do without
 fare riferimento a	to refer to
 dare fastidio	to annoy, to bother
@@ -412,7 +412,7 @@ vai a quel paese	get lost
 fuori di	out of
 # Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
 c'era una volta	once upon a time there was
-fino a	up to; until
+fino a	until; up to, as far as
 da parte di	by, from; on the part of
 intorno a	around; about
 a partire da	from, starting from
@@ -473,7 +473,7 @@ da vendere	for sale; to spare, plenty of
 a cuore	at heart (stare a cuore: to matter to somebody)
 a dismisura	far too much, without limit
 a testa	each, per person
-in fondo	at the bottom, at the end; after all
+in fondo	at the bottom, at the end; deep down, after all
 in capo a	within (a time)
 da brivido	thrilling, scary
 alle spalle di	behind (somebody's back)
@@ -484,4 +484,4 @@ alla larga	away, at a distance (stare alla larga da: to keep away from)
 alla luce del sole	in broad daylight; openly
 alla luce di	in the light of
 di solito	usually
-per caso	by chance
+per caso	by chance (per caso conosci Tom?: do you happen to know Tom?)

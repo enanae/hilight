@@ -1008,6 +1008,34 @@ describe('words that look like a pattern and are not (27 Dec 2026)', () => {
     expect(patternAt(words(['夢', '夢'], ['の', 'の'], ['よう', 'よう'], ['な', 'だ'], ['話', '話']), 2, file('ja'))?.pattern.shown).toBe('〜ような');
   });
 
+  it('reads どのように as "how", not as このように "in this way"', () => {
+    expect(patternAt(words(['どの', 'どの'], ['よう', 'よう'], ['に', 'に']), 1, file('ja'))?.pattern.shown).toBe('どのように');
+    expect(patternAt(words(['その', 'その'], ['よう', 'よう'], ['に', 'に']), 1, file('ja'))?.pattern.shown).toBe('このように');
+  });
+
+  it('reads 通り as "as" after 時間, and not where it is the street', () => {
+    const at = (...before: string[]) => patternAt(words(...before.map((word): [string, string] => [word, word]), ['通り', '通り'], ['で', 'で']), before.length, file('ja'))?.pattern.shown;
+    expect(at('時間')).toBe('〜通り');
+    expect(at('彼', 'は')).not.toBe('〜通り');
+    expect(at('同じ')).not.toBe('〜通り');
+  });
+
+  it('reads にも関わらず as "despite", also in this spelling, and 少なくなる as no 〜なくなる', () => {
+    expect(patternAt(words(['努力', '努力'], ['に', 'に'], ['も', 'も'], ['関わらず', '関わる']), 3, file('ja'))?.pattern.shown).toBe('〜にもかかわらず');
+    expect(patternAt(words(['少なく', '少ない'], ['なる', 'なる']), 1, file('ja'))?.pattern.shown).not.toBe('〜なくなる');
+    expect(patternAt(words(['見えなく', '見える'], ['なる', 'なる']), 1, file('ja'))?.pattern.shown).toBe('〜なくなる');
+  });
+
+  it('reads 一般 as "like" after a noun and before 的, not where it is "usually"', () => {
+    expect(patternAt(words(['鐵', '鐵'], ['一般', '一般'], ['的', '的']), 1, file('zh'))?.pattern.shown).toBe('……一般');
+    expect(patternAt(words(['他', '他'], ['一般', '一般'], ['不', '不'], ['吃', '吃']), 1, file('zh'))).toBeNull();
+  });
+
+  it('reads 麼 at the end as 嗎, not inside 甚麼 "what"', () => {
+    expect(patternAt(words(['抄', '抄'], ['下來', '下來'], ['麼', '麼']), 2, file('zh'))?.pattern.shown).toBe('……麼 (older 嗎)');
+    expect(patternAt(words(['在', '在'], ['做', '做'], ['甚', '甚'], ['麼', '麼']), 3, file('zh'))?.pattern.shown).not.toBe('……麼 (older 嗎)');
+  });
+
   it('keeps 〜のほか "besides" out of の他の "other"', () => {
     expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['他', '他'], ['の', 'の'], ['人', '人']), 2, file('ja'))?.pattern.shown).not.toBe('〜のほか');
     expect(patternAt(words(['軍', '軍'], ['の', 'の'], ['ほか', 'ほか'], ['警察', '警察']), 2, file('ja'))?.pattern.shown).toBe('〜のほか');
