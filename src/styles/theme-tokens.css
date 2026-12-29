@@ -44,7 +44,15 @@
 
   /* === Shadows: short and close to the edge, never a long fade (Ane, 15 Dec: "more compact and short").
      --shadow for what floats (menus, toasts); --shadow-up where a card lies over the page from below (the word panel,
-     a sheet, the bottom bar); a side panel's falls away from its edge. Each theme sets the three. === */
+     a sheet); a side panel's falls away from its edge. Each begins with the thin soft line where one thing lies on
+     another (--edge, set by each theme; Ane, 29 Dec: a darker line was too harsh). A bar at the foot of a page lies on
+     it with that line alone (--line-up). === */
+  --shadow-ink: rgba(40, 30, 10, 0.12);
+  --line-up: 0 -1px 0 var(--edge);
+  --shadow: 0 0 0 1px var(--edge), 0 2px 5px var(--shadow-ink);
+  --shadow-up: var(--line-up), 0 -2px 5px var(--shadow-ink);
+  --shadow-panel-left: 0 0 0 1px var(--edge), 2px 0 5px var(--shadow-ink);
+  --shadow-panel-right: 0 0 0 1px var(--edge), -2px 0 5px var(--shadow-ink);
   --shadow-toast: var(--shadow);
   --shadow-popup: var(--shadow);
   --shadow-menu: var(--shadow);
@@ -136,9 +144,8 @@
   /* A sign meant to be noticed in the book: a new chapter's title arriving (motion round 3 done wide, 9 Dec: Ane found
      the 0.2 s chapter turn too quick to notice). Never waited on: the text is there at once and readable throughout. */
   --dur-notice: 0.8s;
-  /* The book scrolling by itself: to make room for the word panel, or to the next word as the reader steps (Ane, 10 Dec:
-     "a scrolling transition when the text moves"). Long enough to see the text go and where it went; it starts at
-     once on --ease-arrive, so the reader never waits on it (scrollBySmoothly in motion.ts). */
+  /* The words on the stairs at the end of a Practice round going to their new steps. The book scrolling by itself has
+     no set length: it moves on a spring (glide.ts). */
   --dur-scroll: 0.45s;
   /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
   --turn-shift: 24px;
@@ -233,24 +240,25 @@
   --bg: #141416;
   /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
   /* Four browns, each lying on the one before (component check, 22 Dec: there were nine, most of them alike): the place
-     behind everything (--desk), a panel (--paper, --surface), a card on it (--layer-card, --surface-raised, --layer-tray,
+     behind everything (--desk), a panel (--paper, --surface), a card on it (--layer-card, --surface-raised,
      --control) and what lies on a card (--card-raised, --selected). */
   --surface: #332c25;
   /* What floats over the page: the popup, toasts, the level ring. */
   --surface-raised: #3d352c;
   /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
   --desk: #221e19;
-  /* One step darker than the desk, under paper cards (book end, GE1). In dark, darker than the book's own page too,
-     which is darker than the desk there: the end must still read as a darker area under the text. */
-  --desk-deep: #0f0d0b;
+  /* The line where the desk meets the paper: the text colour mixed into the desk. */
+  --edge: color-mix(in srgb, var(--text) 19%, var(--desk));
   --paper: #332c25;
   /* Layer look A (guidelines GB2): a group of rows on the paper sheet, one tone off the paper; lighter at night. */
   --layer-card: #3d352c;
   /* A card you can pick up (Sort's word card): in light and sepia the paper with a shadow is enough, at night a shadow
      hardly shows, so the card is lighter than the sheet it lies on (Ane, 10 Dec: "doesn't stand out"). */
   --card-raised: #4a4036;
-  /* The word panel's tray, from its tabs down (guidelines GB3): the raised surface at night, where paper barely shows. */
-  --layer-tray: #3d352c;
+  /* The word panel's two halves: the word with its definition, and the levels with what is under them. In light the word
+     lies on the desk and the levels on paper; in sepia and dark the other way round (Ane, 29 Dec). */
+  --panel-head: var(--paper);
+  --panel-foot: var(--desk);
   /* Inside a control: fields, secondary buttons, key chips. */
   --control: #3d352c;
   /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and a stronger one. */
@@ -305,10 +313,6 @@
   --picture-backing: #f5f3ee;
   /* Black-on-white drawings, shown as their ink alone (section-view.ts): the ink turned the text's light grey. */
   --line-art-filter: invert(0.88);
-  --shadow: 0 0 0 1px rgba(255, 226, 186, 0.07), 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px rgba(0, 0, 0, 0.4);
-  --shadow-up: 0 -1px 0 rgba(255, 226, 186, 0.1), 0 -2px 5px rgba(0, 0, 0, 0.5);
-  --shadow-panel-left: 1px 0 0 rgba(255, 226, 186, 0.1), 2px 0 5px rgba(0, 0, 0, 0.5);
-  --shadow-panel-right: -1px 0 0 rgba(255, 226, 186, 0.1), -2px 0 5px rgba(0, 0, 0, 0.5);
   /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
      that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
      learning words', green the known words'. */
@@ -351,11 +355,12 @@
   --greyed-opacity: 0.5;
   --bg: #fbfaf7;
   --surface: #f9f4e9;
-  --desk: #f4edde;
-  --desk-deep: #ebe2cd;
+  --desk: #f0e7d4;
+  --edge: color-mix(in srgb, var(--text) 18%, var(--desk));
   --paper: #fffcf4;
-  --layer-card: #f6f0e3;
-  --layer-tray: var(--paper);
+  --layer-card: #f4efe3;
+  --panel-head: var(--desk);
+  --panel-foot: var(--paper);
   --surface-raised: #fffcf4;
   --control: #ffffff;
   --fill: rgba(110, 85, 30, 0.075);
@@ -393,10 +398,6 @@
   --picture-backing: #ffffff;
   /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
   --line-art-filter: none;
-  --shadow: 0 1px 2px rgba(40, 30, 10, 0.1), 0 3px 8px rgba(40, 30, 10, 0.1);
-  --shadow-up: 0 -1px 0 rgba(40, 30, 10, 0.06), 0 -1px 4px rgba(40, 30, 10, 0.1);
-  --shadow-panel-left: 1px 0 0 rgba(40, 30, 10, 0.06), 1px 0 4px rgba(40, 30, 10, 0.1);
-  --shadow-panel-right: -1px 0 0 rgba(40, 30, 10, 0.06), -1px 0 4px rgba(40, 30, 10, 0.1);
   /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
      that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
   /* Word level colours: see the dark scheme. */
@@ -441,10 +442,11 @@
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --desk: #e7dcc1;
-  --desk-deep: #dbcdab;
+  --edge: color-mix(in srgb, var(--text) 20%, var(--desk));
   --paper: #f9f3e3;
-  --layer-card: #efe5cd;
-  --layer-tray: var(--paper);
+  --layer-card: #eae4d3;
+  --panel-head: var(--paper);
+  --panel-foot: var(--desk);
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;
   --fill: rgba(70, 50, 20, 0.08);
@@ -483,10 +485,6 @@
   --picture-backing: #f4ecd8;
   /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
   --line-art-filter: none;
-  --shadow: 0 1px 2px rgba(40, 30, 10, 0.1), 0 3px 8px rgba(40, 30, 10, 0.1);
-  --shadow-up: 0 -1px 0 rgba(40, 30, 10, 0.06), 0 -1px 4px rgba(40, 30, 10, 0.1);
-  --shadow-panel-left: 1px 0 0 rgba(40, 30, 10, 0.06), 1px 0 4px rgba(40, 30, 10, 0.1);
-  --shadow-panel-right: -1px 0 0 rgba(40, 30, 10, 0.06), -1px 0 4px rgba(40, 30, 10, 0.1);
   /* Curated colours for the reader's word levels (src/levels/config.ts): a line, a tint and a text colour
      that keeps 4.5:1 on the page and on its own tint. Violet is the unknown words' colour, amber the
   /* Word level colours: see the dark scheme. */

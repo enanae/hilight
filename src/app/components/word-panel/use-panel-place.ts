@@ -1,6 +1,7 @@
 /** Places the open word panel, and places it again whenever something that decides its place changes. */
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { stopGlide } from '../../../glide';
 import { redrawOutlines } from '../../../phrases/outline';
 import { recall, wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
@@ -52,7 +53,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
   };
 
   useRoomGivenBack(surface !== null);
-  useEffect(() => () => memory.stopScrolling.current(), []);
+  useEffect(() => stopGlide, []);
   usePressEndedOutside(panel);
   useLayoutEffect(() => keepCard(panel), [surface?.anchor]);
   useLayoutEffect(() => noteDrawnCard(panel));
@@ -78,8 +79,6 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
     element,
     scroller: panel.liveScroller,
     close,
-    // The reader scrolling the word clear of the sheet (word-in-view.ts) places the sheet when it ends.
-    ownScroll: (event) => memory.ownScroll.current !== null && event.target === memory.ownScroll.current,
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
     onPageScroll: () => {
       noteReaderScroll(latestPanel.current);

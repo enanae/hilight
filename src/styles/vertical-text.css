@@ -10,9 +10,8 @@
   width: auto;
   min-width: 0;
 }
-.footline-paged .footline-contents {
+.footline-paged .footline-book {
   flex: 1 1 auto;
-  min-width: 0;
   padding-inline-start: 8px;
 }
 .footline-page {

@@ -3,10 +3,10 @@
  * we are sorting so we don't have to wait so long for each lookup"). Every dictionary answer is held back as on a
  * phone on a mobile network to Wiktionary (LATENCY ms each, a CORS preflight too), and the reader spends a moment on
  * each word, as a reader does. Two places show definitions:
- * - the Not sure cards after the pass: the time from "Show the definition" to the definition;
+ * - a sort's cards: the time from "Show the definition" to the definition;
  * - Give levels, the words a tap marked: the time from a level press to the next word's short definition.
  * Each card's wait is printed as a PROBE line and must be under SHOWN_AT_ONCE_MS: the words are looked up while the
- * reader answers the pass and while they read the card before. No more than AT_ONCE lookups' requests are out together.
+ * reader reads the cards before. No more than AT_ONCE lookups' requests are out together.
  *   node e2e/run.mjs --files=sort-ahead.e2e.mjs
  * PROBE_LATENCY (ms per request, default 600) and PROBE_READ_MS (ms on each card before answering, default 1500).
  */
@@ -16,7 +16,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export const knownDefects = {};
 /** Times how soon something shows: run alone, not beside other runs (run.mjs, --jobs). */
 export const runsAlone = true;
-export const timeouts = { phoneNotSureCardsShowTheirDefinitionAtOnce: 120_000, phoneGiveLevelsShowsEachDefinitionAtOnce: 120_000 };
+export const timeouts = { phoneSortCardsShowTheirDefinitionAtOnce: 120_000, phoneGiveLevelsShowsEachDefinitionAtOnce: 120_000 };
 
 const LATENCY = Number(process.env.PROBE_LATENCY ?? 600);
 const READ_MS = Number(process.env.PROBE_READ_MS ?? 1500);
@@ -88,29 +88,19 @@ const definitionShown = () => {
   return box !== null && !box.querySelector('.hl-placeholder') && /meaning of|No definition/.test(box.textContent ?? '');
 };
 
-export async function phoneNotSureCardsShowTheirDefinitionAtOnce(ctx) {
+export async function phoneSortCardsShowTheirDefinitionAtOnce(ctx) {
   const { page, stats } = await openSpanish(ctx);
   await page.openPlace('Sort words');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('12');
   await page.clickButton('Sort 12 words', { partial: true });
-  // The pass: each word answered Not sure after a short look, as a reader who knows none of them.
-  for (let i = 0; i < 12; i++) {
-    await page.waitFor(() => /Not sure/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'a word of the pass' });
-    await page.settled();
-    const done = await page.evaluate(() => /Review before saving/.test(document.querySelector('.sort')?.innerText ?? ''));
-    if (done) break;
-    await page.clickButton('Not sure');
-  }
-  await page.waitFor(() => /Review before saving/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'the check' });
-  await page.settled();
-  await page.clickButton('Save, then sort', { partial: true });
+  await page.waitFor(() => document.querySelector('.sort-word'), { message: 'the first card' });
   // The phone slowed 4×: the lookups ahead must not hold up the card the reader is looking at.
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const waits = [];
   const nextCard = [];
   for (let card = 0; card < 12; card++) {
-    const ok = await page.waitFor(() => document.querySelector('.sort-show button') || /words sorted/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'a Not sure card' });
+    const ok = await page.waitFor(() => (document.querySelector('.sort-show') && !document.querySelector('.sort-definition')) || /words sorted/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'a card' });
     if (!ok || (await page.evaluate(() => /words sorted/.test(document.querySelector('.sort')?.innerText ?? '')))) break;
     await sleep(READ_MS);
     const start = Date.now();
@@ -119,13 +109,13 @@ export async function phoneNotSureCardsShowTheirDefinitionAtOnce(ctx) {
     await page.settled();
     const word = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
     const pressed = Date.now();
-    await page.clickButton('Learning', { within: '.sort-band' });
+    await page.clickButton('Learning', { within: '.sort-band, .sort-beside' });
     nextCard.push(await msUntil(page, pressed, (w) => document.querySelector('.sort-word')?.textContent !== w, word));
   }
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  report(ctx, 'Not sure cards', waits, stats);
-  console.log(`PROBE Not sure cards: level press to the next card, slowed 4×: ${nextCard.join(' ')} ms`);
-  assert.ok(waits.length >= 5, `at least five Not sure cards (${waits.length})`);
+  report(ctx, 'Sort cards', waits, stats);
+  console.log(`PROBE Sort cards: level press to the next card, slowed 4×: ${nextCard.join(' ')} ms`);
+  assert.ok(waits.length >= 5, `at least five cards (${waits.length})`);
   // Never more requests out at once than the look-ahead's lookups and a card's own.
   assert.ok(stats.peak <= 3, `at most 3 requests at once (${stats.peak})`);
   for (const [i, ms] of waits.entries()) assert.ok(ms !== null && ms < SHOWN_AT_ONCE_MS, `card ${i + 1}: the definition shows at once (${ms} ms)`);
@@ -156,7 +146,8 @@ export async function phoneGiveLevelsShowsEachDefinitionAtOnce(ctx) {
   await page.clickButton('12');
   await page.clickButton(`Sort ${words.length} words`, { partial: true });
   await page.waitFor(() => document.querySelector('.give-count')?.textContent?.startsWith('1 of'), { message: 'the first card' });
-  const glossShown = () => /meaning of|No definition/.test(document.querySelector('.give-gloss')?.textContent ?? '');
+  // Any definition: "junto" beside "al río" is the expression "junto a: next to", not the dictionary's own "meaning of junto".
+  const glossShown = () => !!document.querySelector('.give-gloss')?.textContent;
   const waits = [await msUntil(page, Date.now(), glossShown)];
   for (let card = 2; card <= words.length; card++) {
     await sleep(READ_MS);

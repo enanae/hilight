@@ -10,7 +10,7 @@ import { vocabulary } from '../src/vocab/vocabulary';
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn() }));
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() } };
+  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, screenSpan: () => null, placeInSection: () => 0, revealWord: vi.fn() } };
 });
 vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));
 vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));

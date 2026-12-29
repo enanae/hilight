@@ -6,6 +6,7 @@
  */
 import { blockOf } from '../text/blocks';
 import { runPlace } from '../text/block-model';
+import { rectAtRest } from '../glide';
 import { definition } from './state';
 import { phrase, shownPhrase } from './definition-card';
 import type { SavedPhrase } from '../phrases/db';
@@ -139,11 +140,11 @@ export function phraseText(words: HTMLElement[]): string {
   return run.text.slice(start, run.offsets[end]! + last.data.length).replace(/\s+/g, ' ').trim();
 }
 
-/** The box around the words' pieces on screen. */
+/** The box around the words' pieces on screen, once the page rests. */
 export function phraseRect(words: HTMLElement[]): DOMRect | null {
   const rects = piecesOf(words)
     .filter((piece) => piece.isConnected)
-    .map((piece) => piece.getBoundingClientRect());
+    .map(rectAtRest);
   if (rects.length === 0) return null;
   const left = Math.min(...rects.map((r) => r.left));
   const top = Math.min(...rects.map((r) => r.top));

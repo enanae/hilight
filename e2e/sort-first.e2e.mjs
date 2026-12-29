@@ -11,6 +11,9 @@ import { markKnownByHand, roundOffer, startFromTitlePage, takeTheRound, titlePag
 
 export const knownDefects = {};
 
+/** Where the levels are on a card of Sort. */
+const LEVELS = { within: '.sort-band, .sort-beside' };
+
 const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
@@ -31,14 +34,14 @@ const sortText = (page) => page.evaluate(() => document.querySelector('.sort')?.
 const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { message }, words);
 const cardWord = (page) => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word, .sort-list li.now .sort-list-word')?.textContent ?? null);
 
-/** Answer the round's pass: Know it, but Not sure for 4 of the last 6, so that the end says they are getting harder. */
+/** Answer the round: Known, but Learning for 4 of the last 6, so that the end says they are getting harder. */
 async function answerRound(page, { keys = false } = {}) {
   for (let i = 0; i < 20; i++) {
-    const unsure = i >= 14 && i % 3 !== 2;
+    const learning = i >= 14 && i % 3 !== 2;
     const word = await cardWord(page);
     if (word === null) break;
-    if (keys) await page.key(unsure ? 'ArrowLeft' : 'ArrowRight');
-    else await page.clickButton(unsure ? 'Not sure' : 'Know it');
+    if (keys) await page.key(learning ? '2' : 'ArrowRight');
+    else await page.clickButton(learning ? 'Learning' : 'Known', LEVELS);
     await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word, .sort-list li.now .sort-list-word')?.textContent ?? null) !== w, { message: `the word after ${word}` }, word);
   }
 }
@@ -55,29 +58,13 @@ export async function phoneFiveKnownWordsOfferARound(ctx) {
   await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer of a round of common words' });
   const under = await firstWord();
   await page.evaluate(`(${roundOffer})().click()`);
-  await onScreen(page, ['Know it', 'Not sure'], 'the first word of the round');
+  await onScreen(page, ['Show the definition'], 'the first word of the round');
   assert.ok(!(await sortText(page)).includes('Which words'), 'no start screen');
   await shot(page, 'sf4-round');
   await answerRound(page);
 
-  // The short check: the Known words in one row, which opens to them.
-  await onScreen(page, ['Review before saving', '16 Known'], 'the short check');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-check-row').length), 4, 'only the other answers are listed');
-  await shot(page, 'sf3-short-check');
-  await page.clickButton('16 Known');
-  await page.waitFor(() => document.querySelectorAll('.sort-check-row').length === 20, { message: 'the Known words, unfolded' });
-  await page.clickButton('16 Known');
-  await page.waitFor(() => document.querySelectorAll('.sort-check-row').length === 4, { message: 'folded again' });
-  await page.clickButton('Save, then sort 4');
-  for (let i = 0; i < 4; i++) {
-    await onScreen(page, ['Show the definition'], `Not sure card ${i + 1}`);
-    const word = await cardWord(page);
-    await page.clickButton('Learning');
-    if (i < 3) await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, word);
-  }
-
   // The end: the next page as it looks now, and the box saying the words are getting harder.
-  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of most of the last 6 words.', 'Your next page', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
+  await onScreen(page, ['20 words sorted', 'These are getting harder', 'of the last 6 words Known. The others are easier to learn while you read them in the book.', 'Your next page', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page p').length >= 2), 'about two paragraphs of the next page');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page .level-mark').length > 0), 'its unknown words wear their mark');
   // How much of the book's text is Known now, with a notch where it was before the round (Ane, 8 Dec).
@@ -228,10 +215,10 @@ export async function phoneChapterEndSortsThemNow(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Sort offered again' });
   await shot(page, 'sf5-chapter-end');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort').click());
-  await onScreen(page, ['Know it'], 'the round, straight away');
+  await onScreen(page, ['Show the definition'], 'the round, straight away');
   for (let i = 0; i < 3; i++) {
     const word = await cardWord(page);
-    await page.clickButton('Know it');
+    await page.clickButton('Known', LEVELS);
     await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
   }
   await page.key('Escape');
@@ -255,15 +242,13 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Check them one by one' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort').click());
-  await onScreen(page, ['Know it'], 'the round');
+  await onScreen(page, ['Show the definition'], 'the round');
   for (let i = 0; i < 20; i++) {
     const word = await cardWord(page);
-    if (word === null || !(await sortText(page)).includes('Know it')) break;
-    await page.clickButton('Know it');
+    if (word === null) break;
+    await page.clickButton('Known', LEVELS);
     await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: 'the next word' }, word);
   }
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Save'), { message: 'the check' });
-  await page.clickButton('Save', { partial: true });
   await page.waitFor(() => /still unknown\./.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: "the chapter's card" });
   assert.match(await page.waitFor(() => document.querySelector('.sort-next-left')?.textContent, { message: 'the line under the next page' }), /(words? in these lines (is|are) still unknown|Every word in these lines has a level now)/);
   const ink = await page.evaluate(() => document.querySelector('.sort-start-reading')?.textContent ?? '');
@@ -301,16 +286,8 @@ export async function desktopRoundEndWithKeys(ctx) {
   const page = await openRaton(ctx, { size: DESKTOP });
   await startFromTitlePage(page);
   await takeTheRound(page);
-  await onScreen(page, ['Know it'], 'the first word');
+  await onScreen(page, ['Show the definition'], 'the first word');
   await answerRound(page, { keys: true });
-  await onScreen(page, ['Review before saving'], 'the check');
-  await page.key('Enter');
-  for (let i = 0; i < 4; i++) {
-    await onScreen(page, ['Show the definition'], `Not sure card ${i + 1}`);
-    const word = await page.evaluate(() => document.querySelector('.sort-word')?.textContent ?? null);
-    await page.key('2');
-    await page.waitFor((w) => (document.querySelector('.sort-word')?.textContent ?? null) !== w, { message: 'the next card' }, word);
-  }
   await onScreen(page, ['Your next page', 'Sort 20 more'], 'the round end');
   const [list, preview] = await page.evaluate(() => ['.sort-end-rows', '.sort-next-page'].map((s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1));
   assert.ok(preview < list, 'the next page above the list');
@@ -330,15 +307,13 @@ async function roundEndIn(ctx, book, name) {
   await page.openBook(book);
   await startFromTitlePage(page);
   await takeTheRound(page);
-  await onScreen(page, ['Know it'], 'the first word');
+  await onScreen(page, ['Show the definition'], 'the first word');
   for (let i = 0; i < 20; i++) {
     const word = await cardWord(page);
-    if (word === null || !(await sortText(page)).includes('Know it')) break;
-    await page.clickButton('Know it');
+    if (word === null) break;
+    await page.clickButton('Known', LEVELS);
     await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: 'the next word' }, word);
   }
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Save'), { message: 'the check' });
-  await page.clickButton('Save', { partial: true });
   await onScreen(page, ['Your next page'], 'the round end');
   const look = await page.evaluate(() => {
     const p = document.querySelector('.sort-next-page');
@@ -363,7 +338,7 @@ export async function desktopMostCommonGoesOnByUseAndKeepsWordsWhole(ctx) {
     const page = await openRaton(ctx, { size: DESKTOP, theme });
     await startFromTitlePage(page);
     await takeTheRound(page);
-    await onScreen(page, ['Know it'], 'the first word');
+    await onScreen(page, ['Show the definition'], 'the first word');
     const listWords = () => page.evaluate(() => [...document.querySelectorAll('.sort-list .sort-list-word')].map((w) => w.textContent));
     const first = await listWords();
     for (let i = 0; i < first.length; i++) {
@@ -371,11 +346,9 @@ export async function desktopMostCommonGoesOnByUseAndKeepsWordsWhole(ctx) {
       await page.key('ArrowRight');
       await page.waitFor((w) => (document.querySelector('.sort-list li.now .sort-list-word')?.textContent ?? null) !== w, { message: `the word after ${word}` }, word);
     }
-    await onScreen(page, ['Review before saving'], 'the check');
-    await page.key('Enter');
     await onScreen(page, ['Sort 20 more'], 'the round end');
     await page.clickButton('Sort 20 more', { partial: true });
-    await onScreen(page, ['Know it'], 'the second round');
+    await onScreen(page, ['Show the definition'], 'the second round');
     const second = await listWords();
     assert.equal(second.length, 20, 'a second round of 20');
     assert.ok(second.every((w) => !first.includes(w)), 'none of the first round again');

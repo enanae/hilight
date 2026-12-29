@@ -237,7 +237,7 @@ export function tasks(phone) {
           .filter((b) => b.getBoundingClientRect().height > 0 && !b.disabled)
           .map((b) => (b.getAttribute('aria-label') || b.textContent).trim()),
       );
-      const answer = ['Know it', 'Known', "Don't know", 'Not sure', 'Unknown'].find((n) => names.some((x) => x.startsWith(n)));
+      const answer = ['Known', 'Unknown'].find((n) => names.some((x) => x.endsWith(n)));
       if (!answer) {
         s.task.notes.push(`sort buttons: ${names.slice(0, 8).join(' | ')}`);
         break;

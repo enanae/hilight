@@ -2,6 +2,7 @@
  * Turning the pages of the shown section: a screen at a time in text that scrolls, whole pages in vertical text
  * (vertical-pages.ts), and on into the section beside it past either end.
  */
+import { stopGlide } from '../glide';
 import { scrollAxis, smoothScroll } from './axis';
 import { notePageTurn } from './page-turns';
 import { showsSpread } from './screen-shape';
@@ -82,6 +83,7 @@ export function createPaging({ shown, vertical, laidOut, words, firstWord, inFoc
 
     async forward() {
       notePageTurn();
+      stopGlide();
       if (pages) {
         if (!pages.forward()) await toNextSection();
         return;
@@ -97,6 +99,7 @@ export function createPaging({ shown, vertical, laidOut, words, firstWord, inFoc
 
     async back() {
       notePageTurn();
+      stopGlide();
       if (pages) {
         if (!pages.back()) await toPreviousSection();
         return;

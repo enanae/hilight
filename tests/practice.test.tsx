@@ -147,7 +147,7 @@ const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practic
 async function answer(knew: boolean): Promise<void> {
   const word = currentWord()!;
   // A phrase's definitions to choose from can still be read when its card is shown.
-  await waitFor(() => expect(document.querySelector('.practice-actions')?.textContent).not.toContain('Looking up'));
+  await waitFor(() => expect(document.querySelector('.practice-choices-waiting')).toBeNull());
   if (document.querySelector('.practice-choice')) {
     // A word's meaning here is its name and "-meaning"; the phrase with a definition says its own.
     const isRight = (c: string) => c === `${word}-meaning` || c === 'showed no signs';

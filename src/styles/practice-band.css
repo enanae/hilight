@@ -203,9 +203,6 @@
   .practice-content .practice-choices {
     flex-direction: column;
   }
-  .practice-content .sort-band .sort-answers:not(.sort-answers-side) {
-    grid-template-columns: 1fr;
-  }
   /* Each answer has the column's width to itself: its › comes back (left out only beside Previous in a narrow row). */
   .practice-content .practice-actions > :is(.practice-missed, .practice-knew) .btn-arrow {
     display: inline;

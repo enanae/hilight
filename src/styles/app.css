@@ -97,6 +97,7 @@
 @import './own-word-panel.css';
 @import './change-word-panel.css';
 @import './laptop-layers.css';
+@import './on-desk.css';
 
 /* The looks shared by many screens, which win over the files above: filled controls and the greyed-out look, the mark
    of a list's row, hover with a mouse, how things come and go. */

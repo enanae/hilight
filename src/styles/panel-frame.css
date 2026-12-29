@@ -435,8 +435,8 @@
   transition: none;
 }
 
-/* === Layer look A: two tones, no rule (guidelines round GB2, Ane 8 Dec) ===
-   Every page is a stack of layers, with no plain line under a header or above a bottom band. The parts at the top
+/* === Layer look A: two tones (guidelines round GB2, Ane 8 Dec) ===
+   Every page is a stack of layers, with one thin soft line (--edge) where one lies on another (Ane, 29 Dec). The parts at the top
    that stay put (handle, title row) sit on the desk tone. Below them, one paper sheet with a rounded top holds what
    scrolls and the bands under it (tabs, ‹ ›, Close), so the paper runs on down to the foot. Groups of rows on the
    paper take the card layer (--layer-card), one tone off the paper. On a phone a page still covers the whole screen,
@@ -456,50 +456,35 @@
   border-top: 0;
   background: var(--paper);
 }
-/* The paper's rounded top: two desk-toned corners hung under the title row, over the paper's first 20 px. Drawn on
-   the title row rather than as the scrolling part's own radius, which Chrome paints black behind a pinned (sticky)
-   child such as Text's book card. The book's name and Vocabulary's heads draw them the same way. */
+/* The paper's rounded top, with the thin soft line round it: corners and line are one shape, hung under the title row
+   over the paper's first 20 px. Drawn on the title row rather than as the scrolling part's own radius, which Chrome
+   paints black behind a pinned (sticky) child such as Text's book card. The book's name and Vocabulary's heads draw it
+   the same way. */
 .frame-page:not(.vocab-panel) > .frame-head,
 .frame-sheet > .frame-head {
   position: relative;
   z-index: 3;
 }
 .frame-page:not(.vocab-panel) > .frame-head::before,
-.frame-page:not(.vocab-panel) > .frame-head::after,
-.frame-sheet > .frame-head::before,
-.frame-sheet > .frame-head::after,
-.running-head::before,
-.running-head::after,
-.vocab-scroll > .vocab-header.frame-head::before,
-.vocab-scroll > .vocab-header.frame-head::after,
-.vt-word-top::before,
-.vt-word-top::after {
-  content: '';
-  position: absolute;
-  top: calc(100% + var(--corners-down, 0px));
-  width: var(--layer-radius);
-  height: var(--layer-radius);
-  pointer-events: none;
-}
-.frame-page:not(.vocab-panel) > .frame-head::before,
 .frame-sheet > .frame-head::before,
 .running-head::before,
 .vocab-scroll > .vocab-header.frame-head::before,
 .vt-word-top::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--corners-down, 0px));
   left: 0;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
-.frame-page:not(.vocab-panel) > .frame-head::after,
-.frame-sheet > .frame-head::after,
-.running-head::after,
-.vocab-scroll > .vocab-header.frame-head::after,
-.vt-word-top::after {
   right: 0;
-  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+  height: var(--layer-radius);
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  /* The line, and the desk tone outside the corners. */
+  box-shadow: inset 0 1px 0 var(--edge), 0 0 0 var(--layer-radius) var(--desk);
+  clip-path: inset(0);
+  pointer-events: none;
 }
 /* The foot of a page: the bands under the paper's scrolling part (Close, the settings book's tabs, a diary sitting's
    ‹ and ›, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
-   bar is (footline.css .footline): rounded at its top, with the short shadow of a card on a card, and the paper
+   bar is (footline.css .footline): rounded at its top, with the thin soft line (--line-up), and the paper
    going on under it (Ane, 15 Dec: where the list met the bar in the same colour, the edge did not show).
    The first band draws the card under its contents (::before), on a box of the paper's colour, so the paper shows
    round the card's corners; the bands under it are the card's tone. */
@@ -526,9 +511,7 @@
   z-index: -1;
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
-  box-shadow: var(--shadow-up);
-  /* The shadow falls on the paper above and beside the card, not on the rest of the card below (a faint line over Close). */
-  clip-path: inset(-40px -40px 0);
+  box-shadow: var(--line-up);
   pointer-events: none;
 }
 /* The tabs' space to the bar's edges is the bar's own padding, not a margin the desk tone shows through (a seam above
@@ -666,8 +649,15 @@
   .frame-page.frame-low.pulled-up:not(.vocab-panel) > .frame-head {
     min-height: 52px;
   }
-  .toc-panel.frame-low.pulled-up > .toc-list,
-  .modal.frame-low.pulled-up > .frame-body {
+  /* On its way between its own height and the page's, the height is the finger's (pull-up.ts). */
+  .toc-panel.frame.frame-low.between-heights,
+  .reader-area.open ~ .toc-panel.frame.frame-low.between-heights,
+  .reader-area.open ~ .toc-panel.frame.frame-low.between-heights[dir='rtl'],
+  .modal.frame-modal.frame-page.frame-low.between-heights {
+    max-height: none;
+  }
+  .toc-panel.frame-low:is(.pulled-up, .between-heights) > .toc-list,
+  .modal.frame-low:is(.pulled-up, .between-heights) > .frame-body {
     flex: 1 1 auto;
   }
 }
