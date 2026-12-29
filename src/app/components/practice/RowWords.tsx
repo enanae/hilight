@@ -8,7 +8,7 @@ import { phraseStore } from '../../../phrases/store';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { levels } from '../../state';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { LevelMark } from '../LevelMark';
 
 interface Props {

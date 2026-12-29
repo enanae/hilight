@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { bookOrder } from '../../../practice/ahead';
-import { dueParts, dueWords, knownToday, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
+import { dueParts, dueWords, knownToday, oftenMissed } from '../../../practice/schedule';
 import { newWordsLeft } from '../../../practice/new-words';
 import { practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { BUILT_IN_ID, builtInSession, keptSessions, sessionsVersion, type FirstOrder, type KeptSession } from '../../../practice/sessions';
@@ -14,10 +14,11 @@ import { ignoredIn } from '../../../vocab/ignored-words';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { listsVersion, wordLists } from '../../../vocab/word-lists';
 import { openBookWords } from '../../book-words';
-import { comesInPractice, wordsInPractice } from '../../practice-round';
+import { recordsOf, waitingItems } from '../../practice-round';
 import { shelfIdOf } from '../../shelf';
 import { shownBook } from '../../what-is-open';
-import { inTurn, isPractised, phraseIdOf, phraseItem, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
+import { inTurn, phraseIdOf, phraseItem } from '../../../practice/items';
+import { isPractised, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
 import { itemsOfList } from './list-items';
 import type { Source } from './StartChoice';
 
@@ -62,26 +63,8 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
   const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, word));
   const wordRecords = records(lang);
   const phraseRecords = records(lang, PHRASE_PRACTICE_KEY);
-  /** An item's practice record: a phrase's by its id, a word's under the word its level belongs to, as answers keep it. */
-  const recordOf = (item: string): PracticeRecord | undefined => {
-    const id = phraseIdOf(item);
-    return id !== null ? recordIn(phraseRecords)(id) : recordIn(wordRecords)(vocabulary.levelWord(lang, item));
-  };
-  // The due ones first, then those never practised (rule 9, dueParts): "All due" takes the due ones.
+  const recordOf = recordsOf(lang);
   const movesLevels = practiceMovesLevels.value;
-  const anyParts = (): { due: string[]; fresh: string[] } => {
-    const phrases = withPhrases
-      ? [...allPhrases]
-          .reverse()
-          .filter((p) => comesInPractice(config, starts, p.level, recordIn(phraseRecords)(p.id)))
-          .map((p) => phraseItem(p.id))
-      : [];
-    const wordParts = dueParts(wordsInPractice(lang, config, starts), recordOf, now());
-    // Words never practised come in the order the open book gives them: the most frequent first (Ane, 10 Dec).
-    wordParts.fresh = bookOrder(bookCounts(), wordParts.fresh, (word) => vocabulary.levelWord(lang, word));
-    const phraseParts = dueParts(phrases, recordOf, now());
-    return { due: inTurn(wordParts.due, phraseParts.due), fresh: inTurn(wordParts.fresh, phraseParts.fresh) };
-  };
   /**
    * How often each word (under the word its level belongs to) comes up in the reader's books in this language: the open
    * book as read now, and the other books on the shelf as their words were kept when they were read. So the order holds
@@ -102,7 +85,9 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
     for (const [id, words] of shelfWords ?? []) if (!(bookWordsNow && id === openId)) add(words);
     return counts;
   };
-  const anyItems = (): string[] => dueThenNew(lang, anyParts(), now());
+  // Words never practised come in the order the reader's books give them: the most frequent first (Ane, 10 Dec).
+  const mostFrequentFirst = (words: readonly string[]) => bookOrder(bookCounts(), words, (word) => vocabulary.levelWord(lang, word));
+  const anyItems = (): string[] => dueThenNew(lang, waitingItems(lang, now(), mostFrequentFirst), now());
 
   // My phrases: every practised saved phrase not known today, the due ones first, then the soonest due (FS4).
   const practisedPhrases = allPhrases.filter((p) => isPractised(starts, displayLevel(config, p.level)));

@@ -18,7 +18,7 @@ import type { WordList } from '../../../vocab/word-lists';
 import { reader } from '../../book-reader';
 import { correctionsOf } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { unknownMetIn } from './KnownNote';
 import type { ListPosition } from './list-position';
 import { MARKED_HOW, markedAs } from './marked-filter';

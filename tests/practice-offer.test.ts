@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { offerLabel, wordsNotPractisedToday, wordsToPractise } from '../src/app/practice-offer';
 import { closeDialog, modal, openPracticeRound, openVocabulary, panel } from '../src/app/state';
+import { phraseItem } from '../src/practice/items';
 import { keepPaused, forgetPaused, type PausedRun } from '../src/practice/paused';
 import { DAY_MS, type PracticeRecord } from '../src/practice/schedule';
 import { practiceLoaded, prune, saveRecord } from '../src/practice/store';
@@ -55,7 +56,7 @@ describe('which words the button takes', () => {
 
 it('says how many come', () => {
   expect(offerLabel({ items: ['a'], leftOver: false })).toBe('Practise 1 word');
-  expect(offerLabel({ items: ['a', 'b'], leftOver: false }, 'phrases')).toBe('Practise 2 phrases');
+  expect(offerLabel({ items: [phraseItem('a'), phraseItem('b')], leftOver: false }, 'phrases')).toBe('Practise 2 phrases');
   expect(offerLabel({ items: ['a'], leftOver: true })).toBe('Practise the last word');
 });
 

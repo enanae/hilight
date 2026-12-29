@@ -431,7 +431,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
   it('says a download is needed, with Download and Add a definition, and downloads nothing until asked', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme mucho.');
-    await screen.findByLabelText('There is no definition yet, because offline translation for Spanish needs a download (42 MB).');
+    await screen.findByLabelText('There is no definition yet. To get one, download offline translation for Spanish (42 MB).');
     expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     expect(route.translate).not.toHaveBeenCalled();
