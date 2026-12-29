@@ -124,7 +124,7 @@ describe('looking up a verb with joined pronouns that has no page', () => {
   it('finds an infinitive with a pronoun (levantarme) as that infinitive', async () => {
     const result = await lookupWord('es', 'levantarme');
     expect(result.ok && result.entry.definitions[0]?.text).toBe('infinitive of levantar combined with me');
-    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to lift, raise']);
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual([expect.stringMatching(/^to raise, to lift/), 'to lift, raise']);
   });
 
   it('finds Italian alzati as the imperative of alzarsi, whose meaning it takes, and sentirti as sentire combined with ti', async () => {

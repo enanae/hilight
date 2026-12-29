@@ -82,6 +82,21 @@ describe('usual senses', () => {
     expect(texts(withUsualSenses('de', 'Aufnahme', given))).toEqual(['admission', 'plural of Aufnahm', 'recording (of sound)', 'reception']);
   });
 
+  it('leaves an own short definition in its place where the usual sense says the same (Danish bo: "to live", not "nest")', () => {
+    useUsualSenses('da', 'bo\tVerb\tto live');
+    const bo: DictionaryEntry = {
+      word: 'bo',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'to live', ownSense: true },
+        { partOfSpeech: 'Noun', text: 'nest', ownSense: true },
+        { partOfSpeech: 'Verb', text: 'to dwell' },
+      ],
+    };
+    const shown = withUsualSenses('da', 'bo', bo).definitions;
+    expect(shown.map((d) => [d.text, d.ownSense])).toEqual([['to live', true], ['nest', true], ['to dwell', undefined]]);
+  });
+
   it('reorders the dictionary form\'s senses by its own line', () => {
     const given = entry('blieb', [], { lemma: 'bleiben', lemmaDefinitions: [{ text: 'to remain', partOfSpeech: 'Verb' }, { text: 'to stay', partOfSpeech: 'Verb' }] });
     expect(withUsualSenses('de', 'blieb', given).lemmaDefinitions?.map((d) => d.text)).toEqual(['to stay', 'to remain']);

@@ -793,7 +793,7 @@ stigende	Adjective	rising, increasing
 stigning	increase
 stik	Noun	stab, sting; plug (holde stik: to hold true)
 stikke	Verb	to stick, to sting, to stab
-stille	Verb	to put, to place
+stille	Verb	to put, to place; to ask (a question)
 stille	Adjective	quiet, still
 stille	Adverb	quietly
 stirre	Verb	to stare
@@ -1030,3 +1030,18 @@ ulykke	Noun	accident; misfortune, trouble
 licens	Noun	licence
 undskylde	Verb	to excuse; to apologise
 spekulere	Verb	to wonder; to speculate
+læge	Noun	doctor
+brusebad	Noun	shower
+ur	Noun	watch, clock
+slips	Noun	tie
+anelse	Noun	idea, hunch; a tiny bit
+nægte	Verb	to refuse; to deny
+afgå	Verb	to leave, to depart; to resign
+dér	Adverb	there
+rigtig	Adjective	right, correct; real
+beklage	Verb	to be sorry, to regret; to complain
+glædelig	Adjective	happy, merry (glædelig jul: merry Christmas)
+cirka	Adverb	about, approximately
+time	Noun	hour; lesson, class
+vej	Noun	way; road, path
+telefon	Noun	phone, telephone

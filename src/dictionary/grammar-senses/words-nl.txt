@@ -67,3 +67,11 @@ wegsmelten	Verb	to melt away
 dichtknopen	Verb	to button up
 schijnen	Verb	to shine; to seem
 hoi	Interjection	hi, hello
+liever	Adverb	rather (ik blijf liever: I prefer to stay)
+langer	Adjective	longer; taller
+voorstellen	Verb	to introduce; to suggest; to imagine (zich voorstellen: to imagine)
+regent	Verb	rains (het regent: it is raining)
+oudere	Adjective	older; elderly
+rijk	Adjective	rich, wealthy
+rijk	Noun	empire, kingdom; the state (het Rijk: the state)
+wees	Verb	be (wees stil: be quiet)

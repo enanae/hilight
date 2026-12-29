@@ -44,7 +44,7 @@ malgré	Preposition	despite
 dès	Preposition	from, as soon as
 jusque	Preposition	until, up to
 sauf	Preposition	except
-envers	Preposition	towards
+envers	Preposition	towards, to
 du	Preposition	of the, from the
 du	Article	some, any
 des	Article	some
@@ -195,7 +195,7 @@ plus	Adverb	more, most
 plus	Adverb	no longer, no more (with ne)
 moins	Adverb	less, least
 très	Adverb	very
-trop	Adverb	too, too much
+trop	Adverb	too, too much, too many
 peu	Adverb	little, not much
 peu	Adverb	a little (un peu)
 beaucoup	Adverb	a lot, much, many

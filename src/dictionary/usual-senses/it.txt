@@ -388,7 +388,6 @@ impegnare	Verb	to commit; to keep busy
 impegnativo	challenging
 impegno	commitment
 impermeabile	waterproof
-impiego	employment
 importare	Verb	to matter; to import
 impotente	powerless
 impresa	Noun	company, business; undertaking
@@ -1050,3 +1049,14 @@ scendere	Verb	to go down, to come down; to get off
 accendere	Verb	to light; to switch on
 essere	Verb	to be
 correre	Verb	to run
+figlio	Noun	son, child
+chiedere	Verb	to ask, to ask for; to wonder (chiedersi: to wonder)
+impiego	Noun	job, employment; use
+guidare	Verb	to drive; to guide, to lead
+farla	Verb	to do it, to make it
+pistola	Noun	gun, pistol
+prestito	Noun	loan (prendere in prestito: to borrow)
+semplicemente	Adverb	simply, just
+epoca	Noun	time, age, era
+lasciare	Verb	to leave; to let
+ritorno	Noun	return

@@ -86,7 +86,7 @@
 завжди	Adverb	always
 тоді	Adverb	then, at that time
 тому	Adverb	so, that is why
-тому	Postposition	ago
+тому	Postposition	ago (рік тому: a year ago)
 можна	Adverb	you can, it is allowed
 треба	Adverb	you need to, it is necessary
 потрібно	Adverb	you need to, it is necessary
@@ -191,7 +191,7 @@
 самі	Pronoun	themselves; alone
 хто	Pronoun	who
 кого	Pronoun	whom, who
-кому	Pronoun	to whom
+кому	Pronoun	who, to whom
 ким	Pronoun	whom (after with, by)
 чого	Pronoun	what (of what)
 чим	Pronoun	with what, what

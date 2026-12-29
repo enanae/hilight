@@ -472,3 +472,54 @@ paistetaan	Verb	people fry, people bake
 jähmetyin	Verb	I froze, I stood still
 lähde	Noun	source; spring (of water)
 aimo	Adjective	good, generous (aimo annos: a generous portion)
+ihmiset	Noun	people
+ihmisiä	Noun	people
+ihmisten	Noun	people
+haluaisin	Verb	I would like, I would want
+haluaisitko	Verb	would you like
+usko	Verb	believe, think (en usko: I don't think so)
+usko	Noun	faith, belief
+muista	Verb	remember
+muista	Pronoun	about others, from others
+mielestäni	Adverb	in my opinion, I think
+mielestäsi	Adverb	in your opinion, do you think
+mielestä	Postposition	in the opinion of (Tomin mielestä: Tom thinks)
+saanko	Verb	may I, can I; do I get
+päälle	Postposition	onto, on; on (turned on)
+kiire	Noun	hurry (minulla on kiire: I'm in a hurry, I'm busy)
+vitun	Adverb	fucking (rude)
+vittu	Interjection	fuck (rude)
+kunnossa	Adverb	all right, OK; in good condition
+illalla	Adverb	in the evening, at night
+kaikista	Pronoun	of all, about everything
+vihaan	Verb	I hate
+vihaa	Verb	hates
+vihaan	Noun	anger, hatred
+vihaa	Noun	anger, hatred
+ohi	Adverb	over, finished; past, by
+irti	Adverb	off, loose, free
+vanhemmat	Noun	parents
+vanhemmat	Adjective	older
+unta	Noun	dream; sleep
+itsestään	Adverb	by itself, without help; about himself, about herself
+saakka	Postposition	until, up to; as far as
+tuulella	Noun	mood (hyvällä tuulella: in a good mood); wind
+matkalla	Adverb	on the way; on a trip
+vialla	Adverb	wrong, not working
+rikki	Adverb	broken
+rikki	Adjective	broken
+vaivaa	Verb	bothers, troubles
+valmiina	Adjective	ready, finished
+lisäksi	Adverb	in addition, besides, also
+lupaa	Verb	promises
+lupaa	Noun	permission
+neuvoa	Noun	advice
+mää	Pronoun	I (dialect)
+kaa	Postposition	with (everyday speech)
+saatan	Verb	I may, I might; I walk with (a person)
+lujaa	Adverb	fast; hard; loudly
+mielelläni	Adverb	gladly, with pleasure
+tosissasi	Adverb	serious, in earnest
+tosissaan	Adverb	serious, in earnest
+tosissani	Adverb	serious, in earnest
+turvassa	Adverb	safe

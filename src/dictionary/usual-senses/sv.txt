@@ -198,7 +198,7 @@ hit	Adverb	here (to this place)
 huvudsak	Noun	main thing (i huvudsak: mainly)
 hygglig	Adjective	decent, nice
 häftig	cool
-hämta	Verb	to fetch, to pick up
+hämta	Verb	to get, to fetch; to pick up
 händelse	Noun	event
 håll	Noun	direction, way
 hårt	Adverb	hard
@@ -224,8 +224,7 @@ kila	wedge
 kilogram	Noun	kilogram
 klang	sound
 klappa	pat
-klar	Adjective	clear
-klar	Adjective	ready, finished
+klar	Adjective	ready, finished; clear
 klara	Verb	to manage, to cope with
 klart	Adverb	clearly; of course (så klart)
 klass	Noun	class
@@ -285,7 +284,6 @@ lätt	Adjective	easy
 lätt	Adjective	light (not heavy)
 lätt	Adverb	easily
 lätt	Adverb	slightly
-låta	allow
 lön	salary
 manlig	male
 mark	Noun	ground, land
@@ -413,8 +411,7 @@ sats	Noun	sentence, clause
 sats	Noun	batch
 serie	series
 servering	diner
-sida	Noun	page
-sida	Noun	side
+sida	Noun	side; page
 siffra	number
 sin	his
 sinnessjuk	daft
@@ -503,9 +500,7 @@ tiotal	tens
 tjuga	twenty
 tjäna	Verb	to earn
 tjäna	Verb	to serve
-tjänst	Noun	service
-tjänst	Noun	favour
-tjänst	Noun	post, job
+tjänst	Noun	service; favour; job
 tjänsteman	Noun	official; office worker
 torp	croft
 trafikant	user
@@ -646,3 +641,14 @@ växel	Noun	change (coins); gear (of a car)
 studie	Noun	study, investigation; studies (at a university)
 kyckling	Noun	chick, chicken
 pinne	Noun	stick
+se	Verb	to see; to look
+hålla	Verb	to hold; to keep
+tänka	Verb	to think; to intend to
+kväll	Noun	evening, night
+låta	Verb	to let, to allow; to sound
+färdig	Adjective	ready, finished
+roll	Noun	role, part (spela roll: to matter)
+jättebra	Adjective	very good, great
+passa	Verb	to fit, to suit
+avsky	Verb	to hate, to detest
+stå	Verb	to stand; to be (in a place)

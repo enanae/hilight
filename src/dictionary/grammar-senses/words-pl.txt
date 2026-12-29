@@ -190,3 +190,36 @@ staliśmy	Verb	we stood
 biega	Verb	he, she or it runs
 # Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
 przyjaciółka	Noun	friend (a woman)
+prawda	Noun	truth (to prawda: that's true)
+pewien	Adjective	sure, certain; some, a certain
+bardziej	Adverb	more
+mogłem	Verb	I could, I was able to
+mogłam	Verb	I could, I was able to
+taka	Determiner	such, so; like that
+takie	Determiner	such, so; like that
+nami	Pronoun	us (with us, by us)
+jakieś	Determiner	some, any, a certain
+jakaś	Determiner	some, any, a certain
+jakąś	Determiner	some, any, a certain
+jakichś	Determiner	some, any, a certain
+dłużej	Adverb	longer
+działa	Verb	works (nie działa: it doesn't work); acts
+działa	Noun	cannons
+cokolwiek	Pronoun	anything, whatever
+chodźmy	Verb	let's go
+szkoda	Noun	pity, shame (szkoda: what a pity); damage, harm
+wolę	Verb	I prefer, I would rather
+wolę	Noun	will, free will
+samego	Adjective	alone; the same (tego samego: the same)
+zakupy	Noun	shopping (iść na zakupy: to go shopping)
+palenie	Noun	smoking; burning
+państwo	Noun	you (polite, to several people); state, country
+najszybciej	Adverb	fastest, most quickly (jak najszybciej: as soon as possible)
+kimś	Pronoun	someone, somebody
+ciepło	Adverb	warm, warmly
+ciepło	Noun	warmth, heat
+zrobione	Adjective	made, done
+zrobiony	Adjective	made, done
+zrobiona	Adjective	made, done
+prawdopodobnie	Adverb	probably
+dosyć	Adverb	quite; enough (mam dosyć: I've had enough)

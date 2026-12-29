@@ -153,7 +153,7 @@ tego	Pronoun	this, that (of this)
 tej	Determiner	this, that
 tym	Pronoun	this, that (about or with this)
 tych	Determiner	these, those
-taki	Determiner	such, like that
+taki	Determiner	such, so; like that
 taka	Determiner	such, like that
 takie	Determiner	such, like that
 jaki	Determiner	what, what kind of

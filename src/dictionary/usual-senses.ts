@@ -225,14 +225,17 @@ function writtenOf(written: readonly Definition[], definitions: readonly Definit
  * The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when
  * they stand there already. Among the senses of a word's dictionary form they also come before a line that makes that
  * form a form of a third word: Turkish şarkıyı is a form of şarkı "song", which is also "accusative singular of şark"
- * (25 Dec 2026).
+ * (25 Dec 2026). One that is already among HiLight's own short definitions stays in its place there: Danish bo, "to
+ * live" in both lists, lost it and was "nest" (29 Dec 2026).
  */
 function writtenFirst(definitions: Definition[], written: readonly Definition[], ofDictionaryForm: boolean): Definition[] {
-  const isWritten = (d: Definition) => written.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
-  const others = definitions.filter((d) => !isWritten(d));
+  const isIn = (list: readonly Definition[], d: Definition) => list.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
+  const own = definitions.filter((d) => d.ownSense);
+  const added = written.filter((d) => !isIn(own, d));
+  const others = definitions.filter((d) => !isIn(added, d));
   const firstSense = others.findIndex((d) => !d.ownSense && (ofDictionaryForm || !d.formOf));
   const at = firstSense < 0 ? others.length : firstSense;
-  const ordered = [...others.slice(0, at), ...written, ...others.slice(at)];
+  const ordered = [...others.slice(0, at), ...added, ...others.slice(at)];
   const same = ordered.length === definitions.length && ordered.every((d, k) => d.text === definitions[k]!.text);
   return same ? definitions : ordered;
 }

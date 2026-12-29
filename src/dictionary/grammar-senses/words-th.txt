@@ -61,7 +61,7 @@
 หนึ่ง	Determiner	a, a certain (after a noun and its counting word)
 เห็น	Verb	to see
 นัก	Adverb	very, so much
-นัก	Prefix	(makes a person who does it: นักร้อง singer)
+นัก	Prefix	a person who does (นักเรียน: student)
 คืน	Noun	night
 คืน	Verb	to return, to give back
 บริเวณ	Noun	area
@@ -389,7 +389,7 @@
 แยก	Verb	to separate, to split
 ฉนวน	Noun	insulation; a strip of land, as in the Gaza Strip
 เกิน	Verb	to go over, to exceed
-เกิน	Adverb	too, more than
+เกิน	Adverb	too, too much; over
 เล็กน้อย	Adjective	small, slight
 เล็กน้อย	Adverb	a little, slightly
 พื้นฐาน	Noun	basis, foundation
@@ -807,3 +807,5 @@
 เนี่ย	Particle	this, right here (added for emphasis)
 ซะ	Particle	added for emphasis (ไปซะ: go away!)
 มิ	Adverb	not (in formal writing)
+ฝรั่งเศส	Proper noun	France; French
+ตก	Verb	to fall (ฝนตก: it is raining); to drop

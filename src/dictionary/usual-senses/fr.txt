@@ -213,7 +213,7 @@ consigne	deposit
 constructeur	Noun	manufacturer, builder
 conséquent	Adjective	consistent; large (par conséquent: therefore)
 contemporain	contemporary
-content	Adjective	happy, pleased
+content	Adjective	happy, glad, pleased
 contraignant	binding
 contraindre	Verb	to force, to compel
 contraire	Adjective	opposite, contrary
@@ -1064,5 +1064,21 @@ océan	Noun	ocean
 gâteau	Noun	cake
 ordinateur	Noun	computer
 signaler	Verb	to report, to point out; to signal
-ignorer	Verb	to be unaware of, to have no idea about; to ignore
+ignorer	Verb	to be unaware of; to ignore
 histoire	Noun	story; history
+arriver	Verb	to arrive, to come; to happen; to manage to (arriver à: to manage to)
+simplement	Adverb	simply, just
+erreur	Noun	mistake, error
+auparavant	Adverb	before, previously
+devoir	Noun	duty; homework
+certain	Adjective	sure, certain
+battre	Verb	to beat; to fight (se battre: to fight)
+copine	Noun	friend (a girl or woman); girlfriend
+résoudre	Verb	to solve, to resolve
+empêcher	Verb	to prevent, to stop
+entrer	Verb	to go in, to come in, to enter
+appareil	Noun	device, machine (appareil photo: camera)
+réfléchir	Verb	to think, to reflect
+intelligent	Adjective	intelligent, clever
+attraper	Verb	to catch
+entretenir	Verb	to maintain, to look after; to talk (s'entretenir: to talk)
