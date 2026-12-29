@@ -21,12 +21,12 @@
  *
  * Usage: node tools/sudachi-files.mjs [destination folder]
  */
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
+import { downloadChecked } from './lib/download.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const list = JSON.parse(readFileSync(join(root, 'src/text/analysers/sudachi-files.json'), 'utf8'));
@@ -63,11 +63,7 @@ if (!existsSync(join(destination, 'sudachi.wasm'))) {
 }
 
 if (!existsSync(join(destination, 'system-dic-gzip.bin'))) {
-  const response = await fetch(WHEEL.url);
-  if (!response.ok) throw new Error(`Download failed: HTTP ${response.status}`);
-  const wheel = new Uint8Array(await response.arrayBuffer());
-  const digest = createHash('sha256').update(wheel).digest('hex');
-  if (digest !== WHEEL.sha256) throw new Error(`Unexpected wheel: SHA-256 ${digest}, wanted ${WHEEL.sha256}`);
+  const wheel = new Uint8Array(await downloadChecked(WHEEL.url, WHEEL.sha256));
   const dictionary = unzipSync(wheel, { filter: (file) => file.name === WHEEL.entry })[WHEEL.entry];
   if (!dictionary) throw new Error(`${WHEEL.entry} is missing from the wheel`);
   // The compressed size depends a little on the zlib build, so only the wheel is checked; the json's size is for progress.
