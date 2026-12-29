@@ -58,6 +58,12 @@ export function FactInShort({ id, shown, name }: { id: FactId; shown: WordShown;
   );
 }
 
+/** The most important of it, for the list of what can be added. */
+export function FactSample({ id, shown }: { id: FactId; shown: WordShown }): JSX.Element | null {
+  const found = FINDING[id](shown);
+  return found ? <span lang={shown.lang}>{found.short}</span> : null;
+}
+
 function useForms(shown: WordShown): Found {
   const paradigms = useParadigms(shown.lang);
   if (paradigms === 'loading') return undefined;

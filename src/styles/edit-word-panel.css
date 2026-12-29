@@ -1,0 +1,368 @@
+/* === The word panel while the reader edits it (word-panel/own/EditPanel.tsx), and what is dragged on it (Dragging.tsx) === */
+
+/* --- The bar at the foot of the panel: a darker card that lies on it --- */
+.edit-panel-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--desk);
+  box-shadow: var(--shadow-up);
+}
+.hl-popup:has(.edit-panel-bar) {
+  padding-bottom: 0;
+}
+.word-panel-low-card .edit-panel-bar {
+  padding: var(--space-4);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: none;
+}
+.edit-panel-bar > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.edit-panel-bar > button.edit-panel-undo:disabled {
+  box-shadow: none;
+}
+.edit-panel-bar > button[aria-expanded='true'] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.edit-panel-bar > .edit-panel-done {
+  padding-inline: var(--space-6);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+.edit-panel-bar svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* --- Over the page --- */
+.edit-panel-over,
+.own-dragging {
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.35;
+}
+/* The story is dark, so that the panel is seen to be what is edited. */
+.edit-panel-dark {
+  position: fixed;
+  z-index: calc(var(--z-popup) - 1);
+  inset: 0;
+  background: rgb(0 0 0 / 0.53);
+}
+.edit-panel-choices {
+  position: fixed;
+  z-index: var(--z-popup);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg);
+  background: var(--desk);
+  box-shadow: var(--shadow-menu);
+}
+.edit-panel-choices > * {
+  flex: none;
+}
+.edit-panel-choices > h2 {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.edit-panel-choices .try-label {
+  margin: 0 0 var(--space-2);
+}
+.edit-panel-read {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-rows);
+  /* As high as a name with an example under it, which may come later. */
+  min-height: 52px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.edit-panel-read b {
+  font-weight: 600;
+}
+.edit-panel-sample {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.edit-panel-sample * {
+  font-size: inherit;
+}
+:is(.edit-panel-read, .edit-panel-button) > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.edit-panel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+.edit-panel-buttons > .try-label {
+  flex: 1 0 100%;
+  margin: var(--space-3) 0 0;
+}
+.edit-panel-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  background: var(--paper);
+}
+:is(.edit-panel-read, .edit-panel-button)[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.panel-choices > button {
+  padding-inline: var(--space-1);
+}
+.panel-choices-letter-0 {
+  font-size: 13px;
+}
+.panel-choices-letter-1 {
+  font-size: 16px;
+}
+.panel-choices-letter-2 {
+  font-size: 20px;
+}
+.panel-choices-letter-3 {
+  font-size: 24px;
+}
+
+/* --- On the panel --- */
+.hl-popup:has(.edit-panel-bar) :is(.own-panel-place, .own-panel-part) {
+  touch-action: none;
+  cursor: grab;
+}
+.hl-popup:has(.edit-panel-bar) :is(.own-panel-place, .own-panel-part, .word-panel-low-line) * {
+  cursor: grab;
+}
+/* A finger rests on it, and it comes loose. */
+.own-loose {
+  scale: 1.08;
+  transition: scale var(--dur-fast) ease-out;
+}
+/* Where it stood is an empty place until it is let go. */
+/* Lit up when something is put down, and an empty place while it is held: the shape of the button in it. */
+.own-panel-place {
+  border-radius: var(--radius-pill);
+}
+.own-panel-place-levels,
+.own-gone:not(.own-panel-place) {
+  border-radius: var(--radius-lg);
+}
+.own-gone {
+  background: var(--fill-strong);
+  color: transparent;
+}
+.own-gone * {
+  visibility: hidden;
+}
+/* What stands on both sides of the place makes way. */
+.own-panel :is(.own-panel-place, .own-panel-part, .own-panel-row, .word-panel-low-line *) {
+  transition: translate var(--dur-fast) ease-out;
+}
+.own-to-start {
+  translate: -5px 0;
+}
+.own-to-end {
+  translate: 5px 0;
+}
+.own-up {
+  translate: 0 -3px;
+}
+.own-down {
+  translate: 0 3px;
+}
+
+/* --- What is dragged --- */
+.own-dragging > * {
+  position: fixed;
+  z-index: calc(var(--z-popup) + 1);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.own-no-room {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: rgb(0 0 0 / 0.87);
+  color: #fff;
+  font-weight: 600;
+}
+.own-place-line {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+  translate: 0 -50%;
+}
+.own-place-line-upright {
+  width: 5px;
+  translate: -50% 0;
+}
+.own-dragging > .own-held {
+  z-index: calc(var(--z-popup) + 2);
+  inset: 0 auto auto 0;
+  will-change: transform;
+}
+.own-held-lifted {
+  height: 100%;
+  filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.45));
+  rotate: -1.5deg;
+  scale: 1.06;
+  animation: own-lifted var(--dur-fast) cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes own-lifted {
+  from {
+    rotate: 0deg;
+    scale: 0.98;
+  }
+}
+.own-held-refused > .own-held-lifted,
+.own-held-lifted > .own-panel-place,
+.own-held-picture {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-radius: var(--layer-radius);
+  background: var(--surface);
+}
+.own-held-refused > .own-held-lifted,
+.own-held-lifted > .own-panel-place {
+  justify-content: center;
+}
+.own-held-refused b {
+  overflow: hidden;
+  padding-inline: var(--space-4);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A copy is drawn inside copies of what it stood in: those give it its look, and are no boxes themselves. */
+.own-held-picture .own-copied {
+  display: contents;
+}
+.own-held-picture .own-copied > :not(.own-copied) {
+  flex: 1 1 0;
+  margin: 0;
+  border-top-color: transparent;
+}
+.own-dragging > .own-above-thumb {
+  z-index: calc(var(--z-popup) + 3);
+  inset: 0 auto auto 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--control-h);
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.own-above-thumb b {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.own-above-thumb span {
+  max-width: 84px;
+  line-height: 1.15;
+  text-wrap: balance;
+  white-space: normal;
+}
+.own-above-thumb :is(b + span, span + b) {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--text);
+}
+.own-above-thumb i {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text);
+}
+.own-dragging > .own-above-thumb-noRoom {
+  background: #000;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .own-held-lifted {
+    animation: none;
+  }
+}
+
+/* --- The small drawing of a panel --- */
+.panel-picture {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 48px;
+  height: 56px;
+  padding: var(--space-2);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.panel-picture > *,
+.panel-picture-row > * {
+  flex: none;
+  height: 4px;
+  border-radius: 2px;
+}
+.panel-picture-word {
+  width: 60%;
+  background: var(--text);
+}
+.panel-picture-text {
+  height: 2px;
+  background: var(--text-muted);
+}
+.panel-picture-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.panel-picture-row > * {
+  flex: 1 1 0;
+  background: var(--text-muted);
+  opacity: 0.45;
+}

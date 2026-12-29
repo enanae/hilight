@@ -14,25 +14,29 @@
 }
 
 /* --- The word's line --- */
+/* A frame round one part, which is no box itself. */
+.own-line-part {
+  display: contents;
+}
 .own-panel .word-panel-low-word,
 .own-panel .word-panel-low-article {
   font-size: calc(var(--low-word-size) * var(--own-word-scale, 1));
   line-height: max(var(--control-h-small), var(--low-word-size) * var(--own-word-scale, 1) * 1.45);
 }
-.word-panel-low-sheet .own-panel .word-panel-low-row > .word-panel-low-gloss {
+.word-panel-low-sheet .own-panel :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
   font-size: calc(max(var(--text-lg), var(--panel-book-size, 18px) - 2px) * var(--own-text-scale, 1));
 }
-.word-panel-low-card .own-panel .word-panel-low-row > .word-panel-low-gloss {
+.word-panel-low-card .own-panel :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
   font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }
-.word-panel-low-row > .own-listen-named {
+:is(.word-panel-low-row, .own-line-part) > .own-listen-named {
   width: auto;
   gap: var(--gap-parts);
   padding-inline: var(--space-4);
 }
 
 /* A phrase the reader has marked is as large as a word. */
-.word-panel-low-row > :is(.marked-phrase-line, .marked-phrase-parts) {
+:is(.word-panel-low-row, .own-line-part) > :is(.marked-phrase-line, .marked-phrase-parts) {
   --marked-lead: calc(var(--low-word-size) * var(--own-word-scale, 1));
   padding-inline-end: 0;
 }
@@ -43,7 +47,7 @@
   gap: var(--gap-buttons);
 }
 /* Listen stands beside the card, not under it. */
-.own-panel .word-panel-low-row > .pattern-card {
+.own-panel :is(.word-panel-low-row, .own-line-part) > .pattern-card {
   flex: 1 1 0;
 }
 
@@ -61,7 +65,7 @@
 .word-panel-low-line :is(.own-button-icon, .own-close-icon) {
   padding: 0 var(--space-2);
 }
-.word-panel-low-line > .word-panel-low-listen:not(.own-listen-named) {
+:is(.word-panel-low-line, .own-line-part) > .word-panel-low-listen:not(.own-listen-named) {
   flex: none;
   width: var(--control-h-small);
   height: var(--control-h-small);
@@ -293,6 +297,8 @@
 .own-button:not(.own-button-shows) > span + svg {
   width: 14px;
   height: 14px;
+}
+.own-button:not(.own-button-shows) > svg + span + svg {
   margin-inline-start: calc(-1 * var(--space-2));
 }
 /* A row of icons alone does not fill the panel's width: each stands at the start, in the centre or at the end. */

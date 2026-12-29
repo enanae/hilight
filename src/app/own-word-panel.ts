@@ -9,7 +9,8 @@ import { signal } from '@preact/signals';
 import type { LetterSize, Panel } from '../word-panel/panel';
 import { lookIn } from '../word-panel/panel';
 import { isButton } from '../word-panel/parts';
-import { panelIn, readPanels, scopeIn, withChoice, withLetterSize, withScope, type PanelScope, type StoredPanels } from '../word-panel/stored-panels';
+import { STARTING_PANELS } from '../word-panel/starting-panels';
+import { panelIn, readPanels, scopeIn, withChange, withChoice, withLetterSize, withScope, type PanelScope, type StoredPanels } from '../word-panel/stored-panels';
 import { keptSetting, onceChosen } from '../kept-setting';
 import { readStored } from '../storage';
 import { definitionShown } from './word-sheet';
@@ -49,35 +50,44 @@ export function definitionWaits(language: string): boolean {
   return definitionShown.value === 'tap' || (look !== null && isButton(look));
 }
 
-/** While the reader changes the panel: what was stored when they began, which Undo gives back. Null at other times. */
-const changingFrom = signal<StoredPanels | null>(null);
+/** While the reader edits the panel: what was stored before each change, which Undo gives back one at a time. Null at other times. */
+const changes = signal<readonly StoredPanels[] | null>(null);
 
-export const isChangingPanel = (): boolean => changingFrom.value !== null;
+export const isChangingPanel = (): boolean => changes.value !== null;
 
 export function beginChangingPanel(): void {
-  changingFrom.value = panels.peek();
+  changes.value ??= [];
 }
 
 export function endChangingPanel(): void {
-  changingFrom.value = null;
+  changes.value = null;
 }
+
+/** The panel to draw: the reader's own, or while it is edited for the first time the one that HiLight suggests. */
+export const panelToDraw = (language: string): Panel | null => ownPanel(language) ?? (offered() && isChangingPanel() ? STARTING_PANELS.standard : null);
 
 export const panelScope = (language: string): PanelScope => scopeIn(panels.value, language);
 
-export function choosePanel(language: string, panel: Panel): void {
-  panels.value = withChoice(panels.peek(), language, panel);
+function keep(next: StoredPanels): void {
+  if (changes.value) changes.value = [...changes.value, panels.peek()];
+  panels.value = next;
 }
 
-export function chooseLetterSize(language: string, letters: LetterSize): void {
-  panels.value = withLetterSize(panels.peek(), language, letters);
-}
+/** The reader has moved, added or taken away something. */
+export const changePanel = (language: string, panel: Panel): void => keep(withChange(panels.peek(), language, panel));
 
-export function choosePanelScope(language: string, scope: PanelScope): void {
-  panels.value = withScope(panels.peek(), language, scope);
-}
+export const choosePanel = (language: string, panel: Panel): void => keep(withChoice(panels.peek(), language, panel));
 
-export const hasChangedPanel = (): boolean => changingFrom.value !== null && changingFrom.value !== panels.value;
+export const chooseLetterSize = (language: string, letters: LetterSize): void => keep(withLetterSize(panels.peek(), language, letters));
 
-export function undoPanelChanges(): void {
-  if (changingFrom.value) panels.value = changingFrom.value;
+export const choosePanelScope = (language: string, scope: PanelScope): void => keep(withScope(panels.peek(), language, scope));
+
+export const hasChangedPanel = (): boolean => (changes.value?.length ?? 0) > 0;
+
+/** Takes back the last change. */
+export function undoPanelChange(): void {
+  const before = changes.value?.at(-1);
+  if (!before) return;
+  changes.value = changes.value!.slice(0, -1);
+  panels.value = before;
 }

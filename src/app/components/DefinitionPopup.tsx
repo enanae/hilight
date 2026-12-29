@@ -8,7 +8,6 @@ import { PhraseSheet } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
-import { ChangePanel, useChangingEndsWith } from './word-panel/own/ChangePanel';
 import { LowPanel } from './word-panel/LowPanel';
 import type { LevelOfWord } from './word-panel/own/word-subject';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
@@ -143,7 +142,6 @@ export function DefinitionPopup() {
 
   useOfflineNotice();
   useFetchAhead();
-  useChangingEndsWith(surface !== null);
 
   if (!surface) return null;
   const style = placedStyle(surface.anchor, placement, sheetHeight, pose);
@@ -169,9 +167,7 @@ export function DefinitionPopup() {
         <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
         {!popup ? (
           // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
-          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} width={placement?.width ?? window.innerWidth}>
-            {placement?.sheet && <ChangePanel language={language.value} />}
-          </PhraseSheet>
+          <PhraseSheet phrase={phrase!} onResize={placed.settle} onHold={() => holdCard(panel)} bodyRef={body} width={placement?.width ?? window.innerWidth} />
         ) : lowView ? (
           // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
           // page, which holds everything else (Ane, 10 Dec).
@@ -188,11 +184,7 @@ export function DefinitionPopup() {
               },
               // Fix picked: the effect on fixPicked opens the Fix step.
               onFix: () => (wordTab.value = 'fix'),
-              draw: (shown) => (
-                <LowPanel here={{ shown, level: levelOf(popup.word) }} width={placement?.width ?? window.innerWidth} bodyRef={body}>
-                  {placement?.sheet && <ChangePanel language={language.value} />}
-                </LowPanel>
-              ),
+              draw: (shown) => <LowPanel here={{ shown, level: levelOf(popup.word) }} width={placement?.width ?? window.innerWidth} bodyRef={body} />,
             }}
           />
         ) : (
@@ -217,8 +209,6 @@ export function DefinitionPopup() {
             finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}
         <LiveRegion text={popup ? wordSaid(result, slow) : phraseSaid(phrase!)} />
       </div>
-      {/* Beside a card on a computer: under it they would push it over the word. */}
-      {!placement?.sheet && <ChangePanel language={language.value} card />}
     </>
   );
 }

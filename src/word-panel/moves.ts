@@ -9,7 +9,7 @@ import { asItFits, fitsInRow, fitsOnLine, lineButtons } from './room';
 /** A place on the panel, counted without the part that is moved. */
 export type Spot =
   | { on: 'line'; index: number; side?: Placed['side'] }
-  | { on: 'shown'; index: number }
+  | { on: 'shown'; index: number; side?: Placed['side'] }
   | { on: 'row'; row: number; column: number; side?: Placed['side'] }
   | { on: 'newRow'; row: number; side?: Placed['side'] };
 
@@ -27,7 +27,7 @@ function insert<T>(list: readonly T[], index: number, item: T): T[] {
 
 const placedAs = (id: PartId, look: Look, side: Placed['side']): Placed => ({ id, look, ...(side && { side }) });
 
-const areaWithout = ({ line, shown, rows }: Area, id: PartId): Area => ({
+export const areaWithout = ({ line, shown, rows }: Area, id: PartId): Area => ({
   line: line.filter((one) => one.id !== id),
   shown: shown.filter((one) => one !== id),
   rows: rows.map((row) => row.filter((one) => one.id !== id)).filter((row) => row.length > 0),
@@ -58,7 +58,7 @@ function tidyLine(line: readonly Placed[]): Placed[] {
 
 /** Put a part somewhere in an area it is not in. */
 export function putIn(area: Area, id: PartId, look: Look, spot: Spot, room: Room): Area {
-  if (spot.on === 'shown') return look === 'full' ? { ...area, shown: insert(area.shown, spot.index, id) } : putAmongShown(area, id, look, spot.index);
+  if (spot.on === 'shown') return look === 'full' ? { ...area, shown: insert(area.shown, spot.index, id) } : putAmongShown(area, placedAs(id, look, spot.side), spot.index);
   if (spot.on === 'line') return { ...area, line: tidyLine(insert(area.line, spot.index, placedAs(id, look, spot.side))) };
   const placed = placedAs(id, look, spot.side);
   if (spot.on === 'row') {
@@ -70,9 +70,9 @@ export function putIn(area: Area, id: PartId, look: Look, spot: Spot, room: Room
 }
 
 /** A button between two things that are shown in full: those under it become rows too. */
-function putAmongShown(area: Area, id: PartId, look: Look, index: number): Area {
+function putAmongShown(area: Area, placed: Placed, index: number): Area {
   const below = area.shown.slice(index).map((one): Placed[] => [{ id: one, look: 'full' }]);
-  return { ...area, shown: area.shown.slice(0, index), rows: [[{ id, look }], ...below, ...area.rows] };
+  return { ...area, shown: area.shown.slice(0, index), rows: [[placed], ...below, ...area.rows] };
 }
 
 /** Move a part, or put it on the panel. It keeps the look it is given. */

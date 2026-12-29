@@ -8,6 +8,7 @@ import type { SavedPhrase } from '../../../../phrases/db';
 import type { Level } from '../../../../types';
 import type { SlotWord } from '../../../expression-here';
 import { mainSense, partsOfPhrase, savedPattern, textOf, type MarkedPhrase } from '../../../marked-phrase';
+import { knownTranslation, targetLanguage } from '../../../../translate/translator';
 import { beginChangingPanel } from '../../../own-word-panel';
 import { PhraseTranslation } from '../../PhraseTranslation';
 import { POPUP_NAME_ID } from '../../popup-ids';
@@ -86,6 +87,14 @@ function usePhraseSubject(phrase: PhraseShown): Subject {
     phraseTimes: () => <span class="own-panel-times">{timesSaid(times)}</span>,
     pattern: () => patternName,
   };
+  const samples: Partial<Record<PartId, ComponentChildren>> = {
+    definition: found.shown && mainSense(found.shown.shown),
+    sentence: sentence && knownTranslation(sentence, lang, targetLanguage(lang)),
+    examples: examples?.[0] && textOf(examples[0]),
+    wordByWord: (marked ? marked.words.map(({ printed }) => printed) : slots.map(({ word }) => word)).join(', '),
+    phraseTimes: timesSaid(times),
+    pattern: grammar?.name,
+  };
   return {
     kind: 'phrase',
     name: text,
@@ -97,6 +106,7 @@ function usePhraseSubject(phrase: PhraseShown): Subject {
       return id === 'definition' ? definition : id === 'phraseTimes' ? <TimesInBook times={times} /> : id === 'pattern' ? patternName : null;
     },
     inFull: (id) => reads[id]?.(),
+    sample: (id) => samples[id],
     face(id) {
       const face = faceOf(id, lang);
       if (id === 'more') return { ...face, name: 'More about this phrase' };

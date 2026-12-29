@@ -3,6 +3,8 @@ import { Icon, LineDrawing, type IconLook, type IconName } from '../Icon';
 
 /** The icons that only the word panel uses, apart from Icon.tsx so that the start page does not load them. */
 const SHAPES = {
+  // Add something to the word panel.
+  plus: <path d="M12 5v14M5 12h14" />,
   // Two sliders: changing what is on the word panel.
   'change-panel': (
     <>

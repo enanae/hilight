@@ -6,6 +6,9 @@ import { paradigmLanguage } from '../../../../forms/paradigms';
 import type { PartId } from '../../../../word-panel/parts';
 import { openBookWords } from '../../../book-words';
 import { beginChangingPanel } from '../../../own-word-panel';
+import { knownTranslation, targetLanguage } from '../../../../translate/translator';
+import { notes } from '../../../../notes/notes';
+import { textOf } from '../../../marked-phrase';
 import { definition } from '../../../state';
 import { toggleName } from '../../../word-mode';
 import { DefinitionText } from '../../BookPieces';
@@ -19,7 +22,7 @@ import { WordPartsLine } from '../WordPartsLine';
 import { closeParts } from './opened-part';
 import { faceOf } from './part-faces';
 import type { Subject } from './subject';
-import { FactInFull, FactInShort, isFact } from './WordFacts';
+import { FactInFull, FactInShort, FactSample, isFact } from './WordFacts';
 
 /** What the level buttons need: whether the word takes a level, and why where it takes none. */
 export interface LevelOfWord {
@@ -46,6 +49,7 @@ export function wordSubject(here: WordHere): Subject {
     onLine: (id, on) => onLine(id, on, shown),
     underLine: (on) => on('wordParts') && showsParts(shown) && <WordPartsLine parts={shown.parts!} lang={lang} />,
     inFull: (id, asked) => (isFact(id) ? <FactInFull id={id} shown={shown} asked={asked} /> : IN_FULL[id]?.(shown)),
+    sample: (id) => (isFact(id) ? <FactSample id={id} shown={shown} /> : SAMPLES[id]?.(shown)),
     face: (id) => faceOf(id, lang),
     inShort: (id, name) => (isFact(id) ? <FactInShort id={id} shown={shown} name={name} /> : <span>{name}</span>),
     button(id, look) {
@@ -114,6 +118,19 @@ const IN_FULL: Partial<Record<PartId, (shown: WordShown) => ComponentChildren>> 
   ),
   dictionaryForm: ({ facts, lang }) => <FormFacts facts={facts} lang={lang} showsBase />,
   wordParts: ({ parts, lang }) => parts && <WordPartsLine parts={parts} lang={lang} />,
+  times: () => <Times />,
+};
+
+/** The sentence is not translated only to be an example here, as that may ask for a download. */
+const SAMPLES: Partial<Record<PartId, (shown: WordShown) => ComponentChildren>> = {
+  sentence: ({ actions, lang }) => actions?.sentence && knownTranslation(actions.sentence, lang, targetLanguage(lang)),
+  definitions: ({ senses = [] }) => senses.map(({ text }) => text).join('; '),
+  definition: ({ senses = [] }) => senses[0]?.text,
+  note: ({ actions }) => actions?.lists && notes.get(actions.lists.lang, actions.lists.item),
+  inPhrase: ({ marked, expression }) => (marked ? textOf(marked.phrase.line) : expression?.text),
+  article: ({ facts }) => facts.article,
+  dictionaryForm: ({ facts }) => facts.base ?? facts.plural ?? facts.after,
+  wordParts: ({ parts }) => (parts?.kind === 'parts' ? parts.parts.map(({ text, meaning }) => text || meaning).join(' + ') : null),
   times: () => <Times />,
 };
 

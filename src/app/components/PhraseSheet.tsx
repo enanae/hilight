@@ -7,7 +7,7 @@
  *   without a level, it is not saved (Ane, 4 Dec, in place of story M4): only a level the reader picks saves it.
  * - A Learning phrase opens with its translation covered when the test on Learning words is on.
  */
-import type { ComponentChildren, Ref } from 'preact';
+import type { Ref } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { phraseId, phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
@@ -30,7 +30,7 @@ import { useDictionaryEntry } from './word-panel/PhraseDefinition';
 import { PhraseLowLine } from './word-panel/LowLine';
 import { MarkedPhrasePanel } from './word-panel/MarkedPhrase';
 import { OwnPhrasePanel } from './word-panel/own/OwnPhrasePanel';
-import { definitionWaits, ownPanel } from '../own-word-panel';
+import { definitionWaits, panelToDraw } from '../own-word-panel';
 import { markedPhraseHere, type MarkedPhrase } from '../marked-phrase';
 import { marksMoveOn, namePhrase, rememberLevel, stepWord } from '../word-mode';
 import { fillInJustSaved } from '../../phrases/fill-in';
@@ -55,7 +55,6 @@ export function PhraseSheet({
   onHold,
   bodyRef,
   width,
-  children,
 }: {
   phrase: Phrase;
   onResize(): void;
@@ -64,7 +63,6 @@ export function PhraseSheet({
   bodyRef: Ref<HTMLDivElement>;
   width: number;
   /** What stands under the foot of a panel of the reader's own. */
-  children?: ComponentChildren;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
@@ -241,13 +239,11 @@ export function PhraseSheet({
     onResize,
     ...(onHold && { onHold }),
   };
-  const ownPanelHere = ownPanel(lang);
+  const ownPanelHere = panelToDraw(lang);
   if (ownPanelHere) {
     const grammar = inPattern ?? (marked && pattern ? { name: pattern.shown, definition: '' } : null);
     return (
-      <OwnPhrasePanel key={key} panel={ownPanelHere} width={width} bodyRef={bodyRef} phrase={{ ...shown, marked, sentence, pattern: marked ? null : shownPatternOf(), grammar, slots, level }}>
-        {children}
-      </OwnPhrasePanel>
+      <OwnPhrasePanel key={key} panel={ownPanelHere} width={width} bodyRef={bodyRef} phrase={{ ...shown, marked, sentence, pattern: marked ? null : shownPatternOf(), grammar, slots, level }} />
     );
   }
   return (

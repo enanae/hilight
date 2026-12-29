@@ -49,4 +49,11 @@ function sentenceIn(language: string): string {
   return name === code ? PART_FACES.sentence.name : `Sentence in ${name}`;
 }
 
+/** What each part is called wherever it is talked about, also one that has a drawing of its own. */
+const OWN_NAMES: Partial<Record<PartId, string>> = { levels: 'Levels', previous: 'Previous', next: 'Next', close: 'Close', listen: 'Listen', definition: 'Definition' };
+
+export const nameOf = (id: PartId, { name, face }: { name: string; face(id: FacedPart): PartFace }): string => (id === 'word' ? name : (OWN_NAMES[id] ?? face(id as FacedPart).name));
+
+export const iconOf = (id: PartId, { face }: { face(id: FacedPart): PartFace }): WordPanelIconName => (id === 'close' || id === 'listen' ? id : face(id as FacedPart).icon);
+
 export const faceOf = (id: FacedPart, language: string): PartFace => (id === 'sentence' ? { ...PART_FACES.sentence, name: sentenceIn(language) } : PART_FACES[id]);

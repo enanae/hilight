@@ -22,6 +22,8 @@ export interface Subject {
   underLine?(on: (id: PartId) => boolean): ComponentChildren;
   /** Everything there is to read of the part. `asked`: the reader has pressed its button. */
   inFull(id: PartId, asked: boolean): ComponentChildren;
+  /** A line of what there is to read, for the list of what can be added. */
+  sample(id: PartId): ComponentChildren;
   face(id: FacedPart): PartFace;
   /** What a button says in place of its name, for the look `short`. */
   inShort?(id: PartId, name: string): JSX.Element;

@@ -30,6 +30,8 @@ export const fitsInRow = (row: readonly Placed[], letters: LetterSize, width: nu
 /** The buttons on the word's line. What is written out with the word goes under it when there is no room beside it. */
 export const lineButtons = (area: Area): Placed[] => area.line.filter(({ look }) => isButton(look));
 export const fitsOnLine = (buttons: readonly Placed[], letters: LetterSize, width: number): boolean => together(buttons.map((one) => widthOnLine(one, letters))) <= width - WORD;
+/** The same beside a word that is `word` px wide on the screen: a long one leaves less room than others. */
+export const fitsBesideWord = (buttons: readonly Placed[], letters: LetterSize, width: number, word: number): boolean => word + GAP + together(buttons.map((one) => widthOnLine(one, letters))) <= width;
 
 /** From the wanted look down to the icon: a button becomes narrower, never wider, to fit. */
 const NARROWER: Record<ButtonLook, readonly ButtonLook[]> = { short: ['short', 'both', 'name', 'icon'], both: ['both', 'name', 'icon'], name: ['name', 'icon'], icon: ['icon'] };

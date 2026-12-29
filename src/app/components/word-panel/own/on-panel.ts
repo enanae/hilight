@@ -1,0 +1,77 @@
+/**
+ * Where each part of the reader's own word panel is drawn, and the drawing that word-panel/places.ts asks where something
+ * can be put down.
+ */
+import type { DrawnArea, DrawnPanel, DrawnPart, DrawnRow } from '../../../../word-panel/places';
+import { areaOf, type AreaName, type Panel } from '../../../../word-panel/panel';
+import type { PartId } from '../../../../word-panel/parts';
+
+export interface DrawnOnPanel {
+  id: PartId;
+  area: AreaName;
+  elements: HTMLElement[];
+}
+
+/** For the element that a part is drawn in. */
+export const drawnAs = (id: PartId, area: AreaName) => ({ 'data-panel-part': id, 'data-panel-area': area });
+
+/**
+ * On the word's line a part can be several elements (a definition, and Try again after it), so they stand in a frame that
+ * is no box itself.
+ */
+export const ON_LINE = 'own-line-part';
+
+/** Every part that can be seen, with its elements. */
+export function partsDrawn(): DrawnOnPanel[] {
+  return [...document.querySelectorAll<HTMLElement>('.hl-popup [data-panel-part]')].flatMap((frame) => {
+    const { panelPart, panelArea } = frame.dataset;
+    const elements = (frame.classList.contains(ON_LINE) ? ([...frame.children] as HTMLElement[]) : [frame]).filter((one) => one.getClientRects().length > 0);
+    return elements.length > 0 ? [{ id: panelPart as PartId, area: panelArea as AreaName, elements }] : [];
+  });
+}
+
+export const elementsOf = (id: PartId): HTMLElement[] => partsDrawn().find((one) => one.id === id)?.elements ?? [];
+
+export const partAt = (target: Node): DrawnOnPanel | null => partsDrawn().find(({ elements }) => elements.some((one) => one.contains(target))) ?? null;
+
+export function boxOf(elements: readonly HTMLElement[]): DOMRect {
+  const boxes = elements.map((one) => one.getBoundingClientRect());
+  const left = Math.min(...boxes.map((one) => one.left));
+  const top = Math.min(...boxes.map((one) => one.top));
+  return new DOMRect(left, top, Math.max(...boxes.map((one) => one.right)) - left, Math.max(...boxes.map((one) => one.bottom)) - top);
+}
+
+/** The part of the panel that scrolls, where there is one. */
+export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
+
+/** Where everything is now, in the order it is arranged. */
+export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {
+  const parts = partsDrawn();
+  const more = popup.querySelector<HTMLElement>('.own-panel-more');
+  const itself = popup.getBoundingClientRect();
+  const foot = popup.querySelector('.word-panel-controls-low')?.getBoundingClientRect().bottom ?? itself.bottom;
+  const area = (name: AreaName, box: DrawnArea['box']): DrawnArea => {
+    const { line, shown, rows } = areaOf(panel, name);
+    const here = new Map(parts.filter((one) => one.area === name).map((one) => [one.id, one.elements]));
+    const scrolls = (elements: readonly HTMLElement[]) => elements[0]!.closest('.own-panel-info') !== null;
+    const draw = (id: PartId): DrawnPart[] => {
+      const elements = here.get(id);
+      return elements ? [{ id, box: { ...edges(boxOf(elements)), scrolls: scrolls(elements) } }] : [];
+    };
+    const drawRow = (ids: readonly PartId[]): DrawnRow[] => {
+      const inRow = ids.flatMap(draw);
+      const first = inRow[0] && here.get(inRow[0].id)![0]!;
+      return first ? [{ box: { ...edges((first.closest('.own-panel-row') ?? first).getBoundingClientRect()), scrolls: scrolls([first]) }, parts: inRow }] : [];
+    };
+    const wordsLine = name === 'panel' ? popup.querySelector('.word-panel-low-line') : null;
+    return {
+      box,
+      line: wordsLine && here.has('word') ? { box: edges(wordsLine.getBoundingClientRect()), parts: line.flatMap(({ id }) => draw(id)) } : null,
+      shown: shown.flatMap(draw),
+      rows: rows.flatMap((row) => drawRow(row.map(({ id }) => id))),
+    };
+  };
+  return { panel: area('panel', { ...edges(itself), bottom: foot }), more: more && area('more', { ...edges(more.getBoundingClientRect()), scrolls: true }) };
+}
+
+const edges = ({ left, right, top, bottom }: DOMRect): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });

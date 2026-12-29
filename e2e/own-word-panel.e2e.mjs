@@ -134,44 +134,44 @@ async function openChoices(ctx, settings = {}) {
   await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
   await page.clickButton('Menu');
   await page.clickButton('Word panel');
-  await page.waitFor(() => document.querySelector('.change-panel') !== null, { message: 'the choices' });
+  await page.clickButton('Panel and text size', { within: '.edit-panel-bar' });
+  await page.waitFor(() => document.querySelector('.edit-panel-choices .panel-choices') !== null, { message: 'the choices' });
   await wait(page, 500);
   return page;
 }
 
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-word-panel')));
-const choiceAt = async (page, name) => named(await places(page), name).top;
+const choiceAt = (page, name) => page.evaluate((said) => [...document.querySelectorAll('.edit-panel-choices button')].find((button) => button.textContent.startsWith(said)).getBoundingClientRect().top, name);
 
 export async function aReadyMadePanelIsChosenWithTheChoicesUnderTheFinger(ctx) {
   const page = await openChoices(ctx);
   const before = await choiceAt(page, 'Full');
   for (const name of ['Full', 'Small', 'Largest', 'Standard']) {
-    await page.clickButton(name, { within: '.change-panel' });
+    await page.clickButton(name, { within: '.edit-panel-choices' });
     await wait(page, 500);
     const now = await places(page);
     assertNothingIsCutOrCovered(now);
-    const cell = now.buttons.find((button) => button.name.startsWith('Full'));
-    assert.ok(Math.abs(cell.top - before) <= 1, `the choices are where they were after ${name}`);
+    assert.ok(Math.abs((await choiceAt(page, 'Full')) - before) <= 1, `the choices are where they were after ${name}`);
     assert.ok(now.panel.top >= 0, `all of the panel is on the screen with ${name}`);
   }
   assert.equal((await stored(page)).all.now.letters, 3, 'the size of the letters stays with another panel');
-  await page.clickButton('Done', { within: '.change-panel' });
-  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.change-panel'), { message: 'the panel without the choices' });
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.edit-panel-bar'), { message: 'the panel without the choices' });
   named(await places(page), 'More about this word');
 }
 
 export async function undoGivesBackThePanelFromBefore(ctx) {
   const page = await openChoices(ctx);
-  await page.clickButton('Small', { within: '.change-panel' });
-  await page.clickButton('Undo', { within: '.change-panel' });
+  await page.clickButton('Small', { within: '.edit-panel-choices' });
+  await page.clickButton('Undo', { within: '.edit-panel-bar' });
   await wait(page, 300);
   assert.deepEqual(await stored(page), {}, 'nothing is chosen, as before');
 }
 
 export async function aPanelCanBeForOneLanguage(ctx) {
   const page = await openChoices(ctx);
-  await page.clickButton('Only Spanish', { within: '.change-panel' });
-  await page.clickButton('Small', { within: '.change-panel' });
+  await page.clickButton('Only Spanish', { within: '.edit-panel-choices' });
+  await page.clickButton('Small', { within: '.edit-panel-choices' });
   await wait(page, 300);
   const kept = await stored(page);
   assert.ok(kept.only.es && kept.all === undefined, 'only for Spanish');
@@ -179,13 +179,13 @@ export async function aPanelCanBeForOneLanguage(ctx) {
 
 export async function theChoicesStandClearOfTheCardOnAComputer(ctx) {
   const page = await openChoices(ctx, LAPTOP);
-  await page.clickButton('Full', { within: '.change-panel' });
+  await page.clickButton('Full', { within: '.edit-panel-choices' });
   await wait(page, 500);
   const now = await places(page);
   assertNothingIsCutOrCovered(now);
   assert.ok(now.panel.top >= 0, 'all of the card is on the screen');
-  const choices = await page.evaluate(() => window.__e2e.rect(document.querySelector('.change-panel')));
-  assert.ok(now.panel.right <= choices.x - choices.width / 2 || now.panel.bottom <= choices.y - choices.height / 2, 'the choices cover no part of it');
+  const choices = await page.evaluate(() => window.__e2e.rect(document.querySelector('.edit-panel-choices')));
+  assert.ok(now.panel.right <= choices.x - choices.width / 2 || now.panel.left >= choices.x + choices.width / 2, 'the choices cover no part of it');
 }
 
 export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {

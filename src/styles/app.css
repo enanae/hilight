@@ -95,7 +95,7 @@
 /* The one frame of every panel and page, then, on a laptop, the book and the places as paper cards on the desk. */
 @import './panel-frame.css';
 @import './own-word-panel.css';
-@import './change-word-panel.css';
+@import './edit-word-panel.css';
 @import './laptop-layers.css';
 
 /* The looks shared by many screens, which win over the files above: filled controls and the greyed-out look, the mark
