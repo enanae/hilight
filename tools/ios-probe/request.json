@@ -1,7 +1,9 @@
 {
-  "branch": "claude/project-thread-i24vlb",
-  "why": "Every page and sheet, which stopped last night before its first touch as Xcode never started the finger; it is now started again",
+  "branch": "claude/project-thread-mb8da7",
+  "why": "Version 2.6.0: three parts of the release branch's check, two of which lost their Mac and one of which stopped as the keyboard did not open",
   "runs": [
-    { "probe": "safari-walk.js", "pack": "es-places" }
+    { "probe": "typing.js", "pack": "es" },
+    { "probe": "typing.js", "pack": "es-side" },
+    { "probe": "safari-walk.js", "pack": "es-reading" }
   ]
 }
