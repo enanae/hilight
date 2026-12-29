@@ -949,3 +949,10 @@
 جدته	Noun	his grandmother
 جدتها	Noun	her grandmother
 جدتنا	Noun	our grandmother
+تطعيم	Noun	vaccination
+المصمم	Noun	the designer
+موجهة	Adjective	directed at, aimed at
+الجدد	Adjective	new, said of several people
+كيلو	Noun	kilo, kilogram; kilometre
+سيدي	Noun	sir, my lord
+المحلفين	Noun	the jurors, the jury

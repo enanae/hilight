@@ -245,3 +245,7 @@
 задовго	Adverb	long before (задовго до війни: long before the war)
 спекотний	Adjective	hot (of weather)
 попісяти	Verb	to have a pee (informal)
+обіймав	Verb	he hugged; he held (обіймав посаду: he held a post)
+складі	Noun	make-up (у складі: as part of); warehouse
+десь	Adverb	somewhere; about (десь година: about an hour)
+чогось	Pronoun	something; for some reason

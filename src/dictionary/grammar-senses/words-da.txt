@@ -207,3 +207,4 @@ herren	Proper noun	the Lord (God)
 kl	Adverb	o'clock (kl. 8: at 8 o'clock)
 mikroovnen	Noun	the microwave oven
 jeans	Noun	jeans
+kollision	Noun	collision, crash

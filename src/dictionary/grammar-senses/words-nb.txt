@@ -181,3 +181,10 @@ upopularitet	Noun	unpopularity
 høres	Verb	sounds (det høres bra ut: it sounds good); is heard
 tim	Proper noun	Tim (a first name)
 kl	Adverb	o'clock (kl. 8: at 8 o'clock)
+antrukket	Adjective	dressed (pent antrukket: well dressed)
+bukket	Verb	bowed (han bukket dypt: he bowed deeply)
+hen	Adverb	over, away (hvor gikk du hen: where did you go); they, used for a person instead of he or she
+øh	Interjection	er, um
+lov	Noun	law; permission (få lov til: to be allowed to)
+minner	Noun	memories; reminds (det minner om: it reminds you of)
+avlegge	Verb	to pay (avlegge et besøk: to pay a visit); to take (avlegge en eksamen: to take an exam)

@@ -124,3 +124,5 @@
 よろしく	Adverb	please; best wishes (よろしくお願いします: thank you in advance)
 やがて	Adverb	soon, before long; in the end
 一方	Noun	one side, the other hand (一方で: on the other hand)
+えと	Interjection	um, er
+チップ	Noun	chip; tip (money for a waiter)
