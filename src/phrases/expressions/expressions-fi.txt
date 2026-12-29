@@ -302,6 +302,7 @@ jota vastoin	whereas
 jukran pujut	^ oh my goodness
 juoda kuin sieni	to drink like a fish (drink alcohol heavily)
 just ja just	only just, barely
+juuri ja juuri	only just, barely
 juuri niin	exactly
 juuri nyt	right now
 juuri silloin	just then
@@ -414,6 +415,8 @@ kiroilla kuin turkkilainen	to swear like a trooper
 kissa vieköön	^ good heavens
 kivi kengässä	constant problem; (persistent) annoyance
 kiviäkin kiinnostaa	talk to the hand
+kohauttaa olkapäitään	to shrug your shoulders
+kohauttaa olkiaan	to shrug your shoulders
 kokemusta on	been there, done that
 koko ajan	all the time, constantly, incessantly
 koko lailla	considerably, rather

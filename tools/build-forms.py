@@ -22,11 +22,17 @@ import json
 import re
 import sys
 from collections import defaultdict
+from itertools import chain
 
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 SKIP = {'table-tags', 'inflection-template', 'class', 'romanization', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard',
         'misspelling', 'dialectal', 'canonical', 'poetic', 'literary', 'abbreviation', 'error-unrecognized-form',
         'multiword-construction', 'auxiliary', 'diminutive', 'augmentative', 'alternative'}
+# A mark for a table's cell whose heading Wiktextract could not read in full. Where the rest of its heading says singular or
+# plural, the cell fills a gap (see fill_gaps): nineteen in twenty Polish adjectives lost "popularna" and "popularni" for
+# this mark, as their first row is headed "nominative, vocative" (29 Dec 2026).
+UNREAD_HEADING = 'error-unrecognized-form'
+NUMBERS = {'singular', 'plural'}
 # Letters only: forms with an apostrophe, a hyphen or a space ("dell'", "dar-se", "ha fatto") are not one printed word.
 WORD = re.compile(r'^[^\W\d_]+$')
 # Hindi vowel signs and the nasal marks are combining marks, which [^\W\d_] leaves out: Devanagari letters and signs,
@@ -67,6 +73,7 @@ SKIP_OF = {'id': {'causative', 'reflexive', 'plural', 'equative'}}
 # Tags of the related words a page's heading lists beside a word, when a form has no others: Ukrainian сказати (perfective)
 # beside казати, кішка (feminine) beside кіт, книжний (relational adjective) beside книга. Each is a word of its own.
 RELATED_WORD_TAGS = {'uk': {'perfective', 'imperfective', 'feminine', 'masculine', 'relational', 'adjective', 'noun-from-verb', 'abstract-noun'}}
+RELATED_WORDS = RELATED_WORD_TAGS['uk'] | {'comparative', 'superlative', 'adverb', 'derived'}
 # Glosses that name the word another one was made from, though it has a table of its own and its own place in a dictionary:
 # Ukrainian затримання "verbal noun of затримати", хлопчик "diminutive of хлопець", лікарка "female equivalent of лікар".
 # Its forms are its own. Any other page that only names another word (a participle, a second spelling: вчитель for
@@ -132,6 +139,12 @@ def form_of(sense, language):
     return [found.group(1)] if found else []
 
 
+def names_in(sense, language):
+    """The words a sense says its word is a form of, each whole where it is a phrase."""
+    whole = [name.get('word', '') for name in sense.get('form_of') or sense.get('alt_of') or []]
+    return whole if any(' ' in name for name in whole) and form_of(sense, language) else form_of(sense, language)
+
+
 def seldom(tags):
     """Whether a form's tags name a person or mood seldom met in books: I, you, a command, a subjunctive."""
     tags = set(tags)
@@ -163,30 +176,74 @@ def main():
 
     stress = INNER_STRESS.get(language)
 
-    def add(form, lemma, tags=()):
-        if not seldom(tags): common_reading.add((form, lemma))
+    def add(form, lemma, tags=(), words_of=lemmas_of):
+        if words_of is lemmas_of and not seldom(tags): common_reading.add((form, lemma))
         if language == 'uk': form = form.removeprefix(IMPERSONAL).replace('’', "'").replace('ʼ', "'")
         word = WORD_OF.get(language, WORD)
-        if form in NOT_FORMS or not word.match(form) or not word.match(lemma) or lemma in lemmas_of[form]: return
+        if form in NOT_FORMS or not word.match(form) or not word.match(lemma) or lemma in words_of[form]: return
         if stress and (stress.search(form) or stress.search(lemma)): return
-        lemmas_of[form].append(lemma)
+        words_of[form].append(lemma)
         # Russian books mostly print ё as е (еще, режиссера), which dictionaries write ё (ещё, режиссёра).
-        if language == 'ru' and 'ё' in form: add(form.replace('ё', 'е'), lemma, tags)
+        if language == 'ru' and 'ё' in form: add(form.replace('ё', 'е'), lemma, tags, words_of)
         moon, dot = NASAL_DOT.get(language, ('', ''))
-        if moon and moon in form: add(form.replace(moon, dot), lemma, tags)
+        if moon and moon in form: add(form.replace(moon, dot), lemma, tags, words_of)
+
+    def table_of(page, related, skip=skip):
+        """The forms the page's own table lists, with their tags; not the related words its heading names."""
+        for listed in page.get('forms', []):
+            tags = set(listed.get('tags') or [])
+            if not tags & skip and not (tags and tags <= related): yield (listed.get('form') or '').lower(), tags
+
+    def for_gaps(page):
+        """The forms of a page's table that a number is given for, those with an unread heading too."""
+        return [(form, tags) for form, tags in table_of(page, RELATED_WORDS, skip - {UNREAD_HEADING}) if tags & NUMBERS]
 
     def add_table_to(words, page):
         """The page's own table, given to the words it is a form or a second spelling of."""
-        for listed in page.get('forms', []):
-            tags = set(listed.get('tags') or [])
-            if tags & skip or (tags and tags <= RELATED_WORD_TAGS[language]): continue
-            for word in words: add((listed.get('form') or '').lower(), word, tags)
+        for form, tags in table_of(page, RELATED_WORD_TAGS[language]):
+            for word in words: add(form, word, tags)
+
+    def dictionary_forms(found, words):
+        """The dictionary words among those found. A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words."""
+        return list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in words else lemmas_of.get(lemma.lower(), [])) if word in words))
+
+    # Forms used last, where no page has them, with the page's word and the words it names (see fill_gaps).
+    left_over = []
+    # Words with a page of another kind than those a form is taken from: names, exclamations, short forms.
+    other_pages = set()
+
+    def fill_gaps():
+        """
+        Gives a form that is still no word's to the word of its table, or to the word that word's page only names: Polish
+        pisaniem is pisanie's, "verbal noun of pisać", and łatwiejsze is łatwiejszy's, "comparative of łatwy". Where the
+        word named is no dictionary word here (Internet, written with a capital; प्रधानमंत्री for the two words प्रधान मंत्री),
+        the page's own word is the dictionary word. Forms already known keep their words, so no level a reader has saved
+        moves to another word, and a word with a page of its own (the surname शर्मा) is no form (29 Dec 2026).
+        Only the Polish table has been built with it so far. In Russian, Dutch, Hindi and German it hardly helped, and Turkish
+        got worse: count the words without a definition before and after when another table is built.
+        """
+        known = {form for form, words in lemmas_of.items() if dictionary_forms(words, lemmas)}
+        filled = defaultdict(list)
+        own_words = set()
+        for named, word, table in left_over:
+            words = [lemma for lemma in named if lemma in lemmas]
+            if not words and word not in known and any(' ' in lemma or lemma != word and lemma.lower() == word for lemma in named):
+                own_words.add(word)
+                words = [word]
+                add(word, word, (), filled)
+            for form, tags in table:
+                for lemma in words: add(form, lemma, tags, filled)
+        gaps = {form: words for form, words in filled.items() if words and form not in known and form not in other_pages}
+        return gaps, own_words
 
     with open(path, encoding='utf-8') as fh:
         marks = STRESS_MARKS.get(language)
         for line in fh:
             d = json.loads(marks.sub('', line) if marks else line)
-            if d.get('lang_code') != language or d.get('pos') not in KINDS: continue
+            if d.get('lang_code') != language: continue
+            if d.get('pos') not in KINDS:
+                if not all(form_of(sense, language) for sense in d.get('senses', [])): other_pages.add(d.get('word', ''))
+                continue
             word = d.get('word', '')
             # A name is not a word's form ("Marco"). German writes every noun with a capital, so there a capital is
             # kept in the dictionary form (Wärme, not wärmen, for a capitalised Wärme: src/forms/registry.ts).
@@ -211,19 +268,19 @@ def main():
                     add(key, lemma, set(sense.get('tags') or []))
             if only_form:
                 if made_from: add_table_to(form_of(senses[0], language), d)
+                elif d.get('pos') != 'pron': left_over.append((names_in(senses[0], language), word, for_gaps(d)))
                 continue
             lemmas.add(word)
             add(key, word)
             if d.get('pos') == 'pron':
                 closed.add(key)
                 continue
-            for f in d.get('forms', []):
-                if set(f.get('tags') or []) & skip: continue
-                if f.get('tags') and set(f['tags']) <= RELATED_WORD_TAGS.get(language, set()): continue
+            for form, tags in table_of(d, RELATED_WORD_TAGS.get(language, set())):
                 # A table of the personal pronouns printed on a possessive's page (Swedish din lists jag, mig, min,
                 # sina...) holds other words, not its forms: "sina" was read as din.
-                if d.get('pos') != 'verb' and 'pronoun' in (f.get('tags') or []): continue
-                add((f.get('form') or '').lower(), word, set(f.get('tags') or []))
+                if d.get('pos') != 'verb' and 'pronoun' in tags: continue
+                add(form, word, tags)
+            left_over.append(([word], word, for_gaps(d)))
 
     if language in OWN_WORDS:
         with open(OWN_WORDS[language], encoding='utf-8') as fh:
@@ -240,14 +297,17 @@ def main():
     # A form's dictionary forms, most used first; a dictionary form that is only some other word's form gets no line
     # of its own (its first word would become a dictionary form).
     edits = defaultdict(list)
-    for form, found in lemmas_of.items():
-        if form in lemmas and language not in COMPARATIVES_ARE_FORMS: found = [lemma for lemma in found if lemma not in compared[form]]
-        # A variant's word that is itself only a form ("muß": muss, a form of müssen) is that form's words.
-        found = list(dict.fromkeys(word for lemma in found for word in ([lemma] if lemma in lemmas else lemmas_of.get(lemma.lower(), [])) if word in lemmas))
-        if language in SEEN_FORMS_ONLY and form not in rank and (form not in lemmas or language in RANKED_WORDS_ONLY): continue
+    gaps, own_words = fill_gaps()
+    # The forms that fill a gap come after the known ones, which they leave as they are.
+    all_words = lemmas | own_words
+    known_and_new = chain(((form, found, lemmas) for form, found in lemmas_of.items()), ((form, found, all_words) for form, found in gaps.items()))
+    for form, found, dictionary_words in known_and_new:
+        if form in dictionary_words and language not in COMPARATIVES_ARE_FORMS: found = [lemma for lemma in found if lemma not in compared[form]]
+        found = dictionary_forms(found, dictionary_words)
+        if language in SEEN_FORMS_ONLY and form not in rank and (form not in dictionary_words or language in RANKED_WORDS_ONLY): continue
         if language in RANKED_WORDS_ONLY: found = [lemma for lemma in found if lemma.lower() == form or lemma.lower() in rank]
         built_on = BUILT_ON.get(language)
-        if built_on and form in lemmas: found = [lemma for lemma in found if lemma == form or built_on(form, lemma)]
+        if built_on and form in dictionary_words: found = [lemma for lemma in found if lemma == form or built_on(form, lemma)]
         if not found: continue
         # The word as its own dictionary form goes last: its count is every use of the spelling ("sono" is far more
         # often essere than the noun "sleep"). Which is usual in real text is set after, from a treebank

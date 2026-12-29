@@ -1284,6 +1284,7 @@ træde tilbage	to resign, step down
 træffe en beslutning	to make a decision
 trække det korteste strå	to draw the short straw, to lose out
 trække fra	subtract
+trække på skuldrene	to shrug your shoulders
 trække sig	to withdraw, to step down
 trække sig tilbage	to withdraw, to retreat; to retire
 trække vejret	to breathe
@@ -1406,3 +1407,4 @@ zoologisk have	zoo
 æde sine ord	eat your words
 ærgre sig	to be disgruntled or annoyed
 øve sig	to practise
+gøre sig klare	to get ready

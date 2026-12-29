@@ -4,7 +4,7 @@
  * place of a page that has only rare forms of a verb. The order is the point of the list: each way's comment says why
  * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
  */
-import { joinedWordsOf, otherSpellings, tableBeforeEndings } from '../languages/words';
+import { joinedWordsOf, tableBeforeEndings } from '../languages/words';
 import { capitalisesNouns, shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
 import { arabicLemmaByOneMark, arabicLemmaByVowels, type PrintedLemma } from './arabic-lemma';
@@ -13,12 +13,11 @@ import type { Casing } from './casing';
 import { nameForms } from './compounds';
 import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
 import { firstSettled, type FormLookup, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
-import { nuktaSpelling } from './hindi-nukta';
-import { otherHindiSpellings } from './hindi-spelling';
 import { type EarlyAnswers, startLemmaEarly, tableFormLookup } from './lemma-definitions';
 import type { Limit } from '../limiter';
 import { hasNameCases } from './name-cases';
 import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './other-ways';
+import { spellingsToTry } from './spellings-to-try';
 import { usualWordWithoutVowels } from './usual-lemma';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
@@ -98,7 +97,7 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
   const pageOf = (form: string) => formLookup(language, form, template, limit, vowelled, false, { present }, pageReads);
   const [likeliest = word, ...others] = usual ? [usual, ...firstForms] : firstForms;
-  const steps = [[pageOf(likeliest)], [...others.slice(0, -1).map(pageOf), ...namesElsewhere(attempt)], others.slice(-1).map(pageOf)];
+  const steps = [[pageOf(likeliest)], [...namesWellKnown(attempt), ...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt)], others.slice(-1).map(pageOf)];
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const step of steps) {
     if (isMissing(result, signal)) result = await firstSettled(step, signal);
@@ -109,12 +108,10 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
 /** A capital letter of the Latin alphabet, as the names of the English part have. */
 const LATIN_CAPITAL = /^(?=\p{Lu})\p{Script=Latin}/u;
 
-/** The name in HiLight's own list, which costs no request; else in the English part of the dictionary. */
-function namesElsewhere(attempt: Attempt): FormLookup[] {
-  const { language, template, first } = attempt;
+/** The name in HiLight's own list, which costs no request: before the names it may be a case form of (Polish Emily is no Emil). */
+function namesWellKnown({ language, template, first }: Attempt): FormLookup[] {
   const name = first && !template ? wellKnownName(language, first.first) : null;
-  if (!first || !name) return namesInEnglish(attempt);
-  return [async () => ({ ok: true, entry: { word: first.first, phonetic: '', definitions: [name] } })];
+  return first && name ? [async () => ({ ok: true, entry: { word: first.first, phonetic: '', definitions: [name] } })] : [];
 }
 
 /**
@@ -123,7 +120,7 @@ function namesElsewhere(attempt: Attempt): FormLookup[] {
  * no name there keeps its own entry.
  */
 function namesInEnglish({ language, template, limit, first, firstForms }: Attempt): FormLookup[] {
-  if (template || !first || !isBookName(language, first.first)) return [];
+  if (template || !first || wellKnownName(language, first.first) || !isBookName(language, first.first)) return [];
   return firstForms.filter((form) => LATIN_CAPITAL.test(form)).map((name) => async (signal) => {
     const found = await formLookup('en', name, null, limit)(signal);
     const definitions = found.ok ? found.entry.definitions.filter((sense) => sense.partOfSpeech === 'Proper noun') : [];
@@ -132,16 +129,17 @@ function namesInEnglish({ language, template, limit, first, firstForms }: Attemp
 }
 
 /**
- * Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts). Or in the other of two spellings:
- * मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
+ * Printed in another spelling than Wiktionary's (spellings-to-try.ts): मन्दिर is मंदिर, Ukrainian вiн with a Latin i is він.
+ * That spelling may be a form without a page of its own (कब्जे is क़ब्ज़े, of क़ब्ज़ा). After the table of forms, which knows कारें as "cars" where a spelling can only be guessed at.
  */
-const otherHindiSpelling: Way = {
-  when: (attempt, soFar) => missing(attempt, soFar) && otherSpellings(attempt.language) === 'without nukta',
+const otherSpelling: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar),
   async find(attempt) {
-    const { word, signal } = attempt;
+    const { language, word, signal } = attempt;
     let result: LookupResult | null = null;
-    for (const spelled of [await nuktaSpelling(word), ...otherHindiSpellings(word)]) {
-      if (spelled && (!result || isMissing(result, signal))) result = await firstOf([spelled], attempt);
+    for (const spelled of await spellingsToTry(language, word)) {
+      const forms = new Set([spelled, tableForm(language, spelled) ?? spelled]);
+      if (!result || isMissing(result, signal)) result = await firstOf([...forms], attempt);
     }
     return result;
   },
@@ -341,7 +339,6 @@ const nameElsewhere: Way = {
 
 /** The ways to find a word that its own page did not settle, in the order they are tried. */
 const WAYS: readonly Way[] = [
-  otherHindiSpelling,
   nounWithMy,
   arabicVerbWithItsVowels,
   shorterFormsWithTheirVowels,
@@ -354,6 +351,7 @@ const WAYS: readonly Way[] = [
   ownDefinitions,
   verbWithPronouns,
   tableOfForms,
+  otherSpelling,
   nameWithCases,
   withoutItsVowels,
   wiktionarySearch,

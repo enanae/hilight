@@ -426,3 +426,6 @@ vasta kun	only when, not until
 voi hurja	^ oh my goodness
 yhä useammin	more and more often
 ystävällisin terveisin	with kind regards
+kohauttaa olkapäitään	to shrug your shoulders
+kohauttaa olkiaan	to shrug your shoulders
+juuri ja juuri	only just, barely

@@ -4,6 +4,7 @@
 # @INF is an infinitive (not "de", "det", "den", which end the same).
 @INF	-re|-le|-ne|-ge|-ke|-te|-de|-be|-me|-pe|-se|-ve|-je|-ie|gå|stå|få|nå|se|bo|tro|dø|ske|have|være|blive|tage|give
 være ved at + verb	be (doing), be about to	=være ved at @INF
+være … ved at + verb	to be doing, to be about to (var han ved at falde: was he about to fall)	=være …2? !-t|!svær|!svære|!lette|!kendt|!kendte|!glad|!bange ved at @INF
 komme til at + verb	will, happen to, end up (doing)	=komme til at @INF
 pleje at + verb	usually (do)	=pleje at @INF
 prøve at + verb	try to	=prøve at @INF
@@ -62,6 +63,7 @@ så … at	so … that	så !jeg|!du|!han|!hun|!vi|!i|!de|!man|!det|!den|!der|!er
 hvor … end	however … (hvor svært det end er: however hard it is)	hvor …4 end
 hvad … angår	as for, as far as … is concerned (hvad mig angår: as for me)	hvad …3 angår|angik|betræffer
 ved at + verb	by doing (ved at øve sig: by practising)	<!er|!var|!været|!være|!jeg|!du|!han|!hun|!vi|!i|!de|!man|!svært|!let ved at @V
-ikke … men	not … but (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men >!også
+ikke … men	not one thing but another (ikke i dag, men i morgen: not today but tomorrow)	ikke …,8 men >!også|!jeg|!du|!han|!hun|!det|!den|!de|!vi|!I|!man|!her|!der|!nu|!da|!så|!hvis|!når
 dels … dels	partly … partly	dels …,8 dels
 det gælder om at	the thing is to, you have to (det gælder om at være hurtig: the thing is to be quick)	det gælder|gjaldt om at
+efter at	after (efter at have spist: after eating)	<!sigte|!sigter|!sigtede|!sigtet|!stræbe|!stræber|!stræbte|!længes|!længtes|!søge|!søger|!søgte efter at

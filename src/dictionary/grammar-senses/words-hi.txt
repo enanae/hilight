@@ -375,9 +375,13 @@
 जैसा	Adjective	like, similar to, as
 अंदर	Adverb	inside, in
 कौनसा	Determiner	which, what
-खाते	Verb	eat
+खाते	Verb	eat, said of men or of several people (वे खाते हैं: they eat); accounts (बैंक खाते: bank accounts)
 जितना	Adjective	as much as, as
 यकीन	Noun	belief, trust, certainty
 अरब	Noun	billion; Arab
 तरफ़	Noun	side, direction, way
 नफ़रत	Noun	hatred (नफ़रत करना: to hate)
+आंखें	Noun	eyes
+आंखों	Noun	eyes
+सबको	Pronoun	everybody, to everybody
+शक	Noun	doubt, suspicion

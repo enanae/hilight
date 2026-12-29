@@ -381,6 +381,13 @@ describe('a French expression on the page', () => {
     expect(expressionAt(['il', "s'est", 'rendu', 'compte'], 2, 'fr', fr, formOf)).toMatchObject({ text: 'se rendre compte', printed: "s'est rendu compte" });
     expect(expressionAt(['il', 'rend', 'compte'], 1, 'fr', fr, formOf)).toBeNull();
   });
+
+  it('takes "s\'" before "il" for "if" (29 Dec: Practice asked "s\'il pouvait" as "se pouvoir", to be possible)', () => {
+    const possible = parseExpressions('se pouvoir\tto be possible\n');
+    const infinitive = (word: string) => ({ pouvait: 'pouvoir', peut: 'pouvoir' })[word] ?? word;
+    expect(expressionAt(['demandait', "s'il", 'pouvait'], 2, 'fr', possible, infinitive)).toBeNull();
+    expect(expressionAt(['il', 'se', 'peut'], 2, 'fr', possible, infinitive)?.text).toBe('se pouvoir');
+  });
 });
 
 describe('Norwegian readings in Ane\'s modern books (14 Dec)', () => {

@@ -30,6 +30,16 @@ zum	Preposition	to the
 zur	Preposition	to the
 vom	Preposition	from the, of the
 beim	Preposition	at the, while (doing)
+ans	Preposition	to the, on the
+durchs	Preposition	through the
+fürs	Preposition	for the
+hinterm	Preposition	behind the
+hinters	Preposition	behind the
+überm	Preposition	over the, above the
+übers	Preposition	over the, about the
+ums	Preposition	around the
+unterm	Preposition	under the
+unters	Preposition	under the
 und	Conjunction	and
 oder	Conjunction	or
 aber	Conjunction	but
@@ -74,7 +84,7 @@ an	Preposition	to (as in to the window)
 auf	Preposition	on, onto
 auf	Preposition	to, at (a place or event)
 für	Preposition	for
-nach	Preposition	after
+nach	Preposition	after; to (nach Berlin: to Berlin)
 nach	Preposition	to (a town or country)
 nach	Preposition	according to
 nach	Preposition	for (suchen nach: to look for; fragen nach: to ask for)
@@ -249,7 +259,7 @@ wurden	Verb	became
 werden	Auxiliary	will (the future)
 werden	Verb	become
 werden	Auxiliary	be (as in gebaut werden: be built)
-wird	Auxiliary	will
+wird	Auxiliary	he, she or it will (es wird kalt: it is getting cold; es wird gebaut: it is being built)
 wird	Verb	becomes
 wird	Auxiliary	is (as in wird gebaut: is being built)
 werde	Auxiliary	will (I will)

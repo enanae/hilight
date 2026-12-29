@@ -85,6 +85,7 @@
 الذكاء الاصطناعي	artificial intelligence, AI
 الرأي العام	public opinion
 الرعاية الصحية	health care
+السعال الديكي	whooping cough (a children's illness)
 السلام عليك	^ peace (be) upon you (singular); good day; hello; hail
 السلام عليكم	^ peace be upon you; good day; hello; hail, salaam alaikum, assalamu alaikum
 السيطرة على	control of, controlling
@@ -337,6 +338,7 @@
 عيد ميلاد سعيد	^ happy birthday!
 عيد ميلاد مجيد	Merry Christmas
 عيدكم مبارك	happy Eid
+غالبا ما	often, usually
 غرفة النوم	bedroom
 غسل يديه من الأمر	to wash your hands of
 غير أن	but, however
@@ -611,6 +613,7 @@
 هذه الأيام	these days
 هذه السنة	this year
 هذه المرة	this time
+هز كتفيه	to shrug your shoulders
 هل تؤمن بالله	do you believe in God?
 هل تؤمنين بالله	do you believe in God?
 هل تتكلم الإنجليزية	do you speak English?
