@@ -15,12 +15,14 @@
  *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { loadavg, tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
@@ -229,6 +231,19 @@ async function closeAndReopenSafari(address) {
   }, 40_000);
 }
 
+const FILM = join(out, 'film.mov');
+let camera = null;
+function startFilm() {
+  camera = spawn('xcrun', ['simctl', 'io', 'booted', 'recordVideo', '--codec=h264', '--force', FILM], { stdio: 'inherit' });
+}
+/** Ends the film and writes each picture of it that differs from the one before, named by its time. */
+async function picturesOfFilm(name) {
+  const ended = once(camera, 'exit');
+  camera.kill('SIGINT');
+  await ended;
+  await promisify(execFile)('swift', [fileURLToPath(new URL('./film-pictures.swift', import.meta.url)), FILM, join(out, name)]);
+}
+
 function body(request) {
   return new Promise((done) => {
     let text = '';
@@ -422,6 +437,12 @@ async function answer(request, response) {
     } catch (error) {
       console.log(`SHOT FAILED ${name}: ${error.message}`);
     }
+    return response.writeHead(204).end();
+  }
+  // A film of the simulator's screen: ?start, then ?name=, answered once its pictures are in the folder (film-pictures.swift).
+  if (url.pathname === '/probe/film') {
+    if (url.searchParams.has('start')) startFilm();
+    else await picturesOfFilm((url.searchParams.get('name') ?? 'film').replace(/[^\w-]/g, '')).catch((error) => console.log(`FILM FAILED: ${error.message}`));
     return response.writeHead(204).end();
   }
   if (url.pathname === '/hilight/') noteOpened(`http://localhost:${request.socket.localPort}${request.url}`);

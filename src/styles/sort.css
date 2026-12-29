@@ -504,7 +504,7 @@
   overscroll-behavior: contain;
 }
 .sort-lap .sort-pass {
-  --sort-card-h: 17.5rem;
+  --sort-card-h: 19rem;
   display: grid;
   flex: none;
   grid-template: "top top" auto "last last" auto "card card" auto / minmax(0, 1fr) auto;
