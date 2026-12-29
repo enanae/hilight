@@ -78,11 +78,7 @@ export function usePanelMemory() {
     lateRoom: useRef<{ anchor: DOMRect; px: number } | null>(null),
     /** The side of the sentence the card took, kept while the same word or phrase is open. */
     sideOf: useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null),
-    /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
-    ownScroll: useRef<HTMLElement | null>(null),
     /** The word the reader has scrolled out of sight while its panel is open: the book is not scrolled back to it. */
     scrolledAwayFrom: useRef<DOMRect | null>(null),
-    /** Stops the book's own scroll on its way (word-in-view.ts), where it has got to. */
-    stopScrolling: useRef<() => void>(() => {}),
   };
 }

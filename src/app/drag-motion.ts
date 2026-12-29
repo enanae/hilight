@@ -5,6 +5,8 @@
  * browser's own animation engine (Element.animate), so the motion does not wait on the app's script.
  */
 
+import { springShare } from '../motion';
+
 /** How quickly the spring settles, in 1/s: about 95 % of the way in 0.2 s from rest, as the sheet did before. */
 const OMEGA = 24;
 /** The frames sampled per second of motion. */
@@ -13,15 +15,6 @@ const FRAMES_PER_SECOND = 60;
 const REST_PX = 0.5;
 /** The longest a settle may take, whatever the distance. */
 const LONGEST_MS = 600;
-
-/**
- * The share of the way covered at `seconds`, for a critically damped spring that starts at `speed` (shares of the
- * way per second). A spring that would carry past the end stops there instead: the box never overshoots.
- */
-export function springShare(seconds: number, speed: number): number {
-  const share = 1 - (1 + (OMEGA - speed) * seconds) * Math.exp(-OMEGA * seconds);
-  return Math.min(1, share);
-}
 
 /** A finger's speed at its release, in px per ms (positive downwards), from its last tenth of a second. */
 export class FingerSpeed {
@@ -53,7 +46,7 @@ export function springFrames(from: number, to: number, speed: number, frame: (va
   const step = 1 / FRAMES_PER_SECOND;
   let seconds = 0;
   for (; seconds * 1000 < LONGEST_MS; seconds += step) {
-    const share = springShare(seconds, shareSpeed);
+    const share = springShare(seconds, shareSpeed, OMEGA);
     values.push(from + distance * share);
     if (share >= until || Math.abs(distance) * (1 - share) < REST_PX) break;
   }

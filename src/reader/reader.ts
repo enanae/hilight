@@ -3,6 +3,7 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
+import { glideThrough } from '../glide';
 import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, nextLevel, type LevelConfig } from '../levels/config';
@@ -750,10 +751,12 @@ export function createReader(options: ReaderOptions): Reader {
       if (!span) return;
       place.release();
       layOutBefore(span);
-      span.scrollIntoView?.({ block: 'center' });
-      // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
-      // where it landed, and Back to my place would let the place left go (R21, graham-7).
-      updateProgress();
+      glideThrough(open.screen.scroller, () => {
+        span.scrollIntoView?.({ block: 'center' });
+        // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
+        // where it landed, and Back to my place would let the place left go (R21, graham-7).
+        updateProgress();
+      });
       markFoundWord(open.screen.view.content, open.screen.scroller, span);
     },
 

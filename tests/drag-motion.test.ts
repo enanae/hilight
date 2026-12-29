@@ -1,19 +1,20 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { FingerSpeed, springFrames, springShare } from '../src/app/drag-motion';
+import { FingerSpeed, springFrames } from '../src/app/drag-motion';
+import { springShare } from '../src/motion';
 
 describe('the spring after a release', () => {
   it('starts where the finger left it and ends where it goes', () => {
-    expect(springShare(0, 0)).toBe(0);
-    expect(springShare(1, 0)).toBeCloseTo(1, 6);
+    expect(springShare(0, 0, 24)).toBe(0);
+    expect(springShare(1, 0, 24)).toBeCloseTo(1, 6);
   });
 
   it('goes faster at first after a flick than from rest', () => {
-    expect(springShare(0.05, 20)).toBeGreaterThan(springShare(0.05, 0));
+    expect(springShare(0.05, 20, 24)).toBeGreaterThan(springShare(0.05, 0, 24));
   });
 
   it('never overshoots, however hard the flick', () => {
-    for (let t = 0; t < 1; t += 0.01) expect(springShare(t, 200)).toBeLessThanOrEqual(1);
+    for (let t = 0; t < 1; t += 0.01) expect(springShare(t, 200, 24)).toBeLessThanOrEqual(1);
   });
 
   it('makes frames that only move towards the end, and end there', () => {
