@@ -22,10 +22,6 @@ export function useListChoices(lang: string, bookOpen: boolean, open: boolean) {
     setIgnoredAsked(false);
     vocabFilter.value = value;
   };
-  const showIgnored = () => {
-    setFilter('all');
-    setIgnoredAsked(true);
-  };
   useEffect(() => setIgnoredAsked(false), [open, lang]);
   // Recent by default (VT3); a choice is kept across closing and reopening: the panel stays mounted.
   const [chosenOrder, setOrder] = useState<ListOrder>('recent');
@@ -37,6 +33,15 @@ export function useListChoices(lang: string, bookOpen: boolean, open: boolean) {
   const [listShown, setListShown] = useState<string | null>(null);
   // Renaming or deleting the list shown, from ⋯ (TP1).
   const [listEdit, setListEdit] = useState<'rename' | 'delete' | null>(null);
+  // The ignored words stand in place of the list, so nothing that narrows the list stays chosen beside them.
+  const showIgnored = () => {
+    setFilter('all');
+    setMarkedFilter(null);
+    setNotesOnly(false);
+    setListShown(null);
+    setListEdit(null);
+    setIgnoredAsked(true);
+  };
   void listsVersion.value;
   const readerLists = wordLists(lang);
   const shownList = listShown === null ? null : (readerLists.find((list) => list.id === listShown) ?? null);

@@ -14,6 +14,7 @@ import { ignoredForms, ignoredIn, ignoreInEveryForm, stopIgnoringForms } from '.
 import { notForMe } from '../src/vocab/not-for-me';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { savedWordCount } from '../src/vocab/word-count';
+import { corrections, ignoreWord, isIgnoredHere, stopIgnoring } from '../src/app/corrections';
 import { levels } from '../src/app/state';
 
 const bytes = (path: string): Uint8Array => new Uint8Array(readFileSync(resolve(path)));
@@ -48,6 +49,7 @@ function bookWords(language: string): string[] {
 
 afterEach(() => {
   localStorage.clear();
+  corrections.value = {};
   setCorrections('es', null);
 });
 
@@ -82,5 +84,21 @@ describe('ignoring a word', () => {
     setCorrections('es', { joins: [], splits: [], forms: [], names: ['Rosa'] });
     expect(ignoredIn('es')('Rosa')).toBe(true);
     expect(ignoredIn('es')('rosa')).toBe(false);
+  });
+
+  it('counts “Rosa” again after Undo, also when it is ignored both as a name and as a form of “rosa”', () => {
+    ignoreWord('es', 'Rosa', 'rosa', true);
+    ignoreWord('es', 'rosa', 'rosa', false);
+    expect(isIgnoredHere('es', 'Rosa', 'rosa')).toBe(true);
+    stopIgnoring('es', 'Rosa', 'rosa');
+    expect(isIgnoredHere('es', 'Rosa', 'rosa')).toBe(false);
+  });
+
+  it('keeps the name “Rosa” ignored when “rosa” is counted again', () => {
+    ignoreWord('es', 'Rosa', 'rosa', true);
+    ignoreWord('es', 'rosa', 'rosa', false);
+    stopIgnoring('es', 'rosa', 'rosa');
+    expect(isIgnoredHere('es', 'Rosa', 'rosa')).toBe(true);
+    expect(isIgnoredHere('es', 'rosa', 'rosa')).toBe(false);
   });
 });

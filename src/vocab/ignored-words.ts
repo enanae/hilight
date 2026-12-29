@@ -45,10 +45,8 @@ export function ignoreInEveryForm(language: string, words: readonly string[]): v
   setNotForMe(language, words.map((word) => vocabulary.levelWord(language, word)), true);
 }
 
-/** Stop ignoring words, whichever of their forms were ignored. Returns the words taken off the list, for an Undo. */
-export function stopIgnoringForms(language: string, words: readonly string[]): string[] {
+/** Stop ignoring words, whichever of their forms were ignored. */
+export function stopIgnoringForms(language: string, words: readonly string[]): void {
   const levelWords = new Set(words.map((word) => vocabulary.levelWord(language, word)));
-  const kept = [...notForMe(language)].filter((word) => levelWords.has(vocabulary.levelWord(language, word)));
-  setNotForMe(language, kept, false);
-  return kept;
+  setNotForMe(language, [...notForMe(language)].filter((word) => levelWords.has(vocabulary.levelWord(language, word))), false);
 }

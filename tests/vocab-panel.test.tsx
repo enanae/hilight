@@ -12,7 +12,10 @@ import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { settleFormTable } from '../src/forms/registry';
 import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, DictionaryEntry, WordLevel } from '../src/types';
+import { ignoreInEveryForm } from '../src/vocab/ignored-words';
+import { setNotForMe } from '../src/vocab/not-for-me';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { createList, deleteList, wordLists } from '../src/vocab/word-lists';
 import { phraseStore } from '../src/phrases/store';
 
 vi.mock('../src/dictionary/lookup', () => ({
@@ -624,6 +627,8 @@ describe('VocabPanel with names', () => {
   afterEach(async () => {
     const { corrections } = await import('../src/app/corrections');
     const { setCorrections } = await import('../src/text/corrections');
+    setNotForMe('es', ['casa'], false);
+    for (const list of wordLists('es')) deleteList('es', list.id);
     localStorage.removeItem('hilight-corrections');
     corrections.value = {};
     setCorrections('es', null);
@@ -651,6 +656,32 @@ describe('VocabPanel with names', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop ignoring' }));
     fireEvent.click(filterButton('Known'));
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
+  });
+
+  it('counts a name again from its row, also when it is ignored in every form too', async () => {
+    const { addName } = await import('../src/app/corrections');
+    addName('es', 'Casa', 'casa');
+    ignoreInEveryForm('es', ['casa']);
+    await openPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Ignored, 3' }));
+    const rowOf = (word: string) => [...document.querySelectorAll('.vt-ignored-list li')].find((li) => li.textContent?.startsWith(word));
+    fireEvent.click(within(rowOf('Casa') as HTMLElement).getByRole('button'));
+    expect(rowOf('Casa')?.textContent).toBe('CasaIgnore');
+    expect(rowOf('casa')?.textContent).toBe('casaIgnore');
+  });
+
+  it('shows the ignored words with no list or other choice still on, and a list in place of them', async () => {
+    createList('es', 'Animals', ['casa']);
+    await openPanel();
+    const lists = () => screen.getByRole('button', { name: 'Show a list' });
+    fireEvent.click(lists());
+    fireEvent.click(await screen.findByText('Animals'));
+    expect(lists().dataset.pressed).toBe('true');
+    fireEvent.click(ignoredButton()!);
+    expect(lists().dataset.pressed).not.toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    expect(document.querySelector('.vt-showing')).toBeNull();
   });
 
   it('leaves names out of the words of the book and their number', async () => {

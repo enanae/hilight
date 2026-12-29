@@ -421,8 +421,7 @@ async function crossBack(from: HTMLElement): Promise<void> {
  * Mark the word in focus with the level at place `place` (1 for the first) of
  * the reader's levels. It stays on the word, unless `move` or the "move on
  * after marking" setting says to go on to the next word; Unknown, which puts
- * a word back as it was, always stays. A name or a grammar word has no level:
- * the key does nothing.
+ * a word back as it was, always stays. A word that was ignored is counted again.
  */
 export function markFocused(place: number, move = false): void {
   const level = shownLevels.value[place - 1];

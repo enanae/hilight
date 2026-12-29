@@ -159,5 +159,5 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   );
   kept.current = view;
   const groups = view.rows;
-  return { pageOnly, stillSearching, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
+  return { pageOnly, stillSearching, view, groups, words, allGroups, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
 }

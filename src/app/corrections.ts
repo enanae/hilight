@@ -466,10 +466,10 @@ export function ignoreWord(language: string, printed: string, key: string, looks
   else ignoreInEveryForm(language, [key]);
 }
 
-/** Stop ignoring the word pressed, however it was ignored. `asOneWord`: see removeName. */
+/** Stop ignoring the word pressed, however it was ignored: Rosa may be ignored as a name and also as a form of rosa. `asOneWord`: see removeName. */
 export function stopIgnoring(language: string, printed: string, key: string, options?: { asOneWord: boolean }): void {
-  if (isName(language, printed, key)) removeName(language, printed, key, options);
-  else stopIgnoringForms(language, [key]);
+  removeName(language, printed, key, options);
+  stopIgnoringForms(language, [key]);
 }
 
 /** Ignore a word, kept as a name with its capital (one Ignore, Ane 6 Dec). */
