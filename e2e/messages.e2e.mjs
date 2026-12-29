@@ -100,13 +100,13 @@ export async function removedBookRow(ctx) {
     await page.openBook(ctx.books.spanish);
     await page.openBook(ctx.books.arabic);
     await page.moreBooks();
-    await page.waitFor(() => document.querySelectorAll('.start-recent-book').length >= 1, { message: 'Your books' });
-    const remove = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-recent-book .start-book-remove')));
-    await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
+    await page.clickButton('See all books');
+    await page.waitFor(() => document.querySelectorAll('.start-recent-book').length >= 1, { message: 'the list of books' });
+    const remove = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-recent-book .action-menu-button')));
+    await page.removeFromRecentBooks('El reloj de la montaña');
     await page.waitFor(() => document.querySelector('.start-removed-book'), { message: 'the removed row' });
     const undo = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-removed-undo')));
-    assert.ok(Math.abs(undo.right - remove.right) <= 2, `Undo where × was (${undo.right}, ${remove.right})`);
-    await page.evaluate(() => document.querySelector('.start-recent').scrollIntoView({ block: 'center' }));
+    assert.ok(Math.abs(undo.right - remove.right) <= 2, `Undo where ⋯ was (${undo.right}, ${remove.right})`);
     await shot(page, `ma4-removed-book-${theme}`);
     await page.close();
   }

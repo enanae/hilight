@@ -214,32 +214,85 @@
 }
 
 /* The tools menu (shared parts SP4, drawing 05): a list growing up from ⋯ at the footline's end, ⋯ turned into Close
-   in the same spot. Each row an icon, then the word, 48 px; groups split by a 6 px gap; a hairline between rows
-   starts at the word. The first place (Vocabulary) is at the bottom, nearest the thumb. */
+   in the same spot, on the desk tone of the bar it comes from (Ane, 29 Dec, number 14). Each row an icon, then the word;
+   a hairline between rows starts at the word, and a line parts the groups. The first place (Vocabulary) is at the
+   bottom, nearest the thumb. */
 .desk.tools-menu {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 12px);
   inset-inline: auto 12px;
   z-index: var(--z-menu);
   display: flex;
   flex-direction: column-reverse;
   width: 236px;
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
-  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
+  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h, 0px) - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px;
+  padding: 4px 0;
   border-radius: var(--radius-lg);
-  background: var(--paper);
-  /* A hairline round it as well as the shadow: on a light page the shadow alone lets it melt into the paper. */
-  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+  background: var(--desk);
+  box-shadow: var(--shadow-menu);
 }
 .desk.tools-menu.tools-menu-left {
   inset-inline: 12px auto;
 }
-.tools-menu-gap {
+.tools-menu-group {
+  display: flex;
   flex: none;
-  height: 6px;
+  flex-direction: column-reverse;
+}
+@media (min-width: 600.02px) {
+  /* A line parts the groups. Help and Home go on from the group under them: two rows would be a small group. */
+  .tools-menu-group + .tools-menu-group > .desk-place:first-child::after {
+    content: '';
+  }
+  .tools-menu-group:nth-child(n + 2):not(:last-child) {
+    margin-bottom: var(--space-4);
+  }
+  .tools-menu-group:not(:last-child) > .desk-place:first-child::after {
+    bottom: -4px;
+    height: 1px;
+    inset-inline: 14px;
+  }
+  /* In the dark scheme the desk is darker than the page: there a menu that floats is as light as the page. */
+  :root[data-theme='dark'] .desk.tools-menu {
+    background: var(--paper);
+  }
+}
+/* On a phone the menu is the bar itself, grown: as wide as the screen, in two columns, so that every place is within
+   the thumb's reach, the ones for the reader's words nearest it. */
+@media (max-width: 600px) {
+  .desk.tools-menu,
+  .desk.tools-menu.tools-menu-left {
+    bottom: 100%;
+    inset-inline: 0;
+    display: grid;
+    grid-template-areas:
+      'far text'
+      'place words';
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: var(--gap-rows);
+    width: auto;
+    padding: var(--space-6) var(--space-6) var(--space-2);
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+    box-shadow: var(--shadow-up);
+  }
+  .desk.tools-menu.tools-menu-left {
+    grid-template-areas:
+      'text far'
+      'words place';
+  }
+  .tools-menu-group {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+  }
+  .footline.desk-open::before {
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 .desk-place {
   position: relative;
@@ -259,9 +312,11 @@
 /* The hairline above a row, from the word on: in column-reverse the row above is the next one in the list. */
 .desk-place + .desk-place::after {
   content: '';
+}
+.desk-place::after {
   position: absolute;
   bottom: 0;
-  inset-inline: 54px 0;
+  inset-inline: 54px 14px;
   height: 0.5px;
   background: var(--separator);
   pointer-events: none;
@@ -293,6 +348,15 @@
 .desk-place:is(:active, .under-finger) {
   background: var(--fill);
 }
+@media (max-width: 600px) {
+  .desk-place {
+    gap: var(--gap-rows);
+    padding-inline: 12px 6px;
+  }
+  .desk-place + .desk-place::after {
+    inset-inline: 42px 0;
+  }
+}
 /* With a mouse the rows are a little lower, as a computer's menus are. */
 @media (hover: hover) and (pointer: fine) {
   .desk-place {
@@ -304,25 +368,6 @@
     height: 20px;
   }
 }
-/* Layer look A in the menu (guidelines GB2, lines-compare-menu frame A): the menu is paper, each group a card one
-   tone off it (--layer-card) with the hairlines between its rows kept, the groups parted by a little paper. In
-   column-reverse a group's first row in the list is its bottom row. */
-/* At a class's weight, so that a pressed row's fill (.desk-place:active) still shows; the colour alone, so that the
-   hover wash (hover.css), laid as a background image over it, does too. */
-:where(.desk.tools-menu) > .desk-place {
-  background-color: var(--layer-card);
-}
-.desk.tools-menu > .desk-place:first-child,
-.desk.tools-menu > .tools-menu-gap + .desk-place {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-.desk.tools-menu > .desk-place:last-child,
-.desk.tools-menu > .desk-place:has(+ .tools-menu-gap) {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-
 @media (hover: hover) {
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);

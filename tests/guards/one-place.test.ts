@@ -37,7 +37,7 @@ const RULES: readonly Rule[] = [
     decides: /[{(,]\s*(?:sitting|ahead\.book|row)\.(?:title|book)\}|\$\{(?:sitting|book|ahead\.book)\.title\}|\btitles\.value\[/,
     still: [],
     // The books on the shelf, which are renamed there (renameShelfBook), and the title written into a pasted text's file.
-    notAbout: ['src/import/pasted-text.ts', 'src/app/components/RunningHead.tsx', 'src/app/components/StartScreen.tsx'],
+    notAbout: ['src/import/pasted-text.ts', 'src/app/components/RunningHead.tsx', 'src/app/components/HomeBooks.tsx'],
   },
   {
     rule: 'how wide a phone or a computer is',

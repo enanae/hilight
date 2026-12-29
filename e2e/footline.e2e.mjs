@@ -144,7 +144,7 @@ export async function moreBooksOnTheShelfGoesToTheStartPage(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
-  assert.ok(await page.evaluate(() => document.querySelector('.start-current') !== null), 'the book is kept, to continue');
+  assert.ok(await page.evaluate(() => document.querySelector('.home-go') !== null), 'the book is kept, to continue');
 }
 
 /**

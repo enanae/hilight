@@ -143,7 +143,7 @@ story chapters (`bookChapters`), one small segment each, the chapters read (rule
 the figure counts down to its bar: the lit chapter at the chapter end, the whole strip in Vocabulary. So 79% for the next chapter and 77% for the book look different before
 they are read. Left out for a book of one chapter. Code: `src/app/chapter-strip.ts`, `components/ChapterStrip.tsx`.
 
-The same strip, with no lens, sits under each book in Your books on the start page in place of the "% read" bar, so
+The same strip, with no lens, sits under each book in the list that "See all" on Home opens in place of the "% read" bar, so
 reading chapter 1 of 29 fills a segment though the book is still under 1% read. The chapters are kept with the book's
 reading record (`chapters` in `src/app/book-reading.ts`) whenever it is open and measured; a book not opened since
 keeps the plain bar.

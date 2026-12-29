@@ -55,6 +55,7 @@
 
 /* The start screen. */
 @import './start-screen.css';
+@import './home.css';
 @import './pinned-band.css';
 
 /* Vocabulary. */

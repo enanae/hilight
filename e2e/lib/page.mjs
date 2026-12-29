@@ -633,6 +633,13 @@ export class Page {
     await this.waitFor(() => document.querySelector('.modal') === null, { message });
   }
 
+  /** On Home: take a book off the list of recent books, as the reader does; the list stays open. */
+  async removeFromRecentBooks(title) {
+    if (!(await this.evaluate(() => document.querySelector('.home-books') !== null))) await this.clickButton('See all books');
+    await this.clickButton(`More about ${title}`, { within: '.home-books' });
+    await this.clickButton('Remove from Home', { within: '.home-books' });
+  }
+
   async openPlace(name) {
     const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
     const state = await this.evaluate(
