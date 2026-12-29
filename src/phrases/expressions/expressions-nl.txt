@@ -22,7 +22,7 @@ aan de drank	addicted to alcohol, abusing alcohol
 aan de gang	ongoing
 aan de hand	going on (wat is er aan de hand?: what is going on?)
 aan de hand van	on the basis of, by means of, using
-aan de hand zijn	to occur, happen, go on, be at hand
+aan de hand zijn	to be going on, to be the matter
 aan de lopende band	non-stop, all the time
 aan de orde komen	to come up, to be discussed
 aan de slag	at work
@@ -187,7 +187,7 @@ denken aan	to think of, to think about
 des te meer	all the more
 ditjes en datjes	this and that
 doen alsof	to act as if, to pretend
-dol op	crazy about, extremely enthusiastic about, infatuated with
+dol op	very fond of, crazy about
 dood als een pier	dead as a doornail, stone dead
 doof als een kwartel	stone deaf, as deaf as a doorpost
 door de bank genomen	normally, usually
@@ -215,7 +215,7 @@ dronken als een tor	very drunk, blotto, drunk as a skunk
 duidelijk maken	to make clear
 echt niet	^ no way! really not! definitely not!
 echt wel	^ really (so)! definitely (so)!
-een aantal	a number of, several
+een aantal	a number of, some, several
 een bakkie doen	to drink a cup of coffee
 een beetje	a little, a bit
 een belletje doen rinkelen	to ring a bell
@@ -339,7 +339,7 @@ het bekijken	to get stuffed, to forget it (implying "I'm out of here")
 het besterven	to die, to suffer badly; to be shocked, to be overwhelmed with emotion
 het bijltje erbij neerleggen	to give up, stop
 het bleef bij	it went no further than, it stayed at (het bleef bij woorden: it never went beyond words)
-het doen	to work (of a machine); to do it
+het doen	to do it; to work (of a machine)
 het druk hebben	to be busy
 het eens zijn	to agree
 het eens zijn met	to agree with
@@ -433,7 +433,7 @@ in de verwachting	pregnant
 in de vingers snijden	to shoot yourself in the foot
 in de waagschaal stellen	to risk, to put at risk
 in de wacht slepen	to secure, to win, to achieve
-in de war	tangled; confused, puzzled, not making sense
+in de war	confused; in a mess, tangled
 in de war brengen	to confuse
 in de watten leggen	to treat, indulge or spoil someone
 in de wind slaan	to deliberately ignore, to disregard intentionally
@@ -492,7 +492,7 @@ in lichterlaaie	ablaze
 in naam der wet	in the name of the law
 in naam van	in the name of
 in nevelen gehuld	mysterious, wrapped in mystery
-in orde	in order, all right
+in orde	all right, in order
 in overweging nemen	to take into consideration
 in petto	in store
 in plaats van	instead of, in place of
@@ -668,10 +668,10 @@ niet verwijtbaar werkloos	unemployed due to events not under your control, such 
 noblesse oblige	noblesse oblige
 nodig hebben	to need
 noem maar op	you name it
-nog een keer	once more
+nog een keer	once more, again
 nog eens	once again; another
 nog lang	^ so far
-nog maar	only, still only
+nog maar	only; only just
 nog niet	not yet
 nog niet eens	not even
 nog nooit	never (yet), never before
@@ -1008,7 +1008,7 @@ uit de voeten maken	to scram, flee
 uit de war	untangled
 uit de weg ruimen	to remove or eliminate, to clear, to take out
 uit den boze	strongly disallowed, out of bounds, out of the question, completely wrong
-uit elkaar	apart
+uit elkaar	apart (uit elkaar gaan: to break up)
 uit het hoofd	by heart
 uit het lood	not plumb; not straight, not at a right angle
 uit het lood geslagen	upset, disturbed (emotionally); defeated, desperate, hopeless
@@ -1178,7 +1178,7 @@ zich ergeren aan	to be annoyed by
 zich gedragen	to behave
 zich haasten	to hurry
 zich herinneren	to remember
-zich houden	to keep to, to stick to; to pretend (zich doof houden: to pretend not to hear)
+zich houden	to keep (zich stil houden: to keep quiet); to pretend (zich doof houden: to pretend you cannot hear)
 zich houden aan	to stick to, to obey
 zich inspannen	to make an effort
 zich inzetten	to work hard (for), to be committed (to)
@@ -1237,7 +1237,7 @@ zijn slag slaan	to take advantage of an opportunity when it presents itself
 zijn snor drukken	to shirk; to abscond; to slip away
 zijn steentje bijdragen	to contribute, to do your bit
 zijn tijd beiden	to bide your time
-zin hebben	to have a fancy for; to feel like (doing something)
+zin hebben	to feel like, to fancy (zin hebben in koffie: to feel like coffee)
 zin hebben in	to feel like, to look forward to
 zo goed als	as good as
 zo goed als nieuw	as good as new

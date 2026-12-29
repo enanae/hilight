@@ -700,7 +700,7 @@ alguno que otro	one or two; a few
 algún día	someday, one day (sometime; at some time in the future)
 algún que otro	one or two
 algún tanto	a tad; an inkling
-alrededor de	about, approximately; around
+alrededor de	around; about, approximately
 alterar los nervios	to get on someone's nerves; to put on edge; [with le] to become on edge
 alzar el dedo	to give the finger (make an obscene gesture)
 alzar el vuelo	to take flight (of a bird)
@@ -1036,7 +1036,7 @@ como quiera que	however, whichever way
 como quieras	as you like
 como resultado	as a result, thus
 como resultado de	as a result of, owing to
-como sea	anyhow, somehow
+como sea	anyhow, somehow; whatever (sea como sea: whatever happens)
 como si	as if
 como si dijéramos	so to speak
 como si fuera poco	to top it off, on top of that
@@ -1356,7 +1356,7 @@ de accidente	accidental
 de acero	^ steely
 de actualidad	current; right-now
 de acuerdo	agreed, all right; according to (de acuerdo con: according to)
-de acuerdo con	according to; in agreement with
+de acuerdo con	according to; in agreement with (estar de acuerdo con: to agree with)
 de acá para allá	here and there; to and fro
 de adorno	decorative; for decoration; purposeless
 de agárrate	a helluva; mighty
@@ -1539,7 +1539,7 @@ de igual modo	similarly; in the same way; likewise
 de improviso	out of the blue
 de incógnito	incognito (without revealing your identity)
 de industria	^ deliberately; on purpose
-de inmediato	immediately
+de inmediato	immediately, at once
 de intento	on purpose
 de iure	de jure
 de juro	fully; soundly; certainly
@@ -1804,7 +1804,7 @@ de vértigo	awe-inspiring; stunning; breathtaking
 de vía estrecha	narrow-minded
 de época	vintage, period, antique; epochal
 de última hora	last minute
-debajo de	below; under
+debajo de	under, below
 debajo de llave	under lock and key
 debajo de siete llaves	under lock and key
 debido a	due to; because of
@@ -1845,7 +1845,7 @@ del quince	magnificent; tremendous; whopping
 del tiempo	^ room-temperature (of a drink)
 del todo	wholly, fully, completely
 delante de	in front of; facing, opposite
-dentro de	in, inside
+dentro de	in, inside, within
 dentro de poco	soon
 depender de	to depend on
 deprisa y corriendo	in a great hurry
@@ -2046,7 +2046,7 @@ en cartera	in the pipeline
 en casa	at home; home
 en cascada	in a row
 en cash	in cash
-en caso de	in the event of
+en caso de	in case of, in the event of
 en caso de que	in case, if
 en celo	in heat, in estrus
 en chinga	immediately, quickly, rapidly
@@ -2260,7 +2260,7 @@ en qué quedamos	what's it to be? what'll it be?
 en razón a	because of, by reason of; regarding
 en razón de	because of, by reason of; regarding
 en razón de qué	for what reason? why?
-en realidad	actually; in reality
+en realidad	actually, really, in reality
 en realidad de verdad	in truth; truthfully
 en rebeldía	in absentia
 en redondo	flatly; outright
@@ -2521,13 +2521,13 @@ formar parte	to be a part (of)
 franco de servicio	off duty (police, soldier)
 fregar la cachimba	to get someone's goat; to piss off; to irk
 fregar la pita	to get someone's goat; to piss off; to irk
-frente a	against; facing, opposite; compared with
+frente a	in front of, opposite; against, compared with
 frente a frente	face to face
 frente por frente	face to face
 frotarse las manos	to rub your hands together
 fruncir el ceño	to frown, to scowl, to furrow your brow
 fuego a discreción	fire at will!
-fuera de	outside (of); away from; apart from
+fuera de	outside, out of; apart from
 fuera de combate	knocked out; out of action
 fuera de control	haywire; out of control
 fuera de la ley	outside the law
@@ -2921,7 +2921,7 @@ listo de papeles	in for it; doomed; out of action; DOA; knackered; worn out; exh
 llamar a quintas	to call up (to the army)
 llamar la atención	to attract attention, draw attention; to appeal to, interest
 llave en mano	with vacant possession
-llegar a	to arrive at; to manage to; to become
+llegar a	to arrive at, to get to, to reach; to manage to, to become
 llegar a las manos	to come to blows
 llegar a ser	to become, to get to be, to come to be, to make it to
 llegar al llegadero	to reach the point of no return
@@ -3109,7 +3109,7 @@ nada de eso	no way
 nada de nada	nothing at all; absolutely nothing; jack
 nada del otro mundo	no big deal, nothing special, nothing to write home about
 nada menos	no less; none other than
-nada más	only, just
+nada más	nothing else, nothing more; only, just
 nada que ver	nothing to do with it; completely different
 nadar en la abundancia	to roll in dough; to be filthy rich
 nadar entre dos aguas	to be in two minds; be on the fence
@@ -3475,7 +3475,7 @@ poner por encima	to prefer; to put (something) before or above
 poner por las nubes	to praise to the skies, to sing the praises of (to speak highly of)
 poner tierra en medio	to get far away
 poner tierra por medio	to get far away
-ponerse a	to start doing something
+ponerse a	to start (ponerse a llorar: to start crying)
 ponerse a disposición	to offer to help
 ponerse a la venta	to go on sale
 ponerse al corriente	to get in the loop; to clue yourself up; to find out
@@ -3603,7 +3603,7 @@ por lo general	usually, in general
 por lo menos	at least
 por lo mismo	therefore; as a result
 por lo pronto	for now, for the time being
-por lo que	so, therefore
+por lo que	so, therefore; for what, for which
 por lo que parece	by the looks of things; seemingly
 por lo que respecta a	as for, regarding
 por lo regular	commonly; normally; as a rule
@@ -3791,7 +3791,7 @@ qué tanto	how many or how much
 qué tienes	What's the matter?; What is wrong with you? (depending on tone)
 qué va	not at all!, of course not!
 rallar la papa	to talk nonsense, to go on about something
-rara vez	rarely; seldom
+rara vez	rarely, seldom
 ras con ras	at the same time; on the same level
 rascarse el bolsillo	to cough up (money)
 rascarse la barriga	to sit on your ass; to laze about
@@ -4073,7 +4073,7 @@ tener a mano	to keep at bay
 tener a menos	to think something is beneath you
 tener calor	to be hot (a person)
 tener celos	to be jealous
-tener cuidado	to take care
+tener cuidado	to be careful, to take care
 tener el mono	to have withdrawal symptoms
 tener el padre alcalde	to have friends in high places
 tener en cuenta	to keep in mind, to take into account
@@ -4111,7 +4111,7 @@ tener suerte	to be lucky
 tener sueño	to be sleepy
 tener un buen tiempo	to have a good time
 tener vergüenza	to be ashamed, to be shy
-tener éxito	to be successful
+tener éxito	to be successful, to succeed
 tengo calor	I'm hot
 tengo hambre	I'm hungry
 tengo que vomitar	I need to vomit
@@ -4301,7 +4301,7 @@ ya basta	stop it, enough already, enough is enough
 ya era hora	about time, it was high time
 ya está	^ that's it; that's all; it's done
 ya ni modo	That's too bad! Oh well! alas
-ya no	no longer
+ya no	no longer, not any more
 ya no digamos	not to mention
 ya que	since, because, as
 ya que estoy	while you are at it

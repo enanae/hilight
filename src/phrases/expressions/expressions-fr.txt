@@ -313,7 +313,7 @@ avoir hâte de	to look forward to, to be eager to
 avoir l'air	to seem, to look
 avoir l'habitude de	to be used to, to usually do
 avoir l'impression	to have the feeling
-avoir l'intention de	to intend to
+avoir l'intention de	to intend to, to mean to
 avoir la berlue	to see things
 avoir la conscience tranquille	to have a clear conscience, to have a clean conscience, to have an easy conscience
 avoir la cuisse accueillante	to be easy; to open your legs for everybody
@@ -360,7 +360,7 @@ avoir les dents longues	to aim high, to set your sights high
 avoir les mains liées	to have your hands tied
 avoir les reins solides	to be in a strong enough position, to be on a firm footing
 avoir les épaules solides	to be in a strong enough position, to be on a firm footing
-avoir lieu	to take place
+avoir lieu	to take place, to happen
 avoir lieu de	^ have reason to
 avoir maille à partir	to have scores to settle with, to have a bone to pick with
 avoir mal	to have a pain, to have an ache
@@ -714,7 +714,7 @@ d'ici là	by then
 d'ici peu	soon, shortly, in a moment
 d'ici à ce que	until
 d'ores et déjà	right now, already, from now on
-d'où	hence; from where
+d'où	from where, where from; hence
 d'un autre côté	on the other hand (from another point of view)
 d'un commun accord	by mutual agreement, by common consent, consensually
 d'un coup	^ in one go
@@ -896,7 +896,7 @@ de mémoire d'homme	in living memory, within living memory
 de même	likewise; thus, that way
 de même que	just as, as well as
 de naissance	^ by birth, by nature, natural-born
-de nos jours	currently; nowadays
+de nos jours	nowadays, today
 de nouveau	again; once again
 de nuit	at night
 de par le monde	around the world
@@ -930,7 +930,7 @@ de prédilection	preferred
 de préférence	preferably, ideally
 de père en fils	from father to son
 de quel droit	by what right …?
-de quoi	reason to, enough to (il y a de quoi rire: there is good reason to laugh); of what, about what
+de quoi	about what, of what; enough to, reason to (il y a de quoi rire: there is good reason to laugh)
 de race	pedigree, purebred; (of horse) thoroughbred
 de renom	renowned
 de retour	back
@@ -1155,7 +1155,7 @@ en cause	involved, implicated, party to
 en cavale	on the run, on the lam
 en ce cas	in that case, if that's the case
 en ce compris	including (being part of the group or topic just mentioned)
-en ce moment	at the moment; right now
+en ce moment	right now, at the moment
 en ce qui concerne	concerning, as to, as far as ... is concerned
 en ce sens que	in the sense that, in that, inasmuch as
 en ce temps-là	at the time, back then, in those days
@@ -1279,7 +1279,7 @@ en matière	when it comes to, as regards
 en matière de	when it comes to, in the matter of
 en mauvaise part	unfavorably
 en mesure	able to, in a position to
-en mesure de	capable of, ready to, in the way of, in a position to do (something)
+en mesure de	able to, in a position to
 en mode	^ a discursive filler: like
 en moins de rien	in no time
 en mouvement	in motion, moving
@@ -1430,7 +1430,7 @@ en vertu de	by virtue of, by right of, due to
 en veux-tu en voilà	in plenty, aplenty, galore, abundantly, in abundance
 en vie	living, alive
 en vigueur	in force (of a law)
-en ville	downtown; in town
+en ville	in town, in the city
 en vogue	in fashion, fashionable
 en voie de	in the process of
 en vouloir	to be angry
@@ -1846,7 +1846,7 @@ il est vrai	it is true, admittedly
 il fallait que	it was necessary that, (someone) had to
 il faut	it is necessary to, you must
 il faut bien que	it really is necessary that
-il faut que	it is necessary that, (someone) must
+il faut que	it is necessary that, have to (il faut que je parte: I have to go)
 il s'agissait	it was about, it was a matter of
 il s'agissait de	it was a matter of, it was about
 il s'agit	it is about, it is a matter of; this is
@@ -2721,7 +2721,7 @@ qu'importe	what does it matter
 qu'à cela ne tienne	no matter! no big deal! so be it! fair enough! never mind that!
 quand bien même	even if, even though
 quand même	all the same, anyway
-quant à	as for; according to
+quant à	as for, about
 quarante et un	forty-one
 quarante et unième	forty-first
 quartier général	headquarters
@@ -2856,7 +2856,7 @@ rien du tout	nothing at all
 rien moins que	nothing less than, nothing short of
 rien n'y fait	nothing works! it's hopeless! it's no use!
 rien ne va plus	rien ne va plus (announcement of the croupier)
-rien que	only; just
+rien que	only, just; nothing that
 rire aux larmes	to laugh out loud, to laugh your head off, to laugh until you cry, to be in stitches
 rire comme un bossu	to laugh out loud; to laugh your head off; to laugh like a drain
 rire comme une baleine	laugh out loud; laugh your head off; laugh like a drain
@@ -3050,7 +3050,7 @@ se lever	to get up
 se lever matin	to get up early
 se lier d'amitié	to become friends
 se marier avec	to marry
-se mettre	to put yourself, to sit or stand (somewhere); to get into
+se mettre	to start (se mettre à pleurer: to start crying); to put yourself, to sit or stand somewhere
 se mettre au lit	to go to bed
 se mettre au vert	to get away from it all, to get out into the countryside to revitalise yourself
 se mettre d'accord	to settle on, to agree
@@ -3076,7 +3076,7 @@ se piquer le nez	to get drunk
 se planter	to mess up
 se porter garant	to vouch (for), to guarantee (the integrity or truth of something)
 se pousser	to move aside; to push or nudge each other
-se pouvoir	to be possible; may, could be
+se pouvoir	to be possible (il se peut que: it may be that)
 se prendre au jeu	to get caught up in the game, to take a liking to the game
 se prendre au sérieux	to take seriously
 se prendre de bec	to cross swords
@@ -3266,7 +3266,7 @@ tant bien que mal	as best you can, somehow
 tant et plus	many, much
 tant mieux	so much the better, that's good
 tant pis	too bad, never mind
-tant que	as long as
+tant que	as long as, while; as much as
 tant s'en faut	far from it, not by a long shot, not by a long chalk, not by any means
 tant soit peu	so little, to a very low degree or extent; very little
 taper la manche	to beg, to panhandle
@@ -3476,7 +3476,7 @@ un jour	one day, some day
 un jour ou l'autre	one day, one of these days
 un max	loads, a lot
 un peu	a little, a bit
-un peu de	a little
+un peu de	a little, some
 un peu partout	almost everywhere, all over the place
 un tant soit peu	a tiny bit, the least bit, the slightest bit, even remotely
 un à un	one by one
@@ -3890,11 +3890,11 @@ zut alors	oh no, how annoying
 à nouveaux frais	anew, from scratch, all over again
 à outrance	to the bitter end; to excess
 à parler franc	frankly speaking, to speak frankly
-à part	apart
+à part	apart from; apart, to one side
 à part entière	full-fledged; in your own right
 à part soi	privately, to yourself
 à particule	with "de" in the family name, noble
-à partir	from, starting from; based on
+à partir	from, starting from; to leave (prêt à partir: ready to leave)
 à partir de	from, starting from
 à partir de dorénavant	from now on, from this day forward
 à partir du moment où	from the moment when
@@ -4052,7 +4052,7 @@ zut alors	oh no, how annoying
 à vue	by sight, on sight
 à vue d'œil	right before your eyes, visibly, noticeably, before your very eyes, by the minute
 âme qui vive	no one, nobody, not a soul; anyone
-ça a été	was everything OK?, did it go well?
+ça a été	it was, it has been; did it go well?, was everything all right?
 ça craint	It's lame; it sucks
 ça ira	it will be all right, it will be ok
 ça m'est égal	It doesn't matter to me; I don't mind; I don't care; it's all one to me
@@ -4096,7 +4096,7 @@ zut alors	oh no, how annoying
 être en mauvais termes	to be on bad terms
 être en mauvaise odeur	to have an ill name
 être en retard	to be late
-être en train de	to be in the middle of doing something
+être en train de	to be in the middle of (il est en train de manger: he is eating)
 être juge et partie	to act as judge in an affair in which one has a stake
 être le cas	be the case
 être obligé de	to have to

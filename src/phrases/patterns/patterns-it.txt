@@ -15,7 +15,7 @@ smettere di + infinitive	stop (doing)	=smettere di @INF
 finire di + infinitive	finish (doing)	=finire di @INF
 finire per + infinitive	end up (doing)	=finire per|col @INF
 tornare a + infinitive	(do) again	=tornare a|ad @INF
-riuscire a + infinitive	manage to	=riuscire a|ad @INF
+riuscire a + infinitive	to manage to, to be able to	=riuscire a|ad @INF
 cercare di + infinitive	try to	=cercare di @INF
 provare a + infinitive	try to	=provare a|ad @INF
 avere da + infinitive	have to, have (things) to do	=avere da @INF
@@ -61,9 +61,9 @@ o … o	either … or	^ o …,6 o
 sia che … sia che	whether … or (sia che piova sia che no: whether it rains or not)	sia che …,10 sia|o che
 sia … sia	both … and (sia io sia lui: both he and I)	sia …,6 sia|che
 avere bisogno di	need (ho bisogno di aiuto: I need help)	=avere bisogno di
-da + time	for (a length of time up to now) (vivo qui da due anni: I have lived here for two years)	da …2? anni|anno|mesi|mese|giorni|giorno|settimane|ore|tempo|secoli
+da + time	for, up to now (vivo qui da due anni: I have lived here for two years); since (da quel giorno: since that day)	da …2? anni|anno|mesi|mese|giorni|giorno|settimane|ore|tempo|secoli
 … fa	ago (due anni fa: two years ago)	… anni|anno|mesi|mese|giorni|giorno|settimane|settimana|ore|minuti|tempo|secoli fa
-per + infinitive	to, in order to (studio per imparare: I study to learn)	per @INF
+per + infinitive	to, in order to (studio per imparare: I study to learn)	<!sto|!stai|!sta|!stiamo|!state|!stanno|!stavo|!stavi|!stava|!stavamo|!stavate|!stavano|!stesse|!stessi|!stia|!stare per @INF
 dopo + aver	after doing (dopo aver mangiato: after eating)	dopo aver|avere|essere|esser @PART
 #
 # B1

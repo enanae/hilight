@@ -295,7 +295,7 @@ centros comerciais	shopping centres
 cerca de	about; approximately
 cesta básica	basic food basket
 chamar a atenção	to draw attention, to attract attention; to tell off
-chegar a	to arrive at; to go as far as
+chegar a	to arrive at, to get to, to reach; to go as far as
 chegar atrasado	to be late
 cheirar a esturro	to smell a rat, to seem suspicious
 cheirar-se a esturro	to smell a rat, to seem suspicious
@@ -349,7 +349,7 @@ comprar gato por lebre	to be sold a pup
 comtanto que	provided that (old spelling)
 comum de dois	having both grammatical genders, but invariant
 conferência de imprensa	press conference
-conseguir fazer	to manage to do
+conseguir fazer	to manage to do, to be able to do
 conselho de administração	board of directors
 conta bancária	bank account
 contanto que	as long as (if, assuming)
@@ -479,7 +479,7 @@ de então	from the specified time
 de envolta com	mixed with; together with (especially in a disorderly way)
 de esquerda	left-wing
 de facto	truly; indeed
-de fato	in fact, indeed
+de fato	in fact, really
 de forma alguma	no way
 de forma nenhuma	no way
 de forma que	so that
@@ -578,7 +578,7 @@ de vento em popa	having favourable winds; to be thriving, to be successful
 de verdade	in a way that is not false, pretense or a joke: truly; really; actually
 de vez	totally, completely; for good, definitely
 de vez em nunca	once in a blue moon (very rarely)
-de vez em quando	now and then
+de vez em quando	from time to time, now and then
 de viés	askance, sideways, obliquely
 de volta	back (to or in a previous condition or place); again
 debaixo de	under
@@ -854,7 +854,7 @@ feliz ano novo	Happy New Year
 felizes para sempre	happily ever after
 ficar bravo	to get angry
 ficar calado	to be quiet
-ficar com	to keep; to stay with
+ficar com	to stay with; to keep; to get (ficar com sono: to get sleepy)
 ficar com medo	to become afraid
 ficar com raiva	to get angry
 ficar de enrolação	to putter around (to engage in meaningless activity)
@@ -910,7 +910,7 @@ há muito tempo	a long time ago
 há pouco	a short time ago
 há quanto tempo	long time no see (I haven’t seen you for a long time)
 há quem diga que	possibly according to some
-igual a	equal to (the same in all respects); just like (perfectly equivalent to)
+igual a	just like, the same as; equal to
 imposto de renda	income tax
 in memoriam	in memoriam (in memory of)
 in vitro	in vitro
@@ -1179,7 +1179,7 @@ para ninguém botar defeito	perfect; unlikely to be criticised
 para que	so that; in order to
 para sempre	forever (for all time, for all eternity; for an infinite amount of time)
 para todos os efeitos	for all intents and purposes
-para trás	backwards (towards the back)
+para trás	back, behind, backwards
 para variar	for a change (as a departure from the usual)
 parar de	to stop doing something
 pari passu	pari passu
@@ -1272,7 +1272,7 @@ por gentileza	please
 por goleada	by a landslide (win scoring many goals); by a landslide (with big marginals, with a lot)
 por hora	per hour, an hour; hourly; on an hourly basis
 por incrível que pareça	oddly enough (implying that a following statement is seemingly unlikely but true)
-por isso	therefore
+por isso	so, that is why; for that
 por mais que	however much
 por meio de	by means of (by using; making use of)
 por nada	you're welcome; for nothing
@@ -1346,7 +1346,7 @@ qualquer que seja	whatever; whichever (no matter which one; anyone)
 qualquer um	either; any
 quando muito	at best; if at all
 quando o inferno congelar	when Hell freezes over (absolutely never)
-quanto a	regarding; concerning; with regard to
+quanto a	as for, about; as (tão bela quanto a minha: as beautiful as mine)
 quanto baste	as much as needed (in recipes)
 quanto custa	how much does it cost?
 quanto mais	the more; let alone
@@ -1640,7 +1640,7 @@ você fala português	Do you speak Portuguese?
 você que pensa	that's what you think!
 você que sabe	you know better; it's your decision
 você vem sempre aqui	do you come here often?
-voltar a	to do again (voltou a chorar: she cried again); to go back to
+voltar a	to go back to; to do again (voltou a chorar: she cried again)
 voltar a si	to come to, to regain consciousness
 voltar atrás	to go back; to change your mind
 voltar à estaca zero	to go back to square one

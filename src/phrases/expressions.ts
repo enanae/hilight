@@ -663,6 +663,7 @@ export function expressionAt(
       if (turnedFrom.has(text) && !particleLast.has(text) && joinedVerbAtEnd(words, found.end, language)) continue;
       if (turnedFrom.has(text) && joinsClauses(words, parts[found.own[0]!]!.from, parts[found.end]!.from, found.own.map((at) => parts[at]!.from), language)) continue;
       if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
+      if (anotherVerbsForm(words, parts[found.own[0]!]!, pattern[0]!, language)) continue;
       if (participleBeforeParticle(found.own.map((at) => parts[at]!), pattern, language)) continue;
       if (part.word !== pattern[0] && prefixedForm(part.word, pattern[0]!, language)) continue;
       const tail = found.own.at(-1)!;
@@ -746,6 +747,12 @@ function participleBeforeParticle(own: readonly Part[], pattern: readonly string
   const [verb, particle] = own;
   if (!verb || !particle || own.length !== 2 || particle.from !== verb.from + 1 || verb.word === pattern[0]) return false;
   return strongParticiple.test(verb.word) && !strongParticiple.test(pattern[0]!) && grammarLists(language).has('prepositions', particle.word);
+}
+
+/** Whether the printed form of the expression's verb is another verb's here: "satt på" is sat on, not sätta på (formOnlyAfter). */
+function anotherVerbsForm(words: readonly string[], printed: Part, verb: string, language: string): boolean {
+  const needed = notThisPhrase(language).formOnlyAfter?.[verb]?.[printed.word];
+  return needed !== undefined && !words.slice(0, printed.from).some((word) => needed.has(word.toLocaleLowerCase(language)));
 }
 
 /** Whether the expression is meant only before a verb of a shape that no word right after it has. */
@@ -832,12 +839,13 @@ function nounForVerb(words: readonly string[], own: readonly Part[], written: st
  * to fancy). Held-out German novel, 15 Dec.
  */
 function particleAtEnd(words: readonly string[], last: number, written: string, language: string): boolean {
-  if (!notThisPhrase(language).particleEndsClause || written.split(' ').length < 2) return false;
+  const { particleEndsClause } = notThisPhrase(language);
+  if (!particleEndsClause || written.split(' ').length < 2) return false;
   const lists = grammarLists(language);
   const word = words[last]!.toLocaleLowerCase(language);
   if (!lists.has('prepositions', word) || written.split(' ').at(-1) === word) return false;
   const next = words[last + 1]?.toLocaleLowerCase(language);
-  return next === undefined || lists.has('conjunctions', next);
+  return next === undefined || lists.has('conjunctions', next) || particleEndsClause.has(next);
 }
 
 /**

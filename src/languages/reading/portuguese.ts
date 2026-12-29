@@ -64,8 +64,10 @@ export const PORTUGUESE = describeReading({
         'de pé': wordSet('esquerdo direito'),
       },
       notAfter: {
-        // "acho bem que": I think it right that; "de princípio a fim": from start to finish.
-        'bem que': wordSet('acho achas acha achamos acham'),
+        // "dor de cabeça": a headache.
+        'de cabeça': wordSet('dor dores'),
+        // "acho bem que": I think it right that, "ainda bem que" it is good that; "de princípio a fim": from start to finish.
+        'bem que': wordSet('ainda acho achas acha achamos acham'),
         'a fim': wordSet('princípio início'),
         // "foi assim que": that was how.
         'assim que': wordSet('é foi era será seria fora fosse for sido ser'),

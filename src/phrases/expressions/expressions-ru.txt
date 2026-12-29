@@ -29,7 +29,7 @@
 более того	what is more
 более чем	more than
 больше всего	most of all
-больше не	no longer
+больше не	no longer, not any more; never again
 большое спасибо	^ many thanks, thank you very much
 борт о борт	abreast, side by side
 борьба с ветряными мельницами	tilt at windmills
@@ -94,7 +94,7 @@
 в поисках	after (in pursuit of, seeking)
 в полном смысле слова	in every sense of the word
 в пользу	in favour of; for the good of
-в порядке	in order, all right
+в порядке	all right, in order
 в порядке вещей	par for the course; standard, expected, normal, not uncommon
 в последнее время	lately, of late, these days (in recent times)
 в последний момент	in the nick of time
@@ -217,7 +217,7 @@
 всё время	all the time
 всё ещё	still, yet, as yet
 всё же	still, all the same, nevertheless
-всё равно	it’s all the same; it doesn’t matter; anyway; in any case
+всё равно	anyway, all the same; it doesn't matter (мне всё равно: I don't care)
 всё равно что	as good as (almost completely)
 всё чаще	more and more often
 вход воспрещён	no admittance
@@ -960,7 +960,7 @@
 сыграть роль	to play a part
 сыпать соль на рану	rub salt in the wound, to add insult to injury, to rub it in
 так держать	^ steady as you go, keep her so; keep it up, way to go
-так же	in the same way, just as; also
+так же	in the same way, just as; as (так же хорошо, как: as well as)
 так же как	just as
 так и не	never (он так и не пришёл: he never came)
 так или иначе	one way or another
@@ -1050,7 +1050,7 @@
 чувствовать себя	to feel
 чувствовать себя как дома	to make yourself at home
 чуть было не	almost
-чуть не	nearly (almost, but not quite), virtually
+чуть не	almost, nearly
 чёрным по белому	clearly, explicitly
 чёрт возьми	^ damn it (rude)
 чёрт ногу сломит	as clear as mud; a can of worms; a real mess

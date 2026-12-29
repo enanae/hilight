@@ -65,9 +65,10 @@ export const GERMAN = describeReading({
       notWithCapital: { 'ein paar': 'Paar' },
       // "ob im guten oder schlechten Sinne": in a good or a bad sense; "auf Seiten mit Werbung": on pages with adverts.
       onlyAtEnd: new Set(['im guten']),
-      notBefore: { 'auf seiten': wordSet('mit im in und zu') },
+      // "das gehört zu haben": to have heard that.
+      notBefore: { 'gehören zu': wordSet('haben'), 'auf seiten': wordSet('mit im in und zu') },
       politeYou: 'sie',
-      particleEndsClause: true,
+      particleEndsClause: wordSet('zu'),
       // "Hab mir anschließend eine Hülle gekauft": afterwards, not sich anschließen.
       mostlyLiteral: /^\S+ anschließend$/u,
     },

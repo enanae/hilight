@@ -984,3 +984,35 @@ describe('phrases read wrongly in news, encyclopedias and novels (28 Dec 2026)',
     expect(await at('fr', 'au lieu dit Le Temple', 1)).toBeNull();
   });
 });
+
+describe('phrases that everyday sentences do not mean (29 Dec 2026)', () => {
+  const FORMS: Record<string, string[]> = { satt: ['sätta', 'sette', 'sitta', 'sitte'], hört: ['hören'], hou: ['houden'], 'j\'ai': ['avoir'] };
+  const at = async (language: string, clause: string, word: number) => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    const { loadExpressions } = await import('../src/phrases/expressions');
+    await loadGrammarLists(language);
+    return expressionAt(clause.split(' '), word, language, await loadExpressions(language), (printed) => FORMS[printed.toLowerCase()] ?? [printed])?.text ?? null;
+  };
+
+  it.each([
+    ['sv', 'han satt på mattan', 1, 'sätta på'],
+    ['nb', 'de satt i sofaen', 1, 'sette i'],
+    ['de', 'sie hört auf zu lachen', 1, 'auf hören'],
+    ['nl', 'wat ben je aan het doen', 5, 'het doen'],
+    ['nl', 'hou je van sport', 0, 'zich houden'],
+    ['da', 'jeg ved at du kommer', 1, 'ved at'],
+    ['pt', 'ainda bem que veio', 1, 'bem que'],
+    ['pt', 'uma dor de cabeça', 2, 'de cabeça'],
+    ['fr', 'il chante aussi bien que lui', 3, 'bien que'],
+    ['nb', 'helse betyr alt for meg', 2, 'alt for'],
+    ['fi', 'siirtyä asiasta toiseen', 1, 'asiasta toiseen'],
+  ])('%s: "%s" is not the phrase', async (language, clause, word, phrase) => expect(await at(language, clause, word)).not.toBe(phrase));
+
+  it.each([
+    ['sv', 'han har satt på radion', 2, 'sätta på'],
+    ['de', 'sie hört auf ihn', 1, 'auf hören'],
+    ['da', 'han lærte det ved at læse', 3, 'ved at'],
+    ['fr', 'bien que tu sois là', 0, 'bien que'],
+    ['fi', 'asiasta toiseen', 0, 'asiasta toiseen'],
+  ])('%s: "%s" is the phrase', async (language, clause, word, phrase) => expect(await at(language, clause, word)).toBe(phrase));
+});

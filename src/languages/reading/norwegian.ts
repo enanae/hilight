@@ -56,6 +56,7 @@ export const NORWEGIAN = describeReading({
       ting gang tid dag år mann kvinne liv verden del godt bra stor liten ny første mye mange lite annen andre samme
     `),
     notThisPhrase: {
+      formOnlyAfter: { sette: { satt: wordSet('har hadde ha blir ble bli blitt er var være vært') } },
       notAfter: {
         // "glad for at du kom", "frykt for å bli stemplet": the word before asks for its "for", and no purpose is meant.
         'for at': wordSet(`
@@ -79,6 +80,8 @@ export const NORWEGIAN = describeReading({
         'på toppen': wordSet('av'),
         // "i starten av november", not "at first".
         'i starten': wordSet('av'),
+        // "helse betyr alt for meg": health means everything to me.
+        'alt for': wordSet('meg deg ham henne oss dere dem'),
         'ha rett': wordSet('til på'),
         // "er med andre ord" is in other words; "hun er nok en av dem" is probably one of them.
         'være med': wordSet('andre stor store stort'),

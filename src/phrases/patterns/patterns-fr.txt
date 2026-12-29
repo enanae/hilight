@@ -50,8 +50,8 @@ ne … pas	not (ne before the verb, pas after it: je ne sais pas)	ne|n' …3 pas
 ne … jamais	never	ne|n' …3 jamais
 ne … rien	nothing	ne|n' …3 rien
 ne … plus	no longer, no more	ne|n' …3 plus
-ne … personne	nobody, no one	ne|n' …3 personne
-ne … que	only (je n'ai que dix euros: I only have ten euros)	ne|n' …3 que|qu'
+ne … personne	nobody, no one	ne|n' …3 <!la|!une|!cette|!quelle personne
+ne … que	only (je n'ai que dix euros: I only have ten euros)	ne|n' !pas|!plus|!jamais|!rien|!point|!guère|!personne|!ce|!sorte|!moins|!aucun|!aucune|!avant !pas|!plus|!jamais|!rien|!point|!guère|!personne|!ce|!sorte|!moins|!aucun|!aucune|!avant? !pas|!plus|!jamais|!rien|!point|!guère|!personne|!ce|!sorte|!moins|!aucun|!aucune|!avant? que|qu'
 il y a	there is, there are; before a length of time: ago (il y a deux ans: two years ago)	il y a|avait|aura|eut …?
 avoir + participle	has done, have done (the passé composé)	ai|as|a|avons|avez|ont …3? @PART
 être + participle	has gone, has come (the passé composé of verbs of moving or changing)	suis|es|est|sommes|êtes|sont …2? @ETRE
@@ -98,7 +98,7 @@ au fur et à mesure	as (and when), little by little	au fur et à mesure …?
 # C1 and C2 (17 Dec 2026): HiLight's own list of the frames of formal and written French, beyond B2.
 # C1
 quel que soit	whatever, whoever (quel que soit le prix: whatever the price)	quel|quelle|quels|quelles que soit|soient|fût|fussent|soit-il
-si … que (concession)	however … (si riche qu'il soit: however rich he may be)	si !bien|!tant|!peu|!loin|!ce|!c' que|qu'
+si … que (concession)	so much that (il fait si froid que: it is so cold that); as (pas si vieux que: not as old as); with soit, however (si riche qu'il soit: however rich he may be)	si !bien|!tant|!peu|!loin|!ce|!c'|!quoi que|qu'
 il est … de	it is … to (il est difficile de dire: it is hard to say)	il est|était|serait|sera|fut …1 de|d' @INF
 ayant + participle	having done (ayant fini, il est parti: having finished, he left)	ayant|étant @PART
 se voir + infinitive	have something done to you (il s'est vu refuser l'entrée: he was refused entry)	se|s' =voir @INF

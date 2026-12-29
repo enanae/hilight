@@ -61,7 +61,7 @@ arpa on heitetty	the die is cast
 arvaa mitä	guess what
 asettua jonkun asemaan	to put yourself in someone's place, to put yourself in someone's shoes
 asian vierestä	off the mark, out of context, beside the point, moot (not correct or appropriate)
-asiasta toiseen	by the way, on a different subject, moving on
+asiasta toiseen	by the way, on a different subject; from one thing to another
 askel askeleelta	step by step (by every step or pace); step by step, gradually
 astua jonkun varpaille	to step on someone's toes
 avaimet käteen	turnkey
@@ -609,7 +609,7 @@ miten pääsisin	how would I get to...?
 miten sattuu	willy nilly
 miten vain	as you like
 mitta täyttyy	to have had enough, have had it, reach your breaking point
-mitä jos	what if
+mitä jos	what if; why not
 mitä kello on	what time is it?
 mitä kuuluu	what's up?; how are you?
 mitä sanotaan	^ what do you say? (to a child who forgets to say thank you)
@@ -698,7 +698,7 @@ oikeilla raiteilla	on the right track
 oikein päin	the right way around, right side up
 ojasta allikkoon	out of the frying pan, into the fire
 olalle vie	^ shoulder arms!
-ole hyvä	you’re welcome; here you are, there you go
+ole hyvä	please; here you are; you're welcome
 ole hyvä vain	be my guest, go ahead, you're welcome
 ole rehellinen itsellesi	to thine own self be true
 olen hetero	I'm straight
@@ -733,12 +733,12 @@ olla kiikarissa	to have your eye on, seek, pursue, aim at
 olla kiinnostunut	to be interested in
 olla kiire	to be in a hurry
 olla koira haudattuna	to smell fishy, to seem fishy, to be a catch
-olla kotoisin	to come from (a place)
+olla kotoisin	to come from, to be from (a place)
 olla kuin avoin kirja	to wear your heart on your sleeve, be an open book
 olla kuin kotonaan	to make yourself at home
 olla kuin puusta pudonnut	to be completely confused or puzzled
 olla kukkona tunkiolla	to rule the roost
-olla kunnossa	to be all right, to be in order
+olla kunnossa	to be all right, to be OK, to be in order
 olla kuuma	to be hot
 olla kylmä	to be cold
 olla kyse	to be about, to be a question of
@@ -771,7 +771,7 @@ olla pakko	to have to, must
 olla perhosia vatsassa	to have butterflies in your stomach
 olla pihalla	to not know which end is up, to be at sea (be in a state of complete confusion)
 olla poikaa	to hit the spot (be particularly pleasing or appropriate)
-olla poissa	to be away
+olla poissa	to be away, to be absent; to be gone
 olla poissa tolaltaan	to be upset, to be out of your mind, to be out of your right mind
 olla pulla uunissa	to have a bun in the oven (be pregnant, expecting a child)
 olla päällään	to wear
@@ -1022,7 +1022,7 @@ saada apua	to get help
 saada kiinni	to catch
 saada lapsi	to have a child
 saada loppumaan	to put an end to
-saada potkut	to be sacked
+saada potkut	to be fired, to get the sack
 saada sanomansa läpi	to get your message across; to get a word in edgewise, get a word in edgeways
 saada selville	to find out
 saada tahtonsa läpi	to get your way, have your way

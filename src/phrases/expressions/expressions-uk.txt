@@ -13,7 +13,7 @@
 будьте здорові	bless you; cheers
 більш або менш	more or less
 більш-менш	more or less
-більше не	no longer
+більше не	no longer, not any more; never again
 більше того	what is more
 в будь-якому випадку	in any case
 в будь-якому разі	in any case
@@ -62,7 +62,7 @@
 все добре	everything is fine
 все ж	still, all the same
 все ж таки	still, all the same
-все одно	all the same; it makes no difference
+все одно	anyway, all the same; it makes no difference (мені все одно: I don't care)
 все частіше	more and more often
 все ще	still
 все-таки	still, all the same
@@ -238,7 +238,7 @@
 минулого року	last year
 минулого тижня	last week
 мова йде про	it is about
-може бути	maybe; can be
+може бути	may be, can be; maybe
 мріяти про	to dream of
 між іншим	by the way
 на власні очі	with your own eyes

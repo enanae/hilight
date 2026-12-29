@@ -245,7 +245,7 @@ coraz mniej	less and less
 coraz więcej	more and more
 coś niecoś	something-something; ish (a bit; not much)
 coś podobnego	^ you don't say
-coś takiego	something like that
+coś takiego	such a thing, something like that
 coś tu nie gra	something's off, something's not right here
 cukier krzepi	sugar gives you strength (an old advertisement)
 czapki z głów	^ hats off (congratulations)
@@ -291,7 +291,7 @@ dawnymi czasy	many years ago
 dać bez ręce	to lend
 dać do myślenia	to give someone food for thought; to arouse suspicion
 dać na cepiec	to give money as a gift during a capping ceremony (oczepiny)
-dać się	to be possible; to let yourself be
+dać się	to let yourself be; to be possible (da się zrobić: it can be done)
 dać się we znaki	to pester, to bother, to trouble
 dać sobie fraj	to arrange to meet
 dać sobie głowę uciąć	to bet your life, to bet the farm, to bet your boots, to bet your bottom dollar
@@ -763,7 +763,7 @@ mieć miejsce	to take place, to happen
 mieć mleko pod nosem	to be (still) wet behind the ears
 mieć muchy w nosie	to sulk
 mieć na celu	to aim to
-mieć na imię	to be called
+mieć na imię	to be called (mam na imię Ola: my name is Ola)
 mieć na końcu języka	to have (something) on the tip of your tongue
 mieć na myśli	to mean (to intend to express, to imply, to hint at, to allude)
 mieć na nazwisko	to be called
@@ -1284,7 +1284,7 @@ od początku do końca	from A to B, from A to Z
 od podstaw	from the ground up, from scratch
 od posiela	for ages, long since
 od rana do wieczora	from morning till evening (all day long; for days on end)
-od razu	at once, straight away
+od razu	straight away, immediately
 od rzeczy	not on point, not on topic, irrelevant
 od ręki	right away (without waiting)
 od siedmiu boleści	bad, pathetic, piteous
@@ -1771,7 +1771,7 @@ siły zbrojne	armed forces
 siłą rzeczy	necessarily, by necessity, logically, inevitably, perforce
 sklep spożywczy	food shop
 skorzystać z	to use
-skończyć się	to end
+skończyć się	to end; to run out
 składać na barki	to put something on someone's shoulders (to make someone responsible for something)
 składać na karb	to attribute, to chalk up to, to put down to, to pin on
 składać na ręce	to direct, to address (to aim verbal or written words at someone)
@@ -1804,7 +1804,7 @@ spojrzeć prawdzie w oczy	to face facts, to face the truth
 spokojna głowa	^ don't worry
 spotkać się	to meet
 spotkać się z	to meet, to meet with
-spotykać się z	to meet, to see regularly
+spotykać się z	to meet, to see regularly; to go out with
 sprowadzać na manowce	to lead astray
 sprowadzić na manowce	to lead astray
 sprzątać sprzed nosa	to snatch right out of someone's hands
@@ -1895,7 +1895,7 @@ tak i owak	variously (in various ways; diversely)
 tak i siak	this way and that
 tak jak	just as, like
 tak jakoś	so-so (not so good, not very good)
-tak naprawdę	actually, in fact
+tak naprawdę	really, actually
 tak rok	one year ago
 tak roku	last year
 tak samo	the same way; as, like
@@ -1931,7 +1931,7 @@ trzymać kciuki	to keep your fingers crossed
 trzymać na dystans	to keep at arm's length
 trzymać nerwy na wodzy	to keep cool, to keep your countenance, to stay calm
 trzymać rękę na pulsie	to keep your finger on the pulse
-trzymać się	to hold on; to stay well
+trzymać się	to hold on to, to keep to; to stay well
 trzymać się kupy	to stick together; to add up, to make sense
 trzymać się przy życiu	to keep going, to keep living
 trzymać się za kieszeń	to be stingy, to be ungenerous
@@ -1966,7 +1966,7 @@ uchodzić z życiem	to get out alive, to escape with your life
 ucinać sobie pogawędkę	to shoot the breeze, to chat
 uczyć się	to learn, to study
 udawać się	to succeed, to work out; to go to
-udać się	to succeed, to work out (udało mi się: I managed it); to go (udać się do domu: to go home)
+udać się	to succeed, to manage (udało mi się: I managed it); to go (udać się do domu: to go home)
 uderzać do głowy	to go to someone's head, to fuddle
 uderzać na alarm	to raise the alarm, to sound the alarm
 uderzać po kieszeni	to be hard on the pocket, to burn a hole in your pocket
@@ -2183,7 +2183,7 @@ w związku z	in relation to, vis-à-vis, apropos, about
 w związku z tym	because of that
 w złej wierze	in bad faith
 w ślad za	following (physically); in the footsteps of, behind (physically)
-w środku	inside; in the midst, amidst
+w środku	in the middle; inside
 w świetle	in the light of
 w żaden sposób	by no means, nowise, in no way
 w żadnym przypadku	under no circumstances, on no account
@@ -2529,8 +2529,8 @@ za zamkniętymi drzwiami	behind closed doors
 za żadne skarby	not a chance, not for quids, wouldn't be seen dead
 zachodzić w ciążę	to fall pregnant (to become pregnant)
 zachodzić w głowę	to rack your brain, to scratch your head
-zaczynać się	to begin
-zacząć się	to begin
+zaczynać się	to begin, to start
+zacząć się	to begin, to start
 zadawać pytania	to ask questions
 zadawać pytanie	to ask a question
 zadać pytanie	to ask a question
@@ -2540,7 +2540,7 @@ zadzwoń na pogotowie	call an ambulance
 zadzwoń na policję	call the police
 zadzwoń na straż pożarną	call the fire brigade
 zajmować się	to deal with; to look after
-zająć się	to deal with; to look after
+zająć się	to take care of, to deal with
 zajść w ciążę	to fall pregnant (to become pregnant)
 zajść za skórę	to get on someone's wick, to get in someone's hair, to get under someone's skin
 zakochany po uszy	madly in love, head over heels in love
