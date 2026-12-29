@@ -20,6 +20,7 @@ export const RUSSIAN = describeReading({
       'ском', 'ом - о', 'ем ь й -', 'аю ай ая', 'ае ай ая', 'ю я ь й', 'я й ь', 'ы а -', 'и а я ь', 'е а - ь',
       'у а -', 'ва в во', 'а -',
     ],
+    smallWordsAfterHyphen: ['ка', 'таки', 'то'],
     prefixesAndEndings: { 'не-': 'not' },
     comparison: {
       // умнее, чаще, проще; крупнейший, величайшие.

@@ -19,6 +19,7 @@ export const UKRAINIAN = describeReading({
       'ці ка ця ць', 'сі са с ха', 'ою а', 'ею я а ея', 'ом - о', 'ем ь -', 'єм й', 'аю ай ая', 'ю я ь й', 'я й ь',
       'и а -', 'і а - ь', 'лу ло л ла', 'ку ка ко к', 'у а -', 'ла ло л', 'ка ко к', 'ва в во', 'а -',
     ],
+    smallWordsAfterHyphen: ['но', 'таки', 'то', 'бо'],
     prefixesAndEndings: { 'не-': 'not' },
     comparison: {
       comparative: [{ takenOff: 2, endings: wordSet('а е і ого ої ому ій у ою им ими их ім') }],

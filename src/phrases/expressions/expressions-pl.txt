@@ -134,6 +134,7 @@ brać się w garść	to get ahold of yourself, to get your act together
 brać się za bary	to come to terms with (to accept or resign yourself to something emotionally painful)
 brać sobie do serca	to take to heart
 brać udział	to participate, to take part, to join in
+brać udział w	to take part in
 brać w rachubę	to take into account
 brać w łapę	to take a bribe, to be on the take
 brać w łeb	to die on the vine, to fizzle
@@ -407,12 +408,14 @@ dobrej nocy	^ have a good night
 dobry wieczór	^ good evening
 dobrze się bawić	to have a good time
 dobrze wychowany	well-brought-up, well-mannered
+dochodzić do	to reach; to happen
 dochodzić do siebie	to recover, to recuperate; to come around, to come to your senses
 dochodzić do skutku	to come off, to come through (come to fruition)
 dochodzić do wniosku	to come to a conclusion, to reach a conclusion
 dochodzić do władzy	to come to power
 dodawać dwa do dwóch	to put two and two together (to figure something out; to deduce or discern something)
 dodać dwa do dwóch	to put two and two together (to figure something out; to deduce or discern something)
+dojść do	to reach, to get to; to happen (doszło do wypadku: an accident happened)
 dojść do siebie	to recover, to come round
 dojść do skutku	to come off, to come through (come to fruition)
 dojść do wniosku	to come to a conclusion, to reach a conclusion
@@ -450,6 +453,7 @@ dzień przy dniu	daily, day after day, day in, day out, every day
 dzień w dzień	daily, day after day, day in, day out, every day
 dzień za dniem	daily, day after day, day in, day out, every day
 dziwić się	to be surprised
+dzięki temu	thanks to this, because of this
 dziś na jutro	in good time, in advance
 dźwigać na barkach	to carry a weight on your shoulders, to carry the weight of the world
 en bloc	en bloc
@@ -775,6 +779,7 @@ mieć na wszystko odpowiedź	to have an answer for everything
 mieć nadzieję	to hope
 mieć nóż na gardle	to be in a tight spot
 mieć ochotę	to feel like, to want to
+mieć ochotę na	to feel like (having or doing)
 mieć olej w głowie	to have all your marbles
 mieć pecha	to be unlucky
 mieć pieniędzy jak lodu	to have money to burn
@@ -1179,6 +1184,7 @@ nie ma za co	you're welcome
 nie ma zmiłuj	no rest for the weary, no rest for the wicked
 nie mam pieniędzy	I have no money
 nie mieć pojęcia	to not have a clue (to have no knowledge about a topic or situation)
+nie mieć racji	to be wrong
 nie mieć serca	to be insensitive and ruthless; to not have the heart to
 nie mów	don't say, don't tell; you don't say! (surprise)
 nie mówiąc o	let alone, to say nothing of, not to mention; all the more
@@ -1694,6 +1700,7 @@ robić w konia	to deceive, to trick
 robić wodę z mózgu	to do a snow job
 robić wrażenie	to make an impression
 robić z igły widły	to make a big fuss about something small
+robić zakupy	to do the shopping
 robić zdjęcia	to take photos
 rosnąć jak na drożdżach	to mushroom (to grow quickly)
 rozchodzić się po kościach	to get off scot-free
@@ -2340,12 +2347,15 @@ wziąć się w półki	to hold yourself higher than your hips
 wziąć się za bary	to come to terms with (to accept or resign yourself to something emotionally painful)
 wziąć sobie do serca	to take to heart
 wziąć udział	to participate, to take part, to join in
+wziąć udział w	to take part in
 wziąć w łapę	to take a bribe, to be on the take
 wziąć w łeb	to die on the vine, to fizzle
 wziąć z sufitu	to pull out of thin air, to confabulate, to cook up, to make up
 wziąć za dobrą monetę	to take at face value (to accept something is true despite doubts)
 wziąć za pewnik	to take for granted
 wziąć ślub	to get married
+wzruszać ramionami	to shrug your shoulders
+wzruszyć ramionami	to shrug your shoulders
 wóz albo przewóz	sink or swim, do or die; take it or leave it
 wąchać kwiatki od spodu	to push up daisies (to be dead)
 własnym sumptem	at your own cost
@@ -2540,7 +2550,9 @@ zadzwoń na pogotowie	call an ambulance
 zadzwoń na policję	call the police
 zadzwoń na straż pożarną	call the fire brigade
 zajmować się	to deal with; to look after
+zajmować stanowisko	to hold a position (on a question or in a job)
 zająć się	to take care of, to deal with
+zająć stanowisko	to take a position (on a question)
 zajść w ciążę	to fall pregnant (to become pregnant)
 zajść za skórę	to get on someone's wick, to get in someone's hair, to get under someone's skin
 zakochany po uszy	madly in love, head over heels in love
@@ -2682,6 +2694,7 @@ złożyć z urzędu	to remove from office (to force someone out of an official p
 łapać za słówka	close to 'to pick holes in what someone says'
 łaski bez	^ thanks for nothing
 łatwo powiedzieć	easier said than done
+ława przysięgłych	jury
 łeb w łeb	neck and neck (having the same speed or results)
 łgać jak najęty	to lie through your teeth
 łysy jak kolano	bald as a coot, bald as a billiard ball

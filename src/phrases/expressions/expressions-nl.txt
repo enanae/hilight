@@ -56,6 +56,8 @@ adel verplicht	a high position brings duties
 af en toe	now and then, sometimes
 afscheid nemen	to say goodbye
 afscheid nemen van	to say goodbye to
+akkoord gaan	to agree
+akkoord gaan met	to agree to
 al dan niet	or ... not
 al dente	al dente
 al lang	for a long time already
@@ -731,6 +733,7 @@ ook alweer	again (hoe heet je ook alweer?: what is your name again?)
 op apegapen liggen	to struggle for breath; to be in a bad state (exhausted or close to death)
 op basis van	on the basis of, based on
 op de been	on your feet, up and about
+op de been krijgen	to get (people) together; to get somebody back on their feet
 op de bonnefooi	without a plan, in an improvised fashion
 op de hak nemen	to make fun of
 op de helling zetten	to jeopardize
@@ -1233,6 +1236,7 @@ zijn licht opsteken	to inform yourself
 zijn mannetje staan	to be assertive, hold your own
 zijn oren spitsen	to prick up your ears
 zijn pappenheimers kennen	to know who you are dealing with, to know your people
+zijn schouders ophalen	to shrug your shoulders
 zijn slag slaan	to take advantage of an opportunity when it presents itself
 zijn snor drukken	to shirk; to abscond; to slip away
 zijn steentje bijdragen	to contribute, to do your bit

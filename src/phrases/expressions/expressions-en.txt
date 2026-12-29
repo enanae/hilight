@@ -1156,7 +1156,7 @@ break the story	^ to be the first to address or publicize an issue, often a news
 break the web	^ to be talked about by everyone online
 break the wheel	to end a pattern of oppression, inequality, injustice, or abuse
 break through	to get past something in the way
-break up	to end a relationship; to separate into pieces
+break up	to end a relationship, to break into pieces
 break up with	to end a romantic relationship with
 break upon the wheel	to execute using a breaking wheel
 break with	^ to cease having a positive connection with (a person, group, movement, etc)
@@ -5657,7 +5657,7 @@ look over	to check quickly
 look the other way	to pretend not to see something wrong
 look the part	^ to appear suitable for a particular kind of work, position or role
 look through	to read quickly; to see from one side to the other
-look up	to search for in a book or list; to raise your eyes; to get better
+look up	to raise your eyes, to look for something in a book or list; to get better
 look up to	to admire, to respect
 look upon	^ to think of in a certain way, to regard
 loop in	to include in communications about something; to keep informed about something

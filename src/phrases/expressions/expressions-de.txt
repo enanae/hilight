@@ -635,6 +635,7 @@ eine scheibe abschneiden	to take a leaf out of someone's book
 eine schippe drauflegen	to make an additional effort
 eine schraube locker haben	to have a screw loose
 eine unerwartete wendung nehmen	to take an unexpected turn
+einen Eid ablegen	to take an oath
 einen besuch abstatten	to pay a visit
 einen blick werfen	to take a look
 einen bären aufbinden	to trick; to cheat someone
@@ -1144,6 +1145,8 @@ mit bewerfen	to throw at someone or something
 mit bloßem auge	with the naked eye
 mit buhlen	to have an affair with, to be engaged in a dalliance
 mit dem feuer spielen	to play with fire
+mit den Achseln zucken	to shrug your shoulders
+mit den Schultern zucken	to shrug your shoulders
 mit den schultern zucken	to shrug
 mit den wimpern klimpern	to flutter your eyelashes
 mit den wölfen heulen	to follow the masses
@@ -1636,6 +1639,7 @@ sich einschleichen	to creep in; to sneak in; to slink in
 sich einschmeicheln	to win somebody's favour by flattery
 sich einschreiben	to enrol, to sign up
 sich einschränken	to cut down on spending
+sich einsetzen für	to stand up for, to work for (a cause)
 sich einspielen	to warm up
 sich einstellen	to prepare (for), to adjust (to); to appear, to set in
 sich eintreten	to get something in your foot by stepping on it
@@ -2658,3 +2662,5 @@ zwischen den zeilen lesen	to read between the lines
 überhaupt nicht	not at all
 überspringen zu	to jump over
 übertreten zu	to join (another faith, party, etc.); to convert to
+von dort an	from then on; from there on
+von hier an	from here on

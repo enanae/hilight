@@ -204,3 +204,7 @@ ondt	Noun	pain (det gør ondt: it hurts); evil
 flydende	Adjective	fluent; liquid, floating
 herren	Noun	the gentleman, the man
 herren	Proper noun	the Lord (God)
+kl	Adverb	o'clock (kl. 8: at 8 o'clock)
+mikroovnen	Noun	the microwave oven
+jeans	Noun	jeans
+kollision	Noun	collision, crash

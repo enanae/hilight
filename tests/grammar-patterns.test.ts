@@ -404,6 +404,12 @@ describe('the Danish learner list, A1 to B2 (17 Dec)', () => {
     expect(shown(0, ['kan', 'kunne'], ['ikke', 'ikke'], ['komme', 'komme'])).toBe('modal verb + verb');
     expect(shown(0, ['har', 'have'], ['spist', 'spise'])).toBe('har + participle');
   });
+
+  it('find "være ved at" with its subject inside, and not the "ved at" of "by doing" (29 Dec)', () => {
+    const doing = 'være … ved at + verb';
+    expect(shown(0, ['var', 'være'], ['drengene', 'dreng'], ['ved', 'ved'], ['at', 'at'], ['pakke', 'pakke'])).toBe(doing);
+    expect(shown(0, ['er', 'være'], ['skabt', 'skabe'], ['ved', 'ved'], ['at', 'at'], ['spare', 'spare'])).not.toBe(doing);
+  });
 });
 
 describe('the Swedish learner list, A1 to B2 (17 Dec)', () => {

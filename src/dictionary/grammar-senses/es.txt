@@ -15,7 +15,7 @@ por	Preposition	through, along, around
 con	Preposition	with
 para	Preposition	for
 para	Preposition	to, in order to
-entre	Preposition	between, among
+entre	Preposition	between, among (que entre: that goes in, that comes in)
 sobre	Preposition	about; on, over
 desde	Preposition	from, since
 sin	Preposition	without
