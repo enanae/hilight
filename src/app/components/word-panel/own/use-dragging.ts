@@ -52,7 +52,7 @@ interface Press {
   area: AreaName;
   start: Finger;
   isMouse: boolean;
-  /** It is in the part that scrolls, where a finger that moves up or down scrolls. */
+  /** It is text, where a finger that moves up or down scrolls. */
   canScroll: boolean;
   /** The finger has rested on it. */
   isLoose: boolean;
@@ -125,7 +125,7 @@ class Hands {
     if (!event.isPrimary || event.button !== 0 || !target || isField(target) || target.closest('.edit-panel-foot')) return;
     stopJiggle(this.popup()!);
     const part = partAt(target);
-    this.begin(event, target, { id: part && part.id !== 'word' ? part.id : null, area: part?.area ?? 'panel', canScroll: target.closest('.own-panel-info') !== null });
+    this.begin(event, target, { id: part && part.id !== 'word' ? part.id : null, area: part?.area ?? 'panel', canScroll: target.closest('.own-panel-info') !== null || isTextOnLine(target) });
     if (performance.now() - this.scrolledAt >= AFTER_SCROLL) this.waitForRest(isChangingPanel() ? HOLD.edited : part && OFTEN.has(part.id) ? HOLD.often : HOLD.usual);
   }
 
@@ -312,6 +312,9 @@ class Hands {
     isGrasped.value = false;
   }
 }
+
+/** A definition under the word looks like what scrolls below it, so a finger that swipes over it does not lift it either. */
+const isTextOnLine = (target: HTMLElement): boolean => target.closest('.word-panel-low-line') !== null && target.closest('button') === null;
 
 const NOWHERE: Meant = { strip: null, place: null };
 

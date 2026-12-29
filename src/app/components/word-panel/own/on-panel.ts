@@ -7,6 +7,9 @@ import { areaOf, type AreaName, type Panel } from '../../../../word-panel/panel'
 import type { PartId } from '../../../../word-panel/parts';
 import { chosenPart } from './open-in-editor';
 
+/** px along each side of the panel: --panel-gutter. */
+export const GUTTER = 16;
+
 export interface DrawnOnPanel {
   id: PartId;
   area: AreaName;
@@ -45,12 +48,12 @@ export function boxOf(elements: readonly HTMLElement[]): DOMRect {
 /** The part of the panel that scrolls, where there is one. */
 export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
 
-/** What the settings are open for is in sight above them (the panel's settings take room from what scrolls). */
-export function showChosenPart(popup: HTMLElement): void {
+/** Scrolls what is read until this part is in sight. What stands elsewhere always is. */
+export function showPart(popup: HTMLElement, id: PartId): void {
   const scrolls = scrollingPart(popup);
-  const chosen = scrolls?.querySelector('[data-panel-chosen]');
-  if (!scrolls || !chosen) return;
-  const [box, part] = [scrolls.getBoundingClientRect(), chosen.getBoundingClientRect()];
+  const [first] = elementsOf(id);
+  if (!scrolls || !first || !scrolls.contains(first)) return;
+  const [box, part] = [scrolls.getBoundingClientRect(), first.getBoundingClientRect()];
   if (part.top < box.top || part.height > box.height) scrolls.scrollTop += part.top - box.top;
   else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
 }

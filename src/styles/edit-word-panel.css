@@ -86,6 +86,11 @@
   background: var(--desk);
   box-shadow: var(--shadow-menu);
 }
+/* On a phone, clear of the clock. */
+.edit-panel-choices-above {
+  top: max(var(--space-4), env(safe-area-inset-top, 0px));
+  inset-inline: var(--space-4);
+}
 .edit-panel-choices > * {
   flex: none;
 }
@@ -276,6 +281,10 @@
 .own-loose {
   scale: 1.08;
   transition: scale var(--dur-fast) ease-out;
+}
+/* What is read is as wide as the panel, and would be cut at its edges. */
+.own-panel-info .own-loose {
+  scale: 1.02;
 }
 /* Where it stood is an empty place until it is let go. */
 /* Lit up when something is put down, and an empty place while it is held: the shape of the button in it. */

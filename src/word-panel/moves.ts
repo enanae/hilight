@@ -3,7 +3,7 @@
  * full takes nothing more, and what is put there as a button becomes an icon if only the icon fits.
  */
 import { canStandUnderMore, isButton, part, type Look, type PartId } from './parts';
-import { areaOf, areaOfOnly, areaWith, isFullRow, isIn, isLooseRow, lookIn, panelOfOnly, rowPlace, SIDES, withArea, withCorner, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
+import { areaOf, areaOfOnly, areaWith, hasItsOwnPlace, isFullRow, isIn, isLooseRow, lookIn, panelOfOnly, rowPlace, SIDES, withArea, withCorner, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
 import { asItFits, fitsInRow, fitsOnLine, lineButtons } from './room';
 
 /** A place on the panel, counted without the part that is moved. */
@@ -82,7 +82,7 @@ function roomySpot(area: Area, placed: Placed, { letters, width }: Room): Spot {
 
 /** Where something new goes when the reader has not said where. */
 function firstSpot(area: Area, id: PartId, look: Look, room: Room): Spot {
-  if (look === 'line') return { on: 'line', index: LAST, ...(id !== 'definition' && id !== 'article' && { side: 'under' }) };
+  if (look === 'line') return { on: 'line', index: LAST, ...(id !== 'definition' && !hasItsOwnPlace(id) && { side: 'under' }) };
   // The definition is what most readers want first.
   if (look === 'full') return { on: 'shown', index: id === 'definition' ? 0 : area.shown.length };
   if (id !== 'close') return roomySpot(area, { id, look }, room);

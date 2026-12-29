@@ -5,7 +5,7 @@
  */
 import type { JSX, Ref } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { footStart, isFullRow, isLooseRow, lookIn, panelFor, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
+import { footStart, isFullRow, isLooseRow, lookIn, panelFor, rowsToRead, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
 import { withLetters } from '../../../../word-panel/moves';
 import { widthInRow } from '../../../../word-panel/room';
 import { isButton, type PartId } from '../../../../word-panel/parts';
@@ -19,7 +19,7 @@ import { LineRow } from '../LowLine';
 import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
-import { drawnAs, ON_LINE } from './on-panel';
+import { drawnAs, GUTTER, ON_LINE } from './on-panel';
 import { isPlainButton, openedPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull } from './PartInFull';
@@ -35,8 +35,6 @@ export interface OwnPanelPlace {
   bodyRef: Ref<HTMLDivElement>;
 }
 
-/** px along each side of the panel: --panel-gutter. */
-const GUTTER = 16;
 /** px at each side of `.word-panel-low`, which its outlines need. */
 const LINE_PADDING = 8;
 
@@ -51,6 +49,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
   const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width });
   const letters = `own-panel own-letters-${panel.letters}`;
   const foot = footStart(panel);
+  const read = rowsToRead(panel);
   const rows = (some: Area['rows']) => <Rows rows={some} area="panel" subject={subject} letters={panel.letters} />;
   return (
     <PopupLayout
@@ -59,7 +58,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
       bodyRef={bodyRef}
       controls={
         <>
-          {foot > 0 && <div class={`hl-popup-controls own-panel-rows ${letters}`}>{rows(panel.rows.slice(0, foot))}</div>}
+          {foot > read && <div class={`hl-popup-controls own-panel-rows ${letters}`}>{rows(panel.rows.slice(read, foot))}</div>}
           <div class={`hl-popup-controls word-panel-controls word-panel-controls-low ${letters}`}>
             <div class="word-panel-band own-panel-rows">{rows(panel.rows.slice(foot))}</div>
           </div>
@@ -73,7 +72,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
       <div ref={itself} class={`word-panel-low ${letters}`} style={{ '--panel-book-size': `${fontSize.value}px` }}>
         <Line line={panel.line} subject={subject} />
         {subject.offers}
-        <ToRead panel={panel} subject={subject} />
+        <ToRead panel={panel} subject={subject} rows={read > 0 ? rows(panel.rows.slice(0, read)) : null} />
       </div>
     </PopupLayout>
   );
@@ -153,18 +152,19 @@ function putDefinition(line: HTMLElement): void {
   line.dataset.definition = width <= line.parentElement!.clientWidth - 2 * LINE_PADDING ? 'beside' : 'below';
 }
 
-/** What is read under the line: what is always shown, then what a button has opened. */
-function ToRead({ panel, subject }: { panel: Panel; subject: Subject }): JSX.Element | null {
+/** What is read under the line: what is always shown, `rows` with texts among them, then what a button has opened. */
+function ToRead({ panel, subject, rows }: { panel: Panel; subject: Subject; rows: JSX.Element | null }): JSX.Element | null {
   const opened = openedPart('panel');
   const more = opened === 'more' ? panel.more : null;
   const extra = opened !== null && opened !== 'more' && lookIn(panel, opened) !== 'full' ? [opened] : [];
-  const isEmpty = panel.shown.length + extra.length === 0 && !more;
+  const isEmpty = panel.shown.length + extra.length === 0 && !rows && !more;
   useEffect(subject.onResize, [isEmpty]);
   if (isEmpty) return null;
   const inFull = (area: AreaName) => (id: PartId) => <PartInFull key={id} id={id} area={area} subject={subject} asked={id === opened} />;
   return (
     <ScrollsInPanel onResize={subject.onResize}>
       {panel.shown.map(inFull('panel'))}
+      {rows && <div class="own-panel-rows">{rows}</div>}
       {/* What a button has opened stands there for now only, and is no part to move. */}
       {extra.map((id) => (
         <PartInFull key={id} id={id} subject={subject} asked />

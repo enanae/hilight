@@ -11,7 +11,8 @@ export function watchDroppedFiles(open: (files: File[]) => void): () => void {
   let isOwnDrag = false;
   const stop = new AbortController();
   const { signal } = stop;
-  window.addEventListener('dragstart', () => (isOwnDrag = true), { signal, capture: true });
+  // One that the page has stopped never ends, so it is not counted.
+  window.addEventListener('dragstart', (event) => (isOwnDrag = !event.defaultPrevented), { signal });
   window.addEventListener('dragend', () => (isOwnDrag = false), { signal, capture: true });
   window.addEventListener('dragover', (event) => hasFiles(event) && event.preventDefault(), { signal });
   window.addEventListener(

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { changeFor } from '../src/word-panel/both-kinds';
 import { add, move, putBack, takeAway, withLetters, withLook, without } from '../src/word-panel/moves';
-import { areaWith, footStart, isIn, lookIn, panelFor, rowPlace, type Area, type Panel } from '../src/word-panel/panel';
+import { areaWith, footStart, isIn, lookIn, panelFor, rowPlace, rowsToRead, type Area, type Panel } from '../src/word-panel/panel';
 import { isButton, isFor, looksOf, PARTS, type Look, type PartId } from '../src/word-panel/parts';
 import { fitsInRow } from '../src/word-panel/room';
 import { FIXED_PARTS, STARTING_NAMES, STARTING_PANELS } from '../src/word-panel/starting-panels';
@@ -183,6 +183,17 @@ describe('any arrangement', () => {
     const large = withLetters(standard, 3, PHONE);
     expect(everythingOn(large)).toEqual(everythingOn(standard));
     for (const row of large.rows) expect(row.length === 1 || fitsInRow(row, 3, PHONE)).toBe(true);
+  });
+});
+
+describe('what is read together', () => {
+  it('goes down to the last text before the levels, also with a button between two texts', () => {
+    const foot = [[{ id: 'levels', look: 'name' }]] as const;
+    const [button, text] = [[{ id: 'fix', look: 'icon' }], [{ id: 'forms', look: 'full' }]] as const;
+    const read = (...rows: Area['rows']) => rowsToRead({ line: [], shown: [], rows: [...rows, ...foot] });
+    expect(read(button)).toBe(0);
+    expect(read(button, text, button)).toBe(2);
+    expect(rowsToRead({ line: [], shown: [], rows: [...foot, text] })).toBe(0);
   });
 });
 

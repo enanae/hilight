@@ -197,17 +197,16 @@
   min-height: 0;
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4));
   padding: var(--space-2) var(--space-4);
-  max-height: 40vh;
+  max-height: min(40vh, var(--own-read-most, 40vh));
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
   cursor: auto;
-  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }
 .own-panel-below {
   position: absolute;
   /* Down to the edge of what scrolls, which reaches a little further than its text. */
-  inset: auto 0 calc(-1 * var(--space-2));
+  inset: auto 0 calc(-1 * var(--space-2) - 1px);
   display: flex;
   align-items: center;
   gap: var(--gap-parts);
@@ -228,6 +227,11 @@
   inset: auto 0 100%;
   height: var(--space-8);
   background: linear-gradient(to top, var(--panel-head), transparent);
+  pointer-events: none;
+}
+/* With little room only the last line fades out. */
+.own-panel-fades {
+  height: 0;
   pointer-events: none;
 }
 /* In a card with less room than that, this is what gets lower, and the word's line stays. */
@@ -312,6 +316,12 @@
   flex-wrap: wrap;
   gap: 0 var(--gap-groups);
   list-style: none;
+}
+
+/* Text is as large wherever the reader puts it. */
+.own-panel-info,
+.own-panel-rows {
+  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }
 
 /* --- The rows of buttons --- */

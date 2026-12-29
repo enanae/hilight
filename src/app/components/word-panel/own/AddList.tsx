@@ -19,8 +19,8 @@ export interface AddListProps {
   subject: Subject;
   /** px, without the space along the panel's edges. */
   width: number;
-  /** Just before the panel is changed. */
-  onChange(): void;
+  /** Just before this is added to the panel or taken back. */
+  onChange(id: PartId): void;
   onPress(id: PartId, event: PointerEvent): void;
 }
 
@@ -45,7 +45,7 @@ export function AddList({ subject, width, onChange, onPress }: AddListProps): JS
   wasThere.current ??= new Set(ALL.filter((id) => isAdded(panel, id)));
   const offered = ALL.filter((id) => isFor(id, kind) && subject.says(id) && (!wasThere.current!.has(id) || !isAdded(panel, id)));
   const press = (id: PartId) => {
-    onChange();
+    onChange(id);
     const before = added.current.get(id);
     if (!isAdded(panel, id)) added.current.set(id, panel);
     changePanel(lang, changeFor(panel, kind, (now) => (!isAdded(panel, id) ? add(now, id, width) : before && areaWith(before, id) ? putBack(now, id, before, width) : without(now, id))));

@@ -6,8 +6,10 @@
   /* The panel's two tones, the other way round: the bar and the settings have the one that the levels above them have not. */
   --desk: var(--panel-head);
   --paper: var(--panel-foot);
-  /* Seen behind the round corners: the same as the levels and the arrows above it lie on. */
-  background: var(--paper);
+}
+/* Seen behind the round corners under it, and always where the levels are, also while the panel moves. */
+.word-panel-edited > .word-panel-controls-low {
+  box-shadow: var(--shadow-up), 0 var(--layer-radius) 0 var(--panel-foot);
 }
 .word-panel-low-card .edit-panel-foot {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -221,7 +223,11 @@
 [data-panel-chosen].own-line-part > button {
   outline-offset: -2px;
 }
+/* Text on the word's line has buttons right above it, so the outline is inside, and the text keeps clear of it. */
 [data-panel-chosen].own-line-part > :not(button) {
+  margin-inline: calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  outline-offset: -2px;
   border-radius: var(--radius);
 }
 /* What has no shape of its own stands close to the lines above and below it, and has room only to the sides. */
