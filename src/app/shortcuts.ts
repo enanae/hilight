@@ -635,5 +635,7 @@ export function handleKeydown(event: KeyboardEvent): void {
       return;
     }
   }
+  // The place a letter opens may start in a field: G's own "g" was typed into the Reading log's search (29 Dec 2026).
+  if (shortcut.letter) event.preventDefault();
   shortcut.run(event);
 }

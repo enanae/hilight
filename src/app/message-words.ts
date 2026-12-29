@@ -9,11 +9,15 @@ import type { Level } from '../types';
 /** What a correction did to a word, said as the end of a full sentence: "Albus is now one word" (Ane, 8 Dec). */
 const CORRECTION_SAID = /^(.+?) (is now one word|is no longer one word|is now looked up as it is written, but only here|now has its own level|is no longer split|is no longer ignored)$/u;
 
+/** Begins what is said of an undone change that is not about one word; its colon does not follow a word. */
+const TAKEN_BACK = 'Taken back: ';
+
 /**
  * "hermana: Learning" split at its colon, or a correction's sentence ("Albus is now one word") split before what
  * happened, or null for a message that is not about one word. `joiner` is what stands between the two.
  */
 export function wordAndState(message: string): { word: string; state: string; joiner: string } | null {
+  if (message.startsWith(TAKEN_BACK)) return null;
   const said = CORRECTION_SAID.exec(message);
   if (said) return { word: said[1]!, state: said[2]!, joiner: ' ' };
   const at = message.indexOf(': ');
@@ -78,7 +82,7 @@ export function undoneMessage(message: string, backTo?: string): string {
   const said = wordAndState(message);
   if (said && backTo) return `${said.word}: back to ${backTo}`;
   if (said && said.joiner === ': ') return `Undid ${said.state} for ${said.word}.`;
-  return `Taken back: ${message}`;
+  return `${TAKEN_BACK}${message}`;
 }
 
 /** From this many letters on, a message beside a button runs down a phone's screen in a narrow column. */
