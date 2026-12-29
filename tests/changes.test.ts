@@ -10,6 +10,7 @@ function levelsHere(start: Record<string, Level>): LevelsHere & { now: Record<st
     now,
     load: async () => {},
     level: (_language, word) => now[word] ?? 0,
+    levelWord: (_language, word) => word,
     set: async (_language, entries) => {
       const before = entries.filter(({ word, level }) => (now[word] ?? 0) !== level).map(({ word }) => ({ word, level: now[word] ?? 0 }));
       for (const { word, level } of entries) now[word] = level;

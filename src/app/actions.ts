@@ -7,7 +7,7 @@ import type { Level, LevelMerge } from '../types';
 import { levelOf as levelDef } from '../levels/config';
 import { countSavedWords } from './home-screen-invite';
 import { vocabulary } from '../vocab/vocabulary';
-import { forgetChange, recordChange, takeBackChange } from '../vocab/changes';
+import { forgetChange, recordChange, takeBackChange, wordChanges } from '../vocab/changes';
 import { bookHoldsBlock } from '../vocab/book-scan';
 import { moveRecords } from '../practice/store';
 import { analyserBookText } from '../text/analysers/index';
@@ -62,11 +62,11 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelAfter = new Map(merged.flatMap((m) => m.before.map(({ word }) => [word, m.level] as const)));
   const before = merged.flatMap((m) => m.before);
+  const after = (word: string) => levelAfter.get(word) ?? 0;
   // Kept in Changes too, where it can be undone for 30 days.
-  const recorded = recordChange(lang, cause, before, (word) => levelAfter.get(word) ?? 0);
+  const recorded = recordChange(lang, cause, before, after);
   const takeBack = async () => {
-    const words = before.map(({ word, level, changed }) => ({ word, before: level, ...(changed !== undefined && { changed }), after: levelAfter.get(word)! }));
-    const back = await takeBackChange({ language: lang, cause, words }, vocabulary);
+    const back = await takeBackChange({ language: lang, cause, words: wordChanges(before, after) }, vocabulary);
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;

@@ -165,7 +165,7 @@ function* rowsOf(words: ReadonlyMap<string, Level> | undefined): Generator<WordL
 }
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
-  const memory = createWordsInMemory(forms, rank);
+  const memory = createWordsInMemory(forms, rank, left);
   const { loaded, unread, under, hows, scripts, held, heldOf, datesOf, keyOf, shownLevel, apply, formsShowing, rowOf } = memory;
   const listeners = new Set<(change: VocabChange) => void>();
 
@@ -182,15 +182,6 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   const reader = createWordReader({ forms, memory, unsaved, consolidate, notify });
   const { wordsOf } = reader;
   followForms({ forms, memory, unsaved, consolidate, readInFlight: reader.readInFlight, notify });
-
-  /** Forms with a level of their own, of words the reader leaves as they are (forms-left.ts), show it from now on. */
-  function keepApart(language: string, given: readonly WordLevel[]): void {
-    const leftAlone = left(language);
-    for (const { word, level } of given) {
-      const key = keyOf(language, word);
-      if (level !== 0 && key !== word && leftAlone.has(key)) heldOf(language).set(word, key);
-    }
-  }
 
   return {
     load: (language) => wordsOf(language).then(() => undefined),
@@ -255,7 +246,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       const apart = held.get(language);
       if (apart) for (const { word, level } of next) if (level === 0) apart.delete(word);
       // An undo of joined forms (changes.ts) gives each its own level again: they are kept apart from now on.
-      if (exact) keepApart(language, next);
+      if (exact) memory.keepApart(language, next);
       // A word whose level was taken away shows none: not that of another word its spelling may be a form of.
       if (!exact) for (const { word, level } of entries) if (level === 0 && shownLevel(language, words, word) !== 0) forms?.keepItself?.(language, word);
       // Told before it is stored: the page shows a level the moment it is set (a mark is drawn on the word as the

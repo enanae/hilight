@@ -17,7 +17,7 @@ import { isSameDay } from '../days';
 import type { Level } from '../types';
 import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from './db';
 import { leaveForms } from './forms-left';
-import { putBack } from './put-back';
+import { putBack, type EarlierLevel } from './put-back';
 import { connectionLost, isLostConnection } from '../storage';
 
 /** How long a change can be undone. */
@@ -73,6 +73,8 @@ export interface ChangeRecord {
 export interface LevelsHere {
   load(language: string): Promise<void>;
   level(language: string, word: string): Level;
+  /** The word whose level the given word shows: its dictionary form. */
+  levelWord(language: string, word: string): string;
   set(language: string, entries: { word: string; level: Level; changed?: number }[], options?: { exact?: boolean; dated?: boolean }): Promise<{ word: string; level: Level }[]>;
 }
 
@@ -134,6 +136,10 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
   );
 }
 
+/** Each word of a change: `before` is its level before it, with its date, `after` the level it was given. */
+export const wordChanges = (before: readonly EarlierLevel[], after: (word: string) => Level): WordChange[] =>
+  before.map(({ word, level, changed }) => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }));
+
 /**
  * Keep a change to many words. `before` is each word's level before it, with its date (what vocabulary.set returned), `after` the
  * level it was given. Words whose level did not change are left out; with none left, nothing is kept. Returns the
@@ -142,12 +148,11 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
 export async function recordChange(
   language: string,
   cause: ChangeCause,
-  before: readonly { word: string; level: Level; changed?: number }[],
+  before: readonly EarlierLevel[],
   after: (word: string) => Level,
   now = Date.now(),
 ): Promise<string | null> {
-  const words = before
-    .map(({ word, level, changed }): WordChange => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }))
+  const words = wordChanges(before, after)
     // Of a word whose forms were joined, each form is kept: an undo gives every one of them its own level again.
     .filter((w) => cause.kind === 'forms' || w.before !== w.after);
   if (words.length === 0) return null;
@@ -260,7 +265,7 @@ export async function planUndo(change: UndoableChange, levels: LevelsHere): Prom
 export async function takeBackChange(change: UndoableChange, levels: LevelsHere): Promise<{ word: string }[]> {
   const { back } = await planUndo(change, levels);
   // Else the forms were joined again the next time the words are read.
-  if (change.cause.kind === 'forms') leaveForms(change.language, back.map(({ word }) => word));
+  if (change.cause.kind === 'forms') leaveForms(change.language, [...new Set(back.map(({ word }) => levels.levelWord(change.language, word)))]);
   // On the very rows the change wrote (a form's own row too), each with its level and date before the change (putBack).
   return putBack(levels, change.language, back);
 }
