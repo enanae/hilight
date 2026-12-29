@@ -4,7 +4,7 @@ import { phraseStore, type SavedPhrase } from '../../../phrases/store';
 import { PHRASE_PRACTICE_KEY, records, saveRecord, type RecordsKey } from '../../../practice/store';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 
 /** The level the item shows in the book. */
 export function levelOfItem(lang: string, config: LevelConfig, item: string): Level {

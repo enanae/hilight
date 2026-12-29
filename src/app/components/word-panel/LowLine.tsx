@@ -21,7 +21,8 @@ import { FromSentence } from '../FromSentence';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { retryDefinition } from '../../open-word';
-import { glossSenses, meaningParts, type Sense } from './senses';
+import { meaningParts } from '../../../dictionary/explanation';
+import { glossSenses, type Sense } from './senses';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
 import type { ShownParts } from './use-word-parts';
@@ -479,15 +480,15 @@ export function PhraseLowLine(props: {
   }, [made]);
   // Download pressed: the download starts at once and the translation follows, in the line itself (A-009).
   const [fetching, setFetching] = useState(false);
-  // The download's progress, said in the line where "Download needed" stood: 0 to 1 downloading, -1 translating
+  // The download's progress, said in the line where "Offline translation" stood: 0 to 1 downloading, -1 translating
   // (or not yet started), null not working. No second line comes and goes under it, so the panel keeps its height.
   const [progress, setProgress] = useState<number | null>(null);
   const downloaded = useRef(false);
   // The translation made after that download: the line shows it at once, saved or not (Ane, 18 Dec: the line still
-  // said "Download needed" with the translation under it).
+  // named the download with the translation under it).
   const [fetched, setFetched] = useState<string | null>(null);
   // Why the download or its translation stopped: the line says it failed, the whole reason is its title, and Download
-  // is offered again (it went back to "Download needed", as if nothing had been tried).
+  // is offered again (it went back to naming the download, as if nothing had been tried).
   const [failure, setFailure] = useState<string | null>(null);
   const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
   const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');

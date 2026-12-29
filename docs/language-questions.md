@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 100 questions about a language, in 140 places in 80 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 101 questions about a language, in 146 places in 84 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -100,7 +100,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Is there a table of word forms? | file | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which dictionary form is meant most often? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
-| How did earlier versions of HiLight choose that form? | own steps |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |
+| How did earlier versions of HiLight choose that form? | own steps | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which endings can be taken off when no table knows the word? | own steps | ● |  |  | ● |  | ● | ● |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● | ● | ● | ● |
 | Is the table asked before an ending is guessed? | setting | ? | ? | ? | ● | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ● | ● | ● | ● | ● |
 | Does the table need help with endings it does not list? | own steps | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? |
@@ -181,10 +181,11 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Question | Answer is | en | es | fr | de | it | pt | ko | ja | zh | ar | ru | uk | hi | th | vi | tr | id | pl | nl | sv | nb | da | fi |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Which set phrases does it have? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| Which set phrases do everyday sentences use most, to offer as wrong answers in Practice? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which grammar patterns are explained? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | How do its verbs work (endings, pronouns, helping verbs)? | words | ? | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Can a set phrase be found when its first word changes form? | setting |  | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● |  |  | ? | ? | ● | ? | ● | ● | ● | ● | ● | ● |
-| When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● | ? | ? | ? | ? | ? | ? |  | ? |  | ? | ? |  |  | ● | ● | ● | ? |
+| When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● | ? | ? | ? | ? | ? | ? |  | ? |  | ? | ? |  |  | ● | ● | ● |  |
 | Which words are grammar words, by type? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which grammar words does the older, shorter list have? | words | ● | ● | ● | ● | ● | ● | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Are many of its words only one or two characters long? | setting |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -192,6 +193,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 <details><summary>Where the code asks, and which field of the descriptions has the answer</summary>
 
 - Which set phrases does it have? Not in the descriptions: Its words stand in a file per language, and having the file is the answer. Asked in `phrases/expressions.ts#files`; data: `src/phrases/expressions` Korean’s stand among its grammar patterns (patterns-ko-phrases.txt), and many Chinese ones in the language pack.
+- Which set phrases do everyday sentences use most, to offer as wrong answers in Practice? Not in the descriptions: Its phrases stand in a file per language, and having the file is the answer. Asked in `practice/listed-phrases.ts#everyday`; data: `src/practice/everyday-phrases`
 - Which grammar patterns are explained? Not in the descriptions: Its words stand in a file per language, and having the file is the answer. Asked in `phrases/grammar-patterns.ts#files`, `phrases/grammar-patterns.ts#intoName`; data: `src/phrases/patterns`
 - How do its verbs work (endings, pronouns, helping verbs)? Answered in `phrases.verbs`. Also asked in no other place
 - Can a set phrase be found when its first word changes form? Answered in `phrases.expressionMatching`. Also asked in no other place

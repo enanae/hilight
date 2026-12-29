@@ -52,7 +52,7 @@ darısı başına	may you be next (said after good news)
 görüşmek üzere	see you later, until we meet again
 iğne atsan yere düşmez	packed with people, so crowded that you cannot move
 rica ederim	you're welcome; please, I beg you
-yalancıyı sikmiyorlar tabii	you are lying shamelessly (vulgar)
+yalancıyı sikmiyorlar tabii	you are lying shamelessly (very rude)
 şaka maka	joking aside, believe it or not
 bir türlü	just cannot, however hard you try; somehow
 buradan karşıya yol olur	there is a huge amount of it, or it is very long
@@ -105,7 +105,7 @@ bir tek	only, a single
 bir yerde	somewhere
 bir yere kadar	up to a point
 bir çok	many
-bir şekilde	in a way (adil bir şekilde: fairly); somehow
+bir şekilde	somehow; in a certain way (sessiz bir şekilde: quietly)
 biraz daha	a little more
 biraz sonra	in a little while
 biraz önce	a moment ago
@@ -198,7 +198,7 @@ her yerde	everywhere
 her şeye rağmen	in spite of everything
 herhangi bir	any
 herhangi bir şey	anything
-herhangi biri	anyone; any one of them
+herhangi biri	anyone, anybody; any one of them
 hizmet etmek	to serve
 hiç de	not at all
 hiç mi hiç	not at all
@@ -208,9 +208,9 @@ hiçbir şekilde	in no way
 hiçbir şey	nothing
 hiçbir şey olmamış gibi	as if nothing had happened
 iddia etmek	to claim
-ifade etmek	to express, to say
+ifade etmek	to express; to mean
 ihtiyacı var	needs, is in need of
-ikna etmek	to persuade
+ikna etmek	to persuade, to convince
 ilk başta	at first
 ilk defa	for the first time
 ilk kez	for the first time
@@ -218,7 +218,7 @@ ilk olarak	first of all
 inkar etmek	to deny
 ister istemez	whether you want to or not
 itiraz etmek	to object
-iş yapmak	to do business, to work
+iş yapmak	to do a job, to work; to do business
 işaret etmek	to point, to point out
 işin aslı	the truth of the matter
 kabul etmek	to accept, to admit
@@ -230,7 +230,7 @@ kendi kendine	to yourself, by yourself
 kitap okumak	to read a book
 kontrol etmek	to check, to control
 kısa bir süre sonra	a short time later
-kısa sürede	in a short time
+kısa sürede	soon, in a short time (en kısa sürede: as soon as possible)
 kısa zamanda	in a short time
 mücadele etmek	to fight, to struggle
 mümkün değil	it is not possible
@@ -321,7 +321,7 @@ ziyaret etmek	to visit
 özellikle de	especially
 öğle yemeği	lunch
 şu an	now, at the moment
-şu ana kadar	until now
+şu ana kadar	until now, so far; ever
 şu sıralar	these days
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 birden çok	more than one, several
@@ -420,7 +420,7 @@ tanıştığımıza memnun oldum	nice to meet you
 çok yaşayın	bless you (after a sneeze)
 # Added 28 Dec 2026, evening: long definitions of phrases met often, said shortly; phrases that open a story.
 aynı zamanda	at the same time; also
-bu yüzden	that is why, therefore
+bu yüzden	so, that is why
 bu nedenle	that is why, therefore
 üst üste	one on top of the other; in a row
 baş başa	alone together, face to face

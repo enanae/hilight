@@ -156,7 +156,7 @@
 लिया	Verb	took
 लिया	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
 आदि	Noun	and so on, etc.; beginning
-बात	Noun	thing said, words; matter, thing
+बात	Noun	thing, matter; talk (बात करना: to talk)
 रहते	Verb	live, stay; keep on (घूमते रहते: keep wandering)
 मिलकर	Adverb	together, jointly
 गले	Noun	throat, neck (गले लगाना: to hug)
@@ -309,7 +309,7 @@
 मांग	Verb	to ask for
 लूट	Noun	robbery, loot
 लूट	Verb	to rob
-डर	Noun	fear
+डर	Noun	fear (डर लगना: to be afraid)
 डर	Verb	to be afraid
 चमक	Noun	shine, brightness
 चमक	Verb	to shine
@@ -321,8 +321,8 @@
 उतार	Verb	to take off, to bring down
 बांध	Noun	dam
 बांध	Verb	to tie
+बोल	Verb	speak, say
 बोल	Noun	words (of a song)
-बोल	Verb	to speak
 जाँच	Noun	investigation, check; test
 जाँच	Verb	to check, to examine
 जांच	Noun	investigation, check; test
@@ -353,3 +353,31 @@
 देंगे	Helping verb	done, often for somebody else, after another verb (लिख दिया: wrote it down)
 लेंगे	Verb	they will take, you will take
 लेंगे	Helping verb	done, often for yourself, after another verb (खा लिया: ate it up)
+नमस्ते	Interjection	hello; goodbye
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+अधिकतर	Adverb	mostly, usually
+अधिकतर	Adjective	most
+पास	Adverb	near, with (मेरे पास: I have)
+किसी	Pronoun	someone, anyone
+शादी	Noun	wedding, marriage (शादी करना: to marry)
+सारे	Adjective	all, whole
+सारा	Adjective	all, whole
+सारी	Adjective	all, whole
+कहते	Verb	say, call
+बना	Verb	made, was made; became
+पूरी	Adjective	whole, all, complete
+पूरा	Adjective	whole, all, complete
+पूरे	Adjective	whole, all, complete
+पीछे	Adverb	behind, after, back
+काफ़ी	Adverb	quite, very; enough
+काफ़ी	Adjective	enough, a lot of
+मेहनत	Noun	hard work, effort
+जैसा	Adjective	like, similar to, as
+अंदर	Adverb	inside, in
+कौनसा	Determiner	which, what
+खाते	Verb	eat
+जितना	Adjective	as much as, as
+यकीन	Noun	belief, trust, certainty
+अरब	Noun	billion; Arab
+तरफ़	Noun	side, direction, way
+नफ़रत	Noun	hatred (नफ़रत करना: to hate)

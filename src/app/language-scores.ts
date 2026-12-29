@@ -5,11 +5,11 @@
  * "I am learning", Help, Features and Compare all follow from them (run `node tools/site-pages/build.mjs` after a
  * change), so a language leaves beta as soon as it passes on new text.
  *
- * How a score is measured: about 150 words of text that no check or build tool has used before are opened in the
+ * How a score is measured: 150 to 300 different words of text that no check or build tool has used before are opened in the
  * app, with the sentence translation the phone makes, and each word's first definition is judged in its sentence.
  * Fit is the share that fits; misleading is the share whose definition points the wrong way. Words with no record
- * are left out. The texts, verdicts and method are on the language readiness page (section "New scores on text never
- * used before") and in the project folder language-scores-15dec/.
+ * are left out. The texts, verdicts and method are in the project folder
+ * language-rounds/full-review-29dec/; earlier ones are in language-scores-15dec/.
  */
 import { OFFERED } from '../languages/all';
 import type { LanguageScore, PhraseHelpScore } from '../languages/shape';
@@ -36,7 +36,7 @@ export function isBeta(code: string): boolean {
  * How well the app marks expressions ("sin embargo") and grammar patterns ("tener que" + verb) in a language, measured
  * on text no check or build tool had used before: 40 random marks judged in their sentences, and 25 random sentences
  * read for common expressions and grammar a learner would want explained but the app left unmarked. The texts,
- * verdicts and method are on the phrase and grammar help page (project folder phrase-grammar-check/).
+ * verdicts and method are in the project folder language-rounds/full-review-29dec/; earlier ones are in phrase-grammar-check/.
  */
 /** The rule for promising expression and grammar help in a language: at least this share of marks right… */
 export const LEAST_PHRASES_RIGHT = 85;

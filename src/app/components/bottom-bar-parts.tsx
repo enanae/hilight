@@ -4,10 +4,9 @@
  * to the bar changes its pictures in Settings too.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { percentText } from '../../percent';
+import { shareText } from '../../percent';
 import { pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
-import { readShareText } from '../shelf';
 import { Icon } from './Icon';
 
 /** "2 pages left in this chapter". */
@@ -31,7 +30,7 @@ export function PagesLeft({ pages }: { pages: number }): JSX.Element {
 export function ShareOfBook({ share }: { share: number }): JSX.Element {
   return (
     <>
-      <b>{readShareText(share)}</b> of the book
+      <b>{shareText(share)}</b> of the book
     </>
   );
 }
@@ -71,7 +70,7 @@ export function NameAndPlace({ title, lang, id, children }: { title: string; lan
 export function KnownWords({ known }: { known: number }): JSX.Element {
   return (
     <span class="footline-known" dir="ltr">
-      <b>{percentText(known)}</b> known
+      <b>{shareText(known)}</b> known
     </span>
   );
 }

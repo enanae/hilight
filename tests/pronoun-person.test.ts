@@ -16,7 +16,7 @@ function at(sentence: string, word: string) {
 describe('which person "sie" is, by the verb beside it (language readiness, 14 Dec: "sie" showed "she" for "they")', () => {
   beforeAll(async () => {
     const tables = (language: string) => {
-      const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
+      const index = JSON.parse(readFileSync('public/forms/tables.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
       return joinTables(index.languages[language]!.files.map((file) => parseFormTable(gunzipSync(readFileSync(`public/forms/${file.path}`)).toString('utf8'))));
     };
     setFormTable('de', tables('de'));

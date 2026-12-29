@@ -11,7 +11,8 @@ import type { Level } from '../../../types';
 import { ignoredIn } from '../../../vocab/ignored-words';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { itemsOnLists, wordList } from '../../../vocab/word-lists';
-import { isPractised, phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
+import { isPractised } from '../../warm-up';
 
 /** The words and phrases a list gives now, at any level: not the ones known today, ignored words or deleted phrases. */
 export function itemsOfList(lang: string, id: string, recordOf: (item: string) => PracticeRecord | undefined, now: number): string[] {

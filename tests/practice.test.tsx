@@ -311,7 +311,7 @@ describe('practice: the start', () => {
     await save(['casa', 'perro', 'gato', 'mesa', 'silla']);
     // casa and perro are due again, gato not yet; mesa and silla were never practised.
     saveRecord('es', 'casa', { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
-    saveRecord('es', 'perro', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    saveRecord('es', 'perro', { box: 0, due: NOW - DAY_MS, missed: true, step: 0, level: 1 });
     saveRecord('es', 'gato', { box: 2, due: NOW + DAY_MS, step: 0, level: 1 });
     sessionSize.value = 'all';
     // The clock at the test's own day: on the real day, two weeks after NOW, the line also said "Some have waited
@@ -574,7 +574,7 @@ describe('practice: three steps', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     saveRecord('es', 'perro', { box: 3, due: NOW, step: 3, level: 1, passes: 1 });
     saveRecord('es', 'gato', { box: 1, due: NOW, step: 1, level: 1 });
-    saveRecord('es', 'mesa', { box: 0, due: NOW, step: 0, level: 1 });
+    saveRecord('es', 'mesa', { box: 0, due: NOW - DAY_MS, step: 0, level: 1 });
     await open();
     await start();
     const missed = ['gato', 'mesa'];
@@ -1146,7 +1146,8 @@ describe('phrases in practice (P9)', () => {
     await answer(false);
     expect(records('es', PHRASE_PRACTICE_KEY)['de vez']).toMatchObject({ step: 0, missed: true });
     cleanup();
-    await open();
+    // The next day: a phrase missed today waits until then, as a word does.
+    await open({ now: () => NOW + DAY_MS });
     await start();
     // One step easier: the same gap, and three of the reader's phrases to pick the one that fills it.
     expect(task()).toBe('Pick the phrase');

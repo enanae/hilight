@@ -302,7 +302,7 @@ function readDefinition(html: string): Line {
   // Over nested senses, a description alone is their heading, not a definition of its own.
   const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
   const link = formOfLink(body);
-  let text = reference || heading ? '' : withoutEmptyNotes(readableDefinition((body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim()));
+  let text = reference || heading ? '' : withoutEmptyNotes(tidyDefinition((body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim()));
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
@@ -365,17 +365,56 @@ const PERIOD_NOTE = new RegExp(String.raw`\s*\[(?:(?:first|chiefly) )?(?:note \d
  */
 const USE_NOTE = /\s*\[(?:\([^()]*\) )?(?:with\b|auxiliary |\+|(?:in)?transitive\b|reciprocal\b)(?:[^[\]]|\[[^\]]*\])*\]/gu;
 
+/** Words of a bracket that says how or of what a word is used, which its synonyms leave out: "(of an animal …)", "(polite, …)". */
+const USE_WORDS = String.raw`refers?|impl(?:y|ies|ying)|used|uses|formal|polite|plural|singular|case|clause|speaker|sentence|slang|derogatory|translated|connotation|when|if|only|not|e\.g|i\.e`;
+const USE_OPENS = String.raw`of|in|on|for|from|with|before|after|always|also|as|both|either|or|someone|sometimes|often|usually|typically|chiefly|mainly|especially|esp|introduc\w+`;
+
+/**
+ * A long explanation in round brackets, after two or more English words that already say the same: "list, register,
+ * roll (register or roll of paper consisting of an enumeration or compilation of a set of possible items)" (Russian
+ * список, 28 Dec 2026). It explains the English words, which the reader knows. One word alone keeps its explanation,
+ * which tells which of its meanings is meant ("party (a political group …)"), and so do a name ("Frankfurt, Frankfurt
+ * am Main (the largest city in Hesse …)"), an example with its translation ("(word: translation)") and a note on use.
+ */
+const LONG_EXPLANATION = new RegExp(
+  String.raw`(?=\s*\()(?<=(?:^|; )\p{Ll}[^;()]*, [^;()]*)\s*\((?!(?:${USE_OPENS})\b)(?![^:“"]*[:“"][^)]*\))(?!(?:[^()]|\([^()]*\))*\b(?:${USE_WORDS})\b)(?:[^()]|\([^()]*\)){41,}\)`,
+  'gu',
+);
+
+/** Words that open a note on a word instead of its meaning, before a colon: "passive of", "used to express", "generally". */
+const NOTE_WORDS = String.raw`of|in|also|genitive|sense|title|used|uses?|with|as|about|after|before|forms?|prefix|suffix|particle|followed|indicat\w*|express\w*|marks?|denotes|only|especially|generally|rare|very|short|lit|kind|type|name|someone|something|person|any|command|question|pronoun|marker|abbreviation|introduc\w*|that|which|who|nouns?|verbs?|female|feminine`;
+
+/**
+ * An English word explained after a colon, as nearly every definition on Wiktionary's Indonesian and Thai pages is:
+ * "screen: surface on which pictures, electronic data, etc, may be displayed". Written with brackets, as the other
+ * languages have it, the word panel sets the explanation smaller, and Practice can ask for "screen" (29 Dec 2026).
+ * Where the words after the colon are the meaning, they stay: "hollow container: bowl, vessel, etc.", and Norwegian
+ * "flamme opp: to flare up", which names a phrase.
+ */
+const EXPLAINED_AFTER_COLON = new RegExp(
+  String.raw`^(?!.*\b(?:${NOTE_WORDS})\b[^:]*:)(?!(?!to )[^:]*: to )((?:to |an? |the )?[a-z][a-z'-]*(?: [a-z'-]+){0,3}(?:, [a-z'-]+(?: [a-z'-]+){0,3}){0,4}): (?!(?:to )?[^ ,;]+(?:[,;]|$))(?!(?:to )?[^ ,;]+ [^ ,;]+[,;].*\betc\b)([^:]{12,}?)\.?$`,
+  'u',
+);
+
+/** What a small word is for, before the words that say what it means: Polish ponad "denotes location; above, over". */
+const PURPOSE_NOTE = /^(?:denotes|introduces|used to (?:call|express|indicate|list|place|show)) [^;:]*[;:] (?!also\b|denotes|introduces|used\b)/u;
+
 /** A definition without the notes in square brackets that do not say what the word means (ORIGIN_NOTE, PERIOD_NOTE, USE_NOTE). */
 export function withoutNotes(text: string): string {
   return text.replace(ORIGIN_NOTE, '').replace(PERIOD_NOTE, '').replace(USE_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
 }
 
-/**
- * A definition's text as the app shows it: no pointers to parts of the page it does not show, no notes in brackets on
- * where the word came from, when, or how it is used, readable measure words.
- */
-export function readableDefinition(text: string): string {
+/** A definition's text without pointers to parts of the page it does not show, or notes, and with readable measure words. */
+function tidyDefinition(text: string): string {
   return readableMeasureWords(withoutNotes(withoutPointers(text)));
+}
+
+/** What a word for a woman is beside the word for a man, after the words that say what it means: Spanish abuela "grandmother, female equivalent of abuelo". */
+const FEMALE_NOTE = /(?<=\p{L}.*)[,;] (?:female|feminine) equivalent of \S+$/u;
+
+/** A definition's text as the app shows it: tidied, with EXPLAINED_AFTER_COLON in brackets, and without LONG_EXPLANATION, PURPOSE_NOTE or FEMALE_NOTE. */
+export function readableDefinition(text: string): string {
+  return tidyDefinition(text).replace(EXPLAINED_AFTER_COLON, '$1 ($2)').replace(LONG_EXPLANATION, '').replace(PURPOSE_NOTE, '').replace(FEMALE_NOTE, '');
 }
 
 /**
@@ -388,11 +427,16 @@ export function sameDefinition(shown: string, kept: string): boolean {
   return shown === kept || shown === readableDefinition(kept) || shown === readableGloss(kept);
 }
 
-/** The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing changes. */
+/**
+ * The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing
+ * changes. Two that would read the same keep their explanations, which alone tell them apart (Polish upamiętniać "to
+ * commemorate, to mark": with a ceremony, or as a memorial).
+ */
 export function readableEntry(entry: DictionaryEntry): DictionaryEntry {
   const tidy = (definitions: Definition[]) => {
-    const made = definitions.map((d) => {
-      const text = readableDefinition(d.text);
+    const readable = definitions.map((d) => readableDefinition(d.text));
+    const made = definitions.map((d, at) => {
+      const text = readable.filter((other) => other === readable[at]).length > 1 ? tidyDefinition(d.text) : readable[at]!;
       return text === d.text ? d : { ...d, text };
     });
     return made.some((d, at) => d !== definitions[at]) ? made : definitions;

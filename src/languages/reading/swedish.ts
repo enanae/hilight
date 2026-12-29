@@ -4,6 +4,12 @@ import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
+/** How a sentence begins that leaves out its "jag" or "vi". The verbs are seldom said there about somebody else. */
+const SUBJECT_LEFT_OUT = {
+  verbs: wordSet('känner kände förväntar förväntade bestämde bestämmer ångrar ångrade vänder vände använde använder gläder gladde skyndar bryr klippte klipper lärde befinner befann närmar unnade klarade anmälde förväntat väntat bestämt lärt använt klippt ångrat känt'),
+  after: wordSet('och men har hade inte'),
+};
+
 export const SWEDISH = describeReading({
   code: 'sv',
   phrases: {
@@ -26,7 +32,7 @@ export const SWEDISH = describeReading({
       reflexive: {
         // The treebank marks none as reflexive, so the counted list was empty.
         // With the spoken spellings books also print ("mej", "dej", "sej"), as the separable-verb copy had them.
-        pronouns: { sig: third(), sej: third(), mig: person('1s', 'jag'), mej: person('1s', 'jag'), dig: person('2s', 'du'), dej: person('2s', 'du'), oss: person('1p', 'vi'), er: person('2p', 'ni') },
+        pronouns: { sig: third(), sej: third(), mig: person('1s', 'jag', { subjectLeftOut: SUBJECT_LEFT_OUT }), mej: person('1s', 'jag', { subjectLeftOut: SUBJECT_LEFT_OUT }), dig: person('2s', 'du'), dej: person('2s', 'du'), oss: person('1p', 'vi', { subjectLeftOut: SUBJECT_LEFT_OUT }), er: person('2p', 'ni') },
         dictionary: 'sig',
         name: (verb) => `${verb} sig`,
         verbOf: () => null,
@@ -54,12 +60,15 @@ export const SWEDISH = describeReading({
       notBefore: {
         // "få rätt till asyl" is to get the right to it; "med ens eget namn" is with your own name.
         'få rätt': wordSet('till att'),
+        // "jag går om en minut" is in a minute; "gå om honom" to pass him.
+        'gå om': wordSet('en ett två tre fyra fem tio några ungefär natten dagen morgonen kvällen'),
         'med ens': wordSet('eget egen egna'),
         // "ett skåp stod till vänster om honom": a cupboard stood on his left.
         'stå till': wordSet('vänster höger'),
       },
       passive: { by: 'av', helpers: wordSet('är var blev blir bli blivit vara varit'), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
       verbsWithOtherFirstLetter: new Set(['vara']),
+      formOnlyAfter: { sätta: { satt: wordSet('har hade ha') } },
       strongParticiple: /(en|na)$/u,
     },
   },

@@ -11,8 +11,8 @@ export const ITALIAN = describe({
       words: ['volpe', 'cane'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 93, misleading: 4, measured: '2026-12-24' },
-    phraseScore: { right: 81, misleading: 14, missed: 6, grammar: true, measured: '2026-12-17' },
+    definitionScore: { fit: 95, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 92.5, misleading: 5, missed: 3.3, grammar: true, measured: '2026-12-29' },
     formExample: ['andiamo', 'andare'],
   },
   writing: {

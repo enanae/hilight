@@ -56,3 +56,242 @@ giật bắn	Verb	to jump with fright
 thấp tè	Adjective	very low
 thấp tịt	Adjective	very low
 kế nhiệm	Verb	to succeed (someone), to take over from
+muay thái	Noun	Thai boxing
+đầu nậu	Noun	middleman, dealer (often shady)
+đường ống	Noun	pipe, pipeline
+vụ án	Noun	court case, criminal case
+máy fax	Noun	fax machine
+lâm trường	Noun	forestry farm
+bà cụ	Noun	old woman
+thế là	Conjunction	and so, and then
+vậy là	Conjunction	and so, so then
+qui định	Noun	rule, regulation; to lay down (a rule)
+cổ phần hóa	Verb	to turn into a company with shares
+sau này	Adverb	later, in the future
+nghĩa là	Conjunction	that is, which means
+hốt hoảng	Adjective	in a panic, frightened
+bì thư	Noun	envelope
+ngày đêm	Adverb	day and night
+phân cấp	Verb	to hand powers down to lower levels
+qui mô	Noun	scale, size
+bù loong	Noun	bolt (for fastening)
+ngày một	Adverb	more and more each day
+nhắn tin	Verb	to send a text message
+làm thuê	Verb	to work for hire
+làm mướn	Verb	to work for hire
+sàn đấu	Noun	ring (for a fight)
+qui hoạch	Verb	to plan (a town or land use)
+như thế nào	Adverb	how
+như thế này	Adverb	like this
+do vậy	Conjunction	therefore, so
+dù vậy	Conjunction	even so, still
+đối chất	Verb	to question witnesses face to face
+tỏ vẻ	Verb	to seem, to show (a feeling)
+vi tính	Noun	computer, computing
+đánh cá	Verb	to fish; to bet
+trưởng thôn	Noun	head of a village
+già làng	Noun	village elder
+dân làng	Noun	villagers
+quí hiếm	Adjective	rare and valuable
+tỉ thí	Verb	to compete in a fight
+quân y	Noun	army medical service
+đáng lẽ	Adverb	should have, by rights
+nhà đầu tư	Noun	investor
+nhà khoa học	Noun	scientist
+nhà thầu	Noun	contractor
+nhà trai	Noun	the groom's family
+nhà riêng	Noun	private home
+nhà văn hóa	Noun	community centre
+tùy thân	Adjective	carried on you (of papers)
+gặp mặt	Verb	to meet in person
+sụt giảm	Verb	to fall, to drop
+va đập	Verb	to knock against
+mặt biển	Noun	surface of the sea
+cửa biển	Noun	mouth of a river at the sea
+tin vui	Noun	good news
+tật nguyền	Adjective	disabled
+đánh đập	Verb	to beat up
+bị thương	Verb	to be injured
+em út	Noun	youngest brother or sister
+rờn rợn	Adjective	a little scary, creepy
+vợ con	Noun	wife and children
+cha anh	Noun	fathers and elder brothers, the older generation
+loại trừ	Verb	to rule out, to get rid of
+đầu tàu	Noun	railway engine; leader
+lão nông	Noun	old farmer
+ốm đau	Adjective	ill, in poor health
+bom đạn	Noun	bombs and bullets
+cùi tay	Noun	elbow
+cay cực	Adjective	bitter and miserable
+túng quẫn	Adjective	desperately poor
+sứ quán	Noun	embassy
+chị ta	Pronoun	she, her
+trình diện	Verb	to report in person
+săn lùng	Verb	to hunt for
+truy lùng	Verb	to hunt down
+truy quét	Verb	to track down and clear out
+tư trang	Noun	personal belongings
+bước đi	Noun	step, pace
+nếu như	Conjunction	if
+lù lù	Adverb	in plain sight, looming
+thương thảo	Verb	to negotiate
+phiên tòa	Noun	court hearing, trial
+tòa soạn	Noun	newspaper office
+cấp nước	Verb	to supply water
+đồ nghề	Noun	tools of a trade
+thì ra	Adverb	it turns out
+lớn khôn	Verb	to grow up
+căn bệnh	Noun	illness, disease
+quay phim	Verb	to film
+ra vào	Verb	to go in and out
+gõ cửa	Verb	to knock on the door
+hóa giải	Verb	to settle, to defuse
+bừng bừng	Adjective	burning, blazing
+trông chờ	Verb	to wait and hope for
+khuyên can	Verb	to advise against
+khuyên răn	Verb	to give good advice, to warn kindly
+xem lại	Verb	to look at again
+êm đẹp	Adjective	smooth, without trouble
+một nửa	Noun	half
+non trẻ	Adjective	young and new
+lính thủy	Noun	sailor (in the navy)
+cháy bỏng	Adjective	burning, strong (of a wish)
+xuống đường	Verb	to take to the streets
+đêm tối	Noun	dark night
+vanh vách	Adverb	by heart, without a mistake
+trai trẻ	Noun	young man; young and strong
+hạng mục	Noun	item, part (of a project)
+tái nghiện	Verb	to go back to drugs
+tấm gương	Noun	mirror; good example
+ông bầu	Noun	manager (of a team or a singer)
+võ sư	Noun	martial arts master
+vật vạ	Verb	to lie about wretchedly
+có nghĩa	Verb	to mean
+chưa thể	Adverb	cannot yet
+máy ghi âm	Noun	voice recorder
+làm gương	Verb	to set an example
+phiêu bạt	Verb	to drift from place to place
+bám trụ	Verb	to stay put, to hold on
+xây lắp	Verb	to build and fit out
+tứ tán	Verb	to scatter in all directions
+xuất trình	Verb	to show (papers)
+đặt cược	Verb	to place a bet
+cụ già	Noun	old person
+việt kiều	Noun	Vietnamese person living abroad
+đường ray	Noun	railway track
+phạm luật	Verb	to break the law or the rules
+lán trại	Noun	huts, camp
+ủy quyền	Verb	to give someone the power to act for you
+công luận	Noun	public opinion
+viện trưởng	Noun	head of an institute
+đặc nhiệm	Adjective	special (of a task or a unit)
+căn vặn	Verb	to question closely
+sơ sót	Noun	small mistake
+khu tập thể	Noun	block of shared flats
+tươi đẹp	Adjective	fresh and beautiful
+mỹ nghệ	Noun	arts and crafts
+trách cứ	Verb	to blame
+bốc vác	Verb	to load and unload
+nghỉ tay	Verb	to take a break from work
+bà mẹ	Noun	mother
+rất đỗi	Adverb	very, extremely
+í ới	Adverb	calling out to each other
+bão lũ	Noun	storms and floods
+xin phép	Verb	to ask permission
+hương nhang	Noun	incense
+thù hận	Verb	to hate; hatred
+vong hồn	Noun	soul of a dead person
+hồn ma	Noun	ghost
+râu tóc	Noun	beard and hair
+chừng như	Adverb	it seems
+vàng vọt	Adjective	sickly yellow
+trú chân	Verb	to stay for a short while
+gây lộn	Verb	to quarrel, to pick a fight
+xuôi ngược	Verb	to go up and down, to go back and forth
+len lách	Verb	to squeeze through
+len lỏi	Verb	to make your way through
+tức thời	Adverb	at once, immediately
+quai hàm	Noun	jaw
+lên đường	Verb	to set off
+lăn xả	Verb	to throw yourself into
+linh tính	Noun	gut feeling
+mách bảo	Verb	to tell, to advise
+chữa cháy	Verb	to put out a fire
+cửa kính	Noun	glass door, window
+hiện thời	Adverb	at present
+hiện giờ	Adverb	now, at the moment
+sụt sùi	Verb	to sob quietly
+ngật ngưỡng	Adjective	swaying, unsteady
+đẫy đà	Adjective	plump
+bủng beo	Adjective	pale and sickly
+nguôi ngoai	Verb	to calm down, to ease (of grief)
+thành hôn	Verb	to get married
+héo mòn	Verb	to wither away
+thầy cô	Noun	teachers
+tủi nhục	Adjective	humiliated, full of shame
+bề dày	Noun	thickness; long experience
+cuộc chơi	Noun	game
+hùng dũng	Adjective	brave and strong
+tù túng	Adjective	cramped, trapped
+mang thai	Verb	to be pregnant
+sinh nở	Verb	to give birth
+cải hóa	Verb	to change a person for the better
+ghê rợn	Adjective	horrifying
+làm đồng	Verb	to work in the fields
+tập họp	Verb	to gather
+tề chỉnh	Adjective	neatly dressed, tidy
+thả sức	Adverb	as much as you like
+đùa vui	Verb	to joke, to have fun
+lối thoát	Noun	way out
+kinh hoảng	Adjective	terrified
+trộm cắp	Verb	to steal
+nghiện hút	Verb	to be addicted to drugs
+ít lâu	Noun	a short while
+nhao nhao	Verb	to shout all at the same time
+nghĩa tình	Noun	love and loyalty
+đi nữa	Particle	even if, no matter (at the end)
+nhạt phai	Verb	to fade
+bêu xấu	Verb	to shame in public
+biển số	Noun	number plate
+thu hẹp	Verb	to narrow, to reduce
+kêu gào	Verb	to scream, to cry out
+hăm dọa	Verb	to threaten
+xảy ra	Verb	to happen
+định thần	Verb	to pull yourself together
+kiệm lời	Adjective	saying little
+ngõ ngách	Noun	lanes and alleys
+tù đày	Verb	to be put in prison
+lái buôn	Noun	trader
+hoàng cung	Noun	royal palace
+có tiếng	Adjective	famous
+bánh kẹo	Noun	cakes and sweets
+sông nước	Noun	rivers and lakes
+to bự	Adjective	huge
+vùng cao	Noun	highlands
+ngày trước	Adverb	in the past
+gầm rú	Verb	to roar
+màu da	Noun	skin colour
+nhớp nháp	Adjective	sticky
+heo hắt	Adjective	dreary, lonely
+quàng quạc	Adverb	quacking
+trôi dạt	Verb	to drift
+làm bạn	Verb	to make friends, to be friends
+nhạc điệu	Noun	melody
+tỉnh giấc	Verb	to wake up
+trưởng ban	Noun	head of a committee
+bán rong	Verb	to sell in the street
+buồn thảm	Adjective	sad, mournful
+ban giám hiệu	Noun	school management
+nhiễm bệnh	Verb	to catch a disease
+ước chừng	Verb	to estimate; about
+thoạt đầu	Adverb	at first
+cao giá	Adjective	expensive
+thêm bớt	Verb	to add and take away
+khô cứng	Adjective	dry and hard
+lui cui	Adverb	busy with something, bent over
+công nhân viên	Noun	workers and staff
+nức lòng	Adjective	overjoyed
+một mạch	Adverb	without stopping
+giấy khen	Noun	certificate of merit
+một cách	Particle	in such a way (makes an adverb)
+không chỉ	Conjunction	not only

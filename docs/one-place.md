@@ -25,9 +25,9 @@ A difference between two screens can be meant. Then the one file says so, with t
 
 | Rule | Decided in | Held by |
 |---|---|---|
-| Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
+| Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
-| Which downloaded voice reads each language | `CHOICES` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |
+| Which downloaded voice reads each language | `CHOICES` and `ON_IPHONE` in `scripts/fetch-voices.mjs`, which writes `src/voice/voices.json`; which of Supertonic's ten voices: `speakerOf` in `src/voice/supertonic.ts` | `tests/built-in-voices.test.ts` |
 | Which words a downloaded voice makes ready before Listen is pressed, and which word it makes first | `sayAhead` in `src/voice/built-in-voice.ts`, `src/voice/speech-turns.ts` | `tests/voice-ahead.test.ts` |
 | How a downloaded voice is played, and that Safari, and every browser on an iPhone or iPad, plays it as a sound file | `src/voice/play-sound.ts` | `tests/play-sound.test.ts` |
 | When a word or a phrase is read aloud as it is opened: once, and a phrase only when the reader has finished picking it | `readOpenedAloud` in `src/app/listen.ts`, asked in `src/app/open-word.ts` | `e2e/read-aloud.e2e.mjs` |
@@ -52,10 +52,13 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How many words were looked up for every 100 read in a chapter | `chapterRates` in `src/diary/look-ups.ts` | `tests/progress.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
 | What is downloaded, when, and what works without internet: [`downloads.md`](downloads.md) | `src/downloads/` fetches, checks, stores and removes. `src/app/download-state.ts` says how far a download is | `tests/guards/one-place.test.ts` |
+| What is the definition and what is the explanation in brackets after it, on a short line and in a definition made of two words ("banana + leaf") | `src/dictionary/explanation.ts` | `tests/compound-entry.test.ts`, `tests/word-panel-senses.test.ts` |
+| Which pieces of a Korean word may be its parts, and what each means there | `src/dictionary/korean-parts.ts` | `tests/korean-parts.test.ts` |
+| Which page of the dictionary a word is read from, and when a word printed with a capital is a name before it is an ordinary word | `src/dictionary/ways-to-find.ts`, with the capital letters read in `src/dictionary/casing.ts` | `tests/book-names.test.ts`, `tests/casing.test.ts` |
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
 | When something stored on the device is out of date | `src/stored-versions.ts` | `tests/guards/stored-versions.test.ts`, `tests/guards/stored-definitions.test.ts` |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
-| Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `ignoreWord` in `src/app/corrections.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
+| Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `toggleName` in `src/app/word-mode.ts`: by its own sentence, `src/app/name-guess.ts`; when it begins the sentence, by the whole book, `mostlyNames` in `src/text/book-names.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | Which pages count as read for the sentence on a card in Practice | `pagesRead` in `src/app/card-sentence.ts` | `tests/card-sentence-read.test.ts` |
@@ -65,13 +68,14 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How a book's words at each level are drawn and said, and that the shares add up to 100 | `src/app/components/LevelBar.tsx` | `tests/level-bar.test.tsx` |
 | From what share how much is known is shown while reading | `SHOWN_FROM_KNOWN` in `src/app/top-strip.ts` | `e2e/top-strip.e2e.mjs` |
 | Where the reader's place in the open book is, and how much of the story is read, for the cover, Home, Contents and the place saved: after a jump it is the place left, until a page is read on from there | `src/app/reader-place.ts`; the bottom bar counts the page on screen, `storyProgress` in `src/app/story-range.ts` | `tests/guards/one-place.test.ts`, `tests/toc-panel.test.tsx`, `tests/open-book.test.ts` |
-| How a percentage is written | `src/percent.ts` | its unit tests |
+| How a percentage is written, and "Under 1%" for a share of a book that is something but not yet 1% | `src/percent.ts` | its unit tests |
 | What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
 | Which words a list gives in Practice (all of them, whatever the level), and that an answer never moves an Unknown or Known one | `src/app/components/practice/list-items.ts` | `tests/targeted-practice.test.tsx` |
 | How a list shows its words | `src/app/components/ListWords.tsx` | `e2e/targeted-practice.e2e.mjs` |
-| Which wrong answers Practice offers beside a definition: of what kind (a noun, a verb, a phrase, a grammar pattern), of what shape, and never one that names a word instead of a meaning | kinds: `src/practice/word-class.ts`; shapes: `threeChoices` in `src/practice/choices.ts`; phrases and grammar from HiLight's own lists: `src/practice/listed-phrases.ts` | `tests/practice-believable-choices.test.ts` |
+| How much of a definition is an answer to pick in Practice: without a long explanation, and with the first few of many words for the same thing | `shortMeaning` in `src/practice/choices.ts` | `tests/practice-believable-choices.test.ts` |
+| Which wrong answers Practice offers beside a definition: of what kind (a noun, a verb, a phrase, a grammar pattern), of what shape, of small words like it ("every month" beside "in front of"), and never one that names a word instead of a meaning | kinds: `src/practice/word-class.ts`; shapes: `threeChoices` in `src/practice/choices.ts`; phrases and grammar from HiLight's own lists: `src/practice/listed-phrases.ts`, the phrases those of `src/practice/everyday-phrases/` | `tests/practice-believable-choices.test.ts` |
 | What Practice says of a wrong answer that was picked: which word it belongs to, and how much of the definition is quoted | `src/practice/wrong-answer.ts`; the sentence: `src/app/components/practice/WrongAnswerLine.tsx` | `tests/practice-wrong-answer.test.tsx`, `e2e/practice-wrong-answer.e2e.mjs` |
-| Which definition Practice and Sort show for a word in its sentence, and which form of the word it is of (`printed`) | `entryForSentence` in `src/app/sentence-help.ts`, through `src/app/entry-for-card.ts` | `tests/practice-believable-choices.test.ts`, `tests/expressions.test.ts` |
+| Which definition Practice and Sort show for a word in its sentence, and which form of the word it is of (`printed`) | `entryForSentence` in `src/app/sentence-help.ts`, through `src/app/entry-for-card.ts`; for a word that shares the level of another (abuela, abuelo), `partnerEntry` there | `tests/practice-believable-choices.test.ts`, `tests/expressions.test.ts`, `e2e/practice-own-definition.e2e.mjs` |
 | What a Sort card looks its word up as | `src/app/sort-lookup.ts` | `tests/sort-lookup.test.ts` |
 | Which sentences a Sort card has and in what order, and how it says how often the word comes again | `cardSentences` and `timesAhead` in `src/pile/pile.ts` | `tests/pile.test.ts` |
 | Whether the names of the levels fit on the level buttons, on every screen that has them | `src/app/components/word-panel/LevelNamesFit.tsx`; who sees names at all, `src/app/level-names.ts` | `e2e/levels.e2e.mjs`, `tests/level-names.test.ts` |
@@ -81,7 +85,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Whether the reader is done with Practice for today, and how much was practised, for its end, its start and Home | `src/app/practice-today.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | Which words come tomorrow, and which “Practise 5 more” gives | `afterToday` in `src/app/practice-today.ts` | `tests/practice-today.test.ts` |
 | What the steps of Practice are called, on its cards, in Settings and in Help | `STEP_WORDS` in `src/practice/steps.ts`; the website's Help repeats them in `tools/site-pages/help.mjs` | `tests/practice.test.tsx` |
-| Which words Practice asks by themselves when their time comes | `comesInPractice` and `wordsInPractice` in `src/app/practice-round.ts` | `tests/practice-today.test.ts` |
+| Which words and phrases wait to be practised, for Home, for Practice’s own start and for “Done for today”, and how they are counted and named (“Practise 2 words and 1 phrase”) | `waitingItems`, `comesInPractice` and `practiseLabel` in `src/app/practice-round.ts` | `tests/practice-today.test.ts`, `e2e/practice-today.e2e.mjs` |
 | What Continue reading opens from a place over the page | `src/app/continue-reading.ts` | `e2e/practice-today.e2e.mjs` |
 | How many new words Practice brings, for Practise on Home and for “Words to practise today” | `src/practice/new-words.ts` | `tests/practice.test.tsx` |
 | How the house is drawn, and which books stand in it, for the top of the page, the Home button, the menu and the pictures in Settings and Help | `src/app/components/HouseMark.tsx`; the books: `houseHues` in `RunningHead.tsx` | `tests/house-mark.test.tsx` |

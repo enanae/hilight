@@ -258,7 +258,6 @@ fællesskab	Noun	community
 fænomen	Noun	phenomenon
 færre	Adjective	fewer
 færrest	Adjective	fewest
-færreste	Adjective	fewest (de færreste: very few people)
 fætter	Noun	cousin (male)
 føde	Verb	to give birth to
 føde	Noun	food
@@ -303,7 +302,6 @@ hed	Adjective	hot
 hedde	Verb	to be called
 hel	Adjective	whole
 helhed	Noun	whole
-helst	Adverb	preferably, most of all
 hen	Adverb	over, to (a place)
 hensyn	Noun	consideration (med hensyn til: with regard to)
 hente	Verb	to fetch, to pick up
@@ -498,7 +496,6 @@ minde	Noun	memory; memorial
 minde	Verb	to remind (minde om)
 mindes	Verb	to remember, to commemorate
 mindre	Adjective	smaller, less
-mindst	Adverb	least; at least
 mindste	Adjective	smallest, least
 miste	Verb	to lose
 moder	Noun	mother
@@ -796,7 +793,7 @@ stigende	Adjective	rising, increasing
 stigning	increase
 stik	Noun	stab, sting; plug (holde stik: to hold true)
 stikke	Verb	to stick, to sting, to stab
-stille	Verb	to put, to place
+stille	Verb	to put, to place; to ask (a question)
 stille	Adjective	quiet, still
 stille	Adverb	quietly
 stirre	Verb	to stare
@@ -1033,3 +1030,18 @@ ulykke	Noun	accident; misfortune, trouble
 licens	Noun	licence
 undskylde	Verb	to excuse; to apologise
 spekulere	Verb	to wonder; to speculate
+læge	Noun	doctor
+brusebad	Noun	shower
+ur	Noun	watch, clock
+slips	Noun	tie
+anelse	Noun	idea, hunch; a tiny bit
+nægte	Verb	to refuse; to deny
+afgå	Verb	to leave, to depart; to resign
+dér	Adverb	there
+rigtig	Adjective	right, correct; real
+beklage	Verb	to be sorry, to regret; to complain
+glædelig	Adjective	happy, merry (glædelig jul: merry Christmas)
+cirka	Adverb	about, approximately
+time	Noun	hour; lesson, class
+vej	Noun	way; road, path
+telefon	Noun	phone, telephone

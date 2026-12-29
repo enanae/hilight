@@ -5,3 +5,11 @@ er	it (for a der noun)	he; it (for a der noun)
 ist	is	is; has (as in ist gegangen: has gone)
 ist	has (as in ist gegangen: has gone)	is; has (as in ist gegangen: has gone)
 vor	in front of, before	in front of, before; of (Angst vor Hunden: fear of dogs)
+# The same texts, now under the noun in small letters (grammar-senses/words-de.txt): a pick keeps its text.
+Abgeordnete	member of parliament	
+Angehörige	relative, member	
+Angeklagte	defendant	
+Beamte	official, civil servant	
+Freundin	friend (a woman or girl), girlfriend	
+Studierende	student	
+Vorgesetzte	boss	

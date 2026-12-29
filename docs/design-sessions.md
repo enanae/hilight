@@ -36,6 +36,7 @@ When Ane says something new, that wins over this page. Write it into this page i
 - Look for ideas that differ in kind, as in section 3. One of them may take the question away, so that nobody has to choose.
 - Draw what the reader sees just after the press, and again the next time they meet the word. Behaviour is noticed later, often in another part of the app.
 - After the interviews, write the question again. In the session on Sort, the question was what to do with the "Not sure" words when Sort is closed early. The four readers asked first all wanted the definition at once. When the whole answer was given in one press, there was nothing left to lose, and the first question was gone.
+- Try what the readers are afraid of in the real app. Before the session on Ignore, all four were afraid that ignoring señora Rosa would take the word *rosa* too. It did when the name began a sentence, and nobody had noticed.
 - Give Ane the options as something to press, with what readers expected and what surprised them. Beside the drawing, show what the app has saved after each press, since that is often not on the screen.
 
 A card is right when the session is done and one choice is left, or when the question is not about how the app works for a reader.
@@ -49,6 +50,13 @@ Few screens, few themes and few pictures keep a round quick. Fewer ideas do not.
 **Look up what is settled.** Read the project notes on the screen, the style guide's part on it, and the design synthesis (`/mnt/project-files/design-synthesis/SYNTHESIS.md`): part 3 lists placements that failed, and part 4 lists looks that were turned down. Look at the other design threads too. On 27 December Ane got word panel options that ignored the panel they had just worked on, and asked how the two fitted together.
 
 **List what is good today.** Those parts stay unless there is a reason to change them. What Ane has not commented on also stays. If a control has to move or go, say so plainly on the page, because Ane notices missing buttons.
+
+**Replace, rather than add.** You can change a design that already works, but the new part takes the place of an old one. (Ane, 28 December: "you just have to replace rather than add".) Two known principles are behind this:
+
+- **One way to do each thing.** Jef Raskin called this [monotony](https://en.wikipedia.org/wiki/The_Humane_Interface) in *The Humane Interface* (2000). With two ways to do the same thing, there is more to learn and more that can go wrong. A keyboard shortcut for a button is fine: [Nielsen's heuristic 7](https://www.nngroup.com/articles/flexibility-efficiency-heuristic/) recommends shortcuts, but warns against too many duplicates.
+- **Chesterton's fence.** Don't take away a fence before you know why it was put there (G. K. Chesterton, *The Thing*, 1929). List everything necessary the old part is used for, and check that each can still be done.
+
+Say on the page which part you replace and why the new one is better.
 
 **Write one sentence that the design will be judged by**, for example: "A reader who presses a word on the bus sees its definition and marks it with one thumb, without losing their place." If a drawing is lovely but does not help with that sentence, it is an answer to another question.
 
@@ -101,8 +109,9 @@ Do this before readers or Ane see it. Press, hold, drag, slip, change your mind 
 - **After a press:** does anything move or change size? Let a script compare the places before and after, for every idea and with the longest text. When something goes away, look at the space it leaves. In the session on Sort, two places had been kept empty so that the buttons would not move, and Ane saw a "weird blank space". Put what can go away at the edge, where the rest closes up without moving the buttons.
 - **The themes:** light, sepia and dark.
 - **Trouble:** no internet, a slow answer, a wrong press.
-- **What it says:** for every sentence and number, ask “How can the app know this?” and find the answer in the code. If it cannot, say only what it does know. A drawing of 28 December said “There is no backup” to a reader whose words Safari had deleted. The app could not know that, because its note about backups was deleted with the words. Ane was the first to ask.
-- **How it says it:** put every sentence in the drawing in a text file and run `node tools/wording/check-text.mjs` on it. Then read each one yourself against [`RULES.md`](../tools/wording/RULES.md), because the tool misses a lot. It passed “Safari can delete your 50 words”, though things do not act in our text. Send new sentences to the thread that checks sentences now, not when the design is built (Ane, 28 December).
+- **What it says:** for every sentence and number, ask “How can the app know this?” and find the answer in the code. If it cannot, say only what it does know. A drawing of 28 December said “There is no backup” to a reader whose words Safari had deleted. The app could not know that, because its note about backups was deleted with the words. Ane was the first to ask. If the app has to guess, find out how often the guess is wrong, draw what the reader sees when it is, and let readers try that drawing too. In the session on Ignore, a button said “It’s a name” when the word looked like a name. It was right in every drawing, so readers liked it, and no reader had tried a wrong one when Ane asked about it.
+- **How it says it:** put every sentence in the drawing in a text file and run `node tools/wording/check-text.mjs` on it. Then read each one yourself against [`RULES.md`](../tools/wording/RULES.md), because the tool misses a lot. It passed “Safari can delete your 50 words”, though things do not act in our text. Send new sentences to the thread that checks sentences now, not when the design is built (Ane, 28 December). The same goes for the names of the options and all the text on the page for Ane. In the session on Ignore, only the sentences in the newest drawings had been checked, and Ane noticed it at once.
+- **What a button tells you before you press it:** ask readers who is speaking to whom, and what will happen. “Don’t learn it” sounded like a command to the reader. “Skip” made readers think of “Next word”. Try a new button text beside the one it would replace, with readers who have seen neither. Don’t give the answer away: let readers write their own text on an empty button first, tell them only what they want to do, and don’t show what happens after the press. In the session on Ignore, the brief and the text after the press both spoke of counting, and nine of eleven put “Don’t count” first. Without those hints, none did. Agreement between simulated readers is weak evidence, since the same model plays them all. What they misunderstand is more useful than what they prefer.
 
 If the number of combinations is large, write a script that goes through them, and look at a sample of the pictures yourself.
 
@@ -142,6 +151,9 @@ So trust a specific observation ("I pressed this and expected that") much more t
 13. When readers say what they want instead, draw it and let new readers try it before you believe it. In the session on Sort, several asked for "Not sure" to mark the word Learning by itself. Both of the readers who then tried that objected, because the app had chosen for them.
 14. Give readers a phone that is pressed with a finger, not a mouse. In the same session, buttons under the mouse turned darker, and four of six readers thought that an answer was already chosen.
 15. Let each reader see a different picture first, and tell them which parts of a drawing do nothing when pressed.
+16. In an interview, give the readers the pictures only after they have answered the questions that come before them. In the session on Ignore, all four opened the pictures first.
+17. When several readers press the same button in vain, look for the fault in your drawing before you judge the idea. In the same session, two readers pressed a level again and again, because the drawing had not been told what to do then.
+18. If you show a picture of another screen, let it hold what the reader has just done. All three who saw a list without their own words in it stopped trusting it.
 
 ### What to ask
 
@@ -324,6 +336,7 @@ Make the page work on an iPhone, since Ane often tries it there, and in dark, si
 - [ ] It answers the sentence from section 2.
 - [ ] The wide set was wide: no two options look alike without their captions.
 - [ ] Settled choices are kept, and everything moved or removed is named.
+- [ ] No new part does the same job as one that is still there, and everything necessary that a replaced part was used for can still be done.
 - [ ] The drawing uses only the app's sizes, colours, icons and parts.
 - [ ] I have tried every state in section 5, and looked at the pictures.
 - [ ] Every sentence in the drawing has been checked for what the app can know and against the rules for text.
@@ -344,6 +357,7 @@ The reader's job:
 The one sentence the design is judged by:
 Already decided, keep:
 Good about today's screen, keep:
+If a part is replaced: which one, why the new one is better, and where each thing it was used for is done now:
 Tried before and turned down:
 What must fit (words, scripts, screens, levels):
 Questions about trust, mental effort and colour to answer (section 7):

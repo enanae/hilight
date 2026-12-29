@@ -14,8 +14,6 @@
 अत्यधिक	Adjective	extreme, excessive
 अत्यधिक	Adverb	very, extremely
 अद्भुत	Adjective	wonderful, amazing
-अधिकतर	Adverb	mostly, usually
-अधिकतर	Adjective	most
 अधिकांश	Adjective	most, the majority of
 अनामिका	ring
 अनुचित	Adjective	improper, unfair
@@ -439,8 +437,7 @@
 बहुमूल्य	Adjective	precious, valuable
 बाक़ी	rest
 बाढ़	Noun	flood
-बात	Noun	thing, matter
-बात	Noun	talk
+बात	Noun	thing, matter; talk (बात करना: to talk)
 बातचीत	Noun	conversation, talks
 बादशाहत	kingdom
 बाल	Noun	hair

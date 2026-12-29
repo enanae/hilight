@@ -49,8 +49,6 @@
 бік	Noun	side
 бік	Noun	direction
 білок	Noun	protein; egg white; white of the eye
-більше	Adverb	more
-більше	Adverb	(не … більше) no longer
 більшість	Noun	most, the majority
 вадити	Verb	to harm, to be bad for
 важко	Adverb	hard, difficult; it is hard
@@ -68,7 +66,7 @@
 вдаватися	Verb	to manage, to succeed; to resort to
 вдатися	Verb	to succeed, to manage (to do something)
 вдвічі	Adverb	twice, by half
-вдень	Adverb	in the daytime
+вдень	Adverb	in the daytime; in the afternoon
 ведення	Noun	running, conducting; keeping (records)
 ведучий	host
 вентилятор	fan
@@ -133,8 +131,7 @@
 випуск	issue
 вирушити	Verb	to set off, to leave
 вирішення	Noun	solving, solution
-вирішити	Verb	to decide
-вирішити	Verb	to solve
+вирішити	Verb	to decide; to solve
 вирішувати	Verb	to decide
 вирішувати	Verb	to solve
 висвітлення	coverage
@@ -157,8 +154,6 @@
 вихід	Noun	release
 вихідний	Noun	day off (вихідні: weekend)
 вихідний	Adjective	outgoing; initial
-вище	Adverb	above
-вище	Adverb	higher
 виявити	Verb	to find, to discover; to show
 виявитися	Verb	to turn out (to be)
 виявлення	Noun	finding, detecting
@@ -201,8 +196,7 @@
 вчений	Noun	scientist, scholar
 вчений	Adjective	learned
 вчинити	Verb	to do, to act; to commit (a crime)
-вчити	Verb	to teach
-вчити	Verb	to learn
+вчити	Verb	to learn, to study; to teach
 відвідування	Noun	visit, visiting; attendance
 відвідувати	Verb	to visit; to attend
 відгук	Noun	review, comment, response
@@ -297,8 +291,7 @@
 давати	Verb	(давай) let's
 далеко	Adverb	far, far away
 дальність	range
-далі	Adverb	further
-далі	Adverb	then, next
+далі	Adverb	further; next, then
 дані	Noun	data, information
 дедалі	Adverb	more and more, increasingly
 дерев'яний	wooden
@@ -327,7 +320,7 @@
 доля	Noun	fate, destiny
 доля	Noun	share, part
 дома	Adverb	at home
-домашній	Adjective	home, domestic; homemade
+домашній	Adjective	home (домашнє завдання: homework); homemade
 донести	convey
 донецький	Adjective	of Donetsk, Donetsk (as in Donetsk region)
 доносити	convey
@@ -528,8 +521,7 @@
 керувати	Verb	to run, to manage; to drive
 керівництво	Noun	management, leaders; leadership
 керівництво	Noun	guide, manual
-кинути	Verb	to throw
-кинути	Verb	to leave, to quit
+кинути	Verb	to throw; to give up, to quit; to leave
 клас	Noun	class
 клас	Noun	grade
 клас	Noun	classroom
@@ -650,10 +642,8 @@
 назва	Noun	name, title
 названий	Adjective	named, called
 назустріч	Adverb	towards (someone), to meet
-найбільше	Adverb	most, most of all
 найменше	Adverb	least
 найменше	Adverb	(щонайменше) at least
-найчастіше	Adverb	most often
 наказати	Verb	to order, to tell (to do)
 накласти	Verb	to put on
 накласти	Verb	to impose
@@ -705,7 +695,7 @@
 область	Noun	region, province
 область	Noun	field, area
 обов'язково	Adverb	definitely, without fail
-обожнювати	Verb	to adore
+обожнювати	Verb	to love, to adore
 обраний	Adjective	chosen, elected
 обстановка	situation
 обстежити	Verb	to examine, to inspect
@@ -761,8 +751,7 @@
 певно	Adverb	probably, surely
 пекло	hell
 перебувати	Verb	to be (somewhere), to stay
-перевага	Noun	advantage, benefit
-перевага	Noun	preference
+перевага	Noun	advantage; preference
 переворот	Noun	coup; revolution
 перегляд	Noun	viewing, watching; review
 переглянути	Verb	to watch, to look through; to reconsider
@@ -979,8 +968,7 @@
 рахунок	Noun	bill
 рахунок	Noun	score
 рахунок	Noun	(за рахунок) at the expense of, thanks to
-рація	Noun	walkie-talkie, radio set
-рація	Noun	sense, reason (мати рацію: to be right)
+рація	Noun	right (мати рацію: to be right); radio set
 реагувати	Verb	to react, to respond
 реалізація	Noun	carrying out, implementation
 режим	Noun	mode
@@ -1035,7 +1023,7 @@
 саджати	plant
 садок	Noun	kindergarten; small garden
 самий	Pronoun	the very, the same; most
-самостійно	Adverb	independently, on your own
+самостійно	Adverb	by yourself, on your own
 самота	Noun	loneliness, solitude
 святий	Adjective	holy; saint
 святкувати	celebrate
@@ -1192,8 +1180,7 @@
 цінувати	Verb	to value, to appreciate
 часопис	magazine
 частка	Noun	share, part; particle
-черга	Noun	turn
-черга	Noun	queue, line
+черга	Noun	queue, line; turn
 черкаський	Adjective	of Cherkasy
 чин	Noun	way
 чин	Noun	(таким чином) thus, in this way
@@ -1207,8 +1194,6 @@
 чужий	Adjective	someone else's
 чужий	Adjective	foreign, strange
 чутно	Adverb	can be heard, audible
-швидше	Adverb	faster
-швидше	Adverb	rather, sooner
 шкода	Adverb	it is a pity; sorry (for someone)
 шкода	Noun	damage, harm
 штука	Noun	thing; piece; thousand (money, informal)
@@ -1320,3 +1305,24 @@
 вилазити	Verb	to climb up; to climb out
 вилізти	Verb	to climb up; to climb out
 чарівний	Adjective	magic; charming, lovely
+колись	Adverb	once, at one time; some day
+любити	Verb	to love, to like
+ввечері	Adverb	in the evening, at night
+взагалі	Adverb	at all; in general
+коли-небудь	Adverb	ever; some day, one day
+настільки	Adverb	so, so much
+схожий	Adjective	similar, alike (схожий на: looks like)
+фотографія	Noun	photo, picture; photography
+завдання	Noun	task; homework
+взуття	Noun	shoes, footwear
+вивчати	Verb	to study, to learn
+вибачитися	Verb	to apologise
+пальто	Noun	coat, overcoat
+вийти	Verb	to go out, to leave; to get off
+спокій	Noun	peace, calm (дай мені спокій: leave me alone)
+звільнити	Verb	to dismiss from a job; to free
+спекотно	Adverb	very hot
+зв'язатися	Verb	to get in touch, to contact
+розраховувати	Verb	to count on, to expect; to calculate
+водити	Verb	to drive (a car); to take, to lead
+малоймовірно	Adverb	unlikely, not likely

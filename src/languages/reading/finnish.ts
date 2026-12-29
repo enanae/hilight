@@ -7,6 +7,8 @@ export const FINNISH = describeReading({
     expressionMatching: { anyFormOfFirstWord: true },
     verbs: 'not checked',
     grammarWords: 'not checked',
+    // "siirtyä asiasta toiseen": to go from one thing to another.
+    notThisPhrase: { onlyAtStart: new Set(['asiasta toiseen']) },
   },
   wordPage: {
     prefixesAndEndings: { '-ton': 'without', '-tön': 'without' },

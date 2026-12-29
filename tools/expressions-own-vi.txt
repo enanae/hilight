@@ -54,7 +54,7 @@ cho xem	to show
 cho đến khi	until
 cho đến nay	until now
 chuyện gì	what, what matter
-chuyện này	this matter
+chuyện này	this, this matter
 chưa bao giờ	never (until now)
 chưa từng	never (until now)
 chẳng ai	nobody
@@ -63,7 +63,7 @@ chẳng còn	no longer; there is no more
 chỉ còn	only, all that is left (chỉ còn gốc: only the stumps are left)
 chỉ có	only, there is only
 chỉ cần	only need, as long as
-chỉ là	to be only, only
+chỉ là	only, just, to be only
 chỉ trong	in just, within only
 chịu trách nhiệm	to take responsibility, to be responsible
 cái nào	which one
@@ -76,7 +76,7 @@ có khả năng	possibly; to be able to
 có liên quan đến	connected with, to do with
 có nghĩa là	to mean
 có người	someone, there are people who
-có phải	is it true that, is it
+có phải	is it, is it true that (at the start of a question)
 có phải là	is it true that, is it
 có vẻ như	it seems that
 có ý nghĩa	meaningful, significant; to matter
@@ -129,7 +129,7 @@ lo lắng về	to worry about
 làm gì	what to do, doing what
 làm lại	to do again
 làm thế nào	how
-lúc nào	when; at any time
+lúc nào	when, at any time; (with cũng) always
 lúc nào cũng	always
 lúc này	now, at this moment
 lần cuối	the last time
@@ -158,7 +158,7 @@ một nửa	half
 một phần	partly, a part
 một thời gian	a while, for some time
 một trong những	one of
-một ít	a little, a few
+một ít	a little, some, a few
 một điều	one thing
 mở ra	to open
 ngay bây giờ	right now
@@ -288,13 +288,13 @@ yêu nhau	to love each other, to be in love
 đưa cho	to give, to hand to
 đưa ra quyết định	to make a decision
 đưa đến	to take to, to bring to
-được không	is that all right; can you, may I (at the end of a question)
+được không	can you, may I; is that all right (at the end of a question)
 đằng sau	behind
 đặt câu hỏi	to ask a question
 đến khi	until, when
 đến lúc	it is time; until
 đến tận	right up to
-đến từ	to come from
+đến từ	to come from, to be from
 để lại	to leave behind
 để tôi	so that I, for me to; let me
 ở bên	to be with, to be by your side
@@ -302,13 +302,13 @@ yêu nhau	to love each other, to be in love
 ở giữa	in the middle, between
 ở ngoài	outside
 ở nhà	at home
-ở trong	inside
-ở trên	above, on
+ở trong	in, inside
+ở trên	on, above
 ở đây	here
 ở đó	there
 # Added 27 Dec 2026: missed or misread in 900 lines of news.
 đối với	to, towards, for; with regard to
-gần đây	recently; nearby
+gần đây	recently, lately; nearby
 không có gì	nothing; you are welcome (said after thank you)
 để cho	so that, for; to let
 hàng ngày	every day; daily

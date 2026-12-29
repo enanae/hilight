@@ -260,7 +260,7 @@
 друг за другом	one after another
 другими словами	in other words
 более того	what is more
-больше не	no longer
+больше не	no longer, not any more; never again
 без сомнения	without doubt
 ввиду того что	because
 дело в том что	the thing is that
@@ -301,7 +301,7 @@
 без оглядки	headlong, without looking back
 с целью	with the aim of, in order to
 # Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
-так же	in the same way, just as; also
+так же	in the same way, just as; as (так же хорошо, как: as well as)
 тот же	the same
 тот же самый	the very same
 тут же	at once; right there
@@ -385,7 +385,7 @@
 к счастью	fortunately, luckily
 чувствовать себя как дома	to make yourself at home
 иметь в виду	to mean; to bear in mind
-в порядке	in order, all right
+в порядке	all right, in order
 судя по всему	it seems, by all accounts
 в общем	in general, on the whole
 вряд ли	hardly, probably not

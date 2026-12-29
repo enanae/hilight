@@ -94,10 +94,10 @@ describe('voice files the device cannot use', () => {
     vi.stubGlobal('caches', caches.api);
     vi.stubEnv('VITE_VOICES', 'https://voices.example/one/,https://voices.example/two/');
     const table = await import('../src/voice/voice-table');
-    const es = table.builtInVoice('es')!;
-    expect(es).not.toBeNull();
+    const piper = table.builtInVoice('nb')!;
+    expect(piper).not.toBeNull();
     const voice = await caches.api.open('hilight-voice-data');
-    for (const file of es.files) await voice.put(file.url, new Response('x'));
+    for (const file of piper.files) await voice.put(file.url, new Response('x'));
     await voice.put(new URL('supertonic-3/vocoder.onnx', table.voiceSites()[1]).href, new Response('x'));
     await voice.put('https://site.example/assets/ort-wasm-simd-threaded-OLD12345.wasm', new Response('x'));
     // On an iPhone, where Supertonic is left out.
@@ -106,8 +106,44 @@ describe('voice files the device cannot use', () => {
     const onPhone = await import('../src/voice/built-in-voice');
     await onPhone.dropUnusableVoices();
     const left = (await voice.keys()).map((request) => request.url);
-    expect(left.sort()).toEqual(es.files.map((file) => file.url).sort());
+    expect(left.sort()).toEqual(piper.files.map((file) => file.url).sort());
     vi.doUnmock('../src/home-screen');
+    vi.unstubAllEnvs();
+  });
+});
+
+describe('the voice a language had before its present one', () => {
+  it.each(['es', 'fi'])('stays and reads the language until the present one is downloaded (%s)', async (lang) => {
+    const caches = fakeCaches({});
+    vi.stubGlobal('caches', caches.api);
+    vi.stubEnv('VITE_VOICES', 'https://voices.example/one/,https://voices.example/two/');
+    vi.resetModules();
+    const { builtInVoice, earlierVoice } = await import('../src/voice/voice-table');
+    const start = async () => {
+      vi.resetModules();
+      const voices = await import('../src/voice/built-in-voice');
+      await voices.dropUnusableVoices();
+      return voices;
+    };
+    const { ENGINE_FILES } = await import('../src/voice/built-in-voice');
+    const cache = await caches.api.open('hilight-voice-data');
+    const keep = async (files: { url: string; size: number }[]) => {
+      for (const { url, size } of files) await cache.put(url, new Response('x', { headers: { 'content-length': String(size) } }));
+    };
+    const urls = async () => (await cache.keys()).map((request) => request.url);
+    const earlier = earlierVoice(lang)!;
+    await keep([...earlier.files, ...Object.values(ENGINE_FILES).map((file) => ({ ...file, url: new URL(file.url, location.href).href }))]);
+
+    let voices = await start();
+    expect(await voices.voiceStored(lang)).toBe(true);
+    expect(voices.voiceInUse(lang)?.id).toBe(earlier.id);
+    expect(await urls()).toContain(earlier.files[0]!.url);
+
+    await keep(builtInVoice(lang)!.files);
+    voices = await start();
+    expect(await voices.voiceStored(lang)).toBe(true);
+    expect(voices.usesEarlierVoice(lang)).toBe(false);
+    expect(await urls()).not.toContain(earlier.files[0]!.url);
     vi.unstubAllEnvs();
   });
 });

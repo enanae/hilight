@@ -23,14 +23,15 @@ export interface CapitalCounts {
   mid: Map<string, number>;
   /** Lower-case key: times printed with a capital where a sentence, heading or quotation starts. */
   opening: Map<string, number>;
-  /** Lower-case keys printed in lower case somewhere. */
-  lower: Set<string>;
+  /** Lower-case key: times printed in lower case. */
+  lower: Map<string, number>;
   /** Lower-case key: times printed with a capital inside a sentence with no capitalised word just before or after it. */
   alone: Map<string, number>;
 }
 
+export const emptyCapitals = (): CapitalCounts => ({ mid: new Map(), opening: new Map(), lower: new Map(), alone: new Map() });
 
-export const emptyCapitals = (): CapitalCounts => ({ mid: new Map(), opening: new Map(), lower: new Set(), alone: new Map() });
+const countOne = (counts: Map<string, number>, key: string): void => void counts.set(key, (counts.get(key) ?? 0) + 1);
 
 /** A word written like a name: a capital, then at least one small letter (not ALL CAPS, which headings use). */
 const TITLE_CASE = /^\p{Lu}[\p{Ll}\p{M}'’-]*\p{Ll}[\p{Ll}\p{M}'’-]*$/u;
@@ -55,11 +56,10 @@ export function countWord(counts: CapitalCounts, language: string, printed: stri
   if (!cased(printed)) return;
   const key = printed.toLocaleLowerCase(primaryLanguage(language));
   if (TITLE_CASE.test(printed)) {
-    const map = opening ? counts.opening : counts.mid;
-    map.set(key, (map.get(key) ?? 0) + 1);
-    if (!opening && !besideCapital) counts.alone.set(key, (counts.alone.get(key) ?? 0) + 1);
+    countOne(opening ? counts.opening : counts.mid, key);
+    if (!opening && !besideCapital) countOne(counts.alone, key);
   } else if (printed.charAt(0) !== printed.charAt(0).toUpperCase()) {
-    counts.lower.add(key);
+    countOne(counts.lower, key);
   }
 }
 
@@ -86,17 +86,37 @@ export function namesOfBook({ mid, opening, lower, alone }: CapitalCounts, ordin
   return names;
 }
 
-/** The open book's names, for one language. */
-let kept: { language: string; names: ReadonlySet<string> } | null = null;
+/**
+ * The lower-case keys the book prints inside sentences at least as often with a capital as without: Rosa in "la señora
+ * Rosa", though the book has "una rosa" too, but not El, which has a capital there only now and then ("El Escorial").
+ * Never one of the words `ordinary` tells, and none in German, where every noun has a capital. Where a sentence starts
+ * with such a word, it is most likely the name.
+ */
+export function mostlyNames({ mid, lower }: CapitalCounts, language: string, ordinary: (key: string) => boolean): Set<string> {
+  if (capitalisesNouns(language)) return new Set();
+  return new Set([...mid.keys()].filter((key) => mid.get(key)! >= (lower.get(key) ?? 0) && !ordinary(key)));
+}
+
+/** What the open book's capitals tell, for one language: its names (namesOfBook), and the words of mostlyNames. */
+interface KeptNames {
+  names: ReadonlySet<string>;
+  mostly: ReadonlySet<string>;
+}
+let kept: ({ language: string } & KeptNames) | null = null;
 
 /** Keep the open book's names (null when no book is open, or it is still being read). */
-export function setBookNames(language: string | null, names: ReadonlySet<string> | null): void {
-  kept = language !== null && names !== null ? { language, names } : null;
+export function setBookNames(language: string | null, found: KeptNames | null): void {
+  kept = language !== null && found !== null ? { language, ...found } : null;
 }
 
-/** Whether a word printed as `printed` is one of the open book's names. */
-export function isBookName(language: string, printed: string | undefined): boolean {
+function isKept(which: keyof KeptNames, language: string, printed: string | undefined): boolean {
   if (!kept || !printed || primaryLanguage(kept.language) !== primaryLanguage(language)) return false;
   const word = printed.trim();
-  return TITLE_CASE.test(word) && kept.names.has(word.toLocaleLowerCase(primaryLanguage(language)));
+  return TITLE_CASE.test(word) && kept[which].has(word.toLocaleLowerCase(primaryLanguage(language)));
 }
+
+/** Whether a word printed as `printed` is one of the open book's names: the book never prints it in lower case. */
+export const isBookName = (language: string, printed: string | undefined): boolean => isKept('names', language, printed);
+
+/** Whether a word printed as `printed` is more likely a name than a word in the open book (mostlyNames). */
+export const isMostlyName = (language: string, printed: string): boolean => isKept('mostly', language, printed);

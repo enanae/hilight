@@ -51,8 +51,9 @@ function useFittingEntry(item: SortItem, lang: string, sentence: string | null, 
   return result;
 }
 
+/** The entry with its first definition named by the printed word, where it is that word's own. */
 function namingPrinted(entry: DictionaryEntry, lang: string): DictionaryEntry {
-  return { ...entry, definitions: entry.definitions.map((sense) => ({ ...sense, text: afterItsForm(sense, sense.text, lang) })) };
+  return { ...entry, definitions: entry.definitions.map((sense, at) => (at === 0 ? { ...sense, text: afterItsForm(sense, sense.text, lang) } : sense)) };
 }
 
 /**

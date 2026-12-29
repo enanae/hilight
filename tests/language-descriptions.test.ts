@@ -75,7 +75,7 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'definitions.nounLikeNumber': 'ar da de en es fi fr hi id it ja ko nl pl pt ru sv th tr uk vi zh',
   'definitions.infinitiveAfter': 'ar da de es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
   'definitions.nounsForActs': 'da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
-  'phrases.notThisPhrase': 'ar fi id ja ko ru th tr uk zh',
+  'phrases.notThisPhrase': 'ar id ja ko ru th tr uk zh',
   'phrases.patternEndsInsideWord': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi zh',
   'wordPage.besideTheWord': 'da en es fi fr hi id it ja nb nl pt ru sv th tr uk vi zh',
   'wordPage.comparison': 'ar es fr hi id it ja ko pt th tr vi zh',

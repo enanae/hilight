@@ -40,13 +40,13 @@ ise	Conjunction	if
 benim	Pronoun	my, mine
 bütün	Determiner	all, whole
 bana	Pronoun	to me, me
-kendi	Pronoun	own, self
+kendi	Pronoun	own; self (kendimi: myself)
 göre	Postposition	according to
 ancak	Conjunction	but, however
 ancak	Adverb	only
 onun	Pronoun	his, her, its
 karşı	Postposition	against; towards
-biri	Pronoun	someone, one of them
+biri	Pronoun	someone; one of
 onu	Pronoun	him, her, it
 mi	Particle	(makes a question)
 mı	Particle	(makes a question)
@@ -132,7 +132,7 @@ seni	Pronoun	you (one person, as object)
 senin	Pronoun	your (one person)
 hangi	Determiner	which
 kim	Pronoun	who
-kimi	Pronoun	whom
+kimi	Pronoun	who, whom
 kimi	Determiner	some
 ait	Postposition	belonging to
 kendisi	Pronoun	himself, herself, he himself

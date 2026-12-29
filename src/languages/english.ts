@@ -14,8 +14,8 @@ export const ENGLISH = describe({
     // 24 Dec 2026: 450 words of 12 news articles from October, after the second round on English (the word's class read
     // from its sentence, and everyday definitions written for HiLight). Another 450 words, from November, gave 81 / 4
     // shortly before the round was finished, and 74 / 8 before it began.
-    definitionScore: { fit: 87, misleading: 4, measured: '2026-12-24' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 91, misleading: 5, measured: '2026-12-29' },
+    phraseScore: { right: 95, misleading: 2.5, missed: 3.3, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     capitalsInLongNames: 'yes',

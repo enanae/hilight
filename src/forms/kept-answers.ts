@@ -17,7 +17,7 @@ export const MOST_KEPT_ANSWERS = 8000;
 /** How far a word's dictionary forms are followed: a level is looked for on the dictionary form, and on that form's own (level-forms.ts). */
 const FOLLOWED = 2;
 
-const HOW_FOUND = { plain: '', genitive: 'g', pronouns: 'p' } as const;
+const HOW_FOUND = { plain: '', genitive: 'g', pronouns: 'p', paired: 's' } as const;
 
 const urlOf = (storage: FormsStorage, language: string): string => `${storage.base}answers.${language}.txt`;
 
@@ -42,13 +42,13 @@ export function answersFor(language: string, words: Iterable<string>, ask: (word
   return answers;
 }
 
-const lineOf = (word: string, { self, candidates, genitive, pronouns }: TableAnswer): string =>
-  [word, genitive ? HOW_FOUND.genitive : pronouns ? HOW_FOUND.pronouns : HOW_FOUND.plain, self, ...candidates].join('\t');
+const lineOf = (word: string, { self, candidates, genitive, pronouns, paired }: TableAnswer): string =>
+  [word, genitive ? HOW_FOUND.genitive : pronouns ? HOW_FOUND.pronouns : paired ? HOW_FOUND.paired : HOW_FOUND.plain, self, ...candidates].join('\t');
 
 function readLine(line: string): [string, TableAnswer] | null {
   const [word, found, self, ...candidates] = line.split('\t');
   if (!word || !self) return null;
-  return [word, { self, candidates, ...(found === HOW_FOUND.genitive && { genitive: true }), ...(found === HOW_FOUND.pronouns && { pronouns: true }) }];
+  return [word, { self, candidates, ...(found === HOW_FOUND.genitive && { genitive: true }), ...(found === HOW_FOUND.pronouns && { pronouns: true }), ...(found === HOW_FOUND.paired && { paired: true }) }];
 }
 
 /** The answers kept for a language, oldest first; empty when there are none or they cannot be read. */

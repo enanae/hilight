@@ -37,6 +37,8 @@ Two scripts walk through the app in the iPhone simulator with a real finger and 
 
 After every step the page must not be enlarged, moved, cut off or wider than the screen (`faults` in `tools/ios-probe/finger/page.js`). Any fault fails the run, and so does a walk that does not reach its end. Lines that begin with `FAULT` in the job's log say what was wrong and after which step.
 
+When the job's log says that the finger never started, Xcode gave up on it three times on a Mac under load (`tools/ios-probe/finger/start.sh`): that is no fault of the app, and the part has to be run again.
+
 They run by themselves every night on `dev` (asked for at 21:17 in Oslo in winter; GitHub starts them up to six hours late, so the answer comes between 22:30 and 04:30), and on each push to a release branch (**iPhone Safari check**, `.github/workflows/iphone-standing-check.yml`). A version is not published before that check has passed. To run one on your own branch, ask for it as in [`iphone-probe.md`](iphone-probe.md).
 
 **Look at the pictures too.** The numbers say whether the page is in its place, not whether a sheet looks right in it.

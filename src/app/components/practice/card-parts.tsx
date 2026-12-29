@@ -10,7 +10,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
 import { patternPiecesIn } from '../../../phrases/also-seen';
 import type { SentencePiece } from '../../../translate/marked';
-import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
+import { phraseGapsIn, phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { isSavedPattern } from '../../../phrases/chunks';
 import { forms } from '../../../phrases/forms';
 import { loadPatterns } from '../../../phrases/grammar-patterns';
@@ -183,7 +183,7 @@ export function withPunctuationKept(given: readonly ComponentChildren[]): Compon
 
 /** The sentence a phrase came from, with each place of the phrase under one mark, or blanked out while it is the answer. */
 export function PhraseSentence({ text, phrase, lang, level, blank }: { text: string; phrase: string; lang: string; level: Level; blank: boolean }) {
-  const places = phrasePlacesIn(text, phrase);
+  const places = blank ? phraseGapsIn(text, phrase, lang) : phrasePlacesIn(text, phrase);
   const pieces: ComponentChildren[] = [];
   let at = 0;
   for (const [i, place] of places.entries()) {

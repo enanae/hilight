@@ -16,7 +16,7 @@ import { refreshShelf, shelf, shelfIdOf } from './shelf';
 import { analyserDownloaded, analyserStates, bookSplitting, language, levels, shownBookSplitting } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
-import { namesOfBook, setBookNames } from '../text/book-names';
+import { mostlyNames, namesOfBook, setBookNames, type CapitalCounts } from '../text/book-names';
 import { commonWords } from '../phrases/grammar-words';
 import { ordinaryWord } from './ordinary-word';
 import { capitalisesNouns } from '../languages/writing';
@@ -90,7 +90,7 @@ function readOpenBook(): (() => void) | undefined {
     // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
     readBook({ book, language: lang, splitting })
       .then((read) => {
-        if (live) setBookNames(lang, namesOfBook(read.capitals, ordinaryForNames(lang)));
+        if (live) keepNames(lang, read.capitals);
         return read.words;
       }, () => new Map<string, number>())
       .then((words) => {
@@ -105,14 +105,18 @@ function readOpenBook(): (() => void) | undefined {
   };
 }
 
+function keepNames(lang: string, capitals: CapitalCounts): void {
+  const ordinary = ordinaryForNames(lang);
+  setBookNames(lang, { names: namesOfBook(capitals, ordinary), mostly: mostlyNames(capitals, lang, ordinary) });
+}
+
 /**
  * Which lower-case words are never one of the book's names: the language's common words (I, Monsieur), and in a
  * language that writes every noun with a capital (German), any word its lists know (Haus).
  */
 function ordinaryForNames(lang: string): (key: string) => boolean {
   if (capitalisesNouns(lang)) return (key) => ordinaryWord(lang, key);
-  const common = commonWords(lang);
-  return (key) => common(key);
+  return commonWords(lang);
 }
 
 /** A shelf book's word counts are kept, so that Practice can order the reader's words by their books with none open. */

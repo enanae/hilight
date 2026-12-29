@@ -15,9 +15,9 @@ import { lightVisit } from './crash-guard';
 import { canSpeak, letPageSpeak, listenVoice, speak as speakWithDevice, stopSpeaking, voicesListed, voicesToCome } from '../sound/speech';
 import { thisDevice } from '../device-kind';
 import { builtInVoice } from '../voice/voice-table';
-import { sayAhead, soundOf, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
+import { sayAhead, soundOf, usesEarlierVoice, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
 import { play, stopPlaying, unlockAudio } from '../voice/play-sound';
-import { downloadVoice, offerVoice, showVoiceDownload, voiceDownload, voiceNameFirst, voiceNameOf, withdrawVoiceOffer } from './voice-download';
+import { atStart, downloadVoice, nameOfVoiceInUse, offerNewerVoice, offerVoice, showVoiceDownload, voiceDownload, withdrawVoiceOffer } from './voice-download';
 
 /** The language of the word a voice is being readied for; null when none is. */
 const readying = signal<{ lang: string; fraction: null } | null>(null);
@@ -78,10 +78,10 @@ function readFailed(asked: Asked, error: unknown, retry: () => void): void {
   // The voice was ended mid-way (out of memory, in iPhone Safari): the device's voice reads the word instead.
   if (name === 'VoiceStopped' && canSpeak()) {
     speakWithDevice(text, lang);
-    showAnswer(`${voiceNameFirst(lang)} stopped working, so the word was read with the voice on your device.`);
+    showAnswer(`${atStart(nameOfVoiceInUse(lang))} stopped working, so the word was read with the voice on your device.`);
     return;
   }
-  sayFailed(error instanceof Error && name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, retry);
+  sayFailed(error instanceof Error && name === 'DownloadError' ? error.message : `Could not read the word aloud with ${nameOfVoiceInUse(lang)}.`, retry);
 }
 
 async function readWithBuiltIn(asked: Asked, pressed = true): Promise<void> {
@@ -128,16 +128,18 @@ async function downloadAndRead(asked: Asked): Promise<void> {
   if (newest?.lang === lang) await readWithBuiltIn(newest);
 }
 
+function acceptDownload({ text, lang }: Asked): void {
+  unlockAudio();
+  void downloadAndRead(ask(text, lang));
+}
+
 function offerDownload(asked: Asked, mb: number): void {
   const { text, lang } = asked;
   offerVoice({
     lang,
     mb,
     deviceHasVoice: deviceHasVoice(lang),
-    accepted: () => {
-      unlockAudio();
-      void downloadAndRead(ask(text, lang));
-    },
+    accepted: () => acceptDownload(asked),
     declined: () => {
       declined.add(lang);
       readWithDevice(ask(text, lang), false);
@@ -172,6 +174,7 @@ async function read(text: string, lang: string, pressed: boolean): Promise<void>
   if (asked !== newest) return;
   if (!stored) return offerDownload(asked, voiceDownloadMb(voice));
   withdrawVoiceOffer();
+  if (usesEarlierVoice(lang)) offerNewerVoice({ lang, mb: voiceDownloadMb(voice), accepted: () => acceptDownload(asked) });
   await readWithBuiltIn(asked, pressed);
 }
 

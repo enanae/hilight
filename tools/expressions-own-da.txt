@@ -2,7 +2,7 @@
 # entries for the pointing pairs of spoken Danish (den her "this"), so their words were read one by one.
 de her	these
 det her	this
-være ved at	to be about to; to be busy (doing)
+være ved at	to be doing (er ved at læse: is reading); to be about to
 lægge til side	to put aside
 det vrimler med	it is swarming with
 når det gælder	when it comes to, as regards
@@ -39,7 +39,7 @@ bestemme sig for	to decide on, to make up your mind to
 for ikke at tale om	not to mention
 # Added 15 Dec 2026 (second novel round): longer phrases whose sense differs from the shorter one inside them.
 komme i gang	to get started, get going
-være ved	to be at; to be about to (være ved at)
+være ved	^ to be at; to be about to (være ved at)
 # Added 15 Dec 2026: phrases missed in held-out novels and treebank text (fourth round).
 få * til at	to make (someone) do, get (someone) to
 i det omfang	to the extent (that)
@@ -72,7 +72,7 @@ langt hen ad vejen	to a large extent
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
 med tiden	in time, gradually
 i sig selv	in itself, per se
-så godt som	as good as, practically
+så godt som	almost, practically; as well as
 se efter	to look after; to check
 hver anden	every other, every second
 finde sted	to take place
@@ -136,7 +136,7 @@ finde på at	to take it into your head to
 finde sig til rette	to settle in
 finde på	to make up; to think of
 tage sig tid til	to make time for
-tage fejl	to be mistaken
+tage fejl	to be wrong, to be mistaken
 tage afstand fra	to distance yourself from
 tage del i	to take part in
 tage ansvar for	to take responsibility for
@@ -217,7 +217,7 @@ holde sig til	to stick to
 holde sig væk	to keep away
 holde sig orienteret	to keep yourself informed
 holde styr på	to keep track of
-holde øje med	to keep an eye on
+holde øje med	to keep an eye on, to watch
 holde igen	to hold back
 holde * ud af	to keep someone out of
 holde * for nar	to make fun of someone
@@ -268,7 +268,7 @@ se sig for	to watch out
 se sig nødsaget til	to find yourself forced to
 se lyst på	to be optimistic about
 se tilbage på	to look back on
-se mørkt på	to look pessimistically on
+se mørkt på	to see little hope in
 tænke sig om	to think carefully
 tænke i nye baner	to think in new ways
 bære præg af	to bear the mark of
@@ -292,8 +292,8 @@ blive klar over	to realise
 blive hængende	to be left hanging
 blive dus med	to get on familiar terms with
 blive ved med at	to keep on
-lade være	to refrain; to leave alone
-lade være med	to refrain from
+lade være	to stop, to keep from doing something; to leave alone
+lade være med	to stop, to keep from (lad være med at græde: don't cry)
 lade sig nøje med	to settle for
 lade sig gøre	to be possible
 lade tankerne vandre	to let your mind wander
@@ -456,7 +456,7 @@ gøre sig håb om	to hope for
 kaste lys over	to shed light on
 kaste sig over	to throw yourself at
 leve op til	to live up to
-leve sig ind i	to empathise with
+leve sig ind i	to imagine yourself in, to feel what somebody feels
 lægge mærke til	to notice
 lægge sig ud med	to quarrel with
 lægge beslag på	to take up
@@ -514,7 +514,7 @@ bestå af	to consist of
 bryde sig om	to like; to care about
 bryde sig ikke om	to not like, to dislike
 tale ud	to finish speaking; to talk things out
-tage på	to put on (clothes, weight); to go on, to go to
+tage på	to go on, to go to (tage på ferie: to go on holiday); to put on (clothes, weight)
 tage på ferie	to go on holiday
 i forhold til	compared with; in relation to, regarding
 se ud	to look, to appear, to seem
@@ -593,7 +593,7 @@ sætte fokus på	to draw attention to
 lægge skjul på	to hide (a feeling, a fact)
 gifte sig	to get married
 gifte sig med	to marry
-lige så	just as
+lige så	as, just as (lige så høj som: as tall as)
 lige nu	right now
 lige meget	not important, all the same
 lige pludselig	suddenly
@@ -603,7 +603,7 @@ så hurtigt som muligt	as quickly as possible
 regne med	to count on, to expect
 tage af sted	to leave, to set off
 tage afsted	to leave, to set off
-tage med	to come along; to bring
+tage med	to come along; to bring, to take along
 tage tid	to take time
 tage højde for	to take into account
 tage hjem	to go home
@@ -622,21 +622,21 @@ være enig med	to agree with
 være enig i	to agree with
 være enige om	to agree on
 være i stand til	to be able to
-være i gang med	to be in the middle of
+være i gang med	to be busy with, to be doing (er i gang med at læse: is reading)
 være klar over	to be aware of
 være med til	to take part in, to help to
 være på vej	to be on the way
 være vant til	to be used to
 være træt af	to be tired of
-være glad for	to like, to be happy about
+være glad for	to be glad of, to be happy about; to like
 være forelsket i	to be in love with
 være stille	to be quiet
-være syg	to be ill
+være syg	to be ill, to be sick
 være opmærksom på	to be aware of
 være interesseret i	to be interested in
 være afhængig af	to depend on; to be addicted to
 om lidt	soon, in a moment
-om dagen	in the daytime; a day
+om dagen	a day (to gange om dagen: twice a day); in the daytime
 om natten	at night
 om aftenen	in the evening
 om morgenen	in the morning
@@ -701,7 +701,7 @@ snakke om	to talk about
 tale om	to talk about
 tale sammen	to talk to each other
 vågne op	to wake up
-vende tilbage	to come back
+vende tilbage	to come back, to go back, to return
 vende sig om	to turn round
 vænne sig til	to get used to
 klæde sig på	to get dressed
@@ -741,9 +741,9 @@ på trods af at	although
 siden da	since then
 stadig væk	still
 trin for trin	step by step
-ud over	besides; beyond
+ud over	besides, apart from; out over
 ud af	out of
-ved et uheld	by accident
+ved et uheld	by accident, by mistake
 en del af	a part of, some of
 frem for alt	above all
 være tale om	to be a question of, to be about

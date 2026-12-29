@@ -4,6 +4,12 @@ import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
+/** How a sentence begins that leaves out its "jeg" or "vi". The verbs are seldom said there about somebody else. */
+const SUBJECT_LEFT_OUT = {
+  verbs: wordSet('gleder gledet gledde føler følte koser koset kjeder kjedet gruer gruet skammer bryr angrer konsentrerer befinner befant nøyer nærmer fryder frydet giftet undrer'),
+  after: wordSet('og men har hadde ikke'),
+};
+
 export const NORWEGIAN = describeReading({
   code: 'nb',
   phrases: {
@@ -24,7 +30,7 @@ export const NORWEGIAN = describeReading({
       subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'dere', 'de'],
       auxiliaries: ['ha', 'være', 'bli'],
       reflexive: {
-        pronouns: { seg: third(), meg: person('1s', 'jeg'), deg: person('2s', 'du'), oss: person('1p', 'vi'), dere: person('2p', 'dere') },
+        pronouns: { seg: third(), meg: person('1s', 'jeg', { subjectLeftOut: SUBJECT_LEFT_OUT }), deg: person('2s', 'du'), oss: person('1p', 'vi', { subjectLeftOut: SUBJECT_LEFT_OUT }), dere: person('2p', 'dere') },
         dictionary: 'seg',
         name: (verb) => `${verb} seg`,
         verbOf: () => null,
@@ -50,6 +56,7 @@ export const NORWEGIAN = describeReading({
       ting gang tid dag år mann kvinne liv verden del godt bra stor liten ny første mye mange lite annen andre samme
     `),
     notThisPhrase: {
+      formOnlyAfter: { sette: { satt: wordSet('har hadde ha blir ble bli blitt er var være vært') } },
       notAfter: {
         // "glad for at du kom", "frykt for å bli stemplet": the word before asks for its "for", and no purpose is meant.
         'for at': wordSet(`
@@ -73,6 +80,8 @@ export const NORWEGIAN = describeReading({
         'på toppen': wordSet('av'),
         // "i starten av november", not "at first".
         'i starten': wordSet('av'),
+        // "helse betyr alt for meg": health means everything to me.
+        'alt for': wordSet('meg deg ham henne oss dere dem'),
         'ha rett': wordSet('til på'),
         // "er med andre ord" is in other words; "hun er nok en av dem" is probably one of them.
         'være med': wordSet('andre stor store stort'),

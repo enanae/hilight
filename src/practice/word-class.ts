@@ -46,12 +46,16 @@ export function shownSense(entry: DictionaryEntry): Definition | null {
   return entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf) ?? null;
 }
 
-/** The class of a sense: a fixed expression's is a phrase's; a Chinese character, whose class is not said, is a verb where it means "to …". */
+/**
+ * The class of a sense: a fixed expression's is a phrase's. The dictionary says no class for a Chinese character: it is a verb where it
+ * means "to …", else a noun, since usual-senses/zh.txt names the class of the others (高 "tall" is an adjective).
+ */
 export function senseClass(sense: Definition | undefined): WordClass | null {
   if (!sense) return null;
   if (sense.expression) return PHRASE_CLASS;
   const key = classKey(sense.partOfSpeech);
-  return key === 'han character' && /^to \p{Ll}/u.test(sense.text) ? 'verb' : key;
+  if (key !== 'han character') return key;
+  return /^to \p{Ll}/u.test(sense.text) ? 'verb' : 'noun';
 }
 
 /** The class of the sense a card shows from an entry; null when the dictionary names none. */

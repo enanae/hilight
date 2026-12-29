@@ -8,6 +8,7 @@ import { language, levels, modal } from '../src/app/state';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { sessionSize } from '../src/practice/settings';
+import { loadPractice } from '../src/practice/store';
 import type { LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -45,6 +46,7 @@ beforeEach(async () => {
   sessionSize.value = 5;
   vi.mocked(lookupWord).mockReset();
   vi.mocked(lookupWord).mockImplementation((_lang, word) => (holding(word) ? new Promise((resolve) => held.set(word, () => resolve(definitionOf(word)))) : Promise.resolve(definitionOf(word))));
+  await loadPractice();
   await vocabulary.set('es', ['rabo', 'regalo', 'bigote'].map((word) => ({ word, level: 1 as const })));
 });
 

@@ -28,6 +28,12 @@ export interface OwnWords {
  */
 const DESCRIBES = /\b(the|with|after|before|and|see|literally|slang|colloquial|abbreviation|formal|written|polite|politely|especially)\b/iu;
 
+/** The words a Chinese noun is counted with, "song; tune (measure words: 首, 支)": they say nothing of what it means. */
+const COUNTED_WITH = /\s*\(measure words?: [^()]*\)/gu;
+
+/** How a Japanese word is also written, before its definition: "【釘】 a nail", "取る: to pick up". It gives a card's answer away. */
+const ALSO_WRITTEN = /^(?:【[^】]*】|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー、, ]+:)\s*/u;
+
 /** A letter of a script other than Latin: in an English definition, only an example's or a reference's words use one. */
 const OTHER_SCRIPT = /[^\P{L}\p{Script=Latin}]/u;
 
@@ -45,7 +51,7 @@ export function withoutExamples(definition: string, own: OwnWords): string {
   const describes = (before: string) => !latin || DESCRIBES.test(before);
   // In a language of Latin letters what follows a bracket's colon is its example ("(the passive: foi construído, was built)").
   const inBracket = (inner: string) => (latin && inner.includes(':')) || isExample(inner);
-  const kept = cutTail(withoutBracketExamples(definition, inBracket, describes), isExample)
+  const kept = cutTail(withoutBracketExamples(definition.replace(ALSO_WRITTEN, '').replace(COUNTED_WITH, ''), inBracket, describes), isExample)
     .replace(/\s+([,;.])/gu, '$1')
     .replace(/[\s,;:]+$/u, '')
     .replace(/\s{2,}/gu, ' ')

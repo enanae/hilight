@@ -17,8 +17,8 @@ export const UKRAINIAN = describe({
     // fiction, letters and web posts), judged by readers who had not built the definitions. Names are left out.
     // The definitions written later that day are not counted here: on other text (317 words of translated news) they went
     // from 94 / 2 to 94 / 1, but the judge was the one who had written them, who counts more kindly.
-    definitionScore: { fit: 84, misleading: 4, measured: '2026-12-24' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 91, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 97.5, misleading: 0, missed: 5.4, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },

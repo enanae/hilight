@@ -33,6 +33,7 @@ import { reader } from './book-reader';
 import { addNameRun, ignoreWord, isIgnoredHere, stopIgnoring } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { noteNoDefinition, pastSameNameCards } from './name-steps';
+import { isMostlyName } from '../text/book-names';
 import { sentenceAround } from './sentence';
 import type { OpenedBy } from './definition-card';
 import { definition, language, showNotice } from './state';
@@ -576,10 +577,12 @@ export function toggleName(): void {
     nameWholeRun(guess.text);
     return;
   }
+  // The first word of a sentence has a capital either way: the rest of the book tells whether it is a name there.
+  const looksLikeAName = guess !== null || isMostlyName(lang, context.printed);
   ignoreAndGoOn(() => {
     // Read as "quemar" in this sentence, "quema" is ignored as that word, as a level would be given to it.
-    if (guess === null) keepReadingOf(lang, span);
-    ignoreWord(lang, context.printed, popup.word, guess !== null);
+    if (!looksLikeAName) keepReadingOf(lang, span);
+    ignoreWord(lang, context.printed, popup.word, looksLikeAName);
   });
 }
 

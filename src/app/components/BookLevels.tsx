@@ -9,7 +9,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { percentText } from '../../percent';
+import { shareText } from '../../percent';
 import { knownShare, type Coverage } from '../../vocab/coverage';
 import { useBackCloses } from '../back-closes';
 import { openBookCoverage, openBookStripCoverage } from '../book-coverage';
@@ -58,7 +58,7 @@ export function BookLevelsButton(): JSX.Element | null {
       class={putAway ? 'footline-levels put-away' : 'footline-levels'}
       aria-expanded={open}
       aria-controls={PANEL_ID}
-      aria-label={`${percentText(known)} known in this book`}
+      aria-label={`${shareText(known)} known in this book`}
       onPointerLeave={() => setPutAway(false)}
       onClick={() => {
         setPutAway(open);

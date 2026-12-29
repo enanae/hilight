@@ -252,3 +252,24 @@ partido	Noun	party (in politics); also: broken, left
 batido	Adjective	worn, worn out; also: beaten, hit
 pedido	Noun	request, order; also: asked for
 ligeiro	Adjective	quick, quickly; light, slight
+ei	Interjection	hey
+senhor	Noun	sir, Mr; gentleman (o senhor: you, polite)
+senhora	Noun	madam, Mrs; lady (a senhora: you, polite)
+senhores	Noun	gentlemen (os senhores: you, polite)
+senhoras	Noun	ladies (as senhoras: you, polite)
+passado	Adjective	last, past (o ano passado: last year)
+passado	Noun	past
+única	Adjective	only; unique
+únicas	Adjective	only; unique
+únicos	Adjective	only; unique
+logo	Adverb	soon, right away; therefore
+namorada	Noun	girlfriend
+falta	Verb	is missing, is lacking
+desculpe	Interjection	sorry, excuse me
+vindo	Verb	coming; come
+várias	Determiner	several, various
+vários	Determiner	several, various
+emprestado	Adjective	lent, borrowed
+aonde	Adverb	where, where to
+fazê	Verb	to do, to make
+falta	Noun	lack; absence; fault

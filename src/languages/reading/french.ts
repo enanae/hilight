@@ -84,6 +84,8 @@ export const FRENCH = describeReading({
         'en puissance': wordSet('de'),
         // "au plus haut niveau": at the highest level.
         'au plus': wordSet('haut bas fort profond près loin grand petit'),
+        // "j'ai mal compris": I misunderstood.
+        'avoir mal': wordSet('compris entendu fait dormi pris vécu agi commencé tourné'),
         // "un chat à poil long": a long-haired cat.
         'à poil': wordSet('long longs court courts ras dur durs'),
       },
@@ -99,6 +101,8 @@ export const FRENCH = describeReading({
         'nombre de': wordSet('grand certain petit le bon faible même ce'),
         // "sans pour autant dire": without saying.
         'autant dire': wordSet('pour'),
+        // "aussi bien que lui": as well as him.
+        'bien que': wordSet('aussi si'),
         // "très en vue": prominent.
         'en vue': wordSet('très plus'),
       },

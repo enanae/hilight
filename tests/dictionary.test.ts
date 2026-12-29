@@ -10,7 +10,7 @@ import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl, readableDefinition, readableMeasureWords, withoutPointers } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
@@ -1825,8 +1825,12 @@ describe('Korean compounds', () => {
   const read = (word: string) => compoundSplits('ko', word).map(({ first, heads }) => `${first}+${heads[0]}`);
 
   it('reads a noun as two nouns, two-syllable parts first, without its particle', () => {
-    expect(read('연못물')).toEqual(['연못+물', '연+못물']);
-    expect(read('나무꾼은')).toEqual(['나무+꾼', '나+무꾼']);
+    expect(read('연못물')).toEqual(['연못+물']);
+    expect(read('나무꾼은')).toEqual(['나무+꾼은', '나무+꾼']);
+  });
+
+  it('reads the whole word before the word without what looks like a particle (신용한도 "credit" + "limit")', () => {
+    expect(read('신용한도')[0]).toBe('신용+한도');
   });
 
   it('leaves a two-syllable word whole', () => {
@@ -1918,6 +1922,13 @@ describe('a reflexive use of a verb (poniéndose rojo, acordarse; 10 Dec 2026)',
     // Not reflexive: poniéndolo ("putting it"), and a verb with no pronoun.
     expect(reflexiveFirst('es', 'poniéndolo', senses)).toBe(senses);
     expect(reflexiveFirst('es', 'poner', senses)).toBe(senses);
+  });
+});
+
+describe('a word for a woman beside the word for a man', () => {
+  it('has the words that say what it means, without the other word', () => {
+    expect(readableDefinition('grandmother, female equivalent of abuelo')).toBe('grandmother');
+    expect(readableDefinition('female equivalent of americano')).toBe('female equivalent of americano');
   });
 });
 

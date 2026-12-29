@@ -275,7 +275,7 @@ export async function phoneDownloadStartsAtOnceInTheSheet(ctx) {
       () => {
         const popup = window.__e2e.popup();
         if (popup.querySelector('.question-main')) return { asked: true };
-        // The line that said "Download needed" says how the download goes, or that it failed (Ane, 18 Dec: no second line under it).
+        // The line that named the download says how the download goes, or that it failed (Ane, 18 Dec: no second line under it).
         const said = popup.querySelector('.word-panel-low-gloss');
         if (!said || !/^Download(ing|\b.*failed)/.test(said.textContent)) return null;
         const box = said.getBoundingClientRect();

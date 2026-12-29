@@ -92,8 +92,12 @@ export function scoreOf(count: number | undefined, list: WordCounts): number {
   return Math.log(((count ?? 0) + UNSEEN) / list.total) + (list.perWord ?? PER_WORD);
 }
 
-/** What a listed word the corpus never counted scores more than its pieces apart: just enough to be joined. */
-const JOINED = 0.01;
+/**
+ * A listed word the corpus never counted scores this share of what its pieces score apart. Scores are below 0, so it is
+ * just enough to be joined, and the rarer its pieces, the more it gains: có hạn hán (there is drought) is có + hạn hán,
+ * and not có hạn (limited) + hán, since có is everywhere and hán hardly ever stands alone.
+ */
+const JOINED = 0.999;
 
 /** Whether the listed word of the pieces from start to end joins though the corpus never counted it (listedJoins). */
 function joinsUncounted(start: number, end: number, keyOf: (start: number, end: number) => string, list: WordCounts): boolean {
@@ -142,7 +146,7 @@ export function bestSplit(count: number, maxPieces: number, keyOf: (start: numbe
       const found = list.counts.get(keyOf(end - size, end));
       if (size > 1 && found === undefined) continue;
       const uncounted = size > 1 && found === 0 && joinsUncounted(end - size, end, keyOf, list);
-      const score = best[end - size]! + (uncounted ? piecesScore(end - size, end, keyOf, list) + JOINED : scoreOf(found, list));
+      const score = best[end - size]! + (uncounted ? piecesScore(end - size, end, keyOf, list) * JOINED : scoreOf(found, list));
       const better = score > best[end]! || (score === best[end]! && words[end - size]! + 1 < words[end]!);
       if (!better) continue;
       best[end] = score;

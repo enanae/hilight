@@ -11,7 +11,6 @@
 баба	Noun	woman (rude, or in country speech); old woman
 базовый	basic
 бак	tank
-безопасность	safety
 белок	protein
 белорусский	belarusian
 би	bi
@@ -36,8 +35,7 @@
 взгляд	Noun	look, glance
 взгляд	Noun	view, opinion
 взлёт	Noun	take-off; rise
-вид	Noun	kind, type; form
-вид	Noun	look, appearance; view
+вид	Noun	view; look, appearance; kind, type
 видный	visible
 вклад	Noun	contribution
 вклад	Noun	deposit (in a bank)
@@ -54,7 +52,6 @@
 возрасти	to increase
 войско	Noun	army; (plural) troops
 волнение	excitement
-вон	off
 вооружение	Noun	weapons, arms
 восстанавливаться	to be restored
 восхищаться	Verb	to admire
@@ -110,7 +107,6 @@
 гг	Noun	years (short for годы)
 гей	gay
 гнёт	Noun	oppression, yoke
-говорить	to say
 господин	mr
 гребень	ridge
 гриб	mushroom
@@ -178,7 +174,7 @@
 залог	Noun	deposit; pledge
 заместитель	deputy
 занимать	occupy
-заниматься	Verb	to do, to be busy with (work, sport, a subject)
+заниматься	Verb	to do, to be busy with; to study
 занять	occupy
 заняться	Verb	to start doing, to take up
 заочно	absentia
@@ -189,7 +185,6 @@
 захватить	capture
 заявлять	claim
 звонок	call
-земля	land
 земной	earthly
 зимний	winter
 значимость	significance
@@ -259,7 +254,6 @@
 лавочка	Noun	small shop
 лак	lacquer
 лапка	Noun	small paw
-легко	easily
 ледяной	icy
 лезть	Verb	to climb; to get into
 леса	scaffolding
@@ -399,7 +393,6 @@
 отправиться	Verb	to set off, to go
 отправляться	Verb	to set off, to go
 отпускать	release
-отпустить	release
 отражать	to reflect
 отразить	to reflect
 оформить	Verb	to decorate; to complete the papers for
@@ -465,8 +458,7 @@
 поделиться	share
 подорвать	undermine
 подразделение	unit
-подходить	Verb	to come up to, to approach
-подходить	Verb	to suit, to fit
+подходить	Verb	to come up to; to suit, to fit
 подчеркнуть	Verb	to stress, to emphasise; to underline
 подчинение	subordination
 подчёркивать	Verb	to stress, to emphasise; to underline
@@ -514,7 +506,6 @@
 право	law
 праздничный	festive
 предание	tradition
-предложение	proposal
 предмет	Noun	object, thing
 предмет	Noun	subject (at school); topic
 предназначить	to design
@@ -596,7 +587,6 @@
 режим	Noun	regime (in politics)
 реплика	replica
 решать	decide
-решить	decide
 решётка	Noun	bars, grating, grille
 ровно	exactly
 род	Noun	kind, sort
@@ -639,7 +629,6 @@
 скучать	miss
 славный	glorious
 след	trace
-следующий	next
 сложить	to fold
 сложиться	Verb	to take shape, to develop, to turn out
 снести	demolish
@@ -758,7 +747,6 @@
 удовольствие	pleasure
 узел	Noun	knot; bundle
 узел	Noun	junction, hub
-узнать	find
 укол	injection
 укрытие	shelter
 универсал	wagon
@@ -884,3 +872,51 @@
 умница	Noun	clever girl, clever boy, good child
 зрелый	Adjective	ripe; mature
 чирик	Interjection	chirp, tweet (the sound of a small bird)
+сделать	Verb	to do, to make
+делать	Verb	to do, to make
+бросить	Verb	to throw; to give up, to quit; to leave
+когда-нибудь	Adverb	ever; some day, one day
+правда	Noun	truth (это правда: it's true)
+назад	Adverb	ago (год назад: a year ago); back, backwards
+говорить	Verb	to speak, to talk; to say, to tell
+предложение	Noun	sentence; offer, suggestion
+разве	Particle	really? (the speaker doubts it); unless
+уметь	Verb	to know how to, can
+знакомый	Adjective	familiar; acquainted
+легко	Adverb	easily; it is easy; lightly
+кое-что	Pronoun	something
+прямо	Adverb	straight; right, directly
+остаться	Verb	to stay, to remain; to be left
+позволить	Verb	to allow, to let (позволить себе: to afford)
+узнать	Verb	to find out, to learn; to recognise
+жаль	Adverb	it's a pity (мне жаль: I'm sorry)
+простить	Verb	to forgive, to excuse
+безопасность	Noun	safety, security
+посмотреть	Verb	to look; to watch, to see
+покой	Noun	peace, calm (оставь меня в покое: leave me alone)
+задать	Verb	to ask (a question); to set (homework)
+следующий	Adjective	next, following
+зря	Adverb	in vain, for nothing; wrongly
+представить	Verb	to imagine; to introduce, to present
+терпеть	Verb	to bear, to stand (терпеть не могу: I can't stand it)
+решить	Verb	to decide; to solve
+дорога	Noun	road, way
+чувство	Noun	feeling; sense
+пальто	Noun	coat, overcoat
+рассчитывать	Verb	to count on, to expect; to calculate
+похожий	Adjective	similar, alike
+фотография	Noun	photo, picture; photography
+недостаточно	Adverb	not enough
+смотреть	Verb	to look; to watch
+сон	Noun	dream; sleep
+необязательно	Adverb	not necessarily, it is not necessary
+учить	Verb	to learn, to study; to teach
+отпустить	Verb	to let go, to release
+вон	Adverb	over there; out, get out
+предлагать	Verb	to suggest; to offer
+занятие	Noun	activity, occupation; class, lesson
+трубка	Noun	phone, receiver; pipe, tube
+земля	Noun	earth, ground, land
+весело	Adverb	cheerfully; it is fun
+сторона	Noun	side; direction
+пожалуй	Adverb	perhaps, I think

@@ -27,6 +27,10 @@ describe('nameCaseForms', () => {
     expect(nameCaseForms('uk', 'Роза')).toEqual(['Роз']);
   });
 
+  it('does not read an adjective as a town: Советском is no Советск', () => {
+    expect(nameCaseForms('ru', 'Советском')).toEqual([]);
+  });
+
   it('gives none for a short name, or for a language without rules', () => {
     expect(nameCaseForms('uk', 'Яну')).toEqual([]);
     expect(nameCaseForms('pl', 'Barcelonie')).toEqual([]);

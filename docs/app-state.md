@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 389 things: 228 values in memory that screens follow, and 161 names on the device. They answer 24 questions.
+HiLight keeps 391 things: 229 values in memory that screens follow, and 162 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -140,7 +140,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader chosen in Settings?
 
 - **Kept in:** 41 values in memory and 43 names on the device.
-- **Changed in:** 25 files. **Read in:** 123 files.
+- **Changed in:** 25 files. **Read in:** 122 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -162,7 +162,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/reading-settings.ts#fontSize`: changed in 1 file, read in 8 files
 - `app/reading-settings.ts#lineSpacing`: changed in 1 file, read in 6 files
 - `app/reading-settings.ts#justify`: changed in 1 file, read in 6 files
-- `app/reading-settings.ts#levels`: changed in 4 files, read in 63 files
+- `app/reading-settings.ts#levels`: changed in 4 files, read in 62 files
 - `app/reading-settings.ts#showLastSeen`: changed in 0 files, read in 1 file
 - `app/reading-settings.ts#coverLearning`: changed in 1 file, read in 4 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 1 file, read in 3 files
@@ -182,7 +182,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `practice/settings.ts#practicePhrases`: changed in 1 file, read in 6 files
 - `practice/settings.ts#sessionSize`: changed in 1 file, read in 5 files
 - `practice/settings.ts#sizePickedAt`: changed in 1 file, read in 2 files
-- `practice/settings.ts#chosenStartSteps`: changed in 1 file, read in 8 files
+- `practice/settings.ts#chosenStartSteps`: changed in 1 file, read in 7 files
 - `practice/settings.ts#practiceMovesLevels`: changed in 1 file, read in 6 files
 - `sound/settings.ts#soundsOn`: changed in 2 files, read in 3 files
 - `sound/settings.ts#vibrationOn`: changed in 1 file, read in 3 files

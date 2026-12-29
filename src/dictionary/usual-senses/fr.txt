@@ -40,7 +40,6 @@ ancienneté	seniority
 anglais	Adjective	English
 angoisse	anxiety
 animateur	Noun	host, presenter; group leader
-animatrice	Noun	host, presenter; group leader (woman)
 animer	Verb	to host, to lead (a show, a group); to bring to life
 animé	animated
 annuaire	directory
@@ -149,7 +148,6 @@ cerise	cherry
 certes	Adverb	admittedly, certainly
 champ	Noun	field
 champignon	Noun	mushroom; fungus
-championne	Noun	champion (woman)
 chance	Noun	luck; chance
 changer	change
 chant	Noun	song; singing
@@ -210,13 +208,12 @@ connu	Adjective	known; well-known
 conscience	consciousness
 conscient	Adjective	aware; conscious
 conseil	Noun	advice; council, board
-conseillère	Noun	adviser, councillor (woman)
 conserver	preserve
 consigne	deposit
 constructeur	Noun	manufacturer, builder
 conséquent	Adjective	consistent; large (par conséquent: therefore)
 contemporain	contemporary
-content	Adjective	happy, pleased
+content	Adjective	happy, glad, pleased
 contraignant	binding
 contraindre	Verb	to force, to compel
 contraire	Adjective	opposite, contrary
@@ -486,7 +483,6 @@ invalide	invalid
 inverse	Noun	opposite, reverse
 investiture	inauguration
 issue	Noun	way out; outcome, end
-joueuse	Noun	player (woman)
 jouir	cum
 journal	newspaper
 judas	peephole
@@ -540,8 +536,6 @@ matière	Noun	material, matter; subject (at school)
 matériel	material
 maximal	Adjective	maximum
 maître	Noun	master; teacher
-meilleur	Adjective	better; best
-meilleur	Noun	best
 mener	Verb	to lead; to carry out
 menu	Noun	menu
 merveilleux	Adjective	wonderful, marvellous
@@ -716,8 +710,6 @@ préoccupation	concern
 présent	Adjective	present
 présent	Noun	present (time)
 présentation	Noun	presentation; introduction
-présentatrice	Noun	presenter (woman)
-présidente	Noun	president, chairwoman
 prétention	pretension
 prévoir	Verb	to plan; to predict, to foresee
 public	Adjective	public
@@ -949,7 +941,6 @@ vigueur	Noun	strength, vigour (en vigueur: in force)
 vite	Adverb	quickly, fast
 vivement	Adverb	strongly, warmly; quickly
 voire	even
-voisine	Noun	neighbour (woman)
 voix	Noun	voice; vote
 vol	Noun	flight; theft
 voler	Verb	to fly; to steal
@@ -1073,5 +1064,21 @@ océan	Noun	ocean
 gâteau	Noun	cake
 ordinateur	Noun	computer
 signaler	Verb	to report, to point out; to signal
-ignorer	Verb	to be unaware of, to have no idea about; to ignore
+ignorer	Verb	to be unaware of; to ignore
 histoire	Noun	story; history
+arriver	Verb	to arrive, to come; to happen; to manage to (arriver à: to manage to)
+simplement	Adverb	simply, just
+erreur	Noun	mistake, error
+auparavant	Adverb	before, previously
+devoir	Noun	duty; homework
+certain	Adjective	sure, certain
+battre	Verb	to beat; to fight (se battre: to fight)
+copine	Noun	friend (a girl or woman); girlfriend
+résoudre	Verb	to solve, to resolve
+empêcher	Verb	to prevent, to stop
+entrer	Verb	to go in, to come in, to enter
+appareil	Noun	device, machine (appareil photo: camera)
+réfléchir	Verb	to think, to reflect
+intelligent	Adjective	intelligent, clever
+attraper	Verb	to catch
+entretenir	Verb	to maintain, to look after; to talk (s'entretenir: to talk)

@@ -4,6 +4,12 @@ import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
+/** How a sentence begins that leaves out its "jeg" or "vi". The verbs are seldom said there about somebody else. */
+const SUBJECT_LEFT_OUT = {
+  verbs: wordSet('glæder glædede føler følte hygger hyggede keder kedede skammer skammede bryder befinder befandt nærmer giftede glædet'),
+  after: wordSet('og men har havde ikke'),
+};
+
 export const DANISH = describeReading({
   code: 'da',
   phrases: {
@@ -24,7 +30,7 @@ export const DANISH = describeReading({
       subjects: ['jeg', 'du', 'han', 'hun', 'den', 'det', 'vi', 'i', 'de'],
       auxiliaries: ['have', 'være', 'blive'],
       reflexive: {
-        pronouns: { sig: third(), mig: person('1s', 'jeg'), dig: person('2s', 'du'), os: person('1p', 'vi'), jer: person('2p', 'i') },
+        pronouns: { sig: third(), mig: person('1s', 'jeg', { subjectLeftOut: SUBJECT_LEFT_OUT }), dig: person('2s', 'du'), os: person('1p', 'vi', { subjectLeftOut: SUBJECT_LEFT_OUT }), jer: person('2p', 'i') },
         dictionary: 'sig',
         name: (verb) => `${verb} sig`,
         verbOf: () => null,
@@ -51,6 +57,8 @@ export const DANISH = describeReading({
           interesse ansvar ansvaret bevis garanti argument grundlag stedet sørge sørger sørgede sørget
           beskyldes beskyldt anklaget dømt sigtet tiltalt mistænkt straffet kritiseret
         `),
+        // "jeg ved at du er her": I know that you are here.
+        'ved at': wordSet('jeg du han hun vi i de man alle ingen nogen hvem er var været være'),
         // "et hold af efterforskere" is a team, "et tag på Violvej" a roof, "blev fundet på en skråning" was found on.
         'holde af': new Set(['et']),
         'tage på': new Set(['et']),

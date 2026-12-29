@@ -6,7 +6,8 @@ import { useWordTypes } from '../../../dictionary/word-types';
 import type { DictionaryEntry } from '../../../types';
 import type { SlotWord } from '../../expression-here';
 import { shortGloss } from '../vocab/meaning';
-import { glossSenses, meaningParts } from './senses';
+import { meaningParts } from '../../../dictionary/explanation';
+import { glossSenses } from './senses';
 
 /**
  * A word's short definition where it stands among a phrase's words: the analyser's own first, as on the word's own

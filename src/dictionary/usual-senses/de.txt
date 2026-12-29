@@ -1,6 +1,5 @@
 # Usual senses of de words where Wiktionary lists another first (tools/build-usual-senses.py).
 Abflug	departure
-Abgeordnete	Noun	member of parliament
 Abitur	Noun	final school exams (taken before university in Germany)
 Ablösung	replacement
 Absicherung	protection
@@ -10,8 +9,6 @@ Anerkennung	recognition
 Anfall	seizure
 Anforderung	requirement
 Angabe	information
-Angehörige	Noun	relative, member
-Angeklagte	Noun	defendant
 Angestellte	Noun	employee
 Anhang	attachment
 Anlage	plant
@@ -43,7 +40,6 @@ Bahn	railway
 Bank	Noun	bank (for money)
 Bank	Noun	bench
 Baustein	building
-Beamte	Noun	official, civil servant
 Bedingung	condition
 Bedürfnis	need
 Beeinflussung	influence
@@ -94,7 +90,6 @@ Entlassung	dismissal
 Entschuldigung	sorry
 Entwicklung	development
 Entzug	withdrawal
-Erklärung	statement
 Erkrankung	illness
 Erlösung	salvation
 Erpressung	extortion
@@ -114,7 +109,6 @@ Folge	consequence
 Freiwillige	Noun	volunteer
 Fremde	Noun	stranger
 Fremdwort	Noun	foreign word, loanword
-Freundin	Noun	friend (a woman or girl), girlfriend
 Frisur	hairstyle
 Gang	gait
 Gastronomie	gastronomy
@@ -154,7 +148,6 @@ Holländer	dutch
 Hort	hoard
 Hülle	case
 Instanz	authority
-Jugendliche	Noun	young person, teenager
 Kasse	checkout
 Kasten	box
 Kern	core
@@ -232,7 +225,6 @@ Raum	room
 Rechtswissenschaft	Noun	law (as a subject)
 Redaktion	editorial staff
 Referent	speaker
-Reisende	Noun	traveller
 Reiz	appeal
 Replik	counterplea
 Riss	rift
@@ -276,7 +268,6 @@ Stock	floor
 Stoff	material
 Strecke	route
 Strom	electricity
-Studierende	Noun	student
 Stufe	stage
 Sturm	storm
 Störung	disorder
@@ -330,7 +321,6 @@ Vielfalt	diversity
 Vierer	foursome
 Visite	ward
 Vorgehen	procedure
-Vorgesetzte	Noun	boss
 Vorlage	template
 Vorsitzende	Noun	chair, chairperson
 Vorsprung	lead
@@ -376,7 +366,6 @@ aufbauen	set
 aufbrechen	leave
 aufgehen	up
 aufgreifen	take up
-aufhalten	stay
 aufhören	stop
 aufklären	enlighten
 auflösen	dissolve
@@ -413,7 +402,6 @@ beschweren	complain
 beschwören	summon
 beschäftigt	Adjective	busy; employed
 besorgen	get
-bestehen	consist
 betroffen	affected
 bewegen	move
 beweglich	mobile
@@ -745,3 +733,44 @@ reif	Adjective	ripe; mature
 reise	Noun	journey, trip
 aufgabe	Noun	task, job; exercise (at school)
 nagel	Noun	nail (of metal, or on a finger)
+Koffer	Noun	suitcase
+Jugendliche	Noun	young person, teenager
+Reisende	Noun	traveller
+machen	Verb	to do; to make
+glauben	Verb	to believe; to think
+sicher	Adjective	sure, certain; safe
+gefallen	Verb	to please (es gefällt mir: I like it)
+sagen	Verb	to say; to tell
+annehmen	Verb	to accept; to assume
+finden	Verb	to find; to think
+etwa	Adverb	about, approximately; for example
+Menge	Noun	amount, quantity; crowd (eine Menge: a lot)
+halten	Verb	to hold; to keep; to stop
+Schuld	Noun	fault, guilt; debt
+sonst	Adverb	otherwise, else; usually
+ausziehen	Verb	to take off (clothes); to move out
+stellen	Verb	to put, to place; to ask (a question)
+selten	Adjective	rare; rarely, seldom
+wahrscheinlich	Adjective	likely, probable; probably
+echt	Adjective	real, genuine; really
+Feier	Noun	party, celebration
+kennenlernen	Verb	to get to know, to meet
+tragen	Verb	to carry; to wear
+vorkommen	Verb	to happen, to occur; to seem
+Erklärung	Noun	explanation; declaration, statement
+bloß	Adverb	only, just
+angehen	Verb	to concern; to tackle
+aufräumen	Verb	to tidy up, to clean up
+aufhalten	Verb	to stop, to hold up; to stay (sich aufhalten: to stay)
+ziehen	Verb	to pull; to move (to a new home)
+zulassen	Verb	to allow, to permit
+schuldig	Adjective	guilty; owing (schuldig sein: to owe)
+steigen	Verb	to climb, to rise; to get (into a car)
+Ansicht	Noun	opinion, view
+einkaufen	Verb	to shop, to go shopping; to buy
+Foto	Noun	photo, photograph
+Pause	Noun	break, pause
+bestehen	Verb	to consist (of); to pass (an exam); to insist; to exist
+antun	Verb	to do (something to somebody)
+fehlen	Verb	to be missing, to be lacking
+normalerweise	Adverb	normally, usually

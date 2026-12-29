@@ -38,7 +38,7 @@ import { storyEdges, storyLastSection } from './story-range';
 import { whileWorking } from './while-working';
 import { signal, useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { nearScreen } from './near-screen';
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
@@ -62,7 +62,7 @@ import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
 import { middleLevels } from './known-words';
-import { percentOf } from '../percent';
+import { percentOf, shareInSentence, shareText } from '../percent';
 import { shelf } from './shelf';
 import { storiesLeft } from './reading-tracker';
 import { storiesReadSaid } from './starter-books';
@@ -71,7 +71,8 @@ import { levelSample } from '../levels/sample';
 import { shownForm } from '../vocab/shown-forms';
 import { offerLabel, wordsNotPractisedToday } from './practice-offer';
 import { bookKey, language, levels, messageAt, modal, openPracticeRound, panel, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
-import { MIN_WARM_UP, nextChapter, phraseIdOf, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { phraseIdOf } from '../practice/items';
+import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
@@ -282,17 +283,18 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
 
 /**
  * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
- * is counted, so that the cards under it do not move. The bar is filled from the left in every book, as the English
+ * is counted, and what is under it stays still when the shares take a line more than that. The bar is filled from the left in every book, as the English
  * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
  * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
  */
 function WordsInBook(): JSX.Element | null {
   vocabularyVersion.value;
   const coverage = openBookCoverage();
+  const card = useKeptStillBelow(coverage !== null);
   if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
   const parts = coverage ? levelParts(coverage) : [];
   return (
-    <div class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
+    <div ref={card} class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
       <p class="hl-end-head">Words in this book</p>
       <LevelBar parts={parts} dir="ltr" />
       <LevelShares parts={parts} />
@@ -458,6 +460,30 @@ function keepAt(element: HTMLElement, top: number): void {
   const scroller = scrollerOf(element);
   if (!scroller) return;
   scrollTo(scroller, scroller.scrollTop + element.getBoundingClientRect().top - top);
+}
+
+/**
+ * For a part whose text arrives later: when it does (`arrived`) and the part has another height, what is under it stays
+ * where it is on screen, so that a button there is not moved from under a finger. Where the part is in the lower half of the screen or under
+ * it, the reader is still at the text above, which stays instead.
+ */
+function useKeptStillBelow(arrived: boolean): RefObject<HTMLDivElement | null> {
+  const part = useRef<HTMLDivElement>(null);
+  const height = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const element = part.current;
+    const scroller = element && scrollerOf(element);
+    const before = height.current;
+    if (!scroller || before === null) return;
+    const screen = scroller.getBoundingClientRect();
+    const isReadingTheEnd = element.getBoundingClientRect().top < screen.top + screen.height / 2;
+    if (isReadingTheEnd) scrollTo(scroller, scroller.scrollTop + element.offsetHeight - before);
+  }, [arrived]);
+  // After every drawing, not only the first: the part can be drawn long after the page (with the reader's first mark).
+  useLayoutEffect(() => {
+    height.current = part.current?.offsetHeight ?? null;
+  });
+  return part;
 }
 
 /**
@@ -1350,11 +1376,11 @@ function useEndInView(): { current: HTMLDivElement | null } {
  */
 export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
   const known = levels.value.at(-1)!.name;
-  const began = start !== null && percentOf(start) !== percentOf(now) ? start : null;
+  const began = start !== null && shareText(start) !== shareText(now) ? start : null;
   return (
     <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now, known)}>
       <p class="hl-book-known-head" aria-hidden="true">
-        <span class="hl-book-known-percent">{percentOf(now)}%</span>
+        <span class="hl-book-known-percent">{shareText(now)}</span>
         <span class="hl-book-known-what">of the text in this book you marked {known}</span>
       </p>
       <div class="hl-book-known-bar" aria-hidden="true">
@@ -1364,7 +1390,7 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
       {began !== null && (
         <p class="hl-book-known-then" aria-hidden="true">
           {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
-          {percentOf(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
+          {shareText(began)} {since === null ? 'when you began' : `on ${dateSaid(since)}`}
         </p>
       )}
       <p class="hl-book-known-key" aria-hidden="true">
@@ -1390,8 +1416,8 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
  */
 export function knownSaid(start: number | null, now: number, known = 'Known'): string {
   // The last level by the reader's own name, as the bar draws it (promise N-reading-10).
-  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of the text in this book ${known}.`;
-  return `When you began, ${percentOf(start)}% of the text in this book was marked ${known}. Today, ${percentOf(now)}% is marked ${known}.`;
+  if (start === null || shareText(start) === shareText(now)) return `You marked ${shareInSentence(now)} of the text in this book ${known}.`;
+  return `When you began, ${shareInSentence(start)} of the text in this book was marked ${known}. Today, ${shareInSentence(now)} is marked ${known}.`;
 }
 
 /**

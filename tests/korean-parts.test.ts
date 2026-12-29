@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withPartSenses } from '../src/dictionary/korean-parts';
+import { mayBeKoreanParts, withPartSenses } from '../src/dictionary/korean-parts';
 import type { DictionaryEntry } from '../src/types';
 
 const entry = (word: string, ...texts: string[]): DictionaryEntry => ({ word, definitions: texts.map((text) => ({ partOfSpeech: 'Noun', text })) }) as DictionaryEntry;
@@ -28,14 +28,32 @@ describe('the parts of a Korean compound', () => {
     const newYork: DictionaryEntry = { word: '뉴욕', phonetic: '', definitions: [{ partOfSpeech: 'Proper noun', text: 'New York' }] };
     expect((await firsts('ko', newYork, entry('시', 'poem')))[1]).toBe('city');
     expect((await firsts('ko', newYork, entry('주', 'week')))[1]).toBe('state');
-    expect((await firsts('ko', entry('사고', 'accident'), entry('시', 'poem')))[1]).toBe('when, at the time of; city');
+    expect((await firsts('ko', entry('사고', 'accident'), entry('시', 'poem')))[1]).toBe('when, at the time of; city; poem');
   });
 
   it('read a last syllable after a number as what is counted (삼십초 "thirty" + "second", not "candle")', async () => {
     expect((await firsts('ko', entry('삼십', 'thirty'), entry('초', 'candle')))[1]).toBe('second');
     expect((await firsts('ko', entry('십오', 'fifteen'), entry('분', 'anger')))[1]).toMatch(/^minute/);
     expect((await firsts('ko', entry('스무', 'twenty'), entry('살', 'flesh')))[1]).toBe('years old');
-    expect((await firsts('ko', entry('부', 'part'), entry('분', 'anger')))[1]).toBe('part; portion');
+    expect((await firsts('ko', entry('부', 'part'), entry('분', 'anger')))[1]).toBe('person (polite); part, portion');
+    expect((await firsts('ko', entry('수십', 'scores'), entry('분', 'anger')))[1]).toMatch(/^minute/);
+  });
+
+  it('read a word before a verb as the noun it is (비오다 "rain" + "to come", not "not"), and before 하다 as the prefix', async () => {
+    expect((await firsts('ko', entry('비', 'rain'), entry('오다', 'to come')))[0]).toBe('rain');
+    expect((await firsts('ko', entry('재', 'ash'), entry('점검하다', 'to inspect')))[0]).toBe('again');
+  });
+
+  it('read 주의 at the end of a longer word as "-ism"', async () => {
+    expect((await firsts('ko', entry('개혁', 'reform'), entry('주의', 'caution')))[1]).toBe('-ism, a set of beliefs');
+  });
+
+  it('are pieces of one syllable only where they are known to join others (the name 아니타 is not "no" + "someone")', () => {
+    expect(mayBeKoreanParts('아니', '타')).toBe(false);
+    expect(mayBeKoreanParts('거리', '다')).toBe(false);
+    expect(mayBeKoreanParts('나무', '꾼')).toBe(true);
+    expect(mayBeKoreanParts('밥', '먹다')).toBe(true);
+    expect(mayBeKoreanParts('경제', '영역')).toBe(true);
   });
 
   it('read a syllable that starts a word as the prefix it is there (총책임자 "general" + "person in charge", not "gun")', async () => {

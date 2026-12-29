@@ -66,7 +66,7 @@
 会	can (a learned skill)	can, to know how to
 會	can (a learned skill)	can, to know how to
 米	rice	rice; metre
-待	to treat, to wait for	to wait for; to treat (a person)
+待	to treat, to wait for	to stay; to wait for; to treat (a person)
 片	film; flat, thin piece	flat piece, slice
 片	slice, piece, stretch (for flat pieces and wide areas)	flat piece, slice
 頂	to push against, to replace	to carry on the head; to push against
@@ -102,3 +102,23 @@
 几	a few	a few, several; how many (in a question)
 幾	how many	a few, several; how many (in a question)
 幾	a few	a few, several; how many (in a question)
+包	to wrap, to include	to wrap; to include
+包	bag	bag; packet
+点	a little, a bit	o'clock; a little, a bit; point
+打	to hit, to beat, to fight	to hit; to play (打球: to play ball); to make (a phone call)
+打	to play; to make (a call)	to hit; to play (打球: to play ball); to make (a phone call)
+通過	to pass, to get through, to adopt (a law)	to pass, to go through
+通过	to pass, to get through, to adopt (a law)	to pass, to go through
+最後	finally, in the end	in the end, finally
+最后	finally, in the end	in the end, finally
+有人	someone, some people	someone, some people; anyone
+不再	no longer	no longer, not any more
+相當	quite, fairly	quite, rather
+相当	quite, fairly	quite, rather
+語	language, words	language (英語: English)
+语	language, words	language (英语: English)
+待	to stay	to stay; to wait for; to treat (a person)
+照	to shine, to light up	to take (a photo); to shine on, to light up
+照	to take (a photo); to look in (a mirror)	to take (a photo); to shine on, to light up
+为了	for, in order to	in order to, for
+為了	for, in order to	in order to, for

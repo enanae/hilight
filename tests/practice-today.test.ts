@@ -1,15 +1,16 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { practiseLabel } from '../src/app/practice-round';
-import { afterToday, practiceToday, wordsAndPhrases } from '../src/app/practice-today';
+import { practiseLabel, wordsAndPhrases } from '../src/app/practice-round';
+import { afterToday, practiceToday } from '../src/app/practice-today';
 import { language, levels } from '../src/app/state';
+import { phraseItem } from '../src/practice/items';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { phraseStore } from '../src/phrases/store';
 import { newADay } from '../src/practice/new-words';
 import { DAY_MS } from '../src/practice/schedule';
 import { practiceMovesLevels, practicePhrases } from '../src/practice/settings';
 import { loadPractice, PHRASE_PRACTICE_KEY, saveRecord } from '../src/practice/store';
-import { KNOWN } from '../src/types';
+import { KNOWN, type Level } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 const NOW = new Date(2026, 11, 27, 12).getTime();
@@ -93,6 +94,18 @@ describe('done with Practice for today', () => {
     expect(today().done).toBe(true);
   });
 
+  it('counts the phrases among what Home offers, and shares the new ones of a day between words and phrases', async () => {
+    for (const word of ['a1', 'a2', 'a3', 'a4', 'a5']) await vocabulary.set('es', [{ word, level: 1 }]);
+    const savePhrase = (id: string, level: Level = 1) => phraseStore.put({ language: 'es', id, text: id, words: id.split(' '), translation: 'x', sentence: null, book: null, level, saved: '2026-11-01T00:00:00Z' });
+    await savePhrase('de vez');
+    await savePhrase('sin embargo', KNOWN);
+    expect(today().round).toHaveLength(5);
+    expect(today().round[1]).toBe(phraseItem('de vez'));
+    practicePhrases.value = 'off';
+    expect(today().round).toHaveLength(5);
+    expect(today().round).not.toContain(phraseItem('de vez'));
+  });
+
   it('is not said while a word that Practice made Known has come back', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'gato', level: KNOWN }]);
     practisedNow('casa');
@@ -106,8 +119,10 @@ it('names what was practised, by kind', () => {
 });
 
 it('names a round for how many words come, and the next round of a day as more', () => {
-  expect(practiseLabel(20)).toBe('Practise 20 words');
-  expect(practiseLabel(1)).toBe('Practise 1 word');
-  expect(practiseLabel(20, 'words', true)).toBe('Practise 20 more words');
-  expect(practiseLabel(1, 'words', true)).toBe('Practise 1 more word');
+  const [casa, gato, phrase] = ['casa', 'gato', phraseItem('de vez')];
+  expect(practiseLabel([casa, gato])).toBe('Practise 2 words');
+  expect(practiseLabel([casa, phrase, gato])).toBe('Practise 2 words and 1 phrase');
+  expect(practiseLabel([phrase])).toBe('Practise 1 phrase');
+  expect(practiseLabel([casa], true)).toBe('Practise 1 more word');
+  expect(practiseLabel([casa, phrase, gato], true)).toBe('Practise 2 more words and 1 more phrase');
 });

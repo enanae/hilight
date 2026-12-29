@@ -11,8 +11,8 @@ export const FRENCH = describe({
       words: ['renard', 'chien'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 95, misleading: 2, measured: '2026-12-24' },
-    phraseScore: { right: 90, misleading: 10, missed: 6, grammar: true, measured: '2026-12-16' },
+    definitionScore: { fit: 96, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 97.5, misleading: 2.5, missed: 6.5, grammar: true, measured: '2026-12-29' },
     formExample: ['allons', 'aller'],
   },
   writing: {
