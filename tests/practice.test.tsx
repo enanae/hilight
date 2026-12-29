@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { seen, seenText } from './helpers/seen-on-card';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
@@ -432,7 +433,7 @@ describe('practice: three steps', () => {
     expect(currentWord()).toBe('casa');
     expect(document.querySelector('.practice-mark')?.textContent).toBe('casa');
     expect(new Set(choices())).toEqual(new Set(['casa-meaning', 'perro-meaning', 'gato-meaning']));
-    expect((screen.getByRole('button', { name: /^Next/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull();
     await act(() => void fireEvent.keyDown(document.body, { key: String(choices().indexOf('casa-meaning') + 1) }));
     expect(document.querySelector('.practice-choice.right')?.textContent).toContain('casa-meaning');
     expect(answerShown).toHaveBeenCalledTimes(1);
@@ -470,7 +471,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     expect(currentWord()).toBe('casa');
-    expect(screen.queryByText('casa-meaning')).toBeNull();
+    expect(seen('.practice-def-main')).toBeNull();
     // Before the answer shows, the band holds only the button that shows it: no grading yet (GP4).
     expect(screen.getByRole('button', { name: 'Show the definition' }).classList.contains('btn-primary')).toBe(true);
     expect(screen.queryByRole('button', { name: /^Knew it/ })).toBeNull();
@@ -1084,7 +1085,7 @@ describe('phrases in practice (P9)', () => {
     await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-01T00:00:00Z', 'de vez en cuando'));
   });
 
-  const cardText = () => document.querySelector('.practice-card')?.textContent ?? '';
+  const cardText = () => seenText('.practice-card');
 
   it('come in turn with the words, labelled Phrase; answers go to their own records', async () => {
     await save(['casa', 'perro', 'gato']);

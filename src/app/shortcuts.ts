@@ -291,7 +291,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     // Pressed by the cards themselves (StepCard.tsx, sort-keys.ts).
     mode: 'popup', section: 'General', keys: [], label: `← → / ${SECOND_KEYS.notKnown} ${SECOND_KEYS.known}`,
-    help: 'Did not know and Knew it in Practice, Unknown and Known in Sort',
+    help: 'Did not know (or I don’t know) and Knew it in Practice, Unknown and Known in Sort',
     run: () => {},
   },
   {

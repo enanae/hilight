@@ -46,22 +46,44 @@ const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practic
 const sentence = () => document.querySelector('.practice-sentence')!;
 
 describe('the Choose card', () => {
-  it('asks with the sentence and its gap, the definition small under it, and offers three words in the book\'s language', () => {
+  it('asks with the definition, the sentence and its gap under it, and offers three words in the book\'s language', () => {
     choose();
-    // The sentence with its gap leads; the meaning follows it, small (R21 C): never a meaning heading as at Produce.
-    expect(document.querySelector('.practice-meaning')).toBeNull();
-    const meaning = document.querySelector('.practice-choose-meaning')!;
+    // What is asked about leads, large, as on every card (Ane, 29 Dec).
+    const meaning = document.querySelector('.practice-meaning')!;
     expect(meaning.textContent).toBe('to speak');
-    expect(sentence().compareDocumentPosition(meaning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(sentence().compareDocumentPosition(meaning) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     // The three words side by side, unlike Recognise's three meanings.
     expect(document.querySelector('.practice-choices')!.classList.contains('practice-choice-words')).toBe(true);
     expect(sentence().querySelector('.practice-blank')).toBeTruthy();
     expect(sentence().textContent).not.toContain('hablaba');
     expect(choices().map((c) => c.querySelector('.practice-choice-text')!.textContent)).toEqual(['vivía', 'hablaba', 'miraba']);
     expect(choices().every((c) => c.classList.contains('book-lang') && c.getAttribute('lang') === 'es')).toBe(true);
-    expect(screen.getByText('Choose a word first')).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Which word?' })).toBeTruthy();
-    expect((screen.getByRole('button', { name: /^Next/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull();
+  });
+
+  it('“I don’t know” shows the right word with no cross, and Next counts the card as missed (Ane, 29 Dec)', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const onAnswer = vi.fn();
+    choose(onAnswer);
+    const notKnown = () => screen.getByRole('button', { name: /^I don’t know/ });
+    // It stands where the button of the card before was: a press this soon was meant for that one.
+    now.mockReturnValue(1499);
+    await act(() => void fireEvent.click(notKnown()));
+    expect(choices().some((c) => c.classList.contains('right'))).toBe(false);
+    now.mockReturnValue(1500);
+    await act(() => void fireEvent.click(notKnown()));
+    now.mockRestore();
+    expect(choices().map((c) => c.classList.contains('right'))).toEqual([false, true, false]);
+    expect(document.querySelector('.practice-choice.wrong')).toBeNull();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
+    expect(onAnswer).toHaveBeenCalledWith(false, '');
+  });
+
+  it('back on a card the reader did not know, it is still answered', () => {
+    choose(() => {}, CARD, CHOOSE, { knew: false, picked: '' });
+    expect(choices()[1]!.classList.contains('right')).toBe(true);
+    expect(screen.getByRole('button', { name: /^Next/ })).toBeTruthy();
   });
 
   it('drops the right word into the blank, wearing its level, outlined with no tick; Enter goes on', async () => {
@@ -114,7 +136,7 @@ describe('the Choose card', () => {
   it('waits on a grey sentence with its gap while its words are looked for, with the book already blurred', () => {
     choose(() => {}, null);
     expect(document.querySelector('.practice-card .hl-placeholder .practice-blank')).toBeTruthy();
-    expect(document.querySelector('.practice-choose-meaning')?.textContent).toBe('to speak');
+    expect(document.querySelector('.practice-meaning')?.textContent).toBe('to speak');
     expect(choices()).toHaveLength(0);
     expect(practiceAnswerHidden.value).toBe(true);
   });

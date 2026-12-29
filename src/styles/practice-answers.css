@@ -34,7 +34,7 @@
   margin-inline-start: var(--gap-parts);
 }
 /* With the answer, the tense or grid it came from, a step under the word's parts. */
-.practice-answer .practice-form-card {
+.practice-answer-room .practice-form-card {
   margin-top: var(--gap-rows);
   font-size: var(--text-base);
 }

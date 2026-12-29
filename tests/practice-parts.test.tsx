@@ -5,13 +5,14 @@ import { WordCard } from '../src/app/components/practice/StepCard';
 import { REMEMBER } from '../src/practice/steps';
 import type { LookupResult } from '../src/types';
 import { SPANISH } from './family-fixtures';
+import { seen } from './helpers/seen-on-card';
 
 vi.mock('../src/families/families', async (actual) => ({ ...(await actual<object>()), loadFamilies: async () => SPANISH }));
 
 afterEach(cleanup);
 
 const found: LookupResult = { ok: true, entry: { word: 'deshacer', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: 'to undo' }] } };
-const parts = () => document.querySelector('.practice-parts')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+const parts = () => seen('.practice-parts')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
 
 describe("a word's parts in Practice (WP5)", () => {
   it('come with the answer, not before it', async () => {

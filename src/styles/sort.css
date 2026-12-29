@@ -702,15 +702,8 @@
   flex: none;
   margin-inline-start: auto;
 }
-/* Ignore (and Not a word) beside Close: the same soft capsule, sized to its word. */
+/* Ignore (and Not a word) beside Close. */
 .frame-last .sort-side {
-  flex: none;
-  height: var(--control-h);
-  min-height: var(--control-h);
-  padding: 0 var(--space-6);
-  border: 0;
-  background-color: var(--fill);
-  color: var(--text);
   font-size: var(--text-lg);
 }
 

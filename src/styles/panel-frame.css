@@ -139,6 +139,49 @@
   min-width: 0;
   padding-inline: var(--space-5) var(--space-6);
 }
+/* The place's own button before Close (FrameSlot.tsx): as wide as its text, and left out while there is a step back. */
+.frame-last > .frame-back ~ .frame-slot {
+  display: none;
+}
+.frame-last > .frame-slot > * {
+  flex: none;
+}
+.frame-last > .frame-slot > .btn {
+  min-height: var(--control-h);
+  padding: 0 var(--space-6);
+}
+.frame-last > .frame-slot > .btn-secondary {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+.frame-last > .frame-slot > :is(.search-field, .joined-row) {
+  flex: 0 1 min(11.5rem, 50vw);
+  min-width: 0;
+}
+.frame-last > .frame-slot > .joined-row {
+  min-width: min-content;
+}
+/* With the largest letters the two do not fit beside each other: Close then stands under it. */
+.frame-last:not(:has(> .frame-back)) {
+  flex-wrap: wrap;
+}
+/* A field there is typed in just over a phone's keyboard (use-out-of-sight.ts). `dialog`: before the page's own top. */
+dialog.modal.frame-modal.frame-page.above-keyboard {
+  box-sizing: border-box;
+  padding-block: var(--above-screen) var(--behind-keyboard);
+}
+/* On a phone on its side the 60 to 105 px that are left are for the field and what it finds, as in Vocabulary. */
+@media (max-height: 500px) {
+  .modal.above-keyboard > .frame-head {
+    display: none;
+  }
+  .modal.above-keyboard > .frame-last {
+    padding-block: var(--space-3);
+  }
+  dialog.modal.above-keyboard > .frame-body {
+    padding-block: 0;
+  }
+}
 /* Settings and Help keep Back in a row of its own above Close (Ane, 29 Dec). */
 :is(.settings-book, .help-content:not(.diary-content)) > .frame-last {
   flex-wrap: wrap;

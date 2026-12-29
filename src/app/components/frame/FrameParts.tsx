@@ -55,22 +55,21 @@ interface LastRowProps {
   onCloseBlur?(): void;
   /** Close is the screen's one way on (a practice's end with nothing else to do): the main button's look (round B). */
   closeIsMain?: boolean;
-  /** Room before Close for the place's own small action (Sort's Ignore, GR3), filled by a FrameSlot. */
-  withSlot?: boolean;
 }
 
 /**
- * The last row: Close, and one step inside a place "‹ <place>" before it. Settings and Help have Back in a row of its
+ * The last row: Close, and before it one step back inside a place ("‹ <place>") or one button of the place's own. Settings and Help have Back in a row of its
  * own above Close (panel-frame.css).
  */
-export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false, withSlot = false }: LastRowProps): JSX.Element {
+export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false }: LastRowProps): JSX.Element {
   // In Settings and Help the row grows by the step back's row and shrinks again: a message over the place is placed again above it.
   const stepped = Boolean(back);
   useLayoutEffect(() => void footersMoved.value++, [stepped]);
   return (
     <div class="frame-last">
       {back && <FrameBackButton back={back} />}
-      {withSlot && <div class="frame-slot" data-slot="last-start" />}
+      {/* Room for one button of the place's own (FrameSlot), while there is no step back: panel-frame.css. */}
+      <div class="frame-slot" data-slot="last-start" />
       <button ref={closeRef} type="button" class={closeIsMain ? 'btn btn-primary frame-close' : 'btn btn-secondary frame-close'} aria-label={closeName} onClick={onClose} onBlur={onCloseBlur}>
         Close
       </button>
