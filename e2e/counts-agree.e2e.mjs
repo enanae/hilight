@@ -113,7 +113,7 @@ async function backupCount(page) {
  * with All chosen (the due ones only). The start screen shows no count of the words due since TP7.
  */
 async function practiceDue(page) {
-  await page.clickButton('Choose words to practise', { within: '#upload-area' });
+  await page.clickButton('Choose words to practise', { within: '#upload-area', reveal: true });
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'Practice' });
   await page.clickButton('5', { within: '.practice-size' });
   const five = await page.evaluate(() => document.querySelector('.practice-start')?.textContent.trim() ?? '');

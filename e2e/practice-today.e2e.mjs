@@ -110,7 +110,7 @@ export async function phoneHomeAndPracticeCountTheSame(ctx) {
   assert.equal(offered, 'Practise 2 words and 1 phrase');
   await page.settled({ atLeast: 400 });
   await shot(page, 'phone-counts-1-home');
-  await page.clickButton('Choose words to practise', { within: '#upload-area' });
+  await page.clickButton('Choose words to practise', { within: '#upload-area', reveal: true });
   await page.waitFor((start) => document.querySelector(start), { message: "Practice's start over Home" }, START);
   await chooseDueOrNew(page);
   await shot(page, 'phone-counts-2-practice');
