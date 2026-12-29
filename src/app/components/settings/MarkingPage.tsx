@@ -14,6 +14,7 @@ import { LevelMark } from '../LevelMark';
 import { FocusFill } from '../FocusFill';
 import { LevelSample } from '../LevelSample';
 import { LevelNamesFit } from '../word-panel/LevelNamesFit';
+import { asSheet } from '../popup-place';
 import { BookSection, TickRow } from './parts';
 import { readPastKnown } from '../../read-past';
 
@@ -43,6 +44,8 @@ function LevelButtonsChoice(): JSX.Element {
   const onButtons = shownLevels.value;
   const shown = readerLevels(levels.value).filter((level) => !offPath.value.has(level.id));
   const [fit, setFit] = useState(true);
+  // On a computer Ignore shares the word panel's row (PanelControls.tsx).
+  const cells = asSheet() ? onButtons.length : onButtons.length + 1;
   const choices = [
     { names: true, label: 'With names' },
     { names: false, label: 'Without names' },
@@ -72,10 +75,10 @@ function LevelButtonsChoice(): JSX.Element {
       </div>
       {levelNamesShown() && (
         <div class="level-names-room">
-          <LevelNamesFit names={onButtons.map((level) => level.name)} cells={onButtons.length} onFit={setFit} />
+          <LevelNamesFit names={onButtons.map((level) => level.name)} cells={cells} onFit={setFit} />
         </div>
       )}
-      {levelNamesShown() && !fit && <p class="try-hint">There are too many level names, or they are too long, to fit on the buttons. Shorten the names, or use fewer levels, to see them there.</p>}
+      {levelNamesShown() && !fit && <p class="try-hint">The level names are too many or too long to fit on the buttons in the word panel. To see them there, shorten the names or use fewer levels.</p>}
     </div>
   );
 }

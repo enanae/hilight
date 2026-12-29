@@ -384,14 +384,14 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which level does a word have, and who gave it?
 
 - **Kept in:** 7 values in memory and 5 names on the device.
-- **Changed in:** 10 files. **Read in:** 34 files.
+- **Changed in:** 10 files. **Read in:** 33 files.
 - **Can two places disagree?** The database holds the words. Every tab is told what another tab stored.
 - **Its one home:** src/vocab/vocabulary.ts.
 
 <details><summary>Everything that holds it</summary>
 
 - `app/chapter-end.tsx#markedHere`: changed in 1 file, read in 1 file
-- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 27 files
+- `app/vocabulary-version.ts#vocabularyVersion`: changed in 4 files, read in 26 files
 - `app/vocabulary-version.ts#settledVocabularyVersion`: changed in 1 file, read in 2 files
 - `app/word-levels.ts#removedLevelAt`: changed in 1 file, read in 2 files
 - `vocab/changes.ts#changesVersion`: changed in 1 file, read in 3 files

@@ -146,7 +146,8 @@ export async function phoneGiveLevelsShowsEachDefinitionAtOnce(ctx) {
   await page.clickButton('12');
   await page.clickButton(`Sort ${words.length} words`, { partial: true });
   await page.waitFor(() => document.querySelector('.give-count')?.textContent?.startsWith('1 of'), { message: 'the first card' });
-  const glossShown = () => /meaning of|No definition/.test(document.querySelector('.give-gloss')?.textContent ?? '');
+  // Any definition: "junto" beside "al río" is the expression "junto a: next to", not the dictionary's own "meaning of junto".
+  const glossShown = () => !!document.querySelector('.give-gloss')?.textContent;
   const waits = [await msUntil(page, Date.now(), glossShown)];
   for (let card = 2; card <= words.length; card++) {
     await sleep(READ_MS);

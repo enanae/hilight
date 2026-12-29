@@ -5,12 +5,12 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { gettingHarder, replaceShown, roundSize, roundTake, startSort, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
+import { knownWhenHarder, replaceShown, roundSize, roundTake, startSort, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { normalizeWord } from '../../../text/tokenizer';
 import { reader } from '../../book-reader';
 import { joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { carryOn, closeSort, draftHere, goOnFromRound, goOnHere, itemsFor, itemsSoon, readPile, restoreWords, roundAtEnd, saveOutcomes, sort, sortedEarlier, sortSize, sortStraight, sortTitle, startReading, tappedItems } from '../../sort';
+import { carryOn, closeSort, draftHere, goOnFromRound, goOnHere, itemsFor, itemsSoon, outcomeNow, readPile, restoreWords, roundAtEnd, saveOutcomes, sort, sortedEarlier, sortSize, sortStraight, sortTitle, startReading, tappedItems } from '../../sort';
 import { startSortAhead } from '../../sort-ahead';
 import { language } from '../../state';
 import { PLACE_NAMES } from '../../place-names';
@@ -168,11 +168,13 @@ function EndOfSort({ sort: ended, sources, refresh, begin, onUndone }: EndProps)
   const next = (sources?.find((s) => s.id === ended.source)?.words ?? []).filter(({ word }) => !words.includes(word));
   const size = roundSize(ended.source, sortSize.value);
   const atEnd = roundAtEnd.value;
+  // As the round ended: the box does not come or go above the list while the reader corrects a level in it.
+  const [harder] = useState(() => knownWhenHarder(words.map((word) => outcomeNow(lang, word))));
   return (
     <SortEnd
       {...(ended.source === 'before' && {
         round: {
-          harder: gettingHarder(ended),
+          harder,
           onStartReading: startReading,
           atEnd: atEnd && { where: atEnd, goOn: atEnd.part === true ? goOnHere() : null, onGoOn: goOnFromRound },
         },

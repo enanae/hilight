@@ -11,7 +11,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { HARDER, knownOfLast, skipName, type Outcome, type Sort } from '../../../pile/pile';
+import { HARDER, type Outcome, type Sort } from '../../../pile/pile';
 import { levels, vocabularyVersion } from '../../state';
 import { knownShare } from '../../../vocab/coverage';
 import { openBookWords } from '../../book-words';
@@ -30,7 +30,7 @@ import { RoundMarkRest } from './RoundMarkRest';
 import { outcomeNow, type RoundAtEnd } from '../../sort';
 import { LevelBand } from '../word-panel/LevelBand';
 import { levelName } from '../LevelMark';
-import { isIgnored, Key, OutsideRow, outcomeName, ShortDefinition, SortedWord } from './sort-parts';
+import { isIgnored, Key, OutsideRow, outcomeSaid, ShortDefinition, SortedWord } from './sort-parts';
 
 interface Props {
   sort: Sort;
@@ -44,7 +44,8 @@ interface Props {
   onUndoAll(): void;
   /** A round of "Before you read" (SF2): its end shows the next page, and Start reading. */
   round?: {
-    harder: boolean;
+    /** How many of the last words are Known, when they are few: the words are getting harder. */
+    harder: number | null;
     onStartReading(): void;
     /** A round from a chapter's end (study R3): its Mark the rest card, and Go on to the next chapter when there is one. */
     atEnd?: { where: RoundAtEnd; goOn: string | null; onGoOn(): void } | null;
@@ -68,7 +69,7 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
             <button type="button" class="sort-end-row" aria-expanded={open === word} onClick={() => setOpen(open === word ? null : word)}>
               <SortedWord item={item} lang={sort.language} class="sort-end-word" />
               <ShortDefinition item={item} lang={sort.language} class="sort-end-definition" />
-              <span class="sort-end-level">{outcomeName(outcome, skipName(sort, word))}</span>
+              <span class="sort-end-level">{outcomeSaid(sort, word)}</span>
             </button>
             {open === word && (
               <div class="sort-end-change">
@@ -144,11 +145,11 @@ export function SortEnd({ sort, onChange, earlier, more, onMore, onBack, onUndoA
         <div class="sort-body sort-end sort-round-end">
           {ornament}
           {title}
-          {round.harder && (
+          {round.harder !== null && (
             <div class="sort-box sort-harder" role="status">
               <p class="sort-harder-title">These are getting harder</p>
               <p>
-                You marked {knownOfLast(sort)} of the last {HARDER.of} words {levelName(levels.value, KNOWN)}. The others are easier to learn while you read them in the book.
+                You marked {round.harder} of the last {HARDER.of} words {levelName(levels.value, KNOWN)}. The others are easier to learn while you read them in the book.
               </p>
             </div>
           )}

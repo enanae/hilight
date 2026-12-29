@@ -77,6 +77,6 @@ export async function phoneChapterEndOffersTheTranslationOnceAfterALookUp(ctx) {
   await page.settled({ atLeast: 300 });
   await shot(page, 'chapter-end-downloaded');
   const stored = await page.evaluate(() => localStorage.getItem('hilight-translation-invite'));
-  assert.deepEqual(JSON.parse(stored), ['es'], 'it never asks again for Spanish');
+  assert.deepEqual(JSON.parse(stored), { es: 'yes' }, 'it never asks again for Spanish');
   await page.close();
 }

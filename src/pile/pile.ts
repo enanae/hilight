@@ -201,15 +201,14 @@ export function roundTake(source: { id: SourceId; words: readonly unknown[] }, c
 /** When at least this many of the last answers of a round were levels below Known, the words are getting harder. */
 export const HARDER = { notKnown: 4, of: 6 } as const;
 
-/** How many of a round's last answers (HARDER.of) were Known, which the round's end says. */
-export function knownOfLast(sort: Pick<Sort, 'answers'>): number {
-  return sort.answers.slice(-HARDER.of).filter((given) => typeof given === 'object' && given.level === KNOWN).length;
-}
-
-/** Few of the round's last words were marked Known: the round's end says the others are easier to learn in the book. */
-export function gettingHarder(sort: Pick<Sort, 'answers'>): boolean {
-  const last = sort.answers.slice(-HARDER.of);
-  return last.length >= HARDER.of && last.filter((given) => typeof given === 'object' && given.level !== KNOWN).length >= HARDER.notKnown;
+/**
+ * How many of a round's last words are Known, when so few are that the words are getting harder: the round's end says so,
+ * and that the others are easier to learn in the book. Else null.
+ */
+export function knownWhenHarder(outcomes: readonly Outcome[]): number | null {
+  const levels = outcomes.slice(-HARDER.of).flatMap((outcome) => (typeof outcome === 'object' ? [outcome.level] : []));
+  const known = levels.filter((level) => level === KNOWN).length;
+  return outcomes.length >= HARDER.of && levels.length - known >= HARDER.notKnown ? known : null;
 }
 
 // ─── One sort ────────────────────────────────────────────────────────

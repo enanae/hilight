@@ -13,7 +13,7 @@
 import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { shownWord, skipName, type Sort, type SortItem } from '../../../pile/pile';
+import { shownWord, type Sort, type SortItem } from '../../../pile/pile';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { answerWord, cutWordOut, undoAnswer } from '../../sort';
 import { FrameSlot } from '../frame/FrameSlot';
@@ -21,7 +21,7 @@ import { Icon } from '../Icon';
 import { LevelBand } from '../word-panel/LevelBand';
 import { longerWord, offersNotAWord } from './not-a-word';
 import { SortCard } from './SortCard';
-import { Key, outcomeName, ShortDefinition, SortedWord, TopLine } from './sort-parts';
+import { Key, outcomeSaid, ShortDefinition, SortedWord, TopLine } from './sort-parts';
 import { useCrowded } from './use-crowded';
 import { useSteadyHeight } from './use-steady-height';
 import { useSwipe } from './use-swipe';
@@ -38,7 +38,7 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   const { at, items, language: lang } = sort;
   const item = items[at]!;
   const last = items[at - 1];
-  const given = last ? outcomeName(sort.answers[at - 1]!, skipName(sort, last.word)) : '';
+  const given = last ? outcomeSaid(sort, last.word) : '';
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // The word whose definition was asked for: each card starts without it.
@@ -74,6 +74,7 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
       </div>
       <div class={inColumn ? 'sort-beside' : 'sort-band'}>
         {!inColumn && showButton}
+        {/* No `key`: two quick presses on a level answer two words (press-guard.ts), and a reader at the keyboard keeps the focus. */}
         <LevelBand current={null} label={`Level of ${item.word}`} asks onChoose={(level) => answerWord({ level })} />
         <SideAnswers key={item.word} item={item} lang={lang} onLonger={onLonger} />
       </div>

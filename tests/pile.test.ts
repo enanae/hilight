@@ -8,8 +8,7 @@ import {
   SOURCES,
   cutOut,
   skipName,
-  gettingHarder,
-  knownOfLast,
+  knownWhenHarder,
   sourcesWithWords,
   startSort,
   timesAhead,
@@ -136,12 +135,11 @@ describe('the pile (SP3)', () => {
   });
 
   it('says the words are getting harder when 4 of the last 6 were given a level below Known (SF3)', () => {
-    expect(gettingHarder({ answers: [known, learning, unknown, known, learning, unknown] })).toBe(true);
-    expect(knownOfLast({ answers: [known, known, learning, unknown, known, learning, unknown] })).toBe(2);
-    expect(gettingHarder({ answers: [unknown, unknown, unknown, unknown, known, known, known] })).toBe(false);
-    expect(gettingHarder({ answers: [unknown, unknown, unknown, unknown] })).toBe(false);
+    expect(knownWhenHarder([known, known, learning, unknown, known, learning, unknown])).toBe(2);
+    expect(knownWhenHarder([unknown, unknown, unknown, unknown, known, known, known])).toBeNull();
+    expect(knownWhenHarder([unknown, unknown, unknown, unknown])).toBeNull();
     // An ignored word is a name or another language's: it says nothing of how hard the words are.
-    expect(gettingHarder({ answers: [known, known, 'skip', learning, learning, learning] })).toBe(false);
+    expect(knownWhenHarder([known, known, 'skip', learning, learning, learning])).toBeNull();
   });
 });
 

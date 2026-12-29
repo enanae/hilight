@@ -7,10 +7,11 @@ import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
-import { shownWord, type Outcome, type SortItem } from '../../../pile/pile';
+import { shownWord, skipName, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { levelName } from '../LevelMark';
 import { outcomeNow } from '../../sort';
 import { levels, vocabularyVersion } from '../../state';
+import { DefinitionText } from '../BookPieces';
 import { PanelWord } from '../vocab/PanelWord';
 import { useShortDefinition } from './card-definition';
 import { FrameSlot } from '../frame/FrameSlot';
@@ -118,10 +119,16 @@ export function Key({ children }: { children: string }): JSX.Element {
 }
 
 /** An outcome's name: the level's own name, or "Ignored" (or "Not a word", for a word cut out). */
-export function outcomeName(outcome: Outcome, skip: string = 'Ignored'): string {
+function outcomeName(outcome: Outcome, skip: string): string {
   if (outcome === 'name') return 'Ignored';
   if (outcome === 'skip') return skip;
   return levelName(levels.value, outcome.level);
+}
+
+/** What a sorted word is now, in words: its level may have been changed since it was answered. */
+export function outcomeSaid(sort: Sort, word: string): string {
+  void vocabularyVersion.value;
+  return outcomeName(outcomeNow(sort.language, word), skipName(sort, word));
 }
 
 /** A word of the sort as it is now: wearing its level and answering as on the page, or dotted when ignored. */
@@ -138,5 +145,9 @@ export function SortedWord({ item, lang, class: className }: { item: SortItem; l
 
 /** A sorted word's definition in a few words, beside it. */
 export function ShortDefinition({ item, lang, class: className }: { item: SortItem; lang: string; class: string }): JSX.Element {
-  return <span class={className}>{useShortDefinition(item, lang)}</span>;
+  return (
+    <span class={className}>
+      <DefinitionText text={useShortDefinition(item, lang)} word={item.word} lang={lang} />
+    </span>
+  );
 }

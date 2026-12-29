@@ -131,9 +131,9 @@ describe('the words of a sort looked up ahead', () => {
     expect(wordsAhead(sortedTo(7))).toEqual(['w7', 'w8']);
   });
 
-  it('for the words a tap marked: their cards, but no sentences to translate', () => {
+  it('for the words a tap marked: their cards and sentences too', () => {
     expect(wordsAhead(sortedTo(0, 'tapped'))).toEqual(words.slice(0, CARDS_AHEAD));
-    expect(sentencesAhead(sortedTo(0, 'tapped'))).toEqual([]);
+    expect(sentencesAhead(sortedTo(0, 'tapped')).map((i) => i.word)).toEqual(['w0', 'w1']);
   });
 
   it('are none at the end, or with no sort', () => {

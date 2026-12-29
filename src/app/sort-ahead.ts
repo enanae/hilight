@@ -40,9 +40,9 @@ export function lookupsAhead(current: Sort | null): CardLookup[] {
   return cardsLeft(current).slice(0, CARDS_AHEAD).map((item) => cardLookup(current!.language, item));
 }
 
-/** The cards whose sentence is translated. None for the words a tap marked, whose cards show no translation. */
+/** The cards whose sentence is translated: the translation picks the definition that fits the sentence, on every card. */
 export function sentencesAhead(current: Sort | null): SortItem[] {
-  return current?.source === 'tapped' ? [] : cardsLeft(current).slice(0, SENTENCES_AHEAD);
+  return cardsLeft(current).slice(0, SENTENCES_AHEAD);
 }
 
 /** Start looking a sort's words up ahead, while Sort is open; returns a function that stops it. */

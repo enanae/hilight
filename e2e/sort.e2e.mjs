@@ -87,6 +87,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the level strip over the last word' });
   await page.clickButton('Known', { within: '.level-ring' });
   await page.waitFor(() => document.querySelector('.sort-last .panel-word[data-level="2"]'), { message: 'the last word is Known now' });
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last-level').textContent), 'Known', 'and the name beside it says so');
   const learning = await cardWord(page);
   await page.clickButton('Learning', LEVELS);
   for (const name of ['Unknown', 'Known']) await page.clickButton(name, LEVELS);

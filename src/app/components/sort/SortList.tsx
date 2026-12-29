@@ -4,15 +4,12 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { skipName, type Sort } from '../../../pile/pile';
-import { outcomeNow } from '../../sort';
-import { vocabularyVersion } from '../../state';
+import type { Sort } from '../../../pile/pile';
 import { scrollWithin } from '../../scroll-within';
 import { isRightToLeft } from '../../../languages/writing';
-import { outcomeName, SortedWord } from './sort-parts';
+import { outcomeSaid, SortedWord } from './sort-parts';
 
 export function SortList({ sort }: { sort: Sort }): JSX.Element {
-  void vocabularyVersion.value;
   const list = useRef<HTMLUListElement>(null);
   // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus). Only the list scrolls:
   // scrollIntoView also scrolled the column around it, which moved the answers under the pointer by 2 to 16 px.
@@ -28,7 +25,7 @@ export function SortList({ sort }: { sort: Sort }): JSX.Element {
           <div class="sort-list-row">
             <SortedWord item={item} lang={sort.language} class="sort-list-word" />
             <span class="sort-list-said" dir="ltr">
-              {i < sort.at ? outcomeName(outcomeNow(sort.language, item.word), skipName(sort, item.word)) : metShort(item.met)}
+              {i < sort.at ? outcomeSaid(sort, item.word) : metShort(item.met)}
             </span>
           </div>
         </li>

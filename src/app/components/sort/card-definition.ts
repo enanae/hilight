@@ -1,7 +1,7 @@
 /**
  * A Sort card's definition: the one that fits the card's sentence, looked up. The card shows it when the reader asks,
- * the line above the next card shows it for the word just answered, and the list at the end for every word, so that all
- * three say the same.
+ * the line above the next card shows it for the word just answered, "Set levels" shows it beside the word, and the list at
+ * the end for every word, so that they all say the same.
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';

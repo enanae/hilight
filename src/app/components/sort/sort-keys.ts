@@ -20,7 +20,10 @@ export function buttonFor(root: ParentNode, key: string): HTMLButtonElement | nu
   return button && !button.disabled ? button : null;
 }
 
-/** Press the button a key stands for; true when one was pressed. A focused button keeps its own Enter and Space. */
+/**
+ * Press the button a key stands for; true when it has one. A focused button keeps its own Enter and Space. A key held
+ * down presses once: each answer is saved at once, and the words after it were not read.
+ */
 export function pressFor(root: HTMLElement, event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
   const target = event.target as Element | null;
@@ -32,6 +35,6 @@ export function pressFor(root: HTMLElement, event: KeyboardEvent): boolean {
   if (!button) return false;
   event.preventDefault();
   event.stopPropagation();
-  button.click();
+  if (!event.repeat) button.click();
   return true;
 }
