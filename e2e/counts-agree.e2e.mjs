@@ -101,10 +101,13 @@ async function readVocabulary(page) {
   return { listed: Number(all.search.match(/Search ([\d,]+) Spanish words?/)?.[1].replace(/,/g, '') ?? NaN), buttons: { Learning: count('Learning'), Known: count('Known') }, totals, found };
 }
 
-/** Back up now on the start page: how many words its message says the file holds. */
+/** Back up now from Home, beside Backups until there is a backup and then in Backups: how many words its message says the file holds. */
 async function backupCount(page) {
-  await page.clickButton('Back up now', { within: '.home-backups' });
+  const onHome = await page.evaluate(() => window.__e2e.button('Back up now', '.home-backups') !== null);
+  if (!onHome) await page.clickButton('Backups', { within: '.home-backups', partial: true, reveal: true });
+  await page.clickButton('Back up now', { reveal: true });
   const said = await page.waitFor(() => document.body.innerText.match(/holds ([\d,]+) words?/)?.[1] ?? null, { message: 'the backup message' });
+  if (!onHome) await page.escapeOut();
   return Number(said.replace(/,/g, ''));
 }
 
