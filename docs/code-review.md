@@ -4,21 +4,29 @@ Ane, 29 December 2026: a master code reviewer "that looks with a harsh eye on ea
 
 The tests already say whether a change works. This review asks whether the app is easier or harder to change afterwards. It is done by a Claude that did not write the change, because whoever wrote it already believes in it.
 
-**On trial.** On 29 December 2026 it was tried on three pull requests, at about 150,000 tokens each. All 13 findings were true of the code, and five were faults that every test had missed. It is not yet part of every pull request, and it holds none back.
+## When
 
-## How much to review
+Every pull request that changes 40 or more lines of code is reviewed before it gets the label `ready to merge` (Ane, 29 December 2026). This command counts the lines, added and removed:
 
-Count only code in `src/`, `scripts/` and `tools/`, without word lists, generated files and tests.
+```
+git diff --numstat origin/dev... -- 'src/*.ts' 'src/*.tsx' 'scripts/*.mjs' 'tools/*.mjs' 'tools/*.ts' 'tools/*.py' | awk '{n += $1 + $2} END {print n + 0}'
+```
 
-| The pull request | Review |
-|---|---|
-| Changes only word lists, definitions, texts, pictures or documents | None |
-| Changes fewer than about 40 lines of code, all in one folder | Light: steps 1, 3 and 4, and at most two findings |
-| Anything else | Full |
+Leave out files that a tool has written. Tests, styles, word lists, texts and pictures do not count. A smaller change gets no review. An urgent fix is reviewed after it is merged.
+
+A review costs about 150,000 tokens and takes two minutes, however large the change is. In the trial of 29 December, on three pull requests, all 13 findings were true of the code, and five were faults that every test had missed.
+
+## How to start one
+
+The thread that made the change starts it, once the change is finished and its own tests pass. Start one new agent that knows nothing of your work, and give it only this:
+
+> You are the code reviewer described in docs/code-review.md. Read that file first and follow it. Review the change on this branch: `git diff origin/dev... -- src scripts tools`. It is for: (one or two sentences from the pull request). Only read: change nothing, post nothing, run no tests, and start no other agents. Search, and read the parts you need rather than whole large files. Your last message is the review itself.
+
+Do not tell it what you are proud of or unsure about: it would look there and not elsewhere.
 
 ## Steps
 
-1. **Read what the change is for**, in the description of the pull request. Then read the whole change, and each changed function in full.
+1. **Read what the change is for.** Then read the whole change, and each changed function in full.
 2. **Find its place in the app.** Read "How the code is organised" in the [README](../README.md) and the list in [`one-place.md`](one-place.md). For state that is kept, find the row in [`app-state.md`](app-state.md).
 3. **Follow the connections.** Search for everything that uses each changed function, and for code that already does the same thing. Search for the words a reader would use as well as for the names in the code. Most serious findings are in files that the pull request does not show.
 4. **Ask the questions below, in order.** An answer higher up often makes the lower ones unnecessary: code that is deleted needs no better name.
@@ -74,6 +82,14 @@ Write it in plain words that a person who has not seen the code can follow. Be h
 
 ## Afterwards
 
-The thread that made the pull request corrects each finding, or answers in a sentence why not. "The reviewer is wrong, because…" is a good answer. For a fault, the correction begins with a test that shows it: that test fails first, and passes afterwards. A *Later* finding goes to the backlog. There is one round: the corrections are not reviewed again, unless they are larger than the change was.
+The thread that made the pull request checks each finding against the code, since a reviewer can be wrong.
+
+- *Correct now*: correct it before the label `ready to merge`. For a fault, begin with a test that shows it: it fails first, and passes afterwards.
+- *Simplify now*: do it, or say in a sentence why not. "The reviewer is wrong, because…" is a good answer.
+- *Later*: put it on the backlog.
+
+Write it in the description of the pull request under "Code review": one line for each finding, with what was done about it, or "No findings". That is how others see that the review took place.
+
+There is one round. The corrections are not reviewed again, unless they are larger than the change was.
 
 The ideas of asking first whether code needs to exist, and of saying what it costs to leave a finding, come from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT licence). No text is copied from it.
