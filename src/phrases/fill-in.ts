@@ -6,8 +6,9 @@
  * one. A phrase for which nothing at all was found is not tried again until the app starts again (or a download makes
  * a translation possible); one that could not reach the dictionary is tried when the device is back online.
  */
-import { targetLanguage, translate } from '../translate/translator';
-import { cutShort, partOf, phraseInSentence, translatePhrase } from './translate-phrase';
+import { hasLettersLeftFrom } from '../text/script';
+import { targetLanguage } from '../translate/translator';
+import { cutShort, partOf, phraseInSentence, translateAlone, translatePhrase } from './translate-phrase';
 import { lacksDefinition, withFound } from './definition';
 import { lookUpPhrase } from './dictionary';
 import { phraseStore } from './store';
@@ -57,9 +58,18 @@ async function fillInOne(row: SavedPhrase, canTranslate: boolean): Promise<'offl
   return 'filled';
 }
 
+/** Forget the kept translations that are none: 澾 for 沾了, saved before 30 Dec 2026, was shown as its definition. */
+async function dropUntranslated(language: string): Promise<void> {
+  const to = targetLanguage(language);
+  for (const row of phraseStore.list(language)) {
+    if (row.translation && hasLettersLeftFrom(language, row.translation, to)) await phraseStore.put({ ...row, translation: null });
+  }
+}
+
 async function fillInNow(language: string): Promise<number> {
   if (deviceSaysOffline()) return 0;
   await phraseStore.load(language);
+  await dropUntranslated(language);
   const waiting = phraseStore.list(language).filter((row) => lacksDefinition(row) && !triedInVain.has(keyOf(language, row.id)));
   const canTranslate = (await translationState(language)) === 'ready';
   if (waiting.length === 0) {
@@ -99,7 +109,7 @@ async function translateAgainInSentence(language: string): Promise<void> {
   // Only a translation of fewer words than the phrase can be such a part, so only those are translated again.
   const fewer = (row: { text: string; translation?: string | null }) => (row.translation ?? '').split(/\s+/u).length < row.text.split(/\s+/u).length;
   for (const row of phraseStore.list(language).filter((r) => r.inSentence && r.translation && (cutShort(r.translation, to) || fewer(r)))) {
-    const alone = await translate(row.text, language, to).catch(() => null);
+    const alone = await translateAlone(row.text, language, to).catch(() => null);
     const now = phraseStore.get(language, row.id);
     if (!alone || !now || now.translation !== row.translation || cutShort(alone, to)) continue;
     if (!cutShort(row.translation!, to) && !partOf(row.translation!, alone)) continue;

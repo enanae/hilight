@@ -2,14 +2,14 @@ import type { ComponentChildren } from 'preact';
 import { whileWorking } from '../while-working';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../../percent';
-import { noTranslationLine } from '../../phrases/why-none';
+import { noTranslationLine, type NoTranslation } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
 import { downloadAccepted } from '../translation-invite';
 import { SourceLabel } from './word-panel/PhraseDefinition';
 import type { DownloadBytes, DownloadProgress } from '../../downloads/file-store';
 import { DOWNLOAD_FAILURE_MESSAGES } from '../../translate/files';
-import { translatePhrase } from '../../phrases/translate-phrase';
+import { NotTranslatedError, translatePhrase } from '../../phrases/translate-phrase';
 import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
 import { sheetSaid } from '../announce';
@@ -23,14 +23,16 @@ export type State =
   /** `bytes`: how much of the files has arrived, when known. */
   | { kind: 'working'; progress: number | null; bytes?: DownloadBytes }
   | { kind: 'done'; text: string }
-  /** The browser cannot translate this pair: a link to a translation site is offered. */
-  | { kind: 'link' }
+  /** No translation can be made here, and why: a link to a translation site is offered. */
+  | { kind: 'link'; why: NoTranslation }
   /** The download of the translation files failed: the reason, a way to try again, and the link. */
   | { kind: 'failed'; message: string }
   /** A phrase whose download the reader said No thanks to: why there is none (PD3), Download and the link. */
   | { kind: 'declined'; downloadMb: number }
   /** A phrase on a device that is offline and has no translation ready: it is added when back online (PD3). */
   | { kind: 'offline' };
+
+const NO_TRANSLATOR: State = { kind: 'link', why: { kind: 'none' } };
 
 /**
  * Whether to offer sending the text to another app: on a touch device whose
@@ -74,6 +76,7 @@ export function translationSaid(state: State, quarter: { current: number }, from
   if (state.kind === 'done') return state.text;
   if (state.kind === 'ask') return `Translating ${languageName(from)} into ${languageName(to)} on this device needs a one-time download.`;
   if (state.kind === 'failed') return state.message;
+  if (state.kind === 'link' && state.why.kind === 'not-translated') return 'This phrase could not be translated on this device.';
   if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
   if (state.kind === 'declined' || state.kind === 'offline') return noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), false);
   return null;
@@ -185,7 +188,7 @@ export function PhraseTranslation({
     }, TRANSLATING_MS);
     const support = await translationSupport(from, to).finally(() => clearTimeout(asking));
     if (attempt.current !== id) return;
-    if (support === 'none') return setState({ kind: 'link' });
+    if (support === 'none') return setState(NO_TRANSLATOR);
     // Offline, a download cannot start: a phrase says it is added when back online (PD3, PD5).
     if (support !== 'ready' && noun === 'phrase' && deviceSaysOffline() && !dictionaryAnsweredLately()) {
       setState({ kind: 'offline' });
@@ -241,7 +244,7 @@ export function PhraseTranslation({
     } catch (error) {
       if (!current()) return;
       console.error('[hilight] translation failed:', error);
-      setState(error instanceof TranslationDownloadError ? { kind: 'failed', message: error.message } : { kind: 'link' });
+      setState(error instanceof TranslationDownloadError ? { kind: 'failed', message: error.message } : error instanceof NotTranslatedError ? { kind: 'link', why: { kind: 'not-translated' } } : NO_TRANSLATOR);
     } finally {
       clearTimeout(stall);
     }
@@ -276,7 +279,7 @@ export function PhraseTranslation({
             <button
               type="button"
               class="btn btn-secondary btn-small"
-              onClick={() => setState(noun === 'phrase' ? { kind: 'declined', downloadMb: state.downloadMb } : { kind: 'link' })}
+              onClick={() => setState(noun === 'phrase' ? { kind: 'declined', downloadMb: state.downloadMb } : NO_TRANSLATOR)}
             >
               No thanks
             </button>
@@ -329,7 +332,7 @@ export function PhraseTranslation({
       {state.kind === 'link' && (
         <>
           <p class="hint">
-            {noun === 'phrase' ? (noneLine ?? noTranslationLine({ kind: 'none' }, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
+            {noun === 'phrase' ? (noneLine ?? noTranslationLine(state.why, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
           </p>
           <div class="phrase-translation-actions">
             {link}

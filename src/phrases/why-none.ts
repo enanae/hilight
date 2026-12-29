@@ -12,6 +12,8 @@ export type NoTranslation =
   /** `mb`: the real size for this pair of languages, when known (the browser's own download names none). */
   | { kind: 'download'; mb: number | null }
   | { kind: 'none' }
+  /** The translator answered, but not in the reader's language (NotTranslatedError). */
+  | { kind: 'not-translated' }
   | { kind: 'offline' };
 
 /** Online, as the browser says, or as the dictionary's recent answer shows. */
@@ -38,11 +40,17 @@ function noTranslatorWhere(): string {
 /** A download's size in whole megabytes ("42 MB"). */
 const megabytes = (mb: number) => `${Math.max(1, Math.round(mb))} MB`;
 
+/** Why no definition can be made here now, as the end of a sentence. */
+function whyNone(kind: Exclude<NoTranslation['kind'], 'download'>, languageName: string): string {
+  if (kind === 'offline') return 'you are offline';
+  if (kind === 'not-translated') return 'this phrase could not be translated on this device';
+  return `there is no translator for ${languageName} ${noTranslatorWhere()}`;
+}
+
 /** That there is no definition yet, and why, or what to download to get one: in the whole panel, in lists and on cards. */
 export function noDefinitionYet(reason: NoTranslation, languageName: string): string {
   if (reason.kind === 'download') return `There is no definition yet. To get one, download offline translation for ${languageName}${reason.mb ? ` (${megabytes(reason.mb)})` : ''}.`;
-  const why = reason.kind === 'offline' ? 'you are offline' : `there is no translator for ${languageName} ${noTranslatorWhere()}`;
-  return `There is no definition yet, because ${why}.`;
+  return `There is no definition yet, because ${whyNone(reason.kind, languageName)}.`;
 }
 
 /**
@@ -54,7 +62,7 @@ export function shortLine(reason: NoTranslation, languageName: string, saved = f
   if (reason.kind === 'download') return `Offline translation${reason.mb ? `, ${megabytes(reason.mb)}` : ''}`;
   // Only a saved phrase is kept to be filled in later; an unsaved one is gone once its panel closes (promise A-003).
   if (reason.kind === 'offline') return saved ? 'Added when you are online' : 'You are offline';
-  return `No translator for ${languageName}`;
+  return reason.kind === 'not-translated' ? 'No definition found' : `No translator for ${languageName}`;
 }
 
 /** The whole line (PD3): why, and, for a saved phrase, what happens next. */

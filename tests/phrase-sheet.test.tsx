@@ -66,7 +66,7 @@ function book(...paragraphs: string[]): HTMLElement[] {
   root = document.createElement('div');
   root.innerHTML = paragraphs.map((p) => `<p>${p}</p>`).join('');
   document.body.append(root);
-  highlightWords(root, 'es', () => 0);
+  highlightWords(root, language.value!, () => 0);
   return [...root.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
@@ -166,6 +166,16 @@ describe('the phrase sheet', () => {
     route.translationSupport.mockImplementation(async () => 'none');
     open(0, 1, 'El gato duerme.');
     await screen.findByText('Google Translate');
+  });
+
+  it('says that no definition was found where the translator answers in the language of the book (沾了: 澾, Ane, 29 Dec 2026)', async () => {
+    language.value = 'zh';
+    route.translationSupport.mockImplementation(async () => 'ready');
+    route.translate.mockImplementationOnce(async () => '澾');
+    open(0, 1, '也跟着沾了光。');
+    await screen.findByText('No definition found');
+    expect(screen.getByText('Google Translate')).toBeTruthy();
+    expect(screen.queryByText('澾')).toBeNull();
   });
 
   it('says so to a screen reader when the phrase was cut at 12 words or at the end of the paragraph', async () => {
