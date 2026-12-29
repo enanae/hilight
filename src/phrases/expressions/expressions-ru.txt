@@ -122,7 +122,7 @@
 в соответствии с	in accordance with
 в состоянии	able, in the position
 в среднем	on average
-в ссоре	at loggerheads ((figuratively) unable to agree; opposing); at issue
+в ссоре	on bad terms, not speaking to each other
 в сущности	essentially
 в таком случае	in that case
 в течение	during, within
@@ -147,8 +147,8 @@
 в эти дни	these days (currently, at present)
 в это время	at the time, at that time; meanwhile, in the meantime
 в этом случае	in this case
-в яблоках	dappled
-в ёлочку	in herringbone pattern
+в яблоках	with round spots (of a grey horse)
+в ёлочку	in a zigzag pattern
 вверх дном	upside down, topsy-turvy; at sixes and sevens
 вверх ногами	upside down, head over heels
 ввести в заблуждение	to misinform, to deceive, to disorient
@@ -253,16 +253,16 @@
 грешным делом	I must admit, I must confess; I am sorry to say, much as I regret it
 грубо говоря	roughly speaking
 да здравствует	long live!, viva! (for a singular person or thing)
-давать на чай	to tip [with accusative ‘amount of money’ and dative ‘recepient’]
+давать на чай	to give a tip
 давать понять	to let someone understand
 давно не виделись	long time no see (we haven't seen each other for a long time)
 дать знать	to let someone know
-дать на чай	to tip [with accusative ‘amount of money’ and dative ‘recepient’]
+дать на чай	to give a tip
 дать понять	to let someone understand
 двоюродная сестра	cousin (a woman or girl)
 двоюродный брат	cousin (a man or boy)
 делать вид	to pretend
-делать из мухи слона	to make a mountain out of a molehill
+делать из мухи слона	to make a big fuss about something small
 дело в том что	the thing is that
 денно и нощно	day and night (all the time)
 день за днём	from day to day, day after day
@@ -339,7 +339,7 @@
 за границу	abroad (going there)
 за здоровье	^ cheers (toast when drinking, generic but less common)
 за исключением	with the exception of, except, apart from
-за неимением лучшего	faute de mieux
+за неимением лучшего	for want of anything better
 за последнее время	recently, lately, of late
 за решёткой	behind bars; in the slammer
 за рубежом	abroad (as a location)
@@ -360,7 +360,7 @@
 заниматься спортом	to do sport
 зарабатывать на жизнь	to make a living, to bring home the bacon
 заработать на жизнь	to make a living, to bring home the bacon
-затаив дыхание	with bated breath
+затаив дыхание	holding your breath
 здравый смысл	common sense
 земля видна	^ land ahoy
 земля пухом	rest in peace (a blessing for a deceased person)
@@ -430,12 +430,12 @@
 как жалко	^ what a pity!
 как заведённая машина	without pause, ad nauseam, dull as dishwater, monotonously
 как известно	as everyone knows
-как кошка с собакой	at loggerheads (unable to agree; lit., like a cat and a dog)
+как кошка с собакой	like cat and dog, always quarrelling
 как минимум	at least
 как мне сказали	so they say
 как можно	^ it is impossible!
 как можно больше	as much as possible
-как можно быстрее	as soon as possible (as soon as is possible)
+как можно быстрее	as quickly as possible
 как можно скорее	as soon as possible (as soon as is possible)
 как на грех	unfortunately
 как ни крути	any way you slice it, no matter how you look at it
@@ -456,8 +456,8 @@
 какая жалость	what a pity
 какая сейчас погода	how's the weather?
 каким образом	how, in what way
-какого фига	euphemistic form of како́го ху́я (kakóvo xúja)
-какого хрена	euphemistic form of како́го ху́я (kakóvo xúja)
+какого фига	why on earth
+какого хрена	why the hell (rude)
 какого чёрта	why the hell; what the hell
 кануть в лету	to fall into oblivion
 кивнуть головой	to nod
@@ -587,7 +587,7 @@
 не правда ли	^ isn't it so?
 не раз	more than once, time and again, repeatedly, many a time
 не ровён час	God forbid; you never know
-не спеша	unhurriedly
+не спеша	without hurrying
 не спускать глаз	to keep an eye on
 не стоит благодарности	^ you're welcome, not at all, don't mention it
 не столько	not so much
@@ -623,7 +623,7 @@
 ничего себе	wow
 ничего страшного	it does not matter
 ничтоже сумняшеся	without a shadow of a doubt; asking no question; nothing wavering
-но пасаран	^ no pasarán (slogan, "they shall not pass")
+но пасаран	^ they shall not pass (a slogan)
 о боже	^ oh my God!
 обвести вокруг пальца	to hoodwink, to cheat, to dupe, to swindle
 обводить вокруг пальца	to hoodwink, to cheat, to dupe, to swindle
@@ -647,9 +647,9 @@
 оказывать помощь	to help
 око за око	eye for an eye, tit for tat
 опять же	then again, besides
-оставаться в дураках	to lose at durak; to be made a fool of
+оставаться в дураках	to be made a fool of
 оставить в покое	to leave alone, to leave in peace, to let be
-остаться в дураках	to lose at durak; to be made a fool of
+остаться в дураках	to be made a fool of
 остаться в живых	to survive
 от времени до времени	from time to time, at times, now and then, every now and then, now and again
 от души	from the heart, sincerely; to your heart's content
@@ -716,10 +716,10 @@
 по чесноку	honestly, to be honest
 повесить язык на плечо	to be extremely tired
 повторение мать учения	practice makes perfect
-под башмаком	henpecked, pussywhipped (submissive to or dominated by your wife or other female partner)
+под башмаком	ordered about by your wife
 под вечер	towards evening
 под влиянием	under the influence of
-под каблуком	henpecked, pussywhipped (submissive to or dominated by your wife or other female partner)
+под каблуком	ordered about by your wife
 под нос	quietly, under your breath
 под открытым небом	open-air
 под руководством	led by
@@ -855,7 +855,7 @@
 рядом с	next to
 с богом	^ God be with you!, God speed! God go with you, speed!
 с боку на бок	from side to side
-с бухты-барахты	extempore
+с бухты-барахты	suddenly, without thinking
 с глазу на глаз	tête-à-tête, privately
 с днём рождения	^ happy birthday
 с добрым утром	^ good morning
@@ -889,7 +889,7 @@
 с этих пор	immediately, now
 с этого момента	from now on
 с этой точки зрения	from this point of view
-салям алейкум	^ salaam alaikum (Muslim greeting)
+салям алейкум	^ peace be upon you (a Muslim greeting)
 сам по себе	by itself; on your own
 сами с усами	wasn't born yesterday, not a babe in the woods (lit. we have mustaches ourselves)
 само собой	by itself; of course
@@ -1004,7 +1004,7 @@
 третьего дня	day before yesterday, two days previously
 тугой на ухо	hard of hearing (having difficulty hearing)
 туда и обратно	back and forth (from one place to another and back again)
-тупой как валенок	dumb as a doornail
+тупой как валенок	very stupid
 тут же	at once; right there
 тут и там	here and there
 тут как тут	there in no time, there at once

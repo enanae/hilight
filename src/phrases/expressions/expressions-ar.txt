@@ -171,7 +171,7 @@
 بين المطرقة والسندان	between the hammer and the anvil; between a rock and a hard place
 بين بين	in-between, lying between, neither one thing nor the other
 بين حين وآخر	from time to time, at times, now and then, occasionally, once in a while
-بين شقي الرحى	between two millstones
+بين شقي الرحى	caught between two bad choices
 بين فكي الكماشة	between the hammer and the anvil; between a rock and a hard place
 بين ليلة وضحاها	in a short period of time, overnight, suddenly
 بين يدي	in front of, before
@@ -223,7 +223,7 @@
 رحمه الله	may God have mercy on him (said after the name of a dead person)
 رد فعل	reaction
 ردود الفعل	reactions
-رش السكر على الموت	to gild the pill
+رش السكر على الموت	to make something bad sound nice
 رش الملح على الجرح	to rub salt in the wound
 رضي الله عنه	may God be pleased with him (said after the name of a companion of the Prophet)
 رغم أن	although
@@ -255,7 +255,7 @@
 صبحك الله بالخير	^ good morning
 صدق أو لا تصدق	believe it or not
 صلى الله عليه وسلم	God shower blessing and well-being upon him and grant him peace
-صنع من الحبة قبة	to make a mountain out of a molehill
+صنع من الحبة قبة	to make a big fuss about something small
 ضرب في الأرض	to travel
 ضرب من ضروب الخيال	unimaginable, pipe dream
 طفح الكيل	enough is enough
@@ -510,7 +510,7 @@
 ما اسمك	what is your name?
 ما زال	still (is, does)
 ما زلت	still (ما زلت أنتظر: I am still waiting)
-ما شاء الله	mashallah:
+ما شاء الله	how wonderful, what God has willed (said to praise without envy)
 ما غير	only, just, nothing besides that, nothing more, nothing else, merely
 ما قبل التاريخ	prehistoric
 ما لا يقل عن	at least, no fewer than
@@ -620,7 +620,7 @@
 واسع النطاق	wide, widespread
 واسعة النطاق	wide-scale, widespread
 وجهة نظر	point of view
-وجودا وعدما	in presence and absense, presently and absently
+وجودا وعدما	whether it is there or not
 وسائل الإعلام	the media
 وسائل التواصل الاجتماعي	social media
 وضعت الحرب أوزارها	the war has ended

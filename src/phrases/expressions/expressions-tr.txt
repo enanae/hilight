@@ -1,11 +1,11 @@
-abuk sabuk	nonsensically
-abur cubur	pointlessly, uselessly, nonsensically
+abuk sabuk	without any sense, silly
+abur cubur	junk food; useless things
 acı acı	bitterly, sadly
 adam adama	by watching like a shadow; man-to-man, one-on-one
 adam başına	per person, per capita
 adım adım	step by step
 adınız ne	what is your name?
-afiyet olsun	^ bon appetit
+afiyet olsun	^ enjoy your meal
 aheste aheste	slowly
 aka aka	flowing
 akla gelmek	to come to mind
@@ -33,7 +33,7 @@ anadan doğma	naked as the day you were born, in your birthday suit; completely 
 ananın amı	^ fuck off (very rude)
 anası mezar dikecekmiş	A mnemonic to help remember the suffixes that form participles: -an, -ası
 apar topar	done in haste, in a hurry
-apul apul	waddlingly; slowly, ponderously
+apul apul	with short, heavy steps
 ara ara	from time to time, sometimes
 ara sıra	now and then, sometimes
 arada bir	sometimes, from time to time, now and then
@@ -76,7 +76,7 @@ ağızdan ağıza	orally, verbally
 aşağı yukarı	more or less, approximately, almost
 baka baka	by watching
 bakış açısı	point of view
-bal dök yala	spotlessly clean; so clean that you could eat off the floor
+bal dök yala	spotlessly clean
 balık kavağa çıkınca	when pigs fly, when hell freezes over
 bana göre	in my opinion
 bana kalırsa	in my opinion
@@ -94,7 +94,7 @@ başa çıkmak	to cope with
 başarılı olmak	to succeed
 başka başka	In different ways.; additionally, more
 başka bir deyişle	in other words
-başlı başına	individualistically; on its own
+başlı başına	on its own, in itself
 baştan başa	throughout
 baştan beri	from the beginning
 baştan savma	haphazardly, carelessly
@@ -125,7 +125,7 @@ bir daha	again, once more
 bir dahaki sefere	next time
 bir de	also, and also
 bir diğer	another
-bir evcikli	monoecious, unisexual
+bir evcikli	with male and female flowers on one plant
 bir gün	one day; a day
 bir hayli	quite a lot, very
 bir kaç	a few, several
@@ -224,7 +224,7 @@ cayır cayır	fiercely (of burning); scorching hot
 cep telefonu	mobile phone
 cevap vermek	to answer
 cumhur cemaat	everyone together, the whole crowd
-cümbür cemaat	the whole caboodle
+cümbür cemaat	all together, the whole crowd
 cır cır	with a constant high-pitched whine, with an unceasing screeching sound
 daha az	less, fewer
 daha da	even more
@@ -334,7 +334,7 @@ gelip geçici	temporary, passing
 gene de	even so, still
 genel olarak	in general
 gerek yok	there is no need
-geri alınabilir	undoable
+geri alınabilir	that can be undone or taken back
 geri dönmek	to go back, to come back
 geri geri	backwards, in reverse
 geri kalmış	underdeveloped, backward
@@ -360,7 +360,7 @@ göz önünde bulundurmak	to take into account
 gözden geçirmek	to look through, to check
 gözün aydın	^ congratulations!
 göğüs göğüse	very closely facing one another, face to face, at close quarters
-güle güle	smilingly, laughingly; in happiness, with merriment, happily
+güle güle	goodbye (said to the person who leaves)
 gün boyu	all day
 gün geçtikçe	as the days go by
 gün gibi açık	plain as day
@@ -632,7 +632,7 @@ sağ selamet	safely, safe and sound, soundly, without any accidents
 seksen bir	eighty-one
 senden nefret ediyorum	I hate you
 seneye görüşürüz	see you next year
-senli benli	excessively familiarly
+senli benli	too familiar, on first-name terms
 serbest bırakmak	to set free, to release
 sessiz sedasız	quietly, without anyone noticing
 seve seve	wholeheartedly, body and soul, heart and soul
@@ -699,7 +699,7 @@ tıklım tıklım	jam-packed, tightly filled
 tıpış tıpış	quickly and with short steps, like a toddler
 ucu ucuna	barely, narrowly
 ulu orta	overtly, openly; publicly, without shame
-utana sıkıla	shyly, ashamedly, timidly
+utana sıkıla	shyly, with embarrassment
 uykulu uykulu	sleepily, with sleep drowsiness
 uykusu gelmek	to become sleepy
 uzaktan yakından	in any way, shape, or form
@@ -778,7 +778,7 @@ ziyaret etmek	to visit
 çok daha	much more
 çok fazla	too much, too many, very much
 çok geçmeden	before long, soon
-çok tanrıcı	polytheist
+çok tanrıcı	believing in many gods
 çok teşekkür ederim	thank you so much
 çok uzun zaman önce	a very long time ago
 çok yaşa	bless you (after a sneeze); long live
