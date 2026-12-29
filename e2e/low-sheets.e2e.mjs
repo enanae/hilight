@@ -78,12 +78,14 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('.frame-last')?.innerText.includes('Ignore')), 'Ignore beside Close');
   const text = await page.evaluate(() => document.querySelector('dialog.practice-content').innerText);
   assert.doesNotMatch(text, /Swipe right if you know it/, 'no instruction: the card shows which way it goes');
-  // The card has room for a long sentence and its translation, so that nothing on it moves, and no more than that.
-  const card = await box(page, '.sort-card:not(.under)');
-  assert.ok(card.height <= 292, `the card is ${Math.round(card.height)} px tall`);
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
   await page.waitFor((w) => document.querySelector('.frame-head .sort-undo')?.firstChild?.textContent.trim() === `Undo ${w}`, { message: 'Undo names the word' }, first);
+  // The card has room for a short definition, a long sentence and its translation, and no more than that. (The first
+  // card is taller by the line for the last word, which is not there yet, so that the levels stay where they are.)
+  await page.settled({ atLeast: 400 });
+  const card = await box(page, '.sort-card:not(.under)');
+  assert.ok(card.height <= 300, `the card is ${Math.round(card.height)} px tall`);
   // Ignore from the bottom band answers the card, as its key does.
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Ignore', { within: '.frame-last' });
