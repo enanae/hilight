@@ -182,7 +182,10 @@ describe('after a word got a level of its own', () => {
 });
 
 describe('after an update that finds words by their endings otherwise', () => {
-  it('"hatırlatıyor", which no table lists, keeps the level hatırlamak was given with the rest of a chapter', async () => {
+  it.each([
+    ['"hatırlatıyor", which no table lists', 'hatırlatıyor', []],
+    ['"hatırlatmıyormuşsunuz", which HiLight lists nowhere and the reader’s book has', 'hatırlatmıyormuşsunuz', ['hatırlatmıyormuşsunuz']],
+  ])('%s, keeps the level hatırlamak was given with the rest of a chapter', async (_, word, inBook) => {
     vi.resetModules();
     await closeDatabases();
     indexedDB = new IDBFactory();
@@ -198,11 +201,12 @@ describe('after an update that finds words by their endings otherwise', () => {
       import('../src/app/keep-shown-levels'),
     ]);
     await db.putWords([{ language: 'tr', word: 'hatırlamak', level: 2 }]);
+    vi.spyOn(db, 'bookWordsOf').mockResolvedValue(new Map([['a', new Map(inBook.map((printed) => [printed, 1]))]]));
     vi.spyOn(diary, 'readSittings').mockReturnValue([sitting([{ at: 1, level: 2, words: ['hatırlamak'] }], 'tr')]);
     setFormTable('tr', tableInUse(table, 'tr', await loadUsualForms('tr'), await loadWordPairs('tr')));
     await vocabulary.load('tr');
-    expect(vocabulary.level('tr', 'hatırlatıyor')).toBe(0);
+    expect(vocabulary.level('tr', word)).toBe(0);
     await keepShownLevels('tr');
-    expect(vocabulary.level('tr', 'hatırlatıyor')).toBe(2);
+    expect(vocabulary.level('tr', word)).toBe(2);
   });
 });

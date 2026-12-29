@@ -809,3 +809,4 @@
 มิ	Adverb	not (in formal writing)
 ฝรั่งเศส	Proper noun	France; French
 ตก	Verb	to fall (ฝนตก: it is raining); to drop
+ปาก	Noun	mouth

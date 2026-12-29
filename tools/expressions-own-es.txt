@@ -450,3 +450,5 @@ en cuanto	as soon as
 por favor	please
 al menos	at least
 de vez en cuando	now and then, from time to time
+encogerse de hombros	to shrug your shoulders
+me visto	I get dressed

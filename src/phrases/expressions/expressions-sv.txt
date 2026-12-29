@@ -29,6 +29,7 @@ av och till	now and then
 av ondo	a bad thing; harmful or reprehensible
 avhända sig	to divest yourself (get rid of (something))
 avhålla sig	to refrain (from)
+avlägga ed	to take an oath
 avlägsna sig	to leave, to go away
 avsvära sig	to (solemnly) renounce (a faith or allegiance or the like), to abjure, to forswear
 avsäga sig	to renounce, to relinquish, to disclaim
@@ -187,6 +188,7 @@ de flesta	most, most of (de flesta människor: most people)
 de här	these
 dela in	to split into (categories)
 dela med sig	to share; to give a part of your things to someone else
+dela med sig av	to share, to give some of
 dela upp	divide, divide up, distribute
 dela ut	to distribute, to hand out
 delta i	to take part in
@@ -2289,7 +2291,7 @@ ta sig i kragen	to pull yourself together
 ta sig igenom	to get through
 ta sig samman	to calm down; to pull yourself together
 ta sig tid	to make time
-ta sig till	to do (perform an activity)
+ta sig till	to get to (a place); to do (vad ska vi ta oss till?: what are we to do?)
 ta sin tid	to need a long time
 ta slut	to run out, come to an end
 ta ställning	to take a stand, to decide
@@ -2675,3 +2677,5 @@ zooma ut	zoom out
 överens om	agreed on
 överila sig	to act too quickly
 överlämna sig	to give yourself up, to surrender
+göra sig klar	to get ready
+göra sig klara	to get ready

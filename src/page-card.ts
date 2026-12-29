@@ -93,8 +93,6 @@ export class PageCard {
   private readonly parts: HTMLElement[];
   /** What stands still while the place slides: its band and its messages. */
   private readonly still: HTMLElement[];
-  /** The place's top at rest, in px from the window's top. */
-  private readonly restTop: number;
   /** The band of table that stays: the place's own, or a copy where the band is inside a part that slides (Vocabulary's list). */
   private readonly band: HTMLElement | null;
   /** Drawn for the move alone. */
@@ -128,7 +126,6 @@ export class PageCard {
     const band = place.querySelector<HTMLElement>('.vt-word-top') ?? place.querySelector<HTMLElement>('.frame-head');
     const box = place.getBoundingClientRect();
     const bandFoot = (band?.getBoundingClientRect().bottom ?? box.top) - box.top;
-    this.restTop = box.top;
     this.travel = box.height - bandFoot;
     this.parts = [...place.children].filter((part): part is HTMLElement => part instanceof HTMLElement && part !== band && !part.matches('.toast-area') && part.getClientRects().length > 0);
     // Measured before anything is changed, so that the place is laid out once.
@@ -159,9 +156,12 @@ export class PageCard {
     return copy;
   }
 
-  /** How far down the card is now, in px. */
+  /**
+   * How far down the card is now, in px. Read from the card's own move and not from where the place is drawn: a place
+   * just closed is also parked below the screen (panel-frame.css), and counted twice it went off in one frame.
+   */
   shift(): number {
-    return this.place.getBoundingClientRect().top - this.restTop;
+    return parseFloat(getComputedStyle(this.place).translate.split(' ')[1]!) || 0;
   }
 
   /** The card's top now, in px from the window's top. */

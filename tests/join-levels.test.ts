@@ -19,17 +19,17 @@ describe('one level for the forms of a word', () => {
     const joined = join({ niño: KNOWN, niños: LEARNING }, { niño: 100, niños: 200 });
     expect(joined.level).toBe(LEARNING);
     expect(joined.changed).toBe(200);
-    expect(joined.merge).toEqual({ word: 'niño', level: LEARNING, earlier: KNOWN, earlierChanged: 100, forms: ['niños'], kept: 'set' });
+    expect(joined.merge).toEqual({ word: 'niño', level: LEARNING, before: [{ word: 'niño', level: KNOWN, changed: 100 }, { word: 'niños', level: LEARNING, changed: 200 }], forms: ['niños'], kept: 'set' });
   });
 
   it('is never a level without a date where another has one', () => {
     expect(join({ niño: KNOWN, niños: LEARNING }, { niños: 200 }).level).toBe(LEARNING);
   });
 
-  it('is the one further along when none has a date, and an undo gives back the least far along', () => {
+  it('is the one further along when none has a date, and an undo gives each its own level back', () => {
     const joined = join({ niño: LEARNING, niños: KNOWN, niñas: FAMILIAR });
     expect(joined.level).toBe(KNOWN);
-    expect(joined.merge).toEqual({ word: 'niño', level: KNOWN, earlier: LEARNING, forms: ['niños', 'niñas'], kept: 'further' });
+    expect(joined.merge).toEqual({ word: 'niño', level: KNOWN, before: [{ word: 'niño', level: LEARNING }, { word: 'niños', level: KNOWN }, { word: 'niñas', level: FAMILIAR }], forms: ['niños', 'niñas'], kept: 'further' });
   });
 
   it('keeps a date of the dictionary form that has no level any more', () => {

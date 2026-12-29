@@ -106,6 +106,12 @@ describe('done with Practice for today', () => {
     expect(today().round).not.toContain(phraseItem('de vez'));
   });
 
+  it('offers new phrases the newest first, as new words', async () => {
+    const saved = { old: '2026-11-01T00:00:00Z', new: '2026-11-03T00:00:00Z', middle: '2026-11-02T00:00:00Z' };
+    for (const [id, at] of Object.entries(saved)) await phraseStore.put({ language: 'es', id, text: id, words: [id], translation: 'x', sentence: null, book: null, level: 1, saved: at });
+    expect(today().round).toEqual(['new', 'middle', 'old'].map(phraseItem));
+  });
+
   it('is not said while a word that Practice made Known has come back', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'gato', level: KNOWN }]);
     practisedNow('casa');

@@ -288,5 +288,7 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo in the card' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo').click());
   await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
+  // The list of what was marked goes with the marks: it stayed, as if they still stood (walkthrough of 29 Dec 2026).
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting') === null, { message: 'What you marked gone with the marks' });
   await page.close();
 }

@@ -238,3 +238,14 @@
 томе	Proper noun	Tom (calling him)
 мері	Proper noun	Mary (a first name)
 мері	Noun	mayor (of a town)
+взагалі-то	Adverb	actually, in fact
+бутерброд	Noun	open sandwich
+упасти	Verb	to fall
+розповсюджений	Adjective	widespread, common
+задовго	Adverb	long before (задовго до війни: long before the war)
+спекотний	Adjective	hot (of weather)
+попісяти	Verb	to have a pee (informal)
+обіймав	Verb	he hugged; he held (обіймав посаду: he held a post)
+складі	Noun	make-up (у складі: as part of); warehouse
+десь	Adverb	somewhere; about (десь година: about an hour)
+чогось	Pronoun	something; for some reason

@@ -175,7 +175,7 @@ export async function chooseIsAStartingStepInSettings(ctx) {
     }));
   }, { message: 'the starting steps' });
   for (const row of rows) {
-    assert.deepEqual(row.labels, ['Picking the definition', 'Remembering the definition', 'Picking the word', 'Remembering the word', 'Not practised']);
+    assert.deepEqual(row.labels, ['Picking the definition', 'Remembering the definition', 'Picking the word', 'Remembering the word', 'Not in Practice']);
     assert.equal(row.tops, 5, 'one under the other');
     assert.equal(row.cut, false, 'every choice whole');
     assert.equal(row.chosen, 1);

@@ -62,8 +62,12 @@ const CHOICES = {
   sv: 'supertonic-3',
   uk: 'supertonic-3',
 };
-/** The voice on an iPhone or iPad, which has no room for Supertonic, for languages that also have a Piper voice. */
+/**
+ * The voice on an iPhone or iPad, which has no room for Supertonic, for languages that also have a Piper voice. On a
+ * computer, a reader who has it goes on hearing it until the new one is downloaded.
+ */
 const ON_IPHONE = {
+  fi: 'fi_FI-harri-medium',
   es: 'es_ES-davefx-medium',
   pt: 'pt_BR-faber-medium',
   ru: 'ru_RU-dmitri-medium',
@@ -71,13 +75,6 @@ const ON_IPHONE = {
   sv: 'sv_SE-nst-medium',
   // The small one: 20 MB, and as clear to a speech recogniser as the 77 MB uk_UA-ukrainian_tts-medium (24 Dec 2026).
   uk: 'uk_UA-lada-x_low',
-};
-/**
- * The voice a language had before, for a reader who has it on a computer and has not downloaded the new one: it goes on
- * reading, and is never downloaded any more. A language in ON_IPHONE had that voice before.
- */
-const EARLIER = {
-  fi: 'fi_FI-harri-medium',
 };
 /** Files of our own that go beside a voice: the stressed vowels of its words (src/voice/stress.ts), and its licence where that asks to travel along. */
 const ADDED_FILES = {
@@ -138,7 +135,7 @@ async function main() {
   const inPublic = relative(join(REPO, 'public'), options.out);
   if (!inPublic.startsWith('..') && !inPublic.startsWith('/')) throw new Error('Refusing to write into public/: the voices are hosted apart from the app.');
   const languages = options.languages.length > 0 ? options.languages : Object.keys(CHOICES);
-  const table = existsSync(TABLE) ? JSON.parse(readFileSync(TABLE, 'utf8')) : { source: '', languages: {}, onIPhone: {}, earlier: {}, voices: {} };
+  const table = existsSync(TABLE) ? JSON.parse(readFileSync(TABLE, 'utf8')) : { source: '', languages: {}, onIPhone: {}, voices: {} };
   table.source = `sherpa-onnx GitHub releases, tag tts-models (${RELEASES}), read ${new Date().toISOString().slice(0, 10)}`;
   const done = new Set();
   const siteBytes = [];
@@ -146,8 +143,7 @@ async function main() {
     if (!CHOICES[language]) throw new Error(`No voice chosen for ${language}`);
     table.languages[language] = CHOICES[language];
     if (ON_IPHONE[language]) table.onIPhone[language] = ON_IPHONE[language];
-    if (EARLIER[language]) table.earlier[language] = EARLIER[language];
-    return [CHOICES[language], ON_IPHONE[language], EARLIER[language]].filter(Boolean).map((voice) => ({ language, voice }));
+    return [CHOICES[language], ON_IPHONE[language]].filter(Boolean).map((voice) => ({ language, voice }));
   });
   for (const { language, voice } of wanted) {
     if (done.has(voice)) continue;

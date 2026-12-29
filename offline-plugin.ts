@@ -85,14 +85,11 @@ export function neededWith(later: readonly string[], imports: ReadonlyMap<string
 
 /** The language a list is for, by its file's name: "da" for glosses-da-own.txt, "zh" for zh-characters.txt. */
 const LIST_LANGUAGE = /(?:^|-)([a-z]{2})(?=[-.])/;
-/** Lists whose names do not say their language. */
-const NAMED_OTHERWISE: Readonly<Record<string, string>> = { 'hindi-nukta.txt': 'hi' };
 
 /** The language of a list the app reads as text ("…/glosses/glosses-da.txt?raw"), or null for any other module. */
 function languageOfList(moduleId: string): string | null {
   const file = moduleId.match(/([^/]+\.txt)\?raw$/)?.[1];
-  if (!file) return null;
-  return NAMED_OTHERWISE[file] ?? file.match(LIST_LANGUAGE)?.[1] ?? null;
+  return file?.match(LIST_LANGUAGE)?.[1] ?? null;
 }
 
 /**

@@ -15,7 +15,7 @@ import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
 import { PickOne, type PickOneOption } from '../PickOne';
 
-const START_OPTIONS: readonly PickOneOption<StartStep>[] = [...ALL_STEPS.map((step) => ({ value: step, label: stepName(step) })), { value: 'off', label: 'Not practised' }];
+const START_OPTIONS: readonly PickOneOption<StartStep>[] = [...ALL_STEPS.map((step) => ({ value: step, label: stepName(step) })), { value: 'off', label: 'Not in Practice' }];
 
 /** The level whose step the small card under the lists shows: the one pressed last, the first until then. */
 export const sampleLevel = signal<Level | null>(null);

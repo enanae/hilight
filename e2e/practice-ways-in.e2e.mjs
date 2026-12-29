@@ -42,7 +42,7 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.waitFor(() => document.querySelector('dialog.modal[open] .help-map-note'), { message: 'the map' });
   await page.evaluate(() => document.querySelector('dialog.modal[open] .help-pin-4').click());
   const menu = await page.evaluate(() => document.querySelector('dialog.modal[open] .help-map-note').textContent);
-  assert.match(menu, /opens the menu: Vocabulary, Practice/, 'Help says where Practice is: in the menu');
+  assert.match(menu, /to open the menu: Vocabulary, Practice/, 'Help says where Practice is: in the menu');
   await page.evaluate(() => document.querySelector('dialog.modal[open] .frame-back').click());
   await page.clickButton('Keyboard', { within: 'dialog.modal[open]' });
   await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keys'), { message: 'the keys' });

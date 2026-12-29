@@ -62,12 +62,12 @@ describe('the lists of each language', () => {
       ['assets/da-A415ICNb.js', ['/src/text/grammar/da.txt?raw']],
       ['assets/glosses-da-own-Cf-HA337.js', ['/src/dictionary/glosses/glosses-da-own.txt?raw']],
       ['assets/zh-characters-DvGWQmcf.js', ['/src/dictionary/usual-senses/zh-characters.txt?raw']],
-      ['assets/hindi-nukta-BPOI6c5f.js', ['/src/dictionary/hindi-nukta.txt?raw']],
+      ['assets/nukta-hi-BPOI6c5f.js', ['/src/dictionary/hindi-spellings/nukta-hi.txt?raw']],
       // Code beside a list: the app needs it whatever the language.
       ['assets/index-a1b2c3d4.js', ['/src/main.tsx', '/src/text/grammar/es.txt?raw']],
       ['assets/browser-D1Big-4_.js', ['/node_modules/fflate/browser.js']],
     ]);
-    expect(languageFiles(modules)).toEqual({ da: ['assets/da-A415ICNb.js', 'assets/glosses-da-own-Cf-HA337.js'], zh: ['assets/zh-characters-DvGWQmcf.js'], hi: ['assets/hindi-nukta-BPOI6c5f.js'] });
+    expect(languageFiles(modules)).toEqual({ da: ['assets/da-A415ICNb.js', 'assets/glosses-da-own-Cf-HA337.js'], zh: ['assets/zh-characters-DvGWQmcf.js'], hi: ['assets/nukta-hi-BPOI6c5f.js'] });
   });
 
   it('are all known by their names: a new list the app fetches on its own says its language', () => {
@@ -82,6 +82,8 @@ describe('the lists of each language', () => {
         return [...named, ...texts.filter((text) => text.endsWith('.txt') && folders.includes(`${dirname(text)}/`))];
       });
     expect(lists.length).toBeGreaterThan(100);
+    // A list of several files would not be read by the patterns above, and its files could go to every reader.
+    expect(texts.filter((file) => /\.tsx?$/.test(file) && /glob\(\[/.test(readFileSync(`src/${file}`, 'utf8')))).toEqual([]);
     const unknown = lists.filter((list) => Object.keys(languageFiles(new Map([['x.js', [`${list}?raw`]]]))).length === 0);
     expect(unknown).toEqual([]);
   });

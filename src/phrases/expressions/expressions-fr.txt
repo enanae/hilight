@@ -2388,6 +2388,7 @@ passer aux nouvelles	to find out what's going on, to go to see what's happening,
 passer du temps	to spend time
 passer en force	to force your way through, to impose yourself
 passer en revue	to go through, to go over, to review
+passer l'aspirateur	to vacuum, to clean the floor with a machine
 passer la main	to step down, to stand aside
 passer la parole	to give the floor to, to call on, to give (someone) a chance to speak
 passer le cap	to get over it; to move on
@@ -2654,6 +2655,7 @@ prendre pour cible	to aim at, to target; to pick on, to pester
 prendre pour femme	to marry (a woman)
 prendre pour mari	to marry (a man)
 prendre pour un jambon	to ridicule, to make mock of
+prendre rendez-vous	to make an appointment
 prendre sa plume	to take up your pen, to write a letter
 prendre sa retraite	to retire (stop working)
 prendre sa revanche	to get your revenge, to get your own back
@@ -2703,6 +2705,7 @@ prêcher pour son saint	to look after your own interests, to advance your own ag
 prêcher un convaincu	to preach to the choir
 prêcher un converti	to preach to the choir
 prêter le flanc	to lay yourself open, to leave yourself wide open
+prêter serment	to take an oath
 prêter à confusion	to cause confusion, to lead to confusion
 prêter à rire	to be laughable
 prêter à sourire	to be smile-inducing; to be rather laughable
