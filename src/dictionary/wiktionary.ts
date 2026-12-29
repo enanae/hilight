@@ -769,7 +769,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
 /** The dictionary form named by a language's sections: the entry's lemma as entryFrom reads it, the word itself when the entry is not a form-of, null when there are no sections. */
 export function lemmaOf(sections: Section[], word: string, language = ''): string | null {
   if (sections.length === 0) return null;
-  return oneWordForm(word, entryFrom(sections, word, undefined, language)?.lemma ?? word);
+  return oneWordForm(language, word, entryFrom(sections, word, undefined, language)?.lemma ?? word);
 }
 
 /**

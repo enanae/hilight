@@ -2,11 +2,12 @@
  * Levels that an earlier version moved from a word to the several words its dictionary names for it (oneWordForm), moved
  * back: German vorm was saved as "vor and dem" and showed no level in the book (29 Dec 2026). A level goes to the words
  * the reader's records name with one, else to every word that was looked up as that phrase. A backup of an earlier
- * version may bring such a row again, so this is done whenever a language's words are read; it costs nothing without one.
+ * version may bring such a row again, so this is done whenever a language's words are read; the reading history is read only when a look-up names several words.
  */
 import { loadSittings } from '../diary/sittings';
 import { moveRecords } from '../practice/store';
 import type { Level } from '../types';
+import { oneWordForm } from '../text/word-key';
 import { recordChange } from '../vocab/changes';
 import { getLemmasAsStored } from '../vocab/db';
 import { vocabulary, type DatedWordLevel } from '../vocab/vocabulary';
@@ -18,9 +19,10 @@ export async function moveLevelsBackFromPhrases(language: string): Promise<numbe
   const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
   const phrases = [...saved].filter(([word]) => word.includes(' '));
   if (phrases.length === 0) return 0;
+  const lemmas = [...(await getLemmasAsStored(language))].filter(([word, lemma]) => lemma !== null && oneWordForm(language, word, lemma) !== lemma);
+  if (lemmas.length === 0) return 0;
   await loadSittings();
   const recorded = recordedLevels(language);
-  const lemmas = [...(await getLemmasAsStored(language))].filter(([word]) => !word.includes(' '));
   const dated = (word: string, level: Level): DatedWordLevel => ({ word, level, changed: vocabulary.changedAt(language, word) });
   const entries: DatedWordLevel[] = [];
   const practice: { from: string; to: string }[] = [];

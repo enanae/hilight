@@ -30,7 +30,7 @@
  */
 import { primaryLanguage } from '../languages/primary-language';
 import type { SavedSpelling } from '../languages/shape';
-import { capitalisesNouns, savedSpellingOf } from '../languages/writing';
+import { capitalisesNouns, savedSpellingOf, spacesInsideWords } from '../languages/writing';
 import { straightApostrophes } from './apostrophes';
 import { WORD_KEYS_VERSION } from '../stored-versions';
 import { ARABIC_MARKS } from './arabic-marks';
@@ -138,13 +138,14 @@ export function findByKey(text: string, wanted: string, language: string): { sta
 /**
  * The dictionary form a word goes by: the word itself where the dictionary names several words. German "sonne" is also
  * short for "so eine", and vorm for "vor dem": no book prints those as one word, so Sonne was listed as "so eine" and the
- * level of vorm was moved where nothing showed it (29 Dec 2026).
+ * level of vorm was moved where nothing showed it (29 Dec 2026). Vietnamese người yêu is one word, so "ny" goes by it.
  */
-export const oneWordForm = (word: string, form: string): string => (form.includes(' ') && !word.includes(' ') ? word : form);
+export const oneWordForm = (language: string, word: string, form: string): string =>
+  form.includes(' ') && !word.includes(' ') && !spacesInsideWords(language) ? word : form;
 
 /** Kept dictionary forms by that rule: an earlier version kept phrases among them. */
-export const oneWordForms = <Form extends string | null>(kept: ReadonlyMap<string, Form>): Map<string, Form | string> =>
-  new Map(Array.from(kept, ([word, form]) => [word, form && oneWordForm(word, form)]));
+export const oneWordForms = <Form extends string | null>(language: string, kept: ReadonlyMap<string, Form>): Map<string, Form | string> =>
+  new Map(Array.from(kept, ([word, form]) => [word, form && oneWordForm(language, word, form)]));
 
 /** Whether two spellings are the same word in the language. */
 export function sameWord(a: string, b: string, language: string): boolean {
