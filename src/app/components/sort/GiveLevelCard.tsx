@@ -24,7 +24,7 @@ import { CardSentence, ShortDefinition } from './sort-parts';
 export function GiveLevelCard({ sort }: { sort: Sort }): JSX.Element {
   const item = sort.items[sort.at]!;
   const body = useRef<HTMLDivElement>(null);
-  useSteadyHeight(body, 'give', sort.at);
+  useSteadyHeight(body, sort.at);
   return (
     <>
       <div ref={body} class="sort-body give-card">

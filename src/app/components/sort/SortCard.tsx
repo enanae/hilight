@@ -58,7 +58,11 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
       </div>
       {sentence && <p class="sort-times-ahead">{timesAhead(item.ahead)}</p>}
       <CardSentence item={item} sentence={sentence} lang={lang} />
-      {shown && sentence && <SortTranslation sentence={sentence} lang={lang} />}
+      {sentence && (
+        <div class="sort-translation" data-sentence={sentence}>
+          {shown && <SortTranslation key={sentence} sentence={sentence} lang={lang} />}
+        </div>
+      )}
       {sentences.length > 1 && (
         <button type="button" class="btn-secondary btn-small sort-another" onClick={() => setTurn(turn + 1)}>
           Another sentence
@@ -71,11 +75,7 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
 /** The translation of the sentence on the card. */
 function SortTranslation({ sentence, lang }: { sentence: string; lang: string }): JSX.Element {
   const [needsDownload] = useState(() => downloadUnasked(lang));
-  return (
-    <div class="sort-translation">
-      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />
-    </div>
-  );
+  return <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />;
 }
 
 /**
@@ -93,7 +93,7 @@ function SortDefinition({ item, sentence, lang }: { item: SortItem; sentence: st
   return (
     <div class={`sort-definition${arrived ? ' hl-arrived' : ''}`} aria-live="polite">
       {result === null ? (
-        <CardPlaceholder />
+        <CardPlaceholder lines={1} />
       ) : result.ok && hasMeanings(result.entry) ? (
         <CardDefinitions lang={lang} entry={result.entry} hide={[]} heading={shownWord(item)} />
       ) : fromSentence ? (

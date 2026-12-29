@@ -44,8 +44,7 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   // The word whose definition was asked for: each card starts without it.
   const [shownFor, setShownFor] = useState<string | null>(null);
   const shown = shownFor === item.word;
-  // A card grows with its definition, and the next one does not keep that height.
-  useSteadyHeight(body, shown ? `shown ${at}` : 'pass', at);
+  useSteadyHeight(body, at);
   const crowded = useCrowded(body, at);
   // The whole room above the answers takes the swipe, not the card alone, whose height follows its sentence.
   useSwipe(card, (side) => answerWord({ level: side === 'right' ? KNOWN : UNKNOWN }), at, body);
@@ -65,7 +64,8 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
   return (
     <>
       <div ref={body} class={crowded ? 'sort-body sort-pass crowded' : 'sort-body sort-pass'}>
-        <TopLine count={items.length} done={at} last={last ? `${shownWord(last)}: ${given}` : null} onUndo={undoAnswer} />
+        {/* One dot alone says nothing, and a round of one word has nothing to undo. */}
+        {items.length > 1 && <TopLine count={items.length} done={at} last={last ? `${shownWord(last)}: ${given}` : null} onUndo={undoAnswer} />}
         {last && <LastWord key={last.word} item={last} lang={lang} given={given} />}
         <div class="sort-stack">
           {at + 1 < items.length && <div class="sort-card under" aria-hidden="true" />}
