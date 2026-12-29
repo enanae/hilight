@@ -90,7 +90,6 @@ export function VocabPanel(): JSX.Element {
   const panelElement = useRef<HTMLDivElement>(null);
   // The first opening comes in as later ones do.
   useComesInFirstTime(open, panelElement);
-  usePageCard(open, panelElement);
   // No swipe down to close, and so no handle: Vocabulary is a whole page of lists, and a pull down meant as a scroll up
   // closed it (Ane, 10 Dec: "maybe only use the button for closing"). Close, the phone's back and Escape close it.
   // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab
@@ -100,6 +99,8 @@ export function VocabPanel(): JSX.Element {
   const { chosen, setChosen, reviewing, setReviewing } = choosing;
   const sought = useSoughtWord({ open, book, lang }, choices, position, pages, refilter);
   const { openPhraseId, openedFromCard, phraseFromBook, closePhrasePage } = sought;
+  // A word's page from the word panel comes in with its own band: it is waited for, in the same frame.
+  usePageCard(open && !sought.cardPageComing, panelElement);
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
   useBackCloses(open && chosen !== null, () => setChosen(null));
