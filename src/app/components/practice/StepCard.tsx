@@ -270,6 +270,9 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
   );
 }
 
+/** Over the band of a card that can't be answered yet, once the wait is long enough to notice. */
+const LookingUpLine = (): JSX.Element => <ReasonLine reason={<span class="hl-wait-words">Looking up…</span>} />;
+
 /** A Recognise card while its three definitions are looked for: the card as it will be, over a band that waits. */
 function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
   return (
@@ -287,7 +290,7 @@ function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.El
 function WaitingBand(): JSX.Element {
   return (
     <>
-      <ReasonLine reason={<span class="hl-wait-words">Looking up…</span>} />
+      <LookingUpLine />
       <div class="practice-actions practice-actions-choices">
         <div class="practice-choices practice-choices-waiting" aria-hidden="true">
           <span class="practice-choice-waiting" />
@@ -527,10 +530,9 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
-  // A Produce card still looked up waits as a Produce card: the definition's place held, the sentence with its gap, and
-  // Show the word where it will be. It fell through to Remember's card, which showed the word it asks for and then
-  // turned into Produce under the reader's eyes (Ane, 10 Dec).
-  if (step === PRODUCE && result === null) return <ProduceWaiting sentence={inSentence(true)}>{label}</ProduceWaiting>;
+  // A Produce card still looked up shows neither the word it may ask for (Ane, 10 Dec) nor the sentence with its gap:
+  // with no definition to ask by it becomes Remember, which shows both.
+  if (step === PRODUCE && result === null) return <ProduceWaiting>{label}</ProduceWaiting>;
   if (step === PRODUCE && result?.ok) {
     // The meaning is the question; the word comes back into its sentence (or, without one, under the line).
     return (
@@ -664,21 +666,13 @@ function useWordNote(lang: string, word: string): string | null {
   return text ? text : null;
 }
 
-/** A Produce card whose definition is on its way: nothing of the word it asks for shows, and Show the word waits. */
-function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; children: ComponentChildren }): JSX.Element {
+/** A Produce card whose definition is on its way: it says so, over a band that keeps the button's place. */
+function ProduceWaiting({ children }: { children: ComponentChildren }): JSX.Element {
   useHidesAnswer(true);
   return (
     <>
-      <div class="practice-card">
-        {children}
-        <div class="practice-meaning-row">
-          <p class="practice-meaning hl-placeholder">
-            <span class="visually-hidden">Looking up…</span>
-            <span class="hl-ph-line" aria-hidden="true" style={{ width: '60%' }} />
-          </p>
-        </div>
-        {sentence}
-      </div>
+      <div class="practice-card">{children}</div>
+      <LookingUpLine />
       <div class="practice-actions">
         <PreviousCard />
         <button type="button" class="btn-primary practice-show" disabled>

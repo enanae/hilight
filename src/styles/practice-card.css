@@ -205,7 +205,8 @@
 }
 /* The room of the three answers and Next while the answers are looked for (StepCard's WaitingBand), empty until they come. */
 .practice-choices-waiting,
-.practice-choices-waiting ~ .practice-next {
+.practice-choices-waiting ~ .practice-next,
+.practice-show:disabled {
   visibility: hidden;
 }
 /* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so

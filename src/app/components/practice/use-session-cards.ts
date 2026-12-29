@@ -43,9 +43,9 @@ export interface CardShown {
   /** At Choose: the card's sentence and answer. */
   choose?: ChooseCard;
   /**
-   * Whether it will have three answers to pick from is not known yet: they are still looked for, and without them it
-   * becomes a card with one button (Remember, or Produce at Choose). Until then it does not say what to do, so that it
-   * never turns into another card while the reader looks at it.
+   * The card may still become another kind: its definition, or the three answers to pick from, are looked for, and
+   * without them it becomes a card that asks for less (Produce at Choose, else Remember). Until then it does not say
+   * what to do, so that it never turns into another card while the reader looks at it.
    */
   undecided?: true;
 }
@@ -196,8 +196,8 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   /** Whether more wrong choices may be found in a moment: read from this device, or among the session's words being looked up. */
   const moreMayCome = (): boolean => wrongChoices.reading() || (justBegun && lookups.all().some(([, result]) => result === null));
 
-  /** A card at a step with answers to pick from, before they are found. */
-  const answersToCome = (step: typeof RECOGNISE | typeof CHOOSE): CardShown => ({ step, choices: null, right: null, undecided: true });
+  /** A card before what its step needs is found. */
+  const undecidedCard = (step: Step): CardShown => ({ step, choices: null, right: null, undecided: true });
 
   /** A Recognise card with its three meanings, or what stands in for it while there are too few. */
   function recogniseCard(target: string, meaning: string | null, result: LookupResult | null | undefined): CardShown {
@@ -218,7 +218,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const card = cardFrom(own) ?? cardFrom([...own, ...wrongChoices.listed()]);
     if (card) return card;
     // Too few wrong choices of its kind so far, while more may come: the card waits for them.
-    if (meaning && moreMayCome()) return answersToCome(RECOGNISE);
+    if (meaning && moreMayCome()) return undecidedCard(RECOGNISE);
     // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
     // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
     const gap = id !== null ? gapChoices(id, target) : null;
@@ -235,14 +235,14 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const id = phraseIdOf(target);
     const result = id === null ? lookups.resultOf(target) : undefined;
     const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : result?.ok ? shortMeaning(result.entry, lang) : null;
-    // Still looking up.
-    if (id === null && result === null) return step === RECOGNISE || step === CHOOSE ? answersToCome(step) : { step, choices: null, right: null };
+    // Still looking up: only a card at Remember stays what it is, whatever is found.
+    if (id === null && result === null && step !== REMEMBER) return undecidedCard(step);
     // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.
     if (id === null && result?.ok && echoesItself(lang, target, result.entry)) return { step: REMEMBER, choices: null, right: null };
     if (step === RECOGNISE) return recogniseCard(target, meaning, result);
     if (step === CHOOSE) {
       const found = id === null && meaning && pathOf(target).includes(CHOOSE) ? chooseCards.cardOf(target, result) : null;
-      if (found === 'looking') return answersToCome(step);
+      if (found === 'looking') return undecidedCard(step);
       if (found) {
         const others = found.others.map((other) => other.word);
         return { step, choices: placeRight(found.answer, others, target, shownBefore(target)), right: found.answer, choose: found, behind: new Map(found.others.map((other) => [other.word, other])) };
