@@ -169,6 +169,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     if (asksForWordList(lang)) {
       await askForWordList(lang, { title: titleOf(book), author: book.author });
       if (overtaken()) return;
+      // The answer opened this book: the loading page stands there until it is ready, not the book open before.
+      openingStep('start', { first: true });
     }
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).

@@ -16,8 +16,9 @@
 import { Icon } from '../Icon';
 import { PickOne } from '../PickOne';
 import type { ComponentChildren, JSX } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
+import { firstChoice } from '../../focus';
 import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/PracticePage';
@@ -92,6 +93,12 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
   const size = source === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDue) : sessionSize.value;
   const hasRows = ahead !== null || dueRow || phrasesRow || missed !== null || own.length > 0;
   useEnterStarts(available > 0, onStart);
+  const chosen = any && dueRow ? 'any' : source;
+  // The warm-up is read a moment after Practice opens and is then the choice: the ring goes with it, since Enter starts it.
+  useLayoutEffect(() => {
+    const row = document.activeElement?.closest('.practice-sources');
+    if (row) firstChoice(row)?.focus({ preventScroll: true });
+  }, [chosen]);
   return (
     <>
       {paused && (
@@ -107,7 +114,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
         label="What to practise"
         column
         class="practice-sources"
-        value={any && dueRow ? 'any' : source}
+        value={chosen}
         onChange={onSource}
         options={[
           ...(ahead

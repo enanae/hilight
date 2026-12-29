@@ -200,9 +200,9 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
     <>
       {/* Empty, one line says both what is missing and where it comes from; two grey lines read as clutter (design check A2). */}
       {rows.length === 0 ? (
-        <p class="try-hint">No corrections in this language yet. You can add them from a word’s Fix tab.</p>
+        <p class="try-hint">No corrections in this language yet. You can add them with the Fix button on a word.</p>
       ) : (
-        <p class="try-hint">You can add these from a word’s Fix tab.</p>
+        <p class="try-hint">You can add these with the Fix button on a word.</p>
       )}
       {rows.length > 0 && (
         <ul class="correction-rows">

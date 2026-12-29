@@ -190,16 +190,20 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
+/* A step that takes two lines keeps clear of its dot. */
+.hl-opening-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-buttons);
+}
 .hl-opening-steps li::before {
   content: '';
-  display: inline-block;
+  flex: none;
   box-sizing: border-box;
   width: 10px;
   height: 10px;
-  margin-right: 8px;
   border: 2px solid var(--border-control);
   border-radius: 50%;
-  vertical-align: -1px;
 }
 .hl-opening-steps .done {
   color: var(--text);

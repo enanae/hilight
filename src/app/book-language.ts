@@ -10,6 +10,7 @@ import { keepShownLevels } from './keep-shown-levels';
 import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
+import { moveLevelsBackFromPhrases } from './levels-from-phrases';
 import { giveBackWordsInNames } from './names-given-back';
 import { moveLevelsLeftOnAnotherForm, moveNounsSavedAsVerbs } from './noun-readings';
 import { joinSameWords } from './join-words';
@@ -96,6 +97,7 @@ async function formTableWork(code: string): Promise<void> {
   // After the moves above, which are of words that followed another one before.
   await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
   await giveThaiPartsLevels(code).catch((error: unknown) => console.error('[hilight] could not give the parts of Thai words their levels:', error));
+  await moveLevelsBackFromPhrases(code).catch((error: unknown) => console.error('[hilight] could not move levels back from phrases:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
   await foldPhrasesIntoPatterns(code).catch((error: unknown) => console.error('[hilight] could not fold saved phrases into their grammar patterns:', error));
 }

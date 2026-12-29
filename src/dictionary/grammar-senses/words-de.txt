@@ -322,3 +322,7 @@ geschickt	Adjective	skilful, clever
 gelassen	Verb	let, left
 gelassen	Adjective	calm
 gehört	Verb	belongs to; heard
+malsachen	Noun	things for drawing and painting
+achseln	Noun	shoulders (mit den Achseln zucken: to shrug your shoulders); armpits
+zugange	Adverb	busy with something (zugange sein: to be busy)
+batterie	Noun	battery

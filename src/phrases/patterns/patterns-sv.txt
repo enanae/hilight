@@ -35,7 +35,8 @@ dels … dels …	partly … partly …	=dels …,8 =dels
 ansvara för att + verb	be responsible for (doing)	=ansvara för att @V
 sörja för att + verb	see to it that, make sure (of doing)	=sörja för att @V
 modal + ha + supine	may have, must have done; with ska, is said to have done (hon måste ha glömt: she must have forgotten)	kan|kunde|måste|ska|skall|lär|torde|bör|borde ha @SUP
-modal verb + verb	can, must, will, may, should (kan, ska, vill, måste, får, bör with the verb after it: jag kan inte komma)	kan|kunde|kunna|ska|skall|skulle|vill|ville|måste|bör|borde|får|fick|lär|tänker|tänkte …2? @V
+få + someone + att + verb	to make (somebody) do, to get (somebody) to (hon fick honom att skratta: she made him laugh)	=få !reda|!lov|!rätt|!tid|!möjlighet|!chansen|!ont att @V
+modal verb + verb	can, must, will, may, should (kan, ska, vill, måste, får, bör with the verb after it: jag kan inte komma)	kan|kunde|kunna|ska|skall|skulle|vill|ville|måste|bör|borde|får|fick|lär|tänker|tänkte >!reda|!tag …2? @V
 har + supine	has done, have done (the perfect)	har …2? @SUP
 det finns	there is, there are	det finns|fanns …?
 det har funnits	there has been, there have been	det har|hade …? funnits

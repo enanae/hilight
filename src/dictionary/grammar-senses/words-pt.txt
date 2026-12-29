@@ -273,3 +273,6 @@ emprestado	Adjective	lent, borrowed
 aonde	Adverb	where, where to
 fazê	Verb	to do, to make
 falta	Noun	lack; absence; fault
+diretora	Noun	director, headmistress, said of a woman
+ministra	Noun	minister, said of a woman
+fins	Noun	ends; purposes (para fins de: for the purpose of)

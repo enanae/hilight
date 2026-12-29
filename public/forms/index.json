@@ -126,11 +126,11 @@
       "files": [
         {
           "path": "forms.uk.txt.gz",
-          "bytes": 419546,
-          "sha256": "93ee359df71817ca",
-          "forms": 319218,
-          "pairs": 329631,
-          "lemmas": 26799,
+          "bytes": 429041,
+          "sha256": "f2a8d61c713d3751",
+          "forms": 325378,
+          "pairs": 335791,
+          "lemmas": 27541,
           "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
           "licence": "CC BY-SA 4.0",
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -241,11 +241,11 @@
       "files": [
         {
           "path": "forms.pl.txt.gz",
-          "bytes": 961921,
-          "sha256": "602f647fb0855346",
-          "forms": 914286,
-          "pairs": 942805,
-          "lemmas": 64530,
+          "bytes": 1047875,
+          "sha256": "98db876a69239fc7",
+          "forms": 966309,
+          "pairs": 994903,
+          "lemmas": 64544,
           "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
           "licence": "CC BY-SA 4.0",
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",

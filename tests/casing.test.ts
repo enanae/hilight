@@ -116,7 +116,7 @@ describe('looking up a German word printed with a capital', () => {
   });
 
   it('finds a name inside a sentence under its capital, and the word in lower case when the capital has no entry in the language', async () => {
-    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['a female given name']);
+    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['Claire (a first name)', 'a female given name']);
     expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: true }))).toEqual(['clear']);
     expect(meanings(await lookupWord('nb', 'mamma', { printed: 'Mamma', opening: false }))).toEqual(['mum']);
   });

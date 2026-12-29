@@ -278,7 +278,7 @@ describe('Word corrections in Settings', () => {
   it('says so when the language has no corrections', () => {
     language.value = 'zh';
     render(<FixPage />);
-    expect(screen.getByText('No corrections in this language yet. You can add them from a word’s Fix tab.')).toBeTruthy();
+    expect(screen.getByText('No corrections in this language yet. You can add them with the Fix button on a word.')).toBeTruthy();
   });
 
   it("lists the current language's corrections in plain words, and Undo takes one back", () => {

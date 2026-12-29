@@ -18,6 +18,7 @@
 import { known } from '../languages/shape';
 import { descriptionOf } from '../languages/all';
 import { isBookName } from '../text/book-names';
+import { wellKnownName } from './well-known-names';
 import type { Definition, DictionaryEntry } from '../types';
 import { primaryLanguage } from '../text/word-key';
 import { capitalisesNouns, namesHoldOrdinaryWords } from '../languages/writing';
@@ -116,7 +117,7 @@ export function lookupCasing(
   if (capitalisesNouns(language)) return { casing: opening === false ? 'capital' : 'either', capital };
   if (known(descriptionOf(language)?.words?.surelyNames)?.has(word)) return { casing: 'capital', capital };
   // Both pages are looked up, and ordinaryOrName says which comes first.
-  if (opening === false && namesHoldOrdinaryWords(language)) return { casing: 'either', capital };
+  if (opening === false && namesHoldOrdinaryWords(language) && !wellKnownName(language, capital)) return { casing: 'either', capital };
   return opening === false ? { casing: 'capital', capital } : null;
 }
 

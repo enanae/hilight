@@ -23,15 +23,13 @@
   "uk": "supertonic-3"
  },
  "onIPhone": {
+  "fi": "fi_FI-harri-medium",
   "es": "es_ES-davefx-medium",
   "pt": "pt_BR-faber-medium",
   "ru": "ru_RU-dmitri-medium",
   "pl": "pl_PL-gosia-medium",
   "sv": "sv_SE-nst-medium",
   "uk": "uk_UA-lada-x_low"
- },
- "earlier": {
-  "fi": "fi_FI-harri-medium"
  },
  "voices": {
   "en_GB-alba-medium": {

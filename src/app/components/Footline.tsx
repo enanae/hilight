@@ -13,6 +13,7 @@ import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeBook } from '../open-book';
+import { openText } from '../focus';
 import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { topStrip } from '../top-strip';
@@ -30,6 +31,7 @@ import { chapterPlace, pagesLeftOnScreen } from '../chapter-place';
 import { percentText } from '../../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
+import { wordListQuestion } from '../analysers';
 import { frameTitle, opening, type OpeningStep } from '../opening';
 import { pageCovered } from '../cover';
 import { pointsWithMouse } from '../input-modality';
@@ -176,7 +178,12 @@ export function Footline() {
     );
   }
   const toggle = (event: MouseEvent) => {
-    if (closes) return closeOver();
+    if (closes) {
+      closeOver();
+      // Pressed with a pointer, the button does not keep the focus: Space, which turns the page, would open the menu.
+      if (event.detail > 0) openText()?.focus({ preventScroll: true });
+      return;
+    }
     // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
     focusFirst.current = event.detail === 0;
     deskOpen.value = true;
@@ -385,7 +392,8 @@ function WaitLine(): JSX.Element | null {
   const open = opening.value;
   // Optional: the tests' stand-in readers have no busy.
   const busy = reader.busy?.value === true || open !== null;
-  if (!busy || open?.first === true || pageCovered.value) return null;
+  // While the page asks about the language pack, HiLight waits for the reader and not the other way round.
+  if (!busy || open?.first === true || pageCovered.value || wordListQuestion.value) return null;
   return (
     <span class="footline-wait" role="status" dir="ltr">
       <span class="hl-loading-spinner" aria-hidden="true" />

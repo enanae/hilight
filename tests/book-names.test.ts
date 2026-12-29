@@ -94,8 +94,8 @@ describe('looking up one of the book names', () => {
   const fetchMock = vi.fn<typeof fetch>();
   const PAGES: Record<string, unknown> = {
     baba: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'drool' }] }] },
-    ken: { es: [{ partOfSpeech: 'Verb', language: 'Spanish', definitions: [{ definition: 'to know' }] }] },
-    Ken: {
+    zelda: { es: [{ partOfSpeech: 'Verb', language: 'Spanish', definitions: [{ definition: 'to know' }] }] },
+    Zelda: {
       en: [
         { partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'A male given name' }] },
         { partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'a doll' }] },
@@ -118,7 +118,7 @@ describe('looking up one of the book names', () => {
     forgetMisses();
     forgetCompounds();
     forgetRemembered();
-    setBookNames('es', { names: new Set(['baba', 'dios', 'ken']), mostly: new Set(['rosa']) });
+    setBookNames('es', { names: new Set(['baba', 'dios', 'zelda']), mostly: new Set(['rosa']) });
   });
   afterEach(() => setBookNames(null, null));
 
@@ -142,7 +142,7 @@ describe('looking up one of the book names', () => {
   });
 
   it('gives a name without a page in its language the name\'s lines of the English part', async () => {
-    const result = await lookupWord('es', 'ken', { printed: 'Ken', opening: true });
+    const result = await lookupWord('es', 'zelda', { printed: 'Zelda', opening: true });
     expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['A male given name']);
   });
 

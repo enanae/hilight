@@ -240,7 +240,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……之前	before …; (alone) in the past	…2? !我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!自己 =之前|=以前
 一會兒……一會兒	now … now …, one moment … the next …	=一會兒|=一会儿 …4 =一會兒|=一会儿
 ……的話	if …	…2? !说|!說|!讲|!講|!后面|!後面|!前面|!剩下|!下面|!上面|!这些|!那些|!這些 =的話|=的话
-……過來 (direction)	shows the direction (after a verb): 走過來 come over (toward the speaker), 走進去 go in (away from the speaker), 拿出來 take out	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!不|!沒|!没|!也|!就|!還|!还|!都|!又|!才|!再|!要|!會|!会|!能|!請|!请|!快|!了|!着|!著|!过|!過 =進去|=进去|=進來|=进来|=出去|=出來|=出来|=過去|=过去|=過來|=过来|=回去|=上去|=上來|=上来
+……過來 (direction)	shows the direction (after a verb): 走過來 come over (towards the speaker), 走進去 go in (away from the speaker), 拿出來 take out	!我|!-然|!-入|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!不|!沒|!没|!也|!就|!還|!还|!都|!又|!才|!再|!要|!會|!会|!能|!請|!请|!快|!了|!着|!著|!过|!過 =進去|=进去|=進來|=进来|=出去|=出來|=出来|=過去|=过去|=過來|=过来|=回去|=上去|=上來|=上来
 在……方面	in …, in terms of …, as for …	=在 …10 =方面
 夠……的	quite …, really …: 夠貴的 really expensive	=夠|=够 …2 =的 $
 拿……來說	take … for example	=拿 …4 =來|=来|=來說|=来说 =說|=说?
@@ -498,7 +498,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……在 (at, onto)	at, onto, in (after a verb): 掉在地上 fell onto the ground, 走在路上 walking along the road	=出现|=出現|=捅|=插|=刺|=按|=贴|=貼|=扔|=砸|=撞|=印|=藏|=躲|=掉|=落|=走|=坐|=站|=躺|=住|=放|=写|=寫|=挂|=掛|=停|=睡|=跪|=倒|=摔|=趴|=蹲|=生|=活|=留|=藏|=贴|=貼|=画|=畫|=种|=種|=跳|=飞|=飛|=扔|=丢|=丟|=停留|=出生|=长|=長|=死|=围|=圍|=挤|=擠|=靠|=放置|=游|=飘|=飄|=照|=洒|=灑|=落 =在
 ……一點 (a bit more)	a bit …er, a little more …: 大一點 a bit bigger	=大|=小|=多|=少|=快|=慢|=高|=低|=长|=長|=短|=好|=早|=晚|=近|=远|=遠|=便宜|=贵|=貴|=轻|=輕|=重|=深|=浅|=淺|=新|=干净|=乾淨|=简单|=簡單|=容易|=小心|=安静|=安靜|=清楚|=热|=熱|=冷 =一点|=一點|=一些|=点|=點
 誰……誰……	whoever …, that one …: 誰先到誰就贏 whoever gets there first wins	=誰|=谁 …4 =誰|=谁
-很快……就……	soon …, before long …	=很快 …,4 =就
+很快……就……	soon …, before long …	=很快 …,4? =就
 ……前 (ago)	… ago: 三年前 three years ago	=年|=多年|=天|=个月|=個月|=星期|=小时|=小時|=分钟|=分鐘|=周|=週|=世纪|=世紀 =前
 到……了 (someone's turn)	it's someone's turn: 到他了 it's his turn	=到 =我|=你|=他|=她|=我们|=我們|=你们|=你們|=他们|=他們|=谁|=誰 =了
 # Added 17 Dec 2026 (m19 held-out easy modern stories, Chinese Reading Practice newbie level)
@@ -508,7 +508,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……而不是……	… rather than …: 商量而不是爭吵 talk it over rather than quarrel	=而 =不是
 能不能 (yes-no question)	a question made of a word and its "not": 能不能 can … or not?, 是不是 is it …?, 要不要 do you want …?	=能|=會|=会|=要|=是|=想|=肯|=可以 =不能|=不會|=不会|=不要|=不是|=不想|=不肯|=不可以
 可……了 (really, so)	really, so (spoken): 可高興了 was really happy, 可累壞了 was worn out	=可 …2 =了|=啦
-好一會兒	quite a while	=好 =一會兒|=一会儿|=一会|=一會|=半天|=一陣|=一阵
+好一會兒	quite a while	=好 =一會兒|=一会儿|=一会|=一會|=半天|=一陣|=一阵|=一陣子|=一阵子
 一看……原來	took one look and it turned out that …	=一 =看 …,8? =原來|=原来
 為什麼不……呢	why not …?, as a suggestion	=為什麼|=为什么|=為何|=为何 =不 …6 =呢
 有……有……	has both … and …: 有吃有穿 has food and clothes	=有 …1 =有
@@ -620,3 +620,4 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 以……戰勝	beat someone with a score of …: 以1:0戰勝 beat them 1–0	=以 …4 =戰勝|=战胜|=擊敗|=击败|=獲勝|=获胜|=不敵|=不敌
 於……至……	from … to …, between … and … (dates)	=於|=于|=自 …4 =至 …1
 引以為豪	be proud of	=引 =以為|=以为 =豪|=傲|=榮|=荣
+以……聞名	to be well known for …	=以 …8 而? =聞名|=闻名|=著稱|=著称

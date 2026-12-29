@@ -11,6 +11,7 @@
 будь ласка	please; you're welcome
 будь-який час	any time
 будьте здорові	bless you; cheers
+бути в змозі	to be able to
 більш або менш	more or less
 більш-менш	more or less
 більше не	no longer, not any more; never again
@@ -26,6 +27,7 @@
 в минулому	in the past
 в минулому році	last year
 в наш час	nowadays
+в нормі	all right, fine
 в основному	mainly
 в очах	in the eyes of
 в першу чергу	first of all, in the first place
@@ -97,6 +99,7 @@
 дати змогу	to make it possible, to allow
 дати знати	to let someone know
 дати зрозуміти	to let someone understand
+дати спокій	to leave somebody alone
 дбати про	to take care of
 двоюрідна сестра	cousin (a woman or girl)
 двоюрідний брат	cousin (a man or boy)
@@ -134,6 +137,7 @@
 думати про	to think about
 дійти висновку	to come to the conclusion
 жодного разу	not once
+з боку	from, on the part of; from the side
 з висоти пташиного польоту	from a bird's-eye view
 з вільної руки	of your own free will, voluntarily; freehand
 з глузду з'їхати	to go crazy, to lose your mind
@@ -194,6 +198,7 @@
 згідно з	according to
 здоровий глузд	common sense
 знизати плечима	to shrug
+знизувати плечима	to shrug your shoulders
 знову і знову	again and again
 зовсім не	not at all
 зробити вигляд	to pretend
@@ -298,6 +303,7 @@
 не лише	not only
 не має значення	it doesn't matter
 не можна	must not, it is not allowed; cannot
+не на жарт	seriously, in earnest
 не на руку	inconvenient, unsuitable, disadvantageous
 не переживай	don't worry
 не раз	more than once
@@ -387,6 +393,7 @@
 притягнутий за вуха	far-fetched
 приємно познайомитися	pleased to meet you, nice to meet you
 про вовка промовка	speak of the devil
+про те	about the fact (про те, що: about the fact that)
 проводити час	to spend time
 просити вибачення	to apologise
 просто неба	in the open, outdoors; without a home
@@ -419,7 +426,9 @@
 саме тому	that is exactly why
 само собою	of itself, naturally
 скаржитися на	to complain about
+складати присягу	to take an oath
 складатися з	to consist of
+скласти присягу	to take an oath
 скоріш за все	most likely
 скоріше за все	most likely
 скільки років	how old; how many years
@@ -485,6 +494,7 @@
 у минулому році	last year
 у напрямку	towards
 у наш час	nowadays
+у нормі	all right, fine
 у першу чергу	first of all, in the first place
 у порівнянні з	compared with
 у пошуках	in search of
