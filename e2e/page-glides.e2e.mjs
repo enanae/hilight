@@ -13,8 +13,9 @@ const LONG_BOOK = new URL('../public/starters/de.epub', import.meta.url).pathnam
 const JUMP = 90;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-async function openBook(ctx, size) {
+async function openBook(ctx, size, setup = null) {
   const page = await ctx.newPage(size);
+  if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
   await page.openBook(LONG_BOOK, { timeout: 60_000 });
   await page.settled({ atLeast: 800 });
@@ -90,6 +91,25 @@ export async function phonePanelEdgeGoesWithItsWords(ctx) {
   assert.ok(edge[0] - edge.at(-1) > 40, `the panel has grown (${edge[0]} to ${edge.at(-1)})`);
   assert.ok(Math.max(...steps(edge)) < 25, `with no jump (largest step ${Math.max(...steps(edge))} px)`);
   assert.equal(new Set(seen.map(([, button]) => Math.round(button))).size, 1, 'the buttons stay where they are');
+}
+
+/** What a button opens on a panel of the reader's own comes up with the edge, under the word's line and never behind it. */
+export async function phoneOwnPanelGoesWithItsEdge(ctx) {
+  const as = (look, ...ids) => ids.map((id) => ({ id, look }));
+  const own = { letters: 2, line: as('line', 'word', 'definition'), shown: [], rows: [as('name', 'more'), as('name', 'levels'), as('name', 'previous', 'next', 'close')], more: { line: [], shown: ['definitions'], rows: [as('name', 'lists', 'fix')] } };
+  const page = await openBook(ctx, PHONE, `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: own } }))})`);
+  const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((word) => word.getBoundingClientRect().top > 250)));
+  await page.click(at.x, at.y);
+  await page.settled({ atLeast: 600 });
+  const look = `() => { const panel = document.querySelector('.hl-popup[role=dialog]'); const moved = getComputedStyle(panel, '::before').transform; const edge = panel.getBoundingClientRect().top + (moved === 'none' ? 0 : new DOMMatrix(moved).m42); const top = (one) => panel.querySelector(one)?.getBoundingClientRect().top ?? null; return { edge, line: top('.word-panel-low-line') - edge, more: top('.own-panel-more') === null ? null : top('.own-panel-more') - edge, button: Math.round(top('.panel-nav-next')) }; }`;
+  const seen = await frames(page, look, () => page.clickButton('More about this word', { within: '.hl-popup' }));
+  const edge = seen.map((one) => one.edge);
+  assert.ok(edge[0] - edge.at(-1) > 40, `the panel has grown (${edge[0]} to ${edge.at(-1)})`);
+  assert.ok(new Set(edge.map(Math.round)).size > 4, 'it is seen on its way');
+  const spread = (values) => Math.max(...values) - Math.min(...values);
+  assert.ok(spread(seen.map(({ line }) => line)) < 2, "the word's line goes with the edge");
+  assert.ok(spread(seen.map(({ more }) => more).filter((more) => more !== null)) < 2, 'so does what the button opens');
+  assert.equal(new Set(seen.map(({ button }) => button)).size, 1, 'the buttons stay where they are');
 }
 
 const sheetNow = (page) =>
