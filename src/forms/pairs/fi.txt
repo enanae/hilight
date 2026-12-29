@@ -1,6 +1,7 @@
 ahdistava
 ahdistunut ahdistua
 alustava
+anastajat anastaja
 ansaittu ansaita
 arvaamaton
 arvostettu
@@ -16,6 +17,7 @@ enemmän paljon
 eniten paljon
 epäonnistunut epäonnistua
 eristetty eristää
+eristäjä
 eronnut erota
 esiintyvä
 esittävä
@@ -55,6 +57,7 @@ häntä hän
 hävinnyt hävitä
 ihailtava
 ihastuttava
+imijän imijä
 inhottava
 innostunut
 istuva
@@ -71,6 +74,7 @@ jännittävä
 järjestetty järjestää
 järjestäytynyt järjestäytyä
 järkyttävä
+kaatajan kaataja
 kadonnut kadota
 kaikista kaikki
 kannattava
@@ -81,15 +85,21 @@ katkaistu
 katsottava
 kattava
 kehittynyt kehittyä
+keikaroija
 keitetty keittää
 keksitty keksiä
 keskitetty keskittää
 keskittynyt keskittyä
+kielijä
 kielletty kieltää
 kiertävä
+kiihottaja
 kiinnostava
+kiivailija
+kilvoittelijan kilvoittelija
 kirjattu kirjata
 kirjoitettu kirjoittaa
+kiukuttelija
 kokematon
 kokenut
 koottu
@@ -102,6 +112,8 @@ koulutettu kouluttaa
 kulunut kulua
 kuluva
 kunnioitettava
+kuntoilijan kuntoilija
+kuokkija
 kuoleva
 kuollut
 kuuluva
@@ -111,6 +123,8 @@ kykenevä
 kysytty
 käsiteltävä
 käsittämätön
+käskijän käskijä
+kätkijät kätkijä
 käynyt käydä
 käytetty käyttää
 käytettävä
@@ -144,7 +158,9 @@ menestyvä
 menevä
 mennyt mennä
 merkitty merkitä
+metelöitsijä
 miellyttävä
+mietiskelijä
 minua minä
 minulla minä
 minulle minä
@@ -168,6 +184,7 @@ muuttunut muuttua
 muuttuva
 määrätty
 naurettava
+norkoilija
 nouseva
 nuorempi nuori
 näkymätön
@@ -180,6 +197,8 @@ ohjattu ohjata
 oikeutettu oikeuttaa
 olematon
 oletettu olettaa
+olijan olija
+olijat olija
 onnistunut onnistua
 osaava
 osuva
@@ -187,18 +206,26 @@ otettu
 ottava
 pahemmin pahasti
 paistettu paistaa
+pakenijan pakenija
+pakenijat pakenija
 palava
 palkitseva
+panettelija
+panijat panija
 parantava
+pehmoilija
 pelattava
 perehtynyt
 perusteltu perustella
 pidetty
 pidätetty pidättää
+piileksijä
 piilotettu piilottaa
 piirretty piirtää
 pitävä
 poikkeava
+poimijan poimija
+poimijat poimija
 puhuva
 puolustava
 puuttuva
@@ -206,12 +233,14 @@ pystyvä
 pysähtynyt pysähtyä
 pyörivä
 pätevä
+raatajan raataja
 rajattu rajata
 rajoitettu rajoittaa
 rakastava
 rakastunut rakastua
 rakentava
 rasittava
+reippailija
 rekisteröity rekisteröidä
 riippumaton
 riittämätön
@@ -223,7 +252,10 @@ salattu salata
 sallittu sallia
 sammunut sammua
 sanottava
+satuilija
+sekoilija
 sidottu sitoa
+sievistelijä
 siirrettävä
 siirtyvä
 sinua sinä
@@ -249,8 +281,13 @@ suositeltava
 suotava
 suunniteltu suunnitella
 säälittävä
+säätelijät säätelijä
 taattu taata
+taitajan taitaja
+taitajat taitaja
 tappava
+tasoittaja
+tavoittelijat tavoittelija
 teidän te
 teidät te
 teihin te
@@ -259,6 +296,7 @@ teillä te
 teistä te
 teitä te
 tekevä
+temppuilija
 tietämätön
 tietävä
 toimiva
@@ -268,9 +306,12 @@ tottunut tottua
 tuhoutunut tuhoutua
 tukeva
 tuleva
+tungettelija
 tunnettu
 tunnistettu tunnistaa
+tunnustelija
 tuntematon
+tuomitsija
 tuomittava
 tuottava
 turhauttava
@@ -281,7 +322,11 @@ tyytymätön
 työskentelevä
 täytetty täyttää
 täyttävä
+töhrijät töhrijä
 uhkaava
+uistelija
+ulkoilijan ulkoilija
+ulkoilijat ulkoilija
 ulottuva
 uskomaton
 uskottava
@@ -295,6 +340,7 @@ vahvistettu vahvistaa
 vaihteleva
 vaikuttava
 vakuuttava
+valaja
 valitettava
 valittava
 valmistautunut valmistautua
@@ -307,8 +353,10 @@ varattu varata
 varautunut varautua
 vastaava
 vastustava
+vehkeilijät vehkeilijä
 viehättävä
 viihdyttävä
+villitsijä
 virkistävä
 vähennetty vähentää
 vähentynyt vähentyä
@@ -316,9 +364,12 @@ väistämätön
 väitetty väittää
 välttämätön
 yhdistetty yhdistää
+yhdistäjä
 yhdistävä
+yllyttäjän yllyttäjä
 yllättävä
 ymmärrettävä
 ymmärtävä
 ympäröivä
+yöpyjä
 ärsyttävä
