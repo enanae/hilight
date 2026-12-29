@@ -393,7 +393,7 @@
 притягнутий за вуха	far-fetched
 приємно познайомитися	pleased to meet you, nice to meet you
 про вовка промовка	speak of the devil
-про те	about the fact (про те, що: that)
+про те	about the fact (про те, що: about the fact that)
 проводити час	to spend time
 просити вибачення	to apologise
 просто неба	in the open, outdoors; without a home

@@ -47,7 +47,7 @@ als … zou	if … would, if … were to (als het zou regenen: if it should rain
 # C1
 hoe … ook	however … (hoe moeilijk het ook is: however hard it is)	hoe …4 ook
 wat … betreft	as for, as far as … is concerned (wat mij betreft: as far as I am concerned)	wat …3 betreft|aangaat|aanbelangt
-niet … maar	not … but (niet vandaag maar morgen: not today but tomorrow)	niet …,8 maar >!ook|!ik|!je|!jij|!u|!hij|!ze|!zij|!het|!we|!wij|!jullie|!dat|!er|!hier|!nu|!toen|!als
+niet … maar	not one thing but another (niet vandaag maar morgen: not today but tomorrow)	niet …,8 maar >!ook|!ik|!je|!jij|!u|!hij|!ze|!zij|!het|!we|!wij|!jullie|!dat|!er|!hier|!nu|!toen|!als
 door te + verb	by doing (door te oefenen: by practising)	door …3? te @V
 zonder te + verb	without doing (zonder te kijken: without looking)	zonder …3? te @V
 in plaats van te + verb	instead of doing	in plaats van …3? te @V

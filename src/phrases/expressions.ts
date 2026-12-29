@@ -968,13 +968,14 @@ function reflexivePronounBefore(parts: readonly Part[], verbAt: number, language
   const lists = grammarLists(language);
   for (let at = verbAt - 1; at >= 0 && at >= verbAt - 1 - MAX_BEFORE_VERB; at--) {
     const { word, forms: read } = parts[at]!;
+    const next = parts[at + 1]!.word;
     const helps = helping.some((verb) => read.includes(verb));
     // The pronoun before the verb, or joined to its helping verb ("haberse dado cuenta").
     const pronoun = Object.hasOwn(pronouns, word) ? pronouns[word] : undefined;
-    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if".
-    if (pronoun && (!pronoun.pairedOnly || between.includes(parts[at + 1]?.word ?? ''))) {
+    // "se", "me" before lo, la, ne only ("se ne andò"): alone, Italian "se" is "if", as is French "s'" before "il".
+    if (pronoun && (!pronoun.pairedOnly || between.includes(next)) && !pronoun.notBefore?.has(next)) {
       const alone = pronoun.doubled && parts[at - 1]?.word !== word;
-      return !alone && agrees(word, parts[at + 1]!.word, language) ? at : null;
+      return !alone && agrees(word, next, language) ? at : null;
     }
     if (helps && reflexiveVerb(word, language) !== null) return at;
     if (helps) continue;

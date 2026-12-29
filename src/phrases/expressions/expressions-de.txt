@@ -2662,3 +2662,5 @@ zwischen den zeilen lesen	to read between the lines
 überhaupt nicht	not at all
 überspringen zu	to jump over
 übertreten zu	to join (another faith, party, etc.); to convert to
+von dort an	from then on; from there on
+von hier an	from here on

@@ -474,6 +474,8 @@ export interface ReflexivePronoun {
   doubled?: true;
   /** Reflexive only before lo, la, li, le or ne: Italian "se ne andò" ("se" alone is "if", "ce" alone "there"). */
   pairedOnly?: true;
+  /** Not reflexive right before one of these: French "s'il" is "if he". */
+  notBefore?: ReadonlySet<string>;
 }
 
 export interface ReflexiveFacts {

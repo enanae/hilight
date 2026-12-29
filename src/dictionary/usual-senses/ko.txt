@@ -489,3 +489,4 @@
 긴박	Noun	being urgent and tense
 장염	Noun	stomach bug, inflamed bowels
 움푹	Adverb	sunken, hollow
+싫증나다	Verb	to get tired of something

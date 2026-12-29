@@ -330,8 +330,8 @@
 पढ़ाई करना	to study
 फ़ोन करना	to phone
 फोन करना	to phone
-माफ़ करना	to forgive (माफ़ कीजिए: sorry)
-माफ करना	to forgive (माफ कीजिए: sorry)
+माफ़ करना	to forgive (माफ़ कीजिए: excuse me, sorry)
+माफ करना	to forgive (माफ कीजिए: excuse me, sorry)
 इंतज़ार करना	to wait
 मेहनत करना	to work hard
 दिखाई देना	to be seen, to be visible

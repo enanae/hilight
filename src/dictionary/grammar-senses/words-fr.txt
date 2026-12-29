@@ -186,3 +186,4 @@ contente	Adjective	happy, glad, pleased
 habitué	Adjective	used to something, accustomed
 habitué	Noun	a regular (at a café or shop)
 envers	Noun	back, wrong side
+vieil	Adjective	old (un vieil homme: an old man)

@@ -945,3 +945,7 @@
 رجاء	Noun	hope; request
 درس	Verb	to study, to learn
 درس	Noun	lesson
+جدتي	Noun	my grandmother
+جدته	Noun	his grandmother
+جدتها	Noun	her grandmother
+جدتنا	Noun	our grandmother

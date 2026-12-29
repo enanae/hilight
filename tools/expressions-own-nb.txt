@@ -471,3 +471,5 @@ gjøre seg ferdig	to finish what you are doing
 gjøre seg ferdig med	to finish with
 avlegge ed	to take an oath
 gå an	to be possible, to be acceptable
+gjøre seg klare	to get ready
+gjøre seg ferdige	to finish what you are doing

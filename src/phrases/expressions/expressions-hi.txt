@@ -444,8 +444,8 @@
 मरता क्या न करता	desperate times call for desperate measures
 महसूस करना	to feel
 माता-पिता	parents
-माफ करना	to forgive (माफ कीजिए: sorry)
-माफ़ करना	to forgive (माफ़ कीजिए: sorry)
+माफ करना	to forgive (माफ कीजिए: excuse me, sorry)
+माफ़ करना	to forgive (माफ़ कीजिए: excuse me, sorry)
 माफ़ कीजिए	^ excuse me; (I am) sorry; forgive me (apology)
 मिच्छामि दुक्कड़म	Micchami Dukkadam; may all the evil that has been done by me be in vain
 मिलने आना	to come to see somebody

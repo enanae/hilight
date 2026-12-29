@@ -2677,3 +2677,5 @@ zooma ut	zoom out
 överens om	agreed on
 överila sig	to act too quickly
 överlämna sig	to give yourself up, to surrender
+göra sig klar	to get ready
+göra sig klara	to get ready

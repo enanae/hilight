@@ -180,3 +180,4 @@ inni	Preposition	in, inside
 upopularitet	Noun	unpopularity
 høres	Verb	sounds (det høres bra ut: it sounds good); is heard
 tim	Proper noun	Tim (a first name)
+kl	Adverb	o'clock (kl. 8: at 8 o'clock)
