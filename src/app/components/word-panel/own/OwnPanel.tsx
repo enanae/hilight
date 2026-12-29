@@ -17,6 +17,7 @@ import { WordPartsLine } from '../WordPartsLine';
 import { openedPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull, TimesOfWord } from './PartInFull';
+import { ScrollsInPanel } from './ScrollsInPanel';
 import { saying, type WordHere } from './word-here';
 
 interface OwnPanelProps {
@@ -112,16 +113,16 @@ function ToRead({ panel, here }: { panel: Panel; here: WordHere }): JSX.Element 
   useEffect(() => actions?.onResize(), [read.join(), opened, openedPart('more'), senses?.length]);
   if (read.length === 0 && !more) return null;
   return (
-    <div class="own-panel-info" onClick={(event) => event.stopPropagation()}>
+    <ScrollsInPanel>
       {read.map((id) => (
-        <PartInFull key={id} id={id} here={here} />
+        <PartInFull key={id} id={id} here={here} asked={id === opened} />
       ))}
       {more && more.rows.length > 0 && (
         <div class="own-panel-more own-panel-rows">
           <Rows rows={more.rows} area="more" here={here} letters={panel.letters} />
         </div>
       )}
-    </div>
+    </ScrollsInPanel>
   );
 }
 
@@ -140,7 +141,7 @@ function Rows({ rows, ...place }: RowsPlace & { rows: Area['rows'] }): JSX.Eleme
       {rows.map((row) => (
         <div key={row.map(({ id }) => id).join()} class="own-panel-row-place">
           {/* Under More, what a button opens stands right above its row: the panel's other rows are below. */}
-          {opened !== null && row.some(({ id }) => id === opened) && <PartInFull id={opened} here={place.here} />}
+          {opened !== null && row.some(({ id }) => id === opened) && <PartInFull id={opened} here={place.here} asked />}
           <Row row={row} {...place} dir={rtl ? 'rtl' : undefined} />
         </div>
       ))}

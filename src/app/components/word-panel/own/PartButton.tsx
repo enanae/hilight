@@ -13,6 +13,7 @@ import { CloseButton, giveWordLevel, LevelRow, NextWordButton, PreviousWordButto
 import { WordPanelIcon } from '../WordPanelIcon';
 import { openedPart, opensHere, togglePart } from './opened-part';
 import { PART_FACES, partName, type FacedPart } from './part-faces';
+import { FactInShort, type FactId } from './WordFacts';
 import { timesHere, type WordHere } from './word-here';
 
 interface ButtonProps<Id extends PartId = PartId> {
@@ -94,7 +95,7 @@ function FacedButton({ id, look, area, here }: ButtonProps<FacedPart>): JSX.Elem
       }}
     >
       {look !== 'name' && <WordPanelIcon name={icon} />}
-      {look !== 'icon' && <OwnWidth words={label} now={isOpen ? hides : label} />}
+      {look === 'short' && !isOpen ? <FactInShort id={id as FactId} shown={shown} name={label} /> : look !== 'icon' && <OwnWidth words={label} now={isOpen ? hides : label} />}
       {/* What only shows something about the word is no filled button: an arrow says that it opens here, and an arrow out that a page opens. */}
       {opens && id !== 'lists' && <Icon name={isOpen ? 'chevron-down' : 'chevron-up'} />}
       {id === 'vocabulary' && look !== 'icon' && <Icon name="out" />}

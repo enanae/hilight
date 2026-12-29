@@ -48,7 +48,7 @@ export const PARTS = {
   examples: { buttons: button(110, 162), reads: true, only: 'phrase' },
   wordByWord: { buttons: button(100, 160), reads: true, only: 'phrase' },
   lists: { buttons: button(72, 110), only: 'word' },
-  vocabulary: { buttons: button(108, 148) },
+  vocabulary: { buttons: button(114, 154) },
   fix: { buttons: button(60, 90), only: 'word' },
   ignore: { buttons: button(64, 96) },
   edit: { buttons: button(72, 122) },

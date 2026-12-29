@@ -9,17 +9,31 @@ import { DefinitionOnLine, FormFacts, PhraseHere } from '../LowLine';
 import { WordNote } from '../WordNote';
 import { WordPartsLine } from '../WordPartsLine';
 import { closeParts } from './opened-part';
+import { partName, type FacedPart } from './part-faces';
+import { FactInFull } from './WordFacts';
 import { timesHere, type WordHere } from './word-here';
 
-/** Everything there is to read of a part: shown for every word, opened with its button, or under More. */
-export function PartInFull({ id, here }: { id: PartId; here: WordHere }): JSX.Element | null {
-  const inside = IN_FULL[id]?.(here);
-  return inside ? <div class={`own-panel-part own-panel-part-${id}`}>{inside}</div> : null;
+/** Everything there is to read of a part: shown for every word, opened with its button (`asked`), or under More. */
+export function PartInFull({ id, here, asked = false }: { id: PartId; here: WordHere; asked?: boolean }): JSX.Element | null {
+  const inside = IN_FULL[id]?.(here, asked);
+  if (!inside) return null;
+  return (
+    <div class="own-panel-part">
+      {NAMED.has(id) && <span class="own-panel-part-name">{partName(id as FacedPart, here.shown.lang)}</span>}
+      <div class="own-panel-part-text">{inside}</div>
+    </div>
+  );
 }
 
-const IN_FULL: Partial<Record<PartId, (here: WordHere) => ComponentChildren>> = {
+/** Without the name beside it, a reader could not tell what these are. */
+const NAMED: ReadonlySet<PartId> = new Set<PartId>(['sentence', 'definitions', 'forms', 'family', 'history', 'note', 'article', 'dictionaryForm', 'wordParts']);
+
+const IN_FULL: Partial<Record<PartId, (here: WordHere, asked: boolean) => ComponentChildren>> = {
   sentence: ({ shown: { actions } }) => actions?.sentence && <PhraseTranslation text={actions.sentence} noun="sentence" onResize={actions.onResize} compact />,
   definitions: (here) => <Definitions here={here} />,
+  forms: ({ shown }, asked) => <FactInFull id="forms" shown={shown} asked={asked} />,
+  family: ({ shown }, asked) => <FactInFull id="family" shown={shown} asked={asked} />,
+  history: ({ shown }, asked) => <FactInFull id="history" shown={shown} asked={asked} />,
   note: ({ shown: { actions } }) => actions?.lists && <WordNote key={actions.lists.item} word={actions.lists.item} language={actions.lists.lang} />,
   lists: ({ shown: { actions } }) => actions?.lists && <ListsPicker lang={actions.lists.lang} item={actions.lists.item} onResize={actions.onResize} onClose={closeParts} />,
   inPhrase: ({ shown }) => <PhraseHere shown={shown} />,

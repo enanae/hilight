@@ -1,6 +1,8 @@
 /** The word the reader's own panel is about, and which parts have something to say about it. */
 import type { PartId } from '../../../../word-panel/parts';
 import type { Area, Panel } from '../../../../word-panel/panel';
+import { hasFamilies } from '../../../../families/families';
+import { paradigmLanguage } from '../../../../forms/paradigms';
 import { openBookWords } from '../../../book-words';
 import { definition } from '../../../state';
 import type { WordShown } from '../LowLine';
@@ -34,10 +36,8 @@ const SAYS: Partial<Record<PartId, (shown: WordShown) => boolean>> = {
   article: ({ facts }) => !!facts.article,
   dictionaryForm: ({ facts }) => !!(facts.base || facts.plural || facts.after),
   times: () => timesHere() !== null,
-  // Not drawn yet.
-  forms: () => false,
-  family: () => false,
-  history: () => false,
+  forms: ({ lang }) => paradigmLanguage(lang) !== null,
+  family: ({ lang }) => hasFamilies(lang),
 };
 
 /** The panel for this word: what has nothing to say about it leaves its place to the others in its row. */

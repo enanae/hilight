@@ -73,41 +73,119 @@
 
 /* --- What is read under it --- */
 /* It scrolls when there is much of it, so that the panel leaves the text its room and every button stays in sight. */
+.own-panel > .own-panel-scrolls {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+/* Its scroll bar runs along the panel's edge and covers nothing. */
 .own-panel-info {
-  flex: 1 1 100%;
-  box-sizing: border-box;
-  min-width: 0;
-  max-height: 32vh;
+  min-height: 0;
+  margin-inline-end: calc(-1 * var(--space-4));
+  padding-inline-end: var(--space-4);
+  max-height: 40vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
   cursor: auto;
   font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }
-.word-panel-low:has(.own-panel-info) {
-  flex-wrap: wrap;
-  row-gap: var(--gap-buttons);
+.own-panel-below {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  height: var(--control-h-small);
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--separator);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(var(--text-base) * var(--own-text-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+}
+/* In a card with less room than that, this is what gets lower, and the word's line stays. */
+.hl-popup-body:has(> .own-panel > .own-panel-scrolls) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.word-panel-low.own-panel:has(> .own-panel-scrolls) {
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-buttons);
+}
+.own-panel:has(> .own-panel-scrolls) > :not(.own-panel-scrolls) {
+  flex: none;
 }
 .own-panel-part {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-buttons);
   margin: 0;
   padding-block: var(--space-3);
   border-top: 1px solid var(--separator);
 }
-.own-panel-part:empty {
+.own-panel-part:has(> .own-panel-part-text:empty) {
   display: none;
 }
-.own-panel-part > p {
+.own-panel-part-name {
+  flex: 0 0 72px;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) * var(--own-text-scale, 1));
+}
+.own-panel-part-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Beside the largest letters there is no room for the name. */
+.own-letters-3 .own-panel-part {
+  flex-direction: column;
+  align-items: stretch;
+}
+.own-letters-3 .own-panel-part-name {
+  flex: none;
+}
+.own-panel-part-text > p {
   margin: 0;
 }
 .own-panel-definitions {
   margin: 0;
-  padding-inline-start: 1.5em;
+  padding-inline-start: 1.25em;
 }
 .own-panel-rest {
   margin-top: var(--space-2);
   font-size: calc(var(--text-base) * var(--own-text-scale, 1));
 }
-.own-panel-info > .own-panel-more {
+.own-panel-gloss,
+.own-panel-forms dt {
+  color: var(--text-muted);
+  font-size: calc(var(--text-base) * var(--own-text-scale, 1));
+}
+.own-panel-forms,
+.own-panel-forms dd,
+.own-panel-family,
+.own-panel-history {
+  margin: 0;
+  padding: 0;
+}
+.own-panel-forms > div + div {
+  margin-top: var(--space-3);
+}
+.own-panel-family,
+.own-panel-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--gap-groups);
+  list-style: none;
+}
+.own-panel-more.own-panel-rows {
   padding: var(--space-4) 0;
   border-top: 1px solid var(--separator);
 }
@@ -191,6 +269,12 @@
   flex: none;
   width: 20px;
   height: 20px;
+}
+/* The arrow out is smaller than the drawing before a name, so that both fit in a third of a phone's row. */
+.own-button:not(.own-button-shows) > span + svg {
+  width: 14px;
+  height: 14px;
+  margin-inline-start: calc(-1 * var(--space-2));
 }
 /* A row of icons alone does not fill the panel's width: each stands at the start, in the centre or at the end. */
 .own-panel-row-icons {

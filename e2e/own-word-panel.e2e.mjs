@@ -199,3 +199,48 @@ export async function thePanelSaysHowOftenTheWordIsInTheBook(ctx) {
   await page.longPress(capital.x, capital.y);
   await page.waitFor(() => /^\d+ times in this book$/.test(document.querySelector('.own-panel-times')?.textContent ?? ''), { message: 'how often “La” is in the book' });
 }
+
+export async function formsFamilyAndHistoryAreOpenedWithTheirButtons(ctx) {
+  const rows = [as('name', 'forms', 'family', 'history'), ...PANEL.rows];
+  const page = await openOwn(ctx, { ...PANEL, letters: 1, rows }, { formTables: 'real' });
+  const before = named(await places(page), 'Word family');
+  const read = async (name, expected) => {
+    await page.clickButton(name, { within: '.hl-popup' });
+    await page.waitFor((text) => (document.querySelector('.own-panel-info')?.textContent ?? '').includes(text), { message: `${name}: ${expected}` }, expected);
+    await wait(page, 300);
+    assert.ok(Math.abs(named(await places(page), 'Word family').top - before.top) <= 1, 'the buttons stay where they are');
+  };
+  await read('Word forms', 'casas');
+  await read('Word family', 'casero');
+  await read('Word history', 'No history of this word was found.');
+}
+
+export async function whatIsLongScrollsInThePanel(ctx) {
+  const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'], rows: [as('name', 'lists'), as('name', 'fix')] };
+  const page = await openOwn(ctx, { ...PANEL, letters: 3, shown: ['sentence'], more }, { formTables: 'real', height: 600 });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
+  for (let press = 0; press < 6; press++) {
+    if (!(await page.evaluate(() => document.querySelector('.own-panel-below') !== null))) break;
+    await page.clickButton('Scroll down to see the rest', { within: '.hl-popup' });
+    await wait(page, 400);
+  }
+  assert.equal(await page.evaluate(() => document.querySelector('.own-panel-below')), null, 'at the end the button is gone');
+  const end = await page.evaluate(() => [...document.querySelectorAll('.own-panel-info button')].at(-1).getBoundingClientRect().bottom - document.querySelector('.own-panel-info').getBoundingClientRect().bottom);
+  assert.ok(end <= 1, `the last button is whole at the end: ${end} px under the edge`);
+}
+
+export async function theWordStaysInSightInACardWithLittleRoom(ctx) {
+  const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'] };
+  const page = await openOwn(ctx, { ...PANEL, more }, { ...LAPTOP, formTables: 'real', height: 640 });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
+  await wait(page, 300);
+  const { body, card, info } = await page.evaluate(() => {
+    const at = (selector) => document.querySelector(selector);
+    return { body: at('.hl-popup-body').scrollHeight - at('.hl-popup-body').clientHeight, card: at('.hl-popup').getBoundingClientRect().bottom - innerHeight, info: at('.own-panel-info').clientHeight };
+  });
+  assert.ok(body <= 1, `only what is read under the word scrolls, not the whole card: ${body}`);
+  assert.ok(card <= 0, 'the card is whole in the window');
+  assert.ok(info >= 60, `there is room to read: ${info}`);
+}
