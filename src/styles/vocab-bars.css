@@ -19,8 +19,7 @@
 
 /* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
    iphone-controls.css. */
-.vb-step-btn,
-.vb-chip {
+.vb-step-btn {
   border-color: transparent;
   background-color: var(--fill);
 }

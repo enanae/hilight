@@ -134,7 +134,7 @@ changes meaning.
 | Sort end | "40 words sorted", "20 in this round" | Every word sorted since Sort opened; the round apart once there is more than one. "Undo this round" undoes the last round only. |
 | Sort check | "2 known, 1 ignored. 2 to sort next." | Answers in this round. |
 | Back to my place | "You were 40% into Capítulo II.", "You were at the start of Capítulo II." | Place in that chapter, rounded down; "at the start of" below 1%, and "You were in" when the chapter's length is not known. |
-| Word page, Family, a relative's sentence | "Sentence 3 of 12, 18% of the way into the book" | Where in the book's story that sentence is (rule 2, `storyShareAt`), as "% read" counts it: the title page and licence left out. |
+| Word page, Family | "22 more" in the last circle; "Chapter 3" on the card of a pressed word | The words of the chosen group after those in the circles now; the chapter of the last sentence with the word on a page already read, numbered as Contents numbers it. |
 | Word page, Sentences | "Chapter 3 · Capítulo III · 4 sentences", "9 sentences in 4 of the book’s 12 chapters", "▲ you are in chapter 3" | Chapters numbered as Contents and the bottom bar number them (`bookChapters`); a book not open by the chapters kept with its reading record. Chapters that share a file count among the book's chapters, though a sentence there gets no chapter. Before the story is known, the chapter's title alone, with no number. |
 
 ## The chapter strip (R21 B)

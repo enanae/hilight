@@ -45,6 +45,8 @@ export function WordPage({ group, lang, book, splitting, page, pages, backLabel,
             position={page.position}
             bookWords={page.bookWords}
             placesOf={page.placesOf}
+            isRead={page.isRead}
+            chapterOf={page.chapterOf}
             groupOf={(word) => page.groupOf(wordKeyOf(word, lang))}
             onOpenEntry={(word, definition) => pages.openLinked(wordKeyOf(word, lang), 'family', definition)}
           />

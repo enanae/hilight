@@ -32,6 +32,9 @@ export const PHONE_SCREEN = '(max-width: 600px), (max-height: 500px)';
 /** A phone held upright: phone width, taller than a phone on its side. */
 export const PHONE_UPRIGHT = '(max-width: 600px) and (min-height: 500.02px)';
 
+/** A window too short for the round ring of the Family page, whose lowest circles would be out of sight (FamilyRing.tsx). */
+export const SHORT_WINDOW = '(max-height: 780px)';
+
 /** Whether a query matches now (false where there is no window, as in tests without one). */
 export function screenMatches(query: string): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;

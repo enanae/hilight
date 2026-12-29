@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { FAMILY_LANGUAGES, familyOf, forgetFamilies, koreanHanja, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
-import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
+import { branch, circleGloss, circleText, divideAt, FLAT, howBuilt, ringPage, RING_PLACES, ROUND, WORD_RADIUS } from '../src/families/tree';
 import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
 import { characterFacts, wordReading } from '../src/families/families';
@@ -137,25 +137,50 @@ describe('the family files', () => {
   });
 });
 
-describe('the tree\'s layout', () => {
-  it('gives the last place to "N more" when the family is bigger than the tree', () => {
-    const relatives = 'abcdefgh'.split('').map((word) => ({ word }));
-    const { circles, rest } = arrange(relatives);
-    expect(circles.map((r) => r.word)).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(rest.map((r) => r.word)).toEqual(['f', 'g', 'h']);
-    expect(circles.length + 1).toBe(TREE_PLACES);
-    expect(arrange(relatives.slice(0, 6)).rest).toEqual([]);
+describe('the ring\'s layout', () => {
+  const words = (letters: string) => letters.split('').map((word) => ({ word }));
+
+  it('gives the last place to "N more" when the group is bigger than the ring, and comes round to the first words again', () => {
+    const pages = [0, 1, 2, 3].map((page) => ringPage(words('abcdefghijkl'), page));
+    expect(pages.map(({ shown }) => shown.map((r) => r.word).join(''))).toEqual(['abcde', 'fghij', 'kl', 'abcde']);
+    expect(pages.map(({ left }) => left)).toEqual([7, 2, 0, 7]);
+    expect(pages.every(({ shown, paged }) => paged && shown.length < RING_PLACES)).toBe(true);
+    expect(ringPage(words('abcdef'), 0)).toEqual({ shown: words('abcdef'), left: 0, paged: false });
   });
 
-  it('places the circles around the middle, the first at the top, and draws each branch between the circles\' edges', () => {
-    const [top, right] = ringPlaces(4);
-    const middle = centrePlace();
-    expect(top!.x).toBeCloseTo(middle.x);
-    expect(top!.y).toBeLessThan(middle.y);
-    expect(right!.x).toBeGreaterThan(middle.x);
-    const line = branch(top!);
-    expect(line.from.y).toBeLessThan(middle.y);
-    expect(line.to.y).toBeGreaterThan(top!.y);
+  it('places the circles around the middle, none over another, inside the ring, round or flat', () => {
+    for (const shape of [ROUND, FLAT]) {
+      for (let count = 1; count <= RING_PLACES; count++) {
+        const places = shape.places(count);
+        expect(places).toHaveLength(count);
+        for (const [i, place] of places.entries()) {
+          expect(place.x - WORD_RADIUS).toBeGreaterThanOrEqual(0);
+          expect(place.y - WORD_RADIUS).toBeGreaterThanOrEqual(0);
+          expect(place.y + WORD_RADIUS).toBeLessThanOrEqual(shape.height);
+          for (const other of places.slice(i + 1)) expect(Math.hypot(place.x - other.x, place.y - other.y)).toBeGreaterThan(2 * WORD_RADIUS);
+        }
+      }
+    }
+  });
+
+  it('draws each branch between the circles\' edges', () => {
+    const top = ROUND.places(4)[0]!;
+    const line = branch(ROUND.centre, top);
+    expect(line.from.y).toBeLessThan(ROUND.centre.y);
+    expect(line.to.y).toBeGreaterThan(top.y);
+  });
+
+  it('divides a long word between two of its parts, nearest the middle, and leaves a short one whole', () => {
+    expect(divideAt({ word: 'descomponer', p: ['des-', 'componer'] }, 'poner')).toBe(6);
+    expect(divideAt({ word: 'Eintrittskarte', p: ['Eintritt', 'Karte'] }, 'karte')).toBe(9);
+    expect(divideAt({ word: 'deshacer', p: ['des-', 'hacer'] }, 'hac')).toBeNull();
+    expect(divideAt({ word: 'internationally' }, null)).toBeNull();
+    expect(divideAt({ word: 'pasamontañas' }, 'pas')).toBeNull();
+  });
+
+  it('leaves out the "to" of a verb in a circle', () => {
+    expect(circleText('to undo, to unmake')).toBe('undo');
+    expect(circleText('together')).toBe('together');
   });
 
   it('writes a short meaning in a circle', () => {

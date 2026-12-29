@@ -29,12 +29,6 @@
 .vb-parts > button:disabled {
   cursor: default;
 }
-/* A relative's parts under its name, as the low word panel shows them (walkthrough, root cause 5). */
-.vb-tpanel .vb-tp-parts {
-  margin: var(--gap-parts) 0 0;
-  padding-top: 0;
-}
-
 /* An Arabic family's root over the tree (stories WF4-WF5): its letters spaced apart in the book's face, and under them
    the root's plainest word with its meaning. Plain text, centred over the tree: one root is not a pick-one row. */
 .vb-root {
