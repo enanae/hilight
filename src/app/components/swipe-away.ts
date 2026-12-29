@@ -35,7 +35,8 @@ export function listenForSwipeAway(message: HTMLElement, putAway: () => void): (
   };
 
   const onDown = (event: PointerEvent) => {
-    if (event.button !== 0) return;
+    // A second finger does not take over from the one that swipes.
+    if (event.button !== 0 || swipe?.sideways) return;
     swipe = { x: event.clientX, y: event.clientY, t: event.timeStamp, id: event.pointerId, sideways: false, speed: new FingerSpeed() };
   };
 

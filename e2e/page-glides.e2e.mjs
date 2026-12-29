@@ -9,7 +9,7 @@ const PHONE = { width: 375, height: 812, mobile: true, motion: true };
 const LAPTOP = { width: 1280, height: 800, mobile: false, motion: true };
 /** Its chapters are longer than a screen, and so are its Contents. */
 const LONG_BOOK = new URL('../public/starters/de.epub', import.meta.url).pathname;
-/** More than this in one frame, in px, is seen as a jump: a glide of 0.8 of a screen takes no larger steps. */
+/** The most, in px, that the short glides and the sheet here move in one frame. A glide from two screens away takes larger steps. */
 const JUMP = 90;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
