@@ -33,16 +33,14 @@ async function contentsNotes(page) {
 const sortText = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
 const onSort = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { timeout: 10_000, message }, words);
 
-/** A round of five words, every one Known, saved. */
+/** A round of five words, every one Known. */
 async function sortFiveKnown(page) {
-  await onSort(page, ['Know it'], 'the first card');
+  await onSort(page, ['Show the definition'], 'the first card');
   for (let i = 0; i < 5; i++) {
     const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
-    await page.clickButton('Know it');
+    await page.clickButton('Known', { within: '.sort-band, .sort-beside' });
     if (i < 4) await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, word);
   }
-  await onSort(page, ['Review before saving'], 'the check');
-  await page.clickButton('Save', { within: '.sort', partial: true });
 }
 
 export async function phoneEveryNumberAgrees(ctx) {

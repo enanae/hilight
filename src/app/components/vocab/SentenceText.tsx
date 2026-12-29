@@ -2,6 +2,7 @@
 import type { JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { vocabulary } from '../../../vocab/vocabulary';
+import { vocabularyVersion } from '../../state';
 import { PanelWord } from './PanelWord';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
 }
 
 export function SentenceText({ text, language, matches }: Props): JSX.Element {
+  // The level is shown as it is now: Undo in Sort takes it off just after the card is back.
+  void vocabularyVersion.value;
   return (
     <>
       {tokenize(text, language).map((token, i) => {

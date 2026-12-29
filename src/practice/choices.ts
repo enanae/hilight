@@ -6,7 +6,7 @@
  *
  * Pure.
  */
-import type { DictionaryEntry } from '../types';
+import type { Definition, DictionaryEntry } from '../types';
 import { meaningParts } from '../dictionary/explanation';
 import { withoutExamples } from './without-examples';
 import { primaryLanguage } from '../text/word-key';
@@ -65,11 +65,16 @@ function firstOfList(gloss: string): string {
 export function shortMeaning(entry: DictionaryEntry, language: string): string | null {
   const sense = firstSense(entry);
   if (!sense) return null;
-  const named = sense.expression ? `${sense.expression}: ` : '';
-  const first = firstGloss(askedBy(entry, language, sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text));
+  const first = firstGloss(askedBy(entry, language, withoutExpression(sense)));
   const { gloss, explanation } = meaningParts(first);
   const answer = explanation.length > LONGEST_EXPLANATION ? gloss : first;
   return (answer.length > LONGEST_LIST && primaryLanguage(language) !== 'en' ? firstOfList(gloss) : answer) || null;
+}
+
+/** A definition without the name of the fixed expression it is of: "bad luck" of "mala suerte: bad luck". */
+export function withoutExpression(sense: Definition): string {
+  const named = sense.expression ? `${sense.expression}: ` : '';
+  return sense.text.startsWith(named) ? sense.text.slice(named.length) : sense.text;
 }
 
 /**

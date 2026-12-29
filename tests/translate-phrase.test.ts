@@ -83,7 +83,7 @@ describe('translatePhrase', () => {
     expect(await translateAlone('沾了', 'zh', 'ja')).toBe('澾');
   });
 
-  it('does not join words that stand apart in the sentence\'s translation ("have has been")', async () => {
+  it('does not join helping verbs from different places in the sentence\'s translation ("have has been")', async () => {
     expect(await phraseInSentence('起了', CITY, 'zh', 'en')).toBeNull();
     expect(await translatePhrase('起了', CITY, 'zh', 'en')).toBe('Up');
   });

@@ -44,18 +44,8 @@ interface Props {
   class?: string;
   /** Right-click with a mouse; the browser's own menu when absent. */
   onMeaning?: () => void;
-  /**
-   * Where a level chosen on the word goes when it is not saved at once (Sort's review list, where nothing counts before
-   * Save): the word's level is then `level`, not the saved one, and a click's change needs no Undo of its own.
-   */
-  onLevel?: (level: Level) => void;
   /** The word stands alone, in no control of its own: a finger's tap does what it does in the book (R18 Q5). */
   opens?: boolean;
-  /**
-   * A mouse click, like a finger's tap, is the control's around the word (Sort's review list on a computer, where a
-   * click anywhere on the row switches its answer, promise C-076); a hold still opens the strip of levels.
-   */
-  clickIsTheRows?: boolean;
   children: ComponentChildren;
 }
 
@@ -69,7 +59,7 @@ interface Press {
   held: boolean;
 }
 
-export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, opens = false, clickIsTheRows = false, children }: Props): JSX.Element {
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, opens = false, children }: Props): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);
   // A word that stands alone opens its page by a right-click too, as a word in the book shows its definition.
   const meaning = onMeaning ?? (opens ? () => openVocabularyAt(word) : undefined);
@@ -114,9 +104,8 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     holdTook();
   }
 
-  /** The level the word has now: the one shown when the choice is not saved at once. */
   function currentLevel(): Level {
-    return onLevel ? level : vocabulary.level(language.value, word);
+    return vocabulary.level(language.value, word);
   }
 
   function setLevel(index: number): void {
@@ -127,10 +116,6 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
 
   /** Whether the change was saved. */
   async function store(chosen: Level): Promise<boolean> {
-    if (onLevel) {
-      onLevel(chosen);
-      return true;
-    }
     levelSetBy('ring', element.current);
     try {
       await vocabulary.set(language.value, [word, ...alsoWords].map((w) => ({ word: w, level: chosen })));
@@ -144,7 +129,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   // The level a click will give the word, shown faintly while a mouse is over it (as reader.ts does in the book).
   const onPointerEnter = (event: PointerEvent) => {
     const span = element.current;
-    if (span && event.pointerType === 'mouse' && clickChangesLevel.value && !clickIsTheRows) span.dataset.next = String(nextLevelOnPath(currentLevel()));
+    if (span && event.pointerType === 'mouse' && clickChangesLevel.value) span.dataset.next = String(nextLevelOnPath(currentLevel()));
   };
   const onPointerLeave = () => {
     if (element.current) delete element.current.dataset.next;
@@ -200,7 +185,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
       return;
     }
     // A finger's tap, or Enter on the control around the word, is the control's.
-    if (lastPointer.current !== 'mouse' || event.detail === 0 || clickIsTheRows) return;
+    if (lastPointer.current !== 'mouse' || event.detail === 0) return;
     if (!clickChangesLevel.value && !meaning) return;
     event.preventDefault();
     event.stopPropagation();
@@ -209,9 +194,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   };
 
   function stepLevel(): void {
-    const next = nextLevelOnPath(currentLevel());
-    if (onLevel) return onLevel(next);
-    void store(next);
+    void store(nextLevelOnPath(currentLevel()));
   }
 
   return (
