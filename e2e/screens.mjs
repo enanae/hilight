@@ -56,6 +56,7 @@ import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
 import { STEPS_SCENES } from './lib/steps-scenes.mjs';
 import { lastButtonSpaces } from './lib/spacing.mjs';
+import { edgesOnPage } from './lib/edges.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -89,6 +90,7 @@ function parseArgs(argv) {
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--spacing') options.spacing = true;
+    else if (arg === '--edges') options.edges = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--faces') options.faces = true;
     else if (arg === '--reach') options.reach = true;
@@ -1931,6 +1933,7 @@ async function main() {
     const fontsFound = [];
     const reachFound = [];
     const spacingFound = [];
+    const edgesFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
@@ -2049,6 +2052,14 @@ async function main() {
             if (options.faces) fontsFound.push({ size, file, entries: await fontsUsed(page).catch((error) => [{ error: String(error) }]) });
             if (options.reach) reachFound.push({ size, file, ...(await controlsOnPage(page).catch(() => ({ controls: [] }))) });
             if (options.spacing) spacingFound.push({ size, file, buttons: await lastButtonSpaces(page) });
+            if (options.edges) {
+              const html = await page.evaluate(() => {
+                document.querySelectorAll('input[type=checkbox],input[type=radio]').forEach((i) => i.toggleAttribute('checked', i.checked));
+                return document.documentElement.outerHTML;
+              });
+              writeFileSync(join(dir, file.replace(/\.png$/, '.html')), '<!DOCTYPE html>' + html);
+            }
+            if (options.edges) edgesFound.push({ size, file, ...(await edgesOnPage(page).catch((error) => ({ error: String(error) }))) });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -2136,6 +2147,7 @@ async function main() {
     if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
     if (options.faces) writeFileSync(join(options.out, 'faces.json'), JSON.stringify(fontsFound, null, 1));
     if (options.reach) writeFileSync(join(options.out, 'reach.json'), JSON.stringify(reachFound, null, 1));
+    if (options.edges) writeFileSync(join(options.out, 'edges.json'), JSON.stringify(edgesFound, null, 1));
     if (options.spacing) writeFileSync(join(options.out, 'spacing.json'), JSON.stringify(spacingFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;
