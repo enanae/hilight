@@ -53,13 +53,21 @@ export function HowFar({ children }: { children: JSX.Element }): JSX.Element {
   );
 }
 
-/** The book's name, over how far the reader is in it: `children` is the second line. */
-export function NameAndPlace({ title, lang, id, children }: { title: string; lang?: string; id?: string; children?: ComponentChildren }): JSX.Element {
+/** The book's name: the book's own text, read in its language. */
+export function BookName({ title, lang, id }: { title: string; lang?: string; id?: string }): JSX.Element {
+  return (
+    <span id={id} class="footline-name">
+      <bdi lang={lang}>{title}</bdi>
+    </span>
+  );
+}
+
+/** The book's name over how far the reader is in it: `children` is the second line. The name is not pressable here, but keeps the place of the button that opens Contents (Footline.tsx). */
+export function NameAndPlace({ children, ...book }: { title: string; lang?: string; id?: string; children?: ComponentChildren }): JSX.Element {
   return (
     <span class="footline-book">
-      {/* The book's own text, read in its language. */}
-      <span id={id} class="footline-name">
-        <bdi lang={lang}>{title}</bdi>
+      <span class="footline-contents">
+        <BookName {...book} />
       </span>
       <span class="footline-under-name">{children}</span>
     </span>

@@ -61,11 +61,9 @@ function PageFoot({ title, lang, levels, rtl = false, children }: { title: strin
   return (
     <span class="footline">
       <span class="footline-row" dir={rtl ? 'rtl' : undefined}>
-        <span class="footline-contents">
-          <NameAndPlace title={title} lang={lang}>
-            {children}
-          </NameAndPlace>
-        </span>
+        <NameAndPlace title={title} lang={lang}>
+          {children}
+        </NameAndPlace>
         {levels}
         <span class="footline-menu">
           <span class="footline-end">
