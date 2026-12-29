@@ -72,8 +72,12 @@ describe('names found in the book (Chinese splitting, 8 Dec 2026)', () => {
     expect(split('克里斯‧強森曾任')).toEqual(['克里斯', '強森', '曾', '任']);
     expect(split('關於強尼·卡森')).toEqual(['關於', '強尼', '卡森']);
     expect(split('他的哥哥约翰·史密斯')).toContain('哥哥');
+    expect(split('他比约翰·史密斯高')).toEqual(['他', '比', '约翰', '史密斯', '高']);
+    expect(split('瑞士罗杰·费德勒赢了')).toContain('瑞士');
+    expect(split('比爾·史密斯')).not.toContain('比');
     expect(split('很強')).toEqual(['很', '強']);
-    expect(nameGloss('強森')).toBe('a foreign name, written as it sounds');
+    expect(nameGloss('強森', true)).toBe('a foreign name, written as it sounds');
+    expect(nameGloss('思欣')).toBeUndefined();
   });
 
   it('takes the common characters from the counts: 的 is one, 薇 is not', () => {

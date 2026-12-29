@@ -187,7 +187,7 @@ function withNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer):
     out.push(...pieces.slice(next, from));
     const name = { start: pieces[from]!.start, end: pieces[to - 1]!.end };
     const word = text.slice(name.start, name.end);
-    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word)) });
+    out.push({ ...name, piece: namePiece(word, readPieces(tokenizer, word), besideDots.some(([start]) => start === from)) });
     next = to;
   }
   out.push(...pieces.slice(next));
@@ -222,16 +222,20 @@ function newWordPiece(word: string): LinderaPiece | null {
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
-/** A name as one piece, read as its characters are; it has no definition of its own. */
-function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece {
+/** A name as one piece, read as its characters are; it has no definition of its own. `besideDot`: a part of a foreign name with a dot. */
+function namePiece(word: string, pieces: readonly LinderaPiece[], besideDot = false): LinderaPiece {
   const reading = pieces.map((piece) => piece.details[4] ?? '*');
-  const details = ['*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
+  const details = [besideDot ? BESIDE_DOT : '*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
   return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
 }
 
 /** Whether a piece is a name kept whole (namePiece): it has no senses column, which every dictionary entry has. */
 export const isKeptName = (piece: LinderaPiece): boolean => !piece.is_unknown && piece.details.length === NAME_FIELDS;
 const NAME_FIELDS = 7;
+const BESIDE_DOT = 'beside a dot';
+
+/** Whether a kept name was found beside the dot of a foreign name. */
+export const isBesideDot = (piece: LinderaPiece): boolean => piece.details[0] === BESIDE_DOT;
 
 /**
  * Whether a dictionary entry is a name: CC-CEDICT writes a name's pinyin with a capital (Shui3 li3). The book's 水裡

@@ -22,6 +22,7 @@ import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './oth
 import { usualWordWithoutVowels } from './usual-lemma';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
+import { wellKnownName } from './well-known-names';
 import { straightApostrophes } from '../text/apostrophes';
 import { isBookName, isMostlyName } from '../text/book-names';
 import { tableForm } from '../forms/registry';
@@ -97,7 +98,7 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
   const pageOf = (form: string) => formLookup(language, form, template, limit, vowelled, false, { present }, pageReads);
   const [likeliest = word, ...others] = usual ? [usual, ...firstForms] : firstForms;
-  const steps = [[pageOf(likeliest)], [...others.slice(0, -1).map(pageOf), ...namesInEnglish(attempt)], others.slice(-1).map(pageOf)];
+  const steps = [[pageOf(likeliest)], [...others.slice(0, -1).map(pageOf), ...namesElsewhere(attempt)], others.slice(-1).map(pageOf)];
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const step of steps) {
     if (isMissing(result, signal)) result = await firstSettled(step, signal);
@@ -107,6 +108,14 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
 
 /** A capital letter of the Latin alphabet, as the names of the English part have. */
 const LATIN_CAPITAL = /^(?=\p{Lu})\p{Script=Latin}/u;
+
+/** The name in HiLight's own list, which costs no request; else in the English part of the dictionary. */
+function namesElsewhere(attempt: Attempt): FormLookup[] {
+  const { language, template, first } = attempt;
+  const name = first && !template ? wellKnownName(language, first.first) : null;
+  if (!first || !name) return namesInEnglish(attempt);
+  return [async () => ({ ok: true, entry: { word: first.first, phonetic: '', definitions: [name] } })];
+}
 
 /**
  * A name of the open book that its language's part of the dictionary does not have is most often in the English part:

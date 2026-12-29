@@ -25,7 +25,7 @@ export const ENGLISH = describe({
   words: {
     titlesWithFullStop: ['Mr', 'Mrs', 'Ms', 'Messrs', 'Dr', 'Prof', 'Rev'],
     surelyNames: wordSet(`
-      alfredo barb bernard bob bobby carol chuck craig dick don frank gary gene glen harry jack jane jay
+      alfredo barb bernard bob bobby carol chuck craig dan dick don frank gary gene glen harry jack jane jay
       jean jeff jim jimmy joan john johnny johnson kit mac mike mr mrs ms nancy nick pat paul peter rob ron sue ted thomas tim tom tommy tony wade warren
     `),
   },

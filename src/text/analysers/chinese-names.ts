@@ -129,6 +129,10 @@ const NAME_DOT = /[‧·・•]/u;
  * used so in Taiwan only (强森 "Johnson"), and is read as part of a name only beside the dot between its parts.
  */
 const SPELLING_BESIDE_DOT = new Set([...SPELLING, ...'加可多里西米钦强平区理天大高雪白立士茂蓓崔寇柴庞裴卓叶菈萝妲帝岗芳芙梦思欣珍瑞金文申甫历杭柳切钵果']);
+/** Words spelled with these characters that stand before a name more often than in it: 瑞士罗杰·费德勒 "Switzerland's Roger Federer". */
+const NEVER_IN_A_NAME = new Set('哥哥 瑞士 加拿大 西班牙 墨西哥 荷兰 波兰 芬兰 丹麦 希腊 巴西 秘鲁 古巴 伊朗 伊拉克 俄罗斯 乌克兰 澳大利亚 爱尔兰 苏格兰 英格兰 马来西亚 巴基斯坦 肯尼亚 利比亚 沙特 贝尔法斯特 多伦多 西雅图'.split(' '));
+/** Words that are part of a name only beside a single character: 比爾 "Bill", but 比約翰·史密斯 "than John Smith". */
+const WORDS_BESIDE_A_WHOLE_NAME = new Set('比爱高里可多大'.split(''));
 /** The longest part of a foreign name that is made one word. */
 const LONGEST_PART = 6;
 
@@ -143,13 +147,14 @@ export function dotsBeside(text: string, start: number, end: number): { before: 
  * full review, 29 Dec 2026): the [from, to) ranges, over the keys of a run's words. A part that is one word already is left.
  */
 export function namesBesideDots(words: readonly string[], { before, after }: { before: boolean; after: boolean }): [number, number][] {
-  // 哥哥 "brother" before a name is no part of it, though 哥 spells one (哥倫布 "Columbus").
-  const spelled = (word: string | undefined) => word !== undefined && !/^(.)\1$/u.test(word) && [...word].every((character) => SPELLING_BESIDE_DOT.has(character));
+  // `nearer`: the word between this one and the dot, if any.
+  const spelled = (word: string | undefined, nearer = '') =>
+    word !== undefined && !NEVER_IN_A_NAME.has(word) && !(nearer.length > 1 && WORDS_BESIDE_A_WHOLE_NAME.has(word)) && [...word].every((character) => SPELLING_BESIDE_DOT.has(character));
   const fits = (from: number, to: number) => words.slice(from, to).join('').length <= LONGEST_PART;
   let to = 0;
-  while (before && spelled(words[to]) && fits(0, to + 1)) to++;
+  while (before && spelled(words[to], words[to - 1]) && fits(0, to + 1)) to++;
   let from = words.length;
-  while (after && from > to && spelled(words[from - 1]) && fits(from - 1, words.length)) from--;
+  while (after && from > to && spelled(words[from - 1], words[from]) && fits(from - 1, words.length)) from--;
   return ([[0, to], [from, words.length]] as [number, number][]).filter(([start, end]) => end - start > 1);
 }
 
@@ -202,13 +207,17 @@ export function namesAmong(single: readonly (string | null)[], common: ReadonlyS
   return [...long, ...persons, ...spelledNames(free)].sort((a, b) => a[0] - b[0]);
 }
 
+const FOREIGN_NAME = 'a foreign name, written as it sounds';
+
 /**
  * What to say of a word no dictionary has, kept whole because it is a name (spelledNames, bookNames); undefined where
  * nothing tells. Its characters' own meanings said "together, complete + lucky + ordinary" of 齐瑞凡 (25 Dec 2026).
+ * `besideDot`: it was found beside the dot of a foreign name.
  */
-export function nameGloss(word: string): string | undefined {
+export function nameGloss(word: string, besideDot = false): string | undefined {
+  if (besideDot) return FOREIGN_NAME;
   const characters = Array.from(keyOf(word));
   if (characters.length < SHORTEST) return undefined;
   if (FAMILY_NAMES.has(characters[0]!) && characters.length <= LONGEST_PERSON) return "probably a person's name";
-  return characters.every((character) => SPELLING_BESIDE_DOT.has(character)) ? 'a foreign name, written as it sounds' : undefined;
+  return characters.every((character) => SPELLING.has(character)) ? FOREIGN_NAME : undefined;
 }
