@@ -21,7 +21,7 @@ import { FrameSlot } from '../frame/FrameSlot';
 import { Icon } from '../Icon';
 import { LevelBand } from '../word-panel/LevelBand';
 import { longerWord, offersNotAWord } from './not-a-word';
-import { SortCard } from './SortCard';
+import { NextCard, SortCard } from './SortCard';
 import { Key, outcomeSaid, ShortDefinition, SortedWord, TopLine } from './sort-parts';
 import { useSwipe } from './use-swipe';
 
@@ -65,7 +65,7 @@ export function SortPass({ sort, inColumn, onLonger }: Props): JSX.Element {
         {items.length > 1 && <TopLine count={items.length} done={at} last={last ? `${shownWord(last)}: ${given}` : null} onUndo={undoAnswer} />}
         {last && <LastWord key={last.word} item={last} lang={lang} given={given} />}
         <div class="sort-stack">
-          {at + 1 < items.length && <div class="sort-card under" aria-hidden="true" />}
+          {items[at + 1] && <NextCard item={items[at + 1]!} lang={lang} />}
           <SortCard key={item.word} item={item} lang={lang} cardRef={card} shown={shown} showButton={inColumn ? showButton : null} cameBack={cameBack} />
         </div>
       </div>

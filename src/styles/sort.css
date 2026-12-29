@@ -253,6 +253,18 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  --fade-above: 0px;
+  --fade-below: 0px;
+}
+/* Where it goes on out of sight (use-more-below.ts) it fades out, so that no letters are cut through. */
+.sort-card-text.hl-popup-body-more-above {
+  --fade-above: var(--space-8);
+}
+.sort-card-text.hl-popup-body-more {
+  --fade-below: var(--space-8);
+}
+.sort-card-text:is(.hl-popup-body-more-above, .hl-popup-body-more) {
+  mask-image: linear-gradient(transparent, #000 var(--fade-above), #000 calc(100% - var(--fade-below)), transparent);
 }
 .sort-card.under {
   position: absolute;

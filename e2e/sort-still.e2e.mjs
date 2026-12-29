@@ -149,6 +149,43 @@ export async function phoneAScrolledCardFliesOffAsItWas(ctx) {
   await page.close();
 }
 
+/** No letters are cut through where the text of a card goes on out of sight. */
+export async function smallPhoneALongDefinitionFadesOutWhereItGoesOn(ctx) {
+  const page = await openCard(ctx, SMALL_PHONE, { definitions: LONG, wait: 0 });
+  /** How much of the text is seen at its two edges: 0 where it fades out, 1 where it does not. */
+  const edges = () => page.evaluate(() => {
+    const { maskImage, height } = getComputedStyle(document.querySelector('.sort-card:not(.under) .sort-card-text'));
+    return { faded: maskImage !== 'none', above: !maskImage.includes(' 0px'), below: !maskImage.includes('100% - 0px') && !/, rgb\(0, 0, 0\) 100%/.test(maskImage), height };
+  });
+  const scrollTo = async (share) => {
+    await page.evaluate((to) => { const text = document.querySelector('.sort-card:not(.under) .sort-card-text'); text.scrollTop = to * (text.scrollHeight - text.clientHeight); }, share);
+    await page.settled({ atLeast: 100 });
+  };
+  assert.equal((await edges()).faded, false, 'a short text has no fade');
+  await page.clickButton('Show the definition');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .practice-def-main'), { message: 'the definition' });
+  await page.settled({ atLeast: 300 });
+  const seen = [];
+  for (const share of [0, 0.5, 1]) {
+    await scrollTo(share);
+    const { faded, above, below } = await edges();
+    seen.push({ faded, above, below });
+  }
+  assert.deepEqual(seen, [{ faded: true, above: false, below: true }, { faded: true, above: true, below: true }, { faded: true, above: true, below: false }]);
+  await page.close();
+}
+
+export async function phoneTheNextWordIsOnTheCardUnderneath(ctx) {
+  const page = await openCard(ctx, PHONE, { definitions: SHORT, wait: 0 });
+  const textOf = (card) => page.evaluate((selector) => ['.sort-word', '.sort-times-ahead', '.sort-sentence'].map((part) => document.querySelector(`${selector} ${part}`)?.textContent), card);
+  const under = await textOf('.sort-card.under');
+  assert.ok(under[0], 'a word on the card underneath');
+  await page.clickButton('Known', { within: '.sort-band' });
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the word that was underneath' }, under[0]);
+  assert.deepEqual(await textOf('.sort-card:not(.under)'), under, 'the card is as it was underneath');
+  await page.close();
+}
+
 export async function phoneNoDefinitionMovesTheLinesOnceAtMost(ctx) {
   onlyTheLinesMovedOnce(await picturesOfShowing(await openCard(ctx, PHONE, { definitions: null, wait: 0 }), 'phone-none'));
 }
