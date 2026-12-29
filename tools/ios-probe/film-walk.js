@@ -30,6 +30,14 @@
     return box ? Math.round(box.top) : null;
   };
 
+  /** The panel has its new height at once; its paper is what is seen to move (use-top-edge.ts). */
+  function edge() {
+    const panel = find('.hl-popup');
+    if (!panel) return null;
+    const moved = getComputedStyle(panel, '::before').transform;
+    return Math.round(panel.getBoundingClientRect().top + (moved === 'none' ? 0 : new DOMMatrix(moved).m42));
+  }
+
   /** Where the panel and the settings' or Sort's sheet are in every frame that differs from the one before. */
   function watch() {
     const frames = [];
@@ -37,7 +45,7 @@
     let going = true;
     const look = () => {
       if (!going) return;
-      const now = { panel: top('.hl-popup'), word: top('.hl-popup .word-panel-low-word'), settings: top('.part-settings'), sort: top('.sort'), card: top('.sort-card:not(.under) .sort-word') };
+      const now = { panel: edge(), word: top('.hl-popup .word-panel-low-word'), settings: top('.part-settings'), sort: top('.sort'), card: top('.sort-card:not(.under) .sort-word') };
       if (JSON.stringify(now) !== JSON.stringify(frames.at(-1)?.now)) frames.push({ ms: Math.round(performance.now() - began), now });
       // Once the picture is drawn: what is put right before that is never seen.
       requestAnimationFrame(() => setTimeout(look));

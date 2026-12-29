@@ -1,14 +1,13 @@
 /**
  * The phone's low word panel grows and shrinks upwards as what it says gets longer or shorter: the next word, a
  * definition that arrives, a sentence's translation. Its top edge goes to the new height as the page beside it goes to
- * its new place, at the same pace (glide.ts), and all that is read above the row of buttons goes with the edge; before,
+ * its new place (glide.ts), as quickly as any sheet, and all that is read above the row of buttons goes with the edge; before,
  * the edge jumped by up to 139 px in one frame (Ane, 29 Dec 2026). The buttons under it do not move.
  *
  * Only what is seen moves. The panel has its new height from the first frame, so whatever measures it reads that.
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Spring } from '../../../drag-motion';
-import { glidePace } from '../../../glide';
 import { canAnimate } from '../../../motion';
 import { isChangingPanel } from '../../own-word-panel';
 import type { OpenPanel } from './open-panel';
@@ -50,7 +49,7 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
     stop();
     // How far below its place the edge is drawn: where it was, or had got to.
     const below = value + height.current - was;
-    const going = new Spring(below, 0, speed, glidePace(below));
+    const going = new Spring(below, 0, speed);
     const paper = going.frames(lowered);
     const foot = Math.max(...read.map((part) => part.getBoundingClientRect().bottom));
     const options = { duration: going.duration };

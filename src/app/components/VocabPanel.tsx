@@ -99,8 +99,7 @@ export function VocabPanel(): JSX.Element {
   const { chosen, setChosen, reviewing, setReviewing } = choosing;
   const sought = useSoughtWord({ open, book, lang }, choices, position, pages, refilter);
   const { openPhraseId, openedFromCard, phraseFromBook, closePhrasePage } = sought;
-  // A word's page from the word panel comes in with its own band: it is waited for, in the same frame.
-  usePageCard(open && !sought.cardPageComing, panelElement);
+  usePageCard(open, panelElement, !sought.pageComing);
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
   useBackCloses(open && chosen !== null, () => setChosen(null));

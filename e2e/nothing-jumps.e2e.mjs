@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { frames, openBook, pause, PHONE } from './lib/drawn-frames.mjs';
+import * as marked from './lib/marked-phrase.mjs';
 
 const spread = (values) => Math.max(...values) - Math.min(...values);
 
@@ -26,14 +27,26 @@ export async function phoneWordStaysInSightAsItsDefinitionArrives(ctx) {
   assert.ok(Math.max(...seen.map(({ cut }) => cut)) <= 0, 'and none of it is cut off');
 }
 
+async function comesInUnderItsOwnTitle(page) {
+  // The title that stands still over the page while it slides up: its own, or the list's, drawn as a copy.
+  const look = `() => document.querySelector('.card-band')?.innerText.trim() ?? null`;
+  const { seen } = await frames(page, look, () => page.clickButton('Open in Vocabulary', { within: '.hl-popup' }));
+  assert.equal(await page.evaluate(() => document.querySelector('.vt-word-top') !== null), true, 'the page is open');
+  assert.deepEqual(seen.filter((title) => title !== null && title.startsWith('Vocabulary')), [], 'the title of the list is never shown over it');
+}
+
 export async function phoneWordPageComesInUnderItsOwnTitle(ctx) {
   const page = await openBook(ctx, PHONE);
   await openWord(page, 250);
-  // The title that stands still over the page while it slides up: the word, or the list's own, drawn as a copy.
-  const look = `() => document.querySelector('.card-band')?.innerText.trim() ?? null`;
-  const { seen } = await frames(page, look, () => page.clickButton('Open in Vocabulary', { within: '.hl-popup' }));
-  assert.equal(await page.evaluate(() => document.querySelector('.vt-word-top') !== null), true, "the word's page is open");
-  assert.deepEqual(seen.filter((title) => title !== null && title.startsWith('Vocabulary')), [], 'the title of the list is never shown over it');
+  await comesInUnderItsOwnTitle(page);
+}
+
+export async function phonePhrasePageComesInUnderItsOwnTitle(ctx) {
+  const page = await marked.openBook(ctx, marked.TRANSLATOR, PHONE);
+  await marked.markPattern(page);
+  await marked.openWord(page, 'volvió');
+  await page.settled({ atLeast: 600 });
+  await comesInUnderItsOwnTitle(page);
 }
 
 /** Marks the first words of the page as being learned, so that there is something to practise. */

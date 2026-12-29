@@ -123,9 +123,11 @@ export function useSoughtWord(
     setFilter('all');
   }, [book, lang]);
 
+  // A page asked for and not drawn yet: a word's or a phrase's, from wherever it was pressed.
+  const pageComing = open && seek !== null && seek.page === true && seek.language === lang && sought.current !== seek;
   // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
   // (Open in Vocabulary, frame by frame, 10 Dec: the list took most of the press's first frame).
-  const cardPageComing = open && seek !== null && seek.page === true && seek.fromCard === true && seek.language === lang && sought.current !== seek;
-  return { openPhraseId, setOpenPhraseId, shownPhrase, setShownPhrase, unsavedPhrase, openedFromCard, phraseFromBook, closePhrasePage, cardPageComing };
+  const cardPageComing = pageComing && seek.fromCard === true;
+  return { openPhraseId, setOpenPhraseId, shownPhrase, setShownPhrase, unsavedPhrase, openedFromCard, phraseFromBook, closePhrasePage, pageComing, cardPageComing };
 }
