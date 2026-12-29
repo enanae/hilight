@@ -1,0 +1,71 @@
+# Names a reader meets in books of any language, by what they are. After a name, the languages in which a word printed
+# with that capital is as often another word: rose-en,de. Read by well-known-names.ts.
+a first name	aaron ada-id adam-tr adele agatha alan albert alexander alfred alice alison amanda amelia amy andrea-it andrew andy angela anna anne-tr annie anthony arnold arthur ashley audrey barbara becky ben-tr,nl benjamin bernard beth betty bill billy bob brandon brenda brian bruce carl carla carmen carol caroline catherine cathy charles charlie charlotte chloe chris christina christine christopher cindy claire clara claudia colin connor craig cynthia dan-id,nl daniel danny david debbie deborah denis dennis derek diana diane donald donna-it dora doris dorothy douglas duncan dylan edgar edith edward eileen elaine eleanor elena elizabeth ella-es,it,pt ellen elsa emily emma eric ernest ethan eugene eva eve-en evelyn faith-en felix fiona frances francis frank-de freddie gabriel gary gemma geoffrey george gerald gilbert giovanni gloria-es,it,pt,id gordon grace greg gregory hank hannah harold harriet harry hazel heather hector heidi helen helena henry herbert hermann hermione howard hugh hugo ian ida ingrid irene isaac isabel isabella ivan ivy-en jack-de jacob jake james jamie jane janet jasmine jason jean jeff jeffrey jennifer jenny jeremy jerry jessica jill jim jimmy jo joan joanna joe johanna john johnny jon jonathan joseph josh joshua joyce juan judith judy julia julian julie-de julius justin karen karl kate-de katherine kathleen kathy katie keith kelly ken kenneth kevin kim-tr,pl,vi kyle larry laura lauren lee-en,de leo leonard leslie lewis liam lily-en linda-es,it,pt lisa liz logan louis louise lucas lucy luke-de lydia maggie marcus margaret maria marie marion marjorie martha martin mary matilda matt-de matthew max megan melissa meredith mia-es,it,pt michael michelle miguel mike miles-en,es millie miranda molly monica muriel nancy natalie natasha nathan ned neil nicholas nick nicole nigel noah nora norma-it,es,pt,en norman oliver olivia oscar owen pam pamela patricia patrick paul paula pedro penelope peter philip phoebe rachel ralph raymond rebecca reginald richard rick rita rob robert roberta robin-en roger ron-es ronald rosalind rose-en,de,it rosemary rosie roy rupert ruth ryan sally sam-pl samantha samuel sandra sarah scott sean-es sebastian sharon sheila sherlock shirley simon sonia sophia sophie stanley stella-it stephanie stephen steve steven stuart sue-it susan susanna sylvia ted teresa theresa thomas tim-id,vi timothy tina toby tony tracy tyler ursula vera-es,it victor victoria vincent viola-it,es,pt,de violet-en vivian walter wendy william winston xavier yvonne zachary zoe
+a surname	adams allen-de,en anderson armstrong austen bailey-en baker-en,de barnes baxter becker-de bell-en bennett biden bishop-en brooks-en brown-en bush-en butler-en,de campbell carter-en chapman churchill clark collins cooper cox cruz-es,pt darwin davies davis dickens doyle dubois edwards einstein ellis evans ferguson ferrari fischer-de fisher-de fitzgerald fletcher foster-en freud garcia gates-en,de gibson gomez gonzalez graham grant-en,de gray-en green-en,de griffin hall-en,de hamilton harris harrison hemingway hernandez hill-en holmes-de hughes hunt-en,de jackson jefferson jenkins johnson johnston jones kafka kelley kennedy lawrence lennon lincoln lopez macdonald marshall-en martinez mason-en mccartney meyer miller mitchell montgomery moore-de morgan-de morris mozart murphy murray myers nelson newton-de nixon obama orwell parker-de patterson perez perry peterson phillips picasso potter-de powell reagan reed-en reynolds richardson roberts robertson robinson rodriguez rogers roosevelt ross-de rossi russell sanchez sanders-de schmidt schneider-de shakespeare shaw simpson smith stewart sullivan taylor thatcher thompson tolkien trump-de turner-de wagner-de walker-en,de wallace watson weber-de white-en williams wilson wright young-en
+a city in England	birmingham brighton bristol cambridge derby-en,de,es,fr,it,da,nb,sv,nl,pl,pt,tr,id exeter leeds leicester liverpool manchester-de newcastle norwich nottingham oxford plymouth sheffield southampton york
+a city in Scotland	aberdeen glasgow inverness
+a city in the United States	atlanta-es baltimore boston chicago cincinnati cleveland dallas denver detroit houston indianapolis miami milwaukee minneapolis philadelphia pittsburgh sacramento seattle
+a city in Canada	calgary montreal ottawa toronto vancouver winnipeg
+a city in Australia	adelaide brisbane melbourne perth sydney
+a city in Italy	bologna florence genoa milan-de naples turin venice
+a city in France	bordeaux-en lille-da,nb lyon marseille nice-en,de strasbourg toulouse
+a city in Germany	bonn cologne-en dresden düsseldorf essen-de frankfurt hamburg kiel-de leipzig munich stuttgart
+a city in India	calcutta mumbai
+a city in Japan	hiroshima kobe kyoto nagasaki osaka
+a city in China	shanghai
+the capital of England	london
+the capital of Scotland	edinburgh
+the capital of Northern Ireland	belfast
+the capital of Ireland	dublin
+the capital of France	paris
+the capital of Germany	berlin
+the capital of Italy	rome
+the capital of Spain	madrid
+the capital of Austria	vienna
+the capital of Norway	oslo
+the capital of Denmark	copenhagen
+the capital of Sweden	stockholm
+the capital of Finland	helsinki
+the capital of Russia	moscow
+the capital of the Czech Republic	prague
+the capital of Poland	warsaw
+the capital of Hungary	budapest
+the capital of Greece	athens
+the capital of Japan	tokyo
+the capital of South Korea	seoul
+the capital of Qatar	doha
+the capital of Afghanistan	kabul
+the capital of Indonesia	jakarta
+the capital of Peru	lima-it
+the capital of Cuba	havana
+a city in the United Arab Emirates	dubai
+a state of the United States	alabama alaska arizona california colorado-es florida hawaii illinois kansas louisiana massachusetts minnesota nevada-es,it,pt oklahoma oregon pennsylvania tennessee texas utah
+a state of the United States; also a first name	virginia
+the capital of the United States; also a state, and a surname	washington
+a part of New York	brooklyn manhattan
+a street of theatres in New York	broadway
+a part of Los Angeles where many films are made	hollywood
+a county in England	cornwall devon essex kent-tr sussex yorkshire
+a country in Europe	austria belgium denmark finland germany-en ireland norway poland scotland sweden switzerland ukraine
+a country in South America	brazil chile peru
+a country in North America	canada-es,pt mexico
+a country in the Caribbean	cuba
+a country in Africa	egypt ghana kenya
+a country in Asia	singapore
+part of the name Los Angeles, a city in the United States	angeles
+short for Las Vegas, a city in the United States	vegas-es
+a hero in comics and films	batman-tr superman
+a technology company	facebook google microsoft samsung sony twitter
+a service for watching films and series	netflix
+a maker of films and amusement parks	disney
+a maker of cars	toyota
+a maker of electric cars	tesla
+a city in Norway	bergen-de,da,sv
+a city in Portugal	porto-de,es,it,pt
+short for Rio de Janeiro, a city in Brazil	rio-es,it,pt
+a maker of sports shoes and clothes	nike
+the first part of many names of places, such as San Francisco	san-es,it,pl,tr,vi
+the first part of many names, such as Santa Monica and Santa Claus	santa-es,it,pt,en
+the first part of the names of some places, such as Los Angeles	los-es,de,pt
+the first part of the names of some places, such as Las Vegas	las-es,pt
+the first part of many names of places, such as New York	new-en

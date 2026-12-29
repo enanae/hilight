@@ -157,5 +157,5 @@ function packStep(): PackStep {
   const share = analyserFor(code)?.downloadShare ?? 1;
   const downloading = progress < share && analyserDownloaded.value[code] !== true;
   const size = Math.round(analyserFor(code)?.sizeMb ?? 0);
-  return { label: downloading ? `Downloading the ${name} language pack (${size} MB)` : `Getting the ${name} language pack ready`, progress };
+  return { label: downloading ? `Downloading the ${name} language pack (${size}\u00a0MB)` : `Getting the ${name} language pack ready`, progress };
 }

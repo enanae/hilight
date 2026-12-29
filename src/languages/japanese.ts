@@ -12,8 +12,8 @@ export const JAPANESE = describe({
     },
     // 24 Dec 2026: 289 words of news and web text (UD Japanese GSD), after the round on words after numbers and word
     // endings. The version before it was 86 / 6 on the same words.
-    definitionScore: { fit: 89, misleading: 3, measured: '2026-12-24' },
-    phraseScore: { right: 84, misleading: 16, missed: 10, grammar: true, measured: '2026-12-17' },
+    definitionScore: { fit: 90, misleading: 3, measured: '2026-12-29' },
+    phraseScore: { right: 92.5, misleading: 2.5, missed: 6.5, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     bookFont: { family: 'Zen Old Mincho', sample: 'あ' },

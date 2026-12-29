@@ -120,6 +120,24 @@ export async function vocabularyShowsTheLevelKeys(ctx) {
 }
 
 /**
+ * The warm-up for the next pages is read a moment after Practice opens and is then the choice Enter starts: the ring goes
+ * with it. It stayed on the words to practise today (walkthrough of 29 Dec 2026).
+ */
+export async function theRingInPracticeGoesWithTheChoice(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['Marta', 'casa', 'jardín', 'hermano', 'pequeña']) await page.markWord(word, 'Learning');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.key('l');
+  await page.waitFor(() => /Warm up/.test(document.querySelector('#practice-column .practice-start')?.textContent ?? ''), { message: 'the warm-up chosen' });
+  await page.settled({ atLeast: 300 });
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /^Warm up for the next pages/, 'the ring is on the choice that Enter starts');
+  await page.close();
+}
+
+/**
  * From the book to each place's task with keys alone (Ane, 17 Dec: "when i press l to practice i can't choose in the
  * menu with my keyboard directly"): a place opened by a key starts on its chosen choice, the arrows change it, and
  * Enter goes on with it. The comma opens Settings.
@@ -128,7 +146,8 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   const page = await ctx.newPage(LAPTOP);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.markWord('casa', 'Learning');
+  // Two words, so that one is left to practise when the other has been answered.
+  for (const word of ['casa', 'hablaba']) await page.markWord(word, 'Learning');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   const chosenCell = () => page.evaluate(() => {
@@ -148,7 +167,7 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   await page.key('ArrowUp');
   assert.equal((await chosenCell())?.text, firstChoice, '↑ chose it back');
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('#practice-column .practice-start') === null && document.querySelector('#practice-column .practice')?.textContent.includes('casa'), { message: 'Enter started the session' });
+  await page.waitFor(() => document.querySelector('#practice-column .practice-start') === null && document.querySelector('#practice-column .practice')?.textContent.match(/casa|hablaba/) !== null, { message: 'Enter started the session' });
   // The card's keys are the map's (action-keys.ts): Space shows the answer, → Knew it, as Sort's → is Know it, and P
   // goes back to the card before, as P goes to the word before in the word panel.
   await page.waitFor(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show'), { message: 'the card waits for its answer' });
@@ -161,7 +180,8 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   await page.waitFor(() => document.querySelector('#practice-column .practice-knew[aria-pressed="true"]'), { message: 'P went back to the card, its answer marked' });
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'Escape went back to the start' });
-  assert.equal((await chosenCell())?.text, firstChoice, 'back at the start, the keys are on the choice again');
+  // The answer P went back to is kept (29 Dec 2026), so the session is there to go on with, before the choices.
+  assert.match(await page.evaluate(() => document.activeElement?.closest('.practice-resume')?.textContent ?? ''), /1 of 2 words done/, 'back at the start, the keys are on going on with the session');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#practice-column') === null, { message: 'Escape closed Practice' });
 

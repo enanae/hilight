@@ -168,7 +168,8 @@ espen	Proper noun	Espen (a first name)
 gulere	Proper noun	Gulere (a surname)
 asara	Proper noun	Asara (a surname)
 tessa	Proper noun	Tessa (a first name)
-tom	Proper noun	Tom (a first name); also: empty
+tom	Proper noun	Tom (a first name)
+tom	Adjective	empty
 fjerne	Verb	to remove; also: distant (i det fjerne: in the distance)
 kaster	Verb	throws, throw; casts, cast
 stod	Verb	stood

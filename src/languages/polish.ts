@@ -11,8 +11,8 @@ export const POLISH = describe({
       wordsInSentence: ['lis', 'psem'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 93, misleading: 2, measured: '2026-12-15' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 88, misleading: 3, measured: '2026-12-29' },
+    phraseScore: { right: 97.5, misleading: 2.5, missed: 6.5, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     commonWords: 'i w nie się na z że do to jest jak a ale o co po tak od za był jego',

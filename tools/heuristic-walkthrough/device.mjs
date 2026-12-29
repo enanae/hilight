@@ -73,11 +73,11 @@ export class WalkDevice {
     await this.open();
   }
 
-  /** Puts the card into the device's record, so that presses can be told apart by task. */
-  async atCard(card) {
+  /** Puts the card and its number into the device's record, so that the strain on thumb, keys and eyes is told task by task. */
+  async atCard(card, number) {
     if (card.freshDevice && !this.isNew) await this.replace();
     this.isNew = false;
     // A device that is stuck must not hold up the card: the agent finds out, and asks for a new one.
-    await fetch(`${this.address}task?n=1&note=${encodeURIComponent(card.id)}`, { signal: AbortSignal.timeout(CLOSES_WITHIN_MS) }).catch((error) => console.error(`${this.address} did not take ${card.id}: ${error.message}`));
+    await fetch(`${this.address}task?n=${number}&note=${encodeURIComponent(card.id)}`, { signal: AbortSignal.timeout(CLOSES_WITHIN_MS) }).catch((error) => console.error(`${this.address} did not take ${card.id}: ${error.message}`));
   }
 }

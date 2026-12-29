@@ -52,8 +52,8 @@ export function PracticeLevelsHelp(): JSX.Element {
             <dd>When a word reaches the step of the next level, you are offered that level at the end of the session. After the last step, you are asked if you know the word now. Nothing changes until you choose.</dd>
           </>
         )}
-        <dt>Levels you leave out of practice</dt>
-        <dd>In Settings, on the Practice page, you can choose where words at each level start in practice. Choose Not practised for a level you keep for something else, such as names. That level is then shown below Known, under the heading Left out of practice, and words at that level are not counted in how much of a book you know.</dd>
+        <dt>Levels you leave out of Practice</dt>
+        <dd>In Settings, on the Practice page, you can choose where words at each level start in Practice. Choose Not in Practice for a level you keep for something else, such as names. That level is then shown below Known, under the heading Left out of Practice, and words at that level are not counted in how much of a book you know.</dd>
       </dl>
     </div>
   );

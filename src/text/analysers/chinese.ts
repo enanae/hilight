@@ -58,7 +58,7 @@ import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
 import { aroundEndings, aspectAt, chineseEndings, doubledWord, SAID_TWICE } from './chinese-endings';
-import { chineseWords, isKeptName, keyOf } from './chinese-words';
+import { chineseWords, isBesideDot, isKeptName, keyOf } from './chinese-words';
 import { doubledEnding } from '../doubled-words';
 import { nameGloss } from './chinese-names';
 import { noteVariantMet } from './chinese-variants';
@@ -184,7 +184,7 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   const pinyin = numberedReading(piece);
   if (pinyin) token.reading = readingText(pinyin);
   const { gloss: given, senses } = sensesOf(piece);
-  const gloss = given ?? (isKeptName(piece) ? nameGloss(text) : undefined);
+  const gloss = given ?? (isKeptName(piece) ? nameGloss(text, isBesideDot(piece)) : undefined);
   if (gloss) token.gloss = gloss;
   // What a verb's result or direction adds (看不懂: -不懂 "can't understand"), for the word panel's row.
   const doubled = doubledWord(text, gloss, isListed);

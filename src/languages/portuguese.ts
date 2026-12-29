@@ -10,8 +10,8 @@ export const PORTUGUESE = describe({
       words: ['raposa', 'cão'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 91, misleading: 4, measured: '2026-12-15' },
-    phraseScore: { right: 84, misleading: 16, missed: 5, grammar: true, measured: '2026-12-16' },
+    definitionScore: { fit: 94, misleading: 2, measured: '2026-12-29' },
+    phraseScore: { right: 95, misleading: 2.5, missed: 3.3, grammar: true, measured: '2026-12-29' },
     formExample: ['fomos', 'ir'],
   },
   writing: {

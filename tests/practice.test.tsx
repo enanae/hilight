@@ -1018,7 +1018,7 @@ describe('practice: levels set the starting step (P8)', () => {
     render(<SettingsBook />);
     const seen = await screen.findByRole('group', { name: 'Seen words start with' });
     expect(within(seen).getByRole('button', { name: 'Picking the word' }).getAttribute('aria-pressed')).toBe('true');
-    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Not practised' })));
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Not in Practice' })));
     expect(chosenStartSteps.value).toEqual({ '3': 'off' });
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":"off"}');
     // Produce is stored under the code it had before Choose came (2), Choose under 3.
@@ -1078,9 +1078,10 @@ describe('phrases in practice (P9)', () => {
     ...(note ? { note } : {}),
   });
 
+  // New phrases come the newest first: "no mostraba señales", then "de vez".
   beforeEach(async () => {
-    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-01T00:00:00Z'));
-    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-02T00:00:00Z', 'de vez en cuando'));
+    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-02T00:00:00Z'));
+    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-01T00:00:00Z', 'de vez en cuando'));
   });
 
   const cardText = () => document.querySelector('.practice-card')?.textContent ?? '';

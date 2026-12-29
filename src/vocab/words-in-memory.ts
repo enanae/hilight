@@ -33,6 +33,8 @@ export interface WordsInMemory {
   take(language: string, words: Map<string, Level>): void;
   /** Change levels in memory (0 forgets the word). */
   apply(words: Map<string, Level>, entries: readonly WordLevel[]): void;
+  /** Rows were given to these words one by one: forms of a word left as it is (forms-left.ts) show their own from now on. */
+  keepApart(language: string, given: readonly WordLevel[]): void;
   /** The printed forms that show the level of the given words, apart from the words themselves. */
   formsShowing(language: string, words: Iterable<string>, except: ReadonlySet<string>): string[];
   /** A saved word as it is stored: with its date and `how` where they are kept. */
@@ -53,7 +55,7 @@ export function levelsBefore(changed: readonly (readonly [string, { before: Leve
   });
 }
 
-export function createWordsInMemory(forms: WordForms | undefined, rank: (level: Level) => number): WordsInMemory {
+export function createWordsInMemory(forms: WordForms | undefined, rank: (level: Level) => number, left: (language: string) => ReadonlySet<string>): WordsInMemory {
   const loaded = new Map<string, Map<string, Level>>();
   /** Goes up whenever a word is saved or forgotten, or a language's words are read: the forms keep answers until it does. */
   let savedChanged = 0;
@@ -101,6 +103,14 @@ export function createWordsInMemory(forms: WordForms | undefined, rank: (level: 
     savedChanged++;
   }
 
+  function keepApart(language: string, given: readonly WordLevel[]): void {
+    const leftAlone = left(language);
+    for (const { word, level } of given) {
+      const key = keyOf(language, word);
+      if (level !== 0 && key !== word && leftAlone.has(key)) heldOf(language).set(word, key);
+    }
+  }
+
   function formsShowing(language: string, words: Iterable<string>, except: ReadonlySet<string>): string[] {
     if (!forms) return [];
     const result = new Set<string>();
@@ -119,5 +129,5 @@ export function createWordsInMemory(forms: WordForms | undefined, rank: (level: 
     version: () => savedChanged,
   });
 
-  return { loaded, unread, under, hows, scripts, held, heldOf, datesOf, keyOf, shownLevel, take, apply, formsShowing, rowOf };
+  return { loaded, unread, under, hows, scripts, held, heldOf, datesOf, keyOf, shownLevel, take, apply, keepApart, formsShowing, rowOf };
 }

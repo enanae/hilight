@@ -313,10 +313,13 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   await page.evaluate(() => document.querySelector('.practice-start').click());
 
   for (let i = 0; i < 2; i++) {
-    await page.waitFor(() => document.querySelector('.practice-card .practice-phrase'), { message: 'a phrase card' });
+    // Keys pressed while the card's choices are still looked for answer nothing.
+    await page.waitFor(() => document.querySelector('.practice-card .practice-phrase') && !document.querySelector('.practice-choices-waiting'), { message: 'a phrase card' });
     assert.ok(await page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot').length === 2), 'a dot per phrase');
     if (i === 0) await shot(page, 'card-phrase');
     const card = await page.evaluate(() => document.querySelector('.practice-card .practice-phrase').textContent);
+    // The choices can come a moment after the card.
+    await page.waitFor(() => document.querySelector('.practice-choice, .practice-show'), { message: 'the choices, or the button that shows the definition' });
     if (await page.evaluate(() => document.querySelector('.practice-choice') !== null)) {
       const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((c) => /showed no signs|signs of life/.test(c.textContent)));
       await page.key(String(right + 1));

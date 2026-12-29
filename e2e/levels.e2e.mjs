@@ -182,7 +182,7 @@ export async function levelOffThePath(ctx) {
   await openSettingsAt(page, 'try', 'marks');
   const lists = await page.evaluate(() => [...document.querySelectorAll('.level-cards')].map((list) => [...list.querySelectorAll('.level-card')].map((card) => card.getAttribute('aria-label'))));
   assert.deepEqual(lists, [['Unknown', 'Learning', 'Known'], ['Useful nouns']], 'the path, then the level off it');
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Left out of practice')), 'the group is named');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Left out of Practice')), 'the group is named');
   await closeSettings(page);
 
   const word = await page.evaluate(() => {

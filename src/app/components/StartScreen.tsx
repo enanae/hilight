@@ -415,7 +415,9 @@ function PracticeRow({ done }: { done: boolean }) {
 function PracticeRows() {
   // Not read yet when a book was opened at the start (main.tsx).
   useEffect(() => void loadPractice(), []);
+  // The phrases can be read after the words: Home then stayed at "Practise 1 word" with two phrases waiting.
   vocabularyVersion.value;
+  phrasesVersion.value;
   // Counted again when Practice closes: an answer changes a record in place, and the row went on offering "the 3 new
   // words" just reviewed (interviews, 24 Dec 2026).
   void panel.value;

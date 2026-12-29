@@ -10,8 +10,8 @@ export const SPANISH = describe({
       words: ['zorro', 'perro'],
       letters: 'Aa',
     },
-    definitionScore: { fit: 92, misleading: 3, measured: '2026-12-15' },
-    phraseScore: { right: 87.5, misleading: 0, missed: 4.5, grammar: true, measured: '2026-12-17' },
+    definitionScore: { fit: 97, misleading: 1, measured: '2026-12-29' },
+    phraseScore: { right: 97.5, misleading: 0, missed: 2.2, grammar: true, measured: '2026-12-29' },
     formExample: ['fuimos', 'ir'],
   },
   writing: {

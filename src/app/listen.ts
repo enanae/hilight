@@ -98,7 +98,7 @@ async function readWithBuiltIn(asked: Asked, pressed = true): Promise<void> {
 /** Read with the device's voice; where it has none for the language, a reader who pressed Listen is told. */
 function readWithDevice({ text, lang }: Asked, pressed: boolean): void {
   if (voicesListed() && listenVoice(lang) === null) {
-    if (pressed) showAnswer(`This device has no ${languageName(lang)} voice, so the word can't be read aloud.`, 'On most phones and computers, you can add voices in the device settings.');
+    if (pressed) showAnswer(`There is no ${languageName(lang)} voice on this device, so the word can't be read aloud.`, 'On most phones and computers, you can add voices in the device settings.');
     return;
   }
   speakWithDevice(text, lang);

@@ -625,14 +625,14 @@ function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | nu
  * later chapter ends, which show ThisSittingLine. `practise`: whether its words can be practised from here.
  */
 function ThisSitting({ section, practise = true }: { section: number; practise?: boolean }): JSX.Element | null {
-  // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
-  // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
-  const drawn = useRef<Sitting | null>(null);
-  const sitting = sittingNow() ?? drawn.current;
+  // After its own "Undo all of these" the card stays while the chapter end is shown, without its words: it says what was
+  // done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>). Undone from
+  // anywhere else, as with "Undo 50 words" under Mark them Known, it goes with the marks.
+  const undoneHere = useRef<Sitting | null>(null);
+  const sitting = sittingNow() ?? undoneHere.current;
   const marked = sitting !== null && markedAnything(sitting);
-  if (sitting && marked) drawn.current = { ...sitting, words: [] };
   /** Drawn with words or phrases in this reading session (a new one with none yet has no card). */
-  const stays = sitting !== null && drawn.current?.id === sitting.id;
+  const stays = marked || (sitting !== null && undoneHere.current?.id === sitting.id);
   const seen = useSeen(() => {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
   }, marked);
@@ -693,7 +693,7 @@ function ThisSitting({ section, practise = true }: { section: number; practise?:
         {keptHere()}
       </p>
       <div class="hl-diary-buttons">
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} onUndo={(undone) => void (undoneHere.current = undone ? { ...sitting, words: [], bulk: [] } : null)} />
       </div>
     </div>
   );

@@ -15,8 +15,8 @@ export const ARABIC = describe({
     // 24 Dec 2026: 347 words of 18 news articles from this summer, after the second round (plain definitions of common
     // words, and words cut in the wrong place). The version before it was 87 / 6 on the same words. The first round
     // measured 84 / 5 on other text.
-    definitionScore: { fit: 93, misleading: 4, measured: '2026-12-25' },
-    phraseScore: 'not checked',
+    definitionScore: { fit: 93, misleading: 4, measured: '2026-12-29' },
+    phraseScore: { right: 92.5, misleading: 5, missed: 3.6, grammar: true, measured: '2026-12-29' },
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: ARABIC_MARKS, name: 'vowel marks' } },

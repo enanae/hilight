@@ -13,6 +13,6 @@ describe('the names of the places', () => {
 
   it('are listed in Help as the menu lists them', () => {
     const listed = inTheMenu.filter((name) => name !== PLACE_NAMES.home);
-    expect(helpSource).toContain(`opens the menu: ${listed.slice(0, -1).join(', ')} and ${listed.at(-1)}.`);
+    expect(helpSource).toContain(`to open the menu: ${listed.slice(0, -1).join(', ')} and ${listed.at(-1)}.`);
   });
 });
