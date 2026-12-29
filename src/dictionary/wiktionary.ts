@@ -381,6 +381,21 @@ const LONG_EXPLANATION = new RegExp(
   'gu',
 );
 
+/** Words that open a note on a word instead of its meaning, before a colon: "passive of", "used to express", "generally". */
+const NOTE_WORDS = String.raw`of|in|also|genitive|sense|title|used|uses?|with|as|about|after|before|forms?|prefix|suffix|particle|followed|indicat\w*|express\w*|marks?|denotes|only|especially|generally|rare|very|short|lit|kind|type|name|someone|something|person|any|command|question|pronoun|marker|abbreviation|introduc\w*|that|which|who|nouns?|verbs?|female|feminine`;
+
+/**
+ * An English word explained after a colon, as nearly every definition on Wiktionary's Indonesian and Thai pages is:
+ * "screen: surface on which pictures, electronic data, etc, may be displayed". Written with brackets, as the other
+ * languages have it, the word panel sets the explanation smaller, and Practice can ask for "screen" (29 Dec 2026).
+ * Where the words after the colon are the meaning, they stay: "hollow container: bowl, vessel, etc.", and Norwegian
+ * "flamme opp: to flare up", which names a phrase.
+ */
+const EXPLAINED_AFTER_COLON = new RegExp(
+  String.raw`^(?!.*\b(?:${NOTE_WORDS})\b[^:]*:)(?!(?!to )[^:]*: to )((?:to |an? |the )?[a-z][a-z'-]*(?: [a-z'-]+){0,3}(?:, [a-z'-]+(?: [a-z'-]+){0,3}){0,4}): (?!(?:to )?[^ ,;]+(?:[,;]|$))(?!(?:to )?[^ ,;]+ [^ ,;]+[,;].*\betc\b)([^:]{12,}?)\.?$`,
+  'u',
+);
+
 /** What a small word is for, before the words that say what it means: Polish ponad "denotes location; above, over". */
 const PURPOSE_NOTE = /^(?:denotes|introduces|used to (?:call|express|indicate|list|place|show)) [^;:]*[;:] (?!also\b|denotes|introduces|used\b)/u;
 
@@ -394,9 +409,12 @@ function tidyDefinition(text: string): string {
   return readableMeasureWords(withoutNotes(withoutPointers(text)));
 }
 
-/** A definition's text as the app shows it: tidied, and without LONG_EXPLANATION or PURPOSE_NOTE. */
+/** What a word for a woman is beside the word for a man, after the words that say what it means: Spanish abuela "grandmother, female equivalent of abuelo". */
+const FEMALE_NOTE = /(?<=\p{L}.*)[,;] (?:female|feminine) equivalent of \S+$/u;
+
+/** A definition's text as the app shows it: tidied, with EXPLAINED_AFTER_COLON in brackets, and without LONG_EXPLANATION, PURPOSE_NOTE or FEMALE_NOTE. */
 export function readableDefinition(text: string): string {
-  return tidyDefinition(text).replace(LONG_EXPLANATION, '').replace(PURPOSE_NOTE, '');
+  return tidyDefinition(text).replace(EXPLAINED_AFTER_COLON, '$1 ($2)').replace(LONG_EXPLANATION, '').replace(PURPOSE_NOTE, '').replace(FEMALE_NOTE, '');
 }
 
 /**

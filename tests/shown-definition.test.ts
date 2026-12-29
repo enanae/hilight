@@ -186,6 +186,14 @@ describe('a definition of an idiom that may be meant word by word', () => {
     pick(TOP);
     expect([inPanel(IDIOM).shown, inPanel(null).shown, inVocabulary()]).toEqual([TOP, TOP, TOP]);
   });
+
+  it('stays picked when HiLight says the idiom\'s definition in other words', () => {
+    language.value = 'ja';
+    pick('to apologise');
+    expect(inPanel({ ...IDIOM, definition: 'to say sorry' }).shown).toBe('to say sorry');
+    pick(TOP);
+    expect(inPanel({ ...IDIOM, definition: 'to say sorry' }).shown).toBe(TOP);
+  });
 });
 
 describe('a pick that is not among the definitions of the word', () => {

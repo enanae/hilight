@@ -13,7 +13,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { ignoredIn } from '../../vocab/ignored-words';
 import type { WordList } from '../../vocab/word-lists';
 import { levels } from '../state';
-import { phraseIdOf } from '../warm-up';
+import { phraseIdOf } from '../../practice/items';
 import { LevelMark } from './LevelMark';
 
 /** More than one line of a phone holds: what does not fit is cut off with an ellipsis. */

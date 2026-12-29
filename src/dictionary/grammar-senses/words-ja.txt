@@ -1,0 +1,126 @@
+# Japanese: HiLight's own short definitions of common words that are not grammar words, written 29 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Found by comparing the first definition of each word with translated sentences;
+# the dictionary put another word (ところが "but") or an old sense (嵐 "fresh energy") first.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+たくさん	Adverb	a lot, many, much
+時に	Noun	at the time, when; o'clock (六時に: at six)
+健康	Noun	health
+健康	Adjective	healthy, fit
+決して	Adverb	never, by no means
+すぎる	Verb	to be too much (高すぎる: too expensive); to pass
+いるか	Verb	whether there is, is there
+生まれ	Noun	born in, birth
+お願い	Noun	request; please
+いなか	Noun	the country, countryside
+何でも	Pronoun	anything, everything
+幸せ	Adjective	happy
+幸せ	Noun	happiness
+そこで	Conjunction	so, then
+ビル	Noun	building (tall, with several floors)
+機械	Noun	machine
+誕生	Noun	birth (誕生日: birthday)
+後に	Adverb	after, later
+いっぱい	Adverb	full; a lot, many
+よろしい	Adjective	good, all right
+タバコ	Noun	cigarette, tobacco (タバコを吸う: to smoke)
+たばこ	Noun	cigarette, tobacco (タバコを吸う: to smoke)
+煙草	Noun	cigarette, tobacco (タバコを吸う: to smoke)
+たいへん	Adverb	very, extremely
+我慢	Noun	patience (我慢する: to put up with)
+人気	Noun	popularity (人気がある: to be popular)
+といった	Particle	such as; said that
+出る	Verb	to go out, to leave; to come out
+準備	Noun	preparation (準備ができた: it is ready)
+法律	Noun	law
+こんなに	Adverb	so much, this much
+あんなに	Adverb	so much, that much
+あいつ	Pronoun	that guy (a bit rude), he
+学ぶ	Verb	to learn, to study
+たとえ	Adverb	even if (たとえ雨でも: even if it rains)
+交通	Noun	traffic, transport
+酒	Noun	alcohol, drink; sake
+ごらん	Verb	look (ごらんなさい: look at this)
+国民	Noun	the people, citizens
+唯一	Adjective	only, sole
+降る	Verb	to fall (雨が降る: it rains)
+いかが	Adverb	how, how about (polite)
+マイク	Noun	microphone
+びっくり	Adverb	surprised (びっくりする: to be surprised)
+英国	Proper noun	Britain, the United Kingdom
+退屈	Adjective	boring; bored
+かわいい	Adjective	cute, pretty, sweet
+午前	Noun	morning, a.m.
+ネクタイ	Noun	tie, necktie
+万一	Adverb	if by any chance, should
+どっち	Pronoun	which one, which way
+互いに	Adverb	each other, one another
+不幸	Adjective	unhappy, unfortunate
+不幸	Noun	unhappiness, misfortune
+椅子	Noun	chair
+大勢	Noun	many people, a crowd
+出身	Noun	where a person comes from (日本出身: from Japan)
+バラ	Noun	rose
+商品	Noun	product, goods
+やり方	Noun	way of doing, how to
+苦労	Noun	trouble, hardship
+ならば	Conjunction	if, if it is so
+嵐	Noun	storm
+考え方	Noun	way of thinking, idea
+ときには	Adverb	sometimes; when
+にもかかわらず	Conjunction	although, in spite of
+台風	Noun	typhoon
+代わり	Noun	replacement (代わりに: instead)
+疑い	Noun	doubt, suspicion
+解く	Verb	to solve; to untie
+何とか	Adverb	somehow (何とかする: to manage)
+なんとか	Adverb	somehow (何とかする: to manage)
+ちゃう	Verb	to end up doing (食べちゃう: to eat it all up)
+豊か	Adjective	rich, plentiful
+素敵	Adjective	lovely, nice, wonderful
+すてき	Adjective	lovely, nice, wonderful
+お礼	Noun	thanks (お礼を言う: to thank)
+いらっしゃい	Interjection	welcome; come here (polite)
+不明	Adjective	unknown, unclear
+とうとう	Adverb	finally, at last
+罰	Noun	punishment
+結構	Adverb	quite, fairly
+結構	Adjective	fine, good; no thank you
+ガン	Noun	cancer; gun
+運ぶ	Verb	to carry, to transport
+完璧	Adjective	perfect
+入院	Noun	going into hospital (入院する: to go into hospital)
+おいで	Verb	come, come here
+夫人	Noun	Mrs; wife (of another person)
+パソコン	Noun	personal computer, PC
+につれて	Particle	as (年をとるにつれて: as you grow older)
+北海道	Proper noun	Hokkaido (the northern island of Japan)
+漫画	Noun	comic, manga
+申し訳	Noun	excuse (申し訳ありません: I am very sorry)
+いったい	Adverb	on earth (いったい何: what on earth)
+請求	Noun	demand for payment, bill; request
+とおり	Noun	as, just as (言ったとおり: as I said); street
+吸う	Verb	to smoke; to breathe in, to suck
+専門	Noun	speciality, field (専門家: expert)
+たまたま	Adverb	by chance, to happen to
+見物	Noun	sightseeing
+行方	Noun	whereabouts (行方不明: missing)
+お腹	Noun	stomach, belly (お腹がすいた: I am hungry)
+余裕	Noun	room to spare (余裕がある: to be able to afford)
+届く	Verb	to arrive; to reach
+尽くす	Verb	to do all you can (最善を尽くす: to do your best); to use up
+あんまり	Adverb	not very, not much; too much
+スーパー	Noun	supermarket
+競技	Noun	sport, competition
+こういう	Determiner	this kind of, such
+熱心	Adjective	keen, eager, hard-working
+利益	Noun	profit; benefit
+遠慮	Noun	holding back (遠慮なく: feel free); politeness
+ガソリン	Noun	petrol
+博士	Noun	doctor (with a PhD)
+認める	Verb	to admit; to recognise
+そのまま	Adverb	as it is, without changing it
+応募	Noun	application (応募する: to apply)
+謎	Noun	mystery, puzzle
+よろしく	Adverb	please; best wishes (よろしくお願いします: thank you in advance)
+やがて	Adverb	soon, before long; in the end
+一方	Noun	one side, the other hand (一方で: on the other hand)

@@ -26,7 +26,7 @@
  *      ("мочь", saved from "могу", is not then read as a form of смочь);
  *  (c) what a lookup of this very word gave (the lemma cache, or this session's lookups);
  *  (d) the table's own first candidate (for Norwegian the Wiktionary table
- *      comes before the word bank's, see public/forms/index.json, so the first
+ *      comes before the word bank's, see public/forms/tables.json, so the first
  *      candidate is the Wiktionary table's where it knows the word).
  * A word the table does not know is itself.
  *
@@ -241,6 +241,14 @@ function keptReadings(readings: Readings, each: (language: string, word: string,
   };
 }
 
+/**
+ * Whether a lookup's answer that the word is its own dictionary form gives way to the table: one that lists it as such
+ * but puts another first, the word it usually is, counted in real text (usual.ts). "baja" has a noun of its own, but in
+ * "una voz baja" and mostly it is bajo, "low" (Ane, 10 Dec). So does one that the table lists only as a form: Polish
+ * poszła, "she went", has a page that says "get out!" first (26 Dec 2026).
+ */
+const isUsuallyAnother = ({ counted, candidates, self }: TableAnswer): boolean => counted === true || candidates.includes(self);
+
 export function createFormStore({
   read = (language) => getLemmas(language),
   write = (language, lemmas) => putLemmas(language, lemmas),
@@ -310,15 +318,14 @@ export function createFormStore({
     // (b) a saved word that the table lists as a dictionary form is that word.
     const own = saved.isSaved(language, word) ? answer.candidates.find((c) => c === word || spellingKeyOf(c, language) === word) : undefined;
     if (own !== undefined) return own;
-    // (c) what a lookup of this word gave. A lookup's answer that the word is its own dictionary form gives way to a
-    // table that lists it as one but puts another first: the word it usually is, counted in real text (usual.ts).
-    // "baja" has a noun of its own, but in "una voz baja" and mostly it is bajo, "low" (Ane, 10 Dec). So does one that
-    // the table lists only as a form: Polish poszła, "she went", has a page that says "get out!" first (26 Dec 2026).
+    const isItself = lookups && itself.get(language)?.has(word) === true;
+    // Words that share a level by the list (word-pairs.ts) share it whatever a lookup says: "mich", looked up, has the
+    // level of ich. Only one that was given a level of its own after a lookup, before 29 Dec 2026, keeps it.
+    if (first !== undefined && answer.paired && !(isItself && saved.isSaved(language, word))) return first;
+    // (c) what a lookup of this word gave.
     if (looked !== undefined) return looked;
-    const usuallyAnother = first !== undefined && (answer.counted === true || answer.candidates.includes(answer.self));
-    if (lookups && itself.get(language)?.has(word) && !usuallyAnother) return word;
     // (d) the table's first candidate.
-    return first ?? word;
+    return isItself && !isUsuallyAnother(answer) ? word : (first ?? word);
   }
 
   /**

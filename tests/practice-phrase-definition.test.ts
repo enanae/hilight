@@ -24,6 +24,9 @@ describe("a phrase's definition in Practice", () => {
 
   it('leaves out an example after a colon, written in the language’s own script', () => {
     expect(withoutExamples('although it is …: 奴隷の身でありながら though she was a slave', { language: 'ja', words: ['〜でありながら'], ...asPrinted })).toBe('although it is …');
+    expect(withoutExamples('song; tune (measure words: 首, 支)', { language: 'zh', words: ['歌'], ...asPrinted })).toBe('song; tune');
+    expect(withoutExamples('【釘】 a nail', { language: 'ja', words: ['くぎ'], ...asPrinted })).toBe('a nail');
+    expect(withoutExamples('取る: to pick up', { language: 'ja', words: ['採る'], ...asPrinted })).toBe('to pick up');
     expect(withoutExamples('(not) … at all, not a single …: 一個人也不認識 doesn’t know a single person', { language: 'zh', words: ['一', '…', '也'], ...asPrinted })).toBe('(not) … at all, not a single …');
   });
 

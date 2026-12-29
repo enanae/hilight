@@ -546,9 +546,9 @@ function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWo
   const word = foldedWord(given);
   const printed = lowered(word.printed);
   const whole = lowered(word.whole);
-  if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
-  // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
+  // A word named with "!" is never one of a step's own: "-ir|!plaisir" is an infinitive, but not plaisir. A step of "!" words alone takes any other word.
   if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
+  if (step.shapes[0]?.kind === 'not') return step.shapes[0];
   const named = capitalInside(given);
   if (named && !OPENS_SPEECH.test(given.before) && step.shapes.some((shape) => shape.kind === 'not-name' && shape.text === given.printed)) return null;
   const takes = (shape: Shape) => shape.kind !== 'not' && shape.kind !== 'not-name' && !(named && (shape.kind === 'end' || shape.kind === 'begin')) && fits(shape, printed, word.forms, whole);

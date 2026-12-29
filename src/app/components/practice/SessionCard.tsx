@@ -8,7 +8,7 @@ import { gapStep, leavesAGap } from '../../../practice/phrase-gap';
 import { PRODUCE, stepTask, type Step } from '../../../practice/steps';
 import { answerShown } from '../../sound-feedback';
 import { languageName } from '../../state';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { levelOfItem } from './item-level';
 import type { Run } from './run';
 import type { DotState } from './PracticeDot';

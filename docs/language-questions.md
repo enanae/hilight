@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 100 questions about a language, in 140 places in 80 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 100 questions about a language, in 144 places in 83 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -100,7 +100,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Is there a table of word forms? | file | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which dictionary form is meant most often? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
-| How did earlier versions of HiLight choose that form? | own steps |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |
+| How did earlier versions of HiLight choose that form? | own steps | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which endings can be taken off when no table knows the word? | own steps | ● |  |  | ● |  | ● | ● |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● | ● | ● | ● |
 | Is the table asked before an ending is guessed? | setting | ? | ? | ? | ● | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ● | ● | ? | ● | ● | ● | ● | ● |
 | Does the table need help with endings it does not list? | own steps | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ? |
@@ -184,7 +184,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which grammar patterns are explained? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | How do its verbs work (endings, pronouns, helping verbs)? | words | ? | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● | ● | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Can a set phrase be found when its first word changes form? | setting |  | ● | ● | ● | ● | ● | ? | ? | ? | ? | ● |  |  | ? | ? | ● | ? | ● | ● | ● | ● | ● | ● |
-| When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● | ? | ? | ? | ? | ? | ? |  | ? |  | ? | ? |  |  | ● | ● | ● | ? |
+| When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● | ? | ? | ? | ? | ? | ? |  | ? |  | ? | ? |  |  | ● | ● | ● |  |
 | Which words are grammar words, by type? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which grammar words does the older, shorter list have? | words | ● | ● | ● | ● | ● | ● | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ● | ● | ● | ● | ● | ? |
 | Are many of its words only one or two characters long? | setting |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |

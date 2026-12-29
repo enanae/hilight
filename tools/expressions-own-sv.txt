@@ -44,7 +44,7 @@ sätta värde på	to value, set store by
 ett gott stycke	a good way, a fair distance
 gå hädan	to pass away, depart this life
 som om	as if, as though
-förstå sig på	to understand, know about, be a judge of
+förstå sig på	to understand, to have a good grasp of, to get
 # Added 15 Dec 2026 (fifth round): longer phrases that keep a shorter one from being misread.
 komma på benen	to get on your feet
 # Added 15 Dec 2026: phrases missed in held-out text (fifth round).
@@ -60,9 +60,9 @@ för säkerhets skull	to be on the safe side
 ta slut	to run out, come to an end
 sida vid sida	side by side
 sätta sig in i	to familiarize yourself with, get into
-kasta ett öga på	to glance at
+kasta ett öga på	to glance at; to give something a quick check
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
-för att	in order to; because
+för att	^ in order to; because
 så att	so that
 genom att	by (doing something); by means of
 till och med	even
@@ -97,7 +97,7 @@ komma undan	to get away, escape
 få igen	to get your own back
 sitta inne	to be in prison
 somna in	to fall asleep; to die
-ha ont	to be in pain
+ha ont	to be in pain, to hurt (jag har ont i benet: my leg hurts)
 se upp	to watch out; to look up
 håll käften	shut up
 håll mun	shut up
@@ -116,7 +116,7 @@ i samband med	in connection with, at the time of
 trots att	although, even though
 även om	even if, even though
 så länge	as long as; for now
-så fort	as soon as
+så fort	as soon as; so fast
 så snart	as soon as
 så mycket	so much, that much
 med hjälp av	with the help of, by means of
@@ -133,7 +133,7 @@ på det sättet	in that way
 vad gäller	as regards, when it comes to
 ha rätt	to be right
 ha fel	to be wrong
-ta del av	to take part in; to read, to look through (ta del av rapporten)
+ta del av	to share in, to take part in; to read, to look through (ta del av rapporten: to read the report)
 ta ställning	to take a stand, to decide
 göra av med	to spend, to use up; to get rid of
 gå ut på	to be about, to aim at (det går ut på att: the idea is to)
@@ -199,7 +199,7 @@ sköta om	to take care of, to look after
 gå igenom	to go through
 komma överens	to agree; to get on with someone
 slå ihop	to put together, to merge
-komma ifrån	to get away from, to escape
+komma ifrån	to come from; to get away from
 sitta kvar	to stay seated, to remain
 stanna kvar	to stay behind, to remain
 gå ihop	to go together, to add up; to merge
@@ -353,7 +353,7 @@ hålla upp med	to stop doing
 hålla i sig	to last; to persist
 hålla fast vid	to stick to; to hold on to
 hålla igen	to hold back
-hålla på att	to be about to; to be in the middle of
+hålla på att	to be in the middle of (håller på att läsa: is reading); to be about to
 hålla ögonen på	to keep an eye on
 sätta sig emot	to oppose
 sätta stopp för	to put a stop to
@@ -368,7 +368,7 @@ sätta sin prägel på	to leave your mark on
 ligga nära till hands	to be the obvious thing
 ligga i farozonen	to be at risk
 ligga till grund för	to be the basis of
-stå ut med	to put up with
+stå ut med	to put up with, to stand
 stå emot	to resist
 stå i begrepp att	to be about to
 stå och väga	to hang in the balance
@@ -389,7 +389,7 @@ vara ute efter	to be after; to be aiming at
 vara angelägen om	to be keen on
 vara på det klara med	to be clear about
 vara på gång	to be underway
-vara på väg	to be on the way
+vara på väg	to be on the way, to be going; to be about to
 vara i full gång	to be in full swing
 vara noga med	to be careful about
 vara mån om	to care about
@@ -631,7 +631,7 @@ knyta an till	to connect with
 knyta näven	to clench your fist
 känna sig hemma	to feel at home
 känna sig träffad	to feel it applies to yourself
-leva sig in i	to empathise with
+leva sig in i	to imagine yourself in, to feel what somebody feels
 leva rullan	to live it up
 lämna ifrån sig	to hand over
 lämna plats för	to make room for
@@ -673,7 +673,7 @@ inte sant	isn't it?, right?
 ja jävlar	^ bloody hell (rude)
 jo tjena	^ yeah right, as if
 jäklar och anåda	^ good heavens, wow
-knyckla till	to crumple up
+knyckla till	to crumple
 larva sig	to fool around, to be silly
 ligga pyrt till	to be in trouble
 ligga risigt till	to be in trouble
@@ -958,7 +958,7 @@ skjuta på	to push; to postpone
 stå till förfogande	to be available, to be at your disposal
 slå till reträtt	to retreat
 ge ut	to publish; to spend
-vara med	to be there, to take part; to be with
+vara med	to be with; to take part, to be there
 # Added 28 Dec 2026, second round: misread in news, reviews, speeches and other new text, or worded as a note.
 fri vilja	free will
 må illa	to feel sick

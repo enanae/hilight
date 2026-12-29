@@ -12,7 +12,7 @@ import { useState } from 'preact/hooks';
 import { definitionOf, ownDefinition, withFound, type Found } from '../../../phrases/definition';
 import { lookUpPhrase } from '../../../phrases/dictionary';
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
-import { nothingFoundLine, reasonText, type NoTranslation } from '../../../phrases/why-none';
+import { noDefinitionYet, nothingFoundLine, type NoTranslation } from '../../../phrases/why-none';
 import { languageName } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -28,7 +28,7 @@ async function keep(row: SavedPhrase, found: Found): Promise<void> {
 
 /** Why the phrase has none, said in the list (the past offline reason is now's). */
 export function missingText(reason: NoTranslation | null, language: string): string {
-  return reason ? `There is no definition yet, because ${reasonText(reason, languageName(language))}.` : 'No definition yet';
+  return reason ? noDefinitionYet(reason, languageName(language)) : 'No definition yet';
 }
 
 const stop = (event: Event) => event.stopPropagation();

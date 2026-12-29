@@ -8,7 +8,7 @@ import { sessionName } from '../../../practice/session-words';
 import { sessionSize, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
 import { formatCount } from '../../format';
 import { languageName } from '../../state';
-import { phraseIdOf, scopeOf, type PagesAhead } from '../../warm-up';
+import { scopeOf, type PagesAhead } from '../../warm-up';
 import { ListWords } from '../ListWords';
 import { NothingSaved } from './NothingSaved';
 import { RowWords } from './RowWords';
@@ -135,8 +135,8 @@ const FIRST_SHOWN = 4;
 /** The warm-up's row shows the words its button takes, up to this many: three lines on a phone, as many as readers found fine. */
 const WARM_UP_SHOWN = 12;
 
-/** The words a row begins with, one more than are shown when there are more. */
-const firstWords = (items: readonly string[]): string[] => items.filter((item) => phraseIdOf(item) === null).slice(0, FIRST_SHOWN + 1);
+/** The words and phrases a row begins with, one more than are shown when there are more. */
+const firstWords = (items: readonly string[]): string[] => items.slice(0, FIRST_SHOWN + 1);
 
 /** Whether two rows show the same first words, in any order. */
 const sameWords = (one: readonly string[], other: readonly string[]): boolean => [...one].slice(0, FIRST_SHOWN).sort().join('\n') === [...other].slice(0, FIRST_SHOWN).sort().join('\n');

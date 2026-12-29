@@ -60,12 +60,15 @@ export const SWEDISH = describeReading({
       notBefore: {
         // "få rätt till asyl" is to get the right to it; "med ens eget namn" is with your own name.
         'få rätt': wordSet('till att'),
+        // "jag går om en minut" is in a minute; "gå om honom" to pass him.
+        'gå om': wordSet('en ett två tre fyra fem tio några ungefär natten dagen morgonen kvällen'),
         'med ens': wordSet('eget egen egna'),
         // "ett skåp stod till vänster om honom": a cupboard stood on his left.
         'stå till': wordSet('vänster höger'),
       },
       passive: { by: 'av', helpers: wordSet('är var blev blir bli blivit vara varit'), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
       verbsWithOtherFirstLetter: new Set(['vara']),
+      formOnlyAfter: { sätta: { satt: wordSet('har hade ha') } },
       strongParticiple: /(en|na)$/u,
     },
   },

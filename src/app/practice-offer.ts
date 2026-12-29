@@ -20,7 +20,8 @@ import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
 import { practiseLabel, ROUND_SIZE } from './practice-round';
 import { levels } from './state';
-import { isPractised, phraseItem, practisedStarts } from './warm-up';
+import { phraseItem } from '../practice/items';
+import { isPractised, practisedStarts } from './warm-up';
 
 /** Whether words at a stored level are practised, as the levels and Practice's settings are now. */
 function practisedNow(): (level: Level) => boolean {
@@ -96,6 +97,6 @@ export function phrasesToPractise(language: string, ids: Iterable<string>, now =
 
 /** "Practise 7 words", "Practise 1 phrase"; for the rest of a round "Practise the other 4 words", "Practise the last word". */
 export function offerLabel({ items, leftOver }: PracticeOffer, what: 'words' | 'phrases' = 'words'): string {
-  if (!leftOver) return practiseLabel(items.length, what);
+  if (!leftOver) return practiseLabel(items);
   return items.length === 1 ? `Practise the last ${what.slice(0, -1)}` : `Practise the other ${formatCount(items.length)} ${what}`;
 }

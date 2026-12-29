@@ -29,6 +29,7 @@ import { loadWordTypes } from '../dictionary/word-types';
 import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phrases/expressions';
 import { ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
 import { entryWithPronominal, pronominalFor } from './pronominal-senses';
+import { hasLevelOf } from '../forms/word-pairs';
 import { standsFor } from '../vocab/stands-for';
 import { senseClass, shownSense } from '../practice/word-class';
 import { entryShowing, isDefinitionKnown } from './shown-definition';
@@ -112,9 +113,9 @@ export async function translateAround(around: WordInSentence, from: string): Pro
 
 /**
  * The saved word's entry with the definition shown for it in `sentence` first (shown-definition.ts), once the sentence
- * is translated where this device can.
+ * is translated where this device can; with `translated` false, without waiting for that.
  */
-export async function entryForSentence(entry: DictionaryEntry, word: string, sentence: string | null, lang: string): Promise<DictionaryEntry> {
+export async function entryForSentence(entry: DictionaryEntry, word: string, sentence: string | null, lang: string, { translated = true } = {}): Promise<DictionaryEntry> {
   const types = await loadWordTypes(lang).catch(() => null);
   const matches = (key: string) => standsFor(key, word, lang);
   const around = sentence ? splitAtWord(sentence, lang, matches) : null;
@@ -129,12 +130,39 @@ export async function entryForSentence(entry: DictionaryEntry, word: string, sen
   const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expressionUntranslated(expression, lang)));
   if (read) return withExpressionFirst(read.uncertain ? entryShowing(entry, shown, types) : entry, read);
   const known = isDefinitionKnown(entry, shown);
-  const [translations, printed] = await Promise.all([known ? null : translateAround(around, lang).catch(() => null), printedEntry(around, lang, entry)]);
+  const [translations, printed] = await Promise.all([known || !translated ? null : translateAround(around, lang).catch(() => null), printedEntry(around, lang, entry)]);
+  const here = entryShowing(printed, { language: lang, word: printed.word, around, translations }, types);
+  const form = normalizeWord(around.word, lang);
+  const partner = partnerEntry(entry, here, form, lang);
+  if (partner) return partner;
   const pronominal = await pronominalFor(around, lang, printed);
   const fitted = entryShowing(entryWithPronominal(entry, pronominal, translations), { ...shown, translations }, types);
   // A language pack finds a printed form's dictionary form from the sentence; the form alone can be another word (Korean 다가가 "multivalent").
   if (known || pronominal || printed === entry || descriptionOf(lang)?.words?.needsLanguagePack === 'yes') return fitted;
-  return withPrintedSense(fitted, entryShowing(printed, { language: lang, word: printed.word, around, translations }, types), normalizeWord(around.word, lang));
+  return withPrintedSense(fitted, here, form);
+}
+
+/**
+ * The entry a card asks where the sentence prints another word that only shares the level of the saved one
+ * (forms/word-pairs.ts): Spanish "abuela" has the level of abuelo, and is "grandmother". Practice asked abuelo,
+ * "grandfather", over a sentence with "abuela" (simulated readers, 28 Dec 2026). So is "mejor" asked as "better" and not
+ * as bueno, "good", and "mich" as "me" and not as ich, "I". Null where the sentence prints the saved word or a form of
+ * it, or a word with the same definition ("vieja": viejo, "old"). A participle is a form of its verb, whose definition it is asked by.
+ */
+export function partnerEntry(saved: DictionaryEntry, printed: DictionaryEntry, form: string, language: string): DictionaryEntry | null {
+  const here = shownSense(printed);
+  if (!here || senseClass(shownSense(saved) ?? undefined) === 'verb') return null;
+  const isOfForm = printed.definitions.includes(here);
+  const partner = isOfForm ? form : (here.of ?? printed.lemma);
+  if (!partner || !hasLevelOf(language, partner, saved.word) || saved.definitions.some((sense) => sense.text === here.text)) return null;
+  const senses = isOfForm ? printed.definitions : printed.lemmaDefinitions!.filter((sense) => sense.of === here.of);
+  const definitions = senses.filter((sense) => !sense.formOf).map((sense) => ({ ...sense, printed: partner }));
+  return { word: partner, phonetic: isOfForm ? printed.phonetic : '', definitions };
+}
+
+/** The word that a card's entry is of: the partner of the saved word that its sentence prints (partnerEntry), else the saved word. */
+export function wordOfEntry(entry: DictionaryEntry, saved: string): string {
+  return shownSense(entry)?.printed === entry.word ? entry.word : saved;
 }
 
 /**

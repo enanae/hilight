@@ -2,12 +2,14 @@
  * A compound with no entry of its own, defined by its parts (Norwegian sprint N6, 12 Dec): "landsvei" is "country +
  * road". The word panel shows the parts themselves on its line ("land country + vei road"); every other screen that
  * shows a definition (Practice, the Vocabulary list, Sort) had nothing for such a word, so Practice never got past
- * Remember with it and the list showed it blank. This gives them one definition made of the parts' first glosses.
+ * Remember with it and the list showed it blank. This gives them one definition made of the parts' first glosses,
+ * each without its explanation: "banana + leaf", not "banana (fruit or tree) + leaf".
  *
  * Pure.
  */
 import type { DictionaryEntry, LookupResult } from '../types';
 import { firstGlossOf } from '../practice/choices';
+import { meaningParts } from './explanation';
 
 /** A gloss's first sense before a comma ("swing, curve" is "swing"), so that the joined line stays short. */
 function firstPiece(gloss: string): string {
@@ -28,7 +30,7 @@ export function compoundEntry(word: string, parts: readonly DictionaryEntry[]): 
   if (glosses.some((gloss) => !gloss)) return null;
   const head = parts.at(-1)!;
   const partOfSpeech = (head.definitions.find((d) => !d.formOf) ?? head.lemmaDefinitions?.[0])?.partOfSpeech ?? '';
-  return { word, phonetic: '', definitions: [{ partOfSpeech, text: glosses.map((gloss) => firstPiece(gloss!)).join(' + ') }] };
+  return { word, phonetic: '', definitions: [{ partOfSpeech, text: glosses.map((gloss) => meaningParts(firstPiece(gloss!)).gloss).join(' + ') }] };
 }
 
 /**

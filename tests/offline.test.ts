@@ -21,7 +21,7 @@ const BUNDLE = [
 describe('precacheFiles', () => {
   it('leaves out the tables of word forms, which the page fetches and keeps itself', () => {
     // public/forms/ is a folder: the plugin reads public/ one level deep, so it sees "forms" only.
-    const files = precacheFiles(BUNDLE, ['icon.svg', 'forms', 'forms/index.json', 'forms/forms.es.txt.gz', 'forms/NOTICE.txt']);
+    const files = precacheFiles(BUNDLE, ['icon.svg', 'forms', 'forms/tables.json', 'forms/forms.es.txt.gz', 'forms/NOTICE.txt']);
     expect(files.filter((file) => file.startsWith('forms'))).toEqual([]);
   });
 
@@ -315,7 +315,7 @@ describe('language data files', () => {
   it('leave the tables of word forms to the page, which keeps them itself', async () => {
     const worker = await runWorker();
     expect(await worker.request('forms/forms.es.txt.gz')).toBe('left to the browser');
-    expect(await worker.request('forms/index.json')).toBe('left to the browser');
+    expect(await worker.request('forms/tables.json')).toBe('left to the browser');
   });
 });
 

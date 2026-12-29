@@ -29,7 +29,7 @@
 более того	what is more
 более чем	more than
 больше всего	most of all
-больше не	no longer
+больше не	no longer, not any more; never again
 большое спасибо	^ many thanks, thank you very much
 борт о борт	abreast, side by side
 борьба с ветряными мельницами	tilt at windmills
@@ -94,7 +94,7 @@
 в поисках	after (in pursuit of, seeking)
 в полном смысле слова	in every sense of the word
 в пользу	in favour of; for the good of
-в порядке	in order, all right
+в порядке	all right, in order
 в порядке вещей	par for the course; standard, expected, normal, not uncommon
 в последнее время	lately, of late, these days (in recent times)
 в последний момент	in the nick of time
@@ -122,7 +122,7 @@
 в соответствии с	in accordance with
 в состоянии	able, in the position
 в среднем	on average
-в ссоре	at loggerheads ((figuratively) unable to agree; opposing); at issue
+в ссоре	on bad terms, not speaking to each other
 в сущности	essentially
 в таком случае	in that case
 в течение	during, within
@@ -147,8 +147,8 @@
 в эти дни	these days (currently, at present)
 в это время	at the time, at that time; meanwhile, in the meantime
 в этом случае	in this case
-в яблоках	dappled
-в ёлочку	in herringbone pattern
+в яблоках	with round spots (of a grey horse)
+в ёлочку	in a zigzag pattern
 вверх дном	upside down, topsy-turvy; at sixes and sevens
 вверх ногами	upside down, head over heels
 ввести в заблуждение	to misinform, to deceive, to disorient
@@ -217,7 +217,7 @@
 всё время	all the time
 всё ещё	still, yet, as yet
 всё же	still, all the same, nevertheless
-всё равно	it’s all the same; it doesn’t matter; anyway; in any case
+всё равно	anyway, all the same; it doesn't matter (мне всё равно: I don't care)
 всё равно что	as good as (almost completely)
 всё чаще	more and more often
 вход воспрещён	no admittance
@@ -249,20 +249,20 @@
 гол как сокол	absolutely poor (but crafty, resourceful, street-smart)
 головной убор	hat, something worn on the head
 господи боже	^ for God's sake, for Christ's sake, Jesus Christ, dear God, good lord
-град идёт	it’s hailing.
+град идёт	it is hailing
 грешным делом	I must admit, I must confess; I am sorry to say, much as I regret it
 грубо говоря	roughly speaking
 да здравствует	long live!, viva! (for a singular person or thing)
-давать на чай	to tip [with accusative ‘amount of money’ and dative ‘recepient’]
+давать на чай	to give a tip
 давать понять	to let someone understand
 давно не виделись	long time no see (we haven't seen each other for a long time)
 дать знать	to let someone know
-дать на чай	to tip [with accusative ‘amount of money’ and dative ‘recepient’]
+дать на чай	to give a tip
 дать понять	to let someone understand
 двоюродная сестра	cousin (a woman or girl)
 двоюродный брат	cousin (a man or boy)
 делать вид	to pretend
-делать из мухи слона	to make a mountain out of a molehill
+делать из мухи слона	to make a big fuss about something small
 дело в том что	the thing is that
 денно и нощно	day and night (all the time)
 день за днём	from day to day, day after day
@@ -339,7 +339,7 @@
 за границу	abroad (going there)
 за здоровье	^ cheers (toast when drinking, generic but less common)
 за исключением	with the exception of, except, apart from
-за неимением лучшего	faute de mieux
+за неимением лучшего	for want of anything better
 за последнее время	recently, lately, of late
 за решёткой	behind bars; in the slammer
 за рубежом	abroad (as a location)
@@ -360,7 +360,7 @@
 заниматься спортом	to do sport
 зарабатывать на жизнь	to make a living, to bring home the bacon
 заработать на жизнь	to make a living, to bring home the bacon
-затаив дыхание	with bated breath
+затаив дыхание	holding your breath
 здравый смысл	common sense
 земля видна	^ land ahoy
 земля пухом	rest in peace (a blessing for a deceased person)
@@ -430,12 +430,12 @@
 как жалко	^ what a pity!
 как заведённая машина	without pause, ad nauseam, dull as dishwater, monotonously
 как известно	as everyone knows
-как кошка с собакой	at loggerheads (unable to agree; lit., like a cat and a dog)
+как кошка с собакой	like cat and dog, always quarrelling
 как минимум	at least
 как мне сказали	so they say
 как можно	^ it is impossible!
 как можно больше	as much as possible
-как можно быстрее	as soon as possible (as soon as is possible)
+как можно быстрее	as quickly as possible
 как можно скорее	as soon as possible (as soon as is possible)
 как на грех	unfortunately
 как ни крути	any way you slice it, no matter how you look at it
@@ -455,9 +455,9 @@
 как угодно	ad lib, at will, as it pleases; arbitrarily, randomly (without any order or purpose)
 какая жалость	what a pity
 какая сейчас погода	how's the weather?
-каким образом	how, in what way, in what manner
-какого фига	euphemistic form of како́го ху́я (kakóvo xúja)
-какого хрена	euphemistic form of како́го ху́я (kakóvo xúja)
+каким образом	how, in what way
+какого фига	why on earth
+какого хрена	why the hell (rude)
 какого чёрта	why the hell; what the hell
 кануть в лету	to fall into oblivion
 кивнуть головой	to nod
@@ -472,7 +472,7 @@
 кто во что горазд	each in his own way
 кто угодно	anyone
 кто-нибудь здесь говорит по-английски	does anyone here speak English?
-курам на смех	Something ridiculous, silly, or completely unsatisfactory.
+курам на смех	ridiculous, a joke
 курение запрещено	no smoking
 лить как из ведра	to rain buckets
 лицом к лицу	face to face
@@ -568,7 +568,7 @@
 нашей эры	AD, of our era
 не айс	mediocre, so-so
 не ахти	mediocre, so-so
-не без основания	in a valid, well-founded, justified manner
+не без основания	with good reason
 не более	at most, no more than
 не в ладах	at odds (in disagreement, conflicting)
 не в своей тарелке	uncomfortable with something, under the weather; out of place
@@ -587,7 +587,7 @@
 не правда ли	^ isn't it so?
 не раз	more than once, time and again, repeatedly, many a time
 не ровён час	God forbid; you never know
-не спеша	unhurriedly
+не спеша	without hurrying
 не спускать глаз	to keep an eye on
 не стоит благодарности	^ you're welcome, not at all, don't mention it
 не столько	not so much
@@ -623,7 +623,7 @@
 ничего себе	wow
 ничего страшного	it does not matter
 ничтоже сумняшеся	without a shadow of a doubt; asking no question; nothing wavering
-но пасаран	^ no pasarán (slogan, "they shall not pass")
+но пасаран	^ they shall not pass (a slogan)
 о боже	^ oh my God!
 обвести вокруг пальца	to hoodwink, to cheat, to dupe, to swindle
 обводить вокруг пальца	to hoodwink, to cheat, to dupe, to swindle
@@ -647,9 +647,9 @@
 оказывать помощь	to help
 око за око	eye for an eye, tit for tat
 опять же	then again, besides
-оставаться в дураках	to lose at durak; to be made a fool of
+оставаться в дураках	to be made a fool of
 оставить в покое	to leave alone, to leave in peace, to let be
-остаться в дураках	to lose at durak; to be made a fool of
+остаться в дураках	to be made a fool of
 остаться в живых	to survive
 от времени до времени	from time to time, at times, now and then, every now and then, now and again
 от души	from the heart, sincerely; to your heart's content
@@ -713,13 +713,13 @@
 по умолчанию	by default
 по утрам	in the mornings
 по часовой стрелке	clockwise
-по чесноку	honestly, fairly, in an honest/fair way/manner; being honest, being frank
+по чесноку	honestly, to be honest
 повесить язык на плечо	to be extremely tired
 повторение мать учения	practice makes perfect
-под башмаком	henpecked, pussywhipped (submissive to or dominated by your wife or other female partner)
+под башмаком	ordered about by your wife
 под вечер	towards evening
 под влиянием	under the influence of
-под каблуком	henpecked, pussywhipped (submissive to or dominated by your wife or other female partner)
+под каблуком	ordered about by your wife
 под нос	quietly, under your breath
 под открытым небом	open-air
 под руководством	led by
@@ -730,7 +730,7 @@
 подводить итоги	to sum up
 подливать масло в огонь	to add fuel to the fire (worsen a conflict)
 подлить масло в огонь	to add fuel to the fire (worsen a conflict)
-подобным образом	similarly, in a like manner (in a similar style or manner)
+подобным образом	in the same way, similarly
 поезд ушёл	that ship has sailed; it's too late
 пожать плечами	to shrug
 пожимать плечами	to shrug
@@ -817,7 +817,7 @@
 просто так	just like that, for no reason
 против ветра	against the wind
 против часовой стрелки	anticlockwise, counter-clockwise
-проще говоря	in layman's terms; phrased simply, without jargon.
+проще говоря	to put it simply
 проще пареной репы	easy as pie
 проще простого	easy peasy
 пускать на самотёк	to leave unaddressed, to leave to chance, to leave (something) to take/run its course
@@ -855,7 +855,7 @@
 рядом с	next to
 с богом	^ God be with you!, God speed! God go with you, speed!
 с боку на бок	from side to side
-с бухты-барахты	extempore
+с бухты-барахты	suddenly, without thinking
 с глазу на глаз	tête-à-tête, privately
 с днём рождения	^ happy birthday
 с добрым утром	^ good morning
@@ -889,7 +889,7 @@
 с этих пор	immediately, now
 с этого момента	from now on
 с этой точки зрения	from this point of view
-салям алейкум	^ salaam alaikum (Muslim greeting)
+салям алейкум	^ peace be upon you (a Muslim greeting)
 сам по себе	by itself; on your own
 сами с усами	wasn't born yesterday, not a babe in the woods (lit. we have mustaches ourselves)
 само собой	by itself; of course
@@ -919,7 +919,7 @@
 скорей всего	most likely
 скрести по сусекам	to scrape the bottom of the barrel
 слава богу	^ thank God!; thank goodness!
-слава роду	^ "glory to the [Slavic] race", a greeting used by Slavic neopagans and nationalists.
+слава роду	^ glory to our people (a greeting of some Slavic nationalists and followers of the old gods)
 сладких снов	^ sweet dreams
 следующим образом	as follows, thuswise, this way, in the following way
 слово в слово	word for word (in exactly the same words)
@@ -960,14 +960,14 @@
 сыграть роль	to play a part
 сыпать соль на рану	rub salt in the wound, to add insult to injury, to rub it in
 так держать	^ steady as you go, keep her so; keep it up, way to go
-так же	in the same way, just as; also
+так же	in the same way, just as; as (так же хорошо, как: as well as)
 так же как	just as
 так и не	never (он так и не пришёл: he never came)
 так или иначе	one way or another
 так как	since, because
 так называемый	so-called (with or without any connotation)
 так себе	so-so, not very good
-так сказать	so to speak (in a manner of speaking)
+так сказать	so to speak
 так что	so, so that
 таким образом	thus, therefore, in this way
 такова жизнь	such is life
@@ -1004,7 +1004,7 @@
 третьего дня	day before yesterday, two days previously
 тугой на ухо	hard of hearing (having difficulty hearing)
 туда и обратно	back and forth (from one place to another and back again)
-тупой как валенок	dumb as a doornail
+тупой как валенок	very stupid
 тут же	at once; right there
 тут и там	here and there
 тут как тут	there in no time, there at once
@@ -1050,7 +1050,7 @@
 чувствовать себя	to feel
 чувствовать себя как дома	to make yourself at home
 чуть было не	almost
-чуть не	nearly (almost, but not quite), virtually
+чуть не	almost, nearly
 чёрным по белому	clearly, explicitly
 чёрт возьми	^ damn it (rude)
 чёрт ногу сломит	as clear as mud; a can of worms; a real mess

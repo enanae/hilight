@@ -11,8 +11,10 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
 import { continueReading } from '../../continue-reading';
-import { afterToday, MORE_SIZE, practiceToday, wordsAndPhrases, type PracticeToday } from '../../practice-today';
-import { itemsAhead, phraseIdOf, readinessOf, scopeOf, type PagesAhead, type practisedStarts } from '../../warm-up';
+import { afterToday, MORE_SIZE, practiceToday, type PracticeToday } from '../../practice-today';
+import { itemsText, wordsAndPhrases } from '../../practice-round';
+import { phraseIdOf } from '../../../practice/items';
+import { itemsAhead, readinessOf, scopeOf, type PagesAhead, type practisedStarts } from '../../warm-up';
 import { chooseLevel, levelOfItem } from './item-level';
 import { DoneToday } from './DoneToday';
 import { RowWords } from './RowWords';
@@ -107,7 +109,7 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
   return (
     <SessionEnd
       rows={endRows({ lang, config, starts, run, movesLevels, pathOf })}
-      summary={`You practised ${answeredText(answered)}. You got ${formatCount(answered.length - missed.length)} right and missed ${formatCount(missed.length)}.`}
+      summary={`You practised ${itemsText(answered)}. You got ${formatCount(answered.length - missed.length)} right and missed ${formatCount(missed.length)}.`}
       title={chapter ? `Ready for ${chapter}` : endTitle(today)}
       doneToday={!chapter && next ? <DoneToday lang={lang} tomorrow={next.tomorrow} /> : null}
       scope={ahead ? `${scopeOf(ahead)}${run.source === 'ahead' ? '' : ` of ${titleOf(ahead.book)}`}` : ''}
@@ -170,10 +172,4 @@ function warmUpButtonLabel(from: 'book' | 'menu', atBookEnd: boolean, named: boo
   if (atBookEnd) return 'Back to the book';
   if (from === 'menu') return 'Continue reading';
   return named ? 'Start the chapter' : 'Start the next chapter';
-}
-
-/** What was practised, by kind. */
-function answeredText(items: readonly string[]): string {
-  const phrases = items.filter((item) => phraseIdOf(item) !== null).length;
-  return wordsAndPhrases(items.length - phrases, phrases);
 }

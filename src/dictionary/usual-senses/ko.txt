@@ -22,3 +22,470 @@
 싶다	Verb	to want to
 뭐하다	Adjective	to be awkward; 뭐해?: what are you doing?
 개봉하다	Verb	to be released (of a film); to open (a parcel)
+덩이	Noun	lump, chunk
+부리다	Verb	to show (욕심을 부리다: to be greedy); to make a person or an animal work
+호남	Noun	Honam, the south-west of Korea
+이상	Noun	or more (10명 이상: 10 or more people); something strange or wrong
+편하다	Adjective	comfortable, convenient
+만큼	Noun	as much as, enough to
+바라보다	Verb	to look at, to gaze at
+떠올리다	Verb	to think of, to call to mind
+싫다	Adjective	to dislike, to hate
+사이	Noun	between; gap; relationship
+모양	Noun	shape, form
+뵈다	Verb	to see, to meet (somebody you respect)
+안도	Noun	relief
+라는	Determiner	called; that says
+또	Adverb	again, also
+조심스럽다	Adjective	careful, cautious
+계시다	Verb	to be, to stay (of somebody you respect)
+군인	Noun	soldier
+그위	Noun	above it, on top of it
+밑	Noun	bottom; under, below
+바라다	Verb	to hope, to wish
+훨씬	Adverb	much, far (better, more)
+참다	Verb	to bear, to hold back
+헤딩	Noun	header (in football)
+위하다	Verb	to do for the sake of (위해: for, in order to)
+절다	Verb	to limp; to be soaked (in sweat or salt)
+않다	Verb	ending that makes a verb negative (가지 않다: not to go)
+이다	Particle	to be
+세우다	Verb	to set up, to make (a plan); to stand something up; to stop (a car)
+푸르다	Adjective	blue, green
+살아가다	Verb	to live, to get by
+사장님	Noun	boss, head of a company
+당시	Noun	at that time, then
+싫증	Noun	boredom, being tired of something
+급히	Adverb	in a hurry
+사자	Noun	lion
+크리에이티브	Noun	creative
+어쩌다	Verb	to happen to, to end up; to do somehow
+꼭	Adverb	surely, without fail; tightly
+콱	Adverb	hard, tightly, with force
+생선구이	Noun	grilled fish
+웃기다	Verb	to make somebody laugh, to be funny
+조르다	Verb	to pester, to beg; to tighten
+알아채다	Verb	to notice, to sense
+터뜨리다	Verb	to burst; to burst into (tears, laughter)
+꽂다	Verb	to put in, to stick in
+정착하다	Verb	to settle down
+졸리다	Verb	to feel sleepy
+마법	Noun	magic
+태우다	Verb	to burn; to give somebody a ride
+발목	Noun	ankle
+속	Noun	inside
+케냐산	Proper noun	Mount Kenya; from Kenya
+맡다	Verb	to take charge of; to smell
+때문	Noun	because of, reason
+최대한	Adverb	as much as possible
+마다	Particle	every, each (때마다: every time)
+중복	Noun	overlap, repetition; the second of the three hottest days of summer
+소서	Noun	one of the 24 seasonal days, about 7 July
+무상	Noun	being free of charge; impermanence
+이바지	Noun	contribution, service
+대서	Noun	one of the 24 seasonal days, about 23 July
+경품	Noun	free gift, prize
+전가	Noun	shifting blame or a burden to someone else
+서해안	Noun	the west coast (of Korea)
+동해안	Noun	the east coast (of Korea)
+남해안	Noun	the south coast (of Korea)
+관상	Noun	reading a person's face to tell their fortune; enjoying the sight of plants or animals
+곡성	Noun	the sound of wailing
+감염자	Noun	infected person
+부조	Noun	gift of money (at a wedding or funeral); help
+남발	Noun	overuse, handing out too freely
+역류	Noun	flowing backwards
+약수	Noun	mineral water from a spring; divisor (in maths)
+평신도	Noun	lay member of a church
+청명	Noun	one of the 24 seasonal days, about 5 April
+오진	Noun	wrong diagnosis
+선주	Noun	owner of a ship
+샤워기	Noun	shower
+도포	Noun	dopo (long coat men wore in the past); spreading on, applying
+경대	Noun	small dressing table with a mirror
+갑부	Noun	very rich person
+중전	Noun	queen (in the Joseon period)
+줄다리기	Noun	tug of war
+장국	Noun	jangguk (clear soup with soy sauce)
+상소	Noun	appeal to a higher court; letter to the king
+삼천리	Noun	the whole of Korea
+남도	Noun	the southern provinces of Korea
+그따위	Pronoun	that kind of thing (contemptuous)
+구석기	Noun	the Old Stone Age; stone tool of that time
+환각제	Noun	drug that makes you see things
+설원	Noun	field of snow
+상제	Noun	person in mourning for a parent
+백자	Noun	white porcelain
+흰죽	Noun	plain rice porridge
+활옷	Noun	hwarot (red robe a bride wears)
+화투짝	Noun	card for playing hwatu
+화선지	Noun	paper for brush writing and painting
+홑청	Noun	cover for a quilt
+호박엿	Noun	pumpkin toffee
+호랑이띠	Noun	person born in the year of the tiger
+형씨	Pronoun	sir (between men of like age who have just met)
+향가	Noun	hyangga (old Korean songs in verse)
+해물탕	Noun	spicy seafood stew
+핫저고리	Noun	padded traditional jacket
+합환주	Noun	drink a bride and groom share at their wedding
+함진아비	Noun	person who carries the wedding gifts to the bride's home
+하회탈	Noun	wooden mask from Hahoe village
+풍악	Noun	traditional Korean music
+표주박	Noun	small bowl made from a gourd
+포대기	Noun	baby quilt, used for carrying a baby on your back
+팽이치기	Noun	spinning tops (a game)
+팥고물	Noun	mashed red beans for coating rice cakes
+팔보채	Noun	Chinese dish of seafood and vegetables
+팔도강산	Noun	all the land of Korea
+퉁소	Noun	bamboo flute
+툇마루	Noun	narrow wooden porch
+토방	Noun	low earth step in front of a house
+토끼띠	Noun	person born in the year of the rabbit
+태극선	Noun	fan with the red and blue taegeuk sign
+탈놀이	Noun	play with masks
+큰절	Noun	deep bow, down to the floor
+칡차	Noun	kudzu root tea
+치마저고리	Noun	women's traditional skirt and jacket
+측우기	Noun	rain gauge (from the Joseon period)
+춘분	Noun	spring equinox, about 21 March
+추어탕	Noun	loach soup (a small river fish)
+추석빔	Noun	new clothes for the Chuseok holiday
+추분	Noun	autumn equinox, about 23 September
+초복	Noun	the first of the three hottest days of summer
+초롱불	Noun	light of a lantern
+초가삼간	Noun	very small thatched house
+청심환	Noun	pill of herbs that calms you
+청사초롱	Noun	lantern with a red and blue silk cover
+처서	Noun	one of the 24 seasonal days, about 23 August
+창호지	Noun	paper for traditional doors and windows
+차전놀이	Noun	team game with large wooden frames
+쪽마루	Noun	narrow wooden porch
+질화로	Noun	clay pot for burning charcoal
+진간장	Noun	dark soy sauce
+지짐이	Noun	fried pancake
+지신밟기	Noun	New Year custom of treading the ground for good luck
+쥐불놀이	Noun	New Year custom of burning the edges of fields
+쥐띠	Noun	person born in the year of the rat
+줄타기	Noun	walking a tightrope
+주안상	Noun	table laid with drinks and snacks
+죔죔	Noun	opening and closing the hands (said to a baby)
+종묘악	Noun	music for the ceremony at the royal shrine
+족구	Noun	jokgu (volleyball played with the feet)
+조바위	Noun	women's winter hat
+제육볶음	Noun	spicy fried pork
+제사상	Noun	table of food for a ceremony for ancestors
+정신대	Noun	women forced to serve Japan in the Second World War (often meaning the comfort women)
+절편	Noun	flat rice cake with a pattern
+전병	Noun	thin pancake with a filling
+장죽	Noun	long tobacco pipe
+장조림	Noun	beef cooked in soy sauce
+장국밥	Noun	rice in clear beef soup
+잡탕	Noun	soup of mixed ingredients; mixture
+작은북	Noun	small drum, snare drum
+자반	Noun	salted fish
+입하	Noun	the start of summer, about 6 May
+입춘대길	Noun	wish for good luck, written on doors in early spring
+입추	Noun	the start of autumn, about 8 August
+입동	Noun	the start of winter, about 8 November
+인삼주	Noun	ginseng liquor
+음력설	Noun	Lunar New Year
+율무차	Noun	tea made from grain (Job's tears)
+육자배기	Noun	folk song from the south-west of Korea
+육십갑자	Noun	the cycle of sixty years
+윗목	Noun	the cooler end of a heated floor
+원숭이띠	Noun	person born in the year of the monkey
+원삼	Noun	ceremonial robe for women
+용띠	Noun	person born in the year of the dragon
+오자미	Noun	bean bag (for throwing)
+오이지	Noun	pickled cucumber
+오이소박이	Noun	cucumber kimchi with a filling
+엿장수	Noun	toffee seller
+열녀문	Noun	gate built to honour a faithful wife
+열녀	Noun	faithful wife or widow
+연싸움	Noun	kite fight
+여의주	Noun	magic pearl of a dragon
+양띠	Noun	person born in the year of the sheep
+안다리	Noun	inner leg trip (in Korean wrestling)
+아랫목	Noun	the warmest part of a heated floor
+씨름꾼	Noun	Korean wrestler
+쑥국	Noun	mugwort soup
+쌍화탕	Noun	herbal drink for tiredness or a cold
+쌈밥	Noun	rice wrapped in leaves
+싸전	Noun	rice shop
+신파극	Noun	early modern Korean play full of feeling
+신소설	Noun	Korean novels of the early 1900s
+신석기	Noun	the New Stone Age; stone tool of that time
+시루떡	Noun	steamed rice cake with red beans
+술지게미	Noun	grain left over from making rice wine
+술떡	Noun	rice cake made with rice wine
+수육	Noun	boiled meat in slices
+수수팥떡	Noun	millet cake coated with red beans
+수수경단	Noun	millet balls coated with red beans
+수문장	Noun	captain of the gate guards
+수묵화	Noun	ink painting
+수건돌리기	Noun	drop the handkerchief (a game)
+쇠갈비	Noun	beef ribs
+송알송알	Adverb	in drops, in beads
+송송	Adverb	chopped finely; full of small holes
+솟을대문	Noun	tall gate of a large old house
+솟대	Noun	pole with a wooden bird on top
+솜저고리	Noun	traditional jacket padded with cotton
+속적삼	Noun	thin undershirt worn under traditional clothes
+속저고리	Noun	under-jacket of traditional clothes
+속곳	Noun	underpants worn under a traditional skirt
+소한	Noun	one of the 24 seasonal days, about 6 January
+소복	Noun	white traditional clothes, worn for mourning
+소박데기	Noun	wife driven out by her husband
+소만	Noun	one of the 24 seasonal days, about 21 May
+소띠	Noun	person born in the year of the ox
+성황당	Noun	shrine to the god who guards a village
+성싶다	Adjective	to seem, to look as if
+설맞이	Noun	getting ready for the New Year
+생채	Noun	salad of raw vegetables
+생갈비	Noun	fresh ribs, not seasoned
+색동옷	Noun	children's clothes with stripes of many colours
+샅바	Noun	cloth band held in Korean wrestling
+상소문	Noun	letter to the king
+상강	Noun	one of the 24 seasonal days, about 23 October
+삽살개	Noun	sapsal (Korean dog with long hair)
+삼태기	Noun	basket for carrying earth
+삼천리강산	Noun	the whole land of Korea
+삼일장	Noun	funeral on the third day after a death
+삼신할머니	Noun	goddess of childbirth
+삼복더위	Noun	the hottest days of summer
+복더위	Noun	the hottest days of summer
+삼복	Noun	the three hottest days of summer
+살풀이	Noun	dance or ceremony to drive out bad luck
+산수화	Noun	landscape painting
+사약	Noun	poison given by a king as a punishment
+사대문	Noun	the four great gates of old Seoul
+사군자	Noun	plum, orchid, chrysanthemum and bamboo (in painting)
+삐질삐질	Adverb	sweating heavily
+삐끗	Adverb	with a slip, with a twist
+뽕짝	Noun	trot (an old style of Korean pop song)
+불가마	Noun	kiln; very hot sauna
+북어포	Noun	dried pollack in strips
+부침	Noun	ups and downs; frying in a pan
+부채춤	Noun	fan dance
+복주머니	Noun	silk pouch for good luck
+복조리	Noun	bamboo strainer hung up for good luck
+보시기	Noun	small bowl for side dishes
+보리차	Noun	barley tea
+보료	Noun	thick mattress for sitting on
+보따리장수	Noun	pedlar
+병창	Noun	singing while playing an instrument
+별궁	Noun	palace apart from the main one
+베적삼	Noun	light summer top made of hemp
+법하다	Adjective	to be likely, may well be
+범띠	Noun	person born in the year of the tiger
+버섯전골	Noun	mushroom hot pot
+버선코	Noun	pointed toe of a traditional sock
+버들피리	Noun	whistle made from a willow twig
+뱀띠	Noun	person born in the year of the snake
+백중날	Noun	Buddhist festival in the seventh lunar month
+백숙	Noun	chicken boiled in plain water
+방구들	Noun	heated floor of a room
+밥주발	Noun	brass rice bowl
+밥상보	Noun	cloth for covering a table of food
+반상기	Noun	set of dishes for a table
+반닫이	Noun	chest with a front that folds down
+박수무당	Noun	male shaman
+바지저고리	Noun	men's traditional trousers and jacket
+바깥채	Noun	outer building of a house
+밀전병	Noun	thin wheat pancake
+민저고리	Noun	plain traditional jacket in one colour
+문풍지	Noun	paper strip that keeps draughts out
+문갑	Noun	low chest for papers
+문간방	Noun	room beside the gate
+무지개떡	Noun	rice cake in layers of many colours
+몽달귀신	Noun	ghost of a man who died unmarried
+몸뻬	Noun	loose work trousers for women
+목물	Noun	washing your upper body with water
+명란젓	Noun	salted pollack roe
+멸치조림	Noun	anchovies cooked in soy sauce
+멸치젓	Noun	salted anchovies
+메밀국수	Noun	buckwheat noodles
+멍석말이	Noun	beating a person rolled up in a straw mat
+매운탕	Noun	spicy fish stew
+맞절	Noun	bowing to each other
+망건	Noun	headband worn under a traditional hat
+말판	Noun	board for a game
+말복	Noun	the last of the three hottest days of summer
+말띠	Noun	person born in the year of the horse
+막소주	Noun	cheap soju
+막국수	Noun	buckwheat noodles in cold broth
+마패	Noun	badge that gave officials the use of horses
+마당놀이	Noun	folk play in an open yard
+마당극	Noun	play in an open yard
+떡시루	Noun	pot for steaming rice cakes
+떡방아	Noun	mill for making rice cakes
+떡메	Noun	mallet for pounding rice cakes
+떡고물	Noun	coating for rice cakes; small extra gain
+떡값	Noun	holiday bonus; bribe
+떡가루	Noun	flour for rice cakes
+떠꺼머리	Noun	long braided hair of an unmarried person
+땅따먹기	Noun	children's game of winning land
+딱지치기	Noun	game of flipping folded paper squares
+따로국밥	Noun	soup with the rice served separately
+등물	Noun	washing your back with cold water
+들메끈	Noun	cord for tying shoes to the feet
+뒤웅박	Noun	container made from a whole gourd
+된밥	Noun	rice cooked too dry
+되치기	Noun	counter throw (in Korean wrestling)
+돼지띠	Noun	person born in the year of the pig
+동짓날	Noun	winter solstice, about 22 December
+동방예의지국	Noun	land of good manners (an old name for Korea)
+동동주	Noun	rice wine with grains of rice in it
+돌상	Noun	table of food for a child's first birthday
+돌림자	Noun	part of a name shared by one generation of a family
+도라지나물	Noun	seasoned bellflower roots
+도깨비방망이	Noun	goblin's magic club
+댓돌	Noun	stone step in front of a house
+대발	Noun	bamboo blind
+대님	Noun	bands tied round the ankles of traditional trousers
+닭죽	Noun	chicken rice porridge
+닭띠	Noun	person born in the year of the rooster
+단팥죽	Noun	sweet red bean porridge
+다듬이질	Noun	smoothing cloth by beating it with clubs
+뉘엿뉘엿	Adverb	slowly (of the sun going down)
+눌은밥	Noun	browned rice from the bottom of the pot
+농악대	Noun	group playing farmers' music
+놋숟가락	Noun	brass spoon
+놋그릇	Noun	brass bowl
+너와집	Noun	house with a roof of wooden shingles
+너와	Noun	wooden shingle for a roof
+내관	Noun	eunuch at the king's court
+남사당	Noun	travelling group of male entertainers
+나졸	Noun	guard at a government office (in the past)
+나물죽	Noun	rice porridge with greens
+나물국	Noun	soup with greens
+끝동	Noun	coloured band at the end of a sleeve
+꽃상여	Noun	funeral carriage covered with flowers
+꽃가마	Noun	carrying chair covered with flowers
+꽁보리밥	Noun	boiled barley with no rice
+꼭두각시놀음	Noun	puppet play
+꼬리곰탕	Noun	oxtail soup
+까무룩	Adverb	losing consciousness, drifting off
+김장철	Noun	season for making winter kimchi
+김장독	Noun	large pot for winter kimchi
+김장거리	Noun	vegetables for winter kimchi
+길쌈놀이	Noun	weaving game played by women
+기와지붕	Noun	tiled roof
+금가락지	Noun	thick gold ring
+글방	Noun	village school (in the past)
+그믐달	Noun	thin moon at the end of a lunar month
+그믐께	Noun	about the end of a lunar month
+그네뛰기	Noun	swinging on a swing
+귀양지	Noun	place of exile
+귀양살이	Noun	life in exile
+궁체	Noun	brush writing style of the palace
+굿판	Noun	place where a shaman's ceremony is held
+굴렁쇠	Noun	hoop (for rolling along)
+국악기	Noun	traditional Korean instrument
+국밥집	Noun	restaurant serving soup with rice
+구슬치기	Noun	playing marbles
+구들장	Noun	flat stone of a heated floor
+교자상	Noun	large low table
+광복군	Noun	Korean army for independence (1940s)
+관혼상제	Noun	coming of age, wedding, funeral and ancestor ceremonies
+관헌	Noun	government office or official (in the past)
+관아	Noun	government office (in the past)
+관등회	Noun	lantern festival on Buddha's birthday
+관등놀이	Noun	lantern festival on Buddha's birthday
+과인	Pronoun	I (said by a king)
+과거제	Noun	state examinations for officials (in the past)
+곱창전골	Noun	hot pot with beef or pork intestines
+곰방대	Noun	short tobacco pipe
+골마루	Noun	narrow wooden hallway
+곤지	Noun	red spot on a bride's forehead
+곤장	Noun	club for beating criminals (in the past)
+곡우	Noun	one of the 24 seasonal days, about 20 April
+곡소리	Noun	the sound of wailing
+고희	Noun	seventy years of age
+고쟁이	Noun	women's underwear worn under a traditional skirt
+고시조	Noun	old Korean sijo poem
+고수레	Noun	throwing a little food to the spirits before eating
+고무줄놀이	Noun	jumping over an elastic band (a game)
+고려청자	Noun	green porcelain of the Goryeo period
+고려장	Noun	leaving an old parent to die (in old stories)
+고려자기	Noun	porcelain of the Goryeo period
+고따위	Pronoun	that kind of thing (contemptuous)
+고등어자반	Noun	salted mackerel
+간고등어	Noun	salted mackerel
+고두밥	Noun	rice cooked very dry
+고것	Pronoun	that thing (small or cute)
+고거	Pronoun	that thing (small or cute)
+경로석	Noun	seat for older people
+경로사상	Noun	respect for older people
+거적문	Noun	door made of a straw mat
+거적때기	Noun	straw mat
+객주	Noun	merchants' inn (in the past)
+개띠	Noun	person born in the year of the dog
+갖바치	Noun	maker of leather shoes (in the past)
+강술	Noun	alcohol without any food
+강소주	Noun	soju without any food
+강된장	Noun	thick soybean paste stew
+갓끈	Noun	string of a traditional hat
+감주	Noun	sweet rice drink
+갈비찜	Noun	braised ribs
+각설이	Noun	singing beggar (in the past)
+가락엿	Noun	stick of toffee
+가락국수	Noun	thick noodles in soup
+텅	Adverb	completely (텅 비다: to be completely empty)
+무효	Noun	not valid, invalid
+소중히	Adverb	with care, as something precious
+막강	Noun	being very powerful
+소박	Noun	being simple and modest
+농단	Noun	having everything your own way, abusing power
+탈취	Noun	seizing, taking by force; removing a smell
+부진	Noun	being slow or weak (of trade, growth)
+비하	Noun	putting a person down, belittling
+등극	Noun	coming to the throne; reaching the top
+오버	Noun	going too far, overreacting
+마담	Noun	woman who runs a bar or café
+공과	Noun	good points and faults
+달달	Adverb	trembling; by heart (달달 외우다: to learn by heart)
+어김없이	Adverb	without fail
+한탄	Noun	sighing with regret, lament
+엽기	Noun	being bizarre
+유망	Noun	being promising
+중략	Noun	leaving out the middle part
+엄연히	Adverb	clearly, undeniably
+지긋지긋	Adverb	sick and tired of it
+달랑	Adverb	only, just
+순순히	Adverb	without resisting, obediently
+유심히	Adverb	closely, with attention
+벌벌	Adverb	trembling
+빙그레	Adverb	with a gentle smile
+척척	Adverb	quickly and easily; stickily
+물색	Noun	looking for the right person or thing
+아낌없이	Adverb	generously, holding nothing back
+후끈	Adverb	feeling hot
+경원	Noun	keeping your distance from a person
+알록달록	Adverb	with many bright colours
+독차지	Noun	having it all to yourself
+이비인후과	Noun	ear, nose and throat clinic
+경솔	Noun	being careless, being rash
+볼록	Adverb	bulging out
+오목	Adverb	curving inwards
+무표정	Noun	showing no feeling on your face
+농락	Noun	toying with a person
+인색	Noun	being mean with money
+발돋움	Noun	standing on tiptoe; rising to a higher level
+구설수	Noun	bad luck of being gossiped about
+해이	Noun	being slack, lacking discipline
+건성	Noun	half-heartedly; dryness
+개탄	Noun	being deeply sorry about something
+희박	Noun	being thin or very unlikely
+망설임	Noun	hesitation
+구질구질	Adverb	messy and dirty
+감형	Noun	shortening of a prison sentence
+고착	Noun	becoming fixed
+미온	Noun	being lukewarm
+평탄	Noun	being flat and even; being smooth and easy
+선천	Noun	being inborn
+다산	Noun	having many children
+과거사	Noun	things of the past
+긴박	Noun	being urgent and tense
+장염	Noun	stomach bug, inflamed bowels
+움푹	Adverb	sunken, hollow

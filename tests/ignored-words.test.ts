@@ -17,7 +17,7 @@ import { savedWordCount } from '../src/vocab/word-count';
 import { levels } from '../src/app/state';
 
 const bytes = (path: string): Uint8Array => new Uint8Array(readFileSync(resolve(path)));
-const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/index.json'))) as FormsManifest;
+const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/tables.json'))) as FormsManifest;
 const STARTERS = Object.keys(MANIFEST.languages).filter((language) => {
   try {
     return bytes(`public/starters/${language}.epub`).length > 0;

@@ -187,7 +187,7 @@ murah hati	generous
 patah hati	heartbroken
 sakit hati	hurt, offended
 buah hati	darling, beloved child
-isi hati	inmost feelings
+isi hati	what is in your heart, your deepest feelings
 dalam hati	to yourself, silently
 keras kepala	stubborn
 besar kepala	conceited
@@ -303,7 +303,7 @@ sampai jumpa	see you later, goodbye
 kalah suara	to lose a vote
 # Everyday phrases added 27 Dec 2026, each found at least twice in real text. A second reader defined every one from
 # real sentences alone; a phrase the two readings disagreed on is left out.
-ada yang	there are some who; is there anyone who
+ada yang	there is somebody who, there is something that (tidak ada yang: nobody, nothing)
 air laut	sea water
 air terjun	waterfall
 akan tetapi	but, however
@@ -351,7 +351,7 @@ dalam bentuk	in the form of
 dalam hal ini	in this case
 dalam hidup	in life
 dalam jangka panjang	in the long term
-dalam keadaan	in a state of
+dalam keadaan	in a certain state (dalam keadaan baik: in good condition)
 dalam perjalanan	on the way
 dalam rangka	as part of; for the purpose of
 dalam waktu dekat	soon
@@ -625,7 +625,7 @@ dari sana	from there, from over there
 dari situ	from there
 de facto	in fact, though not by law
 de jure	by law
-di sebelah	beside, next to; to (di sebelah timur: to the east)
+di sebelah	next to, beside; on the side (di sebelah kiri: on the left)
 dies natalis	anniversary (of a university)
 empat mata	in private, between two people
 en bloc	as a whole, all together

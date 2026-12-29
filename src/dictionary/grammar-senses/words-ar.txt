@@ -1,6 +1,6 @@
 # Arabic spellings whose own page, or the word they are a form of, gives another definition first (سيتم "to be an
 # orphan", بحاجة "pilgrim"), 26 Dec 2026.
-فإن	Conjunction	so, then
+فإن	Conjunction	then, for, so
 فإني	Conjunction	so I
 ووفقا	Preposition	and according to
 سيتم	Verb	will be done, will be carried out
@@ -243,7 +243,7 @@
 سلق	Noun	boiling (of food)
 سلق	Verb	to boil (food)
 منى	Proper noun	Mona (a first name)
-العربية	Adjective	Arab, Arabic; the Arabic language
+العربية	Adjective	Arab, Arabic
 بتشجيع	Noun	with the encouragement of
 باسمه	Noun	in his name, in its name
 التفخيم	Noun	praise that makes something sound grand
@@ -641,7 +641,7 @@
 والبس	Verb	and put on, and wear (a command); and I wear
 الدجاجة	Noun	the hen, the chicken
 لنقم	Verb	let's do; let's get up
-الخاص	Adjective	special, private (الخاص بنا: our own)
+الخاص	Adjective	private, own (بيتي الخاص: my own house); special
 تعيرهم	Verb	she lends them, you lend them
 تعثر	Verb	she stumbles, he stumbled (تعثر على: she finds, he found)
 يوما	Noun	a day; one day, once
@@ -783,7 +783,7 @@
 نوبل	Proper noun	Nobel (جائزة نوبل: the Nobel Prize)
 الترجيح	Noun	preference (ركلات الترجيح: penalty kicks)
 دور	Noun	role, part; turn (in a game)
-الخاصة	Adjective	special, private (الخاصة بك: your own)
+الخاصة	Adjective	private, own (سيارتي الخاصة: my own car); special
 نيام	Adjective	asleep (of several people)
 حصل	Verb	it happened; he got, he obtained
 ثانية	Adverb	again, a second time; also: a second (of time)
@@ -856,3 +856,92 @@
 إياها	Pronoun	it, her, them (as the object)
 إما	Conjunction	either
 أنهن	Conjunction	that they (women)
+كتبها	Verb	he wrote it
+عائدة	Adjective	returning, coming back
+الارتباك	Noun	confusion, embarrassment
+بالحزن	Noun	with sadness, sadly
+المنصهر	Adjective	melted, molten
+ييأس	Verb	to despair, to give up hope
+شغوفة	Adjective	passionate, very fond
+مدويا	Adjective	loud, ringing out
+بفضل	Preposition	thanks to
+شيئا	Noun	something, anything
+بشيء	Noun	something, anything
+الإنجليزية	Noun	English (language)
+الإنجليزية	Adjective	English
+الجميع	Noun	everyone, everybody
+البارحة	Adverb	yesterday, last night
+الحقيقة	Noun	the truth, the fact
+بالحقيقة	Noun	the truth, the fact
+التلفاز	Noun	television, TV
+تنس	Noun	tennis
+الجامعة	Noun	the university
+بالأمس	Adverb	yesterday
+واحدة	Adjective	one, a single
+الحي	Noun	neighbourhood
+الحي	Adjective	alive, living
+الرسالة	Noun	the letter, the message
+رسائل	Noun	letters, messages
+الرسائل	Noun	letters, messages
+لمدة	Preposition	for (a length of time)
+المفاتيح	Noun	the keys (لوحة المفاتيح: keyboard)
+البعض	Noun	some people (بعضنا البعض: each other)
+السادسة	Adjective	sixth; six o'clock
+الخامسة	Adjective	fifth; five o'clock
+العاشرة	Adjective	tenth; ten o'clock
+دعونا	Verb	let us, let's
+دعنا	Verb	let us, let's
+دعني	Verb	let me, leave me
+دعى	Verb	to invite; to call
+وماري	Proper noun	and Mary
+كلاب	Noun	dogs
+المحتمل	Adjective	likely, probable (من المحتمل: probably)
+الغربية	Adjective	western, west
+بأني	Conjunction	that I
+بأنك	Conjunction	that you
+أنك	Conjunction	that you
+إنك	Conjunction	you are, that you are
+يوميا	Adverb	every day, daily
+مهمة	Adjective	important
+مهمة	Noun	task, mission
+بجد	Adverb	hard, seriously (يعمل بجد: he works hard)
+أطول	Adjective	taller, longer; tallest, longest
+نوم	Noun	sleep (غرفة النوم: bedroom)
+الدرس	Noun	the lesson
+دروسا	Noun	lessons
+العربيه	Noun	Arabic (language)
+العربية	Noun	Arabic (language)
+العربي	Adjective	Arab, Arabic
+باللغة	Noun	in the language (باللغة العربية: in Arabic)
+قابلته	Verb	I met him
+الثانوية	Adjective	secondary (المدرسة الثانوية: high school)
+الراحة	Noun	rest, comfort
+بنفسه	Noun	by himself
+نفسك	Noun	yourself
+مثالية	Adjective	perfect, ideal
+القسم	Noun	the department, the section, the class
+متن	Noun	board (على متن: on board)
+مدى	Noun	extent, range (مدى الحياة: for life)
+رأيته	Verb	I saw him, I saw it
+رأيتها	Verb	I saw her, I saw it
+سألته	Verb	I asked him
+ممتع	Adjective	fun, enjoyable
+الفطور	Noun	breakfast
+الدرجة	Noun	degree, grade (لهذه الدرجة: so much)
+أحدهم	Pronoun	someone, one of them
+ربطة	Noun	tie (ربطة عنق: necktie); bundle
+رفاق	Noun	friends, mates
+تراه	Verb	you see him, you see it
+بالدخول	Noun	to enter, entering
+حل	Noun	solution
+حل	Verb	to solve
+نقل	Verb	to move, to take to
+الأقراص	Noun	the pills, the discs
+آن	Noun	time (الآن: now)
+المفضلة	Adjective	favourite
+العشرين	Numeral	twenty, twentieth
+كف	Verb	to stop (كف عن: to stop doing)
+رجاء	Adverb	please
+رجاء	Noun	hope; request
+درس	Verb	to study, to learn
+درس	Noun	lesson

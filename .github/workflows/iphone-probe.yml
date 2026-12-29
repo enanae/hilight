@@ -166,7 +166,7 @@ jobs:
             xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
           done
           if [ "$HAND" = yes ]; then
-            (TEST_RUNNER_FINGER_FOLDER="$PWD/ios-probe-out/finger" xcodebuild test-without-building -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build > ios-probe-out/hand.log 2>&1 &)
+            (sh tools/ios-probe/finger/start.sh "$UDID" "$PWD/ios-probe-out/finger" > ios-probe-out/hand.log 2>&1 &)
           fi
           # 45 minutes: typing in every field takes 18, and took 27 on a busy Mac (28 Dec 2026).
           for i in $(seq 1 540); do

@@ -380,6 +380,9 @@ const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_S
 /** What some Turkish spellings followed in version 2.5.0: adamda "on the man" was a form of ada "island", ördüler "they knitted" of örtmek "to cover". */
 const TURKISH_IN_2_5: readonly (readonly [spelling: string, word: string])[] = [
   ['adamda', 'ada'], ['birleştirdiler', 'birleştirtmek'], ['koşturdular', 'koşturtmak'], ['latince', 'latince'], ['soğudular', 'soğutmak'], ['ördüler', 'örtmek'],
+  ['bayıldılar', 'bayıltmak'], ['belirdiler', 'belirtmek'], ['bitirdiler', 'bitirtmek'], ['dayadılar', 'dayatmak'], ['ettirdiler', 'ettirtmek'],
+  ['fırladılar', 'fırlatmak'], ['güdüler', 'gütmek'], ['ilerlediler', 'ilerletmek'], ['listelemiş', 'liste'], ['patladılar', 'patlatmak'],
+  ['programladılar', 'programlatmak'], ['yaradılar', 'yaratmak'], ['yöneldiler', 'yöneltmek'], ['şaşırdılar', 'şaşırtmak'],
 ];
 
 const words = (text: string): readonly string[] => text.split(' ');

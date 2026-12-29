@@ -209,8 +209,8 @@
 всё	Adverb	still (as in всё ещё)
 всех	Pronoun	everyone, all
 всем	Pronoun	to everyone, to all (всем привет: hi, everyone); everything (всем доволен: happy with everything)
-всего	Pronoun	everything, of all
 всего	Adverb	only, in all
+всего	Pronoun	everything, of all
 весь	Determiner	all, the whole
 вся	Determiner	all, the whole
 всю	Determiner	all, the whole

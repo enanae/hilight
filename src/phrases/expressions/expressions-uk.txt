@@ -13,7 +13,7 @@
 будьте здорові	bless you; cheers
 більш або менш	more or less
 більш-менш	more or less
-більше не	no longer
+більше не	no longer, not any more; never again
 більше того	what is more
 в будь-якому випадку	in any case
 в будь-якому разі	in any case
@@ -62,7 +62,7 @@
 все добре	everything is fine
 все ж	still, all the same
 все ж таки	still, all the same
-все одно	all the same; it makes no difference
+все одно	anyway, all the same; it makes no difference (мені все одно: I don't care)
 все частіше	more and more often
 все ще	still
 все-таки	still, all the same
@@ -82,7 +82,7 @@
 вірити в	to believe in
 вітаю вдома	^ welcome home
 віч-на-віч	face to face, alone together
-вічна пам'ять	^ "eternal memory", an interjection wishing a blessing to the deceased.
+вічна пам'ять	^ may they always be remembered (said of the dead)
 гаяти час	to waste time
 героям слава	^ glory to the heroes (said by Ukrainians in answer to glory to Ukraine)
 глухий кут	dead end
@@ -238,7 +238,7 @@
 минулого року	last year
 минулого тижня	last week
 мова йде про	it is about
-може бути	maybe; can be
+може бути	may be, can be; maybe
 мріяти про	to dream of
 між іншим	by the way
 на власні очі	with your own eyes
@@ -309,7 +309,7 @@
 незважаючи на те що	although
 нема диму без вогню	there's no smoke without fire
 нема за що	you're welcome
-нема лиха без добра	a blessing in disguise, something bad that has a good result.
+нема лиха без добра	every cloud has a silver lining
 немає за що	^ you're welcome, don't mention it
 неозброєним оком	with the naked eye
 нехай щастить	^ good luck!
@@ -409,7 +409,7 @@
 рано вранці	early in the morning
 рано чи пізно	sooner or later
 робити вигляд	to pretend
-робити з мухи слона	to make a mountain out of a molehill
+робити з мухи слона	to make a big fuss about something small
 рік у рік	year after year
 річ у тому	the thing is
 річ у тім	the thing is
@@ -444,7 +444,7 @@
 так собі	so-so, not very good
 так тримати	^ Well done!; Keep it up!
 так чи інакше	one way or another
-так єс сі	^ An expression of strong approval.
+так єс сі	^ yes, exactly!
 таким чином	in this way, thus
 те саме	the same thing
 теплою рукою	during your lifetime, before death

@@ -30,7 +30,7 @@ này	Determiner	this
 đó	Determiner	that
 đó	Pronoun	that, it, there
 kia	Determiner	that (over there)
-ấy	Determiner	that (the one mentioned)
+ấy	Determiner	that (anh ấy: he; cô ấy: she)
 đây	Pronoun	this, here
 đã	Auxiliary	(past: did, has done)
 sẽ	Auxiliary	will
@@ -65,8 +65,8 @@ vào	Verb	go in, enter
 lại	Adverb	again
 lại	Particle	back, again (trả lại: to give back); to come (lại gần: to come near)
 lại	Verb	come over, come back
-nên	Conjunction	so, therefore
 nên	Auxiliary	should
+nên	Conjunction	so, therefore
 vì	Conjunction	because
 bởi vì	Conjunction	because
 vì vậy	Conjunction	so, therefore

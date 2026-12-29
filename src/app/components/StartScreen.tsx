@@ -409,7 +409,7 @@ function PracticeRow({ done }: { done: boolean }) {
 }
 
 /**
- * Practice, and right under it one round (practice-round.ts): the words due, or the new words from the reader's
+ * Practice, and right under it one round (practice-round.ts): the words and phrases due, or the new ones from the reader's
  * reading, never the size of the whole pile. It starts at once; once practised, the words are no longer offered.
  */
 function PracticeRows() {
@@ -427,7 +427,7 @@ function PracticeRows() {
       {round.length > 0 && (
         <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round, 'home')}>
           <Icon name="play" size={22} />
-          <span class="start-row-label">{practiseLabel(round.length, 'words', words + phrases > 0)}</span>
+          <span class="start-row-label">{practiseLabel(round, words + phrases > 0)}</span>
         </button>
       )}
     </>

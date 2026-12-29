@@ -111,7 +111,7 @@ export async function answerRequest(session, event, { origin, fixtures, unexpect
   if (url.origin === origin && url.pathname.startsWith(FORMS_PATH) && formTables !== 'real') {
     if (formTables === 'small') return session.send('Fetch.continueRequest', { requestId, url: url.href.replace(FORMS_PATH, SMALL_FORMS_PATH) });
     // A list with no tables, so that nothing is fetched and nothing is logged as a failed load.
-    if (url.pathname.endsWith('/index.json')) return fulfill(session, requestId, 200, { format: 1, built: '', notice: 'NOTICE.txt', languages: {} });
+    if (url.pathname.endsWith('/tables.json')) return fulfill(session, requestId, 200, { format: 1, built: '', notice: 'NOTICE.txt', languages: {} });
     return fulfill(session, requestId, 404, 'Not found', [{ name: 'Content-Type', value: 'text/plain' }]);
   }
   if (url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:') {

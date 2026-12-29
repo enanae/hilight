@@ -34,7 +34,7 @@ async function main(): Promise<void> {
   if (language === 'vi') await loadVietnameseWords();
   if (language === 'th') await loadThaiWords(async (url) => new Response(readFileSync(`public/words/${url.split('/').pop()}`)));
   const patterns = parsePatterns(readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8'));
-  const index = JSON.parse(readFileSync('public/forms/index.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
+  const index = JSON.parse(readFileSync('public/forms/tables.json', 'utf8')) as { languages: Record<string, { files: { path: string }[] }> };
   const tables = (index.languages[language]?.files ?? []).map((file) => parseFormTable(gunzipSync(readFileSync(`public/forms/${file.path}`)).toString('utf8')));
   let usual: ReadonlyMap<string, string> = new Map();
   try {

@@ -8,7 +8,7 @@
 أراك لاحقا	^ see you later (said to a man)
 أرضية ملائمة	breeding ground, fertile ground
 أريد أن	I want to
-أستغفر الله	astaghfirullah, I ask God for forgiveness; to do istighfar.
+أستغفر الله	I ask God for forgiveness
 أسطوانة مشروخة	broken record
 أصيب بجروح	to be wounded
 أضعف الإيمان	the least you can do to support a cause
@@ -19,7 +19,7 @@
 أكثر من	more than
 أكثر من اللازم	too much, more than needed
 أكرم من حاتم	extremely generous
-أكل الدهر عليه وشرب	To be worn out, aged, or rendered obsolete by the passage of time.
+أكل الدهر عليه وشرب	worn out, out of date, from another time
 ألا إن	truly, verily, surely
 أليس كذلك	^ isn't it?, isn't it so?
 أم لا	or not
@@ -106,7 +106,7 @@
 الله أعلم	God knows
 الله أكبر	God is greater; oh my God
 اللهم إلا	except perhaps, unless
-اللهم عجل لوليك الفرج	O God, hasten the reappearance for Your guardian [i.e. Muhammad al-Mahdi].
+اللهم عجل لوليك الفرج	O God, let the Mahdi return soon (a Shia prayer)
 المزيد من	more, more of
 المملكة المتحدة	the United Kingdom
 الهاتف المحمول	mobile phone
@@ -115,11 +115,11 @@
 انقلب على عقبيه	to turn on your heel, to turn tail
 بأبهى حلة	to the nines, to the hilt, at its best, at its finest
 بأي حال من الأحوال	in any way; with a negative: in no way
-بإذن الله	"If God permits", "by God's leave"; God willing.
+بإذن الله	God willing, if God allows it
 باسم الله	in the name of God
 بالإضافة إلى	in addition to
 بالإضافة إلى ذلك	in addition to that, besides
-بالرغم من	despite; in spite of
+بالرغم من	despite, in spite of; although
 بالقرب من	near, close to
 بالنسبة إلى	as for; regarding
 بالنسبة ل	for, as for
@@ -160,7 +160,7 @@
 بل و	moreover, furthermore, not only … but also
 بلا شك	without doubt, undoubtedly
 بلغ السيل الزبى	the matter has become unbearable, reached its limit; enough is enough
-بلغت القلوب الحناجر	felt extreme fear.
+بلغت القلوب الحناجر	everyone was terrified
 بما أن	because, since, as
 بما في ذلك	including
 بما فيها	including
@@ -171,7 +171,7 @@
 بين المطرقة والسندان	between the hammer and the anvil; between a rock and a hard place
 بين بين	in-between, lying between, neither one thing nor the other
 بين حين وآخر	from time to time, at times, now and then, occasionally, once in a while
-بين شقي الرحى	between two millstones
+بين شقي الرحى	caught between two bad choices
 بين فكي الكماشة	between the hammer and the anvil; between a rock and a hard place
 بين ليلة وضحاها	in a short period of time, overnight, suddenly
 بين يدي	in front of, before
@@ -190,7 +190,7 @@
 جيئة وذهابا	back and forth
 حاضرا وماضيا	then and now, now and in the past
 حاضرا ومستقبلا	now and in the future, at present and in the future, presently and in the future
-حبذا لو	^ how great would it be..
+حبذا لو	^ how good it would be if
 حتى الآن	so far; until now
 حتى اليوم	until today, still today
 حتى بعد	even after
@@ -223,7 +223,7 @@
 رحمه الله	may God have mercy on him (said after the name of a dead person)
 رد فعل	reaction
 ردود الفعل	reactions
-رش السكر على الموت	to gild the pill
+رش السكر على الموت	to make something bad sound nice
 رش الملح على الجرح	to rub salt in the wound
 رضي الله عنه	may God be pleased with him (said after the name of a companion of the Prophet)
 رغم أن	although
@@ -232,7 +232,7 @@
 سبيل المثال	example (على سبيل المثال: for example)
 سرا وجهارا	secretly and openly
 سرا وعلنا	secretly and openly
-سرعان ما	soon, how quickly..!, before long; no sooner had he....than...
+سرعان ما	soon, before long
 سلام الله عليه	peace of God be upon him; a eulogy used after mentioning the names of holy persons
 سلسلة من	a series of
 سيارة أجرة	taxi
@@ -255,7 +255,7 @@
 صبحك الله بالخير	^ good morning
 صدق أو لا تصدق	believe it or not
 صلى الله عليه وسلم	God shower blessing and well-being upon him and grant him peace
-صنع من الحبة قبة	to make a mountain out of a molehill
+صنع من الحبة قبة	to make a big fuss about something small
 ضرب في الأرض	to travel
 ضرب من ضروب الخيال	unimaginable, pipe dream
 طفح الكيل	enough is enough
@@ -280,11 +280,11 @@
 على أساس	on the basis of, based on
 على أي حال	anyway, anyhow, at any rate
 على إثر	following on, immediately after
-على الأرجح	most likely
+على الأرجح	probably, most likely
 على الأقل	at least
 على الإطلاق	at all; ever (أغرب تجربة على الإطلاق: the strangest experience ever)
 على الإنترنت	on the internet, online
-على الرغم من	despite; in spite of
+على الرغم من	despite, in spite of; although
 على الرغم من أن	although, even though
 على الرغم من ذلك	even so, despite that
 على الشيوع	in common, possessed jointly
@@ -356,7 +356,7 @@
 في البداية	at first, in the beginning
 في البين	in the meantime, meanwhile
 في الحقيقة	in fact, actually
-في الخارج	abroad
+في الخارج	outside, out; abroad
 في السابق	before, in the past
 في السنوات الأخيرة	in recent years
 في الغالب	mostly, usually
@@ -444,7 +444,7 @@
 كم عمر	how old
 كم من الوقت	how long
 كما أن	moreover; just as
-كما تدين تدان	As you sow, so shall you reap.
+كما تدين تدان	you will be treated as you treat others
 كما لو أن	as though, as if
 كما هو الحال	as is the case
 كما وكيفا	quantitatively and qualitatively
@@ -454,17 +454,17 @@
 لأول مرة	for the first time
 لا أحد	nobody, no one
 لا بأس	it is not a problem, it is all right, it can't hurt; a rather large, quite a few
-لا بد	It is necessary; must, inevitably
+لا بد	must; it is necessary; surely
 لا بد أن	must, there must be
 لا بد من	it is necessary to, must (كان لا بد من: had to)
 لا تزال	still (is, does)
 لا توجد	there is no, there are no
 لا جدال في أن	there is no doubt that
 لا جرم	certainly, surely, no doubt, undoubtedly
-لا حبذا لو	^ how bad would it be..
+لا حبذا لو	^ how bad it would be if
 لا سمح الله	^ God forbid
 لا سيما	especially
-لا شك	there is no doubt, without doubt
+لا شك	no doubt, surely, there is no doubt
 لا شيء	nothing
 لا غير	only, just, nothing besides that, nothing more, nothing else, merely
 لا فض فوك	How well you've spoken!, well said
@@ -489,8 +489,8 @@
 للحيطان آذان وللشوارع ألسنة	walls have ears
 للمرة الأولى	for the first time
 لله في خلقه شؤون	God works in mysterious ways
-لم تعد	no longer (لم تعد تهديدًا: is no longer a threat)
-لم يعد	no longer
+لم تعد	no longer, not any more (لم تعد تهديدًا: is no longer a threat)
+لم يعد	no longer, not any more
 له كل المجد	all glory be to him (said after the name of Christ)
 لو سمحت	please
 ليت شعري	I wish I knew
@@ -510,7 +510,7 @@
 ما اسمك	what is your name?
 ما زال	still (is, does)
 ما زلت	still (ما زلت أنتظر: I am still waiting)
-ما شاء الله	mashallah:
+ما شاء الله	how wonderful, what God has willed (said to praise without envy)
 ما غير	only, just, nothing besides that, nothing more, nothing else, merely
 ما قبل التاريخ	prehistoric
 ما لا يقل عن	at least, no fewer than
@@ -545,7 +545,7 @@
 مما أدى إلى	which led to, resulting in
 مما يجعل	which makes
 مما يعني	which means
-من أجل	for, in order to (من أجل السلام: for peace)
+من أجل	for, for the sake of (من أجل السلام: for peace); in order to
 من أصل	out of (ثلاث نقاط من أصل أربع: three points out of four); of … origin (من أصل كوري: of Korean origin)
 من أين	where from, from where
 من الآن فصاعدا	henceforth, from now on, hereafter
@@ -584,7 +584,7 @@
 من عدمه	or not
 من غير	not (من غير الواضح: it is unclear); without
 من فضلك	please (“interjection to make commands polite”)
-من قبل	by (whoever does it); before
+من قبل	before, earlier; by (whoever does it)
 من ناحية	on the one hand; in terms of
 من ناحية أخرى	on the other hand
 من هنا	from here
@@ -620,11 +620,11 @@
 واسع النطاق	wide, widespread
 واسعة النطاق	wide-scale, widespread
 وجهة نظر	point of view
-وجودا وعدما	in presence and absense, presently and absently
+وجودا وعدما	whether it is there or not
 وسائل الإعلام	the media
 وسائل التواصل الاجتماعي	social media
 وضعت الحرب أوزارها	the war has ended
-وعليكم السلام	^ And upon you be peace.
+وعليكم السلام	^ peace be upon you too (the answer to السلام عليكم)
 وقع على عاتق	to fall on someone (as a duty), to be someone's responsibility
 وقف إطلاق النار	ceasefire
 ولا سيما	especially

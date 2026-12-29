@@ -130,8 +130,8 @@ dytten	Noun	honking, the sound of a horn
 kørte	Verb	drove; ran
 skred	Verb	slipped, slid (skred frem: went on)
 skred	Noun	slide, landslide
-spiller	Noun	player
 spiller	Verb	play, plays
+spiller	Noun	player
 nikkede	Verb	nodded; headed (a ball)
 red	Verb	rode; make! (red op: make the bed)
 redt	Verb	made (redt op: made the bed); combed
@@ -186,3 +186,20 @@ høj	Adjective	high, tall; loud; also: a hill
 ret	Noun	right; court (of law); dish (of food); also: quite, rather
 vuggede	Verb	rocked, swayed
 dovne	Adjective	lazy
+# Words that share a level with another word (chica with chico), whose definition came first (29 Dec 2026).
+færreste	Adjective	fewest (de færreste: very few people)
+helst	Adverb	preferably, most of all
+mindst	Adverb	least; at least
+hader	Verb	hate, hates (jeg hader: I hate)
+lufter	Verb	walks (a dog); airs
+luftede	Verb	walked (a dog); aired
+lufte	Verb	to walk (a dog); to air
+sjældent	Adverb	seldom, rarely
+evigt	Adverb	forever, eternally
+gid	Adverb	I wish, if only
+glæder	Verb	pleases; looks forward (glæder sig: looks forward to something)
+findes	Verb	exists, is found (der findes: there is)
+ondt	Noun	pain (det gør ondt: it hurts); evil
+flydende	Adjective	fluent; liquid, floating
+herren	Noun	the gentleman, the man
+herren	Proper noun	the Lord (God)

@@ -47,7 +47,11 @@ export const DUTCH = describeReading({
     `),
     notThisPhrase: {
       mostlyLiteral: /^(?:het|'t)\s\p{L}+n$/iu,
+      // "wat ben je aan het doen?": what are you doing?
+      notAfter: { 'het doen': new Set(['aan']) },
       notBefore: {
+        // "hou je van sport?": do you like sport? Its je is you, not yourself.
+        'zich houden': wordSet('van ervan er niet iets een het de hand handen mond nog meer echt werkelijk'),
         'het bekijken': new Set(['van']),
         // "in het vervolg op", "in het vervolg hiervan": in what follows it.
         'in het vervolg': new Set(['op', 'van', 'hiervan', 'daarvan']),

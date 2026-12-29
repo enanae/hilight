@@ -11,8 +11,7 @@ ke	Preposition	to
 dari	Preposition	from
 dari	Preposition	of
 dari	Preposition	than (in comparisons)
-untuk	Preposition	for
-untuk	Preposition	to, in order to
+untuk	Preposition	for; to, in order to
 dengan	Preposition	with
 dengan	Preposition	by, by means of
 ini	Determiner	this, these
@@ -58,7 +57,7 @@ mau	Auxiliary	going to, about to
 ingin	Verb	to want
 perlu	Verb	to need, to need to
 perlu	Adjective	necessary
-mungkin	Adverb	maybe, perhaps
+mungkin	Adverb	maybe, perhaps, probably; possible
 mampu	Verb	to be able to
 sempat	Auxiliary	have the time or chance to
 sempat	Auxiliary	(did, for a short while)
@@ -90,7 +89,7 @@ suatu	Article	a, a certain
 sesuatu	Pronoun	something
 seseorang	Pronoun	someone
 satu	Numeral	one
-buah	Classifier	(counts things)
+buah	Classifier	counting word for things (dua buah kursi: two chairs)
 buah	Noun	fruit
 orang	Noun	person, people
 orang	Classifier	(counts people)
@@ -117,8 +116,7 @@ setelah	Conjunction	after
 sesudah	Conjunction	after
 sejak	Conjunction	since
 sambil	Conjunction	while (doing something else)
-selama	Conjunction	during, for (a time)
-selama	Conjunction	as long as, while
+selama	Conjunction	for, during (a time); as long as, while
 sementara	Conjunction	while, whereas
 sementara	Adjective	temporary
 sampai	Preposition	until, up to

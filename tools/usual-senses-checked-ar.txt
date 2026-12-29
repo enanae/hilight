@@ -502,7 +502,7 @@
 جولة	Noun	tour, trip; round
 جوهر	essence
 جيران	Noun	neighbours
-حادث	event
+حادث	Noun	accident; incident
 حاشدة	massing
 حافظ	Verb	(على) to preserve, to keep, to maintain
 حالة	case
@@ -540,7 +540,7 @@
 حفل	Noun	ceremony, party, concert
 حق	right
 حقوقي	Adjective	of rights, legal
-حقيقة	fact
+حقيقة	Noun	truth, fact
 حكام	ruler
 حكم	Noun	rule, government; judgement, sentence
 حكم	Verb	to rule, to govern; to judge, to sentence
@@ -932,7 +932,7 @@
 لمؤسسة	foundation
 لمطالب	demand
 لنشر	publishing
-لوحة	Noun	painting; board, sign, panel
+لوحة	Noun	painting; board, sign (لوحة المفاتيح: keyboard)
 مؤثرة	influential
 مؤسسة	institution
 مؤكدا	assert

@@ -129,6 +129,20 @@ describe('a note in brackets on where a name came from', () => {
     ]) expect(readableDefinition(kept)).toBe(kept);
   });
 
+  it('puts the explanation of an English word in brackets, as on the Thai and Indonesian pages', () => {
+    expect(readableDefinition('screen: surface on which pictures may be displayed.')).toBe('screen (surface on which pictures may be displayed)');
+    expect(readableDefinition('to avoid: to keep away (from); to stay away (from)')).toBe('to avoid (to keep away (from); to stay away (from))');
+    expect(readableDefinition('force, coercion: the use of bodily power to make somebody do something')).toBe('force, coercion');
+    for (const kept of [
+      'hollow container: bowl, vessel, etc.',
+      'judicial officer: judge, justice, etc.',
+      'to take by force: to usurp, to seize, to rob, etc.',
+      'gold coin: dinar',
+      'female equivalent of raposo: vixen (female fox)',
+      'flamme opp: to flare up, leap into flame',
+    ]) expect(readableDefinition(kept)).toBe(kept);
+  });
+
   it('leaves out what a small word is for, before the words that say what it means', () => {
     expect(readableDefinition('denotes location; above, over')).toBe('above, over');
     expect(readableDefinition('introduces a clause of doubt: as if, that supposedly')).toBe('as if, that supposedly');

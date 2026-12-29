@@ -11,7 +11,7 @@
  */
 
 /** Raised with a change to how a dictionary's page is read or a word is looked up, or to the shape of an entry. */
-const DEFINITIONS = 27;
+const DEFINITIONS = 29;
 /** The oldest definitions still shown while a fresh copy is looked up in the background; older ones are deleted. */
 const OLDEST_DEFINITIONS_SHOWN = 6;
 

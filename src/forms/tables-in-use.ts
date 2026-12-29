@@ -22,6 +22,8 @@ export interface TableAnswer {
   pronouns?: true;
   /** The first candidate is the word the spelling usually is, counted in real text (usual.ts), not only the table's order. */
   counted?: true;
+  /** The first candidate is the word whose level this one has by the list of words that share a level (word-pairs.ts): looking the word up changes nothing. */
+  paired?: true;
 }
 
 /** What a table says about a word: lookUpForms in registry.ts. */

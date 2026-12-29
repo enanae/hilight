@@ -30,8 +30,8 @@ por delante de	in front of, ahead of
 en vísperas de	on the eve of
 a primeros de	at the beginning of (a month)
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
-por lo que	so, therefore
-ya no	no longer
+por lo que	so, therefore; for what, for which
+ya no	no longer, not any more
 todo el mundo	everyone
 hasta que	until
 como si	as if
@@ -159,7 +159,7 @@ tener sed	to be thirsty
 tener frío	to be cold (a person)
 tener calor	to be hot (a person)
 tener suerte	to be lucky
-tener éxito	to be successful
+tener éxito	to be successful, to succeed
 tener la culpa	to be to blame
 tener paciencia	to be patient
 tener vergüenza	to be ashamed, to be shy
@@ -225,7 +225,7 @@ negarse a	to refuse to
 atreverse a	to dare to
 empezar a	to start to
 comenzar a	to start to
-llegar a	to arrive at; to manage to; to become
+llegar a	to arrive at, to get to, to reach; to manage to, to become
 llegar tarde	to be late
 de tal manera que	so that, in such a way that
 hace falta	it is needed, it is necessary
@@ -249,12 +249,12 @@ ponerse a la venta	to go on sale
 ponerse a disposición	to offer to help
 dejar de	to stop doing something
 desde hace	for, since (desde hace un año: for a year)
-ponerse a	to start doing something
+ponerse a	to start (ponerse a llorar: to start crying)
 dar miedo	to scare, to frighten
 dar vergüenza	to be embarrassing
 hacer cola	to line up, queue up
 prestar atención	to pay attention, take notice
-tener cuidado	to take care
+tener cuidado	to be careful, to take care
 tener lugar	to take place, to occur
 tener sentido	to make sense, to add up, to have meaning
 lo mismo	the same, the same thing
@@ -267,7 +267,7 @@ a la pata coja	on one leg, hopping
 como para	enough to, too much to; as if to
 de par en par	wide open (doors, windows)
 en ridículo	looking foolish, made to look ridiculous
-ir al bulto	to charge straight at the bullfighter
+ir al bulto	to go straight for the bullfighter (of a bull)
 lo más mínimo	in the slightest, at all
 nada que ver	nothing to do with it; completely different
 ni papa	nothing at all (no entiendo ni papa: I do not understand a thing)
@@ -412,7 +412,7 @@ había una vez	once upon a time there was
 érase una vez	once upon a time there was
 darse cuenta de	to realise, to notice
 tener en cuenta	to keep in mind, to take into account
-como sea	anyhow, somehow
+como sea	anyhow, somehow; whatever (sea como sea: whatever happens)
 por supuesto	of course
 de hecho	in fact, actually
 a su vez	in turn

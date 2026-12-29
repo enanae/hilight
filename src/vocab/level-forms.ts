@@ -107,7 +107,7 @@ function markedAs(store: FormStore, language: string, word: string, isSaved: (wo
  * The spellings the store of forms may know a saved form under: in a language that writes nouns with a capital, the
  * saved büffel is the store's Büffel too (see levelFormOf).
  */
-function storeSpellings(language: string, form: string): string[] {
+export function storeSpellings(language: string, form: string): string[] {
   if (!capitalisesNouns(language)) return [form];
   const [initial = '', ...rest] = [...form];
   const capital = initial.toLocaleUpperCase(language) + rest.join('');

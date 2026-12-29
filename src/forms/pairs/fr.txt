@@ -237,6 +237,9 @@ brillant
 briseuse briseur
 brodeuse brodeur
 brodeuses brodeur
+brouteurs brouteur
+brouteuse brouteur
+brouteuses brouteur
 brugeoise brugeois
 brugeoises brugeois
 brune brun
@@ -553,6 +556,7 @@ débitrice débiteur
 décevant
 décoratrice décorateur
 défaillant
+défaiseurs défaiseur
 défenderesse défendeur
 défenseuse défenseur
 défiant défier
@@ -574,6 +578,9 @@ désespérant désespérer
 désolant
 détentrice détenteur
 détenue détenu
+détrousseurs détrousseur
+détrousseuse détrousseur
+détrousseuses détrousseur
 dévastatrice dévastateur
 développeuse développeur
 développeuses développeur
@@ -979,6 +986,9 @@ législatrice législateur
 léonaise léonais
 ma mon
 maboule maboul
+machinateurs machinateur
+machinatrice machinateur
+machinatrices machinateur
 macédonienne macédonien
 macédoniennes macédonien
 maghrébine maghrébin
@@ -1442,6 +1452,9 @@ régisseuse régisseur
 régnant régner
 rémoise rémois
 rémoises rémois
+réparateurs réparateur
+réparatrice réparateur
+réparatrices réparateur
 répétitrice répétiteur
 résidant résider
 résultant résulter

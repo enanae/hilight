@@ -15,7 +15,7 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { phrasesToPractise, offerLabel, wordsToPractise } from '../../practice-offer';
 import { openPracticeRound, panel } from '../../state';
-import { phraseIdOf } from '../../warm-up';
+import { phraseIdOf } from '../../../practice/items';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
 import type { ListChoices } from './use-list-choices';

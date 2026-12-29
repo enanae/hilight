@@ -61,7 +61,7 @@ já agora	by the way
 com certeza	certainly
 graças a deus	thank God
 quem sabe	who knows; maybe
-de fato	in fact, indeed
+de fato	in fact, really
 a par	informed, up to date
 não importa	no matter, regardless
 fazer mal	to harm; to be bad for you
@@ -90,7 +90,7 @@ a gente	we
 no ar	on air; in the air
 que nem	like; just like
 um monte	a lot
-quanto mais	let alone; all the more
+quanto mais	the more; let alone
 tudo menos	anything but
 e tal	and so on
 dar corda	to wind up; to egg on
@@ -234,7 +234,7 @@ estar a fim de	to feel like, to want to
 estar na hora	to be time
 ficar com raiva	to get angry
 ficar com medo	to become afraid
-ficar com	to keep; to stay with
+ficar com	to stay with; to keep; to get (ficar com sono: to get sleepy)
 ficar doente	to fall ill
 ficar bravo	to get angry
 ficar calado	to be quiet
@@ -244,7 +244,7 @@ ficar pronto	to be ready
 ficar sabendo	to find out
 ficar sem	to run out of
 ficar de olho	to keep an eye on
-voltar a	to do again (voltou a chorar: she cried again); to go back to
+voltar a	to go back to; to do again (voltou a chorar: she cried again)
 voltar atrás	to go back; to change your mind
 um monte de	a lot of
 um bocado de	a bit of, quite a lot of
@@ -274,7 +274,7 @@ levar a sério	to take seriously
 levar tempo	to take time
 perder tempo	to waste time
 pegar no sono	to fall asleep
-chegar a	to arrive at; to go as far as
+chegar a	to arrive at, to get to, to reach; to go as far as
 chegar atrasado	to be late
 sonhar com	to dream of
 contar com	to count on; to have
@@ -291,7 +291,7 @@ tratar de	to deal with; to be about
 rir de	to laugh at
 começar a	to start to
 tentar de novo	to try again
-conseguir fazer	to manage to do
+conseguir fazer	to manage to do, to be able to do
 desistir de	to give up
 acreditar em	to believe in
 participar de	to take part in
@@ -583,6 +583,6 @@ por causa de	because of
 apesar de	in spite of, despite
 pelo menos	at least
 de repente	suddenly
-de vez em quando	now and then
+de vez em quando	from time to time, now and then
 de esquerda	left-wing
 de direita	right-wing

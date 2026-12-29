@@ -33,14 +33,14 @@ ei ole + -nut	has not done, have not done	@NEG …2? ole @NUT
 ei ollut + -nut	had not done	@NEG …2? ollut|olleet @NUT
 on + -ttu	has been done, people have done	on|ovat @TTU
 oli + -ttu	had been done, people had done	oli|olivat @TTU
-olla + -massa	be doing, be in the middle of (doing); käydä + -massa: go and do, go to do	=olla|=käydä -massa|-mässä
+olla + -massa	be doing, be in the middle of (doing); käydä + -massa: go and do, go to do	=olla|=käydä -massa|-mässä|!olemassa
 alkaa + infinitive	start to, begin to (do)	=alkaa @INF
 ruveta + -maan	start to, begin to (do)	=ruveta|=ryhtyä -maan|-mään
 pystyä + -maan	be able to, can (do)	=pystyä|=kyetä -maan|-mään
 lakata + -masta	stop (doing)	=lakata -masta|-mästä
 yrittää + infinitive	try to (do)	=yrittää @INF
 aikoa + infinitive	intend to, be going to (do)	=aikoa @INF
-saada + -ttua	manage to get (something) done	=saada …2? -ttua|-ttyä|-tua|-tyä
+saada + -ttua	manage to get (something) done	=saada …2? -ttua=ttaa|-ttyä=ttää|-ttua=da|-ttyä=dä|-ttua=ta|-ttyä=tä|-ttua=ttu|-ttyä=tty|-tua=tu|-tyä=ty|-tua=da|-tyä=dä|-tua=la|-tyä=lä|-tua=na|-tyä=nä|-tua=ra|-tyä=rä|-tua=ta|-tyä=tä|-ttua=oa|-ttyä=öä|-ttua=ea|-ttyä=eä|-ttua=ia|-ttyä=iä|-ltua|-ltyä|nukuttua|puhuttua|kysyttyä
 saada + infinitive	may, be allowed to (do); also get to (do)	=saada @INF
 tarvita + infinitive	need to (do); ei tarvitse: don't have to	=tarvita|!tarvittava|!tarvittavaa|!tarvittavat|!tarvittavia|!tarvittavien|!tarvittavan|!tarvittavien @INF
 ehtiä + infinitive	have time to (do)	=ehtiä @INF

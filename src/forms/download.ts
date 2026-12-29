@@ -1,5 +1,5 @@
 /**
- * The form tables' files (public/forms/, listed in its index.json): fetched
+ * The form tables' files (public/forms/, listed in its tables.json): fetched
  * when a book in their language opens, kept in a cache of their own
  * ('hilight-form-tables', not the service worker's and not the analysers'),
  * so they are fetched once and work offline afterwards.
@@ -62,7 +62,14 @@ export function defaultStorage(): FormsStorage {
 }
 
 const fileUrl = (storage: FormsStorage, file: TableFile) => `${storage.base}${file.path}?v=${file.sha256}`;
-const manifestUrl = (storage: FormsStorage) => `${storage.base}index.json`;
+const manifestUrl = (storage: FormsStorage) => `${storage.base}tables.json`;
+/**
+ * The list that versions up to 2.5 read. They ask for the newest one at every start, also in the days after a new
+ * version came out, so it names no language that got its table later (tools/forms-index.mjs): 2.5.0 found the English
+ * table and joined "is", marked Known, and "are", marked Learning, which app/first-table.ts keeps apart. A device
+ * without a connection just after the update has only this one.
+ */
+const listUpTo2_5Url = (storage: FormsStorage) => `${storage.base}index.json`;
 
 function isManifest(value: unknown): value is FormsManifest {
   if (typeof value !== 'object' || value === null) return false;
@@ -106,7 +113,8 @@ async function serversManifest(storage: FormsStorage): Promise<FormsManifest | n
 
 async function keptManifest(storage: FormsStorage): Promise<FormsManifest | null> {
   try {
-    const kept = await (await storage.open())?.match(manifestUrl(storage));
+    const cache = await storage.open();
+    const kept = (await cache?.match(manifestUrl(storage))) ?? (await cache?.match(listUpTo2_5Url(storage)));
     const parsed: unknown = kept ? JSON.parse(await kept.text()) : null;
     return isManifest(parsed) ? parsed : null;
   } catch {
