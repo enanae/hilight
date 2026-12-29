@@ -856,3 +856,11 @@
 إياها	Pronoun	it, her, them (as the object)
 إما	Conjunction	either
 أنهن	Conjunction	that they (women)
+كتبها	Verb	he wrote it
+عائدة	Adjective	returning, coming back
+الارتباك	Noun	confusion, embarrassment
+بالحزن	Noun	sadness, grief
+المنصهر	Adjective	melted, molten
+ييأس	Verb	to despair, to give up hope
+شغوفة	Adjective	passionate, very fond
+مدويا	Adjective	loud, ringing out

@@ -131,42 +131,42 @@
 ところ	Noun	point, moment (just as)
 まま	Noun	as it is, still
 わけ	Noun	reason (わけがない: it is not possible that)
-する	Verb	do
-する	Verb	make into, choose
+する	Verb	to do
+する	Verb	to make into, to choose
 いる	Verb	is, there is (a person or animal)
 いる	Auxiliary	is ...ing (after て)
 ある	Verb	is, there is (a thing)
-ある	Verb	have
+ある	Verb	to have
 ある	Determiner	a certain, one
-なる	Verb	become, get
+なる	Verb	to become, to get
 できる	Verb	to be able to, can; to be made, to be finished
-言う	Verb	say
-言う	Verb	call, be called
-いう	Verb	say
-いう	Verb	call, be called
-思う	Verb	think
-来る	Verb	come
-くる	Verb	come
+言う	Verb	to say
+言う	Verb	to call, to be called
+いう	Verb	to say
+いう	Verb	to call, to be called
+思う	Verb	to think
+来る	Verb	to come
+くる	Verb	to come
 くる	Auxiliary	(comes to, starts to)
-行く	Verb	go
-いく	Verb	go
+行く	Verb	to go
+いく	Verb	to go
 いく	Auxiliary	(goes on, keeps)
 しまう	Auxiliary	to finish, to do by mistake (after て); to put away
-みる	Verb	see, look at
+みる	Verb	to see, to look at
 みる	Auxiliary	try (doing)
-くれる	Verb	give (to me)
+くれる	Verb	to give (to me)
 くれる	Auxiliary	(does for me)
-あげる	Verb	give
+あげる	Verb	to give
 あげる	Auxiliary	(does for someone)
-もらう	Verb	receive, get
+もらう	Verb	to receive, to get
 もらう	Auxiliary	(has someone do)
 おく	Auxiliary	to do in advance (after て); to put, to leave
 くださる	Verb	please (do), kindly do
-くださる	Verb	give (to me, polite)
+くださる	Verb	to give (to me, polite)
 下さる	Verb	please (do), kindly do
-下さる	Verb	give (to me, polite)
-いただく	Verb	receive (polite)
-いただく	Verb	eat, drink (polite)
+下さる	Verb	to give (to me, polite)
+いただく	Verb	to receive (polite)
+いただく	Verb	to eat, to drink (polite)
 ござる	Verb	is, there is (very polite)
 おる	Verb	is, there is (humble)
 私	Pronoun	I, me

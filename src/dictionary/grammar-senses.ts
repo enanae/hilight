@@ -82,6 +82,9 @@ export function grammarSensesOf(language: string, word: string): readonly Defini
 /** What و "and" or ف "so" joined before a word says, before the grammar word after it. */
 const JOINED_WORDS: Readonly<Record<string, string>> = { و: 'and', ف: 'so' };
 
+/** Whether the sense gives a verb by its dictionary form ("to achieve"), which nothing can be said before: not "and to achieve". */
+const isDictionaryForm = (sense: Definition): boolean => sense.partOfSpeech === 'Verb' && sense.text.startsWith('to ');
+
 /**
  * The senses of a grammar word with و "and" or ف "so" joined before it, each said with that word first: ومن is "and
  * from, of", ولم "and did not" (new text, 15 Dec 2026: ومن showed "who?", ولم "for what, why"). Only a word of at
@@ -92,7 +95,7 @@ function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: 
   const joined = JOINED_WORDS[word.charAt(0)];
   const rest = word.slice(1);
   const after = joined !== undefined && [...rest].length >= 2 ? (senses.get(rest) ?? senses.get(shortSpelling(rest) ?? '')) : undefined;
-  return after ? after.map((sense) => ({ ...sense, text: `${joined} ${sense.text}` })) : null;
+  return after ? after.map((sense) => (isDictionaryForm(sense) ? sense : { ...sense, text: `${joined} ${sense.text}` })) : null;
 }
 
 /**

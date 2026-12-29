@@ -497,7 +497,7 @@
 じっと	Adverb	still, without moving; hard, closely (じっと見る: to stare)
 青い	Adjective	blue; green, unripe
 前	Noun	before, ago; the front
-いける	Verb	can go; to go well (してはいけない: must not do)
+いける	Verb	to be able to go; to go well (してはいけない: must not do)
 生ける	Verb	to arrange (flowers)
 そば	Noun	near, beside; soba noodles
 側	Noun	near, beside; side
@@ -620,3 +620,21 @@
 何人	Noun	how many people; several people
 お昼	Noun	noon; lunch
 やる	Verb	to do; to give
+降りる	Verb	to go down, to get off
+かじる	Verb	to bite, to gnaw
+はめる	Verb	to put on (gloves, a ring); to fasten
+見つかる	Verb	to be found
+求める	Verb	to ask for, to look for
+濃い	Adjective	dark (of a colour); strong, thick
+採る	Verb	to pick, to gather
+出席	Noun	attendance, presence
+出席	Verb	to attend, to be present
+引きずる	Verb	to drag
+受け入れる	Verb	to accept
+打ち明ける	Verb	to confess, to tell a secret
+尋ねる	Verb	to ask
+休める	Verb	to rest, to give a rest to; to be able to rest
+飾り付ける	Verb	to decorate
+出かける	Verb	to go out
+番	Noun	turn (私の番: my turn); number
+頼る	Verb	to rely on
