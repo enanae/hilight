@@ -147,6 +147,8 @@ export async function theHouseStandsAtTheVeryTopAndTextBelowTheBlur(ctx) {
   await page.openBook(ctx.books.spanish);
   const house = await page.evaluate(() => document.querySelector('.house-mark').getBoundingClientRect().toJSON());
   assert.ok(house.top >= 0 && house.bottom <= 32, `the house within a head at the very top (${JSON.stringify(house)})`);
+  // Ane, 30 Dec 2026: 2 px between the house and the page's edge was too little.
+  assert.ok(32 - house.bottom >= 8, `the house stands clear of the page under it (${JSON.stringify(house)})`);
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .frame-title')?.getBoundingClientRect().height > 0, { message: 'Vocabulary' });
   // The title's letters: its box begins higher, with the space over them inside it.
