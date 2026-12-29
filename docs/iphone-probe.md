@@ -183,3 +183,11 @@ played ten times slower (a hosted Mac draws only two or three frames of a move a
 partway for a picture. Practice is held every 25 ms: its pictures, put after each other, are a film of it. The
 simulator's own recorder (`simctl recordVideo`) is of no use here: it started ten seconds late. With pack `es-home` the
 hand puts HiLight on the Home Screen and opens it from there (`hand.openFromHomeScreen()`).
+
+## Opening HiLight from its icon
+
+`openings.js` puts HiLight on the Home Screen, opens a book, and then opens HiLight from its icon again and again. Each
+step of an opening lasts only a moment, so `openings.mjs` holds back the files it waits for while a picture is taken: iOS's
+launch picture, the page before the script, the loading page and the finished page. One more opening is filmed at full
+speed; the film is in the log as numbered `FILM` lines. The pack ends in the colours and `-nosw`: `es-dark-nosw`,
+`es-light-nosw`. With `from`, HiLight is put on the Home Screen from that version and opened three times after the update.
