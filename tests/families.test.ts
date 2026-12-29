@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { FAMILY_LANGUAGES, familyOf, forgetFamilies, koreanHanja, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
-import { branch, circleGloss, circleText, divideAt, FLAT, howBuilt, ringPage, RING_PLACES, ROUND, WORD_RADIUS } from '../src/families/tree';
+import { branch, circleGloss, circleText, divideAt, FLAT, ringPage, RING_PLACES, ROUND, WORD_RADIUS } from '../src/families/tree';
 import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
 import { characterFacts, wordReading } from '../src/families/families';
@@ -74,7 +74,6 @@ describe('a Korean word\'s family, sharing a syllable', () => {
     expect(koreanHanja(data, '학생적')).toBe('學生的');
     expect(syllablesOf(data, '학생적')).toEqual(['학學', '생生', '적的']);
     expect(familyOf(data, '학생적')!.relatives.map((r) => r.word)).toEqual(['학교', '학생', '대학']);
-    expect(howBuilt(data, '학생적').at(-1)).toEqual({ part: '적', hanja: '的', meaning: '-ic' });
     // A native word in 적 (그적) and a file with no 적 的 family give none.
     expect(koreanHanja(data, '그적')).toBeUndefined();
     expect(koreanHanja(KOREAN, '학생적')).toBeUndefined();
@@ -188,21 +187,6 @@ describe('the ring\'s layout', () => {
     expect(circleGloss('a tooth (of a person)')).toBe('a tooth');
     expect(circleGloss(undefined)).toBe('');
   });
-
-  it('says how a word is built: its parts with the affixes\' meanings, or each Korean syllable with its Hanja', () => {
-    expect(howBuilt(SPANISH, 'deshacer')).toEqual([{ part: 'des-', meaning: 'undoing' }, { part: 'hacer', meaning: undefined }]);
-    expect(howBuilt(SPANISH, 'quehacer')).toEqual([]);
-    expect(howBuilt(KOREAN, '대학')).toEqual([
-      { part: '대', hanja: '大', meaning: 'big' },
-      { part: '학', hanja: '學', meaning: 'to learn' },
-    ]);
-    // Written partly in Hanja: the Hangul after the Hanja is one part with none.
-    expect(howBuilt(KOREAN, '생일날')).toEqual([
-      { part: '생', hanja: '生', meaning: 'life' },
-      { part: '일', hanja: '日', meaning: undefined },
-      { part: '날' },
-    ]);
-  });
 });
 
 describe("an Arabic word's family, the words of its root (WF4)", () => {
@@ -270,14 +254,6 @@ describe('a Chinese or Japanese word\'s family, the words written with one of it
     expect(wordReading(CHINESE, '學校')).toBe('xuéxiào');
     // Japanese kana are kana whatever the Chinese setting.
     expect(wordReading(JAPANESE, '学校')).toBe('がっこう');
-  });
-
-  it('says how a word is built: each character with its reading in the word, and its meaning where one fits', () => {
-    expect(howBuilt(JAPANESE, '学校')).toEqual([
-      { part: '学', reading: 'がっ', meaning: 'learning' },
-      { part: '校', reading: 'こう', meaning: undefined },
-    ]);
-    expect(howBuilt(JAPANESE, '食べる')).toEqual([]);
   });
 });
 

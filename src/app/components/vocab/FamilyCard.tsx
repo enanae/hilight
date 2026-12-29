@@ -17,6 +17,7 @@ import { useEscapeCloses } from '../../escape';
 import type { IsRead } from '../../pages-read';
 import { showsHanja } from '../../state';
 import { Icon } from '../Icon';
+import { hasLevel } from './has-level';
 import { LookedUpGloss, MarkedWord } from './FamilyRing';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
@@ -44,7 +45,7 @@ export function FamilyCard({ relative, family, data, language, book, splitting, 
   const found = useOccurrences(place?.isRead ? book : null, language, splitting, group);
   const met = found && isRead ? lastRead(found, isRead) : null;
   const members = new Set(group.words.map(({ word }) => word));
-  const parts = otherParts(data, relative.word, family, showsHanja.value === true, language);
+  const parts = otherParts(family, data, relative.word, showsHanja.value === true, language, (word) => hasLevel(language, word));
   return (
     <div class="vb-family-card" role="status">
       <p class="vb-family-card-word">
@@ -64,7 +65,7 @@ export function FamilyCard({ relative, family, data, language, book, splitting, 
             <span class="book-lang" lang={language}>
               {part.text}
             </span>{' '}
-            {part.meaning}
+            {part.under}
           </span>
         ))}
         {book && <span class="vb-family-card-place">{placeText(place && met ? { ...place, section: met.sectionIndex } : place, chapterOf)}</span>}

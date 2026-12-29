@@ -3,7 +3,7 @@
  * the short words written in them. The ring has a fixed size, so that a family of three and a family of twenty take the
  * same room and nothing below it moves.
  */
-import { characterFacts, hanCharacters, koreanHanja, type FamilyData, type Relative } from './families';
+import type { Relative } from './families';
 
 /** The width every ring takes, in CSS pixels at full size. */
 export const RING_WIDTH = 328;
@@ -122,48 +122,3 @@ export function circleGloss(gloss: string | undefined): string {
 
 /** The same without the "to" of a verb, which took a third of a circle's line. */
 export const circleText = (gloss: string | undefined): string => circleGloss(gloss).replace(/^to (?=\S)/, '');
-
-/** One piece of how a word is built: a part, and its meaning where the file has one. */
-export interface BuildPart {
-  part: string;
-  /** For Korean, the Hanja of a syllable. */
-  hanja?: string;
-  /** For Chinese and Japanese, the character's reading in this word. */
-  reading?: string;
-  meaning?: string;
-}
-
-/** One Han character. */
-const HAN = /^\p{Script=Han}$/u;
-
-/**
- * How a word is built, from what the file says: its parts with the meanings
- * of its prefixes and suffixes ("des-" "undo", "hacer"), or for Korean each
- * syllable with its Hanja and that character's meaning; a Chinese or Japanese
- * word, each character with its reading in the word and its meaning where one
- * fits. Empty when the file does not say.
- */
-export function howBuilt(data: FamilyData, word: string): BuildPart[] {
-  const facts = data.words[word];
-  if (data.kind === 'syllables') {
-    const hanja = koreanHanja(data, word);
-    if (!hanja) return [];
-    // A word written partly in Hanja (經驗하다): the Hangul after the Hanja is one part ("경 經 + 험 驗 + 하다").
-    const sounds = [...word];
-    const parts: BuildPart[] = [];
-    [...hanja].forEach((char, i) => {
-      const sound = sounds[i] ?? '';
-      const last = parts.at(-1);
-      if (HAN.test(char)) parts.push({ part: sound, hanja: char, meaning: data.hanja[char]?.[1] });
-      else if (last && last.hanja === undefined) last.part += sound;
-      else parts.push({ part: sound });
-    });
-    return parts;
-  }
-  if (data.kind === 'letters') return [];
-  if (data.kind === 'characters') {
-    if (hanCharacters(word).length < 2) return [];
-    return characterFacts(data, word).map(({ character, reading, meaning }) => ({ part: character, reading, meaning }));
-  }
-  return (facts?.p ?? []).map((part) => ({ part, meaning: data.affixes[part] }));
-}

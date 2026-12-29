@@ -15,7 +15,6 @@ import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
 import { familyOf, isAffix, lettersFamily, loadFamilies, syllableFacts, type Family, type FamilyData, type LettersData } from '../../../families/families';
-import { wordKeyOf } from '../../../text/word-key';
 import { familyGroups, withBookWords, type FirstPlace, type WhereRead } from '../../../families/family-places';
 import { rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
@@ -25,15 +24,15 @@ import { useLookup } from './meaning';
 import { lemmaOf } from '../word-panel/senses';
 import { keptHeadFacts } from '../../../dictionary/word-history';
 import { circleGloss } from '../../../families/tree';
-import { UNKNOWN, type Book } from '../../../types';
+import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { placeInBook, type Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
-import { vocabulary } from '../../../vocab/vocabulary';
 import type { ChapterNamer } from '../../chapter-names';
 import type { IsRead } from '../../pages-read';
 import { FamilyCard } from './FamilyCard';
 import { FamilyRing } from './FamilyRing';
+import { hasLevel } from './has-level';
 import { useOccurrences } from './use-occurrences';
 import { familyParts, sharedSyllable, type PartChoice } from '../../../families/word-parts';
 import { showsHanja } from '../../state';
@@ -81,12 +80,12 @@ export function FamilyTree({ data, word: shown, language, position, definition =
   const lookup = useLookup(language, shown, 0);
   const dictionaryForm = lookup?.ok ? lemmaOf(lookup.entry, shown) : null;
   const word = chosenWord ?? (choices.length > 1 ? choices[likely]!.word : familyWord(data, shown, language, table, dictionaryForm));
-  const hasLevel = (other: string) => vocabulary.level(language, wordKeyOf(other, language)) !== UNKNOWN;
-  const parts = familyParts(data, word, showsHanja.value === true, language, hasLevel);
+  const isMarked = (other: string) => hasLevel(language, other);
+  const parts = familyParts(data, word, showsHanja.value === true, language, isMarked);
   const ownFamily = familyFor(data, word, undefined, language);
   // A Korean word starts on the syllable the low word panel named ("관 as in 도서관"), so that the page goes on from
   // where the panel left off (walkthrough, root cause 5); a word with no family of its own on its first part with one.
-  const named = data.kind === 'syllables' ? sharedSyllable(data, word, hasLevel) : null;
+  const named = data.kind === 'syllables' ? sharedSyllable(data, word, isMarked) : null;
   const namedPart = named ? (parts?.find((part) => part.family?.key === `${named.syllable}${named.hanja}`)?.family ?? null) : null;
   const firstPart = namedPart && namedPart.key !== ownFamily?.key ? namedPart : ownFamily ? null : (parts?.find((part) => part.family)?.family ?? null);
   const [part, setPart] = useState<PartChoice['family']>(firstPart);
@@ -95,7 +94,9 @@ export function FamilyTree({ data, word: shown, language, position, definition =
   // The part whose family is the word's own has the word itself in the middle.
   const other = part && part.key !== ownFamily?.key ? part : null;
   const family = other ? familyFor(data, other.word, other.syllable, language) : ownFamily;
-  if (!family) return <NoFamily text="No family is known for this word." />;
+  if (!family) return <FamilyMessage text={NONE_KNOWN} />;
+  // Until the book has been read through, no word can be said to be in it or not.
+  if (book && !words.bookWords) return <FamilyMessage text="Finding the words in this book…" />;
   const top =
     choices.length > 1 ? (
       <WordChoiceRow choices={choices} language={language} current={word} onChoose={setChosenWord} />
@@ -150,7 +151,7 @@ function FamilyWords({ family: fromFile, word, data, language, top, bookWords, p
     const relatives = whole.relatives.filter((relative) => relative.word !== word);
     const family = { ...whole, relatives };
     const placeOf = placesOf(relatives.map((relative) => relative.word));
-    return { family, placeOf, groups: familyGroups(family, placeOf, (other) => vocabulary.level(language, wordKeyOf(other, language)) !== UNKNOWN) };
+    return { family, placeOf, groups: familyGroups(family, placeOf, (other) => hasLevel(language, other)) };
   }, [data, word, fromFile.key, bookWords, placesOf]);
   const names = groupNames(page.book !== null);
   const start: Shown = { where: names.find(([where]) => groups[where].length > 0)?.[0] ?? 'elsewhere', page: 0, pressed: null };
@@ -163,6 +164,7 @@ function FamilyWords({ family: fromFile, word, data, language, top, bookWords, p
   const onClick = (event: MouseEvent) => {
     if (!(event.target as Element).closest('button, .vb-family-card, .panel-word')) press(null);
   };
+  if (family.relatives.length === 0) return <FamilyMessage text={NONE_KNOWN} />;
   return (
     <section class="vb-entry-section vb-family" lang={language} onClick={onClick}>
       <div class="vb-family-top">
@@ -334,8 +336,10 @@ function SharedNote({ family, data, language }: { family: Family; data: FamilyDa
   );
 }
 
-/** Where a word has no family to show: said, so that the reader doesn't look for one (round finding). */
-export function NoFamily({ text }: { text: string }): JSX.Element {
+const NONE_KNOWN = 'No family is known for this word.';
+
+/** Where there is no family to show, or not yet: said, so that the reader doesn't look for one (round finding). */
+export function FamilyMessage({ text }: { text: string }): JSX.Element {
   return (
     <section class="vb-entry-section vb-family">
       <p class="vb-hint">{text}</p>

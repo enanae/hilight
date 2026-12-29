@@ -77,14 +77,14 @@ describe('a word\'s family tree', () => {
   });
 
   it('has a button for each group of words, and starts on the first with any', () => {
-    renderTree({ book: BOOK });
+    renderTree({ book: BOOK, bookWords: new Map() });
     const buttons = () => [...screen.getByRole('group', { name: 'Which words' }).querySelectorAll('button')];
     expect(buttons().map((button) => button.textContent)).toEqual(['You have read', 'Later in this book', 'Not in this book']);
     expect(buttons().map((button) => button.disabled)).toEqual([false, true, false]);
     press('Not in this book');
     expect(relatives()).toEqual(['deshacer', 'quehacer']);
     cleanup();
-    renderTree({ book: BOOK, placesOf: () => () => undefined });
+    renderTree({ book: BOOK, bookWords: new Map(), placesOf: () => () => undefined });
     expect(buttons().map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
     cleanup();
     // With no book open, no word can be missing from it.
@@ -93,7 +93,7 @@ describe('a word\'s family tree', () => {
   });
 
   it('shows a pressed word on a card, until its circle, the cross, Escape or an empty place is pressed', () => {
-    const { onOpenEntry } = renderTree({ book: BOOK });
+    const { onOpenEntry } = renderTree({ book: BOOK, bookWords: new Map() });
     press('Not in this book');
     fireEvent.click(circle('deshacer'));
     expect(circle('deshacer').getAttribute('aria-pressed')).toBe('true');
@@ -112,8 +112,13 @@ describe('a word\'s family tree', () => {
     expect(card()).toBeNull();
   });
 
+  it('says nothing of the words until the book has been read through', () => {
+    renderTree({ book: BOOK });
+    expect(document.querySelector('.vb-family')?.textContent).toBe('Finding the words in this book…');
+  });
+
   it('says that a word comes later in the book, without its sentence', () => {
-    renderTree({ book: BOOK, placesOf: () => (word) => (word === 'rehacer' ? { section: 5, share: 0, isRead: false } : undefined) });
+    renderTree({ book: BOOK, bookWords: new Map(), placesOf: () => (word) => (word === 'rehacer' ? { section: 5, share: 0, isRead: false } : undefined) });
     expect(relatives()).toEqual(['rehacer']);
     fireEvent.click(circle('rehacer'));
     expect(card()!.textContent).toContain('This word is in a part of the book you have not read yet.');
@@ -143,8 +148,7 @@ describe('a Korean family tree', () => {
     expect(circle('학생').querySelector('.vb-node-hanja')?.textContent).toBe('學生');
     expect(circle('학생').querySelector('.vb-node-hanja b')?.textContent).toBe('學');
     fireEvent.click(circle('학생'));
-    expect(card()!.querySelector('.vb-family-card-where')?.textContent).toContain('생 生');
-    expect(card()!.querySelector('.vb-family-card-where')?.textContent).not.toContain('학');
+    expect(card()!.querySelector('.vb-family-card-where')?.textContent).toBe('생 生');
   });
 });
 
@@ -223,15 +227,13 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
   it("shows a pressed word's other character", () => {
     renderTree({ data: JAPANESE, word: '大学', language: 'ja', placesOf: () => () => READ });
     fireEvent.click(circle('学校'));
-    expect(card()!.querySelector('.vb-family-card-where')?.textContent?.trim()).toBe('校');
+    expect(card()!.querySelector('.vb-family-card-where')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('校 こう');
   });
 
   it("adds the book's own words with the character, but not the word whose page it is", () => {
     const bookWords = new Map(['大学', '学校', '校庭'].map((word) => [word, 1]));
-    renderTree({ data: JAPANESE, word: '大学', language: 'ja', bookWords, placesOf: () => () => READ });
-    expect(relatives()).toEqual(['学校', '学ぶ']);
-    fireEvent.click(circle('学校'));
-    fireEvent.click(screen.getByRole('button', { name: 'All 校 words' }));
+    renderTree({ data: JAPANESE, word: '学校', language: 'ja', bookWords, placesOf: () => () => READ });
+    fireEvent.click(parts()[1]!);
     expect(relatives()).toEqual(['高校', '校庭']);
   });
 

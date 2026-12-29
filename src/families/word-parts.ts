@@ -14,7 +14,6 @@
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
 import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type Family, type FamilyData, type RootsData, type SyllablesData } from './families';
-import { circleGloss, howBuilt } from './tree';
 import { prefixesAndEndingsOf } from '../languages/reading/word-page';
 
 export interface WordPart {
@@ -247,12 +246,9 @@ function characterParts(data: CharactersData, word: string): PartChoice[] | null
 }
 
 /**
- * The other parts of a word of the family, without the one the family shares: 城 "city" of 城区 in the family of 区, des-
- * "reverse" of deshacer in that of hacer. Empty where the split cannot be trusted.
+ * The other parts of a word of the family, without the one the family shares, as the row of that word's own page shows
+ * them (familyParts): 城 "city" of 城区 in the family of 区. Those the row says nothing of are left out.
  */
-export function otherParts(data: FamilyData, word: string, family: Pick<Family, 'key' | 'shared'>, showHanja: boolean, language = ''): WordPart[] {
-  if (data.kind === 'roots') return (wordParts(data, word, language) ?? []).filter((part) => part.text !== family.key);
-  return howBuilt(data, word)
-    .filter((piece) => piece.part !== family.shared)
-    .map(({ part, hanja, meaning }) => ({ text: showHanja && hanja ? `${part} ${hanja}` : part, meaning: circleGloss(meaning) || null }));
+export function otherParts(family: Pick<Family, 'key'>, ...ofWord: Parameters<typeof familyParts>): PartChoice[] {
+  return (familyParts(...ofWord) ?? []).filter((part) => part.under !== null && part.family?.key !== family.key);
 }
