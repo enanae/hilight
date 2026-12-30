@@ -95,15 +95,21 @@ export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {
 
 const edges = ({ left, right, top, bottom }: DOMRect): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });
 
-/** px. Less than a line under the edge is no more to read. */
-const LINE = 12;
+/** px. The least space there is under the last text or button. Where no more than this is under the edge, all can be read. */
+const SPACE_AT_END = 6;
 /** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
 const LEAST_WITH_BUTTON = 96;
 
 /** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). */
 export function showWhatIsHidden(scrolling: HTMLElement): void {
-  const isAll = scrolling.scrollHeight - scrolling.clientHeight - scrolling.scrollTop <= LINE;
+  const isAll = scrolling.scrollHeight - scrolling.clientHeight - scrolling.scrollTop <= SPACE_AT_END;
   const frame = scrolling.parentElement!;
   frame.dataset.below = isAll ? 'nothing' : scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
+  showWhatIsAbove(scrolling, frame);
+}
+
+/** Marks `frame` while something in it is scrolled away above. The fade is no higher than what is scrolled away, so a little of that does not make a whole line pale. */
+export function showWhatIsAbove(scrolling: HTMLElement, frame: HTMLElement): void {
   frame.toggleAttribute('data-more-above', scrolling.scrollTop > 1);
+  frame.style.setProperty('--scrolled-away', `${scrolling.scrollTop}px`);
 }

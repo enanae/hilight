@@ -22,6 +22,8 @@ interface Standing {
   box: DOMRect;
   /** What the panel is built of, from the levels down to the bar at its foot. */
   layers: Map<string, Layer>;
+  /** A list was open over the story. */
+  hasList: boolean;
   /** What was let go, and where it was held. */
   fallen: { id: PartId; from: DOMRect } | null;
   /** What has to be in sight afterwards. */
@@ -38,11 +40,13 @@ export function noteStanding(fallen: Standing['fallen'] = null, shows: Standing[
   const popup = document.querySelector<HTMLElement>('.hl-popup');
   if (!popup) return;
   finishMoves(popup);
-  const noted = { popup, box: popup.getBoundingClientRect(), layers: layersOf(popup), fallen, shows };
+  const noted = { popup, box: popup.getBoundingClientRect(), layers: layersOf(popup), hasList: openList() !== null, fallen, shows };
   before = noted;
   // Where nothing was drawn anew, the next change is not one from here.
   requestAnimationFrame(() => requestAnimationFrame(() => void (before === noted && (before = null))));
 }
+
+const openList = (): HTMLElement | null => document.querySelector('.edit-panel-choices-above');
 
 /** Everything goes to its place while the panel is edited, from where it stood while reading. */
 export function beginEditing(): void {
@@ -86,6 +90,7 @@ function moveToPlaces(): void {
     // All is measured before anything is set going, since a box is measured where it is drawn.
     slide(popup, risen);
     glideLayers(popup, was, layers, risen);
+    if (!was.hasList) comeDown(openList());
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
 }
@@ -122,6 +127,11 @@ function glideLayers(popup: HTMLElement, was: Standing, now: Standing['layers'],
   if (closed.length > 0) goDown(popup, closed, risen);
 }
 
+/** A list comes down from the edge of the screen as the panel under it makes room, and is never over it. */
+function comeDown(list: HTMLElement | null): void {
+  if (list) slide(list, -list.getBoundingClientRect().bottom);
+}
+
 /** What was closed is drawn until it is out of sight, behind the bar or under the edge of the screen. */
 function goDown(popup: HTMLElement, closed: readonly Layer[], risen: number): void {
   const { top } = closed[0]!.box;
@@ -132,7 +142,8 @@ function goDown(popup: HTMLElement, closed: readonly Layer[], risen: number): vo
   // Where the panel is drawn now is where it begins, so what is closed begins where it stood.
   leaves.style.top = `${top - popup.getBoundingClientRect().top}px`;
   leaves.append(...closed.map(({ element }) => element));
-  popup.append(leaves);
+  // Over the levels, which it covered until now, and under the bar that is left.
+  popup.insertBefore(leaves, popup.querySelector(':scope > .edit-panel-foot'));
   const move = leaves.animate([{ transform: 'none' }, { transform: `translateY(${height + risen}px)` }], GLIDES);
   move.onfinish = move.oncancel = () => leaves.remove();
 }
@@ -149,9 +160,15 @@ function fall(popup: HTMLElement, elements: readonly HTMLElement[], from: DOMRec
   const x = Math.max(panel.left + GUTTER - to.left, Math.min(panel.right - GUTTER - to.right, from.left + from.width / 2 - to.left - to.width / 2));
   const y = from.top + from.height / 2 - to.top - to.height / 2;
   for (const one of elements) {
-    if (!reducedMotion()) one.animate([{ transform: `translate(${x}px, ${y}px)`, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'scale(.98)', offset: 0.7, easing: 'ease-out' }, { transform: 'none', offset: 1 }], { id: OURS, duration: FALLS_MS });
+    if (!reducedMotion()) inFront(one, one.animate([{ transform: `translate(${x}px, ${y}px)`, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'scale(.98)', offset: 0.7, easing: 'ease-out' }, { transform: 'none', offset: 1 }], { id: OURS, duration: FALLS_MS }));
     one.animate([{ backgroundColor: LIT }, { backgroundColor: LIT, offset: FALLS_MS / LIT_MS }, {}], { id: OURS, duration: LIT_MS });
   }
+}
+
+/** Over what stands beside it, which may be on its way back from making room. */
+function inFront(element: HTMLElement, move: Animation): void {
+  element.classList.add('own-falls');
+  move.onfinish = move.oncancel = () => element.classList.remove('own-falls');
 }
 
 /** Everything that can be moved is tilted a little from side to side, once (Ane, 29 Dec 2026: "a little jiggle like apple does with its apps when they are moveable"). A wide thing is tilted less, so that the ends of all of them move equally far. */

@@ -427,6 +427,23 @@ export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
   assert.ok(!(await isMoreOpen(covered)), 'and the second of two quick presses opens nothing more');
 }
 
+/** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */
+export async function whatIsCutAtTheFootIsSaidToGoOn(ctx) {
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms'] }, { height: 852, formTables: 'real' });
+  const said = (hidden) =>
+    page.evaluate(async (px) => {
+      const info = document.querySelector('.own-panel-info');
+      info.style.maxHeight = `${info.scrollHeight - px}px`;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const last = Math.max(...[...info.querySelectorAll('button, span')].map((one) => one.getBoundingClientRect().bottom));
+      return { below: info.parentElement.dataset.below, isCut: last > info.getBoundingClientRect().bottom - 1 };
+    }, hidden);
+  for (const hidden of [6, 8, 10, 12, 20]) {
+    const { below, isCut } = await said(hidden);
+    assert.ok(below !== 'nothing' || !isCut, `${hidden} px are out of sight, and the last thing is cut`);
+  }
+}
+
 /** 30 Dec 2026, on an iPhone: a panel with the parts of the word on it fell into two halves side by side, and the right one was cut off. */
 export async function aFullPanelIsOneColumn(ctx) {
   const line = [...as('line', 'word', 'wordParts', 'definition'), ...as('icon', 'edit', 'close').map((one) => ({ ...one, side: 'end' }))];

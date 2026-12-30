@@ -263,7 +263,7 @@
   content: '';
   position: absolute;
   inset: calc(-1 * var(--space-2)) 0 auto;
-  height: var(--space-8);
+  height: min(var(--scrolled-away), var(--space-8));
   background: linear-gradient(to bottom, var(--panel-head), transparent);
   pointer-events: none;
 }
