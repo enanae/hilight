@@ -77,10 +77,10 @@ export function lookUpLine(now: ReadCount, began: ReadCount, fromStart: boolean)
   const first =
     'every' in nowSaid
       ? `In this book you look up about 1 word in every ${formatCount(nowSaid.every)} you read.`
-      : `Lately in this book you read ${formatCount(now.read)} words without looking any up.`;
+      : `Lately in this book you read ${formatCount(nowSaid.none)} words without looking any up.`;
   const then = fromStart ? 'When you began it' : 'Earlier in this book';
   const second =
-    'every' in beganSaid ? `${then}, you looked up 1 word in every ${formatCount(beganSaid.every)}.` : `${then}, you read ${formatCount(began.read)} words without looking any up.`;
+    'every' in beganSaid ? `${then}, you looked up 1 word in every ${formatCount(beganSaid.every)}.` : `${then}, you read ${formatCount(beganSaid.none)} words without looking any up.`;
   return `${first} ${second}`;
 }
 
