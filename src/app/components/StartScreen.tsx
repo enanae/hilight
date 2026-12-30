@@ -14,7 +14,7 @@ import { ComparedCover, ComparedLine, useComparison, useHoldToShow } from './Cov
 import { comparisonsWanted, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, modal, openDataPage, openVocabulary } from '../state';
+import { LANGUAGES, appLanguage, bookLeaving, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, modal, openDataPage, openVocabulary } from '../state';
 import { BookCover } from './BookCover';
 import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
@@ -39,23 +39,26 @@ import { PLACE_NAMES } from '../place-names';
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
   const returning = shelf.value.length > 0;
+  // Seen from the moment the book's card begins to slide off it, so everything is right by then.
+  const inView = !hidden || bookLeaving.value;
   // Back on the start page: the page is about the language of the book in progress (story GS2, findings-practice-sort
   // 1), else the language being learned. A book only opened, not read in yet, leaves it as it was (R16 T6, R17 F4).
-  useEffect(() => {
-    if (hidden) return;
+  useLayoutEffect(() => {
+    if (!inView) return;
     // A language the reader picked under "I am learning" stays until a book is read again after it (R22 hana-3: French
     // picked, and the page went back to the Norwegian book read before).
     const followed = languageInProgress(shelf.peek(), learningChosenAt.peek());
     if (followed !== null) learningLanguage.value = followed;
-    if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
-  }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
+    // Not while the book is still there: it would change the book's language.
+    if (!hidden && language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
+  }, [hidden, inView, languageInProgress(shelf.value, learningChosenAt.value)]);
   useShelfOfOtherTabs(hidden);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!hidden && area.current) area.current.scrollTop = 0;
-    comparisonsWanted.value = !hidden;
-  }, [hidden]);
+    if (inView && area.current) area.current.scrollTop = 0;
+    comparisonsWanted.value = inView;
+  }, [inView]);
 
   useFirstTabOnTheMainButton(hidden);
 
@@ -80,7 +83,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
           <Inspiration />
           <Links returning={returning} />
         </footer>
-        {returning ? <HomeBand hidden={hidden} onBrowse={onBrowse} /> : <StartBand />}
+        {returning ? <HomeBand inView={inView} onBrowse={onBrowse} /> : <StartBand />}
       </div>
     </div>
   );

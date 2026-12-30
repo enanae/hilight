@@ -16,7 +16,7 @@ import type { Book } from '../../types';
 import { startHold, type Hold } from '../../reader/long-press';
 import { percentDrawn, shareInSentence, shareText } from '../../percent';
 import { shelf } from '../shelf';
-import { language, vocabularyVersion } from '../state';
+import { learningLanguage, vocabularyVersion } from '../state';
 
 export interface Compared {
   line: string;
@@ -29,7 +29,7 @@ export interface Compared {
 
 /** The comparison for a book by its id and loader; null while it cannot be said. */
 export function useComparison(id: string, load: () => Promise<Book | null>, wanted = true): Compared | null {
-  const lang = language.value;
+  const lang = learningLanguage.value;
   vocabularyVersion.value;
   if (!wanted || !comparisonsWanted.value) return null;
   const current = currentBookOf(shelf.value, lang);

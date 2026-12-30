@@ -3,12 +3,11 @@
    everything else lies over the page when it is open (the shelf, the desk, the text sheet, the panels): the text
    never reflows (design rule 1). Sizes and colours follow the locked mockups. */
 
-.main-area {
-  /* The running head's height, and with the footline's what lies between them (panels, the definition card). */
-  --hl-head-h: 2rem;
-}
-/* The footline's height, for every place in the page: a computer's column of Settings or Practice ends above it. */
+/* The running head's height and the footline's, with what lies between them (panels, the definition card), for every
+   place in the page: a computer's column of Settings or Practice ends above the footline, and Help and Settings show
+   both bars in small pictures. */
 :root {
+  --hl-head-h: 2rem;
   --hl-foot-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
 }
 

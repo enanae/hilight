@@ -7,7 +7,7 @@ import { currentBookOf, notStarted, shelfLoader } from '../compare-books';
 import { openShelfBook } from '../later-actions';
 import { BOOKS_PLACE_NAME } from '../place-names';
 import { copyNote, howFar, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
-import { language, languageName, messageAt, modal, undoInPlace } from '../state';
+import { learningLanguage, languageName, messageAt, modal, undoInPlace } from '../state';
 import { whileWorking } from '../while-working';
 import { ActionMenu } from './ActionMenu';
 import { BookCover } from './BookCover';
@@ -43,8 +43,8 @@ function rowsOf(books: readonly ShelfBook[]): Array<ShelfBook | RemovedRow> {
 
 /** One of the reader's books, as a row: the whole row opens it where it was left. One not started yet says how it compares with the book being read (PG6). */
 function RecentBook({ book }: { book: ShelfBook }) {
-  const fresh = notStarted(book) && book.language === language.value;
-  const compared = useComparison(`shelf:${book.id}`, shelfLoader(book), fresh && book.id !== currentBookOf(shelf.value, language.value)?.id);
+  const fresh = notStarted(book) && book.language === learningLanguage.value;
+  const compared = useComparison(`shelf:${book.id}`, shelfLoader(book), fresh && book.id !== currentBookOf(shelf.value, learningLanguage.value)?.id);
   const { shown, handlers } = useHoldToShow();
   const known = shelfReadText(book) !== null;
   return (
