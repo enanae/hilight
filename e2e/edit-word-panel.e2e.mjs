@@ -20,7 +20,7 @@ const as = (look, ...ids) => ids.map((id) => ({ id, look }));
 
 const PANEL = {
   letters: 1,
-  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'edit', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  line: [...as('line', 'word', 'definition', 'article'), { id: 'dictionaryForm', look: 'line', side: 'under' }, { id: 'edit', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
   shown: ['definitions'],
   rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
   more: { line: [], shown: ['times'], rows: [as('name', 'lists', 'fix')] },
@@ -28,8 +28,8 @@ const PANEL = {
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((resolve) => setTimeout(resolve, t)), ms);
 
-async function openPanel(ctx, settings = {}) {
-  const page = await openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: PANEL } }))})` });
+async function openPanel(ctx, settings = {}, panel = PANEL) {
+  const page = await openCasa(ctx, { ...settings, setup: `localStorage.setItem('hilight-word-panel', ${JSON.stringify(JSON.stringify({ all: { now: panel } }))})` });
   await wait(page, SETTLED_MS);
   return page;
 }
@@ -188,7 +188,7 @@ export async function aPressWhileEditingDoesNotDoWhatTheButtonDoes(ctx) {
 }
 
 /** The name above the open settings; null while none are open. */
-const settingsOf = (page) => page.evaluate(() => document.querySelector('.part-settings:not(.part-settings-closed) h2')?.textContent ?? null);
+const settingsOf = (page) => page.evaluate(() => document.querySelector('.part-settings:not(.own-leaves *) h2')?.textContent ?? null);
 
 async function pressPart(page, id) {
   const { x, y } = (await parts(page))[id];
@@ -200,7 +200,7 @@ async function pressPart(page, id) {
 async function press(page, name) {
   const where = () =>
     page.evaluate((start) => {
-      const all = [...document.querySelectorAll('.part-settings:not(.part-settings-closed) button, .edit-panel-choices button')].filter((one) => !one.closest('[inert]'));
+      const all = [...document.querySelectorAll('.part-settings:not(.own-leaves *) button, .edit-panel-choices button')].filter((one) => !one.closest('[inert]'));
       const box = all.find((one) => (one.ariaLabel ?? one.textContent.trim()).startsWith(start))?.getBoundingClientRect();
       return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
     }, name);
@@ -376,6 +376,72 @@ export async function aPressInTheListAddsAndTheNextOneTakesBack(ctx) {
   await page.waitFor(() => document.querySelector('.edit-panel-choices') === null, { message: 'the list is closed' });
 }
 
+/**
+ * Ane, 29 Dec 2026, about a word with no forms and no family: "difficulty scrolling to see if i added something". What is
+ * added is seen, also with nothing to say about this word, and the list says that it is there.
+ */
+export async function whatIsAddedIsSeenAlsoWithNothingToSay(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  await page.clickButton('Add', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  const inList = () =>
+    page.evaluate(() => {
+      const button = [...document.querySelectorAll('.edit-panel-choices button')].find((one) => one.textContent.includes('Word history'));
+      button.scrollIntoView({ block: 'center' });
+      const { left, top, width, height } = button.getBoundingClientRect();
+      return { x: left + width - 40, y: top + height / 2, isPressed: button.getAttribute('aria-pressed') };
+    });
+  const from = await inList();
+  const { definitions } = await parts(page);
+  await page.touch('touchStart', [from]);
+  await wait(page, HOLD_MS);
+  await page.moveFinger(steps(from, { x: 60, y: definitions.bottom }).slice(1));
+  assert.equal(await shown(page), 'row');
+  const held = await page.evaluate(() => (({ left, right }) => ({ left, right: innerWidth - right }))(document.querySelector('.own-held').getBoundingClientRect()));
+  assert.ok(held.left >= 0 && held.right >= 0, `all of the row is on the screen: ${JSON.stringify(held)}`);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => document.querySelector('.hl-popup [data-panel-part="history"]')?.textContent.includes('No history of this word was found.'), { message: 'the history is seen, though there is none' });
+  assert.equal((await inList()).isPressed, 'true', 'the list says that it is on the panel');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal((await parts(page)).history, undefined, 'it takes no room when reading');
+}
+
+/** Ane, 29 Dec 2026: up and down is for scrolling, also when all there is can be seen; what has rested under the finger is dragged. */
+export async function aFingerThatMovesUpOrDownLiftsNothing(ctx) {
+  const page = await openPanel(ctx);
+  await edit(page);
+  const { definitions } = await parts(page);
+  const from = { x: definitions.x, y: definitions.y };
+  for (const by of [-60, 60]) {
+    await page.touch('touchStart', [from]);
+    await page.moveFinger(steps(from, { x: from.x + 4, y: from.y + by }).slice(1));
+    assert.equal(await isDragging(page), false, `nothing comes loose ${by} px away`);
+    await page.touch('touchEnd', []);
+  }
+  await wait(page, 700);
+  await page.touch('touchStart', [from]);
+  await wait(page, 400);
+  await page.moveFinger(steps(from, { x: from.x, y: from.y - 40 }).slice(1));
+  assert.ok(await isDragging(page), 'after a rest it is dragged up');
+  await page.touch('touchCancel', []);
+}
+
+/** A finger on something that can be moved could not scroll what is under the word (29 Dec 2026). */
+export async function whatIsLongScrollsUnderAFingerWhileEditing(ctx) {
+  const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'history', 'times', 'note'] };
+  const page = await openPanel(ctx, { height: 600, formTables: 'real' }, { ...PANEL, letters: 3, shown: [], more });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await edit(page);
+  const info = await page.evaluate(() => window.__e2e.rect(document.querySelector('.own-panel-info')));
+  const from = { x: info.x, y: info.y + 40 };
+  await page.dragFinger(steps(from, { x: from.x, y: from.y - 90 }));
+  await wait(page, SETTLED_MS);
+  assert.ok((await page.evaluate(() => document.querySelector('.own-panel-info').scrollTop)) > 40, 'it is scrolled');
+  assert.equal(await isDragging(page), false);
+}
+
 export async function aMouseDragsAtOnceAndFromTheListBesideThePanel(ctx) {
   const page = await openPanel(ctx, LAPTOP);
   const before = await parts(page);
@@ -405,5 +471,156 @@ export async function onATabletTheListsStandClearOfThePanel(ctx) {
     const [panel, card] = await page.evaluate(() => ['.hl-popup', '.edit-panel-choices'].map((one) => document.querySelector(one).getBoundingClientRect().toJSON()));
     assert.ok(card.top >= panel.bottom || card.bottom <= panel.top, `"${list}" covers the panel`);
     assert.ok(card.height > 200 && card.left >= 0 && card.right <= 820 && card.top >= 0 && card.bottom <= 1180, `"${list}" can be seen whole`);
+  }
+}
+
+const LONG_PANEL = {
+  letters: 1,
+  line: [...as('line', 'word', 'definition'), ...as('icon', 'listen', 'edit', 'close').map((one) => ({ ...one, side: 'end' }))],
+  shown: ['family', 'forms', 'sentence', 'note'],
+  rows: [as('name', 'levels'), as('icon', 'previous', 'next', 'ignore'), as('name', 'more')],
+  more: { line: [], shown: [], rows: [as('icon', 'fix', 'lists')] },
+};
+
+/** 30 Dec 2026, on an iPhone: over a long panel only the top of the word "Add" was seen, and nothing could be added. */
+export async function theListHasItsRoomOverALongPanel(ctx) {
+  const page = await openPanel(ctx, { width: 375, height: 667, formTables: 'real' }, LONG_PANEL);
+  await edit(page);
+  const before = (await parts(page)).word;
+  await page.clickButton('Add', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  const now = () =>
+    page.evaluate(() => {
+      const list = document.querySelector('.edit-panel-choices').getBoundingClientRect();
+      return { height: list.height, bottom: list.bottom, panel: document.querySelector('.hl-popup').getBoundingClientRect().top };
+    });
+  const opened = await now();
+  assert.ok(opened.height >= 190, `two rows and more are seen: ${opened.height} px`);
+  const isCutAt = await page.evaluate(() => {
+    const { bottom } = document.querySelector('.edit-panel-choices').getBoundingClientRect();
+    return [...document.querySelectorAll('.edit-panel-choices button')].map((one) => one.getBoundingClientRect()).filter((box) => box.top < bottom && box.bottom > bottom).map((box) => (bottom - box.top) / box.height);
+  });
+  assert.ok(isCutAt.length > 0 && isCutAt.every((share) => share > 0.4), `half a row says that there is more: ${isCutAt}`);
+  assert.ok(opened.bottom <= opened.panel, `the list covers nothing of the panel: ${JSON.stringify(opened)}`);
+  await page.clickButton('Word history', { within: '.edit-panel-choices' });
+  await wait(page, SETTLED_MS);
+  const added = await now();
+  assert.ok(Math.abs(added.height - opened.height) <= 1 && added.bottom <= added.panel, `still so with one thing more: ${JSON.stringify(added)}`);
+  const [{ history }, info] = [await parts(page), await page.evaluate(() => (({ top, bottom }) => ({ top, bottom }))(document.querySelector('.own-panel-info').getBoundingClientRect()))];
+  assert.ok(history.top < info.bottom - 20 && history.bottom > info.top + 20, `what was added is in sight: ${JSON.stringify({ history, info })}`);
+  await page.clickButton('Undo', { within: '.edit-panel-bar' });
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.ok(Math.abs((await parts(page)).word.top - before.top) <= 1, 'the panel has its height again');
+}
+
+/** 30 Dec 2026, on an iPhone: with the definition between two texts, the lower one got smaller, and More opened between them. */
+export async function textKeepsItsSizeWhereverTheDefinitionIsPut(ctx) {
+  const page = await openPanel(ctx, { motion: true, formTables: 'real' }, { ...LONG_PANEL, shown: ['family', 'forms'] });
+  // As with larger letters in the book, which the definition follows.
+  await page.evaluate(() => [...document.querySelectorAll('.hl-popup .own-panel')].forEach((one) => one.style.setProperty('--panel-book-size', '24px')));
+  const sizes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.hl-popup :is([data-panel-part="family"], [data-panel-part="forms"]) .own-panel-part-text, .hl-popup .word-panel-low-gloss')].map((one) => [one.closest('[data-panel-part]').dataset.panelPart, getComputedStyle(one).fontSize])));
+  const before = await sizes();
+  await edit(page);
+  const { definition, family, forms } = await parts(page);
+  await page.touch('touchStart', [definition]);
+  await page.moveFinger(steps(definition, { x: definition.x, y: definition.y + 60 }).slice(1));
+  assert.equal(await isDragging(page), false, 'a swipe over the definition does not lift it');
+  await page.touch('touchEnd', []);
+  await wait(page, 700);
+  await page.touch('touchStart', [definition]);
+  await wait(page, 400);
+  await page.moveFinger(steps(definition, { x: definition.x, y: (family.bottom + forms.top) / 2 }).slice(1));
+  await page.touch('touchEnd', []);
+  const moving = await page.evaluate(() => document.querySelector('.hl-popup').getAnimations({ subtree: true }).filter(({ id }) => id).map(({ effect }) => effect.target.closest('[data-panel-part]')?.dataset.panelPart).filter(Boolean));
+  assert.deepEqual([...new Set(moving)], ['definition'], 'only what was let go moves by itself');
+  await wait(page, 1000);
+  assert.deepEqual(await sizes(), before, 'all text is as large as before');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await page.clickButton('More about this word', { within: '.hl-popup' });
+  await wait(page, SETTLED_MS);
+  const all = await parts(page);
+  assert.ok(all.family.y < all.definition.y && all.definition.y < all.forms.y && all.forms.y < all.fix.y && all.fix.y < all.levels.y, `More opens after what is always shown: ${JSON.stringify(all)}`);
+}
+
+/** 30 Dec 2026: "Change what is under this button" showed nothing when it opened further down, and More stayed open after Done. */
+export async function whatIsUnderMoreIsOpenOnlyWhileItIsArranged(ctx) {
+  const page = await openPanel(ctx, { width: 375, height: 667, formTables: 'real' }, LONG_PANEL);
+  const scrolled = () => page.evaluate(() => document.querySelector('.own-panel-info').scrollTop);
+  await edit(page);
+  const { more } = await parts(page);
+  await page.click(more.x, more.y);
+  await wait(page, SETTLED_MS);
+  await page.clickButton('Change what is under this button', { within: '.part-settings' });
+  await wait(page, SETTLED_MS);
+  const [{ fix }, info] = [await parts(page), await page.evaluate(() => document.querySelector('.own-panel-info').getBoundingClientRect().bottom)];
+  assert.ok(fix && fix.bottom <= info + 1, `what is under More is in sight: ${JSON.stringify({ fix, info })}`);
+  assert.ok(await page.evaluate(() => document.querySelector('.own-panel-scrolls').hasAttribute('data-more-above')), 'what is above fades out');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal((await parts(page)).fix, undefined, 'More is closed again');
+  assert.equal(await scrolled(), 0, 'the panel is read from the top');
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 40));
+  await page.clickButton('Next', { within: '.hl-popup' }).catch(() => page.evaluate(() => document.querySelector('[data-panel-part="next"] button').click()));
+  await wait(page, SETTLED_MS);
+  assert.equal(await scrolled(), 0, 'and so is the next word');
+}
+
+/** On an iPhone a button has blue text where the app gives it no colour; here it is black, which is not seen in the dark theme. */
+export async function everyButtonInTheEditorHasTheAppsColour(ctx) {
+  const page = await openPanel(ctx, { colorScheme: 'dark' });
+  await edit(page);
+  const black = (where) => page.evaluate((selector) => [...document.querySelectorAll(`${selector} button`)].filter((one) => getComputedStyle(one).color === 'rgb(0, 0, 0)').map((one) => one.textContent || one.ariaLabel), where);
+  for (const id of ['next', 'levels', 'sentence', 'close']) {
+    const { [id]: one } = await parts(page);
+    await page.click(one.x, one.y);
+    await wait(page, SETTLED_MS);
+    assert.deepEqual(await black('.edit-panel-foot'), [], `the settings of ${id}`);
+  }
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  for (const name of ['Add', 'Panel and text size']) {
+    await page.clickButton(name, { within: '.edit-panel-bar' });
+    await wait(page, SETTLED_MS);
+    assert.deepEqual(await black('.edit-panel-over'), [], name);
+    await page.clickButton('Back', { within: '.edit-panel-bar' });
+    await wait(page, SETTLED_MS);
+  }
+}
+
+/** Safari gives its bar the only background colour there is at the panel's foot; with two it kept the editor's after Done (30 Dec 2026). */
+export async function thereIsOneColourAtThePanelsFoot(ctx) {
+  const page = await openPanel(ctx, { colorScheme: 'dark' });
+  const colours = () =>
+    page.evaluate(() => {
+      const found = [];
+      for (let one = document.elementFromPoint(innerWidth / 2, innerHeight - 1); one; one = one.closest('.hl-popup') === one ? null : one.parentElement) found.push(getComputedStyle(one).backgroundColor);
+      return [...new Set(found.filter((colour) => colour !== 'rgba(0, 0, 0, 0)'))];
+    });
+  const reading = await colours();
+  await edit(page);
+  const editing = await colours();
+  assert.equal(reading.length, 1, `while reading: ${reading}`);
+  assert.equal(editing.length, 1, `while editing: ${editing}`);
+  assert.notDeepEqual(reading, editing);
+}
+
+/** Turned with a list open, the panel lost its head and Done was cut off by the screen's edge (30 Dec 2026). */
+export async function doneIsInSightAndNoListIsOpenWhenThePhoneIsTurned(ctx) {
+  const page = await openPanel(ctx, { width: 402, height: 740 });
+  await edit(page);
+  await page.clickButton('Add', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  for (const [width, height] of [[874, 300], [402, 740]]) {
+    await page.session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+    await wait(page, 900);
+    const seen = await page.evaluate(() => {
+      const wholeOf = (selector) => {
+        const { x, y, top, bottom, width, height } = document.querySelector(selector).getBoundingClientRect();
+        const inside = [top + 2, bottom - 2].every((at) => document.elementFromPoint(x + width / 2, at)?.closest(selector));
+        return inside && y >= 0 && height > 0;
+      };
+      return { list: document.querySelector('.edit-panel-choices') !== null, done: wholeOf('.edit-panel-done'), word: wholeOf('.word-panel-low-line') };
+    });
+    assert.deepEqual(seen, { list: false, done: true, word: true }, `on ${width} x ${height}`);
   }
 }

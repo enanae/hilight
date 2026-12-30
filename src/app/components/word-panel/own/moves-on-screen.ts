@@ -1,7 +1,8 @@
 /** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
+import { beginChangingPanel } from '../../../own-word-panel';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
-import { boxOf, elementsOf, partsDrawn } from './on-panel';
+import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight } from './on-panel';
 
 /** Names what this file sets going, so that it stops nothing else. */
 const OURS = 'own-panel-moves';
@@ -11,92 +12,137 @@ const LIT_MS = 900;
 const JIGGLE = { px: 2, mostDegrees: 2.5, delay: 250, lasts: 900, swings: 4 };
 const JIGGLES = `${OURS}-jiggle`;
 
+interface Layer {
+  element: HTMLElement;
+  box: DOMRect;
+}
+
 interface Standing {
   popup: HTMLElement;
   box: DOMRect;
-  /** The settings at the foot of the panel, where they are open. */
-  settings: { element: HTMLElement; height: number } | null;
-  parts: Map<PartId, DOMRect>;
+  /** What the panel is built of, from the levels down to the bar at its foot. */
+  layers: Map<string, Layer>;
   /** What was let go, and where it was held. */
   fallen: { id: PartId; from: DOMRect } | null;
+  /** What has to be in sight afterwards. */
+  shows: (() => Element | null | undefined) | null;
 }
+
+/** From the top down: buttons over the levels, the levels with the arrows, the settings and the bar. */
+const LAYERS = ['.hl-popup-controls.own-panel-rows', '.word-panel-controls-low', '.part-settings:not(.own-leaves *)', '.edit-panel-bar:not(.own-leaves *)'];
 
 let before: Standing | null = null;
 
 /** Called just before the panel is changed: where everything stands, for `glide` once it is drawn anew. */
-export function noteStanding(popup: HTMLElement, fallen: Standing['fallen'] = null): void {
-  before = { popup, box: popup.getBoundingClientRect(), settings: settingsIn(popup), parts: new Map(partsDrawn().map(({ id, elements }) => [id, boxOf(elements)])), fallen };
+export function noteStanding(fallen: Standing['fallen'] = null, shows: Standing['shows'] = fallen && (() => elementsOf(fallen.id)[0])): void {
+  const popup = document.querySelector<HTMLElement>('.hl-popup');
+  if (!popup) return;
+  finishMoves(popup);
+  const noted = { popup, box: popup.getBoundingClientRect(), layers: layersOf(popup), fallen, shows };
+  before = noted;
+  // Where nothing was drawn anew, the next change is not one from here.
+  requestAnimationFrame(() => requestAnimationFrame(() => void (before === noted && (before = null))));
 }
 
-/** Everything goes from where it stood to where it stands now, and the panel gets higher or lower with it. */
+/** Everything goes to its place while the panel is edited, from where it stood while reading. */
+export function beginEditing(): void {
+  noteStanding();
+  beginChangingPanel();
+}
+
+const layersOf = (popup: HTMLElement): Standing['layers'] =>
+  new Map(
+    LAYERS.flatMap((name) => {
+      const element = popup.querySelector<HTMLElement>(name);
+      return element ? [[name, { element, box: element.getBoundingClientRect() }]] : [];
+    }),
+  );
+
+/**
+ * The panel goes to its new height as one piece with its upper edge, and the levels and what is under them stay or go with
+ * what is closed there. What was let go falls into its place. Everything else is drawn in its place at once: each part went
+ * there by itself, and their texts lay over each other on the way (30 Dec 2026).
+ */
 export function glide(): void {
+  if (!before) return;
+  // One change can draw several components anew, each by itself: when all are drawn, and before that is seen.
+  queueMicrotask(moveToPlaces);
+}
+
+function moveToPlaces(): void {
   const was = before;
   before = null;
   if (!was?.popup.isConnected) return;
-  const { fallen, popup } = was;
+  const { fallen, popup, shows } = was;
+  const shown = shows?.();
+  if (shown) bringIntoSight(popup, shown);
+  setTimeout(lookAtTheFootAgain, GLIDES.duration);
   if (!reducedMotion()) {
-    const risen = rise(popup, was.settings);
-    for (const { id, elements } of partsDrawn()) {
-      const from = was.parts.get(id);
-      if (!from || id === fallen?.id) continue;
-      const to = boxOf(elements);
-      slide(elements, from.left - to.left, from.top - to.top - risen);
-    }
-    growFrom(popup, was.box, risen);
+    const layers = layersOf(popup);
+    const risen = was.box.top - popup.getBoundingClientRect().top;
+    // All is measured before anything is set going, since a box is measured where it is drawn.
+    slide(popup, risen);
+    glideLayers(popup, was, layers, risen);
+    // It lay over other lines on the way.
+    if (Math.abs(risen) > 1) popup.querySelector('.own-panel-below')?.animate({ opacity: [0, 0] }, GLIDES);
   }
-  if (fallen) fall(elementsOf(fallen.id), fallen.from);
-}
-
-function slide(elements: readonly HTMLElement[], x: number, y: number): void {
-  if (Math.abs(x) + Math.abs(y) <= 1) return;
-  for (const one of elements) one.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], GLIDES);
-}
-
-function settingsIn(popup: HTMLElement): Standing['settings'] {
-  const element = popup.querySelector<HTMLElement>('.part-settings');
-  return element && { element, height: element.offsetHeight };
+  if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
 }
 
 /**
- * The panel rises together with the settings that are opened under it, and goes down with them; the bar at the foot stands
- * still. Returns how far below its new place it begins, in px.
+ * Safari looks for the colour that its bar gets when something fixed to the screen comes or goes, and that is before the
+ * panel's foot is in its place (Page.cpp in WebKit). So something comes and goes once more afterwards.
  */
-function rise(popup: HTMLElement, was: Standing['settings']): number {
-  const now = settingsIn(popup);
-  const by = (now?.height ?? 0) - (was?.height ?? 0);
-  if (by === 0) return 0;
-  const bar = popup.querySelector<HTMLElement>('.edit-panel-bar');
-  popup.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], GLIDES);
-  bar?.animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], GLIDES);
-  if (!now && was) goDown(was.element, popup.querySelector('.edit-panel-foot') ?? popup);
-  return by;
+function lookAtTheFootAgain(): void {
+  const nothing = document.body.appendChild(document.createElement('i'));
+  nothing.style.position = 'fixed';
+  requestAnimationFrame(() => nothing.remove());
 }
 
-/** What was closed is drawn until it is out of sight behind the bar. */
-function goDown(closed: HTMLElement, foot: Element): void {
-  closed.classList.add('part-settings-closed');
-  closed.inert = true;
-  foot.append(closed);
-  const leaves = closed.animate([{ opacity: 1 }, { opacity: 1 }], GLIDES);
-  leaves.onfinish = leaves.oncancel = () => closed.remove();
+function slide(element: HTMLElement, y: number): void {
+  if (Math.abs(y) > 1) element.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], GLIDES);
 }
 
-/** Only its upper edge moves: a sheet stands on the bottom of the screen, and a card grows upwards. */
-function growFrom(popup: HTMLElement, was: DOMRect, risen: number): void {
-  const now = popup.getBoundingClientRect();
-  const higher = was.top - now.top - risen;
-  if (higher > 1) popup.animate([{ clipPath: `inset(${higher}px -20px -60px round 20px)` }, { clipPath: 'inset(0 -20px -60px round 20px)' }], GLIDES);
+/** On a phone what is new comes up from the edge under it, and what is closed goes down there. */
+function glideLayers(popup: HTMLElement, was: Standing, now: Standing['layers'], risen: number): void {
+  const isSheet = popup.classList.contains('hl-popup-sheet');
+  for (const [name, { element, box }] of now) {
+    const from = was.layers.get(name)?.box.top ?? (isSheet && name !== LAYERS[0] ? box.bottom : box.top + risen);
+    slide(element, from - box.top - risen);
+  }
+  const closed = isSheet ? LAYERS.slice(2).filter((name) => was.layers.has(name) && !now.has(name)).map((name) => was.layers.get(name)!) : [];
+  if (closed.length > 0) goDown(popup, closed, risen);
 }
 
-/** It falls into its place from where it was held, gives a little, and is lit up for a moment. */
-function fall(elements: readonly HTMLElement[], from: DOMRect): void {
+/** What was closed is drawn until it is out of sight, behind the bar or under the edge of the screen. */
+function goDown(popup: HTMLElement, closed: readonly Layer[], risen: number): void {
+  const { top } = closed[0]!.box;
+  const height = closed.at(-1)!.box.bottom - top;
+  const leaves = document.createElement('div');
+  leaves.className = 'edit-panel-foot own-leaves';
+  leaves.inert = true;
+  // Where the panel is drawn now is where it begins, so what is closed begins where it stood.
+  leaves.style.top = `${top - popup.getBoundingClientRect().top}px`;
+  leaves.append(...closed.map(({ element }) => element));
+  popup.append(leaves);
+  const move = leaves.animate([{ transform: 'none' }, { transform: `translateY(${height + risen}px)` }], GLIDES);
+  move.onfinish = move.oncancel = () => leaves.remove();
+}
+
+/** What falls hides what it passes over, and is lit up for a moment. */
+const LIT = 'color-mix(in srgb, var(--panel-head), var(--text) 16%)';
+
+/** It falls into its place from where it was held, and gives a little. */
+function fall(popup: HTMLElement, elements: readonly HTMLElement[], from: DOMRect): void {
   if (elements.length === 0) return;
   const to = boxOf(elements);
-  const x = from.left + from.width / 2 - to.left - to.width / 2;
+  const panel = popup.getBoundingClientRect();
+  // What is as wide as the panel only goes up or down.
+  const x = Math.max(panel.left + GUTTER - to.left, Math.min(panel.right - GUTTER - to.right, from.left + from.width / 2 - to.left - to.width / 2));
   const y = from.top + from.height / 2 - to.top - to.height / 2;
   for (const one of elements) {
-    if (!reducedMotion()) one.animate([{ transform: `translate(${x}px, ${y}px) scale(1.08)`, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'scale(.95)', offset: 0.7, easing: 'ease-out' }, { transform: 'none', offset: 1 }], { id: OURS, duration: FALLS_MS });
-    one.animate([{ backgroundColor: 'var(--fill-strong)' }, {}], { id: OURS, duration: LIT_MS, easing: 'ease-in' });
+    if (!reducedMotion()) one.animate([{ transform: `translate(${x}px, ${y}px)`, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'scale(.98)', offset: 0.7, easing: 'ease-out' }, { transform: 'none', offset: 1 }], { id: OURS, duration: FALLS_MS });
+    one.animate([{ backgroundColor: LIT }, { backgroundColor: LIT, offset: FALLS_MS / LIT_MS }, {}], { id: OURS, duration: LIT_MS });
   }
 }
 

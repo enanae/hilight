@@ -5,7 +5,7 @@
  */
 import type { JSX, Ref } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { footStart, isFullRow, isLooseRow, lookIn, panelFor, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
+import { footStart, isFullRow, isLooseRow, lookIn, panelFor, rowsToRead, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
 import { withLetters } from '../../../../word-panel/moves';
 import { widthInRow } from '../../../../word-panel/room';
 import { isButton, type PartId } from '../../../../word-panel/parts';
@@ -14,11 +14,12 @@ import { isChangingPanel } from '../../../own-word-panel';
 import { fontSize } from '../../../state';
 import { OverPage } from '../../OverPage';
 import { PopupLayout } from '../../PopupLayout';
+import { isRightToLeft } from '../../../../languages/writing';
 import { LineRow } from '../LowLine';
 import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
-import { drawnAs, ON_LINE } from './on-panel';
+import { drawnAs, GUTTER, ON_LINE } from './on-panel';
 import { isPlainButton, openedPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull } from './PartInFull';
@@ -34,8 +35,8 @@ export interface OwnPanelPlace {
   bodyRef: Ref<HTMLDivElement>;
 }
 
-/** px along each side of the panel: --panel-gutter. */
-const GUTTER = 16;
+/** px at each side of `.word-panel-low`, which its outlines need. */
+const LINE_PADDING = 8;
 
 export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: OwnPanelPlace & { subject: Subject }): JSX.Element {
   const width = whole - 2 * GUTTER;
@@ -48,6 +49,8 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
   const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width });
   const letters = `own-panel own-letters-${panel.letters}`;
   const foot = footStart(panel);
+  const read = rowsToRead(panel);
+  const bookSize = { '--panel-book-size': `${fontSize.value}px` };
   const rows = (some: Area['rows']) => <Rows rows={some} area="panel" subject={subject} letters={panel.letters} />;
   return (
     <PopupLayout
@@ -56,7 +59,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
       bodyRef={bodyRef}
       controls={
         <>
-          {foot > 0 && <div class={`hl-popup-controls own-panel-rows ${letters}`}>{rows(panel.rows.slice(0, foot))}</div>}
+          {foot > read && <div class={`hl-popup-controls own-panel-rows ${letters}`} style={bookSize}>{rows(panel.rows.slice(read, foot))}</div>}
           <div class={`hl-popup-controls word-panel-controls word-panel-controls-low ${letters}`}>
             <div class="word-panel-band own-panel-rows">{rows(panel.rows.slice(foot))}</div>
           </div>
@@ -67,10 +70,10 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
         </>
       }
     >
-      <div ref={itself} class={`word-panel-low ${letters}`} style={{ '--panel-book-size': `${fontSize.value}px` }}>
+      <div ref={itself} class={`word-panel-low ${letters}`} style={bookSize}>
         <Line line={panel.line} subject={subject} />
         {subject.offers}
-        <ToRead panel={panel} subject={subject} />
+        <ToRead panel={panel} subject={subject} rows={read > 0 ? rows(panel.rows.slice(0, read)) : null} />
       </div>
     </PopupLayout>
   );
@@ -88,24 +91,50 @@ function useCardStaysWhileEdited({ onHold, onResize }: Subject): void {
   }, [isEdited]);
 }
 
+/** The definition's button is gone once the definition is shown. While the panel is edited everything looks as it is arranged, as its settings say. */
+const isAnswered = (id: PartId, { covered }: Subject): boolean => id === 'definition' && !covered && !isChangingPanel();
+
+/** Where something stands on the word's line. */
+type Beside = 'word' | 'definition' | 'corner' | 'under';
+
+function besideOf({ id, look, side }: Placed, subject: Subject): Beside {
+  if (side === 'under') return 'under';
+  if (id === 'definition' && (!isButton(look) || isAnswered(id, subject))) return 'definition';
+  return side === 'end' ? 'corner' : 'word';
+}
+
+/**
+ * What stands beside the word, its definition, what is in the corner and what is under the word, all where the reader has put
+ * them (Ane, 30 Dec 2026: "the dictionary form should go where the user places it"). Only the definition gives way: where
+ * it does not fit beside the word it goes below, and moves nothing else.
+ */
 function Line({ line, subject }: { line: readonly Placed[]; subject: Subject }): JSX.Element {
   const written = (id: PartId) => line.some((one) => one.id === id && one.look === 'line');
-  const draw = ({ id, look }: Placed) => {
-    // Its button is gone once the definition is shown.
-    const isWritten = !isButton(look) || (id === 'definition' && !subject.covered);
-    return (
-      <div key={id} class={ON_LINE} {...drawnAs(id, 'panel')}>
-        {isWritten ? <Written id={id} on={written} subject={subject} /> : <PartButton id={id} look={look} area="panel" subject={subject} />}
-      </div>
-    );
-  };
+  const itself = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => putDefinition(itself.current!));
+  const draw = (where: Beside) =>
+    line
+      .filter((one) => besideOf(one, subject) === where && !(one.id === 'wordParts' && one.look === 'line'))
+      .map(({ id, look }) => (
+        <div key={id} class={ON_LINE} {...drawnAs(id, 'panel')}>
+          {isButton(look) && !isAnswered(id, subject) ? <PartButton id={id} look={look} area="panel" subject={subject} /> : subject.onLine(id, written)}
+        </div>
+      ));
+  const dir = isRightToLeft(subject.lang) ? 'rtl' : undefined;
   return (
     <>
-      <div class="word-panel-low-line">
+      <div ref={itself} class={`word-panel-low-line own-line${dir ? ' own-line-rtl' : ''}`}>
         <LineRow word={subject.name} lang={subject.lang}>
-          {line.filter(({ side }) => !side).map(draw)}
+          {draw('word')}
         </LineRow>
-        {line.filter(({ side }) => side).map(draw)}
+        {/* Drawn anew for each word, as the row is: see LineRow. */}
+        <div key={subject.name} class="own-definition" dir={dir}>
+          {draw('definition')}
+        </div>
+        <div class="own-corner">{draw('corner')}</div>
+        <div class="own-under-word" dir={dir}>
+          {draw('under')}
+        </div>
       </div>
       <div class={ON_LINE} {...drawnAs('wordParts', 'panel')}>
         {subject.underLine?.(written)}
@@ -114,20 +143,29 @@ function Line({ line, subject }: { line: readonly Placed[]; subject: Subject }):
   );
 }
 
-const Written = ({ id, on, subject }: { id: PartId; on: (id: PartId) => boolean; subject: Subject }): JSX.Element | null => subject.onLine(id, on);
+/**
+ * The definition stands beside the word where all of it fits there on one line. Otherwise it is below everything that
+ * belongs to the word, and as wide as the panel, also under the buttons in the corner.
+ */
+function putDefinition(line: HTMLElement): void {
+  line.dataset.definition = 'measured';
+  const width = line.offsetWidth;
+  line.dataset.definition = width <= line.parentElement!.clientWidth - 2 * LINE_PADDING ? 'beside' : 'below';
+}
 
-/** What is read under the line: what is always shown, then what a button has opened. */
-function ToRead({ panel, subject }: { panel: Panel; subject: Subject }): JSX.Element | null {
+/** What is read under the line: what is always shown, `rows` with texts among them, then what a button has opened. */
+function ToRead({ panel, subject, rows }: { panel: Panel; subject: Subject; rows: JSX.Element | null }): JSX.Element | null {
   const opened = openedPart('panel');
   const more = opened === 'more' ? panel.more : null;
   const extra = opened !== null && opened !== 'more' && lookIn(panel, opened) !== 'full' ? [opened] : [];
-  const isEmpty = panel.shown.length + extra.length === 0 && !more;
+  const isEmpty = panel.shown.length + extra.length === 0 && !rows && !more;
   useEffect(subject.onResize, [isEmpty]);
   if (isEmpty) return null;
   const inFull = (area: AreaName) => (id: PartId) => <PartInFull key={id} id={id} area={area} subject={subject} asked={id === opened} />;
   return (
-    <ScrollsInPanel onResize={subject.onResize}>
+    <ScrollsInPanel word={subject.name} onResize={subject.onResize}>
       {panel.shown.map(inFull('panel'))}
+      {rows && <div class="own-panel-rows">{rows}</div>}
       {/* What a button has opened stands there for now only, and is no part to move. */}
       {extra.map((id) => (
         <PartInFull key={id} id={id} subject={subject} asked />
@@ -193,7 +231,7 @@ function Row({ row, dir, ...place }: RowsPlace & { row: readonly Placed[]; dir: 
 
 function InRow({ placed, area, subject, letters }: RowsPlace & { placed: Placed }): JSX.Element {
   const { id, look } = placed;
-  const isText = id === 'definition' && (look === 'line' || !subject.covered);
+  const isText = look === 'line' || isAnswered(id, subject);
   return (
     <div {...drawnAs(id, area)} class={`own-panel-place own-panel-place-${id} own-panel-look-${look}${isText || isPlainButton(id) ? ' own-panel-place-plain' : ''}`} style={{ minWidth: `${widthInRow(placed, letters)}px` }}>
       {isText ? <PartInFull id={id} subject={subject} /> : isButton(look) && <PartButton id={id} look={look} area={area} subject={subject} />}

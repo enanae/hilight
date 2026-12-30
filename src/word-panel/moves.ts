@@ -2,8 +2,8 @@
  * How things get to their places on a word panel. Nothing else changes place when something is put down: a row that is
  * full takes nothing more, and what is put there as a button becomes an icon if only the icon fits.
  */
-import { canStandUnderMore, isButton, part, PARTS, type Look, type PartId } from './parts';
-import { areaOf, areaOfOnly, areaWith, isFullRow, isIn, isLooseRow, lookIn, panelOfOnly, rowPlace, SIDES, withArea, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
+import { canStandUnderMore, isButton, part, type Look, type PartId } from './parts';
+import { areaOf, areaOfOnly, areaWith, hasItsOwnPlace, isFullRow, isIn, isLooseRow, lookIn, panelOfOnly, rowPlace, SIDES, withArea, withCorner, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
 import { asItFits, fitsInRow, fitsOnLine, lineButtons } from './room';
 
 /** A place on the panel, counted without the part that is moved. */
@@ -42,12 +42,11 @@ function tidyRow(row: readonly Placed[]): Placed[] {
   });
 }
 
-const PART_ORDER = Object.keys(PARTS) as PartId[];
-
-/** On the word's line the buttons stand with the word and the definition, after them what is written under the word, and last what stands at the right edge. */
+/** First what stands beside the word, then what is under it, and last what is at the right edge, each in the order the reader gave it. */
 function tidyLine(line: readonly Placed[]): Placed[] {
-  const rank = ({ id, look, side }: Placed) => (side ? LAST : look === 'line' && id !== 'definition' && id !== 'word' ? 1 + PART_ORDER.indexOf(id) : 0);
-  return line.map((one) => ({ one, rank: rank(one) })).sort((a, b) => (a.rank === b.rank ? 0 : a.rank - b.rank)).map(({ one }) => one);
+  const sided = withCorner(line);
+  const those = (...sides: readonly Placed['side'][]) => sided.filter(({ side }) => sides.includes(side));
+  return [...those(undefined, 'start'), ...those('under'), ...those('end')];
 }
 
 /** Put a part somewhere in an area it is not in. */
@@ -83,7 +82,7 @@ function roomySpot(area: Area, placed: Placed, { letters, width }: Room): Spot {
 
 /** Where something new goes when the reader has not said where. */
 function firstSpot(area: Area, id: PartId, look: Look, room: Room): Spot {
-  if (look === 'line') return { on: 'line', index: LAST };
+  if (look === 'line') return { on: 'line', index: LAST, ...(id !== 'definition' && !hasItsOwnPlace(id) && { side: 'under' }) };
   // The definition is what most readers want first.
   if (look === 'full') return { on: 'shown', index: id === 'definition' ? 0 : area.shown.length };
   if (id !== 'close') return roomySpot(area, { id, look }, room);
@@ -113,7 +112,7 @@ export function takeAway(panel: Panel, id: PartId, width: number): Panel {
   return move(rest, id, look, 'more', firstSpot(rest.more, id, look, { letters: panel.letters, width }), width);
 }
 
-/** Give a part another look, where it stands. One that gets too wide for its row gets a row of its own, just above. */
+/** Give a part another look, where it stands (Ane, 29 Dec 2026: "more glitchy and unexpected behaviour"). One that gets too wide for its row gets a row of its own, just above. */
 export function withLook(panel: Panel, id: PartId, look: Look, width: number): Panel {
   const name = areaWith(panel, id);
   if (!name || lookIn(areaOf(panel, name), id) === look) return panel;
@@ -121,22 +120,29 @@ export function withLook(panel: Panel, id: PartId, look: Look, width: number): P
 }
 
 function areaWithLook(area: Area, id: PartId, look: Look, room: Room): Area {
-  const elsewhere = () => {
-    const rest = areaWithout(area, id);
-    return putIn(rest, id, look, firstSpot(rest, id, look, room), room);
-  };
-  if (!isButton(look)) return elsewhere();
+  const rest = areaWithout(area, id);
   const changed = (row: readonly Placed[]) => row.map((one) => (one.id === id ? { ...one, look } : one));
-  const place = rowPlace(area, id);
-  if (place) {
-    const row = changed(area.rows[place.row]!);
-    if (fitsInRow(row, room.letters, room.width)) return { ...area, rows: area.rows.map((one, index) => (index === place.row ? tidyRow(row) : one)) };
-    const mates = row.filter((one) => one.id !== id);
-    return { ...area, rows: area.rows.flatMap((one, index) => (index === place.row ? [[{ id, look }], tidyRow(mates)] : [one])) };
+  if (area.line.some((one) => one.id === id)) {
+    const line = changed(area.line);
+    if (look === 'line' || (isButton(look) && fitsOnLine(lineButtons({ ...area, line }), room.letters, room.width))) return { ...area, line: tidyLine(line) };
+    return putIn(rest, id, look, { on: 'shown', index: 0, side: 'start' }, room);
   }
-  const line = changed(area.line);
-  const onLine = area.line.some((one) => one.id === id && isButton(one.look));
-  return onLine && fitsOnLine(lineButtons({ ...area, line }), room.letters, room.width) ? { ...area, line } : elsewhere();
+  const place = rowPlace(area, id);
+  if (!place) return putIn(rest, id, look, spotOfShown(area, { id, look }, room), room);
+  const row = changed(area.rows[place.row]!);
+  if (fitsInRow(row, room.letters, room.width)) return { ...area, rows: area.rows.map((one, index) => (index === place.row ? tidyRow(row) : one)) };
+  // Right over the first row is also right under all that is shown in full, which scrolls when there is much of it.
+  if (look === 'full' && place.row === 0) return putIn(rest, id, look, { on: 'shown', index: LAST }, room);
+  const mates = tidyRow(row.filter((one) => one.id !== id));
+  return { ...area, rows: area.rows.flatMap((one, index) => (index !== place.row ? [one] : mates.length > 0 ? [[{ id, look }], mates] : [[{ id, look }]])) };
+}
+
+/** Where a button stands that was shown in full: the last one comes first in the row under it, where there is room, and others stay between their neighbours. */
+function spotOfShown({ shown, rows }: Area, placed: Placed, { letters, width }: Room): Spot {
+  const index = shown.indexOf(placed.id);
+  const next = rows[0];
+  const joins = index === shown.length - 1 && next && !next.some(({ id }) => part(id).foot) && fitsInRow([placed, ...next], letters, width);
+  return joins ? { on: 'row', row: 0, column: 0, side: 'start' } : { on: 'shown', index, side: 'start' };
 }
 
 /** The same panel with letters of another size. What no longer fits goes to a row under its own, or down from the word's line. */

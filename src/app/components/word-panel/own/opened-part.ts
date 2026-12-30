@@ -33,6 +33,21 @@ export function togglePart(area: AreaName, id: PartId): void {
   opened.value = { at: openAt(), ...(area === 'panel' ? { panel: next, more: null } : { panel: openedPart('panel'), more: next }) };
 }
 
+/** More was opened only to arrange what is under it. */
+let openedToEdit: DOMRect | null = null;
+
+export function openMoreToEdit(): void {
+  if (openedPart('panel') === 'more') return;
+  togglePart('panel', 'more');
+  openedToEdit = opened.value.at;
+}
+
+/** Closes More again if it was opened only for that. */
+export function endOfEditing(): void {
+  if (openedToEdit !== null && openedToEdit === opened.value.at) closeParts();
+  openedToEdit = null;
+}
+
 export function closeParts(): void {
   opened.value = { ...NOTHING, at: null };
 }

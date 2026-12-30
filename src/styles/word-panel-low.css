@@ -27,6 +27,11 @@
   padding: 0 var(--panel-gutter);
   overflow: hidden;
 }
+/* The paper is an image and no background colour. Safari 26 and later gives its bar the one background colour it finds at the foot of
+   the page; where it finds two inside each other it keeps the colour from before (LocalFrameView.cpp in WebKit). */
+.word-panel-low-sheet.word-panel {
+  background: linear-gradient(var(--panel-head), var(--panel-head));
+}
 /* Its top edge on the way to a new height (use-top-edge.ts): the panel's paper is a sheet of its own that moves behind
    what the panel holds, long enough at its foot to reach the screen's edge wherever it is. */
 .word-panel-low-sheet[data-edge-moves] {

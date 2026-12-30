@@ -60,8 +60,49 @@ describe('where something is put down', () => {
     expect(strip).not.toBeNull();
   });
 
+  it('is under the word in the left half of the gap there, and a row of its own in the right half', () => {
+    const form = (x: number) => letGo('dictionaryForm', 'full', x, 50).place!;
+    expect(form(40).panel.line.at(-1)).toEqual({ id: 'dictionaryForm', look: 'line', side: 'under' });
+    expect(form(300).panel.shown).toEqual(['dictionaryForm']);
+    expect(form(40).box.right).toBeLessThan(form(300).box.right);
+  });
+
   it('gives the look the thing will have there', () => {
     const { place } = letGo('ignore', 'name', 350, 28);
     expect(place && place.panel.line.find(({ id }) => id === 'ignore')?.look).toBe(place?.look);
+  });
+
+  /** The word's line of a panel, with each thing 50 px wide, and the word's parts under it. */
+  function onLine(line: Panel['line'], id: PartId, look: Look, word = 50) {
+    const parts = line.map((one, n) => ({ id: one.id, box: one.id === 'wordParts' || one.side === 'under' ? box(16, 200, 48, 66) : box(16 + (n && word + 60 * n - 50), 16 + word + 60 * n, 10, 46) }));
+    const drawn: DrawnPanel = { ...DRAWN, panel: { ...DRAWN.panel!, line: { box: box(16, 359, 10, 66), parts } } };
+    return stripsFor({ id, look, panel: { ...PANEL, line }, width: 343 }, drawn).flatMap(({ places }) => places);
+  }
+
+  it('moves nothing else on the line when it is the definition', () => {
+    const line = [...as('line', 'word', 'dictionaryForm'), ...as('icon', 'listen'), ...as('line', 'definition'), { id: 'edit' as const, look: 'icon' as const, side: 'end' as const }];
+    const sides = (panel: Panel) => Object.fromEntries(panel.line.filter(({ id }) => id !== 'definition').map(({ id, side }) => [id, side]));
+    for (const look of ['line', 'icon'] as const) for (const { panel } of onLine(line, 'definition', look)) expect(sides(panel)).toEqual(sides({ ...PANEL, line }));
+  });
+
+  it("changes nothing when the word's parts are let go where they were", () => {
+    const places = onLine(as('line', 'word', 'definition', 'wordParts'), 'wordParts', 'full').filter(({ look }) => look === 'line');
+    expect(places.map(({ isHome }) => isHome)).toEqual([true]);
+  });
+
+  it('counts a button under the word as taking no room beside it', () => {
+    const line = (side?: 'under') => [...as('line', 'word'), { id: 'dictionaryForm' as const, look: 'icon' as const, ...(side && { side }) }, ...as('icon', 'listen')];
+    const beside = (side?: 'under') => onLine(line(side), 'fix', 'icon', 225).filter(({ kind, box: { top } }) => kind === 'beside' && top === 10);
+    expect(beside('under').length).toBeGreaterThan(0);
+    expect(beside()).toEqual([]);
+  });
+
+  it('is right above a row that stays when the text over it goes on behind that row', () => {
+    const panel: Panel = { ...PANEL, rows: [[{ id: 'forms', look: 'full' }], ...PANEL.rows.slice(1)] };
+    const [, levels, arrows] = DRAWN.panel!.rows;
+    const forms = { ...box(16, 359, 56, 400), scrolls: true };
+    const drawn: DrawnPanel = { ...DRAWN, panel: { ...DRAWN.panel!, rows: [{ box: forms, parts: [{ id: 'forms', box: forms }] }, levels!, arrows!] } };
+    const gaps = stripsFor({ id: 'ignore', look: 'name', panel, width: 343 }, drawn).filter(({ isGap, places }) => isGap && places.some(({ panel: { rows } }) => rows[1]?.[0]?.id === 'ignore'));
+    expect(gaps.map(({ box: { top, bottom } }) => (top + bottom) / 2)).toEqual([112]);
   });
 });
