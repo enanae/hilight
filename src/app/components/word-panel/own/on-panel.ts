@@ -53,10 +53,13 @@ export function bringIntoSight(popup: HTMLElement, element: Element): void {
   const scrolls = scrollingPart(popup);
   if (!scrolls?.contains(element)) return;
   const [box, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
-  if (part.top < box.top || part.height > box.height) scrolls.scrollTop += part.top - box.top;
+  const isLong = part.height > box.height - FADED - COVERED;
+  if (part.top < box.top + FADED || (isLong && part.bottom > box.bottom)) scrolls.scrollTop += part.top - box.top - FADED;
   else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
 }
 
+/** px. Where something is scrolled away above, the first line in sight is pale. */
+const FADED = 24;
 /** px. The button that says there is more to read covers this much at the foot of what scrolls. */
 const COVERED = 60;
 
@@ -91,3 +94,29 @@ export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {
 }
 
 const edges = ({ left, right, top, bottom }: DOMRect): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });
+
+/** px. The least space there is under the last text or button. Where no more than this is under the edge, all can be read. */
+const SPACE_AT_END = 6;
+/** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
+const LEAST_WITH_BUTTON = 96;
+
+/** px. How much there is under the lower edge. Its scrollHeight also counts how far what is read has left to go (scrollOnTheWay). */
+export function below(scrolling: HTMLElement): number {
+  const { paddingTop, paddingBottom } = getComputedStyle(scrolling);
+  const height = scrolling.firstElementChild!.getBoundingClientRect().height + parseFloat(paddingTop) + parseFloat(paddingBottom);
+  return Math.max(0, height - scrolling.clientHeight - scrolling.scrollTop);
+}
+
+/** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). */
+export function showWhatIsHidden(scrolling: HTMLElement): void {
+  const isAll = below(scrolling) <= SPACE_AT_END;
+  const frame = scrolling.parentElement!;
+  frame.dataset.below = isAll ? 'nothing' : scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
+  showWhatIsAbove(scrolling, frame);
+}
+
+/** Marks `frame` while something in it is scrolled away above. The fade is no higher than what is scrolled away, so a little of that does not make a whole line pale. */
+export function showWhatIsAbove(scrolling: HTMLElement, frame: HTMLElement): void {
+  frame.toggleAttribute('data-more-above', scrolling.scrollTop > 1);
+  frame.style.setProperty('--scrolled-away', `${scrolling.scrollTop}px`);
+}

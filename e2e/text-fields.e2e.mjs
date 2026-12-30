@@ -220,6 +220,24 @@ export async function aPhrasesDefinitionInTheListStandsAboveTheKeyboard(ctx) {
   await page.close();
 }
 
+/** The card with the name stood where it had opened, behind the keyboard (iPhone simulator, 30 Dec 2026). */
+export async function aWordPanelsNameIsSeenWhileTyping(ctx) {
+  const name = 'the name of a word panel';
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, [name]), [], 'the name can be seen while it is typed in on a phone on its side');
+  for (const { width, height, left } of [{ width: 750, height: 338, left: LEAST_ABOVE_KEYBOARD }, { width: 320, height: 568, left: 253 }]) {
+    const { field } = fieldNamed(name);
+    const page = await openField(ctx, { width, height, mobile: true }, fieldNamed(name));
+    const card = () => page.evaluate(() => (({ left: x, top, width: wide, height: high }) => [x, top, wide, high].map(Math.round))(document.querySelector('.edit-panel-choices').getBoundingClientRect()));
+    const before = await card();
+    await openKeyboard(page, field, left);
+    const [, top, , high] = await card();
+    assert.ok(top >= 0 && top + high <= left, `on ${width} px the card lies from ${top} to ${top + high}, and the keyboard begins at ${left}`);
+    await openKeyboard(page, field, height);
+    assert.deepEqual(await card(), before, 'the card is back in its place once the keyboard has gone');
+    await page.close();
+  }
+}
+
 /** The title of the sheet left the note 30 px, less than a line of it (iPhone simulator, 26 Dec 2026). */
 export async function phoneOnItsSideANoteInPracticeIsSeenWhileTyping(ctx) {
   assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a note in Practice']), [], 'the note can be seen while it is typed');

@@ -1,9 +1,7 @@
 {
-  "branch": "claude/project-thread-w0oj2y",
-  "why": "Films of the word panel, its editor and Sort on the iPhone (Ane, 29 Dec 2026: still quite glitchy), round 1",
+  "branch": "claude/project-thread-7vcjkq",
+  "why": "The name of a word panel is seen above the keyboard on a phone on its side (30 Dec 2026), round 2: the Mac of round 1 never got to the first page",
   "runs": [
-    { "probe": "film-walk.js", "pack": "es-panel" },
-    { "probe": "film-walk.js", "pack": "es-sort" },
-    { "probe": "film-walk.js", "pack": "es-panel", "device": "iPhoneSmall" }
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }

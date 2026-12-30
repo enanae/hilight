@@ -5,7 +5,7 @@
  */
 import type { JSX, Ref } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { footStart, isFullRow, isLooseRow, lookIn, panelFor, rowsToRead, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
+import { footStart, isFullRow, isIn, isLooseRow, lookIn, panelFor, rowsToRead, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from '../../../../word-panel/panel';
 import { withLetters } from '../../../../word-panel/moves';
 import { widthInRow } from '../../../../word-panel/room';
 import { isButton, type PartId } from '../../../../word-panel/parts';
@@ -20,12 +20,13 @@ import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
 import { drawnAs, GUTTER, ON_LINE } from './on-panel';
-import { isPlainButton, openedPart } from './opened-part';
+import { isPlainButton, openedPart, pressPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull } from './PartInFull';
 import { ScrollsInPanel } from './ScrollsInPanel';
 import { saying, type Subject } from './subject';
 import { useDragging } from './use-dragging';
+import { usePressOnTop } from './use-press-on-top';
 
 export interface OwnPanelPlace {
   /** As the reader has arranged it. */
@@ -47,6 +48,8 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
   useCardStaysWhileEdited(subject);
   useLayoutEffect(glide);
   const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width });
+  const pressMore = hasAnything(panel.more) ? () => pressPart('panel', 'more', subject) : () => {};
+  usePressOnTop(popup, pressMore);
   const letters = `own-panel own-letters-${panel.letters}`;
   const foot = footStart(panel);
   const read = rowsToRead(panel);
@@ -72,11 +75,19 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
     >
       <div ref={itself} class={`word-panel-low ${letters}`} style={bookSize}>
         <Line line={panel.line} subject={subject} />
+        {hasAnything(panel.more) && !isIn(panel, 'more') && !isChangingPanel() && <MoreByKey name={subject.face('more').name} onPress={pressMore} />}
         {subject.offers}
         <ToRead panel={panel} subject={subject} rows={read > 0 ? rows(panel.rows.slice(0, read)) : null} />
       </div>
     </PopupLayout>
   );
+}
+
+const hasAnything = ({ shown, rows }: Area): boolean => shown.length + rows.length > 0;
+
+/** With no button for More on the panel, a press on its top still opens More. This is that press for a keyboard and a screen reader. */
+function MoreByKey({ name, onPress }: { name: string; onPress(): void }): JSX.Element {
+  return <button type="button" class="own-more-by-key" aria-label={name} aria-expanded={openedPart('panel') === 'more'} onClick={onPress} />;
 }
 
 /** On a laptop the bar with Undo and Done is added below everything else, and goes from there again: nothing above it moves. */
@@ -163,7 +174,7 @@ function ToRead({ panel, subject, rows }: { panel: Panel; subject: Subject; rows
   if (isEmpty) return null;
   const inFull = (area: AreaName) => (id: PartId) => <PartInFull key={id} id={id} area={area} subject={subject} asked={id === opened} />;
   return (
-    <ScrollsInPanel word={subject.name} onResize={subject.onResize}>
+    <ScrollsInPanel word={subject.name} opened={opened} underMore={openedPart('more')} onResize={subject.onResize}>
       {panel.shown.map(inFull('panel'))}
       {rows && <div class="own-panel-rows">{rows}</div>}
       {/* What a button has opened stands there for now only, and is no part to move. */}
