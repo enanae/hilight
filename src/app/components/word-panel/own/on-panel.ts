@@ -100,9 +100,16 @@ const SPACE_AT_END = 6;
 /** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
 const LEAST_WITH_BUTTON = 96;
 
+/** px. How much there is under the lower edge. Its scrollHeight also counts how far what is read has left to go (scrollOnTheWay). */
+export function below(scrolling: HTMLElement): number {
+  const { paddingTop, paddingBottom } = getComputedStyle(scrolling);
+  const height = scrolling.firstElementChild!.getBoundingClientRect().height + parseFloat(paddingTop) + parseFloat(paddingBottom);
+  return Math.max(0, height - scrolling.clientHeight - scrolling.scrollTop);
+}
+
 /** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). */
 export function showWhatIsHidden(scrolling: HTMLElement): void {
-  const isAll = scrolling.scrollHeight - scrolling.clientHeight - scrolling.scrollTop <= SPACE_AT_END;
+  const isAll = below(scrolling) <= SPACE_AT_END;
   const frame = scrolling.parentElement!;
   frame.dataset.below = isAll ? 'nothing' : scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
   showWhatIsAbove(scrolling, frame);

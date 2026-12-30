@@ -427,6 +427,32 @@ export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
   assert.ok(!(await isMoreOpen(covered)), 'and the second of two quick presses opens nothing more');
 }
 
+/** What is on its way is measured where it will stand. */
+export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
+  const more = { line: [], shown: ['times'], rows: [as('name', 'definitions'), as('name', 'lists')] };
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more }, { formTables: 'real', width: 402, height: 600, motion: true });
+  const now = () =>
+    page.evaluate(() => {
+      const info = document.querySelector('.own-panel-info');
+      return { below: info.parentElement.dataset.below, scrolled: info.scrollTop, end: info.scrollHeight - info.clientHeight };
+    });
+  const press = async (name) => {
+    const { left, top, height } = named(await places(page), name);
+    await tap(page, { x: left + 20, y: top + height / 2 });
+    await wait(page, 700);
+    return Math.abs(named(await places(page), name).top - top);
+  };
+  await press('More');
+  const opened = await now();
+  assert.ok(opened.scrolled > 0, JSON.stringify(opened));
+  assert.equal(opened.below, opened.end - opened.scrolled <= 6 ? 'nothing' : 'button', `whether there is more below is right when it has come to rest: ${JSON.stringify(opened)}`);
+  assert.ok((await press('Add to a list')) <= 1, 'a button under More stays under the finger');
+  const { top } = named(await places(page), 'Add to a list');
+  await page.evaluate(() => void (document.querySelector('.own-panel-more').previousElementSibling.style.paddingBottom = '40px'));
+  await wait(page, 300);
+  assert.ok(Math.abs(named(await places(page), 'Add to a list').top - top) <= 1, 'also when a text above it gets longer');
+}
+
 /** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */
 export async function whatIsCutAtTheFootIsSaidToGoOn(ctx) {
   const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms'] }, { height: 852, formTables: 'real' });

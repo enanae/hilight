@@ -20,7 +20,7 @@ import { Dragging } from './Dragging';
 import { EditPanel } from './EditPanel';
 import { glide } from './moves-on-screen';
 import { drawnAs, GUTTER, ON_LINE } from './on-panel';
-import { isPlainButton, openedPart, toggleMore } from './opened-part';
+import { isPlainButton, openedPart, pressPart } from './opened-part';
 import { PartButton } from './PartButton';
 import { PartInFull } from './PartInFull';
 import { ScrollsInPanel } from './ScrollsInPanel';
@@ -48,7 +48,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
   useCardStaysWhileEdited(subject);
   useLayoutEffect(glide);
   const { pressInList } = useDragging(popup, { language: subject.lang, kind: subject.kind, panel: fitted, width });
-  const pressMore = hasAnything(panel.more) ? () => toggleMore(subject) : () => {};
+  const pressMore = hasAnything(panel.more) ? () => pressPart('panel', 'more', subject) : () => {};
   usePressOnTop(popup, pressMore);
   const letters = `own-panel own-letters-${panel.letters}`;
   const foot = footStart(panel);

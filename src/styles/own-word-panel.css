@@ -220,6 +220,10 @@
   touch-action: pan-y;
   cursor: auto;
 }
+/* As high as all that is in it, with the space around the first and the last. */
+.own-panel-info > * {
+  display: flow-root;
+}
 .own-panel-below {
   position: absolute;
   /* Down to the edge of what scrolls, which reaches a little further than its text. */

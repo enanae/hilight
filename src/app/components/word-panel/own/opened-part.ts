@@ -28,15 +28,15 @@ export function openedPart(area: AreaName): PartId | null {
 }
 
 /** Open the part in place of what was open there; pressed again, close it. More closes with all that is open under it. */
-export function togglePart(area: AreaName, id: PartId): void {
+function togglePart(area: AreaName, id: PartId): void {
   const next = openedPart(area) === id ? null : id;
   opened.value = { at: openAt(), ...(area === 'panel' ? { panel: next, more: null } : { panel: openedPart('panel'), more: next }) };
 }
 
-/** For a press on the button More, or on the top of the panel. */
-export function toggleMore({ onHold }: { onHold(): void }): void {
-  if (openedPart('panel') !== 'more') onHold();
-  togglePart('panel', 'more');
+/** For a press on its button, or for More on the top of the panel. */
+export function pressPart(area: AreaName, id: PartId, { onHold }: { onHold(): void }): void {
+  if (openedPart(area) !== id) onHold();
+  togglePart(area, id);
 }
 
 /** More was opened only to arrange what is under it. */

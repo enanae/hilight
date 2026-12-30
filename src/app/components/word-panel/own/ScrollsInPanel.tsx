@@ -5,7 +5,7 @@ import { isChangingPanel } from '../../../own-word-panel';
 import { Icon } from '../../Icon';
 import { SCROLLS_ITSELF } from '../../popup-place';
 import { scrollOnTheWay } from './moves-on-screen';
-import { bringIntoSight, showWhatIsHidden } from './on-panel';
+import { below, bringIntoSight, showWhatIsHidden } from './on-panel';
 
 /** How much of what was in sight stays there, so that the reader sees where to read on. */
 const KEPT = 48;
@@ -17,9 +17,6 @@ interface ScrollsInPanelProps {
   onResize(): void;
   children: ComponentChildren;
 }
-
-/** px. How much there is under the lower edge. */
-const below = ({ scrollHeight, clientHeight, scrollTop }: HTMLElement): number => scrollHeight - clientHeight - scrollTop;
 
 /**
  * What is read under the word scrolls in the panel when there is much of it, so that the text of the book keeps its room
@@ -41,9 +38,15 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
     showWhatIsHidden(box.current);
     hidden.current = below(box.current);
   };
-  const resized = useRef(onResize);
-  resized.current = onResize;
   const isEdited = isChangingPanel();
+  const keepFoot = () => void (box.current!.scrollTop += below(box.current!) - hidden.current);
+  const resized = useRef(onResize);
+  resized.current = () => {
+    // What was opened under More gets longer when its text arrives.
+    if (underMore && !isEdited) keepFoot();
+    look();
+    onResize();
+  };
   const drawn = useRef<{ word: string; opened: PartId | null; isEdited: boolean } | null>(null);
   /** Where the reader was before something was opened. */
   const readAt = useRef(0);
@@ -56,7 +59,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
       scrolling.scrollTop = 0;
       readAt.current = 0;
     } else if (opened === was.opened) {
-      if (!isEdited) scrolling.scrollTop += below(scrolling) - hidden.current;
+      if (!isEdited) keepFoot();
     } else if (opened) {
       if (!was.opened) readAt.current = scrollTop;
       scrollOnTheWay(scrolling, () => bringIntoSight(scrolling.closest('.hl-popup')!, inside.current!.lastElementChild!));
@@ -65,10 +68,7 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
     }
   }, [word, isEdited, opened, underMore]);
   useEffect(() => {
-    const watcher = new ResizeObserver(() => {
-      look();
-      resized.current();
-    });
+    const watcher = new ResizeObserver(() => resized.current());
     watcher.observe(box.current!);
     watcher.observe(inside.current!);
     return () => watcher.disconnect();

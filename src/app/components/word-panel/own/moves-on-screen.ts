@@ -78,6 +78,8 @@ function moveToPlaces(): void {
   before = null;
   if (!was?.popup.isConnected) return;
   const { fallen, popup, shows } = was;
+  // What was opened may be on its way already (ScrollsInPanel.tsx), and a box is measured where it is drawn.
+  finishMoves(popup);
   const shown = shows?.();
   if (shown) bringIntoSight(popup, shown);
   // As it will be when the panel has come to rest, from the first picture of its way there.
@@ -111,6 +113,7 @@ function slide(element: HTMLElement, y: number): void {
 
 /** What is read goes to where `scroll` puts it, and is seen to go there. */
 export function scrollOnTheWay(scrolling: HTMLElement, scroll: () => void): void {
+  finishMoves(scrolling);
   const from = scrolling.scrollTop;
   scroll();
   if (!reducedMotion()) slide(scrolling.firstElementChild as HTMLElement, scrolling.scrollTop - from);
@@ -198,4 +201,4 @@ function stop(popup: HTMLElement, isOne: (id: string) => boolean): void {
 export const stopJiggle = (popup: HTMLElement): void => stop(popup, (id) => id === JIGGLES);
 
 /** Everything to where it is going, before the panel is measured. */
-export const finishMoves = (popup: HTMLElement): void => stop(popup, (id) => id.startsWith(OURS));
+export const finishMoves = (within: HTMLElement): void => stop(within, (id) => id.startsWith(OURS));
