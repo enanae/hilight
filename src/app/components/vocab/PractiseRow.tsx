@@ -27,15 +27,17 @@ interface Props {
   lang: string;
   config: LevelConfig;
   choices: ListChoices;
+  /** Vocabulary is on its way out (use-closing.ts). */
+  closing: boolean;
   /** What is listed: words, or the phrases while the list shows those. */
   words: readonly WordGroup[];
   phrases: readonly SavedPhrase[];
 }
 
-export function PractiseRow({ lang, config, choices, words, phrases }: Props): JSX.Element | null {
+export function PractiseRow({ lang, config, choices, closing, words, phrases }: Props): JSX.Element | null {
   const { showingPhrases, search, filter } = choices;
-  // Not while searching: the button would come and go with each letter typed.
-  const offered = panel.value === 'vocab' && !search;
+  // Not while searching: the button would come and go with each letter typed. On the way out it stays, as the rows do.
+  const offered = (panel.value === 'vocab' || closing) && !search;
   const loaded = practiceLoaded.value;
   const offer = useMemo(() => {
     if (!offered) return null;

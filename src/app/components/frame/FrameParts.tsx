@@ -73,6 +73,9 @@ export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, 
       <button ref={closeRef} type="button" class={closeIsMain ? 'btn btn-primary frame-close' : 'btn btn-secondary frame-close'} aria-label={closeName} onClick={onClose} onBlur={onCloseBlur}>
         Close
       </button>
+      {/* What the iPhone takes the colour of its bars from while this place lies over the page's own strips: base.css. */}
+      <div class="bar-colour bar-colour-top" />
+      <div class="bar-colour" />
     </div>
   );
 }

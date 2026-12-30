@@ -2,7 +2,6 @@ import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Book } from '../../../types';
 import { knownShare, type Coverage } from '../../../vocab/coverage';
-import { KnownNote } from './KnownNote';
 import { openBookBegan } from '../../book-words';
 import { dateSaid } from '../../../diary/then-levels';
 import { KnownTextShare } from './KnownTextShare';
@@ -39,14 +38,12 @@ export function ShareRoom({ coverage, book, reading }: { coverage: Coverage | nu
   );
 }
 
-/** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */
+/** How much of this book's text the reader has marked Known, and when they began (story GT3). */
 function ShareLine({ coverage, book, waiting = false }: { coverage: Coverage; book: Book | null; waiting?: boolean }): JSX.Element {
   // Dated (R21 B): "40% on 4 October", the day the book was first opened; a book kept before that was says "when you began".
   // Waiting (hidden, keeping the room), the day is not known yet but its line will be there once the book is counted.
   const began = openBookBegan() ?? (waiting ? { start: { known: 0 }, at: null } : null);
   return (
-    <KnownTextShare known={knownShare(coverage)} before={began && { share: began.start.known, when: began.at === null ? 'when you began' : `on ${dateSaid(began.at)}` }} strip={stripOf(book, null)}>
-      {book && <KnownNote book={book} />}
-    </KnownTextShare>
+    <KnownTextShare known={knownShare(coverage)} before={began && { share: began.start.known, when: began.at === null ? 'when you began' : `on ${dateSaid(began.at)}` }} strip={stripOf(book, null)} />
   );
 }

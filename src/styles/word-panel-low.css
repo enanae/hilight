@@ -33,20 +33,31 @@
   background: linear-gradient(var(--panel-head), var(--panel-head));
 }
 /* Its top edge on the way to a new height (use-top-edge.ts): the panel's paper is a sheet of its own that moves behind
-   what the panel holds, long enough at its foot to reach the screen's edge wherever it is. */
+   what the panel holds, long enough at its foot to reach the screen's edge wherever it is. Only its round top is drawn as
+   a picture (::before). All below it is a plain colour (::after), for which Safari's engine keeps no picture: drawn as
+   one, the paper was as high as the panel and a whole screen, and each new height added to the memory held (30 Dec 2026:
+   about 90 MB more after 30 words, tools/webkit-memory.mjs). */
 .word-panel-low-sheet[data-edge-moves] {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
-.word-panel-low-sheet[data-edge-moves]::before {
+.word-panel-low-sheet[data-edge-moves]::before,
+.word-panel-low-sheet[data-edge-moves]::after {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -1px 0 -100vh;
+  background: var(--panel-head);
+}
+.word-panel-low-sheet[data-edge-moves]::after {
+  inset: var(--layer-radius) 0 -100vh;
+}
+.word-panel-low-sheet[data-edge-moves]::before {
+  inset: -1px 0 auto;
+  /* Past the round corners, so that no line shows where the plain part begins. */
+  height: calc(var(--layer-radius) + 8px);
   border-top: 1px solid var(--border);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--panel-head);
   box-shadow: var(--shadow-up);
 }
 /* What it holds is over its own top edge while a lower panel comes down. The class is written twice so that this counts for

@@ -97,8 +97,7 @@ export function VocabPanel(): JSX.Element {
   const choosing = useChoosing({ open, book, lang, levelNameOf }, position, setEntries);
   const { chosen, setChosen, reviewing, setReviewing } = choosing;
   const sought = useSoughtWord({ open, book, lang }, choices, position, pages, refilter);
-  const { openPhraseId, openedFromCard, phraseFromBook, closePhrasePage } = sought;
-  usePageCard(open, panelElement, !sought.pageComing);
+  const { openPhraseId, pageAsked, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
   useBackCloses(open && chosen !== null, () => setChosen(null));
@@ -111,12 +110,15 @@ export function VocabPanel(): JSX.Element {
   const bookWords = index?.words ?? null;
 
   // The cached dictionary forms; the missing ones of saved words are fetched for the rows on screen.
-  const { lemmas, loaded: lemmasLoaded } = useLemmas(open, lang, panelElement);
+  const { lemmas, loaded: lemmasLoaded, known: lemmasKnown } = useLemmas(open, lang, panelElement);
+  // A book's rows are its words, joined under their dictionary forms: read a moment later, they moved the list. As read
+  // at an earlier opening is enough to come in with; `settled` waits for this opening's own.
+  const rowsKnown = !bookMode || showingPhrases || (index !== null && lemmasKnown);
+  const ready = usePageCard(open, panelElement, !sought.pageComing && (pageAsked || rowsKnown));
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
-  const { saved: savedPhrases } = phrases;
   // Each saved phrase as a dictionary lists it (Ane, 10 Dec): "dejar caer" for "dejó caer".
-  const phraseForm = usePhraseForms(open, lang, savedPhrases);
+  const phraseForm = usePhraseForms(open, lang, phrases.saved);
 
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
@@ -136,7 +138,7 @@ export function VocabPanel(): JSX.Element {
   const findNames = book !== null && suggestsNames(lang);
   const page = useWordPage({ open, book, lang, entry, allGroups, read: index });
   const { entryGroup } = page;
-  const { openPhrase, showPhrase, forgetOpenPhrase } = useOpenPhrase(savedPhrases, sought, () => setEntries([]));
+  const { openPhrase, showPhrase, forgetOpenPhrase } = useOpenPhrase(phrases.saved, sought, () => setEntries([]));
   /** Whether a word's or a phrase's page is open. */
   const pageOpen = entryGroup !== null || openPhrase !== null;
   /** Something is open over the list: the list and its bars are left alone until it closes. */
@@ -160,7 +162,7 @@ export function VocabPanel(): JSX.Element {
 
   // While the list waits it has no rows, which says nothing about whether the word looked for is in it.
   const settled = !listWaits && (!bookMode || (index !== null && lemmasLoaded));
-  const scroll = useListScroll({ open, book, lang, settled, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
+  const scroll = useListScroll({ open, book, lang, settled, begin: sought.beginAtLastWord, elsewhere: pageAsked || chosen !== null }, choices, position, listed);
 
   /** The reader moves the list, presses in it or uses a key: it is not taken back to where they were, and the row they came back to lets go of its fill. */
   const onListTouched = () => {
@@ -270,7 +272,7 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (open && !ready ? ' not-ready' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
       style={outOfSight ?? undefined}
       inert={!open}
       role="region"

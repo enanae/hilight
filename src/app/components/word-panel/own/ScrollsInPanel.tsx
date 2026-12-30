@@ -1,10 +1,10 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { PartId } from '../../../../word-panel/parts';
+import { endGlide, glideThrough, topAtRest } from '../../../../glide';
 import { isChangingPanel } from '../../../own-word-panel';
 import { Icon } from '../../Icon';
 import { SCROLLS_ITSELF } from '../../popup-place';
-import { scrollOnTheWay } from './moves-on-screen';
 import { below, bringIntoSight, showWhatIsHidden } from './on-panel';
 
 /** How much of what was in sight stays there, so that the reader sees where to read on. */
@@ -52,19 +52,19 @@ export function ScrollsInPanel({ word, opened, underMore, onResize, children }: 
   const readAt = useRef(0);
   useLayoutEffect(() => {
     const scrolling = box.current!;
-    const { scrollTop } = scrolling;
     const was = drawn.current;
     drawn.current = { word, opened, isEdited };
     if (was?.word !== word || (was.isEdited && !isEdited)) {
+      endGlide(scrolling);
       scrolling.scrollTop = 0;
       readAt.current = 0;
     } else if (opened === was.opened) {
       if (!isEdited) keepFoot();
     } else if (opened) {
-      if (!was.opened) readAt.current = scrollTop;
-      scrollOnTheWay(scrolling, () => bringIntoSight(scrolling.closest('.hl-popup')!, inside.current!.lastElementChild!));
+      if (!was.opened) readAt.current = topAtRest(scrolling);
+      glideThrough(scrolling, () => bringIntoSight(scrolling.closest('.hl-popup')!, inside.current!.lastElementChild!));
     } else {
-      scrollOnTheWay(scrolling, () => void (scrolling.scrollTop = readAt.current));
+      glideThrough(scrolling, () => void (scrolling.scrollTop = readAt.current));
     }
   }, [word, isEdited, opened, underMore]);
   useEffect(() => {

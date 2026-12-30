@@ -25,8 +25,9 @@ A difference between two screens can be meant. Then the one file says so, with t
 
 | Rule | Decided in | Held by |
 |---|---|---|
+| Which colour the iPhone gives its bars at the top and foot of the screen, on every page | `.bar-colour` in `src/styles/base.css`; the browser's bar elsewhere: `src/app/theme.ts` | `e2e/bar-colour.e2e.mjs`, `tests/theme.test.tsx` |
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
-| How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
+| How the page moves when the app scrolls the book or the text on a full word panel, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
 | How a part, or a sheet, that gets higher or lower goes to its new place | `src/app/on-its-way.ts`; what stands under the part: `src/app/use-makes-room.ts`; a sheet with a higher next screen: `src/app/use-sheet-rises.ts`; the word panel: `src/app/components/word-panel/use-top-edge.ts` | `e2e/every-picture.e2e.mjs`, `e2e/page-glides.e2e.mjs` |
 | How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
 | That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem"; Vietnamese người yêu is one word) | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
@@ -114,6 +115,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How the words of a wait (“Looking up…”) are shown | `src/app/components/WaitWords.tsx` | `tests/guards/one-place.test.ts`, `e2e/every-picture.e2e.mjs` |
 | Where the page's edge is in the launch picture an icon was made with | the number in `start_url` in `public/manifest.webmanifest`, read by the boot script in `index.html`; the glide in `src/styles/loading.css` | `tests/start-path.test.ts`, `loading-page:phoneOlderIconGlidesFromItsLaunchPicture` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS; the steps of opening a book: `STEPS_WAIT_MS` in `src/app/cover.ts`, and `--opening-steps-shown` for index.html's page | `tests/guards/one-place.test.ts`, `tests/opening-note.test.ts` |
+| When a place comes in: once it knows what it shows, and at the latest when a wait would be shown | `src/app/use-ready-to-show.ts` (Vocabulary, Practice); a place that must read something first: `ready` in `Modal.tsx` | `tests/use-ready-to-show.test.ts`, `e2e/nothing-jumps.e2e.mjs` |
 | What a book is called, on every screen: the name the reader gave it, or the title found inside it, or its own | `src/app/book-titles.ts`; a book on the shelf is renamed with it | `tests/guards/one-place.test.ts`, `e2e/screens-agree-on-saved.e2e.mjs` |
 | Which phrases were saved in a reading session, for the Reading log and the chapter's end | `phrasesOf` in `src/app/diary.ts` | `e2e/screens-agree-on-saved.e2e.mjs` |
 | What changed since the last backup (words, phrases and notes), for Home, Backups, Settings and the reminder | counted in `src/app/saved-changes.ts`, kept and said by `src/app/backup-tally.ts` | `tests/saved-changes.test.ts` |

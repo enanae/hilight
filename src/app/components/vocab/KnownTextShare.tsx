@@ -4,7 +4,7 @@
  * under it ("40% when you began", "48% before this round"), and a key: "● Known" and an underlined "Aa" for "not
  * marked yet". Vocabulary shows it, and so does the end of a Sort round (Ane, 8 Dec).
  */
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { KNOWN, UNKNOWN } from '../../../types';
 import { shareText } from '../../../percent';
 import { levels } from '../../state';
@@ -19,10 +19,9 @@ interface Props {
   before: { share: number; when: string } | null;
   /** The open book's chapters, the whole strip under the lens (R21 B); none outside a book. */
   strip?: Strip | null;
-  children?: ComponentChildren;
 }
 
-export function KnownTextShare({ known, before, strip = null, children }: Props): JSX.Element {
+export function KnownTextShare({ known, before, strip = null }: Props): JSX.Element {
   const config = levels.value;
   return (
     <div class="vt-share">
@@ -59,7 +58,6 @@ export function KnownTextShare({ known, before, strip = null, children }: Props)
           </span>
         ))}
       </p>
-      {children}
     </div>
   );
 }

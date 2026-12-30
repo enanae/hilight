@@ -80,11 +80,11 @@ interface Props {
 /** The bar under the title row (search, share line, order), or the choose bar; wherever it sits above the list it scrolls with it. */
 export function ListTop({ lang, config, bookMode, choices, listed, phrases, choosing, covered, searchRow, shareLine, reading, refilter }: Props): JSX.Element {
   const { showingPhrases, setKind, search, filter, setFilter, order, setOrder, jumping, markedFilter, setMarkedFilter, notesOnly, setNotesOnly, shownList, setListShown, listEdit, setListEdit, everyBook, setEveryBook } = choices;
-  const { view, groups, wordCount } = listed;
+  const { closing, view, groups, wordCount } = listed;
   const { chosen, setChosen, reviewing } = choosing;
   const chooseAll = () => setChosen(new Set(groups.map((group) => group.key)));
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
-  const practiseRow = <PractiseRow lang={lang} config={config} choices={choices} words={groups} phrases={phrases.visible} />;
+  const practiseRow = <PractiseRow lang={lang} config={config} choices={choices} closing={closing} words={groups} phrases={phrases.visible} />;
   return (
     <>
       {chosen && (

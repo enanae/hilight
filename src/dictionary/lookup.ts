@@ -1,6 +1,7 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { hasMeanings } from './meanings';
-import { cachedEntry, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
+import { printSource } from './cached-lookup';
+import { cachedEntry, isOwnDictionary, memoryKey, rememberNoEntry, remembers, sourceOf } from './definition-memory';
 import { changeForeground } from './lookup-events';
 import { englishOwner } from './fallback-forms';
 import { presentAfter, vowelledPrint, vowelSource } from './arabic-vowels';
@@ -65,7 +66,9 @@ export async function lookupWord(
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;
     if (own) return { ok: true, entry: own };
-    return result.parts ? { ...result, parts: partsWithUsualSenses(language, result.parts) } : result;
+    if (result.parts) return { ...result, parts: partsWithUsualSenses(language, result.parts) };
+    if (result.reason === 'not-found') rememberNoEntry(memoryKey(printSource(language, word, options), language, word));
+    return result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();

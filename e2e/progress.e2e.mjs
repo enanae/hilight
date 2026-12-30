@@ -3,7 +3,7 @@
  *
  * - PG1: the bottom bar shows the place and ⋯ only, by default; "Show it" in Settings › Page brings back "64% known",
  *   and ⋯ stays where it was.
- * - PG4: Vocabulary says how often the reader looks words up now and when they began the book, and what "% known"
+ * - PG4: the Reading log says how often the reader looks words up now and when they began the book; Vocabulary says what "% known"
  *   counts with "Sort this book's unknown words" in ⋯ (the box of what it counts went in GT3: the label and key say it).
  * - The Reading log, version 28 (28 Dec 2026): under This book, Over time has one row per chapter, and All books has
  *   none; one of the hardest pages can be read again with nothing marked, also from a book that is not open.
@@ -114,7 +114,7 @@ export async function phoneSettingsHideHowMuchIsKnown(ctx) {
   await page.close();
 }
 
-export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
+export async function phoneVocabularySaysHowMuchOfTheBookIsKnown(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()) } });
   await page.settled({ atLeast: 2500 });
   await page.openPlace('Vocabulary');
@@ -123,7 +123,6 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
     share: document.querySelector('#vocab-panel .vt-share-line').textContent,
     began: document.querySelector('#vocab-panel .vt-share-began-label')?.textContent ?? null,
     key: document.querySelector('#vocab-panel .vt-share-key').textContent,
-    lookups: document.querySelector('#vocab-panel .vt-lookups')?.textContent ?? null,
     box: document.querySelector('#vocab-panel .vt-counts-box'),
   }));
   // GT3: the number, what it counts, the notch's "when you began" and a key; no box of grey text.
@@ -133,8 +132,6 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   // The key: two "Aa" samples, as words at those levels look on the page (GV1).
   assert.equal(note.key, 'AaKnownAaNot Known yet');
   assert.equal(note.box, null, 'no "What this counts" box');
-  // "Now" also holds the words read in this test's own sitting, so about 90.
-  assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, you looked up 1 word in every 25\.$/);
   await shot(page, 'pg4-vocabulary');
 
   // Sort this book's unknown words, from ⋯ (design guidelines 14: used now and then), opens Sort with this book's words.
@@ -152,10 +149,14 @@ export async function phoneReadingLogComparesChapters(ctx) {
     rows: [...document.querySelectorAll('.diary-chapter')].map((row) => [...row.children].map((x) => x.textContent).join('|')),
     bars: [...document.querySelectorAll('.diary-chapter-bar > i')].map((bar) => bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width),
     sum: document.querySelector('.diary-over-time-sum').textContent,
+    lookUps: document.querySelector('.diary-look-ups')?.textContent ?? null,
   }));
   assert.deepEqual(over.rows, ['La casa del río||3', 'El puente||1']);
   assert.ok(over.bars[0] > 0.99 && over.bars[1] < 0.5, `the longest bar for the most look-ups: ${over.bars}`);
   assert.equal(over.sum, 'In “La casa del río” you looked up 3 words out of every 100. In “El puente” you looked up 1.');
+  // "Now" also holds the words read in this test's own sitting, so about 90.
+  assert.match(over.lookUps, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, you looked up 1 word in every 25\.$/);
+  await shot(page, 'pg4-reading-log');
   await page.clickButton('All Spanish books', { within: '.diary' });
   await page.waitFor(() => !document.querySelector('.diary-over-time'), { message: 'no chapters under All books' });
   await page.close();
@@ -354,13 +355,13 @@ export async function desktopProgressFitsTheColumn(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()), 'hilight-learning': 'es' }, size: { width: 1280, height: 800, mobile: false } });
   await page.settled({ atLeast: 2500 });
   await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-lookups'), { timeout: 30_000, message: 'the look-up line' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-began-label'), { timeout: 30_000, message: 'the share of the book known' });
   const inside = await page.evaluate(() => {
     const panel = document.querySelector('#vocab-panel').getBoundingClientRect();
     const box = document.querySelector('#vocab-panel .vt-share').getBoundingClientRect();
     return box.left >= panel.left && box.right <= panel.right;
   });
-  assert.ok(inside, 'the share block and its note stay inside the column');
+  assert.ok(inside, 'the share block stays inside the column');
   await shot(page, 'desktop-pg4-vocabulary');
   await page.clickButton('Close', { within: '#footline' });
   await page.openPlace('Reading log');

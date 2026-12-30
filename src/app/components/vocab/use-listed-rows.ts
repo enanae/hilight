@@ -19,7 +19,7 @@ import { reader } from '../../book-reader';
 import { correctionsOf } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { phraseIdOf } from '../../../practice/items';
-import { unknownMetIn } from './KnownNote';
+import { unknownMetIn } from './unknown-met';
 import type { ListPosition } from './list-position';
 import { MARKED_HOW, markedAs } from './marked-filter';
 import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './search-folds';
@@ -159,5 +159,5 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   );
   kept.current = view;
   const groups = view.rows;
-  return { pageOnly, stillSearching, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
+  return { closing, pageOnly, stillSearching, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
 }

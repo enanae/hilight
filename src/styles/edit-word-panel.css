@@ -340,7 +340,7 @@
 .own-gone * {
   visibility: hidden;
 }
-/* It goes to its place in front of everything it passes. */
+/* It goes to its place in front of everything it passes, also what is on its way back from making room. */
 .own-falls {
   position: relative;
   z-index: 1;

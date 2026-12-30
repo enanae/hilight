@@ -11,7 +11,6 @@
   /** What the page itself says of its top: read from every opening. */
   const top = () => ({
     colours: [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => meta.content),
-    top: document.documentElement.dataset.top ?? null,
     window: [innerWidth, innerHeight],
     screen: [screen.width, screen.height],
   });
