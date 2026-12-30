@@ -95,6 +95,8 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
   assert.ok(panel.visible, 'the panel is on screen');
   assert.equal(panel.inBook, false, 'no Most frequent without a book (VT12)');
   assert.equal(panel.markKnown, false, 'no Mark known without a book');
+  // Still sliding in, the button would be elsewhere by the time it is pressed.
+  await page.settled();
   await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed' });
 

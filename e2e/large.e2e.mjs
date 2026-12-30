@@ -196,15 +196,11 @@ export async function largeSectionShowsInSlices(ctx) {
   // the browser lays out far paragraphs later (content-visibility), the words do not.
   const place = () =>
     page.evaluate(() => {
-      // The first word as the app keeps it: one more than half hidden at the top counts as above the screen.
+      // The first word as the app keeps it: one that the top bar cuts counts as above the screen.
       const words = window.__e2e.words();
       const top = window.__e2e.scroller().getBoundingClientRect().top;
       let index = words.indexOf(window.__e2e.firstVisible());
-      while (index < words.length - 1) {
-        const r = words[index].getBoundingClientRect();
-        if (r.top + r.height / 2 > top) break;
-        index++;
-      }
+      while (index < words.length - 1 && !window.__e2e.isUncut(words[index])) index++;
       const word = words[index];
       return { index, text: word?.textContent, top: Math.round(word.getBoundingClientRect().top - top) };
     });

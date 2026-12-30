@@ -192,13 +192,9 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   await tallWordBoxes();
   const firstWord = () =>
     page.evaluate(() => {
-      // The first word at least half on screen: a sliver of the line above is not where the reader is.
-      const top = window.__e2e.scroller().getBoundingClientRect().top;
+      // The first word that the top bar does not cut.
       const words = window.__e2e.words();
-      const index = words.findIndex((w) => {
-        const r = w.getBoundingClientRect();
-        return r.height > 0 && r.top + r.height / 2 > top;
-      });
+      const index = words.findIndex(window.__e2e.isUncut);
       return { index, text: words[index]?.textContent };
     });
   // Partly above the top of the page, as a place usually is.
