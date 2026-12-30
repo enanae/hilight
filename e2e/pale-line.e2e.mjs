@@ -22,7 +22,7 @@ const strips = (page) =>
   });
 
 async function theTopLineIsWholeOrGone(ctx, size) {
-  const page = await ctx.newPage(size);
+  const page = await ctx.newPage({ ...size, motion: true });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.waitForBook();
@@ -52,17 +52,24 @@ async function theTopLineIsWholeOrGone(ctx, size) {
   const top = await page.evaluate(() => window.__e2e.openWord().getBoundingClientRect().top - window.__e2e.scroller().getBoundingClientRect().top);
   assert.ok(top > gone.under - 5, `Next starts at a word the reader sees (${top} px under the bar)`);
 
-  // To the word before it, in the line that is gone: the page glides there, and the line is shown on the way.
-  const lowest = page.evaluate(async () => {
-    let lowest = 0;
+  // To the word before it, in the line that is gone: the page glides there, and the line is shown on the way. A strip is
+  // read twice, a frame apart: read once, it may be from just before the app moved it in the same frame.
+  const hidden = page.evaluate(async () => {
+    let longest = 0;
+    let frames = 0;
+    const from = window.__e2e.scroller().scrollTop;
     for (const end = performance.now() + 900; performance.now() < end; await new Promise(requestAnimationFrame)) {
       const edge = window.__e2e.scroller().getBoundingClientRect().top;
-      for (const strip of document.querySelectorAll('.pale-line')) if (strip.style.opacity === '1') lowest = Math.max(lowest, strip.getBoundingClientRect().top - edge);
+      const onThePage = [...document.querySelectorAll('.pale-line')].some((strip) => strip.style.opacity === '1' && strip.getBoundingClientRect().top - edge > 5);
+      frames = onThePage ? frames + 1 : 0;
+      longest = Math.max(longest, frames);
     }
-    return lowest;
+    return { frames: longest, from, to: window.__e2e.scroller().scrollTop };
   });
   await page.key('ArrowLeft');
-  assert.ok((await lowest) < 5, `no line on the page is hidden while it glides (${await lowest} px under the bar)`);
+  const { frames, from, to } = await hidden;
+  assert.ok(to < from, `the page goes back to the word before (${from} to ${to})`);
+  assert.ok(frames <= 1, `no line on the page is hidden while it glides (${frames} frames)`);
   await page.close();
 }
 
