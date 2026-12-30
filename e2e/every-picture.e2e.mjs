@@ -6,9 +6,7 @@ import assert from 'node:assert/strict';
 import { openBook, pause, PHONE } from './lib/drawn-frames.mjs';
 import { glitchesDuring } from './lib/every-picture.mjs';
 
-export const knownDefects = {
-  phoneMenuAndHome: 'Home first says the language of the other books and then this book\'s, and the loading page of a book is there for one picture (corrected in pull request 1754)',
-};
+export const knownDefects = {};
 
 /** The book, with the way back to the place before the chapter put away: it lies over what is watched. */
 async function openBookAlone(ctx) {
