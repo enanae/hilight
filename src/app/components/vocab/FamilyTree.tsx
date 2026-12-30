@@ -12,9 +12,9 @@
  *   the letters the pattern adds pale.
  */
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
-import { familyOf, isAffix, lettersFamily, loadFamilies, syllableFacts, type Family, type FamilyData, type LettersData } from '../../../families/families';
+import { familyOf, isAffix, lettersFamily, syllableFacts, type Family, type FamilyData, type LettersData } from '../../../families/families';
 import { familyGroups, withBookWords, type FirstPlace, type WhereRead } from '../../../families/family-places';
 import { rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
@@ -35,6 +35,7 @@ import { FamilyRing } from './FamilyRing';
 import { hasLevel } from './has-level';
 import { useOccurrences } from './use-occurrences';
 import { familyParts, sharedSyllable, type PartChoice } from '../../../families/word-parts';
+import { useFamilyFile } from '../../use-language-file';
 import { showsHanja } from '../../state';
 import { likelyChoice, wordChoices, type WordChoice } from '../../../families/word-choice';
 import { definitionsPicked } from '../../picked-definition';
@@ -42,20 +43,7 @@ import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
-  return useFamiliesLoad(language) ?? null;
-}
-
-/** The language's family data: undefined while its file is still loading, null when it has none or it could not load. */
-export function useFamiliesLoad(language: string): FamilyData | null | undefined {
-  const [data, setData] = useState<{ language: string; data: FamilyData | null } | null>(null);
-  useEffect(() => {
-    let current = true;
-    void loadFamilies(language).then((loaded) => current && setData({ language, data: loaded }));
-    return () => {
-      current = false;
-    };
-  }, [language]);
-  return data?.language === language ? data.data : undefined;
+  return useFamilyFile(language) ?? null;
 }
 
 interface Props extends FromPage {

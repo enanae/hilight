@@ -143,6 +143,9 @@ export function loadFamilies(language: string, fetchFile?: FetchFile): Promise<F
   return hasFamilies(language) ? families.load(primaryLanguage(language), fetchFile) : Promise.resolve(null);
 }
 
+/** The language's family file if it has been fetched already, else null. */
+export const loadedFamilies = (language: string): FamilyData | null => families.held(primaryLanguage(language));
+
 /**
  * A family file's data. Its tables are read as maps with no inherited keys: a plain object would answer the Spanish
  * word "constructor" (or "toString", "valueOf") with JavaScript's own function, and the Family tab broke on it. Only

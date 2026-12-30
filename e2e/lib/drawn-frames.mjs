@@ -1,22 +1,22 @@
 /** What tests of movements share: a book open at a long chapter, and what is drawn, frame by frame. */
-const LONG_BOOK = new URL('../../public/starters/de.epub', import.meta.url).pathname;
+const starter = (language) => new URL(`../../public/starters/${language}.epub`, import.meta.url).pathname;
 const FRAME_MS = 1000 / 60;
 export const PHONE = { width: 375, height: 812, mobile: true, motion: true };
 export const LAPTOP = { width: 1280, height: 800, mobile: false, motion: true };
 export const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-/** German's starter, whose chapters are longer than a screen, and so are its Contents. */
-export async function openBook(ctx, size, setup = null) {
+/** A starter at one of its chapters. German's are longer than a screen, and so are its Contents. */
+export async function openBook(ctx, size, setup = null, { language = 'de', chapter = 'Simbegwire' } = {}) {
   const page = await ctx.newPage(size);
   if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
   await page.goto(ctx.appUrl);
-  await page.openBook(LONG_BOOK, { timeout: 60_000 });
+  await page.openBook(starter(language), { timeout: 60_000 });
   await page.settled({ atLeast: 800 });
   await page.openPlace('Contents');
   await page.settled({ atLeast: 400 });
-  await page.evaluate(() => [...document.querySelectorAll('#toc-panel li')].filter((row) => row.textContent.includes('Simbegwire')).at(-1).scrollIntoView({ block: 'center' }));
+  await page.evaluate((name) => [...document.querySelectorAll('#toc-panel li')].filter((row) => row.textContent.includes(name)).at(-1).scrollIntoView({ block: 'center' }), chapter);
   await page.settled({ atLeast: 200 });
-  await page.goToChapter('Simbegwire');
+  await page.goToChapter(chapter);
   await page.settled({ atLeast: 800 });
   return page;
 }

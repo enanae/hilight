@@ -13,7 +13,7 @@ import { chapterNamer } from '../../chapter-names';
 import { measuredChapters } from '../../chapter-place';
 import { readUpToThisPage } from '../../pages-read';
 import { openStory } from '../../story-range';
-import { useFamiliesLoad } from './FamilyTree';
+import { useFamilyFile } from '../../use-language-file';
 import { openInBook, type Place } from './open-in-book';
 import { useShelfBook } from './use-shelf-book';
 
@@ -42,7 +42,7 @@ export function useWordPage({ open, book, lang, entry, allGroups, read }: WordPa
   const entryGroup = entry === null ? null : groupOf(entry);
   // Where the reader is, for the Family tab: read once for each word's page, not at each render of the list.
   const position = useMemo(() => (book && entry !== null ? reader.position() : null), [book, entry]);
-  const families = useFamiliesLoad(lang);
+  const families = useFamilyFile(lang);
   // How far the reader has read, for the words of the Family tab: as the page on screen stood when the word's page opened.
   const isRead = useMemo(() => (book && entry !== null ? readUpToThisPage() : null), [book, entry]);
   /** Where the open book first has each of a family's words, in any of their forms. Nothing while it is read, or without a book. */
