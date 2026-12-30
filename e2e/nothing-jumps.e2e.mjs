@@ -139,8 +139,11 @@ async function learnSomeWords(page) {
   await page.settled({ atLeast: 300 });
 }
 
+/** Every card asks the reader to remember: whether one can offer definitions to pick from depends on the words of the round. */
+const CARDS_TO_REMEMBER = "localStorage.setItem('hilight-practice-start-steps', JSON.stringify({ 1: 1 }))";
+
 export async function phonePracticeStandsStill(ctx) {
-  const page = await openBook(ctx, PHONE);
+  const page = await openBook(ctx, PHONE, CARDS_TO_REMEMBER);
   await learnSomeWords(page);
   const rows = `() => { const start = document.querySelector('.practice-content'); return start && getComputedStyle(start).opacity !== '0' ? { rows: start.querySelectorAll('.practice-source').length, moving: start.matches('.card-moving') } : null; }`;
   const { seen } = await frames(page, rows, () => page.openPlace('Practice'));
@@ -164,16 +167,23 @@ export async function phonePracticeStandsStill(ctx) {
   const byWord = Map.groupBy(places.filter(Boolean), ([word]) => word);
   assert.ok(byWord.size > 1, 'the next card has come');
   for (const [word, at] of byWord) assert.ok(spread(at.map(([, top]) => top)) < 2, `"${word}" stays where it is first shown`);
+}
 
+/** Three nouns of the canned dictionary: a card offers only definitions of the same kind, so each has the two others. */
+const NOUNS = ['casa', 'bolsillo', 'cocina'];
+
+export async function phoneARightAnswerHasItsColoursAtOnce(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const noun of NOUNS) await page.markWord(noun, 'Learning');
+  await page.key('Escape');
+  await page.openPlace('Practice');
+  await page.settled({ atLeast: 300 });
+  await page.clickButton('Warm up with', { partial: true });
+  await page.waitFor(() => document.querySelector('.practice-choice'), { message: 'a card with answers to choose from' });
   await page.settled({ atLeast: 300 });
   const rightAnswer = `() => { const right = document.querySelector('.practice-choice.right'); return right && getComputedStyle(right).color + getComputedStyle(right).backgroundColor; }`;
-  // On to the first card with answers to choose from.
-  for (let card = 0; card < 4 && !(await page.evaluate(() => document.querySelector('.practice-choice') !== null)); card++) {
-    await page.key(' ');
-    await pause(300);
-    await page.key('2');
-    await page.settled({ atLeast: 300 });
-  }
   const { seen: looks } = await frames(page, rightAnswer, () => page.key('1'));
   assert.equal(new Set(looks.filter(Boolean)).size, 1, 'the right answer has its colours at once, so that its words are never lost in them');
 }
