@@ -91,7 +91,7 @@ const offPlace = new WeakMap<HTMLElement, PageCard>();
 export class PageCard {
   /** The parts of the place that lie on its card: all but its band. */
   private readonly parts: HTMLElement[];
-  /** What stands still while the place slides: its band and its messages. */
+  /** What stands still while the place slides: its band, its messages, and the strips that the iPhone colours its bars by (base.css): a black button that slid past the foot made the bar black for 0.2 s. */
   private readonly still: HTMLElement[];
   /** The band of table that stays: the place's own, or a copy where the band is inside a part that slides (Vocabulary's list). */
   private readonly band: HTMLElement | null;
@@ -142,7 +142,7 @@ export class PageCard {
     this.added.push(this.edge);
     const holder = this.parts.find((part) => band && part.contains(band));
     this.band = holder && band ? this.bandCopy(holder, band, bandFoot) : band;
-    this.still = [...(this.band ? [this.band] : []), ...place.querySelectorAll<HTMLElement>(':scope > .toast-area')];
+    this.still = [...(this.band ? [this.band] : []), ...place.querySelectorAll<HTMLElement>(':scope > .toast-area, .bar-colour')];
     place.append(...this.added);
   }
 
