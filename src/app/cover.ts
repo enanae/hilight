@@ -32,6 +32,12 @@ export const cover = signal<Cover | null>(null);
 export const pageCovered = computed(() => cover.value !== null);
 
 /**
+ * True while the page index.html drew at launch stands there: what it does not draw, the house at the top, comes with
+ * the book's text and not a moment before it. A book opened later slides in with its house (motion.css 4).
+ */
+export const coveredSinceLaunch = computed(() => cover.value?.since === 0);
+
+/**
  * How long the loading page is an empty page, with the book's name at its foot, before it says what is being done. Most
  * openings are over by then, and their steps only flickered past (Ane, 29 Dec 2026: "glitchy looking loading
  * sequence"). index.html's page waits as long: --opening-steps-shown in theme-tokens.css.

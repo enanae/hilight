@@ -41,6 +41,7 @@ const SAMPLER = `window.__frames = [];
     boot,
     says: title ? title.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null,
     seeThrough: [...document.querySelectorAll('.hl-loading-overlay')].some((el) => el.childElementCount > 0 && getComputedStyle(el).opacity !== '1'),
+    houseAlone: covered && document.querySelector('#btn-shelf')?.checkVisibility({ checkVisibilityCSS: true }) === true,
     title: title ? Math.round(title.getBoundingClientRect().top) : null,
     steps: steps ? Math.round(steps.getBoundingClientRect().top) : null,
     paper: paper ? Math.round(paper.getBoundingClientRect().top) : null,
@@ -85,6 +86,7 @@ export async function phoneStoredBookReopensOnOneLoadingPage(ctx) {
   assert.deepEqual(distinct(frames.map((f) => f.foot)).length, 1, `the footline's card starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.foot)))}`);
   assert.deepEqual(distinct(frames.map((f) => f.bar)).length, 1, `the band behind the status bar keeps its colour: ${JSON.stringify(distinct(frames.map((f) => f.bar)))}`);
   assert.deepEqual(frames.filter((f) => f.seeThrough), [], 'the book is never seen through the loading page');
+  assert.deepEqual(frames.filter((f) => f.houseAlone), [], 'the house comes together with the text');
   // An opening that is over sooner says nothing; once the steps are said, they stay until the book is there.
   const said = covered.findIndex((f) => f.says);
   assert.ok(covered.every((f, i) => f.says === (said !== -1 && i >= said)), 'the steps come once');
