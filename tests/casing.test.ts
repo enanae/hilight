@@ -77,13 +77,13 @@ beforeEach(() => {
 });
 
 describe('printedAsNoun', () => {
-  it('takes a German word for a noun only by a capital inside a sentence', () => {
-    expect(printedAsNoun('de', 'Hand', 'die ')).toBe(true);
-    expect(printedAsNoun('de', 'du', 'Wo bist ')).toBe(false);
-    expect(printedAsNoun('de', 'Du', '')).toBe(false);
+  it('takes a German word for a noun only by a capital that does not only open a sentence', () => {
+    expect(printedAsNoun('de', 'Hand', false)).toBe(true);
+    expect(printedAsNoun('de', 'du', false)).toBe(false);
+    expect(printedAsNoun('de', 'Du', true)).toBe(false);
   });
   it('says nothing about languages whose nouns have no capital', () => {
-    expect(printedAsNoun('es', 'casa', 'la ')).toBe(true);
+    expect(printedAsNoun('es', 'casa', true)).toBe(true);
   });
 });
 

@@ -61,11 +61,11 @@ export function opensSentence(before: string): boolean {
 }
 
 /**
- * Whether a word may be taken for a noun before its page has been read. Where nouns have a capital, only a capital
- * inside a sentence says so: "du" and "Du" were "das du" (the noun Du) until the definition came.
+ * Whether a word may be taken for a noun without its page. Where nouns have a capital, only a capital says so, and none
+ * that may be there because the word opens a sentence: "du" and "Du" were "das du" (the noun Du) until the definition came.
  */
-export const printedAsNoun = (language: string, printed: string, before: string): boolean =>
-  !capitalisesNouns(language) || (/^\p{Lu}/u.test(printed) && !opensSentence(before));
+export const printedAsNoun = (language: string, printed: string, mayOnlyOpen: boolean): boolean =>
+  !capitalisesNouns(language) || (/^\p{Lu}/u.test(printed) && !mayOnlyOpen);
 
 /** The characters OPENS_AFTER ends with. */
 const OPENS = new Set([...'.!?…:;„“"«»‚‘([–—-¿¡']);

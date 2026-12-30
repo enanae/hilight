@@ -143,7 +143,9 @@ export function WordPanelBody(props: {
   const lowSense = low ? (senses[here] ?? null) : null;
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
   // Until the dictionary answers, the word as shown stands in, so that the tables on the device can give its article at once.
-  const lowGuess = low && !result?.ok && printedAsNoun(lang, printed, popup.context?.before ?? '') ? (lowBase ?? popup.lookup ?? popup.word) : null;
+  // A capital that may only open the sentence is no sign of a noun, but only while the word is looked up: a noun without a definition has its article.
+  const mayOnlyOpen = result === null && opensSentence(popup.context?.before ?? '');
+  const lowGuess = low && !result?.ok && printedAsNoun(lang, printed, mayOnlyOpen) ? (lowBase ?? popup.lookup ?? popup.word) : null;
   // A word shown as a name takes no article (17 Dec 2026: "la Ximena"), whatever class the dictionary gives its page.
   const shownAsName = name?.kind === 'name' || keptName || popup.properNoun === true;
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess, shownAsName);
