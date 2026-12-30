@@ -68,7 +68,9 @@ export async function glitchesDuring(page, action, rest = 1000) {
 }
 
 /** The glitches in pictures of [time in ms, { name: [left, top, which part of the page], or 'covered' }], each as a sentence. */
-export function glitchesIn(pictures) {
+export function glitchesIn(looks) {
+  // A busy computer can be looked at twice in one picture: the second look is no picture in which a thing stood still.
+  const pictures = looks.filter(([at], i) => at !== looks[i + 1]?.[0]);
   const names = new Set(pictures.flatMap(([, picture]) => Object.keys(picture)));
   const began = pictures[0][0];
   return [...names].flatMap((name) => {
