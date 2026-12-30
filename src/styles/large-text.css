@@ -26,3 +26,17 @@
   font-family: inherit;
   cursor: pointer;
 }
+/* On Sort's card the word itself comes first. From about 175 % the buttons leave little room above them: how far the sort
+   has come and the last word (Undo names it too) give theirs to the card, and the card's edge comes closer. */
+@container (max-width: 11rem) {
+  .sort-pass .sort-top,
+  .modal-body .sort-pass .sort-last {
+    display: none;
+  }
+  .sort-pass .sort-top:not(:has(+ .sort-last)) + .sort-stack {
+    margin-top: 0;
+  }
+  .sort-pass .sort-card {
+    padding: 8px 16px;
+  }
+}
