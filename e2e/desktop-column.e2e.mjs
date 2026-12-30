@@ -501,7 +501,8 @@ export async function aClickedWordStaysWhereItIsAsItsPageOpensBesideVocabulary(c
   for (const [width, height, safari] of [[1280, 800, false], [1440, 900, false], [1440, 900, true]]) {
     const page = await openFullReader(ctx, { width, height, mobile: false, ...(safari && { before: (p) => p.session.send('Page.addScriptToEvaluateOnNewDocument', { source: SAFARI }) }) });
     await page.openPlace('Vocabulary');
-    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
+    // No words are listed until the whole book has been read through.
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { timeout: 60_000, message: 'the list' });
     await page.settled({ atLeast: 800 });
     const word = await page.evaluate(() => {
       const unknown = window.__e2e.words().filter((w) => window.__e2e.inView(w) && w.dataset.level === '0' && w.textContent.length > 3);
