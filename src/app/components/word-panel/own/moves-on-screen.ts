@@ -1,9 +1,10 @@
 /** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
 import { beginChangingPanel } from '../../../own-word-panel';
 import { endGlide } from '../../../../glide';
+import { lowered } from '../../../on-its-way';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
-import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
+import { below, boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
 
 /** Names what this file sets going, so that it stops nothing else. */
 const OURS = 'own-panel-moves';
@@ -92,7 +93,8 @@ function moveToPlaces(): void {
     const risen = was.box.top - popup.getBoundingClientRect().top;
     // All is measured before anything is set going, since a box is measured where it is drawn.
     const ways = waysOf(popup, was, layers, risen);
-    if (scrolling) goWithTheEdge(scrolling, ways[0]![1]);
+    const toLevels = ways[0]![1];
+    if (scrolling && Math.abs(toLevels) > 1) endAtTheLevels(scrolling, (element, drawn) => element.animate([drawn(toLevels), drawn(0)], GLIDES));
     slide(popup, risen);
     for (const [element, way] of ways) slide(element, way);
     closeLayers(popup, was, layers, risen);
@@ -112,19 +114,27 @@ function lookAtTheFootAgain(): void {
 }
 
 function slide(element: HTMLElement, y: number): void {
-  if (Math.abs(y) > 1) element.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], GLIDES);
+  if (Math.abs(y) > 1) element.animate([lowered(y), { transform: 'none' }], GLIDES);
 }
 
-/** What is read ends at the levels under it all the way, which come from `px` further down. The button that says there is more stays at that edge. */
-function goWithTheEdge(scrolling: HTMLElement, px: number): void {
-  slide(scrolling.nextElementSibling as HTMLElement, px);
-  if (px < 1) return;
-  const { scrollHeight, clientHeight, scrollTop, offsetHeight } = scrolling;
+/** What is `drawn` for each place on the way to 0, where a place is how far below its own the levels still are, in px. */
+type OnTheWay = (element: HTMLElement, drawn: (px: number) => Keyframe) => Animation;
+
+/**
+ * What is read ends at the levels under it all the way, also while they are not in their place yet, and the button that
+ * says there is more stays at that edge.
+ */
+export function endAtTheLevels(scrolling: HTMLElement, go: OnTheWay): Animation[] {
+  showWhatIsHidden(scrolling);
   // At the end of its text there is nothing under the edge to show.
-  const less = Math.min(px, scrollHeight - clientHeight - scrollTop);
+  const [height, most] = [scrolling.offsetHeight, below(scrolling)];
   const margin = parseFloat(getComputedStyle(scrolling).marginBottom);
-  const height = (more: number): Keyframe => ({ height: `${offsetHeight + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` });
-  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', scrolling.animate([height(less), height(0)], GLIDES), () => showWhatIsHidden(scrolling));
+  const text = go(scrolling, (px) => {
+    const more = Math.max(-height, Math.min(px, most));
+    return { height: `${height + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` };
+  });
+  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', text, () => showWhatIsHidden(scrolling));
+  return [text, go(scrolling.nextElementSibling as HTMLElement, lowered)];
 }
 
 const isSheet = (popup: HTMLElement): boolean => popup.classList.contains('hl-popup-sheet');

@@ -347,6 +347,43 @@ export async function theWordIsThereAtOnceAtNextFromAScrolledPanel(ctx) {
   assert.ok(pictures.every(({ drawn }) => drawn), `the word can be seen in every picture: ${JSON.stringify(pictures)}`);
 }
 
+/** 30 Dec 2026, on an iPhone: at Next the button "Scroll down" was drawn higher at once, and slid down with an empty gap under it. */
+export async function whatIsReadEndsAtTheLevelsAtNextAndPrevious(ctx) {
+  const texts = ['family', 'forms', 'sentence', 'history', 'note', 'definitions'];
+  const [, ...levelsFirst] = PANEL.rows;
+  const page = await openOwn(ctx, { ...PANEL, rows: levelsFirst, shown: texts, more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 740 });
+  await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
+  await wait(page, 400);
+  const picturesAt = (name) =>
+    page.evaluate(
+      (label) =>
+        new Promise((resolve) => {
+          const popup = window.__e2e.popup();
+          const pictures = [];
+          const until = performance.now() + 900;
+          const look = () => {
+            const [read, button, levels] = ['.own-panel-info', '.own-panel-below', '.word-panel-controls-low'].map((one) => popup.querySelector(one).getBoundingClientRect());
+            if ('edgeMoves' in popup.dataset) pictures.push({ text: Math.round(levels.top - read.bottom), button: button.height > 0 ? Math.round(levels.top - button.bottom) : null, line: Math.round(popup.querySelector('.own-line').getBoundingClientRect().top), levels: levels.top });
+            if (performance.now() < until) requestAnimationFrame(look);
+            else resolve(pictures);
+          };
+          [...popup.querySelectorAll('button')].find((one) => window.__e2e.labelOf(one)?.startsWith(label)).click();
+          requestAnimationFrame(look);
+        }),
+      name,
+    );
+  let withMore = 0;
+  for (const name of ['Next', 'Next', 'Next', 'Previous', 'Previous', 'Previous']) {
+    const seen = await picturesAt(name);
+    assert.ok(new Set(seen.map(({ levels }) => levels)).size <= 1, `${name}: the levels stay in their place`);
+    assert.ok(seen.every(({ text }) => text >= 0), `${name}: no text is under the levels: ${JSON.stringify(seen)}`);
+    const said = seen.filter(({ button }) => button !== null);
+    assert.ok(said.every(({ button }) => button >= 0 && button <= 12), `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
+    if (new Set(said.map(({ line }) => line)).size > 3) withMore++;
+  }
+  assert.ok(withMore > 0, 'the panel went to another height with more to read');
+}
+
 /** One press with a finger, a slip of `by` px while it is down, and the time after it in which a second press belongs to it. */
 async function tap(page, { x, y }, by = 0) {
   await page.touch('touchStart', [{ x, y }]);

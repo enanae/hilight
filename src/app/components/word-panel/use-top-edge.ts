@@ -2,7 +2,8 @@
  * The phone's low word panel grows and shrinks upwards as what it says gets longer or shorter: the next word, a
  * definition that arrives, a sentence's translation. Its top edge goes to the new height as the page beside it goes to
  * its new place (glide.ts), as quickly as any sheet, and all that is read above the row of buttons goes with the edge; before,
- * the edge jumped by up to 139 px in one frame (Ane, 29 Dec 2026). The buttons under it do not move.
+ * the edge jumped by up to 139 px in one frame (Ane, 29 Dec 2026). The buttons under it do not move, and on a panel of
+ * the reader's own what is read ends at them all the way.
  *
  * Only what is seen moves. The panel has its new height from the first frame, so whatever measures it reads that.
  */
@@ -10,6 +11,8 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { canAnimate } from '../../../motion';
 import { cutAtFoot, lowered, OnItsWay } from '../../on-its-way';
 import { isChangingPanel } from '../../own-word-panel';
+import { endAtTheLevels } from './own/moves-on-screen';
+import { scrollingPart } from './own/on-panel';
 import type { OpenPanel } from './open-panel';
 
 /** What is read above the first row of buttons: on a panel of the reader's own, as one part. */
@@ -41,6 +44,7 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
     const was = height.current;
     height.current = atRest ? el.getBoundingClientRect().height : null;
     if (height.current === null) return stop();
+    const scrolling = scrollingPart(el!);
     const read = [...el!.querySelectorAll(READ)];
     if (was === null || Math.abs(height.current - was) < 0.5 || read.length === 0 || !canAnimate(el!)) return;
     // Its paper is a part of its own only while it moves (word-panel-low.css), so it is there before it is moved.
@@ -56,6 +60,7 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
           ...PAPER.map((pseudoElement) => el!.animate(paper, { ...options, pseudoElement })),
           ...[...el!.querySelectorAll(ABOVE)].map((part) => part.animate(paper, options)),
           ...read.map((part, i) => part.animate(going.frames((px) => ({ ...lowered(px), ...cutAtFoot(px - (foot - bottoms[i]!)) })), options)),
+          ...(scrolling ? endAtTheLevels(scrolling, (part, drawn) => part.animate(going.frames((px) => drawn(-px)), options)) : []),
         ];
       },
       rest,

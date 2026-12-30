@@ -11,7 +11,7 @@ const AROUND = 12;
 
 export const lowered = (px: number): Keyframe => ({ transform: `translateY(${px}px)` });
 /** The last `hidden` px of a part are still behind what stands under it, so it comes out from there and never lies over it. */
-export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${Math.max(-AROUND, hidden)}px)` });
+export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${hidden}px)` });
 
 export class OnItsWay {
   private going: Spring | null = null;

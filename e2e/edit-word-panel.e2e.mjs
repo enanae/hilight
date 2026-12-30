@@ -596,7 +596,7 @@ export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
     assert.ok(seen.length > 5, `${name} moves the panel`);
     const [least, most] = [Math.min, Math.max].map((of) => of(...seen.map((one) => one.button)));
     assert.ok(least >= 0 && most <= 12, `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
-    assert.ok(seen.every(({ text }) => text <= 12), `${name}: no gap under the text: ${JSON.stringify(seen)}`);
+    assert.ok(seen.every(({ text }) => Math.abs(text) <= 12), `${name}: the text ends at the levels: ${JSON.stringify(seen)}`);
   };
   await assertNoGap('Add');
   await assertNoGap('Back');
