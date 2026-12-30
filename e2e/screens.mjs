@@ -1943,17 +1943,18 @@ async function main() {
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
     const newPage = async (size) => {
-      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
+      // A profile of its own, as the browser tests have: a tab writes its reading place as it closes, which can be after
+      // the next tab has started, and then the laptop's book was open at the page the phone's scene ended on.
+      const { browserContextId } = await connection.send('Target.createBrowserContext', { disposeOnDetach: true });
+      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
       const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
       const page = new Page(connection, {
-        targetId, sessionId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
+        targetId, sessionId, browserContextId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
         live: { fonts: options.fonts, wiktionary: options.live },
       });
       await page.init();
-      await page.clearStorage();
       // A new reader is never told what changed since an earlier version (the app tells only readers with a reading place
-      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader: a reading place
-      // the tab before still writes after the clear would bring the card over the menu button. A scene that removes it
+      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader. A scene that removes it
       // and reloads still gets the card.
       await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
         source: `try { if (sessionStorage.getItem('e2e-first-page') === null) { sessionStorage.setItem('e2e-first-page', '1'); for (const k of ['hilight-told-quieter-screen', 'hilight-told-known-hidden']) if (localStorage.getItem(k) === null) localStorage.setItem(k, '1'); } } catch (e) {}`,
@@ -2015,7 +2016,7 @@ async function main() {
         if (SIZES[size].extra && scene.narrow) continue;
         if (!sceneWanted(scene, options.only)) continue;
         const dims = scene.narrow ?? SIZES[size];
-        // Every scene starts on a new tab with a new reader (storage cleared), so a scene taken alone with --only
+        // Every scene starts on a new tab with a new reader (a browser profile of its own), so a scene taken alone with --only
         // shows the same screen as in a run of every scene, and nothing one scene leaves open trips the next.
         const page = await newPage(dims);
         if (dims.homeScreen) await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: 0, bottom: 34, left: 0 } });
@@ -2131,10 +2132,8 @@ async function main() {
         liveRequests += wiktionary.length;
         if (process.env.SCREENS_DEBUG) for (const r of wiktionary) console.log(`    live: ${decodeURIComponent(r).slice(0, 160)}`);
         if (page.unexpectedRequests.length) console.log(`  blocked requests: ${page.unexpectedRequests.join(', ')}`);
-        // Left before the tab closes, so that what the page stores as it goes (the reading place) is written now and not
-        // into the next scene's cleared storage, where the card for readers from before would cover the menu button.
-        await page.goto('about:blank').catch(() => {});
         await page.close();
+        await connection.send('Target.disposeBrowserContext', { browserContextId: page.browserContextId }).catch(() => {});
       }
       // In a run of every scene, a state in the catalog that no scene lists is missing too.
       if (!options.only && !SIZES[size].extra) skipUnaccounted(CATALOG.map(([key]) => key), 'no scene takes it');
