@@ -169,6 +169,7 @@
        screen's header, or, when a book was open at the end of the last visit, the reading screen with
        that book's title. The script under it picks which; src/app/opening.ts keeps the title. -->
   <div id="boot-frame" aria-hidden="true">
+    <span class="boot-letters"></span>
     <div class="app-header boot-header"><span class="logo">HiLight</span></div>
     <div class="boot-book">
       <div class="boot-toolbar"></div>
@@ -176,6 +177,8 @@
       <div class="boot-bottom"><span class="boot-title" dir="auto"></span></div>
     </div>
   </div>
+  <!-- Over the page while it glides from where an older icon's launch picture has its edge (loading.css). -->
+  <div class="older-picture-edge" aria-hidden="true"><i></i></div>
   <script>
     (function () {
       var title = null;
@@ -184,8 +187,16 @@
         var tab = JSON.parse(sessionStorage.getItem('hilight-tab-book')) || (history.state && history.state['hilight-tab-book']);
         title = tab ? tab.title : localStorage.getItem('hilight-last-title');
       } catch (e) {}
+      // Safari draws nothing of a page that still waits for its script and has too few letters: between the launch
+      // picture and the app the screen was white (iPhone simulator, iOS 27.2). Nobody sees these letters (loading.css).
+      var letters = document.querySelector('#boot-frame .boot-letters');
+      letters.textContent = new Array(301).join('.');
       if (title === null) return;
       document.documentElement.setAttribute('data-boot', 'book');
+      // iOS keeps the launch picture an icon was made with, whatever comes later. The icon says which one that is: the
+      // manifest's start_url is kept with it. Icons without a number have the picture of 2.5.0 or earlier.
+      var pressed = performance.getEntriesByType('navigation')[0];
+      if (navigator.standalone && !/[?&]icon=\d/.test(location.search) && !(pressed && pressed.type === 'reload')) document.documentElement.setAttribute('data-older-picture', '');
       var places = document.querySelectorAll('#boot-frame .boot-title');
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();
