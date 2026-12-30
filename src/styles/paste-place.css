@@ -22,7 +22,8 @@
   flex: none;
   flex-wrap: wrap;
   gap: var(--gap-buttons);
-  padding: var(--space-5) var(--space-6) 0;
+  /* With the last row's own 8 px, Close is a group's space under them. */
+  padding: var(--gap-to-edge) var(--space-6);
 }
 .paste-actions > .btn {
   /* With large text the two do not fit side by side, and the second goes under the first. */

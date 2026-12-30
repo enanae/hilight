@@ -1014,7 +1014,7 @@
    desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
 .hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
   margin-bottom: var(--gap-groups);
-  padding: var(--space-5);
+  padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
@@ -1048,8 +1048,6 @@
    orange "Seen before" all but vanished in light (R21 inspect-7). */
 .hl-end-list {
   margin: 0 0 var(--gap-rows);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius);
   background: var(--paper, var(--bg));
 }
 .hl-end-list > .hl-end-rows {
@@ -1168,7 +1166,7 @@
 }
 .hl-book-end-card {
   margin: 0 0 var(--gap-rows);
-  padding: var(--space-5);
+  padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }

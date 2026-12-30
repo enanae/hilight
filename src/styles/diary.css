@@ -377,13 +377,12 @@ button.diary-earlier-row {
   background: var(--selected);
 }
 .diary-again-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--gap-buttons);
 }
 .diary-again-buttons .btn {
-  min-width: 0;
-  white-space: normal;
+  flex: 1 1 auto;
 }
 .diary-again-said {
   min-height: 3lh;
@@ -391,13 +390,11 @@ button.diary-earlier-row {
   font-size: var(--text-base);
 }
 .diary-again-definition {
-  background: var(--paper);
   display: flex;
   align-items: center;
   gap: var(--gap-groups);
   min-height: 64px;
   padding: var(--space-3) var(--space-6);
-  border-top: 1px solid var(--border);
   font-size: var(--text-base);
 }
 .diary-again-definition b {

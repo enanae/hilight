@@ -58,11 +58,6 @@
 .vocab-panel .vt-top {
   background: var(--paper);
 }
-.vocab-panel > .vocab-header.frame-head {
-  min-height: 0;
-  padding: var(--space-1) var(--space-6) 8px;
-  border-bottom: 0;
-}
 /* Words / Phrases: the tab look, sideways, in the title row (place-tabs.css .place-tabs-sideways). */
 .vt-kind-label {
   display: inline-grid;
@@ -74,8 +69,13 @@
   visibility: hidden;
   font-weight: 600;
 }
+/* A pixel up under the title row, so that no line of the page shows between them where the row ends between two pixels. */
 .vt-top {
-  padding: 0 var(--space-6) 8px;
+  margin-top: -1px;
+  padding: calc(var(--space-6) + 1px) var(--space-6) 8px;
+}
+.vt-top > :first-child {
+  margin-top: 0;
 }
 .vt-top[hidden] {
   display: none;
@@ -187,7 +187,6 @@
   gap: var(--gap-rows);
 }
 .vt-share-aa {
-  padding: 0 4px;
   font: 500 var(--text-base) var(--font-book);
 }
 .vt-orders {
@@ -207,12 +206,12 @@
 .vt-practise {
   display: flex;
   align-items: center;
-  gap: var(--gap-rows);
+  gap: var(--gap-groups);
   box-sizing: border-box;
   width: 100%;
   min-height: var(--control-h);
   margin: var(--gap-rows) 0 0;
-  padding: 6px 12px;
+  padding: 6px 16px;
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--layer-card);
@@ -267,7 +266,7 @@
   justify-content: space-between;
   gap: var(--gap-buttons);
   margin: var(--gap-rows) 0 0;
-  padding: 6px 8px;
+  padding: 8px 16px;
   border-radius: var(--radius-lg);
   background: var(--layer-card);
   font-size: var(--text-base);
@@ -279,13 +278,13 @@
 }
 /* What the list shows when it is not plain: found in sentences (VT5), or what Most frequent means (VT3). */
 .vt-info {
-  margin: 8px var(--gap-parts) 0;
+  margin: 8px 0 0;
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
 }
 .vt-info.vocab-scan-status {
-  margin-inline-start: var(--gap-parts);
+  margin-inline-start: 0;
 }
 
 /* The paper: only the list scrolls. */

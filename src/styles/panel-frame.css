@@ -67,7 +67,7 @@
   min-height: var(--title-row-h);
   flex-shrink: 0;
   margin: 0;
-  padding: 0 var(--space-5) 0 var(--space-6);
+  padding: 0 var(--space-6);
   color: var(--text);
   touch-action: none;
 }
@@ -110,7 +110,7 @@
   box-sizing: border-box;
   min-height: var(--frame-last-h);
   margin: 0;
-  padding: var(--gap-to-edge) var(--space-5) calc(var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
+  padding: var(--gap-to-edge) var(--space-6) calc(var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
 }
 .frame-last > .btn {
@@ -381,7 +381,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
 /* On a computer the ⋯ menu and Text are cards above the footline's end, which closes them: no handle, no Close row.
    The book's title sheet and the Home Screen how-to are not opened from ⋯: they keep their Close row. */
 @media (min-width: 600.02px) and (min-height: 500.02px) {
-  :is(.frame-sheet, .changed-list, .vt-review) > .frame-handle,
+  :is(.frame-sheet, .changed-list) > .frame-handle,
   .frame-footline-closes.text-sheet > .frame-last {
     display: none;
   }
@@ -522,12 +522,12 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
    over the paper's first 20 px. Drawn on the title row rather than as the scrolling part's own radius, which Chrome
    paints black behind a pinned (sticky) child such as Text's book card. The book's name and Vocabulary's heads draw it
    the same way. */
-.frame-page:not(.vocab-panel) > .frame-head,
+.frame-page > .frame-head,
 .frame-sheet > .frame-head {
   position: relative;
   z-index: 3;
 }
-.frame-page:not(.vocab-panel) > .frame-head::before,
+.frame-page > .frame-head::before,
 .frame-sheet > .frame-head::before,
 .running-head::before,
 .vocab-scroll > .vocab-header.frame-head::before,
@@ -546,18 +546,18 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   pointer-events: none;
 }
 /* The foot of a page: the bands under the paper's scrolling part (Close, the settings book's tabs, a diary sitting's
-   ‹ and ›, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
+   ‹ and ›, the buttons of Paste a text, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
    bar is (footline.css .footline): rounded at its top, with the thin soft line (--line-up), and the paper
    going on under it (Ane, 15 Dec: where the list met the bar in the same colour, the edge did not show).
    The first band draws the card under its contents (::before), on a box of the paper's colour, so the paper shows
    round the card's corners; the bands under it are the card's tone. */
-.frame-page:not(.vocab-panel) > :is(.frame-last, .place-tabs, .diary-nav),
+.frame-page:not(.vocab-panel) > :is(.frame-body, .toc-list) ~ :is(.frame-last, .place-tabs, .diary-nav, .paste-actions, .diary-again-definition),
 .frame-sheet > .frame-last,
 .vocab-panel.frame > :is(.vt-bottom, .frame-last) {
   border-top: 0;
   background: var(--desk);
 }
-.frame-page:not(.vocab-panel) > .frame-body:not(:has(.practice-actions, .sort-band)) + :is(.frame-last, .place-tabs, .diary-nav),
+.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + *,
 .frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last,
 .vocab-panel.frame > .vt-bottom {
   position: relative;
@@ -565,7 +565,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   isolation: isolate;
   background: var(--paper);
 }
-.frame-page:not(.vocab-panel) > .frame-body:not(:has(.practice-actions, .sort-band)) + :is(.frame-last, .place-tabs, .diary-nav)::before,
+.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + *::before,
 .frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last::before,
 .vocab-panel.frame > .vt-bottom::before {
   content: '';
@@ -616,7 +616,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
 /* The title's own line decides where it stands, and what is under it does not lift it. */
 @media (max-width: 600px) {
   .frame-page > .frame-head .frame-titles,
-  .vocab-scroll > .vocab-header .frame-title {
+  .vocab-panel .vocab-header .frame-title {
     align-self: flex-start;
     padding-top: max(var(--space-3), calc(var(--title-middle) - 0.6 * var(--title-size)));
   }
@@ -732,9 +732,6 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
 @media (pointer: coarse), (max-width: 600px) {
   :root {
     --frame-last-foot: 4px;
-  }
-  .frame-last {
-    padding-inline: var(--space-6);
   }
 }
 

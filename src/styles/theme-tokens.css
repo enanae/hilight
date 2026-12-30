@@ -202,6 +202,8 @@
      whose ends are so thin that a browser rounds much of them away. */
   --mark-band-overlap: 2px + (var(--mark-cap) - var(--mark-cap-fit)) / 2;
   --mark-ends: 0.2em / 50%;
+  /* How far a highlight over a whole box reaches past its word at each side. */
+  --mark-room: 2px;
 }
 @media (pointer: coarse), (max-width: 600px) {
   :root {

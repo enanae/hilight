@@ -1,11 +1,11 @@
 /* === Help as grouped rows (shared parts SP2, SP3, drawing 17): Settings' title row, cards and tabs. === */
 .help-content .modal-body:has(> .book-page) {
-  /* The page inside has the room at the sides. */
-  padding-inline: 0;
+  /* The page inside has the room round it. */
+  padding: 0;
   background: var(--paper);
 }
 .help-content .book-page-body.help-inner {
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-6);
 }
 /* The key: four sample words in their marks, the level's name under each. */
 .help-key {
@@ -39,7 +39,6 @@
 }
 /* A tip: its looping drawing, then its sentence. */
 .settings-row.help-tip {
-  gap: var(--gap-rows);
   padding-block: 8px;
 }
 .help-tip .slip-demo {
