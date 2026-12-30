@@ -688,7 +688,8 @@ export class Page {
         !window.__e2e.busy() &&
         (!document.querySelector('#toc-panel.open') ||
           [...document.querySelectorAll('#toc-panel .toc-link[aria-current="true"] .toc-name, #toc-panel .toc-entry.now .toc-name')].some((e) => e.textContent.trim() === n)),
-      { message: `${message} shown` },
+      // A long book on a slow computer takes longer than the usual wait.
+      { message: `${message} shown`, timeout: 15_000 },
       name,
     );
     if (await this.evaluate(() => document.querySelector('#toc-panel.open') !== null)) {

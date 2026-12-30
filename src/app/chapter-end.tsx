@@ -283,7 +283,9 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
 
 /**
  * How much of the book the reader knows, in colours and in numbers (Ane, 27 Dec 2026). Its room is kept while the book
- * is counted, and what is under it stays still when the shares take a line more than that. The bar is filled from the left in every book, as the English
+ * is counted, as if it had words at every level: with room for Known alone, the shares took a line more a second later, and
+ * the top of what the reader had just opened went under the book's name (30 Dec 2026). What is under it stays still when
+ * the room was not right. The bar is filled from the left in every book, as the English
  * under it is read, so that each share stands under its own piece. A reader who has marked no word yet does not get it:
  * "0% Known, 100% Unknown" says nothing, and it moved "Go on to …" off a laptop's screen at the first chapter end.
  */
@@ -292,7 +294,7 @@ function WordsInBook(): JSX.Element | null {
   const coverage = openBookCoverage();
   const card = useKeptStillBelow(coverage !== null);
   if (coverage?.total === 0 || !hasMarkedWords(language.value)) return null;
-  const parts = coverage ? levelParts(coverage) : [];
+  const parts = levelParts(coverage ?? { total: 100, shares: levels.value.map(({ id }) => ({ level: id, words: 10 })) });
   return (
     <div ref={card} class="hl-end-card hl-words-in-book" role="group" aria-label="Words in this book" style={coverage ? undefined : { visibility: 'hidden' }}>
       <p class="hl-end-head">Words in this book</p>
