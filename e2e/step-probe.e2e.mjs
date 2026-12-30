@@ -35,7 +35,7 @@ function madeUpAnswer(request) {
 let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-const gloss = () => window.__e2e.popup()?.querySelector('.word-panel-low-gloss:not(.hl-wait-words)')?.textContent || null;
+const gloss = () => window.__e2e.popup()?.querySelector('.word-panel-low-gloss:not(:has(.hl-wait-words))')?.textContent || null;
 
 export async function stepThroughAChapter(ctx) {
   const dictionary = new RecordedDictionary(DICT);

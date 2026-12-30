@@ -52,6 +52,15 @@ const RULES: readonly Rule[] = [
     still: ['src/app/components/settings/parts.tsx'],
   },
   {
+    rule: 'how the words of a wait are shown (WaitWords)',
+    home: 'src/app/components/WaitWords.tsx',
+    decides: /\bhl-wait-words\b|<(p|span)[^>]*>(Looking (up|for|through)|Translating|Finding the|Loading the|Counting the)\b|[?:] '(Looking up|Translating|Finding the|Counting the)\b/,
+    // A chapter's end is in the book's own page, which has its own styles.
+    still: ['src/app/chapter-end.tsx'],
+    // Words for a screen reader over grey lines, a button's own words, and words that are handed to WaitWords.
+    notAbout: ['src/app/components/practice/card-parts.tsx', 'src/app/components/word-panel/LowLine.tsx', 'src/app/components/word-panel/use-phrase-definition.tsx'],
+  },
+  {
     rule: 'how much of the story is read, up to the reader’s place',
     home: 'src/app/reader-place.ts',
     decides: /\bstoryProgress\b/,

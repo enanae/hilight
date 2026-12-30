@@ -27,6 +27,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 |---|---|---|
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
 | How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
+| How a part, or a sheet, that gets higher or lower goes to its new place | `src/app/on-its-way.ts`; what stands under the part: `src/app/use-makes-room.ts`; a sheet with a higher next screen: `src/app/use-sheet-rises.ts`; the word panel: `src/app/components/word-panel/use-top-edge.ts` | `e2e/every-picture.e2e.mjs`, `e2e/page-glides.e2e.mjs` |
 | How a thing swiped sideways goes on or back when it is let go | `src/swipe-release.ts`; when a page turns: `src/swipe-to-turn.ts` | `e2e/swipes.e2e.mjs`, `e2e/vertical-swipe.e2e.mjs` |
 | That a word is filed under one word, never under the several its dictionary names (vorm is not "vor dem"; Vietnamese người yêu is one word) | `oneWordForm` in `src/text/word-key.ts` | `tests/levels-from-phrases.test.ts` |
 | Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
@@ -108,6 +109,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | When the book takes no press, as its card slides | `src/app/press-guard.ts` | `tests/press-guard.test.ts`, `e2e/motion-on.e2e.mjs` |
+| How the words of a wait (“Looking up…”) are shown | `src/app/components/WaitWords.tsx` | `tests/guards/one-place.test.ts`, `e2e/every-picture.e2e.mjs` |
 | Where the page's edge is in the launch picture an icon was made with | the number in `start_url` in `public/manifest.webmanifest`, read by the boot script in `index.html`; the glide in `src/styles/loading.css` | `tests/start-path.test.ts`, `loading-page:phoneOlderIconGlidesFromItsLaunchPicture` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS; the steps of opening a book: `STEPS_WAIT_MS` in `src/app/cover.ts`, and `--opening-steps-shown` for index.html's page | `tests/guards/one-place.test.ts`, `tests/opening-note.test.ts` |
 | What a book is called, on every screen: the name the reader gave it, or the title found inside it, or its own | `src/app/book-titles.ts`; a book on the shelf is renamed with it | `tests/guards/one-place.test.ts`, `e2e/screens-agree-on-saved.e2e.mjs` |

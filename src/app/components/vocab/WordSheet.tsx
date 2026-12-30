@@ -62,6 +62,7 @@ import { practiceLoaded, records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
 import type { TabName } from '../PlaceTabs';
+import { WaitWords } from '../WaitWords';
 
 export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
@@ -279,7 +280,7 @@ function WordHead(props: {
         <p class="vt-word-def vb-entry-meaning">
           {changed > 0 && <span key={changed} class="vt-changed" aria-hidden="true" />}
           {result === null ? (
-            <span class="vb-quiet">Looking up the definition…</span>
+            <span class="vb-quiet"><WaitWords>Looking up the definition…</WaitWords></span>
           ) : definition ? (
             <>
               <DefinitionText text={definition[0] ?? ''} word={writtenWord(group)} lang={language} />
@@ -396,9 +397,9 @@ export function ContextTab(props: {
   const listKey = `${group.key}\u0000${onlyForm ?? ''}\u0000${props.occurrences?.length ?? -1}`;
   const { open, inView, toggle, bringIntoView } = useOpenSentences(listKey, shown, book, props.closed);
   const wide = useMediaQuery(SIDE_BY_SIDE);
-  if (!book && props.findingBook) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (!book && props.findingBook) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (!book) return <p class="vt-word-empty">Open a book to see this word in its sentences.</p>;
-  if (props.occurrences === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (props.occurrences === null) return <p class="vt-word-empty"><WaitWords>Finding the sentences in this book…</WaitWords></p>;
   if (shown.length === 0) return <p class="vt-word-empty">{reader.book?.peek() === book ? 'This word is not in the book open now.' : 'This word is not in the book you read last.'}</p>;
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
@@ -588,7 +589,7 @@ function FormsTab({
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
     return count;
   }, [seen]);
-  if (paradigms === 'loading') return <p class="vt-word-empty">Loading the table of forms…</p>;
+  if (paradigms === 'loading') return <p class="vt-word-empty"><WaitWords>Loading the table of forms…</WaitWords></p>;
   // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule), and
   // Arabic forms with their vowel marks (كَتَبَ), which a key leaves out.
   const keyOf = (form: string) => (times.has(form) ? form : normalizeWord(form, language));

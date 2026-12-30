@@ -42,7 +42,7 @@ const { openCardInVocabulary, openPhraseInVocabulary } = await import('../src/ap
 const { pressedWordSpan } = await import('../src/app/pressed-word');
 const { reader } = await import('../src/app/book-reader');
 await import('../src/app/actions');
-const { definition, language, lastLooked, panel, vocabularySeek, wordSplitting } = await import('../src/app/state');
+const { definition, language, lastLooked, modal, panel, vocabularySeek, wordSplitting } = await import('../src/app/state');
 const { gestureScheme } = await import('../src/app/gesture-scheme');
 const { clickChangesLevel, levelRing } = await import('../src/app/level-ring');
 const { closePhrase, openPhrase, phrase, shownPhrase } = await import('../src/app/phrase-selection');
@@ -318,6 +318,12 @@ describe('a word of a saved phrase drawn on the page', () => {
 });
 
 describe('the word opened', () => {
+  /** The block of the page keeps its element and gets new words. */
+  const splitAnew = (made: (html: string) => string) => {
+    const block = inText('casa').closest('p')!;
+    block.innerHTML = made(block.innerHTML.replaceAll('hl-pressed', ''));
+  };
+
   it('goes to its Vocabulary page and, when Vocabulary closes, comes back to the same word', async () => {
     defineWord(inText('casa'));
     openCardInVocabulary();
@@ -326,6 +332,34 @@ describe('the word opened', () => {
     expect(vocabularySeek.value).toMatchObject({ language: 'es', word: 'casa', page: true });
     panel.value = null;
     await vi.waitFor(() => expect(opened()).toBe('casa'));
+  });
+
+  it('and its panel is there again although the words of the page were split anew meanwhile', async () => {
+    defineWord(inText('casa'));
+    openCardInVocabulary();
+    splitAnew((html) => html.replace('data-word="casa"', 'data-word="casar"'));
+    panel.value = null;
+    await vi.waitFor(() => expect(opened()).toBe('casar'));
+    expect(pressedWordSpan()).toBe(inText('casar'));
+  });
+
+  it('a phrase comes back too, on the words that stand there now', async () => {
+    openPhrase(inText('era'), inText('grande'));
+    openPhraseInVocabulary('era muy grande', 'era muy grande');
+    splitAnew((html) => html);
+    panel.value = null;
+    await vi.waitFor(() => expect(shownPhrase()?.words).toEqual([inText('era'), inText('muy'), inText('grande')]));
+    expect(shownPhrase()?.anchor).toBe(inText('era'));
+  });
+
+  it('stays closed when Vocabulary closes for another place', async () => {
+    defineWord(inText('casa'));
+    openCardInVocabulary();
+    modal.value = 'diary';
+    panel.value = null;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(opened()).toBeNull();
+    modal.value = null;
   });
 
   it('a phrase goes to its Vocabulary page, and is saved by that no more than before', () => {
@@ -349,9 +383,7 @@ describe('the word opened', () => {
     defineWord(inText('casa'));
     const before = inText('casa');
     vi.mocked(reader.setLanguage).mockImplementationOnce(() => {
-      // Each block keeps its element and gets new words.
-      const block = before.closest('p')!;
-      block.innerHTML = block.innerHTML.replaceAll('hl-pressed', '');
+      splitAnew((html) => html);
     });
     wordSplitting.value = { count: wordSplitting.value.count + 1, language: 'es' };
     expect(opened()).toBe('casa');

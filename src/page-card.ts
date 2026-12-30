@@ -102,6 +102,7 @@ export class PageCard {
   private readonly book: BookUnder | null;
   /** How far the card goes to be off the screen. */
   readonly travel: number;
+  private bandChanges: MutationObserver | null = null;
   private slides: Animation[] = [];
   /** Let go by a finger, on its way off the screen: the place closes once it is there. */
   sentOff = false;
@@ -152,6 +153,9 @@ export class PageCard {
     copy.removeAttribute('style');
     copy.style.height = `${height}px`;
     copy.append(standIn(band.cloneNode(true) as HTMLElement));
+    // What the band says may still come: a word's definition stood in the copy as looked up for as long as the card moved.
+    this.bandChanges = new MutationObserver(() => copy.replaceChildren(standIn(band.cloneNode(true) as HTMLElement)));
+    this.bandChanges.observe(band, { childList: true, characterData: true, subtree: true });
     this.added.push(copy);
     return copy;
   }
@@ -225,6 +229,7 @@ export class PageCard {
     offPlace.delete(this.place);
     this.slides.forEach((slide) => slide.cancel());
     this.band?.getAnimations().forEach((fade) => fade.cancel());
+    this.bandChanges?.disconnect();
     this.book?.rest();
     for (const box of [this.place, ...this.still]) box.style.removeProperty('translate');
     for (const part of this.parts) part.style.removeProperty('clip-path');

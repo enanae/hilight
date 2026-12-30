@@ -24,6 +24,7 @@ import { longerWord, offersNotAWord } from './not-a-word';
 import { NextCard, SortCard } from './SortCard';
 import { Key, outcomeSaid, ShortDefinition, SortedWord, TopLine } from './sort-parts';
 import { useSwipe } from './use-swipe';
+import { WaitWords } from '../WaitWords';
 
 interface Props {
   sort: Sort;
@@ -131,7 +132,7 @@ function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; lo
   return (
     <div class="sort-box sort-not-a-word" role="group" aria-label="Not a word">
       <p class="sort-heading book-lang">{word} looks like part of a longer word</p>
-      {longer === undefined && <p class="sort-note">Looking for the longer word…</p>}
+      {longer === undefined && <p class="sort-note"><WaitWords>Looking for the longer word…</WaitWords></p>}
       {longer && (
         <p class="sort-note">
           Is it part of <b class="book-lang">{longer}</b>?

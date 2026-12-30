@@ -96,13 +96,17 @@ function nothingMoved(pictures) {
   assert.deepEqual([...new Set(pictures.map((picture) => placesOf(picture)))], [placesOf(pictures[0])], 'everything stays where it was');
 }
 
-/** The lines under the word moved once at the most, in the picture where the definition came, and nothing else moved. */
+/** The lines under the word went one way at the most, from the picture where the definition came, and nothing else moved. */
 function onlyTheLinesMovedOnce(pictures) {
   assert.deepEqual([...new Set(pictures.map((picture) => placesOf(picture, STILL)))], [placesOf(pictures[0], STILL)], 'all but the lines under the word stays where it was');
-  const steps = pictures.slice(1).filter((picture, i) => placesOf(picture) !== placesOf(pictures[i]));
-  assert.ok(steps.length <= 1, `one step at the most:\n${pictures.map((picture) => placesOf(picture)).join('\n')}`);
-  const first = pictures.find((picture) => picture.defined);
-  for (const step of steps) assert.equal(step, first, 'the step is the picture where the definition comes');
+  const top = (picture) => Number(picture.sentence.split(',')[1]);
+  const way = Math.sign(top(pictures.at(-1)) - top(pictures[0]));
+  pictures.slice(1).forEach((picture, i) => {
+    const step = top(picture) - top(pictures[i]);
+    assert.ok(picture.defined || step === 0, 'nothing moves before the definition comes');
+    // Places are whole pixels here, so one of them may be a rounding.
+    assert.ok(step * way >= -1, `one way:\n${pictures.map((p) => placesOf(p)).join('\n')}`);
+  });
 }
 
 function noWaitShown(pictures) {

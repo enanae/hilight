@@ -1,0 +1,39 @@
+/**
+ * What stands in its new place already and is drawn on its way there, at the pace of any sheet: the word panel's top edge
+ * when the panel gets higher or lower, the sentence on a Sort card when the definition comes over it. Only what is seen
+ * moves, so whatever is measured or pressed is where it belongs from the first picture. Called again on the way, it goes on
+ * from where it has got to, at the speed it has.
+ */
+import { Spring } from '../drag-motion';
+
+/** Around a part, in px: room for what stands out of its box (a focus ring, the marks on letters). */
+const AROUND = 12;
+
+export const lowered = (px: number): Keyframe => ({ transform: `translateY(${px}px)` });
+/** The last `hidden` px of a part are still behind what stands under it, so it comes out from there and never lies over it. */
+export const cutAtFoot = (hidden: number): Keyframe => ({ clipPath: `inset(-${AROUND}px -${AROUND}px ${Math.max(-AROUND, hidden)}px)` });
+
+export class OnItsWay {
+  private going: Spring | null = null;
+  private moves: Animation[] = [];
+
+  /** `below`: how far below its new place it stood, in px (above it: less than 0). `draw` starts what is seen to
+   *  move: everything is in its place then, so it is where to measure. */
+  go(below: number, draw: (going: Spring) => Animation[], whenThere: () => void = () => {}): void {
+    const { value, speed } = this.going?.now() ?? { value: 0, speed: 0 };
+    this.stop();
+    this.going = new Spring(value + below, 0, speed);
+    this.moves = draw(this.going);
+    this.moves[0]!.onfinish = () => {
+      this.stop();
+      whenThere();
+    };
+  }
+
+  /** At once in its place. */
+  stop(): void {
+    this.moves.forEach((move) => move.cancel());
+    this.moves = [];
+    this.going = null;
+  }
+}

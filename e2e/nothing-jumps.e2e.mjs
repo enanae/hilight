@@ -76,10 +76,12 @@ export async function phoneFirstWordIsShownWithWhatItsFormAdds(ctx) {
 
 async function comesInUnderItsOwnTitle(page) {
   // The title that stands still over the page while it slides up: its own, or the list's, drawn as a copy.
-  const look = `() => document.querySelector('.card-band')?.innerText.trim() ?? null`;
+  const look = `() => document.querySelector('.card-band')?.textContent.trim() ?? null`;
   const { seen } = await frames(page, look, () => page.clickButton('Open in Vocabulary', { within: '.hl-popup' }));
   assert.equal(await page.evaluate(() => document.querySelector('.vt-word-top') !== null), true, 'the page is open');
-  assert.deepEqual(seen.filter((title) => title !== null && title.startsWith('Vocabulary')), [], 'the title of the list is never shown over it');
+  const titles = seen.filter((title) => title !== null);
+  assert.deepEqual(titles.filter((title) => title.startsWith('Vocabulary')), [], 'the title of the list is never shown over it');
+  assert.equal(titles.at(-1), await page.evaluate(() => document.querySelector('.vt-word-top').textContent.trim()), 'and it says the definition once that is known');
 }
 
 export async function phoneWordPageComesInUnderItsOwnTitle(ctx) {
@@ -94,6 +96,34 @@ export async function phonePhrasePageComesInUnderItsOwnTitle(ctx) {
   await marked.openWord(page, 'volvió');
   await page.settled({ atLeast: 600 });
   await comesInUnderItsOwnTitle(page);
+}
+
+/** Vocabulary goes down off the word panel: the page stood without it for a moment on the iPhone, and then it popped up. */
+export async function phoneWordPageClosesOffTheWordPanel(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.settled({ atLeast: 600 });
+  // A press goes through Vocabulary as it goes down, so what lies on top is read from the order they are drawn in.
+  const look = `() => { const [place, panel] = ['#vocab-panel', '.hl-popup'].map((part) => document.querySelector(part)); const level = (part) => Number(getComputedStyle(part).zIndex); return { closed: !place.matches('.open'), moving: place.matches('.card-moving'), panel: panel !== null, under: panel !== null && level(panel) < level(place) }; }`;
+  const { seen } = await frames(page, look, () => page.key('Escape'));
+  const closing = seen.filter(({ closed }) => closed);
+  assert.ok(closing.every(({ panel }) => panel), 'the word panel is there from the first picture');
+  assert.deepEqual([...new Set(closing.map(({ moving, under }) => `${moving} ${under}`))], ['true true', 'false false'], 'Vocabulary lies over it until it has gone down');
+}
+
+/** The buttons under a marked phrase stay under the finger when one of them opens more above them. */
+export async function phoneButtonsOfAMarkedPhraseStay(ctx) {
+  const page = await marked.openBook(ctx, marked.TRANSLATOR, PHONE);
+  await marked.markPattern(page);
+  await marked.openWord(page, 'volvió');
+  await page.settled({ atLeast: 600 });
+  const look = `() => { const row = document.querySelector('.marked-phrase-buttons'); return Math.round(row.getBoundingClientRect().top) + ' ' + getComputedStyle(row).clipPath; }`;
+  const height = () => page.evaluate(() => document.querySelector('.hl-popup').offsetHeight);
+  const before = await height();
+  const { seen } = await frames(page, look, () => page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true }));
+  assert.ok((await height()) > before, 'the panel got higher');
+  assert.equal(new Set(seen).size, 1, `the row of buttons is never moved or cut (${[...new Set(seen)]})`);
 }
 
 /** Marks the first words of the page as being learned, so that there is something to practise. */
@@ -112,12 +142,16 @@ async function learnSomeWords(page) {
 export async function phonePracticeStandsStill(ctx) {
   const page = await openBook(ctx, PHONE);
   await learnSomeWords(page);
-  const rows = `() => { const start = document.querySelector('.practice'); return start && getComputedStyle(start).opacity !== '0' ? start.querySelectorAll('.practice-source').length : null; }`;
-  const { seen: counts } = await frames(page, rows, () => page.openPlace('Practice'));
-  const shown = new Set(counts.filter((count) => count !== null));
-  assert.equal(shown.size, 1, `no row is put in once Practice is seen (${[...shown]} rows)`);
+  const rows = `() => { const start = document.querySelector('.practice-content'); return start && getComputedStyle(start).opacity !== '0' ? { rows: start.querySelectorAll('.practice-source').length, moving: start.matches('.card-moving') } : null; }`;
+  const { seen } = await frames(page, rows, () => page.openPlace('Practice'));
+  const start = seen.filter((picture) => picture !== null);
+  const counts = new Set(start.map((picture) => picture.rows));
+  assert.ok(counts.size === 1 && !counts.has(0), `Practice comes in with all its rows (${[...counts]} rows)`);
+  assert.ok(start[0].moving, 'it slides up from the first picture it is seen in');
 
-  await page.clickButton('Warm up with', { partial: true });
+  const waits = `() => document.querySelector('.practice-choices-waiting') !== null`;
+  const { seen: waiting } = await frames(page, waits, () => page.clickButton('Warm up with', { partial: true }));
+  assert.ok(!waiting.includes(true), 'the first card is shown once it is known what it asks');
   await page.waitFor(() => document.querySelector('.practice-show'));
   await page.settled({ atLeast: 300 });
   // Where the word of each card stands, by the word.
@@ -130,4 +164,16 @@ export async function phonePracticeStandsStill(ctx) {
   const byWord = Map.groupBy(places.filter(Boolean), ([word]) => word);
   assert.ok(byWord.size > 1, 'the next card has come');
   for (const [word, at] of byWord) assert.ok(spread(at.map(([, top]) => top)) < 2, `"${word}" stays where it is first shown`);
+
+  await page.settled({ atLeast: 300 });
+  const rightAnswer = `() => { const right = document.querySelector('.practice-choice.right'); return right && getComputedStyle(right).color + getComputedStyle(right).backgroundColor; }`;
+  // On to the first card with answers to choose from.
+  for (let card = 0; card < 4 && !(await page.evaluate(() => document.querySelector('.practice-choice') !== null)); card++) {
+    await page.key(' ');
+    await pause(300);
+    await page.key('2');
+    await page.settled({ atLeast: 300 });
+  }
+  const { seen: looks } = await frames(page, rightAnswer, () => page.key('1'));
+  assert.equal(new Set(looks.filter(Boolean)).size, 1, 'the right answer has its colours at once, so that its words are never lost in them');
 }

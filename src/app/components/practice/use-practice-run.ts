@@ -105,7 +105,6 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
   function start({ source, size, from, items }: NewSession): void {
     // A new session takes the place of one left halfway.
     forgetPaused(lang);
-    setPaused(null);
     pruneWords(lang, savedWords);
     const phrases = phraseStore.list(lang);
     if (phrases.length > 0) prune(lang, new Set(phrases.map((p) => p.id)), PHRASE_PRACTICE_KEY);
@@ -120,7 +119,6 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
   /** Go on with the session left halfway, from its next card; items no longer saved, nor on a list, are left out. */
   function resume(kept: PausedRun): void {
     const session = { ...kept.session, queue: stillPractised(lang, savedWords, kept.session.queue) };
-    setPaused(null);
     setUndos([]);
     const goesOn = fromPaused({ ...kept, session });
     setRun(goesOn);

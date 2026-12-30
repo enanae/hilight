@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // Targeted Practice (stories TP1 to TP7): the reader's lists, the built-in and kept sessions, and choosing words to practise.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadReadingPart } from '../src/app/reading-part-loader';
@@ -128,8 +128,9 @@ function currentWord(): string | null {
 
 async function start(): Promise<void> {
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^(Start|Warm up) with/ })));
-  // Every word of the session is looked up when it starts.
+  // Every word of the session is looked up when it starts, and its first card is shown once it is known what it asks.
   await lookupsSettle();
+  await waitFor(() => expect(document.querySelector('.practice-dots')).not.toBeNull());
 }
 
 

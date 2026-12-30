@@ -7,34 +7,30 @@
  * Only what is seen moves. The panel has its new height from the first frame, so whatever measures it reads that.
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { Spring } from '../../../drag-motion';
 import { canAnimate } from '../../../motion';
+import { cutAtFoot, lowered, OnItsWay } from '../../on-its-way';
 import { isChangingPanel } from '../../own-word-panel';
 import type { OpenPanel } from './open-panel';
 
 /** What is read above the first row of buttons: on a panel of the reader's own, as one part. */
-const READ = '.word-panel-low.own-panel, .word-panel-low:not(.own-panel) > :not(.word-panel-low-actions-wrap), .word-panel-low-actions-wrap > :not(.word-panel-low-actions)';
+const READ = [
+  '.word-panel-low.own-panel',
+  '.word-panel-low:not(.own-panel, .word-panel-low-slot) > :not(.word-panel-low-actions-wrap, .marked-phrase-buttons)',
+  '.word-panel-low ~ :has(~ .word-panel-low-actions-wrap)',
+  '.word-panel-low-actions-wrap > :not(.word-panel-low-actions)',
+].join();
 /** What stands above all that, and goes with the top edge too. */
 const ABOVE = ':scope > .panel-message-line, :scope > .word-panel-state';
-/** Around the word's line, in px: room for what stands out of its box (a focus ring, the marks on letters). */
-const AROUND = 12;
-
-const lowered = (px: number): Keyframe => ({ transform: `translateY(${px}px)` });
-/** Each part comes out from behind the buttons as it rises, never over them: `room` px are between its foot and theirs. */
-const loweredBehind = (room: number) => (px: number): Keyframe => ({ ...lowered(px), clipPath: `inset(-${AROUND}px -${AROUND}px ${Math.max(-AROUND, px - room)}px)` });
-
 /** Returns what to call when the panel may have grown with no render of it. */
 export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): () => void {
   /** The low panel's height when last seen, null while it is not one at rest, or is being arranged (own/moves-on-screen.ts). */
   const height = useRef<number | null>(null);
-  const spring = useRef<Spring | null>(null);
-  const moves = useRef<Animation[]>([]);
+  const way = useRef(new OnItsWay());
 
+  const rest = () => delete element.current?.dataset.edgeMoves;
   const stop = () => {
-    moves.current.forEach((move) => move.cancel());
-    moves.current = [];
-    spring.current = null;
-    delete element.current?.dataset.edgeMoves;
+    way.current.stop();
+    rest();
   };
 
   const follow = () => {
@@ -45,22 +41,23 @@ export function useTopEdge({ element, placement, pose, lowShown }: OpenPanel): (
     if (height.current === null) return stop();
     const read = [...el!.querySelectorAll(READ)];
     if (was === null || Math.abs(height.current - was) < 0.5 || read.length === 0 || !canAnimate(el!)) return;
-    const { value, speed } = spring.current?.now() ?? { value: 0, speed: 0 };
-    stop();
-    // How far below its place the edge is drawn: where it was, or had got to.
-    const below = value + height.current - was;
-    const going = new Spring(below, 0, speed);
-    const paper = going.frames(lowered);
-    const foot = Math.max(...read.map((part) => part.getBoundingClientRect().bottom));
-    const options = { duration: going.duration };
+    // Its paper is a part of its own only while it moves (word-panel-low.css), so it is there before it is moved.
     el!.dataset.edgeMoves = '';
-    spring.current = going;
-    moves.current = [
-      el!.animate(paper, { ...options, pseudoElement: '::before' }),
-      ...[...el!.querySelectorAll(ABOVE)].map((part) => part.animate(paper, options)),
-      ...read.map((part) => part.animate(going.frames(loweredBehind(foot - part.getBoundingClientRect().bottom)), options)),
-    ];
-    moves.current[0]!.onfinish = stop;
+    way.current.go(
+      height.current - was,
+      (going) => {
+        const bottoms = read.map((part) => part.getBoundingClientRect().bottom);
+        const foot = Math.max(...bottoms);
+        const paper = going.frames(lowered);
+        const options = { duration: going.duration };
+        return [
+          el!.animate(paper, { ...options, pseudoElement: '::before' }),
+          ...[...el!.querySelectorAll(ABOVE)].map((part) => part.animate(paper, options)),
+          ...read.map((part, i) => part.animate(going.frames((px) => ({ ...lowered(px), ...cutAtFoot(px - (foot - bottoms[i]!)) })), options)),
+        ];
+      },
+      rest,
+    );
   };
   const latest = useRef(follow);
   latest.current = follow;

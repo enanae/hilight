@@ -46,6 +46,8 @@ interface ModalProps {
   slots?: boolean;
   /** Whether it comes in and goes out with the one motion rule (motion.css); not a frame standing in while its place loads. */
   moves?: boolean;
+  /** Whether what it opens on is known. Until then it is not seen, so that its card never comes in empty. */
+  ready?: boolean;
 }
 
 /** When a frame standing in for a loading place last went: the place that replaces it is there already, and does not come in again. */
@@ -70,7 +72,7 @@ let standInLeftAt = -Infinity;
  * button focused first shows no ring until a key is pressed. Opened by a key, focus starts on the place's first
  * choice instead (firstChoice in focus.ts), with its ring.
  */
-export function Modal({ title, subtitle, class: extraClass, style, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, swipeCloses = true, columnId, place, slots = false, moves = true }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, style, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, swipeCloses = true, columnId, place, slots = false, moves = true, ready = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -133,7 +135,6 @@ export function Modal({ title, subtitle, class: extraClass, style, openedByApp =
       box.show();
       columnPlace.value = title;
     } else box.showModal();
-    if (arrives) pageArrives(box);
     // Read once the dialog shows: a control in a closed dialog has no box, and is passed over as hidden.
     const choice = byKeys ? firstChoice(box.querySelector('.frame-body') ?? box) : null;
     const first = choice ?? (column ? box.querySelector<HTMLElement>('.frame-title') : closeButton.current);
@@ -148,9 +149,12 @@ export function Modal({ title, subtitle, class: extraClass, style, openedByApp =
       giveBack();
     };
   }, []);
+  useLayoutEffect(() => {
+    if (arrives && ready) pageArrives(dialog.current!);
+  }, [ready]);
   const showFocus = () => dialog.current?.querySelector('[data-quiet-focus]')?.removeAttribute('data-quiet-focus');
 
-  const classes = ['modal', 'frame', 'frame-page', column ? 'frame-column' : 'frame-modal', arrives ? '' : 'arrived', extraClass].filter(Boolean).join(' ');
+  const classes = ['modal', 'frame', 'frame-page', column ? 'frame-column' : 'frame-modal', arrives ? '' : 'arrived', ready ? '' : 'not-ready', extraClass].filter(Boolean).join(' ');
   return (
     <dialog
       ref={dialog}

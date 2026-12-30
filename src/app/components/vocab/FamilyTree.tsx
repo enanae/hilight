@@ -11,7 +11,7 @@
  *   word ("ك ت ب, as in كَتَبَ to write"); every word is written with its vowels and the root's letters dark inside it,
  *   the letters the pattern adds pale.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
 import { familyOf, isAffix, lettersFamily, syllableFacts, type Family, type FamilyData, type LettersData } from '../../../families/families';
@@ -40,6 +40,7 @@ import { showsHanja } from '../../state';
 import { likelyChoice, wordChoices, type WordChoice } from '../../../families/word-choice';
 import { definitionsPicked } from '../../picked-definition';
 import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
+import { WaitWords } from '../WaitWords';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
@@ -82,9 +83,9 @@ export function FamilyTree({ data, word: shown, language, position, definition =
   // The part whose family is the word's own has the word itself in the middle.
   const other = part && part.key !== ownFamily?.key ? part : null;
   const family = other ? familyFor(data, other.word, other.syllable, language) : ownFamily;
-  if (!family) return <FamilyMessage text={NONE_KNOWN} />;
+  if (!family) return <FamilyMessage>{NONE_KNOWN}</FamilyMessage>;
   // Until the book has been read through, no word can be said to be in it or not.
-  if (book && !words.bookWords) return <FamilyMessage text="Finding the words in this book…" />;
+  if (book && !words.bookWords) return <FamilyMessage><WaitWords>Finding the words in this book…</WaitWords></FamilyMessage>;
   const top =
     choices.length > 1 ? (
       <WordChoiceRow choices={choices} language={language} current={word} onChoose={setChosenWord} />
@@ -152,7 +153,7 @@ function FamilyWords({ family: fromFile, word, data, language, top, bookWords, p
   const onClick = (event: MouseEvent) => {
     if (!(event.target as Element).closest('button, .vb-family-card, .panel-word')) press(null);
   };
-  if (family.relatives.length === 0) return <FamilyMessage text={NONE_KNOWN} />;
+  if (family.relatives.length === 0) return <FamilyMessage>{NONE_KNOWN}</FamilyMessage>;
   return (
     <section class="vb-entry-section vb-family" lang={language} onClick={onClick}>
       <div class="vb-family-top">
@@ -327,10 +328,10 @@ function SharedNote({ family, data, language }: { family: Family; data: FamilyDa
 const NONE_KNOWN = 'No family is known for this word.';
 
 /** Where there is no family to show, or not yet: said, so that the reader doesn't look for one (round finding). */
-export function FamilyMessage({ text }: { text: string }): JSX.Element {
+export function FamilyMessage({ children }: { children: ComponentChildren }): JSX.Element {
   return (
     <section class="vb-entry-section vb-family">
-      <p class="vb-hint">{text}</p>
+      <p class="vb-hint">{children}</p>
     </section>
   );
 }

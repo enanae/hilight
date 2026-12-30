@@ -36,6 +36,7 @@ import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
 import { NO_DEFINITION } from './LookupFailed';
 import { isRightToLeft } from '../../../languages/writing';
+import { WaitWords } from '../WaitWords';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -243,7 +244,7 @@ export function DefinitionOnLine({ shown }: { shown: WordShown }): JSX.Element |
         )
       ) : (
         // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
-        <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
+        <span class={`word-panel-low-gloss${arrived ? ' hl-arrived' : ''}`} dir="auto">
           {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
         </span>
       )}
@@ -351,7 +352,7 @@ export interface ShownPattern {
  * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null; lead?: ComponentChildren }) {
+function ActionRow({ actions, onVocabulary, times = null, lead = null, sentenceWaits = false }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null; lead?: ComponentChildren; sentenceWaits?: boolean }) {
   const [translating, setTranslating] = useState(false);
   // Add to your lists (TP2), open above the row as the translation is, so the buttons stay under the finger.
   const [picking, setPicking] = useState(false);
@@ -387,7 +388,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             aria-label="Translate the sentence"
             title={`Translate the sentence (${ACTION_KEYS.translate})`}
             aria-keyshortcuts={ACTION_KEYS.translate}
-            style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
+            style={sentenceWaits ? { visibility: 'hidden' } : busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
             onClick={() => {
               if (!translating) onHold?.();
               setTranslating(!translating);
@@ -463,7 +464,7 @@ export function NameButton({ name }: { name: LowName }) {
 function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null, word: string, lang: string, nameOffered = false): string | JSX.Element {
   // A compound's parts or an expression's name in the book's face, the English in the line's ("voks wax + barn child").
   if (sense) return <DefinitionText text={meaningParts(sense.text).gloss} word={word} lang={lang} />;
-  if (!result) return 'Looking up…';
+  if (!result) return <WaitWords>Looking up…</WaitWords>;
   // Read off the sentence translation: one line has room for its icon only, which says where it came from.
   if (machine) return <FromSentence text={machine} short />;
   // The dictionary has the word, but none of its senses is meant here: the line offers it as a name (round 9).
@@ -512,7 +513,7 @@ export function PhraseLowLine(props: {
 }) {
   const { text, lang, slots = [], covered, onShow, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const card = !covered && props.pattern ? props.pattern : null;
-  const { onLine, needs, box, download, needsDownload } = usePhraseDefinition(props);
+  const { onLine, needs, box, download, needsDownload, sentenceWaits } = usePhraseDefinition(props);
   return (
     <>
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
@@ -549,7 +550,7 @@ export function PhraseLowLine(props: {
       {/* What a missing definition needs comes first, right under the line, in the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
       {(needs !== null || (sentence !== null && !needsDownload) || onVocabulary || times !== null) && (
-        <ActionRow actions={{ say: text, sentence: needsDownload ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
+        <ActionRow actions={{ say: text, sentence: needsDownload ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} sentenceWaits={sentenceWaits} />
       )}
       {/* Drawn while the download runs, though it shows nothing: the progress is said in the line.
           Last, so that it parts nothing that stands 8 px under the line. */}
@@ -585,7 +586,7 @@ function SlotWordLine({ slot, lang }: { slot: SlotWord; lang: string }) {
   // The analyser's own definition comes first, as on the word's own line (wordSenses); then the dictionary's.
   const own = glossSenses(slot.gloss)[0];
   const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry, { language: lang, word }, types) : '';
-  const gloss = definition || (result === null ? 'Looking up…' : NO_DEFINITION);
+  const gloss = definition || (result === null ? <WaitWords>Looking up…</WaitWords> : NO_DEFINITION);
   const found = definition !== '';
   return (
     <div class="word-panel-low word-panel-low-slot" style={{ '--panel-book-size': `${fontSize.value}px` }}>
