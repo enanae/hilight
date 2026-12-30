@@ -352,7 +352,7 @@ export interface ShownPattern {
  * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null; lead?: ComponentChildren }) {
+function ActionRow({ actions, onVocabulary, times = null, lead = null, sentenceWaits = false }: { actions: LowActions; onVocabulary: (() => void) | null; times?: number | null; lead?: ComponentChildren; sentenceWaits?: boolean }) {
   const [translating, setTranslating] = useState(false);
   // Add to your lists (TP2), open above the row as the translation is, so the buttons stay under the finger.
   const [picking, setPicking] = useState(false);
@@ -388,7 +388,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
             aria-label="Translate the sentence"
             title={`Translate the sentence (${ACTION_KEYS.translate})`}
             aria-keyshortcuts={ACTION_KEYS.translate}
-            style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
+            style={sentenceWaits ? { visibility: 'hidden' } : busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
             onClick={() => {
               if (!translating) onHold?.();
               setTranslating(!translating);
@@ -513,7 +513,7 @@ export function PhraseLowLine(props: {
 }) {
   const { text, lang, slots = [], covered, onShow, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const card = !covered && props.pattern ? props.pattern : null;
-  const { onLine, needs, box, download, needsDownload } = usePhraseDefinition(props);
+  const { onLine, needs, box, download, needsDownload, sentenceWaits } = usePhraseDefinition(props);
   return (
     <>
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
@@ -550,7 +550,7 @@ export function PhraseLowLine(props: {
       {/* What a missing definition needs comes first, right under the line, in the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
       {(needs !== null || (sentence !== null && !needsDownload) || onVocabulary || times !== null) && (
-        <ActionRow actions={{ say: text, sentence: needsDownload ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
+        <ActionRow actions={{ say: text, sentence: needsDownload ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} sentenceWaits={sentenceWaits} />
       )}
       {/* Drawn while the download runs, though it shows nothing: the progress is said in the line.
           Last, so that it parts nothing that stands 8 px under the line. */}

@@ -6,6 +6,7 @@
  * Get it and "All | No translation"; Practice gives a phrase with none the sentence with a gap.
  */
 import assert from 'node:assert/strict';
+import { frames } from './lib/drawn-frames.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
@@ -80,6 +81,15 @@ async function stayAfterALevel(page) {
 
 async function pickLevel(page, name) {
   await page.clickButton(name, { within: '.hl-popup .level-band', partial: true });
+}
+
+/** A press aimed at Translate the sentence began a download, since Download took its place a moment later. */
+export async function phoneButtonsOfAPhraseAreNotExchanged(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openBook(ctx.books.spanish);
+  const first = () => [...(window.__e2e.popup()?.querySelectorAll('.word-panel-low-actions .panel-button') ?? [])].find((button) => getComputedStyle(button).visibility !== 'hidden' && !button.closest('.word-panel-low-round'))?.textContent ?? null;
+  const { seen } = await frames(page, first, () => selectPhrase(page, 'veces', 2));
+  assert.deepEqual([...new Set(seen.filter(Boolean))], ['Download'], 'the first button of the row is Download from the start');
 }
 
 export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {

@@ -11,7 +11,7 @@ import { targetLanguage, translationLink } from '../../../translate/translator';
 import { languageName } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
-import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
+import { DefinitionBox, useBackFromLink, useLineTranslation, useTranslationState } from './PhraseDefinition';
 import { WaitWords } from '../WaitWords';
 
 interface PhraseToDefine {
@@ -43,6 +43,8 @@ interface PhraseDefinitionHere {
   /** Runs the download, and shows nothing: how far it is stands in the line. */
   download: JSX.Element | null;
   needsDownload: boolean;
+  /** Translate the sentence may still give its place to Download: the place is kept, and empty. */
+  sentenceWaits: boolean;
 }
 
 export function usePhraseDefinition({ text, lang, definition, looking, saved, covered, sentence, onTranslated, onOwn, onResize }: PhraseToDefine): PhraseDefinitionHere {
@@ -63,7 +65,10 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
   // is offered again (it went back to naming the download, as if nothing had been tried).
   const [failure, setFailure] = useState<string | null>(null);
   const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
-  const cannotTranslate = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
+  // Asked as soon as the panel is open, not once the dictionary has answered: Translate the sentence stood there until
+  // then, and Download came in its place just as a reader pressed it.
+  const device = useTranslationState(lang, shown === null);
+  const cannotTranslate = typeof device === 'object' && !looking && made.kind === 'none' ? device : null;
   // Why the files, once downloaded, gave no translation either.
   const [refused, setRefused] = useState<NoTranslation | null>(null);
   const reason = refused ?? (made.kind === 'not-translated' ? made : cannotTranslate);
@@ -163,7 +168,9 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
       />
     </div>
   ) : null;
-  return { shown, waiting: shown === null && (looking || made.kind === 'working'), onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
+  const waiting = shown === null && (looking || made.kind === 'working');
+  const sentenceWaits = waiting && (device === 'asking' || (device !== 'ready' && device.kind === 'download'));
+  return { shown, waiting, sentenceWaits, onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
 }
 
 /**
