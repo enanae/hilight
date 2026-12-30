@@ -37,9 +37,12 @@ async function built(sentence: string) {
   return { scripts: result.output.filter((file) => file.type === 'chunk').map((file) => file.fileName), html: String(page.source) };
 }
 
+/** ms. Beside all other tests, on GitHub's machine, one build has taken more than the usual 5 s. */
+const BUILDS = 30_000;
+
 const nameIn = (html: string) => /<meta name="build" content="(\w+)"/.exec(html)?.[1];
 
-describe('an update', () => {
+describe('an update', { timeout: BUILDS }, () => {
   it('gives a new name to the changed script alone, and to the build', async () => {
     const [before, after] = [await built('Marked Known'), await built('Marked as Known')];
     expect(before.scripts).toHaveLength(4);
