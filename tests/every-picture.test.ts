@@ -19,4 +19,12 @@ describe('glitchesIn', () => {
     expect(glitchesIn(pictures(null, null, 50, 50, null))).toEqual(['word flashed: there for 32 ms after 32 ms']);
     expect(glitchesIn(pictures(50, 50, null, 50))).toEqual(['word flashed: gone for 16 ms after 32 ms']);
   });
+  it('does not take what a sheet slides over for a flash', () => {
+    const covered = [16 * 4, { word: 'covered' }] as const;
+    expect(glitchesIn([...pictures(null, null, 50, 50), covered])).toEqual([]);
+  });
+  it('finds no jump where pictures were left out: it may have glided', () => {
+    const later = (ms: number) => [48 + ms, { word: [0, 280] }] as const;
+    expect(glitchesIn([...pictures(300, 300, 300, 300), later(100), later(116), later(132)])).toEqual([]);
+  });
 });
