@@ -7,7 +7,6 @@ import { openBook, pause, PHONE } from './lib/drawn-frames.mjs';
 import { glitchesDuring } from './lib/every-picture.mjs';
 
 export const knownDefects = {
-  phoneSort: 'the height of the sheet jumps, and waits are shown for one picture (thread "Stop Sort from jumping on iPhone", 29 Dec 2026)',
   phoneMenuAndHome: 'Home first says the language of the other books and then this book\'s, and the loading page of a book is there for one picture (corrected in pull request 1754)',
 };
 

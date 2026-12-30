@@ -112,6 +112,20 @@ export async function phoneWordPageClosesOffTheWordPanel(ctx) {
   assert.deepEqual([...new Set(closing.map(({ moving, under }) => `${moving} ${under}`))], ['true true', 'false false'], 'Vocabulary lies over it until it has gone down');
 }
 
+/** The buttons under a marked phrase stay under the finger when one of them opens more above them. */
+export async function phoneButtonsOfAMarkedPhraseStay(ctx) {
+  const page = await marked.openBook(ctx, marked.TRANSLATOR, PHONE);
+  await marked.markPattern(page);
+  await marked.openWord(page, 'volvió');
+  await page.settled({ atLeast: 600 });
+  const look = `() => { const row = document.querySelector('.marked-phrase-buttons'); return Math.round(row.getBoundingClientRect().top) + ' ' + getComputedStyle(row).clipPath; }`;
+  const height = () => page.evaluate(() => document.querySelector('.hl-popup').offsetHeight);
+  const before = await height();
+  const { seen } = await frames(page, look, () => page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true }));
+  assert.ok((await height()) > before, 'the panel got higher');
+  assert.equal(new Set(seen).size, 1, `the row of buttons is never moved or cut (${[...new Set(seen)]})`);
+}
+
 /** Marks the first words of the page as being learned, so that there is something to practise. */
 async function learnSomeWords(page) {
   await openWord(page, 250);

@@ -55,8 +55,8 @@ const RULES: readonly Rule[] = [
     rule: 'how the words of a wait are shown (WaitWords)',
     home: 'src/app/components/WaitWords.tsx',
     decides: /\bhl-wait-words\b|<(p|span)[^>]*>(Looking (up|for|through)|Translating|Finding the|Loading the|Counting the)\b|[?:] '(Looking up|Translating|Finding the|Counting the)\b/,
-    // Sort is being corrected in pull request 1751. A chapter's end is in the book's own page, which has its own styles.
-    still: ['src/app/chapter-end.tsx', 'src/app/components/sort/SortPass.tsx'],
+    // A chapter's end is in the book's own page, which has its own styles.
+    still: ['src/app/chapter-end.tsx'],
     // Words for a screen reader over grey lines, a button's own words, and words that are handed to WaitWords.
     notAbout: ['src/app/components/practice/card-parts.tsx', 'src/app/components/word-panel/LowLine.tsx', 'src/app/components/word-panel/use-phrase-definition.tsx'],
   },
