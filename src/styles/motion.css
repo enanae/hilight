@@ -83,12 +83,13 @@
   animation: none;
 }
 /* A place that does not know yet what it opens on (Modal.tsx): in its place and with the focus, only not seen yet, and
-   it comes in once it knows. A column comes in at once, since the book moves aside for it, and is filled then. */
-.modal.frame-modal.not-ready[open] {
+   it comes in once it knows. A column comes in at once, since the book moves aside for it, and is filled then; so is a
+   place whose stand-in frame is there already. */
+.modal.frame-modal.not-ready:not(.arrived)[open] {
   animation: none;
   opacity: 0;
 }
-.modal.frame-column.not-ready .frame-body {
+.modal:is(.frame-column, .arrived).not-ready .frame-body {
   opacity: 0;
 }
 /* The copy of a place on its way out (motion.ts): drawn where the place was, above the page, pressing nothing. */

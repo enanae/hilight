@@ -1,4 +1,4 @@
-import { opensSentence } from '../../../dictionary/casing';
+import { opensSentence, printedAsNoun } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect } from 'preact/hooks';
@@ -40,7 +40,6 @@ import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
 import { useRememberedDefinition } from './use-remembered-definition';
 import { isIgnoredHere } from '../../corrections';
-import { capitalisesNouns } from '../../../languages/writing';
 import { wordLookedUp } from '../../translation-invite';
 import { looksLikeName, lowFacts, ownSenseHere, panelSenses, unusualReading } from './panel-senses';
 
@@ -144,9 +143,7 @@ export function WordPanelBody(props: {
   const lowSense = low ? (senses[here] ?? null) : null;
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
   // Until the dictionary answers, the word as shown stands in, so that the tables on the device can give its article at once.
-  // Not where nouns have a capital and this word has none: "du" was "das du" until its definition came.
-  const mayBeNoun = !capitalisesNouns(lang) || printed.charAt(0) !== printed.charAt(0).toLowerCase();
-  const lowGuess = low && !result?.ok && mayBeNoun ? (lowBase ?? popup.lookup ?? popup.word) : null;
+  const lowGuess = low && !result?.ok && printedAsNoun(lang, printed, popup.context?.before ?? '') ? (lowBase ?? popup.lookup ?? popup.word) : null;
   // A word shown as a name takes no article (17 Dec 2026: "la Ximena"), whatever class the dictionary gives its page.
   const shownAsName = name?.kind === 'name' || keptName || popup.properNoun === true;
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null, lowGuess, shownAsName);

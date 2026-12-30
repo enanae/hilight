@@ -26,7 +26,7 @@ import { BOOKS_PLACE_NAME, PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
 /** Sort's frame while its code is on the way: its low sheet on a phone, its wider column on a computer (SortView). */
-const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren }) => <PracticeFrame {...props} columnClass="sort-column" low />;
+const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren; moves: boolean }) => <PracticeFrame {...props} columnClass="sort-column" low />;
 // The word panel needs a book and a tap: its code comes after the start page is drawn (felt speed, 9 Dec).
 const DefinitionPopup = lazyComponent(() => import('./components/DefinitionPopup').then((m) => m.DefinitionPopup), { neededFor: 'word panel' });
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: PLACE_NAMES.settings, onClose: closeFrame } });
