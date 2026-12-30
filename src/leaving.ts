@@ -44,25 +44,16 @@ export function staysUnderTheNext(place: string): void {
   standingStill.add(place);
 }
 
-/** Calls `done` once what comes in over the page rests: a whole page's card, or a low sheet (motion.css moves that). */
+/** Calls `done`, perhaps twice, once what comes in over the page rests: a whole page's card, or a low sheet (motion.css moves that). */
 function whenTheNextRests(done: () => void): void {
-  const rested = (event: Event) => {
-    if (event.type === CARD_RESTS || (event.target as Element).matches('.frame-low, .frame-sheet')) finish();
-  };
-  const signs = [CARD_RESTS, 'animationend', 'transitionend'];
-  const finish = () => {
-    for (const sign of signs) document.removeEventListener(sign, rested);
-    clearTimeout(latest);
+  const over = new AbortController();
+  const rested = ({ type, target }: Event) => {
+    if (type !== CARD_RESTS && !(target as Element).matches('.frame-low, .frame-sheet')) return;
+    over.abort();
     done();
   };
-  const latest = setTimeout(finish, STANDS_FOR);
-  for (const sign of signs) document.addEventListener(sign, rested);
-}
-
-/** Leaves a copy of `element`, which the app is about to take away, under the place that comes in over it (staysUnderTheNext). */
-export function standUnderTheNext(element: HTMLElement, place: string): void {
-  staysUnderTheNext(place);
-  leaveAfterRemoval(element, 'down', place);
+  for (const sign of [CARD_RESTS, 'animationend', 'transitionend']) document.addEventListener(sign, rested, over);
+  setTimeout(done, STANDS_FOR);
 }
 
 /**

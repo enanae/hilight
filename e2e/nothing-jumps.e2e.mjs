@@ -238,8 +238,8 @@ export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
 /** What the menu opens comes up over the menu, never over the bare page (the iPhone's films of 30 Dec showed the page for 4 pictures). */
 export async function phoneMenuStandsUntilWhatItOpensCoversIt(ctx) {
   const page = await openBook(ctx, PHONE);
-  const look = `() => { const menu = document.querySelector('.tools-menu')?.getBoundingClientRect(); const tops = [...document.querySelectorAll('.modal[open]:not(.leaving) .frame-body, .toc-panel.open')].map((box) => box.getBoundingClientRect().top); return { menu: menu ? Math.round(menu.top) : null, over: Math.round(Math.min(...tops, innerHeight)) }; }`;
-  for (const place of ['Sort words', 'Practice', 'Contents', 'Settings']) {
+  const look = `() => { const menu = document.querySelector('.tools-menu')?.getBoundingClientRect(); const tops = [...document.querySelectorAll('.modal[open]:not(.leaving) .frame-body, .toc-panel.open, .text-sheet.open')].map((box) => box.getBoundingClientRect().top); return { menu: menu ? Math.round(menu.top) : null, over: Math.round(Math.min(...tops, innerHeight)) }; }`;
+  for (const place of ['Sort words', 'Practice', 'Contents', 'Settings', 'Text']) {
     await page.clickButton('Menu');
     await page.settled({ atLeast: 400 });
     const { menu } = await page.evaluate(`(${look})()`);

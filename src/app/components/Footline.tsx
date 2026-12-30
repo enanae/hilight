@@ -28,7 +28,7 @@ import { bookFinished } from '../shelf';
 import { titlePageShown } from '../sort-first';
 import { chapterPlace, pagesLeftOnScreen } from '../chapter-place';
 import { percentText } from '../../percent';
-import { standUnderTheNext } from '../../leaving';
+import { leaveAfterRemoval, staysUnderTheNext } from '../../leaving';
 import { PHONE_SCREEN, screenMatches } from '../../screen-size';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
@@ -55,8 +55,6 @@ interface Place {
   run(): void;
   /** Its key on a computer (shortcuts.ts), shown at the row's end: every place has one (Ane, 25 Dec 2026). */
   key?: string;
-  /** Whether it comes in over the page, as nearly all of them do. */
-  opensOver?: boolean;
 }
 
 /** A group of the menu, and where it stands on a phone (footline.css: grid-template-areas). */
@@ -105,7 +103,7 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
     places: [
       { icon: 'help', name: PLACE_NAMES.help, title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
       // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
-      { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H', opensOver: false },
+      { icon: 'hi', name: PLACE_NAMES.home, title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
     ],
   },
 ];
@@ -115,7 +113,6 @@ const WORD_PANEL: Place = {
   icon: 'word-cards',
   name: 'Word panel',
   title: 'Choose what is on the word panel',
-  opensOver: false,
   run: () => {
     if (openWordToChangePanel()) beginChangingPanel();
   },
@@ -219,11 +216,15 @@ export function Footline() {
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
-    // On a phone what is opened covers the menu, which stands there until then, or the bare page showed in between (30 Dec 2026).
-    const menu = root.current?.querySelector<HTMLElement>('.tools-menu');
-    if (menu && place.opensOver !== false && screenMatches(PHONE_SCREEN)) standUnderTheNext(menu, 'menu');
     deskOpen.value = false;
     place.run();
+    // On a phone what has opened covers the menu, which stands there until then, or the bare page showed in between (30 Dec 2026).
+    const menu = root.current?.querySelector<HTMLElement>('.tools-menu');
+    const opened = openedFromDesk() || modal.value !== null;
+    if (menu && opened && screenMatches(PHONE_SCREEN)) {
+      staysUnderTheNext('menu');
+      leaveAfterRemoval(menu, 'down', 'menu');
+    }
   };
 
   return (

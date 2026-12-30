@@ -15,6 +15,7 @@ import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../se
 import { levels } from '../../state';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { useMakesRoom } from '../../use-makes-room';
+import { scrollWithin } from '../../scroll-within';
 import { FromSentence } from '../FromSentence';
 import { Icon } from '../Icon';
 import { levelName } from '../LevelMark';
@@ -103,7 +104,8 @@ function SortTranslation({ sentence, lang }: { sentence: string; lang: string })
   const place = useRef<HTMLDivElement>(null);
   // The question about the download comes with its buttons in sight, however long the definition over it is.
   const showQuestion = () => {
-    if (place.current?.querySelector('[data-sheet-whole]')) place.current.scrollIntoView({ block: 'nearest' });
+    const text = place.current?.closest<HTMLElement>('.sort-card-text');
+    if (text && place.current!.querySelector('[data-sheet-whole]')) scrollWithin(text, place.current!);
   };
   return (
     <div ref={place} class="sort-translation">
