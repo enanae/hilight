@@ -35,12 +35,14 @@ export function ReviewSheet(props: {
   return (
     <>
       <div class="vt-review-dim" aria-hidden="true" onClick={props.onCancel} />
-      <div ref={sheet} class="vt-review" role="dialog" aria-labelledby="vt-review-title">
+      <div ref={sheet} class="vt-review frame-sheet" role="dialog" aria-labelledby="vt-review-title">
         <FrameHandle />
-        <h3 id="vt-review-title" class="vt-review-title">
-          Review before saving
-        </h3>
-        <div class="vt-review-body">
+        <div class="frame-head">
+          <h3 id="vt-review-title" class="frame-title">
+            Review before saving
+          </h3>
+        </div>
+        <div class="frame-body vt-review-body">
           <p class="vt-review-ask">Pick a level for {rows.length === 1 ? 'this word' : `these ${count}`}:</p>
           <p class="vt-review-words book-lang" lang={language}>
             {drawn.map((row) => (
@@ -54,9 +56,9 @@ export function ReviewSheet(props: {
             {rows.length === 1 ? 'Ignore it instead' : 'Ignore them instead'}
           </button>
           <p class="vt-info">You can undo it after saving</p>
+          <ReasonLine reason={level === null ? 'Choose a level first' : null} />
         </div>
-        <ReasonLine reason={level === null ? 'Choose a level first' : null} />
-        <div class="vt-review-last">
+        <div class="frame-last vt-review-last">
           <button type="button" class="btn btn-secondary" onClick={props.onCancel}>
             Cancel
           </button>

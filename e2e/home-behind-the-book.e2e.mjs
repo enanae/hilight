@@ -57,6 +57,29 @@ async function saysTheSameFromTheStart(ctx, size) {
   await homeStaysAsItCame(page, 'after a book in another language, not read in');
 }
 
+/** Home stays as it is, both buttons at its foot included, until the page of the book just opened covers it. */
+export async function phoneHomeStaysWholeWhileTheBookSlidesUpOverIt(ctx) {
+  const page = await ctx.newPage({ width: 393, height: 740, mobile: true, motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Home');
+  await page.settled({ atLeast: 600 });
+  await page.evaluate(() => {
+    const buttons = () => document.querySelector('.home-band').innerText.replace(/\s+/gu, '');
+    window.buttonsSeen = new Set([buttons()]);
+    const look = () => {
+      window.buttonsSeen.add(buttons());
+      const slides = document.querySelector('.app[data-book-card]');
+      window.slidUp ||= slides !== null;
+      if (slides || !window.slidUp) requestAnimationFrame(look);
+      else window.homeCovered = true;
+    };
+    requestAnimationFrame(look);
+  });
+  await page.clickButton('Continue reading');
+  await page.waitFor(() => window.homeCovered, { message: 'the book over Home' });
+  assert.deepEqual(await page.evaluate(() => [...window.buttonsSeen]), ['ContinuereadingElrelojdelamontañaPractice']);
+}
 
 export async function phoneHomeIsRightWhileTheBookSlidesOffIt(ctx) {
   await saysTheSameFromTheStart(ctx, { width: 393, height: 740, mobile: true });

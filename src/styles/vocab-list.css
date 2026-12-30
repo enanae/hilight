@@ -268,8 +268,10 @@
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
   border-radius: var(--mark-ends);
-  padding: 0 var(--space-1);
-  margin: 0 calc(-1 * var(--gap-parts));
+  /* The highlight reaches a little past the word, and the margin gives just that back: the word stays where it would
+     stand without a highlight, clear of the words beside it. */
+  padding: 0 var(--mark-room);
+  margin: 0 calc(-1 * var(--mark-room));
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }

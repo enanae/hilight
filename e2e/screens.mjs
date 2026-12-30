@@ -27,6 +27,8 @@
  * --reach            beside the pictures, reach.json: every control a reader can press and its box (e2e/lib/reach.mjs),
  *                     for tools/reach-report.mjs
  * --spacing          beside the pictures, spacing.json: the space above every Close and step back (e2e/lib/spacing.mjs)
+ * --edges            beside the pictures, edges.json: where titles, text and boxes begin (e2e/lib/edges.mjs)
+ * --centring         beside the pictures, centring.json: icons and names off the middle of their button (e2e/lib/centring.mjs)
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --faces            beside the pictures, faces.json: the typeface that drew each visible piece of text (e2e/lib/fonts-used.mjs),
@@ -56,6 +58,8 @@ import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
 import { STEPS_SCENES } from './lib/steps-scenes.mjs';
 import { lastButtonSpaces } from './lib/spacing.mjs';
+import { edgesOnPage } from './lib/edges.mjs';
+import { centringOnPage, offCentre } from './lib/centring.mjs';
 import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -89,6 +93,8 @@ function parseArgs(argv) {
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--spacing') options.spacing = true;
+    else if (arg === '--edges') options.edges = true;
+    else if (arg === '--centring') options.centring = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--faces') options.faces = true;
     else if (arg === '--reach') options.reach = true;
@@ -1931,6 +1937,8 @@ async function main() {
     const fontsFound = [];
     const reachFound = [];
     const spacingFound = [];
+    const edgesFound = [];
+    const centringFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
@@ -2049,6 +2057,8 @@ async function main() {
             if (options.faces) fontsFound.push({ size, file, entries: await fontsUsed(page).catch((error) => [{ error: String(error) }]) });
             if (options.reach) reachFound.push({ size, file, ...(await controlsOnPage(page).catch(() => ({ controls: [] }))) });
             if (options.spacing) spacingFound.push({ size, file, buttons: await lastButtonSpaces(page) });
+            if (options.centring) centringFound.push({ size, file, buttons: offCentre(await centringOnPage(page)) });
+            if (options.edges) edgesFound.push({ size, file, ...(await edgesOnPage(page).catch((error) => ({ error: String(error) }))) });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -2136,6 +2146,8 @@ async function main() {
     if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
     if (options.faces) writeFileSync(join(options.out, 'faces.json'), JSON.stringify(fontsFound, null, 1));
     if (options.reach) writeFileSync(join(options.out, 'reach.json'), JSON.stringify(reachFound, null, 1));
+    if (options.centring) writeFileSync(join(options.out, 'centring.json'), JSON.stringify(centringFound, null, 1));
+    if (options.edges) writeFileSync(join(options.out, 'edges.json'), JSON.stringify(edgesFound, null, 1));
     if (options.spacing) writeFileSync(join(options.out, 'spacing.json'), JSON.stringify(spacingFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;

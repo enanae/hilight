@@ -157,8 +157,8 @@
 }
 
 /* The title row keeps room for its grey second line on every tab (Data has none), so "Settings" stays put as the
-   reader turns between tabs (design check F4, 17 Dec 2026). */
-.settings-book .frame-titles {
+   reader turns between tabs (design check F4, 17 Dec 2026). Beside a step back, a title alone stands in the middle. */
+.settings-book .frame-head:not(:has(.frame-head-back)) > .frame-titles {
   justify-content: flex-start;
   min-height: calc(var(--title-size) * 1.2 + var(--text-sm) * 1.3);
 }

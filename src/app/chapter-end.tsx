@@ -1266,6 +1266,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
   const practisesBook = learning.length > 0 && items.length >= MIN_WARM_UP;
   const from = entry?.start?.known ?? null;
   const area = useEndInView();
+  const share = useKeptStillBelow(now !== null);
   return (
     <section class={arrived ? 'hl-chapter-end hl-book-end hl-arrived' : 'hl-chapter-end hl-book-end'} aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-fin">The End</p>
@@ -1276,7 +1277,10 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
       {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
           text is Known now and when the reader began, as a bar, then its first lines then and today. */}
       <div ref={area} class="hl-book-end-area">
-        {now && <BookKnownBar start={from} now={now.known} since={entry?.firstOpenedAt ?? null} />}
+        {/* Its room is kept while the book is counted: the buttons under it jumped down as it came (30 Dec 2026). */}
+        <div ref={share} style={now ? undefined : { visibility: 'hidden' }}>
+          <BookKnownBar start={from} now={now?.known ?? 0} since={entry?.firstOpenedAt ?? null} />
+        </div>
         <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
         <EndSteps
           place={markRestKey(sectionIndex)}

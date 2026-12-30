@@ -323,7 +323,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
     await page.settled({ atLeast: 500 });
   }
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known')?.checkVisibility({ visibilityProperty: true }), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
   // Step 1 (SP5, GE1): "The End", the ornament, "End of <title>"; on the darker end under them, the Vocabulary bar and
   // the first lines when the reader began and today; the band of buttons, pinned at the foot of the screen.
@@ -417,7 +417,7 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel button')].find((b) => /NOTAS/.test(b.textContent))?.click());
-  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the notes and the end of the book' });
+  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-book-known')?.checkVisibility({ visibilityProperty: true }), { message: 'the notes and the end of the book' });
   await scrollToEnd(page);
   const shown = await page.evaluate(() => {
     const root = window.__e2e.root();

@@ -145,6 +145,8 @@
 }
 .ink-menu.action-menu {
   min-width: 15rem;
+  /* As far from the page's edge at its start as ⋯ is at its end. */
+  max-width: calc(100% - 2 * var(--space-6));
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);

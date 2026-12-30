@@ -142,15 +142,6 @@
   font-weight: 600;
 }
 
-/* --- Titles: one size (20 px in the book face), one hairline colour under them --- */
-.vt-review-title {
-  font-size: 1.25rem;
-}
-.frame > .frame-head,
-.frame-sheet > .frame-head,
-.vt-review-title {
-  border-bottom-color: var(--border-control);
-}
 
 /* --- Cards that still had an outline: a fill on the desk tone instead --- */
 .help-map-note {

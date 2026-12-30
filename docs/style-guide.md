@@ -434,6 +434,8 @@ The placement register in the design synthesis has the full list, including what
 | 24 px | `--gap-sections` | between the sections of a long page |
 
 - **Everything begins 16 px inside whatever it lies on** (Ane, 29 Dec, number 9). So titles, headings, cards and wide buttons begin 16 px from the screen's edge, text in a card at 32 px, and text after an icon 40 px further in than the icon.
+  A level highlight reaches 2 px past its word on each side (`--mark-room`), so the letters stand at the 16 px and not the edge of the colour.
+- **What is drawn in a button stands in its middle** (Ane, 30 Dec): its icon, its name, or the two together. An icon is centred by its lines, not by its square, and a sign typed as a letter ("⋮⋮") sits low in its line, so such a sign is drawn. Only the arrow beside the house at the top of the reading page hangs outside: the house itself stands in the middle.
 - **To choose a step, ask what the two things are to each other:** parts of one thing, rows of one group, two groups, or two sections. The answer is the token. If none fits, the layout is unclear, not the table too short.
 - **Space between things uses only these steps.** Between groups is twice the space inside a group (design guideline 12), so the eye sees the groups without lines.
 - **Close is always a group of its own: 16 px under the thing above it,** whatever that is and wherever Close stands. The step back beside it ("‹ Vocabulary") is 16 px away too. No place sets its own space above Close.
@@ -446,7 +448,7 @@ The placement register in the design synthesis has the full list, including what
 
 **And again** (Ane, 25 Dec): "ensure we are consistent and don't have a million different cases and standards", with the space above Close as her example. It was 4, 6, 8, 12, 16, 18, 20 or 30 px, because each place added its own padding to the Close row's. The steps were also named after their size, so a stylesheet could not say which job a space had, and the check let the in-between steps through everywhere.
 
-**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a margin or a gap that is not one of the four steps, or a padding off the numbered ones (each file keeps the few it has on purpose, and the count may only fall). `e2e/spacing.e2e.mjs` measures the space above every Close and step back. `node e2e/screens.mjs --spacing` lists it for every screen. `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
+**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a margin or a gap that is not one of the four steps, or a padding off the numbered ones (each file keeps the few it has on purpose, and the count may only fall). `e2e/spacing.e2e.mjs` measures the space above every Close and step back. `node e2e/screens.mjs --spacing` lists it for every screen. `e2e/centring.e2e.mjs` measures how far from the middle the icons and names in buttons stand, and `node e2e/screens.mjs --centring` lists those off the middle on every screen; `--edges` lists where everything on a screen begins. `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
 
 **What is left off the rules, on purpose:** about 40 values, counted per file in the test. They are the insides of small drawings (the start page's picture of a page, the pictures of a screen in Settings, the "Hi" mark), a mark's overlap with its letters, and room kept for a button that lies over a field.
 
