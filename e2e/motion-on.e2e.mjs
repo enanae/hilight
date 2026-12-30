@@ -33,12 +33,17 @@ export const timeouts = { phoneEveryPlaceComesInWholeAndWhereItRests: 180_000, l
 /** Until nothing moves: the motion of a place has ended (Page.settled). */
 const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
+/** The code of the places a test opens: one opened before it is there shows a frame that stands still, by design (Modal.tsx). */
+const codeOfPlacesIsHere = () =>
+  ['PracticeView', 'VocabPanel', 'SettingsBook'].every((part) => performance.getEntriesByType('resource').some(({ name, responseEnd }) => name.includes(`/${part}-`) && responseEnd > 0));
+
 /** A book whose first page says what was assumed about it, with Change for its details sheet (opening.e2e.mjs). */
 async function openBook(ctx, size, book = ctx.books.messy) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(book);
+  await page.waitFor(codeOfPlacesIsHere, { timeout: 20_000, message: 'the code of the places' });
   await settle(page, 600);
   return page;
 }
