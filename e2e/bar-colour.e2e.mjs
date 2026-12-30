@@ -68,3 +68,37 @@ export async function everyPageGivesTheBarsItsOwnColour(ctx) {
   await page.close();
   assert.deepEqual(problems, []);
 }
+
+/** Every picture of Practice and Vocabulary sliding on and off: Safari never finds a black button on its way past the foot. */
+export async function aPageThatSlidesKeepsTheBarsColour(ctx) {
+  const page = await ctx.newPage({ ...PHONE, motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 300 });
+  await page.evaluate((from) => {
+    const sees = document.createElement('style');
+    sees.textContent = '.bar-colour { pointer-events: auto !important; }';
+    document.head.append(sees);
+    window.__foot = { slid: 0, other: [] };
+    (function look() {
+      if (document.querySelector('.frame-page.card-moving')) {
+        window.__foot.slid++;
+        for (const y of [from, innerHeight - from]) {
+          const hit = document.elementFromPoint(innerWidth / 2, y);
+          if (!hit?.matches('.bar-colour')) window.__foot.other.push(`${y} px: ${hit?.outerHTML.slice(0, 80)}`);
+        }
+      }
+      requestAnimationFrame(look);
+    })();
+  }, LOOKS_AT);
+  for (const name of ['Practice', 'Vocabulary']) {
+    await page.openPlace(name);
+    await page.settled({ atLeast: 400 });
+    await page.key('Escape');
+    await page.settled({ atLeast: 400 });
+  }
+  const { slid, other } = await page.evaluate(() => window.__foot);
+  await page.close();
+  assert.ok(slid > 10, `the pages slid (${slid} pictures)`);
+  assert.deepEqual(other, []);
+}
