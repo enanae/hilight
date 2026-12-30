@@ -6,6 +6,9 @@
  * writes into the build as e2e-forms/ ('small'), or let through ('real'). Wiktionary is answered from
  * e2e/fixtures/wiktionary.json, Google Fonts with an empty answer. Anything
  * else is failed and recorded, so that a test that would use the network fails.
+ * Only what the page itself asks for comes here. Some seconds after the start the service worker answers for the page,
+ * and it gets the real files of forms/: a test that lasts that long and reads what comes from them (a noun's article)
+ * asks for 'real', or its answer depends on how fast the computer is (30 Dec 2026).
  * The screenshot tool (screens.mjs) can let fonts and Wiktionary through: see `live`.
  */
 
