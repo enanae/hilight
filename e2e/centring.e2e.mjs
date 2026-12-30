@@ -26,7 +26,7 @@ async function wrongIn(page, where, seen) {
   await page.settled({ atLeast: 400 });
   const buttons = await centringOnPage(page);
   seen.count += buttons.length;
-  return offCentre(buttons).map(({ button, across, down }) => `${where}: "${button}" is ${across} px across and ${down} px down from the middle`);
+  return offCentre(buttons).map(({ control, across, down }) => `${where}: "${control}" is ${across} px across and ${down} px down from the middle`);
 }
 
 async function buttonsAreCentred(ctx, size) {
