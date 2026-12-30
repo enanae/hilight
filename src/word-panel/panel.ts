@@ -3,17 +3,20 @@
  * is on it, where each thing stands and how it looks. What "More about this word" opens is arranged like the panel itself.
  * How things get to their places is in moves.ts.
  */
-import { isFor, part, type Kind, type Look, type PartId } from './parts';
+import { isButton, isFor, part, type Kind, type Look, type PartId } from './parts';
 
 export interface Placed {
   id: PartId;
   look: Look;
-  /** On the word's line: at its right edge (`end`). In a row of icons alone, which does not fill the width: at its start or its end, else in its centre. */
-  side?: 'start' | 'end';
+  /**
+   * With the word: at the right edge of its line (`end`) or right under it (`under`), else on the line, in order. In a row
+   * of icons alone, which does not fill the width: at its start or its end, else in its centre.
+   */
+  side?: 'start' | 'end' | 'under';
 }
 
 /** The sides of a row of icons, in order; undefined is its centre. */
-export const SIDES = ['start', undefined, 'end'] as const;
+export const SIDES: readonly Placed['side'][] = ['start', undefined, 'end'];
 
 /** The panel itself, or what More opens. */
 export interface Area {
@@ -68,10 +71,31 @@ export const isFullRow = (row: readonly Placed[]): boolean => row[0]?.look === '
 /** A row of icons alone does not fill the panel's width, so its icons have a side. */
 export const isLooseRow = (row: readonly Placed[]): boolean => row.every(({ id, look }) => look === 'icon' && !part(id).wideIcon);
 
+/** The article is printed before its word, and the word's parts are a line of their own under it, so neither has a side. */
+export const hasItsOwnPlace = (id: PartId): boolean => id === 'article' || id === 'wordParts';
+
+/**
+ * What comes after the definition on the word's line stands at the line's right edge, so that it stays there whether the
+ * definition is hidden, short or long. `written`: where text goes there. Before 30 Dec 2026 it was stored with no side.
+ */
+export function withCorner(line: readonly Placed[], written: 'end' | 'under' = 'end'): Placed[] {
+  const definition = line.findIndex(({ id, side }) => id === 'definition' && !side);
+  return line.map((one, index) => (definition >= 0 && index > definition && !one.side && !hasItsOwnPlace(one.id) ? { ...one, side: isButton(one.look) ? 'end' : written } : one));
+}
+
 /** The rows on the panel's lighter foot begin with the first one that has the levels, the arrows or Close. */
 export function footStart(area: Area): number {
   const first = area.rows.findIndex((row) => row.some(({ id }) => part(id).foot));
   return first < 0 ? area.rows.length : first;
+}
+
+/**
+ * How many rows are read together with what is shown under the word, and scroll with it: all down to the last one with
+ * nothing but text, before the foot. A button dropped between two texts makes rows of those under it.
+ */
+export function rowsToRead(area: Area): number {
+  const isText = area.rows.slice(0, footStart(area)).map((row) => row.every(({ look }) => !isButton(look)));
+  return isText.lastIndexOf(true) + 1;
 }
 
 type Keeps = (id: PartId) => boolean;

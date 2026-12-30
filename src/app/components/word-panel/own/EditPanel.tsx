@@ -12,8 +12,10 @@ import { OverPage } from '../../OverPage';
 import { asSheet } from '../../popup-place';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { AddList, type AddListProps } from './AddList';
-import { jiggle, noteStanding } from './moves-on-screen';
+import { glide, jiggle, noteStanding } from './moves-on-screen';
+import { bringIntoSight, elementsOf, scrollingPart } from './on-panel';
 import { atRest, chosenPart, openInEditor, type OpenInEditor } from './open-in-editor';
+import { endOfEditing } from './opened-part';
 import { PanelChoices } from './PanelChoices';
 import { PanelName, savedName } from './PanelName';
 import { PartSettings } from './PartSettings';
@@ -30,18 +32,18 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const list = now && 'list' in now ? now.list : null;
   const { lang } = add.subject;
   const inList = {
-    add: () => <AddList {...add} onChange={note} />,
-    choices: () => <PanelChoices language={lang} said={(now as { said?: string }).said} onChange={note} />,
+    add: () => <AddList {...add} onChange={(id) => noteStanding(null, () => elementsOf(id)[0])} />,
+    choices: () => <PanelChoices language={lang} said={(now as { said?: string }).said} onChange={noteStanding} />,
     name: () => <PanelName language={lang} />,
   };
-  const note = () => noteStanding(popup()!);
   const show = (next: OpenInEditor | null) => {
-    if (chosenPart()) note();
+    noteStanding();
     openInEditor.value = next;
   };
   const close = () => show(list === 'name' ? { list: 'choices' } : atRest());
   const done = () => {
-    note();
+    noteStanding();
+    endOfEditing();
     endChangingPanel();
   };
   useEscapeCloses(true, done);
@@ -50,18 +52,35 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
     openInEditor.value = atRest();
     return () => void (openInEditor.value = null);
   }, []);
+  // What is opened here draws only this anew.
+  // From one part to the next the settings do not get lower, so that what was pressed on the panel stays under the finger.
+  const settingsHeight = useRef(0);
+  useLayoutEffect(() => void (settingsHeight.current = popup()?.querySelector<HTMLElement>('.part-settings:not(.own-leaves *)')?.offsetHeight ?? 0));
+  const chosen = chosenPart();
+  useLayoutEffect(() => {
+    const panel = popup();
+    const [part] = chosen ? elementsOf(chosen) : [];
+    if (part && panel) bringIntoSight(panel, part);
+  }, [chosen]);
+  useLayoutEffect(glide);
   // Whatever closes the panel ends the editing with it.
   useEffect(() => endChangingPanel, []);
+  // A list opened on a phone held upright has another place and shares the screen in another way when the phone is turned.
+  const wasBeside = useRef(beside);
+  useLayoutEffect(() => {
+    if (wasBeside.current !== beside) show(null);
+    wasBeside.current = beside;
+  }, [beside]);
   // Nothing is tilted when the reader has dragged something already.
   useEffect(() => void (!hasChangedPanel() && jiggle()), []);
 
   const opener = (name: keyof typeof TITLES) => (
-    <button type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
+    <button key={name} type="button" class="edit-panel-open" aria-expanded={list === name} onClick={() => show(list === name ? null : { list: name })}>
       {name === 'add' && <WordPanelIcon name="plus" />}
       {TITLES[name]}
     </button>
   );
-  const settings = now && 'part' in now && <PartSettings key={now.part} {...now} id={now.part} subject={add.subject} width={add.width} onChange={note} />;
+  const settings = now && 'part' in now && <PartSettings key={now.part} {...now} id={now.part} subject={add.subject} width={add.width} least={beside ? 0 : settingsHeight.current} onChange={noteStanding} />;
   return (
     <div class="edit-panel-foot">
       {!beside && settings}
@@ -71,14 +90,14 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
           class="edit-panel-undo"
           disabled={!hasChangedPanel()}
           onClick={() => {
-            note();
+            noteStanding();
             undoPanelChange();
           }}
         >
           Undo
         </button>
         {now && !beside ? (
-          <button type="button" onClick={close}>
+          <button key="back" type="button" onClick={close}>
             <Icon name="chevron-left" />
             Back
           </button>
@@ -88,7 +107,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
             {opener('choices')}
           </>
         )}
-        <button type="button" class="edit-panel-done" onClick={done}>
+        <button key="done" type="button" class="edit-panel-done" onClick={done}>
           Done
         </button>
       </div>
@@ -111,36 +130,83 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   );
 }
 
+/** Only where something listens for a finger's moves from the start can a browser be asked not to scroll with it (use-dragging.ts asks once something is held). */
+const canBeHeldStill = (): void => {};
+
 /** px */
 const EDGE = 8;
 const CARD_WIDTH = 360;
-/** On a phone the list leaves room for one more row on the panel, so that what is added covers nothing that was just pressed. */
+/** On a phone, the room left between the list and the panel for one more row on it. */
 const ROW = 52;
+/** The list shows its title and three rows also over a long panel, where that much of the panel can scroll. */
+const LIST = 240;
+/** With many rows of buttons there is less to scroll. The list keeps its title and a row and a half, and lies over the panel's upper edge if it must. */
+const LEAST_LIST = 160;
+/** What is read on the panel keeps this much, where it can. */
+const LEAST_READ = 60;
 
 /** Over the story and clear of the panel: above it on a phone, beside it on a laptop, above or below it on a tablet held upright. */
 function ListCard({ popup, title, beside, children }: { popup(): HTMLElement | null; title?: string; beside: boolean; children: JSX.Element }): JSX.Element {
   const card = useRef<HTMLElement>(null);
   const [place, setPlace] = useState<Record<string, string>>({});
+  const share = useRef<Share | null>(null);
+  const stand = () => {
+    const panel = popup()!;
+    if (beside) return setPlace((now) => besidePanel(panel, card.current!, now));
+    if (share.current?.screen !== window.innerHeight) {
+      share.current = shareOfScreen(panel, card.current!);
+      setPlace({ maxHeight: `${share.current.list}px` });
+    }
+    panel.style.setProperty(READ_MOST, `${Math.max(0, share.current.panel - aroundWhatIsRead(panel))}px`);
+  };
   useLayoutEffect(() => {
     const panel = popup()!;
-    const stand = () => setPlace((now) => (beside ? besidePanel(panel, card.current!, now) : abovePanel(panel, now)));
     stand();
     const watcher = new ResizeObserver(stand);
     watcher.observe(panel);
-    return () => watcher.disconnect();
+    return () => {
+      watcher.disconnect();
+      panel.style.removeProperty(READ_MOST);
+    };
   }, []);
+  // Before the panel is drawn at its new height.
+  useLayoutEffect(() => void (!beside && stand()));
   return (
-    <section ref={card} class="edit-panel-choices" aria-label={title} style={place}>
+    <section ref={card} class={`edit-panel-choices${beside ? '' : ' edit-panel-choices-above'}`} aria-label={title} style={place} onTouchMove={canBeHeldStill}>
       {title && <h2>{title}</h2>}
       {children}
     </section>
   );
 }
 
-/** As high as when it opened, until the panel needs the room. */
-function abovePanel(panel: HTMLElement, { maxHeight }: Record<string, string>): Record<string, string> {
-  const room = panel.getBoundingClientRect().top - 2 * EDGE;
-  return { top: `${EDGE}px`, insetInline: `${EDGE}px`, maxHeight: `${Math.min(room, maxHeight ? parseFloat(maxHeight) : room - ROW)}px` };
+/** px. How high the list and the panel can get on a phone while both are seen, and the height of the screen that was shared. */
+interface Share {
+  list: number;
+  panel: number;
+  screen: number;
+}
+
+/** What is read on the panel gets no higher than this (own-word-panel.css). */
+const READ_MOST = '--own-read-most';
+
+/** The height of the panel without what scrolls in it. */
+const aroundWhatIsRead = (panel: HTMLElement): number => panel.offsetHeight - (scrollingPart(panel)?.offsetHeight ?? 0);
+
+/** What goes on below the list's lower edge is seen to: the edge is at the middle of a row, never at a sliver of one. */
+function endInARow(card: HTMLElement, height: number): number {
+  if (card.scrollHeight <= height) return height;
+  const from = card.getBoundingClientRect().top - card.scrollTop;
+  const middles = [...card.querySelectorAll('button')].map((row) => row.getBoundingClientRect()).map(({ top, bottom }) => (top + bottom) / 2 - from);
+  return Math.max(...middles.filter((middle) => middle <= height), 0) || height;
+}
+
+/** The list keeps its height until it is closed, and a long panel gives way and scrolls: neither covers the other. */
+function shareOfScreen(panel: HTMLElement, card: HTMLElement): Share {
+  const { top, bottom } = panel.getBoundingClientRect();
+  const from = card.getBoundingClientRect().top;
+  const most = bottom - from - EDGE - aroundWhatIsRead(panel) - LEAST_READ;
+  const list = endInARow(card, Math.max(LEAST_LIST, Math.min(most, Math.max(LIST, top - from - EDGE - ROW))));
+  return { list, panel: bottom - from - list - EDGE, screen: window.innerHeight };
 }
 
 /** It stays where it opened while the panel grows, so that what was pressed in it stays under the pointer. */

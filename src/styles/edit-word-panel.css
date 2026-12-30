@@ -15,6 +15,10 @@
 .word-panel-edited {
   padding-bottom: 0;
 }
+/* The bar lies under them, and has the room for the iPhone's home bar. */
+.word-panel-edited.word-panel > .word-panel-controls {
+  padding-bottom: 0;
+}
 .word-panel-low-card .edit-panel-bar {
   padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -75,15 +79,31 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-rows);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-5) 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--radius-lg);
   background: var(--desk);
   box-shadow: var(--shadow-menu);
 }
+/* On a phone, clear of the clock. */
+.edit-panel-choices-above {
+  top: max(var(--space-4), env(safe-area-inset-top, 0px));
+  inset-inline: var(--space-4);
+}
 .edit-panel-choices > * {
   flex: none;
+}
+/* The card's lower edge: what goes on below it fades out there. At the end of the list it is the space under the last thing. */
+.edit-panel-choices::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: var(--space-6);
+  margin-top: calc(-1 * var(--gap-rows));
+  background: linear-gradient(to top, var(--desk), transparent);
+  pointer-events: none;
 }
 .edit-panel-choices > h2 {
   margin: 0;
@@ -250,6 +270,10 @@
   touch-action: none;
   cursor: grab;
 }
+/* A finger that moves up or down on what there is to read scrolls it; one that moves sideways, or has rested, drags. */
+.word-panel-edited .own-panel-info :is(.own-panel-place, .own-panel-part) {
+  touch-action: pan-y;
+}
 .word-panel-edited :is(.own-panel-place, .own-panel-part, .word-panel-low-line) * {
   cursor: grab;
 }
@@ -257,6 +281,10 @@
 .own-loose {
   scale: 1.08;
   transition: scale var(--dur-fast) ease-out;
+}
+/* What is read is as wide as the panel, and would be cut at its edges. */
+.own-panel-info .own-loose {
+  scale: 1.02;
 }
 /* Where it stood is an empty place until it is let go. */
 /* Lit up when something is put down, and an empty place while it is held: the shape of the button in it. */
@@ -354,6 +382,10 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A little space around the text, so that it lies on what is under it. */
+.own-held-picture {
+  box-shadow: 0 0 0 6px var(--surface);
 }
 /* A copy is drawn inside copies of what it stood in: those give it its look, and are no boxes themselves. */
 .own-held-picture .own-copied {

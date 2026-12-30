@@ -11,6 +11,7 @@ import { countForms, fewForms, formCards } from '../../../../forms/few-forms';
 import type { LaidTable } from '../../../../forms/paradigm-layout';
 import type { PartId } from '../../../../word-panel/parts';
 import { readableHistory } from '../../../../dictionary/wiktionary-history';
+import { isChangingPanel } from '../../../own-word-panel';
 import { useFamilyFile } from '../../../use-language-file';
 import { useParadigms } from '../../vocab/use-paradigms';
 import { useWordHistory, type ShownHistory } from '../../vocab/WordHistory';
@@ -41,11 +42,14 @@ const NOTHING: Record<FactId, string> = {
   history: 'No history of this word was found.',
 };
 
-/** `asked`: the reader has pressed its button, so what was not found is said. Shown for every word, it leaves no line. */
+/**
+ * `asked`: the reader has pressed its button, so what was not found is said. Shown for every word, it leaves no line, except
+ * while the panel is edited: a reader who adds it at such a word would think that it was not added (Ane, 29 Dec 2026).
+ */
 export function FactInFull({ id, shown, asked }: { id: FactId; shown: WordShown; asked: boolean }): JSX.Element | null {
   const found = FINDING[id](shown);
   if (found) return <>{found.full}</>;
-  return asked ? <p class="own-panel-nothing">{found === null ? NOTHING[id] : <WaitWords>Looking up…</WaitWords>}</p> : null;
+  return asked || isChangingPanel() ? <p class="own-panel-nothing">{found === null ? NOTHING[id] : <WaitWords>Looking up…</WaitWords>}</p> : null;
 }
 
 /** What its button says: the most important of it, or its name until that is found. */

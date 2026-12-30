@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { changeFor } from '../src/word-panel/both-kinds';
 import { add, move, putBack, takeAway, withLetters, withLook, without } from '../src/word-panel/moves';
-import { areaWith, footStart, isIn, lookIn, panelFor, rowPlace, type Area, type Panel } from '../src/word-panel/panel';
+import { areaWith, footStart, isIn, lookIn, panelFor, rowPlace, rowsToRead, type Area, type Panel } from '../src/word-panel/panel';
 import { isButton, isFor, looksOf, PARTS, type Look, type PartId } from '../src/word-panel/parts';
 import { fitsInRow } from '../src/word-panel/room';
 import { FIXED_PARTS, STARTING_NAMES, STARTING_PANELS } from '../src/word-panel/starting-panels';
@@ -107,9 +107,56 @@ describe('another look', () => {
   });
 
   it('is shown in full under the word, and never in a row with others', () => {
-    const shown = withLook(standard, 'sentence', 'full', PHONE);
+    const words = panelFor(standard, 'word');
+    const shown = withLook(words, 'sentence', 'full', PHONE);
     expect(shown.shown).toContain('sentence');
     expect(rowOf(shown, 'more')).toEqual(['more']);
+    expect(withLook(shown, 'sentence', 'name', PHONE)).toEqual(words);
+  });
+
+  // Ane, 29 Dec 2026: the definition left the word's line for a row of its own when the reader chose its icon.
+  it('stays on the word\'s line, and moves nothing else there', () => {
+    const words = panelFor(standard, 'word');
+    for (const look of looksOf('definition').filter(isButton)) {
+      const changed = withLook(words, 'definition', look, look === 'icon' ? PHONE : 500);
+      expect(ids(changed.line)).toEqual(ids(words.line));
+      expect(changed.rows).toEqual(words.rows);
+      expect(withLook(changed, 'definition', 'line', PHONE)).toEqual(words);
+    }
+  });
+
+  it('stays between the same two when it was shown in full', () => {
+    const { shown } = panelFor(full, 'word');
+    const changed = withLook(panelFor(full, 'word'), 'sentence', 'icon', PHONE);
+    expect(changed.shown).toEqual(shown.slice(0, shown.indexOf('sentence')));
+    expect(changed.rows.slice(0, 2).map(ids)).toEqual([['sentence'], [shown[shown.indexOf('sentence') + 1]]]);
+    expect(lookIn(changed, 'definitions')).toBe('full');
+  });
+});
+
+describe('the right edge of the word\'s line', () => {
+  it('keeps the buttons after the definition when the definition is taken away', () => {
+    const beside = move(standard, 'times', 'icon', 'panel', { on: 'line', index: 3 }, PHONE);
+    expect(without(beside, 'definition').line.filter(({ side }) => side === 'end').map(({ id }) => id)).toEqual(['times', 'edit']);
+  });
+
+  it('is where text after the definition stands too, so that it does not move with the definition', () => {
+    const line = move(standard, 'dictionaryForm', 'line', 'panel', { on: 'line', index: 3 }, PHONE).line;
+    expect(line.find(({ id }) => id === 'dictionaryForm')).toEqual({ id: 'dictionaryForm', look: 'line', side: 'end' });
+  });
+});
+
+describe('the dictionary form', () => {
+  const lineWith = (panel: Panel) => panel.line.map(({ id, side }) => (side ? `${id} ${side}` : id)).filter((one) => !/article|wordParts|phraseTimes/.test(one));
+
+  it('stands where the reader puts it: between the word and Listen, or under the word', () => {
+    const between = move(standard, 'dictionaryForm', 'line', 'panel', { on: 'line', index: 1 }, PHONE);
+    expect(lineWith(between)).toEqual(['word', 'dictionaryForm', 'listen', 'definition', 'edit end']);
+    expect(lineWith(move(between, 'dictionaryForm', 'line', 'panel', { on: 'line', index: Infinity, side: 'under' }, PHONE))).toEqual(['word', 'listen', 'definition', 'dictionaryForm under', 'edit end']);
+  });
+
+  it('keeps its place as an icon', () => {
+    expect(lineWith(withLook(standard, 'dictionaryForm', 'icon', PHONE))).toEqual(lineWith(standard));
   });
 });
 
@@ -136,6 +183,17 @@ describe('any arrangement', () => {
     const large = withLetters(standard, 3, PHONE);
     expect(everythingOn(large)).toEqual(everythingOn(standard));
     for (const row of large.rows) expect(row.length === 1 || fitsInRow(row, 3, PHONE)).toBe(true);
+  });
+});
+
+describe('what is read together', () => {
+  it('goes down to the last text before the levels, also with a button between two texts', () => {
+    const foot = [[{ id: 'levels', look: 'name' }]] as const;
+    const [button, text] = [[{ id: 'fix', look: 'icon' }], [{ id: 'forms', look: 'full' }]] as const;
+    const read = (...rows: Area['rows']) => rowsToRead({ line: [], shown: [], rows: [...rows, ...foot] });
+    expect(read(button)).toBe(0);
+    expect(read(button, text, button)).toBe(2);
+    expect(rowsToRead({ line: [], shown: [], rows: [...foot, text] })).toBe(0);
   });
 });
 

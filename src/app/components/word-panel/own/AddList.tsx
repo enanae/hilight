@@ -11,6 +11,7 @@ import { areaWith, lookIn, type Panel } from '../../../../word-panel/panel';
 import { isButton, isFor, part, PARTS, type PartId } from '../../../../word-panel/parts';
 import { changePanel, panelToDraw } from '../../../own-word-panel';
 import { WordPanelIcon } from '../WordPanelIcon';
+import { openedPart } from './opened-part';
 import { iconOf, nameOf } from './part-faces';
 import type { Subject } from './subject';
 
@@ -18,27 +19,36 @@ export interface AddListProps {
   subject: Subject;
   /** px, without the space along the panel's edges. */
   width: number;
-  /** Just before the panel is changed. */
-  onChange(): void;
+  /** Just before this is added to the panel or taken back. */
+  onChange(id: PartId): void;
   onPress(id: PartId, event: PointerEvent): void;
 }
 
 const ALL = (Object.keys(PARTS) as PartId[]).filter((id) => !part(id).fixed);
 
-/** Whether what there is to read of it is always shown; for the others, whether the button is on the panel. */
+/** Their icon has the number on it, and there is nothing more to read. */
+const SAID_BY_ICON: ReadonlySet<PartId> = new Set<PartId>(['times', 'phraseTimes']);
+
+/**
+ * Whether what there is to read of it is always shown; for the others, whether the button is on the panel. What is under
+ * More counts while More is open: the reader sees it there.
+ */
 function isAdded(panel: Panel, id: PartId): boolean {
-  const look = lookIn(panel, id);
-  return look !== null && !(part(id).reads && isButton(look));
+  const look = lookIn(panel, id) ?? (openedPart('panel') === 'more' ? lookIn(panel.more, id) : null);
+  return look !== null && (!part(id).reads || !isButton(look) || SAID_BY_ICON.has(id));
 }
 
 export function AddList({ subject, width, onChange, onPress }: AddListProps): JSX.Element {
   const { kind, lang } = subject;
   const panel = panelToDraw(lang)!;
-  /** What was pressed here, with the panel from before. It stays in the list, so that the next press takes it back. */
+  /** What was pressed here, with the panel from before, so that the next press takes it back. */
   const added = useRef(new Map<PartId, Panel>());
-  const offered = ALL.filter((id) => isFor(id, kind) && subject.says(id) && (added.current.has(id) || !isAdded(panel, id)));
+  /** What was there already is not offered. What is added now stays in the list, with a tick. */
+  const wasThere = useRef<ReadonlySet<PartId> | null>(null);
+  wasThere.current ??= new Set(ALL.filter((id) => isAdded(panel, id)));
+  const offered = ALL.filter((id) => isFor(id, kind) && subject.says(id) && (!wasThere.current!.has(id) || !isAdded(panel, id)));
   const press = (id: PartId) => {
-    onChange();
+    onChange(id);
     const before = added.current.get(id);
     if (!isAdded(panel, id)) added.current.set(id, panel);
     changePanel(lang, changeFor(panel, kind, (now) => (!isAdded(panel, id) ? add(now, id, width) : before && areaWith(before, id) ? putBack(now, id, before, width) : without(now, id))));

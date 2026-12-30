@@ -12,8 +12,9 @@ import { STARTING_PANELS } from '../../../../word-panel/starting-panels';
 import { changePanel, panelToDraw } from '../../../own-word-panel';
 import { asSheet } from '../../popup-place';
 import { WordPanelIcon } from '../WordPanelIcon';
+import type { noteStanding } from './moves-on-screen';
 import { openInEditor } from './open-in-editor';
-import { openedPart, togglePart } from './opened-part';
+import { openMoreToEdit } from './opened-part';
 import { nameOf } from './part-faces';
 import { PartButton } from './PartButton';
 import type { Subject } from './subject';
@@ -24,8 +25,10 @@ export interface PartSettingsProps {
   subject: Subject;
   /** px, without the space along the panel's edges. */
   width: number;
+  /** px. They are at least as high as this. */
+  least: number;
   /** Just before something changes. */
-  onChange(): void;
+  onChange: typeof noteStanding;
 }
 
 const LOOK_NAMES: Record<ButtonLook, string> = { icon: 'Icon', name: 'Name', both: 'Icon and name', short: 'Short' };
@@ -33,7 +36,7 @@ const LOOK_NAMES: Record<ButtonLook, string> = { icon: 'Icon', name: 'Name', bot
 /** Back to where the standard panel has it, or to where there is room. */
 const toPanel = (panel: Panel, id: PartId, width: number): Panel => (isIn(STARTING_PANELS.standard, id) ? putBack(panel, id, STARTING_PANELS.standard, width) : add(panel, id, width));
 
-export function PartSettings({ id, removedFrom, subject, width, onChange }: PartSettingsProps): JSX.Element {
+export function PartSettings({ id, removedFrom, subject, width, least, onChange }: PartSettingsProps): JSX.Element {
   const { kind, lang } = subject;
   const panel = panelToDraw(lang)!;
   const area = areaWith(panel, id);
@@ -52,7 +55,7 @@ export function PartSettings({ id, removedFrom, subject, width, onChange }: Part
     openInEditor.value = { part: id };
   };
   return (
-    <section class="part-settings" aria-label={name}>
+    <section class="part-settings" aria-label={name} style={least > 0 ? { minHeight: `${least}px` } : undefined}>
       <div class="part-settings-title">
         <h2>{name}</h2>
         {!part(id).fixed && (
@@ -62,7 +65,7 @@ export function PartSettings({ id, removedFrom, subject, width, onChange }: Part
           </button>
         )}
       </div>
-      <Looks id={id} now={lookNow(area ? panel : before, id)} area={area ?? 'panel'} subject={subject} isOff={!area} onChoose={(look) => change((now) => withLook(now, id, look, width))} />
+      <Looks id={id} now={lookNow(area ? panel : before, id)} asText={textLook(area ? panel : before, id)} subject={subject} isOff={!area} onChoose={(look) => change((now) => withLook(now, id, look, width))} />
       {!area ? (
         <p class="part-settings-said" role="status">
           {name} is removed. To add it again, {press()} Put it back.
@@ -80,23 +83,25 @@ function lookNow(panel: Panel | null, id: PartId): Look | null {
   return area ? lookIn(areaOf(panel, area), id) : null;
 }
 
+/** On the word's line the text is written out, and elsewhere it has a row of its own; only the definition shares a row. */
+const textLook = (panel: Panel | null, id: PartId): Look => (panel && (panel.line.some((one) => one.id === id) || (id === 'definition' && areaWith(panel, id) === 'panel')) ? 'line' : 'full');
+
 const press = (): string => (asSheet() ? 'tap' : 'click');
 
 interface LooksProps {
   id: PartId;
   now: Look | null;
-  area: AreaName;
+  /** How its text is shown where it stands. */
+  asText: Look;
   subject: Subject;
   isOff: boolean;
   onChoose(look: Look): void;
 }
 
 /** One choice in one frame: as a button in its looks, then the text itself. */
-function Looks({ id, now, area, subject, isOff, onChoose }: LooksProps): JSX.Element | null {
+function Looks({ id, now, asText, subject, isOff, onChoose }: LooksProps): JSX.Element | null {
   const looks = looksOf(id);
   const buttons = looks.filter(isButton);
-  // On the word's line the text is written out, elsewhere it has a row of its own; dragging chooses between them.
-  const asText = part(id).onLine && area === 'panel' ? 'line' : 'full';
   const isText = now !== null && !isButton(now);
   const cell = (look: Look, label: string, isChosen: boolean, inside: ComponentChildren) => (
     <button key={look} type="button" class={`part-look part-look-${look}`} aria-pressed={isChosen} aria-label={label} onClick={() => !isChosen && onChoose(look)}>
@@ -142,7 +147,7 @@ interface WhereProps {
   id: PartId;
   area: AreaName;
   subject: Subject;
-  onChange(): void;
+  onChange: typeof noteStanding;
   onChoose(to: AreaName): void;
 }
 
@@ -151,9 +156,9 @@ function Where({ id, area, subject, onChange, onChoose }: WhereProps): JSX.Eleme
   const more = nameOf('more', subject);
   if (id === 'more') {
     const openMore = () => {
-      onChange();
+      onChange(null, () => document.querySelector('.hl-popup .own-panel-more'));
       openInEditor.value = null;
-      if (openedPart('panel') !== 'more') togglePart('panel', 'more');
+      openMoreToEdit();
     };
     return (
       <button type="button" class="part-settings-wide" onClick={openMore}>

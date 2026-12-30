@@ -44,6 +44,9 @@ function Line({ kind, box, x }: Pick<Place, 'kind' | 'box' | 'x'>): JSX.Element 
   return <span class={`own-place-line${upright ? ' own-place-line-upright' : ''}`} style={upright ? { left: `${x}px`, top: `${box.top}px`, height: `${box.bottom - box.top}px` } : { left: `${box.left}px`, top: `${(box.top + box.bottom) / 2}px`, width: `${box.right - box.left}px` }} />;
 }
 
+/** A row is nearly as wide as the screen, and stays on it whole when the finger moves sideways. */
+const onScreen = (left: number, width: number): number => Math.max(EDGE, Math.min(window.innerWidth - width - EDGE, left));
+
 const hasNoRoom = ({ strip, place }: Meant): boolean => strip !== null && place === null;
 
 /** It keeps its look where it can, and is drawn as it will look where it has to change. */
@@ -53,7 +56,7 @@ function Held({ held: { id, look, picture, width, height, grip, finger, byMouse,
   const isSmall = isRefused || becomes === 'icon';
   const size = isSmall ? SMALL : { width, height };
   // Where in the thing the finger is, also when it has got smaller.
-  const at = { x: finger.x - (grip.x / width) * size.width, y: finger.y - (grip.y / height) * size.height };
+  const at = { x: onScreen(finger.x - (grip.x / width) * size.width, size.width), y: finger.y - (grip.y / height) * size.height };
   return (
     <div class={`own-held${isRefused ? ' own-held-refused' : ''}`} style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: `${size.width}px`, height: `${size.height}px` }}>
       <div class="own-held-lifted">{isRefused ? <b>{byMouse ? NO_ROOM : nameOf(id, subject)}</b> : becomes ? <InItsNewLook id={id} look={becomes} subject={subject} /> : <Picture element={picture} />}</div>

@@ -14,7 +14,9 @@ const named = (...ids: PartId[]) => placed('name', ...ids);
 const LINE: readonly Placed[] = [
   ...placed('line', 'word'),
   ...placed('icon', 'listen'),
-  ...placed('line', 'definition', 'article', 'dictionaryForm', 'wordParts', 'phraseTimes'),
+  ...placed('line', 'definition', 'article', 'wordParts'),
+  { id: 'dictionaryForm', look: 'line', side: 'under' },
+  { id: 'phraseTimes', look: 'line', side: 'under' },
   { id: 'edit', look: 'icon', side: 'end' },
 ];
 const LEVELS = named('levels');
@@ -23,11 +25,14 @@ const LAST = [...ARROWS, ...named('ignore', 'close')];
 
 /** What is there to read under More, in this order, and then the buttons. */
 const TO_READ: readonly PartId[] = ['wordParts', 'definitions', 'forms', 'family', 'history', 'sentence', 'examples', 'wordByWord', 'times', 'phraseTimes', 'pattern'];
-const TO_PRESS: readonly (readonly PartId[])[] = [['note', 'lists', 'vocabulary'], ['fix', 'ignore', 'listen']];
+const TO_PRESS: readonly PartId[] = ['note', 'lists', 'vocabulary', 'fix', 'ignore', 'listen'];
 
 function withMore(area: Area): Panel {
   const missing = (ids: readonly PartId[]) => ids.filter((id) => !isIn(area, id));
-  const rows = TO_PRESS.map((ids) => named(...missing(ids))).filter((row) => row.length > 0);
+  const buttons = named(...missing(TO_PRESS));
+  // Three in a row, or two and two: none is left alone in a row.
+  const first = buttons.length === 4 ? 2 : 3;
+  const rows = [buttons.slice(0, first), buttons.slice(first)].filter((row) => row.length > 0);
   return { letters: 1, ...area, more: { line: [], shown: missing(TO_READ), rows } };
 }
 

@@ -14,7 +14,7 @@ const as = (look, ...ids) => ids.map((id) => ({ id, look }));
 
 const PANEL = {
   letters: 2,
-  line: [...as('line', 'word', 'definition', 'article', 'dictionaryForm'), { id: 'vocabulary', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
+  line: [...as('line', 'word', 'definition', 'article'), { id: 'dictionaryForm', look: 'line', side: 'under' }, { id: 'vocabulary', look: 'icon', side: 'end' }, { id: 'listen', look: 'icon', side: 'end' }],
   shown: [],
   rows: [as('name', 'sentence', 'more'), as('name', 'levels'), [...as('icon', 'previous', 'next'), ...as('name', 'ignore', 'close')]],
   more: { line: [], shown: ['definitions'], rows: [as('name', 'lists', 'fix')] },
@@ -274,13 +274,13 @@ export async function whatIsLongScrollsInThePanel(ctx) {
   const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'], rows: [as('name', 'lists'), as('name', 'fix')] };
   const page = await openOwn(ctx, { ...PANEL, letters: 3, shown: ['sentence'], more }, { formTables: 'real', height: 600 });
   await page.clickButton('More about this word', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
+  await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
   for (let press = 0; press < 6; press++) {
-    if (!(await page.evaluate(() => document.querySelector('.own-panel-below') !== null))) break;
-    await page.clickButton('Scroll down to see the rest of the panel', { within: '.hl-popup' });
+    if (!(await page.evaluate(() => document.querySelector('[data-below="button"]') !== null))) break;
+    await page.clickButton('Scroll down to see more of the panel', { within: '.hl-popup' });
     await wait(page, 400);
   }
-  assert.equal(await page.evaluate(() => document.querySelector('.own-panel-below')), null, 'at the end the button is gone');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-below="button"]')), null, 'at the end the button is gone');
   const end = await page.evaluate(() => [...document.querySelectorAll('.own-panel-info button')].at(-1).getBoundingClientRect().bottom - document.querySelector('.own-panel-info').getBoundingClientRect().bottom);
   assert.ok(end <= 1, `the last button is whole at the end: ${end} px under the edge`);
 }
@@ -289,7 +289,7 @@ export async function theWordStaysInSightInACardWithLittleRoom(ctx) {
   const more = { ...PANEL.more, shown: ['definitions', 'forms', 'family', 'times', 'note'] };
   const page = await openOwn(ctx, { ...PANEL, more }, { ...LAPTOP, formTables: 'real', height: 640 });
   await page.clickButton('More about this word', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('.own-panel-below') !== null, { message: 'the button that says there is more' });
+  await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
   await wait(page, 300);
   const { body, card, info } = await page.evaluate(() => {
     const at = (selector) => document.querySelector(selector);
@@ -298,4 +298,33 @@ export async function theWordStaysInSightInACardWithLittleRoom(ctx) {
   assert.ok(body <= 1, `only what is read under the word scrolls, not the whole card: ${body}`);
   assert.ok(card <= 0, 'the card is whole in the window');
   assert.ok(info >= 60, `there is room to read: ${info}`);
+}
+
+/** From a long word that was scrolled down to a shorter one, the word's line was not drawn until the panel's edge had come down (30 Dec 2026). */
+export async function theWordIsThereAtOnceAtNextFromAScrolledPanel(ctx) {
+  const texts = ['family', 'forms', 'sentence', 'history', 'note', 'definitions'];
+  const page = await openOwn(ctx, { ...PANEL, shown: texts, more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 740 });
+  await page.waitFor(() => document.querySelector('.own-panel-info').scrollHeight > document.querySelector('.own-panel-info').clientHeight + 20, { message: 'more to read than fits' });
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 400));
+  await wait(page, 200);
+  const pictures = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const popup = window.__e2e.popup();
+        const seen = [];
+        const look = () => {
+          if ('edgeMoves' in popup.dataset) {
+            const { x, y, width, height } = popup.querySelector('.word-panel-low-word').getBoundingClientRect();
+            seen.push({ y, drawn: document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.word-panel-low-line') !== null });
+          }
+          if (performance.now() < until) requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        const until = performance.now() + 900;
+        [...popup.querySelectorAll('button')].find((button) => window.__e2e.labelOf(button)?.startsWith('Next')).click();
+        requestAnimationFrame(look);
+      }),
+  );
+  assert.ok(pictures.length > 0, 'the panel goes to another height');
+  assert.ok(pictures.every(({ drawn }) => drawn), `the word can be seen in every picture: ${JSON.stringify(pictures)}`);
 }

@@ -3,9 +3,10 @@
  * the panel works well on phone. let's use it").
  *
  * While reading, a finger has to rest on a thing before it comes loose, because a finger that moves scrolls or pulls the
- * panel down (Ane, 28 Dec: "i keep accidentally dragging things when i want to scroll"). A mouse, and a finger on the panel
- * while it is edited, drag at once: "again, dragging is so hard on laptop. too long holding time". Where things can be put
- * down is decided in word-panel/places.ts.
+ * panel down (Ane, 28 Dec: "i keep accidentally dragging things when i want to scroll"). A mouse drags at once: "again,
+ * dragging is so hard on laptop. too long holding time". So does a finger while the panel is edited, except that up and
+ * down on what there is to read always scrolls, also when all of it is in sight. Where things can be put down is decided
+ * in word-panel/places.ts.
  */
 import { useEffect, useRef } from 'preact/hooks';
 import { changeFor } from '../../../../word-panel/both-kinds';
@@ -18,10 +19,10 @@ import { beginChangingPanel, changePanel, isChangingPanel, panelToDraw } from '.
 import { boxOf, drawingOf, elementsOf, partAt, partsDrawn, scrollingPart } from './on-panel';
 import { choosePart, chosenPart } from './open-in-editor';
 import { dragged, isGrasped, type Dragged } from './dragged';
-import { finishMoves, glide, noteStanding, shake, stopJiggle } from './moves-on-screen';
+import { beginEditing, finishMoves, glide, noteStanding, shake, stopJiggle } from './moves-on-screen';
 
-/** ms. How long a finger rests on a thing before it comes loose; longer on what is pressed for every word, where a slow press must stay a press. */
-const HOLD = { usual: 500, often: 1000 };
+/** ms. How long a finger rests on a thing before it comes loose; longer on what is pressed for every word, where a slow press must stay a press, and shorter where a press does nothing but choose. */
+const HOLD = { usual: 500, often: 1000, edited: 300 };
 const OFTEN: ReadonlySet<PartId> = new Set<PartId>(['levels', 'previous', 'next']);
 /** px that the hand moves before a thing comes loose. */
 const LIFTS = { rested: 6, mouse: 6, mouseOften: 16, finger: 9 };
@@ -51,7 +52,7 @@ interface Press {
   area: AreaName;
   start: Finger;
   isMouse: boolean;
-  /** It is in the part that scrolls, where a finger that moves up or down scrolls. */
+  /** It is text, where a finger that moves up or down scrolls. */
   canScroll: boolean;
   /** The finger has rested on it. */
   isLoose: boolean;
@@ -105,7 +106,9 @@ class Hands {
     panel.addEventListener('pointerdown', (event) => this.down(event), { signal });
     panel.addEventListener('click', (event) => this.click(event), { signal, capture: true });
     panel.addEventListener('scroll', () => (this.scrolledAt = performance.now()), { signal, capture: true });
+    panel.addEventListener('touchmove', this.keepFromScrolling, { signal, passive: false });
     panel.addEventListener('contextmenu', (event) => !isField(event.target) && event.preventDefault(), { signal });
+    panel.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
     window.addEventListener('pointermove', (event) => event.isPrimary && this.move(event), { signal });
     window.addEventListener('pointerup', (event) => event.isPrimary && this.up(event, false), { signal });
     window.addEventListener('pointercancel', (event) => event.isPrimary && this.up(event, true), { signal });
@@ -116,14 +119,14 @@ class Hands {
   }
 
   private down(event: PointerEvent): void {
-    const { target } = event;
+    // A finger can come down on the lines of an icon, which are no HTML elements.
+    const target = (event.target as Element).closest<HTMLElement>(':not(svg, svg *)');
     this.swallowsClick = false;
-    if (!event.isPrimary || event.button !== 0 || !(target instanceof HTMLElement) || isField(target) || target.closest('.edit-panel-foot')) return;
+    if (!event.isPrimary || event.button !== 0 || !target || isField(target) || target.closest('.edit-panel-foot')) return;
     stopJiggle(this.popup()!);
     const part = partAt(target);
-    const info = target.closest('.own-panel-info');
-    this.begin(event, target, { id: part && part.id !== 'word' ? part.id : null, area: part?.area ?? 'panel', canScroll: info !== null && info.scrollHeight > info.clientHeight + 1 });
-    if (performance.now() - this.scrolledAt >= AFTER_SCROLL) this.waitForRest(part && OFTEN.has(part.id) && !isChangingPanel() ? HOLD.often : HOLD.usual);
+    this.begin(event, target, { id: part && part.id !== 'word' ? part.id : null, area: part?.area ?? 'panel', canScroll: target.closest('.own-panel-info') !== null || isTextOnLine(target) });
+    if (performance.now() - this.scrolledAt >= AFTER_SCROLL) this.waitForRest(isChangingPanel() ? HOLD.edited : part && OFTEN.has(part.id) ? HOLD.often : HOLD.usual);
   }
 
   pressInList(id: PartId, event: PointerEvent): void {
@@ -185,6 +188,7 @@ class Hands {
     const fromList = this.isInList(press);
     const look: Look = fromList ? firstLook(id) : lookIn(areaOf(panel, press.area), id)!;
     if (!press.isLoose) feel('loose');
+    getSelection()?.removeAllRanges();
     isGrasped.value = true;
     this.swallowsClick = true;
     finishMoves(popup);
@@ -235,7 +239,9 @@ class Hands {
     const held = dragged.value!;
     const isAway = fromList && finger.y < popup.getBoundingClientRect().top - REACH;
     const now = nowAt(scrollingPart(popup), scrolledTo);
-    const meant: Meant = isAway ? NOWHERE : meantBy(strips, finger, held.meant, now);
+    const sees = seenIn(popup);
+    const inReach = strips.filter(({ box }) => sees(now(box)));
+    const meant: Meant = isAway ? NOWHERE : meantBy(inReach, finger, held.meant, now);
     if (meant.place !== held.meant.place || meant.strip !== held.meant.strip) this.show(meant, held.meant);
     const full = strips.filter(({ places }) => places.length === 0).map(({ box }) => now(box));
     const line = meant.place && !meant.place.isHome ? now(meant.place.box) : null;
@@ -258,12 +264,7 @@ class Hands {
     this.letGo();
     if (!press || isCancelled || !press.isLoose || isChangingPanel() || this.isInList(press)) return;
     event.preventDefault();
-    this.edit();
-  }
-
-  private edit(): void {
-    noteStanding(this.popup()!);
-    beginChangingPanel();
+    beginEditing();
   }
 
   private putDown({ id, finger, grip, width, height }: Dragged, place: Place | null): void {
@@ -271,7 +272,7 @@ class Hands {
     const { language, kind } = this.now();
     const from = new DOMRect(finger.x - grip.x, finger.y - grip.y, width, height);
     makeWay(popup, null);
-    noteStanding(popup, { id, from });
+    noteStanding({ id, from });
     this.letGo();
     feel('drop');
     if (!place || place.isHome) return glide();
@@ -290,11 +291,11 @@ class Hands {
     event.preventDefault();
     event.stopPropagation();
     if (endsHold) return;
-    // While the panel is edited, a press on a part opens its settings, and one beside all parts closes them.
+    // While the panel is edited, a press on a part opens its settings, and another press on it or one beside all parts closes them.
     const id = partAt(target)?.id ?? null;
-    const next = id === 'word' ? null : id;
+    const next = id === 'word' || id === chosenPart() ? null : id;
     if (next === chosenPart()) return;
-    noteStanding(this.popup()!);
+    noteStanding();
     choosePart(next);
   }
 
@@ -314,6 +315,9 @@ class Hands {
   }
 }
 
+/** A definition under the word looks like what scrolls below it, so a finger that swipes over it does not lift it either. */
+const isTextOnLine = (target: HTMLElement): boolean => target.closest('.word-panel-low-line') !== null && target.closest('button') === null;
+
 const NOWHERE: Meant = { strip: null, place: null };
 
 /** Where a box of the drawing is now that the part it is in may have been scrolled. */
@@ -325,6 +329,12 @@ function nowAt(scrolling: HTMLElement | null, scrolledTo: number): (box: Box) =>
 function isInSight(popup: HTMLElement): (box: Box) => boolean {
   const seen = scrollingPart(popup)?.getBoundingClientRect();
   return ({ top, bottom, scrolls }) => !scrolls || !seen || (top >= seen.top - 1 && bottom <= seen.bottom + 1);
+}
+
+/** Whether the middle of a line or gap is in sight: nothing is put down behind what does not scroll. */
+function seenIn(popup: HTMLElement): (box: Box) => boolean {
+  const seen = scrollingPart(popup)?.getBoundingClientRect();
+  return ({ top, bottom, scrolls }) => !scrolls || !seen || ((top + bottom) / 2 > seen.top - SCROLLS && (top + bottom) / 2 < seen.bottom + SCROLLS);
 }
 
 const isField = (target: EventTarget | null): boolean => target instanceof Element && target.closest('input, textarea, select') !== null;

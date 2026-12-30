@@ -7,6 +7,9 @@ import { areaOf, type AreaName, type Panel } from '../../../../word-panel/panel'
 import type { PartId } from '../../../../word-panel/parts';
 import { chosenPart } from './open-in-editor';
 
+/** px along each side of the panel: --panel-gutter. */
+export const GUTTER = 16;
+
 export interface DrawnOnPanel {
   id: PartId;
   area: AreaName;
@@ -44,6 +47,18 @@ export function boxOf(elements: readonly HTMLElement[]): DOMRect {
 
 /** The part of the panel that scrolls, where there is one. */
 export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
+
+/** Scrolls what is read until this is in sight. What stands elsewhere always is. */
+export function bringIntoSight(popup: HTMLElement, element: Element): void {
+  const scrolls = scrollingPart(popup);
+  if (!scrolls?.contains(element)) return;
+  const [box, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
+  if (part.top < box.top || part.height > box.height) scrolls.scrollTop += part.top - box.top;
+  else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
+}
+
+/** px. The button that says there is more to read covers this much at the foot of what scrolls. */
+const COVERED = 60;
 
 /** Where everything is now, in the order it is arranged. */
 export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {

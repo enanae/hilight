@@ -7,9 +7,9 @@
  * 29 Dec 2026: "all this breaks user trust and makes the app feel unpredictable").
  */
 import { canStandOnLine, canStandUnderMore, isButton, looksOf, type Look, type PartId } from './parts';
-import { areaOf, isLooseRow, lookIn, rowPlace, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
+import { areaOf, hasItsOwnPlace, isLooseRow, lookIn, rowPlace, SIDES, type Area, type AreaName, type LetterSize, type Panel, type Placed } from './panel';
 import { areaWithout, move, type Spot } from './moves';
-import { asItFits, fitsBesideWord, fitsOnLine, lineButtons } from './room';
+import { asItFits, besideWord, fitsBesideWord, fitsOnLine, lineButtons } from './room';
 
 export interface Box {
   left: number;
@@ -153,9 +153,9 @@ function whatItGives({ kind, spot, look, mates }: Wanted, name: AreaName, { id, 
   };
   if (spot.on === 'shown') return given(look);
   if (spot.on === 'line') {
-    if (kind === 'row' || !isButton(look)) return given(look);
+    if (spot.side === 'under' || !isButton(look)) return given(look);
     // A long word leaves less room beside it than the panel counts with, and then only the icon may fit.
-    return [look, 'icon' as const].map(given).find((one) => fitsBesideWord(lineButtons(one.panel), one.panel.letters, width, wordWidth(drawn))) ?? null;
+    return [look, 'icon' as const].map(given).find((one) => fitsBesideWord(besideWord(one.panel), one.panel.letters, width, wordWidth(drawn))) ?? null;
   }
   const one = given(look);
   return standsThere(areaOf(one.panel, name), id, kind, mates) ? one : null;
@@ -192,7 +192,17 @@ interface Setting {
 function wantedIn(drawn: DrawnArea, area: Area, { id, look, panel, width }: Held): Wanted[] {
   const as: Look = isButton(look) ? look : id === 'definition' ? 'line' : 'full';
   const here: Setting = { id, look: as, drawn, area, rest: areaWithout(area, id), letters: panel.letters, width };
-  return [...onWordsLine(here), ...writtenWithWord(here), ...amongShown(here), ...amongRows(here)];
+  // What is to be read can also be written out with the word.
+  const withWord: Setting = as === 'full' && looksOf(id).includes('line') ? { ...here, look: 'line' } : here;
+  return [...beforeWord(withWord), ...onWordsLine(withWord), ...inOneGap(underWord(withWord), amongShown(here)), ...amongRows(here)];
+}
+
+/** Where the first row begins right under the word, the left half of that gap is for what stands under the word, and its line is as short. */
+function inOneGap(under: readonly Wanted[], rows: readonly Wanted[]): Wanted[] {
+  const [below, first] = [under.find(({ kind }) => kind === 'row'), rows[0]];
+  if (!below || !first || Math.abs(level(below.box) - level(first.box)) > WRITTEN) return [...under, ...rows];
+  const { box, half, x } = first;
+  return [{ ...below, half, box: { ...box, right: x }, x: (box.left + x) / 2, span: [-Infinity, x] }, { ...first, span: [x, Infinity] }, ...rows.slice(1)];
 }
 
 const NOBODY: Place['mates'] = [undefined, undefined];
@@ -220,26 +230,28 @@ function wordsLine({ box, parts }: DrawnRow): Box {
   return { ...box, top: Math.min(box.top, word.top), bottom: Math.min(box.bottom, word.bottom + LINE) };
 }
 
-/** Between what stands on the word's own line. For a phrase the definition is on a line of its own, and is no neighbour. */
+/** Between what stands on the word's own line. What comes after the definition is at the line's right edge. */
 function onWordsLine({ id, look: asked, drawn, area, rest, letters, width }: Setting): Wanted[] {
-  if (!drawn.line || asked === 'full' || !canStandOnLine(id)) return [];
+  if (!drawn.line || asked === 'full' || !canStandOnLine(id) || hasItsOwnPlace(id)) return [];
   const look = asked === 'line' ? asked : asItFits({ id, look: asked }, (one) => fitsOnLine([...lineButtons(rest), one], letters, width))?.look;
   if (!look) return [];
   const box = wordsLine(drawn.line);
   const boxOf = new Map(drawn.line.parts.map((one) => [one.id, one.box]));
-  const there = area.line.filter((one) => one.id !== id && boxOf.has(one.id) && boxOf.get(one.id)!.top < box.bottom).map((one) => ({ ...one, box: boxOf.get(one.id)!, index: rest.line.findIndex((other) => other.id === one.id) }));
-  const near = there.filter(({ side }) => !side);
-  const atEnd = there.filter(({ side }) => side);
-  const far = rest.line.filter(({ side }) => !side).length;
+  const there = area.line.filter((one) => one.id !== id && one.side !== 'under' && boxOf.has(one.id) && boxOf.get(one.id)!.top < box.bottom).map((one) => ({ ...one, box: boxOf.get(one.id)!, index: rest.line.findIndex((other) => other.id === one.id) }));
+  const near = there.filter(({ side }) => side !== 'end');
+  const atEnd = there.filter(({ side }) => side === 'end');
+  const far = rest.line.filter(({ side }) => side !== 'end').length;
   const last = near.at(-1)!;
   const lines: { x: number; spot: Spot; mates: Place['mates'] }[] = [
-    { x: Math.max(drawn.box.left, near[0]!.box.left) - LINE, spot: { on: 'line', index: near[0]!.index }, mates: [undefined, near[0]!.id] },
-    ...near.map((one, n) => {
+    ...(id === 'definition' ? [] : [{ x: Math.max(drawn.box.left, near[0]!.box.left) - LINE, spot: { on: 'line' as const, index: near[0]!.index }, mates: [undefined, near[0]!.id] as const }]),
+    ...near.flatMap((one, n) => {
       const next = near[n + 1];
-      return { x: next ? (one.box.right + next.box.left) / 2 : one.box.right + LINE, spot: { on: 'line' as const, index: one.index + 1 }, mates: [one.id, next?.id] as const };
+      // The definition comes after everything beside the word, so there is only one place for it.
+      if (one.id === 'definition' || (id === 'definition' && next)) return [];
+      return [{ x: next ? (one.box.right + next.box.left) / 2 : one.box.right + LINE, spot: { on: 'line' as const, index: one.index + 1 }, mates: [one.id, next?.id] as const }];
     }),
   ];
-  if (isButton(look)) {
+  if (id !== 'definition' || isButton(look)) {
     atEnd.forEach((one, n) => lines.push({ x: one.box.left - LINE, spot: { on: 'line', index: far + n, side: 'end' }, mates: [atEnd[n - 1]?.id, one.id] }));
     lines.push({ x: Math.max(box.right - LINE, last.box.right + TO_THE_END), spot: { on: 'line', index: far + atEnd.length, side: 'end' }, mates: [atEnd.at(-1)?.id, undefined] });
   }
@@ -248,13 +260,50 @@ function onWordsLine({ id, look: asked, drawn, area, rest, letters, width }: Set
   return lines.map(({ x, spot, mates }, n) => beside(box, x, spot, look, mates, [border(mates[0], x, lines[n - 1]?.x, -Infinity), border(mates[1], x, lines[n + 1]?.x, Infinity)]));
 }
 
-/** What is to be read about the word can be written out with it: the article before it, all else under it. */
-function writtenWithWord({ id, look, drawn }: Setting): Wanted[] {
-  if (!drawn.line || look !== 'full' || !canStandOnLine(id) || !looksOf(id).includes('line')) return [];
-  const spot: Spot = { on: 'line', index: Infinity };
-  if (id !== 'article') return [across(drawn, drawn.line.box.bottom - LINE, WRITTEN, spot, 'line')];
+function beforeWord({ id, look, drawn }: Setting): Wanted[] {
+  if (!drawn.line || look !== 'line' || id !== 'article') return [];
   const word = drawn.line.parts.find((one) => one.id === 'word')!.box;
-  return [beside(wordsLine(drawn.line), word.left - LINE, spot, 'line', [undefined, 'word'], [-Infinity, middle(word)])];
+  return [beside(wordsLine(drawn.line), word.left - LINE, { on: 'line', index: Infinity }, 'line', [undefined, 'word'], [-Infinity, middle(word)])];
+}
+
+/** Right under the word: a level line where nothing is yet, else between the things that are. The definition has a line of its own there. */
+function underWord({ id, look, drawn, area, rest }: Setting): Wanted[] {
+  if (!drawn.line || look === 'full' || id === 'article' || !looksOf(id).includes('line')) return [];
+  if (id === 'wordParts') {
+    const here = drawn.line.parts.find((one) => one.id === id)?.box;
+    return [across(drawn, here ? level(here) : drawn.line.box.bottom, WRITTEN, { on: 'line', index: Infinity }, look)];
+  }
+  const under = new Set(rest.line.filter(({ side }) => side === 'under').map((one) => one.id));
+  const things = drawn.line.parts.filter((one) => under.has(one.id));
+  const spotAt = (index: number): Spot => ({ on: 'line', index, side: 'under' });
+  const indexOf = (one: DrawnPart) => rest.line.findIndex((other) => other.id === one.id);
+  const levelAt = (y: number, index: number) => across(drawn, y, WRITTEN, spotAt(index), look);
+  if (things.length === 0) {
+    const here = area.line.some((one) => one.id === id && one.side === 'under') && drawn.line.parts.find((one) => one.id === id)?.box;
+    if (here) return [levelAt(level(here), Infinity)];
+    // A button gets a row there.
+    return isButton(look) ? [] : [levelAt(wordsLine(drawn.line).bottom, Infinity)];
+  }
+  return linesOf(things).flatMap((line) => {
+    const box = { ...line[0]!.box, top: Math.min(...line.map((one) => one.box.top)), bottom: Math.max(...line.map((one) => one.box.bottom)), left: drawn.line!.box.left, right: drawn.line!.box.right };
+    if (id === 'definition' || line.some((one) => one.id === 'definition')) return [levelAt(box.top, indexOf(line[0]!)), levelAt(box.bottom, indexOf(line.at(-1)!) + 1)];
+    return Array.from({ length: line.length + 1 }, (_, at) => {
+      const [before, after] = [line[at - 1], line[at]];
+      const x = before && after ? (before.box.right + after.box.left) / 2 : after ? after.box.left - LINE : before!.box.right + LINE;
+      return beside(box, x, spotAt(after ? indexOf(after) : indexOf(before!) + 1), look, [before?.id, after?.id], [before ? middle(before.box) : -Infinity, after ? middle(after.box) : Infinity]);
+    });
+  });
+}
+
+/** The same things, line by line as they are drawn. */
+function linesOf(things: readonly DrawnPart[]): DrawnPart[][] {
+  const lines: DrawnPart[][] = [];
+  for (const one of things) {
+    const line = lines.at(-1);
+    if (line && level(one.box) < line[0]!.box.bottom) line.push(one);
+    else lines.push([one]);
+  }
+  return lines;
 }
 
 /** Over and between the things that are shown in full, and after the last one. */
@@ -289,7 +338,9 @@ function amongRows(here: Setting): Wanted[] {
       return;
     }
     below = rowPlace(rest, parts[0]!.id)!.row;
-    if (isAmongRows && (above || isFirst)) wanted.push(...rowOfItsOwn(here, above ? (above.bottom + box.top) / 2 : box.top - LINE, half, { on: 'newRow', row: below }, box.scrolls));
+    // A row that scrolls can go on behind one that does not.
+    const isJoined = above && above.scrolls === box.scrolls;
+    if (isAmongRows && (above || isFirst)) wanted.push(...rowOfItsOwn(here, isJoined ? (above!.bottom + box.top) / 2 : box.top - LINE, half, { on: 'newRow', row: below }, box.scrolls));
     if (look !== 'full' && lookIn(area, parts[0]!.id) !== 'full') wanted.push(...besideButtons(here, { box, parts }, below));
     below += 1;
     above = box;

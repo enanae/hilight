@@ -9,7 +9,6 @@ import type { Level } from '../../../../types';
 import type { SlotWord } from '../../../expression-here';
 import { mainSense, partsOfPhrase, savedPattern, textOf, type MarkedPhrase } from '../../../marked-phrase';
 import { knownTranslation, targetLanguage } from '../../../../translate/translator';
-import { beginChangingPanel } from '../../../own-word-panel';
 import { PhraseTranslation } from '../../PhraseTranslation';
 import { POPUP_NAME_ID } from '../../popup-ids';
 import type { BandIgnore } from '../LevelBand';
@@ -23,6 +22,7 @@ import { PatternCard } from '../PatternCard';
 import { ShowDefinitionButton } from '../ShowDefinition';
 import { useInEnglish, useTranslationSupport } from '../use-in-english';
 import { usePhraseDefinition } from '../use-phrase-definition';
+import { beginEditing } from './moves-on-screen';
 import { OwnPanel, type OwnPanelPlace } from './OwnPanel';
 import { faceOf } from './part-faces';
 import type { Subject } from './subject';
@@ -122,7 +122,7 @@ function usePhraseSubject(phrase: PhraseShown): Subject {
     },
     button: (id, look) => (id === 'listen' ? <ListenButton say={marked ? textOf(marked.line) : card ? spoken(card) : text} lang={lang} look={look} /> : <TimesInBook times={times} />),
     press: {
-      edit: beginChangingPanel,
+      edit: beginEditing,
       definition: phrase.onShow,
       ...(onVocabulary && { vocabulary: onVocabulary }),
       ...((forget ?? onIgnore) && { ignore: (forget ?? onIgnore)! }),

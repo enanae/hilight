@@ -13,6 +13,15 @@
   --own-text-scale: 1.18;
 }
 
+/* Holding a part lifts it. An iPhone also selected the text around it, with its blue handles (Ane, 29 Dec 2026). */
+.own-panel,
+.edit-panel-foot,
+.edit-panel-over {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* --- The word's line --- */
 /* A frame round one part, which is no box itself. */
 .own-line-part {
@@ -23,7 +32,7 @@
   font-size: calc(var(--low-word-size) * var(--own-word-scale, 1));
   line-height: max(var(--control-h-small), var(--low-word-size) * var(--own-word-scale, 1) * 1.45);
 }
-.word-panel-low-sheet .own-panel :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
+.word-panel-low-sheet .own-panel :is(:is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss, [data-panel-part='definition'] .word-panel-low-gloss) {
   font-size: calc(max(var(--text-lg), var(--panel-book-size, 18px) - 2px) * var(--own-text-scale, 1));
 }
 .word-panel-low-card .own-panel :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
@@ -33,6 +42,83 @@
   width: auto;
   gap: var(--gap-parts);
   padding-inline: var(--space-4);
+}
+
+/* The word with its buttons, the definition, and the corner. `data-definition` says whether the definition fits beside
+   the word (OwnPanel.tsx measures it). */
+.word-panel-low-line.own-line {
+  display: grid;
+  grid-template: 'word definition corner' auto 'under under under' auto / minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0;
+}
+.own-line-rtl.own-line {
+  grid-template: 'definition word corner' auto 'under under under' auto / minmax(0, 1fr) minmax(0, auto) auto;
+}
+.own-line.own-line[data-definition='below'] {
+  grid-template: 'word corner' auto 'under under' auto 'definition definition' auto / minmax(min-content, 1fr) minmax(0, auto);
+}
+.own-line.own-line[data-definition='measured'] {
+  display: flex;
+  width: max-content;
+}
+.own-line[data-definition='measured'] > .word-panel-low-row {
+  flex: none;
+  flex-wrap: nowrap;
+}
+.own-line[data-definition='measured'] .word-panel-low-gloss {
+  white-space: nowrap;
+}
+.own-line[data-definition='measured'] > .own-under-word {
+  display: none;
+}
+.own-line > .word-panel-low-row {
+  grid-area: word;
+}
+.own-definition {
+  grid-area: definition;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gap-parts) var(--gap-rows);
+}
+.own-line:not([data-definition='below']) > .own-definition:has(> .own-line-part > *) {
+  padding-inline-start: var(--gap-rows);
+}
+/* The levels or a row of buttons come right under it. */
+.own-line[data-definition='below'] > .own-definition:has(> .own-line-part > *) {
+  padding-bottom: var(--space-4);
+}
+.own-corner {
+  grid-area: corner;
+  align-self: start;
+  display: flex;
+  /* Beside a long word there may be no room for everything: what stands first goes to the line below, and the buttons in
+     the corner stay. */
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0 var(--gap-buttons);
+}
+.own-corner:has(> .own-line-part > *) {
+  padding-inline-start: var(--gap-buttons);
+}
+
+/* What the reader has put under the word. */
+.own-under-word {
+  grid-area: under;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--gap-rows);
+  padding-bottom: var(--space-3);
+  font-size: calc(var(--text-base) * var(--own-text-scale, 1));
+}
+.own-under-word > .own-line-part > .word-panel-low-gloss {
+  flex: 1 0 100%;
+}
+.own-under-word:not(:has(> .own-line-part > *)) {
+  display: none;
 }
 
 /* A phrase the reader has marked is as large as a word. */
@@ -53,8 +139,11 @@
 
 /* Other buttons on the word's line are as high as Listen, and at the end of the line level with the word. */
 .word-panel-low-line :is(.own-button, .own-close-icon, .panel-nav-close) {
+  display: inline-flex;
   flex: none;
+  align-items: center;
   align-self: flex-start;
+  justify-content: center;
   min-width: var(--control-h-small);
   height: var(--control-h-small);
   min-height: var(--control-h-small);
@@ -72,6 +161,10 @@
   min-height: var(--control-h-small);
   padding: 0;
   justify-content: center;
+}
+.own-line .word-panel-low-times {
+  flex: none;
+  height: var(--control-h-small);
 }
 
 /* --- What only shows something about the word: no filled button, but its name and a small arrow --- */
@@ -95,34 +188,67 @@
   flex-direction: column;
   min-height: 0;
 }
-/* Its scroll bar runs along the panel's edge and covers nothing, and the outline of what is chosen in it has room beside the text. */
+/* On a phone the levels or a row of buttons come right under it. A card has this room at the foot of its body. */
+.word-panel-low-sheet .own-panel > .own-panel-scrolls {
+  margin-bottom: var(--gap-buttons);
+}
+/* Its scroll bar runs along the panel's edge and covers nothing, and the outline of what is chosen in it has room around it. */
 .own-panel-info {
   min-height: 0;
-  margin-inline: calc(-1 * var(--space-4));
-  padding-inline: var(--space-4);
-  max-height: 40vh;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  max-height: min(40vh, var(--own-read-most, 40vh));
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
   cursor: auto;
-  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
 }
 .own-panel-below {
   position: absolute;
-  inset: auto 0 0;
+  /* Down to the edge of what scrolls, which reaches a little further than its text. */
+  inset: auto 0 calc(-1 * var(--space-2) - 1px);
   display: flex;
   align-items: center;
   gap: var(--gap-parts);
   height: var(--control-h-small);
   padding: 0;
   border: 0;
-  border-top: 1px solid var(--separator);
   background: var(--panel-head);
   color: var(--text);
   font: inherit;
   font-size: calc(var(--text-base) * var(--own-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
+}
+/* The last line in sight fades out instead of ending in the middle of its letters (Ane, 30 Dec 2026). */
+.own-panel-below::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--space-8);
+  background: linear-gradient(to top, var(--panel-head), transparent);
+  pointer-events: none;
+}
+:not([data-below='button']) > .own-panel-below {
+  display: none;
+}
+/* With little room there is no button, and only the last line fades out. */
+[data-below='fades']::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--space-2) - 1px);
+  height: var(--space-8);
+  background: linear-gradient(to top, var(--panel-head), transparent);
+  pointer-events: none;
+}
+/* What is scrolled away above fades out too. */
+[data-more-above]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-2)) 0 auto;
+  height: var(--space-8);
+  background: linear-gradient(to bottom, var(--panel-head), transparent);
+  pointer-events: none;
 }
 /* In a card with less room than that, this is what gets lower, and the word's line stays. */
 .hl-popup-body:has(> .own-panel > .own-panel-scrolls) {
@@ -177,6 +303,10 @@
   margin: 0;
   padding-inline-start: 1.25em;
 }
+.own-panel-nothing {
+  color: var(--text-muted);
+  font-size: calc(var(--text-base) * var(--own-text-scale, 1));
+}
 .own-panel-rest {
   margin-top: var(--space-2);
   font-size: calc(var(--text-base) * var(--own-text-scale, 1));
@@ -204,6 +334,12 @@
   list-style: none;
 }
 
+/* Text is as large wherever the reader puts it. */
+.own-panel-info,
+.own-panel-rows {
+  font-size: calc(var(--text-lg) * var(--own-text-scale, 1));
+}
+
 /* --- The rows of buttons --- */
 .own-panel-rows {
   display: flex;
@@ -220,6 +356,16 @@
   display: flex;
   align-items: stretch;
   gap: var(--gap-buttons);
+}
+.own-panel-part + .own-panel-rows {
+  margin-top: var(--gap-buttons);
+}
+/* Under More a button can be left alone in its row when the others are moved away: it does not get as wide as the panel. */
+.own-panel-more .own-panel-place:only-child:not(.own-panel-place-plain) {
+  flex: 0 1 auto;
+}
+.own-panel-more .own-panel-place:only-child > .panel-button:not(.own-button-shows, .own-button-icon) {
+  padding-inline: var(--space-6);
 }
 /* Its least width is the one that word-panel/room.ts counts with, so what the reader saw fit there fits here. */
 .own-panel-place {
