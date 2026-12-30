@@ -141,6 +141,9 @@ input[type='range'] {
   background: var(--bg);
   box-shadow: none;
 }
+.app-header {
+  background: var(--desk);
+}
 
 .app-header,
 .ref-toolbar {
