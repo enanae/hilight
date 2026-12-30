@@ -53,7 +53,10 @@ textarea {
 }
 .search-field > input {
   width: 100%;
-  padding-inline: calc(var(--space-5) + 18px + var(--space-4)) var(--target-min);
+  padding-inline: calc(var(--space-5) + 18px + var(--space-4)) var(--space-5);
+}
+.search-field:has(> .search-field-clear) > input {
+  padding-inline-end: var(--target-min);
 }
 /* The app's own clear ×, in place of the browser's, which only some devices draw. 44 px to press. */
 .search-field > input::-webkit-search-cancel-button {

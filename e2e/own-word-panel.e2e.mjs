@@ -204,10 +204,12 @@ export async function undoGivesBackThePanelFromBefore(ctx) {
 /** Ane, 29 Dec 2026: who already uses HiLight keeps the panel they have, until they change it themselves. */
 export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
   const choices = `localStorage.setItem('hilight-word-sheet-definition', 'tap')`;
-  const page = await openCasa(ctx, { setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
-  // The article is there once the word has been looked up, which fetching ahead may have done between the two openings.
-  const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/^la\s+/, '').replace(/\s*Definition loaded\.$/, ''));
+  const page = await openCasa(ctx, { formTables: 'real', setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
+  const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/\s*Definition loaded\.$/, ''));
   const isOwn = () => page.evaluate(() => document.querySelector('.hl-popup .own-panel, .hl-popup [data-panel-part]') !== null);
+  // The article is written out once the tables of word forms have come.
+  const withArticle = () => page.waitFor(() => /^la\s+casa\s+Show definition/.test(window.__e2e.popup()?.innerText ?? ''), { message: 'the panel of la casa' });
+  await withArticle();
   const before = await drawn();
   assert.equal(await isOwn(), false);
   assert.match(before, /Show definition/, 'what was chosen in Settings holds');
@@ -219,7 +221,7 @@ export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
   await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel is closed' });
   const word = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(word.x, word.y);
-  await page.waitFor(() => /Show definition/.test(window.__e2e.popup()?.innerText ?? ''), { message: 'the panel of casa' });
+  await withArticle();
   assert.equal(await isOwn(), false, 'only looking at the editor changes nothing');
   assert.equal(await drawn(), before);
 }
