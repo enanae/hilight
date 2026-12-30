@@ -5,7 +5,7 @@
  * removed, is a page of its own (HomeBooks.tsx).
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { loadPractice } from '../../practice/store';
 import type { ShelfBook } from '../../vocab/db';
@@ -158,19 +158,28 @@ export function HomeBand({ inView, onBrowse }: { inView: boolean; onBrowse(): vo
         <b>{label}</b>
         {book && <span id="home-go-title" lang={book.language}>{book.title}</span>}
       </button>
-      {/* What is left for today goes through all the saved words: not while a book covers the page. */}
-      {inView && <PractiseButton />}
+      <PractiseButton inView={inView} />
     </div>
   );
+}
+
+function PractiseButton({ inView }: { inView: boolean }): JSX.Element | null {
+  // Not read yet when a book was opened at the start (main.tsx).
+  useEffect(() => {
+    if (inView) void loadPractice();
+  }, [inView]);
+  // What is left for today goes through all the saved words: not while a book covers the page. The button keeps what it
+  // said last, so that it is still there while the book just opened slides up over it.
+  const last = useRef<JSX.Element | null>(null);
+  if (inView) last.current = todaysRound();
+  return last.current;
 }
 
 /**
  * One round (practice-round.ts): the words and phrases due, or the new ones from the reader's reading, never the size of
  * the whole pile. It starts at once. With nothing left for today it says so, and opens Practice.
  */
-function PractiseButton(): JSX.Element {
-  // Not read yet when a book was opened at the start (main.tsx).
-  useEffect(() => void loadPractice(), []);
+function todaysRound(): JSX.Element {
   // Counted again when the words or the phrases are read, and when Practice closes: an answer changes a record in place,
   // and Home went on offering "the 3 new words" just reviewed (interviews, 24 Dec 2026).
   void [vocabularyVersion.value, phrasesVersion.value, panel.value, modal.value];
