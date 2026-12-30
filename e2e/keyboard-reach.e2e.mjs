@@ -157,7 +157,8 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
 
   // Practice: L, then the arrows choose what to practise, and Enter starts it.
   await page.key('l');
-  await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'L opened Practice' });
+  // Shown once the pages ahead are read (PracticeView, startReady): before that, their row can still come in.
+  await page.waitFor(() => document.querySelector('#practice-column:not(.not-ready) .practice-start'), { message: 'L opened Practice' });
   let cell = await chosenCell();
   assert.ok(cell && cell.pressed === 'true' && cell.ring, `focus starts on the chosen choice, with its ring (${JSON.stringify(cell)})`);
   const firstChoice = cell.text;

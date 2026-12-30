@@ -140,8 +140,11 @@ async function learnSomeWords(page) {
   await page.settled({ atLeast: 300 });
 }
 
+/** Every card asks the reader to remember: whether one can offer definitions to pick from depends on the words of the round. */
+const CARDS_TO_REMEMBER = "localStorage.setItem('hilight-practice-start-steps', JSON.stringify({ 1: 1 }))";
+
 export async function phonePracticeStandsStill(ctx) {
-  const page = await openBook(ctx, PHONE);
+  const page = await openBook(ctx, PHONE, CARDS_TO_REMEMBER);
   await learnSomeWords(page);
   const rows = `() => { const start = document.querySelector('.practice-content'); return start && getComputedStyle(start).opacity !== '0' ? { rows: start.querySelectorAll('.practice-source').length, moving: start.matches('.card-moving') } : null; }`;
   const { seen } = await frames(page, rows, () => page.openPlace('Practice'));
