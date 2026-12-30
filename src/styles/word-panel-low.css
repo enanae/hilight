@@ -49,7 +49,9 @@
   background: var(--panel-head);
   box-shadow: var(--shadow-up);
 }
-.word-panel-low-sheet[data-edge-moves] :is(.hl-popup-body, .word-panel-low) {
+/* What it holds is over its own top edge while a lower panel comes down. The class is written twice so that this counts for
+   a panel of the reader's own as well, whose body hides what does not fit (own-word-panel.css). */
+.word-panel-low-sheet.word-panel-low-sheet[data-edge-moves] :is(.hl-popup-body, .word-panel-low) {
   overflow: visible;
 }
 .word-panel-low {

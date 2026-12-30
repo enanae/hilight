@@ -50,8 +50,8 @@ export function ScrollsInPanel({ word, onResize, children }: { word: string; onR
       <div ref={box} class="own-panel-info" {...{ [SCROLLS_ITSELF]: true }} onScroll={look}>
         <div ref={inside}>{children}</div>
       </div>
-      <button type="button" class="own-panel-below" onClick={() => box.current?.scrollBy({ top: box.current.clientHeight - KEPT })}>
-        Scroll down to see the rest of the panel
+      <button type="button" class="own-panel-below" aria-label="Scroll down to see more of the panel" onClick={() => box.current?.scrollBy({ top: box.current.clientHeight - KEPT })}>
+        Scroll down to see more
         <Icon name="chevron-down" />
       </button>
     </div>

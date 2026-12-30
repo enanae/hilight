@@ -604,21 +604,23 @@ export async function thereIsOneColourAtThePanelsFoot(ctx) {
   assert.notDeepEqual(reading, editing);
 }
 
-/** The card for a phone held upright and the one beside the panel are placed in two ways, and one took the other's (code review, 30 Dec 2026). */
-export async function theListIsOnTheScreenWhenThePhoneIsTurned(ctx) {
-  const page = await openPanel(ctx, { width: 393, height: 852 });
+/** Turned with a list open, the panel lost its head and Done was cut off by the screen's edge (30 Dec 2026). */
+export async function doneIsInSightAndNoListIsOpenWhenThePhoneIsTurned(ctx) {
+  const page = await openPanel(ctx, { width: 402, height: 740 });
   await edit(page);
   await page.clickButton('Add', { within: '.edit-panel-bar' });
   await wait(page, SETTLED_MS);
-  const turn = async (width, height) => {
+  for (const [width, height] of [[874, 300], [402, 740]]) {
     await page.session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
     await wait(page, 900);
-    const box = await page.evaluate(() => {
-      const list = document.querySelector('.edit-panel-choices')?.getBoundingClientRect();
-      return list && { left: list.left, top: list.top, right: list.right, bottom: list.bottom };
+    const seen = await page.evaluate(() => {
+      const wholeOf = (selector) => {
+        const { x, y, top, bottom, width, height } = document.querySelector(selector).getBoundingClientRect();
+        const inside = [top + 2, bottom - 2].every((at) => document.elementFromPoint(x + width / 2, at)?.closest(selector));
+        return inside && y >= 0 && height > 0;
+      };
+      return { list: document.querySelector('.edit-panel-choices') !== null, done: wholeOf('.edit-panel-done'), word: wholeOf('.word-panel-low-line') };
     });
-    if (box) assert.ok(box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height && box.right - box.left > 200, `on ${width} x ${height}: ${JSON.stringify(box)}`);
-  };
-  await turn(852, 393);
-  await turn(393, 852);
+    assert.deepEqual(seen, { list: false, done: true, word: true }, `on ${width} x ${height}`);
+  }
 }

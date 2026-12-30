@@ -14,6 +14,21 @@
 .word-panel-low-card .edit-panel-foot {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
+/* On a phone on its side the panel and the bar can be higher than the screen. The panel scrolls there, and the bar with Done stays in sight. */
+@media (max-height: 500px) {
+  .word-panel-edited.word-panel-low-card {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .word-panel-edited.word-panel-low-card > .hl-popup-body {
+    flex: none;
+  }
+  .word-panel-low-card .edit-panel-foot {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+  }
+}
 /* An iPhone's own buttons have blue text. */
 :where(.edit-panel-foot, .edit-panel-over) :where(button) {
   color: inherit;

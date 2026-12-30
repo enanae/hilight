@@ -65,6 +65,12 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   useLayoutEffect(glide);
   // Whatever closes the panel ends the editing with it.
   useEffect(() => endChangingPanel, []);
+  // A list opened on a phone held upright has another place and shares the screen in another way when the phone is turned.
+  const wasBeside = useRef(beside);
+  useLayoutEffect(() => {
+    if (wasBeside.current !== beside) show(null);
+    wasBeside.current = beside;
+  }, [beside]);
   // Nothing is tilted when the reader has dragged something already.
   useEffect(() => void (!hasChangedPanel() && jiggle()), []);
 
@@ -109,7 +115,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
         <div class="edit-panel-over">
           <div class="edit-panel-dark" onClick={close} />
           {list && (
-            <ListCard key={`${list}-${beside}`} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside}>
+            <ListCard key={list} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside}>
               {inList[list]()}
             </ListCard>
           )}

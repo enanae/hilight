@@ -276,7 +276,7 @@ export async function whatIsLongScrollsInThePanel(ctx) {
   await page.waitFor(() => document.querySelector('[data-below="button"]') !== null, { message: 'the button that says there is more' });
   for (let press = 0; press < 6; press++) {
     if (!(await page.evaluate(() => document.querySelector('[data-below="button"]') !== null))) break;
-    await page.clickButton('Scroll down to see the rest of the panel', { within: '.hl-popup' });
+    await page.clickButton('Scroll down to see more of the panel', { within: '.hl-popup' });
     await wait(page, 400);
   }
   assert.equal(await page.evaluate(() => document.querySelector('[data-below="button"]')), null, 'at the end the button is gone');
@@ -297,4 +297,33 @@ export async function theWordStaysInSightInACardWithLittleRoom(ctx) {
   assert.ok(body <= 1, `only what is read under the word scrolls, not the whole card: ${body}`);
   assert.ok(card <= 0, 'the card is whole in the window');
   assert.ok(info >= 60, `there is room to read: ${info}`);
+}
+
+/** From a long word that was scrolled down to a shorter one, the word's line was not drawn until the panel's edge had come down (30 Dec 2026). */
+export async function theWordIsThereAtOnceAtNextFromAScrolledPanel(ctx) {
+  const texts = ['family', 'forms', 'sentence', 'history', 'note', 'definitions'];
+  const page = await openOwn(ctx, { ...PANEL, shown: texts, more: { ...PANEL.more, shown: [] } }, { formTables: 'real', motion: true, height: 740 });
+  await page.waitFor(() => document.querySelector('.own-panel-info').scrollHeight > document.querySelector('.own-panel-info').clientHeight + 20, { message: 'more to read than fits' });
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 400));
+  await wait(page, 200);
+  const pictures = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const popup = window.__e2e.popup();
+        const seen = [];
+        const look = () => {
+          if ('edgeMoves' in popup.dataset) {
+            const { x, y, width, height } = popup.querySelector('.word-panel-low-word').getBoundingClientRect();
+            seen.push({ y, drawn: document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.word-panel-low-line') !== null });
+          }
+          if (performance.now() < until) requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        const until = performance.now() + 900;
+        [...popup.querySelectorAll('button')].find((button) => window.__e2e.labelOf(button)?.startsWith('Next')).click();
+        requestAnimationFrame(look);
+      }),
+  );
+  assert.ok(pictures.length > 0, 'the panel goes to another height');
+  assert.ok(pictures.every(({ drawn }) => drawn), `the word can be seen in every picture: ${JSON.stringify(pictures)}`);
 }

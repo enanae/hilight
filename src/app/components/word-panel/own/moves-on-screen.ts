@@ -83,6 +83,8 @@ function moveToPlaces(): void {
     // All is measured before anything is set going, since a box is measured where it is drawn.
     slide(popup, risen);
     glideLayers(popup, was, layers, risen);
+    // It lay over other lines on the way.
+    if (Math.abs(risen) > 1) popup.querySelector('.own-panel-below')?.animate({ opacity: [0, 0] }, GLIDES);
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
 }
