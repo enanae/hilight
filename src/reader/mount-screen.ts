@@ -27,7 +27,7 @@ import type { createWordSteps } from './word-steps';
 
 export interface ScreenHost extends Pick<ReturnType<typeof createSectionMoves>, 'step' | 'stepPart'> {
   options: ReaderOptions;
-  reader: Pick<Reader, 'cycle' | 'marking' | 'nextSection' | 'pageForward' | 'pageBack'>;
+  reader: Pick<Reader, 'marking' | 'nextSection' | 'pageForward' | 'pageBack'>;
   open: OpenSection;
   rtl: ReadonlySignal<boolean>;
   vertical: ReadonlySignal<boolean>;
@@ -107,16 +107,10 @@ function chapterRowsAround({ options, reader, open, vertical, step, stepPart }: 
   });
 }
 
-function listenForGestures({ options, reader, rtl, vertical, steps, followLink }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop {
+function listenForGestures({ options, reader, rtl, vertical, followLink }: ScreenHost, scroller: HTMLElement, view: SectionView): Stop {
   const { onTapWord, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, onRingStart, onRingMove, onRingEnd, gestureScheme } = options;
   return listenForPageGestures(view.content, {
-    onTap: (span, finger) => {
-      if (onTapWord?.(span, finger)) return;
-      // A name or a grammar word has no status to change; a long press still defines it.
-      if (!isVocabularySpan(span)) return;
-      steps.startAt(span);
-      void reader.cycle(span);
-    },
+    onTap: (span, finger) => onTapWord?.(span, finger),
     onDefine,
     ...(onSelect && { onSelect }),
     ...(onSelectCancel && { onSelectCancel }),

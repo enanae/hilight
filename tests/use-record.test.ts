@@ -134,13 +134,13 @@ describe('the use record', () => {
       await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
       expect(todayCounts()).toEqual({ 'tap-level': 1 });
       definition.value = popup('casa');
-      await setLevelBy('button', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
-      await setLevelBy('key', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 1 }])));
+      await setLevelBy('button', span, 2, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+      await setLevelBy('key', span, 1, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 1 }])));
       definition.value = null;
-      await setLevelBy('ring', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+      await setLevelBy('ring', span, 2, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
       expect(todayCounts()).toEqual({ lookup: 1, 'tap-level': 1, 'popup-level': 1, 'key-level': 1, 'ring-level': 1 });
       // A change that changes nothing is not announced, and its source is not used by a later change with none.
-      await setLevelBy('button', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+      await setLevelBy('button', span, 2, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
       await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
       expect(todayCounts()['popup-level']).toBe(1);
       span.parentElement!.remove();

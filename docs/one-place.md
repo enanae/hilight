@@ -76,6 +76,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `toggleName` in `src/app/word-mode.ts`: by its own sentence, `src/app/name-guess.ts`; when it begins the sentence, by the whole book, `mostlyNames` in `src/text/book-names.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
+| Which word a level pressed in the word panel goes to; the word shows the same level whether it is selected or not | `src/app/context-word.ts`, with `wordOfMeaning` in `src/app/components/word-panel/senses.ts` | `tests/level-agreement.test.ts`, `e2e/level-when-selected.e2e.mjs` |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | Which pages of the open book count as read: for the sentence on a card in Practice, and for the words on the Family page | `src/app/pages-read.ts` | `tests/card-sentence-read.test.ts`, `tests/pages-read.test.ts` |
 | Which words of a family the reader has read, which come later in the book, and which are not in it, and in what order they are shown | `src/families/family-places.ts` | `tests/family-places.test.ts` |

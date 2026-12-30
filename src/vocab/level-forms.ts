@@ -154,7 +154,7 @@ export function createLevelForms(store: FormStore): LevelForms {
       if (levelFormOf(store, language, word, formWithoutLookups) !== shown) store.keepReading(language, word, shown);
     },
     rowOf: (language, saved) => (itself(language, saved) || isOwnRow(store, language, saved) ? saved : levelFormOf(store, language, saved)),
-    subscribe: (listener) => store.subscribe((language, words, all) => follows(language) && listener(language, withNounForms(store, language, words), all)),
+    subscribe: (listener) => store.subscribe((language, words, all, reread) => follows(language) && listener(language, withNounForms(store, language, words), all, reread)),
     relatedForms: (language, form) => (follows(language) ? followers(language, form, (spelling) => store.relatedForms(language, spelling)) : []),
     useSaved: (saved) => store.useSaved(saved),
     settled: (language) => !follows(language) || store.settled(language),

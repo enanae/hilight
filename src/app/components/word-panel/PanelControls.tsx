@@ -12,7 +12,6 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../phrase-selection';
 import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
-import { levelHere } from '../../context-word';
 import { stopAtKnown, markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../book-reader';
@@ -47,7 +46,7 @@ export function useWordLevel(word: string): Level {
     redraw((n) => n + 1);
     return stop;
   }, []);
-  return levelHere(language.value, word);
+  return vocabulary.level(language.value, word);
 }
 
 /**

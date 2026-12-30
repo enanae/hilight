@@ -447,7 +447,7 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
   // No message follows (Ane, 9 Dec): the word's mark shows the level, and the page's live region says it (level-source.ts).
-  void setLevelBy(source, word, () => reader.setLevel(word, level));
+  void setLevelBy(source, word, level, () => reader.setLevel(word, level));
   if (move) stepAfterMark(word, level);
 }
 

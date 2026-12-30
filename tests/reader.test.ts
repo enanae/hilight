@@ -373,11 +373,11 @@ describe('a right-to-left language with no direction in the book', () => {
 });
 
 describe('words and levels', () => {
-  it('a tap cycles the word and the vocabulary change repaints and recounts', async () => {
+  it('a level given to a word repaints and recounts', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    fire(span('world'), 'click');
-    await vi.waitFor(() => expect(span('world').dataset.level).toBe('1'));
+    await reader.setLevel(span('world'), reader.levelAfter(span('world')));
+    expect(span('world').dataset.level).toBe('1');
     expect(vocabulary.set).toHaveBeenCalledWith('en', [{ word: 'world', level: 1 }]);
     expect(reader.counts.value).toEqual({ 0: 3, 1: 1, 2: 1 });
   });
@@ -539,8 +539,8 @@ describe('words and levels', () => {
     }
   });
 
-  it('a tap the word-by-word mode takes does not change the level', async () => {
-    const onTapWord = vi.fn(() => true);
+  it('a click on a word is told to the app, and changes no level by itself', async () => {
+    const onTapWord = vi.fn();
     const other = createReader({ vocabulary, onDefine, onTapWord });
     const otherScroller = document.createElement('div');
     const otherHost = document.createElement('div');
@@ -740,10 +740,10 @@ describe('crossing into a section with no word to stop at', () => {
 });
 
 describe('where the word-by-word mode starts, and crossing sections', () => {
-  it('starts at the word last tapped', async () => {
+  it('starts at the word last clicked', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    fire(span('today'), 'click');
+    reader.stepsStartAt(span('today'));
     expect(reader.firstStop()?.span.textContent).toBe('today');
   });
 

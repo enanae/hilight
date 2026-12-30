@@ -651,6 +651,8 @@ export function writeBooks(dir) {
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     // A form of птах "bird" that is a rarer noun of its own too, also "bird" (Ane, 28 Dec 2026).
     ukrainianBird: oneChapterBook('uk', 'Розділ перший', 'Вони вирішили зліпити птаха з воску. Хлопчики винесли того птаха на гору. На світанку птах злетів у небо.'),
+    // Ane, 30 Dec: свої, a form of свій with a definition of HiLight's own.
+    ukrainianOwn: oneChapterBook('uk', 'Розділ перший', 'Люди калічили свої босі ноги об уламки скла. Вони мили свої руки.'),
     // Forms of one pronoun, я "I".
     germanMe: oneChapterBook('de', 'Erstes Kapitel', 'Ich warte im Garten. Mein Bruder sieht mich nicht. Er hört mich auch nicht.'),
     russianMe: oneChapterBook('ru', 'Глава первая', 'Мама любит меня. Она дала мне книгу. Папа видит меня.'),

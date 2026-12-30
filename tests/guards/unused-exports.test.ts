@@ -38,7 +38,6 @@ const ONLY_FOR_TESTS_AND_TOOLS: readonly string[] = [
   'kiwiAnalyser',
   'languageParadigms',
   'lastDays',
-  'levelWordOf',
   'loadTableTexts',
   'parseExpressions',
   'parseFamilies',
