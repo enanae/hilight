@@ -37,6 +37,14 @@ export function sendOff(element: HTMLElement, dx: number, speed: number, drawn: 
   return going;
 }
 
+/** A copy starts at its top: its parts are scrolled as the parts of `original` are. */
+function keepScrolled(original: HTMLElement, copy: HTMLElement): void {
+  const copies = copy.querySelectorAll('*');
+  original.querySelectorAll('*').forEach((part, i) => {
+    if (part.scrollTop > 0) copies[i]!.scrollTop = part.scrollTop;
+  });
+}
+
 /**
  * As sendOff, with a copy of `card`: what comes after it can be in its place at once, and the reader's next press or
  * swipe waits for nothing. Called before the card changes, with the card in its place.
@@ -47,6 +55,7 @@ export function sendCopyOff(card: HTMLElement, dx: number, speed: number, drawn:
   const place = card.getBoundingClientRect();
   Object.assign(copy.style, { position: 'absolute', inset: '0 auto auto 0', width: `${place.width}px`, height: `${place.height}px`, margin: '0', zIndex: '2' });
   card.after(copy);
+  keepScrolled(card, copy);
   const laid = copy.getBoundingClientRect();
   Object.assign(copy.style, { left: `${place.left - laid.left}px`, top: `${place.top - laid.top}px` });
   sendOff(copy, dx, speed, drawn, () => copy.remove());

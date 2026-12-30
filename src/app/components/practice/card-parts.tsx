@@ -237,13 +237,13 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   );
 }
 
-/** The room of a typical card's definitions, as grey bars (definition-popup.css, .hl-ph-line); a screen reader hears "Looking up". */
-export function CardPlaceholder() {
+/** The room of a typical card's definitions, as grey bars (definition-popup.css, .hl-ph-line); a screen reader hears "Looking up". `lines`: fewer, where the definitions have less room. */
+export function CardPlaceholder({ lines = 3 }: { lines?: number }) {
   return (
     <div class="practice-defs hl-placeholder">
       <span class="visually-hidden">Looking up…</span>
       <ul class="hl-popup-defs hl-ph-list" aria-hidden="true">
-        {['90%', '75%', '55%'].map((width) => (
+        {['90%', '75%', '55%'].slice(0, lines).map((width) => (
           <li key={width}>
             <span class="hl-ph-line" style={{ width }} />
           </li>

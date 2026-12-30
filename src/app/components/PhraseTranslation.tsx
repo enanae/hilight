@@ -312,7 +312,7 @@ export function PhraseTranslation({
   return (
     // The download question with its buttons is shown whole where a card has room for it (wholeHeight in popup-place.ts).
     <div class={compact ? 'phrase-translation phrase-translation-compact' : 'phrase-translation'} data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
-      {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating…</p>}
+      {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint hl-wait-words">Translating…</p>}
       {!onWorking && state.kind === 'working' && state.progress !== null && (
         <p class="hint">
           {/* The low word panel's line is one line wide: the language is the book's, and the number is what matters. */}

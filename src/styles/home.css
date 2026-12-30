@@ -1,6 +1,11 @@
 /* === Home for a reader with books (Home.tsx; Ane, 29 Dec 2026, numbers 2 and 23) ===
    On the desk tone: the book being read in a card with a strip of its cover's colour, the other books as covers, and
    the backups and the words as rows of a card. Two large buttons at the foot. */
+/* Where the words of a row begin, after its icon: the hairlines and what is said under a row begin there too. */
+.home,
+.start-another {
+  --row-text: 56px;
+}
 .home {
   display: flex;
   flex-direction: column;
@@ -19,7 +24,9 @@
 /* The book being read. Its title, how far, and the text of the page where the reader stopped. */
 .home-first {
   --lines: 3;
-  display: block;
+  /* At the top of the card, also when the rows beside it on a laptop are higher. */
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: 100%;
   padding: 16px 16px 16px 24px;
@@ -113,14 +120,14 @@
 }
 .home-backups-message {
   flex: 1 1 100%;
-  padding-inline: 16px;
+  padding: 0 16px var(--gap-rows) var(--row-text);
 }
 /* Many words that the browser deletes after a week, in no backup (Ane, 15 Dec): in the warning colour, the button below. */
 .home-backups-risk > .start-row {
   flex-basis: 100%;
 }
 .home-backups-risk > .btn {
-  margin: 0 0 var(--gap-rows) var(--gap-groups);
+  margin: 0 0 var(--gap-rows) var(--row-text);
 }
 .home-backups-risk :is(small, .icon) {
   color: var(--danger);
@@ -208,13 +215,14 @@
   .home {
     display: grid;
     grid-template-columns: 3fr 2fr;
-    align-items: start;
   }
   .home-head,
   .home-covers {
     grid-column: 1 / -1;
   }
   .home > .start-group-card {
+    /* As high as the book beside it: the rows share the height. */
+    display: grid;
     grid-column: 2;
     grid-row: 2;
   }
