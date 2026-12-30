@@ -106,6 +106,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What the places in the app are called | `src/app/place-names.ts` | `tests/guards/one-place.test.ts`, `tests/place-names.test.ts` |
 | How long a press may be the second of a double press, on a new control or a red button | `src/app/press-guard.ts` | `tests/press-guard.test.ts` |
 | When the book takes no press, as its card slides | `src/app/press-guard.ts` | `tests/press-guard.test.ts`, `e2e/motion-on.e2e.mjs` |
+| Where the page's edge is in the launch picture an icon was made with | the number in `start_url` in `public/manifest.webmanifest`, read by the boot script in `index.html`; the glide in `src/styles/loading.css` | `tests/start-path.test.ts`, `loading-page:phoneOlderIconGlidesFromItsLaunchPicture` |
 | How long a wait goes on before it is shown | `src/app/use-arrives-after-wait.ts`, and `--wait-shown` for the CSS; the steps of opening a book: `STEPS_WAIT_MS` in `src/app/cover.ts`, and `--opening-steps-shown` for index.html's page | `tests/guards/one-place.test.ts`, `tests/opening-note.test.ts` |
 | What a book is called, on every screen: the name the reader gave it, or the title found inside it, or its own | `src/app/book-titles.ts`; a book on the shelf is renamed with it | `tests/guards/one-place.test.ts`, `e2e/screens-agree-on-saved.e2e.mjs` |
 | Which phrases were saved in a reading session, for the Reading log and the chapter's end | `phrasesOf` in `src/app/diary.ts` | `e2e/screens-agree-on-saved.e2e.mjs` |

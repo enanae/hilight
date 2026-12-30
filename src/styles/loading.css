@@ -10,6 +10,44 @@
   background: var(--bg);
 }
 
+/* === An icon made with 2.5.0 or earlier ===
+   Its launch picture has the page's edge 34 px lower on every iPhone and iPad (the page was moved up on 28 Dec 2026), and
+   iOS never fetches another (tried on iOS 27.2 with a new file name, 30 Dec). So the desk begins where that picture has
+   it, and glides up once to the page's own edge. It lies over the page, whichever draws it by then, its line too, and lets
+   it through below its round corners. It waits until iOS has faded its picture out: before that, the old edge shows as well. */
+.older-picture-edge {
+  --lower: 34px;
+  --picture-gone: 0.25s;
+  display: none;
+}
+[data-older-picture] .older-picture-edge {
+  position: fixed;
+  inset: 2rem 0 auto; /* under .boot-toolbar */
+  z-index: calc(var(--z-menu) + 1); /* over .running-head, which draws the page's line */
+  display: block;
+  height: calc(var(--lower) + var(--layer-radius));
+  overflow: hidden;
+  pointer-events: none;
+  animation: hl-gone 1ms linear calc(var(--picture-gone) + var(--dur-panel)) forwards;
+}
+.older-picture-edge > i {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  box-shadow: inset 0 1px 0 var(--edge), 0 0 0 100px var(--desk);
+  animation: hl-from-older-picture var(--dur-panel) var(--ease-arrive) var(--picture-gone) backwards;
+}
+@keyframes hl-gone {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes hl-from-older-picture {
+  from {
+    translate: 0 var(--lower);
+  }
+}
+
 /* Letters that make Safari draw this frame at once (index.html). See-through and not hidden: Safari doesn't count
    letters with visibility: hidden, and drew nothing (tried in WebKit 2.52 with the script held back). */
 .boot-letters {

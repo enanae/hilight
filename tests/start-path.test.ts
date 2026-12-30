@@ -164,6 +164,7 @@ describe("index.html's frame before the script", () => {
   function paint(): void {
     document.documentElement.removeAttribute('data-boot');
     document.documentElement.removeAttribute('data-top');
+    document.documentElement.removeAttribute('data-older-picture');
     document.head.innerHTML = '<style>:root { --bg: #fbfaf7; --desk: #f0e7d4 }</style><meta name="theme-color" content="" />';
     document.body.innerHTML = body.replace(/<script[\s\S]*?<\/script>/g, '');
     new Function(script)();
@@ -188,6 +189,23 @@ describe("index.html's frame before the script", () => {
     localStorage.setItem(LAST_TITLE_KEY, 'Cuentos');
     paint();
     expect(band()).toEqual(['desk', '#f0e7d4']);
+  });
+
+  it("glides from the older launch picture's edge only as an icon without a number is pressed", () => {
+    localStorage.setItem(LAST_TITLE_KEY, 'Cuentos');
+    const glides = (search: string, standalone: boolean) => {
+      window.history.replaceState(null, '', `/hilight/${search}`);
+      vi.stubGlobal('navigator', { standalone });
+      paint();
+      vi.unstubAllGlobals();
+      return 'olderPicture' in document.documentElement.dataset;
+    };
+    expect(glides('', true)).toBe(true);
+    expect(glides('', false)).toBe(false);
+    // The number that new icons are given now.
+    const { start_url: address } = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')) as { start_url: string };
+    expect(glides(address.slice(2), true)).toBe(false);
+    window.history.replaceState(null, '', '/');
   });
 
   it('has letters enough for Safari to draw it before the script has come, none of them seen', () => {

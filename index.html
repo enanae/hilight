@@ -177,6 +177,8 @@
       <div class="boot-bottom"><span class="boot-title" dir="auto"></span></div>
     </div>
   </div>
+  <!-- Over the page while it glides from where an older icon's launch picture has its edge (loading.css). -->
+  <div class="older-picture-edge" aria-hidden="true"><i></i></div>
   <script>
     (function () {
       var title = null;
@@ -189,6 +191,10 @@
       if (title !== null) {
         root.setAttribute('data-boot', 'book');
         root.setAttribute('data-top', 'desk');
+        // iOS keeps the launch picture an icon was made with, whatever comes later. The icon says which one that is: the
+        // manifest's start_url is kept with it. Icons without a number have the picture of 2.5.0 or earlier.
+        var pressed = performance.getEntriesByType('navigation')[0];
+        if (navigator.standalone && !/[?&]icon=\d/.test(location.search) && !(pressed && pressed.type === 'reload')) root.setAttribute('data-older-picture', '');
       }
       // The status bar in the colour of what lies under it, as src/app/theme.ts keeps it from then on.
       var colour = getComputedStyle(root).getPropertyValue(title === null ? '--bg' : '--desk').trim();

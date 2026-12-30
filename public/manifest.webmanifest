@@ -3,7 +3,7 @@
   "short_name": "HiLight",
   "description": "Open a book (EPUB, PDF, Kindle, text or subtitles), track words you are learning, and build your vocabulary in every language you read.",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./?icon=3",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#fbfaf7",
