@@ -21,9 +21,12 @@ export async function openBook(ctx, size, setup = null, { language = 'de', chapt
   return page;
 }
 
-/** What `read` (run in the page) says after every frame drawn during `action` and a second after it, and `at`, when each was drawn, in ms. */
+/**
+ * What `read` (run in the page) says after every frame drawn during `action` and a second after it, and `at`, when each was
+ * drawn, in ms. It is read before anything else that waits, which may change the page to what nobody has seen yet.
+ */
 export async function frames(page, read, action) {
-  await page.evaluate(`(() => { const read = ${read}; const seen = (window.__seen = []); const look = () => { if (window.__seen !== seen) return; seen.push([document.timeline.currentTime, read()]); requestAnimationFrame(() => setTimeout(look)); }; look(); })()`);
+  await page.evaluate(`(() => { const read = ${read}; const seen = (window.__seen = []); const look = () => { if (window.__seen !== seen) return; seen.push([document.timeline.currentTime, read()]); requestAnimationFrame(() => scheduler.postTask(look, { priority: 'user-blocking' })); }; look(); })()`);
   await action();
   await pause(1000);
   const drawn = await page.evaluate(() => { const seen = window.__seen; window.__seen = null; return seen; });

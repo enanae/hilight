@@ -36,6 +36,7 @@ import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
 import { NO_DEFINITION } from './LookupFailed';
 import { isRightToLeft } from '../../../languages/writing';
+import { WaitWords } from '../WaitWords';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -243,7 +244,7 @@ export function DefinitionOnLine({ shown }: { shown: WordShown }): JSX.Element |
         )
       ) : (
         // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
-        <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
+        <span class={`word-panel-low-gloss${arrived ? ' hl-arrived' : ''}`} dir="auto">
           {lineText(result, sense, machine, word, lang, name?.kind === 'word')}
         </span>
       )}
@@ -463,7 +464,7 @@ export function NameButton({ name }: { name: LowName }) {
 function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null, word: string, lang: string, nameOffered = false): string | JSX.Element {
   // A compound's parts or an expression's name in the book's face, the English in the line's ("voks wax + barn child").
   if (sense) return <DefinitionText text={meaningParts(sense.text).gloss} word={word} lang={lang} />;
-  if (!result) return 'Looking up…';
+  if (!result) return <WaitWords>Looking up…</WaitWords>;
   // Read off the sentence translation: one line has room for its icon only, which says where it came from.
   if (machine) return <FromSentence text={machine} short />;
   // The dictionary has the word, but none of its senses is meant here: the line offers it as a name (round 9).
@@ -585,7 +586,7 @@ function SlotWordLine({ slot, lang }: { slot: SlotWord; lang: string }) {
   // The analyser's own definition comes first, as on the word's own line (wordSenses); then the dictionary's.
   const own = glossSenses(slot.gloss)[0];
   const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry, { language: lang, word }, types) : '';
-  const gloss = definition || (result === null ? 'Looking up…' : NO_DEFINITION);
+  const gloss = definition || (result === null ? <WaitWords>Looking up…</WaitWords> : NO_DEFINITION);
   const found = definition !== '';
   return (
     <div class="word-panel-low word-panel-low-slot" style={{ '--panel-book-size': `${fontSize.value}px` }}>

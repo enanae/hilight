@@ -8,6 +8,7 @@ import { FamilyTree } from './FamilyTree';
 import type { useWordPageStack } from './use-word-page-stack';
 import type { WordPageData } from './use-word-page';
 import { WordSheet } from './WordSheet';
+import { WaitWords } from '../WaitWords';
 
 interface Props {
   group: WordGroup;
@@ -35,7 +36,7 @@ export function WordPage({ group, lang, book, splitting, page, pages, back }: Pr
       family={
         // A language without family data has no Family tab at all (story Q7). A language with it has the tab from
         // the start, while its file still loads, so the tabs do not move under a finger on its way to Forms.
-        hasFamilies(lang) && page.families !== null ? (definition) => !page.families ? <p class="vt-word-empty">Looking up…</p> : (
+        hasFamilies(lang) && page.families !== null ? (definition) => !page.families ? <p class="vt-word-empty"><WaitWords>Looking up…</WaitWords></p> : (
           <FamilyTree
             definition={definition}
             data={page.families}

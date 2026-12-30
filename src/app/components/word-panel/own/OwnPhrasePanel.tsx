@@ -26,6 +26,7 @@ import { usePhraseDefinition } from '../use-phrase-definition';
 import { OwnPanel, type OwnPanelPlace } from './OwnPanel';
 import { faceOf } from './part-faces';
 import type { Subject } from './subject';
+import { WaitWords } from '../../WaitWords';
 
 export interface PhraseShown {
   text: string;
@@ -171,7 +172,7 @@ const PatternName = ({ name, definition, lang }: { name: string; definition: str
   </span>
 );
 
-const Waits = (): JSX.Element => <p class="own-panel-nothing">Translating…</p>;
+const Waits = (): JSX.Element => <p class="own-panel-nothing"><WaitWords>Translating…</WaitWords></p>;
 
 interface InEnglishProps {
   definition: ShownDefinition | null;

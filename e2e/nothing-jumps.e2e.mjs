@@ -76,10 +76,12 @@ export async function phoneFirstWordIsShownWithWhatItsFormAdds(ctx) {
 
 async function comesInUnderItsOwnTitle(page) {
   // The title that stands still over the page while it slides up: its own, or the list's, drawn as a copy.
-  const look = `() => document.querySelector('.card-band')?.innerText.trim() ?? null`;
+  const look = `() => document.querySelector('.card-band')?.textContent.trim() ?? null`;
   const { seen } = await frames(page, look, () => page.clickButton('Open in Vocabulary', { within: '.hl-popup' }));
   assert.equal(await page.evaluate(() => document.querySelector('.vt-word-top') !== null), true, 'the page is open');
-  assert.deepEqual(seen.filter((title) => title !== null && title.startsWith('Vocabulary')), [], 'the title of the list is never shown over it');
+  const titles = seen.filter((title) => title !== null);
+  assert.deepEqual(titles.filter((title) => title.startsWith('Vocabulary')), [], 'the title of the list is never shown over it');
+  assert.equal(titles.at(-1), await page.evaluate(() => document.querySelector('.vt-word-top').textContent.trim()), 'and it says the definition once that is known');
 }
 
 export async function phoneWordPageComesInUnderItsOwnTitle(ctx) {
@@ -94,6 +96,20 @@ export async function phonePhrasePageComesInUnderItsOwnTitle(ctx) {
   await marked.openWord(page, 'volvió');
   await page.settled({ atLeast: 600 });
   await comesInUnderItsOwnTitle(page);
+}
+
+/** Vocabulary goes down off the word panel: the page stood without it for a moment on the iPhone, and then it popped up. */
+export async function phoneWordPageClosesOffTheWordPanel(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.settled({ atLeast: 600 });
+  // A press goes through Vocabulary as it goes down, so what lies on top is read from the order they are drawn in.
+  const look = `() => { const [place, panel] = ['#vocab-panel', '.hl-popup'].map((part) => document.querySelector(part)); const level = (part) => Number(getComputedStyle(part).zIndex); return { closed: !place.matches('.open'), moving: place.matches('.card-moving'), panel: panel !== null, under: panel !== null && level(panel) < level(place) }; }`;
+  const { seen } = await frames(page, look, () => page.key('Escape'));
+  const closing = seen.filter(({ closed }) => closed);
+  assert.ok(closing.every(({ panel }) => panel), 'the word panel is there from the first picture');
+  assert.deepEqual([...new Set(closing.map(({ moving, under }) => `${moving} ${under}`))], ['true true', 'false false'], 'Vocabulary lies over it until it has gone down');
 }
 
 /** Marks the first words of the page as being learned, so that there is something to practise. */
@@ -117,7 +133,9 @@ export async function phonePracticeStandsStill(ctx) {
   const shown = new Set(counts.filter((count) => count !== null));
   assert.equal(shown.size, 1, `no row is put in once Practice is seen (${[...shown]} rows)`);
 
-  await page.clickButton('Warm up with', { partial: true });
+  const waits = `() => document.querySelector('.practice-choices-waiting') !== null`;
+  const { seen: waiting } = await frames(page, waits, () => page.clickButton('Warm up with', { partial: true }));
+  assert.ok(!waiting.includes(true), 'the first card is shown once it is known what it asks');
   await page.waitFor(() => document.querySelector('.practice-show'));
   await page.settled({ atLeast: 300 });
   // Where the word of each card stands, by the word.

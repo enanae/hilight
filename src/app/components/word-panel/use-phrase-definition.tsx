@@ -12,6 +12,7 @@ import { languageName } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
+import { WaitWords } from '../WaitWords';
 
 interface PhraseToDefine {
   text: string;
@@ -78,9 +79,10 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
   }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
   const working = fetching && progress !== null;
+  const waits = !working && (looking || made.kind === 'working');
   const standIn = working
     ? downloadingLine(progress, downloaded.current)
-    : looking || made.kind === 'working'
+    : waits
       ? 'Looking up…'
       : failure !== null && reason?.kind === 'download'
         ? 'Download failed. Try again.'
@@ -91,7 +93,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
   const whole =
     failure !== null && !working && reason?.kind === 'download'
       ? failure
-      : reason && !working && !looking && made.kind !== 'working'
+      : reason && !working && !waits
         ? noTranslationLine(reason, languageName(lang), saved)
         : standIn;
   const missing = shown === null && reason !== null;
@@ -114,7 +116,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
             <span>{standIn}</span>
           </span>
         ) : (
-          standIn
+          waits ? <WaitWords>{standIn}</WaitWords> : standIn
         )}
       </span>
     );

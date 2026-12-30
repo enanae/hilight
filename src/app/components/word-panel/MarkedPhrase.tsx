@@ -24,6 +24,7 @@ import { MoreExamples, useExamples, type Example } from './MoreExamples';
 import { DefinitionBox, useBackFromLink, useLineTranslation } from './PhraseDefinition';
 import { ShowDefinitionButton } from './ShowDefinition';
 import { useInEnglish, useTranslationSupport } from './use-in-english';
+import { WaitWords } from '../WaitWords';
 
 const EXAMPLES_ID = 'marked-phrase-examples';
 const NO_EXAMPLES: readonly Example[] = [];
@@ -120,7 +121,7 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
             {row && savedPattern(row) ? mainSense(definition.shown) : definition.shown}
           </p>
         ) : (
-          waiting && <p class="marked-phrase-definition hl-wait-words">Looking up…</p>
+          waiting && <p class="marked-phrase-definition"><WaitWords>Looking up…</WaitWords></p>
         )}
         {definition && english && <SentenceInEnglish english={english} at={placeIn(phrase)} />}
       </div>

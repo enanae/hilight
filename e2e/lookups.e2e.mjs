@@ -294,15 +294,15 @@ export async function aSlowDefinitionSaysLookingUpOnlyAfterAMoment(ctx) {
   await page.longPress(casa.x, casa.y);
   const early = await page.waitFor(
     () => {
-      const gloss = window.__e2e.popup()?.querySelector('.word-panel-low-gloss');
-      return gloss && { text: gloss.textContent, opacity: getComputedStyle(gloss).opacity, delay: getComputedStyle(gloss).animationDelay };
+      const words = window.__e2e.popup()?.querySelector('.word-panel-low-gloss .hl-wait-words');
+      return words && { text: words.textContent, opacity: getComputedStyle(words).opacity, delay: getComputedStyle(words).animationDelay };
     },
     { message: 'the low line' },
   );
   assert.equal(early.text, 'Looking up…');
   assert.equal(early.opacity, '0', 'not shown at first');
   assert.equal(early.delay, '0.4s', 'it waits --wait-shown before it shows');
-  await page.waitFor(() => getComputedStyle(window.__e2e.popup().querySelector('.word-panel-low-gloss')).opacity === '1', { message: '"Looking up…" shows after a moment' });
+  await page.waitFor(() => getComputedStyle(window.__e2e.popup().querySelector('.word-panel-low-gloss .hl-wait-words')).opacity === '1', { message: '"Looking up…" shows after a moment' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent !== 'Looking up…', { message: 'the definition', timeout: 10_000 });
   assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-gloss').classList.contains('hl-arrived')), 'the definition ends the seen wait with a fade');
   await page.close();

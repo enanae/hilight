@@ -138,8 +138,9 @@ async function start(): Promise<void> {
   // Practice opens before its words are read, and Start comes with them.
   const button = await screen.findByRole('button', { name: /^(Start|Warm up) with/ });
   await act(() => void fireEvent.click(button));
-  // Every word of the session is looked up when it starts.
+  // Every word of the session is looked up when it starts, and its first card is shown once it is known what it asks.
   await lookupsSettle();
+  await waitFor(() => expect(document.querySelector('.practice-dots')).not.toBeNull());
 }
 
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practice-choice')].map((b) => b.textContent!.replace(/^\d\s*/, ''));

@@ -25,6 +25,7 @@ import { useBookScan } from '../vocab/use-book-scan';
 import { backUp } from './BackupPages';
 import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { CardSection, FactRow, QuestionFact } from './parts';
+import { WaitWords } from '../WaitWords';
 
 interface GoesTo {
   onGo(page: SettingsPage): void;
@@ -110,7 +111,7 @@ export function ResetWordsPage({ onGo }: GoesTo): JSX.Element {
       <div class="card-section-card">
         <div class="settings-row-block question-block">
           <p class="question-title" role="status">
-            {count === null ? 'Counting the words in this book…' : count === 0 ? `You have no words with a level ${where}.` : `Set ${wordsText(count)} ${where} back to Unknown?`}
+            {count === null ? <WaitWords>Counting the words in this book…</WaitWords> : count === 0 ? `You have no words with a level ${where}.` : `Set ${wordsText(count)} ${where} back to Unknown?`}
           </p>
           {about === 'book' && count !== null && count > 0 && <p class="block-text">{sameLevelEverywhere(count, total, languageName(code))}</p>}
           {count !== 0 && (
