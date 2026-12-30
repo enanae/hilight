@@ -771,7 +771,8 @@
   font-size: var(--text-lg);
 }
 
-/* While dragged, the answer the card heads for sits half above its top corner, ink on a soft fill. */
+/* While dragged, the answer the card heads for sits half above its top corner, ink on a soft fill. It is the corner
+   that leaves the screen last, so that the answer is read all the way (Ane, 30 Dec: it went "outside of frame"). */
 .sort-pass .sort-swipe-label {
   top: 0;
   display: inline-flex;
@@ -787,13 +788,11 @@
   box-shadow: 0 1px 3px rgb(40 30 10 / 0.12);
 }
 .sort-pass .sort-swipe-yes {
-  left: auto;
-  right: var(--space-5);
+  left: var(--space-5);
   color: var(--text);
 }
 .sort-pass .sort-swipe-no {
-  right: auto;
-  left: var(--space-5);
+  right: var(--space-5);
   padding: 4px 12px 4px 8px;
   color: var(--text);
 }

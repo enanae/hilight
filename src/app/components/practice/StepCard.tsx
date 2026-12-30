@@ -446,12 +446,11 @@ function OutOfReach({ word, level, lang, onSkip, onRetry }: Pick<WordCardProps, 
 const askingFor = (word: string, entry: DictionaryEntry, lang: string) => withHidden(wholeMeaning(entry, lang) ?? word, [word, wordOfEntry(entry, word)]);
 
 export function WordCard(props: WordCardProps): JSX.Element {
-  const { lang, word, level, step } = props;
+  const { lang, word, level, step, result } = props;
   const { text: sentence, searched, wordFound } = useCardSentenceSearch(word, lang, props.findSentence);
   // The sense that fits the sentence comes first already (PracticeView); the translation stands in when the dictionary has nothing.
   const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null;
   const translations = useSentenceTranslations(around, lang);
-  const result = props.result;
   const meant = result?.ok && hasMeanings(result.entry);
   const fromSentence = result !== null && !meant ? wordFromSentence(translations, around?.word) : null;
   // The definition of the form in the sentence stands beside that form: "on purpose" is apposta, not apporre.

@@ -1,8 +1,9 @@
 /**
  * Vocabulary (stories VT1 to VT16): the reader's words, those of the open book or all saved when none is open, by
  * dictionary form. Two surfaces: a top bar and a bottom bar that stay put on the desk tone, and the list between them
- * on paper, which alone scrolls (VT16). The top bar holds the title with Words / Phrases, the search with Choose, the
- * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
+ * on paper, which alone scrolls (VT16). The top bar holds the title with Words / Phrases, the search with Choose, and the
+ * order (Recent, Most frequent, A to Z); the bottom bar the level row and Close. How much of the book is Known is in the
+ * reading page's bottom bar and the Reading log, not here (Ane, 30 Dec).
  */
 import { useBookScan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
@@ -12,7 +13,6 @@ import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { KNOWN, type Level } from '../../types';
 import { ReviewSheet } from './vocab/ReviewSheet';
-import { useCoverageOf } from '../book-coverage';
 import { sittings } from '../diary';
 import { ActionMenu } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
@@ -56,7 +56,6 @@ import { ListRows } from './vocab/ListRows';
 import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
 import { choosePhraseLevel } from './vocab/phrase-changes';
-import { ShareRoom } from './vocab/ShareRoom';
 import { IgnoredRow, useIgnoredList } from './vocab/IgnoredRow';
 import { FindNames } from './vocab/FindNames';
 import { MARKED_HOW } from './vocab/marked-filter';
@@ -107,7 +106,6 @@ export function VocabPanel(): JSX.Element {
 
   const scan = useBookScan(open, book, lang, splitting);
   const index = scan?.index ?? null;
-  const bookWords = index?.words ?? null;
 
   // The cached dictionary forms; the missing ones of saved words are fetched for the rows on screen.
   const { lemmas, loaded: lemmasLoaded, known: lemmasKnown } = useLemmas(open, lang, panelElement);
@@ -125,8 +123,6 @@ export function VocabPanel(): JSX.Element {
   const { listWaits, pageOnly } = useListWaits({ sideBySide, coming: sought.cardPageComing, covering: entries.length > 0 && openedFromCard.current });
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
-  // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
-  const coverage = useCoverageOf(book ? bookWords : null, lang, listVersion);
   // A filter for a level that was removed falls back to All; so does Known in Most frequent, which leaves Known out.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -219,9 +215,6 @@ export function VocabPanel(): JSX.Element {
   const { inScroll, searchBelow, kindBesideTitle, barsFolded, shortcuts, goToSearch } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
   const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
-  const shareShown = !showingPhrases && !search;
-  const shareWaiting = shareShown && book !== null && coverage === null;
-  const shareLine = shareShown && (shareWaiting || (coverage && coverage.total > 0)) ? <ShareRoom coverage={coverage} book={book} reading={reading} /> : null;
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
@@ -262,8 +255,7 @@ export function VocabPanel(): JSX.Element {
       choosing={choosing}
       covered={covered}
       searchRow={!searchBelow && searchRow}
-      shareLine={!inScroll && shareLine}
-      reading={shareWaiting ? '' : reading}
+      reading={reading}
       refilter={refilter}
     />
   );
@@ -289,7 +281,6 @@ export function VocabPanel(): JSX.Element {
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={scroll.onListScroll} onWheel={onListTouched} onTouchMove={onListTouched} onPointerDown={onListTouched} onKeyDown={onListTouched}>
         {inScroll && topParts}
-        {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
           <ListRows

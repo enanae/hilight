@@ -86,9 +86,9 @@ function orders(): { labels: string[]; chosen: string | undefined } {
   return { labels: buttons.map((b) => b.textContent ?? ''), chosen: buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? undefined };
 }
 
-/** Wait for the book's scan, which the share line "54% of this book's text you marked Known" shows. */
+/** Wait until the book is read through: "Reading through the book…" is gone. How much of it is Known is not said here (Ane, 30 Dec). */
 async function scanned(): Promise<void> {
-  await waitFor(() => expect(document.querySelector('.vt-share')).toBeTruthy());
+  await waitFor(() => expect(document.querySelector('.vocab-scan-status')).toBeNull());
 }
 
 function listedWords(): string[] {
@@ -132,9 +132,8 @@ describe('VocabPanel with saved words', () => {
     panel.value = 'vocab';
     await waitFor(() => expect(listedWords().sort()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
-    // Words or Phrases in the title row (VT1); without a book no share of the book and no Most frequent (VT12).
+    // Words or Phrases in the title row (VT1); without a book no Most frequent (VT12).
     expect([...screen.getByRole('group', { name: 'Show' }).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Words', 'Phrases']);
-    expect(document.querySelector('.vt-share')).toBeNull();
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
     // Without a book the search looks through the saved words.
     expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 Spanish words');
