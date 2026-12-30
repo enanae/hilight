@@ -1,7 +1,15 @@
 {
-  "branch": "claude/project-thread-7vcjkq",
-  "why": "The name of a word panel is seen above the keyboard on a phone on its side (30 Dec 2026), round 2: the Mac of round 1 never got to the first page",
+  "branch": "claude/project-thread-qe8p7p",
+  "why": "Open in book stayed where Ane was reading (30 Dec 2026)",
   "runs": [
-    { "probe": "typing.js", "pack": "es-side" }
+    {
+      "probe": "open-in-book.js",
+      "pack": "es"
+    },
+    {
+      "probe": "open-in-book.js",
+      "pack": "es",
+      "mac": "xcode-27"
+    }
   ]
 }
