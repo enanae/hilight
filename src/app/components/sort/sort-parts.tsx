@@ -137,7 +137,7 @@ export function SortedWord({ item, lang, class: className }: { item: SortItem; l
   const outcome = outcomeNow(lang, item.word);
   if (isIgnored(outcome)) return <span class={`${className} sort-ignored-word book-lang`}>{shownWord(item)}</span>;
   return (
-    <PanelWord word={item.word} level={outcome.level} lang={lang} class={`${className} book-lang`}>
+    <PanelWord key={item.word} word={item.word} level={outcome.level} lang={lang} class={`${className} book-lang`}>
       {shownWord(item)}
     </PanelWord>
   );
