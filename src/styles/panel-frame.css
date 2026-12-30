@@ -557,7 +557,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   border-top: 0;
   background: var(--desk);
 }
-.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + *,
+.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + :not(.panel-resizer),
 .frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last,
 .vocab-panel.frame > .vt-bottom {
   position: relative;
@@ -565,7 +565,7 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
   isolation: isolate;
   background: var(--paper);
 }
-.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + *::before,
+.frame-page:not(.vocab-panel) > :is(.frame-body:not(:has(.practice-actions, .sort-band)), .toc-list) + :not(.panel-resizer)::before,
 .frame-sheet > .frame-body:not(:has(.practice-actions, .sort-band)) + .frame-last::before,
 .vocab-panel.frame > .vt-bottom::before {
   content: '';
