@@ -163,25 +163,32 @@ export async function phoneOlderIconGlidesFromItsLaunchPicture(ctx) {
   await page.settled({ atLeast: 2500 });
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'standalone', { value: true });
 window.__edges = [];
-(function sample() {
+// Its whole way is looked at in the first picture that has it: a busy computer draws only a few on the way.
+(function findIt() {
   const piece = document.querySelector('.older-picture-edge > i');
-  if (piece) window.__edges.push(piece.checkVisibility({ checkVisibilityCSS: true }) ? Math.round(piece.getBoundingClientRect().top) : null);
-  if (window.__edges.length < 600) requestAnimationFrame(sample);
+  const [glide] = piece?.getAnimations() ?? [];
+  if (!glide) return requestAnimationFrame(findIt);
+  const { currentTime } = glide;
+  for (let part = 0; part <= 20; part++) {
+    glide.currentTime = (glide.effect.getComputedTiming().endTime * part) / 20;
+    window.__edges.push(Math.round(piece.getBoundingClientRect().top));
+  }
+  glide.currentTime = currentTime;
 })();` });
+  const isGone = () => page.evaluate(() => !document.querySelector('.older-picture-edge > i')?.checkVisibility({ checkVisibilityCSS: true }));
   const opened = async (address) => {
     await page.goto(address);
     await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy() && !document.querySelector('.hl-loading-overlay.first'), { timeout: 30_000, message: 'the finished page' });
     await page.settled({ atLeast: 600 });
     return page.evaluate(() => window.__edges);
   };
-  const edges = await opened(ctx.appUrl);
-  const seen = edges.filter((top) => top !== null);
+  const seen = await opened(ctx.appUrl);
   const own = 32;
   assert.equal(seen[0], own + 34, "it starts where the older picture has the page's edge");
   assert.ok(seen.every((top, i) => i === 0 || top <= seen[i - 1]), `it only moves up: ${distinct(seen)}`);
   assert.ok(seen.at(-1) <= own + 1, `it ends at the page's own edge: ${distinct(seen)}`);
-  assert.equal(edges.at(-1), null, 'and is gone');
-  assert.deepEqual(distinct(await opened(`${ctx.appUrl}?icon=3`)), [], 'an icon with a number shows none');
+  assert.equal(await isGone(), true, 'and is gone');
+  assert.deepEqual(await opened(`${ctx.appUrl}?icon=3`), [], 'an icon with a number shows none');
 }
 
 /** The same on a laptop, where the reading screen is laid out as cards on the desk. */
