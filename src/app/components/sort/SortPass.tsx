@@ -91,7 +91,7 @@ function LastWord({ item, lang, given }: { item: SortItem; lang: string; given: 
   );
 }
 
-/** Ignore and, in Chinese and Japanese, Not a word: beside Close on a phone (GR3), in the thumb's reach; under the levels in the column on a computer. */
+/** Ignore and, in Chinese and Japanese, Not a word: beside Close on a phone (GR3), in the thumb's reach; by the levels in the column on a computer (sort.css). */
 function SideAnswers({ item, lang, onLonger }: { item: SortItem; lang: string; onLonger(longer: string): void }): JSX.Element {
   // Not a word's sheet: null when shut, with the longer word undefined while it is looked for.
   const [asking, setAsking] = useState<{ longer: string | null | undefined } | null>(null);

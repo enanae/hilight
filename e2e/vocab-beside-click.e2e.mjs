@@ -25,9 +25,9 @@ const unmarkedWordInSight = () => {
 const rowInList = (word) => {
   const scroller = document.querySelector('#vocab-panel .vocab-scroll');
   const row = [...scroller.querySelectorAll('.vb-row')].find((r) => r.dataset.key === word);
-  // The list's title bar and the heading of the row's own day.
-  const heads = [scroller.querySelector(':scope > .vocab-header'), row?.closest('.vt-day')?.querySelector('.vt-day-head')].filter((h) => h && getComputedStyle(h).position === 'sticky');
-  const covered = Math.max(scroller.getBoundingClientRect().top, ...heads.map((h) => h.getBoundingClientRect().bottom));
+  // The heading of the row's own day.
+  const heading = row?.closest('.vt-day')?.querySelector('.vt-day-head')?.getBoundingClientRect().bottom ?? 0;
+  const covered = Math.max(scroller.getBoundingClientRect().top, heading);
   const box = row?.getBoundingClientRect();
   return {
     found: Boolean(row),

@@ -3,6 +3,7 @@
  * quite glitchy ... make sure everything works smoothly"), each looked at in every frame that is drawn.
  */
 import assert from 'node:assert/strict';
+import { oneChooseCard } from './lib/choose-card.mjs';
 import { frames, openBook, pause, PHONE } from './lib/drawn-frames.mjs';
 import * as marked from './lib/marked-phrase.mjs';
 
@@ -169,19 +170,9 @@ export async function phonePracticeStandsStill(ctx) {
   for (const [word, at] of byWord) assert.ok(spread(at.map(([, top]) => top)) < 2, `"${word}" stays where it is first shown`);
 }
 
-/** Three nouns of the canned dictionary: a card offers only definitions of the same kind, so each has the two others. */
-const NOUNS = ['casa', 'bolsillo', 'cocina'];
-
-export async function phoneARightAnswerHasItsColoursAtOnce(ctx) {
-  const page = await ctx.newPage(PHONE);
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  for (const noun of NOUNS) await page.markWord(noun, 'Learning');
-  await page.key('Escape');
-  await page.openPlace('Practice');
-  await page.settled({ atLeast: 300 });
-  await page.clickButton('Warm up with', { partial: true });
-  await page.waitFor(() => document.querySelector('.practice-choice'), { message: 'a card with answers to choose from' });
+export async function phoneTheRightAnswerHasItsColoursAtOnce(ctx) {
+  const page = await ctx.newPage({ ...PHONE, formTables: 'real' });
+  await oneChooseCard(page, ctx);
   await page.settled({ atLeast: 300 });
   const rightAnswer = `() => { const right = document.querySelector('.practice-choice.right'); return right && getComputedStyle(right).color + getComputedStyle(right).backgroundColor; }`;
   const { seen: looks } = await frames(page, rightAnswer, () => page.key('1'));

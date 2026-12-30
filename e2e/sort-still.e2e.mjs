@@ -247,6 +247,18 @@ export async function laptopCardsStandStill(ctx) {
   await cardsStandStill(ctx, LAPTOP, ['sheet', 'word', 'levels']);
 }
 
+/** Ignore ends the row of levels, further from the last level than the levels are from each other, so that neither is pressed for the other. */
+export async function laptopIgnoreEndsTheRowOfLevels(ctx) {
+  const page = await openCard(ctx, LAPTOP, { definitions: SHORT, wait: 0 });
+  const { level, ignore } = await page.evaluate(() => {
+    const box = (element) => window.__e2e.rect(element);
+    return { level: box([...document.querySelectorAll('.sort-beside .level-band button')].at(-1)), ignore: box(document.querySelector('.sort-beside .sort-side')) };
+  });
+  assert.ok(ignore.top < level.bottom && level.top < ignore.bottom, 'Ignore is in the row of levels');
+  assert.ok(ignore.left - level.right >= 16, `Ignore is ${ignore.left - level.right} px from the last level`);
+  await page.close();
+}
+
 
 export async function theListAtTheEndHasItsDefinitionsAtOnce(ctx) {
   const page = await openCard(ctx, PHONE, { definitions: SHORT, wait: 0, fromTheFirst: true, words: 5 });
