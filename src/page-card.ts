@@ -273,13 +273,17 @@ export function pageArrives(place: HTMLElement): void {
 
 /**
  * Lets the card of `place` slide off the table, for a place that stays in the page once closed (Vocabulary). While its
- * card moves it is drawn, closed or not (motion.css). `covered`: another place comes up over it, so it stands still.
+ * card moves it is drawn, closed or not (motion.css).
  */
-export function pageLeaves(place: HTMLElement, covered: boolean): void {
+export function pageLeaves(place: HTMLElement): void {
   if (!isWholePage(place) || !canAnimate(place)) return;
   const from = PageCard.moving(place)?.shift() ?? 0;
   const card = PageCard.lift(place);
-  if (covered) return card.standUnderTheNext();
   card.moveTo(from);
   card.leave(from, () => {});
+}
+
+/** Lets `place`, just closed, stand where it is until the whole page that comes up over it rests. */
+export function pageStaysUnder(place: HTMLElement): void {
+  if (isWholePage(place) && canAnimate(place)) PageCard.lift(place).standUnderTheNext();
 }

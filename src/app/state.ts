@@ -99,7 +99,6 @@ export {
   practiceRoundFrom,
   openPracticeRound,
   closePractice,
-  vocabularyLayUnder,
   type SettingsReturn,
   openSettingsAt,
   openDataPage,

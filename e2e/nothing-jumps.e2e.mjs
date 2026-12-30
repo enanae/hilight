@@ -235,9 +235,8 @@ export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
   await standsStill('comes in while the book is read', () => page.openPlace('Vocabulary'));
 }
 
-/** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
-export async function phoneVocabularyStandsStillUnderPractice(ctx) {
-  const page = await openBook(ctx, PHONE);
+/** Vocabulary, open on a few words being learned, which it offers to practise. */
+async function vocabularyWithARound(page) {
   await openWord(page, 250);
   for (let i = 0; i < 6; i++) {
     await page.key('2');
@@ -248,6 +247,30 @@ export async function phoneVocabularyStandsStillUnderPractice(ctx) {
   await page.key('Escape');
   await page.openPlace('Vocabulary');
   await page.settled({ atLeast: 600 });
+}
+
+/** Practice opened on a round: first seen with its whole first card, also after the empty frame that stands there while its code is fetched (the iPhone's films of 30 Dec showed an empty page, half a card and the whole one). */
+export async function phoneARoundOpensOnItsWholeFirstCard(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await vocabularyWithARound(page);
+  const look = `() => { const place = document.querySelector('.practice-content'); const body = place?.querySelector('.frame-body'); if (!body?.querySelector('.practice') || getComputedStyle(place).opacity === '0' || getComputedStyle(body).opacity === '0') return null; return { word: body.querySelector('.practice-word') !== null, waits: body.querySelector('.practice-choices-waiting') !== null, start: place.textContent.includes('Choose words') }; }`;
+  for (const when of ['opened', 'opened after a reload']) {
+    const { seen } = await frames(page, look, () => page.clickButton('Practise ', { within: '#vocab-panel', partial: true }));
+    const pictures = seen.filter(Boolean);
+    assert.ok(pictures.length > 0, `${when}: Practice is seen`);
+    assert.deepEqual(pictures.find(({ word, waits, start }) => !word || waits || start), undefined, `${when}: no picture without the whole card`);
+    await page.reload();
+    await page.waitFor(() => window.__e2e.words().length > 0, { message: 'the book opened again' });
+    await page.openPlace('Vocabulary');
+    await page.waitFor(() => document.querySelector('#vocab-panel .vt-practise'), { message: 'the round in Vocabulary' });
+    await page.settled({ atLeast: 600 });
+  }
+}
+
+/** Practice started in Vocabulary comes up over it and goes back down off it: Vocabulary stands still under it (the iPhone's films of 30 Dec showed it slide, and the page under both). */
+export async function phoneVocabularyStandsStillUnderPractice(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await vocabularyWithARound(page);
   const look = `() => { const list = document.querySelector('#vocab-panel'); const drawn = getComputedStyle(list); const place = document.querySelector('.modal[open]:not(.leaving)'); return { covered: Boolean(place && !place.matches('.card-moving, .not-ready')), going: document.querySelector('.modal.leaving') !== null, list: drawn.opacity !== '0' && drawn.visibility === 'visible' ? Math.round(list.getBoundingClientRect().top) : null }; }`;
   const standsStill = (seen, when) => assert.deepEqual([...new Set(seen.filter(({ covered }) => !covered).map(({ list }) => list))], [0], `Vocabulary stands still as Practice ${when}`);
   const opened = await frames(page, look, () => page.clickButton('Practise ', { within: '#vocab-panel', partial: true }));

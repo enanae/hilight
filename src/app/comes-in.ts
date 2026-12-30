@@ -1,8 +1,8 @@
 import { useReadyToShow } from './use-ready-to-show';
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { pageArrives, pageLeaves } from '../page-card';
-import { modal } from './what-is-open';
+import { pageArrives, pageLeaves, pageStaysUnder } from '../page-card';
+import { modal, vocabularyLayUnder } from './what-is-open';
 
 /** The class that opens a panel that comes in by a CSS transition (contents.css, vocab-panel.css, panel-frame.css). */
 const OPEN = 'open';
@@ -37,17 +37,20 @@ export function comeInFromClosed(panel: HTMLElement): void {
 /**
  * On a phone, where such a panel is a whole page (Vocabulary), its card slides on to the table as it opens and off it
  * as it closes (page-card.ts); on a computer the stylesheet's transition moves it. Until what it opens on is `known`, its
- * card would come in with the title of something else, or with rows that are moved a moment later. One that `layUnder`
- * what was just closed is there at once. Returns whether it is shown yet (useReadyToShow).
+ * card would come in with the title of something else, or with rows that are moved a moment later. Under
+ * Practice it stands still, both as that comes up over it and as it goes down off it. Returns whether it is shown yet (useReadyToShow).
  */
-export function usePageCard(open: boolean, panel: RefObject<HTMLElement | null>, { known, layUnder }: { known: boolean; layUnder: boolean }): boolean {
+export function usePageCard(open: boolean, panel: RefObject<HTMLElement | null>, known: boolean): boolean {
+  const layUnder = vocabularyLayUnder.value;
   const ready = useReadyToShow(open, known || layUnder);
   const wasOpen = useRef(false);
   useLayoutEffect(() => {
     if (open === wasOpen.current || (open && !ready) || !panel.current) return;
     wasOpen.current = open;
-    if (!open) pageLeaves(panel.current, modal.peek() !== null);
-    else if (!layUnder) pageArrives(panel.current);
+    if (open) {
+      if (!layUnder) pageArrives(panel.current);
+    } else if (modal.peek() === 'practice') pageStaysUnder(panel.current);
+    else pageLeaves(panel.current);
   }, [open, ready]);
   return ready;
 }
