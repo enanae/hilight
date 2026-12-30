@@ -191,7 +191,8 @@ export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   // The well-used reader in the full-size book, whose next pages' sentences differ in length (the R21 rig's).
   const page = await openFullReader(ctx, LAPTOP);
   await openPlace(page, 'Sort words', '.sort-column[open]');
-  await page.clickButton('In the next pages', { partial: true });
+  // The pages of a full-size book are read first.
+  await page.clickButton('In the next pages', { partial: true, timeout: 20_000 });
   await page.clickButton('20');
   await page.clickButton('Sort 20 words');
   await onScreen(page, ['Show the definition'], 'the first card');

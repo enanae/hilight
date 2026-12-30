@@ -168,7 +168,11 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
 
 export async function translateShowsItsProgressInsideItsButton(ctx) {
   const page = await germanPhone(ctx);
-  const before = await openWordAt(page, 12);
+  await openWordAt(page, 12);
+  // "die Schwester · plural Schwestern" can come after the definition, and takes a line.
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-plural'), { message: 'the noun’s plural' });
+  await settle(page, 600);
+  const before = await page.evaluate(() => ({ top: Math.round(window.__e2e.popup().getBoundingClientRect().top) }));
   await page.clickButton('Translate the sentence', { within: '.hl-popup' });
   await settle(page, 1200);
   const after = await page.evaluate(() => {
