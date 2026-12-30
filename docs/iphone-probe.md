@@ -180,9 +180,12 @@ them or none, and after Back all). `held` means that the page left behind still 
 
 `cards-move.js` opens and closes places, Home and a book. It reports where the cards are in every frame of each move,
 played ten times slower (a hosted Mac draws only two or three frames of a move at its own speed), and holds each move
-partway for a picture. Practice is held every 25 ms: its pictures, put after each other, are a film of it. The
-simulator's own recorder (`simctl recordVideo`) is of no use here: it started ten seconds late. With pack `es-home` the
+partway for a picture. Practice is held every 25 ms: its pictures, put after each other, are a film of it. With pack `es-home` the
 hand puts HiLight on the Home Screen and opens it from there (`hand.openFromHomeScreen()`).
+
+`sort-definition.js` films the simulator's screen while "Show the definition" is pressed in Sort, for what jumps at its own
+speed: `/probe/film?start` answers once the simulator films, which can take ten seconds, and `/probe/film?name=` ends the
+film and puts each picture that differs from the one before among the run's pictures (`film-pictures.swift`).
 
 ## Opening HiLight from its icon
 
