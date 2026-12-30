@@ -114,6 +114,17 @@ describe('App', () => {
       await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledTimes(1));
     });
 
+    it('opens a book also after a drag that the word panel has stopped', async () => {
+      render(<App />);
+      vi.mocked(openBookFiles).mockClear();
+      const panel = document.body.appendChild(document.createElement('div'));
+      panel.addEventListener('dragstart', (event) => event.preventDefault());
+      panel.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }));
+      panel.remove();
+      drop(['Files'], [new File(['x'], 'a.epub')]);
+      await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledTimes(1));
+    });
+
     it('leaves dragged text and links alone', () => {
       vi.mocked(openBookFiles).mockClear();
       render(<App />);
