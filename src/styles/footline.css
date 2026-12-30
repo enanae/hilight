@@ -357,6 +357,12 @@
     inset-inline: 42px 0;
   }
 }
+/* On the narrowest phones "Reading log" stays on one line, and "Vocabulary" clear of its card's edge. */
+@media (max-width: 359px) {
+  .desk-place {
+    font-size: 16px;
+  }
+}
 /* With a mouse the rows are a little lower, as a computer's menus are. */
 @media (hover: hover) and (pointer: fine) {
   .desk-place {

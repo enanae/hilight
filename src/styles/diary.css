@@ -319,11 +319,13 @@
   margin-bottom: var(--gap-sections);
 }
 .diary-earlier-row {
+  --diary-earlier-line-h: calc(1.5 * 1.0625rem);
   display: flex;
   align-items: center;
   gap: var(--gap-groups);
   width: 100%;
-  min-height: 10rem;
+  /* Two lines of the page and three under them, the most there is on a phone: the days under it do not move. */
+  min-height: calc(2 * var(--diary-earlier-line-h) + var(--gap-parts) + 3lh + 2 * var(--space-4));
   padding: var(--space-4) 0;
   border: 0;
   border-bottom: 1px solid var(--border);
@@ -350,10 +352,11 @@ button.diary-earlier-row {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font: 400 1.0625rem / 1.5 var(--font-book);
+  font: 400 1.0625rem / var(--diary-earlier-line-h) var(--font-book);
 }
 .diary-earlier-why {
   display: block;
+  margin-top: var(--gap-parts);
   font-size: var(--text-base);
   color: var(--text-muted);
 }

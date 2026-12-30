@@ -71,6 +71,10 @@
   color: var(--text);
   touch-action: none;
 }
+/* Beside a long step back a title takes two lines: the row grows with them, and neither touches its edges. */
+:is(.frame, .frame-sheet) > .frame-head:has(> .frame-head-back) {
+  padding-block: var(--space-2);
+}
 /* The title row (style guide part 7): the title in Literata, an optional grey line under it naming the book or
    saying "For all books". */
 .frame-titles {

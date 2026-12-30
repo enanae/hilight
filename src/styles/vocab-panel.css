@@ -162,16 +162,13 @@
   translate: 50% 0;
 }
 .vt-share-began-label[data-edge='start'] {
-  translate: -1px 0;
+  translate: none;
 }
 .vt-share-began-label[data-edge='end'] {
-  translate: calc(-100% + 1px) 0;
-}
-[dir='rtl'] .vt-share-began-label[data-edge='start'] {
-  translate: 1px 0;
+  translate: -100% 0;
 }
 [dir='rtl'] .vt-share-began-label[data-edge='end'] {
-  translate: calc(100% - 1px) 0;
+  translate: 100% 0;
 }
 .vt-share-key {
   display: flex;

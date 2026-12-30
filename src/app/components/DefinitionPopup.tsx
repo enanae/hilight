@@ -153,7 +153,7 @@ export function DefinitionPopup() {
     <>
       <div
         ref={element}
-        class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', isChangingPanel() && 'word-panel-edited', 'word-panel'].filter(Boolean).join(' ')}
+        class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', placed.messageBelow && 'word-panel-message-below', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', pose && 'hl-popup-dragged', isChangingPanel() && 'word-panel-edited', 'word-panel'].filter(Boolean).join(' ')}
         role="dialog"
         tabIndex={-1}
         aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
