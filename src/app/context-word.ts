@@ -15,7 +15,7 @@ import { hasLevelOf } from '../forms/word-pairs';
 import { vocabulary } from '../vocab/vocabulary';
 import { forms } from '../phrases/forms';
 
-/** The span in focus, while a level pressed on it goes to another word than its usual one. */
+/** The span the word panel is on. */
 let following: HTMLElement | null = null;
 
 /**

@@ -73,9 +73,9 @@ export function WordPanelBody(props: {
   // words are often such forms.
   const expression = useExpressionForSentence(expressionHere(span, lang), around?.sentence ?? null, lang);
   const { senses, here, chosen: senseChosen } = panelSenses(popup, result, around, expression);
-  // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
-  // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar). An expression's meaning
-  // leaves it its usual word's: an expression's level is a phrase's, kept when it is saved as one.
+  // A level pressed here goes to the word whose definition the panel shows (context-word.ts): its dictionary form, or
+  // the word itself when the definition is its own ("una mata", a shrub, not a form of matar). Under an expression's
+  // definition it goes to its usual word: an expression's level is a phrase's, kept when it is saved as one.
   const shown = senses[here] ?? null;
   const inExpression = shown?.expression === true && expression !== null;
   const vocabularyNow = vocabularyVersion.value;
@@ -99,8 +99,7 @@ export function WordPanelBody(props: {
     drawGuessOutline(expression.firstSpan, expression.lastSpan);
     return clearGuessOutline;
   }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== null]);
-  // Before the panel is painted: in an effect, the level row showed the spelling's own level for a frame or two after
-  // Next word, then the word's it follows here (Ane's recording, 13 Dec 2026: "redonda" flashed New, then Learning).
+  // Before the panel is painted, so that the first level the reader can press there goes to the right word.
   useLayoutEffect(() => {
     void vocabularyNow;
     followHere(lang, span, chosen);

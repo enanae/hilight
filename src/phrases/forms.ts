@@ -388,7 +388,7 @@ export function createFormStore({
   readings.subscribe?.(() =>
     readAsKept.takeIn((language, words) => {
       forget(language);
-      notify(language, words.flatMap((word) => withDependents(language, word)));
+      notify(language, words.flatMap((word) => withDependents(language, word)), false, true);
     }),
   );
 

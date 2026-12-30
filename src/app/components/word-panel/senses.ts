@@ -279,9 +279,9 @@ interface WordOnPage {
 }
 
 /**
- * The dictionary word whose meaning the panel shows, which the word in focus takes its level from (context-word.ts);
- * null where the entry does not say. It is another than the usual word only where the definitions tell the two apart, so
- * that a marked word does not turn Unknown because it is selected (Ane, 28 Dec 2026):
+ * The dictionary word whose definition the panel shows, which a level pressed there goes to (context-word.ts); null where
+ * the entry does not say. It is another than the usual word only where the definitions tell the two apart, so that the
+ * level does not go to a word the reader sees as the same (Ane, 28 Dec 2026):
  *
  * - a definition that both words have says nothing: Ukrainian птаха is a form of птах "bird", and a noun of its own, "bird";
  * - nor does one that the dictionary gives under the line that names the usual word: Finnish puhuminen is "verbal noun of
@@ -289,7 +289,7 @@ interface WordOnPage {
  * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
  *   shows the level of zaśpiewać, which its page does not name;
  * - nor does HiLight's own definition of a word that the dictionary only calls a form: Ukrainian свої is "own", as свій
- *   is, and no word beside it (Ane, 30 Dec 2026: свої was Unknown while it was selected).
+ *   is, and no word beside it (Ane, 30 Dec 2026).
  */
 export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
   if (entry && shown) {

@@ -8,8 +8,8 @@ export const knownDefects = {};
 
 const LEARNING = '1';
 
-async function openBook(ctx, book, language) {
-  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+async function openBook(ctx, book, language, size = {}) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true, ...size });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
   await page.reload();
@@ -154,6 +154,23 @@ export async function phoneAnUnknownWordStaysUnknownUntilALevelIsPressed(ctx) {
   await page.click(rect.x, rect.y);
   await page.settled({ atLeast: 300 });
   assert.deepEqual(await levels(), [LEARNING, 'Learning'], 'and so does the panel');
+}
+
+/** The same word marked with a mouse click while the panel is on it: the click marks the word itself, and aguantar stays Known. */
+export async function clickOnASelectedUnknownWordMarksThatWord(ctx) {
+  const page = await openBook(ctx, ctx.books.spanishAguanta, 'es', { width: 1280, height: 800 });
+  await savedBefore(page, { language: 'es', word: 'aguantar', level: 2 });
+  await page.reload();
+  await page.waitForBook();
+  await tableInUse(page, 'es');
+  const { x, y } = await page.wordRect('aguanta', 0, { scroll: true });
+  await page.rightClick(x, y);
+  await page.waitFor(() => window.__e2e.words('aguanta')[0]?.dataset.follows === 'aguantar', { message: 'the panel defines aguanta as aguantar', timeout: 10_000 });
+  await page.settled({ atLeast: 300 });
+  const at = await page.wordRect('aguanta', 0);
+  await page.click(at.x, at.y, { pointer: 'mouse' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('aguanta')[0]), LEARNING, 'the page shows the level the click gave');
 }
 
 /** Words for a man and a woman that differ only in the ending have one level (src/forms/word-pairs.ts), also when it is set where the panel shows "girl". */

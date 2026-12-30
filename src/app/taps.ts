@@ -15,7 +15,7 @@ import { inRunningText, sentenceAround } from './sentence';
 import { say } from './announce';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
-import { levelSetBy, setLevelBy } from './level-source';
+import { setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook } from './sound-feedback';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
@@ -41,11 +41,7 @@ answerReader({
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   // A right-click changes the level instead when the reader swapped the mouse's gestures (Settings → Taps).
   onDefine: (span, byRightClick) => {
-    if (byRightClick && !clickChangesLevel.value && isVocabularySpan(span)) {
-      levelSetBy('tap', span);
-      void reader.cycle(span);
-      return;
-    }
+    if (byRightClick && !clickChangesLevel.value && isVocabularySpan(span)) return markByClick(span);
     if (byRightClick && findInVocabulary(span)) return;
     showMeaning(span);
   },
@@ -74,7 +70,7 @@ answerReader({
   },
   onTapWord: (span, finger) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
-    if (closeLightSurfaces()) return true;
+    if (closeLightSurfaces()) return;
     // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
     clearPanelMessage();
     // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
@@ -85,33 +81,24 @@ answerReader({
     // With Vocabulary open beside the page, a click also finds the word in the list (Ane, 4 Dec): its row opens, and
     // the click still changes its level, unless the reader swapped the mouse's gestures, when it only finds the word.
     if (!finger && findInVocabulary(span, { marking: !meaningFirst && isVocabularySpan(span) })) {
-      if (meaningFirst || !isVocabularySpan(span)) return true;
-      levelSetBy('tap', span);
-      return false;
+      if (!meaningFirst) markByClick(span);
+      return;
     }
     if (meaningFirst) {
       showMeaning(span, !finger && (definition.value || shownPhrase()) ? 'click' : 'reader');
-      return true;
+      return;
     }
     // The first click that marks a word opens its card too, once, with a tip on how to see a definition (tips.ts).
     const firstClick = isVocabularySpan(span) && firstClickToTell();
-    if (!definition.value && !shownPhrase() && !firstClick) {
-      // The reader then moves the word one level along (reader.ts, cycle).
-      levelSetBy('tap', span);
-      return false;
-    }
+    if (!definition.value && !shownPhrase() && !firstClick) return markByClick(span);
     // Opened only for the tip: the reader asked to mark the word, not to look it up.
     const openedBy = firstClick && !definition.value && !shownPhrase() ? 'tip' : 'click';
     closePhrase();
     defineWord(span, openedBy);
     openedByTap(span);
-    // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
-    if (isVocabularySpan(span)) {
-      levelSetBy('tap', span);
-      if (firstClick) tellFirstClick();
-      return false;
-    }
-    return true;
+    // A click with the card open (story R13) also does what a click does.
+    if (firstClick) tellFirstClick();
+    markByClick(span);
   },
   // The menu of levels (level-ring.ts): a strip beside the held word, inside the reading area.
   onRingStart: (span) => {
@@ -143,17 +130,25 @@ answerReader({
   inFocus: () => pressedWordSpan(),
 });
 
+/** A click that marks: the word's next level in the reader's order. A name or a grammar word has no level to change. */
+function markByClick(span: HTMLElement): void {
+  if (!isVocabularySpan(span)) return;
+  reader.stepsStartAt(span);
+  const level = reader.levelAfter(span);
+  void setLevelBy('tap', span, level, () => reader.setLevel(span, level));
+}
+
 /**
  * A finger's tap that marks (story QM3): the word's next level by tap-marks.ts, or its definition on a Known word, a
  * name or a word with no level. A definition or a phrase open elsewhere closes, so that it never covers the word
- * just marked. A first mark is noted as still waiting for its own level (QM4). Returns true: the reader does nothing more.
+ * just marked. A first mark is noted as still waiting for its own level (QM4).
  */
-function markByTap(span: HTMLElement): boolean {
+function markByTap(span: HTMLElement): void {
   const result = isVocabularySpan(span) ? tapResult(levels.value, offPath.value, Number(span.dataset.level) || 0) : 'definition';
   closePhrase();
   if (result === 'definition') {
     showMeaning(span);
-    return true;
+    return;
   }
   definition.value = null;
   const before = Number(span.dataset.level) || 0;
@@ -163,7 +158,6 @@ function markByTap(span: HTMLElement): boolean {
   void setLevelBy('tap', span, result.level, () => reader.setLevel(span, result.level)).then(() => {
     if (isFirstMark(levels.value, before)) noteTapped(span, result.level, sentence);
   });
-  return true;
 }
 
 /**
