@@ -235,7 +235,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-/* The last line in sight fades out instead of ending in the middle of its letters (Ane, 30 Dec 2026). */
+/* The last line in sight fades out instead of ending in the middle of its letters. Not decided yet: the style guide has a thin line there (15 Dec), and Ane is shown both on 30 Dec 2026. */
 .own-panel-below::before {
   content: '';
   position: absolute;
