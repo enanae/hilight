@@ -63,6 +63,9 @@ interface Props {
   formsFor?: (word: string, language: string, warmUpTo?: number) => Promise<readonly FormMet[]>;
 }
 
+/** How long Practice's start waits for the pages ahead before it is shown without them, ms: a very long chapter on a slow phone. */
+const START_WAITS_MS = 400;
+
 export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords, formsFor = formsMet }: Props) {
   const lang = language.value;
   const config = levels.value;
@@ -73,6 +76,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The words of the start page's round (practice-round.ts), taken once: it starts at once with exactly those.
   const [roundWords] = useState(() => (request ? null : practiceRoundWords.peek()));
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
+  // The pages ahead are read a moment after Practice opens. The start is shown once they are, so that their row does not
+  // push the others down while the card slides up (29 Dec 2026).
+  const [startReady, setStartReady] = useState(request !== null);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
   // The last choice made here is chosen again (TP4); a first-time reader starts on the warm-up when there is one.
@@ -98,7 +104,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     practiceSource.value = null;
     if (request) return;
     let live = true;
-    void pagesAheadNow(lang).then((found) => {
+    const longEnough = setTimeout(() => setStartReady(true), START_WAITS_MS);
+    void pagesAheadNow(lang).finally(() => live && setStartReady(true)).then((found) => {
       if (!live || !found) return;
       setAhead(found);
       // The warm-up is the first choice only when the pages ahead have enough to practise, as at the chapter end: a new
@@ -107,6 +114,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     });
     return () => {
       live = false;
+      clearTimeout(longEnough);
     };
   }, [lang]);
 
@@ -195,7 +203,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       // At a session's end too, so that the button is where it was on the cards (Ane, 29 Dec, number 22).
       back={run && run.from === 'menu' ? { label: PLACE_NAMES.practice, onBack: round.toStart } : page !== 'start' && !run ? { label: pageBefore === 'choose' ? CHOOSE_WORDS : PLACE_NAMES.practice, onBack: () => setPage(pageBefore) } : null}
     >
-      <div ref={practiceBox} class="practice" tabIndex={-1}>
+      <div ref={practiceBox} class={`practice${startReady || run ? '' : ' is-reading-ahead'}`} tabIndex={-1}>
         <PreviousCardAction.Provider value={round.back}>
           <PreviousCardName.Provider value={round.previousName}>
             <GivenAnswerContext.Provider value={round.given}>{body}</GivenAnswerContext.Provider>

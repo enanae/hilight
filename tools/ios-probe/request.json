@@ -1,9 +1,9 @@
 {
-  "branch": "claude/project-thread-mb8da7",
-  "why": "Version 2.6.0: three parts of the release branch's check, two of which lost their Mac and one of which stopped as the keyboard did not open",
+  "branch": "claude/project-thread-w0oj2y",
+  "why": "Films of the word panel, its editor and Sort on the iPhone (Ane, 29 Dec 2026: still quite glitchy), round 1",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es-side" },
-    { "probe": "safari-walk.js", "pack": "es-reading" }
+    { "probe": "film-walk.js", "pack": "es-panel" },
+    { "probe": "film-walk.js", "pack": "es-sort" },
+    { "probe": "film-walk.js", "pack": "es-panel", "device": "iPhoneSmall" }
   ]
 }

@@ -284,8 +284,6 @@
   --border-control: #7c7a82;
   /* Ink blue: the keyboard focus ring only (open points P5). Never a fill behind text. */
   --accent: #93aef0;
-  /* What a phone flashes on a tapped word. */
-  --tap-highlight: rgba(222, 218, 210, 0.16);
   /* An unknown word. */
   --unknown: #a48feb;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
@@ -378,7 +376,6 @@
   --border: #e9dfca;
   --border-control: #8d877d;
   --accent: #2b4f96;
-  --tap-highlight: rgba(31, 29, 26, 0.1);
   --unknown: #6d4ad1;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(124, 92, 214, 0.45);
@@ -464,7 +461,6 @@
   --border: #dccfb2;
   --border-control: #8b7c66;
   --accent: #2c4d8a;
-  --tap-highlight: rgba(59, 49, 38, 0.1);
   --unknown: #6849a5;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(125, 95, 184, 0.6);

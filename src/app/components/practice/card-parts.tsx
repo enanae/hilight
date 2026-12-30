@@ -1,6 +1,6 @@
 /** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { formIn, missingSentence, type MissingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { bookText } from '../../../text/script';
@@ -37,7 +37,8 @@ interface CardSentenceFound {
 /** The sentence for a word's card. */
 export function useCardSentenceSearch(word: string, lang: string, find: FindSentence): CardSentenceFound {
   const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
-  useEffect(() => {
+  // Before the card is drawn: a sentence found at once came one picture after its word, which then jumped up to make room.
+  useLayoutEffect(() => {
     const controller = new AbortController();
     const show = (text: string | null) => controller.signal.aborted || setFound({ word, text });
     const result = find(word, lang, controller.signal);

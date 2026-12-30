@@ -8,7 +8,7 @@
 import { springShare } from './motion';
 
 /** How quickly the spring settles, in 1/s: about 95 % of the way in 0.2 s from rest, as the sheet did before. */
-const OMEGA = 24;
+export const SHEET_PACE = 24;
 /** The time between two of its frames, in s. */
 const STEP = 1 / 60;
 /** The spring ends when it is this close to where it goes, in px. */
@@ -43,7 +43,6 @@ export class Spring {
     private readonly from: number,
     private readonly to: number,
     private readonly speed = 0,
-    private readonly omega = OMEGA,
     until = 1,
   ) {
     const distance = Math.abs(to - from);
@@ -59,7 +58,7 @@ export class Spring {
 
   private share(seconds: number): number {
     // The speed in shares of the way per second, positive towards `to`.
-    return springShare(seconds, (this.speed * 1000) / (this.to - this.from), this.omega);
+    return springShare(seconds, (this.speed * 1000) / (this.to - this.from), SHEET_PACE);
   }
 
   private at(ms: number): number {
@@ -81,6 +80,6 @@ export class Spring {
 
 /** The frames of a Spring at a sheet's pace, and how long it takes. */
 export function springFrames(from: number, to: number, speed: number, frame: (value: number) => Keyframe, until = 1): { frames: Keyframe[]; duration: number } {
-  const spring = new Spring(from, to, speed, OMEGA, until);
+  const spring = new Spring(from, to, speed, until);
   return { frames: spring.frames(frame), duration: spring.duration };
 }
