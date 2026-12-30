@@ -3,11 +3,8 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { isChangingPanel } from '../../../own-word-panel';
 import { Icon } from '../../Icon';
 import { SCROLLS_ITSELF } from '../../popup-place';
+import { showWhatIsHidden } from './on-panel';
 
-/** Less than a line under the edge is no more to read. */
-const LINE = 12;
-/** With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
-const LEAST_WITH_BUTTON = 96;
 /** How much of what was in sight stays there, so that the reader sees where to read on. */
 const KEPT = 48;
 
@@ -20,16 +17,9 @@ const KEPT = 48;
  * one or two pictures late, and the button lay over the text (30 Dec 2026).
  */
 export function ScrollsInPanel({ word, onResize, children }: { word: string; onResize(): void; children: ComponentChildren }): JSX.Element {
-  const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const inside = useRef<HTMLDivElement>(null);
-  const look = () => {
-    const el = box.current;
-    if (!el || !frame.current) return;
-    const isAll = el.scrollHeight - el.clientHeight - el.scrollTop <= LINE;
-    frame.current.dataset.below = isAll ? 'nothing' : el.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
-    frame.current.toggleAttribute('data-more-above', el.scrollTop > 1);
-  };
+  const look = () => void (box.current && showWhatIsHidden(box.current));
   const resized = useRef(onResize);
   resized.current = onResize;
   const isEdited = isChangingPanel();
@@ -46,7 +36,7 @@ export function ScrollsInPanel({ word, onResize, children }: { word: string; onR
     return () => watcher.disconnect();
   }, []);
   return (
-    <div ref={frame} class="own-panel-scrolls" data-below="nothing" onClick={(event) => event.stopPropagation()}>
+    <div class="own-panel-scrolls" data-below="nothing" onClick={(event) => event.stopPropagation()}>
       <div ref={box} class="own-panel-info" {...{ [SCROLLS_ITSELF]: true }} onScroll={look}>
         <div ref={inside}>{children}</div>
       </div>

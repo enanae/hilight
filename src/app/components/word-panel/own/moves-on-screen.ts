@@ -2,7 +2,7 @@
 import { beginChangingPanel } from '../../../own-word-panel';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
-import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight } from './on-panel';
+import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
 
 /** Names what this file sets going, so that it stops nothing else. */
 const OURS = 'own-panel-moves';
@@ -76,6 +76,9 @@ function moveToPlaces(): void {
   const { fallen, popup, shows } = was;
   const shown = shows?.();
   if (shown) bringIntoSight(popup, shown);
+  // As it will be when the panel has come to rest, from the first picture of its way there.
+  const scrolling = scrollingPart(popup);
+  if (scrolling) showWhatIsHidden(scrolling);
   setTimeout(lookAtTheFootAgain, GLIDES.duration);
   if (!reducedMotion()) {
     const layers = layersOf(popup);
@@ -83,8 +86,6 @@ function moveToPlaces(): void {
     // All is measured before anything is set going, since a box is measured where it is drawn.
     slide(popup, risen);
     glideLayers(popup, was, layers, risen);
-    // It lay over other lines on the way.
-    if (Math.abs(risen) > 1) popup.querySelector('.own-panel-below')?.animate({ opacity: [0, 0] }, GLIDES);
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
 }

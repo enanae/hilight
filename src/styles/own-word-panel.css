@@ -244,10 +244,6 @@
   background: linear-gradient(to top, var(--panel-head), transparent);
   pointer-events: none;
 }
-/* On its way to another height the panel cuts off its own foot (use-top-edge.ts). */
-.word-panel-low-sheet[data-edge-moves] .own-panel-below {
-  visibility: hidden;
-}
 :not([data-below='button']) > .own-panel-below {
   display: none;
 }

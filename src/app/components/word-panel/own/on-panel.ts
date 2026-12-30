@@ -91,3 +91,16 @@ export function drawingOf(popup: HTMLElement, panel: Panel): DrawnPanel {
 }
 
 const edges = ({ left, right, top, bottom }: DOMRect): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });
+
+/** px. Less than a line under the edge is no more to read. */
+const LINE = 12;
+/** px. With less room than this the button would cover most of what there is to read, so the last line only fades out there. */
+const LEAST_WITH_BUTTON = 96;
+
+/** Shows at the edges of the part that scrolls whether there is more above and below (ScrollsInPanel.tsx). */
+export function showWhatIsHidden(scrolling: HTMLElement): void {
+  const isAll = scrolling.scrollHeight - scrolling.clientHeight - scrolling.scrollTop <= LINE;
+  const frame = scrolling.parentElement!;
+  frame.dataset.below = isAll ? 'nothing' : scrolling.clientHeight >= LEAST_WITH_BUTTON ? 'button' : 'fades';
+  frame.toggleAttribute('data-more-above', scrolling.scrollTop > 1);
+}
