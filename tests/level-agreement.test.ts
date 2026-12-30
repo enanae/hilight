@@ -9,12 +9,14 @@
 //   - the page, repainted from the change alone (reader.ts), shows what the saved words say;
 //   - Vocabulary and Practice, which go through the saved words, have each at the level it shows in the book;
 //   - a level given by Practice, or to several words at once by Sort, shows, and Sort's Undo gives back what was shown;
+//   - a word that has a level keeps it while it is selected, whichever of its dictionary words the word panel defines
+//     (Ane, 30 Dec 2026), and shows it again when the panel moves on;
 //   - an undo gives back what was shown, and a reload shows the same as before it;
 //   - on another phone, with the backup's words, readings and lookups, every word shows the same.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8, unzipSync } from 'fflate';
 import { IDBFactory } from 'fake-indexeddb';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { FormsManifest } from '../src/forms/download';
 import { lookUpForms } from '../src/forms/registry';
 import { followedByLevels, joinTables, parseFormTable, type FormTable } from '../src/forms/table';
@@ -27,6 +29,18 @@ import type { Level } from '../src/types';
 import { closeDatabases } from '../src/vocab/db';
 import { createLevelForms } from '../src/vocab/level-forms';
 import { createVocabulary, putBack, undoSet, type Vocabulary } from '../src/vocab/vocabulary';
+
+/** The device under test, which the word in focus (context-word.ts) asks in place of the app's own vocabulary and forms. */
+const open = vi.hoisted(() => ({ device: null as unknown as { vocabulary: Vocabulary; store: FormStore } }));
+vi.mock('../src/vocab/vocabulary', async (original) => ({
+  ...(await original<typeof import('../src/vocab/vocabulary')>()),
+  vocabulary: { level: (...of: [string, string]) => open.device.vocabulary.level(...of), levelWord: (...of: [string, string]) => open.device.vocabulary.levelWord(...of) },
+}));
+vi.mock('../src/phrases/forms', async (original) => {
+  const real = await original<typeof import('../src/phrases/forms')>();
+  return { ...real, forms: { ...real.forms, candidates: (...of: [string, string]) => open.device.store.candidates(...of) } };
+});
+const { followHere, levelHere } = await import('../src/app/context-word');
 
 const ROOT = new URL('../', import.meta.url);
 const bytes = (path: string): Uint8Array => new Uint8Array(readFileSync(new URL(path, ROOT)) as ArrayLike<number>);
@@ -162,6 +176,29 @@ class Device {
   }
 }
 
+/** Select each word that has a level, once for every dictionary word that the word panel can define it as. */
+function selectMarkedWords(device: Device): string[] {
+  const { language } = device;
+  open.device = device;
+  const wrong: string[] = [];
+  for (const word of device.words) {
+    const before = device.level(word);
+    if (before === 0) continue;
+    const span = { dataset: { word, level: String(before) } } as unknown as HTMLElement;
+    const check = (when: string) => {
+      const shown = [Number(span.dataset.level), levelHere(language, word)];
+      if (shown.some((level) => level !== before)) wrong.push(`${word} showed ${before}, shows ${shown.join(' and ')} ${when}`);
+    };
+    for (const defined of [word, ...device.store.candidates(language, word)]) {
+      followHere(language, span, defined);
+      check(`selected and defined as ${defined}`);
+    }
+    followHere(language, null, null);
+    check('after the panel moved on');
+  }
+  return wrong;
+}
+
 /** Practice moves one saved word to another level, and back with ‹ Previous (PracticeView.tsx, storeLevel). */
 async function practise(device: Device, item: string): Promise<string[]> {
   const before = device.shown();
@@ -261,6 +298,7 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
     wrong.push(...differences(device.page, device.shown(), `page not repainted after ${action} ${word}`));
     for (const other of words) device.page.set(other, device.level(other));
   }
+  wrong.push(...selectMarkedWords(device));
   for (const { word } of device.vocabulary.saved(language).slice(0, PRACTISED)) wrong.push(...(await practise(device, word)));
   for (let round = 0; round < SORTS; round++) {
     const waiting = Array.from({ length: 12 }, anyWord).filter((word) => device.level(word) === 0);
