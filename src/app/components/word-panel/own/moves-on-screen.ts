@@ -1,5 +1,6 @@
 /** How the reader's own word panel moves when something on it is put down, added or taken back: nothing jumps. */
 import { beginChangingPanel } from '../../../own-word-panel';
+import { endGlide } from '../../../../glide';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
 import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight, scrollingPart, showWhatIsHidden } from './on-panel';
@@ -90,8 +91,11 @@ function moveToPlaces(): void {
     const layers = layersOf(popup);
     const risen = was.box.top - popup.getBoundingClientRect().top;
     // All is measured before anything is set going, since a box is measured where it is drawn.
+    const ways = waysOf(popup, was, layers, risen);
+    if (scrolling) goWithTheEdge(scrolling, ways[0]![1]);
     slide(popup, risen);
-    glideLayers(popup, was, layers, risen);
+    for (const [element, way] of ways) slide(element, way);
+    closeLayers(popup, was, layers, risen);
     if (!was.hasList) comeDown(openList());
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
@@ -111,22 +115,31 @@ function slide(element: HTMLElement, y: number): void {
   if (Math.abs(y) > 1) element.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], GLIDES);
 }
 
-/** What is read goes to where `scroll` puts it, and is seen to go there. */
-export function scrollOnTheWay(scrolling: HTMLElement, scroll: () => void): void {
-  finishMoves(scrolling);
-  const from = scrolling.scrollTop;
-  scroll();
-  if (!reducedMotion()) slide(scrolling.firstElementChild as HTMLElement, scrolling.scrollTop - from);
+/** What is read ends at the levels under it all the way, which come from `px` further down. The button that says there is more stays at that edge. */
+function goWithTheEdge(scrolling: HTMLElement, px: number): void {
+  slide(scrolling.nextElementSibling as HTMLElement, px);
+  if (px < 1) return;
+  const { scrollHeight, clientHeight, scrollTop, offsetHeight } = scrolling;
+  // At the end of its text there is nothing under the edge to show.
+  const less = Math.min(px, scrollHeight - clientHeight - scrollTop);
+  const margin = parseFloat(getComputedStyle(scrolling).marginBottom);
+  const height = (more: number): Keyframe => ({ height: `${offsetHeight + more}px`, maxHeight: 'none', flexShrink: 0, marginBottom: `${margin - more}px` });
+  whileItMoves(scrolling.closest('.hl-popup-body')!, 'own-shows-more', scrolling.animate([height(less), height(0)], GLIDES));
 }
 
-/** On a phone what is new comes up from the edge under it, and what is closed goes down there. */
-function glideLayers(popup: HTMLElement, was: Standing, now: Standing['layers'], risen: number): void {
-  const isSheet = popup.classList.contains('hl-popup-sheet');
-  for (const [name, { element, box }] of now) {
-    const from = was.layers.get(name)?.box.top ?? (isSheet && name !== LAYERS[0] ? box.bottom : box.top + risen);
-    slide(element, from - box.top - risen);
-  }
-  const closed = isSheet ? LAYERS.slice(2).filter((name) => was.layers.has(name) && !now.has(name)).map((name) => was.layers.get(name)!) : [];
+const isSheet = (popup: HTMLElement): boolean => popup.classList.contains('hl-popup-sheet');
+
+/** px. How far below its place on the panel each layer begins. On a phone what is new comes up from the edge under it. */
+function waysOf(popup: HTMLElement, was: Standing, now: Standing['layers'], risen: number): [HTMLElement, number][] {
+  return [...now].map(([name, { element, box }]) => {
+    const from = was.layers.get(name)?.box.top ?? (isSheet(popup) && name !== LAYERS[0] ? box.bottom : box.top + risen);
+    return [element, from - box.top - risen];
+  });
+}
+
+/** On a phone what is closed goes down behind the edge under it. */
+function closeLayers(popup: HTMLElement, was: Standing, now: Standing['layers'], risen: number): void {
+  const closed = isSheet(popup) ? LAYERS.slice(2).filter((name) => was.layers.has(name) && !now.has(name)).map((name) => was.layers.get(name)!) : [];
   if (closed.length > 0) goDown(popup, closed, risen);
 }
 
@@ -163,15 +176,14 @@ function fall(popup: HTMLElement, elements: readonly HTMLElement[], from: DOMRec
   const x = Math.max(panel.left + GUTTER - to.left, Math.min(panel.right - GUTTER - to.right, from.left + from.width / 2 - to.left - to.width / 2));
   const y = from.top + from.height / 2 - to.top - to.height / 2;
   for (const one of elements) {
-    if (!reducedMotion()) inFront(one, one.animate([{ transform: `translate(${x}px, ${y}px)`, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'scale(.98)', offset: 0.7, easing: 'ease-out' }, { transform: 'none', offset: 1 }], { id: OURS, duration: FALLS_MS }));
+    if (!reducedMotion()) whileItMoves(one, 'own-falls', one.animate([{ transform: `translate(${x}px, ${y}px)`, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'scale(.98)', offset: 0.7, easing: 'ease-out' }, { transform: 'none', offset: 1 }], { id: OURS, duration: FALLS_MS }));
     one.animate([{ backgroundColor: LIT }, { backgroundColor: LIT, offset: FALLS_MS / LIT_MS }, {}], { id: OURS, duration: LIT_MS });
   }
 }
 
-/** Over what stands beside it, which may be on its way back from making room. */
-function inFront(element: HTMLElement, move: Animation): void {
-  element.classList.add('own-falls');
-  move.onfinish = move.oncancel = () => element.classList.remove('own-falls');
+function whileItMoves(element: Element, name: 'own-falls' | 'own-shows-more', move: Animation): void {
+  element.classList.add(name);
+  move.onfinish = move.oncancel = () => element.classList.remove(name);
 }
 
 /** Everything that can be moved is tilted a little from side to side, once (Ane, 29 Dec 2026: "a little jiggle like apple does with its apps when they are moveable"). A wide thing is tilted less, so that the ends of all of them move equally far. */
@@ -201,4 +213,8 @@ function stop(popup: HTMLElement, isOne: (id: string) => boolean): void {
 export const stopJiggle = (popup: HTMLElement): void => stop(popup, (id) => id === JIGGLES);
 
 /** Everything to where it is going, before the panel is measured. */
-export const finishMoves = (within: HTMLElement): void => stop(within, (id) => id.startsWith(OURS));
+export function finishMoves(popup: HTMLElement): void {
+  stop(popup, (id) => id.startsWith(OURS));
+  const scrolling = scrollingPart(popup);
+  if (scrolling) endGlide(scrolling);
+}

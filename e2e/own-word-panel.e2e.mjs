@@ -442,7 +442,17 @@ export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
     await wait(page, 700);
     return Math.abs(named(await places(page), name).top - top);
   };
+  const tops = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const seen = [];
+        const look = () => (seen.push(document.querySelector('.own-panel-info').scrollTop) < 60 ? requestAnimationFrame(look) : resolve(seen));
+        look();
+      }),
+  );
   await press('More');
+  const seen = await tops;
+  assert.ok(seen.every((top, i) => i === 0 || top >= seen[i - 1]) && new Set(seen).size > 4, `it scrolls there, and is not at the end first: ${seen}`);
   const opened = await now();
   assert.ok(opened.scrolled > 0, JSON.stringify(opened));
   assert.equal(opened.below, opened.end - opened.scrolled <= 6 ? 'nothing' : 'button', `whether there is more below is right when it has come to rest: ${JSON.stringify(opened)}`);

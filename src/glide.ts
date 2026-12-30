@@ -38,31 +38,46 @@ interface Glide {
   stop(): void;
 }
 
-/** One at a time: there is one book on screen. */
-let glide: Glide | null = null;
+/** One for each thing that scrolls: the book, and what is read on a full word panel. */
+const glides = new Map<EventTarget, Glide>();
 
 /** How quickly the page settles over a way of `px`, in 1/s. */
 const glidePace = (px: number): number => (Math.abs(px) > SHORT_WAY ? LONG_PACE : SHEET_PACE);
 
 /** Whether `scroller` is being scrolled by the app now, and not by the reader. */
 export function isGliding(scroller: EventTarget | null): boolean {
-  return glide !== null && glide.scroller === scroller;
+  return scroller !== null && glides.has(scroller);
 }
 
-/** Where `element`, in the book's text, will be on screen once the page rests; where it is now when the page is still. */
+/** Where `element` will be on screen once the page it is on rests; where it is now when the page is still. */
 export function rectAtRest(element: Element): DOMRect {
   const { x, y, width, height } = element.getBoundingClientRect();
-  return new DOMRect(x, y - (glide ? glide.to - glide.scroller.scrollTop : 0), width, height);
+  const leftToGo = [...glides.values()].filter(({ scroller }) => isOn(scroller, element)).reduce((sum, { to, scroller }) => sum + to - scroller.scrollTop, 0);
+  return new DOMRect(x, y - leftToGo, width, height);
+}
+
+/** The book's text is in a tree of its own. */
+function isOn(scroller: HTMLElement, element: Element): boolean {
+  const root = element.getRootNode();
+  return scroller.contains(root instanceof ShadowRoot ? root.host : element);
 }
 
 /** How far `scroller` is scrolled once the page rests. */
 export function topAtRest(scroller: HTMLElement): number {
-  return isGliding(scroller) ? glide!.to : scroller.scrollTop;
+  return glides.get(scroller)?.to ?? scroller.scrollTop;
 }
 
-/** Leaves the page where it has got to. */
+/** Leaves every page where it has got to. */
 export function stopGlide(): void {
-  glide?.stop();
+  for (const glide of glides.values()) glide.stop();
+}
+
+/** The page is at the end of its way at once. */
+export function endGlide(scroller: HTMLElement): void {
+  const glide = glides.get(scroller);
+  if (!glide) return;
+  glide.stop();
+  scroller.scrollTop = glide.to;
 }
 
 /**
@@ -72,9 +87,8 @@ export function stopGlide(): void {
  */
 export function glideThrough(scroller: HTMLElement, scroll: () => void, done: () => void = () => {}): void {
   const before = scroller.scrollTop;
-  const speed = isGliding(scroller) ? glide!.speed : 0;
-  scroller.scrollTop = topAtRest(scroller);
-  stopGlide();
+  const speed = glides.get(scroller)?.speed ?? 0;
+  endGlide(scroller);
   scroll();
   const to = scroller.scrollTop;
   if (Math.abs(to - before) < REST_PX) return;
@@ -96,12 +110,12 @@ function run(scroller: HTMLElement, start: number, to: number, startSpeed: numbe
     to,
     speed: startSpeed,
     stop() {
-      glide = null;
+      glides.delete(scroller);
       cancelAnimationFrame(frame);
       over.abort();
     },
   };
-  glide = own;
+  glides.set(scroller, own);
   const end = () => {
     own.stop();
     done();

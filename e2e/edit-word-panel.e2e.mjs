@@ -351,9 +351,11 @@ export async function whatIsPutDownIsInFrontOfWhatItPasses(ctx) {
           if (!move) return requestAnimationFrame(look);
           move.pause();
           move.currentTime = 40;
-          const [box, seen] = [falls.getBoundingClientRect(), document.querySelector('.own-panel-info').getBoundingClientRect()];
+          // The levels, and the button over them, are the edge that it is seen to.
+          const foot = Math.min(...['.own-panel-below', '.word-panel-controls-low'].map((one) => document.querySelector(one).getBoundingClientRect().top || Infinity));
+          const [box, { top }] = [falls.getBoundingClientRect(), document.querySelector('.own-panel-info').getBoundingClientRect()];
           const over = [];
-          for (let y = Math.max(box.top, seen.top) + 2; y < Math.min(box.bottom, seen.bottom) - 2; y += 4) if (!falls.contains(document.elementFromPoint(box.left + 30, y))) over.push(Math.round(y));
+          for (let y = Math.max(box.top, top) + 2; y < Math.min(box.bottom, foot) - 2; y += 4) if (!falls.contains(document.elementFromPoint(box.left + 30, y))) over.push(Math.round(y));
           move.play();
           resolve(over);
         };
@@ -567,6 +569,40 @@ export async function theListHasItsRoomOverALongPanel(ctx) {
   assert.ok(Math.abs((await parts(page)).word.top - before.top) <= 1, 'the panel has its height again');
 }
 
+/** 30 Dec 2026, on an iPhone: the text was cut short at once, with an empty gap down to the levels, and "Scroll down to see more" lay over a line on its way. */
+export async function whatIsReadEndsAtTheLevelsAllTheWay(ctx) {
+  const page = await openPanel(ctx, { width: 402, height: 740, formTables: 'real', motion: true }, { ...LONG_PANEL, shown: ['family', 'forms', 'sentence', 'history', 'note', 'definitions'] });
+  await edit(page);
+  const pictures = (name) =>
+    page.evaluate(
+      (label) =>
+        new Promise((resolve) => {
+          const seen = [];
+          const panel = document.querySelector('.hl-popup');
+          const [read, button, levels] = ['.own-panel-info', '.own-panel-below', '.word-panel-controls-low'].map((one) => panel.querySelector(one));
+          [...document.querySelectorAll('.hl-popup button')].find((one) => one.textContent === label).click();
+          const look = () => {
+            const top = levels.getBoundingClientRect().top;
+            seen.push({ text: Math.round(top - read.getBoundingClientRect().bottom), button: Math.round(top - button.getBoundingClientRect().bottom) });
+            if (seen.length > 3 && panel.getAnimations({ subtree: true }).length === 0) resolve(seen);
+            else requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+      name,
+    );
+  const assertNoGap = async (name) => {
+    const seen = await pictures(name);
+    assert.ok(seen.length > 5, `${name} moves the panel`);
+    const [least, most] = [Math.min, Math.max].map((of) => of(...seen.map((one) => one.button)));
+    assert.ok(least >= 0 && most <= 12, `${name}: the button stays at the levels: ${JSON.stringify(seen)}`);
+    assert.ok(seen.every(({ text }) => text <= 12), `${name}: no gap under the text: ${JSON.stringify(seen)}`);
+  };
+  await assertNoGap('Add');
+  await assertNoGap('Back');
+  await assertNoGap('Panel and text size');
+}
+
 /** 30 Dec 2026, on an iPhone: the list lay over the word for five pictures, until the panel had made room for it. */
 export async function theListComesDownAsThePanelMakesRoom(ctx) {
   const page = await openPanel(ctx, { width: 375, height: 667, formTables: 'real', motion: true }, LONG_PANEL);
@@ -586,7 +622,7 @@ export async function theListComesDownAsThePanelMakesRoom(ctx) {
         requestAnimationFrame(look);
       }),
   );
-  assert.deepEqual(seen.filter(({ list, panel }) => list > panel), [], 'the list is never over the panel');
+  assert.deepEqual(seen.filter(({ list, panel }) => list > panel), [], `the list is never over the panel: ${JSON.stringify(seen)}`);
   assert.ok(seen.at(-1).panel > seen[0].panel, `the panel made room: ${JSON.stringify([seen[0], seen.at(-1)])}`);
   await page.evaluate(() => void (document.querySelector('.edit-panel-choices').scrollTop = 40));
   await page.waitFor(() => document.querySelector('.edit-panel-choices').hasAttribute('data-more-above'), { message: 'what is scrolled away above fades out' });
