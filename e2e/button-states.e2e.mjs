@@ -92,10 +92,10 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
 
-  // The end: Continue reading is the main button, Previous an ordinary one at the band's start.
+  // The end: Continue reading is the main button, with no Previous beside it.
   // Continue reading took the focus after a tap, with no ring.
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Continue reading'], 'Continue reading is the one main button at the end');
-  assert.equal((await page.evaluate(looks, '.practice-prev')).primary, false, 'Previous is not a main button at the end');
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-prev')), null, 'no Previous beside Continue reading');
   assert.equal(await page.evaluate(() => document.querySelector('.undo-button, .message-line')), null, 'no Undo or message line after the answers');
   const ring = () => {
     const el = document.activeElement;
