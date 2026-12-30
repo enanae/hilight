@@ -25,6 +25,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 
 | Rule | Decided in | Held by |
 |---|---|---|
+| Which colour the iPhone gives its bars at the top and foot of the screen, on every page | `.bar-colour` in `src/styles/base.css`; the browser's bar elsewhere: `src/app/theme.ts` | `e2e/bar-colour.e2e.mjs`, `tests/theme.test.tsx` |
 | Which words share a level beyond what the tables of forms say (best and good, niño and niña), and which have one each (भाई "brother", बहन "sister"), in every language; looking a word up changes none of it | `src/forms/word-pairs.ts`, with the words in `src/forms/pairs/` | `tests/word-pairs.test.ts` |
 | How the page moves when the app scrolls the book, and where it will come to rest | `src/glide.ts` | `tests/glide.test.ts`, `e2e/page-glides.e2e.mjs` |
 | How a part, or a sheet, that gets higher or lower goes to its new place | `src/app/on-its-way.ts`; what stands under the part: `src/app/use-makes-room.ts`; a sheet with a higher next screen: `src/app/use-sheet-rises.ts`; the word panel: `src/app/components/word-panel/use-top-edge.ts` | `e2e/every-picture.e2e.mjs`, `e2e/page-glides.e2e.mjs` |

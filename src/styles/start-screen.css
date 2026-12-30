@@ -757,10 +757,6 @@
   color: var(--text);
 }
 /* The returning reader's page lies on the desk, so that its paper cards stand out (as Settings and Help do). */
-body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)),
-body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-header {
-  background: var(--desk);
-}
 #upload-area:has(:is(.start-books, .start-welcome)) {
   background: var(--desk);
 }

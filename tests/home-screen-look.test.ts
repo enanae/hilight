@@ -95,8 +95,8 @@ describe("the band clear of iOS's own blur at the top of a Home Screen app", () 
   it('starts the reading screen at the very top, where a fixed strip in one colour keeps the house sharp', () => {
     // A fixed strip of 12 px stopped the blur on iOS 27.2 (28 Dec); without it the house was blurred there.
     expect(STYLE).toMatch(/:root:has\(\.reader-area\.open\)\s*\{\s*--app-top:\s*0px;/);
-    expect(STYLE).toMatch(/\.blur-stopper\s*\{\s*position:\s*fixed;\s*inset:\s*0 0 auto;[^}]*height:\s*12px;/);
-    expect(INDEX).toContain('<div class="blur-stopper" aria-hidden="true"></div>');
+    expect(STYLE).toMatch(/\.bar-colour\s*\{\s*position:\s*fixed;[^}]*height:\s*12px;/);
+    expect(INDEX).toContain('<div class="bar-colour bar-colour-top" aria-hidden="true"></div>');
   });
 
   it("draws the launch pictures as the reading screen's frame, which starts at the very top too", () => {

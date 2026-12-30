@@ -163,7 +163,6 @@ describe("index.html's frame before the script", () => {
 
   function paint(): void {
     document.documentElement.removeAttribute('data-boot');
-    document.documentElement.removeAttribute('data-top');
     document.documentElement.removeAttribute('data-older-picture');
     document.head.innerHTML = '<style>:root { --bg: #fbfaf7; --desk: #f0e7d4 }</style><meta name="theme-color" content="" />';
     document.body.innerHTML = body.replace(/<script[\s\S]*?<\/script>/g, '');
@@ -182,13 +181,13 @@ describe("index.html's frame before the script", () => {
     expect(document.documentElement.dataset.boot).toBeUndefined();
   });
 
-  it('gives the band behind the status bar the colour the app keeps there: the desk tone over a book, else the page', () => {
-    const band = () => [document.documentElement.dataset.top, document.querySelector('meta[name="theme-color"]')?.getAttribute('content')];
+  it('gives the status bar the desk colour, as the app does, with a book or without', () => {
+    const bar = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content');
     paint();
-    expect(band()).toEqual([undefined, '#fbfaf7']);
+    expect(bar()).toBe('#f0e7d4');
     localStorage.setItem(LAST_TITLE_KEY, 'Cuentos');
     paint();
-    expect(band()).toEqual(['desk', '#f0e7d4']);
+    expect(bar()).toBe('#f0e7d4');
   });
 
   it("glides from the older launch picture's edge only as an icon without a number is pressed", () => {
