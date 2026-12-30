@@ -326,18 +326,20 @@ export function SessionEnd({ rows, summary, title, doneToday, scope, warmUp, wor
           })}
         </ul>
       </div>
-      {/* The main action ("Continue reading", "Start the chapter") above the Close row, and Previous back to the last card, where
-          the finger last pressed an answer; with neither, no band and no second Close (CF9). */}
+      {/* The main action ("Continue reading", "Start the chapter") above the Close row. Without one, Previous back to the last
+          card: beside a main action it was a fourth way out, easily taken for "‹ Practice" under it (Ane, 30 Dec). With
+          neither, no band and no second Close (CF9). */}
       {(hasMain || canGoBack) && (
         <div class="practice-actions practice-end-actions">
           {/* On a row of its own over the main button, which stands where the finger last pressed Next. */}
           {another}
-          {main && (
+          {main ? (
             <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={whileWorking(main.onPress)}>
               {main.label}
             </button>
+          ) : (
+            <PreviousCard named />
           )}
-          <PreviousCard named={!hasMain} />
         </div>
       )}
     </>
