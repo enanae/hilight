@@ -205,7 +205,8 @@ export async function undoGivesBackThePanelFromBefore(ctx) {
 export async function withoutAChangeTheWordPanelIsHiLightsOwn(ctx) {
   const choices = `localStorage.setItem('hilight-word-sheet-definition', 'tap')`;
   const page = await openCasa(ctx, { setup: `${choices}; if (!localStorage.getItem('hilight-word-panel')) localStorage.setItem('hilight-word-panel', '{}')` });
-  const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/\s*Definition loaded\.$/, ''));
+  // The article is there once the word has been looked up, which fetching ahead may have done between the two openings.
+  const drawn = () => page.evaluate(() => window.__e2e.popup().innerText.replace(/^la\s+/, '').replace(/\s*Definition loaded\.$/, ''));
   const isOwn = () => page.evaluate(() => document.querySelector('.hl-popup .own-panel, .hl-popup [data-panel-part]') !== null);
   const before = await drawn();
   assert.equal(await isOwn(), false);
