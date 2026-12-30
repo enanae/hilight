@@ -398,7 +398,7 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
           as Vocabulary and Practice are, never a second wide button that can sit right above the band. */}
       {showStarter && (
         <button type="button" class="start-row start-another-row" onClick={whileWorking(() => openStarterBook(starter))}>
-          <Icon name="open-book" size={22} />
+          <Icon name="open-book" size={24} />
           <span class="start-row-label">Start with this book</span>
           <Icon name="chevron-right" class="row-go" />
         </button>

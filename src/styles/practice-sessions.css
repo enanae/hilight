@@ -9,7 +9,7 @@
 .practice-sources > .practice-source-own-first:not(:first-child)::before {
   content: '';
   position: absolute;
-  inset-inline: var(--space-3);
+  inset-inline: var(--side);
   top: calc(-1 * var(--space-3) - 1px);
   height: 1px;
   background-color: var(--separator);
