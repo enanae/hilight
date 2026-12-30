@@ -198,9 +198,16 @@ export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
   await page.settled({ atLeast: 300 });
   // How far down the list is scrolled, and where a row stands on the page, whichever way the page itself moves.
   const look = `() => { const list = document.querySelector('#vocab-panel .vocab-scroll'); const row = list?.querySelector('.vb-row'); const page = row && getComputedStyle(document.querySelector('#vocab-panel')); return page && page.opacity !== '0' && page.visibility === 'visible' ? Math.round(row.getBoundingClientRect().top - list.getBoundingClientRect().top) : null; }`;
-  for (const [what, action] of [['comes in', () => page.openPlace('Vocabulary')], ['goes out', () => page.key('Escape')], ['comes in again', () => page.openPlace('Vocabulary')]]) {
+  const standsStill = async (what, action) => {
     const { seen } = await frames(page, look, action);
     const places = new Set(seen.filter((place) => place !== null));
     assert.equal(places.size, 1, `the list stands still on its page while Vocabulary ${what} (${[...places]})`);
-  }
+  };
+  await standsStill('comes in', () => page.openPlace('Vocabulary'));
+  await standsStill('goes out', () => page.key('Escape'));
+  await standsStill('comes in again', () => page.openPlace('Vocabulary'));
+  // As soon as the book is opened, so that its words are still being read.
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0, { message: 'the book opened again' });
+  await standsStill('comes in while the book is read', () => page.openPlace('Vocabulary'));
 }

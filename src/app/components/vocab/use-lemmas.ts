@@ -21,7 +21,7 @@ export interface Lemmas {
   lemmas: ReadonlyMap<string, string | null>;
   /** The cached forms have been read. */
   loaded: boolean;
-  /** They have been read at this opening or an earlier one: the rows are joined as they will stay. */
+  /** They have been read, at this opening or an earlier one. */
   known: boolean;
 }
 

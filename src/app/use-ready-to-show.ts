@@ -10,13 +10,14 @@ export function useReadyToShow(open: boolean, known: boolean): boolean {
   const shown = useRef(false);
   const [, waited] = useState(0);
   shown.current = open && (shown.current || known);
+  const ready = shown.current;
   useEffect(() => {
-    if (!open || shown.current) return;
+    if (!open || ready) return;
     const timer = setTimeout(() => {
       shown.current = true;
       waited((times) => times + 1);
     }, WAIT_SHOWN_MS);
     return () => clearTimeout(timer);
-  }, [open]);
-  return shown.current;
+  }, [open, ready]);
+  return ready;
 }

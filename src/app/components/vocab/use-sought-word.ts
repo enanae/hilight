@@ -24,8 +24,8 @@ export function useSoughtWord(
   const [openPhraseId, setOpenPhraseId] = useState<string | null>(null);
   /**
    * On opening, and when the book or language changes while open: clear the search, close any word, and go to the word
-   * looked at last, with no word panel open (VT7). Run before the first picture
-   * (use-list-scroll.ts): a picture later, the list was seen at its top and then somewhere else (30 Dec 2026).
+   * looked at last, with no word panel open (VT7). Run before the first picture (use-list-scroll.ts): a picture
+   * later, the list was seen at its top and then somewhere else (30 Dec 2026).
    */
   const beginAtLastWord = () => {
     if (!open) return;
@@ -132,5 +132,7 @@ export function useSoughtWord(
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
   // (Open in Vocabulary, frame by frame, 10 Dec: the list took most of the press's first frame).
   const cardPageComing = pageComing && seek.fromCard === true;
-  return { beginAtLastWord, openPhraseId, setOpenPhraseId, shownPhrase, setShownPhrase, unsavedPhrase, openedFromCard, phraseFromBook, closePhrasePage, pageComing, cardPageComing };
+  // A word's or a phrase's page is what the panel shows, over the list or beside it.
+  const pageAsked = entries.length > 0 || openPhraseId !== null;
+  return { beginAtLastWord, openPhraseId, pageAsked, setOpenPhraseId, shownPhrase, setShownPhrase, unsavedPhrase, openedFromCard, phraseFromBook, closePhrasePage, pageComing, cardPageComing };
 }
