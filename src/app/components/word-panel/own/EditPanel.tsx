@@ -109,7 +109,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
         <div class="edit-panel-over">
           <div class="edit-panel-dark" onClick={close} />
           {list && (
-            <ListCard key={list} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside}>
+            <ListCard key={`${list}-${beside}`} popup={popup} title={list === 'name' ? (savedName(lang) ? 'Change the name' : 'Save this panel') : TITLES[list]} beside={beside}>
               {inList[list]()}
             </ListCard>
           )}
@@ -132,8 +132,10 @@ const EDGE = 8;
 const CARD_WIDTH = 360;
 /** On a phone, the room left between the list and the panel for one more row on it. */
 const ROW = 52;
-/** The list shows its title and three rows at least, also over a long panel. */
-const LEAST_LIST = 240;
+/** The list shows its title and three rows also over a long panel, where that much of the panel can scroll. */
+const LIST = 240;
+/** With many rows of buttons there is less to scroll. The list keeps its title and a row and a half, and lies over the panel's upper edge if it must. */
+const LEAST_LIST = 160;
 /** What is read on the panel keeps this much, where it can. */
 const LEAST_READ = 60;
 
@@ -197,7 +199,7 @@ function shareOfScreen(panel: HTMLElement, card: HTMLElement): Share {
   const { top, bottom } = panel.getBoundingClientRect();
   const from = card.getBoundingClientRect().top;
   const most = bottom - from - EDGE - aroundWhatIsRead(panel) - LEAST_READ;
-  const list = endInARow(card, Math.min(most, Math.max(LEAST_LIST, top - from - EDGE - ROW)));
+  const list = endInARow(card, Math.max(LEAST_LIST, Math.min(most, Math.max(LIST, top - from - EDGE - ROW))));
   return { list, panel: bottom - from - list - EDGE, screen: window.innerHeight };
 }
 

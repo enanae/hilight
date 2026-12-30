@@ -239,7 +239,9 @@ class Hands {
     const held = dragged.value!;
     const isAway = fromList && finger.y < popup.getBoundingClientRect().top - REACH;
     const now = nowAt(scrollingPart(popup), scrolledTo);
-    const meant: Meant = isAway ? NOWHERE : meantBy(strips, finger, held.meant, now);
+    const sees = seenIn(popup);
+    const inReach = strips.filter(({ box }) => sees(now(box)));
+    const meant: Meant = isAway ? NOWHERE : meantBy(inReach, finger, held.meant, now);
     if (meant.place !== held.meant.place || meant.strip !== held.meant.strip) this.show(meant, held.meant);
     const full = strips.filter(({ places }) => places.length === 0).map(({ box }) => now(box));
     const line = meant.place && !meant.place.isHome ? now(meant.place.box) : null;
@@ -327,6 +329,12 @@ function nowAt(scrolling: HTMLElement | null, scrolledTo: number): (box: Box) =>
 function isInSight(popup: HTMLElement): (box: Box) => boolean {
   const seen = scrollingPart(popup)?.getBoundingClientRect();
   return ({ top, bottom, scrolls }) => !scrolls || !seen || (top >= seen.top - 1 && bottom <= seen.bottom + 1);
+}
+
+/** Whether the middle of a line or gap is in sight: nothing is put down behind what does not scroll. */
+function seenIn(popup: HTMLElement): (box: Box) => boolean {
+  const seen = scrollingPart(popup)?.getBoundingClientRect();
+  return ({ top, bottom, scrolls }) => !scrolls || !seen || ((top + bottom) / 2 > seen.top - SCROLLS && (top + bottom) / 2 < seen.bottom + SCROLLS);
 }
 
 const isField = (target: EventTarget | null): boolean => target instanceof Element && target.closest('input, textarea, select') !== null;

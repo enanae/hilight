@@ -338,7 +338,9 @@ function amongRows(here: Setting): Wanted[] {
       return;
     }
     below = rowPlace(rest, parts[0]!.id)!.row;
-    if (isAmongRows && (above || isFirst)) wanted.push(...rowOfItsOwn(here, above ? (above.bottom + box.top) / 2 : box.top - LINE, half, { on: 'newRow', row: below }, box.scrolls));
+    // A row that scrolls can go on behind one that does not.
+    const isJoined = above && above.scrolls === box.scrolls;
+    if (isAmongRows && (above || isFirst)) wanted.push(...rowOfItsOwn(here, isJoined ? (above!.bottom + box.top) / 2 : box.top - LINE, half, { on: 'newRow', row: below }, box.scrolls));
     if (look !== 'full' && lookIn(area, parts[0]!.id) !== 'full') wanted.push(...besideButtons(here, { box, parts }, below));
     below += 1;
     above = box;

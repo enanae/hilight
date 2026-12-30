@@ -96,4 +96,13 @@ describe('where something is put down', () => {
     expect(beside('under').length).toBeGreaterThan(0);
     expect(beside()).toEqual([]);
   });
+
+  it('is right above a row that stays when the text over it goes on behind that row', () => {
+    const panel: Panel = { ...PANEL, rows: [[{ id: 'forms', look: 'full' }], ...PANEL.rows.slice(1)] };
+    const [, levels, arrows] = DRAWN.panel!.rows;
+    const forms = { ...box(16, 359, 56, 400), scrolls: true };
+    const drawn: DrawnPanel = { ...DRAWN, panel: { ...DRAWN.panel!, rows: [{ box: forms, parts: [{ id: 'forms', box: forms }] }, levels!, arrows!] } };
+    const gaps = stripsFor({ id: 'ignore', look: 'name', panel, width: 343 }, drawn).filter(({ isGap, places }) => isGap && places.some(({ panel: { rows } }) => rows[1]?.[0]?.id === 'ignore'));
+    expect(gaps.map(({ box: { top, bottom } }) => (top + bottom) / 2)).toEqual([112]);
+  });
 });

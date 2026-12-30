@@ -229,18 +229,17 @@
   background: linear-gradient(to top, var(--panel-head), transparent);
   pointer-events: none;
 }
-[data-below='nothing'] > .own-panel-below {
+:not([data-below='button']) > .own-panel-below {
   display: none;
 }
-/* With little room only the last line fades out. */
-[data-below='fades'] > .own-panel-below {
-  overflow: visible;
-  height: 0;
-  font-size: 0;
+/* With little room there is no button, and only the last line fades out. */
+[data-below='fades']::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--space-2) - 1px);
+  height: var(--space-8);
+  background: linear-gradient(to top, var(--panel-head), transparent);
   pointer-events: none;
-}
-[data-below='fades'] > .own-panel-below > svg {
-  display: none;
 }
 /* What is scrolled away above fades out too. */
 [data-more-above]::after {

@@ -603,3 +603,22 @@ export async function thereIsOneColourAtThePanelsFoot(ctx) {
   assert.equal(editing.length, 1, `while editing: ${editing}`);
   assert.notDeepEqual(reading, editing);
 }
+
+/** The card for a phone held upright and the one beside the panel are placed in two ways, and one took the other's (code review, 30 Dec 2026). */
+export async function theListIsOnTheScreenWhenThePhoneIsTurned(ctx) {
+  const page = await openPanel(ctx, { width: 393, height: 852 });
+  await edit(page);
+  await page.clickButton('Add', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  const turn = async (width, height) => {
+    await page.session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+    await wait(page, 900);
+    const box = await page.evaluate(() => {
+      const list = document.querySelector('.edit-panel-choices')?.getBoundingClientRect();
+      return list && { left: list.left, top: list.top, right: list.right, bottom: list.bottom };
+    });
+    if (box) assert.ok(box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height && box.right - box.left > 200, `on ${width} x ${height}: ${JSON.stringify(box)}`);
+  };
+  await turn(852, 393);
+  await turn(393, 852);
+}
