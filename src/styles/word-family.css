@@ -137,6 +137,9 @@
    whole rather than cut short. */
 .vb-node-reading {
   max-width: 88%;
+}
+/* The reading, hanja or definition straight below the word stands clear of the highlight. */
+.vb-node-word + * {
   margin-top: var(--gap-parts);
 }
 /* A little higher than the middle, so that the last line of a definition stays inside the round edge. */

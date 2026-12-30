@@ -9,7 +9,6 @@
    a name has dots whatever its level. With the default levels: unknown a
    line, learning a tint, known nothing. */
 .book-content {
-  -webkit-tap-highlight-color: var(--tap-highlight);
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;

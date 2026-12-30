@@ -3,7 +3,6 @@
    so that the pictures follow the screen. */
 .page-picture,
 .page-picture-edge {
-  --hl-head-h: 1.75rem;
   --hl-foot-h: 2.5rem;
   /* The bars' stacking stays inside the picture. */
   isolation: isolate;
