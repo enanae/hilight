@@ -52,8 +52,9 @@ html, body {
    fixed at the middle of the screen's top and foot. For a page that covers the whole screen it keeps the colour from before, whatever that was: a
    button that slid past the foot turned the bar black for all of a Practice round (30 Dec 2026). A strip as wide as the screen and more
    than 10 px high is read anew each time (LocalFrameView.cpp in WebKit, fixedContainerEdges; Apple does not describe it).
-   So every page has the desk, the colour of its top and foot, in two such strips: under the app (index.html) and in the
-   last row of each place (FrameParts.tsx). They paint nothing: the background fills their content, which has no height.
+   So every page has the desk, the colour of its top and foot, in two such strips: over the page (index.html) and in the
+   last row of each place (FrameParts.tsx), since Vocabulary and every dialog lie over the page's own. Not matched: the darker page behind
+   a card of Sort and behind a definition in Practice, where the bar keeps the desk. They paint nothing: the background fills their content, which has no height.
    In an app on the Home Screen, a colour at the top also keeps the blur away (seen on iOS 27.2,
    tools/ios-probe/home-screen-top.js); text still keeps below --top-blur. */
 .bar-colour {
@@ -143,11 +144,8 @@ input[type='range'] {
 
 /* === Bars ===
    The header, the reader's toolbar, the focus bar, the reference pane's
-   toolbar and the bottom bar: the page's own colour, a 1 px line on the side
+   toolbar and the bottom bar: the colour of the page they lie on, a 1 px line on the side
    that faces the text, no shadow. */
-.app-header {
-  background: var(--desk);
-}
 .ref-toolbar {
   background: var(--bg);
 }

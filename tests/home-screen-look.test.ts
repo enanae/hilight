@@ -65,9 +65,9 @@ describe('the launch pictures (I3)', () => {
 });
 
 describe('the colours while the app opens (I4)', () => {
-  it("are the light scheme's page in the manifest", () => {
-    expect(MANIFEST.background_color).toBe(SCHEME_COLOURS.light.bg);
-    expect(MANIFEST.theme_color).toBe(SCHEME_COLOURS.light.bg);
+  it("are the light scheme's desk in the manifest, as every page starts", () => {
+    expect(MANIFEST.background_color).toBe(SCHEME_COLOURS.light.desk);
+    expect(MANIFEST.theme_color).toBe(SCHEME_COLOURS.light.desk);
   });
 
   it("keep the iPhone's status bar opaque, so that iOS draws no blur over the book's name below it", () => {
