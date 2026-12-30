@@ -262,11 +262,11 @@
 }
 /* Its letters stand high in their line, and there is less room on the side of Listen than along the panel's edge. */
 [data-panel-chosen].own-line-part > :not(button)::after {
-  inset: -1px -6px 0;
+  inset: -1px -2px 0 calc(-1 * var(--space-2) - 1px);
 }
 /* It has round buttons right above it. */
 [data-definition='below'] [data-panel-chosen].own-line-part > :not(button)::after {
-  inset: 0 calc(-1 * var(--space-4)) 2px;
+  inset: 0 calc(-1 * var(--space-4)) 0;
 }
 [data-panel-chosen].own-panel-part::after {
   inset: var(--space-1) calc(-1 * var(--space-4));
