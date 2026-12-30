@@ -1206,7 +1206,7 @@ const SCENES = [
         const due = Date.now() - 1000;
         const level = Number(window.__e2e.levelsOf('casa')[0]);
         const later = Date.now() + 30 * 86_400_000;
-        const es = { cocina: { box: 0, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
+        const es = { cocina: { box: 1, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
         return window.__e2e.givePractice({ es });
       });
       await page.openPlace('Practice');

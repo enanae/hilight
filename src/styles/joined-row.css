@@ -75,9 +75,11 @@
   }
 }
 
+/* A line between two rows begins and ends with their words. */
 .joined-row.joined-column > :is(button, label) {
+  --side: var(--space-5);
   align-items: flex-start;
-  padding: var(--space-5) var(--space-5);
+  padding: var(--space-5) var(--side);
   text-align: start;
 }
 
@@ -96,7 +98,7 @@
 .joined-row:where(.joined-column) > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active)) + :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active)) {
   background-image: linear-gradient(var(--separator), var(--separator));
   background-position: center top;
-  background-size: calc(100% - 2 * var(--space-5)) 1px;
+  background-size: calc(100% - 2 * var(--side)) 1px;
   background-repeat: no-repeat;
 }
 

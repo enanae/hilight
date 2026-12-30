@@ -4,7 +4,7 @@
 
 .start-tile {
   box-sizing: border-box;
-  padding: var(--space-7);
+  padding: var(--gap-groups);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -425,19 +425,19 @@
   gap: var(--gap-groups);
 }
 
-/* The free book's Start is a row of its card, as on the cards above: a hairline over it, the full width of the card. */
-.start-another-row {
+/* The free book's Start is a row of its card, as on the cards above: a hairline over it, from its words on. */
+.start-row.start-another-row {
   position: relative;
-  margin-inline: calc(-1 * var(--space-7));
-  width: calc(100% + 2 * var(--space-7));
-  padding-inline: var(--space-7);
+  margin-inline: calc(-1 * var(--gap-groups));
+  width: calc(100% + 2 * var(--gap-groups));
+  padding-inline: var(--gap-groups);
 }
 
 .start-another-row::before {
   content: '';
   position: absolute;
   top: 0;
-  inset-inline: var(--space-7) 0;
+  inset-inline: var(--row-text) 0;
   height: 0.5px;
   background: var(--separator);
 }
@@ -635,7 +635,7 @@
   content: '';
   position: absolute;
   top: 0;
-  inset-inline: 16px 0;
+  inset-inline: var(--row-text, 16px) 0;
   height: 0.5px;
   background: var(--separator);
   pointer-events: none;
@@ -712,6 +712,17 @@
   .start-band {
     margin-inline: calc(-1 * var(--gap-groups));
     padding-inline: var(--space-6);
+  }
+}
+/* On a laptop its line goes from one side of the window to the other, as the header's does. As wide as the buttons, its
+   round ends hung in the middle of the page, which has the same colour. */
+@media (min-width: 600.02px) {
+  .upload-area {
+    overflow-x: hidden;
+  }
+  .start-band {
+    --band-reach: calc(50% - 50vw);
+    --band-corners: 0;
   }
 }
 /* The band is the last thing on the page and meets the foot of the screen even when the page has scrolled to its end:
