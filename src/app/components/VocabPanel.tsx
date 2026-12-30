@@ -215,7 +215,7 @@ export function VocabPanel(): JSX.Element {
     giveLevels,
     givePhraseLevel: entryGroup ? null : givePhraseLevel,
   });
-  const { inScroll, searchBelow, barsFolded, shortcuts } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
+  const { inScroll, searchBelow, kindBesideTitle, barsFolded, shortcuts } = useBarPlaces({ open, listScroll, choosing: chosen !== null, search });
   const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
   const reading = book && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   const shareShown = !showingPhrases && !search;
@@ -266,7 +266,7 @@ export function VocabPanel(): JSX.Element {
         listScroll.current?.scrollTo({ top: 0, behavior: smoothScroll() });
         panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
       }}
-      kindRow={!searchBelow && kindRow}
+      kindRow={kindBesideTitle && kindRow}
       searchRow={!searchBelow && searchRow}
       shareLine={!inScroll && shareLine}
       reading={shareWaiting ? '' : reading}

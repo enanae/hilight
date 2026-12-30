@@ -199,7 +199,7 @@
   margin-top: var(--gap-sections);
 }
 .vt-define-kind {
-  margin: 0 0 var(--gap-rows) var(--gap-parts);
+  margin: 0 0 var(--gap-rows);
   font: var(--heading);
   color: var(--text);
 }
@@ -207,7 +207,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--gap-rows);
-  margin: 0 0 var(--gap-parts) var(--gap-parts);
+  margin: 0 0 var(--gap-parts);
 }
 .vt-define-other {
   font-size: var(--text-xl);
@@ -219,7 +219,7 @@
   color: var(--text-muted);
 }
 .vt-define-line {
-  margin: 0 0 var(--gap-rows) var(--gap-parts);
+  margin: 0 0 var(--gap-rows);
   font-size: var(--text-base);
   color: var(--ink2, var(--text));
 }
@@ -227,7 +227,7 @@
   font-weight: 600;
 }
 .vt-define-source {
-  margin: var(--gap-sections) 0 0 var(--gap-parts);
+  margin: var(--gap-sections) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -412,9 +412,8 @@
 }
 .vt-form-met {
   min-height: 32px;
-  /* Room for the highlight, which reaches 1 px past the word on each side. */
-  padding: 0 var(--space-1);
-  margin-inline: calc(-1 * var(--gap-parts));
+  padding: 0 var(--mark-room);
+  margin-inline: calc(-1 * var(--mark-room));
   border: 0;
   background: none;
   color: inherit;

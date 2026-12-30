@@ -13,9 +13,6 @@
 .book-section {
   gap: var(--gap-rows);
 }
-.book-section > .book-section-title {
-  padding-inline: var(--space-2);
-}
 .book-section-card {
   display: flex;
   flex-direction: column;
@@ -23,6 +20,10 @@
   padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--layer-card);
+}
+/* A line said here later takes no room while there is nothing to say. */
+.book-section-card > [role='status']:empty {
+  margin-top: calc(-1 * var(--gap-groups));
 }
 .try-pinned {
   background: var(--paper);
@@ -44,7 +45,7 @@
 }
 .settings-rows.book-page-body {
   gap: 0;
-  padding: var(--space-2) var(--space-6) var(--space-7);
+  padding: 0 var(--space-6) var(--space-7);
 }
 .card-section {
   display: flex;
@@ -138,7 +139,6 @@ button.settings-row:focus-visible {
   row-gap: var(--gap-rows);
   min-height: 60px;
   padding-block: 8px;
-  padding-inline-end: 8px;
 }
 .settings-row-choice > .settings-row-label {
   flex: 1 1 auto;

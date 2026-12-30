@@ -34,9 +34,6 @@
     height: var(--top-blur);
     background: var(--desk);
   }
-  .vocab-panel > .vocab-header.frame-head {
-    padding-top: var(--space-1);
-  }
 }
 
 /* === Wherever the bars sit above the list, phone or computer (VT17): the title row stays, the rest scrolls away ===
@@ -66,10 +63,6 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-}
-.vocab-scroll > .vocab-header + .vt-top {
-  padding-top: 8px;
-  margin-top: -1px;
 }
 .vocab-scroll > .vocab-header .frame-title {
   opacity: calc(1 - var(--vt-compact, 0));
@@ -117,7 +110,8 @@
 /* Review before saving: a real sheet over the dimmed list, so it has a handle. */
 .vt-review-dim {
   position: absolute;
-  inset: 0;
+  /* Up behind the status bar too, as the page is. */
+  inset: calc(-1 * var(--top-blur, 0px)) 0 0;
   z-index: 30;
   background: var(--dim);
 }
@@ -129,20 +123,13 @@
   display: flex;
   flex-direction: column;
   max-height: 85%;
-  border-top: 1px solid var(--border-control);
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
-  background: var(--paper);
-}
-.vt-review-title {
-  margin: 0;
-  padding: 8px var(--space-6) 8px;
-  border-bottom: 1px solid var(--border);
-  font: 600 var(--text-xl) / 1.25 var(--font-book);
+  box-shadow: var(--shadow-up);
 }
 .vt-review-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 8px var(--space-6) 12px;
+  padding: var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -157,18 +144,14 @@
   margin: 0 0 var(--gap-groups);
   font: var(--text-xl) / 1.4 var(--font-book);
 }
+.vt-review .reason-line {
+  margin: var(--gap-groups) 0 0;
+}
 .vt-review .vt-word-levels {
   margin-bottom: var(--gap-groups);
 }
 .vt-review-ignore {
   margin-bottom: 8px;
-}
-.vt-review-last {
-  display: flex;
-  gap: var(--gap-buttons);
-  padding: var(--gap-to-edge) var(--space-6) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border-control);
-  background: var(--desk);
 }
 .vt-review-save {
   flex: 1;

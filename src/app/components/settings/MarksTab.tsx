@@ -236,9 +236,7 @@ function LevelCard({ level, index, count, sample, editing, justAdded, removing, 
             aria-label={`Move ${level.name}: drag, or press the up and down arrow keys`}
             onPointerDown={drag.onPointerDown}
             onKeyDown={drag.onKeyDown}
-          >
-            ⋮⋮
-          </button>
+          />
         ) : (
           <span class="level-handle level-handle-fixed" aria-hidden="true" />
         )}

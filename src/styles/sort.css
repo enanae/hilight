@@ -749,6 +749,8 @@
 .frame-head .sort-undo {
   flex: none;
   margin-inline-start: auto;
+  /* Does not grow with the letters: the title keeps its one line beside it with very large ones. */
+  padding-inline: 12px;
 }
 /* Ignore (and Not a word) beside Close. */
 .frame-last .sort-side {
