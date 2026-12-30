@@ -1,10 +1,11 @@
 /** A marked phrase's sentence in English, with the words the phrase turned into, where this device translates without asking. */
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import { phraseInEnglish, type Stretch } from '../../../phrases/words-in-english';
 import type { ShownDefinition } from '../../../phrases/definition';
 import { knownPiecesTranslation, knownTranslation, targetLanguage, translate, translatePieces, translationSupport, type TranslationSupport } from '../../../translate/translator';
 import type { SentencePiece } from '../../../translate/marked';
 import { textOf } from '../../marked-phrase';
+import { useAnswer } from '../../use-answer';
 
 export interface InEnglish {
   text: string;
@@ -13,16 +14,8 @@ export interface InEnglish {
 }
 
 /** Whether this device translates the language now; null while asking. `asked` changes when it may have become able to. */
-export function useTranslationSupport(lang: string, asked: number): TranslationSupport | null {
-  const [answer, setAnswer] = useState<{ lang: string; support: TranslationSupport } | null>(null);
-  useEffect(() => {
-    let current = true;
-    void translationSupport(lang, targetLanguage(lang))
-      .catch(() => 'none' as const)
-      .then((support) => current && setAnswer({ lang, support }));
-    return () => void (current = false);
-  }, [lang, asked]);
-  return answer?.lang === lang ? answer.support : null;
+export function useTranslationSupport(lang: string, asked = 0): TranslationSupport | null {
+  return useAnswer<TranslationSupport>({ about: [lang], again: [asked], ask: () => translationSupport(lang, targetLanguage(lang)).catch(() => 'none' as const) }) ?? null;
 }
 
 /** The sentences are translated once and kept (translator.ts); null while one is on its way, or could not be made. */
@@ -31,15 +24,16 @@ export function useInEnglish(sentences: readonly (readonly SentencePiece[])[], d
   // Bold words are borne out by the dictionary's definition, which is in English; a reader's own words may say anything.
   const against = definition?.source === 'Dictionary' && to === 'en' ? definition.text : null;
   const key = sentences.map(textOf).join('\n');
-  const [settled, setSettled] = useState<string | null>(null);
-  useEffect(() => {
-    if (!wanted) return;
-    let current = true;
-    const made = sentences.flatMap((pieces) => [translate(textOf(pieces), lang, to), ...(against === null ? [] : [translatePieces(pieces, lang, to)])]);
-    void Promise.allSettled(made).then(() => current && setSettled(key));
-    return () => void (current = false);
-  }, [key, lang, to, wanted, against === null]);
-  const working = wanted && settled !== key;
+  const isMade = useAnswer({
+    about: [key, lang, to, against === null],
+    ask: wanted
+      ? async () => {
+          await Promise.allSettled(sentences.flatMap((pieces) => [translate(textOf(pieces), lang, to), ...(against === null ? [] : [translatePieces(pieces, lang, to)])]));
+          return true;
+        }
+      : null,
+  });
+  const working = wanted && !isMade;
   const all = useMemo(() => (working ? sentences.map(() => null) : sentences.map((pieces) => inEnglish(pieces, against, lang, to))), [key, working, against, lang, to]);
   return { all, working };
 }

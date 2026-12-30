@@ -5,12 +5,12 @@
  * from the form tables on the device where they know the word.
  */
 import { readingDescriptionOf } from '../../../languages/reading/all';
-import { useEffect, useState } from 'preact/hooks';
 import { nounFactsFromTable } from '../../../forms/noun-facts';
 import { articleFor, factsFor, genderBehindArticle, isProperNoun, showsArticles, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
 import { showsHanja } from '../../state';
 import { useFormTables } from '../../use-language-file';
+import { useAnswer } from '../../use-answer';
 
 export interface ShownHeadFacts {
   article: string | null;
@@ -74,19 +74,10 @@ export function useHeadFacts(language: string, page: string | null, partOfSpeech
       after: noun ? (genderBehindArticle(language, page, facts.genders, facts.pluralNoun === true) ?? afterFor(language, facts)) : afterFor(language, facts),
     };
   };
-  const key = `${language}|${page}|${partOfSpeech}`;
-  const [fetched, setFetched] = useState<{ key: string; facts: ShownHeadFacts } | null>(null);
   // Facts kept on the device are read while drawing, so that they are there in the first frame, not one frame later.
   const kept = asked ? keptHeadFacts(language, page) : undefined;
-  useEffect(() => {
-    if (!asked || kept) return;
-    const stop = new AbortController();
-    void fetchHeadFacts(language, page, stop.signal).then((all) => {
-      if (!stop.signal.aborted) setFetched({ key, facts: shown(all) });
-    });
-    return () => stop.abort();
-  }, [key, asked, kept === undefined]);
-  const found: ShownHeadFacts = local ? { ...NONE, ...local } : kept ? shown(kept) : fetched?.key === key ? fetched.facts : NONE;
+  const fetched = useAnswer({ about: [language, page], ask: asked && !kept ? (signal) => fetchHeadFacts(language, page, signal) : null });
+  const found: ShownHeadFacts = local ? { ...NONE, ...local } : shown(kept ?? fetched);
   // A word the panel shows as a name (the reader named it, or the book's analyser or the sentence's translation reads
   // it as one) takes no article, whatever class the dictionary gives its page: Rosa is not "la Rosa".
   const facts = name && (found.article !== null || found.plural !== null) ? { ...found, article: null, plural: null, after: null } : found;

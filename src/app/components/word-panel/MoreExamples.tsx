@@ -1,5 +1,5 @@
 /** More examples in a marked phrase's panel (Ane, 26 Dec 2026): other sentences of the open book with the phrase, each with its English. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { patternPiecesIn, type PhrasePlace } from '../../../phrases/also-seen';
 import type { SavedPhrase } from '../../../phrases/db';
 import { forms } from '../../../phrases/forms';
@@ -7,6 +7,7 @@ import { goodExamples, nearestFirst } from '../../../phrases/other-examples';
 import { prepareAnalyserWords } from '../../../text/analysers';
 import { tidyExample } from '../../../text/examples';
 import type { SentencePiece } from '../../../translate/marked';
+import { useAnswer } from '../../use-answer';
 import { visibleArea } from '../../visible-area';
 import { reader } from '../../book-reader';
 import { savedPattern } from '../../marked-phrase';
@@ -25,20 +26,17 @@ export type Example = readonly SentencePiece[];
 
 /** Sentences for More examples, found after the panel has drawn; null until then, [] when the book has none. */
 export function useExamples(row: SavedPhrase | null, places: readonly PhrasePlace[] | null, sentence: string, lang: string): readonly Example[] | null {
-  const [found, setFound] = useState<{ places: readonly PhrasePlace[]; sentence: string; examples: Example[] } | null>(null);
-  useEffect(() => {
-    if (!row || !places) return;
-    const controller = new AbortController();
-    void (async () => {
-      const good = await goodExamples(nearestFirst(places, { sentence, sectionIndex: reader.sectionIndex.peek() }), lang, MOST_EXAMPLES, controller.signal);
-      if (!good) return;
-      // A sentence read by itself is split into words anew (他的|床|太短|了 before the language's word splitter has seen it).
-      await prepareAnalyserWords(lang, good.map((place) => place.sentence)).catch(() => undefined);
-      if (!controller.signal.aborted) setFound({ places, sentence, examples: good.map((place) => exampleOf(place, row, lang)) });
-    })();
-    return () => controller.abort();
-  }, [row?.id, places, sentence, lang]);
-  return found?.places === places && found.sentence === sentence ? found.examples : null;
+  const examples = useAnswer({ about: [row?.id, places, sentence, lang], isLong: true, ask: row && places ? (signal) => examplesOf(row, places, sentence, lang, signal) : null });
+  return examples ?? null;
+}
+
+/** Null when it was stopped. */
+async function examplesOf(row: SavedPhrase, places: readonly PhrasePlace[], sentence: string, lang: string, signal: AbortSignal): Promise<Example[] | null> {
+  const good = await goodExamples(nearestFirst(places, { sentence, sectionIndex: reader.sectionIndex.peek() }), lang, MOST_EXAMPLES, signal);
+  if (!good) return null;
+  // A sentence read by itself is split into words anew (他的|床|太短|了 before the language's word splitter has seen it).
+  await prepareAnalyserWords(lang, good.map((place) => place.sentence)).catch(() => undefined);
+  return good.map((place) => exampleOf(place, row, lang));
 }
 
 function exampleOf(place: PhrasePlace, row: SavedPhrase, lang: string): Example {

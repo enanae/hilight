@@ -17,6 +17,7 @@ import { OpenInVocabulary } from '../word-panel/LowButtons';
 import { useShortDefinition } from '../word-panel/use-short-definition';
 import { WhyThisPage } from './WhyThisPage';
 import { WaitWords } from '../WaitWords';
+import { useAnswer } from '../../use-answer';
 
 type PageWord = PagePiece & { word: string };
 
@@ -70,15 +71,8 @@ export function EarlierPageAgain({ page }: { page: EarlierPage }): JSX.Element {
 
 /** The page "Another page" goes to, found ahead so that the press shows it at once; null while there is none. */
 function useNextPage(page: EarlierPage): EarlierPage | null {
-  const [next, setNext] = useState<EarlierPage | null>(null);
-  useEffect(() => {
-    let current = true;
-    void pageAfter(readingAgain.peek()?.sittings ?? [], page.sitting).then((found) => current && setNext(found === page ? null : found));
-    return () => {
-      current = false;
-    };
-  }, [page]);
-  return next;
+  const next = useAnswer({ about: [page], ask: () => pageAfter(readingAgain.peek()?.sittings ?? [], page.sitting) });
+  return next === undefined || next === page ? null : next;
 }
 
 function Word({ piece, underlined, onPress }: { piece: PageWord; underlined: boolean; onPress(piece: PageWord): void }): JSX.Element {

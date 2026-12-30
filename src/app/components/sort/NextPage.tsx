@@ -6,12 +6,12 @@
  * and how many were before the round, so that the reader sees what the round did (Ane, 8 Dec).
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { displayLevel } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { nextPageBlocks, type PageSegment } from '../../sort';
 import { levels, vocabularyVersion } from '../../state';
+import { useAnswer } from '../../use-answer';
 import { PanelWord } from '../vocab/PanelWord';
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
@@ -20,14 +20,7 @@ import { ignoredInSort } from '../../corrections';
 export function NextPage({ lang, wasUnknown }: { lang: string; wasUnknown?: (word: string) => boolean }): JSX.Element | null {
   void vocabularyVersion.value;
   // Read from the page once, when the round ends: the page under Sort does not move meanwhile.
-  const [blocks, setBlocks] = useState<PageSegment[][] | null>(null);
-  useEffect(() => {
-    let live = true;
-    void nextPageBlocks().then((found) => live && setBlocks(found));
-    return () => {
-      live = false;
-    };
-  }, []);
+  const blocks = useAnswer({ about: [], ask: nextPageBlocks });
   if (!blocks || blocks.length === 0) return null;
   const config = levels.value;
   const vertical = reader.vertical.value;

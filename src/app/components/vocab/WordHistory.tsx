@@ -17,13 +17,13 @@
  * A word with no history shows nothing at all, and nothing is shown while it is being fetched.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, readableHistory, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { drawnAsCharacters, fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
 import { showsHanja, showsPrintedCharacters } from '../../../languages/reading/word-page';
 import { characterFacts, koreanHanja, type FamilyData } from '../../../families/families';
 import type { DictionaryEntry } from '../../../types';
+import { useAnswer } from '../../use-answer';
 import { useFamilies } from './FamilyTree';
 import { fittingDefinition, fittingGloss, useLookup } from './meaning';
 
@@ -53,26 +53,25 @@ export function useWordHistory(language: string, word: string | null, shownPartO
   const families = useFamilies(showsHanja(language) ? language : '');
   const drawn = (of: string) => drawnAsCharacters(language, of) || hanjaParts(families, of).length >= 2;
   const characters = (): ShownHistory | null => (word !== null && drawn(word) ? { first: '', more: false, steps: [], parts: [], of: word } : null);
-  const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null) ?? characters()));
-  // Undefined while the word's history is still asked for and none is kept: the Origin tab waits in its place.
-  const [history, setHistory] = useState<ShownHistory | null | undefined>(() => (word === null ? null : (known() ?? undefined)));
-  useEffect(() => {
+  const known = (of: string) => pick(of, keptHistory(language, of)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null) ?? characters();
+  const fetched = useAnswer({
+    about: [language, word, shownPartOfSpeech, lemma, families],
     // No word: nothing is asked for (the word panel asks only once its page is open).
-    if (word === null) return setHistory(null);
-    const controller = new AbortController();
-    setHistory(known() ?? undefined);
-    const ask = async (of: string) => {
-      const answer = await fetchWordHistory(language, of, controller.signal);
-      return answer.kind === 'found' ? pick(of, answer.groups) : null;
-    };
-    void (async () => {
-      const own = await ask(word);
-      const shown = own ?? (lemma && lemma !== word && !controller.signal.aborted ? await ask(lemma) : null);
-      if (!controller.signal.aborted) setHistory(shown ?? characters());
-    })();
-    return () => controller.abort();
-  }, [language, word, shownPartOfSpeech, lemma, families]);
-  return history;
+    ask:
+      word === null
+        ? null
+        : async (signal) => {
+            const ask = async (of: string) => {
+              const answer = await fetchWordHistory(language, of, signal);
+              return answer.kind === 'found' ? pick(of, answer.groups) : null;
+            };
+            const own = await ask(word);
+            return own ?? (lemma && lemma !== word && !signal.aborted ? await ask(lemma) : null) ?? characters();
+          },
+  });
+  if (word === null) return null;
+  // Undefined while the word's history is still asked for and none is kept: the Origin tab waits in its place.
+  return fetched === undefined ? (known(word) ?? undefined) : fetched;
 }
 
 /** "verb" → "Verb", the page's heading for it. */
