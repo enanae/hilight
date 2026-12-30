@@ -14,6 +14,7 @@ export const knownDefects = {};
 
 const PHONE = { width: 393, height: 852 };
 const SMALL_PHONE = { width: 375, height: 667 };
+const PHONE_ON_ITS_SIDE = { width: 812, height: 375 };
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 const DEFINITION = '/api/rest_v1/page/definition/';
 const SHORT = ['house'];
@@ -266,5 +267,23 @@ export async function theListAtTheEndHasItsDefinitionsAtOnce(ctx) {
   assert.equal(await sheetTop(), top, 'the sheet is as tall for the list as for the cards');
   // The last word had no place above a next card, so its definition may still be looked for.
   assert.ok(first.slice(0, 4).every((text) => text !== ''), `definitions in the first picture: ${JSON.stringify(first)}`);
+  await page.close();
+}
+
+export async function onItsSideTheWholeOfSortIsOnTheScreen(ctx) {
+  const page = await openCard(ctx, PHONE_ON_ITS_SIDE, { definitions: LONG, wait: 0, fromTheFirst: true, words: 5 });
+  const foot = (selector) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom), selector);
+  await page.clickButton('Show the definition');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .practice-def-main'), { message: 'the definition' });
+  assert.ok((await foot('.modal[open]')) <= PHONE_ON_ITS_SIDE.height, 'the sheet ends with the screen');
+  assert.ok((await foot('.sort-card:not(.under)')) <= PHONE_ON_ITS_SIDE.height, 'and so does the card');
+  for (let left = 5; left > 0; left--) {
+    await page.clickButton('Known', { within: '.sort-band' });
+    await page.settled({ atLeast: 200 });
+  }
+  await page.waitFor(() => document.querySelector('.sort-end-actions'), { message: 'the list at the end' });
+  await page.evaluate(() => { const body = document.querySelector('.modal[open] > .frame-body'); body.scrollTop = body.scrollHeight; });
+  await page.settled({ atLeast: 200 });
+  assert.ok((await foot('.sort-end-actions')) <= PHONE_ON_ITS_SIDE.height, 'the last button of the list can be reached');
   await page.close();
 }

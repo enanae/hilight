@@ -633,7 +633,8 @@ dialog.modal.frame-modal.frame-page.above-keyboard {
 /* --- Low sheets over the page (guidelines round, GR1 and GR2): things opened while reading that hold a few rows ---
    On a phone, Contents and Sort rise from the bottom only as high as what they hold, with a handle, and the page
    stays in view above them (BEFORE/DURING/AFTER, Ane 8 Dec). A sheet is never taller than --low-sheet-max: what does
-   not fit scrolls inside it, and the page keeps a clear part of the screen above it. Pulled up, it becomes a page
+   not fit scrolls inside it, and the page keeps a clear part of the screen above it. Sort's cards have a height of their
+   own, --low-sheet-h (sort.css). Pulled up, it becomes a page
    (below). Grown to just under the book's name, a long Contents was neither a low sheet nor a page, a sliver of the
    page showing above its handle (Ane, 15 Dec: "how come it's not either a low card or a full page?"). On a computer
    they stay the column beside the book. */

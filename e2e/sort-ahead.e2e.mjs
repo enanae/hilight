@@ -94,7 +94,7 @@ export async function phoneSortCardsShowTheirDefinitionAtOnce(ctx) {
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('12');
   await page.clickButton('Sort 12 words', { partial: true });
-  await page.waitFor(() => document.querySelector('.sort-word'), { message: 'the first card' });
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   // The phone slowed 4×: the lookups ahead must not hold up the card the reader is looking at.
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const waits = [];
@@ -107,10 +107,10 @@ export async function phoneSortCardsShowTheirDefinitionAtOnce(ctx) {
     await page.clickButton('Show the definition');
     waits.push(await msUntil(page, start, definitionShown));
     await page.settled();
-    const word = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
+    const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent);
     const pressed = Date.now();
     await page.clickButton('Learning', { within: '.sort-band, .sort-beside' });
-    nextCard.push(await msUntil(page, pressed, (w) => document.querySelector('.sort-word')?.textContent !== w, word));
+    nextCard.push(await msUntil(page, pressed, (w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, word));
   }
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   report(ctx, 'Sort cards', waits, stats);

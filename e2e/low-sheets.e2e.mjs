@@ -1,6 +1,6 @@
 /**
  * Things opened while reading lie low over the page (guidelines round, GR1 to GR3): Contents and Sort rise only as
- * high as what they hold, with a handle, the page in view above them; pulled up from the handle they become a page
+ * high as what they hold (Sort's cards have one height, sort-still.e2e.mjs), with a handle, the page in view above them; pulled up from the handle they become a page
  * that covers the screen, with no handle, and a swipe down brings them back to their own height before it closes them.
  * A sheet is never in between (Ane, 15 Dec: "how come it's not either a low card or a full page?"): low, it is at most
  * three quarters of the screen, also with a long Contents in the Home Screen app.

@@ -246,7 +246,11 @@ let camera = null;
 /** Answers once the simulator says that it films ("Recording started"): on a busy Mac that takes ten seconds. */
 function startFilm() {
   camera = spawn('xcrun', ['simctl', 'io', 'booted', 'recordVideo', '--codec=h264', '--force', FILM]);
-  return new Promise((filming) => camera.stderr.on('data', (said) => /started/i.test(said) && filming()));
+  return new Promise((filming, failed) => {
+    camera.once('error', failed);
+    camera.once('exit', (code) => failed(new Error(`the camera stopped (${code})`)));
+    camera.stderr.on('data', (said) => /started/i.test(said) && filming());
+  });
 }
 /** Ends the film and writes each picture of it that differs from the one before, named by its time. */
 async function picturesOfFilm(name) {
@@ -463,8 +467,8 @@ async function answer(request, response) {
   }
   // A film of the simulator's screen: ?start, answered once it films, then ?name=, answered once its pictures are in the folder (film-pictures.swift).
   if (url.pathname === '/probe/film') {
-    if (url.searchParams.has('start')) await startFilm();
-    else await picturesOfFilm((url.searchParams.get('name') ?? 'film').replace(/[^\w-]/g, '')).catch((error) => console.log(`FILM FAILED: ${error.message}`));
+    const done = url.searchParams.has('start') ? startFilm() : picturesOfFilm((url.searchParams.get('name') ?? 'film').replace(/[^\w-]/g, ''));
+    await done.catch((error) => console.log(`FILM FAILED: ${error.message}`));
     return response.writeHead(204).end();
   }
   if (url.pathname === '/hilight/') noteOpened(`http://localhost:${request.socket.localPort}${request.url}`);
