@@ -43,7 +43,7 @@ interface PhraseDefinitionHere {
   /** Runs the download, and shows nothing: how far it is stands in the line. */
   download: JSX.Element | null;
   needsDownload: boolean;
-  /** Translate the sentence may still give its place to Download: the place is kept, and empty. */
+  /** Translate the sentence may still give its place to Download or Google Translate: the place is kept, and empty. */
   sentenceWaits: boolean;
 }
 
@@ -169,8 +169,7 @@ export function usePhraseDefinition({ text, lang, definition, looking, saved, co
     </div>
   ) : null;
   const waiting = shown === null && (looking || made.kind === 'working');
-  const sentenceWaits = waiting && (device === 'asking' || (device !== 'ready' && device.kind === 'download'));
-  return { shown, waiting, sentenceWaits, onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
+  return { shown, waiting, sentenceWaits: waiting && device !== 'ready', onLine, needs, box: ownBox, download, needsDownload: missing && reason?.kind === 'download' };
 }
 
 /**
