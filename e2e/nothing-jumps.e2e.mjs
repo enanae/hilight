@@ -28,6 +28,29 @@ export async function phoneWordStaysInSightAsItsDefinitionArrives(ctx) {
   assert.ok(Math.max(...seen.map(({ cut }) => cut)) <= 0, 'and none of it is cut off');
 }
 
+/** The words after the open one are looked up ahead: when the dictionary has nothing for one ("Simbegwires"), its panel says so from the first picture. */
+export async function phoneNoDefinitionIsSaidAtOnce(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await openWord(page, 250);
+  const press = (name) => page.clickButton(name, { within: '.hl-popup', partial: true });
+  const look = `() => { const line = document.querySelector('.hl-popup[role=dialog] .word-panel-low-line'); return line && { word: line.querySelector('.word-panel-low-word').textContent, said: line.textContent.includes('No definition was found.') }; }`;
+  const word = 'Simbegwires';
+  const saidAtOnce = async (name) => {
+    const { seen } = await frames(page, look, () => press(name));
+    const pictures = seen.filter((picture) => picture.word === word);
+    assert.ok(pictures.length > 0, `${name} goes to ${word}`);
+    assert.ok(pictures.every((picture) => picture.said), `${name}: said from the first picture of ${word}`);
+  };
+  while (!(await page.evaluate(() => document.querySelector('.hl-popup .word-panel-low-word').textContent === 'traurig'))) {
+    await press('Next word');
+    await page.settled({ atLeast: 600 });
+  }
+  await saidAtOnce('Next word');
+  await press('Next word');
+  await page.settled({ atLeast: 600 });
+  await saidAtOnce('Previous word');
+}
+
 /** A panel of the reader's own that shows the word's family, which some words have much of and some none. */
 const WITH_FAMILY = {
   letters: 2,
