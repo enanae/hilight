@@ -19,6 +19,8 @@ import { WaitWords } from './WaitWords';
 
 export type State =
   | { kind: 'idle' }
+  /** The same as 'ask', where nobody asked for a translation: a button, and the question once it is pressed. */
+  | { kind: 'offer'; downloadMb: number; memoryMb: number }
   /** Translating here first needs a download: the reader is asked before it starts. */
   | { kind: 'ask'; downloadMb: number; memoryMb: number }
   /** `bytes`: how much of the files has arrived, when known. */
@@ -166,7 +168,7 @@ export function PhraseTranslation({
   noneLine,
   onNone,
   onWorking,
-  needsDownload = 'offer',
+  needsDownload = 'ask',
 }: {
   text: string;
   /** For a phrase: the sentence it is in, whose translation the phrase's is read off where it can be (translate-phrase.ts). */
@@ -197,10 +199,10 @@ export function PhraseTranslation({
    */
   onWorking?(progress: number | null): void;
   /**
-   * What to do when a download comes first: offer it, start it at once because the reader pressed Download already (the
-   * low phrase panel, whose line named the download, promise A-009), or show nothing (translation-invite.ts).
+   * What to do when a download comes first: ask, start it at once because the reader pressed Download already (the
+   * low phrase panel, whose line named the download, promise A-009), or what downloadUnasked says (translation-invite.ts).
    */
-  needsDownload?: ReturnType<typeof downloadUnasked>;
+  needsDownload?: 'ask' | ReturnType<typeof downloadUnasked>;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** Saved phrases waiting for a translation got one after the download made here (PD5). */
@@ -247,12 +249,10 @@ export function PhraseTranslation({
       setState({ kind: 'offline' });
       return;
     }
-    if (support !== 'ready' && needsDownload === 'leave out') return setState({ kind: 'left out' });
-    if (typeof support === 'object' && needsDownload === 'offer') {
-      setState({ kind: 'ask', downloadMb: support.downloadMb, memoryMb: support.memoryMb });
-      return;
-    }
-    await go(support !== 'ready');
+    if (support === 'ready') return go(false);
+    if (needsDownload === 'leave out') return setState({ kind: 'left out' });
+    if (support === 'download' || needsDownload === 'start') return go(true);
+    setState({ ...support, kind: needsDownload });
   }
 
   /** The attempt under way; an earlier one's late answer is ignored (one stopped for want of any bytes, say). */
@@ -320,6 +320,9 @@ export function PhraseTranslation({
           {compact ? 'Downloading the translation: ' : `Downloading the ${languageName(from)} to ${languageName(to)} translation: `}
           {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : percentText(state.progress)}
         </p>
+      )}
+      {state.kind === 'offer' && (
+        <button type="button" class="btn btn-secondary btn-small" onClick={() => setState({ ...state, kind: 'ask' })}>Translate the sentence</button>
       )}
       {state.kind === 'ask' && (
         <DownloadQuestion

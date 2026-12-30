@@ -356,7 +356,7 @@
 /* The sentence's translation, under the sentence: smaller and muted, as in the word panel, so it reads as the
    sentence's and not the word's. */
 .sort-translation {
-  margin: 0 0 var(--gap-rows);
+  padding-bottom: var(--gap-rows);
 }
 .sort-translation .sentence-translation-text {
   margin: 0;

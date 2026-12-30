@@ -100,9 +100,14 @@ function CardText({ item, sentence, lang, children }: { item: SortItem; sentence
 /** The translation of the sentence on the card. */
 function SortTranslation({ sentence, lang }: { sentence: string; lang: string }): JSX.Element {
   const [needsDownload] = useState(() => downloadUnasked(lang));
+  const place = useRef<HTMLDivElement>(null);
+  // The question about the download comes with its buttons in sight, however long the definition over it is.
+  const showQuestion = () => {
+    if (place.current?.querySelector('[data-sheet-whole]')) place.current.scrollIntoView({ block: 'nearest' });
+  };
   return (
-    <div class="sort-translation">
-      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact needsDownload={needsDownload} />
+    <div ref={place} class="sort-translation">
+      <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={showQuestion} compact needsDownload={needsDownload} />
     </div>
   );
 }
