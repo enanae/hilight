@@ -7,7 +7,7 @@
   inset: var(--top-blur) 0 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--desk);
 }
 
 /* === An icon made with 2.5.0 or earlier ===
@@ -71,6 +71,7 @@
 }
 
 .boot-header {
+  background: var(--desk);
   min-height: 57px;
 }
 @media (pointer: coarse), (max-width: 600px) {

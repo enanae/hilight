@@ -33,17 +33,10 @@ html, body {
      name and lifted the word's sheet off the bottom while a finger dragged on the sheet (Ane, 4 Dec). */
   overscroll-behavior: none;
   font-family: var(--font-ui);
-  background: var(--bg);
+  background: var(--desk); /* seen only behind the status bar (--top-blur): every page starts on the desk */
   color: var(--text);
   line-height: 1.5;
 }
-/* Under the reading screen's desk-toned top (theme.ts sets data-top): the band behind the status bar is the desk too.
-   Background is not inherited: setting it here restyles nothing inside the book (drag-lag rules). */
-html[data-top='desk'],
-html[data-top='desk'] > body {
-  background: var(--desk);
-}
-
 /* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
 /* In an app opened from the iPhone's Home Screen, iOS draws a blur of its own over the top of the page, under the
    status bar, whatever the status bar style (iOS 26 and later; not in a Safari tab). It fades out about 30 px down (26 to 30 on every iPhone measured),
