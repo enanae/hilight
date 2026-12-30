@@ -69,11 +69,8 @@ html[data-top='desk'] > body {
       z-index: 1; /* under the reading screen's house */
       display: block;
       height: 12px;
-      background: var(--bg);
+      background: var(--desk); /* every page starts on the desk */
       pointer-events: none;
-    }
-    html[data-top='desk'] .blur-stopper {
-      background: var(--desk);
     }
   }
 }
