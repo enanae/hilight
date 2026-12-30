@@ -44,6 +44,27 @@ export function staysUnderTheNext(place: string): void {
   standingStill.add(place);
 }
 
+/** Calls `done` once what comes in over the page rests: a whole page's card, or a low sheet (motion.css moves that). */
+function whenTheNextRests(done: () => void): void {
+  const rested = (event: Event) => {
+    if (event.type === CARD_RESTS || (event.target as Element).matches('.frame-low, .frame-sheet')) finish();
+  };
+  const signs = [CARD_RESTS, 'animationend', 'transitionend'];
+  const finish = () => {
+    for (const sign of signs) document.removeEventListener(sign, rested);
+    clearTimeout(latest);
+    done();
+  };
+  const latest = setTimeout(finish, STANDS_FOR);
+  for (const sign of signs) document.addEventListener(sign, rested);
+}
+
+/** Leaves a copy of `element`, which the app is about to take away, under the place that comes in over it (staysUnderTheNext). */
+export function standUnderTheNext(element: HTMLElement, place: string): void {
+  staysUnderTheNext(place);
+  leaveAfterRemoval(element, 'down', place);
+}
+
 /**
  * Lets `element` be seen leaving `way` after the app has taken it away (a place that Preact removes on closing):
  * a copy of it, which nothing can press or read, stays where it was, scrolled as it was, and slides out, then goes.
@@ -91,8 +112,7 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
   };
   if (stands) {
     keepScroll(copy, scrolls);
-    document.addEventListener(CARD_RESTS, remove, { once: true });
-    setTimeout(remove, STANDS_FOR);
+    whenTheNextRests(remove);
     return;
   }
   // The first frame draws the page without the place, which can take a slow phone a quarter of a second: the copy is

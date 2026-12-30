@@ -234,3 +234,37 @@ export async function phoneVocabularyComesAndGoesAsOnePage(ctx) {
   await page.waitFor(() => window.__e2e.words().length > 0, { message: 'the book opened again' });
   await standsStill('comes in while the book is read', () => page.openPlace('Vocabulary'));
 }
+
+/** What the menu opens comes up over the menu, never over the bare page (the iPhone's films of 30 Dec showed the page for 4 pictures). */
+export async function phoneMenuStandsUntilWhatItOpensCoversIt(ctx) {
+  const page = await openBook(ctx, PHONE);
+  const look = `() => { const menu = document.querySelector('.tools-menu')?.getBoundingClientRect(); const tops = [...document.querySelectorAll('.modal[open]:not(.leaving) .frame-body, .toc-panel.open')].map((box) => box.getBoundingClientRect().top); return { menu: menu ? Math.round(menu.top) : null, over: Math.round(Math.min(...tops, innerHeight)) }; }`;
+  for (const place of ['Sort words', 'Practice', 'Contents', 'Settings']) {
+    await page.clickButton('Menu');
+    await page.settled({ atLeast: 400 });
+    const { menu } = await page.evaluate(`(${look})()`);
+    const { seen } = await frames(page, look, () => page.clickButton(place, { within: '.tools-menu' }));
+    const bare = seen.filter((picture) => picture.menu === null && picture.over > menu);
+    assert.equal(bare.length, 0, `${place}: ${bare.length} pictures of the bare page`);
+    assert.equal(seen.at(-1).menu, null, `${place}: the menu is gone under it`);
+    await page.key('Escape');
+    await page.settled({ atLeast: 600 });
+  }
+}
+
+/** Undo in Sort: the card is there at once, so that the next card's text never shows through the text that comes back. */
+export async function phoneUndoInSortCoversTheNextCard(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.openPlace('Sort words');
+  await page.settled({ atLeast: 600 });
+  await page.clickButton('Sort ', { partial: true, within: '.sort' });
+  await page.settled({ atLeast: 600 });
+  await page.clickButton('Learning', { within: '.sort-band, .sort-beside' });
+  await page.settled({ atLeast: 600 });
+  const look = `() => [...document.querySelectorAll('.sort-card:not(.under)')].map((card) => ({ back: card.classList.contains('came-back'), card: +getComputedStyle(card).opacity, text: +getComputedStyle(card.querySelector('.sort-card-text')).opacity }))`;
+  const undone = (await frames(page, look, () => page.clickButton('Undo', { partial: true }))).seen.flat().filter((card) => card.back);
+  assert.ok(undone.length > 0 && undone.every(({ card }) => card === 1), 'the card that comes back is whole from the first picture');
+  assert.ok(undone.some(({ text }) => text < 1), 'and its text fades in');
+  const closing = (await frames(page, look, () => page.key('Escape'))).seen.flat();
+  assert.ok(closing.every(({ card, text }) => card === 1 && text === 1), 'nothing fades in again as Sort closes');
+}
