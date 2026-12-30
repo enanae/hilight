@@ -5,6 +5,7 @@
  * and from the first word back to the book.
  */
 import assert from 'node:assert/strict';
+import { pressWordOfFamily, wordsOfFamily } from './lib/word-family.mjs';
 
 export const knownDefects = {};
 
@@ -29,27 +30,15 @@ const shown = (page) =>
 
 /** In the Family tab of the word shown, opens a relative's own page. */
 async function openRelative(page, word) {
-  await page.waitFor(() => document.querySelector('.vocab-panel .vb-tree-relatives .vb-node') !== null, { message: 'the family tree' });
-  const found = await page.evaluate((w) => {
-    const node = [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node')].find((n) => n.querySelector('.vb-node-word')?.textContent === w);
-    node?.click();
-    return Boolean(node);
-  }, word);
-  assert.ok(found, `${word} in the family tree`);
-  await page.waitFor(() => document.querySelector('.vocab-panel .vb-tp-open') !== null, { message: 'Open entry' });
-  await page.evaluate(() => document.querySelector('.vocab-panel .vb-tp-open').scrollIntoView({ block: 'center' }));
-  await wait(page, 300);
-  await page.clickButton('Open entry', { within: '.vocab-panel .vt-word-page' });
+  assert.ok(await pressWordOfFamily(page, word), `${word} in the family's circles`);
+  await page.clickButton('Open page', { within: '.vocab-panel .vb-family-card' });
   await page.waitFor((w) => document.querySelector('.vocab-panel .vt-word')?.getAttribute('aria-label') === w, { message: `${word}'s page` }, word);
   await wait(page, 300);
 }
 
 /** A word in casita's family that is neither casa nor casita. */
 async function anotherRelative(page) {
-  await page.waitFor(() => document.querySelector('.vocab-panel .vb-tree-relatives .vb-node') !== null, { message: 'the family tree' });
-  const word = await page.evaluate(() =>
-    [...document.querySelectorAll('.vocab-panel .vb-tree-relatives .vb-node:not(.vb-node-more) .vb-node-word')].map((n) => n.textContent).find((w) => w !== 'casa' && w !== 'casita'),
-  );
+  const word = (await wordsOfFamily(page)).find((w) => w !== 'casa' && w !== 'casita');
   assert.ok(word, "another word in casita's family");
   return word;
 }

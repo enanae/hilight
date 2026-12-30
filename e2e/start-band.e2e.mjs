@@ -37,7 +37,7 @@ async function returningReader(ctx, size) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.moreBooks();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .home-go'), { message: 'the start page with Continue reading' });
   await page.settled({ quietMs: 300 });
   return page;
 }

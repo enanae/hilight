@@ -163,6 +163,8 @@ describe("index.html's frame before the script", () => {
 
   function paint(): void {
     document.documentElement.removeAttribute('data-boot');
+    document.documentElement.removeAttribute('data-top');
+    document.head.innerHTML = '<style>:root { --bg: #fbfaf7; --desk: #f0e7d4 }</style><meta name="theme-color" content="" />';
     document.body.innerHTML = body.replace(/<script[\s\S]*?<\/script>/g, '');
     new Function(script)();
   }
@@ -177,6 +179,15 @@ describe("index.html's frame before the script", () => {
   it('is the start screen otherwise', () => {
     paint();
     expect(document.documentElement.dataset.boot).toBeUndefined();
+  });
+
+  it('gives the band behind the status bar the colour the app keeps there: the desk tone over a book, else the page', () => {
+    const band = () => [document.documentElement.dataset.top, document.querySelector('meta[name="theme-color"]')?.getAttribute('content')];
+    paint();
+    expect(band()).toEqual([undefined, '#fbfaf7']);
+    localStorage.setItem(LAST_TITLE_KEY, 'Cuentos');
+    paint();
+    expect(band()).toEqual(['desk', '#f0e7d4']);
   });
 
   it("says the step the app's first screen says, so that nothing changes when the app takes over", () => {

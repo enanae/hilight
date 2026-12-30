@@ -7,6 +7,7 @@ import { editionOfBook } from './edition-places';
 import { placeText } from './editions';
 import { placeProgress, readShare } from './reader-place';
 import { openStory, storyShare } from './story-range';
+import { pageTextFrom } from '../reader/page-text';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
 import { onRetrySaving, saveFailed, storedOnce } from '../storage';
@@ -56,12 +57,22 @@ function storePlace(book: Book, at: ReadingPlace, shown: boolean): void {
   const story = fresh !== null && openStory.peek() ? storyShare(fresh, lengths!, openStory.peek()!) : readShare.peek();
   // On the shelf's copy of this very file: none yet while the book just opened is being kept (R22, graham-1).
   const shelfId = untracked(() => shelfIdOf(book));
+  const pageText = shown && !kept?.onlyLooking ? pageTextHere() : undefined;
   if (shelfId !== null) {
-    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, story, position.textOffset, shelfId) };
+    placeWaiting = { book, write: () => saveBookPosition({ sectionIndex: position.sectionIndex, scrollFraction: position.scrollFraction, textOffset: position.textOffset, progress, story, pageText, bookId: shelfId }) };
     void writePlace();
   }
   const key = bookKey(book);
   if (key) rememberPosition(key, kept && !kept.onlyLooking ? { ...position, left: kept } : position, { edition: editionOfBook(book), ...(kept?.onlyLooking || !shown ? {} : textOnScreen()) });
+}
+
+/** How much of the page's text is kept for Home: three lines on a phone, and as many of its wider card on a laptop. */
+const PAGE_TEXT_CHARS = 300;
+
+/** The text of the page on screen, from its first word on, which Home shows under the book's title. */
+function pageTextHere(): string | undefined {
+  const first = reader.firstWordOnScreen?.();
+  return first ? pageTextFrom(first, PAGE_TEXT_CHARS) : undefined;
 }
 
 /** The text at the top of the screen and its chapter, kept with the place to find it in another edition (R22, graham-1). */

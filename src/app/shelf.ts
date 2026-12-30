@@ -10,10 +10,10 @@ import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
 import { percentOf, shareText } from '../percent';
 import { BOOK_POSITIONS_KEY } from './remembered-places';
 import { readStored } from '../storage';
-import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
+import { languageName, rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
-import type { StoriesRead } from './starter-books';
+import { isStoryCollection, storiesReadSaid, type StoriesRead } from './starter-books';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
@@ -241,6 +241,16 @@ export function chaptersRead(book: ShelfBook): StoriesRead | null {
   const chapters = record?.chapters ?? [];
   const done = new Set(record?.read);
   return chapters.length < 2 ? null : { read: chapters.filter((key) => done.has(key)).length, all: chapters.length };
+}
+
+/**
+ * "15% read", "Finished", or the book's language when how far is not known. A free book of short stories says how many
+ * are read: its first stories are a few lines each, so after four of 29 it said "1% read" (interviews, 24 Dec 2026).
+ */
+export function howFar(book: ShelfBook): string {
+  const stories = isStoryCollection(book) ? chaptersRead(book) : null;
+  if (stories && stories.read < stories.all) return storiesReadSaid(stories);
+  return shelfReadText(book) ?? languageName(book.language);
 }
 
 /**

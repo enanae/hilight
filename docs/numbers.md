@@ -133,7 +133,7 @@ changes meaning.
 | Practice end (not a warm-up) | "Your words in Norwegian: 111 Known · 40 Learning" | Saved words per level in the language. No bar: it read as "almost done". |
 | Sort end | "40 words sorted", "20 in this round" | Every word sorted since Sort opened; the round apart once there is more than one. "Undo this round" undoes the last round only. |
 | Back to my place | "You were 40% into Capítulo II.", "You were at the start of Capítulo II." | Place in that chapter, rounded down; "at the start of" below 1%, and "You were in" when the chapter's length is not known. |
-| Word page, Family, a relative's sentence | "Sentence 3 of 12, 18% of the way into the book" | Where in the book's story that sentence is (rule 2, `storyShareAt`), as "% read" counts it: the title page and licence left out. |
+| Word page, Family | "22 more" in the last circle; "Chapter 3" on the card of a pressed word | The words of the chosen group after those in the circles now; the chapter of the last sentence with the word on a page already read, numbered as Contents numbers it. |
 | Word page, Sentences | "Chapter 3 · Capítulo III · 4 sentences", "9 sentences in 4 of the book’s 12 chapters", "▲ you are in chapter 3" | Chapters numbered as Contents and the bottom bar number them (`bookChapters`); a book not open by the chapters kept with its reading record. Chapters that share a file count among the book's chapters, though a sentence there gets no chapter. Before the story is known, the chapter's title alone, with no number. |
 
 ## The chapter strip (R21 B)
@@ -143,7 +143,7 @@ story chapters (`bookChapters`), one small segment each, the chapters read (rule
 the figure counts down to its bar: the lit chapter at the chapter end, the whole strip in Vocabulary. So 79% for the next chapter and 77% for the book look different before
 they are read. Left out for a book of one chapter. Code: `src/app/chapter-strip.ts`, `components/ChapterStrip.tsx`.
 
-The same strip, with no lens, sits under each book in Your books on the start page in place of the "% read" bar, so
+The same strip, with no lens, sits under each book in the list that "See all" on Home opens in place of the "% read" bar, so
 reading chapter 1 of 29 fills a segment though the book is still under 1% read. The chapters are kept with the book's
 reading record (`chapters` in `src/app/book-reading.ts`) whenever it is open and measured; a book not opened since
 keeps the plain bar.

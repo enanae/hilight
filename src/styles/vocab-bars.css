@@ -17,21 +17,6 @@
   color: var(--text-muted);
 }
 
-/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
-   iphone-controls.css. */
-.vb-step-btn,
-.vb-chip {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .vb-step-btn.vb-step-btn {
-    border-radius: var(--radius-pill);
-    font-weight: 600;
-  }
-}
-
 /* === A phone held upright: the search and ⋯ at the bottom (ergonomics round 3, 9 Dec, study C) ===
    Above the level row, in the thumb's easy sweep; at the top they were out of reach of the hand holding the phone.
    Words | Phrases is before Close (KindBesideClose, Ane, 29 Dec). */

@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { decodePng } from './compare-screens.mjs';
 
 export const knownDefects = {};
 
@@ -20,7 +21,7 @@ const kiwiModel = JSON.parse(readFileSync(new URL('../src/text/analysers/kiwi-fi
  * Every frame from the first one on, what the reader sees (an init script, so it starts before the app's own): where
  * the loading page's title and steps are, which page draws them (index.html's or the app's), where the page's paper
  * and the footline's card start, whether the reading screen fades in, and whether the reading screen shows with
- * neither the loading page nor any words (a blank page).
+ * neither the loading page nor any words (a blank page). And the colour of the phone's status bar once there is a page.
  */
 const SAMPLER = `window.__frames = [];
 (function sample() {
@@ -42,6 +43,7 @@ const SAMPLER = `window.__frames = [];
     steps: steps ? Math.round(steps.getBoundingClientRect().top) : null,
     paper: paper ? Math.round(paper.getBoundingClientRect().top) : null,
     foot: foot ? Math.round(foot.getBoundingClientRect().top) : null,
+    bar: paper ? (document.documentElement.dataset.top ?? 'page') + ' ' + document.querySelector('meta[name="theme-color"]').content : null,
     fades: reader ? reader.getAnimations().length > 0 : false,
     blank: reader !== null && reader.checkVisibility() && !covered && words === 0 && !document.querySelector('.open-failure, .word-list-question, dialog[open]'),
   });
@@ -79,8 +81,66 @@ export async function phoneStoredBookReopensOnOneLoadingPage(ctx) {
   assert.deepEqual(distinct(covered.map((f) => f.steps)).length, 1, `the steps stay in one place: ${JSON.stringify(distinct(covered.map((f) => f.steps)))}`);
   assert.deepEqual(distinct(frames.map((f) => f.paper)).length, 1, `the page's paper starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.paper)))}`);
   assert.deepEqual(distinct(frames.map((f) => f.foot)).length, 1, `the footline's card starts in one place: ${JSON.stringify(distinct(frames.map((f) => f.foot)))}`);
+  assert.deepEqual(distinct(frames.map((f) => f.bar)).length, 1, `the band behind the status bar keeps its colour: ${JSON.stringify(distinct(frames.map((f) => f.bar)))}`);
   assert.deepEqual(frames.filter((f) => f.fades).length, 0, 'the reading screen does not fade in over the loading page it takes over from');
   assert.deepEqual(frames.filter((f) => f.blank), [], 'no frame shows the reading screen with neither the loading page nor words');
+}
+
+/** An iPhone 16 with HiLight on its Home Screen: the page lies between the status bar and the screen's foot. */
+const IPHONE = { name: 'iphone-16', width: 393, height: 852, ratio: 3, statusBar: 59, homeIndicator: 34 };
+/** In from the page's side, in CSS pixels: the page's round corners are cut here, and no text ever stands here. */
+const BESIDE_THE_TEXT = 4;
+
+/** The colours down the side of a picture, from `from` CSS pixels below its top. */
+function sideOf(picture, from = 0) {
+  const { width, height, rgba } = decodePng(picture);
+  const x = BESIDE_THE_TEXT * IPHONE.ratio;
+  return Array.from({ length: height - from * IPHONE.ratio }, (_, y) => [...rgba.subarray(((y + from * IPHONE.ratio) * width + x) * 4).subarray(0, 3)]);
+}
+
+/** Where two sides differ by more than the rounding of a colour. */
+function differences(one, other) {
+  const rows = one.flatMap((colour, y) => (other[y]?.every((part, i) => Math.abs(part - colour[i]) <= 2) ? [] : [y]));
+  return rows.length === 0 ? null : `${rows.length} rows, from ${Math.round(rows[0] / IPHONE.ratio)} to ${Math.round(rows.at(-1) / IPHONE.ratio)} px down`;
+}
+
+/**
+ * From the press on the icon to the finished page, nothing moves and nothing changes colour (Ane, 29 Dec 2026: "glitchy
+ * looking loading sequence"): the picture the iPhone shows first (public/launch), index.html's page before the script,
+ * the app's loading page and the finished page have the same bars, page and lines in the same places. Pictures are
+ * compared, not styles, so a new look of the reading page that is not brought to the others is found.
+ */
+export async function phoneOpensFromTheHomeScreenOnOnePicture(ctx) {
+  const page = await ctx.newPage({ width: IPHONE.width, height: IPHONE.height - IPHONE.statusBar });
+  await page.session.send('Emulation.setDeviceMetricsOverride', { width: IPHONE.width, height: IPHONE.height - IPHONE.statusBar, deviceScaleFactor: IPHONE.ratio, mobile: true });
+  await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: 0, bottom: IPHONE.homeIndicator, left: 0 } });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 2500 });
+  const script = await page.evaluate(() => document.querySelector('script[type="module"][src]').src);
+  for (const theme of ['light', 'sepia', 'dark']) {
+    const side = async () => sideOf(Buffer.from((await page.session.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    await page.evaluate((chosen) => localStorage.setItem('hilight-theme', chosen), theme);
+    const letScript = page.holdRequests(new URL(script).pathname);
+    const letReader = page.holdRequests('/assets/reading-part-');
+    await page.session.send('Page.reload');
+    await page.waitFor((chosen) => document.documentElement.dataset.theme === chosen && document.querySelector('#boot-frame .boot-page')?.checkVisibility(), { message: "index.html's page" }, theme);
+    const steps = { 'before the script': await side() };
+    letScript();
+    await page.waitFor(() => document.querySelector('.opening-before-reader'), { message: "the app's loading page" });
+    steps['the loading page'] = await side();
+    letReader();
+    await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy() && !document.querySelector('.hl-loading-overlay.first'), { timeout: 30_000, message: 'the finished page' });
+    await page.settled();
+    const finished = await side();
+    // iOS knows only the phone's own light and dark.
+    if (theme !== 'sepia') {
+      const picture = new URL(`../public/launch/${IPHONE.name}-portrait-${theme}.png`, import.meta.url).pathname;
+      steps['the launch picture'] = sideOf(picture, IPHONE.statusBar);
+      assert.equal(differences(sideOf(picture).slice(0, IPHONE.statusBar * IPHONE.ratio), Array(IPHONE.statusBar * IPHONE.ratio).fill(finished[0])), null, `${theme}: the launch picture has the page's own colour behind the status bar`);
+    }
+    for (const [step, colours] of Object.entries(steps)) assert.equal(differences(colours, finished), null, `${theme}: ${step} looks as the finished page does (new launch pictures: tools/home-screen-images.mjs)`);
+  }
 }
 
 /** The same on a laptop, where the reading screen is laid out as cards on the desk. */

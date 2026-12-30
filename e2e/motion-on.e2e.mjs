@@ -286,7 +286,7 @@ async function homeAndBack(ctx, size) {
   };
   const ways = [
     ['going Home', async () => (await page.openDesk(), await settle(page), await page.clickButton('Home', { within: '#desk' }))],
-    ['opening the book', () => page.clickButton('Continue reading', { partial: true })],
+    ['opening the book', () => page.clickButton('Continue reading')],
   ];
   for (const [way, act] of ways) {
     const frames = await everyFrame(page, frame, act, 900);
@@ -329,7 +329,7 @@ export async function phoneATapOnTheSlidingBookOpensNoWord(ctx) {
       return move;
     };
   });
-  await page.clickButton('Continue reading', { partial: true });
+  await page.clickButton('Continue reading');
   /** The middle of the first word of the sliding card that is on screen, or null. */
   const wordNow = () => {
     if (!document.querySelector('[data-book-card]')) return null;

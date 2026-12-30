@@ -70,5 +70,5 @@ export function useWordPage({ open, book, lang, entry, allGroups, read }: WordPa
     openInBook(occurrence, book, shelfRead);
   }
 
-  return { entryGroup, position, families, bookWords: read?.words ?? null, placesOf, groupOf, chapterOf, wordBook, wordChapterOf, findingBook: !book && shelfRead?.reading === true, readThere };
+  return { entryGroup, position, families, bookWords: read?.words ?? null, isRead, placesOf, groupOf, chapterOf, wordBook, wordChapterOf, findingBook: !book && shelfRead?.reading === true, readThere };
 }

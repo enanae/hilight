@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { FAMILY_LANGUAGES, familyOf, forgetFamilies, koreanHanja, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
-import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
+import { branch, circleGloss, circleText, divideAt, FLAT, ringPage, RING_PLACES, ROUND, WORD_RADIUS } from '../src/families/tree';
 import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
 import { characterFacts, wordReading } from '../src/families/families';
@@ -74,7 +74,6 @@ describe('a Korean word\'s family, sharing a syllable', () => {
     expect(koreanHanja(data, '학생적')).toBe('學生的');
     expect(syllablesOf(data, '학생적')).toEqual(['학學', '생生', '적的']);
     expect(familyOf(data, '학생적')!.relatives.map((r) => r.word)).toEqual(['학교', '학생', '대학']);
-    expect(howBuilt(data, '학생적').at(-1)).toEqual({ part: '적', hanja: '的', meaning: '-ic' });
     // A native word in 적 (그적) and a file with no 적 的 family give none.
     expect(koreanHanja(data, '그적')).toBeUndefined();
     expect(koreanHanja(KOREAN, '학생적')).toBeUndefined();
@@ -137,46 +136,56 @@ describe('the family files', () => {
   });
 });
 
-describe('the tree\'s layout', () => {
-  it('gives the last place to "N more" when the family is bigger than the tree', () => {
-    const relatives = 'abcdefgh'.split('').map((word) => ({ word }));
-    const { circles, rest } = arrange(relatives);
-    expect(circles.map((r) => r.word)).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(rest.map((r) => r.word)).toEqual(['f', 'g', 'h']);
-    expect(circles.length + 1).toBe(TREE_PLACES);
-    expect(arrange(relatives.slice(0, 6)).rest).toEqual([]);
+describe('the ring\'s layout', () => {
+  const words = (letters: string) => letters.split('').map((word) => ({ word }));
+
+  it('gives the last place to "N more" when the group is bigger than the ring, and comes round to the first words again', () => {
+    const pages = [0, 1, 2, 3].map((page) => ringPage(words('abcdefghijkl'), page));
+    expect(pages.map(({ shown }) => shown.map((r) => r.word).join(''))).toEqual(['abcde', 'fghij', 'kl', 'abcde']);
+    expect(pages.map(({ left }) => left)).toEqual([7, 2, 0, 7]);
+    expect(pages.every(({ shown, paged }) => paged && shown.length < RING_PLACES)).toBe(true);
+    expect(ringPage(words('abcdef'), 0)).toEqual({ shown: words('abcdef'), left: 0, paged: false });
   });
 
-  it('places the circles around the middle, the first at the top, and draws each branch between the circles\' edges', () => {
-    const [top, right] = ringPlaces(4);
-    const middle = centrePlace();
-    expect(top!.x).toBeCloseTo(middle.x);
-    expect(top!.y).toBeLessThan(middle.y);
-    expect(right!.x).toBeGreaterThan(middle.x);
-    const line = branch(top!);
-    expect(line.from.y).toBeLessThan(middle.y);
-    expect(line.to.y).toBeGreaterThan(top!.y);
+  it('places the circles around the middle, none over another, inside the ring, round or flat', () => {
+    for (const shape of [ROUND, FLAT]) {
+      for (let count = 1; count <= RING_PLACES; count++) {
+        const places = shape.places(count);
+        expect(places).toHaveLength(count);
+        for (const [i, place] of places.entries()) {
+          expect(place.x - WORD_RADIUS).toBeGreaterThanOrEqual(0);
+          expect(place.y - WORD_RADIUS).toBeGreaterThanOrEqual(0);
+          expect(place.y + WORD_RADIUS).toBeLessThanOrEqual(shape.height);
+          for (const other of places.slice(i + 1)) expect(Math.hypot(place.x - other.x, place.y - other.y)).toBeGreaterThan(2 * WORD_RADIUS);
+        }
+      }
+    }
+  });
+
+  it('draws each branch between the circles\' edges', () => {
+    const top = ROUND.places(4)[0]!;
+    const line = branch(ROUND.centre, top);
+    expect(line.from.y).toBeLessThan(ROUND.centre.y);
+    expect(line.to.y).toBeGreaterThan(top.y);
+  });
+
+  it('divides a long word between two of its parts, nearest the middle, and leaves a short one whole', () => {
+    expect(divideAt({ word: 'descomponer', p: ['des-', 'componer'] }, 'poner')).toBe(6);
+    expect(divideAt({ word: 'Eintrittskarte', p: ['Eintritt', 'Karte'] }, 'karte')).toBe(9);
+    expect(divideAt({ word: 'deshacer', p: ['des-', 'hacer'] }, 'hac')).toBeNull();
+    expect(divideAt({ word: 'internationally' }, null)).toBeNull();
+    expect(divideAt({ word: 'pasamontañas' }, 'pas')).toBeNull();
+  });
+
+  it('leaves out the "to" of a verb in a circle', () => {
+    expect(circleText('to undo, to unmake')).toBe('undo');
+    expect(circleText('together')).toBe('together');
   });
 
   it('writes a short meaning in a circle', () => {
     expect(circleGloss('to do, perform')).toBe('to do');
     expect(circleGloss('a tooth (of a person)')).toBe('a tooth');
     expect(circleGloss(undefined)).toBe('');
-  });
-
-  it('says how a word is built: its parts with the affixes\' meanings, or each Korean syllable with its Hanja', () => {
-    expect(howBuilt(SPANISH, 'deshacer')).toEqual([{ part: 'des-', meaning: 'undoing' }, { part: 'hacer', meaning: undefined }]);
-    expect(howBuilt(SPANISH, 'quehacer')).toEqual([]);
-    expect(howBuilt(KOREAN, '대학')).toEqual([
-      { part: '대', hanja: '大', meaning: 'big' },
-      { part: '학', hanja: '學', meaning: 'to learn' },
-    ]);
-    // Written partly in Hanja: the Hangul after the Hanja is one part with none.
-    expect(howBuilt(KOREAN, '생일날')).toEqual([
-      { part: '생', hanja: '生', meaning: 'life' },
-      { part: '일', hanja: '日', meaning: undefined },
-      { part: '날' },
-    ]);
   });
 });
 
@@ -245,14 +254,6 @@ describe('a Chinese or Japanese word\'s family, the words written with one of it
     expect(wordReading(CHINESE, '學校')).toBe('xuéxiào');
     // Japanese kana are kana whatever the Chinese setting.
     expect(wordReading(JAPANESE, '学校')).toBe('がっこう');
-  });
-
-  it('says how a word is built: each character with its reading in the word, and its meaning where one fits', () => {
-    expect(howBuilt(JAPANESE, '学校')).toEqual([
-      { part: '学', reading: 'がっ', meaning: 'learning' },
-      { part: '校', reading: 'こう', meaning: undefined },
-    ]);
-    expect(howBuilt(JAPANESE, '食べる')).toEqual([]);
   });
 });
 

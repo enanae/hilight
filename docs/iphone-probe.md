@@ -186,3 +186,11 @@ hand puts HiLight on the Home Screen and opens it from there (`hand.openFromHome
 `sort-definition.js` films the simulator's screen while "Show the definition" is pressed in Sort, for what jumps at its own
 speed: `/probe/film?start` answers once the simulator films, which can take ten seconds, and `/probe/film?name=` ends the
 film and puts each picture that differs from the one before among the run's pictures (`film-pictures.swift`).
+
+## Opening HiLight from its icon
+
+`openings.js` puts HiLight on the Home Screen, opens a book, and then opens HiLight from its icon again and again. Each
+step of an opening lasts only a moment, so `openings.mjs` holds back the files it waits for while a picture is taken: iOS's
+launch picture, the page before the script, the loading page and the finished page. One more opening is filmed at full
+speed; the film is in the log as numbered `FILM` lines. The pack ends in the colours and `-nosw`: `es-dark-nosw`,
+`es-light-nosw`. With `from`, HiLight is put on the Home Screen from that version and opened three times after the update.

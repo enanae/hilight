@@ -19,7 +19,7 @@ import { definition, language, modal, panel, readingScreen, shownBook } from './
 import { shownPhrase } from './definition-card';
 import { loadPractice } from '../practice/store';
 import { readingPart } from './reading-part-loader';
-import { PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
+import { BOOKS_PLACE_NAME, PASTE_PLACE_NAME, PLACE_NAMES } from './place-names';
 
 // The start page is in the main chunk. The reading app (reading-part.tsx) comes right after it, and the rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
@@ -34,6 +34,7 @@ const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) 
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: PLACE_NAMES.diary, onClose: closeFrame } });
 const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: PLACE_NAMES.copies, onClose: closeFrame } });
 const PastePlace = lazyComponent(() => import('./components/PastePlace').then((m) => m.PastePlace), { frame: { title: PASTE_PLACE_NAME, onClose: closeFrame } });
+const HomeBooks = lazyComponent(() => import('./components/HomeBooks').then((m) => m.HomeBooks), { frame: { title: BOOKS_PLACE_NAME, onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
@@ -59,6 +60,7 @@ function DialogPlaces() {
       {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
       {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
       {modal.value === 'paste' && <PastePlace onFail={() => closeModal('paste')} />}
+      {modal.value === 'books' && <HomeBooks onFail={() => closeModal('books')} />}
     </>
   );
 }
@@ -71,7 +73,8 @@ export function App() {
   const hasBook = shownBook.value !== null || opening.value !== null || openFailure.value !== null;
   const welcome = useHomeScreenWelcome();
   const reading = readingPart.value;
-  useEffect(() => {
+  // Before the screen is drawn, so that the band behind the status bar changes in the same frame (theme.ts).
+  useLayoutEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
   // A book opened from the start page slides up over it (motion.css 4). The first screen is there already: index.html
