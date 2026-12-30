@@ -75,9 +75,9 @@ describe('the word in focus follows the definition the panel shows for it here',
     followHere('es', mata, 'mata');
     expect(mata.dataset.follows).toBe('mata');
     expect(levelWordOf(mata)).toBe('mata');
-    // The shrub has no level of its own yet: matar's is not shown on it.
-    expect(mata.dataset.level).toBe('0');
-    expect(levelHere('es', 'mata')).toBe(0);
+    // A level pressed now is the shrub's, but matar's, which the page shows, stays on it until then.
+    expect(mata.dataset.level).toBe('3');
+    expect(levelHere('es', 'mata')).toBe(3);
     followHere('es', null, null);
     expect(mata.dataset.level).toBe('3');
   });

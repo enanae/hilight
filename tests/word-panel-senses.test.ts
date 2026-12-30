@@ -99,6 +99,18 @@ describe('the dictionary word whose meaning is shown, which gives the word in fo
     expect(meant('pl', sing, 'zaśpiewać', false, 'to sing')).toBe('śpiewać');
   });
 
+  it('is the usual word where HiLight defines a spelling that the dictionary only calls a form (свої "own", of свій)', () => {
+    const line = { partOfSpeech: 'Pronoun', text: 'plural of свій', formOf: true as const, lemma: 'свій' };
+    const own = { partOfSpeech: 'Determiner', text: 'own (my own, your own)', ownSense: true as const };
+    const ofLemma = [{ partOfSpeech: 'Pronoun', text: "one's, my, his", of: 'свій' }];
+    const form: DictionaryEntry = { word: 'свої', phonetic: '', definitions: [own, line], lemma: 'свій', lemmaDefinitions: ofLemma };
+    expect(meant('uk', form, 'свій', true, own.text)).toBe('свій');
+    expect(meant('uk', form, 'свій', false, own.text)).toBe('свій');
+    // One that is a word in the dictionary too may be meant.
+    const alsoAWord = { ...form, definitions: [own, line, { partOfSpeech: 'Noun', text: 'family' }] };
+    expect(meant('uk', alsoAWord, 'свій', true, own.text)).toBe('свої');
+  });
+
   it('is the other word where the definition is that one\'s alone ("una mata", a shrub, not a form of matar)', () => {
     const shrub = entry('mata', ['shrub'], 'matar', ['to kill']);
     expect(meant('es', shrub, 'matar', true, 'shrub')).toBe('mata');

@@ -62,6 +62,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which words are ignored, on the page, in every count and list, in Sort and in Practice: a name as it is printed, any other word in all its forms | `src/vocab/ignored-words.ts`; whether the word pressed is a name, `toggleName` in `src/app/word-mode.ts`: by its own sentence, `src/app/name-guess.ts`; when it begins the sentence, by the whole book, `mostlyNames` in `src/text/book-names.ts` | `tests/ignored-words.test.ts`, `e2e/ignore-everywhere.e2e.mjs` |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
+| That a word keeps its level while it is selected, and which word a level pressed there goes to | `src/app/context-word.ts`, with `wordOfMeaning` in `src/app/components/word-panel/senses.ts` | `tests/level-agreement.test.ts`, `e2e/level-when-selected.e2e.mjs` |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | Which pages count as read for the sentence on a card in Practice | `pagesRead` in `src/app/card-sentence.ts` | `tests/card-sentence-read.test.ts` |
 | Which language a book or a pasted text is read in | `src/app/choose-book-language.ts` | `tests/language.test.ts` |

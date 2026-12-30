@@ -287,16 +287,22 @@ interface WordOnPage {
  * - nor does one that the dictionary gives under the line that names the usual word: Finnish puhuminen is "verbal noun of
  *   puhua", then "talking";
  * - nor does one of an entry with none of the usual word's: the panel had no other to show. Polish śpiewać "to sing"
- *   shows the level of zaśpiewać, which its page does not name.
+ *   shows the level of zaśpiewać, which its page does not name;
+ * - nor does HiLight's own definition of a word that the dictionary only calls a form: Ukrainian свої is "own", as свій
+ *   is, and no word beside it (Ane, 30 Dec 2026: свої was Unknown while it was selected).
  */
 export function wordOfMeaning(entry: DictionaryEntry | null, { language, word, lookedUp, usual, marked }: WordOnPage, shown: Sense | null): string | null {
   if (entry && shown) {
     const ofUsual = definitionsOfKey(language, entry, usual);
     const tellsNothing = ofUsual.includes(shown.text) || isUnderFormOf(language, entry, shown.text, usual);
-    if (tellsNothing || (marked && ofUsual.length === 0)) return usual;
+    if (tellsNothing || isOwnSenseOfAForm(entry, shown) || (marked && ofUsual.length === 0)) return usual;
   }
   return shownLemma(entry, lookedUp, shown) ?? (isOwnMeaning(entry, shown) ? word : null);
 }
+
+/** Whether the definition is HiLight's own, of a spelling that the dictionary gives no definition as a word of its own. */
+const isOwnSenseOfAForm = (entry: DictionaryEntry, shown: Sense): boolean =>
+  shown.ownSense === true && shown.of === undefined && !entry.definitions.some((d) => !d.formOf && !d.ownSense);
 
 /** The entry of a lookup that found one. */
 export const entryOf = (result: LookupResult | null): DictionaryEntry | null => (result?.ok ? result.entry : null);

@@ -78,6 +78,31 @@ export async function phoneAMarkedVerbListedUnderItsPartnerKeepsItsLevel(ctx) {
   await staysLearningWhenSelected(page, 'śpiewać', 1, 'to sing');
 }
 
+/** Ane, 30 Dec: свої was Learning, Unknown while it was selected, and Learning again after Next: the panel shows a definition of HiLight's own, "own", which свій has too. */
+export async function phoneAFormDefinedByHiLightKeepsTheLevelOfItsWord(ctx) {
+  const page = await openBook(ctx, ctx.books.ukrainianOwn, 'uk');
+  await savedBefore(page, { language: 'uk', word: 'свій', level: 1 });
+  await page.reload();
+  await page.waitForBook();
+  await tableInUse(page, 'uk');
+  await page.waitFor((level) => window.__e2e.levelsOf('свої')[0] === level, { message: 'свої shows the level of свій' }, LEARNING);
+  await staysLearningWhenSelected(page, 'свої', 0, 'own');
+}
+
+/** The panel shows "shrub" for mata, whose level is that of matar "to kill": it is not lost when mata is selected, and a level pressed there is the shrub's alone. */
+export async function phoneAWordDefinedAsAnotherKeepsItsLevelUntilOneIsPressed(ctx) {
+  const page = await openBook(ctx, ctx.books.spanishMata, 'es');
+  await savedBefore(page, { language: 'es', word: 'matar', level: 1 });
+  await page.reload();
+  await page.waitForBook();
+  await tableInUse(page, 'es');
+  await page.waitFor((level) => window.__e2e.levelsOf('mata')[0] === level, { message: 'mata shows the level of matar' }, LEARNING);
+  await staysLearningWhenSelected(page, 'mata', 0, 'shrub');
+  await page.clickButton('Unknown', { within: '.hl-popup .level-band', partial: true });
+  await page.settled({ atLeast: 300 });
+  assert.deepEqual(await page.evaluate(() => ['mata', 'matar'].map((word) => window.__e2e.levelsOf(word)[0])), ['0', LEARNING], 'only mata is Unknown now');
+}
+
 /** Words for a man and a woman that differ only in the ending have one level (src/forms/word-pairs.ts), also when it is set where the panel shows "girl". */
 export async function phoneALevelGivenToGirlIsBoysToo(ctx) {
   const page = await openBook(ctx, ctx.books.spanishGoes, 'es');

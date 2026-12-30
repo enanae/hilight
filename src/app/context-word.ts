@@ -2,10 +2,10 @@
  * The word in focus follows the definition the word panel shows for it here (Ane, 10 Dec: "the level should follow the
  * chosen definition for that context ... at least when the word is in focus"). A spelling's level belongs to one word
  * across the book, its usual dictionary form (src/forms/usual.ts); but where the panel's sentence or the reader's pick
- * shows the meanings of another dictionary form of it ("vino" read as "came", a form of venir), the word in focus wears
- * that form's level, and a level set on it goes to that form, but only while the spelling has no mark of its own: a
- * spelling the reader has marked always shows and sets its own mark. The span says so with data-follows while the panel is on
- * it; when the panel leaves it, it shows its usual word's level again.
+ * shows the meanings of another dictionary form of it ("vino" read as "came", a form of venir), a level set on the word
+ * in focus goes to that form, but only while the spelling has no mark of its own: a spelling the reader has marked
+ * always sets its own mark. The span says so with data-follows while the panel is on it. The word keeps the level it
+ * has on the page; one that is Unknown there shows that form's level until the panel leaves it (levelOf).
  */
 import { signal } from '@preact/signals';
 import { spellingKeyOf } from '../text/word-key';
@@ -23,12 +23,12 @@ export function levelWordOf(span: HTMLElement): string | undefined {
 }
 
 /**
- * The level of the word a spelling follows. When it follows its own word while its level still goes to its usual one
- * ("mata", a shrub, whose level goes to matar until the reader marks the shrub), its own word has none yet.
+ * The level a word in focus shows while it follows another word there: the one it has on the page, if it has one, so
+ * that no word changes its level because it is selected, whatever the definition (Ane, 30 Dec 2026). Only a word that
+ * is Unknown on the page shows the level of the word it follows. A level pressed goes to that word either way.
  */
-function levelOf(language: string, spelling: string | undefined, follows: string): Level {
-  if (follows === spelling && vocabulary.levelWord(language, spelling) !== spelling) return 0;
-  return vocabulary.level(language, follows);
+function levelOf(language: string, spelling: string, follows: string): Level {
+  return vocabulary.level(language, spelling) || vocabulary.level(language, follows);
 }
 
 /** The level the panel shows for a word: the one its word in focus follows here, else the word's own. */
@@ -39,10 +39,8 @@ export function levelHere(language: string, word: string): Level {
 
 /** Paint the span with the level of the word it follows now. */
 export function paintFollowed(language: string, span: HTMLElement): void {
-  const follows = span.dataset.follows;
   const word = span.dataset.word;
-  if (follows) span.dataset.level = String(levelOf(language, word, follows));
-  else if (word) span.dataset.level = String(vocabulary.level(language, word));
+  if (word) span.dataset.level = String(levelOf(language, word, span.dataset.follows ?? word));
 }
 
 /**
