@@ -2,7 +2,7 @@
 import { beginChangingPanel } from '../../../own-word-panel';
 import { reducedMotion } from '../../popup-place';
 import type { PartId } from '../../../../word-panel/parts';
-import { boxOf, elementsOf, GUTTER, partsDrawn, showPart } from './on-panel';
+import { boxOf, elementsOf, GUTTER, partsDrawn, bringIntoSight } from './on-panel';
 
 /** Names what this file sets going, so that it stops nothing else. */
 const OURS = 'own-panel-moves';
@@ -25,7 +25,7 @@ interface Standing {
   /** What was let go, and where it was held. */
   fallen: { id: PartId; from: DOMRect } | null;
   /** What has to be in sight afterwards. */
-  shows: PartId | null;
+  shows: (() => Element | null | undefined) | null;
 }
 
 /** From the top down: buttons over the levels, the levels with the arrows, the settings and the bar. */
@@ -34,7 +34,7 @@ const LAYERS = ['.hl-popup-controls.own-panel-rows', '.word-panel-controls-low',
 let before: Standing | null = null;
 
 /** Called just before the panel is changed: where everything stands, for `glide` once it is drawn anew. */
-export function noteStanding(fallen: Standing['fallen'] = null, shows = fallen?.id ?? null): void {
+export function noteStanding(fallen: Standing['fallen'] = null, shows: Standing['shows'] = fallen && (() => elementsOf(fallen.id)[0])): void {
   const popup = document.querySelector<HTMLElement>('.hl-popup');
   if (!popup) return;
   finishMoves(popup);
@@ -64,11 +64,19 @@ const layersOf = (popup: HTMLElement): Standing['layers'] =>
  * there by itself, and their texts lay over each other on the way (30 Dec 2026).
  */
 export function glide(): void {
+  if (!before) return;
+  // One change can draw several components anew, each by itself: when all are drawn, and before that is seen.
+  queueMicrotask(moveToPlaces);
+}
+
+function moveToPlaces(): void {
   const was = before;
   before = null;
   if (!was?.popup.isConnected) return;
   const { fallen, popup, shows } = was;
-  if (shows) showPart(popup, shows);
+  const shown = shows?.();
+  if (shown) bringIntoSight(popup, shown);
+  setTimeout(lookAtTheFootAgain, GLIDES.duration);
   if (!reducedMotion()) {
     const layers = layersOf(popup);
     const risen = was.box.top - popup.getBoundingClientRect().top;
@@ -77,6 +85,16 @@ export function glide(): void {
     glideLayers(popup, was, layers, risen);
   }
   if (fallen) fall(popup, elementsOf(fallen.id), fallen.from);
+}
+
+/**
+ * Safari looks for the colour that its bar gets when something fixed to the screen comes or goes, and that is before the
+ * panel's foot is in its place (Page.cpp in WebKit). So something comes and goes once more afterwards.
+ */
+function lookAtTheFootAgain(): void {
+  const nothing = document.body.appendChild(document.createElement('i'));
+  nothing.style.position = 'fixed';
+  requestAnimationFrame(() => nothing.remove());
 }
 
 function slide(element: HTMLElement, y: number): void {

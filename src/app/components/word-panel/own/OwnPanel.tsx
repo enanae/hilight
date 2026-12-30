@@ -50,6 +50,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
   const letters = `own-panel own-letters-${panel.letters}`;
   const foot = footStart(panel);
   const read = rowsToRead(panel);
+  const bookSize = { '--panel-book-size': `${fontSize.value}px` };
   const rows = (some: Area['rows']) => <Rows rows={some} area="panel" subject={subject} letters={panel.letters} />;
   return (
     <PopupLayout
@@ -58,7 +59,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
       bodyRef={bodyRef}
       controls={
         <>
-          {foot > read && <div class={`hl-popup-controls own-panel-rows ${letters}`}>{rows(panel.rows.slice(read, foot))}</div>}
+          {foot > read && <div class={`hl-popup-controls own-panel-rows ${letters}`} style={bookSize}>{rows(panel.rows.slice(read, foot))}</div>}
           <div class={`hl-popup-controls word-panel-controls word-panel-controls-low ${letters}`}>
             <div class="word-panel-band own-panel-rows">{rows(panel.rows.slice(foot))}</div>
           </div>
@@ -69,7 +70,7 @@ export function OwnPanel({ panel: arranged, subject, width: whole, bodyRef }: Ow
         </>
       }
     >
-      <div ref={itself} class={`word-panel-low ${letters}`} style={{ '--panel-book-size': `${fontSize.value}px` }}>
+      <div ref={itself} class={`word-panel-low ${letters}`} style={bookSize}>
         <Line line={panel.line} subject={subject} />
         {subject.offers}
         <ToRead panel={panel} subject={subject} rows={read > 0 ? rows(panel.rows.slice(0, read)) : null} />
@@ -162,7 +163,7 @@ function ToRead({ panel, subject, rows }: { panel: Panel; subject: Subject; rows
   if (isEmpty) return null;
   const inFull = (area: AreaName) => (id: PartId) => <PartInFull key={id} id={id} area={area} subject={subject} asked={id === opened} />;
   return (
-    <ScrollsInPanel onResize={subject.onResize}>
+    <ScrollsInPanel word={subject.name} onResize={subject.onResize}>
       {panel.shown.map(inFull('panel'))}
       {rows && <div class="own-panel-rows">{rows}</div>}
       {/* What a button has opened stands there for now only, and is no part to move. */}

@@ -14,6 +14,10 @@
 .word-panel-low-card .edit-panel-foot {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
+/* An iPhone's own buttons have blue text. */
+:where(.edit-panel-foot, .edit-panel-over) :where(button) {
+  color: inherit;
+}
 .part-settings {
   box-sizing: border-box;
   display: flex;
@@ -223,18 +227,13 @@
 [data-panel-chosen].own-line-part > button {
   outline-offset: -2px;
 }
-/* Text on the word's line has buttons right above it, so the outline is inside, and the text keeps clear of it. */
-[data-panel-chosen].own-line-part > :not(button) {
-  margin-inline: calc(-1 * var(--space-3));
-  padding-inline: var(--space-3);
-  outline-offset: -2px;
-  border-radius: var(--radius);
-}
 /* What has no shape of its own stands close to the lines above and below it, and has room only to the sides. */
+[data-panel-chosen].own-line-part > :not(button),
 [data-panel-chosen]:is(.own-panel-part, .own-panel-place-plain) {
   position: relative;
   outline: none;
 }
+[data-panel-chosen].own-line-part > :not(button)::after,
 [data-panel-chosen]:is(.own-panel-part, .own-panel-place-plain)::after {
   content: '';
   position: absolute;
@@ -242,6 +241,14 @@
   border: 2px solid var(--text);
   border-radius: var(--radius);
   pointer-events: none;
+}
+/* The definition is cut off at its box, and the frame is around it. */
+[data-panel-chosen].own-line-part > :not(button) {
+  overflow: visible;
+}
+/* It has round buttons right above it. */
+[data-panel-chosen].own-line-part > :not(button)::after {
+  inset: 2px -4px -2px;
 }
 [data-panel-chosen].own-panel-part::after {
   inset: var(--space-1) calc(-1 * var(--space-4));

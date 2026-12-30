@@ -26,13 +26,16 @@ export interface AddListProps {
 
 const ALL = (Object.keys(PARTS) as PartId[]).filter((id) => !part(id).fixed);
 
+/** Their icon has the number on it, and there is nothing more to read. */
+const SAID_BY_ICON: ReadonlySet<PartId> = new Set<PartId>(['times', 'phraseTimes']);
+
 /**
  * Whether what there is to read of it is always shown; for the others, whether the button is on the panel. What is under
  * More counts while More is open: the reader sees it there.
  */
 function isAdded(panel: Panel, id: PartId): boolean {
   const look = lookIn(panel, id) ?? (openedPart('panel') === 'more' ? lookIn(panel.more, id) : null);
-  return look !== null && !(part(id).reads && isButton(look));
+  return look !== null && (!part(id).reads || !isButton(look) || SAID_BY_ICON.has(id));
 }
 
 export function AddList({ subject, width, onChange, onPress }: AddListProps): JSX.Element {

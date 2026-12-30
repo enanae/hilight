@@ -12,8 +12,9 @@ import { STARTING_PANELS } from '../../../../word-panel/starting-panels';
 import { changePanel, panelToDraw } from '../../../own-word-panel';
 import { asSheet } from '../../popup-place';
 import { WordPanelIcon } from '../WordPanelIcon';
+import type { noteStanding } from './moves-on-screen';
 import { openInEditor } from './open-in-editor';
-import { openedPart, togglePart } from './opened-part';
+import { openMoreToEdit } from './opened-part';
 import { nameOf } from './part-faces';
 import { PartButton } from './PartButton';
 import type { Subject } from './subject';
@@ -27,7 +28,7 @@ export interface PartSettingsProps {
   /** px. They are at least as high as this. */
   least: number;
   /** Just before something changes. */
-  onChange(): void;
+  onChange: typeof noteStanding;
 }
 
 const LOOK_NAMES: Record<ButtonLook, string> = { icon: 'Icon', name: 'Name', both: 'Icon and name', short: 'Short' };
@@ -146,7 +147,7 @@ interface WhereProps {
   id: PartId;
   area: AreaName;
   subject: Subject;
-  onChange(): void;
+  onChange: typeof noteStanding;
   onChoose(to: AreaName): void;
 }
 
@@ -155,9 +156,9 @@ function Where({ id, area, subject, onChange, onChoose }: WhereProps): JSX.Eleme
   const more = nameOf('more', subject);
   if (id === 'more') {
     const openMore = () => {
-      onChange();
+      onChange(null, () => document.querySelector('.hl-popup .own-panel-more'));
       openInEditor.value = null;
-      if (openedPart('panel') !== 'more') togglePart('panel', 'more');
+      openMoreToEdit();
     };
     return (
       <button type="button" class="part-settings-wide" onClick={openMore}>

@@ -13,8 +13,9 @@ import { asSheet } from '../../popup-place';
 import { WordPanelIcon } from '../WordPanelIcon';
 import { AddList, type AddListProps } from './AddList';
 import { glide, jiggle, noteStanding } from './moves-on-screen';
-import { scrollingPart, showPart } from './on-panel';
+import { bringIntoSight, elementsOf, scrollingPart } from './on-panel';
 import { atRest, chosenPart, openInEditor, type OpenInEditor } from './open-in-editor';
+import { endOfEditing } from './opened-part';
 import { PanelChoices } from './PanelChoices';
 import { PanelName, savedName } from './PanelName';
 import { PartSettings } from './PartSettings';
@@ -31,7 +32,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const list = now && 'list' in now ? now.list : null;
   const { lang } = add.subject;
   const inList = {
-    add: () => <AddList {...add} onChange={(id) => noteStanding(null, id)} />,
+    add: () => <AddList {...add} onChange={(id) => noteStanding(null, () => elementsOf(id)[0])} />,
     choices: () => <PanelChoices language={lang} said={(now as { said?: string }).said} onChange={noteStanding} />,
     name: () => <PanelName language={lang} />,
   };
@@ -42,6 +43,7 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const close = () => show(list === 'name' ? { list: 'choices' } : atRest());
   const done = () => {
     noteStanding();
+    endOfEditing();
     endChangingPanel();
   };
   useEscapeCloses(true, done);
@@ -57,7 +59,8 @@ export function EditPanel({ popup, ...add }: EditPanelProps): JSX.Element {
   const chosen = chosenPart();
   useLayoutEffect(() => {
     const panel = popup();
-    if (chosen && panel) showPart(panel, chosen);
+    const [part] = chosen ? elementsOf(chosen) : [];
+    if (part && panel) bringIntoSight(panel, part);
   }, [chosen]);
   useLayoutEffect(glide);
   // Whatever closes the panel ends the editing with it.
@@ -181,12 +184,20 @@ const READ_MOST = '--own-read-most';
 /** The height of the panel without what scrolls in it. */
 const aroundWhatIsRead = (panel: HTMLElement): number => panel.offsetHeight - (scrollingPart(panel)?.offsetHeight ?? 0);
 
+/** What goes on below the list's lower edge is seen to: the edge is at the middle of a row, never at a sliver of one. */
+function endInARow(card: HTMLElement, height: number): number {
+  if (card.scrollHeight <= height) return height;
+  const from = card.getBoundingClientRect().top - card.scrollTop;
+  const middles = [...card.querySelectorAll('button')].map((row) => row.getBoundingClientRect()).map(({ top, bottom }) => (top + bottom) / 2 - from);
+  return Math.max(...middles.filter((middle) => middle <= height), 0) || height;
+}
+
 /** The list keeps its height until it is closed, and a long panel gives way and scrolls: neither covers the other. */
 function shareOfScreen(panel: HTMLElement, card: HTMLElement): Share {
   const { top, bottom } = panel.getBoundingClientRect();
   const from = card.getBoundingClientRect().top;
   const most = bottom - from - EDGE - aroundWhatIsRead(panel) - LEAST_READ;
-  const list = Math.min(most, Math.max(LEAST_LIST, top - from - EDGE - ROW));
+  const list = endInARow(card, Math.min(most, Math.max(LEAST_LIST, top - from - EDGE - ROW)));
   return { list, panel: bottom - from - list - EDGE, screen: window.innerHeight };
 }
 

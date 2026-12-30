@@ -32,7 +32,7 @@
   font-size: calc(var(--low-word-size) * var(--own-word-scale, 1));
   line-height: max(var(--control-h-small), var(--low-word-size) * var(--own-word-scale, 1) * 1.45);
 }
-.word-panel-low-sheet .own-panel :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
+.word-panel-low-sheet .own-panel :is(:is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss, [data-panel-part='definition'] .word-panel-low-gloss) {
   font-size: calc(max(var(--text-lg), var(--panel-book-size, 18px) - 2px) * var(--own-text-scale, 1));
 }
 .word-panel-low-card .own-panel :is(.word-panel-low-row, .own-line-part) > .word-panel-low-gloss {
@@ -229,9 +229,26 @@
   background: linear-gradient(to top, var(--panel-head), transparent);
   pointer-events: none;
 }
+[data-below='nothing'] > .own-panel-below {
+  display: none;
+}
 /* With little room only the last line fades out. */
-.own-panel-fades {
+[data-below='fades'] > .own-panel-below {
+  overflow: visible;
   height: 0;
+  font-size: 0;
+  pointer-events: none;
+}
+[data-below='fades'] > .own-panel-below > svg {
+  display: none;
+}
+/* What is scrolled away above fades out too. */
+[data-more-above]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-2)) 0 auto;
+  height: var(--space-8);
+  background: linear-gradient(to bottom, var(--panel-head), transparent);
   pointer-events: none;
 }
 /* In a card with less room than that, this is what gets lower, and the word's line stays. */

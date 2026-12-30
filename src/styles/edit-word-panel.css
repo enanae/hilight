@@ -383,6 +383,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A little space around the text, so that it lies on what is under it. */
+.own-held-picture {
+  box-shadow: 0 0 0 6px var(--surface);
+}
 /* A copy is drawn inside copies of what it stood in: those give it its look, and are no boxes themselves. */
 .own-held-picture .own-copied {
   display: contents;

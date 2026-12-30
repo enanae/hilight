@@ -495,7 +495,12 @@ export async function theListHasItsRoomOverALongPanel(ctx) {
       return { height: list.height, bottom: list.bottom, panel: document.querySelector('.hl-popup').getBoundingClientRect().top };
     });
   const opened = await now();
-  assert.ok(opened.height >= 230, `three rows are seen: ${opened.height} px`);
+  assert.ok(opened.height >= 190, `two rows and more are seen: ${opened.height} px`);
+  const isCutAt = await page.evaluate(() => {
+    const { bottom } = document.querySelector('.edit-panel-choices').getBoundingClientRect();
+    return [...document.querySelectorAll('.edit-panel-choices button')].map((one) => one.getBoundingClientRect()).filter((box) => box.top < bottom && box.bottom > bottom).map((box) => (bottom - box.top) / box.height);
+  });
+  assert.ok(isCutAt.length > 0 && isCutAt.every((share) => share > 0.4), `half a row says that there is more: ${isCutAt}`);
   assert.ok(opened.bottom <= opened.panel, `the list covers nothing of the panel: ${JSON.stringify(opened)}`);
   await page.clickButton('Word history', { within: '.edit-panel-choices' });
   await wait(page, SETTLED_MS);
@@ -512,8 +517,10 @@ export async function theListHasItsRoomOverALongPanel(ctx) {
 /** 30 Dec 2026, on an iPhone: with the definition between two texts, the lower one got smaller, and More opened between them. */
 export async function textKeepsItsSizeWhereverTheDefinitionIsPut(ctx) {
   const page = await openPanel(ctx, { motion: true, formTables: 'real' }, { ...LONG_PANEL, shown: ['family', 'forms'] });
-  const sizes = () => page.evaluate(() => ['.own-panel-part-text', '.word-panel-low-gloss'].flatMap((name) => [...document.querySelectorAll(`.hl-popup ${name}`)].map((one) => getComputedStyle(one).fontSize)));
-  const [size] = await sizes();
+  // As with larger letters in the book, which the definition follows.
+  await page.evaluate(() => [...document.querySelectorAll('.hl-popup .own-panel')].forEach((one) => one.style.setProperty('--panel-book-size', '24px')));
+  const sizes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.hl-popup :is([data-panel-part="family"], [data-panel-part="forms"]) .own-panel-part-text, .hl-popup .word-panel-low-gloss')].map((one) => [one.closest('[data-panel-part]').dataset.panelPart, getComputedStyle(one).fontSize])));
+  const before = await sizes();
   await edit(page);
   const { definition, family, forms } = await parts(page);
   await page.touch('touchStart', [definition]);
@@ -528,10 +535,71 @@ export async function textKeepsItsSizeWhereverTheDefinitionIsPut(ctx) {
   const moving = await page.evaluate(() => document.querySelector('.hl-popup').getAnimations({ subtree: true }).filter(({ id }) => id).map(({ effect }) => effect.target.closest('[data-panel-part]')?.dataset.panelPart).filter(Boolean));
   assert.deepEqual([...new Set(moving)], ['definition'], 'only what was let go moves by itself');
   await wait(page, 1000);
-  assert.deepEqual(new Set(await sizes()), new Set([size]), 'all text is as large as before');
+  assert.deepEqual(await sizes(), before, 'all text is as large as before');
   await page.clickButton('Done', { within: '.edit-panel-bar' });
   await page.clickButton('More about this word', { within: '.hl-popup' });
   await wait(page, SETTLED_MS);
   const all = await parts(page);
   assert.ok(all.family.y < all.definition.y && all.definition.y < all.forms.y && all.forms.y < all.fix.y && all.fix.y < all.levels.y, `More opens after what is always shown: ${JSON.stringify(all)}`);
+}
+
+/** 30 Dec 2026: "Change what is under this button" showed nothing when it opened further down, and More stayed open after Done. */
+export async function whatIsUnderMoreIsOpenOnlyWhileItIsArranged(ctx) {
+  const page = await openPanel(ctx, { width: 375, height: 667, formTables: 'real' }, LONG_PANEL);
+  const scrolled = () => page.evaluate(() => document.querySelector('.own-panel-info').scrollTop);
+  await edit(page);
+  const { more } = await parts(page);
+  await page.click(more.x, more.y);
+  await wait(page, SETTLED_MS);
+  await page.clickButton('Change what is under this button', { within: '.part-settings' });
+  await wait(page, SETTLED_MS);
+  const [{ fix }, info] = [await parts(page), await page.evaluate(() => document.querySelector('.own-panel-info').getBoundingClientRect().bottom)];
+  assert.ok(fix && fix.bottom <= info + 1, `what is under More is in sight: ${JSON.stringify({ fix, info })}`);
+  assert.ok(await page.evaluate(() => document.querySelector('.own-panel-scrolls').hasAttribute('data-more-above')), 'what is above fades out');
+  await page.clickButton('Done', { within: '.edit-panel-bar' });
+  await wait(page, SETTLED_MS);
+  assert.equal((await parts(page)).fix, undefined, 'More is closed again');
+  assert.equal(await scrolled(), 0, 'the panel is read from the top');
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 40));
+  await page.clickButton('Next', { within: '.hl-popup' }).catch(() => page.evaluate(() => document.querySelector('[data-panel-part="next"] button').click()));
+  await wait(page, SETTLED_MS);
+  assert.equal(await scrolled(), 0, 'and so is the next word');
+}
+
+/** On an iPhone a button has blue text where the app gives it no colour; here it is black, which is not seen in the dark theme. */
+export async function everyButtonInTheEditorHasTheAppsColour(ctx) {
+  const page = await openPanel(ctx, { colorScheme: 'dark' });
+  await edit(page);
+  const black = (where) => page.evaluate((selector) => [...document.querySelectorAll(`${selector} button`)].filter((one) => getComputedStyle(one).color === 'rgb(0, 0, 0)').map((one) => one.textContent || one.ariaLabel), where);
+  for (const id of ['next', 'levels', 'sentence', 'close']) {
+    const { [id]: one } = await parts(page);
+    await page.click(one.x, one.y);
+    await wait(page, SETTLED_MS);
+    assert.deepEqual(await black('.edit-panel-foot'), [], `the settings of ${id}`);
+  }
+  await page.clickButton('Back', { within: '.edit-panel-bar' });
+  for (const name of ['Add', 'Panel and text size']) {
+    await page.clickButton(name, { within: '.edit-panel-bar' });
+    await wait(page, SETTLED_MS);
+    assert.deepEqual(await black('.edit-panel-over'), [], name);
+    await page.clickButton('Back', { within: '.edit-panel-bar' });
+    await wait(page, SETTLED_MS);
+  }
+}
+
+/** Safari gives its bar the only background colour there is at the panel's foot; with two it kept the editor's after Done (30 Dec 2026). */
+export async function thereIsOneColourAtThePanelsFoot(ctx) {
+  const page = await openPanel(ctx, { colorScheme: 'dark' });
+  const colours = () =>
+    page.evaluate(() => {
+      const found = [];
+      for (let one = document.elementFromPoint(innerWidth / 2, innerHeight - 1); one; one = one.closest('.hl-popup') === one ? null : one.parentElement) found.push(getComputedStyle(one).backgroundColor);
+      return [...new Set(found.filter((colour) => colour !== 'rgba(0, 0, 0, 0)'))];
+    });
+  const reading = await colours();
+  await edit(page);
+  const editing = await colours();
+  assert.equal(reading.length, 1, `while reading: ${reading}`);
+  assert.equal(editing.length, 1, `while editing: ${editing}`);
+  assert.notDeepEqual(reading, editing);
 }

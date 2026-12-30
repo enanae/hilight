@@ -48,12 +48,11 @@ export function boxOf(elements: readonly HTMLElement[]): DOMRect {
 /** The part of the panel that scrolls, where there is one. */
 export const scrollingPart = (popup: HTMLElement): HTMLElement | null => popup.querySelector('.own-panel-info');
 
-/** Scrolls what is read until this part is in sight. What stands elsewhere always is. */
-export function showPart(popup: HTMLElement, id: PartId): void {
+/** Scrolls what is read until this is in sight. What stands elsewhere always is. */
+export function bringIntoSight(popup: HTMLElement, element: Element): void {
   const scrolls = scrollingPart(popup);
-  const [first] = elementsOf(id);
-  if (!scrolls || !first || !scrolls.contains(first)) return;
-  const [box, part] = [scrolls.getBoundingClientRect(), first.getBoundingClientRect()];
+  if (!scrolls?.contains(element)) return;
+  const [box, part] = [scrolls.getBoundingClientRect(), element.getBoundingClientRect()];
   if (part.top < box.top || part.height > box.height) scrolls.scrollTop += part.top - box.top;
   else if (part.bottom > box.bottom - COVERED) scrolls.scrollTop += part.bottom - box.bottom + COVERED;
 }

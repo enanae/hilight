@@ -310,7 +310,8 @@ The placement register in the design synthesis has the full list, including what
   - What a reader puts beside the word, under it or at the right edge of its line stays there, whatever the definition is (Ane, 30 Dec: "the dictionary form should go where the user places it"). Only the definition gives way: it goes below the word when it does not fit beside it. Beside a long word, what has no room goes to the next line on its own side.
   - Text is as large wherever it is put, and More opens after everything that is always shown.
   - The panel goes to a new height in one movement. Only its edge and the thing that was let go move; everything else is in its place at once, so no text lies over another. What falls into place hides what it passes over.
-  - The list in Add shows three rows at least on a phone (about two on the smallest), and covers nothing of the panel: a long panel gets lower and scrolls while the list is open.
+  - What is read fades out where it goes on, above and below. Another word begins at its top, and so does the panel after Done. More is closed again by Done if it was opened only to arrange what is under it.
+  - The list in Add shows about three rows on a phone, ends at the middle of a row when it goes on, and covers nothing of the panel: a long panel gets lower and scrolls while the list is open.
   - A press on a part opens its settings: its looks as buttons, its text, and whether it is on the panel or only under "More about this word". Every part has the same settings in the same order. Another part opens its own in their place, and a press beside all parts closes them. Remove has a minus sign, as Add has a plus sign.
   - "Panel and text size" shows one panel at a time with an arrow on each side and a dot for each panel. A panel of the reader's own can be saved with a name.
   - On a laptop, Add is open from the start beside the panel, and the panel stays where it was.
