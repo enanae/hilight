@@ -547,7 +547,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/assumed-line.tsx#assumedLine`: changed in 2 files, read in 2 files
 - `app/components/settings/ResetPages.tsx#asked`: changed in 1 file, read in 1 file
 - `app/cover.ts#cover`: changed in 1 file, read in 4 files
-- `app/cover.ts#coverLong`: changed in 1 file, read in 3 files
 - `app/crash-guard.ts#unexpectedClose`: changed in 1 file, read in 3 files
 - `app/crash-guard.ts#lightVisit`: changed in 2 files, read in 5 files
 - `app/diary.ts#lastTime`: changed in 2 files, read in 2 files

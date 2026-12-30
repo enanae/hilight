@@ -33,7 +33,7 @@ describe('the dev site', () => {
   it('has its own name in the tab and on the Home Screen', () => {
     expect(devPage).toContain('<title>HiLight dev</title>');
     expect(devPage).toContain('<meta name="apple-mobile-web-app-title" content="HiLight dev" />');
-    expect(JSON.parse(markManifest(read('public/manifest.webmanifest')))).toMatchObject({ name: 'HiLight dev', short_name: 'HiLight dev', start_url: './' });
+    expect(JSON.parse(markManifest(read('public/manifest.webmanifest')))).toMatchObject({ name: 'HiLight dev', short_name: 'HiLight dev', start_url: './?icon=3' });
   });
 
   it('is left out of search engines on every page', () => {

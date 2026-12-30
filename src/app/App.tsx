@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
-import { cover, coverLong } from './cover';
+import { cover, coverLong, coverSaysSteps } from './cover';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
@@ -150,7 +150,7 @@ export function App() {
         // index.html's loading page, drawn by the app: the same frame and the same places (loading.css, "Frame before the script").
         <div class="opening-before-reader boot-book" aria-live="polite">
           <div class="boot-toolbar" />
-          <div class="boot-page">
+          <div class={coverSaysSteps.value ? 'boot-page says-steps' : 'boot-page'}>
             <OpeningPage open={cover.value.open} long={coverLong.value} />
           </div>
           <div class="boot-bottom">

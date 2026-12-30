@@ -152,7 +152,7 @@ const bookRoot = () => document.querySelector('.epub-scroller > div')?.shadowRoo
  */
 const wordsShown = (page) =>
   page.waitForFunction(() => {
-    if (document.querySelector('.hl-loading-overlay.first:not(.lifting)')) return false;
+    if (document.querySelector('.hl-loading-overlay.first')) return false;
     const r = document.querySelector('.epub-scroller > div')?.shadowRoot;
     return [...(r?.querySelectorAll('.hl-word') ?? [])].some((s) => { const b = s.getBoundingClientRect(); return b.top > 0 && b.top < innerHeight; });
   }, null, { timeout: 120_000, polling: 'raf' });
