@@ -19,6 +19,8 @@
   }
   .reader-area ~ .vocab-panel.frame.card-moving {
     transform: none;
+    /* Over the word panel, which stands there again as the card goes down off it. */
+    z-index: calc(var(--z-popup) + 1);
   }
   /* The status bar shows the page's own background: the desk tone while Vocabulary is open. */
   html:has(#vocab-panel.open),

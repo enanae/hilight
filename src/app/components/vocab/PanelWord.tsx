@@ -19,7 +19,7 @@
  *   (R21 design A; data-next, drawn by base.css), until a press or the pointer leaves.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { nextLevelOnPath, shownLevels } from '../../level-order';
 import { startHold, type Hold } from '../../../reader/long-press';
 import { holdTook } from '../../sound-feedback';
@@ -71,9 +71,10 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
 
   useEffect(() => () => cancel(), []);
 
-  // A new level draws itself on the word, as in the book (R21 design A); not when the row first shows.
+  // A new level draws itself on the word, as in the book (R21 design A); not when the row first shows. It begins before the word is painted:
+  // a mark painted whole first would flash.
   const shownLevel = useRef(level);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (shownLevel.current === level) return;
     shownLevel.current = level;
     const span = element.current;

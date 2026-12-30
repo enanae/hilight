@@ -85,19 +85,25 @@ export function useOnline(): boolean {
   return online;
 }
 
-/** Why this device cannot translate the language now (PD3); null while asking, and when it can. */
-export function useNoTranslation(lang: string, wanted: boolean): NoTranslation | null {
-  const [reason, setReason] = useState<NoTranslation | null>(null);
+/** Whether this device can translate the language now, or why not (PD3); 'asking' until that is known. */
+export function useTranslationState(lang: string, wanted: boolean): 'asking' | 'ready' | NoTranslation {
+  const [state, setState] = useState<'asking' | 'ready' | NoTranslation>('asking');
   const online = useOnline();
   useEffect(() => {
-    if (!wanted) return setReason(null);
+    if (!wanted) return setState('asking');
     let current = true;
-    void translationState(lang).then((state) => {
-      if (current) setReason(state === 'ready' ? null : state);
+    void translationState(lang).then((now) => {
+      if (current) setState(now);
     });
     return () => void (current = false);
   }, [lang, wanted, online]);
-  return wanted ? reason : null;
+  return wanted ? state : 'asking';
+}
+
+/** Why this device cannot translate the language now (PD3); null while asking, and when it can. */
+export function useNoTranslation(lang: string, wanted: boolean): NoTranslation | null {
+  const state = useTranslationState(lang, wanted);
+  return typeof state === 'object' ? state : null;
 }
 
 /**

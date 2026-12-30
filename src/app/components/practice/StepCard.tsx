@@ -71,6 +71,7 @@ import { useAskedForm } from './use-asked-form';
 import { FormCard } from '../word-panel/FormCard';
 import { PhraseTranslation } from '../PhraseTranslation';
 import type { SentenceTranslations } from '../../../dictionary/sense-fit';
+import { WaitWords } from '../WaitWords';
 
 interface Answers {
   /** `picked`: the choice picked, on a card with choices to pick from; empty when the reader said "I don’t know". */
@@ -297,7 +298,7 @@ function PickCard({ kind, choices, right, behind, lang, onAnswer, onShown, child
 }
 
 /** Over the band of a card that can't be answered yet, once the wait is long enough to notice. */
-const LookingUpLine = (): JSX.Element => <ReasonLine reason={<span class="hl-wait-words">Looking up…</span>} />;
+const LookingUpLine = (): JSX.Element => <ReasonLine reason={<WaitWords>Looking up…</WaitWords>} />;
 
 /** A Recognise card while its three definitions are looked for: the card as it will be, over a band that waits. */
 function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.Element {

@@ -32,12 +32,14 @@ vi.mock('../src/app/pressed-word', () => ({
 }));
 
 const NOW = Date.UTC(2026, 11, 24, 9);
-/** The words' answers held back, to be given one by one. */
-const held = new Map<string, () => void>();
+/** The words' answers held back, to be given later. */
+const held: (() => void)[] = [];
 let holding: (word: string) => boolean = () => false;
 
 const definitionOf = (word: string): LookupResult => ({ ok: true, entry: { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: `${word}-meaning` }] } });
 const wait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+/** The start page stays this long at the most for a card that is not known yet, ms (use-run-shown.ts). */
+const THE_START_STAYS = 420;
 const choices = () => document.querySelectorAll('.practice-choice').length;
 
 beforeEach(async () => {
@@ -45,7 +47,7 @@ beforeEach(async () => {
   levels.value = DEFAULT_LEVELS;
   sessionSize.value = 5;
   vi.mocked(lookupWord).mockReset();
-  vi.mocked(lookupWord).mockImplementation((_lang, word) => (holding(word) ? new Promise((resolve) => held.set(word, () => resolve(definitionOf(word)))) : Promise.resolve(definitionOf(word))));
+  vi.mocked(lookupWord).mockImplementation((_lang, word) => (holding(word) ? new Promise((resolve) => held.push(() => resolve(definitionOf(word)))) : Promise.resolve(definitionOf(word))));
   await loadPractice();
   await vocabulary.set('es', ['rabo', 'regalo', 'bigote'].map((word) => ({ word, level: 1 as const })));
 });
@@ -53,7 +55,7 @@ beforeEach(async () => {
 afterEach(async () => {
   cleanup();
   modal.value = null;
-  held.clear();
+  held.length = 0;
   holding = () => false;
   await vocabulary.set('es', vocabulary.saved('es').map(({ word }) => ({ word, level: 0 })));
   localStorage.clear();
@@ -75,6 +77,7 @@ it('looks the round\'s words up while the start page is shown, the first card\'s
   const ahead = vi.mocked(lookupWord).mock.calls.map(([, word]) => word);
   expect(new Set(ahead).size).toBe(3);
   await start();
+  await wait(20);
   expect(asked()).toBe(ahead[0]);
 });
 
@@ -83,9 +86,9 @@ it('waits for the round\'s other words, as wrong choices, rather than show the c
   let first: string | null = null;
   holding = (word) => word !== (first ??= word);
   await start();
-  await wait(20);
+  await wait(THE_START_STAYS);
   expect(document.querySelector('.practice-choices-waiting')).toBeTruthy();
-  for (const give of held.values()) give();
+  for (const give of held) give();
   await wait(20);
   expect(choices()).toBe(3);
 });
@@ -97,7 +100,7 @@ it('shows the card without choices when they take long, and leaves it so when th
   await start();
   await wait(2100);
   expect(document.querySelector('.practice-choices-waiting')).toBeNull();
-  for (const give of held.values()) give();
+  for (const give of held) give();
   await wait(20);
   expect(choices()).toBe(0);
 });
@@ -107,7 +110,7 @@ it('says what to do only once it is known whether the card has choices, so that 
   let first: string | null = null;
   holding = (word) => word !== (first ??= word);
   await start();
-  await wait(20);
+  await wait(THE_START_STAYS);
   const task = () => document.querySelector('.practice-task')?.textContent;
   expect(task()).toBe('');
   expect(document.querySelector('.practice-choices-waiting')).toBeTruthy();
@@ -121,9 +124,9 @@ it('does not say what to do before a definition has come, however many words are
   await openPractice();
   holding = () => true;
   await start();
-  await wait(20);
+  await wait(THE_START_STAYS);
   expect(document.querySelector('.practice-task')?.textContent).toBe('');
-  for (const give of held.values()) give();
+  for (const give of held) give();
   await wait(20);
   expect(document.querySelector('.practice-task')?.textContent).toBe('Pick the definition');
 });

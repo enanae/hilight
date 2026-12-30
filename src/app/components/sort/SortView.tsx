@@ -3,7 +3,7 @@
  * opens where Practice does (PracticeFrame): beside the book on a computer, over it on a phone. Close works on every
  * screen and keeps a sort left half done (SP8); every level is saved when it is given and shows on the page at once.
  */
-import type { JSX } from 'preact';
+import type { JSX, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { knownWhenHarder, replaceShown, roundSize, roundTake, startSort, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { normalizeWord } from '../../../text/tokenizer';
@@ -12,6 +12,7 @@ import { joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { carryOn, closeSort, draftHere, goOnFromRound, goOnHere, itemsFor, itemsSoon, outcomeNow, readPile, restoreWords, roundAtEnd, saveOutcomes, sort, sortedEarlier, sortSize, sortStraight, sortTitle, startReading, tappedItems } from '../../sort';
 import { startSortAhead } from '../../sort-ahead';
+import { useSheetRises } from '../../use-sheet-rises';
 import { language } from '../../state';
 import { PLACE_NAMES } from '../../place-names';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
@@ -69,17 +70,18 @@ function SortPlace(pile: PileProps): JSX.Element {
           if (event.detail > 0 && (event.target as Element).closest('button')) root.current?.focus({ preventScroll: true });
         }}
       >
-        <SortScreens {...pile} />
+        <SortScreens {...pile} root={root} />
       </div>
     </PracticeFrame>
   );
 }
 
-function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
+function SortScreens({ sources, refresh, root }: PileProps & { root: RefObject<HTMLDivElement | null> }): JSX.Element | null {
   const lang = language.value;
   const current = sort.value;
   const [sorting, setSorting] = useState(false);
   const [chosen, setChosen] = useState<SourceId | null>(null);
+  useSheetRises(root, sorting ? (current?.step ?? '') : 'start');
   // Chosen once, as the frame is.
   const [inColumn] = useState(practiceInColumn);
   // A pressed button the next screen does not have takes the focus with it: it comes back to the sort, for its keys.

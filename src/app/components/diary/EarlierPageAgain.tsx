@@ -16,6 +16,7 @@ import { openVocabularyAt } from '../../state';
 import { OpenInVocabulary } from '../word-panel/LowButtons';
 import { useShortDefinition } from '../word-panel/use-short-definition';
 import { WhyThisPage } from './WhyThisPage';
+import { WaitWords } from '../WaitWords';
 
 type PageWord = PagePiece & { word: string };
 
@@ -132,7 +133,7 @@ export function PressedWordDefinition({ language }: { language: string }): JSX.E
             <b class="book-lang" {...bookText(language)}>
               {piece.text}
             </b>
-            <span>{definition === null ? 'Looking up…' : definition || (isOnline() ? 'No definition found.' : 'You are offline. Connect to the internet to see the definition.')}</span>
+            <span>{definition === null ? <WaitWords>Looking up…</WaitWords> : definition || (isOnline() ? 'No definition found.' : 'You are offline. Connect to the internet to see the definition.')}</span>
           </span>
           <OpenInVocabulary onPress={() => openVocabularyAt(piece.word)} />
         </>

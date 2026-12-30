@@ -502,7 +502,8 @@ describe('once nothing is left for today', () => {
     for (let i = 0; i < 5; i++) await knowIt();
     expect(calendar()).toBeTruthy();
     await press('Practise 2 more');
-    expect(document.querySelectorAll('.practice-dot')).toHaveLength(2);
+    // The session is shown once it is known what its first card asks.
+    await waitFor(() => expect(document.querySelectorAll('.practice-dot')).toHaveLength(2));
   });
 
   it('keeps the tick back while words still wait: the end counts the words of the day, and shows which come next', async () => {

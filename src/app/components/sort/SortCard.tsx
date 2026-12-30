@@ -14,6 +14,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { levels } from '../../state';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
+import { useMakesRoom } from '../../use-makes-room';
 import { FromSentence } from '../FromSentence';
 import { Icon } from '../Icon';
 import { levelName } from '../LevelMark';
@@ -42,7 +43,7 @@ export function SortCard({ item, lang, cardRef, shown, showButton, cameBack }: P
   const [turn, setTurn] = useState(0);
   const sentence = sentences[turn % sentences.length]!;
   const text = useRef<HTMLDivElement>(null);
-  useMoreBelow(text);
+  useMoreBelow(text, useMakesRoom(text, '.sort-card-head'));
   return (
     <div ref={cardRef} class={cameBack ? 'sort-card came-back' : 'sort-card'}>
       <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">

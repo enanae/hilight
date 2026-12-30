@@ -18,6 +18,7 @@ import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { DefinitionBox, SourceLabel, useNoTranslation } from '../word-panel/PhraseDefinition';
 import { deviceSaysOffline } from '../../../dictionary/network';
+import { WaitWords } from '../WaitWords';
 
 /** Keep what was found with the saved phrase, where it has nothing (PD1); the reader's own replaces a dictionary entry. */
 async function keep(row: SavedPhrase, found: Found): Promise<void> {
@@ -144,7 +145,7 @@ export function PhraseDefinitionLine({
       ) : (
         <>
           <span class="phrase-definition-line-missing">
-            {getting.kind === 'looking' ? 'Looking up…' : getting.kind === 'offline' ? 'You are offline. HiLight looks up this phrase again when you are back online.' : missingText(brief ? null : reason, row.language)}
+            {getting.kind === 'looking' ? <WaitWords>Looking up…</WaitWords> : getting.kind === 'offline' ? 'You are offline. HiLight looks up this phrase again when you are back online.' : missingText(brief ? null : reason, row.language)}
           </span>
           {!box && (
             <span class="phrase-definition-actions" onClick={stop}>
