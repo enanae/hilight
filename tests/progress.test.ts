@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_SPAN, bookRates, chapterRates, countOf, rateSaid, roundTwo, wordsPerLookUp } from '../src/diary/look-ups';
 import { cleanSitting, withOpened, withRead, type Sitting } from '../src/diary/sittings';
-import { lookUpLine } from '../src/app/components/vocab/KnownNote';
+import { lookUpLine } from '../src/app/components/diary/OverTime';
 import { daysRead, daysReadSaid, levelsThen } from '../src/diary/then-levels';
 import { compareShares, comparisonSaid, shortTitle } from '../src/vocab/compare-books';
 import type { Level } from '../src/types';
@@ -96,7 +96,7 @@ describe('only words the reader opened themselves are look-ups (10 Dec)', () => 
   });
 });
 
-describe('the look-up line on Vocabulary (PG4)', () => {
+describe('the look-up line in the Reading log (PG4)', () => {
   it('says "when you began it" only when the counted sittings start with the book', () => {
     const counted = [sitting(START + DAY, 2000, 80), sitting(START + 2 * DAY, 2000, 20)];
     const fromStart = bookRates(counted, 'es', 'reloj')!;
