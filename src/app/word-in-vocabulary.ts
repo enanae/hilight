@@ -1,6 +1,6 @@
 /** Finding a word or a phrase of the page in Vocabulary, and coming back to its card. */
 import type { SavedPhrase } from '../phrases/db';
-import { WORD_PANEL, goesAtOnce } from '../leaving';
+import { WORD_PANEL, staysUnderTheNext } from '../leaving';
 import { SIDE_BY_SIDE } from './use-media';
 import { effect, untracked } from '@preact/signals';
 import { closePhrase, closePopup, showPhraseAgain, shownPhrase, type Phrase } from './phrase-selection';
@@ -67,7 +67,7 @@ export function leaveCard(): void {
  * level is picked (Ane, 4 Dec and 10 Dec). Closing Vocabulary comes back to the same phrase, its card open, as for a word.
  */
 export function openPhraseInVocabulary(text: string, id: string, unsaved?: SavedPhrase): void {
-  goesAtOnce(WORD_PANEL);
+  staysUnderTheNext(WORD_PANEL);
   const shown = shownPhrase();
   closePhrase();
   const first = shown?.words[0];
@@ -84,8 +84,7 @@ export function openCardInVocabulary(): void {
   const span = pressedWordSpan();
   const word = definition.value?.word;
   if (!word) return;
-  // Vocabulary comes up over the word panel: the panel goes at once, under it, rather than sink away as it rises.
-  goesAtOnce(WORD_PANEL);
+  staysUnderTheNext(WORD_PANEL);
   closePopup();
   openedFromCard = span && { first: wordAgain(span), openAgain: defineWord };
   openVocabularyAt(word, true);
