@@ -599,7 +599,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
   - On a place's own page, one button that was already on the screen stands before Close on a phone: Words | Phrases in Vocabulary, "Choose words" in Practice, "Find a word" in the Reading log, "Back up now" in Backups, Ignore in Sort (Ane, 29 Dec, number 22). It goes there through `FrameSlot`; in the column on a computer, which has no last row, it stands on the page: Ignore ends the row of levels there, 16 px from them, and stands under them on a tablet, for a reader who wants the names of four levels or more, and where Not a word stands beside it.
   - Settings and Help keep "‹ Settings" in a row of its own above Close.
   - Where Back would go to the same place as Close (a word's page opened from the book), Close is there alone.
-  - "‹ Practice" stays when a round is over, where it was on the cards.
+  - "‹ Practice" stays when a round is over, where it was on the cards. The small ‹ to the card before is not there beside a main button such as "Continue reading" (Ane, 30 Dec: two arrows were confusing, and four ways out too many).
   - × only on things that float.
   - Swiping down closes to the book. Phone back and Esc go one step at a time.
 - **Undo:**
