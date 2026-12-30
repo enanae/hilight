@@ -46,12 +46,14 @@ async function waitUntilLeftOut(page, atLeast = 100) {
 
 /**
  * Keep the page as it lies in the last frame before anything is left out, as window.__whole: the word in the middle of the
- * screen, where its top is, and the chapter's length. The length changes until then: each paragraph gets its real height a
- * slice at a time, and the chapter's end is drawn last. That takes moments on a fast machine and seconds on a busy one, so
- * a look at a fixed time came too late on the one and too soon on the other (25 Dec 2026).
+ * screen, where its top is, and how long the chapter's text is. The length changes until then, as each paragraph gets its
+ * real height a slice at a time. That takes moments on a fast machine and seconds on a busy one, so a look at a fixed time
+ * came too late on the one and too soon on the other (25 Dec 2026). Without the chapter's end, which has a height of its
+ * own and changed it while the test looked, on a busy machine (30 Dec 2026).
  */
 const keepThePageAsItIsWhole = (page) =>
   page.evaluate(() => {
+    window.__textLength = () => window.__e2e.scroller().scrollHeight - (window.__e2e.root().querySelector('.hl-chapter-end-row')?.getBoundingClientRect().height ?? 0);
     const look = () => {
       const root = window.__e2e.root();
       if (root.querySelector('[data-hl-far]')) return;
@@ -59,7 +61,7 @@ const keepThePageAsItIsWhole = (page) =>
       const box = scroller.getBoundingClientRect();
       const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       const word = hit?.closest('.hl-word') ?? hit;
-      window.__whole = { word, top: word?.getBoundingClientRect().top, height: scroller.scrollHeight };
+      window.__whole = { word, top: word?.getBoundingClientRect().top, height: window.__textLength() };
       requestAnimationFrame(look);
     };
     look();
@@ -72,11 +74,11 @@ async function leavingOutMovesNothing(ctx, safari) {
   await page.settled({ atLeast: 300 });
   const { before, after } = await page.evaluate(() => {
     const { word, top, height } = window.__whole ?? {};
-    return { before: word && { top, height }, after: word && { top: word.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight } };
+    return { before: word && { top, height }, after: word && { top: word.getBoundingClientRect().top, height: window.__textLength() } };
   });
   assert.ok(before, 'a word in the middle of the screen was seen before anything was left out');
   assert.ok(Math.abs(after.top - before.top) <= MOST_PX, `the text on screen moved ${Math.round(after.top - before.top)} px as far paragraphs were left out`);
-  assert.ok(Math.abs(after.height - before.height) <= MOST_PX, `the chapter was ${before.height} px long and is ${after.height} px with far paragraphs left out`);
+  assert.ok(Math.abs(after.height - before.height) <= MOST_PX, `the chapter's text was ${before.height} px long and is ${after.height} px with far paragraphs left out`);
   await page.close();
 }
 

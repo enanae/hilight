@@ -5,11 +5,15 @@
  * - The footline's known share comes once the book is counted: the place beside it does not move for it.
  * - A chapter's end: drawn whole once the next chapter is found and its words are counted. Before, its title and
  *   main button came first and its cards and the button that shows the words popped in under them.
+ * - A book's end: how much of the book is known comes once the whole book is counted, in room kept for it.
  *
  * Both are filmed frame by frame from the book's opening, with the phone's processor slowed four times, as in the
  * filmstrip check.
  */
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { epub, paragraphs } from './fixtures/books.mjs';
 import { knowMuchOfTheBook } from './lib/known-book.mjs';
 
 export const knownDefects = {};
@@ -28,7 +32,11 @@ const FILM = `(ms) => {
           .map((el) => el.className.split(' ')[0])
           .join(',')
       : null;
+    const share = end?.querySelector('.hl-book-known');
+    const under = end?.querySelector('.hl-end-open');
     const s = JSON.stringify({
+      share: share?.checkVisibility({ visibilityProperty: true }) ?? null,
+      underShare: under ? Math.round(under.getBoundingClientRect().top - end.getBoundingClientRect().top) : null,
       place: place?.textContent ? Math.round(place.getBoundingClientRect().left) + (place.scrollWidth > place.clientWidth ? ' cut' : '') : null,
       words: words ? words.className : null,
       end: parts,
@@ -75,4 +83,20 @@ export async function chapterEndArrivesWhole(ctx) {
   assert.ok(drawn.length > 0, `the chapter's end was never drawn:\n${show(film)}`);
   const kinds = new Set(drawn.map(([, s]) => s.end));
   assert.equal(kinds.size, 1, `the chapter's end changed after it was first drawn:\n${show(film)}`);
+}
+
+/** A book so short that its end is on the screen it opens with, as a pasted message is. */
+function shortBook(ctx) {
+  const path = join(ctx.tempDir('short'), 'short.epub');
+  const body = `<h2>La casa</h2>\n${paragraphs(['Marta vive en una casa junto al río.', 'Cada mañana abre la ventana y mira el agua.'])}`;
+  writeFileSync(path, epub({ id: 'short', title: 'La casa', author: 'x', lang: 'es', toc: [{ label: 'La casa', href: 'c0.xhtml' }], sections: [{ file: 'c0.xhtml', title: 'La casa', body }] }));
+  return path;
+}
+
+/** What lies under the known share, "Choose your next book" too, jumped down 117 px as it came, 1.5 s or more after the book opened (30 Dec 2026). */
+export async function bookEndStaysStillAsTheKnownShareComes(ctx) {
+  const { film } = await filmFirstOpen(ctx, shortBook(ctx));
+  const drawn = film.filter(([, s]) => s.underShare !== null);
+  assert.ok(drawn.some(([, s]) => !s.share) && drawn.at(-1)?.[1].share, `the known share came after the book's end:\n${show(film)}`);
+  assert.equal(new Set(drawn.map(([, s]) => s.underShare)).size, 1, `what is under the known share moved as it came:\n${show(film)}`);
 }
