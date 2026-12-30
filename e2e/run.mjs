@@ -534,7 +534,8 @@ async function runSideBySide(tests, runStarted) {
   cleanups.push(async () => rmSync(resultsFolder, { recursive: true, force: true }));
   const startRun = ({ files: shareFiles, again = null }, i) => {
     const resultsFile = join(resultsFolder, `${i + 1}.json`);
-    const dir = join(ARTIFACTS, `build-${i + 1}`);
+    // Named after the build, so that two runs with builds of their own do not remove each other's copies.
+    const dir = `${BUILD}-${i + 1}`;
     rmSync(dir, { recursive: true, force: true });
     // Files a test or the run writes (sw.js, index.html, e2e-forms/) get copies of their own, so a write does not reach
     // the other copies. A hard link is the same file: safe-start's broken index.html stopped the app starting in the

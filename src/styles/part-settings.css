@@ -55,7 +55,6 @@
 /* What was closed goes down behind the bar, or with it. */
 .own-leaves {
   position: absolute;
-  z-index: -1;
   inset-inline: 0;
 }
 .part-settings-title {
@@ -261,9 +260,13 @@
 [data-panel-chosen].own-line-part > :not(button) {
   overflow: visible;
 }
-/* It has round buttons right above it. */
+/* Its letters stand high in their line, and there is less room on the side of Listen than along the panel's edge. */
 [data-panel-chosen].own-line-part > :not(button)::after {
-  inset: 2px -4px -2px;
+  inset: -1px -6px 0;
+}
+/* It has round buttons right above it. */
+[data-definition='below'] [data-panel-chosen].own-line-part > :not(button)::after {
+  inset: 0 calc(-1 * var(--space-4)) 2px;
 }
 [data-panel-chosen].own-panel-part::after {
   inset: var(--space-1) calc(-1 * var(--space-4));

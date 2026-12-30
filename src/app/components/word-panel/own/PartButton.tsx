@@ -9,7 +9,7 @@ import { Icon } from '../../Icon';
 import { asSheet } from '../../popup-place';
 import { CloseButton, NextWordButton, PreviousWordButton, StepWord } from '../PanelControls';
 import { WordPanelIcon } from '../WordPanelIcon';
-import { isPlainButton, openedPart, opensHere, togglePart } from './opened-part';
+import { isPlainButton, openedPart, opensHere, pressPart } from './opened-part';
 import type { FacedPart } from './part-faces';
 import type { Subject } from './subject';
 
@@ -59,11 +59,7 @@ function FacedButton({ id, look, area, subject }: ButtonProps<FacedPart>): JSX.E
   const { name: label, icon, hides = 'Hide', key } = subject.face(id);
   const opens = opensHere(id);
   const isOpen = opens && openedPart(area) === id;
-  const press = () => {
-    if (!opens) return void subject.press[id]?.();
-    if (!isOpen) subject.onHold();
-    togglePart(area, id);
-  };
+  const press = () => (opens ? pressPart(area, id, subject) : subject.press[id]?.());
   return (
     <button
       type="button"

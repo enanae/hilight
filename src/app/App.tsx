@@ -38,7 +38,8 @@ const PastePlace = lazyComponent(() => import('./components/PastePlace').then((m
 const HomeBooks = lazyComponent(() => import('./components/HomeBooks').then((m) => m.HomeBooks), { frame: { title: BOOKS_PLACE_NAME, onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
-const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
+// Drawn once the practice records are read, too: "Practise 7 words" came after the list and pushed it down under the finger.
+const VocabPanel = lazyComponent(() => Promise.all([import('./components/VocabPanel'), loadPractice()]).then(([m]) => m.VocabPanel), { waiting: VocabularyWaiting });
 const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: PLACE_NAMES.sort, onClose: closeFrame, shell: SortShell } });
 // Drawn once the practice records are read (at the start, so nearly always before): a word answered before would lose its history.
 const PracticeView = lazyComponent(() => Promise.all([import('./components/PracticeView'), loadPractice()]).then(([m]) => m.PracticeView), { frame: { title: PLACE_NAMES.practice, onClose: closeFrame, shell: PracticeFrame } });

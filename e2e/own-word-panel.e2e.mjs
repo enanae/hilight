@@ -330,3 +330,191 @@ export async function theWordIsThereAtOnceAtNextFromAScrolledPanel(ctx) {
   assert.ok(pictures.length > 0, 'the panel goes to another height');
   assert.ok(pictures.every(({ drawn }) => drawn), `the word can be seen in every picture: ${JSON.stringify(pictures)}`);
 }
+
+/** One press with a finger, a slip of `by` px while it is down, and the time after it in which a second press belongs to it. */
+async function tap(page, { x, y }, by = 0) {
+  await page.touch('touchStart', [{ x, y }]);
+  if (by) for (const step of [0.5, 1]) await page.touch('touchMove', [{ x, y: y + by * step }]);
+  await page.touch('touchEnd', []);
+  await wait(page, 500);
+}
+
+const LINE_WITH_BUTTONS = [...as('line', 'word'), ...as('icon', 'listen'), ...as('line', 'definition'), { id: 'edit', look: 'icon', side: 'end' }, { id: 'close', look: 'icon', side: 'end' }];
+const WITHOUT_MORE = { ...PANEL, letters: 1, line: LINE_WITH_BUTTONS, rows: [as('name', 'levels'), as('icon', 'previous', 'next', 'ignore')], more: { line: [], shown: ['times', 'note'], rows: [as('name', 'lists', 'fix')] } };
+
+/** Where the line's things are, and an empty place on it. */
+const topOf = (page) =>
+  page.evaluate(() => {
+    const box = (selector) => window.__e2e.popup().querySelector(selector).getBoundingClientRect();
+    const middle = ({ left, right, top, bottom }) => ({ x: (left + right) / 2, y: (top + bottom) / 2, left, right, top, bottom });
+    const [word, listen, edit, close] = ['.word-panel-low-word', '.word-panel-low-listen', '[data-panel-part="edit"] button', '[data-panel-part="close"] button'].map((one) => middle(box(one)));
+    const definition = middle(box('.own-definition .word-panel-low-gloss'));
+    return { word, listen, edit, close, definition, empty: { x: edit.left - 40, y: edit.y }, panel: box('.own-line').top };
+  });
+const isMoreOpen = (page) => page.evaluate(() => document.querySelector('.own-panel-more') !== null);
+
+/** Ane, 29 Dec 2026: "just by pressing the top bar area ... and it opens and closes the more panel ... if the user wants to remove it then it's still possible". */
+export async function aPressOnTheTopOpensMoreAndClosesItAgain(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  for (const name of ['word', 'definition', 'empty']) {
+    await tap(page, (await topOf(page))[name]);
+    assert.ok(await isMoreOpen(page), `a press on ${name} opens More`);
+    await tap(page, (await topOf(page))[name]);
+    assert.ok(!(await isMoreOpen(page)), `and one more closes it`);
+  }
+  await page.evaluate(() => window.__e2e.popup().querySelector('.own-more-by-key').focus());
+  await page.key('Enter');
+  await wait(page, 300);
+  assert.ok(await isMoreOpen(page), 'a key opens it too, with no button for it on the panel');
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-expanded')), 'true');
+}
+
+export async function whatIsNoPressOnTheTopOpensNothing(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  const { empty } = await topOf(page);
+  await tap(page, empty, -30);
+  assert.ok(!(await isMoreOpen(page)), 'a finger that moves up opens nothing');
+  await page.touch('touchStart', [empty]);
+  for (const y of [15, 25, 15, 0]) await page.touch('touchMove', [{ x: empty.x, y: empty.y + y }]);
+  await page.touch('touchEnd', []);
+  await wait(page, 600);
+  assert.ok(!(await isMoreOpen(page)), 'nor one that pulls the panel down and back');
+  // Two quick presses in one place: what has come under the finger in between is not pressed.
+  const stood = await page.evaluate(() => window.__e2e.popupLabel());
+  for (let press = 0; press < 2; press++) {
+    await page.touch('touchStart', [empty]);
+    await page.touch('touchEnd', []);
+  }
+  await wait(page, 600);
+  assert.ok(await isMoreOpen(page), 'a double press opens More and leaves it open');
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), stood);
+}
+
+/** A thumb misses a button of 36 px often, and with a press beside it that did nothing no reader noticed. Now it would open More. */
+export async function aPressThatMissesAButtonOnTheTopIsForThatButton(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  const { listen, edit, close } = await topOf(page);
+  await page.evaluate(() => {
+    window.pressed = [];
+    for (const button of window.__e2e.popup().querySelectorAll('.own-line button')) button.addEventListener('click', (event) => (window.pressed.push(window.__e2e.labelOf(button)), event.stopImmediatePropagation(), event.preventDefault()), { capture: true });
+  });
+  const misses = [{ x: listen.x, y: listen.top - 9 }, { x: listen.x, y: listen.top - 4 }, { x: edit.left - 10, y: edit.y }, { x: close.x, y: close.top - 9 }, { x: close.right + 6, y: close.y }];
+  for (const at of misses) await tap(page, at);
+  const pressed = await page.evaluate(() => window.pressed.map((name) => name.split(' ')[0]));
+  assert.deepEqual(pressed, ['Listen', 'Listen', 'Edit', 'Close', 'Close']);
+  assert.ok(!(await isMoreOpen(page)), 'and More stays closed');
+}
+
+/** Code review, 30 Dec 2026: the panel's lower rows counted as its top, and so did what had come under the finger after the first of two presses. */
+export async function onlyAPressOnTheTopItselfOpensMore(ctx) {
+  const page = await openOwn(ctx, WITHOUT_MORE);
+  const between = await page.evaluate(() => {
+    const [previous, next] = ['previous', 'next'].map((id) => window.__e2e.popup().querySelector(`[data-panel-part="${id}"]`).getBoundingClientRect());
+    return { x: (previous.right + next.left) / 2, y: (next.top + next.bottom) / 2 };
+  });
+  await tap(page, between);
+  assert.ok(!(await isMoreOpen(page)), 'a press between the arrows opens nothing');
+  const line = [...as('line', 'word'), ...as('name', 'definition')];
+  const covered = await openOwn(ctx, { ...WITHOUT_MORE, line });
+  const button = await covered.evaluate(() => (({ left, top, height }) => ({ x: left + 20, y: top + height / 2 }))(window.__e2e.popup().querySelector('[data-panel-part="definition"] button').getBoundingClientRect()));
+  for (let press = 0; press < 2; press++) {
+    await covered.touch('touchStart', [button]);
+    await covered.touch('touchEnd', []);
+    await wait(covered, 120);
+  }
+  await wait(covered, 500);
+  assert.equal(await covered.evaluate(() => window.__e2e.popup().querySelector('[data-panel-part="definition"] button')), null, 'the definition is shown');
+  assert.ok(!(await isMoreOpen(covered)), 'and the second of two quick presses opens nothing more');
+}
+
+/** What is on its way is measured where it will stand. */
+export async function whatMoreOpensIsMeasuredWhereItWillStand(ctx) {
+  const more = { line: [], shown: ['times'], rows: [as('name', 'definitions'), as('name', 'lists')] };
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more }, { formTables: 'real', width: 402, height: 600, motion: true });
+  const now = () =>
+    page.evaluate(() => {
+      const info = document.querySelector('.own-panel-info');
+      return { below: info.parentElement.dataset.below, scrolled: info.scrollTop, end: info.scrollHeight - info.clientHeight };
+    });
+  const press = async (name) => {
+    const { left, top, height } = named(await places(page), name);
+    await tap(page, { x: left + 20, y: top + height / 2 });
+    await wait(page, 700);
+    return Math.abs(named(await places(page), name).top - top);
+  };
+  await press('More');
+  const opened = await now();
+  assert.ok(opened.scrolled > 0, JSON.stringify(opened));
+  assert.equal(opened.below, opened.end - opened.scrolled <= 6 ? 'nothing' : 'button', `whether there is more below is right when it has come to rest: ${JSON.stringify(opened)}`);
+  assert.ok((await press('Add to a list')) <= 1, 'a button under More stays under the finger');
+  const { top } = named(await places(page), 'Add to a list');
+  await page.evaluate(() => void (document.querySelector('.own-panel-more').previousElementSibling.style.paddingBottom = '40px'));
+  await wait(page, 300);
+  assert.ok(Math.abs(named(await places(page), 'Add to a list').top - top) <= 1, 'also when a text above it gets longer');
+}
+
+/** 30 Dec 2026, on an iPhone: "Show all 41 forms" was cut at its foot, and nothing showed that there was more. */
+export async function whatIsCutAtTheFootIsSaidToGoOn(ctx) {
+  const page = await openOwn(ctx, { ...PANEL, shown: ['family', 'forms'] }, { height: 852, formTables: 'real' });
+  const said = (hidden) =>
+    page.evaluate(async (px) => {
+      const info = document.querySelector('.own-panel-info');
+      info.style.maxHeight = `${info.scrollHeight - px}px`;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const last = Math.max(...[...info.querySelectorAll('button, span')].map((one) => one.getBoundingClientRect().bottom));
+      return { below: info.parentElement.dataset.below, isCut: last > info.getBoundingClientRect().bottom - 1 };
+    }, hidden);
+  for (const hidden of [6, 8, 10, 12, 20]) {
+    const { below, isCut } = await said(hidden);
+    assert.ok(below !== 'nothing' || !isCut, `${hidden} px are out of sight, and the last thing is cut`);
+  }
+}
+
+/** 30 Dec 2026, on an iPhone: a panel with the parts of the word on it fell into two halves side by side, and the right one was cut off. */
+export async function aFullPanelIsOneColumn(ctx) {
+  const line = [...as('line', 'word', 'wordParts', 'definition'), ...as('icon', 'edit', 'close').map((one) => ({ ...one, side: 'end' }))];
+  const rows = [as('name', 'levels'), as('icon', 'previous', 'next', 'ignore'), as('name', 'fix', 'lists'), as('name', 'vocabulary'), as('name', 'more')];
+  const page = await openOwn(ctx, { ...PANEL, line, rows, shown: ['family', 'forms', 'sentence', 'history', 'note'] }, { formTables: 'real', width: 402, height: 667 });
+  const assertOneColumn = async (when) => {
+    // This word has no parts, so the row that says them is put there.
+    await page.evaluate(() => document.querySelector('.word-panel-low-parts') ?? document.querySelector('.word-panel-low-line').insertAdjacentHTML('afterend', '<p class="word-panel-low-parts">habl + aba</p>'));
+    await wait(page, 700);
+    const [word, read] = await page.evaluate(() => ['.word-panel-low-line', '.own-panel-scrolls'].map((one) => document.querySelector(one).getBoundingClientRect().toJSON()));
+    assert.ok(read.left === word.left && read.right <= 402 && read.top >= word.bottom, `${when}, what is read is under the word: ${JSON.stringify({ word, read })}`);
+  };
+  await assertOneColumn('while reading');
+  await page.clickButton('Edit panel', { within: '.hl-popup' });
+  await assertOneColumn('in Edit panel');
+}
+
+/** 30 Dec 2026, on an iPhone: in a full panel only the button changed its name, and what it had opened was out of sight. */
+export async function whatMoreOpensIsSeenInAFullPanel(ctx) {
+  const more = { line: [], shown: ['definitions', 'times', 'note'], rows: [as('name', 'lists')] };
+  const full = { ...PANEL, shown: ['family', 'forms', 'sentence', 'history'], more };
+  const page = await openOwn(ctx, full, { formTables: 'real', width: 402, height: 560 });
+  const now = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('.own-panel-info');
+      return { box: box.getBoundingClientRect().toJSON(), scrolled: box.scrollTop, more: document.querySelector('.own-panel-more')?.getBoundingClientRect().toJSON() };
+    });
+  const press = async (name) => {
+    const { left, top, height } = named(await places(page), name);
+    await tap(page, { x: left + 20, y: top + height / 2 });
+    return Math.abs(named(await places(page), name).top - top);
+  };
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 40));
+  await wait(page, 200);
+  const before = await now();
+  assert.ok((await press('More')) <= 1, 'the button stays under the finger');
+  const { box, more: opened } = await now();
+  assert.ok(opened.top >= box.top && opened.top < box.top + 60, `it is seen from its beginning: ${JSON.stringify({ box, opened })}`);
+  await page.evaluate(() => void (document.querySelector('.own-panel-info').scrollTop = 9999));
+  await wait(page, 200);
+  for (const what of ['opened', 'closed']) assert.ok((await press('Add to a list')) <= 1, `a button under More stays under the finger when something is ${what} above it`);
+  await press('More');
+  assert.equal((await now()).scrolled, before.scrolled, 'and the panel goes back to where it was read');
+  const byTheLine = await openOwn(ctx, { ...full, ...WITHOUT_MORE, shown: full.shown, more }, { formTables: 'real', width: 402, height: 560 });
+  await tap(byTheLine, (await topOf(byTheLine)).word);
+  const seen = await byTheLine.evaluate(() => ['.own-panel-info', '.own-panel-more'].map((one) => document.querySelector(one).getBoundingClientRect().top));
+  assert.ok(seen[1] >= seen[0] && seen[1] < seen[0] + 60, `so it is with a press on the word's line: ${seen}`);
+}

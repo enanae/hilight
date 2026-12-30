@@ -44,6 +44,21 @@
   padding-inline: var(--space-4);
 }
 
+/* A press beside the buttons opens More (use-press-on-top.ts). */
+.own-panel.word-panel-low {
+  position: relative;
+  cursor: pointer;
+}
+/* Lies over the word's line for its focus ring alone: fingers and mice press the line itself. */
+.own-more-by-key {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  pointer-events: none;
+}
 /* The word with its buttons, the definition, and the corner. `data-definition` says whether the definition fits beside
    the word (OwnPanel.tsx measures it). */
 .word-panel-low-line.own-line {
@@ -200,8 +215,14 @@
   max-height: min(40vh, var(--own-read-most, 40vh));
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* ScrollsInPanel.tsx keeps a pressed button in its place, since Safari does not. */
+  overflow-anchor: none;
   touch-action: pan-y;
   cursor: auto;
+}
+/* As high as all that is in it, with the space around the first and the last. */
+.own-panel-info > * {
+  display: flow-root;
 }
 .own-panel-below {
   position: absolute;
@@ -220,7 +241,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-/* The last line in sight fades out instead of ending in the middle of its letters (Ane, 30 Dec 2026). */
+/* The last line in sight fades out instead of ending in the middle of its letters (Ane chose this over a thin line, 30 Dec 2026). */
 .own-panel-below::before {
   content: '';
   position: absolute;
@@ -246,7 +267,7 @@
   content: '';
   position: absolute;
   inset: calc(-1 * var(--space-2)) 0 auto;
-  height: var(--space-8);
+  height: min(var(--scrolled-away), var(--space-8));
   background: linear-gradient(to bottom, var(--panel-head), transparent);
   pointer-events: none;
 }
@@ -258,7 +279,8 @@
 }
 .word-panel-low.own-panel {
   flex: 0 1 auto;
-  flex-direction: column;
+  /* HiLight's own panel wraps with some parts on it. A column that wraps falls into two side by side. */
+  flex-flow: column nowrap;
   align-items: stretch;
   gap: var(--gap-buttons);
 }

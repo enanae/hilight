@@ -11,9 +11,19 @@ export async function showFamilyGroup(page, name) {
 export const wordsInCircles = (page) =>
   page.evaluate(() => [...document.querySelectorAll('.vb-tree-relatives .vb-node:not(.vb-node-more) .vb-node-word')].map((node) => node.textContent));
 
+/** The names on the buttons that can be pressed, once the family has been looked up. */
+const groupsOfFamily = (page) =>
+  page.waitFor(
+    () => {
+      const names = [...document.querySelectorAll('.vb-family-groups button:not(:disabled)')].map((b) => b.textContent);
+      return names.length > 0 && names;
+    },
+    { message: "the groups of the word's family" },
+  );
+
 /** Every word of the family in a circle, over its groups. */
 export async function wordsOfFamily(page) {
-  const groups = await page.evaluate(() => [...document.querySelectorAll('.vb-family-groups button:not(:disabled)')].map((b) => b.textContent));
+  const groups = await groupsOfFamily(page);
   const words = [];
   for (const group of groups) {
     await showFamilyGroup(page, group);
@@ -24,7 +34,7 @@ export async function wordsOfFamily(page) {
 
 /** Presses the circle of a word, in the group that has it, and waits for its card. False when no circle shows it. */
 export async function pressWordOfFamily(page, word) {
-  const groups = await page.evaluate(() => [...document.querySelectorAll('.vb-family-groups button:not(:disabled)')].map((b) => b.textContent));
+  const groups = await groupsOfFamily(page);
   for (const group of groups) {
     await showFamilyGroup(page, group);
     const pressed = await page.evaluate((wanted) => {
